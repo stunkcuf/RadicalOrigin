@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radical Origins - Character Selection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login.css"> <!-- Reusing login.css for similar styling -->
+    <style>
+        .selection-container {
+            background-color: rgba(27, 38, 59, 0.9);
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 100%;
+            max-width: 600px; /* Wider for character list */
+            border: 1px solid rgba(128, 177, 211, 0.2);
+            animation: fadeInSlideUp 0.8s ease-out forwards;
+            margin: 20px;
+            z-index: 2;
+            position: relative;
+        }
+        .welcome-message {
+            font-size: 1.2em;
+            color: #a0c0d0;
+            margin-bottom: 20px;
+        }
+        .character-list-container {
+            margin-top: 20px;
+            margin-bottom: 30px;
+            min-height: 100px; /* Placeholder height */
+            background-color: rgba(0,0,0,0.25); /* Slightly darker */
+            border-radius: 8px;
+            padding: 20px; /* More padding */
+            border: 1px solid #394867; /* Solid, darker border */
+            display: flex;
+            flex-direction: column; /* Stack character items */
+            align-items: stretch; /* Stretch items to fill width */
+            justify-content: flex-start; /* Align items to top */
+            color: #a0c0d0; /* Lighter text for general messages */
+            max-height: 300px; /* Limit height and allow scroll */
+            overflow-y: auto;
+        }
+        .action-buttons {
+            display: flex;
+            flex-direction: column; /* Stack buttons */
+            gap: 15px;
+        }
+        .action-button {
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.1s;
+            border: 1px solid transparent;
+        }
+        .action-button.primary {
+            background-color: #16ab6a; /* Greenish */
+            color: white;
+            border-color: #0f794b;
+        }
+        .action-button.primary:hover {
+            background-color: #0f794b;
+            border-color: #16ab6a;
+            transform: translateY(-2px);
+        }
+        .action-button.secondary {
+            background-color: #394867;
+            color: #e0e0e0;
+            border-color: #537895;
+        }
+        .action-button.secondary:hover {
+            background-color: #537895;
+            border-color: #a0c0d0;
+            transform: translateY(-2px);
+        }
+        .character-item {
+            background-color: #2a3b57;
+            padding: 12px 18px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid #394867;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start; /* Align items to the top for varied content height */
+            position: relative; /* For positioning the delete button */
+        }
+        .character-item:hover {
+            background-color: #394867;
+            border-color: #537895;
+            transform: scale(1.02); /* Slight scale up on hover */
+        }
+        .character-item:hover .character-faction-icon { /* Hover effect for icon */
+            background-color: #5a6578; 
+        }
+        .character-item:last-child {
+            margin-bottom: 0;
+        }
+        .character-presentation { /* Wrapper for icon and info-block */
+            display: flex;
+            align-items: flex-start; /* Align icon and info to their top */
+            flex-grow: 1; /* This group takes up available space */
+            margin-right: 10px; /* Space before the faction tag */
+        }
+        .character-faction-icon {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px; /* Space between icon and info block */
+            background-color: #4a5568; /* Neutral placeholder background */
+            border-radius: 6px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em; 
+            font-weight: bold;
+            color: #e0e0e0;
+            flex-shrink: 0; /* Prevent icon from shrinking */
+            transition: background-color 0.3s;
+        }
+        .character-info-block { /* Container for name and description */
+            /* flex-grow: 1; No longer needed here, parent .character-presentation handles growth */
+            /* margin-right: 15px; No longer needed, icon provides margin */
+        }
+        .character-name {
+            font-size: 1.1em;
+            font-weight: 500;
+            color: #e0e0e0;
+            display: block; /* Ensure it takes its own line */
+            margin-bottom: 5px; /* Space between name and description */
+        }
+        .character-faction-description { /* Style for the new description */
+            font-size: 0.85em;
+            color: #bdc3c7; /* Slightly lighter grey */
+            line-height: 1.4;
+            margin-bottom: 0; /* Remove bottom margin if it's the last element in info-block */
+        }
+        .character-sub-faction { /* Style for the sub-faction text */
+            font-size: 0.75em;
+            color: #a7b4bb; /* Slightly softer than description */
+            margin-top: 4px;
+            font-style: italic;
+        }
+        .character-faction { /* Existing faction tag styles */
+            font-size: 0.8em; /* Slightly smaller tag */
+            color: #a0c0d0;
+            background-color: rgba(0,0,0,0.3); /* Darker background for better contrast */
+            padding: 4px 8px;
+            border-radius: 4px;
+            white-space: nowrap; /* Prevent tag from wrapping */
+            align-self: flex-start; /* Keep tag at the top if info-block is tall */
+            flex-shrink: 0; /* Prevent tag from shrinking */
+        }
+        .logout-link {
+            display: block;
+            margin-top: 25px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .logout-link:hover {
+            color: #e94560;
+        }
+        .character-delete-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: #c0392b; /* A dangerous red */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.75em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            z-index: 5; /* Ensure it's clickable over other elements if overlap happens */
+        }
+        .character-delete-button:hover {
+            background-color: #e74c3c; /* Brighter red on hover */
+            transform: scale(1.1);
+}
+/* Confirmation Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75); /* Darker overlay */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000; /* High z-index */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+.modal-overlay.visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease;
+}
+.modal-content {
+    background-color: rgba(27, 38, 59, 0.95); /* Match existing containers */
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    min-width: 300px;
+    max-width: 450px;
+    border: 1px solid rgba(128, 177, 211, 0.25);
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+.modal-overlay.visible .modal-content {
+    transform: scale(1);
+}
+.modal-content p {
+    color: #e0e0e0;
+    font-size: 1.1em;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+.modal-actions {
+    display: flex;
+    justify-content: space-evenly;
+    gap: 15px;
+}
+.modal-button {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 1em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    border: 1px solid transparent;
+    min-width: 100px;
+}
+.modal-button.confirm {
+    background-color: #c0392b; /* Dangerous red, consistent with delete button */
+    color: white;
+    border-color: #e74c3c;
+}
+.modal-button.confirm:hover {
+    background-color: #e74c3c;
+    border-color: #ff6b6b;
+    transform: translateY(-1px);
+}
+.modal-button.cancel {
+    background-color: #394867; /* Neutral/secondary button color */
+    color: #e0e0e0;
+    border-color: #537895;
+}
+.modal-button.cancel:hover {
+    background-color: #537895;
+    border-color: #a0c0d0;
+    transform: translateY(-1px);
+}
+</style>
+</head>
+<body>
+    <div class="selection-container">
+        <img src="https://storage.googleapis.com/rosebud_staticfiles/rosebud-icon.png" alt="Rosebud AI Icon" class="Logo">
+        <h1>Character Select</h1>
+        <p id="welcome-user" class="welcome-message">Welcome, Player!</p>
+        
+        <div id="character-list" class="character-list-container">
+            <p id="no-characters-message">No characters found. Create one to begin your journey!</p>
+            <!-- Character items will be dynamically inserted here -->
+        </div>
+        <div class="action-buttons">
+            <button id="create-new-character-button" class="action-button primary">Create New Character</button>
+            <!-- Select Character button is removed, selection happens by clicking character item -->
+        </div>
+        <a href="#" id="logout-from-select" class="logout-link">Logout</a>
+    </div>
+
+    <!-- Particle divs for background -->
+    <div class="particle-1"></div>
+    <div class="particle-2"></div>
+    <div class="particle-3"></div>
+    <div class="particle-4"></div>
+
+    <script type="module" src="character-select.js"></script>
+</body>
+</html>

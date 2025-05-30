@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radical Origins - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="login-container">
+        <img src="https://rosebud.ai/assets/RO emblem.png?MECv" alt="RO Icon" class="Logo">
+        <h1>Radical Origins</h1>
+        <p class="subtitle">Enter the Shattered Shores</p>
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="login-button">Enter</button>
+        </form>
+        <p class="guest-login">For now, any credentials will work. Click "Enter".</p>
+    </div>
+    <!-- Particle divs for more control if needed, or rely on body pseudo-elements -->
+    <div class="particle-1"></div>
+    <div class="particle-2"></div>
+    <div class="particle-3"></div>
+    <div class="particle-4"></div>
+    <script type="module" src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radical Origins - Character Creation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login.css"> <!-- Reusing login.css for similar styling -->
+    <style>
+        body {
+            /* Ensure gradient and particles from login.css apply */
+        }
+        .creation-container {
+            background-color: rgba(27, 38, 59, 0.9);
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 100%;
+            max-width: 500px; /* Slightly wider for more content */
+            border: 1px solid rgba(128, 177, 211, 0.2);
+            animation: fadeInSlideUp 0.8s ease-out forwards;
+            margin: 20px;
+            z-index: 2;
+            position: relative;
+        }
+        .faction-selection {
+            margin-top: 25px;
+            margin-bottom: 25px;
+        }
+        .faction-selection h3 {
+            color: #a0c0d0;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .faction-buttons {
+            display: flex;
+            justify-content: space-evenly; /* Changed for better spacing with more buttons */
+            gap: 8px; /* Slightly reduced gap */
+            flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+        }
+        .faction-button {
+            background-color: #394867;
+            color: #e0e0e0;
+            border: 1px solid #537895;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.1s;
+            font-size: 0.85em; /* Slightly smaller font for more buttons */
+            flex-basis: calc(50% - 10px); /* Try to fit two buttons per row, adjust as needed */
+            min-width: 120px; /* Minimum width for a button */
+        }
+        .faction-button:hover {
+            background-color: #537895;
+            border-color: #a0c0d0;
+            transform: translateY(-2px);
+        }
+        .faction-button.selected {
+            background-color: #e94560;
+            border-color: #b33c52;
+            color: white;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+        .proceed-button { /* Re-style login-button class */
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #16ab6a, #0f794b); /* Greenish gradient */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.1s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(22, 171, 106, 0.3);
+        }
+        .proceed-button:hover {
+            background: linear-gradient(135deg, #0f794b, #16ab6a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 171, 106, 0.4);
+        }
+        .sub-faction-selection {
+            margin-top: 25px;
+            margin-bottom: 25px;
+            display: none; /* Initially hidden */
+        }
+        .sub-faction-selection h3 {
+            color: #a0c0d0;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .sub-faction-buttons {
+            display: flex;
+            justify-content: space-evenly;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .sub-faction-button {
+            background-color: #394867;
+            color: #e0e0e0;
+            border: 1px solid #537895;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.1s;
+            font-size: 0.80em; /* Slightly smaller for more text potentially */
+            flex-basis: calc(50% - 10px); 
+            min-width: 120px;
+            box-sizing: border-box;
+        }
+        .sub-faction-button:hover {
+            background-color: #537895;
+            border-color: #a0c0d0;
+            transform: translateY(-2px);
+        }
+        .sub-faction-button.selected {
+            background-color: #16ab6a; /* Greenish highlight */
+            border-color: #0f794b;
+            color: white;
+            box-shadow: 0 0 10px rgba(22, 171, 106, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="creation-container">
+        <img src="https://storage.googleapis.com/rosebud_staticfiles/rosebud-icon.png" alt="Rosebud AI Icon" class="Logo">
+        <h1>Create Your Hero</h1>
+        <p class="subtitle">Forge your legend in the Shattered Shores.</p>
+        
+        <form id="character-creation-form">
+            <div class="form-group">
+                <label for="character-name">Character Name</label>
+                <input type="text" id="character-name" name="character-name" required autocomplete="off" placeholder="Enter a unique name">
+            </div>
+
+            <div class="faction-selection">
+                <h3>Choose Your Faction</h3>
+                <div class="faction-buttons">
+                    <button type="button" class="faction-button" data-faction="humanoid">Humanoid Faction (PAX)</button>
+                    <button type="button" class="faction-button" data-faction="ai_cyborg_alien">A.I. Cyborgs & Aliens (U-X13)</button>
+                    <button type="button" class="faction-button" data-faction="bugganes">Bugganes (Mitpal)</button>
+                    <button type="button" class="faction-button" data-faction="ethereal">Ethereal Beings (Swathern Lights)</button>
+                    <button type="button" class="faction-button" data-faction="wendigo">Wendigo (Actorian)</button>
+                </div>
+            </div>
+            <div class="sub-faction-selection" id="sub-faction-selection-container">
+                <h3>Choose Your Sub-Faction</h3>
+                <div class="sub-faction-buttons" id="sub-faction-buttons-container">
+                    <!-- Sub-faction buttons will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <button type="submit" class="proceed-button">Forge Destiny</button>
+        </form>
+        <p class="guest-login" style="font-size: 0.8em; margin-top: 15px;">Faction & Sub-Faction choices will have future implications.</p>
+    </div>
+
+    <!-- Particle divs for background -->
+    <div class="particle-1"></div>
+    <div class="particle-2"></div>
+    <div class="particle-3"></div>
+    <div class="particle-4"></div>
+
+    <script type="module" src="character-creation.js"></script>
+</body>
+</html>
