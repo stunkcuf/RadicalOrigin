@@ -286,11 +286,11 @@ func settlement_border(index:int):
 		box(pillar,Vector3(0,3.16,0),Vector3(.95,.30,1.08),Color("#947d5d"))
 		prop("torch",pillar,Vector3(0,2.5,.55),1.0)
 		obstacles.append(Vector3(side*3.65,.52,SAFE_EDGE))
-	box(world,Vector3(0,3.17,SAFE_EDGE),Vector3(7.5,.45,.72),Color("#625441"))
-	var road_sign:=floating(world,Vector3(0,3.18,SAFE_EDGE+.38),"WILDERNESS",GOLD)
+	box(world,Vector3(-3.65,3.17,SAFE_EDGE+.57),Vector3(2.05,.48,.18),Color("#625441"))
+	var road_sign:=floating(world,Vector3(-3.65,3.18,SAFE_EDGE+.69),"WILDERNESS",GOLD)
 	road_sign.billboard=BaseMaterial3D.BILLBOARD_DISABLED
 	road_sign.double_sided=false
-	road_sign.pixel_size=.003
+	road_sign.pixel_size=.0019
 	road_sign.visibility_range_end=34
 	# Distinct central settlement plaza and directional paving.
 	var plaza:=box(world,Vector3(0,.005,39),Vector3(14,.10,19),Color("#81786a"))
@@ -761,7 +761,19 @@ func _process(dt):
 		hero.position=safe_position(p,hero.position)
 		nav=hero.position
 	var offset:=Vector3(1.35,camera_pitch,camera_dist).rotated(Vector3.UP,camera_yaw)
-	cam.position=cam.position.lerp(hero.position+offset,minf(1,dt*8))
+	var desired_camera:Vector3=hero.position+offset
+	# Keep the view clear when the camera would cross a fortified wall.
+	if (desired_camera.z-SAFE_EDGE)*(hero.position.z-SAFE_EDGE)<0:
+		var ratio:float=(SAFE_EDGE-hero.position.z)/(desired_camera.z-hero.position.z)
+		var crossing:Vector3=hero.position.lerp(desired_camera,ratio)
+		if absf(crossing.x)>3.0:
+			desired_camera.y=maxf(desired_camera.y,5.5)
+			desired_camera.z=lerpf(hero.position.z,SAFE_EDGE,.72)
+			cam.position=desired_camera
+		else:
+			cam.position=cam.position.lerp(desired_camera,minf(1,dt*8))
+	else:
+		cam.position=cam.position.lerp(desired_camera,minf(1,dt*8))
 	cam.look_at(hero.position+Vector3(.30,1.4,-1.7).rotated(Vector3.UP,camera_yaw))
 	attacking=maxf(0,attacking-dt)
 	animate_actor(hero,dir.length()>0,attacking>0)
