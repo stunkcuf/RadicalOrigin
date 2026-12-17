@@ -1,0 +1,20 @@
+extends RefCounted
+const FACTIONS = [
+ ["PAX", "Humanoids • East", "Wardens of Gaia", "Sentinels of Aethel", "#e7b87e"],
+ ["U-X13", "A.I. Cyborgs & Aliens • North", "Cybernetic Core", "Xeno-Garde Prime", "#72cbe3"],
+ ["Mitpal", "Bugganes • Island of Light", "Primal Reavers", "Spirit-Bound Shamans", "#9ed68b"],
+ ["Swathern Lights", "Ethereals • South", "Lumina Ascendants", "Umbra Weavers", "#d8b7fc"],
+ ["Actorian", "Wendigo • West", "Night Stalkers", "Soul Corruptors", "#db879c"]]
+const STATS = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
+const COST = [0,1,2,3,4,5,7,9]
+const PRESETS = {"Warrior":[15,13,15,8,10,10], "Mage":[8,14,13,15,12,10], "Rogue":[10,15,13,14,10,10], "Cleric":[10,10,14,8,15,14]}
+const REGIONS = [
+ {"name":"Shattered Shores", "subtitle":"ACT I — AWAKENING", "color":"#b69770", "fog":"#7d9ca8", "npc":"Lost Wayfarer", "intro":"You awaken on the shores of Eldryth without your memories. A beam of light pierces the clouds. The Wayfarer calls you a reincarnate. Find out why the light calls to you.", "quest":"Recover 3 memory fragments from the ruins and defeat the Shorebound shades.", "enemy":"Shorebound Shade", "count":4, "reward":"Memory of Awakening"},
+ {"name":"PAX • Mystic Forest", "subtitle":"ACT II — JOURNEY TO SANCTUM PRIME", "color":"#465f48", "fog":"#456a6b", "npc":"Warden of Gaia", "intro":"The Wardens remember the Eternal Order. Their archives were sealed when the central light fractured. Recover their testimony.", "quest":"Gather 3 forest sigils and clear the corrupted sentries.", "enemy":"Corrupted Sentry", "count":5, "reward":"PAX Seal"},
+ {"name":"U-X13 • Northern Relays", "subtitle":"ACT II — JOURNEY TO SANCTUM PRIME", "color":"#526773", "fog":"#768f9c", "npc":"Cybernetic Archivist", "intro":"The relay records contradict the Order's official history. Their own experiment unleashed the catastrophe.", "quest":"Recover 3 relay cores and defeat the malfunctioning guardians.", "enemy":"Relay Guardian", "count":5, "reward":"U-X13 Seal"},
+ {"name":"Actorian • Dusk Wastes", "subtitle":"ACT II — JOURNEY TO SANCTUM PRIME", "color":"#514451", "fog":"#675971", "npc":"Night Stalker", "intro":"The dead of Actorian remember lives that the light erased. They will allow your passage if you return their stolen memories.", "quest":"Recover 3 lost memories and defeat the dusk revenants.", "enemy":"Dusk Revenant", "count":6, "reward":"Actorian Seal"},
+ {"name":"Swathern Lights • Astral Vale", "subtitle":"ACT II — JOURNEY TO SANCTUM PRIME", "color":"#605775", "fog":"#8b83aa", "npc":"Lumina Ascendant", "intro":"The Ethereals reveal the truth: the beam binds souls to Eldryth. Should any power decide who is reborn?", "quest":"Recover 3 astral shards and cleanse the fractured spirits.", "enemy":"Fractured Spirit", "count":6, "reward":"Swathern Seal"},
+ {"name":"Mitpal • Island of Light", "subtitle":"ACT III — RISE / FALL OF THE ETERNAL ORDER", "color":"#716447", "fog":"#9b917c", "npc":"Spirit-Bound Shaman", "intro":"The Bugganes guard the ancient bridge to Sanctum Prime. All five peoples must face the Order's legacy together.", "quest":"Recover 3 bridge runes and defeat the Order's gatekeepers.", "enemy":"Order Gatekeeper", "count":7, "reward":"Mitpal Seal"},
+ {"name":"Sanctum Prime", "subtitle":"ACT III — RISE / FALL OF THE ETERNAL ORDER", "color":"#394b61", "fog":"#67768b", "npc":"Echo of the Eternal Order", "intro":"The Eternal Order attempted to control reincarnation. Its catastrophe shattered Eldryth. Now the core defends the last command of its creators. The fate of the light is yours.", "quest":"Recover 3 core keys and defeat the Eternal Warden.", "enemy":"Eternal Warden", "count":1, "reward":"Core Access"}
+]
+const ENDINGS = ["Restore the light — reincarnation continues, but the five factions oversee it together.","Destroy the light — Eldryth is freed from the Order's cycle. Its people face an uncertain future.","Reforge the light — souls may choose whether to return; all five peoples inherit its stewardship."]
