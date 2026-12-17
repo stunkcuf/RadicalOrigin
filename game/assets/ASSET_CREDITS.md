@@ -8,3 +8,5 @@ Radical Origins uses original gameplay, lore, interface, procedural techno-fanta
 
 CC0: https://creativecommons.org/publicdomain/zero/1.0/
 No assets from World of Warcraft, Final Fantasy XIV or RF Online are used.
+
+Gather & Forge: original procedural resource models (ore, herbs, quartz), workbench, anvil, crucible, and tonic hotbar icon were authored for Radical Origins; no new third-party assets.

@@ -37,9 +37,9 @@ func map_pt(pos:Vector3,mid:Vector2,radius:float)->Vector2:
 func diamond(p:Vector2,size:float,c:Color):
 	draw_colored_polygon(PackedVector2Array([p+Vector2(0,-size),p+Vector2(size,0),p+Vector2(0,size),p+Vector2(-size,0)]),c)
 func hot_rect(i:int)->Rect2:
-	return Rect2(Vector2(size.x*.5-182+i*74,size.y-88),Vector2(66,64))
+	return Rect2(Vector2(size.x*.5-219+i*74,size.y-88),Vector2(66,64))
 func hot_slot(p:Vector2)->int:
-	for i in range(5):
+	for i in range(6):
 		if hot_rect(i).has_point(p): return i
 	return -1
 func skill_icon(p:Vector2,i:int,c:Color):
@@ -58,6 +58,10 @@ func skill_icon(p:Vector2,i:int,c:Color):
 			diamond(p,15,c)
 			draw_arc(p,19,0,TAU,32,GOLD,2,true)
 		4:
+			draw_rect(Rect2(p+Vector2(-8,-7),Vector2(16,19)),c)
+			draw_rect(Rect2(p+Vector2(-4,-14),Vector2(8,7)),GOLD)
+			draw_rect(Rect2(p+Vector2(-6,-3),Vector2(12,8)),Color("#4e9d77"))
+		5:
 			for j in range(2):
 				var q:=p+Vector2(-9+j*10,0)
 				draw_polyline(PackedVector2Array([q+Vector2(-4,-9),q+Vector2(4,0),q+Vector2(-4,9)]),c,3,true)
@@ -101,6 +105,8 @@ func _draw():
 		if is_instance_valid(x): diamond(map_pt(x.position,mp,62),4,GOLD)
 	for cache in game.caches:
 		if is_instance_valid(cache): diamond(map_pt(cache.position,mp,62),3,Color("#a6d899"))
+	for resource in game.resource_nodes:
+		if is_instance_valid(resource.n): draw_circle(map_pt(resource.n.position,mp,62),2.3,game.resource_color(resource.kind))
 	for e in game.enemies:
 		if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),3,Color("#ec7787"))
 	diamond(map_pt(game.gate.position,mp,62),5,CYAN)
@@ -133,25 +139,26 @@ func _draw():
 	if st.found==3 and st.kills==region.count:
 		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
-	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.dash_cd]
+	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.tonic_cd,game.dash_cd]
 	var names: Array = ["Strike","Resonance","Recovery","Dodge"]
 	if game.build=="Mage": names=["Arc bolt","Light burst","Recovery","Dodge"]
 	elif game.build=="Rogue": names=["Quick cut","Shadow burst","Recovery","Dodge"]
 	elif game.build=="Cleric": names=["Radiant bolt","Sanctify","Recovery","Dodge"]
 	names.insert(3,game.signature().name if st.level>=2 else "Lv. 2")
-	var keys: Array = ["1","2","3","4","Shift"]
-	var colors: Array = [GOLD,CYAN,Color("#82d7ab"),Color("#caa1ff"),Color("#a8b9eb")]
-	for i in range(5):
+	names.insert(4,"Tonic ×%d"%game.Crafting.tonic_count(st))
+	var keys: Array = ["1","2","3","4","5","Shift"]
+	var colors: Array = [GOLD,CYAN,Color("#82d7ab"),Color("#caa1ff"),Color("#92dab9"),Color("#a8b9eb")]
+	for i in range(6):
 		var r:=hot_rect(i)
 		panel(r,.95)
 		var c:Color=colors[i]
-		if cds[i]>.08 or (i==3 and st.level<2): c=c.darkened(.45)
+		if cds[i]>.08 or (i==3 and st.level<2) or (i==4 and game.Crafting.tonic_count(st)==0): c=c.darkened(.45)
 		skill_icon(r.position+Vector2(33,25),i,c)
 		txt(r.position+Vector2(5,13),keys[i],11,DIM)
 		center(r.position+Vector2(33,55),names[i],10,P)
 		if cds[i]>.08:
 			center(r.position+Vector2(33,34),str(ceil(cds[i])),16,Color.WHITE)
-	bar(Rect2(w*.5-182,h-16,362,5),st.xp,st.level*100,GOLD)
+	bar(Rect2(w*.5-219,h-16,436,5),st.xp,st.level*100,GOLD)
 	# Minimal contextual interaction and transient feedback.
 	var hint:String=game.context_prompt()
 	if not hint.is_empty():

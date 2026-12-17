@@ -1,16 +1,24 @@
-# Radical Origins — Eldryth campaign (0.4.0)
+# Radical Origins — Eldryth campaign (0.5.0)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Soul Talents update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Gather & Forge update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
-- 3: heal; Shift: dodge. E: recover a nearby fragment, speak to a guide, or use the northern gate.
+- 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
 - B: equipment & pack. I/M: journal & campaign route. Tab: select a target. Middle mouse drag: orbit camera, mouse wheel: zoom. Escape: pause and save/return.
 - Create a hero using exactly 27 attribute points; choose from five factions and ten sub-factions. Preset classes and editable attributes affect damage, range, health, movement, recovery and loot.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Gather & Forge update
+- Nine persistent, hand-identifiable resource sites in each of seven regions (63 total): Ironroot Ore, Dawnleaf, and Echo Quartz. Gather with E near a node; deposits yield two material units. Colored dots on the minimap identify live resources. Gathered deposits do not respawn in this campaign yet.
+- Each settlement has a stationary artisan with an original procedural workbench. Craft the region's weapon, armor, focus or a pair of healing tonics with gathered materials and a gold fee. Crafted equipment goes in the existing inventory and may be equipped or sold normally; a full bag and insufficient materials or gold block transactions without spending items.
+- Press 5 or the tonic hotbar button to restore up to 55 health (12-second cooldown). The craft journal and bag show materials, while the hotbar shows tonic count.
+- The cartographer offers a separate optional wilderness survey in every region: discover one of each of the three resource types, then claim a one-time gold/XP reward. You keep all gathered resources.
+- Old saves are read as before, defaulting to an empty crafting ledger. New resource history, materials, crafted gear, tonics and survey rewards persist through death and region travel. Previous regions are not revisitable yet.
+- Headless QA tests all region spawns, gathering, real workshop button callback, four recipes, insufficient/full-pack guards, single-claim survey, healing, cooldown, save/load and the campaign.
 
 ## Soul Talents update
 - Level 2 unlocks the class signature on key 4: Warrior Earthshatter, Mage Astral Surge, Rogue Shadowstep, Cleric Sanctuary. Each has a distinct combat or defensive behavior, energy cost and cooldown.

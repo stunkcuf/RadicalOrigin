@@ -1,6 +1,7 @@
 extends Node3D
 const L = preload("res://lore.gd")
 const Progression = preload("res://progression.gd")
+const Crafting = preload("res://crafting.gd")
 const FieldHUD = preload("res://field_hud.gd")
 const SAVE = "user://radical_origin_campaign.json"
 const GOLD = Color("#f3c68b")
@@ -44,6 +45,8 @@ const SAFE_EDGE=22.0
 const FRIENDLY=Color("#9eeeb1")
 const HOSTILE=Color("#ff776f")
 var caches: Array[Node3D]=[]
+var resource_nodes:Array[Dictionary]=[]
+var tonic_cd:=0.0
 var region_width:=48.0
 var region_length:=54.0
 var scene_cache:Dictionary={}
@@ -172,6 +175,7 @@ func clear_world():
 	motes.clear()
 	citizens.clear()
 	caches.clear()
+	resource_nodes.clear()
 	effects.clear()
 
 func atmosphere(color: Color):
@@ -332,9 +336,9 @@ func local_hub(index:int, hero_model:String):
 	# Residents have roles and fixed stations. Only the guard patrols.
 	var models_available:Array=["Knight","Rogue_Hooded","Barbarian","Mage"]
 	models_available.erase(hero_model)
-	var locations:Array=[Vector3(-8,0,39),Vector3(8,0,40),Vector3(-5,0,26),Vector3(8,0,30)]
-	var roles:Array=["Innkeeper","Quartermaster","Gate Guard","Cartographer"]
-	for i in range(4):
+	var locations:Array=[Vector3(-8,0,39),Vector3(8,0,40),Vector3(-5,0,26),Vector3(8,0,30),Vector3(8,0,44)]
+	var roles:Array=["Innkeeper","Quartermaster","Gate Guard","Cartographer","Artisan"]
+	for i in range(roles.size()):
 		var p:Vector3=locations[i]
 		var npc:=licensed_actor(p,models_available[i%models_available.size()],0.98)
 		npc.rotation.y=PI if i==2 else (-PI/2 if p.x<0 else PI/2)
@@ -344,6 +348,17 @@ func local_hub(index:int, hero_model:String):
 		label_node.visibility_range_end_margin=2
 		var patrol:=i==2
 		citizens.append({"n":npc,"home":p,"phase":0.0,"title":title,"patrol":patrol,"role":i})
+	# Original workbench, anvil and heated crucible give the artisan a recognizable station.
+	var bench:=node(world,Vector3(10,0,44))
+	for x in [-.75,.75]:
+		for z in [-.38,.38]:
+			box(bench,Vector3(x,.45,z),Vector3(.18,.9,.18),Color("#644936"))
+	box(bench,Vector3(0,.95,0),Vector3(1.9,.25,1.05),Color("#986b44"))
+	box(bench,Vector3(-.52,1.18,0),Vector3(.65,.25,.45),Color("#465762"))
+	box(bench,Vector3(-.78,1.24,0),Vector3(.45,.12,.3),Color("#788c95"))
+	cylinder(bench,Vector3(.55,1.17,0),.22,.31,.28,Color("#343943"))
+	ball(bench,Vector3(.55,1.35,0),.17,Color("#ff9b4b"),true)
+	obstacles.append(Vector3(10,1.1,44))
 	settlement_border(index)
 	for i in range(2):
 		var p:=Vector3(-31.0 if i==0 else 31.0,0,0 if i==0 else -31.0)
@@ -633,8 +648,10 @@ func make_region(index: int):
 		plate.visibility_range_end=23.0
 		e.set_meta("enemy_name",enemy_name)
 		enemies.append({"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,"wind":0.0,"ranged":ranged,"strike_pos":p,"size":e.scale.x})
+	spawn_resources(index)
 	hp=max_hp()
 	energy=100
+	tonic_cd=0
 	cooldown=0
 	power_cd=0
 	heal_cd=0
@@ -649,6 +666,177 @@ func make_region(index: int):
 	status="play"
 	show_hud()
 	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
+	save_game()
+
+func valid_resource_site(p:Vector3,prior:Array[Vector3],index:int)->bool:
+	if abs(p.x)<5 or abs(p.x)>40 or p.z< -44 or p.z>18: return false
+	for ob in obstacles:
+		if Vector2(p.x-ob.x,p.z-ob.z).length()<ob.y+1.75: return false
+	for q in prior:
+		if p.distance_to(q)<6: return false
+	var objectives:Array=[Vector3(-31,0,0),Vector3(31,0,-31),Vector3(-18,0,18),Vector3(19,0,-9),Vector3(-23,0,-32)]
+	if index%2==1:
+		objectives=[Vector3(-31,0,0),Vector3(31,0,-31),Vector3(18,0,18),Vector3(-19,0,-9),Vector3(23,0,-32)]
+	for q in objectives:
+		if p.distance_to(q)<4.5: return false
+	for j in range(L.REGIONS[index].count):
+		var a:=float(j)*TAU/float(L.REGIONS[index].count)
+		var q:=Vector3(sin(a)*19,0,-12+cos(a)*22) if index!=6 else Vector3(0,0,-33)
+		if p.distance_to(q)<4.5: return false
+	return true
+
+func resource_sites(index:int)->Array[Vector3]:
+	# Every site keeps its identity after a reload; its location depends only on terrain and region.
+	var result:Array[Vector3]=[]
+	var seed_rng:=RandomNumberGenerator.new()
+	seed_rng.seed=8199+index*7919
+	for id in range(Crafting.NODE_COUNT):
+		var side:=1.0 if id%2==0 else -1.0
+		var z:=14.0-float(id/3)*16.0
+		var found:=false
+		for attempt in range(400):
+			var p:=Vector3(side*seed_rng.randf_range(6,30),0,clampf(z+seed_rng.randf_range(-8,8),-43,18))
+			if attempt>70: p=Vector3(seed_rng.randf_range(-40,40),0,seed_rng.randf_range(-44,18))
+			if valid_resource_site(p,result,index):
+				result.append(p)
+				found=true
+				break
+		if not found:
+			push_error("Resource site generation failed for region %d, site %d"%[index,id])
+			break
+	return result
+
+func resource_color(kind:String)->Color:
+	return Color("#e8a56a") if kind=="ore" else Color("#8de3a3") if kind=="herb" else Color("#b6a1ff")
+
+func spawn_resources(index:int):
+	var positions:=resource_sites(index)
+	var taken:=Crafting.gathered(state,index)
+	for id in range(positions.size()):
+		if id in taken: continue
+		var kind:=Crafting.kind(id)
+		var col:=resource_color(kind)
+		var n:=node(world,positions[id])
+		# Small original resource silhouettes, distinguishable without text.
+		if kind=="ore":
+			var rock:=ball(n,Vector3(0,.35,0),.55,Color("#4f5960"))
+			rock.scale=Vector3(1.4,.67,1.0)
+			for j in range(4):
+				var vein:=box(n,Vector3(cos(j*1.7)*.37,.54,sin(j*1.7)*.29),Vector3(.23,.13,.24),col)
+				vein.rotation=Vector3(.4,j*.9,.3)
+		elif kind=="herb":
+			for j in range(5):
+				var d:=Vector3(cos(j*TAU/5),0,sin(j*TAU/5))
+				cylinder(n,Vector3(d.x*.23,.28,d.z*.23),.035,.055,.56,Color("#456d36"))
+				var leaf:=ball(n,Vector3(d.x*.35,.43,d.z*.35),.24,col)
+				leaf.scale=Vector3(1.25,.40,.75)
+				leaf.rotation.y=j*TAU/5
+				ball(n,Vector3(d.x*.23,.63,d.z*.23),.115,Color("#f5d59a"))
+		else:
+			var base:=ball(n,Vector3(0,.16,0),.48,Color("#34334d"))
+			base.scale.y=.4
+			for j in range(3):
+				var d:=Vector3(cos(j*TAU/3)*.28,.45,sin(j*TAU/3)*.28)
+				var gem:=box(n,d,Vector3(.26,.65+float(j)*.12,.26),col,true)
+				gem.rotation=Vector3(.16*j,j*.7,.22*(j-1))
+		ring(n,Vector3(0,.06,0),.75,col)
+		var plate:=floating(n,Vector3(0,1.18,0),Crafting.MATERIAL_NAMES[kind],col)
+		plate.visibility_range_end=12
+		plate.visibility_range_end_margin=2
+		resource_nodes.append({"n":n,"id":id,"kind":kind})
+
+func gather_resource(i:int)->bool:
+	if not active or i<0 or i>=resource_nodes.size(): return false
+	var r:=resource_nodes[i]
+	if hero.position.distance_to(r.n.position)>2.6: return false
+	if not Crafting.gather(state,int(state.region),int(r.id)): return false
+	r.n.queue_free()
+	resource_nodes.remove_at(i)
+	say("Gathered 2 × "+Crafting.MATERIAL_NAMES[r.kind],2.7)
+	award_xp(7)
+	tone(485,.2)
+	save_game()
+	return true
+
+func material_summary()->String:
+	return "  •  ".join(["Ore %d"%Crafting.count(state,"ore"),"Dawnleaf %d"%Crafting.count(state,"herb"),"Quartz %d"%Crafting.count(state,"crystal"),"Tonics %d"%Crafting.tonic_count(state)])
+
+func craft_at_workshop(id:String)->bool:
+	# Only a nearby artisan can perform a recipe, including direct UI callbacks.
+	var near:=false
+	for c in citizens:
+		if c.role==4 and hero.position.distance_to(c.n.position)<3.0: near=true
+	if not near: return false
+	if not Crafting.craft(state,id,int(state.region)): return false
+	say("Crafted "+Crafting.recipe(id,int(state.region)).name,3)
+	award_xp(15 if id!="tonic" else 8)
+	save_game()
+	tone(620,.23)
+	return true
+
+func workshop_menu():
+	var v:=menu("Artisan • crafting","Gather materials in the wilderness and craft gear suited to this region.",840)
+	label(v,material_summary()+"  •  %d gold"%state.gold,18,GOLD)
+	for bp in Crafting.BLUEPRINTS:
+		var recipe:=Crafting.recipe(bp.id,int(state.region))
+		var parts:PackedStringArray=[]
+		for k in recipe.cost: parts.append("%d %s"%[recipe.cost[k],Crafting.MATERIAL_NAMES[k]])
+		var row:=HBoxContainer.new()
+		v.add_child(row)
+		var details:=VBoxContainer.new()
+		details.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		row.add_child(details)
+		label(details,recipe.name+("    +%d %s"%[recipe.power,recipe.slot] if recipe.slot!="" else "    Restores 55 health"),19,Color("#d3b8f6"))
+		label(details,", ".join(parts)+"  •  %d gold"%recipe.fee,14,Color("#a5b9c5"))
+		var reason:=Crafting.blocked_reason(state,recipe)
+		var b:=button(row,"Craft" if reason.is_empty() else reason,func():
+			if craft_at_workshop(bp.id): workshop_menu())
+		b.custom_minimum_size.x=155
+		b.disabled=not reason.is_empty()
+	button(v,"Equipment & pack",gear_menu)
+	button(v,"Return",close_menu)
+
+func claim_survey()->bool:
+	var near:=false
+	for c in citizens:
+		if c.role==3 and hero.position.distance_to(c.n.position)<3.0: near=true
+	if not near or not Crafting.claim_survey(state,int(state.region)): return false
+	say("Survey complete • gold and XP",3)
+	award_xp(45+int(state.region)*10)
+	save_game()
+	return true
+
+func cartographer_menu():
+	var done:=Crafting.survey_done(state,int(state.region))
+	var ready:=Crafting.survey_ready(state,int(state.region))
+	var v:=menu("Cartographer • Wilderness survey","Optional fieldwork: discover an ore deposit, a Dawnleaf plant, and an Echo Quartz cluster in this region.",760)
+	var seen:=Crafting.gathered(state,int(state.region))
+	for kind in Crafting.MATERIALS:
+		var discovered:=false
+		for id in seen:
+			if Crafting.kind(int(id))==kind: discovered=true
+		label(v,("✓  " if discovered else "◇  ")+Crafting.MATERIAL_NAMES[kind],18,FRIENDLY if discovered else Color.WHITE)
+	label(v,"Reward: %d gold and %d XP. You keep the materials."%[18+int(state.region)*5,45+int(state.region)*10],17,GOLD)
+	var b:=button(v,"Survey completed" if done else "Claim survey reward" if ready else "Discover all three resources",func():
+		if claim_survey(): cartographer_menu())
+	b.disabled=done or not ready
+	button(v,"Campaign journal",journal)
+	button(v,"Return",close_menu)
+
+func use_tonic():
+	if not active or tonic_cd>0: return
+	if Crafting.tonic_count(state)<=0:
+		say("No tonics • craft more at the artisan",2)
+		return
+	if hp>=max_hp():
+		say("Already at full health",1.6)
+		return
+	state.tonics=Crafting.tonic_count(state)-1
+	hp=minf(max_hp(),hp+55)
+	tonic_cd=12
+	flash(hero.position,1.0,Color("#a2f1b4"),.6)
+	tone(680,.2)
+	say("Dawnleaf tonic • health restored",2)
 	save_game()
 
 func gear_bonus(slot:String)->float:
@@ -713,6 +901,7 @@ func gear_menu():
 		var item:Dictionary=e.get(slot,{})
 		label(v,slot+"  •  "+str(item.get("name","Unassigned"))+"  •  +"+str(item.get("power",0)),17,GOLD)
 	var bag:Array=state.get("inventory",[])
+	label(v,material_summary(),15,Color("#a5d2b5"))
 	if bag.is_empty(): label(v,"Collect equipment from defeated guardians and exploration caches.",18)
 	var scroll:=ScrollContainer.new()
 	scroll.custom_minimum_size=Vector2(0,230)
@@ -724,7 +913,7 @@ func gear_menu():
 		var item:Dictionary=bag[i]
 		var row:=HBoxContainer.new()
 		list.add_child(row)
-		var l:=label(row,"%s  |  %s  |  +%d"%[item.name,item.quality,item.power],16,Color("#b6d9ff") if item.quality=="Rare" else Color("#acd4ad") if item.quality=="Uncommon" else Color.WHITE)
+		var l:=label(row,"%s  |  %s  |  +%d"%[item.name,item.quality,item.power],16,Color("#d3b8f6") if item.quality=="Crafted" else Color("#b6d9ff") if item.quality=="Rare" else Color("#acd4ad") if item.quality=="Uncommon" else Color.WHITE)
 		l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		button(row,"Equip",func():
 			var current:Dictionary=state.get("equipped",{})
@@ -788,6 +977,7 @@ func _process(dt):
 	power_cd=maxf(0,power_cd-dt)
 	heal_cd=maxf(0,heal_cd-dt)
 	dash_cd=maxf(0,dash_cd-dt)
+	tonic_cd=maxf(0,tonic_cd-dt)
 	signature_cd=maxf(0,signature_cd-dt)
 	ward_time=maxf(0,ward_time-dt)
 	invuln=maxf(0,invuln-dt)
@@ -1052,6 +1242,8 @@ func interact():
 			tone(740,.23)
 			save_game()
 			return
+	for i in range(resource_nodes.size()-1,-1,-1):
+		if gather_resource(i): return
 	for citizen in citizens:
 		if hero.position.distance_to(citizen.n.position)<2.5:
 			match int(citizen.role):
@@ -1063,8 +1255,10 @@ func interact():
 					gear_menu()
 				2:
 					say("Beyond this gate, the corrupted roam. Retreat here for safety.",4)
-				_:
-					journal()
+				3:
+					cartographer_menu()
+				4:
+					workshop_menu()
 			return
 	for i in range(shards.size()-1,-1,-1):
 		var s:=shards[i]
@@ -1145,6 +1339,7 @@ func _unhandled_input(event):
 			KEY_2: attack(true)
 			KEY_3: use_recovery()
 			KEY_4: use_signature()
+			KEY_5: use_tonic()
 			KEY_K: talents_menu()
 			KEY_SHIFT: dodge()
 			KEY_TAB: select_next()
@@ -1164,7 +1359,8 @@ func _unhandled_input(event):
 				1: attack(true)
 				2: use_recovery()
 				3: use_signature()
-				4: dodge()
+				4: use_tonic()
+				5: dodge()
 				_: attack(false)
 		elif event.button_index==MOUSE_BUTTON_RIGHT: attack(true)
 
@@ -1199,6 +1395,15 @@ func read_save()->Dictionary:
 	if not L.PRESETS.has(data.build) and data.build!="Custom": return {}
 	for k in ["faction","sub","region","found","kills","level","xp","gold","ending"]:
 		data[k]=int(data[k])
+	# JSON numbers decode as floats. Normalize ID arrays so integer in-tests
+	# reliably suppress already collected fragments, caches and paid rewards.
+	for k in ["collected","caches","guides_seen","cleared_regions","survey_claimed"]:
+		if not data.get(k,[]) is Array: continue
+		if not data.has(k): continue
+		var ids:Array=[]
+		for id in data[k]:
+			if (id is int or id is float) and int(id)==id: ids.append(int(id))
+		data[k]=ids
 	return data
 
 func start_new():
@@ -1404,6 +1609,8 @@ func context_prompt()->String:
 	if hero.position.distance_to(guide.position)<4.5: return "E   Speak to "+L.REGIONS[state.region].npc
 	for cache in caches:
 		if hero.position.distance_to(cache.position)<3: return "E   Open relic cache"
+	for r in resource_nodes:
+		if hero.position.distance_to(r.n.position)<2.6: return "E   Gather "+Crafting.MATERIAL_NAMES[r.kind]
 	for citizen in citizens:
 		if hero.position.distance_to(citizen.n.position)<2.5: return "E   "+citizen.title
 	for s in shards:
@@ -1433,7 +1640,7 @@ func pause_menu():
 func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse")
-	label(v,"WASD / arrows — Move\nMiddle mouse drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance\n3 — Recover health   4 — Signature (Lv.2)   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I / M — Journal & route   Esc — Pause",19)
+	label(v,"WASD / arrows — Move\nMiddle mouse drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I / M — Journal & route   Esc — Pause",19)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -1536,6 +1743,7 @@ func self_test():
 		make_region(i)
 		assert(enemies.size()==L.REGIONS[i].count)
 		assert(shards.size()==3)
+		assert(resource_nodes.size()==Crafting.NODE_COUNT)
 		assert(guide.position.distance_to(hero.position)<4.5)
 		assert(context_prompt().begins_with("E   Speak"))
 		assert(citizens.filter(func(c): return c.patrol).size()==1)
@@ -1558,16 +1766,81 @@ func self_test():
 			assert(talent_rank("might")==1)
 			assert(Progression.points(state)==int(state.level)-2)
 		assert(read_save().kills==state.kills)
+		if i==0:
+			# The initial state is a pre-0.5 save with no materials or survey fields.
+			assert(Crafting.count(state,"ore")==0 and Crafting.tonic_count(state)==0)
+			assert(not state.has("materials"))
+			var before:Dictionary=state.duplicate(true)
+			assert(not Crafting.craft(state,"weapon",0) and state==before)
+			var places:Dictionary={}
+			for r in resource_nodes: places[r.id]=r.n.position
+			hero.position=guide.position
+			assert(not gather_resource(0) and not craft_at_workshop("weapon") and not claim_survey())
+			while not resource_nodes.is_empty():
+				hero.position=resource_nodes[0].n.position
+				assert(context_prompt().begins_with("E   Gather"))
+				interact()
+			for kind in Crafting.MATERIALS: assert(Crafting.count(state,kind)==6)
+			before=state.duplicate(true)
+			assert(not Crafting.gather(state,0,0) and not Crafting.gather(state,1,0) and state==before)
+			assert(Crafting.survey_ready(state,0))
+			hero.position=citizens[3].n.position
+			interact()
+			assert(not active and claim_survey())
+			before=state.duplicate(true)
+			assert(not claim_survey() and state==before)
+			close_menu()
+			hero.position=citizens[4].n.position
+			# Full bag and wrong-region recipes may never spend resources.
+			var full:=state.duplicate(true)
+			full.inventory=[]
+			for j in range(Crafting.BAG_LIMIT): full.inventory.append({"name":"QA"})
+			var snapshot:=full.duplicate(true)
+			assert(not Crafting.craft(full,"weapon",0) and full==snapshot)
+			assert(not Crafting.craft(full,"armor",1) and full==snapshot)
+			interact()
+			assert(not active)
+			var before_bag:int=state.inventory.size()
+			var gold_before:int=state.gold
+			var craft_buttons:=overlay.find_children("*","Button",true,false)
+			for b in craft_buttons:
+				if b.text=="Craft":
+					b.pressed.emit()
+					break
+			assert(state.inventory.size()==before_bag+1 and state.inventory[-1].name=="Shoreforged Edge")
+			assert(state.gold==gold_before-6 and Crafting.count(state,"ore")==3)
+			for id in ["armor","focus","tonic"]: assert(craft_at_workshop(id))
+			for kind in Crafting.MATERIALS: assert(Crafting.count(state,kind)==0)
+			assert(Crafting.tonic_count(state)==2 and state.inventory.size()==before_bag+3)
+			close_menu()
+			hp=20
+			use_tonic()
+			assert(hp==75 and Crafting.tonic_count(state)==1 and tonic_cd>0)
+			use_tonic()
+			assert(Crafting.tonic_count(state)==1)
+			tonic_cd=0
+			hp=max_hp()
+			use_tonic()
+			assert(Crafting.tonic_count(state)==1)
+			state=read_save()
+			assert(Crafting.survey_done(state,0) and Crafting.gathered(state,0).size()==Crafting.NODE_COUNT)
+			assert(Crafting.tonic_count(state)==1)
+			assert(not Crafting.gather(state,0,1) and not Crafting.claim_survey(state,0))
+			make_region(0)
+			assert(resource_nodes.is_empty() and shards.is_empty() and enemies.is_empty() and guide_seen())
+			var restored:=resource_sites(0)
+			for id in places: assert(restored[int(id)]==places[id])
 		hero.position=gate.position
 		interact()
 	show_ending(2)
 	assert(read_save().ending==2 and read_save().relics.size()==6)
 	assert(read_save().cleared_regions.size()==7 and read_save().talents.might==1)
+	assert(Crafting.tonic_count(read_save())==1 and Crafting.survey_done(read_save(),0))
 	if original.is_empty():
 		DirAccess.remove_absolute(SAVE)
 	else:
 		var f:=FileAccess.open(SAVE,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: presets, all four signatures, talent budget, cooldowns, 7 regions, combat, collection, travel, save/load, ending")
+	print("PASS: presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	get_tree().quit()
