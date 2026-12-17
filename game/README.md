@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.3.0)
+# Radical Origins — Eldryth campaign (0.4.0)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Living Settlements update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Soul Talents update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
 - 3: heal; Shift: dodge. E: recover a nearby fragment, speak to a guide, or use the northern gate.
@@ -11,6 +11,13 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Soul Talents update
+- Level 2 unlocks the class signature on key 4: Warrior Earthshatter, Mage Astral Surge, Rogue Shadowstep, Cleric Sanctuary. Each has a distinct combat or defensive behavior, energy cost and cooldown.
+- K opens Soul Talents. One point per level after the first; spend on five talents, up to three ranks each. Changes affect real damage, mitigation, energy generation, movement, dodge cooldown and recovery.
+- XP now carries across levels and awards for guardians, fragments, exploration caches, and first-time regional completion. First-time completion also awards gold.
+- Existing saves remain readable; talent points derive from level and unsaved legacy talent keys default to zero. Newly introduced completion rewards apply upon first recorded completion; already travelled regions cannot be replayed in this build.
+- Abilities and progression are tested headlessly, including all four signature abilities and the full campaign. Multiplayer remains unimplemented.
 
 ## Living Settlements update
 - Spawn beside a marked story guide. The quest tracker prompts you to speak with them before showing combat objectives.

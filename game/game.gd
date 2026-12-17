@@ -1,5 +1,6 @@
 extends Node3D
 const L = preload("res://lore.gd")
+const Progression = preload("res://progression.gd")
 const FieldHUD = preload("res://field_hud.gd")
 const SAVE = "user://radical_origin_campaign.json"
 const GOLD = Color("#f3c68b")
@@ -58,6 +59,8 @@ var cooldown := 0.0
 var power_cd := 0.0
 var heal_cd := 0.0
 var dash_cd := 0.0
+var signature_cd := 0.0
+var ward_time := 0.0
 var invuln := 0.0
 var clock := 0.0
 var message := ""
@@ -636,6 +639,8 @@ func make_region(index: int):
 	power_cd=0
 	heal_cd=0
 	dash_cd=0
+	signature_cd=0
+	ward_time=0
 	invuln=0
 	camera_yaw=0
 	cam.position=hero.position+Vector3(1.35,camera_pitch,camera_dist)
@@ -651,7 +656,40 @@ func gear_bonus(slot:String)->float:
 	return float(equipped.get(slot,{}).get("power",0))
 
 func max_hp()->float:
-	return 95.0+float(stats[2]-8)*9+float(state.get("level",1)-1)*9+gear_bonus("Armor")*3
+	return 95.0+float(stats[2]-8)*9+float(state.get("level",1)-1)*9+gear_bonus("Armor")*3+10*talent_rank("ward")
+
+func talent_rank(id:String)->int:
+	return Progression.rank(state,id)
+
+func signature()->Dictionary:
+	return Progression.SIGNATURES[Progression.signature_class(build,stats)]
+
+func award_xp(amount:int):
+	var levels:=Progression.add_xp(state,amount)
+	if levels>0:
+		hp=max_hp()
+		energy=100
+		say("Level %d! Talent point available (K)"%state.level,4)
+		tone(780,.32)
+
+func talents_menu():
+	var v:=menu("Soul talents","Earn one point with every level. Choose how your reincarnate grows.",800)
+	label(v,"Available points: %d   •   Level %d"%[Progression.points(state),state.level],18,GOLD)
+	var sig:=signature()
+	label(v,"%s • %s"%[sig.name,"Unlocked (4)" if state.level>=2 else "Unlocks at level 2"],19,GOLD)
+	label(v,sig.description,16)
+	for t in Progression.TALENTS:
+		var row:=HBoxContainer.new()
+		v.add_child(row)
+		var title:=label(row,"%s   %d / %d  —  %s"%[t.name,talent_rank(t.id),t.cap,t.description],15)
+		title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var learn:=button(row,"+ Train",func():
+			if Progression.train(state,t.id):
+				hp=minf(hp,max_hp())
+				save_game()
+				talents_menu())
+		learn.disabled=Progression.points(state)==0 or talent_rank(t.id)>=int(t.cap)
+	button(v,"Return to game",close_menu)
 
 func gain_gear():
 	var bag:Array=state.get("inventory",[])
@@ -750,14 +788,16 @@ func _process(dt):
 	power_cd=maxf(0,power_cd-dt)
 	heal_cd=maxf(0,heal_cd-dt)
 	dash_cd=maxf(0,dash_cd-dt)
+	signature_cd=maxf(0,signature_cd-dt)
+	ward_time=maxf(0,ward_time-dt)
 	invuln=maxf(0,invuln-dt)
 	message_time=maxf(0,message_time-dt)
-	energy=minf(100,energy+dt*9)
+	energy=minf(100,energy+dt*(9+3*talent_rank("flow")))
 	var dir:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	if dir.length()>0:
 		dir=dir.normalized().rotated(Vector3.UP,camera_yaw)
 		hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-dir.x,-dir.z),minf(1,dt*14))
-		var p:Vector3=hero.position+dir*dt*(5.1+float(stats[1]-8)*.18)
+		var p:Vector3=hero.position+dir*dt*(5.1+float(stats[1]-8)*.18)*(1+.06*talent_rank("stride"))
 		hero.position=safe_position(p,hero.position)
 		nav=hero.position
 	var offset:=Vector3(1.35,camera_pitch,camera_dist).rotated(Vector3.UP,camera_yaw)
@@ -802,8 +842,8 @@ func _process(dt):
 				var hit_position:Vector3=e.strike_pos if ranged else a.position
 				var radius:=2.2 if ranged else 4.0 if boss else 2.65
 				if hero.position.distance_to(hit_position)<radius and invuln<=0:
-					hp-=maxf(3,9+int(state.region)*1.5-float(stats[2]-8)*.4-gear_bonus("Armor")*.18)
-					if boss: hp-=12
+					var incoming:=maxf(3,9+int(state.region)*1.5-float(stats[2]-8)*.4-gear_bonus("Armor")*.18)+(12 if boss else 0)
+					hp-=incoming*(1.0-.05*talent_rank("ward"))*(.35 if ward_time>0 else 1.0)
 					tone(92)
 					say("Dodge the marked attack!",1.5)
 				a.scale=Vector3.ONE*float(e.size)
@@ -858,10 +898,7 @@ func attack(power:bool):
 		return
 	var reach:=3.2
 	var damage:=16.0+float(stats[0]-8)*2.0+float(state.level-1)*3
-	var combat_style:=build
-	if build=="Custom":
-		var highest:float=maxf(maxf(stats[0],stats[1]),maxf(stats[3],stats[4]))
-		combat_style="Mage" if highest==stats[3] else "Cleric" if highest==stats[4] else "Rogue" if highest==stats[1] else "Warrior"
+	var combat_style:=Progression.signature_class(build,stats)
 	if combat_style=="Mage":
 		reach=8.2
 		damage=15+float(stats[3]-8)*2.2+float(state.level-1)*3
@@ -873,9 +910,8 @@ func attack(power:bool):
 		damage=15+float(stats[4]-8)*2.1+float(state.level-1)*3
 	damage+=float(state.get("weapon",0))*5.0+gear_bonus("Weapon")*1.4
 	if power: damage+=gear_bonus("Focus")*1.6
+	damage*=1.0+.12*talent_rank("might")
 	if power:
-		energy-=25
-		power_cd=3.4
 		damage*=1.65
 		reach=maxf(reach,5.4)+1.3
 	cooldown=.46 if combat_style=="Rogue" else .62
@@ -890,9 +926,14 @@ func attack(power:bool):
 	if is_instance_valid(locked_target):
 		for i in range(enemies.size()):
 			if enemies[i].n==locked_target and hero.position.distance_to(locked_target.position)<reach: best=i
+	if best<0:
+		say("Target out of range",1.3)
+		return
+	if power:
+		energy-=25
+		power_cd=3.4
 	flash(hero.position,reach,Color("#83e5ec") if power else GOLD)
 	tone(350 if power else 200)
-	if best<0: return
 	var target:Node3D=enemies[best].n
 	locked_target=target
 	var d:=target.position-hero.position
@@ -905,27 +946,79 @@ func attack(power:bool):
 	for i in range(enemies.size()-1,-1,-1):
 		var e:=enemies[i]
 		if i==best or (power and hero.position.distance_to(e.n.position)<reach):
-			e.hp-=damage
-			if power and e.wind>0:
-				e.wind=0.0
-				e.cd=1.8
-				say("Attack interrupted",1.5)
-			var label:=floating(world,e.n.position+Vector3(0,2.7,0),str(int(damage)),GOLD)
-			effects.append({"n":label,"t":.55})
-			if e.hp<=0:
-				if locked_target==e.n: locked_target=null
-				e.n.queue_free()
-				enemies.remove_at(i)
-				state.kills=int(state.kills)+1
-				state.xp=int(state.xp)+20+int(state.region)*5
-				state.gold=int(state.gold)+9+int((stats[5]-8)/2.0)
-				gain_gear()
-				if state.xp>=int(state.level)*100:
-					state.xp-=int(state.level)*100
-					state.level+=1
-					hp=max_hp()
-					say("Level %d! Health restored."%state.level,3)
-				save_game()
+			hit_enemy(i,damage,power)
+
+func hit_enemy(i:int,damage:float,interrupt:bool):
+	var e:=enemies[i]
+	e.hp-=damage
+	if interrupt and e.wind>0:
+		e.wind=0.0
+		e.cd=1.8
+		say("Attack interrupted",1.5)
+	var damage_label:=floating(world,e.n.position+Vector3(0,2.7,0),str(int(damage)),GOLD)
+	effects.append({"n":damage_label,"t":.55})
+	if e.hp<=0:
+		if locked_target==e.n: locked_target=null
+		e.n.queue_free()
+		enemies.remove_at(i)
+		state.kills=int(state.kills)+1
+		state.gold=int(state.gold)+9+int((stats[5]-8)/2.0)
+		gain_gear()
+		award_xp(20+int(state.region)*5)
+		save_game()
+
+func use_signature():
+	if not active or state.level<2:
+		say("Signature ability unlocks at level 2",2)
+		return
+	var sig:=signature()
+	if signature_cd>0 or energy<float(sig.cost):
+		say("Signature ability is recharging",1.5)
+		return
+	var combat_style:=Progression.signature_class(build,stats)
+	if combat_style=="Cleric":
+		hp=minf(max_hp(),hp+45+float(stats[4])*3)
+		ward_time=5
+		flash(hero.position,2.0,Color("#a4f1bd"),1.3)
+	else:
+		if hero.position.z>SAFE_EDGE: return
+		var target:=selected_target()
+		if target.is_empty() or hero.position.distance_to(target.n.position)>12:
+			var nearest:=12.0
+			for e in enemies:
+				var d:float=hero.position.distance_to(e.n.position)
+				if d<nearest: nearest=d;target=e
+		if target.is_empty() or hero.position.distance_to(target.n.position)>12:
+			say("No enemy in signature range",2)
+			return
+		var p:Vector3=target.n.position
+		var primary:Node3D=target.n
+		var center:Vector3=hero.position if combat_style=="Warrior" else p
+		var radius:=5.0 if combat_style=="Warrior" else 3.6 if combat_style=="Mage" else .1
+		if combat_style=="Warrior" and hero.position.distance_to(p)>radius:
+			say("Earthshatter requires a nearby enemy",2)
+			return
+		if combat_style=="Rogue":
+			var direction:Vector3=(p-hero.position).normalized()
+			for j in range(24):
+				if hero.position.distance_to(p)<1.7: break
+				var next:=hero.position+direction*.45
+				if next.z>SAFE_EDGE: break
+				hero.position=safe_position(next,hero.position)
+			if hero.position.distance_to(p)>2.4:
+				say("Shadowstep path blocked",2)
+				return
+		flash(center,radius if combat_style!="Rogue" else 1.5,Color("#d4a8ff"),.75)
+		var dmg:=45.0+int(state.level)*5+gear_bonus("Focus")*2+gear_bonus("Weapon")*2
+		dmg*=1.0+.12*talent_rank("might")
+		for i in range(enemies.size()-1,-1,-1):
+			if enemies[i].n==primary or enemies[i].n.position.distance_to(center)<=radius:
+				hit_enemy(i,dmg*(1.25 if combat_style=="Rogue" else 1.0),true)
+	energy-=float(sig.cost)
+	signature_cd=float(sig.cooldown)
+	tone(540,.3)
+	say(sig.name,2)
+
 
 func guide_seen()->bool:
 	return int(state.region) in state.get("guides_seen",[]) or state.found>0 or state.kills>0
@@ -951,8 +1044,8 @@ func interact():
 			collected.append(cache.get_meta("cache_id"))
 			state.caches=collected
 			state.gold+=25+int(state.region)*8
-			state.xp+=30
 			gain_gear()
+			award_xp(30)
 			cache.hide()
 			caches.remove_at(i)
 			say("Exploration cache • gold and XP",3)
@@ -982,12 +1075,20 @@ func interact():
 			shards.remove_at(i)
 			tone(740,.23)
 			say("Memory recovered • %d / 3"%state.found)
+			award_xp(12+int(state.region)*3)
 			save_game()
 			return
 	if hero.position.distance_to(gate.position)<4.5:
 		if state.found<3 or not enemies.is_empty():
 			say("The path is sealed. Recover all fragments and defeat the guardians.")
 			return
+		var cleared:Array=state.get("cleared_regions",[])
+		if not int(state.region) in cleared:
+			cleared.append(int(state.region))
+			state.cleared_regions=cleared
+			state.gold+=35+int(state.region)*15
+			award_xp(65+int(state.region)*20)
+			save_game()
 		if state.region==6:
 			ending_menu()
 		else:
@@ -1004,7 +1105,7 @@ func interact():
 func use_recovery():
 	if heal_cd<=0 and energy>=20:
 		energy-=20
-		hp=minf(max_hp(),hp+26+float(stats[4]-8)*4)
+		hp=minf(max_hp(),hp+(26+float(stats[4]-8)*4)*(1+.15*talent_rank("mend")))
 		heal_cd=7
 		flash(hero.position,1.4,Color("#95f3a8"),.5)
 		tone(620,.25)
@@ -1015,7 +1116,7 @@ func dodge():
 		var direction:Vector3=-hero.basis.z
 		for i in range(10):
 			hero.position=safe_position(hero.position+direction*.38,hero.position)
-		dash_cd=1.4
+		dash_cd=1.4*(1-.10*talent_rank("stride"))
 		invuln=.85
 		flash(hero.position,1.1,Color("#b3f4ff"))
 
@@ -1043,6 +1144,8 @@ func _unhandled_input(event):
 			KEY_1: attack(false)
 			KEY_2: attack(true)
 			KEY_3: use_recovery()
+			KEY_4: use_signature()
+			KEY_K: talents_menu()
 			KEY_SHIFT: dodge()
 			KEY_TAB: select_next()
 			KEY_B: gear_menu()
@@ -1060,7 +1163,8 @@ func _unhandled_input(event):
 				0: attack(false)
 				1: attack(true)
 				2: use_recovery()
-				3: dodge()
+				3: use_signature()
+				4: dodge()
 				_: attack(false)
 		elif event.button_index==MOUSE_BUTTON_RIGHT: attack(true)
 
@@ -1320,6 +1424,7 @@ func pause_menu():
 	var v:=menu("Campaign paused","Your progress saves after fragments, victories and travel.")
 	button(v,"Resume",close_menu)
 	button(v,"Equipment & pack",gear_menu)
+	button(v,"Soul talents",talents_menu)
 	button(v,"Journal & world route",journal)
 	button(v,"Controls & settings",settings)
 	button(v,"Save and return to title",func(): save_game();preview();main_menu())
@@ -1328,7 +1433,7 @@ func pause_menu():
 func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse")
-	label(v,"WASD / arrows — Move\nMiddle mouse drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance\n3 — Recover health   Shift — Dodge\nE — Interact   B — Equipment   I / M — Journal & route   Esc — Pause",19)
+	label(v,"WASD / arrows — Move\nMiddle mouse drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance\n3 — Recover health   4 — Signature (Lv.2)   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I / M — Journal & route   Esc — Pause",19)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -1401,6 +1506,28 @@ func self_test():
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)
+	# Test every signature in a real region with real combatants, without altering the normal save.
+	for style in Progression.SIGNATURES:
+		build=style
+		stats=L.PRESETS[style].duplicate()
+		state={"name":"Signature QA","faction":0,"sub":0,"build":style,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":2,"xp":0,"gold":0,"relics":[],"ending":-1}
+		remove_overlay()
+		make_region(0)
+		var prior:int=enemies.size()
+		hero.position=enemies[0].n.position+Vector3(0,0,1.5)
+		locked_target=enemies[0].n
+		hp=20
+		var sig:=signature()
+		use_signature()
+		assert(signature_cd==sig.cooldown and energy==100-float(sig.cost))
+		if style=="Cleric": assert(hp>20 and ward_time>0)
+		else: assert(enemies.size()<prior)
+		var prior_energy:=energy
+		use_signature()
+		assert(energy==prior_energy)
+		assert(Progression.points(state)==1 and Progression.train(state,"ward"))
+		assert(not Progression.train(state,"ward") and Progression.points(state)==0)
+	build="Warrior"
 	stats=L.PRESETS["Warrior"].duplicate()
 	state={"name":"QA","faction":0,"sub":0,"build":"Warrior","stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":1,"xp":0,"gold":0,"relics":[],"ending":-1}
 	remove_overlay()
@@ -1425,16 +1552,22 @@ func self_test():
 			cooldown=0
 			attack(false)
 		assert(state.found==3 and state.kills==L.REGIONS[i].count)
+		if i==0:
+			assert(state.level>=2 and Progression.points(state)>=1)
+			assert(Progression.train(state,"might"))
+			assert(talent_rank("might")==1)
+			assert(Progression.points(state)==int(state.level)-2)
 		assert(read_save().kills==state.kills)
 		hero.position=gate.position
 		interact()
 	show_ending(2)
 	assert(read_save().ending==2 and read_save().relics.size()==6)
+	assert(read_save().cleared_regions.size()==7 and read_save().talents.might==1)
 	if original.is_empty():
 		DirAccess.remove_absolute(SAVE)
 	else:
 		var f:=FileAccess.open(SAVE,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: presets, 7 regions, combat, collection, travel, save/load, ending")
+	print("PASS: presets, all four signatures, talent budget, cooldowns, 7 regions, combat, collection, travel, save/load, ending")
 	get_tree().quit()

@@ -37,9 +37,9 @@ func map_pt(pos:Vector3,mid:Vector2,radius:float)->Vector2:
 func diamond(p:Vector2,size:float,c:Color):
 	draw_colored_polygon(PackedVector2Array([p+Vector2(0,-size),p+Vector2(size,0),p+Vector2(0,size),p+Vector2(-size,0)]),c)
 func hot_rect(i:int)->Rect2:
-	return Rect2(Vector2(size.x*.5-145+i*74,size.y-88),Vector2(66,64))
+	return Rect2(Vector2(size.x*.5-182+i*74,size.y-88),Vector2(66,64))
 func hot_slot(p:Vector2)->int:
-	for i in range(4):
+	for i in range(5):
 		if hot_rect(i).has_point(p): return i
 	return -1
 func skill_icon(p:Vector2,i:int,c:Color):
@@ -55,6 +55,9 @@ func skill_icon(p:Vector2,i:int,c:Color):
 			draw_rect(Rect2(p+Vector2(-3,-12),Vector2(6,24)),c)
 			draw_rect(Rect2(p+Vector2(-12,-3),Vector2(24,6)),c)
 		3:
+			diamond(p,15,c)
+			draw_arc(p,19,0,TAU,32,GOLD,2,true)
+		4:
 			for j in range(2):
 				var q:=p+Vector2(-9+j*10,0)
 				draw_polyline(PackedVector2Array([q+Vector2(-4,-9),q+Vector2(4,0),q+Vector2(-4,9)]),c,3,true)
@@ -75,6 +78,8 @@ func _draw():
 	bar(Rect2(76,79,189,8),game.energy,100,CYAN)
 	center(Vector2(171,73),"%d / %d"%[int(game.hp),int(game.max_hp())],11,Color.WHITE)
 	txt(Vector2(31,101),"%d g"%st.gold,12,GOLD)
+	var points:int=game.Progression.points(st)
+	if points>0: txt(Vector2(112,101),"K  %d talent point(s)"%points,12,GOLD)
 	# Selected target, shown only when relevant.
 	var target:Dictionary=game.selected_target()
 	if not target.is_empty():
@@ -128,24 +133,25 @@ func _draw():
 	if st.found==3 and st.kills==region.count:
 		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
-	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.dash_cd]
+	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.dash_cd]
 	var names: Array = ["Strike","Resonance","Recovery","Dodge"]
 	if game.build=="Mage": names=["Arc bolt","Light burst","Recovery","Dodge"]
 	elif game.build=="Rogue": names=["Quick cut","Shadow burst","Recovery","Dodge"]
 	elif game.build=="Cleric": names=["Radiant bolt","Sanctify","Recovery","Dodge"]
-	var keys: Array = ["1","2","3","Shift"]
-	var colors: Array = [GOLD,CYAN,Color("#82d7ab"),Color("#a8b9eb")]
-	for i in range(4):
+	names.insert(3,game.signature().name if st.level>=2 else "Lv. 2")
+	var keys: Array = ["1","2","3","4","Shift"]
+	var colors: Array = [GOLD,CYAN,Color("#82d7ab"),Color("#caa1ff"),Color("#a8b9eb")]
+	for i in range(5):
 		var r:=hot_rect(i)
 		panel(r,.95)
 		var c:Color=colors[i]
-		if cds[i]>.08: c=c.darkened(.45)
+		if cds[i]>.08 or (i==3 and st.level<2): c=c.darkened(.45)
 		skill_icon(r.position+Vector2(33,25),i,c)
 		txt(r.position+Vector2(5,13),keys[i],11,DIM)
 		center(r.position+Vector2(33,55),names[i],10,P)
 		if cds[i]>.08:
 			center(r.position+Vector2(33,34),str(ceil(cds[i])),16,Color.WHITE)
-	bar(Rect2(w*.5-145,h-16,288,5),st.xp,st.level*100,GOLD)
+	bar(Rect2(w*.5-182,h-16,362,5),st.xp,st.level*100,GOLD)
 	# Minimal contextual interaction and transient feedback.
 	var hint:String=game.context_prompt()
 	if not hint.is_empty():
@@ -154,4 +160,4 @@ func _draw():
 		center(Vector2(w*.5,h-110),hint,15,GOLD)
 	elif game.message_time>0 and game.message.length()<100:
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
-	txt(Vector2(20,h-22),"B Equipment    I Journal    M Route    Esc Menu",13,DIM)
+	txt(Vector2(20,h-22),"B Pack    K Talents    I Journal    Esc Menu",13,DIM)
