@@ -1,16 +1,23 @@
-# Radical Origins — Eldryth campaign (0.1.0)
+# Radical Origins — Eldryth campaign (0.2.0)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the World & Combat update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
 - 3: heal; Shift: dodge. E: recover a nearby fragment, speak to a guide, or use the northern gate.
-- I/M: journal & campaign route. Escape: pause and save/return.
+- B: equipment & pack. I/M: journal & campaign route. Tab: select a target. Middle mouse drag: orbit camera, mouse wheel: zoom. Escape: pause and save/return.
 - Create a hero using exactly 27 attribute points; choose from five factions and ten sub-factions. Preset classes and editable attributes affect damage, range, health, movement, recovery and loot.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## World & Combat update
+- Third-person orbit and zoom, compact unit frames, actual minimap markers, target health and clickable hotbar.
+- Enlarged regions (~102 x 120 scene units), settlement hubs, animated wandering NPCs and exploration caches.
+- Rigged animated characters and distinct enemy models from licensed KayKit CC0 packages; custom cybernetic armors, structures and original procedural terrain.
+- Melee and aimed area attacks, warning circles, dodge, interrupts, distinct class skill titles and equipment drops, bag/equipment/selling.
+- This remains offline, with no server or live player population. Art and systems are work in progress. Asset notices are in assets/ASSET_CREDITS.md.
 
 ## Canon preserved
 Reincarnation and amnesia; island-continent of Eldryth; the beam; Shattered Shores; PAX (east), U-X13 (north), Actorian (west), Swathern Lights (south), Mitpal (central); Sanctum Prime; Eternal Order catastrophe; 27-point buy with 8–15 attributes; Warrior, Mage, Rogue, Cleric and freeform builds.

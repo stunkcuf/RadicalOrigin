@@ -1,0 +1,141 @@
+extends Control
+# Original compact field interface. All world markers are drawn from live game positions.
+var game: Node3D
+var font: Font = ThemeDB.fallback_font
+const BG=Color("#111e2b")
+const EDGE=Color("#567887")
+const GOLD=Color("#edcb92")
+const P=Color("#d5eaf0")
+const DIM=Color("#8cabb8")
+const CYAN=Color("#63cbe1")
+const RED=Color("#bd5369")
+func _ready():
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+func _process(_dt):
+	queue_redraw()
+func panel(r:Rect2,opacity:=0.88):
+	draw_style_box(style(opacity),r)
+func style(opacity:float)->StyleBoxFlat:
+	var s:=StyleBoxFlat.new()
+	s.bg_color=Color(BG,opacity)
+	s.border_color=Color(EDGE,.76)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(6)
+	return s
+func txt(p:Vector2,s:String,px:=15,c:=P):
+	draw_string(font,p,s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,c)
+func center(p:Vector2,s:String,px:=15,c:=P):
+	var width:=font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	txt(p-Vector2(width*.5,0),s,px,c)
+func bar(r:Rect2,value:float,max_value:float,c:Color):
+	draw_rect(r,Color("#243343"))
+	draw_rect(Rect2(r.position+Vector2(1,1),Vector2(maxf(0,(r.size.x-2)*clampf(value/maxf(1,max_value),0,1)),r.size.y-2)),c)
+	draw_rect(r,Color("#5c7180"),false,1)
+func map_pt(pos:Vector3,mid:Vector2,radius:float)->Vector2:
+	return mid+Vector2(pos.x/51,pos.z/59)*radius
+func diamond(p:Vector2,size:float,c:Color):
+	draw_colored_polygon(PackedVector2Array([p+Vector2(0,-size),p+Vector2(size,0),p+Vector2(0,size),p+Vector2(-size,0)]),c)
+func hot_rect(i:int)->Rect2:
+	return Rect2(Vector2(size.x*.5-145+i*74,size.y-88),Vector2(66,64))
+func hot_slot(p:Vector2)->int:
+	for i in range(4):
+		if hot_rect(i).has_point(p): return i
+	return -1
+func skill_icon(p:Vector2,i:int,c:Color):
+	match i:
+		0:
+			draw_line(p+Vector2(-10,11),p+Vector2(10,-11),c,4,true)
+			draw_line(p+Vector2(-14,3),p+Vector2(-3,14),GOLD,3,true)
+		1:
+			draw_arc(p,13,0,TAU,32,c,2,true)
+			diamond(p,8,c)
+			draw_arc(p,6,0,TAU,24,GOLD,1,true)
+		2:
+			draw_rect(Rect2(p+Vector2(-3,-12),Vector2(6,24)),c)
+			draw_rect(Rect2(p+Vector2(-12,-3),Vector2(24,6)),c)
+		3:
+			for j in range(2):
+				var q:=p+Vector2(-9+j*10,0)
+				draw_polyline(PackedVector2Array([q+Vector2(-4,-9),q+Vector2(4,0),q+Vector2(-4,9)]),c,3,true)
+func _draw():
+	if not is_instance_valid(game) or game.state.is_empty() or not is_instance_valid(game.hero): return
+	var st:Dictionary=game.state
+	var region:Dictionary=game.L.REGIONS[st.region]
+	var w:=size.x
+	var h:=size.y
+	# Player unit frame.
+	panel(Rect2(18,18,260,91))
+	draw_circle(Vector2(49,49),22,Color("#344c5d"))
+	draw_arc(Vector2(49,49),22,0,TAU,40,GOLD,1,true)
+	diamond(Vector2(49,49),14,Color(game.L.FACTIONS[st.faction][4]))
+	txt(Vector2(76,39),"%s   Lv.%d"%[game.hero_name,st.level],17,GOLD)
+	txt(Vector2(76,55),game.build,12,DIM)
+	bar(Rect2(76,62,189,13),game.hp,game.max_hp(),RED)
+	bar(Rect2(76,79,189,8),game.energy,100,CYAN)
+	center(Vector2(171,73),"%d / %d"%[int(game.hp),int(game.max_hp())],11,Color.WHITE)
+	txt(Vector2(31,101),"%d g"%st.gold,12,GOLD)
+	# Selected target, shown only when relevant.
+	var target:Dictionary=game.selected_target()
+	if not target.is_empty():
+		var r:=Rect2(w*.5-120,18,240,62)
+		panel(r)
+		center(Vector2(w*.5,40),region.enemy,17,Color("#f4afb1"))
+		bar(Rect2(r.position+Vector2(12,29),Vector2(216,18)),target.hp,target.max,RED)
+		center(Vector2(w*.5,61),"%d / %d"%[maxi(0,int(target.hp)),int(target.max)],12,Color.WHITE)
+	# Minimap, explicit marks for live objectives, enemies and player.
+	var mp:=Vector2(w-94,94)
+	draw_circle(mp,76,Color("#152637"))
+	draw_circle(mp,70,Color(region.color).darkened(.55))
+	draw_arc(mp,75,0,TAU,64,EDGE,2,true)
+	draw_line(mp+Vector2(0,-64),mp+Vector2(0,64),Color("#a0abb1"),7,true)
+	for x in game.shards:
+		if is_instance_valid(x): diamond(map_pt(x.position,mp,62),4,GOLD)
+	for cache in game.caches:
+		if is_instance_valid(cache): diamond(map_pt(cache.position,mp,62),3,Color("#a6d899"))
+	for e in game.enemies:
+		if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),3,Color("#ec7787"))
+	diamond(map_pt(game.gate.position,mp,62),5,CYAN)
+	draw_circle(map_pt(game.guide.position,mp,62),4,Color("#e0e8b7"))
+	var hp_pt:=map_pt(game.hero.position,mp,62)
+	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
+	var side:=Vector2(-fw.y,fw.x)
+	draw_colored_polygon(PackedVector2Array([hp_pt+fw*8,hp_pt-fw*5+side*5,hp_pt-fw*5-side*5]),Color.WHITE)
+	center(mp+Vector2(0,-58),"N",12,GOLD)
+	center(Vector2(w-94,184),region.name,13,GOLD)
+	# Compact quest tracker; story and full objectives stay in the journal.
+	var q:=Rect2(w-252,202,234,82)
+	panel(q,.78)
+	txt(q.position+Vector2(12,20),"CURRENT QUEST",11,DIM)
+	txt(q.position+Vector2(12,40),"◆  Fragments   %d / 3"%st.found,14,GOLD)
+	txt(q.position+Vector2(12,60),"◆  Guardians   %d / %d"%[st.kills,region.count],14,P)
+	if st.found==3 and st.kills==region.count:
+		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
+	# Hotbar: original icon set and readable cooldowns.
+	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.dash_cd]
+	var names: Array = ["Strike","Resonance","Recovery","Dodge"]
+	if game.build=="Mage": names=["Arc bolt","Light burst","Recovery","Dodge"]
+	elif game.build=="Rogue": names=["Quick cut","Shadow burst","Recovery","Dodge"]
+	elif game.build=="Cleric": names=["Radiant bolt","Sanctify","Recovery","Dodge"]
+	var keys: Array = ["1","2","3","Shift"]
+	var colors: Array = [GOLD,CYAN,Color("#82d7ab"),Color("#a8b9eb")]
+	for i in range(4):
+		var r:=hot_rect(i)
+		panel(r,.95)
+		var c:Color=colors[i]
+		if cds[i]>.08: c=c.darkened(.45)
+		skill_icon(r.position+Vector2(33,25),i,c)
+		txt(r.position+Vector2(5,13),keys[i],11,DIM)
+		center(r.position+Vector2(33,55),names[i],10,P)
+		if cds[i]>.08:
+			center(r.position+Vector2(33,34),str(ceil(cds[i])),16,Color.WHITE)
+	bar(Rect2(w*.5-145,h-16,288,5),st.xp,st.level*100,GOLD)
+	# Minimal contextual interaction and transient feedback.
+	var hint:String=game.context_prompt()
+	if not hint.is_empty():
+		var rw:=maxf(190,font.get_string_size(hint).x+42)
+		panel(Rect2(w*.5-rw*.5,h-132,rw,32),.78)
+		center(Vector2(w*.5,h-110),hint,15,GOLD)
+	elif game.message_time>0 and game.message.length()<100:
+		center(Vector2(w*.5,h-113),game.message,15,GOLD)
+	txt(Vector2(20,h-22),"B Equipment    I Journal    M Route    Esc Menu",13,DIM)

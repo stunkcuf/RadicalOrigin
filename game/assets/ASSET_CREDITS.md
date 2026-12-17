@@ -1,0 +1,10 @@
+# Asset credits
+Radical Origins uses original gameplay, lore, interface, procedural techno-fantasy structures, terrain/water shaders, and the following openly licensed art. The third-party models are CC0 1.0 Universal (public domain dedication); commercial reuse and modifications are permitted. License notices retained in this folder.
+
+- Kay Lousberg, KayKit Adventurers Character Pack 1.0 — Knight, Mage, Rogue Hooded, Barbarian. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (CC0); animation subset retained and GLB buffers compacted.
+- Kay Lousberg, KayKit Skeletons Character Pack 1.0 — minion, rogue, warrior and mage. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (CC0); animation subset retained and GLB buffers compacted.
+- Kay Lousberg, KayKit Medieval Hexagon Pack 1.0 — settlement buildings, trees, rocks, supplies and tents. https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 (CC0); glTF assets bundled as GLB.
+- Kay Lousberg, KayKit Dungeon Remastered 1.0 — ruins, treasure chest, torch. https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 (CC0).
+
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+No assets from World of Warcraft, Final Fantasy XIV or RF Online are used.
