@@ -37,6 +37,11 @@ var shards: Array[Node3D] = []
 var obstacles: Array[Vector3] = []
 var motes: Array[Dictionary] = []
 var citizens: Array[Dictionary]=[]
+var guide_plate:Label3D
+var target_marker:Node3D
+const SAFE_EDGE=22.0
+const FRIENDLY=Color("#9eeeb1")
+const HOSTILE=Color("#ff776f")
 var caches: Array[Node3D]=[]
 var region_width:=48.0
 var region_length:=54.0
@@ -142,8 +147,10 @@ func floating(parent: Node3D,p: Vector3,txt: String,c := Color.WHITE) -> Label3D
 	parent.add_child(a)
 	a.position=p
 	a.text=txt
-	a.font_size=32
+	a.font_size=40
 	a.pixel_size=0.0065
+	a.visibility_range_end=28.0
+	a.visibility_range_end_margin=5.0
 	a.modulate=c
 	a.outline_size=5
 	a.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -263,10 +270,43 @@ func prop(name:String,parent:Node3D,p:Vector3,scale_factor:=1.0,angle:=0.0)->Nod
 	model.rotation.y=angle
 	return model
 
-func local_hub(index:int):
+func settlement_border(index:int):
+	# Two palisades flank the causeway. Only the road passes through.
+	for side in [-1,1]:
+		for i in range(19):
+			var x:float=side*(4.9+i*2.4)
+			var p:=Vector3(x,0,SAFE_EDGE)
+			var post_color:=Color("#73563c") if index not in [2,6] else Color("#435b69")
+			box(world,p+Vector3(0,1.05,0),Vector3(2.4,2.1,.38),post_color)
+			box(world,p+Vector3(0,2.1,0),Vector3(.28,.48,.6),post_color.darkened(.30))
+			box(world,p+Vector3(0,.66,.24),Vector3(2.4,.19,.12),post_color.darkened(.24))
+			obstacles.append(Vector3(x,1.14,SAFE_EDGE))
+		var pillar:=node(world,Vector3(side*3.65,0,SAFE_EDGE))
+		box(pillar,Vector3(0,1.55,0),Vector3(.65,3.1,.88),Color("#443a30"))
+		box(pillar,Vector3(0,3.16,0),Vector3(.95,.30,1.08),Color("#947d5d"))
+		prop("torch",pillar,Vector3(0,2.5,.55),1.0)
+		obstacles.append(Vector3(side*3.65,.52,SAFE_EDGE))
+	box(world,Vector3(0,3.17,SAFE_EDGE),Vector3(7.5,.45,.72),Color("#625441"))
+	var road_sign:=floating(world,Vector3(0,3.18,SAFE_EDGE+.38),"WILDERNESS",GOLD)
+	road_sign.billboard=BaseMaterial3D.BILLBOARD_DISABLED
+	road_sign.double_sided=false
+	road_sign.pixel_size=.003
+	road_sign.visibility_range_end=34
+	# Distinct central settlement plaza and directional paving.
+	var plaza:=box(world,Vector3(0,.005,39),Vector3(14,.10,19),Color("#81786a"))
+	ground_surface(plaza,Color("#a69a83"),Color("#615748"),2.3)
+	for side in [-1,1]:
+		for z in [28,36,44,52]:
+			var lamp:=node(world,Vector3(side*5.9,0,z))
+			cylinder(lamp,Vector3(0,1.13,0),.11,.18,2.26,Color("#5a4a39"))
+			box(lamp,Vector3(0,2.25,0),Vector3(.38,.45,.38),Color("#ffc977"),true)
+			box(lamp,Vector3(0,2.55,0),Vector3(.55,.16,.55),Color("#534236"))
+			obstacles.append(Vector3(side*5.9,.25,z))
+
+func local_hub(index:int, hero_model:String):
 	var colors:=["blue","green","blue","green","blue","green","blue"]
 	var village:bool=index not in [2,6]
-	var rows:Array=[Vector3(-13,0,41),Vector3(14,0,39),Vector3(-18,0,27),Vector3(15,0,26)]
+	var rows:Array=[Vector3(-10,0,43),Vector3(11,0,40),Vector3(-12,0,29),Vector3(12,0,28)]
 	var models:Array=["building_tavern_","building_blacksmith_","building_market_","building_well_"]
 	for i in range(rows.size()):
 		var p:Vector3=rows[i]
@@ -282,18 +322,26 @@ func local_hub(index:int):
 				box(hub,Vector3(side*2,3.2,2.55),Vector3(.3,2.8,.12),Color("#7ed8e5"),true)
 			obstacles.append(Vector3(p.x,3.2,p.z))
 	if village:
-		prop("tent",world,Vector3(8,0,45),3.0,-.4)
-		prop("barrel",world,Vector3(9,0,42),2.0)
-		prop("crate_A_big",world,Vector3(-8,0,45),2.0)
-		prop("flag_blue",world,Vector3(-6,0,42),2.2)
-	# Ambient NPCs with short routines to make the settlement feel inhabited.
+		prop("tent",world,Vector3(12,0,50),3.0,-.4)
+		prop("barrel",world,Vector3(11,0,46),2.0)
+		prop("crate_A_big",world,Vector3(-12,0,48),2.0)
+		prop("flag_blue",world,Vector3(-8,0,42),2.2)
+	# Residents have roles and fixed stations. Only the guard patrols.
+	var models_available:Array=["Knight","Rogue_Hooded","Barbarian","Mage"]
+	models_available.erase(hero_model)
+	var locations:Array=[Vector3(-8,0,39),Vector3(8,0,40),Vector3(-5,0,26),Vector3(8,0,30)]
+	var roles:Array=["Innkeeper","Quartermaster","Gate Guard","Cartographer"]
 	for i in range(4):
-		var p:=Vector3(-7.0+i*4.7,0,33.0+sin(i)*4)
-		var npc:=licensed_actor(p,["Knight","Rogue_Hooded","Barbarian","Mage"][i],0.92)
-		var names:Array=[["Adrift Cartographer","Salvage Keeper","Reborn Sentry","Light-Seeker"],["Gaian Scout","Aethel Smith","PAX Guardian","Lorekeeper"],["Relay Surveyor","Core Technician","Xeno Guard","Memory Analyst"],["Dusk Ranger","Bloodless Trader","Night Watch","Keeper of Names"],["Astral Wanderer","Lumina Attendant","Umbra Guard","Soul Listener"],["Primal Tracker","Mitpal Artisan","Bridge Sentinel","Spirit Speaker"],["Archive Scout","Core Engineer","Reforged Guard","Order Witness"]]
-		var title:String=names[index][i]
-		floating(npc,Vector3(0,2.2,0),title,Color("#c1dcb9"))
-		citizens.append({"n":npc,"home":p,"phase":float(i)*1.7,"title":title})
+		var p:Vector3=locations[i]
+		var npc:=licensed_actor(p,models_available[i%models_available.size()],0.98)
+		npc.rotation.y=PI if i==2 else (-PI/2 if p.x<0 else PI/2)
+		var title:String=roles[i]
+		var label_node:=floating(npc,Vector3(0,2.55,0),title,FRIENDLY)
+		label_node.visibility_range_end=23
+		label_node.visibility_range_end_margin=2
+		var patrol:=i==2
+		citizens.append({"n":npc,"home":p,"phase":0.0,"title":title,"patrol":patrol,"role":i})
+	settlement_border(index)
 	for i in range(2):
 		var p:=Vector3(-31.0 if i==0 else 31.0,0,0 if i==0 else -31.0)
 		var box_node:=node(world,p)
@@ -317,13 +365,13 @@ func terrain(index: int):
 	wm.shader=preload("res://water_surface.gdshader")
 	sea.material_override=wm
 	# Irregular weathered causeway, bordered by worn stone.
-	for j in range(-54,55,2):
-		var road:=box(world,Vector3(sin(j*.13)*1.7,.006,j),Vector3(4.1+rng.randf_range(-.35,.25),.08,1.98),c.lightened(.1))
+	for j in range(-54,23,2):
+		var road:=box(world,Vector3(0,.006,j),Vector3(4.5,.08,2.06),c.lightened(.1))
 		ground_surface(road,c.lightened(.08),c.darkened(.36),1.8)
-		road.rotation.y=sin(j*.1)*.07
+		road.rotation.y=0
 		for side in [-1,1]:
 			if rng.randf()<.7:
-				stone(world,Vector3(sin(j*.13)*1.7+side*2.2,.12,j),.23,c.darkened(.25),Vector3(1.3,.7,.9))
+				stone(world,Vector3(side*2.45,.12,j),.23,c.darkened(.25),Vector3(1.3,.7,.9))
 	# Horizon silhouettes, coastal cliffs and outlying mountains.
 	for i in range(15):
 		var angle:=float(i)*TAU/24
@@ -338,7 +386,10 @@ func terrain(index: int):
 		if abs(x)<6 or z>23 or Vector2(absf(x),z).distance_to(Vector2(18,18))<5 or Vector2(absf(x),z).distance_to(Vector2(19,-9))<5 or Vector2(absf(x),z).distance_to(Vector2(23,-32))<5: continue
 		var n:=node(world,Vector3(x,0,z))
 		var h:=rng.randf_range(1.4,4.8)
-		if index==1 or index==4:
+		if index==0 and i%3==0:
+			tree(n,h*.9,Color("#657450"))
+			obstacles.append(Vector3(x,.75,z))
+		elif index==1 or index==4:
 			prop("tree_single_A" if i%3 else "tree_single_B",n,Vector3.ZERO,h*1.3,rng.randf_range(0,TAU))
 			obstacles.append(Vector3(x,.7,z))
 		elif index==2 or index==6:
@@ -517,17 +568,27 @@ func make_region(index: int):
 	var r: Dictionary=L.REGIONS[index]
 	atmosphere(Color(r.fog))
 	terrain(index)
-	var spawn:=Vector3(0,0,45)
+	var spawn:=Vector3(0,0,43)
 	var hero_models:Dictionary={"Warrior":"Knight","Mage":"Mage","Rogue":"Rogue_Hooded","Cleric":"Mage","Custom":"Knight"}
 	var character_model:String=hero_models.get(build,"Knight")
 	if faction==2: character_model="Barbarian"
 	elif faction==3: character_model="Mage"
 	elif faction==4: character_model="Rogue_Hooded"
 	hero=actor(spawn,Color(L.FACTIONS[faction][4]),false) if faction==1 else licensed_actor(spawn,character_model,1.08)
-	local_hub(index)
+	local_hub(index,character_model)
 	nav=hero.position
-	guide=actor(Vector3(-5,0,40),GOLD,false) if index in [2,6] else licensed_actor(Vector3(-5,0,40),"Mage",1.0)
-	floating(guide,Vector3(0,2.45,0),r.npc,GOLD)
+	ring(hero,Vector3(0,.09,0),.72,Color("#7df5ff"))
+	# Guide is a unique silhouette, never another copy of the player's class.
+	guide=actor(Vector3(-2.7,0,39.8),Color("#9ba88a"),false) if faction!=1 else licensed_actor(Vector3(-2.7,0,39.8),"Mage",1.12)
+	guide.rotation.y=PI+.5
+	guide_plate=floating(guide,Vector3(0,2.8,0),"!  "+r.npc,Color("#ffd56b"))
+	guide_plate.visibility_range_end=35
+	if guide_seen(): guide_plate.text=r.npc
+	var quest_marker:=node(guide,Vector3(0,3.45,0))
+	var quest_gem:=box(quest_marker,Vector3.ZERO,Vector3(.22,.37,.22),GOLD,true)
+	quest_gem.rotation.z=PI/4
+	target_marker=ring(world,Vector3(0,-5,0),.9,HOSTILE)
+	target_marker.hide()
 	gate=node(world,Vector3(0,0,-51))
 	for side in [-1,1]:
 		box(gate,Vector3(side*2,2,0),Vector3(.8,4,.8),Color("#28384a"))
@@ -556,13 +617,18 @@ func make_region(index: int):
 	var total:int=r.count
 	for i in range(int(state.get("kills",0)),total):
 		var angle:float=float(i)*TAU/maxi(total,1)
-		var p:=Vector3(sin(angle)*22,0,-8+cos(angle)*24)
+		var p:=Vector3(sin(angle)*19,0,-12+cos(angle)*22)
 		if index==6: p=Vector3(0,0,-33)
-		var ranged:=i%3==1 and index>0
-		var e:=actor(p,Color("#d0784c"),true,index==6) if index in [2,6] else licensed_actor(p,"Skeleton_Mage" if ranged else "Skeleton_Minion" if index==0 else "Skeleton_Warrior",1.15)
+		var ranged:=i%3==1 and index!=6
+		var e:=actor(p,Color("#d0784c"),true,index==6) if index in [2,6] else licensed_actor(p,"Skeleton_Minion" if ranged else "Skeleton_Rogue" if i%3==2 else "Skeleton_Warrior",1.24)
 		if index==6: e.scale=Vector3.ONE*2.4
 		var health:=42.0+index*8.0 if index!=6 else 270.0
-		floating(e,Vector3(0,2.3,0),r.enemy,Color("#ffb5a6"))
+		var enemy_name:String=r.enemy
+		if ranged: enemy_name+=" • Caster"
+		elif i%3==2 and index!=6: enemy_name+=" • Stalker"
+		var plate:=floating(e,Vector3(0,2.45,0),enemy_name,HOSTILE)
+		plate.visibility_range_end=23.0
+		e.set_meta("enemy_name",enemy_name)
 		enemies.append({"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,"wind":0.0,"ranged":ranged,"strike_pos":p,"size":e.scale.x})
 	hp=max_hp()
 	energy=100
@@ -572,12 +638,12 @@ func make_region(index: int):
 	dash_cd=0
 	invuln=0
 	camera_yaw=0
-	cam.position=hero.position+Vector3(0,camera_pitch,camera_dist)
-	cam.look_at(hero.position+Vector3(0,1.3,-2.0))
+	cam.position=hero.position+Vector3(1.35,camera_pitch,camera_dist)
+	cam.look_at(hero.position+Vector3(.30,1.3,-2.0))
 	active=true
 	status="play"
 	show_hud()
-	say(r.subtitle,4)
+	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
 	save_game()
 
 func gear_bonus(slot:String)->float:
@@ -673,7 +739,8 @@ func _process(dt):
 		m.n.position=m.p+Vector3(sin(clock*.5+m.phase)*.35,sin(clock+m.phase)*.24,cos(clock*.45+m.phase)*.3)
 	if not active: return
 	for citizen in citizens:
-		var q:Vector3=citizen.home+Vector3(sin(clock*.24+citizen.phase)*2.7,0,cos(clock*.24+citizen.phase)*1.9)
+		if not citizen.patrol: continue
+		var q:Vector3=citizen.home+Vector3(sin(clock*.28)*1.3,0,1.2+cos(clock*.28)*1.2)
 		var npc:Node3D=citizen.n
 		var v:Vector3=q-npc.position
 		if v.length()>.1: npc.rotation.y=atan2(-v.x,-v.z)
@@ -693,9 +760,9 @@ func _process(dt):
 		var p:Vector3=hero.position+dir*dt*(5.1+float(stats[1]-8)*.18)
 		hero.position=safe_position(p,hero.position)
 		nav=hero.position
-	var offset:=Vector3(0,camera_pitch,camera_dist).rotated(Vector3.UP,camera_yaw)
+	var offset:=Vector3(1.35,camera_pitch,camera_dist).rotated(Vector3.UP,camera_yaw)
 	cam.position=cam.position.lerp(hero.position+offset,minf(1,dt*8))
-	cam.look_at(hero.position+Vector3(0,1.4,-1.7).rotated(Vector3.UP,camera_yaw))
+	cam.look_at(hero.position+Vector3(.30,1.4,-1.7).rotated(Vector3.UP,camera_yaw))
 	attacking=maxf(0,attacking-dt)
 	animate_actor(hero,dir.length()>0,attacking>0)
 	if Input.is_physical_key_pressed(KEY_SPACE) and cooldown<=0: attack(false)
@@ -707,6 +774,11 @@ func _process(dt):
 		var d:=hero.position-a.position
 		var distance:=d.length()
 		e.cd=maxf(0,e.cd-dt)
+		if hero.position.z>SAFE_EDGE or a.position.distance_to(e.origin)>18.0:
+			e.wind=0.0
+			a.position=a.position.move_toward(e.origin,dt*3.5)
+			animate_actor(a,a.position.distance_to(e.origin)>.15,false)
+			continue
 		var ranged:bool=e.get("ranged",false)
 		var attack_range:=10.0 if ranged else 2.2
 		var boss:bool=int(state.region)==6
@@ -733,12 +805,16 @@ func _process(dt):
 		elif distance<16 and distance>attack_range*.82:
 			a.rotation.y=atan2(-d.x,-d.z)
 			a.position+=d.normalized()*dt*(2.6+int(state.region)*.14)
+			a.position.z=minf(a.position.z,SAFE_EDGE-2.0)
 			animate_actor(a,true,false)
 		elif distance>=16 and a.position.distance_to(e.origin)>.3:
 			a.position=a.position.move_toward(e.origin,dt*1.3)
 			animate_actor(a,true,false)
 		else:
 			animate_actor(a,false,false)
+	if is_instance_valid(target_marker):
+		target_marker.visible=is_instance_valid(locked_target)
+		if target_marker.visible: target_marker.position=locked_target.position+Vector3(0,.10,0)
 	for i in range(effects.size()-1,-1,-1):
 		var e:=effects[i]
 		e.t-=dt
@@ -764,6 +840,7 @@ func flash(p:Vector3,r:float,c:Color,t:=.22):
 
 func attack(power:bool):
 	if not active or cooldown>0: return
+	if hero.position.z>SAFE_EDGE: return
 	if power and (energy<25 or power_cd>0):
 		say("Resonance is recharging.",1.4)
 		return
@@ -838,8 +915,23 @@ func attack(power:bool):
 					say("Level %d! Health restored."%state.level,3)
 				save_game()
 
+func guide_seen()->bool:
+	return int(state.region) in state.get("guides_seen",[]) or state.found>0 or state.kills>0
+
 func interact():
 	if not active: return
+	if hero.position.distance_to(guide.position)<4.5:
+		hp=max_hp()
+		energy=100
+		var seen:Array=state.get("guides_seen",[])
+		if not int(state.region) in seen:
+			seen.append(int(state.region))
+			state.guides_seen=seen
+			guide_plate.text=L.REGIONS[state.region].npc
+			message_time=0
+			save_game()
+		guide_menu()
+		return
 	for i in range(caches.size()-1,-1,-1):
 		var cache:Node3D=caches[i]
 		if hero.position.distance_to(cache.position)<3.0:
@@ -857,9 +949,17 @@ func interact():
 			return
 	for citizen in citizens:
 		if hero.position.distance_to(citizen.n.position)<2.5:
-			var v:=menu(citizen.title,"The roads of Eldryth are changing. Watch for relic caches beyond the main path.")
-			label(v,L.REGIONS[state.region].intro,18)
-			button(v,"Return to the road",close_menu)
+			match int(citizen.role):
+				0:
+					hp=max_hp()
+					energy=100
+					say("Rested • health and energy restored",3)
+				1:
+					gear_menu()
+				2:
+					say("Beyond this gate, the corrupted roam. Retreat here for safety.",4)
+				_:
+					journal()
 			return
 	for i in range(shards.size()-1,-1,-1):
 		var s:=shards[i]
@@ -872,11 +972,6 @@ func interact():
 			say("Memory recovered • %d / 3"%state.found)
 			save_game()
 			return
-	if hero.position.distance_to(guide.position)<3.8:
-		hp=max_hp()
-		energy=100
-		guide_menu()
-		return
 	if hero.position.distance_to(gate.position)<4.5:
 		if state.found<3 or not enemies.is_empty():
 			say("The path is sealed. Recover all fragments and defeat the guardians.")
@@ -1190,13 +1285,13 @@ func show_hud():
 	field_hud=hud
 
 func context_prompt()->String:
+	if hero.position.distance_to(guide.position)<4.5: return "E   Speak to "+L.REGIONS[state.region].npc
 	for cache in caches:
 		if hero.position.distance_to(cache.position)<3: return "E   Open relic cache"
 	for citizen in citizens:
-		if hero.position.distance_to(citizen.n.position)<2.5: return "E   Speak"
+		if hero.position.distance_to(citizen.n.position)<2.5: return "E   "+citizen.title
 	for s in shards:
 		if hero.position.distance_to(s.position)<2.8: return "E   Recover fragment"
-	if hero.position.distance_to(guide.position)<3.8: return "E   Speak"
 	if hero.position.distance_to(gate.position)<4.5: return "E   Travel"
 	return ""
 
@@ -1302,6 +1397,13 @@ func self_test():
 		make_region(i)
 		assert(enemies.size()==L.REGIONS[i].count)
 		assert(shards.size()==3)
+		assert(guide.position.distance_to(hero.position)<4.5)
+		assert(context_prompt().begins_with("E   Speak"))
+		assert(citizens.filter(func(c): return c.patrol).size()==1)
+		for e in enemies: assert(e.origin.z < SAFE_EDGE-2.0)
+		interact()
+		assert(guide_seen())
+		close_menu()
 		# Exercise collection and damage through normal game actions.
 		while not shards.is_empty():
 			hero.position=shards[0].position

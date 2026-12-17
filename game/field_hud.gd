@@ -80,7 +80,7 @@ func _draw():
 	if not target.is_empty():
 		var r:=Rect2(w*.5-120,18,240,62)
 		panel(r)
-		center(Vector2(w*.5,40),region.enemy,17,Color("#f4afb1"))
+		center(Vector2(w*.5,40),target.n.get_meta("enemy_name",region.enemy),15,Color("#f4afb1"))
 		bar(Rect2(r.position+Vector2(12,29),Vector2(216,18)),target.hp,target.max,RED)
 		center(Vector2(w*.5,61),"%d / %d"%[maxi(0,int(target.hp)),int(target.max)],12,Color.WHITE)
 	# Minimap, explicit marks for live objectives, enemies and player.
@@ -89,6 +89,9 @@ func _draw():
 	draw_circle(mp,70,Color(region.color).darkened(.55))
 	draw_arc(mp,75,0,TAU,64,EDGE,2,true)
 	draw_line(mp+Vector2(0,-64),mp+Vector2(0,64),Color("#a0abb1"),7,true)
+	var safe_y:float=game.SAFE_EDGE/59.0*62
+	draw_line(mp+Vector2(-55,safe_y),mp+Vector2(55,safe_y),Color("#81d3a0"),2,true)
+	center(mp+Vector2(0,52),"SAFE",10,Color("#a0eab2"))
 	for x in game.shards:
 		if is_instance_valid(x): diamond(map_pt(x.position,mp,62),4,GOLD)
 	for cache in game.caches:
@@ -96,7 +99,7 @@ func _draw():
 	for e in game.enemies:
 		if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),3,Color("#ec7787"))
 	diamond(map_pt(game.gate.position,mp,62),5,CYAN)
-	draw_circle(map_pt(game.guide.position,mp,62),4,Color("#e0e8b7"))
+	diamond(map_pt(game.guide.position,mp,62),5,GOLD)
 	var hp_pt:=map_pt(game.hero.position,mp,62)
 	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
 	var side:=Vector2(-fw.y,fw.x)
@@ -107,8 +110,21 @@ func _draw():
 	var q:=Rect2(w-252,202,234,82)
 	panel(q,.78)
 	txt(q.position+Vector2(12,20),"CURRENT QUEST",11,DIM)
-	txt(q.position+Vector2(12,40),"◆  Fragments   %d / 3"%st.found,14,GOLD)
-	txt(q.position+Vector2(12,60),"◆  Guardians   %d / %d"%[st.kills,region.count],14,P)
+	if not game.guide_seen():
+		txt(q.position+Vector2(12,42),"!  Speak to your guide",15,GOLD)
+		txt(q.position+Vector2(12,62),"Ahead of you • press E",13,P)
+	else:
+		txt(q.position+Vector2(12,40),"◆  Fragments   %d / 3"%st.found,14,GOLD)
+		txt(q.position+Vector2(12,60),"◆  Guardians   %d / %d"%[st.kills,region.count],14,P)
+	# Combatant health plates appear only on enemies near the player.
+	for e in game.enemies:
+		var actor:Node3D=e.n
+		if actor.position.distance_to(game.hero.position)>20 or game.cam.is_position_behind(actor.position+Vector3(0,2.9,0)): continue
+		var pt:Vector2=game.cam.unproject_position(actor.position+Vector3(0,2.27*actor.scale.y,0))
+		bar(Rect2(pt+Vector2(-31,-3),Vector2(62,5)),e.hp,e.max,RED)
+	# Clear safe-zone indicator, no extra panels.
+	if game.hero.position.z>game.SAFE_EDGE:
+		center(Vector2(w*.5,26),"SAFE SETTLEMENT",14,Color("#b8f4c6"))
 	if st.found==3 and st.kills==region.count:
 		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
