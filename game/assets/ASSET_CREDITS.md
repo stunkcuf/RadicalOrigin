@@ -22,3 +22,5 @@ Waystones of Eldryth: animated transit ring, crystal, regional plinth, ground ru
 Player feedback 0.9.1: original mesh slash ribbons, expanding energy pulses, Earthshatter rock spines, Astral Surge crystal burst, Shadowstep/dodge trails and restoration particles; original procedural action poses. PAX reuses existing CC0 KayKit attack, casting, dodge, interact and pickup animations. No new third-party assets.
 
 Field navigation 0.9.2: original schematic local map, panel tabs, quest completion and escort destination indicators. No new third-party assets.
+
+Wilderness Hunts 0.9.3: original notice-board mesh, hunt rings and map indicators; existing original regional enemy rigs reused. No new third-party assets.

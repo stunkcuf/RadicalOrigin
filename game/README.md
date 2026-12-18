@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.9.2)
+# Radical Origins — Eldryth campaign (0.9.3)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Field Navigation and Quest Clarity update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Wilderness Hunts update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,13 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Wilderness Hunts (0.9.3)
+- Once a region's main campaign gate has been cleared, return to its Cartographer to take a renewable wilderness hunt. Newly accepted hunts spawn three local roaming enemies in accessible, deterministic sites away from story objectives and resource deposits. Orange rings/map dots distinguish hunt targets from other hostiles; the Cartographer's H marker becomes a gold ? when the hunt is ready for turn-in. Sanctum hunts use Order sentinels rather than resurrecting the unique final boss.
+- Unengaged hunt enemies wander small loops, then use the existing attack telegraphs and safe-zone leashes in combat. The hunt tracker shows progress, distance/direction to the closest foe or turn-in, and the map shortcut; the journal also links to the hunt panel.
+- At the Cartographer, claim a regional gold/XP reward and two of each crafting material. Accept again to start another hunt. Renewables make revisit travel, gear crafting and post-campaign progression useful without respawning unique story guardians.
+- The optional per-region hunt ledger records accepted level, defeated hunt IDs, ready status (derived from all three kills), and completed runs. Defeated hunt targets stay defeated across death, save/load and Waystone travel until the reward is claimed and a new hunt is explicitly accepted. No per-kill XP, gear or gold, no campaign kill credit or field-contract credit. Older saves without hunt fields automatically have no hunts accepted.
+- QA exercises all seven zones' site reachability, safe wandering, actual combat hit path, exact save/reload, partial travel, remote and duplicate reward guards, repeat acceptance, and UI/hotkey/map layout. The original campaign, crafting, combat and field-contract tests remain in place.
 
 ## Field navigation and quest clarity (0.9.2)
 - Inventory, map, talents, journal and field contract now use separate shortcuts and visible tabs. Menus can be switched directly, including while another is open. Title, creation and death screens retain their own input handling.

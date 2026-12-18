@@ -14,6 +14,7 @@ const WaystoneArt = preload("res://waystone_art.gd")
 const PlayerActions = preload("res://player_actions.gd")
 const SkillFX = preload("res://skill_fx.gd")
 const LocalMap = preload("res://local_map.gd")
+const HuntRuntime = preload("res://hunt_runtime.gd")
 const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
@@ -66,6 +67,7 @@ const HOSTILE=Color("#ff776f")
 var caches: Array[Node3D]=[]
 var resource_nodes:Array[Dictionary]=[]
 var contracts:=ContractRuntime.new(self)
+var hunts:=HuntRuntime.new(self)
 var tonic_cd:=0.0
 var region_width:=48.0
 var region_length:=54.0
@@ -195,6 +197,7 @@ func floating(parent: Node3D,p: Vector3,txt: String,c := Color.WHITE) -> Label3D
 func clear_world():
 	stop_camera_drag()
 	contracts.clear()
+	hunts.clear()
 	waystone=null
 	if is_instance_valid(world):
 		remove_child(world)
@@ -334,7 +337,7 @@ func local_hub(index:int, hero_model:String):
 		label_node.visibility_range_end=23
 		label_node.visibility_range_end_margin=2
 		var patrol:=i==2
-		citizens.append({"n":npc,"home":p,"phase":0.0,"title":title,"patrol":patrol,"role":i})
+		citizens.append({"n":npc,"home":p,"phase":0.0,"title":title,"patrol":patrol,"role":i,"plate":label_node})
 	# Original workbench, anvil and heated crucible give the artisan a recognizable station.
 	var bench:=node(world,Vector3(10,0,44))
 	for x in [-.75,.75]:
@@ -626,6 +629,7 @@ func make_region(index: int,arrival:=false):
 		var enemy_name:String=r.enemy if index==6 else r.enemy+" • "+profile.role
 		spawn_enemy(profile,p,health,enemy_name,false,i)
 	spawn_resources(index)
+	hunts.spawn(index)
 	hp=max_hp()
 	energy=100
 	tonic_cd=0
@@ -648,7 +652,7 @@ func make_region(index: int,arrival:=false):
 	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
 	save_game()
 
-func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,contract_foe:=false,campaign_id:=-1)->Dictionary:
+func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,contract_foe:=false,campaign_id:=-1,hunt_id:=-1)->Dictionary:
 	var e:=EnemyArt.create(self,p,profile)
 	e.rotation.y=PI
 	var plate:=floating(e,Vector3(0,profile.plate,0),enemy_name,HOSTILE)
@@ -657,7 +661,7 @@ func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,con
 	e.set_meta("enemy_name",enemy_name)
 	e.set_meta("contract_foe",contract_foe)
 	var record:Dictionary={"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,
-		"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false,"contract_foe":contract_foe,"campaign_id":campaign_id}
+		"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false,"contract_foe":contract_foe,"campaign_id":campaign_id,"hunt_id":hunt_id}
 	enemies.append(record)
 	return record
 
@@ -816,6 +820,7 @@ func cartographer_menu():
 	var b:=button(v,"Survey completed" if done else "Claim survey reward" if ready else "Discover all three resources",func():
 		if claim_survey(): cartographer_menu())
 	b.disabled=done or not ready
+	if hunts.available(): button(v,"Wilderness hunts",hunts.menu)
 	button(v,"Campaign journal",journal)
 	button(v,"Return",close_menu)
 
@@ -1117,18 +1122,36 @@ func enemy_move(e:Dictionary,target:Vector3,amount:float)->bool:
 		return true
 	return false
 
+func patrol_hunter(e:Dictionary,dt:float):
+	# Marked wilderness foes wander short loops only while unengaged. A
+	# committed combat encounter still uses the usual leash and telegraphs.
+	var step:int=int(e.get("patrol_step",0))
+	var angle:=float(step)*PI*.5+float(e.hunt_id)*.87
+	var target:Vector3=e.origin+Vector3(cos(angle)*2.4,0,sin(angle)*2.4)
+	if e.n.position.distance_to(e.origin)>4.0: target=e.origin
+	var moving:=enemy_move(e,target,minf(dt,.1)*float(e.profile.speed)*.35)
+	if not moving or e.n.position.distance_to(target)<.25:
+		e.patrol_step=(step+1)%4
+	EnemyArt.animate(e.n,clock,"move" if moving else "idle")
+
 func update_enemy(e:Dictionary,dt:float):
 	var a:Node3D=e.n
 	var distance:=hero.position.distance_to(a.position)
 	e.cd=maxf(0,float(e.cd)-dt)
 	e.strike=maxf(0,float(e.strike)-dt)
+	var hunter:=int(e.get("hunt_id",-1))>=0
+	if hunter and not e.get("hunt_engaged",false) and (hero.position.z>SAFE_EDGE or distance>=16.0):
+		patrol_hunter(e,dt)
+		return
+	if hunter: e.hunt_engaged=true
 	if hero.position.z>SAFE_EDGE or a.position.distance_to(e.origin)>17.8 or distance>19.0:
 		e.returning=true
 	if e.returning:
 		cancel_enemy_cast(e)
 		var moving:=enemy_move(e,e.origin,minf(dt,.10)*3.5) if a.position.distance_to(e.origin)>.20 else false
-		if a.position.distance_to(e.origin)<=.20 and hero.position.z<=SAFE_EDGE:
+		if a.position.distance_to(e.origin)<=.20 and (hunter or hero.position.z<=SAFE_EDGE):
 			e.returning=false
+			if hunter: e.hunt_engaged=false
 			e.cd=maxf(e.cd,.48)
 		EnemyArt.animate(a,clock,"move" if moving else "idle")
 		return
@@ -1253,6 +1276,9 @@ func hit_enemy(i:int,damage:float,interrupt:bool):
 		enemies.remove_at(i)
 		if e.get("contract_foe",false):
 			contracts.enemy_defeated()
+			return
+		if int(e.get("hunt_id",-1))>=0:
+			hunts.defeated(int(e.hunt_id))
 			return
 		if int(e.campaign_id) in state.defeated: return
 		state.defeated.append(int(e.campaign_id))
@@ -1379,7 +1405,8 @@ func interact():
 				2:
 					say("Beyond this gate, the corrupted roam. Retreat here for safety.",4)
 				3:
-					cartographer_menu()
+					if hunts.status()=="ready": hunts.menu()
+					else: cartographer_menu()
 				4:
 					workshop_menu()
 			return
@@ -1427,6 +1454,7 @@ func travel_region():
 		state.gold+=35+index*15
 		award_xp(65+index*20)
 	if index==6:
+		if not is_instance_valid(hunts.marker): hunts.spawn(index)
 		save_game()
 		if state.ending>=0: show_ending(state.ending)
 		else: ending_menu()
@@ -1604,7 +1632,7 @@ func read_save()->Dictionary:
 		for id in data[k]:
 			if (id is int or id is float) and int(id)==id: ids.append(int(id))
 		data[k]=ids
-	if not RegionProgress.normalize_save(data): return {}
+	if not RegionProgress.normalize_save(data) or not HuntRuntime.normalize_save(data): return {}
 	return data
 
 func start_new():
@@ -1856,7 +1884,9 @@ func context_prompt()->String:
 	for r in resource_nodes:
 		if hero.position.distance_to(r.n.position)<2.6: return "E   Gather "+Crafting.MATERIAL_NAMES[r.kind]
 	for citizen in citizens:
-		if hero.position.distance_to(citizen.n.position)<2.5: return "E   "+citizen.title
+		if hero.position.distance_to(citizen.n.position)<2.5:
+			if citizen.role==3 and hunts.available(): return "E   Claim hunt reward" if hunts.status()=="ready" else "E   Cartographer • Hunts"
+			return "E   "+citizen.title
 	for s in shards:
 		if hero.position.distance_to(s.position)<2.8: return "E   Recover fragment"
 	if hero.position.distance_to(gate.position)<4.5: return "E   Travel"
@@ -1925,6 +1955,7 @@ func journal():
 	elif contract_status=="ready":
 		label(v,"Objective complete • follow the gold ? map marker to claim your reward.",16,FieldContracts.TURN_IN_COLOR)
 	button(v,"Field contract details",contracts.menu)
+	if hunts.available(): button(v,"Wilderness hunts • "+hunts.summary(),hunts.menu)
 	button(v,"Waystone atlas",waystone_menu)
 	button(v,"Return to game  [Esc]",close_menu)
 
@@ -2146,11 +2177,12 @@ func press_menu_button(title:String)->bool:
 			return true
 	return false
 
-func contract_reachability_qa():
+func contract_reachability_qa(extra:Array[Vector3]=[]):
 	# Flood a coarse walking grid from the open road, checking real obstacle rules
 	# and a midpoint per segment. Every new field site must be reachable.
 	var pending:Array[Vector3]=[]
 	for site in contracts.sites: pending.append(site.n.position)
+	pending.append_array(extra)
 	var start:=Vector2i(0,13)
 	var open:Array[Vector2i]=[start]
 	var seen:Dictionary={start:true}
@@ -2479,6 +2511,87 @@ func waystone_qa():
 	damaged.region_progress.erase("0")
 	assert(not RegionProgress.normalize_save(damaged))
 
+func hunt_qa():
+	# Old cleared campaigns obtain the repeatable activity without changing any
+	# guardian or field-contract ledger. Every site is walkable in all regions.
+	faction=0
+	sub=0
+	build="Mage"
+	hero_name="Hunt QA"
+	stats=L.PRESETS[build].duplicate()
+	for index in range(7):
+		state={"name":hero_name,"faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":index,"found":3,"collected":[0,1,2],"kills":L.REGIONS[index].count,"level":8,"xp":0,"gold":100,"relics":[],"ending":-1,"cleared_regions":[index]}
+		make_region(index)
+		assert(hunts.status()=="available" and hunts.spots.size()==3 and enemies.is_empty())
+		contract_reachability_qa(hunts.spots)
+		var initial:=state.duplicate(true)
+		hero.position=Vector3(0,0,10)
+		assert(not hunts.accept() and not hunts.claim())
+		hero.position=hunts.giver.position
+		interact()
+		assert(press_menu_button("Wilderness hunts"))
+		assert(press_menu_button("Accept wilderness hunt") and active)
+		assert(enemies.size()==3 and hunts.status()=="active" and not hunts.accept())
+		# Test actual idle wandering in every region while the hero is safe.
+		var wanderer:Dictionary=enemies[0]
+		var origin:Vector3=wanderer.origin
+		var traveled:=false
+		for tick in range(80):
+			update_enemy(wanderer,.10)
+			assert(wanderer.n.position.z<SAFE_EDGE and wanderer.n.position.distance_to(origin)<4.25 and wanderer.cast.is_empty())
+			if wanderer.n.position.distance_to(origin)>.5: traveled=true
+		assert(traveled)
+		var picked:Dictionary=enemies[2]
+		var id:int=picked.hunt_id
+		hero.position=picked.n.position
+		locked_target=picked.n
+		for j in range(20):
+			if not enemies.has(picked): break
+			cooldown=0
+			attack(false)
+		assert(enemies.size()==2 and hunts.record().defeated==[id])
+		hunts.defeated(id)
+		assert(hunts.record().defeated==[id] and state.gold==initial.gold and state.xp==initial.xp)
+		var positions:=hunts.spots.duplicate()
+		state=read_save()
+		make_region(index)
+		assert(hunts.spots==positions and hunts.record().defeated==[id] and enemies.size()==2)
+		assert(not enemies.any(func(e): return e.hunt_id==id))
+		if index==1:
+			waystone_arrive_qa(0)
+			assert(hunts.status()=="available" and enemies.is_empty())
+			waystone_arrive_qa(1)
+			assert(hunts.status()=="active" and enemies.size()==2 and hunts.record().defeated==[id])
+		while not enemies.is_empty():
+			hit_enemy(0,10000.0,false)
+		assert(hunts.status()=="ready" and hunts.marker.text=="?" and state.kills==initial.kills and state.defeated==initial.defeated)
+		assert(state.gold==initial.gold and state.xp==initial.xp and state.get("inventory",[])==initial.get("inventory",[]))
+		state=read_save()
+		make_region(index)
+		assert(hunts.status()=="ready" and enemies.is_empty() and hunts.marker.text=="?")
+		hero.position=Vector3(0,0,10)
+		assert(not hunts.claim())
+		hero.position=hunts.giver.position
+		interact()
+		assert(press_menu_button("Claim hunt reward") and active)
+		assert(hunts.status()=="available" and hunts.record().runs==1 and not hunts.claim())
+		assert(state.gold==initial.gold+hunts.reward_gold() and state.xp==hunts.reward_xp())
+		for kind in Crafting.MATERIALS: assert(Crafting.count(state,kind)==2)
+		assert(state.get("field_contracts",{})==initial.get("field_contracts",{}) and state.relics==initial.relics)
+		state=read_save()
+		make_region(index)
+		assert(hunts.record().runs==1 and hunts.status()=="available" and enemies.is_empty())
+		var damaged:=state.duplicate(true)
+		damaged.wild_hunts[str(index)].defeated=[2]
+		assert(not HuntRuntime.normalize_save(damaged))
+		hero.position=hunts.giver.position
+		assert(hunts.accept() and enemies.size()==3 and hunts.record().defeated.is_empty())
+		assert(enemies.all(func(e): return e.campaign_id==-1 and not e.contract_foe and int(e.hunt_id)>=0))
+	# A fresh region cannot be used to grind before progressing the story.
+	state={"name":hero_name,"faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":1,"xp":0,"gold":0,"relics":[],"ending":-1}
+	make_region(0)
+	assert(hunts.status()=="locked" and not hunts.accept() and enemies.size()==L.REGIONS[0].count)
+
 func atlas_layout_qa():
 	# Measure the real
 	# control bounds after layout, including the longest unlocked routes.
@@ -2681,6 +2794,35 @@ func interaction_qa():
 		assert(contracts.target_caption().begins_with("Claim: "))
 		_input(qa_key(KEY_ESCAPE))
 		assert(active and not is_instance_valid(overlay))
+	# Max-content cleared-region journal and hunt panels, including simultaneous
+	# active field contract and hunting tracker; real map and turn-in navigation.
+	faction=0
+	sub=0
+	hero_name="Cartographer QA"
+	state={"name":hero_name,"faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":6,"found":3,"collected":[0,1,2],"kills":1,"level":8,"xp":0,"gold":100,"relics":[],"ending":2,"cleared_regions":[6]}
+	for j in range(6): state.relics.append(L.REGIONS[j].reward)
+	make_region(6)
+	journal()
+	await journal_layout_qa("cleared journal with hunt")
+	assert(press_menu_button("Wilderness hunts • Repeatable hunt available"))
+	await journal_layout_qa("hunt available remote")
+	assert(not press_menu_button("Accept wilderness hunt"))
+	close_menu()
+	hero.position=hunts.giver.position
+	interact()
+	assert(press_menu_button("Wilderness hunts"))
+	await journal_layout_qa("hunt available at Cartographer")
+	assert(press_menu_button("Accept wilderness hunt"))
+	journal()
+	assert(press_menu_button("Wilderness hunts • Marked foes  0 / 3"))
+	await journal_layout_qa("active hunt details")
+	assert(press_menu_button("Map & hunt locations"))
+	await window_fit_qa()
+	close_menu()
+	while not enemies.is_empty(): hit_enemy(0,10000.0,false)
+	interact()
+	await journal_layout_qa("ready hunt reward")
+	assert(press_menu_button("Claim hunt reward") and active)
 	# Actual camera event handler: RMB is free to orbit and cannot spend energy
 	# or hit the enemy; pitch, yaw and real camera position change together.
 	faction=0
@@ -2774,7 +2916,7 @@ func interaction_qa():
 		assert(poses.strike_a!=poses.strike_b and poses.strike_a!=poses.resonance and poses.earthshatter!=poses.astral and poses.dodge!=poses.tonic)
 	# Full campaign QA tests class signatures and combat bookkeeping separately.
 	DirAccess.remove_absolute(save_path)
-	print("PASS: distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	print("PASS: distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
 	await finish_qa()
 
 func self_test():
@@ -2785,6 +2927,7 @@ func self_test():
 	if FileAccess.file_exists(save_path): original=FileAccess.get_file_as_string(save_path)
 	field_contracts_qa()
 	waystone_qa()
+	hunt_qa()
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)
@@ -2972,5 +3115,5 @@ func self_test():
 		var f:=FileAccess.open(save_path,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	await finish_qa()

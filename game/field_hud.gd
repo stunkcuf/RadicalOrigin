@@ -117,7 +117,7 @@ func _draw():
 	for resource in game.resource_nodes:
 		if is_instance_valid(resource.n): draw_circle(map_pt(resource.n.position,mp,62),2.3,game.resource_color(resource.kind))
 	for e in game.enemies:
-		if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),3,Color("#ec7787"))
+		if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),4 if int(e.get("hunt_id",-1))>=0 else 3,game.hunts.COLOR if int(e.get("hunt_id",-1))>=0 else Color("#ec7787"))
 	diamond(map_pt(game.gate.position,mp,62),5,CYAN)
 	diamond(map_pt(game.guide.position,mp,62),5,GOLD)
 	if is_instance_valid(game.waystone): diamond(map_pt(game.waystone.position,mp,62),4,game.WaystoneArt.COLOR)
@@ -130,6 +130,10 @@ func _draw():
 		else: draw_rect(Rect2(pt-Vector2(3.5,3.5),Vector2(7,7)),game.FieldContracts.COLOR,false,2)
 	if game.contracts.escort_started:
 		draw_arc(map_pt(game.contracts.ESCORT_WAYPOINTS[-1],mp,62),6,0,TAU,20,Color("#94e1b4"),1.5,true)
+	if game.hunts.available() and is_instance_valid(game.hunts.giver):
+		var pt:=map_pt(game.hunts.giver.position,mp,62)
+		draw_circle(pt,6,Color("#172331"))
+		center(pt+Vector2(0,4),"?" if game.hunts.status()=="ready" else "H",11,game.GOLD if game.hunts.status()=="ready" else game.hunts.COLOR)
 	var hp_pt:=map_pt(game.hero.position,mp,62)
 	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
 	var side:=Vector2(-fw.y,fw.x)
@@ -142,7 +146,7 @@ func _draw():
 	txt(q.position+Vector2(12,20),"CURRENT QUEST",11,DIM)
 	if game.RegionProgress.cleared(st,int(st.region)):
 		txt(q.position+Vector2(12,40),"✓  Campaign cleared",15,GOLD)
-		txt(q.position+Vector2(12,62),"M  Waystone atlas",13,P)
+		txt(q.position+Vector2(12,62),"J  Hunts  •  M Map",13,P)
 	elif not game.guide_seen():
 		txt(q.position+Vector2(12,42),"!  Speak to your guide",15,GOLD)
 		txt(q.position+Vector2(12,62),"Ahead of you • press E",13,P)
@@ -163,6 +167,13 @@ func _draw():
 			txt(field.position+Vector2(12,19),job.short,14,game.FieldContracts.COLOR)
 			txt(field.position+Vector2(12,40),game.contracts.summary(),13,P)
 			txt(field.position+Vector2(12,59),game.contracts.target_distance()+"  •  L details",12,DIM)
+	if game.hunts.status() in ["active","ready"]:
+		var y:=q.end.y+6+(82 if contract_status in ["active","ready"] else 0)
+		var hunt:=Rect2(w-252,y,234,65)
+		panel(hunt,.87)
+		txt(hunt.position+Vector2(12,19),"WILDERNESS HUNT",11,game.hunts.COLOR)
+		txt(hunt.position+Vector2(12,39),game.hunts.summary(),14,game.GOLD if game.hunts.status()=="ready" else P)
+		txt(hunt.position+Vector2(12,56),game.hunts.distance(),12,DIM)
 	# Combatant health plates appear only on enemies near the player.
 	for e in game.enemies:
 		var actor:Node3D=e.n

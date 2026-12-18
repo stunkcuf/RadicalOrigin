@@ -11,7 +11,7 @@ func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 
 func map_rect()->Rect2:
-	return Rect2(Vector2(13,32),Vector2(maxf(1,size.x-26),maxf(1,size.y-105)))
+	return Rect2(Vector2(13,32),Vector2(maxf(1,size.x-26),maxf(1,size.y-125)))
 
 func project(p:Vector3)->Vector2:
 	var r:=map_rect()
@@ -46,7 +46,7 @@ func _draw():
 	for res in game.resource_nodes:
 		if is_instance_valid(res.n): draw_circle(project(res.n.position),2.4,game.resource_color(res.kind))
 	for enemy in game.enemies:
-		if is_instance_valid(enemy.n): draw_circle(project(enemy.n.position),3,Color("#ef808a"))
+		if is_instance_valid(enemy.n): draw_circle(project(enemy.n.position),5 if int(enemy.get("hunt_id",-1))>=0 else 3,game.hunts.COLOR if int(enemy.get("hunt_id",-1))>=0 else Color("#ef808a"))
 	for c in game.caches:
 		if is_instance_valid(c): diamond(project(c.position),Color("#acd3a5"),3)
 	for shard in game.shards:
@@ -66,13 +66,24 @@ func _draw():
 			draw_rect(mark,game.FieldContracts.TURN_IN_COLOR)
 			text(pt+Vector2(-3,4),"?",12,Color("#152336"))
 		else: draw_rect(mark,C_QUEST,false,2)
+	if game.hunts.available() and is_instance_valid(game.hunts.giver):
+		var hunt_pt:=project(game.hunts.giver.position)
+		draw_circle(hunt_pt,7,Color("#152336"))
+		text(hunt_pt+Vector2(-4,4),"?" if game.hunts.status()=="ready" else "H",12,game.GOLD if game.hunts.status()=="ready" else game.hunts.COLOR)
 	var you:=project(game.hero.position)
 	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
 	var right:=Vector2(-fw.y,fw.x)
 	draw_colored_polygon(PackedVector2Array([you+fw*9,you-fw*5+right*5,you-fw*5-right*5]),Color.WHITE)
 	text(Vector2(13,r.end.y+16),"◇ Memory     ● Foe     ◇ Waystone",11)
-	text(Vector2(13,r.end.y+33),"□ Quest       ? Turn-in       ▲ You",11)
+	text(Vector2(13,r.end.y+33),"□ Quest     ? Turn-in     ▲ You",11)
+	text(Vector2(13,r.end.y+50),"● Hunt target     H Cartographer",11,game.hunts.COLOR)
 	var aim:String=game.contracts.target_caption()
+	var distance:String=game.contracts.target_distance()
+	var aim_color:Color=game.FieldContracts.TURN_IN_COLOR if game.contracts.status()=="ready" else C_QUEST
+	if game.hunts.status() in ["active","ready"] and not game.contracts.status() in ["active","ready"]:
+		aim=game.hunts.summary()
+		distance=game.hunts.distance()
+		aim_color=game.hunts.COLOR
 	if not aim.is_empty():
-		text(Vector2(13,r.end.y+52),aim,12,game.FieldContracts.TURN_IN_COLOR if game.contracts.status()=="ready" else C_QUEST)
-		text(Vector2(13,r.end.y+68),game.contracts.target_distance(),12,C_TEXT)
+		text(Vector2(13,r.end.y+69),aim,12,aim_color)
+		text(Vector2(13,r.end.y+85),distance,12,C_TEXT)
