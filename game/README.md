@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.11.0)
+# Radical Origins — Eldryth campaign (0.12.0)
 This playable 3D campaign implements the recovered original Radical Origins concept. The seven-region offline campaign is complemented by a separate experimental private LAN co-op trial. This is not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Ashglass Verge update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Independent Realms update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,16 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Independent Realms (0.12.0) — separate concurrent locations
+- The dedicated realm now simulates the Eldryth Waystation, Ashglass Verge and Convergence Trial independently. Four active profiles can distribute themselves across the three places. Each client sees, moves among, assists and fights only the residents and creatures of their current location. The HUD displays the nearby roster and population of all three locations; illuminated portal markers show destinations and availability.
+- Walk into the amber **W** gate and press E to enter Ashglass individually, even while an expedition is already active. Guardian health scales with the active roster without resurrecting defeated creatures or erasing its existing damage fraction. Returning to the **R** camp and pressing E retreats only your own hero; a downed hero can also return. At victory E returns you immediately, or return automatically after eight seconds. Completed signals remain shared while a resident stays in the field.
+- Contribute damage, meaningful support (effective healing/revival), or restore a signal before the victory to earn a Pathfinder Sigil. Inactive visitors and early retreaters receive no expedition credit. Returning to the waystation does not clear permanent rewards; the next expedition begins fresh after the field empties.
+- The violet **G** gate starts Convergence for the heroes physically inside its ring who opt in with E. It waits for all heroes in that ring, not the entire realm. Walk out to cancel. Only one trial instance can be active, and the gate is visibly busy until those residents return. The waystation and field continue independently; victory awards the participating trial roster, not remote residents. A brief arrival lock prevents carried-over inputs or immediate attacks when traveling.
+- Rewards commit before the victory snapshot. Ledger version 3 and access keys are unchanged; existing realm profiles and offline campaign files require no migration. Protocol v8 uses a measured 1,072-byte four-hero/three-cast packet; all participants need 0.12.0. No public hosting, seamless world, more than four simultaneous players, or production account security yet.
+- Regression tests cover independent admission, retreat, presence, sequence retention, health scaling, contribution, gate cohorts, disconnect and packet/HUD bounds. The real-process split scenario (`python3 tests/realm_qa.py --output /tmp/realm-split --players 4 --split -- godot --headless --path game`) checks concurrent population [1,2,1], local-only rosters, two field rewards, one trial reward and no combat reward for the waystation resident. Ordinary dedicated and temporary listen-host trials remain separate.
+
+The sections below document **historical changes**; where they describe party-wide gates, older protocol versions or return rules, the current 0.12.0 behavior above supersedes them.
 
 ## Ashglass Verge (0.11.0) — shared wilderness expedition
 - The dedicated realm now includes a third playable location beyond the waystation and Convergence arena. Look for the amber **W** gate and walk into its ring. Guests press E to ready; the leader presses E only when the whole party is physically present and ready at that **same** gate. The Convergence **G** gate remains independent.

@@ -60,7 +60,7 @@ static func create(g:Node)->Dictionary:
 	g.RegionArt.gem(g,forge,Vector3(0,1.42,0),.26,.60,LIGHT)
 	g.ring(g.world,Sim.WORKSHOP+Vector3(0,.11,0),Sim.USE_REACH,Color("#adbd85"))
 	g.floating(forge,Vector3(0,2.65,0),"Conduit forge",GOLD).pixel_size=.0052
-	# Gate leads somewhere real: all party members must stand in its ring.
+	# Each gate routes to an independently simulated destination.
 	var gate:Node3D=g.node(g.world,Sim.TRIAL_GATE)
 	g.ring(gate,Vector3(0,.13,0),Sim.GATE_REACH,LIGHT)
 	g.box(gate,Vector3(0,.13,-1.5),Vector3(7,.26,3.4),STONE)
@@ -71,7 +71,16 @@ static func create(g:Node)->Dictionary:
 	g.box(gate,Vector3(0,4.8,-1.95),Vector3(5.6,.16,.23),LIGHT,true)
 	for i in range(5):
 		g.ring(gate,Vector3(0,.15+i*.72,-2),1.9-i*.12,LIGHT)
-	g.floating(gate,Vector3(0,6.3,-2),"Convergence gate",GOLD).pixel_size=.0056
+	var trial_label:Label3D=g.floating(gate,Vector3(0,6.3,-2),"Convergence gate",GOLD)
+	trial_label.pixel_size=.0056
+	var trial_ready:Node3D=g.node(gate,Vector3.ZERO)
+	var trial_busy:Node3D=g.node(gate,Vector3.ZERO)
+	# Original waiting/busy indicator pylons: show server occupancy, not a
+	# decorative fake portal. The trial cannot be joined while occupied.
+	for side in [-1,1]:
+		g.RegionArt.gem(g,trial_ready,Vector3(side*2.2,4.1,-1.9),.23,.75,LIGHT)
+		g.RegionArt.gem(g,trial_busy,Vector3(side*2.2,4.1,-1.9),.23,.75,Color("#df7d83"))
+	trial_busy.hide()
 	# A separately marked portal leads to the open-field expedition.
 	var wild:Node3D=g.node(g.world,Sim.WILDS_GATE)
 	var amber:=Color("#e1a16d")
@@ -84,7 +93,19 @@ static func create(g:Node)->Dictionary:
 	g.box(wild,Vector3(0,3.65,-2),Vector3(5.7,.42,.66),BRASS)
 	g.ring(wild,Vector3(0,.20,-1.5),1.7,amber)
 	g.ring(wild,Vector3(0,1.4,-1.5),1.2,amber)
-	g.floating(wild,Vector3(0,5.1,-2.0),"Ashglass Verge",amber).pixel_size=.0057
+	var wild_label:Label3D=g.floating(wild,Vector3(0,5.1,-2.0),"Ashglass Verge",amber)
+	wild_label.pixel_size=.0057
+	var wild_open:Node3D=g.node(wild,Vector3.ZERO)
+	var wild_closed:Node3D=g.node(wild,Vector3.ZERO)
+	for side in [-1,1]:
+		g.RegionArt.gem(g,wild_open,Vector3(side*1.55,2.9,-1.9),.19,.63,LIGHT)
+		g.RegionArt.gem(g,wild_closed,Vector3(side*1.55,2.9,-1.9),.19,.63,Color("#df7d83"))
+	wild_closed.hide()
+	# Wayfinding stones form two clearly differentiated approaches.
+	for i in range(5):
+		var path_pos:=Vector3(-10.8,.05,-2.0-i*1.9)
+		g.box(g.world,path_pos,Vector3(.85,.08,.36),amber,true)
+		g.box(g.world,Vector3(0,.055,-2.0-i*1.9),Vector3(.85,.08,.36),LIGHT,true)
 	var deposits:Array=[]
 	for i in range(Sim.LUMEN_NODES.size()):
 		var n:Node3D=g.node(g.world,Sim.LUMEN_NODES[i])
@@ -97,10 +118,18 @@ static func create(g:Node)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild}
+	return {"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
+	var counts:Array=frame.world_counts
+	art.trial_ready.visible=counts[2]==0
+	art.trial_busy.visible=counts[2]>0
+	art.wild_open.visible=frame.field_open
+	art.wild_closed.visible=not frame.field_open
+	art.trial_label.text="Convergence • ready" if counts[2]==0 else "Convergence • %d inside"%counts[2]
+	art.trial_label.modulate=GOLD if counts[2]==0 else Color("#df9a9a")
+	art.wild_label.text="Ashglass • %d exploring"%counts[1] if frame.field_open else "Ashglass • resolving"
 	var timers:Array=frame.node_cd
 	for i in range(art.deposits.size()):
 		var entry:Dictionary=art.deposits[i]

@@ -25,12 +25,12 @@ func hot_slot(p:Vector2)->int:
 	for i in range(4):
 		if slot_rect(i).has_point(p): return i+1
 	return 0
-static func layout(view:Vector2,party_size:int,linking:bool,host:bool)->Dictionary:
+static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false)->Dictionary:
 	var objective:=Rect2(view.x*.5-200,16,400,104 if linking else 68)
 	var side_y:=18.0 if view.x>=970 else objective.end.y+8
 	var row_h:=42.0 if view.y<620 and view.x<970 else 51.0
 	var party:=Rect2(18,side_y,252,maxf(76,42+party_size*row_h))
-	var link:=Rect2(view.x-222,side_y,204,94 if host else 74)
+	var link:=Rect2(view.x-222,side_y,204,113 if realm else 94 if host else 74)
 	var prompt:=Rect2(view.x*.5-211,view.y-125,422,32)
 	var radar:=Rect2(link.position.x,link.end.y+12,204,164)
 	return {"objective":objective,"party":party,"connection":link,"prompt":prompt,
@@ -106,7 +106,7 @@ func _draw():
 	var ready_phase:bool=phase in ["lobby","victory","defeat","outpost"]
 	var roster:Dictionary=s.get("players",{})
 	var realm:bool=s.get("realm",false)
-	var areas:=layout(size,roster.size(),linking or hub or wild,trial.hosting or realm)
+	var areas:=layout(size,roster.size(),linking or hub or wild,trial.hosting or realm,realm)
 	panel(areas.objective)
 	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
@@ -126,14 +126,16 @@ func _draw():
 		for i in range(3):
 			if (int(s.wild_attuned)&(1<<i))!=0: restored+=1
 		subtitle="Restore the three ancient signals • %d / 3"%restored
-		if phase=="wilds_victory": subtitle="Pathfinder Sigil earned" if s.award_state==1 else "Reward not saved • contact operator"
+		if phase=="wilds_victory": subtitle=("Pathfinder Sigil earned" if roster.get(who,{}).get("field_contrib",false) else "Signals restored • no personal credit") if s.award_state==1 else "Reward not saved • contact operator"
 		elif phase=="wilds_defeat": subtitle="Party defeated • retreating"
-		var detail:="Defeat guardians, then approach signals and press E"
-		if phase=="wilds_victory": detail="Permanent realm damage bonus recorded" if s.award_state==1 else "Further expeditions paused"
+		var local:Dictionary=roster.get(who,{})
+		var detail:="Contribution recorded • restore signals" if local.get("field_contrib",false) else "Help defeat guardians or restore signals"
+		if phase=="wilds_victory": detail=("Permanent damage bonus recorded" if local.get("field_contrib",false) else "Contribute on your next visit to earn credit") if s.award_state==1 else "Further expeditions paused"
 		elif phase=="wilds_defeat": detail="No expedition reward this time"
 		center(Vector2(size.x*.5,83),detail,13,DIM)
 		bar(Rect2(size.x*.5-166,92,332,10),restored,3,CYAN)
-	center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 else CYAN)
+	if s.get("hub_fault",false): subtitle="Realm progression paused • contact operator"
+	center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 or s.get("hub_fault",false) else CYAN)
 	if linking:
 		var held:=0
 		for i in range(int(s.link_required)):
@@ -142,16 +144,16 @@ func _draw():
 		bar(Rect2(size.x*.5-166,92,332,10),s.link_progress,trial.Sim.LINK_TIME,CYAN)
 	var party:Rect2=areas.party
 	panel(party)
-	text(party.position+Vector2(12,21),"PARTY  %d / 4"%roster.size(),15,CYAN)
+	text(party.position+Vector2(12,21),("NEARBY  %d" if realm else "PARTY  %d / 4")%roster.size(),15,CYAN)
 	var y:=party.position.y+42
 	for id in roster:
 		var p:Dictionary=roster[id]
 		var clr:=GOLD if id==who else COLOR_SAFE()
 		var suffix:=" (you)" if id==who else ""
-		if id==int(s.get("leader_id",0)): suffix+=" ★"
+		if not realm and id==int(s.get("leader_id",0)): suffix+=" ★"
 		text(Vector2(30,y),fit_name(p.name,suffix),15,clr)
 		var status:="Ready" if p.ready else "Not ready"
-		if hub: status="At gate" if trial.Sim.at_gate(p.p) and p.ready else "Exploring"
+		if hub: status="Trial ready" if p.trial_opted else "Travelling" if p.travel_lock>.05 else "Exploring"
 		if not ready_phase: status="DOWN" if p.hp<=0 else "%d / %d"%[int(p.hp),int(p.max_hp)]
 		text(Vector2(30,y+17),"%s • %s"%[trial.Sim.STYLES[p.style],status],12,(CYAN if p.ready else GOLD) if ready_phase else RED if p.hp<=0 else DIM)
 		bar(Rect2(30,y+22,224,7),p.hp,p.max_hp,RED if p.hp<=0 else CYAN)
@@ -161,7 +163,9 @@ func _draw():
 	text(link.position+Vector2(12,20),"PERSISTENT REALM" if realm else "PRIVATE TRIAL",14,GOLD)
 	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
 	text(link.position+Vector2(12,58),"Esc  Leave session",13,DIM)
-	if realm and roster.has(who): text(link.position+Vector2(12,76),"Trials %d  •  Expeditions %d"%[roster[who].clears,roster[who].expeditions],13,CYAN)
+	if realm and roster.has(who):
+		text(link.position+Vector2(12,76),"Trials %d  •  Expeditions %d"%[roster[who].clears,roster[who].expeditions],13,CYAN)
+		text(link.position+Vector2(12,95),"Hub %d  •  Verge %d  •  Trial %d"%s.world_counts,12,DIM)
 	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
 	if areas.radar_visible:
 		if hub: hub_radar(s,who,areas.radar)

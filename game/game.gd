@@ -129,7 +129,7 @@ func _ready():
 		if arg.begins_with("--realm-server="): realm_args=arg.get_slice("=",1).split(",")
 		elif arg.begins_with("--realm-qa="): realm_qa=arg.get_slice("=",1).split(",")
 	if not realm_args.is_empty():
-		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0)
+		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split")
 		return
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -150,7 +150,7 @@ func _ready():
 				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2,int(args[2]) if args.size()>2 else -1)
 			elif arg.begins_with("--realm-net-client="):
 				var args:=arg.get_slice("=",1).split(",")
-				if args.size()==4: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]))
+				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split")
 			elif arg.begins_with("--realm-probe="):
 				var args:=arg.get_slice("=",1).split(",")
 				if args.size()==2: trial.start_realm_probe.call_deferred(int(args[0]),args[1])
@@ -4098,12 +4098,124 @@ func realm_wilds_qa():
 	DirAccess.remove_absolute(backup)
 	print("PASS: Ashglass expedition (v2 partial commission migration, separate gate readiness, territorial patrol/leash, remote and guarded signal rejection, exact objective mask, defeat/retreat, atomic award rollback and Sigil damage, malformed packets)")
 
+func realm_zones_qa():
+	var World=TrialRuntime.World
+	var world=World.new()
+	assert(world.add_player(2,"A",0,0) and world.add_player(3,"B",1,1) and world.add_player(4,"C",2,2))
+	var a:Dictionary=world.players[2]
+	var b:Dictionary=world.players[3]
+	var c:Dictionary=world.players[4]
+	var hub:RefCounted=world.zones[World.HUB]
+	var field:RefCounted=world.zones[World.FIELD]
+	var arena:RefCounted=world.zones[World.TRIAL]
+	a.p=Vector3.ZERO
+	world.request_travel(2,World.FIELD)
+	world.step()
+	assert(world.zone_of(2)==World.HUB)
+	a.p=TrialSim.WILDS_GATE
+	assert(world.action(2,1,5))
+	world.step()
+	assert(world.zone_of(2)==World.FIELD and world.counts()==[2,1,0] and field.foes.size()==3)
+	# A different player may enter Convergence while A explores Ashglass.
+	b.p=TrialSim.TRIAL_GATE
+	assert(world.action(3,1,5))
+	world.step()
+	assert(world.zone_of(3)==World.TRIAL and world.counts()==[1,1,1] and arena.foes.size()==2)
+	assert(world.add_player(5,"D",3,3) and not world.add_player(6,"Full",0,0))
+	var d:Dictionary=world.players[5]
+	assert(world.zone_of(5)==World.HUB)
+	# Only local actors, local enemies and a global count are exposed.
+	for id in [2,3,4,5]:
+		var snap:Dictionary=world.snapshot_for(id)
+		assert(snap.world_counts==[2,1,1] and snap.players.has(id))
+		assert(snap.players.size()==snap.world_counts[world.zone_of(id)])
+		var decoded:Dictionary=TrialRuntime.Protocol.decode(TrialRuntime.Protocol.encode(snap))
+		assert(not decoded.is_empty() and decoded.players.keys()==snap.players.keys() and decoded.world_counts==snap.world_counts)
+		if id in [4,5]: assert(snap.foes.is_empty() and not snap.players.has(2) and not snap.players.has(3))
+	assert(not world.snapshot_for(2).players.has(3) and not world.snapshot_for(3).players.has(2))
+	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(2))
+	packet[0][18]=4
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	assert(world.movement(2,9,Vector2.ZERO) and not world.movement(2,8,Vector2.ZERO))
+	# Warm up travel lock without stepping the combat sim. The second Ashglass
+	# resident joins an active field, without resetting its creatures/masks.
+	a.travel_lock=0.0
+	var enemy:Dictionary=field.foes.values()[0]
+	a.p=enemy.p
+	field.enemy_damage(enemy,25,a)
+	assert(a.field_contrib)
+	var fraction:float=enemy.hp/enemy.max_hp
+	var f_id:int=enemy.id
+	var f_run:int=field.run_number
+	d.p=TrialSim.WILDS_GATE
+	assert(world.action(5,1,5))
+	world.step()
+	assert(world.zone_of(5)==World.FIELD and world.counts()==[1,2,1])
+	assert(field.run_number==f_run and field.foes.has(f_id) and is_equal_approx(field.foes[f_id].hp/field.foes[f_id].max_hp,fraction))
+	assert(not d.field_contrib)
+	# New party residents do not restart AoE, trial or hub state. A retreat
+	# transfers only that identity and forfeits contribution for its visit.
+	a.p=TrialSim.WILD_CAMP
+	a.hub_cd=0.0
+	world.request_travel(2,World.HUB)
+	world.step()
+	assert(world.zone_of(2)==World.HUB and world.zone_of(5)==World.FIELD and world.zone_of(3)==World.TRIAL)
+	assert(a.last_action==1 and a.last_input==9 and not a.field_contrib and a.travel_lock>0)
+	assert(not world.action(2,1,5) and not world.movement(2,9,Vector2.ZERO))
+	assert(field.run_number==f_run and field.foes.has(f_id))
+	# Occupied trial refuses another cohort; leaving a gate cancels opt-in.
+	c.p=TrialSim.TRIAL_GATE
+	world.request_travel(4,World.TRIAL)
+	assert(not c.trial_opted and world.zone_of(4)==World.HUB)
+	arena.finish("defeat")
+	arena.countdown=0
+	b.travel_lock=0
+	world.step()
+	assert(world.zone_of(3)==World.HUB and world.counts()==[3,1,0])
+	c.p=TrialSim.TRIAL_GATE
+	a.p=TrialSim.TRIAL_GATE+Vector3(1,0,0)
+	a.travel_lock=0
+	c.travel_lock=0
+	world.request_travel(4,World.TRIAL)
+	world.step()
+	assert(c.trial_opted and world.zone_of(4)==World.HUB)
+	c.p=Vector3.ZERO
+	world.step()
+	assert(not c.trial_opted)
+	# The still-present cohort must explicitly opt in; the other resident
+	# and the field continue independently.
+	c.p=TrialSim.TRIAL_GATE
+	world.request_travel(4,World.TRIAL)
+	world.request_travel(2,World.TRIAL)
+	world.step()
+	assert(world.zone_of(2)==World.TRIAL and world.zone_of(4)==World.TRIAL and world.zone_of(3)==World.HUB and world.zone_of(5)==World.FIELD)
+	# A disconnect removes only its original zone; a field result is
+	# independent from whatever occurs in the arena.
+	world.remove_player(2)
+	assert(arena.players.has(4) and not world.players.has(2) and field.players.has(5))
+	world.remove_player(5)
+	assert(field.players.is_empty() and field.foes.is_empty() and world.zone_of(4)==World.TRIAL)
+	# A storage failure in one zone prevents a second zone from advancing
+	# or issuing a new reward, while fresh fault snapshots remain available.
+	var arena_tick:int=arena.tick
+	world.hub_fault=true
+	world.step()
+	assert(arena.tick==arena_tick and world.snapshot_for(4).hub_fault and not world.snapshot_for(3).field_open)
+	assert(not world.action(4,9,1) and not world.movement(4,9,Vector2.UP))
+	for view in [Vector2(1280,720),Vector2(1024,600),Vector2(800,600),Vector2(640,480)]:
+		var layout:=TrialRuntime.HUD.layout(view,4,true,true,true)
+		assert(Rect2(Vector2.ZERO,view).encloses(layout.connection))
+		assert(not layout.connection.intersects(layout.prompt))
+	world.close()
+	print("PASS: independent realm zones (individual travel and retreat, active admission and roster isolation, persistent sequence guards, late field join scaling, independent gate cohort, disconnect isolation, all-zone storage pause, malformed world counts, multi-zone HUD)")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
 	realm_store_qa()
 	realm_outpost_qa()
 	realm_wilds_qa()
+	realm_zones_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

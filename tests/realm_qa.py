@@ -30,7 +30,7 @@ def wait_log(path, marker, proc, limit=20):
     raise RuntimeError(f"{path}: did not reach {marker!r}")
 
 
-def run(command, output, players, port):
+def run(command, output, players, port, split=False):
     with tempfile.TemporaryDirectory(prefix="realm-qa-") as folder:
         root = Path(folder)
         env_server, server_save, server_hash = isolated_env(root, "server")
@@ -42,7 +42,8 @@ def run(command, output, players, port):
         # Valid-format but unknown key. The server must not silently create it.
         key_path(unknown[0]).write_text(json.dumps({"version": 1, "keys": {endpoint: "0"*64}}))
         token_hashes = []
-        for previous in (0, 1):
+        suffix = ',split' if split else ''
+        for previous in ((0,) if split else (0, 1)):
             logs = output / f"round-{previous+1}"
             logs.mkdir(parents=True, exist_ok=True)
             processes = []
@@ -57,11 +58,11 @@ def run(command, output, players, port):
             try:
                 server_log = logs / "server.txt"
                 server = spawn(env_server, server_log,
-                               [f"--realm-server={port},127.0.0.1", f"--realm-qa={players},{previous}"])
+                               [f"--realm-server={port},127.0.0.1", f"--realm-qa={players},{previous}{suffix}"])
                 wait_log(server_log, "Realm ready:", server)
                 for i, (env, _, _) in enumerate(clients):
                     log = logs / f"client-{i}.txt"
-                    client = spawn(env, log, [f"--realm-net-client={port},{players},{STYLES[i]},{previous}"])
+                    client = spawn(env, log, [f"--realm-net-client={port},{players},{STYLES[i]},{previous}{suffix}"])
                     wait_log(log, f"PASS: realm profile loaded with {previous} prior clears", client)
                     if i == 0 and previous == 0:
                         # Existing live connection owns this key; another connection
@@ -72,18 +73,29 @@ def run(command, output, players, port):
                             if probe.wait(timeout=18) != 0:
                                 raise RuntimeError(f"{probe_log}: auth probe failed")
                             check_log(probe_log, [f"PASS: realm rejected {kind} key"])
-                deadline = time.monotonic() + 320
+                deadline = time.monotonic() + 370
                 for proc in processes:
                     if proc.wait(timeout=max(1, deadline-time.monotonic())) != 0:
                         raise RuntimeError(f"Realm process {proc.pid} failed; see {logs}")
-                check_log(server_log, [f"PASS: dedicated server awarded {players} profiles exactly one durable clear",
+                check_log(server_log, [f"PASS: dedicated server awarded {1 if split else players} profiles exactly one durable clear",
                                        "PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers", "restored three Ashglass signals and awarded the party one durable Pathfinder Sigil"])
+                if split:
+                    check_log(server_log, ["server simultaneously hosted one waystation resident, two Ashglass adventurers and one trial participant",
+                                           "simultaneous zone rewards remained isolated"])
                 for i in range(players):
-                    check_log(logs / f"client-{i}.txt",
-                              [f"PASS: realm profile loaded with {previous} prior clears",
-                               f"PASS: realm profile advanced to {previous+1} clears with visible rank crest",
-                               (f"observed {players} real ENet peers" if players>1 else "solo dedicated realm completed real combat"), "both relay alignments and visual states",
-                               "all three waves and shared victory", "gathered shared Lumenstone", "returned to the shared waystation after victory", "defeated three distinct roaming guardians", "returned from Ashglass to the shared waystation with Pathfinder Sigil"])
+                    if split:
+                        markers = ["PASS: realm profile loaded with 0 prior clears", "observed simultaneous isolated zone rosters and exact distinct role rewards"]
+                        if STYLES[i] == 1:
+                            markers += ["solo dedicated realm completed real combat", "realm profile advanced to 1 clears"]
+                        elif STYLES[i] in (0, 3):
+                            markers += ["defeated three distinct roaming guardians", "earned Pathfinder Sigil"]
+                        check_log(logs / f"client-{i}.txt", markers)
+                    else:
+                        check_log(logs / f"client-{i}.txt",
+                                  [f"PASS: realm profile loaded with {previous} prior clears",
+                                   f"PASS: realm profile advanced to {previous+1} clears with visible rank crest",
+                                   (f"observed {players} real ENet peers" if players>1 else "solo dedicated realm completed real combat"), "both relay alignments and visual states",
+                                   "all three waves and shared victory", "gathered shared Lumenstone", "returned to the shared waystation after victory", "defeated three distinct roaming guardians", "returned from Ashglass to the shared waystation with Pathfinder Sigil"])
                 data = json.loads(ledger.read_text())
                 profiles = data["profiles"]
                 if data["version"] != 3 or len(profiles) != players:
@@ -96,7 +108,7 @@ def run(command, output, players, port):
                     hashed = hashlib.sha256(key.encode()).hexdigest()
                     profile = profiles[hashed]
                     expected = dict(name=f"Realm {NAMES[STYLES[i]]}", people=STYLES[i],
-                                    style=STYLES[i], clears=previous+1, ore=0, seal=0, commission_active=False, commissions=previous+1, expeditions=previous+1)
+                                    style=STYLES[i], clears=(int(STYLES[i] == 1) if split else previous+1), ore=0, seal=0, commission_active=False, commissions=previous+1, expeditions=(int(STYLES[i] in (0, 3)) if split else previous+1))
                     if profile != expected or key in ledger.read_text() or digest(save) != original:
                         raise RuntimeError("Realm identity, clear ledger or offline save mismatch")
                     new_hashes.append(digest(keyfile))
@@ -105,14 +117,18 @@ def run(command, output, players, port):
                 token_hashes = new_hashes
                 if digest(server_save) != server_hash or digest(unknown[1]) != unknown[2]:
                     raise RuntimeError("A dedicated server/probe changed the offline campaign save")
-                print(f"PASS: dedicated round {previous+1}, {players} remote clients; "
+                if split:
+                    print("PASS: four real clients simultaneously occupied three zones; exact role-specific durable rewards, hashed keys, campaign fixtures intact", flush=True)
+                else:
+                    print(f"PASS: dedicated round {previous+1}, {players} remote clients; "
                       f"every profile has {previous+1} clears, commissions and expeditions; hashed keys, campaign fixtures intact", flush=True)
             finally:
                 for proc in processes:
                     if proc.poll() is None:
                         proc.kill()
                         proc.wait()
-        print("PASS: independent process restart retained identity, rank, clear/commission/expedition counts and keys; "
+        if not split:
+            print("PASS: independent process restart retained identity, rank, clear/commission/expedition counts and keys; "
               "duplicate/unknown token rejected, no local server hero", flush=True)
 
 
@@ -121,13 +137,16 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=24820)
     parser.add_argument("--players", type=int, choices=(1, 2, 3, 4), default=4)
+    parser.add_argument("--split", action="store_true", help="Test four clients in three simultaneous zones")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
         parser.error("Supply the Godot executable and options after --")
     args.output.mkdir(parents=True, exist_ok=True)
-    run(command, args.output, args.players, args.port)
+    if args.split and args.players != 4:
+        parser.error("--split requires four clients")
+    run(command, args.output, args.players, args.port, args.split)
 
 
 if __name__ == "__main__":

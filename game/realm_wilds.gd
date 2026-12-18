@@ -61,7 +61,13 @@ static func create(g:Node3D)->Dictionary:
 		g.cylinder(camp,Vector3(side*3.4,.73,0),.20,.30,1.46,BASALT)
 		g.RegionArt.gem(g,camp,Vector3(side*3.4,1.60,0),.20,.58,LIGHT)
 	g.ring(camp,Vector3(0,.08,0),Sim.WILD_RETREAT_REACH,LIGHT)
-	g.floating(camp,Vector3(0,2.25,0),"Retreat to waystation",LIGHT).pixel_size=.0048
+	g.floating(camp,Vector3(0,2.25,0),"Waystation • E return",LIGHT).pixel_size=.0048
+	# Original arrival arch marks the individual return point.
+	for side in [-1,1]:
+		g.box(camp,Vector3(side*2.8,.20,.55),Vector3(.86,.40,.86),BASALT)
+		g.RegionArt.gem(g,camp,Vector3(side*2.8,1.05,.55),.30,1.30,LIGHT)
+	g.box(camp,Vector3(0,2.2,.55),Vector3(6.1,.20,.28),BRASS)
+	for i in range(5): g.box(camp,Vector3((i-2)*.70,2.34,.55),Vector3(.20,.16,.29),LIGHT,true)
 	# Each signal has three authoritative visual states: guarded, available,
 	# and restored. The player can recover them in any order.
 	var signals:Array=[]

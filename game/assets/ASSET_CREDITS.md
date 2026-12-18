@@ -40,3 +40,5 @@ Eldryth Realm 0.9.9: original procedural gold, teal and violet rank crests and p
 Eldryth Waystation 0.10.0: original settlement architecture, shelters, forge, brass lamps, regenerating Lumenstone deposits, Convergence gate, radar and quest indicators authored for Radical Origins. Reuses existing original faction rigs and procedural geometry; no new third-party assets.
 
 Ashglass Verge 0.11.0: original volcanic ravine terrain and causeway, basalt outcrops, crystal ruin pillars, scorched vegetation, three signal structures and state visuals, return camp, amber Waystation gate, Sigil emblem, radar and indicators authored for Radical Origins. Reuses existing original Rootguard, Howler and Runekeeper creature rigs and telegraph art; no new third-party assets.
+
+Independent Realms 0.12.0: original procedural glowing waystation portal state crystals, directional stones, destination labels and Ashglass return arch; original local/world population HUD. Reuses existing licensed and original game assets; no new third-party assets.
