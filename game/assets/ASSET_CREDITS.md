@@ -58,3 +58,5 @@ Waystation Assembly 0.18.0: original illuminated paving and eight arrival inlays
 Wayfinder Atlas 0.19.0: original procedural exterior Waystation observatory, spire towers, windows and trim; gold waypoint diamond, ground rings and schematic map UI authored for Radical Origins. No new third-party assets.
 
 Open the Waystation 0.20.0 — Original work created for Radical Origins. Includes the PAX realm class outfits and rig additions, hero silhouette shader, combat feedback, procedural peaks, sky settings, hovering islands, masonry, banners, portal shader, animated water shader, floodgate gauges, Sola's dialogue and synthesized pipe melody. The game generates the sound in code. No sampled recordings, new third-party assets or new license obligations. Existing campaign character and engine credits remain in effect.
+
+Windreach (0.21.0) uses original procedural terrain, vertex colors, tree and crystal instances, hunt monuments and crossing towers in reach_art.gd. The pennants and water use existing Radical Origins materials. Character licenses remain as listed above. No third-party art was added for this milestone.

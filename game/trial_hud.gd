@@ -69,10 +69,18 @@ func relay_radar(s:Dictionary,who:int,r:Rect2):
 
 func hub_radar(s:Dictionary,who:int,r:Rect2):
 	panel(r)
-	text(r.position+Vector2(12,20),"WAYSTATION",13,GOLD)
+	text(r.position+Vector2(12,20),"WINDREACH",13,GOLD)
 	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
 	draw_rect(map,Color("#243a4a"))
 	draw_rect(map,Color("#56747e"),false,1)
+	if s.players.has(who) and s.players[who].p.length()>23:
+		draw_circle(radar_at(map,Vector3.ZERO),6,GOLD)
+		for z in range(1,5): draw_circle(radar_at(map,Sim.PASSES[z]),4,CYAN)
+		for i in range(3): draw_circle(radar_at(map,Sim.HUNTS[i]),5,Sim.HUNT_COLORS[i])
+		for e in s.foes.values(): draw_circle(radar_at(map,e.p),3,RED)
+		for id in s.players: draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else COLOR_SAFE())
+		rally_radar(map,0)
+		return
 	for entry in [[trial.Sim.STEWARD,"!"],[trial.Sim.WORKSHOP,"F"],[trial.Sim.TRIAL_GATE,"G"],[trial.Sim.WILDS_GATE,"W"],[Frontier.GATE,"H"],[Reservoir.GATE,"D"]]:
 		var pos:=radar_at(map,entry[0])
 		draw_circle(pos,8,GOLD)
@@ -154,6 +162,10 @@ func atlas_radar(s:Dictionary,who:int,map:Rect2):
 	if destination is Vector3: draw_arc(radar_at(map,destination),11,0,TAU,22,GOLD,1.8,true)
 
 func radar_at(r:Rect2,p:Vector3)->Vector2:
+	if trial.frame.get("phase","")=="outpost":
+		var me:Dictionary=trial.frame.players.get(trial.local_id(),{})
+		if not me.is_empty() and me.p.length()>23: return waypoint_at(r,Sim.REACH,p)
+		return r.get_center()+Vector2(p.x*3.55,p.z*2.85).limit_length(56)
 	return r.position+Vector2((p.x+16)/32*r.size.x,(p.z+19)/38*r.size.y)
 
 static func journal_rect(view:Vector2)->Rect2:
@@ -312,6 +324,7 @@ func _draw():
 	var wild:bool=phase in trial.Sim.WILD_PHASES
 	var ready_phase:bool=phase in ["lobby","victory","defeat","outpost"]
 	var roster:Dictionary=s.get("players",{})
+	var roaming:bool=hub and roster.has(who) and roster[who].p.length()>23
 	var realm:bool=s.get("realm",false)
 	if realm and trial.map_open and roster.has(who):
 		wayfinder(s,roster[who])
@@ -320,7 +333,7 @@ func _draw():
 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)
 	panel(areas.objective)
-	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
+	center(Vector2(size.x*.5,37),"WINDREACH" if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
@@ -330,7 +343,13 @@ func _draw():
 	if hub and roster.has(who):
 		var p:Dictionary=roster[who]
 		subtitle="Speak to Steward Ilyra" if not p.commission_active and p.commissions==0 else "Commission, trial or Ashglass" if not p.commission_active else "Deliver seal to Steward Ilyra" if p.seal==1 else "Forge seal at Artificer Renn" if p.ore==3 else "Gather Lumenstone • %d / 3"%p.ore
-		if trial.route_mode in ["auto","commission"]:
+		if roaming:
+			subtitle=trial.route().get("line","")
+			if trial.route_mode=="auto":
+				var closest:Vector3=Wayfinder.nearest(p.p,Sim.HUNTS)
+				subtitle=Sim.HUNT_NAMES[Sim.HUNTS.find(closest)] if p.p.distance_to(closest)<26 else "M  •  Wayfinder"
+			center(Vector2(size.x*.5,83),"Crossings found  •  %d / 4"%[1,2,3,4].filter(func(z):return Sim.discovered(p,z)).size(),13,DIM)
+		elif trial.route_mode in ["auto","commission"]:
 			center(Vector2(size.x*.5,83),"Ward +%d HP  •  Pathfinder +%d%% damage"%[trial.Sim.ward_bonus(p.commissions),trial.Sim.sigil_bonus(p.expeditions)],13,DIM)
 			bar(Rect2(size.x*.5-166,92,332,10),3 if p.seal else p.ore,3,GOLD)
 		else:
@@ -436,7 +455,7 @@ func _draw():
 		text(Vector2(30,y),fit_name(p.name,suffix),15,clr)
 		var status:="Ready" if p.ready else "Not ready"
 		if hub: status="Trial ready" if p.trial_opted else "Travelling" if p.travel_lock>.05 else "Exploring"
-		if not ready_phase: status="DOWN" if p.hp<=0 else "%d / %d"%[int(p.hp),int(p.max_hp)]
+		if not ready_phase or roaming: status="DOWN" if p.hp<=0 else "%d / %d"%[int(p.hp),int(p.max_hp)]
 		text(Vector2(30,y+17),"%s • %s"%[trial.Sim.STYLES[p.style],status],12,(CYAN if p.ready else GOLD) if ready_phase else RED if p.hp<=0 else DIM)
 		bar(Rect2(30,y+22,224,7),p.hp,p.max_hp,RED if p.hp<=0 else CYAN)
 		y+=float(areas.row_h)
@@ -471,7 +490,7 @@ func _draw():
 		var me:Dictionary=roster[who]
 		var names:Array=[["Strike","Arc bolt","Stab","Light bolt"][me.style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][me.style],"Recovery","Dodge"]
 		var cds:Array=[me.basic,me.power,me.heal,me.dodge]
-		for i in range(0 if hub else 4):
+		for i in range(0 if hub and not roaming else 4):
 			var r:=slot_rect(i)
 			panel(r)
 			text(r.position+Vector2(8,16),["1","2","3","Shift"][i],12,GOLD)
@@ -488,14 +507,14 @@ func _draw():
 			var guide:Dictionary=trial.route()
 			if guide.get("p") is Vector3:
 				prompt="%s %dm • %s"%[Atlas.arrow(me.p,guide.p,trial.yaw),roundi(me.p.distance_to(guide.p)),guide.line]
-			elif not guide.is_empty(): prompt=guide.line
+			elif not guide.is_empty() and not roaming: prompt=guide.line
 		if not prompt.is_empty():
 			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,12 if font.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>400 else 14,GOLD)
 		draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))
 		var help:="WASD move  •  RMB orbit  •  "
-		help+="E interact  •  M map  •  I satchel  •  J journal" if hub else "1/2 attack  •  3 heal  •  Shift dodge"
-		if realm and not hub: help+="  •  E interact  •  M map"
+		help+="E interact  •  M map  •  I satchel  •  J journal" if hub and not roaming else "1/2 attack  •  3 heal  •  Shift dodge"
+		if realm and (not hub or roaming): help+="  •  E interact  •  M map"
 		if not solo: help+="  •  Enter chat  •  P rally"
 		center(Vector2(size.x*.5,size.y-6),help,13,DIM)
 	var camera:Camera3D=trial.g.cam
@@ -505,7 +524,7 @@ func _draw():
 		return
 	for id in s.get("foes",{}):
 		var e:Dictionary=s.foes[id]
-		if not trial.foe_art.has(id): continue
+		if not trial.foe_art.has(id) or (hub and camera.position.distance_to(e.p)>32): continue
 		var n:Node3D=trial.foe_art[id]
 		var pos:Vector3=n.position+Vector3(0,float(e.profile.plate)+.22,0)
 		if camera.is_position_behind(pos): continue
@@ -543,19 +562,19 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	var r:Rect2=a.panel
 	panel(r)
 	text(r.position+Vector2(16,32),"Wayfinder atlas",24,GOLD)
-	text(r.position+Vector2(16,53),"Select an activity to track • travel at the gates",14,DIM)
+	text(r.position+Vector2(16,53),"Walk to each crossing to unlock its town shortcut",14,DIM)
 	draw_rect(a.close,Color("#314655"))
 	center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
 	var mode:String=trial.route_mode
-	var compact:=r.size.y<530
+	var compact:=r.size.y<615
 	for i in range(Wayfinder.KEYS.size()):
 		var row:Rect2=a.rows[i]
 		var selected:bool=Wayfinder.KEYS[i]==mode
 		draw_rect(row,Color("#344a55") if selected else Color("#1d303e"))
 		draw_rect(Rect2(row.position,Vector2(3,row.size.y)),Wayfinder.COLORS[i])
 		if selected: draw_rect(row,GOLD,false,1.2)
-		text(row.position+Vector2(10,15 if compact else 21),Wayfinder.NAMES[i],13 if compact else 16,Wayfinder.COLORS[i])
-		text(row.position+Vector2(10,29 if compact else 41),Wayfinder.row_info(Wayfinder.KEYS[i],s,me),11 if compact else 13,DIM)
+		text(row.position+Vector2(10,18),Wayfinder.NAMES[i],13 if compact else 16,Wayfinder.COLORS[i])
+		if not compact: text(row.position+Vector2(10,36),Wayfinder.row_info(Wayfinder.KEYS[i],s,me),11 if compact else 13,DIM)
 	var z:=Wayfinder.zone(s.phase)
 	var ext:=Wayfinder.extent(z)
 	var m:Rect2=a.map_area
@@ -564,7 +583,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	map_size.y=map_size.x/aspect
 	var map:=Rect2(m.get_center()-map_size*.5,map_size)
 	var anchor:=Vector2(m.get_center().x,r.position.y+73)
-	center(anchor,Wayfinder.title(z).to_upper(),16,CYAN)
+	center(anchor,"WINDREACH" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
 	draw_rect(map,Color("#263c43"))
 	draw_rect(map.grow(3),Color("#5f8590"),false,1)
 	for i in range(1,6):
@@ -572,14 +591,23 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
 		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
 	if z==0:
-		var plaza:=waypoint_at(map,ext,Vector3(0,0,0))
-		draw_line(Vector2(plaza.x,map.position.y),Vector2(plaza.x,map.end.y),Color("#779087"),6,true)
-		var south:=waypoint_at(map,ext,Vector3(0,0,11))
-		draw_line(Vector2(map.position.x,south.y),Vector2(map.end.x,south.y),Color("#779087"),6,true)
+		var town:=map.size*Vector2(.17,.22)
+		draw_rect(Rect2(map.get_center()-town*.5,town),Color("#546966"))
+		center(map.get_center()+Vector2(0,-16),"Waystation",12,GOLD)
+		for i in range(3):
+			var at:=waypoint_at(map,ext,Sim.HUNTS[i])
+			draw_circle(at,map.size.x*.09,Color(Sim.HUNT_COLORS[i],.19))
+			draw_circle(at,5,Sim.HUNT_COLORS[i])
+			center(at+Vector2(0,-10),Sim.HUNT_NAMES[i],12,Sim.HUNT_COLORS[i])
+		for i in range(1,5):
+			var at:=waypoint_at(map,ext,Sim.PASSES[i])
+			draw_arc(at,7,0,TAU,20,CYAN,2)
+			if Sim.discovered(me,i): draw_circle(at,4,CYAN)
+			center(Vector2(clampf(at.x,map.position.x+40,map.end.x-40),at.y+(19 if i==2 else -12)),Sim.PASS_NAMES[i].get_slice(" ",0),12,CYAN)
 	elif z in [3,4]:
 		var safe:=waypoint_at(map,ext,Vector3(0,0,Frontier.SAFE_Z if z==3 else Reservoir.SAFE_Z)).y
 		draw_rect(Rect2(map.position.x,safe,map.size.x,map.end.y-safe),Color("#476b55"))
-	for entry in Wayfinder.features(z):
+	for entry in ([] if z==0 else Wayfinder.features(z)):
 		var pos:=waypoint_at(map,ext,entry[0])
 		var clr:Color=[GOLD,CYAN,Color("#baa5f4"),Color("#86cbc4")][entry[2]]
 		draw_circle(pos,4 if entry[2]==3 else 6,clr)

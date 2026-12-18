@@ -26,6 +26,18 @@ const LINK_TIME=3.0
 const RELAY_PHASES=["alignment","shield"]
 # Shared dedicated-realm waystation. All interacting positions are fixed on
 # the server, and movement uses the same bounded collision as the arena.
+# Windreach surrounds the original plaza. Coordinates are shared with the
+# client mesh and atlas. Combat and movement stay authoritative on the XZ plane.
+const REACH=Vector2(96,88)
+const HUNTS=[Vector3(-55,0,-24),Vector3(50,0,-45),Vector3(22,0,55)]
+const HUNT_NAMES=["Sunfall Grove","Glassfrost Vale","Cinder Crown"]
+const HUNT_COLORS=[Color("#ffc264"),Color("#8deaff"),Color("#ff937b")]
+const PASSES=[Vector3.ZERO,Vector3(-83,0,4),Vector3(0,0,-77),Vector3(0,0,78),Vector3(85,0,3)]
+const PORTALS=[Vector3.ZERO,Atlas.ENTRY,Vector3(0,0,-14),Frontier.GATE,Reservoir.GATE]
+const DIRECTIONS=["","west","north","south","east"]
+const PASS_NAMES=["","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir"]
+const HUNT_REST=1200
+var hunt_return:=[0,0,0]
 const STEWARD=Vector3(-8,0,11)
 const WORKSHOP=Vector3(8,0,11)
 const TRIAL_GATE=Vector3(0,0,-14)
@@ -92,7 +104,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
 		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -130,6 +142,8 @@ static func zone_for_phase(value:String)->int:
 
 func remove_player(id:int):
 	players.erase(id)
+	if phase=="outpost":
+		for e in foes.values(): e.contributors.erase(id)
 	if id==leader_id:
 		leader_id=0
 		if not players.is_empty():
@@ -159,6 +173,21 @@ static func sigil_bonus(expeditions:int)->int:
 static func at_gate(pos:Vector3)->bool:
 	return pos.distance_to(TRIAL_GATE)<=GATE_REACH or pos.distance_to(WILDS_GATE)<=GATE_REACH
 
+static func discovered(p:Dictionary,z:int)->bool:
+	return z in [1,2,3,4] and (p.routes&(1<<(z-1)))!=0
+
+static func entrance(p:Dictionary,z:int)->bool:
+	if z not in [1,2,3,4] or p.hp<=0 or not discovered(p,z): return false
+	var radius:float=[0,GATE_REACH,GATE_REACH,Frontier.GATE_REACH,Reservoir.GATE_REACH][z]
+	return p.p.distance_to(PASSES[z])<=4.5 or p.p.distance_to(PORTALS[z])<=radius
+
+func survey(p:Dictionary):
+	if hub_fault or not realm_transact.is_valid(): return
+	for z in range(1,5):
+		if discovered(p,z) or p.p.distance_to(PASSES[z])>6: continue
+		var profile:Dictionary=realm_transact.call(p.id,"pass_"+str(z))
+		if not profile.is_empty(): p.routes=profile.routes
+
 static func hub_context(pos:Vector3)->Dictionary:
 	if pos.distance_to(Reservoir.GATE)<=Reservoir.GATE_REACH: return {"kind":"reservoir_gate","p":Reservoir.GATE}
 	if pos.distance_to(Frontier.GATE)<=Frontier.GATE_REACH: return {"kind":"frontier_gate","p":Frontier.GATE}
@@ -172,7 +201,7 @@ static func hub_context(pos:Vector3)->Dictionary:
 	return {}
 
 func apply_profile(p:Dictionary,profile:Dictionary):
-	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","aether","relics","relic"]: p[key]=profile[key]
+	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","aether","relics","relic"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
 	if phase=="outpost": p.hp=p.max_hp
 
@@ -275,8 +304,9 @@ func action(id:int,seq:int,code:int)->bool:
 
 func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
 	var dest:=p+delta
-	dest.x=clampf(dest.x,-16+radius,16-radius)
-	dest.z=clampf(dest.z,-19+radius,19-radius)
+	var bounds:=REACH if phase=="outpost" else Vector2(16,19)
+	dest.x=clampf(dest.x,-bounds.x+radius,bounds.x-radius)
+	dest.z=clampf(dest.z,-bounds.y+radius,bounds.y-radius)
 	for obstacle in PILLARS:
 		if Vector2(dest.x-obstacle.x,dest.z-obstacle.z).length()<1.04+radius: return p
 	return dest
@@ -284,7 +314,7 @@ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
 func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	var nearest:Dictionary={}
 	for e in foes.values():
-		if phase=="wilds" and p.distance_to(e.home)>WILD_LEASH: continue
+		if phase in ["outpost","wilds"] and p.distance_to(e.home)>WILD_LEASH: continue
 		var distance:=p.distance_to(e.p)
 		if distance<=reach and (nearest.is_empty() or distance<p.distance_to(nearest.p)): nearest=e
 	return nearest
@@ -375,6 +405,25 @@ func wild_use(p:Dictionary):
 	p.fx=WILD_SITES[site]
 	if wild_attuned==7: finish("wilds_victory")
 
+func update_hunts():
+	for i in range(HUNTS.size()):
+		if tick<hunt_return[i] or foes.values().any(func(e):return e.site==i): continue
+		var home:Vector3=HUNTS[i]
+		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<28): continue
+		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
+		var maximum:float=[105.0,120.0,140.0][i]
+		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":home,"home":home,"site":i,"alert":false,
+			"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.6,"sequence":0,"contributors":{}}
+		next_enemy+=1
+
+func resolve_hunt(e:Dictionary):
+	hunt_return[e.site]=tick+HUNT_REST
+	for id in e.contributors:
+		if hub_fault or not realm_transact.is_valid(): return
+		if not players.has(id) or players[id].hp<=0 or players[id].p.distance_to(e.home)>WILD_LEASH: continue
+		var profile:Dictionary=realm_transact.call(id,"hunt")
+		if not profile.is_empty(): players[id].aether=profile.aether
+
 func wild_target(e:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for p in players.values():
@@ -401,6 +450,7 @@ func wild_idle(e:Dictionary):
 		walk_enemy(e,e.home,float(e.profile.speed)*1.35)
 		if e.p.distance_to(e.home)<.15:
 			e.hp=e.max_hp
+			if phase=="outpost": e.contributors.clear()
 			e.alert=false
 		return
 	var angle:=tick*TICK*.4+float(e.site)*2.0
@@ -409,18 +459,20 @@ func wild_idle(e:Dictionary):
 
 func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	# The Sentinel cannot be burst past its cooperative shield mechanic.
-	if phase not in ["wave","wilds"]: return
-	if phase=="wilds":
+	if phase not in ["wave","wilds","outpost"]: return
+	if phase in ["wilds","outpost"]:
 		# Strike cannot exploit the return-to-home state from outside territory.
 		if p.p.distance_to(e.home)>WILD_LEASH: return
 		e.alert=true
-		p.field_contrib=true
+		if phase=="outpost": e.contributors[p.id]=true
+		else: p.field_contrib=true
 	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
 	e.hp=maxf(minimum,float(e.hp)-amount*(1.0+float(sigil_bonus(p.expeditions)+Gear.damage(p.relic))*.01))
 	p.hits+=1
 	if minimum>0 and e.hp<=minimum:
 		begin_links("shield")
 	elif e.hp<=0:
+		if phase=="outpost": resolve_hunt(e)
 		if phase=="wilds": wild_defeated|=1<<int(e.site)
 		foes.erase(e.id)
 
@@ -530,9 +582,24 @@ func contribution_active()->bool:
 func perform(p:Dictionary,code:int):
 	if managed and p.travel_lock>0: return
 	if phase=="outpost":
-		if code==5: hub_use(p)
-		elif Gear.is_action(code): forge_relic(p,Gear.action_item(code))
-		return
+		if p.hp<=0:
+			if code==5:
+				p.p=arrival_position(p.slot)
+				p.hp=p.max_hp
+				p.move=Vector2.ZERO
+				p.invuln=2.0
+			return
+		if Gear.is_action(code):
+			forge_relic(p,Gear.action_item(code))
+			return
+		if code==5 and managed:
+			for z in range(1,5):
+				if p.p.distance_to(PASSES[z])<=4.5:
+					realm_travel.call(p.id,z)
+					return
+		if p.p.length()<23 or not managed:
+			if code==5: hub_use(p)
+			return
 	if realm and phase in RESULT_PHASES:
 		# Let the result and earned reward be visible; the leader may return
 		# sooner, but a failed durable write must not silently clear itself.
@@ -563,12 +630,12 @@ func perform(p:Dictionary,code:int):
 				return
 		if phase=="wilds": wild_use(p)
 		return
-	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield","wilds","frontier","reservoir"]: return
+	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield","wilds","frontier","reservoir","outpost"]: return
 	var style:int=p.style
 	var fx_at:Vector3=p.p
 	match code:
 		1:
-			if p.basic>0 or phase not in ["wave","wilds","frontier","reservoir"]: return
+			if p.basic>0 or phase not in ["wave","wilds","frontier","reservoir","outpost"]: return
 			var reach:=3.4 if style in [0,2] else 10.2
 			var target:=nearest_foe(p.p,reach)
 			if target.is_empty(): return
@@ -578,7 +645,7 @@ func perform(p:Dictionary,code:int):
 			enemy_damage(target,[28.0,22.0,25.0,20.0][style],p)
 			p.basic=[.75,.78,.55,.81][style]
 		2:
-			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir"] and style!=3): return
+			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
 			var target:=nearest_foe(p.p,4.8 if style==0 else 3.8 if style==2 else 10.2)
 			if style!=3 and target.is_empty(): return
 			if not target.is_empty() and style!=3:
@@ -627,7 +694,8 @@ func step():
 				p.yaw=atan2(-direction.x,-direction.z)
 		if phase=="outpost":
 			if p.id!=leader_id and not at_gate(p.p): p.ready=false
-			if p.p.distance_to(TRIAL_GATE)>GATE_REACH: p.trial_opted=false
+			if managed and p.hp>0: survey(p)
+			if not entrance(p,TRIAL_ZONE): p.trial_opted=false
 		var queued:Array=p.queued.duplicate()
 		p.queued=[]
 		for code in queued:
@@ -649,8 +717,9 @@ func step():
 			wave+=1
 			spawn_wave()
 		return
-	if phase not in ["wave","alignment","shield","wilds"]: return
-	if living_count()==0:
+	if phase=="outpost" and realm and managed: update_hunts()
+	elif phase not in ["wave","alignment","shield","wilds"]: return
+	if phase!="outpost" and living_count()==0:
 		finish("wilds_defeat" if phase=="wilds" else "defeat")
 		return
 	if phase=="alignment":
@@ -659,7 +728,7 @@ func step():
 	for e in foes.values():
 		e.cd=maxf(0,float(e.cd)-TICK)
 		var target:Dictionary={}
-		if phase=="wilds":
+		if phase in ["outpost","wilds"]:
 			if e.p.distance_to(e.home)<=WILD_LEASH: target=wild_target(e)
 			if target.is_empty():
 				wild_idle(e)
@@ -673,7 +742,7 @@ func step():
 						hit_player(p,(16.0 if wave<3 else 20.0)*float(e.cast.damage))
 				e.cast={}
 			continue
-		var p:=target if phase=="wilds" else nearest_player(e.p)
+		var p:=target if phase in ["outpost","wilds"] else nearest_player(e.p)
 		if p.is_empty(): continue
 		var diff:Vector3=p.p-e.p
 		var distance:=diff.length()
@@ -686,10 +755,10 @@ func step():
 			e.sequence+=1
 		elif distance>float(Combat.ATTACKS[kind].range)*.75:
 			walk_enemy(e,p.p,float(e.profile.speed))
-	if living_count()==0:
+	if phase!="outpost" and living_count()==0:
 		finish("wilds_defeat" if phase=="wilds" else "defeat")
 		return
-	if phase=="wilds": return
+	if phase in ["wilds","outpost"]: return
 	if phase=="shield":
 		update_links()
 		return
@@ -707,7 +776,7 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","aether","relics","relic","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","aether","relics","relic","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
 	var counts:Array[int]=[0,0,0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()

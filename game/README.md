@@ -1,7 +1,33 @@
-# Radical Origins — Eldryth campaign (0.20.0)
+# Radical Origins — Eldryth campaign (0.21.0)
 This playable 3D campaign implements the recovered original Radical Origins concept. The seven-region offline campaign is complemented by a separate experimental private LAN co-op trial. This is not the final networked MMORPG.
 
-## Play
+## Windreach (0.21.0) • first crossings
+
+Choose **Play local realm**. Create a hero, or continue with your existing one. You can leave Waystation in any direction. The original seven-region offline story still has its separate character, saves and region sequence.
+
+- New heroes discover each crossing on foot. Go west for Ashglass, north for Convergence, south for Heartwood or east for Tideglass. Approach within six metres to chart a crossing, then press E inside its ring to enter when space is available. Discovering a crossing also activates its matching town shortcut, even if the encounter is busy. Returning from an encounter still brings you to town.
+- Press M to track an activity. The default objective leaves you free to roam outside the plaza. The map shows known landmarks and hints at uncharted passes. The outer land, three hunt sites and settlement share one simulation. Beyond the passes, the four encounters still load separately.
+- At Sunfall Grove, Glassfrost Vale or Cinder Crown, attack with 1 or 2, heal with 3 and dodge with Shift. Each living contributor who dealt damage and remains inside the territory earns one Aether per defeat. Guardians return after a minute of server time. E recovers a downed hero in town. Spend two shards at Renn's forge on a Lumen Bulwark.
+- Update server and clients together to protocol 15. Realm ledger 8 retains each hero's routes. Profiles from versions 1–7 keep access to all four existing gates. Before the first write, the server keeps a byte-for-byte backup of its previous ledger. Retain the matching client key file. The campaign save format is unchanged.
+- This is a private development build. The realm permits eight heroes in total and up to four per secondary encounter. Only use trusted networks. No public service, Steam integration, large-world streaming or MMO-scale load test is implied.
+
+### Verification and release work
+
+Windows x64 export produced with Godot 4.8. The following commands use Linux Godot with the embedded game pack. Set EXE to the absolute executable path and run from the repository root. The local session test needs an unused loopback port 24680. Every suite uses disposable player data.
+
+```sh
+home="$(mktemp -d)"
+XDG_DATA_HOME="$home" XDG_CONFIG_HOME="$home" XDG_CACHE_HOME="$home" godot --headless --main-pack "$EXE" --script "$PWD/tests/open_reach_qa.gd" -- --isolated-local-qa
+python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot --headless --main-pack "$EXE"
+python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
+python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
+```
+
+Passed the new mage's commission, locked shortcut, two hunts on foot, western discovery, relic purchase, shutdown, rejoin and shortcut entry. Also passed the original campaign regression, input and layout suites, four-process trial and eight-client loopback capacity test with a denied ninth connection. Four additional clients split across town, Ashglass and Convergence and received the correct separate rewards. A synthetic v7 ledger verified migration and exact backup. An eight-player simulation with all three guardians fit the paged packet budget. The four-player three-cast fixture measured 1,192 bytes.
+
+The live Linux source capture completed the same journey using software OpenGL. That renderer reported unavailable VSync, a shader cache directory error and two texture leaks on teardown. Check repeated transitions, memory and frame times on native Windows hardware before release. Other priorities are physically connected onward areas, terrain and vegetation collision beyond the plaza, account security, reliable long-running server storage, Steam packaging and native Windows playtesting. The current land uses a height mesh over planar server movement. The trees and spires are scenery.
+
+## Offline campaign controls
 On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. Choose Play local realm for the Waystation or Continue campaign for your offline story. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.

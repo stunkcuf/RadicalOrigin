@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=14
+const VERSION=15
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -865,6 +865,7 @@ func update_rallies():
 		if not is_instance_valid(g.world): continue
 		if not is_instance_valid(rally_art.get(id)):
 			var marker:Node3D=g.node(g.world,entry.p)
+			if zone_outpost: marker.position.y=Outpost.Reach.height_at(entry.p)
 			marker.name="RallyBeacon"
 			g.ring(marker,Vector3(0,.11,0),1.25,Social.RALLY_COLOR)
 			g.ring(marker,Vector3(0,.18,0),.83,Social.RALLY_COLOR)
@@ -1101,6 +1102,22 @@ func prompt()->String:
 	if phase=="outpost":
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
+		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
+		for site in Sim.HUNTS:
+			if me.p.distance_to(site)>12: continue
+			if not frame.foes.values().any(func(e):return e.p.distance_to(site)<14):
+				return "Hunt clear  •  %d Aether  •  M to choose another route"%me.aether
+			return "Defeat the guardian  •  1 Aether"
+		for z in range(1,5):
+			if me.p.distance_to(Sim.PASSES[z])<=6.0:
+				if not Sim.discovered(me,z): return "Charting "+Sim.PASS_NAMES[z]
+				if me.p.distance_to(Sim.PASSES[z])>4.5: return "Shortcut unlocked  •  Approach "+Sim.PASS_NAMES[z]
+				if frame.world_counts[z]>=4: return Sim.PASS_NAMES[z]+" is full (4/4)"
+				if z==2: return "Trial underway" if frame.world_counts[z]>0 else "E   Cancel ready" if me.trial_opted else "E   Ready for Convergence"
+				if (z==1 and not frame.field_open) or (z==4 and not Reservoir.admitted(frame.reservoir_state)): return "Crossing closed during encounter"
+				return "E   Enter "+Sim.PASS_NAMES[z]+"  •  Shortcut unlocked"
+			if me.p.distance_to(Sim.PORTALS[z])<=4.5 and not Sim.discovered(me,z):
+				return "Shortcut locked  •  Explore "+Sim.DIRECTIONS[z]+" to find "+Sim.PASS_NAMES[z]
 		var context:=Sim.hub_context(me.p)
 		match context.get("kind",""):
 			"reservoir_gate": return "Tideglass is full (4/4) • wait for a hero to leave" if frame.world_counts[4]>=Sim.MAX_PLAYERS else "E   Travel to Tideglass Reservoir" if Reservoir.admitted(frame.reservoir_state) else "Tideglass floodgate sealed • encounter underway"
@@ -1258,6 +1275,7 @@ func render(dt:float):
 			var cloak:Node3D=n.get_node("Rig/PaxMantle")
 			cloak.rotation.x=-.09+.043*sin(g.clock*2.7)
 		var target:Vector3=p.p
+		if zone_outpost: target.y=Outpost.Reach.height_at(target)
 		var moving:=n.position.distance_to(target)>.09
 		n.position=target if n.position.distance_to(target)>4.0 else n.position.lerp(target,minf(1,dt*14))
 		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
@@ -1311,7 +1329,7 @@ func render(dt:float):
 		var e:Dictionary=enemies[id]
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
-			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir else "Trial "+e.profile.role,Color("#ee9b9c"))
+			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir or zone_outpost else "Trial "+e.profile.role,Color("#ee9b9c"))
 			Vista.readable_label(plate)
 			plate.visibility_range_begin=0.0
 			if e.profile.id=="vault":
@@ -1655,6 +1673,8 @@ func expected_here(phase:String)->int:
 	return 2 if phase in Sim.WILD_PHASES else 1 if phase!="outpost" else test_expected
 
 func atlas_bot_target(me:Dictionary,target:Vector3):
+	if frame.phase=="outpost" and target in [Reservoir.GATE,Frontier.GATE]:
+		target=Sim.PASSES[Sim.PORTALS.find(target)]
 	var diff:Vector3=target-me.p
 	send_move(Vector2(diff.x,diff.z).normalized() if diff.length()>1.6 else Vector2.ZERO)
 	test_action_age+=Sim.TICK
@@ -1769,9 +1789,11 @@ func bot_input():
 				send_move(Vector2.ZERO)
 				return
 			distance_limit=2.6
+			var wild:bool=target==Sim.WILDS_GATE
+			target=Sim.PASSES[1 if wild else 2]
 			if test_split:
-				interact=total==4 and (frame.field_open if target==Sim.WILDS_GATE else frame.world_counts[2]==0 and not me.trial_opted)
-			elif target==Sim.WILDS_GATE:
+				interact=total==4 and (frame.field_open if wild else frame.world_counts[2]==0 and not me.trial_opted)
+			elif wild:
 				# First hero enters alone, then the other residents follow.
 				# Every client must observe the split before the expedition.
 				interact=total==test_expected and frame.field_open and (frame.world_counts[1]>0 or local_id()==int(frame.leader_id) and roster.size()==test_expected and roster.values().all(func(p):return p.p.distance_to(target)<=Sim.GATE_REACH and p.commissions>test_realm_previous))
@@ -2105,10 +2127,10 @@ func capacity_client_qa(phase_now:String,me:Dictionary):
 			click.position=HUD.wayfinder_layout(hud.size).rows[6].get_center()
 			click.pressed=true
 			input_event(click)
-			if map_open or route_mode!="tideglass" or route().p!=Reservoir.GATE or action_seq!=before_action:
+			if map_open or route_mode!="tideglass" or route().p!=Sim.PASSES[4] or action_seq!=before_action:
 				test_fail("Map click changed combat or failed to track Tideglass");return
 			update_wayfinder()
-			if not is_instance_valid(route_art) or route_art.position!=Reservoir.GATE:
+			if not is_instance_valid(route_art) or route_art.position!=Sim.PASSES[4]:
 				test_fail("Waypoint marker failed to follow selected activity");return
 			social_key(KEY_M)
 			social_key(KEY_ESCAPE)
@@ -2125,7 +2147,7 @@ func capacity_client_qa(phase_now:String,me:Dictionary):
 		if frame.world_counts!=[2,0,0,2,4]: return
 		if player_art.size()!=frame.players.size(): return
 		if test_capacity_index<5 and phase_now=="outpost":
-			if me.p.distance_to(Reservoir.GATE)>Reservoir.GATE_REACH or not prompt().contains("full (4/4)"): return
+			if me.p.distance_to(Sim.PASSES[4])>4.5 or not prompt().contains("full (4/4)"): return
 			print("PASS: fifth entrant remained in Waystation and saw full-gate prompt")
 		elif (test_capacity_index<5 and phase_now!="reservoir") or (test_capacity_index in [5,6] and phase_now!="frontier") or (test_capacity_index==7 and phase_now!="outpost"):
 			test_fail("Incorrect zone in eight-hero split");return

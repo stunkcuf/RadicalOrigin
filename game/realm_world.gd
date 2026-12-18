@@ -84,18 +84,19 @@ func request_travel(id:int,destination:int):
 	var p:Dictionary=players[id]
 	if p.travel_lock>0: return
 	if source==HUB:
+		if not Sim.entrance(p,destination): return
 		# Combat destinations retain bounded groups. The actual transfer
 		# rechecks this at commit, since several requests can share a tick.
 		if destination in [FIELD,FRONTIER,RESERVOIR] and not has_room(destination):
 			capacity_denied+=1
 			return
-		if destination==RESERVOIR and p.p.distance_to(Sim.Reservoir.GATE)<=Sim.Reservoir.GATE_REACH and Sim.Reservoir.admitted(zones[RESERVOIR].reservoir_state):
+		if destination==RESERVOIR and Sim.Reservoir.admitted(zones[RESERVOIR].reservoir_state):
 			pending_travel[id]=RESERVOIR
-		elif destination==FRONTIER and p.p.distance_to(Sim.Frontier.GATE)<=Sim.Frontier.GATE_REACH:
+		elif destination==FRONTIER:
 			pending_travel[id]=FRONTIER
-		elif destination==FIELD and p.p.distance_to(Sim.WILDS_GATE)<=Sim.GATE_REACH:
+		elif destination==FIELD:
 			if zones[FIELD].phase not in Sim.RESULT_PHASES: pending_travel[id]=FIELD
-		elif destination==TRIAL and p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH and zones[TRIAL].players.is_empty():
+		elif destination==TRIAL and zones[TRIAL].players.is_empty():
 			# Gate cohort, not realm-wide party: every hero in the ring opts in.
 			p.trial_opted=not p.trial_opted
 	elif destination==HUB:
@@ -153,11 +154,11 @@ func step():
 	for id in pending_travel.keys():
 		var destination:int=pending_travel[id]
 		var current:=zone_of(id)
-		if current==HUB and destination==RESERVOIR and Sim.Reservoir.admitted(zones[RESERVOIR].reservoir_state) and players[id].p.distance_to(Sim.Reservoir.GATE)<=Sim.Reservoir.GATE_REACH:
+		if current==HUB and destination==RESERVOIR and Sim.Reservoir.admitted(zones[RESERVOIR].reservoir_state) and Sim.entrance(players[id],destination):
 			transfer(id,destination)
-		elif current==HUB and destination==FRONTIER and players[id].p.distance_to(Sim.Frontier.GATE)<=Sim.Frontier.GATE_REACH:
+		elif current==HUB and destination==FRONTIER and Sim.entrance(players[id],destination):
 			transfer(id,destination)
-		elif current==HUB and destination==FIELD and zones[FIELD].phase not in Sim.RESULT_PHASES and players[id].p.distance_to(Sim.WILDS_GATE)<=Sim.GATE_REACH:
+		elif current==HUB and destination==FIELD and zones[FIELD].phase not in Sim.RESULT_PHASES and Sim.entrance(players[id],destination):
 			transfer(id,destination)
 		elif destination==HUB and current>HUB:
 			var zone:RefCounted=zones[current]
@@ -170,7 +171,7 @@ func step():
 	if zones[TRIAL].players.is_empty():
 		var cohort:Array=[]
 		for p in zones[HUB].players.values():
-			if p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH: cohort.append(p)
+			if Sim.entrance(p,TRIAL): cohort.append(p)
 		if not cohort.is_empty() and cohort.size()<=Sim.MAX_PLAYERS and cohort.all(func(p):return p.trial_opted and p.travel_lock<=0):
 			for p in cohort: transfer(p.id,TRIAL)
 			zones[TRIAL].reset_trial()

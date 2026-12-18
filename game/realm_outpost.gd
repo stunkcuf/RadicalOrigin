@@ -27,43 +27,10 @@ static func shelter(g:Node,p:Vector3,color:Color):
 	g.box(n,Vector3(0,3.66,0),Vector3(5.7,.25,3.8),STONE)
 	for x in [-2.1,0,2.1]: g.box(n,Vector3(x,3.1,1.9),Vector3(.8,.45,.13),LIGHT,true)
 
-static func skyline(g:Node):
-	# Exterior architecture is backdrop only, beyond the authoritative
-	# collision walls. Never add decorative obstacles in playable routes.
-	var distant:Node3D=g.node(g.world,Vector3.ZERO)
-	var dark:=Color("#465d68")
-	var roof:=Color("#385c68")
-	g.box(distant,Vector3(0,-1.22,0),Vector3(60,1.35,68),Color("#798c79"))
-	for side in [-1,1]:
-		for i in range(3):
-			var base:=Vector3(side*(22.0+float(i%2)*5.0),0,-15+float(i)*16)
-			var n:Node3D=g.node(distant,base)
-			var h:=6.2+i*.9
-			g.cylinder(n,Vector3(0,h*.5,0),2.1,2.65,h,dark)
-			g.cylinder(n,Vector3(0,h+.55,0),2.65,2.1,1.1,BRASS)
-			g.cylinder(n,Vector3(0,h+2.1,0),.35,2.8,2.2,roof)
-			g.RegionArt.gem(g,n,Vector3(0,h+3.6,0),.35,.9,LIGHT)
-			for z in [-1.5,1.5]:
-				g.box(n,Vector3(-side*1.9,h*.62,z),Vector3(.22,1.45,.50),LIGHT,true)
-		for i in range(4):
-			var q:=Vector3(side*(32+i*4),-.5,-26+float(i%2)*24)
-			g.cylinder(distant,q+Vector3(0,1.9,0),1.15,4.6,4.6,Color("#829485"))
-	# Far central observatory, a distinctive guild-free city silhouette.
-	var tower:Node3D=g.node(distant,Vector3(0,0,-31))
-	g.cylinder(tower,Vector3(0,2.0,0),5.5,7.2,4,STONE)
-	g.cylinder(tower,Vector3(0,6.7,0),2.8,3.6,5.7,dark)
-	g.ring(tower,Vector3(0,9.8,0),3.6,BRASS)
-	g.cylinder(tower,Vector3(0,10.7,0),1.3,3.5,1.8,roof)
-	g.RegionArt.gem(g,tower,Vector3(0,13,0),1.1,2.6,LIGHT)
-	for x in [-4.5,4.5]:
-		g.box(tower,Vector3(x,2,3.0),Vector3(.9,2.6,.3),LIGHT,true)
-	# Boundary parapets remain below camera sight lines.
-	for side in [-1,1]:
-		g.box(g.world,Vector3(side*16.5,1.56,0),Vector3(1.18,.22,40),BRASS)
-		g.box(g.world,Vector3(0,1.56,side*19.5),Vector3(34,.22,1.18),BRASS)
+const Reach=preload("res://reach_art.gd")
 
 static func create(g:Node)->Dictionary:
-	skyline(g)
+	Reach.create(g)
 	Vista.environment(g,false)
 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
@@ -82,8 +49,6 @@ static func create(g:Node)->Dictionary:
 		g.box(g.world,Vector3(-2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
 		g.box(g.world,Vector3(2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
 	for side in [-1,1]:
-		g.box(g.world,Vector3(side*16.5,.75,0),Vector3(1.0,1.5,40),STONE)
-		g.box(g.world,Vector3(0,.75,side*19.5),Vector3(34,1.5,1),STONE)
 		for z in [-16,-2,15]: lamp(g,Vector3(side*14.8,0,z))
 	# Four collision-matched columns mark the settlement's survey corners.
 	for p in Sim.PILLARS:
@@ -208,6 +173,14 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	art.wild_label.text="Ashglass • full 4/4" if counts[1]>=Sim.MAX_PLAYERS else "Ashglass • %d/4"%counts[1] if frame.field_open else "Ashglass • resolving"
 	art.reservoir_label.modulate=Color("#df9a9a") if counts[4]>=Sim.MAX_PLAYERS else Color("#6ed9ef")
 	art.frontier_label.modulate=Color("#df9a9a") if counts[3]>=Sim.MAX_PLAYERS else Color("#9fe0a0")
+	if frame.players.has(who):
+		var labels:=[art.trial_label,art.wild_label,art.frontier_label,art.reservoir_label]
+		for i in range(4):
+			var z:int=[2,1,3,4][i]
+			if not Sim.discovered(frame.players[who],z):
+				art.portals[i].hide()
+				labels[i].text=Sim.PASS_NAMES[z].get_slice(" ",0)+" • explore "+Sim.DIRECTIONS[z]
+				labels[i].modulate=GOLD
 	var timers:Array=frame.node_cd
 	for i in range(art.deposits.size()):
 		var entry:Dictionary=art.deposits[i]

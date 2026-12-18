@@ -9,7 +9,7 @@ static func environment(g:Node,tidal:bool):
 	for child in g.world.get_children():
 		if child is WorldEnvironment:
 			var env:Environment=child.environment
-			env.fog_density=.013 if tidal else .009
+			env.fog_density=.013 if tidal else .004
 			env.fog_light_color=Color("#3e6382" if tidal else "#768aa7")
 			env.ambient_light_color=Color("#a5c5f6")
 			env.ambient_light_energy=.48
@@ -27,11 +27,11 @@ static func environment(g:Node,tidal:bool):
 	for i in range(40):
 		var angle:=TAU*float(i)/40.
 		var h:=rng.randf_range(10,30)
-		var pos:=Vector3(cos(angle),0,sin(angle))*rng.randf_range(46,70)
+		var pos:=Vector3(cos(angle),0,sin(angle))*(rng.randf_range(46,70) if tidal else rng.randf_range(148,175))
 		var peak:Node3D=g.cylinder(g.world,pos+Vector3(0,h*.4-3,0),rng.randf_range(.6,3),rng.randf_range(10,18),h,Color("#274456" if tidal else "#415568"))
 		peak.rotation.z=rng.randf_range(-.25,.25)
 		if i%3==0:
-			var rock:=pos*.77+Vector3(0,rng.randf_range(8,18),0)
+			var rock:=pos*(.77 if tidal else .92)+Vector3(0,rng.randf_range(8,18),0)
 			g.cylinder(g.world,rock,2.8,.1,5.2,BLUE)
 			g.cylinder(g.world,rock+Vector3(0,2.62,0),2.65,2.81,.28,BRASS)
 			g.RegionArt.gem(g,g.world,rock+Vector3(0,4,0),.58,2.5,LIGHT)

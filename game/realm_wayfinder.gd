@@ -5,9 +5,9 @@ const Sim=preload("res://trial_sim.gd")
 const Atlas=preload("res://realm_atlas.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
-const KEYS=["auto","commission","atlas","ashglass","convergence","heartwood","tideglass","return"]
-const NAMES=["Current objective","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]
-const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]
+const KEYS=["auto","commission","atlas","ashglass","convergence","heartwood","tideglass","return","sun","frost","cinder"]
+const NAMES=["Current objective","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]+Sim.HUNT_NAMES
+const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]+Sim.HUNT_COLORS
 
 static func zone(phase:String)->int:
 	return Sim.zone_for_phase(phase)
@@ -44,6 +44,13 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 	if s.get("hub_fault",false): return dest(null,"Realm progression paused")
 	if s.get("award_state",0)==2: return dest(null,"Reward storage paused")
 	if me.hp<=0: return dest(null,"Downed • regroup or await revive")
+	if z==0 and mode=="return": return dest(Sim.WORKSHOP,"Waystation • Renn's forge")
+	if mode in ["sun","frost","cinder"]:
+		if z!=0: return return_route(s)
+		var i:=KEYS.find(mode)-8
+		return dest(Sim.HUNTS[i],Sim.HUNT_NAMES[i]+" • Hunt for Aether")
+	if mode=="auto" and z==0 and me.p.length()>23:
+		return dest(null,"Free exploration")
 	if mode=="auto": mode=["commission","ashglass","convergence","heartwood","tideglass"][z]
 	if mode=="return": return return_route(s)
 	var wanted:int={"commission":0,"atlas":0,"ashglass":1,"convergence":2,"heartwood":3,"tideglass":4}.get(mode,-1)
@@ -51,13 +58,15 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 		if me.atlas==Atlas.COMPLETE: return dest(null,"Echo Atlas complete • Compass equipped")
 		wanted=1 if me.atlas>0 and me.atlas<Atlas.READY else 0
 		if z in [0,1]:
+			if z==0 and wanted==1 and not Sim.discovered(me,1): return dest(Sim.PASSES[1],"Chart the western pass to Ashglass")
 			var point:Variant=Atlas.target(me.atlas,s.phase,me.p)
 			if point is Vector3: return dest(point,Atlas.objective(me.atlas,s.phase))
 			if z==1 and me.atlas==0: return return_route(s)
 	if wanted<0: return {}
 	if z!=wanted:
 		if z!=0: return return_route(s)
-		var gate:Vector3=[Vector3.ZERO,Sim.WILDS_GATE,Sim.TRIAL_GATE,Frontier.GATE,Reservoir.GATE][wanted]
+		if not Sim.discovered(me,wanted): return dest(Sim.PASSES[wanted],"Explore "+Sim.DIRECTIONS[wanted]+" • "+title(wanted))
+		var gate:Vector3=nearest(me.p,[Sim.PORTALS[wanted],Sim.PASSES[wanted]])
 		var blocked:bool=s.world_counts[wanted]>=Sim.MAX_PLAYERS or (wanted==2 and s.world_counts[2]>0) or (wanted==1 and not s.field_open) or (wanted==4 and not Reservoir.admitted(s.reservoir_state))
 		return dest(gate,title(wanted)+(" • gate unavailable" if blocked else " • E at gate"))
 	match mode:
@@ -102,7 +111,7 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 	return dest(null,"Follow the realm objective")
 
 static func extent(z:int)->Vector2:
-	return Frontier.EXTENT if z==3 else Reservoir.EXTENT if z==4 else Vector2(16,19)
+	return Sim.REACH if z==0 else Frontier.EXTENT if z==3 else Reservoir.EXTENT if z==4 else Vector2(16,19)
 
 static func features(z:int)->Array:
 	match z:
@@ -128,5 +137,7 @@ static func row_info(mode:String,s:Dictionary,me:Dictionary)->String:
 		"return": return "Safe hub"
 		"commission": return "Ward • +%d HP"%Sim.ward_bonus(me.commissions)
 		"atlas": return "Compass earned" if me.atlas==Atlas.COMPLETE else "Echoes %d/3"%Atlas.count(me.atlas)
+	if mode in ["sun","frost","cinder"]: return "Hunt  •  1 Aether"
 	var z:int={"ashglass":1,"convergence":2,"heartwood":3,"tideglass":4}.get(mode,0)
+	if z>0 and not Sim.discovered(me,z): return "Explore "+Sim.DIRECTIONS[z]+"  •  uncharted"
 	return "%d / 4 inside"%s.world_counts[z]

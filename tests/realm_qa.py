@@ -111,7 +111,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                     check_log(logs / "client-0.txt", ["dedicated realm J journal opens and Escape closes without leaving", "Echo Atlas Compass earned with all three individual readings" if previous == 0 else "Echo Atlas Compass retained after restart"])
                 data = json.loads(ledger.read_text())
                 profiles = data["profiles"]
-                if data["version"] != 7 or len(profiles) != players:
+                if data["version"] != 8 or len(profiles) != players:
                     raise RuntimeError("Unauthorized or orphan profile appeared")
                 new_hashes = []
                 for i, (env, save, original) in enumerate(clients):
@@ -126,6 +126,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                         expected.update(clears=0, commissions=0, expeditions=0, heartwood=previous+1 if i==0 else 0)
                     if reservoir:
                         expected.update(clears=0, commissions=0, expeditions=0, tidal=previous+1)
+                    expected["routes"] = 8 if reservoir else 4 if frontier else ({0: 1, 1: 2, 2: 0, 3: 1}[STYLES[i]] if split else 3)
                     expected.update(aether=expected["clears"]*3+expected["commissions"]+expected["expeditions"]*2+expected["heartwood"]*2+expected["tidal"]*3, relics=0, relic=0)
                     if frontier and i==0:
                         expected.update(aether=0, relics=1 if previous==0 else 5, relic=1 if previous==0 else 3)
