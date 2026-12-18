@@ -14,3 +14,5 @@ Gather & Forge: original procedural resource models (ore, herbs, quartz), workbe
 Five Peoples: original procedural character meshes and joint rigs for U-X13, Mitpal, Swathern Lights, and Actorian; seven regional architecture kits, fortifications, banners, mountain and citadel silhouettes, crystals, regional atmospheres, and paving shader. Authored for Radical Origins; no new third-party assets.
 
 Guardians of Eldryth: seven new original hostile creature and construct models, articulated procedural rigs, cast warning shader and impact visuals, authored for Radical Origins. Existing CC0 skeleton assets remain in the source archive but are not used by the campaign enemy roster. No new third-party assets.
+
+Field Contracts: original procedural rootstones, terminal stations, memorials, resonator/capacitor, provision depots, markers and encounter boundary. Existing CC0 humanoid or original faction rigs are reused for the named quest givers and rescued traveler. No new third-party assets.

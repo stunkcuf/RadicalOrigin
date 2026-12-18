@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.7.0)
+# Radical Origins — Eldryth campaign (0.8.0)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Guardians of Eldryth update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Field Contracts update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,14 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Field Contracts update
+- Seven optional, region-specific activities with named local quest givers and original field props. Look for blue markers, accept at the quest giver, complete the activity, and return for the reward. The journal shows the active contract and its clues.
+- Tidewatch: walk beside a rescued reincarnate until they reach the safe gate. They wait if you move too far away; no separate escort health bar.
+- Mystic Forest: awaken three living rootstones. Northern Relays: align three terminals in the correct order using the engineer's clue. Dusk Wastes: hear three different preserved memories. Island of Light: carry two provision bundles to supply stations without spending crafting resources.
+- Astral Vale and Sanctum Prime: defend a resonator or capacitor against two waves of original enemies. Stay inside the light-blue ring; retreating or reawakening resets the encounter, while the accepted contract persists. Contract foes do not contribute campaign kills, loot or XP; rewards are paid once on return.
+- Accepted, completed and claimed states persist, and older saves default to available contracts. Main campaign gates and rewards remain unchanged. Before travelling onward, unfinished accepted contracts prompt a warning because earlier regions cannot yet be revisited. Saved gathered-site IDs are unchanged, but new field props may shift uncollected resource positions.
+- Headless QA validates the full quest flow, all new sites reachable by the existing movement collision rules, escort movement and reload, ordered terminal rejection, individual discoveries and deliveries, live-defense wave cleanup/reset, separate combat kill accounting, one-time rewards, save/load, travel warning and all existing campaign tests.
 
 ## Guardians of Eldryth update
 - Seven original enemy families replace generic humanoid/skeleton campaign opponents: sea-worn floating Shorebound Shades, corrupted root sentries, quadruped relay constructs, four-legged dusk revenants, astral shard spirits, stone-armored Order Gatekeepers and the levitating Eternal Warden.

@@ -7,6 +7,8 @@ const RegionArt = preload("res://region_art.gd")
 const FactionArt = preload("res://faction_art.gd")
 const EnemyArt = preload("res://enemy_art.gd")
 const EnemyCombat = preload("res://enemy_combat.gd")
+const FieldContracts = preload("res://field_contracts.gd")
+const ContractRuntime = preload("res://contract_runtime.gd")
 const SAVE = "user://radical_origin_campaign.json"
 const GOLD = Color("#f3c68b")
 const INK = Color("#101b2b")
@@ -51,6 +53,7 @@ const FRIENDLY=Color("#9eeeb1")
 const HOSTILE=Color("#ff776f")
 var caches: Array[Node3D]=[]
 var resource_nodes:Array[Dictionary]=[]
+var contracts:=ContractRuntime.new(self)
 var tonic_cd:=0.0
 var region_width:=48.0
 var region_length:=54.0
@@ -168,6 +171,7 @@ func floating(parent: Node3D,p: Vector3,txt: String,c := Color.WHITE) -> Label3D
 	return a
 
 func clear_world():
+	contracts.clear()
 	if is_instance_valid(world):
 		remove_child(world)
 		world.queue_free()
@@ -361,6 +365,12 @@ func terrain(index: int):
 		if abs(x)<6 or z>23 or Vector2(absf(x),z).distance_to(Vector2(18,18))<5 or Vector2(absf(x),z).distance_to(Vector2(19,-9))<5 or Vector2(absf(x),z).distance_to(Vector2(23,-32))<5: continue
 		var site:=Vector2(x,z)
 		if reserved.any(func(q): return q.distance_to(site)<4.6): continue
+		var clear_of_contract:=true
+		for field_site in FieldContracts.sites(index):
+			if site.distance_to(Vector2(field_site.p.x,field_site.p.z))<FieldContracts.reserve_radius(index):
+				clear_of_contract=false
+				break
+		if not clear_of_contract: continue
 		var n:=node(world,Vector3(x,0,z))
 		var h:=rng.randf_range(1.4,4.8)
 		RegionArt.ecology(self,index,n,h,i,n.position)
@@ -539,6 +549,7 @@ func make_region(index: int):
 	hero=licensed_actor(spawn,character_model,1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
 	hero.set_meta("people",faction)
 	local_hub(index,character_model)
+	contracts.spawn(index,character_model)
 	nav=hero.position
 	ring(hero,Vector3(0,.09,0),.81 if faction==2 else .72,Color("#7df5ff"))
 	# Regional guide is distinct from the player and wears a gold quest marker.
@@ -586,16 +597,9 @@ func make_region(index: int):
 		var p:=Vector3(sin(angle)*19,0,-12+cos(angle)*22)
 		if index==6: p=Vector3(0,0,-33)
 		var profile:=EnemyCombat.profile(index,i)
-		var e:=EnemyArt.create(self,p,profile)
-		e.rotation.y=PI
 		var health:=42.0+index*8.0 if index!=6 else 270.0
 		var enemy_name:String=r.enemy if index==6 else r.enemy+" • "+profile.role
-		var plate:=floating(e,Vector3(0,profile.plate,0),enemy_name,HOSTILE)
-		plate.pixel_size=.0043
-		plate.visibility_range_end=23.0
-		e.set_meta("enemy_name",enemy_name)
-		enemies.append({"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,
-			"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false})
+		spawn_enemy(profile,p,health,enemy_name)
 	spawn_resources(index)
 	hp=max_hp()
 	energy=100
@@ -617,8 +621,23 @@ func make_region(index: int):
 	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
 	save_game()
 
+func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,contract_foe:=false)->Dictionary:
+	var e:=EnemyArt.create(self,p,profile)
+	e.rotation.y=PI
+	var plate:=floating(e,Vector3(0,profile.plate,0),enemy_name,HOSTILE)
+	plate.pixel_size=.0043
+	plate.visibility_range_end=23.0
+	e.set_meta("enemy_name",enemy_name)
+	e.set_meta("contract_foe",contract_foe)
+	var record:Dictionary={"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,
+		"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false,"contract_foe":contract_foe}
+	enemies.append(record)
+	return record
+
 func valid_resource_site(p:Vector3,prior:Array[Vector3],index:int)->bool:
 	if abs(p.x)<5 or abs(p.x)>40 or p.z< -44 or p.z>18: return false
+	for field_site in FieldContracts.sites(index):
+		if p.distance_to(field_site.p)<FieldContracts.reserve_radius(index): return false
 	for ob in obstacles:
 		if Vector2(p.x-ob.x,p.z-ob.z).length()<ob.y+1.75: return false
 	for q in prior:
@@ -962,6 +981,7 @@ func _process(dt):
 	if Input.is_physical_key_pressed(KEY_SPACE) and cooldown<=0: attack(false)
 	for s in shards:
 		s.rotation.y+=dt*.8
+	contracts.update(dt)
 	for e in enemies:
 		update_enemy(e,dt)
 	if is_instance_valid(target_marker):
@@ -1195,6 +1215,9 @@ func hit_enemy(i:int,damage:float,interrupt:bool):
 		if locked_target==e.n: locked_target=null
 		e.n.queue_free()
 		enemies.remove_at(i)
+		if e.get("contract_foe",false):
+			contracts.enemy_defeated()
+			return
 		state.kills=int(state.kills)+1
 		state.gold=int(state.gold)+9+int((stats[5]-8)/2.0)
 		gain_gear()
@@ -1273,6 +1296,7 @@ func interact():
 			save_game()
 		guide_menu()
 		return
+	if contracts.interact(): return
 	for i in range(caches.size()-1,-1,-1):
 		var cache:Node3D=caches[i]
 		if hero.position.distance_to(cache.position)<3.0:
@@ -1319,28 +1343,39 @@ func interact():
 			save_game()
 			return
 	if hero.position.distance_to(gate.position)<4.5:
-		if state.found<3 or not enemies.is_empty():
+		if state.found<3 or state.kills<L.REGIONS[state.region].count:
 			say("The path is sealed. Recover all fragments and defeat the guardians.")
 			return
-		var cleared:Array=state.get("cleared_regions",[])
-		if not int(state.region) in cleared:
-			cleared.append(int(state.region))
-			state.cleared_regions=cleared
-			state.gold+=35+int(state.region)*15
-			award_xp(65+int(state.region)*20)
-			save_game()
-		if state.region==6:
-			ending_menu()
-		else:
-			state.relics.append(L.REGIONS[state.region].reward)
-			state.region+=1
-			state.collected=[]
-			state.caches=[]
-			state.found=0
-			state.kills=0
-			make_region(state.region)
+		if state.region<6 and contracts.status() in ["active","ready"]:
+			var v:=menu("Travel onward?","Your optional field contract here is unfinished. Earlier regions cannot yet be revisited.",740)
+			label(v,"Complete the contract and claim the reward before leaving, or continue the main campaign.",19)
+			button(v,"Stay in this region",close_menu)
+			button(v,"Travel anyway",travel_region)
+		else: travel_region()
 		return
 	say("Move closer to a marked object or guide.",2)
+
+func travel_region():
+	if hero.position.distance_to(gate.position)>=4.5 or state.found<3 or state.kills<L.REGIONS[state.region].count: return
+	var cleared:Array=state.get("cleared_regions",[])
+	if not int(state.region) in cleared:
+		cleared.append(int(state.region))
+		state.cleared_regions=cleared
+		state.gold+=35+int(state.region)*15
+		award_xp(65+int(state.region)*20)
+		save_game()
+	if state.region==6:
+		ending_menu()
+	else:
+		state.relics.append(L.REGIONS[state.region].reward)
+		state.region+=1
+		state.collected=[]
+		state.caches=[]
+		state.found=0
+		state.kills=0
+		remove_overlay()
+		make_region(state.region)
+
 
 func use_recovery():
 	if heal_cd<=0 and energy>=20:
@@ -1660,6 +1695,8 @@ func show_hud():
 
 func context_prompt()->String:
 	if hero.position.distance_to(guide.position)<4.5: return "E   Speak to "+L.REGIONS[state.region].npc
+	var contract_prompt:=contracts.prompt()
+	if not contract_prompt.is_empty(): return contract_prompt
 	for cache in caches:
 		if hero.position.distance_to(cache.position)<3: return "E   Open relic cache"
 	for r in resource_nodes:
@@ -1720,6 +1757,8 @@ func journal():
 	label(v,L.REGIONS[state.region].intro,17,Color("#b8cbd8"))
 	label(v,"Relics: "+(", ".join(state.relics) if not state.relics.is_empty() else "None yet"),17)
 	label(v,"Level %d   •   XP %d / %d   •   Gold %d"%[state.level,state.xp,state.level*100,state.gold],18)
+	var q:=FieldContracts.job(int(state.region))
+	button(v,"Field contract: "+q.title+"  •  "+contracts.status().capitalize(),contracts.menu)
 	button(v,"Return to game",close_menu)
 
 func die():
@@ -1885,12 +1924,196 @@ func encounter_region_qa(index:int):
 	hp=start_health
 	invuln=0.0
 
+func press_menu_button(title:String)->bool:
+	if not is_instance_valid(overlay): return false
+	for control in overlay.find_children("*","Button",true,false):
+		if control.text==title and not control.disabled:
+			control.pressed.emit()
+			return true
+	return false
+
+func contract_reachability_qa():
+	# Flood a coarse walking grid from the open road, checking real obstacle rules
+	# and a midpoint per segment. Every new field site must be reachable.
+	var pending:Array[Vector3]=[]
+	for site in contracts.sites: pending.append(site.n.position)
+	var start:=Vector2i(0,13)
+	var open:Array[Vector2i]=[start]
+	var seen:Dictionary={start:true}
+	var cursor:=0
+	while cursor<open.size() and not pending.is_empty():
+		var cell:=open[cursor]
+		cursor+=1
+		var p:=Vector3(cell.x*1.5,0,cell.y*1.5)
+		for i in range(pending.size()-1,-1,-1):
+			if p.distance_to(pending[i])<2.55: pending.remove_at(i)
+		for direction in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+			var next:Vector2i=cell+direction
+			if seen.has(next) or abs(next.x)>32 or abs(next.y)>36: continue
+			seen[next]=true
+			var candidate:=Vector3(next.x*1.5,0,next.y*1.5)
+			if safe_position(candidate,p)!=candidate: continue
+			var mid:=p.lerp(candidate,.5)
+			if safe_position(mid,p)!=mid: continue
+			open.append(next)
+	assert(pending.is_empty(),"Unreachable contract site in region %d"%state.region)
+
+func field_contracts_qa():
+	for index in range(7):
+		faction=FactionArt.REGION_PEOPLE[index]
+		sub=0
+		build="Warrior"
+		stats=L.PRESETS[build].duplicate()
+		state={"name":"Contract QA","faction":faction,"sub":sub,"build":build,"stats":stats.duplicate(),"region":index,"found":0,"collected":[],"kills":0,"level":3,"xp":10,"gold":100,"relics":[],"ending":-1}
+		remove_overlay()
+		make_region(index)
+		var q:=FieldContracts.job(index)
+		# Legacy saves do not gain fields until the player accepts a contract.
+		assert(not state.has("field_contracts") and contracts.status()=="available")
+		assert(contracts.giver.get_meta("contract_giver")==q.id and contracts.sites.size()==q.sites.size())
+		assert(contracts.map_positions().size()==1 and contracts.map_positions()[0]==contracts.giver.position)
+		assert(safe_position(contracts.giver.position,Vector3(999,0,999))==contracts.giver.position)
+		contract_reachability_qa()
+		var before:=state.duplicate(true)
+		assert(not contracts.accept() and not contracts.claim() and state==before)
+		assert(not FieldContracts.accept(state,(index+1)%7) and state==before)
+		hero.position=contracts.giver.position
+		assert(context_prompt().contains(q.giver))
+		interact()
+		assert(not active and press_menu_button("Accept contract"))
+		assert(contracts.status()=="active" and FieldContracts.record(read_save(),index).status=="active")
+		assert(not contracts.accept())
+		close_menu()
+		assert(contracts.map_positions().size()==q.sites.size())
+		hero.position=Vector3(0,0,43)
+		assert(not contracts.claim())
+		match String(q.mode):
+			"escort":
+				hero.position=contracts.sites[0].n.position
+				interact()
+				assert(contracts.escort_started)
+				var n:Node3D=contracts.sites[0].n
+				var p:=n.position
+				hero.position=Vector3(0,0,43)
+				contracts.update(.1)
+				assert(n.position==p)
+				hero.position=n.position
+				contracts.update(.12)
+				assert(n.position.distance_to(p)>.01)
+				state=read_save()
+				make_region(index)
+				assert(contracts.status()=="active" and not contracts.escort_started)
+				hero.position=contracts.sites[0].n.position
+				interact()
+				for tick in range(240):
+					hero.position=contracts.sites[0].n.position
+					contracts.update(.12)
+					if contracts.status()=="ready": break
+				assert(contracts.status()=="ready" and contracts.sites[0].n.position.z>SAFE_EDGE)
+			"defend":
+				var center:Vector3=contracts.sites[0].n.position
+				hero.position=center+Vector3(0,0,1.8)
+				interact()
+				assert(contracts.wave==1 and contracts.remaining_foes()==2 and is_instance_valid(contracts.defense_ring))
+				var e:Dictionary=enemies[-1]
+				assert(e.contract_foe and e.n.get_meta("contract_foe"))
+				assert(safe_position(e.origin,Vector3(999,0,999))==e.origin)
+				hero.position=e.n.position+Vector3(0,0,1.0)
+				begin_enemy_cast(e,e.profile.attack)
+				var warning:MeshInstance3D=e.warning
+				hero.position=Vector3(0,0,43)
+				contracts.update(.1)
+				assert(contracts.wave==0 and contracts.remaining_foes()==0 and not warning.is_visible())
+				assert(contracts.status()=="active" and state.kills==0 and state.gold==100)
+				hero.position=center+Vector3(0,0,1.8)
+				interact()
+				assert(contracts.wave==1)
+				# Reawakening/reload restarts the live encounter, never the accepted quest.
+				state=read_save()
+				make_region(index)
+				assert(contracts.status()=="active" and contracts.wave==0 and contracts.remaining_foes()==0)
+				center=contracts.sites[0].n.position
+				hero.position=center+Vector3(0,0,1.8)
+				interact()
+				for w in range(1,3):
+					assert(contracts.wave==w and contracts.remaining_foes()==2)
+					var attacks:=0
+					while contracts.remaining_foes()>0 and attacks<40:
+						var target:Dictionary=enemies.filter(func(x): return x.get("contract_foe",false))[0]
+						hero.position=target.n.position
+						locked_target=target.n
+						cooldown=0
+						attack(false)
+						attacks+=1
+					assert(contracts.remaining_foes()==0)
+					assert(state.kills==0 and state.gold==100 and state.xp==10 and state.get("inventory",[]).is_empty())
+					if w==1:
+						assert(contracts.wave_delay>0 and contracts.status()=="active")
+						hero.position=center+Vector3(0,0,1.8)
+						contracts.update(1.0)
+				assert(contracts.status()=="ready" and contracts.wave==0 and not is_instance_valid(contracts.defense_ring))
+				assert(enemies.size()==L.REGIONS[index].count)
+			_:
+				var ids:Array=q.order.duplicate() if q.mode=="order" else range(q.sites.size())
+				if q.mode=="order":
+					hero.position=contracts.sites[0].n.position
+					var snapshot:=state.duplicate(true)
+					interact()
+					assert(state==snapshot and message.begins_with("Circuit unchanged"))
+				for i in range(ids.size()):
+					var id:int=ids[i]
+					hero.position=contracts.sites[id].n.position+Vector3(0,0,1.75)
+					assert(context_prompt().begins_with("E   "+str(q.sites[id].action)))
+					interact()
+					assert(id in FieldContracts.record(state,index).steps)
+					var snapshot:=state.duplicate(true)
+					assert(not contracts.activate_site(id) and state==snapshot)
+					if i==0:
+						state=read_save()
+						make_region(index)
+						assert(id in FieldContracts.record(state,index).steps)
+						assert(not contracts.sites[id].plate.visible)
+				assert(contracts.status()=="ready")
+		assert(FieldContracts.record(read_save(),index).status=="ready")
+		assert(contracts.map_positions().size()==1)
+		hero.position=Vector3(0,0,43)
+		assert(not contracts.claim())
+		hero.position=contracts.giver.position
+		var gold_before:int=state.gold
+		var tonic_before:=Crafting.tonic_count(state)
+		var expected:=state.duplicate(true)
+		Progression.add_xp(expected,int(q.xp))
+		interact()
+		assert(press_menu_button("Claim reward"))
+		assert(state.gold==gold_before+int(q.gold) and state.level==expected.level and state.xp==expected.xp)
+		assert(Crafting.tonic_count(state)==tonic_before+int(q.tonics))
+		assert(contracts.status()=="done" and contracts.map_positions().is_empty())
+		var claimed:=state.duplicate(true)
+		assert(not contracts.claim() and not contracts.accept() and state==claimed)
+		close_menu()
+		state=read_save()
+		make_region(index)
+		assert(contracts.status()=="done" and contracts.map_positions().is_empty())
+		assert(not contracts.giver_marker.visible and not contracts.sites[0].plate.visible)
+	# Unfinished contracts warn before irreversible travel but never block the story.
+	state={"name":"Travel QA","faction":faction,"sub":sub,"build":build,"stats":stats.duplicate(),"region":1,"found":3,"collected":[0,1,2],"kills":L.REGIONS[1].count,"level":3,"xp":0,"gold":0,"relics":[],"ending":-1}
+	make_region(1)
+	hero.position=contracts.giver.position
+	assert(contracts.accept())
+	hero.position=gate.position
+	interact()
+	assert(not active and press_menu_button("Stay in this region") and state.region==1 and active)
+	interact()
+	assert(not active and press_menu_button("Travel anyway") and state.region==2 and active)
+	assert(FieldContracts.record(state,1).status=="active" and contracts.status()=="available")
+
 func self_test():
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)
 	var original:=""
 	if FileAccess.file_exists(SAVE): original=FileAccess.get_file_as_string(SAVE)
+	field_contracts_qa()
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)
@@ -2056,5 +2279,5 @@ func self_test():
 		var f:=FileAccess.open(SAVE,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: 7 optional field contracts, reachable sites, NPC acceptance/claim UI, escort, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and travel warning; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	get_tree().quit()
