@@ -1,16 +1,22 @@
-# Radical Origins — Eldryth campaign (0.9.0)
+# Radical Origins — Eldryth campaign (0.9.1)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Waystones of Eldryth update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Waystones of Eldryth / Player Feedback update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
-- WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
+- WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
-- B: equipment & pack. I: journal; M: Waystone atlas. Tab: select a target. Middle mouse drag: orbit camera, mouse wheel: zoom. Escape: pause and save/return.
+- B: equipment & pack. I: journal; M: Waystone atlas. Tab: select a target. Hold right mouse and drag: orbit camera (middle mouse also works); mouse wheel: zoom. Escape: dismiss the journal or pause.
 - Create a hero using exactly 27 attribute points; choose from five factions and ten sub-factions. Preset classes and editable attributes affect damage, range, health, movement, recovery and loot.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Player feedback hotfix (0.9.1)
+- Hold right mouse and drag for free horizontal/vertical camera orbit, with cursor capture until release. Middle mouse remains an alternative. The camera releases on opening menus or losing focus. WASD remains camera-relative. Resonance moves to key 2 or the clickable hotbar, so orbiting does not attack.
+- Rebuilt the campaign journal as a readable single-column quest log: current region, actual campaign objectives, attributes, relics, active contract information, details and atlas navigation. Removed the redundant grid that collapsed region names into single-letter columns. Escape closes the journal and contract screens; accepting a quest returns directly to play with its tracked objective.
+- The four class signatures now have distinct poses and effects: Earthshatter raises rocky spikes and amber shockwaves; Astral Surge bursts violet crystals over the enemy; Shadowstep leaves a violet movement trail and slash; Sanctuary raises a gold-green ward. Basic melee alternates slice/chop; casters fire bolts; resonance expands cyan pulses; recovery, tonic, dodge, gathering, and interaction have separate animations. Existing CC0 humanoid animations and original procedural faction poses are reused; all new VFX are original. Damage, cooldowns, reward and save schemas are unchanged.
+- QA recreates the reported quest state, checks all seven journal/contract layouts and button bounds at 1280x720, simulates camera input and menu/focus release, verifies no RMB attack, tests key/hotbar resonance, action clips, distinct poses, all four signatures and the existing full campaign. QA modes use dedicated saves. Native Windows interactive and graphical review remain separate.
 
 ## Waystones of Eldryth update
 - Eldryth is now connected: violet Waystones in all seven safe settlements allow free return travel between unlocked regions. Approach one and press E, or open the atlas with M anywhere to review destinations. Actual travel requires being near the device; the next unvisited region still requires completing the current campaign gate.
@@ -78,6 +84,7 @@ The original browser prototype in the repository root remains unchanged. The off
 Install official Godot 4.8 export templates matching the editor version.
     godot --headless --path game -- --self-test
     godot --headless --path game -- --atlas-layout-test
+    godot --headless --path game -- --interaction-test
     mkdir -p dist
     godot --headless --path game --export-release "Windows Desktop" dist/RadicalOrigins.exe
     godot --headless --path game --export-release "Linux Desktop" dist/RadicalOrigins.x86_64

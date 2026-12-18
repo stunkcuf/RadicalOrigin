@@ -11,6 +11,8 @@ const FieldContracts = preload("res://field_contracts.gd")
 const ContractRuntime = preload("res://contract_runtime.gd")
 const RegionProgress = preload("res://region_progress.gd")
 const WaystoneArt = preload("res://waystone_art.gd")
+const PlayerActions = preload("res://player_actions.gd")
+const SkillFX = preload("res://skill_fx.gd")
 const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
@@ -23,6 +25,11 @@ var hud: Control
 var overlay: Control
 var field_hud: Control
 var camera_yaw:=0.0
+var camera_drag_button:=0
+var camera_drag_cursor:=Vector2.ZERO
+var overlay_can_resume:=false
+var player_action:="strike_a"
+var basic_variant:=false
 var camera_dist:=8.2
 var camera_pitch:=3.9
 var locked_target: Node3D
@@ -97,6 +104,7 @@ func _ready():
 	# from the editor with their normal user-data directory.
 	if "--self-test" in OS.get_cmdline_user_args(): save_path="user://radical_origin_qa.json"
 	elif "--atlas-layout-test" in OS.get_cmdline_user_args(): save_path="user://radical_origin_atlas_qa.json"
+	elif "--interaction-test" in OS.get_cmdline_user_args(): save_path="user://radical_origin_interaction_qa.json"
 	rng.seed = 1001
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -108,6 +116,8 @@ func _ready():
 		call_deferred("self_test")
 	elif "--atlas-layout-test" in OS.get_cmdline_user_args():
 		call_deferred("atlas_layout_qa")
+	elif "--interaction-test" in OS.get_cmdline_user_args():
+		call_deferred("interaction_qa")
 
 func material(c: Color, glow := false) -> StandardMaterial3D:
 	var id := str(c)+str(glow)
@@ -181,6 +191,7 @@ func floating(parent: Node3D,p: Vector3,txt: String,c := Color.WHITE) -> Label3D
 	return a
 
 func clear_world():
+	stop_camera_drag()
 	contracts.clear()
 	waystone=null
 	if is_instance_valid(world):
@@ -512,14 +523,22 @@ func actor(p:Vector3,c:Color,hostile:bool,boss:=false) -> Node3D:
 			cylinder(rig,Vector3(cos(a)*.23,2.1,sin(a)*.23),0,.07,.45,trim)
 	return n
 
+func start_action(kind:String,duration:float):
+	player_action=kind
+	attack_anim_duration=duration
+	attacking=duration
+	if is_instance_valid(hero) and hero.has_meta("anim"):
+		var ap:AnimationPlayer=hero.get_meta("anim")
+		var clip:String=PlayerActions.clip(kind)
+		if ap.has_animation(clip):
+			ap.stop(true)
+			ap.play(clip,.06,ap.get_animation(clip).length/maxf(.1,duration))
+			ap.seek(0.0,true)
+
 func animate_actor(n:Node3D,moving:bool,swinging:bool):
 	if n.has_meta("anim"):
-		var ap:AnimationPlayer=n.get_meta("anim")
-		if swinging:
-			play_actor(n,"Spellcast_Shoot" if n==hero and Progression.signature_class(build,stats) in ["Mage","Cleric"] else "1H_Melee_Attack_Slice_Diagonal")
-		elif ap.current_animation in ["1H_Melee_Attack_Chop","Spellcast_Raise","Spellcast_Shoot","1H_Melee_Attack_Slice_Diagonal"] and ap.is_playing():
-			return
-		else: play_actor(n,"Running_A" if moving else "Idle")
+		if n==hero and swinging and attacking>0: return
+		play_actor(n,"Running_A" if moving else "Idle")
 		return
 	var rig:=n.get_node_or_null("Rig") as Node3D
 	if not is_instance_valid(rig): return
@@ -531,21 +550,11 @@ func animate_actor(n:Node3D,moving:bool,swinging:bool):
 	var right:=rig.get_node("ArmR") as Node3D
 	left.rotation=Vector3(-step*.65,0,0)
 	right.rotation=Vector3(step*.65,0,0)
-	rig.rotation.y=0
+	rig.rotation=Vector3.ZERO
 	if swinging:
 		if n==hero:
 			var phase:=clampf(1.0-attacking/maxf(.1,attack_anim_duration),0.0,1.0)
-			var arc:=sin(phase*PI)
-			var style:=Progression.signature_class(build,stats)
-			if style in ["Mage","Cleric"]:
-				right.rotation.x=-1.7*arc
-				left.rotation.x=-.75*arc
-				right.rotation.z=-.20*arc
-			else:
-				right.rotation.x=-1.35*arc
-				right.rotation.z=lerpf(-.60,.58,phase)*arc
-				rig.rotation.y=lerpf(-.23,.28,phase)*arc
-				left.rotation.x=-.28*arc
+			PlayerActions.pose(rig,player_action,phase)
 		else: right.rotation.x=-1.65
 
 func make_region(index: int,arrival:=false):
@@ -627,6 +636,8 @@ func make_region(index: int,arrival:=false):
 	invuln=0
 	camera_yaw=0
 	attacking=0.0
+	player_action="strike_a"
+	basic_variant=false
 	cam.position=hero.position+Vector3(1.35,camera_pitch,camera_dist)
 	cam.look_at(hero.position+Vector3(.30,1.3,-2.0))
 	active=true
@@ -734,6 +745,7 @@ func gather_resource(i:int)->bool:
 	if not Crafting.gather(state,int(state.region),int(r.id)): return false
 	r.n.queue_free()
 	resource_nodes.remove_at(i)
+	start_action("gather",.58)
 	say("Gathered 2 × "+Crafting.MATERIAL_NAMES[r.kind],2.7)
 	award_xp(7)
 	tone(485,.2)
@@ -757,7 +769,7 @@ func craft_at_workshop(id:String)->bool:
 	return true
 
 func workshop_menu():
-	var v:=menu("Artisan • crafting","Gather materials in the wilderness and craft gear suited to this region.",840)
+	var v:=menu("Artisan • crafting","Gather materials in the wilderness and craft gear suited to this region.",840,true)
 	label(v,material_summary()+"  •  %d gold"%state.gold,18,GOLD)
 	for bp in Crafting.BLUEPRINTS:
 		var recipe:=Crafting.recipe(bp.id,int(state.region))
@@ -791,7 +803,7 @@ func claim_survey()->bool:
 func cartographer_menu():
 	var done:=Crafting.survey_done(state,int(state.region))
 	var ready:=Crafting.survey_ready(state,int(state.region))
-	var v:=menu("Cartographer • Wilderness survey","Optional fieldwork: discover an ore deposit, a Dawnleaf plant, and an Echo Quartz cluster in this region.",760)
+	var v:=menu("Cartographer • Wilderness survey","Optional fieldwork: discover an ore deposit, a Dawnleaf plant, and an Echo Quartz cluster in this region.",760,true)
 	var seen:=Crafting.gathered(state,int(state.region))
 	for kind in Crafting.MATERIALS:
 		var discovered:=false
@@ -816,7 +828,8 @@ func use_tonic():
 	state.tonics=Crafting.tonic_count(state)-1
 	hp=minf(max_hp(),hp+55)
 	tonic_cd=12
-	flash(hero.position,1.0,Color("#a2f1b4"),.6)
+	start_action("tonic",.60)
+	SkillFX.restoration(self,hero.position,"tonic")
 	tone(680,.2)
 	say("Dawnleaf tonic • health restored",2)
 	save_game()
@@ -843,7 +856,7 @@ func award_xp(amount:int):
 		tone(780,.32)
 
 func talents_menu():
-	var v:=menu("Soul talents","Earn one point with every level. Choose how your reincarnate grows.",800)
+	var v:=menu("Soul talents","Earn one point with every level. Choose how your reincarnate grows.",800,true)
 	label(v,"Available points: %d   •   Level %d"%[Progression.points(state),state.level],18,GOLD)
 	var sig:=signature()
 	label(v,"%s • %s"%[sig.name,"Unlocked (4)" if state.level>=2 else "Unlocks at level 2"],19,GOLD)
@@ -877,7 +890,7 @@ func gain_gear():
 		say("Loot: "+item.name+" • "+quality,3)
 
 func gear_menu():
-	var v:=menu("Equipment & pack","Choose equipment to shape your build. Items remain in the pack when you swap.",790)
+	var v:=menu("Equipment & pack","Choose equipment to shape your build. Items remain in the pack when you swap.",790,true)
 	var e:Dictionary=state.get("equipped",{})
 	for slot in GEAR_SLOTS:
 		var item:Dictionary=e.get(slot,{})
@@ -1178,8 +1191,6 @@ func attack(power:bool):
 		damage*=1.65
 		reach=maxf(reach,5.4)+1.3
 	cooldown=.46 if combat_style=="Rogue" else .62
-	attack_anim_duration=.36 if combat_style!="Rogue" else .28
-	attacking=attack_anim_duration
 	var best:=-1
 	var nearest:=reach
 	for i in range(enemies.size()):
@@ -1196,17 +1207,23 @@ func attack(power:bool):
 	if power:
 		energy-=25
 		power_cd=3.4
-	flash(hero.position,reach,Color("#83e5ec") if power else GOLD)
+		start_action("resonance",.57)
+		SkillFX.resonance(self,hero.position,reach)
+	elif combat_style in ["Mage","Cleric"]:
+		start_action("bolt",.48)
+	else:
+		basic_variant=not basic_variant
+		start_action("strike_a" if basic_variant else "strike_b",.42 if combat_style=="Rogue" else .55)
 	tone(350 if power else 200)
 	var target:Node3D=enemies[best].n
 	locked_target=target
 	var d:=target.position-hero.position
 	hero.rotation.y=atan2(-d.x,-d.z)
-	if reach>4:
-		var bolt:=ball(world,hero.position+Vector3(0,1.2,0),.16,Color("#96dcff") if power else GOLD,true)
-		var tween:=create_tween()
-		tween.tween_property(bolt,"position",target.position+Vector3(0,1.2,0),.18)
-		tween.tween_callback(bolt.queue_free)
+	if not power:
+		if combat_style in ["Mage","Cleric"]:
+			SkillFX.bolt(self,hero.position+Vector3(0,1.2,0),target.position+Vector3(0,1.2,0),Color("#96dcff") if combat_style=="Mage" else Color("#ffedb4"))
+		else:
+			SkillFX.slash(self,hero.position,hero.rotation.y,GOLD,not basic_variant)
 	for i in range(enemies.size()-1,-1,-1):
 		var e:=enemies[i]
 		if i==best or (power and hero.position.distance_to(e.n.position)<reach):
@@ -1255,7 +1272,8 @@ func use_signature():
 	if combat_style=="Cleric":
 		hp=minf(max_hp(),hp+45+float(stats[4])*3)
 		ward_time=5
-		flash(hero.position,2.0,Color("#a4f1bd"),1.3)
+		start_action("sanctuary",.76)
+		SkillFX.restoration(self,hero.position,"sanctuary")
 	else:
 		if hero.position.z>SAFE_EDGE: return
 		var target:=selected_target()
@@ -1275,6 +1293,7 @@ func use_signature():
 			say("Earthshatter requires a nearby enemy",2)
 			return
 		if combat_style=="Rogue":
+			var origin:Vector3=hero.position
 			var direction:Vector3=(p-hero.position).normalized()
 			for j in range(24):
 				if hero.position.distance_to(p)<1.7: break
@@ -1284,15 +1303,24 @@ func use_signature():
 			if hero.position.distance_to(p)>2.4:
 				say("Shadowstep path blocked",2)
 				return
-		flash(center,radius if combat_style!="Rogue" else 1.5,Color("#d4a8ff"),.75)
+			SkillFX.trail(self,origin,hero.position,Color("#bb8aff"),"shadowstep")
+		hero.rotation.y=atan2(hero.position.x-p.x,hero.position.z-p.z)
+		match combat_style:
+			"Warrior":
+				start_action("earthshatter",.72)
+				SkillFX.earthshatter(self,center,radius)
+			"Mage":
+				start_action("astral",.72)
+				SkillFX.astral(self,center,radius)
+			"Rogue":
+				start_action("shadowstep",.56)
+				SkillFX.slash(self,hero.position,hero.rotation.y,Color("#be92ff"),true)
 		var dmg:=45.0+int(state.level)*5+gear_bonus("Focus")*2+gear_bonus("Weapon")*2
 		dmg*=1.0+.12*talent_rank("might")
 		for i in range(enemies.size()-1,-1,-1):
 			if enemies[i].n==primary or enemies[i].n.position.distance_to(center)<=radius:
 				hit_enemy(i,dmg*(1.25 if combat_style=="Rogue" else 1.0),true)
 	energy-=float(sig.cost)
-	attack_anim_duration=.52
-	attacking=attack_anim_duration
 	signature_cd=float(sig.cooldown)
 	tone(540,.3)
 	say(sig.name,2)
@@ -1330,6 +1358,7 @@ func interact():
 			award_xp(30)
 			cache.hide()
 			caches.remove_at(i)
+			start_action("gather",.58)
 			say("Exploration cache • gold and XP",3)
 			tone(740,.23)
 			save_game()
@@ -1360,6 +1389,7 @@ func interact():
 			s.queue_free()
 			shards.remove_at(i)
 			tone(740,.23)
+			start_action("interact",.54)
 			say("Memory recovered • %d / 3"%state.found)
 			award_xp(12+int(state.region)*3)
 			save_game()
@@ -1413,7 +1443,8 @@ func use_recovery():
 		energy-=20
 		hp=minf(max_hp(),hp+(26+float(stats[4]-8)*4)*(1+.15*talent_rank("mend")))
 		heal_cd=7
-		flash(hero.position,1.4,Color("#95f3a8"),.5)
+		start_action("recovery",.66)
+		SkillFX.restoration(self,hero.position,"recovery")
 		tone(620,.25)
 	else: say("Recovery is recharging.",1.5)
 
@@ -1422,11 +1453,13 @@ func dodge():
 		var input_dir:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 		var direction:Vector3=input_dir.normalized().rotated(Vector3.UP,camera_yaw) if input_dir.length_squared()>0 else -hero.basis.z
 		hero.rotation.y=atan2(-direction.x,-direction.z)
+		var origin:Vector3=hero.position
 		for i in range(10):
 			hero.position=safe_position(hero.position+direction*.38,hero.position)
 		dash_cd=1.4*(1-.10*talent_rank("stride"))
 		invuln=.85
-		flash(hero.position,1.1,Color("#b3f4ff"))
+		start_action("dodge",.42)
+		SkillFX.trail(self,origin,hero.position,Color("#b3f4ff"),"dodge")
 
 func select_next():
 	var candidates:=enemies.filter(func(e): return hero.position.distance_to(e.n.position)<24.0 and hero.position.z<=SAFE_EDGE)
@@ -1442,6 +1475,32 @@ func selected_target()->Dictionary:
 		for e in enemies:
 			if e.n==locked_target: return e
 	return {}
+
+func start_camera_drag(event:InputEventMouseButton):
+	if not active or camera_drag_button!=0: return
+	camera_drag_button=event.button_index
+	camera_drag_cursor=event.position
+	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+
+func stop_camera_drag(restore_cursor:=true):
+	if camera_drag_button==0: return
+	camera_drag_button=0
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	if restore_cursor and DisplayServer.get_name()!="headless":
+		get_viewport().warp_mouse(camera_drag_cursor)
+
+func _notification(what:int):
+	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		stop_camera_drag(false)
+
+func _input(event):
+	# Release capture even if the mouse-up is consumed by a newly opened menu.
+	if event is InputEventMouseButton and not event.pressed and event.button_index==camera_drag_button:
+		stop_camera_drag()
+		get_viewport().set_input_as_handled()
+	elif not active and overlay_can_resume and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
+		close_menu()
+		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event):
 	if not active: return
@@ -1460,14 +1519,15 @@ func _unhandled_input(event):
 			KEY_B: gear_menu()
 			KEY_I: journal()
 			KEY_M: waystone_menu()
-	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
-		camera_yaw-=event.relative.x*.009
-		camera_pitch=clampf(camera_pitch-event.relative.y*.035,2.8,11)
+	if event is InputEventMouseMotion and camera_drag_button!=0:
+		camera_yaw=wrapf(camera_yaw-event.screen_relative.x*.009,-PI,PI)
+		camera_pitch=clampf(camera_pitch-event.screen_relative.y*.035,2.8,11)
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index==MOUSE_BUTTON_WHEEL_UP: camera_dist=clampf(camera_dist-1,4.5,15)
+		if event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE]: start_camera_drag(event)
+		elif event.button_index==MOUSE_BUTTON_WHEEL_UP: camera_dist=clampf(camera_dist-1,4.5,15)
 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: camera_dist=clampf(camera_dist+1,4.5,15)
 		elif event.button_index==MOUSE_BUTTON_LEFT:
-			var slot:int=field_hud.hot_slot(event.position) if is_instance_valid(field_hud) else -1
+			var slot:int=field_hud.hot_slot(event.position) if is_instance_valid(field_hud) and camera_drag_button==0 else -1
 			match slot:
 				0: attack(false)
 				1: attack(true)
@@ -1476,7 +1536,6 @@ func _unhandled_input(event):
 				4: use_tonic()
 				5: dodge()
 				_: attack(false)
-		elif event.button_index==MOUSE_BUTTON_RIGHT: attack(true)
 
 func save_game():
 	if state.is_empty(): return
@@ -1563,6 +1622,7 @@ func resume_save():
 	if state.ending>=0 and int(state.region)==6: show_ending(state.ending)
 
 func remove_overlay():
+	overlay_can_resume=false
 	if is_instance_valid(overlay):
 		ui.remove_child(overlay)
 		overlay.queue_free()
@@ -1602,9 +1662,11 @@ func button(parent:Node,txt:String,fn:Callable)->Button:
 	parent.add_child(b)
 	return b
 
-func menu(title:String,subtitle:String,width:=650)->VBoxContainer:
+func menu(title:String,subtitle:String,width:=650,can_resume:=false)->VBoxContainer:
+	stop_camera_drag()
 	active=false
 	remove_overlay()
+	overlay_can_resume=can_resume
 	overlay=Control.new()
 	ui.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1771,7 +1833,7 @@ func close_menu():
 
 func pause_menu():
 	status="pause"
-	var v:=menu("Campaign paused","Your progress saves after fragments, victories and travel.")
+	var v:=menu("Campaign paused","Your progress saves after fragments, victories and travel.",650,true)
 	button(v,"Resume",close_menu)
 	button(v,"Equipment & pack",gear_menu)
 	button(v,"Soul talents",talents_menu)
@@ -1783,8 +1845,8 @@ func pause_menu():
 
 func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
-	var v:=menu("Controls & settings","Keyboard and mouse")
-	label(v,"WASD / arrows — Move\nMiddle mouse drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I — Journal   M — Waystone atlas   Esc — Pause",19)
+	var v:=menu("Controls & settings","Keyboard and mouse",650,during)
+	label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I — Journal   M — Waystone atlas   Esc — Close journal / pause",19)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -1799,22 +1861,33 @@ func settings():
 	button(v,"Back",pause_menu if during else main_menu)
 
 func journal():
-	var v:=menu("Eldryth • Campaign journal","%s  /  %s  /  %s"%[hero_name,L.FACTIONS[faction][0],L.FACTIONS[faction][2+sub]],780)
-	var route:=GridContainer.new()
-	route.columns=2
-	v.add_child(route)
-	for i in range(L.REGIONS.size()):
-		label(route,("◆ " if i==state.region else "✓ " if RegionProgress.cleared(state,i) else "◇ ")+L.REGIONS[i].name,18,GOLD if i==state.region else Color("#d2e0e5"))
-	var attrs: PackedStringArray=[]
+	var r:Dictionary=L.REGIONS[state.region]
+	var v:=menu("Eldryth • Campaign journal","%s  /  %s  /  %s"%[hero_name,L.FACTIONS[faction][0],L.FACTIONS[faction][2+sub]],780,true)
+	label(v,r.name,23,GOLD)
+	if RegionProgress.cleared(state,int(state.region)):
+		label(v,"Campaign cleared • revisit the wilds or use the Waystone.",18,FRIENDLY)
+	elif state.found==3 and state.kills>=r.count:
+		label(v,"Path unlocked • travel to the north gate to continue.",18,FRIENDLY)
+	else:
+		label(v,r.quest,18)
+		label(v,"Fragments  %d / 3     Guardians  %d / %d"%[state.found,state.kills,r.count],17,Color("#b8cbd8"))
+	var attrs:PackedStringArray=[]
 	for i in range(6): attrs.append("%s %d"%[L.STATS[i].left(3),stats[i]])
-	label(v,"Attributes: "+"   ".join(attrs),17)
-	label(v,L.REGIONS[state.region].intro,17,Color("#b8cbd8"))
-	label(v,"Relics: "+(", ".join(state.relics) if not state.relics.is_empty() else "None yet"),17)
-	label(v,"Level %d   •   XP %d / %d   •   Gold %d"%[state.level,state.xp,state.level*100,state.gold],18)
+	label(v,"Attributes: "+"   ".join(attrs),15,Color("#b8cbd8"))
+	label(v,"Relics: "+(", ".join(state.relics) if not state.relics.is_empty() else "None yet"),15,Color("#b8cbd8"))
+	var line:=HSeparator.new()
+	v.add_child(line)
 	var q:=FieldContracts.job(int(state.region))
-	button(v,"Field contract: "+q.title+"  •  "+contracts.status().capitalize(),contracts.menu)
+	var contract_status:String=contracts.status()
+	label(v,q.title+"  •  "+contract_status.capitalize(),20,FieldContracts.COLOR)
+	label(v,contracts.summary(),17,Color("#b8cbd8"))
+	if contract_status=="active":
+		label(v,q.hint,16)
+	elif contract_status=="ready":
+		label(v,"Find the blue marker at the contract giver to claim your reward.",16)
+	button(v,"Field contract details",contracts.menu)
 	button(v,"Waystone atlas",waystone_menu)
-	button(v,"Return to game",close_menu)
+	button(v,"Return to game  [Esc]",close_menu)
 
 func travel_label(index:int)->String:
 	if index==int(state.region): return "Here"
@@ -1823,7 +1896,7 @@ func travel_label(index:int)->String:
 
 func waystone_menu():
 	var near:=near_waystone()
-	var v:=menu("Eldryth • Waystone atlas","Choose a connected settlement. Travel is free." if near else "Visit the violet Waystone in a safe settlement to travel.",920)
+	var v:=menu("Eldryth • Waystone atlas","Choose a connected settlement. Travel is free." if near else "Visit the violet Waystone in a safe settlement to travel.",920,true)
 	for i in range(L.REGIONS.size()):
 		var row:=HBoxContainer.new()
 		row.add_theme_constant_override("separation",10)
@@ -1860,7 +1933,7 @@ func die():
 
 func guide_menu():
 	var r:Dictionary=L.REGIONS[state.region]
-	var v:=menu(r.npc,r.intro,800)
+	var v:=menu(r.npc,r.intro,800,true)
 	label(v,"Health and resonance restored. "+r.quest,19)
 	var tier:int=state.get("weapon",0)
 	var price:int=30+tier*20
@@ -1875,7 +1948,7 @@ func guide_menu():
 	button(v,"Continue",close_menu)
 
 func ending_menu():
-	var v:=menu("The fate of the light","The Eternal Order has fallen. Decide what reincarnation means for Eldryth.",790)
+	var v:=menu("The fate of the light","The Eternal Order has fallen. Decide what reincarnation means for Eldryth.",790,true)
 	for i in range(3):
 		button(v,["Restore the light","Destroy the light","Reforge the light"][i],func(): show_ending(i))
 	button(v,"Not yet",close_menu)
@@ -1883,7 +1956,7 @@ func ending_menu():
 func show_ending(choice:int):
 	state.ending=choice
 	save_game()
-	var v:=menu("A new origin",L.ENDINGS[choice],790)
+	var v:=menu("A new origin",L.ENDINGS[choice],790,true)
 	label(v,"CAMPAIGN COMPLETE",27,GOLD)
 	label(v,"%s of %s • Level %d\nSeven regions explored. The five factions now face a future shaped by your choice."%[hero_name,L.FACTIONS[faction][0],state.level],21)
 	button(v,"Return to title",func(): preview();main_menu())
@@ -2363,6 +2436,176 @@ func atlas_layout_qa():
 	DirAccess.remove_absolute(save_path)
 	get_tree().quit()
 
+func qa_key(key:int)->InputEventKey:
+	var e:=InputEventKey.new()
+	e.physical_keycode=key
+	e.pressed=true
+	return e
+
+func qa_mouse(button_index:int,pressed:bool)->InputEventMouseButton:
+	var e:=InputEventMouseButton.new()
+	e.button_index=button_index
+	e.pressed=pressed
+	e.position=Vector2(620,330)
+	return e
+
+func has_skill_fx(kind:String)->bool:
+	for e in effects:
+		if is_instance_valid(e.n) and e.n.get_meta("skill_fx","")==kind: return true
+	return false
+
+func journal_layout_qa(name:String):
+	for i in range(4): await get_tree().process_frame
+	var boundary:=get_viewport().get_visible_rect()
+	var panel:=overlay.find_children("*","PanelContainer",true,false)[0] as Control
+	assert(boundary.encloses(panel.get_global_rect()),name+" panel is clipped: "+str(panel.get_global_rect()))
+	for child in overlay.find_children("*","Label",true,false):
+		var c:Label=child
+		assert(boundary.encloses(c.get_global_rect()),name+" label outside viewport")
+		assert(c.size.x>=500.0 and c.size.y>=c.get_combined_minimum_size().y,name+" narrow or clipped label: "+c.text)
+		assert(c.get_line_count()<=4,name+" excessive wrapping: "+c.text)
+	for child in overlay.find_children("*","Button",true,false):
+		var c:Button=child
+		assert(boundary.encloses(c.get_global_rect()) and c.size.x>=c.get_combined_minimum_size().x,name+" button clipped: "+c.text)
+
+func interaction_qa():
+	get_tree().root.size=Vector2i(1280,720)
+	faction=0
+	sub=0
+	build="Warrior"
+	hero_name="Reincarnate"
+	stats=L.PRESETS[build].duplicate()
+	# Recreate the user's exact quest-filled starting-region journal.
+	state={"name":hero_name,"faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":3,"collected":[0,1,2],"kills":4,"level":2,"xp":0,"gold":65,"relics":[],"ending":-1}
+	make_region(0)
+	hero.position=contracts.giver.position
+	interact()
+	assert(not active and press_menu_button("Accept contract") and active)
+	assert(contracts.status()=="active" and contracts.summary()=="Find survivor on the causeway")
+	_unhandled_input(qa_key(KEY_I))
+	assert(not active and overlay_can_resume)
+	await journal_layout_qa("accepted Shore contract journal")
+	assert(press_menu_button("Field contract details"))
+	await journal_layout_qa("accepted Shore contract details")
+	_input(qa_key(KEY_ESCAPE))
+	assert(active and not is_instance_valid(overlay))
+	_unhandled_input(qa_key(KEY_I))
+	assert(press_menu_button("Return to game  [Esc]") and active)
+	# All seven journal and quest panels, including longest faction names,
+	# accepted quests, and every relic, must fit, rather than wrapping per letter.
+	for index in range(7):
+		faction=FactionArt.REGION_PEOPLE[index]
+		sub=1
+		hero_name="WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+		state={"name":hero_name,"faction":faction,"sub":sub,"build":build,"stats":stats.duplicate(),"region":index,"found":0,"collected":[],"kills":0,"level":7,"xp":0,"gold":100,"relics":[],"ending":-1}
+		for j in range(index): state.relics.append(L.REGIONS[j].reward)
+		make_region(index)
+		hero.position=contracts.giver.position
+		interact()
+		await journal_layout_qa("available contract %d"%index)
+		assert(press_menu_button("Accept contract") and active)
+		journal()
+		await journal_layout_qa("active journal %d"%index)
+		assert(press_menu_button("Field contract details"))
+		await journal_layout_qa("active contract %d"%index)
+		_input(qa_key(KEY_ESCAPE))
+		assert(active and not is_instance_valid(overlay))
+	# Actual camera event handler: RMB is free to orbit and cannot spend energy
+	# or hit the enemy; pitch, yaw and real camera position change together.
+	faction=0
+	sub=0
+	hero_name="Camera QA"
+	state={"name":hero_name,"faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":2,"xp":0,"gold":0,"relics":[],"ending":-1}
+	make_region(0)
+	var target:Dictionary=enemies[0]
+	target.hp=10000.0
+	hero.position=target.n.position+Vector3(0,0,1.5)
+	locked_target=target.n
+	cam.position=hero.position+Vector3(1.35,camera_pitch,camera_dist)
+	var camera_before:Vector3=cam.position
+	var pitch_before:=camera_pitch
+	var energy_before:=energy
+	var health_before:float=target.hp
+	_unhandled_input(qa_mouse(MOUSE_BUTTON_RIGHT,true))
+	assert(camera_drag_button==MOUSE_BUTTON_RIGHT and energy==energy_before and target.hp==health_before and cooldown==0)
+	var motion:=InputEventMouseMotion.new()
+	motion.relative=Vector2(90,-44)
+	motion.screen_relative=motion.relative
+	_unhandled_input(motion)
+	assert(absf(camera_yaw)>.5 and camera_pitch>pitch_before)
+	_process(.1)
+	assert(cam.position.distance_to(camera_before)>1.0)
+	_input(qa_mouse(MOUSE_BUTTON_RIGHT,false))
+	assert(camera_drag_button==0)
+	var yaw_after:=camera_yaw
+	_unhandled_input(motion)
+	assert(camera_yaw==yaw_after)
+	_unhandled_input(qa_mouse(MOUSE_BUTTON_MIDDLE,true))
+	assert(camera_drag_button==MOUSE_BUTTON_MIDDLE)
+	_unhandled_input(qa_key(KEY_I))
+	assert(camera_drag_button==0 and not active)
+	_input(qa_key(KEY_ESCAPE))
+	assert(active)
+	_unhandled_input(qa_mouse(MOUSE_BUTTON_RIGHT,true))
+	_notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	assert(camera_drag_button==0)
+	var zoom_before:=camera_dist
+	_unhandled_input(qa_mouse(MOUSE_BUTTON_WHEEL_UP,true))
+	assert(camera_dist<zoom_before)
+	# Resonance remains available by keyboard and hotbar, not by right-click.
+	cooldown=0
+	_unhandled_input(qa_key(KEY_2))
+	assert(player_action=="resonance" and power_cd>0 and energy<energy_before and has_skill_fx("resonance"))
+	var ap:AnimationPlayer=hero.get_meta("anim")
+	assert(ap.current_animation==PlayerActions.clip("resonance"))
+	cooldown=0
+	power_cd=0
+	energy=100
+	var hotbar:=qa_mouse(MOUSE_BUTTON_LEFT,true)
+	hotbar.position=field_hud.hot_rect(1).get_center()
+	_unhandled_input(hotbar)
+	assert(player_action=="resonance" and power_cd>0)
+	cooldown=0
+	_unhandled_input(qa_key(KEY_1))
+	assert(player_action=="strike_a" and ap.current_animation==PlayerActions.clip("strike_a") and has_skill_fx("slash"))
+	cooldown=0
+	_unhandled_input(qa_key(KEY_1))
+	assert(player_action=="strike_b" and ap.current_animation==PlayerActions.clip("strike_b"))
+	# Heal, tonic, dodge and gathering use dedicated clips and effects.
+	hero.position=Vector3(0,0,43)
+	energy=100
+	hp=20
+	use_recovery()
+	assert(player_action=="recovery" and hp>20 and has_skill_fx("recovery"))
+	hp=20
+	state.tonics=1
+	use_tonic()
+	assert(player_action=="tonic" and Crafting.tonic_count(state)==0 and has_skill_fx("tonic"))
+	dash_cd=0
+	dodge()
+	assert(player_action=="dodge" and ap.current_animation==PlayerActions.clip("dodge") and has_skill_fx("dodge"))
+	hero.position=resource_nodes[0].n.position
+	assert(gather_resource(0) and player_action=="gather" and ap.current_animation==PlayerActions.clip("gather"))
+	# Original procedural rigs have measurably different action poses, not
+	# the same sword swing for every class. Test each people at the arc peak.
+	for people in range(1,5):
+		faction=people
+		state={"name":"Pose QA","faction":people,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":2,"xp":0,"gold":0,"relics":[],"ending":-1}
+		make_region(0)
+		var rig:Node3D=hero.get_node("Rig")
+		var arm:Node3D=rig.get_node("ArmR")
+		var poses:Dictionary={}
+		for kind in ["strike_a","strike_b","bolt","resonance","earthshatter","astral","shadowstep","recovery","sanctuary","tonic","dodge","gather","interact"]:
+			start_action(kind,1.0)
+			attacking=.5
+			animate_actor(hero,false,true)
+			poses[kind]=Vector3(arm.rotation.x,arm.rotation.z,rig.rotation.x)
+		assert(poses.strike_a!=poses.strike_b and poses.strike_a!=poses.resonance and poses.earthshatter!=poses.astral and poses.dodge!=poses.tonic)
+	# Full campaign QA tests class signatures and combat bookkeeping separately.
+	DirAccess.remove_absolute(save_path)
+	print("PASS: 7 journal and contract layouts, reported quest acceptance flow, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	get_tree().quit()
+
 func self_test():
 	encounter_geometry_qa()
 	creation()
@@ -2403,6 +2646,10 @@ func self_test():
 		var sig:=signature()
 		use_signature()
 		assert(signature_cd==sig.cooldown and energy==100-float(sig.cost))
+		var expected_action:String={"Warrior":"earthshatter","Mage":"astral","Rogue":"shadowstep","Cleric":"sanctuary"}[style]
+		assert(player_action==expected_action and has_skill_fx(expected_action))
+		var ap:AnimationPlayer=hero.get_meta("anim")
+		assert(ap.current_animation==PlayerActions.clip(expected_action))
 		if style=="Cleric": assert(hp>20 and ward_time>0)
 		else: assert(enemies.size()<prior)
 		var prior_energy:=energy

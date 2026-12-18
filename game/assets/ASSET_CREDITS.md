@@ -18,3 +18,5 @@ Guardians of Eldryth: seven new original hostile creature and construct models, 
 Field Contracts: original procedural rootstones, terminal stations, memorials, resonator/capacitor, provision depots, markers and encounter boundary. Existing CC0 humanoid or original faction rigs are reused for the named quest givers and rescued traveler. No new third-party assets.
 
 Waystones of Eldryth: animated transit ring, crystal, regional plinth, ground runes and atlas markers are original procedural meshes and interface art authored for Radical Origins. No new third-party assets.
+
+Player feedback 0.9.1: original mesh slash ribbons, expanding energy pulses, Earthshatter rock spines, Astral Surge crystal burst, Shadowstep/dodge trails and restoration particles; original procedural action poses. PAX reuses existing CC0 KayKit attack, casting, dodge, interact and pickup animations. No new third-party assets.

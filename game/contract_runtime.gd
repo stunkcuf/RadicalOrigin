@@ -159,6 +159,7 @@ func activate_site(id:int)->bool:
 				g.tone(175,.2)
 				return true
 			g.save_game()
+	g.start_action("interact",.54)
 	g.say(q.sites[id].result,4)
 	g.tone(610,.22)
 	refresh()
@@ -178,7 +179,7 @@ func summary()->String:
 	if region<0: return ""
 	var r:=Data.record(g.state,region)
 	if r.status=="active":
-		if Data.job(region).mode=="escort" and escort_started: return "Stay beside the survivor"
+		if Data.job(region).mode=="escort": return "Stay beside the survivor" if escort_started else "Find survivor on the causeway"
 		if Data.job(region).mode=="defend" and wave>0:
 			return "Wave %d/2 • %d foes"%[wave,remaining_foes()]
 	return Data.summary(g.state,region)
@@ -187,7 +188,7 @@ func menu():
 	if region<0: return
 	var q:=Data.job(region)
 	var r:=Data.record(g.state,region)
-	var v:VBoxContainer=g.menu(q.title,q.giver+"  •  Optional field contract",790)
+	var v:VBoxContainer=g.menu(q.title,q.giver+"  •  Optional field contract",790,true)
 	g.label(v,q.story,19)
 	g.label(v,summary(),20,Data.COLOR)
 	g.label(v,q.hint,16,Color("#b5cedc"))
@@ -201,7 +202,7 @@ func menu():
 	g.label(v,reward,17,g.GOLD)
 	if r.status=="available":
 		var b:Button=g.button(v,"Accept contract" if near_giver() else "Visit the contract giver to accept",func():
-			if accept(): menu())
+			if accept(): g.close_menu())
 		b.disabled=not near_giver()
 	elif r.status=="ready":
 		var b:Button=g.button(v,"Claim reward" if near_giver() else "Return to the contract giver",func():

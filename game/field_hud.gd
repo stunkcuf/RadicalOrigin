@@ -196,3 +196,4 @@ func _draw():
 	elif game.message_time>0 and game.message.length()<100:
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
 	txt(Vector2(20,h-22),"B Pack    K Talents    I Journal    M Atlas    Esc Menu",13,DIM)
+	txt(Vector2(w-175,h-22),"RMB drag • camera",13,DIM)
