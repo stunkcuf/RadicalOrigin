@@ -3,6 +3,7 @@ extends RefCounted
 ## never transforms, damage, rewards or health. Independent of the offline campaign.
 const Combat=preload("res://enemy_combat.gd")
 const Atlas=preload("res://realm_atlas.gd")
+const Gear=preload("res://realm_gear.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const STYLES=["Warrior","Mage","Rogue","Cleric"]
 const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
@@ -82,7 +83,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
 		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -161,8 +162,8 @@ static func hub_context(pos:Vector3)->Dictionary:
 	return {}
 
 func apply_profile(p:Dictionary,profile:Dictionary):
-	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood"]: p[key]=profile[key]
-	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)
+	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","aether","relics","relic"]: p[key]=profile[key]
+	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
 	if phase=="outpost": p.hp=p.max_hp
 
 func hub_use(p:Dictionary):
@@ -204,6 +205,19 @@ func hub_use(p:Dictionary):
 	p.fx=context.p
 	p.action_id+=1
 
+func can_forge(p:Dictionary)->bool:
+	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and p.p.distance_to(WORKSHOP)<=USE_REACH
+
+func forge_relic(p:Dictionary,item:int):
+	if not can_forge(p) or p.hub_cd>0 or not realm_transact.is_valid(): return
+	p.hub_cd=.30
+	var profile:Dictionary=realm_transact.call(p.id,"relic_"+str(item))
+	if profile.is_empty(): return
+	apply_profile(p,profile)
+	p.action=5
+	p.fx=WORKSHOP
+	p.action_id+=1
+
 func return_outpost():
 	phase="outpost"
 	wild_defeated=0
@@ -238,7 +252,9 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or code not in ACTIONS or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and not Gear.is_action(code)) or p.queued.size()>=4:
+		rejected+=1;return false
+	if Gear.is_action(code) and not can_forge(p):
 		rejected+=1;return false
 	p.last_action=seq
 	p.queued.append(code)
@@ -387,7 +403,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 		e.alert=true
 		p.field_contrib=true
 	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
-	e.hp=maxf(minimum,float(e.hp)-amount*(1.0+float(sigil_bonus(p.expeditions))*.01))
+	e.hp=maxf(minimum,float(e.hp)-amount*(1.0+float(sigil_bonus(p.expeditions)+Gear.damage(p.relic))*.01))
 	p.hits+=1
 	if minimum>0 and e.hp<=minimum:
 		begin_links("shield")
@@ -502,6 +518,7 @@ func perform(p:Dictionary,code:int):
 	if managed and p.travel_lock>0: return
 	if phase=="outpost":
 		if code==5: hub_use(p)
+		elif Gear.is_action(code): forge_relic(p,Gear.action_item(code))
 		return
 	if realm and phase in RESULT_PHASES:
 		# Let the result and earned reward be visible; the leader may return
@@ -570,7 +587,7 @@ func perform(p:Dictionary,code:int):
 			p.power=5.5 if style!=3 else 7.0
 		3:
 			if p.heal>0 or p.hp>=p.max_hp: return
-			p.hp=minf(float(p.max_hp),float(p.hp)+40+Frontier.recovery_bonus(p.heartwood))
+			p.hp=minf(float(p.max_hp),float(p.hp)+40+Frontier.recovery_bonus(p.heartwood)+Gear.recovery(p.relic))
 			p.heal=10.0
 		4:
 			if p.dodge>0: return
@@ -677,7 +694,7 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","aether","relics","relic","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
 	var counts:Array[int]=[0,0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()

@@ -78,7 +78,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                     if proc.wait(timeout=max(1, deadline-time.monotonic())) != 0:
                         raise RuntimeError(f"Realm process {proc.pid} failed; see {logs}")
                 if frontier:
-                    check_log(server_log, ["public encounter defeated surge and colossus, one durable Heartwood reward, safe witness received none", "public encounter reformed without teleporting residents", "dedicated server ran without a local hero, rejected invalid intents and removed all peers"])
+                    check_log(server_log, ["public encounter defeated surge and colossus, one durable Heartwood reward, safe witness received none", "public encounter reformed without teleporting residents", "server persisted earned Aether spend and personal relic loadout", "dedicated server ran without a local hero, rejected invalid intents and removed all peers"])
                 else:
                     check_log(server_log, [f"PASS: dedicated server awarded {1 if split else players} profiles exactly one durable clear",
                                        "PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers", "restored three Ashglass signals and awarded the party one durable Pathfinder Sigil"])
@@ -89,7 +89,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                                            "simultaneous zone rewards remained isolated"])
                 for i in range(players):
                     if frontier:
-                        check_log(logs / f"client-{i}.txt", ["frontier surge and colossus, personal reward and visible insignia" if i==0 else "frontier surge and colossus, safe witness not rewarded", "frontier reformed while resident remained in zone", "frontier returned individually to waystation"])
+                        check_log(logs / f"client-{i}.txt", ["frontier surge and colossus, personal reward and visible insignia" if i==0 else "frontier surge and colossus, safe witness not rewarded", "frontier reformed while resident remained in zone", "frontier returned individually to waystation", "separate realm I satchel and J journal", "real forge click spent two Aether" if i==0 else "insufficient-funds forge request rejected by server"] + (["owned relic swap and stow through UI"] if i==0 and previous==1 else []))
                     elif split:
                         markers = ["PASS: realm profile loaded with 0 prior clears", "observed simultaneous isolated zone rosters and exact distinct role rewards"]
                         if STYLES[i] == 1:
@@ -107,7 +107,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                     check_log(logs / "client-0.txt", ["dedicated realm J journal opens and Escape closes without leaving", "Echo Atlas Compass earned with all three individual readings" if previous == 0 else "Echo Atlas Compass retained after restart"])
                 data = json.loads(ledger.read_text())
                 profiles = data["profiles"]
-                if data["version"] != 5 or len(profiles) != players:
+                if data["version"] != 6 or len(profiles) != players:
                     raise RuntimeError("Unauthorized or orphan profile appeared")
                 new_hashes = []
                 for i, (env, save, original) in enumerate(clients):
@@ -120,6 +120,9 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                                     style=STYLES[i], clears=(int(STYLES[i] == 1) if split else previous+1), ore=0, seal=0, commission_active=False, commissions=previous+1, expeditions=(int(STYLES[i] in (0, 3)) if split else previous+1), atlas=(10 if atlas and STYLES[i] == 1 else 0), heartwood=0)
                     if frontier:
                         expected.update(clears=0, commissions=0, expeditions=0, heartwood=previous+1 if i==0 else 0)
+                    expected.update(aether=expected["clears"]*3+expected["commissions"]+expected["expeditions"]*2+expected["heartwood"]*2, relics=0, relic=0)
+                    if frontier and i==0:
+                        expected.update(aether=0, relics=1 if previous==0 else 5, relic=1 if previous==0 else 3)
                     if profile != expected or key in ledger.read_text() or digest(save) != original:
                         raise RuntimeError("Realm identity, clear ledger or offline save mismatch")
                     new_hashes.append(digest(keyfile))
@@ -129,7 +132,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                 if digest(server_save) != server_hash or digest(unknown[1]) != unknown[2]:
                     raise RuntimeError("A dedicated server/probe changed the offline campaign save")
                 if frontier:
-                    print(f"PASS: frontier round {previous+1}, active hero awarded and safe witness not rewarded; identities, other progression and campaign fixtures intact", flush=True)
+                    print(f"PASS: frontier round {previous+1}, active hero earned Aether and forged relic, safe witness received none; identities, progression and campaign fixtures intact", flush=True)
                 elif split:
                     print("PASS: four real clients simultaneously occupied three zones; exact role-specific durable rewards, hashed keys, campaign fixtures intact", flush=True)
                 else:
@@ -141,7 +144,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                         proc.kill()
                         proc.wait()
         if frontier:
-            print("PASS: independent process restart retained Heartwood defenses and access keys", flush=True)
+            print("PASS: independent process restart retained Heartwood defenses, owned and equipped relics, Aether balance and access keys", flush=True)
         elif not split:
             print("PASS: independent process restart retained identity, rank, clear/commission/expedition counts and keys; "
               "duplicate/unknown token rejected, no local server hero", flush=True)

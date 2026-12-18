@@ -1,5 +1,6 @@
 extends Control
 const Frontier=preload("res://realm_frontier.gd")
+const Gear=preload("res://realm_gear.gd")
 const Atlas=preload("res://realm_atlas.gd")
 var trial:Node
 var font:Font=ThemeDB.fallback_font
@@ -178,6 +179,86 @@ func journal(me:Dictionary):
 	text(Vector2(x,y+324),"Convergence (G)  •  %d clears  •  "%me.clears+trial.Store.rank(me.clears),14,DIM)
 	text(Vector2(x,y+345),"Heartwood (H)  •  %d defenses  •  Recovery +%d HP"%[me.heartwood,Frontier.recovery_bonus(me.heartwood)],14,Frontier.COLOR)
 
+static func armory_layout(view:Vector2)->Dictionary:
+	var width:=minf(590,view.x-24)
+	var height:=minf(412,view.y-24)
+	var r:=Rect2((view-Vector2(width,height))*.5,Vector2(width,height))
+	var rows:Array[Rect2]=[]
+	var buttons:Array[Rect2]=[]
+	var rh:=minf(80,(height-170)/3)
+	for i in range(3):
+		var row:=Rect2(r.position+Vector2(18,91+i*rh),Vector2(width-36,rh-7))
+		rows.append(row)
+		buttons.append(Rect2(Vector2(row.end.x-146,row.position.y+(row.size.y-32)*.5),Vector2(134,32)))
+	var stow:=Rect2(r.end-Vector2(160,62),Vector2(142,32))
+	return {"panel":r,"rows":rows,"buttons":buttons,"stow":stow}
+
+func armory_hit(p:Vector2)->int:
+	var boxes:=armory_layout(size)
+	for i in range(3):
+		if boxes.buttons[i].has_point(p): return i+1
+	if boxes.stow.has_point(p): return 0
+	return -1
+
+func relic_icon(at:Vector2,item:int,clr:Color):
+	draw_circle(at,22,Color("#263d4a"))
+	draw_circle(at,22,clr,false,1.5,true)
+	match item:
+		Gear.BULWARK:
+			draw_colored_polygon(PackedVector2Array([at+Vector2(-11,-12),at+Vector2(11,-12),at+Vector2(11,3),at+Vector2(0,14),at+Vector2(-11,3)]),clr)
+			draw_line(at+Vector2(0,-10),at+Vector2(0,10),BG,2)
+		Gear.PRISM:
+			draw_colored_polygon(PackedVector2Array([at+Vector2(0,-15),at+Vector2(12,0),at+Vector2(0,15),at+Vector2(-12,0)]),clr)
+			draw_line(at+Vector2(0,-15),at+Vector2(0,15),BG,1.5)
+			draw_line(at+Vector2(-12,0),at+Vector2(12,0),BG,1.5)
+		Gear.HEARTROOT:
+			draw_circle(at,8,clr)
+			draw_arc(at,13,-PI*.8,PI*.8,12,clr,2,true)
+			draw_line(at+Vector2(0,9),at+Vector2(0,-15),clr,2,true)
+			draw_line(at+Vector2(0,-6),at+Vector2(8,-12),clr,2,true)
+
+func armory_button(r:Rect2,label:String,enabled:bool,selected:=false):
+	draw_rect(r,Color("#35505a") if enabled else Color("#233641"))
+	draw_rect(r,GOLD if selected else CYAN if enabled else Color("#46616e"),false,1.0)
+	center(r.get_center()+Vector2(0,5),label,13,GOLD if selected else CYAN if enabled else DIM)
+
+func armory(me:Dictionary):
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.52))
+	var boxes:=armory_layout(size)
+	var r:Rect2=boxes.panel
+	draw_rect(r,Color(BG,.99))
+	draw_rect(r,Color("#6d8d97"),false,1.5)
+	var near:bool=trial.can_use_armory()
+	var x:=r.position.x+18
+	var y:=r.position.y
+	text(Vector2(x,y+30),"Relic forge" if near else "Relic satchel",23,GOLD)
+	text(Vector2(x,y+50),"I / Esc close  •  1–3 select  •  0 stow",13,DIM)
+	var balance:="◆  %d Aether"%me.aether
+	text(Vector2(r.end.x-18-font.get_string_size(balance,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x,y+30),balance,18,CYAN)
+	text(Vector2(x,y+76),"Forge or swap at Renn's workshop (F)." if not near else "One active relic • forged items stay in your satchel",14,CYAN if near else DIM)
+	for i in range(3):
+		var item:=i+1
+		var data:Dictionary=Gear.ITEMS[item]
+		var card:Rect2=boxes.rows[i]
+		var button:Rect2=boxes.buttons[i]
+		var owned:=Gear.owns(me.relics,item)
+		var equipped:bool=me.relic==item
+		var color:Color=data.color
+		draw_rect(card,Color("#203443") if not equipped else Color("#304852"))
+		draw_rect(card,color if equipped else Color("#46616e"),false,1)
+		relic_icon(card.position+Vector2(31,card.size.y*.5),item,color)
+		var tx:=card.position.x+63
+		text(Vector2(tx,card.position.y+22),data.name,16,color)
+		text(Vector2(tx,card.position.y+42),data.effect,13,CYAN)
+		text(Vector2(tx,card.position.y+59),"Owned" if owned else "Cost: %d Aether"%data.cost,12,DIM)
+		var can:bool=near and not equipped and (owned or me.aether>=data.cost)
+		var label:="Equipped" if equipped else "Equip" if owned else "Forge & equip" if me.aether>=data.cost else "Need %d more"%(data.cost-me.aether)
+		armory_button(button,label,can,equipped)
+	var notice:String=trial.gear_notice if trial.gear_notice_age>0 else ("Equipped: "+str(Gear.ITEMS[me.relic].name) if me.relic!=0 else "No relic equipped")
+	text(Vector2(x,r.end.y-48),notice,13,GOLD)
+	text(Vector2(x,r.end.y-20),"Earn Aether from commissions and realm victories.",12,DIM)
+	armory_button(boxes.stow,"Stow relic (0)",near and me.relic!=0)
+
 func _draw():
 	if not is_instance_valid(trial): return
 	var s:Dictionary=trial.frame
@@ -274,9 +355,9 @@ func _draw():
 	panel(link)
 	text(link.position+Vector2(12,20),"PERSISTENT REALM" if realm else "PRIVATE TRIAL",14,GOLD)
 	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
-	text(link.position+Vector2(12,58),"J Journal  •  Esc Leave" if realm else "Esc  Leave session",13,DIM)
+	text(link.position+Vector2(12,58),"I Satchel  •  J Journal" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
-		text(link.position+Vector2(12,76),"Trials %d  •  Expeditions %d"%[roster[who].clears,roster[who].expeditions],13,CYAN)
+		text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
 		text(link.position+Vector2(12,95),"Hub %d • W %d • G %d • H %d"%s.world_counts,12,DIM)
 	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
 	if areas.radar_visible:
@@ -284,6 +365,10 @@ func _draw():
 		elif wild: wild_radar(s,who,areas.radar)
 		elif frontier: frontier_radar(s,who,areas.radar)
 		else: relay_radar(s,who,areas.radar)
+	if realm and trial.gear_notice_age>0 and size.x>=970 and not trial.armory_open and not trial.journal_open:
+		var toast:=Rect2(size.x*.5-175,areas.objective.end.y+6,350,30)
+		panel(toast)
+		center(toast.get_center()+Vector2(0,5),trial.gear_notice,13,GOLD)
 	if roster.has(who):
 		var me:Dictionary=roster[who]
 		var names:Array=["Strike",["Earthshatter","Astral surge","Nightfall","Sanctuary"][me.style],"Recovery","Dodge"]
@@ -298,10 +383,11 @@ func _draw():
 		if not prompt.is_empty():
 			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,14,GOLD)
-		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  E interact  •  J journal" if hub else "WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
+		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  E interact  •  I satchel  •  J journal" if hub else "WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera):
 		if trial.journal_open and roster.has(who): journal(roster[who])
+		elif trial.armory_open and roster.has(who): armory(roster[who])
 		return
 	for id in s.get("foes",{}):
 		var e:Dictionary=s.foes[id]
@@ -312,4 +398,5 @@ func _draw():
 		var at:=camera.unproject_position(pos)
 		bar(Rect2(at-Vector2(34,3),Vector2(68,7)),e.hp,e.max_hp,GOLD if phase=="shield" else RED)
 	if trial.journal_open and roster.has(who): journal(roster[who])
+	elif trial.armory_open and roster.has(who): armory(roster[who])
 func COLOR_SAFE()->Color: return Color("#a5ebad")

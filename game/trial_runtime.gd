@@ -8,7 +8,9 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=10
+const VERSION=11
+const Gear=Sim.Gear
+const GearArt=preload("res://realm_gear_art.gd")
 const Frontier=Sim.Frontier
 const FrontierArt=preload("res://realm_frontier_art.gd")
 const Atlas=Sim.Atlas
@@ -67,12 +69,22 @@ var test_frontier_won:=false
 var test_frontier_reset:=false
 var test_frontier_boss:=false
 var test_frontier_surge:=false
+var test_armory_checked:=false
+var test_armory_returned:=false
+var test_armory_step:=0
+var test_armory_age:=0.0
 var test_atlas_seen:=0
 var test_atlas_done:=false
 var atlas_stage_seen:=-1
 var atlas_notice:=""
 var atlas_notice_age:=0.0
 var journal_open:=false
+var armory_open:=false
+var gear_notice:=""
+var gear_notice_age:=0.0
+var aether_seen:=-1
+var relic_seen:=-1
+var relic_mask_seen:=-1
 var test_journal_checked:=false
 var test_split_seen:=false
 var test_split_exit:=false
@@ -342,6 +354,7 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
 	var field:="heartwood" if public_event else "expeditions" if expedition else "clears"
 	for id in eligible:
 		zone.players[id][field]=realm_store.profiles[realm_members[id]][field]
+		zone.players[id].aether=realm_store.profiles[realm_members[id]].aether
 	zone.award_state=1
 
 func enter_world():
@@ -526,6 +539,11 @@ func accept_join(packet:Array,issued_key:String):
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
 			if test_realm_previous>=0:
 				var previous_other:=0 if test_frontier else test_realm_previous
+				var prior_relic:=Gear.BULWARK if test_frontier and test_realm_style==1 and test_realm_previous>0 else Gear.NONE
+				if profile.aether!=previous_other*6 or profile.relic!=prior_relic or profile.relics!=(1 if prior_relic else 0):
+					test_fail("Stored Aether or relic ownership did not survive reconnect");return
+				if prior_relic!=0 and profile.max_hp!=Sim.base_hp(profile.style)+Gear.health(prior_relic):
+					test_fail("Persisted relic health effect missing");return
 				if profile.heartwood!=(test_realm_previous if test_frontier and test_realm_style==1 else 0) or profile.atlas!=(Atlas.COMPLETE if test_atlas and test_realm_style==1 and test_realm_previous>0 else 0) or profile.clears!=previous_other or profile.commissions!=previous_other or profile.expeditions!=previous_other or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
 					test_fail("Stored profile identity or clear count did not survive reconnect")
 					return
@@ -587,7 +605,7 @@ func send_action(code:int):
 	else: action_intent.rpc_id(1,action_seq,code)
 
 func physical_move()->Vector2:
-	if journal_open: return Vector2.ZERO
+	if journal_open or armory_open: return Vector2.ZERO
 	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	direction=direction.normalized().rotated(Vector3.UP,yaw)
 	return Vector2(direction.x,direction.z)
@@ -647,17 +665,57 @@ func _process(dt:float):
 			g.effects.remove_at(i)
 	if not test_role.is_empty() and test_probe.is_empty(): network_test_update(dt)
 
+func can_use_armory()->bool:
+	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	return not me.is_empty() and frame.get("realm",false) and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and me.travel_lock<=.05 and me.hp>0 and me.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH
+
+func open_armory():
+	armory_open=true
+	journal_open=false
+	release_drag()
+	send_move(Vector2.ZERO)
+
+func try_relic(item:int):
+	if not can_use_armory() or item<0 or item>Gear.HEARTROOT: return
+	var me:Dictionary=frame.players[local_id()]
+	if item==me.relic or (item!=0 and not Gear.owns(me.relics,item) and me.aether<Gear.cost(item)): return
+	send_action(Gear.action_code(item))
+
 func input_event(event:InputEvent):
 	if not running or dedicated: return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode==KEY_J and joined and frame.get("realm",false):
-			journal_open=not journal_open
-			release_drag()
-			if journal_open: send_move(Vector2.ZERO)
+		if joined and frame.get("realm",false):
+			if event.physical_keycode in [KEY_I,KEY_B]:
+				if armory_open: armory_open=false
+				else: open_armory()
+				return
+			if event.physical_keycode==KEY_J:
+				journal_open=not journal_open
+				armory_open=false
+				release_drag()
+				if journal_open: send_move(Vector2.ZERO)
+				return
+		if armory_open:
+			match event.physical_keycode:
+				KEY_ESCAPE: armory_open=false
+				KEY_1: try_relic(Gear.BULWARK)
+				KEY_2: try_relic(Gear.PRISM)
+				KEY_3: try_relic(Gear.HEARTROOT)
+				KEY_0: try_relic(Gear.NONE)
 			return
 		if journal_open:
 			if event.physical_keycode==KEY_ESCAPE: journal_open=false
 			return
+		if event.physical_keycode==KEY_E and can_use_armory():
+			var me:Dictionary=frame.players[local_id()]
+			if not (me.commission_active and me.ore==3 and me.seal==0):
+				open_armory()
+				return
+	if armory_open:
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+			var item:int=hud.armory_hit(event.position)
+			if item>=0: try_relic(item)
+		return
 	if journal_open: return
 	if event is InputEventMouseButton and not event.pressed and event.button_index==drag: release_drag()
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -711,7 +769,7 @@ func prompt()->String:
 				return "Ilyra waits for the forged seal"
 			"workshop":
 				if me.commission_active and me.ore==3: return "E   Forge conduit seal (3 Lumenstone)"
-				return "Forge requires three Lumenstone"
+				return "E   Open relic forge  •  I satchel"
 			"ore":
 				if not me.commission_active: return "Speak to Steward Ilyra first"
 				if me.ore==3 or me.seal==1: return "Commission materials collected"
@@ -774,6 +832,7 @@ func prompt()->String:
 
 func render(dt:float):
 	atlas_notice_age=maxf(0,atlas_notice_age-dt)
+	gear_notice_age=maxf(0,gear_notice_age-dt)
 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
 	if frame.get("realm",false) and not own.is_empty():
 		var stage:int=own.atlas
@@ -781,6 +840,16 @@ func render(dt:float):
 			atlas_notice="Vey: chart the Order’s fractured light" if stage==1 else "Maelin: survey instrument received" if stage==2 else "Atlas complete • return to Vey" if stage==Atlas.READY else "Wayfinder Compass earned • +8% speed" if stage==Atlas.COMPLETE else "Echo recorded • %d / 3"%Atlas.count(stage)
 			atlas_notice_age=3.8
 		atlas_stage_seen=stage
+		if aether_seen>=0:
+			if relic_seen!=int(own.relic) or relic_mask_seen!=int(own.relics):
+				gear_notice="Relic stowed" if own.relic==0 else str(Gear.ITEMS[own.relic].name)+" equipped"
+				gear_notice_age=3.2
+			elif own.aether>aether_seen:
+				gear_notice="+%d Aether shards • I satchel"%(own.aether-aether_seen)
+				gear_notice_age=3.2
+		aether_seen=own.aether
+		relic_seen=own.relic
+		relic_mask_seen=own.relics
 	if not frame.is_empty():
 		var desired:bool=frame.phase=="outpost"
 		var desired_wild:bool=frame.phase in Sim.WILD_PHASES
@@ -841,6 +910,9 @@ func render(dt:float):
 				emblem.name="PathfinderSigil"
 				for j in range(sigil):
 					g.RegionArt.gem(g,emblem,Vector3((j-float(sigil-1)*.5)*.24,0,0),.095,.25,Color("#e3a16e"))
+		if frame.get("realm",false):
+			GearArt.equip(g,n,p.relic)
+			if n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):
 			AtlasArt.compass(g,n)
 		if frame.get("realm",false) and p.heartwood>0 and not n.has_node("HeartwoodInsignia"):
@@ -960,6 +1032,12 @@ func leave(reason:=""):
 	atlas_notice=""
 	atlas_notice_age=0
 	journal_open=false
+	armory_open=false
+	gear_notice=""
+	gear_notice_age=0.0
+	aether_seen=-1
+	relic_seen=-1
+	relic_mask_seen=-1
 	player_art.clear()
 	foe_art.clear()
 	warnings.clear()
@@ -1054,7 +1132,7 @@ func frontier_server_qa(dt:float):
 		if not realm_qa_frontier_boss or front.award_state!=1 or sim.counts()!=[0,0,0,2] or sim.rejected<2 or is_instance_valid(g.world) or sim.players.has(1):
 			test_fail("Frontier event, award, roster, or dedicated authority incorrect");return
 		for p in front.players.values():
-			if p.heartwood!=(realm_qa_previous+1 if p.style==1 else 0) or p.field_contrib!=(p.style==1) or p.clears!=0 or p.commissions!=0 or p.expeditions!=0:
+			if p.heartwood!=(realm_qa_previous+1 if p.style==1 else 0) or p.field_contrib!=(p.style==1) or p.clears!=0 or p.commissions!=0 or p.expeditions!=0 or p.aether!=(2 if p.style==1 else 0):
 				test_fail("Public event gave incorrect contribution reward");return
 		realm_qa_frontier_won=true
 		print("PASS: public encounter defeated surge and colossus, one durable Heartwood reward, safe witness received none")
@@ -1066,6 +1144,12 @@ func frontier_server_qa(dt:float):
 	if realm_qa_frontier_reset:
 		realm_qa_depart_age+=dt
 		if sim.players.is_empty() and departed.size()>=realm_qa_expected:
+			for p in realm_store.profiles.values():
+				var expected_item:=Gear.BULWARK if realm_qa_previous==0 else Gear.HEARTROOT
+				var expected_mask:=1 if realm_qa_previous==0 else 5
+				if p.aether!=0 or p.relic!=(expected_item if p.style==1 else 0) or p.relics!=(expected_mask if p.style==1 else 0):
+					test_fail("Durable forge balance, ownership or equipment incorrect");return
+			print("PASS: server persisted earned Aether spend and personal relic loadout; witness remained unarmed")
 			print("PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers")
 			test_finish()
 		elif realm_qa_depart_age>35: test_fail("Frontier departure timed out")
@@ -1097,10 +1181,13 @@ func bot_input():
 	if not hosting and not test_invalid_sent:
 		move_intent.rpc_id(1,9999,Vector2(1000,0))
 		action_intent.rpc_id(1,9999,99)
+		if test_frontier: action_intent.rpc_id(1,9998,Gear.action_code(Gear.BULWARK))
 		test_invalid_sent=true
 	if test_frontier:
 		if phase=="outpost":
-			if test_frontier_reset: send_move(Vector2.ZERO)
+			if test_frontier_reset:
+				var diff:Vector3=Sim.WORKSHOP-me.p
+				send_move(Vector2(diff.x,diff.z).normalized() if diff.length()>1.6 and not armory_open else Vector2.ZERO)
 			else: atlas_bot_target(me,Frontier.GATE)
 			return
 		if phase=="frontier":
@@ -1296,7 +1383,7 @@ func network_test_update(dt:float):
 		if counts[0]>0 and counts[1]>0: test_seen_zoned=true
 		if test_split and counts==[1,2,1,0]: test_split_seen=true
 	if test_frontier and roster.has(local_id()):
-		frontier_client_qa(phase_now,roster[local_id()])
+		frontier_client_qa(phase_now,roster[local_id()],dt)
 		return
 	if roster.size()==needed:
 		test_ever_two=true
@@ -1446,7 +1533,24 @@ func network_test_update(dt:float):
 			test_finish()
 		elif test_disconnect_age>12: test_fail("Guest disconnect was not observed")
 
-func frontier_client_qa(phase_now:String,me:Dictionary):
+func frontier_client_qa(phase_now:String,me:Dictionary,dt:float):
+	if phase_now=="outpost" and not test_armory_checked:
+		var shortcut:=InputEventKey.new()
+		shortcut.pressed=true
+		shortcut.physical_keycode=KEY_I
+		input_event(shortcut)
+		if not armory_open or journal_open or physical_move()!=Vector2.ZERO: test_fail("Satchel shortcut failed");return
+		shortcut.physical_keycode=KEY_J
+		input_event(shortcut)
+		if not journal_open or armory_open: test_fail("Journal did not replace satchel");return
+		shortcut.physical_keycode=KEY_I
+		input_event(shortcut)
+		if journal_open or not armory_open: test_fail("Satchel did not replace journal");return
+		shortcut.physical_keycode=KEY_ESCAPE
+		input_event(shortcut)
+		if armory_open or not joined or not running: test_fail("Escape did not close satchel");return
+		test_armory_checked=true
+		print("PASS: separate realm I satchel and J journal, Escape closes without leaving")
 	if phase_now=="frontier":
 		if not zone_frontier or frontier_art.is_empty():
 			test_fail("Missing frontier scene");return
@@ -1458,7 +1562,7 @@ func frontier_client_qa(phase_now:String,me:Dictionary):
 		if stage==Frontier.FAILED:
 			test_fail("Public encounter timed out");return
 		if stage==Frontier.VICTORY and not test_frontier_won:
-			if not test_frontier_surge or not test_frontier_boss or frame.award_state!=1 or me.heartwood!=(test_realm_previous+1 if me.style==1 else 0) or me.field_contrib!=(me.style==1) or not player_art.has(local_id()) or player_art[local_id()].has_node("HeartwoodInsignia")!=(me.style==1) or (me.style!=1 and not Frontier.safe(me.p)):
+			if not test_frontier_surge or not test_frontier_boss or frame.award_state!=1 or me.heartwood!=(test_realm_previous+1 if me.style==1 else 0) or me.field_contrib!=(me.style==1) or not player_art.has(local_id()) or player_art[local_id()].has_node("HeartwoodInsignia")!=(me.style==1) or (me.style!=1 and not Frontier.safe(me.p)) or me.aether!=(2 if me.style==1 else 0):
 				test_fail("Public encounter stage, credit or insignia mismatch");return
 			test_frontier_won=true
 			print("PASS: frontier surge and colossus, personal reward and visible insignia" if me.style==1 else "PASS: frontier surge and colossus, safe witness not rewarded")
@@ -1468,7 +1572,72 @@ func frontier_client_qa(phase_now:String,me:Dictionary):
 	elif phase_now=="outpost" and test_frontier_reset:
 		if not zone_outpost or me.heartwood!=(test_realm_previous+1 if me.style==1 else 0):
 			test_fail("Frontier retreat lost personal progress");return
-		print("PASS: frontier returned individually to waystation")
+		if not test_armory_returned:
+			test_armory_returned=true
+			print("PASS: frontier returned individually to waystation")
+		if can_use_armory(): armory_client_qa(me,dt)
+
+func click_relic(item:int):
+	var buttons:=HUD.armory_layout(hud.size)
+	var rect:Rect2=buttons.stow if item==0 else buttons.buttons[item-1]
+	var click:=InputEventMouseButton.new()
+	click.button_index=MOUSE_BUTTON_LEFT
+	click.pressed=true
+	click.position=rect.get_center()
+	input_event(click)
+	test_armory_age=0.0
+
+func armory_client_qa(me:Dictionary,dt:float):
+	test_armory_age+=dt
+	if test_armory_age>6: test_fail("Relic forge snapshot timed out");return
+	var first:=test_realm_previous==0
+	var target:=Gear.BULWARK if first else Gear.HEARTROOT
+	if test_armory_step==0:
+		var shortcut:=InputEventKey.new()
+		shortcut.pressed=true
+		shortcut.physical_keycode=KEY_E
+		input_event(shortcut)
+		if not armory_open: test_fail("E at Renn did not open the forge");return
+		if me.style==1:
+			click_relic(target)
+		else:
+			# Bypass the cosmetic disabled button: server must refuse.
+			send_action(Gear.action_code(Gear.BULWARK))
+			test_armory_age=0
+		test_armory_step=1
+		return
+	if test_armory_age<.65: return
+	if me.style!=1:
+		if me.aether!=0 or me.relic!=0 or me.relics!=0 or player_art[local_id()].has_node("EquippedRelic"):
+			test_fail("Insufficient-funds witness acquired equipment");return
+		print("PASS: insufficient-funds forge request rejected by server")
+		request_exit()
+		return
+	var wanted_mask:=1 if first else 5
+	if test_armory_step==1:
+		if me.relic!=target: return
+		if me.aether!=0 or me.relics!=wanted_mask or me.max_hp!=Sim.base_hp(me.style)+Gear.health(target) or not player_art[local_id()].has_node("EquippedRelic") or int(player_art[local_id()].get_node("EquippedRelic").get_meta("item"))!=target:
+			test_fail("Purchased relic effect, balance, or model mismatch");return
+		print("PASS: real forge click spent two Aether, equipped persistent 3D relic")
+		if first:
+			request_exit()
+			return
+		click_relic(Gear.BULWARK)
+		test_armory_step=2
+	elif test_armory_step==2 and me.relic==Gear.BULWARK:
+		if me.max_hp!=Sim.base_hp(me.style)+24 or me.aether!=0 or me.relics!=5:
+			test_fail("Free swap changed currency or missed health bonus");return
+		click_relic(0)
+		test_armory_step=3
+	elif test_armory_step==3 and me.relic==0:
+		if player_art[local_id()].has_node("EquippedRelic") or me.max_hp!=Sim.base_hp(me.style):
+			test_fail("Stowed equipment retained effect or art");return
+		click_relic(Gear.HEARTROOT)
+		test_armory_step=4
+	elif test_armory_step==4 and me.relic==Gear.HEARTROOT:
+		if me.relics!=5 or me.aether!=0:
+			test_fail("Swapping owned relics consumed Aether");return
+		print("PASS: owned relic swap and stow through UI, effects and model update without spending")
 		request_exit()
 
 func test_finish(code:=0):

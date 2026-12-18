@@ -3868,7 +3868,7 @@ func realm_outpost_qa():
 	assert(store.open(path) and store.resume(key).profile.clears==2 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v1-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==5)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==6)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -3976,7 +3976,7 @@ func realm_wilds_qa():
 	assert(FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v2-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==5)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==6)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -4224,7 +4224,7 @@ func realm_atlas_qa():
 	assert(store.open(path) and store.resume(key).profile.atlas==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v3-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==5)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==6)
 	assert(store.transact(hash_,"atlas_claim").is_empty() and store.transact(hash_,"atlas_echo_0").is_empty())
 	var world=World.new()
 	assert(world.add_player(2,"Cartographer",1,1) and world.add_player(3,"Witness",2,3))
@@ -4334,7 +4334,7 @@ func realm_frontier_qa():
 	assert(store.open(path) and store.resume(key).profile.heartwood==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v4-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==5)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==6)
 	var world=W.new()
 	assert(world.add_player(2,"Heartwarden",1,1) and world.add_player(3,"Witness",2,3) and world.add_player(4,"Scout",3,0) and world.add_player(5,"Vanguard",4,2))
 	var a:Dictionary=world.players[2]
@@ -4421,6 +4421,127 @@ func realm_frontier_qa():
 	DirAccess.remove_absolute(backup)
 	print("PASS: Heartwood public frontier (v4 exact migration, four-zone isolation, remote activation rejection, safe camp, late-join scaling and collision, compact protocol, two stages, durable contribution reward, actual Recovery bonus, reset without travel, failure, regroup and individual retreat)")
 
+func realm_gear_qa():
+	var S=TrialRuntime.Store
+	var W=TrialRuntime.World
+	var G=TrialSim.Gear
+	var key:="e".repeat(64)
+	var hash_:=key.sha256_text()
+	var path:="user://relic_qa_"+Crypto.new().generate_random_bytes(8).hex_encode()+".json"
+	var old:=" { \"version\": 5, \"profiles\": { \""+hash_+"\": {\"name\":\"Relic Smith\",\"people\":1,\"style\":1,\"clears\":1,\"commissions\":2,\"commission_active\":true,\"ore\":2,\"seal\":0,\"expeditions\":1,\"atlas\":10,\"heartwood\":1} } } "
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(old)
+	file.close()
+	var store=S.new()
+	assert(store.open(path) and store.resume(key).profile.aether==9 and store.resume(key).profile.relics==0 and FileAccess.get_file_as_string(path)==old)
+	var ally:Dictionary=store.create("Witness",2,3)
+	var backup:=path+".v5-"+old.sha256_text().left(12)+".bak"
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==6)
+	assert(not store.record_clear([ally.hash,ally.hash]) and store.profiles[ally.hash].aether==0)
+	assert(store.record_clear([ally.hash]) and store.record_expedition([ally.hash]) and store.record_heartwood([ally.hash]))
+	assert(store.profiles[ally.hash].aether==7)
+	for op in ["accept","harvest","harvest","harvest","craft","deliver"]:
+		assert(not store.transact(ally.hash,op).is_empty())
+	assert(store.profiles[ally.hash].aether==8)
+	var world=W.new()
+	assert(world.add_player(2,"Relic Smith",1,1) and world.add_player(3,"Witness",2,3))
+	var a:Dictionary=world.players[2]
+	var b:Dictionary=world.players[3]
+	world.apply_profile(a,store.resume(key).profile)
+	world.apply_profile(b,store.resume(ally.key).profile)
+	world.realm_transact=func(id:int,op:String):return store.transact(hash_ if id==2 else ally.hash,op)
+	var hub:RefCounted=world.zones[W.HUB]
+	assert(not world.action(2,1,G.action_code(G.BULWARK)))
+	assert(not world.action(2,1,10))
+	a.p=TrialSim.WORKSHOP
+	var forge:=func(item:int,seq:int):
+		a.hub_cd=0.0
+		a.travel_lock=0.0
+		assert(world.action(2,seq,G.action_code(item)))
+		world.step()
+	forge.call(G.BULWARK,1)
+	assert(a.relic==G.BULWARK and a.relics==1 and a.aether==7 and a.max_hp==146 and a.hp==146)
+	var saved:=FileAccess.get_file_as_string(path)
+	forge.call(G.BULWARK,2)
+	assert(a.aether==7 and FileAccess.get_file_as_string(path)==saved)
+	store.path=path+"/absent"
+	forge.call(G.PRISM,3)
+	assert(a.relic==G.BULWARK and a.relics==1 and a.aether==7 and FileAccess.get_file_as_string(path)==saved and store.last_write_failed)
+	store.path=path
+	forge.call(G.PRISM,4)
+	assert(a.relic==G.PRISM and a.relics==3 and a.aether==4 and a.max_hp==122)
+	forge.call(G.HEARTROOT,5)
+	assert(a.relic==G.HEARTROOT and a.relics==7 and a.aether==2 and a.max_hp==122)
+	forge.call(G.NONE,6)
+	assert(a.relic==0 and a.relics==7 and a.aether==2)
+	forge.call(G.BULWARK,7)
+	assert(a.relic==G.BULWARK and a.aether==2 and a.max_hp==146)
+	forge.call(G.HEARTROOT,8)
+	assert(a.relic==G.HEARTROOT and a.aether==2)
+	# Revalidate physical position at execution, not only at receipt.
+	a.hub_cd=0
+	assert(world.action(2,9,G.action_code(G.PRISM)))
+	a.p=Vector3.ZERO
+	world.step()
+	assert(a.relic==G.HEARTROOT)
+	# Insufficient currency and malformed ownership never mint equipment.
+	var empty:Dictionary=store.create("Empty",0,0)
+	assert(store.transact(empty.hash,"relic_1").is_empty() and store.profiles[empty.hash].aether==0)
+	assert(not G.valid(1,3) and not G.valid(8,0))
+	assert(b.relic==0 and b.relics==0 and b.aether==8)
+	# Actual combat effect carries across locations, not just displayed.
+	a.p=TrialSim.Frontier.GATE
+	a.hub_cd=0
+	assert(world.action(2,10,5))
+	world.step()
+	assert(world.zone_of(2)==W.FRONTIER and a.relic==G.HEARTROOT and not world.action(2,11,G.action_code(G.PRISM)))
+	var frontier:RefCounted=world.zones[W.FRONTIER]
+	a.hp=30
+	a.travel_lock=0
+	a.p=TrialSim.Frontier.WARDEN
+	frontier.perform(a,3)
+	assert(a.hp==85)
+	a.p=TrialSim.Frontier.CAMP
+	a.hub_cd=0
+	assert(world.action(2,11,5))
+	world.step()
+	assert(world.zone_of(2)==W.HUB and a.relic==G.HEARTROOT)
+	a.p=TrialSim.WORKSHOP
+	forge.call(G.PRISM,12)
+	a.p=TrialSim.TRIAL_GATE
+	a.hub_cd=0
+	assert(world.action(2,13,5))
+	world.step()
+	assert(world.zone_of(2)==W.TRIAL and a.relic==G.PRISM and a.aether==2)
+	var arena:RefCounted=world.zones[W.TRIAL]
+	var foe:Dictionary=arena.foes.values()[0]
+	var hp:float=foe.hp
+	a.travel_lock=0
+	a.p=foe.p+Vector3(0,0,2)
+	arena.perform(a,1)
+	assert(is_equal_approx(hp-foe.hp,22.0*1.16))
+	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(2))
+	var decoded:=TrialRuntime.Protocol.decode(packet)
+	assert(decoded.players[2].aether==2 and decoded.players[2].relics==7 and decoded.players[2].relic==G.PRISM)
+	packet[1][0][0][19]=1
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	packet=TrialRuntime.Protocol.encode(world.snapshot_for(2))
+	packet[1][0][0][18]=-1
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	var reopened=S.new()
+	assert(reopened.open(path) and reopened.resume(key).profile.aether==2 and reopened.resume(key).profile.relic==G.PRISM and reopened.resume(key).profile.relics==7 and reopened.resume(key).profile.ore==2 and reopened.resume(key).profile.atlas==10)
+	assert(FileAccess.get_file_as_string(backup)==old and reopened.resume(ally.key).profile.aether==8)
+	for view in [Vector2(1280,720),Vector2(1024,576),Vector2(800,600),Vector2(640,480)]:
+		var boxes:=TrialRuntime.HUD.armory_layout(view)
+		assert(Rect2(Vector2.ZERO,view).encloses(boxes.panel) and boxes.panel.encloses(boxes.stow))
+		for i in range(3):
+			assert(boxes.panel.encloses(boxes.rows[i]) and boxes.rows[i].encloses(boxes.buttons[i]) and not boxes.rows[i].intersects(boxes.stow))
+			for j in range(i): assert(not boxes.rows[i].intersects(boxes.rows[j]))
+	world.close()
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(backup)
+	print("PASS: Aether armory (legacy credit and exact v5 backup, atomic rewards and purchases, duplicate and insufficient-funds rejection, weapon swapping and stowing, storage rollback, range and zone validation, actual health/damage/recovery effects, independent loadouts, restart, malformed wire fields and HUD bounds)")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
@@ -4430,6 +4551,7 @@ func self_test():
 	realm_zones_qa()
 	realm_atlas_qa()
 	realm_frontier_qa()
+	realm_gear_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

@@ -2,6 +2,7 @@ extends RefCounted
 ## Original Eldryth waystation architecture and interactive object presentation.
 ## No imported assets beyond existing tracked faction character rigs.
 const Sim=preload("res://trial_sim.gd")
+const GearArt=preload("res://realm_gear_art.gd")
 const AtlasArt=preload("res://realm_atlas_art.gd")
 const STONE=Color("#546778")
 const BRASS=Color("#b49a68")
@@ -61,6 +62,7 @@ static func create(g:Node)->Dictionary:
 	g.RegionArt.gem(g,forge,Vector3(0,1.42,0),.26,.60,LIGHT)
 	g.ring(g.world,Sim.WORKSHOP+Vector3(0,.11,0),Sim.USE_REACH,Color("#adbd85"))
 	g.floating(forge,Vector3(0,2.65,0),"Conduit forge",GOLD).pixel_size=.0052
+	GearArt.display(g,forge)
 	# Each gate routes to an independently simulated destination.
 	var gate:Node3D=g.node(g.world,Sim.TRIAL_GATE)
 	g.ring(gate,Vector3(0,.13,0),Sim.GATE_REACH,LIGHT)
@@ -130,7 +132,7 @@ static func create(g:Node)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"artisan":artisan,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
@@ -153,4 +155,5 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if not me.is_empty():
 		AtlasArt.update_hub(g,art.atlas,me.atlas)
 		g.animate_actor(art.steward,false,false)
+		g.animate_actor(art.artisan,false,false)
 		art.steward_label.text="Steward Ilyra • "+("✓" if me.seal==1 else "!" if not me.commission_active else "Commission")
