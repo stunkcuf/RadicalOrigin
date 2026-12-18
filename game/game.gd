@@ -1158,8 +1158,10 @@ func _process(dt):
 	if dir.length()>0:
 		dir=dir.normalized().rotated(Vector3.UP,camera_yaw)
 		hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-dir.x,-dir.z),minf(1,dt*14))
-		var p:Vector3=hero.position+dir*dt*(5.1+float(stats[1]-8)*.18)*(1+.06*talent_rank("stride"))
-		hero.position=safe_position(p,hero.position)
+	var velocity:=dir*(5.1+float(stats[1]-8)*.18)*(1+.06*talent_rank("stride"))
+	if not delve.active: velocity=Land.Wild.River.velocity(outdoor_point(),velocity)
+	if velocity.length_squared()>.0001:
+		hero.position=safe_position(hero.position+velocity*dt,hero.position)
 		nav=hero.position
 	if not delve.active:
 		overland_step()

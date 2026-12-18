@@ -37,6 +37,19 @@ func run():
 	g.pause_menu()
 	if not g.press_menu_button("Save and return to title") or not g.press_menu_button("Continue campaign"): failed("Save menu");return
 	if g.outdoor_point().distance_to(pos)>.02 or g.state.region!=1: failed("Lost trail");return
+	# Share the Glassrun flow with the realm. Resting at the ford is safe.
+	var river=g.Land.Wild.River
+	g.place_outdoors(Vector3(0,0,river.bed(0)),0)
+	await create_timer(1.).timeout
+	if g.outdoor_point().x> -2.: failed("No Glassrun drift");return
+	g.place_outdoors(Vector3(-96,0,river.bed(-96)),0)
+	var ford:Vector3=g.outdoor_point()
+	await create_timer(.65).timeout
+	if g.outdoor_point().distance_to(ford)>.02: failed("Ford drift");return
+	g.pause_menu()
+	if not g.press_menu_button("Save and return to title") or not g.press_menu_button("Continue campaign") or g.outdoor_point().distance_to(ford)>.02:
+		failed("Ford resume");return
+	print("PASS: Glassrun current, safe ford and campaign resume in the wilderness")
 	# Jump to test coordinates, then use normal watershed detection. Late
 	# regions must never synthesize rewards or discoveries in skipped ones.
 	for i in [6,3,5,4,2,0]:

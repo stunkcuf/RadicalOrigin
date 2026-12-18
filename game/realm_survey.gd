@@ -6,6 +6,8 @@ const WIDTH=24
 const HEIGHT=20
 const LIMIT=1<<WIDTH
 const VERSION=1
+# Optional private wilderness checkpoint. Never sent in the map packet.
+var trail:Array=[]
 var path:=""
 var rows:=blank()
 var provinces:=0
@@ -32,6 +34,13 @@ func restore(old:Variant)->bool:
 	for value in old.rows+outer:
 		if not Store.integer(value,0,LIMIT-1): return false
 	if not Store.integer(old.get("provinces",0),0,2047): return false
+	var camp:Variant=old.get("trail",[])
+	if not camp is Array: return false
+	if not camp.is_empty():
+		if camp.size()!=3 or not Store.integer(camp[0],-1439950,3359950) or not Store.integer(camp[1],-2339950,1259950) or not Store.integer(camp[2],1,10000): return false
+		var pos:=Vector3(camp[0]*.01,0,camp[1]*.01)
+		if Land.Wild.edge(pos)<=0 or not seen(PackedInt32Array(outer),outer_cell(pos)): return false
+	trail=camp.duplicate()
 	provinces=int(old.get("provinces",0))
 	rows=PackedInt32Array(old.rows)
 	broad=PackedInt32Array(outer)
@@ -41,6 +50,7 @@ func open(file:String)->bool:
 	if FileAccess.file_exists(file):
 		if not restore(Store.read_json(file)): return false
 	else:
+		trail=[]
 		rows=blank()
 		broad=blank()
 		provinces=0
@@ -63,7 +73,21 @@ static func reveal(data:PackedInt32Array,c:Vector2i,radius:int):
 			if (i-c.x)*(i-c.x)+(j-c.y)*(j-c.y)<=radius*radius:
 				data[j]|=1<<i
 
-func observe(residents:Dictionary)->bool:
+func resume(hero:Dictionary):
+	if trail.is_empty(): return
+	hero.p=Vector3(trail[0]*.01,0,trail[1]*.01)
+	hero.hp=mini(int(trail[2]),int(hero.max_hp))
+
+func checkpoint(hero:Dictionary,flush:bool)->Array:
+	var p:Vector3=hero.p
+	if hero.hp<=0 or Land.Wild.edge(p)<=.02: return []
+	var next:=[roundi(p.x*100.),roundi(p.z*100.),maxi(1,ceili(hero.hp))]
+	if not flush and not trail.is_empty() and trail[2]==next[2]:
+		var previous:=Vector3(trail[0]*.01,0,trail[1]*.01)
+		if previous.distance_squared_to(p)<48.*48.: return trail
+	return next
+
+func observe(residents:Dictionary,owner:=0,flush:=false)->bool:
 	if residents.is_empty(): return true
 	var next:=rows.duplicate()
 	var outside:=broad.duplicate()
@@ -79,8 +103,18 @@ func observe(residents:Dictionary)->bool:
 		reveal(outside,outer_cell(p),0)
 		found|=1<<Land.Wild.province(p)
 		if Land.Wild.edge(p)<=0: reveal(next,cell(p),1+clampi(rank,0,2))
-	if next==rows and found==provinces and outside==broad: return true
-	if not path.is_empty() and not Store.atomic_json(path,{"version":VERSION,"rows":Array(next),"broad":Array(outside),"provinces":found}): return false
+	var camp:=checkpoint(residents[owner],flush) if owner!=0 else []
+	if next==rows and found==provinces and outside==broad and camp==trail: return true
+	if not path.is_empty():
+		var data:={"version":VERSION,"rows":Array(next),"broad":Array(outside),"provinces":found}
+		if not camp.is_empty():
+			# Rounding to centimetres can move a position over a cell edge.
+			var exact:=Vector3(camp[0]*.01,0,camp[1]*.01)
+			reveal(outside,outer_cell(exact),0)
+			data.broad=Array(outside)
+			data.trail=camp
+		if not Store.atomic_json(path,data): return false
+	trail=camp
 	provinces=found
 	rows=next
 	broad=outside

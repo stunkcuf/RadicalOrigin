@@ -2,6 +2,8 @@ extends Node3D
 ## A 1:50 traversal prototype of the supplied 2400 by 1800 km envelope.
 ## World coordinates stay in metres. The existing starter basin is in Sunvale.
 ## Only surface geometry is generated here. No additional town or quest copies.
+const Art=preload("res://river_art.gd")
+const River=preload("res://glassrun.gd")
 const CENTER=Vector3(9600,0,-5400)
 const EXTENT=Vector2(24000,18000)
 const WEST= -14400.
@@ -21,6 +23,7 @@ var patches:Dictionary={}
 var ground_mat:=ShaderMaterial.new()
 var horizon:MeshInstance3D
 var flora_mat:=ShaderMaterial.new()
+var crystal_mat:=ShaderMaterial.new()
 var stream_mat:=ShaderMaterial.new()
 var last:=Vector2i(9999,9999)
 var pending:Array[Vector2i]=[]
@@ -72,11 +75,19 @@ static func height(p:Vector3)->float:
 	var water:=maxf(shore,(1.-ford)*(1.-alpine))
 	var h:=lerpf(maxf(.12,height_),-.64,water)
 	# Feather into the existing two-metre mesh at the edge of the basin.
+	h=River.carve(p,h,rolls,detail)
 	return lerpf(3.,h,smoothstep(0,74,edge(p)))
 
 static func paint(p:Vector3,h:float,i:int)->Color:
 	if h<-.24: return Color("#32789b")
 	var tint:Color=GROUND[i]
+	var valley:=River.reach(p)
+	if valley>0:
+		var distance:=absf(p.z-River.bed(p.x))
+		var green:=Color("#78b35d").lerp(Color("#317e64"),smoothstep(0.,7600.,p.x))
+		var cliff:=smoothstep(18.,48.,h)
+		tint=tint.lerp(green.lerp(Color("#63737b"),cliff),valley)
+		if distance<River.width(p.x)+2 and River.ford(p.x)>.7: return Color("#d7c695")
 	var grain:=sin(p.x*.106+p.z*.093)*cos(p.z*.181)*.08
 	tint=tint.lightened(maxf(0.,grain)).darkened(maxf(0.,-grain))
 	if i==4: tint=tint.lerp(Color("#e2f7ff"),smoothstep(60,125,h))
@@ -99,6 +110,7 @@ static func overview()->Texture2D:
 func _init():
 	ground_mat.shader=preload("res://uplands.gdshader")
 	flora_mat.shader=preload("res://leaves.gdshader")
+	crystal_mat.shader=preload("res://glass_glow.gdshader")
 	stream_mat.shader=preload("res://coast_water.gdshader")
 
 func _process(_dt):
@@ -181,16 +193,35 @@ func grove(root:Node3D,id:Vector2i):
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=14137+id.x*39119+id.y*937147
 	var biome:=province(root.position)
-	var batch:=[[],[],[],[]]
+	var batch:=[[],[],[],[],[],[]]
+	Art.details(batch,root.position,surface)
+	var river:=River.reach(root.position)>0 or River.reach(root.position+Vector3(60,0,64))>0 or River.reach(root.position-Vector3(60,0,64))>0
 	var density:int=[36,61,108,26,46,121,35,32,70,27,42][biome]
-	for i in range(density+135):
+	if river: density=74
+	for i in range(density+(190 if river else 135)):
 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
 		var p:=at+root.position
 		at.y=height(p)
 		if at.y<.5: continue
 		var c:Color=CROWN[biome]
 		var scale_:=rng.randf_range(.65,1.52)
-		if i>=density:
+		if river and River.reach(p)>.15:
+			var dist:=absf(p.z-River.bed(p.x))-River.width(p.x)
+			if River.ford(p.x)>.46 and dist<44 or absf(p.x)<22 and absf(p.z+540.)<75: continue
+			if i<density:
+				if dist<5 or (dist<86 and rng.randf()<.43): continue
+				Art.tree(batch,at,rng,smoothstep(1600.,7200.,p.x))
+			elif i%7==0:
+				var size:=scale_*(1.2 if at.y<15 else 3.6)
+				Art.stone(batch,at-Vector3.UP*.19,Vector3(1.,.86,1.43)*size,Color("#66737b"),rng.randf_range(-.6,.6))
+			else:
+				var tint:=Color("#cbe471") if i%2==0 else Color("#82b552")
+				for j in range(4):
+					var off:=Vector3(cos(j*1.6),0,sin(j*1.6))*.21
+					var tip:=at+off+Vector3.UP*.31*scale_
+					batch[2].append([tip,Vector3(.13,1.,.13)*scale_,tint])
+					if i%5==0: Art.stone(batch,tip+Vector3.UP*.42*scale_,Vector3(.15,.17,.15),Color("#ffcb47") if i%3 else Color("#dfaaff"))
+		elif i>=density:
 			if i%6==0:
 				var rock:Color=GROUND[biome].darkened(.46)
 				batch[3].append([at,Vector3(1.4,1.53,1.05)*scale_,rock])
@@ -218,25 +249,40 @@ func grove(root:Node3D,id:Vector2i):
 				if biome in [2,5]: size=Vector3(4.6-.35*j,3.8,4.6-.35*j)
 				var top:=at+Vector3(0,4.7*tall+j*1.36,0)*scale_
 				batch[1].append([top,size*scale_,c.darkened(.4-.16*j)])
-	for k in range(4):
+	for k in range(batch.size()):
 		if batch[k].is_empty(): continue
 		var shape:=CylinderMesh.new()
 		shape.height=1.
 		shape.bottom_radius=1.
-		shape.top_radius=[.72,.04 if biome==4 else .68,.035,.69][k]
-		shape.radial_segments=7
+		shape.top_radius=[.72,.04 if biome==4 else .68,.035,.69,1.,.03][k]
+		shape.radial_segments=5 if k in [0,2] else 7
+		shape.rings=0
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.use_colors=true
-		mm.mesh=shape
+		if k==4:
+			var crown:=SphereMesh.new()
+			crown.radius=1.
+			crown.height=2.
+			crown.radial_segments=7
+			crown.rings=2
+			mm.mesh=crown
+		else: mm.mesh=shape
 		mm.instance_count=batch[k].size()
 		for j in range(mm.instance_count):
 			var a:Array=batch[k][j]
-			mm.set_instance_transform(j,Transform3D(Basis(Vector3.FORWARD,rng.randf_range(-.32,.32) if k>=2 else 0).scaled_local(a[1]),a[0]))
+			var rot:=Basis.IDENTITY
+			if a.size()>3:
+				rot=a[3] if a[3] is Basis else Basis(Vector3.FORWARD,a[3])
+			elif k>=2: rot=Basis(Vector3.FORWARD,rng.randf_range(-.32,.32))
+			mm.set_instance_transform(j,Transform3D(rot.scaled_local(a[1]),a[0]))
 			mm.set_instance_color(j,a[2])
 		var node:=MultiMeshInstance3D.new()
 		node.multimesh=mm
-		node.material_override=flora_mat
+		node.material_override=crystal_mat if k==5 else flora_mat
+		if k==2:
+			node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if river: node.visibility_range_end=180.
 		root.add_child(node)
 
 # PlaneMesh splits each four-metre quad along its anti-diagonal. Sample the

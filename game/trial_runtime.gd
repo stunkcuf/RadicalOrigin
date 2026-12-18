@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=20
+const VERSION=21
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -683,7 +683,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 		return
 	# Authenticate only a pending connection. No ledger changes when full,
 	# mismatched protocol, or malformed creation parameters. A dedicated realm
-	# always admits to its waystation regardless of the other zones.
+	# admits to the overworld and restores wilderness progress there.
 	if version!=VERSION or realm_client!=dedicated or realm_fault or sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
 		deny_join.rpc_id(id,"Realm mode, version, capacity, or encounter state prevents joining.")
 		return
@@ -706,6 +706,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 			return
 		realm_members[id]=entry.hash
 		sim.apply_profile(sim.players[id],profile)
+		sim.personal[id].resume(sim.players[id])
 		issued=entry.key
 	else:
 		if not key.is_empty() or not sim.add_player(id,name_,people,style):
@@ -1178,6 +1179,8 @@ func prompt()->String:
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
+		var water:=Sim.Land.Wild.River.hint(me.p)
+		if not water.is_empty(): return water
 		var threat:float=me.p.distance_to(Sim.HUNTS[2])
 		if threat<24 and frame.foes.values().any(func(e):return e.profile.id=="mitpal"):
 			return "Cinder Crown  •  Elite territory" if threat<12 else "A roar carries from the red spires"
@@ -1461,6 +1464,9 @@ func render(dt:float):
 			target.y=local.position.y+maxf(3.0,pitch*arm/distance)
 		# The camera cannot drift through perimeter walls on arrival or orbit.
 		# Shortening the camera arm near the boundary prevents wall occlusion.
+		if frame.phase=="outpost" and g.cam.position.distance_to(target)>55.:
+			# A returning traveler may be kilometres from the title camera.
+			g.cam.position=target
 		g.cam.position=orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
 		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
 	update_wayfinder()

@@ -68,3 +68,7 @@ Original procedural work for Radical Origins includes the continental elevation 
 ## Eldryth traversal prototype • 0.23.0
 
 Original code generates the streamed terrain tiles, low-resolution horizon, surface material, clustered foliage, stone formations, relief maps and personal fog. The creator's supplied Eldryth world overview informed names, relative positions and travel scale. The reference bitmap is not included. No newly sourced third-party assets.
+
+## The Glassrun • 0.24.0
+
+Original procedural artwork for Radical Origins includes the broken Sundial, Bellstone and Reed Crossing markers, stepping stones, faceted tree canopies, flowers, boulders, the crystal shader and the Glassrun riverbed. It uses existing project water and foliage shaders. No new third-party art, data or licenses.

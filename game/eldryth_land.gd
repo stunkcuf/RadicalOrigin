@@ -28,7 +28,9 @@ static func apron(p:Vector3)->float:
 	return maxf(absf(p.x-CENTER.x)-144.,absf(p.z)-88.)
 
 static func title(p:Vector3)->String:
-	if Wild.edge(p)>0: return Wild.NAMES[Wild.province(p)]
+	if Wild.edge(p)>0:
+		var local:=Wild.River.name_at(p)
+		return local if not local.is_empty() else Wild.NAMES[Wild.province(p)]
 	if apron(p)>12.: return NAMES[nearest(p)]
 	return "Starfall Coast" if p.x< -88 else "Windreach"
 

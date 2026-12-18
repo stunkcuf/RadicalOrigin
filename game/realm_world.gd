@@ -60,9 +60,16 @@ func add_player(id:int,name_:String,people:int,style:int)->bool:
 func apply_profile(p:Dictionary,profile:Dictionary):
 	zones[zone_of(p.id)].apply_profile(p,profile)
 
+func save_trail(id:int):
+	if zone_of(id)!=HUB or personal[id].path.is_empty(): return
+	if not personal[id].observe({id:players[id]},id,true):
+		hub_fault=true
+		push_error("Wilderness checkpoint failed. Previous complete record retained.")
+
 func remove_player(id:int):
 	var zone:=zone_of(id)
 	if zone<0: return
+	save_trail(id)
 	residents.erase(id)
 	personal.erase(id)
 	players.erase(id)
@@ -165,7 +172,7 @@ func step():
 		if i==HUB and not hub_fault:
 			if not survey.observe(zone.players): hub_fault=true
 			for id in zone.players:
-				if not hub_fault and not personal[id].observe({id:zone.players[id]}): hub_fault=true
+				if not hub_fault and not personal[id].observe({id:zone.players[id]},id): hub_fault=true
 		# Commit result before any residents can see or leave its victory.
 		if not hub_fault and i!=HUB and result_award.is_valid() and (zone.phase in ["victory","wilds_victory"] or (i==FRONTIER and zone.frontier_state==Sim.Frontier.VICTORY) or (i==RESERVOIR and zone.reservoir_state==Sim.Reservoir.VICTORY)) and zone.award_state==0:
 			result_award.call(i,zone)
@@ -233,6 +240,7 @@ func snapshot()->Dictionary:
 	return result
 
 func close():
+	for id in players: save_trail(id)
 	for zone in zones:
 		zone.realm_travel=Callable()
 		zone.realm_transact=Callable()

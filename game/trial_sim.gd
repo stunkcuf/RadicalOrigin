@@ -714,9 +714,10 @@ func step():
 		if tick-int(p.last_input_tick)>12: p.move=Vector2.ZERO
 		if p.hp>0:
 			var direction:=Vector3(p.move.x,0,p.move.y)
-			if direction.length_squared()>.001:
-				p.p=walk(p.p,direction*Atlas.speed(p.atlas)*TICK)
-				p.yaw=atan2(-direction.x,-direction.z)
+			var velocity:=direction*Atlas.speed(p.atlas)
+			if phase=="outpost": velocity=Land.Wild.River.velocity(p.p,velocity)
+			if velocity.length_squared()>.001: p.p=walk(p.p,velocity*TICK)
+			if direction.length_squared()>.001: p.yaw=atan2(-direction.x,-direction.z)
 		if phase=="outpost":
 			if p.id!=leader_id and not at_gate(p.p): p.ready=false
 			if managed and p.hp>0: survey(p)
