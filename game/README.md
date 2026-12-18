@@ -1,10 +1,10 @@
-# Radical Origins • Eldryth 0.30.3
+# Radical Origins • Eldryth 0.30.4
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Join the hosted playtest
 
-Use **RadicalOrigins-0.30.3-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Existing 0.30.3 players can exit and reopen the launcher for the 0.30.4 patch. For a new installation use **RadicalOrigins-0.30.4-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -131,6 +131,14 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.4 mouse look
+
+Hold the right or middle button and move up to look up. Down looks down. Right and left follow the mouse. To reverse either direction, click **Settings → Mouse look** and toggle Horizontal or Vertical. Each choice persists locally in eldryth_camera.json and leaves character data alone.
+
+- The tester reported successful character login on 0.30.3. Two-household Windows play and reconnect remain unverified. This patch changes client camera behavior only. No server restart or character migration.
+- Godot 4.8 on Linux ran the Windows pack in disposable homes. tests/camera_qa.gd checked actual viewport facing in all four directions, button release and both independent settings. The interaction suite covered zoom, focus loss, menu transitions and combat input. Both exported launcher resources passed patch checks. The 0.30.3 launcher reopened with cached 3004 and its original invite. Local HTTPS download and recheck passed. Native Windows installation of 3004 remains unverified.
+- Patch SHA-256 `d8f141c7599dcb8fd43b904731e20a1b56c543e03d61e71c80efa5ae1236cbea`. Full archive SHA-256 `75c69399d86940f0243761c69397b469e2ff8b0ed3df3f7b99d7fe8cb2ec4e6f`.
 
 ### 0.30.3 hosted playtest
 

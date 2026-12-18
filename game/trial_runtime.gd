@@ -1579,8 +1579,9 @@ func input_event(event:InputEvent):
 			KEY_SHIFT: send_action(4)
 			KEY_E: send_action(5)
 	elif event is InputEventMouseMotion and drag!=0:
-		yaw=wrapf(yaw-event.screen_relative.x*.009,-PI,PI)
-		pitch=clampf(pitch-event.screen_relative.y*.035,1.35 if zone_outpost else 3.,11.0)
+		var turn:Vector2=g.camera_delta(event.screen_relative)
+		yaw=wrapf(yaw+turn.x,-PI,PI)
+		pitch=clampf(pitch+turn.y,1.35 if zone_outpost else 3.,11.0)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE] and drag==0:
 			drag=event.button_index

@@ -52,6 +52,9 @@ var ui: CanvasLayer
 var hud: Control
 var overlay: Control
 var field_hud: Control
+const CAMERA_SETTINGS="user://eldryth_camera.json"
+var invert_horizontal:=false
+var invert_vertical:=false
 var camera_yaw:=0.0
 var camera_drag_button:=0
 var camera_drag_cursor:=Vector2.ZERO
@@ -151,6 +154,7 @@ func _ready():
 			push_error(problem)
 			get_tree().quit(2)
 		return
+	load_camera_settings()
 	var realm_args:PackedStringArray=[]
 	var realm_qa:PackedStringArray=[]
 	for arg in OS.get_cmdline_user_args():
@@ -1702,6 +1706,30 @@ func selected_target()->Dictionary:
 			if e.n==locked_target: return e
 	return {}
 
+func load_camera_settings():
+	var data:Variant=TrialRuntime.Store.read_json(CAMERA_SETTINGS)
+	invert_horizontal=data is Dictionary and data.get("horizontal") is bool and data.horizontal
+	invert_vertical=data is Dictionary and data.get("vertical") is bool and data.vertical
+
+func camera_delta(motion:Vector2)->Vector2:
+	# Godot looks along -Z. Raising the orbit arm aims the view DOWN.
+	return Vector2(motion.x*(.009 if invert_horizontal else -.009),motion.y*(-.035 if invert_vertical else .035))
+
+func camera_setting(row:HBoxContainer,horizontal:bool):
+	var b:=Button.new()
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(b)
+	var refresh:=func():
+		var flipped:=invert_horizontal if horizontal else invert_vertical
+		b.text=("Horizontal" if horizontal else "Vertical")+"   •   "+("Inverted" if flipped else "Normal")
+	refresh.call()
+	b.pressed.connect(func():
+		if horizontal: invert_horizontal=not invert_horizontal
+		else: invert_vertical=not invert_vertical
+		refresh.call()
+		if not TrialRuntime.Store.atomic_json(CAMERA_SETTINGS,{"horizontal":invert_horizontal,"vertical":invert_vertical}):
+			b.text+=" (unsaved)")
+
 func start_camera_drag(event:InputEventMouseButton):
 	if not active or camera_drag_button!=0: return
 	camera_drag_button=event.button_index
@@ -1787,8 +1815,9 @@ func _unhandled_input(event):
 			KEY_SHIFT: dodge()
 			KEY_TAB: select_next()
 	if event is InputEventMouseMotion and camera_drag_button!=0:
-		camera_yaw=wrapf(camera_yaw-event.screen_relative.x*.009,-PI,PI)
-		camera_pitch=clampf(camera_pitch-event.screen_relative.y*.035,2.8,11)
+		var turn:=camera_delta(event.screen_relative)
+		camera_yaw=wrapf(camera_yaw+turn.x,-PI,PI)
+		camera_pitch=clampf(camera_pitch+turn.y,2.8,11)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE]: start_camera_drag(event)
 		elif event.button_index==MOUSE_BUTTON_WHEEL_UP: camera_dist=clampf(camera_dist-1,4.5,15)
@@ -2173,6 +2202,12 @@ func settings():
 		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE    Interact       M    Map       I    Gear       J    Journal\nEnter    Chat       P    Rally       Esc    Close or leave Eldryth",18)
 	else:
 		label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
+	label(v,"Mouse look",17)
+	var axes:=HBoxContainer.new()
+	v.add_child(axes)
+	axes.add_theme_constant_override("separation",10)
+	camera_setting(axes,true)
+	camera_setting(axes,false)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -3400,7 +3435,7 @@ func interaction_qa():
 	motion.relative=Vector2(90,-44)
 	motion.screen_relative=motion.relative
 	_unhandled_input(motion)
-	assert(absf(camera_yaw)>.5 and camera_pitch>pitch_before)
+	assert(camera_yaw<-.5 and camera_pitch<pitch_before)
 	_process(.1)
 	assert(cam.position.distance_to(camera_before)>1.0)
 	_input(qa_mouse(MOUSE_BUTTON_RIGHT,false))

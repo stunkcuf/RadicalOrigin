@@ -32,7 +32,7 @@ func run():
 		if i==0:
 			if not await arrive(ray.center(0)+Vector3(-6,0,25),-.33): failed("Bank");return
 			var motion:=InputEventMouseMotion.new()
-			motion.screen_relative=Vector2(0,120)
+			motion.screen_relative=Vector2(0,-120)
 			t.drag=MOUSE_BUTTON_RIGHT
 			t.input_event(motion)
 			t.drag=0
