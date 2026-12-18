@@ -241,6 +241,30 @@ static func warden(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array):
 	g.cylinder(rig,Vector3(0,.91,0),.67,.32,.62,shell)
 	R.gem(g,rig,Vector3(0,.42,0),.30,.85,light)
 
+static func vault(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array):
+	# Original reservoir custodian: a suspended brass diving bell with four articulated fins.
+	var bronze:=Color("#9e7a49")
+	var dark:=Color("#24383f")
+	var aqua:=Color("#54e3da")
+	var pearl:=Color("#d9d4ad")
+	g.cylinder(rig,Vector3(0,2.15,0),.84,1.05,1.75,dark)
+	g.cylinder(rig,Vector3(0,2.99,0),.44,.96,.52,bronze)
+	g.cylinder(rig,Vector3(0,1.18,0),1.1,.47,.38,bronze)
+	g.ball(rig,Vector3(0,2.45,-.83),.51,pearl)
+	g.ball(rig,Vector3(0,2.45,-1.15),.35,aqua,true)
+	var crown:Node3D=g.node(rig,Vector3(0,3.52,0))
+	ornaments.append(crown)
+	g.ring(crown,Vector3.ZERO,1.12,aqua)
+	for j in range(4):
+		var a:=float(j)*TAU/4
+		var part:=limb(g,rig,Vector3(cos(a)*.9,2.0,sin(a)*.9),limbs)
+		var fin:Node3D=g.box(part,Vector3(cos(a)*.58,-.1,sin(a)*.58),Vector3(.54,1.45,.83),bronze)
+		fin.rotation.y=-a
+		g.box(fin,Vector3(0,-.45,-.45),Vector3(.30,.40,.11),aqua,true)
+		R.gem(g,part,Vector3(cos(a)*.76,-1.15,sin(a)*.76),.21,.64,aqua)
+		R.gem(g,crown,Vector3(cos(a)*.90,.23,sin(a)*.90),.14,.68,bronze,false)
+	R.gem(g,rig,Vector3(0,.69,0),.36,1.10,aqua)
+
 static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 	var n:Node3D=g.node(g.world,p)
 	var rig:Node3D=g.node(n,Vector3.ZERO)
@@ -255,6 +279,7 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 		"astral": astral(g,rig,limbs,ornaments,profile.variant)
 		"mitpal": mitpal(g,rig,limbs,ornaments,profile.variant)
 		"warden": warden(g,rig,limbs,ornaments)
+		"vault": vault(g,rig,limbs,ornaments)
 	n.set_meta("encounter_species",profile.id)
 	n.set_meta("encounter_limbs",limbs)
 	n.set_meta("encounter_ornaments",ornaments)
@@ -268,7 +293,7 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
 	var rig:=n.get_node("EncounterRig") as Node3D
 	var type:String=n.get_meta("encounter_species")
-	var floating_type:bool=type in ["shore","astral","warden"]
+	var floating_type:bool=type in ["shore","astral","warden","vault"]
 	var speed:=10.0 if type=="dusk" else 7.0
 	var moving:=pose=="move"
 	var charging:=pose=="wind"
@@ -285,10 +310,10 @@ static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
 		part.rotation.z=0.0
 		if charging:
 			if type in ["forest","mitpal","shore"]: part.rotation.x=-.9*progress if i>=2 or type=="shore" else -.12
-			elif type in ["astral","warden"]: part.rotation.z=alternating*.65*progress
+			elif type in ["astral","warden","vault"]: part.rotation.z=alternating*.65*progress
 			else: part.rotation.x=-.18*progress
 		elif striking: part.rotation.x=.42
 	for part in n.get_meta("encounter_ornaments"):
-		if type in ["astral","warden","shore"]: part.rotation.y=clock*(1.8 if charging else .68)
+		if type in ["astral","warden","shore","vault"]: part.rotation.y=clock*(1.8 if charging else .68)
 		elif type=="dusk": part.rotation.y=sin(clock*4.0)*.31
 		elif type=="relay": part.rotation.x=-.12*progress if charging else .0

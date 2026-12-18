@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.9.4)
+# Radical Origins — Eldryth campaign (0.9.5)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Class Mastery update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Echo Vault update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,13 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Echo Vault (0.9.5)
+- First original 3D solo dungeon in Tidewatch Refuge. Reach level 2, look for the teal **Echo Vault** arch on the eastern settlement lane (D on M map), or ask the regional guide. Approach the arch and press E to enter.
+- Three connected chambers: defeat three vaultbound in the Flooded Approach; defeat the two Relay Gallery sentinels, then activate both brass relays with E; confront the original Tidebound Custodian at the sanctum. Gates physically stop movement and dodge until the required encounter is complete. The distinct suspended diving-bell construct alternates a close crush, frozen lane lance and targeted pulse; attacks accelerate below half health.
+- Original basalt walls, bronze partitions, geometric floor inlays, illuminated relay columns, glowing doorway and custom guardian silhouette. Dedicated objective tracker, local map, journal and contract tabs show live stages, hostile positions, relay locations, distance and direction, gold ? cache marker and exit. M opens the dungeon map (no remote Waystone travel).
+- Defeat the Custodian and approach the marked cache to claim 80 gold, 120 XP and the Rare +6 Focus Vaultforged Sigil on your first completion (a full pack salvages the sigil for 18 gold). Subsequent completed expeditions grant 35 gold and 70 XP. Return through the southern entry arch; unclaimed dungeon progress resets when you retreat, die/retry or quit. The optional completion count is the only new durable field: original quests, guardian IDs, fragments, equipment and campaign region stay intact. No individual dungeon kills award campaign credit or loot.
+- Automated QA uses the live entrance, physical movement/dodge rules, real attack path, relay ordering, boss warning and impact, dodge immunity, phase change, reward UI, duplicate/remote claim guards, first/repeat rewards, death/retry, retreat and reload. Existing source tests remain in place.
 
 ## Class Mastery (0.9.4)
 - Four combat classes now have two additional abilities, unlocked automatically by existing levels at level 3 (key 6) and level 5 (key 7). The eight-slot clickable hotbar displays level locks, cooldowns, original skill icons, energy availability and hover tooltips. K → Class abilities explains costs and mechanics. Custom stat builds inherit their existing signature class.

@@ -15,6 +15,7 @@ func map_rect()->Rect2:
 
 func project(p:Vector3)->Vector2:
 	var r:=map_rect()
+	if game.delve.active: return r.position+Vector2(clampf((p.x+15)/30,0,1),clampf((p.z+53)/106,0,1))*r.size
 	return r.position+Vector2(clampf((p.x+51)/102,0,1),clampf((p.z+60)/120,0,1))*r.size
 
 func text(at:Vector2,s:String,px:=13,c:=C_TEXT):
@@ -25,6 +26,7 @@ func diamond(p:Vector2,col:Color,r:=4.0):
 
 func _draw():
 	if not is_instance_valid(game) or game.state.is_empty() or not is_instance_valid(game.hero): return
+	if game.delve.active: draw_vault();return
 	var r:=map_rect()
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#152336"))
 	text(Vector2(13,21),"LOCAL MAP",14,Color("#edcb92"))
@@ -54,6 +56,10 @@ func _draw():
 	diamond(project(game.guide.position),Color("#f3cf85"),4)
 	diamond(project(game.gate.position),Color("#6de4e9"),5)
 	if is_instance_valid(game.waystone): diamond(project(game.waystone.position),game.WaystoneArt.COLOR,5)
+	if is_instance_valid(game.delve.entrance):
+		var pt:=project(game.delve.ENTRY)
+		draw_circle(pt,8,Color("#152336"))
+		text(pt+Vector2(-4,4),"D",12,game.delve.COLOR)
 	if game.contracts.escort_started:
 		var goal:=project(game.contracts.ESCORT_WAYPOINTS[-1])
 		draw_arc(goal,8,0,TAU,24,Color("#94e1b4"),2,true)
@@ -76,7 +82,7 @@ func _draw():
 	draw_colored_polygon(PackedVector2Array([you+fw*9,you-fw*5+right*5,you-fw*5-right*5]),Color.WHITE)
 	text(Vector2(13,r.end.y+16),"◇ Memory     ● Foe     ◇ Waystone",11)
 	text(Vector2(13,r.end.y+33),"□ Quest     ? Turn-in     ▲ You",11)
-	text(Vector2(13,r.end.y+50),"● Hunt target     H Cartographer",11,game.hunts.COLOR)
+	text(Vector2(13,r.end.y+50),"H Hunts     D Echo Vault (Lv.2)",11,game.hunts.COLOR)
 	var aim:String=game.contracts.target_caption()
 	var distance:String=game.contracts.target_distance()
 	var aim_color:Color=game.FieldContracts.TURN_IN_COLOR if game.contracts.status()=="ready" else C_QUEST
@@ -87,3 +93,32 @@ func _draw():
 	if not aim.is_empty():
 		text(Vector2(13,r.end.y+69),aim,12,aim_color)
 		text(Vector2(13,r.end.y+85),distance,12,C_TEXT)
+
+
+func draw_vault():
+	var r:=map_rect()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#152336"))
+	text(Vector2(13,21),"ECHO VAULT",14,Color("#edcb92"))
+	text(Vector2(size.x-25,21),"N ↑",12,C_TEXT)
+	draw_rect(r,Color("#35505a"))
+	var south:=project(Vector3(0,0,game.SAFE_EDGE)).y
+	draw_rect(Rect2(Vector2(r.position.x,south),Vector2(r.size.x,r.end.y-south)),Color("#37534a"))
+	for i in range(2):
+		var z:float=game.delve.DOORS[i]
+		draw_line(project(Vector3(-15,0,z)),project(Vector3(-2.65,0,z)),C_BOUND,5)
+		draw_line(project(Vector3(2.65,0,z)),project(Vector3(15,0,z)),C_BOUND,5)
+		if game.delve.doors[i].visible: draw_line(project(Vector3(-2.65,0,z)),project(Vector3(2.65,0,z)),game.GOLD,5)
+	for e in game.enemies: draw_circle(project(e.n.position),5 if e.profile.id=="vault" else 3,Color("#ef808a"))
+	for i in range(2):
+		diamond(project(game.delve.PYLONS[i]),game.delve.COLOR if not game.delve.lit[i] else Color("#6b8490"),5)
+	diamond(project(game.delve.EXIT),game.delve.COLOR,6)
+	diamond(project(game.delve.CHEST),game.GOLD if game.delve.stage==3 else Color("#6b8490"),6)
+	if game.delve.stage==3: text(project(game.delve.CHEST)+Vector2(10,5),"?",16,game.GOLD)
+	var you:=project(game.hero.position)
+	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
+	var right:=Vector2(-fw.y,fw.x)
+	draw_colored_polygon(PackedVector2Array([you+fw*9,you-fw*5+right*5,you-fw*5-right*5]),Color.WHITE)
+	draw_rect(r,C_BOUND,false,1)
+	text(Vector2(13,r.end.y+22),"◆ Exit     ● Foe     ◇ Relay",12)
+	text(Vector2(13,r.end.y+43),"? Cache     ▲ You",12)
+	text(Vector2(13,r.end.y+68),game.delve.chamber(),14,game.delve.COLOR)

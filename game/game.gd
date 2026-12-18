@@ -16,6 +16,7 @@ const SkillFX = preload("res://skill_fx.gd")
 const LocalMap = preload("res://local_map.gd")
 const HuntRuntime = preload("res://hunt_runtime.gd")
 const ClassMastery = preload("res://class_mastery.gd")
+const DelveRuntime = preload("res://delve_runtime.gd")
 const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
@@ -70,6 +71,7 @@ var resource_nodes:Array[Dictionary]=[]
 var contracts:=ContractRuntime.new(self)
 var hunts:=HuntRuntime.new(self)
 var masteries:=ClassMastery.new(self)
+var delve:=DelveRuntime.new(self)
 var tonic_cd:=0.0
 var region_width:=48.0
 var region_length:=54.0
@@ -199,6 +201,7 @@ func floating(parent: Node3D,p: Vector3,txt: String,c := Color.WHITE) -> Label3D
 func clear_world():
 	stop_camera_drag()
 	contracts.clear()
+	delve.clear()
 	hunts.clear()
 	masteries.reset()
 	waystone=null
@@ -633,6 +636,30 @@ func make_region(index: int,arrival:=false):
 		spawn_enemy(profile,p,health,enemy_name,false,i)
 	spawn_resources(index)
 	hunts.spawn(index)
+	delve.spawn_entrance(index)
+	reset_region_player()
+	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
+	save_game()
+
+func make_delve():
+	clear_world()
+	guide=null
+	gate=null
+	guide_plate=null
+	atmosphere(0)
+	var models={"Warrior":"Knight","Mage":"Mage","Rogue":"Rogue_Hooded","Cleric":"Mage","Custom":"Knight"}
+	var spawn:=Vector3(0,0,40)
+	hero=licensed_actor(spawn,models.get(build,"Knight"),1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
+	hero.set_meta("people",faction)
+	nav=hero.position
+	ring(hero,Vector3(0,.09,0),.81 if faction==2 else .72,Color("#7df5ff"))
+	target_marker=ring(world,Vector3(0,-5,0),.9,HOSTILE)
+	target_marker.hide()
+	delve.build()
+	reset_region_player()
+	say("Echo Vault • clear the flooded approach",4)
+
+func reset_region_player():
 	hp=max_hp()
 	energy=100
 	tonic_cd=0
@@ -652,10 +679,8 @@ func make_region(index: int,arrival:=false):
 	active=true
 	status="play"
 	show_hud()
-	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
-	save_game()
 
-func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,contract_foe:=false,campaign_id:=-1,hunt_id:=-1)->Dictionary:
+func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,contract_foe:=false,campaign_id:=-1,hunt_id:=-1,delve_id:=-1)->Dictionary:
 	var e:=EnemyArt.create(self,p,profile)
 	e.rotation.y=PI
 	var plate:=floating(e,Vector3(0,profile.plate,0),enemy_name,HOSTILE)
@@ -664,7 +689,7 @@ func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,con
 	e.set_meta("enemy_name",enemy_name)
 	e.set_meta("contract_foe",contract_foe)
 	var record:Dictionary={"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,
-		"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false,"contract_foe":contract_foe,"campaign_id":campaign_id,"hunt_id":hunt_id}
+		"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false,"contract_foe":contract_foe,"campaign_id":campaign_id,"hunt_id":hunt_id,"delve_id":delve_id}
 	enemies.append(record)
 	return record
 
@@ -1009,8 +1034,12 @@ func _process(dt):
 		locked_target=null
 	var offset:=Vector3(1.35,camera_pitch,camera_dist).rotated(Vector3.UP,camera_yaw)
 	var desired_camera:Vector3=hero.position+offset
+	if delve.active and (absf(desired_camera.x)>12.65 or absf(desired_camera.z)>49):
+		desired_camera.x=clampf(desired_camera.x,-12.65,12.65)
+		desired_camera.z=clampf(desired_camera.z,-49,49)
+		desired_camera.y=maxf(desired_camera.y,5.1)
 	# Keep the view clear when the camera would cross a fortified wall.
-	if (desired_camera.z-SAFE_EDGE)*(hero.position.z-SAFE_EDGE)<0:
+	if not delve.active and (desired_camera.z-SAFE_EDGE)*(hero.position.z-SAFE_EDGE)<0:
 		var ratio:float=(SAFE_EDGE-hero.position.z)/(desired_camera.z-hero.position.z)
 		var crossing:Vector3=hero.position.lerp(desired_camera,ratio)
 		if absf(crossing.x)>3.0:
@@ -1028,6 +1057,7 @@ func _process(dt):
 	for s in shards:
 		s.rotation.y+=dt*.8
 	contracts.update(dt)
+	delve.update(dt)
 	masteries.update(dt)
 	for e in enemies:
 		update_enemy(e,dt)
@@ -1052,7 +1082,7 @@ func _process(dt):
 func begin_enemy_cast(e:Dictionary,kind:String):
 	cancel_enemy_cast(e)
 	var a:Node3D=e.n
-	var enraged:bool=e.profile.id=="warden" and e.hp<=e.max*.5
+	var enraged:bool=e.profile.id in ["warden","vault"] and e.hp<=e.max*.5
 	e.cast=EnemyCombat.cast(kind,a.position,hero.position,enraged)
 	e.wind=e.cast.duration
 	e.warning=EnemyCombat.warning(self,e.cast)
@@ -1092,7 +1122,7 @@ func advance_enemy_cast(e:Dictionary,dt:float):
 			say("Dodged "+str(data.name),1.25)
 		else:
 			var boss:bool=e.profile.id=="warden"
-			var base:=maxf(3,9+int(state.region)*1.5-float(stats[2]-8)*.4-gear_bonus("Armor")*.18)+(12 if boss else 0)
+			var base:=maxf(3,9+int(state.region)*1.5-float(stats[2]-8)*.4-gear_bonus("Armor")*.18)+(12 if boss else 5 if e.profile.id=="vault" else 0)
 			hp=maxf(0,hp-masteries.incoming(base*float(data.damage)*(1.0-.05*talent_rank("ward"))*(.35 if ward_time>0 else 1.0)))
 			tone(92)
 			say(str(data.name)+" hit • move out of the warning",1.6)
@@ -1192,6 +1222,7 @@ func update_enemy(e:Dictionary,dt:float):
 func safe_position(p:Vector3,old:Vector3)->Vector3:
 	p.x=clampf(p.x,-region_width,region_width)
 	p.z=clampf(p.z,-region_length,region_length)
+	if delve.active and not delve.permits(p,old): return old
 	for ob in obstacles:
 		if Vector2(p.x-ob.x,p.z-ob.z).length()<ob.y+.28:
 			return old
@@ -1270,8 +1301,8 @@ func hit_enemy(i:int,damage:float,interrupt:bool):
 	damage=masteries.amplify(e,damage)
 	masteries.on_hit(e,damage)
 	e.hp-=damage
-	if e.profile.id=="warden" and before>float(e.max)*.5 and e.hp<=float(e.max)*.5 and e.hp>0:
-		say("The Eternal Warden is destabilized • attacks accelerate",3.0)
+	if e.profile.id in ["warden","vault"] and before>float(e.max)*.5 and e.hp<=float(e.max)*.5 and e.hp>0:
+		say(("Tidebound Custodian" if e.profile.id=="vault" else "The Eternal Warden")+" destabilized • attacks accelerate",3.0)
 	if interrupt and not e.cast.is_empty():
 		cancel_enemy_cast(e)
 		e.cd=1.8
@@ -1286,6 +1317,9 @@ func hit_enemy(i:int,damage:float,interrupt:bool):
 		if locked_target==e.n: locked_target=null
 		e.n.queue_free()
 		enemies.remove_at(i)
+		if int(e.get("delve_id",-1))>=0:
+			delve.defeated()
+			return
 		if e.get("contract_foe",false):
 			contracts.enemy_defeated()
 			return
@@ -1371,6 +1405,8 @@ func guide_seen()->bool:
 
 func interact():
 	if not active: return
+	if delve.active: delve.interact();return
+	if delve.near_entrance(): delve.entrance_menu();return
 	if hero.position.distance_to(guide.position)<4.5:
 		hp=max_hp()
 		energy=100
@@ -1554,7 +1590,9 @@ func select_panel(screen:String,toggle:=true)->bool:
 		"atlas": waystone_menu()
 		"talents": talents_menu()
 		"journal": journal()
-		"contract": contracts.menu()
+		"contract":
+			if delve.active: delve.details_menu("contract")
+			else: contracts.menu()
 		_: return false
 	return true
 
@@ -1648,6 +1686,10 @@ func read_save()->Dictionary:
 		for id in data[k]:
 			if (id is int or id is float) and int(id)==id: ids.append(int(id))
 		data[k]=ids
+	if data.has("echo_vault_clears"):
+		var count:Variant=data.echo_vault_clears
+		if not (count is int or count is float) or count<0 or count!=int(count): return {}
+		data.echo_vault_clears=int(count)
 	if not RegionProgress.normalize_save(data) or not HuntRuntime.normalize_save(data): return {}
 	return data
 
@@ -1891,6 +1933,8 @@ func show_hud():
 	field_hud=hud
 
 func context_prompt()->String:
+	if delve.active: return delve.prompt()
+	if delve.near_entrance(): return "E   Enter Echo Vault"
 	if hero.position.distance_to(guide.position)<4.5: return "E   Speak to "+L.REGIONS[state.region].npc
 	if near_waystone(): return "E   Waystone travel"
 	var contract_prompt:=contracts.prompt()
@@ -1918,7 +1962,7 @@ func close_menu():
 
 func pause_menu():
 	status="pause"
-	var v:=menu("Campaign paused","Your progress saves after fragments, victories and travel.",650,true)
+	var v:=menu("Echo Vault paused" if delve.active else "Campaign paused","Unclaimed expedition progress resets if you leave the game." if delve.active else "Your progress saves after fragments, victories and travel.",650,true)
 	button(v,"Resume",close_menu)
 	button(v,"Equipment & pack",gear_menu)
 	button(v,"Soul talents",talents_menu)
@@ -1946,6 +1990,7 @@ func settings():
 	button(v,"Back",pause_menu if during else main_menu)
 
 func journal():
+	if delve.active: delve.details_menu("journal");return
 	var r:Dictionary=L.REGIONS[state.region]
 	var v:=menu("Eldryth • Campaign journal","%s  /  %s  /  %s"%[hero_name,L.FACTIONS[faction][0],L.FACTIONS[faction][2+sub]],780,true,"journal")
 	label(v,r.name,23,GOLD)
@@ -1981,6 +2026,7 @@ func travel_label(index:int)->String:
 	return "Travel"
 
 func waystone_menu():
+	if delve.active: delve.map_menu();return
 	var near:=near_waystone()
 	var v:=menu("Eldryth • Map & waystones","Choose a connected settlement. Travel is free." if near else "Visit the violet Waystone in a safe settlement to travel.",1140,true,"atlas")
 	var body:=HBoxContainer.new()
@@ -2023,6 +2069,11 @@ func waystone_menu():
 	button(v,"Return to game",close_menu)
 
 func die():
+	if delve.active:
+		var vault_menu:=menu("Your light flickers","Retry the expedition or return to Tidewatch. Claimed rewards and campaign progress are safe.")
+		button(vault_menu,"Retry Echo Vault",func(): remove_overlay();make_delve())
+		button(vault_menu,"Return to Tidewatch",delve.leave)
+		return
 	var v:=menu("Your light flickers","Reincarnation is not the end. Return to the region entrance; recovered fragments and defeated guardians remain.")
 	button(v,"Reawaken",func(): remove_overlay();make_region(state.region))
 	button(v,"Return to title",func(): save_game();preview();main_menu())
@@ -2041,6 +2092,7 @@ func guide_menu():
 			guide_menu())
 	upgrade.disabled=state.gold<price or tier>=8
 	label(v,"Gold: %d  •  Weapon rank: %d / 8"%[state.gold,tier],17,GOLD)
+	if int(state.region)==0: button(v,"Echo Vault • solo delve (Lv.2)",delve.entrance_menu)
 	button(v,"Continue",close_menu)
 
 func ending_menu():
@@ -2978,6 +3030,20 @@ func interaction_qa():
 		assert(contracts.target_caption().begins_with("Claim: "))
 		_input(qa_key(KEY_ESCAPE))
 		assert(active and not is_instance_valid(overlay))
+	# The same hotkeys open distinct screens in the vault; no stale outdoor guide pointers.
+	faction=0
+	state={"name":"Vault layout QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":2,"xp":0,"gold":40,"relics":[],"ending":-1}
+	make_region(0)
+	hero.position=delve.ENTRY
+	interact()
+	assert(press_menu_button("Enter Echo Vault"))
+	for key in [KEY_I,KEY_M,KEY_J,KEY_L,KEY_K]:
+		await send_key_qa(key)
+		assert(not active and overlay_screen==panel_binding(key))
+		await window_fit_qa()
+	await send_key_qa(KEY_ESCAPE)
+	assert(active and delve.active)
+	delve.leave()
 	# Max-content cleared-region journal and hunt panels, including simultaneous
 	# active field contract and hunting tracker; real map and turn-in navigation.
 	faction=0
@@ -3135,8 +3201,132 @@ func interaction_qa():
 		assert(poses.sunder!=poses.iron_guard and poses.frostbind!=poses.arc_chain and poses.venom!=poses.nightfall and poses.judgment!=poses.dawnfield)
 	# Full campaign QA tests class signatures and combat bookkeeping separately.
 	DirAccess.remove_absolute(save_path)
-	print("PASS: distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	print("PASS: Echo Vault tabs and map fit; distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
 	await finish_qa()
+
+func delve_clear_combat_qa():
+	# Exercise the live encounter, not a separate mock ledger.
+	while not enemies.is_empty(): hit_enemy(0,10000.0,false)
+	delve.update(.1)
+	assert(delve.stage==1 and not delve.doors[0].visible and delve.doors[1].visible)
+	assert(safe_position(Vector3(0,0,-6),Vector3(0,0,-2))==Vector3(0,0,-6))
+	assert(safe_position(Vector3(4,0,-6),Vector3(4,0,-2))==Vector3(4,0,-2))
+	assert(safe_position(Vector3(0,0,-29),Vector3(0,0,-24))==Vector3(0,0,-24))
+	hero.position=delve.PYLONS[0]
+	interact()
+	assert(not delve.lit[0] and delve.stage==1)
+	while not enemies.is_empty(): hit_enemy(0,10000.0,false)
+	interact()
+	assert(delve.lit[0] and not delve.lit[1] and delve.stage==1)
+	interact()
+	assert(delve.stage==1)
+	hero.position=delve.PYLONS[1]
+	interact()
+	assert(delve.stage==2 and delve.lit[1] and not delve.doors[1].visible and enemies.size()==1)
+	assert(safe_position(Vector3(0,0,-28),Vector3(0,0,-24))==Vector3(0,0,-28))
+	var boss:=enemies[0]
+	assert(boss.profile.id=="vault" and boss.n.get_meta("encounter_limbs").size()==4)
+	hero.position=Vector3(0,0,-35)
+	begin_enemy_cast(boss,"vault_lance")
+	assert(EnemyCombat.contains(boss.cast,hero.position) and is_instance_valid(boss.warning))
+	var before:=hp
+	advance_enemy_cast(boss,10)
+	assert(hp<before and boss.cast.is_empty())
+	hit_enemy(0,90,false)
+	assert(boss.hp<=boss.max*.5 and boss.hp>0)
+	begin_enemy_cast(boss,"vault_pulse")
+	assert(boss.cast.duration<EnemyCombat.ATTACKS.vault_pulse.wind)
+	var before_dodge:=hp
+	invuln=1
+	advance_enemy_cast(boss,10)
+	assert(hp==before_dodge)
+	hit_enemy(0,10000,false)
+	delve.update(.1)
+	assert(delve.stage==3 and delve.treasure_mark.text.begins_with("?"))
+
+func delve_qa():
+	faction=0
+	sub=0
+	build="Warrior"
+	stats=L.PRESETS[build].duplicate()
+	state={"name":"Vault QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":2,"collected":[0,1],"kills":2,"level":1,"xp":0,"gold":100,"relics":[],"ending":-1,"field_contracts":{"lost":{"status":"ready","steps":[0]}}}
+	remove_overlay()
+	make_region(0)
+	assert(not read_save().has("echo_vault_clears"))
+	contract_reachability_qa([delve.ENTRY])
+	hero.position=delve.ENTRY
+	assert(context_prompt().contains("Echo Vault"))
+	interact()
+	assert(not press_menu_button("Enter Echo Vault"))
+	close_menu()
+	state.level=2
+	var legacy:=state.duplicate(true)
+	hero.position=guide.position
+	guide_menu()
+	assert(press_menu_button("Echo Vault • solo delve (Lv.2)"))
+	assert(not press_menu_button("Enter Echo Vault"))
+	close_menu()
+	hero.position=delve.ENTRY
+	interact()
+	assert(press_menu_button("Enter Echo Vault") and active and delve.active)
+	assert(delve.stage==0 and enemies.size()==3 and state.region==0 and hero.position.z>SAFE_EDGE)
+	assert(safe_position(Vector3(0,0,-5),Vector3(0,0,-2))==Vector3(0,0,-2))
+	hero.position=Vector3(0,0,-2)
+	hero.rotation.y=0
+	dodge()
+	assert(hero.position.z>=delve.DOORS[0]+.55)
+	assert(safe_position(Vector3(14,0,10),Vector3(12,0,10))==Vector3(12,0,10))
+	# Retry really resets the encounter, without modifying the campaign.
+	hit_enemy(0,10000,false)
+	die()
+	assert(press_menu_button("Retry Echo Vault") and delve.active and enemies.size()==3 and state.gold==legacy.gold)
+	hero.position=Vector3(0,0,9)
+	locked_target=enemies[1].n
+	attack(false)
+	assert(enemies.size()<3 or enemies.any(func(e): return e.hp<e.max))
+	delve_clear_combat_qa()
+	assert(state.gold==legacy.gold and state.xp==legacy.xp and state.kills==legacy.kills and state.collected==legacy.collected and state.field_contracts==legacy.field_contracts)
+	delve.claim()
+	assert(delve.stage==3 and not state.has("echo_vault_clears"))
+	hero.position=delve.CHEST
+	assert(context_prompt()=="E   Claim vault cache")
+	interact()
+	assert(press_menu_button("Claim vault reward") and active and delve.stage==4)
+	assert(state.echo_vault_clears==1 and state.gold==legacy.gold+80 and state.inventory[-1].name=="Vaultforged Sigil")
+	var expected:=legacy.duplicate(true)
+	Progression.add_xp(expected,120)
+	assert(state.level==expected.level and state.xp==expected.xp)
+	var gold:int=state.gold
+	delve.claim()
+	assert(state.gold==gold and read_save().echo_vault_clears==1)
+	hero.position=delve.EXIT
+	interact()
+	assert(not delve.active and active and state.collected==legacy.collected and state.field_contracts==legacy.field_contracts and state.region==0)
+	assert(contracts.status()=="ready" and read_save().echo_vault_clears==1)
+	assert(state.region_progress==legacy.region_progress)
+	# Reload path resumes outdoors; repeat clear pays a smaller reward, no duplicate sigil.
+	state=read_save()
+	make_region(0)
+	var pack:int=state.inventory.size()
+	hero.position=delve.ENTRY
+	interact()
+	assert(press_menu_button("Enter Echo Vault"))
+	delve_clear_combat_qa()
+	hero.position=delve.CHEST
+	interact()
+	assert(press_menu_button("Claim vault reward"))
+	assert(state.echo_vault_clears==2 and state.inventory.size()==pack and state.gold==gold+35)
+	delve.leave()
+	# Explicit retreat is not a completion and the next run starts from the first wave.
+	hero.position=delve.ENTRY
+	interact()
+	assert(press_menu_button("Enter Echo Vault"))
+	hit_enemy(0,10000,false)
+	hero.position=delve.EXIT
+	interact()
+	assert(press_menu_button("Return to Tidewatch") and not delve.active and state.echo_vault_clears==2)
+	assert(state.gold==gold+35)
+	print("PASS: Echo Vault entrance level gate, real combat, sealed/physical gates, ordered relays, boss telegraphs/dodge/phase, isolated campaign and contract progress, death reset, first and repeat rewards, duplicate protection and reload")
 
 func self_test():
 	encounter_geometry_qa()
@@ -3148,6 +3338,7 @@ func self_test():
 	waystone_qa()
 	hunt_qa()
 	mastery_qa()
+	delve_qa()
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)
@@ -3335,5 +3526,5 @@ func self_test():
 		var f:=FileAccess.open(save_path,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 8 class masteries, unlock/resource/range guards, sunder damage, real incoming guard and energy refund, frost pursuit slowdown, three-target chain, venom timed lethal tick and save, Nightfall bonus, judgment healing and exact field pulses, safety, expiration and reload; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 8 class masteries, unlock/resource/range guards, sunder damage, real incoming guard and energy refund, frost pursuit slowdown, three-target chain, venom timed lethal tick and save, Nightfall bonus, judgment healing and exact field pulses, safety, expiration and reload; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 18 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	await finish_qa()

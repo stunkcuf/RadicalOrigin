@@ -129,12 +129,12 @@ func _draw():
 	var target:Dictionary=game.selected_target()
 	if not target.is_empty():
 		var casting:bool=not target.cast.is_empty()
-		var boss:bool=target.profile.id=="warden"
+		var boss:bool=target.profile.id in ["warden","vault"]
 		var debuffs:String=game.masteries.target_status(target)
 		var r:=Rect2(w*.5-152,18,304,(96 if casting else 67)+(22 if not debuffs.is_empty() else 0))
 		panel(r)
 		center(Vector2(w*.5,39),target.n.get_meta("enemy_name",region.enemy),15,Color("#f4afb1"))
-		var name:String="Unstable" if boss and target.hp<=target.max*.5 else "Eternal Engine" if boss else game.EnemyCombat.ATTACKS[target.profile.attack].name
+		var name:String="Unstable" if boss and target.hp<=target.max*.5 else ("Vault engine" if target.profile.id=="vault" else "Eternal Engine") if boss else game.EnemyCombat.ATTACKS[target.profile.attack].name
 		if casting: name=target.cast.name
 		center(Vector2(w*.5,53),name,11,Color("#f5ba8e") if casting else DIM)
 		bar(Rect2(r.position+Vector2(12,39),Vector2(280,17)),target.hp,target.max,RED)
@@ -146,77 +146,84 @@ func _draw():
 		if not debuffs.is_empty(): center(Vector2(w*.5,r.end.y-6),debuffs,12,Color("#cbe9ad"))
 	# Minimap, explicit marks for live objectives, enemies and player.
 	var mp:=Vector2(w-94,94)
-	draw_circle(mp,76,Color("#152637"))
-	draw_circle(mp,70,Color(region.color).darkened(.55))
-	draw_arc(mp,75,0,TAU,64,EDGE,2,true)
-	draw_line(mp+Vector2(0,-64),mp+Vector2(0,64),Color("#a0abb1"),7,true)
-	var safe_y:float=game.SAFE_EDGE/59.0*62
-	draw_line(mp+Vector2(-55,safe_y),mp+Vector2(55,safe_y),Color("#81d3a0"),2,true)
-	center(mp+Vector2(-36,45),"SAFE",10,Color("#a0eab2"))
-	for x in game.shards:
-		if is_instance_valid(x): diamond(map_pt(x.position,mp,62),4,GOLD)
-	for cache in game.caches:
-		if is_instance_valid(cache): diamond(map_pt(cache.position,mp,62),3,Color("#a6d899"))
-	for resource in game.resource_nodes:
-		if is_instance_valid(resource.n): draw_circle(map_pt(resource.n.position,mp,62),2.3,game.resource_color(resource.kind))
-	for e in game.enemies:
-		if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),4 if int(e.get("hunt_id",-1))>=0 else 3,game.hunts.COLOR if int(e.get("hunt_id",-1))>=0 else Color("#ec7787"))
-	diamond(map_pt(game.gate.position,mp,62),5,CYAN)
-	diamond(map_pt(game.guide.position,mp,62),5,GOLD)
-	if is_instance_valid(game.waystone): diamond(map_pt(game.waystone.position,mp,62),4,game.WaystoneArt.COLOR)
-	for p in game.contracts.map_positions():
-		var pt:=map_pt(p,mp,62)
-		if game.contracts.status()=="ready":
-			draw_circle(pt,5.5,Color("#18232f"))
-			draw_rect(Rect2(pt-Vector2(4.5,4.5),Vector2(9,9)),game.FieldContracts.TURN_IN_COLOR,true)
-			center(pt+Vector2(0,3.5),"?",10,Color("#18232f"))
-		else: draw_rect(Rect2(pt-Vector2(3.5,3.5),Vector2(7,7)),game.FieldContracts.COLOR,false,2)
-	if game.contracts.escort_started:
-		draw_arc(map_pt(game.contracts.ESCORT_WAYPOINTS[-1],mp,62),6,0,TAU,20,Color("#94e1b4"),1.5,true)
-	if game.hunts.available() and is_instance_valid(game.hunts.giver):
-		var pt:=map_pt(game.hunts.giver.position,mp,62)
-		draw_circle(pt,6,Color("#172331"))
-		center(pt+Vector2(0,4),"?" if game.hunts.status()=="ready" else "H",11,game.GOLD if game.hunts.status()=="ready" else game.hunts.COLOR)
-	var hp_pt:=map_pt(game.hero.position,mp,62)
-	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
-	var side:=Vector2(-fw.y,fw.x)
-	draw_colored_polygon(PackedVector2Array([hp_pt+fw*8,hp_pt-fw*5+side*5,hp_pt-fw*5-side*5]),Color.WHITE)
-	center(mp+Vector2(0,-58),"N",12,GOLD)
-	center(Vector2(w-94,184),region.name,13,GOLD)
-	# Compact quest tracker; story and full objectives stay in the journal.
 	var q:=Rect2(w-252,202,234,82)
-	panel(q,.78)
-	txt(q.position+Vector2(12,20),"CURRENT QUEST",11,DIM)
-	if game.RegionProgress.cleared(st,int(st.region)):
-		txt(q.position+Vector2(12,40),"✓  Campaign cleared",15,GOLD)
-		txt(q.position+Vector2(12,62),"J  Hunts  •  M Map",13,P)
-	elif not game.guide_seen():
-		txt(q.position+Vector2(12,42),"!  Speak to your guide",15,GOLD)
-		txt(q.position+Vector2(12,62),"Ahead of you • press E",13,P)
+	if game.delve.active:
+		draw_delve(mp,q)
 	else:
-		txt(q.position+Vector2(12,40),"◆  Fragments   %d / 3"%st.found,14,GOLD)
-		txt(q.position+Vector2(12,60),"◆  Guardians   %d / %d"%[st.kills,region.count],14,P)
-	# Only accepted field contracts deserve space in the tracker.
-	var contract_status:String=game.contracts.status()
-	if contract_status in ["active","ready"]:
-		var job:Dictionary=game.FieldContracts.job(int(st.region))
-		var field:=Rect2(q.position+Vector2(0,q.size.y+6),Vector2(q.size.x,76))
-		panel(field,.87)
-		if contract_status=="ready":
-			txt(field.position+Vector2(12,19),"✓  OBJECTIVE COMPLETE",13,game.FieldContracts.TURN_IN_COLOR)
-			txt(field.position+Vector2(12,39),game.contracts.target_caption(),13,P)
-			txt(field.position+Vector2(12,59),game.contracts.target_distance()+"  •  M map",12,game.FieldContracts.TURN_IN_COLOR)
+		draw_circle(mp,76,Color("#152637"))
+		draw_circle(mp,70,Color(region.color).darkened(.55))
+		draw_arc(mp,75,0,TAU,64,EDGE,2,true)
+		draw_line(mp+Vector2(0,-64),mp+Vector2(0,64),Color("#a0abb1"),7,true)
+		var safe_y:float=game.SAFE_EDGE/59.0*62
+		draw_line(mp+Vector2(-55,safe_y),mp+Vector2(55,safe_y),Color("#81d3a0"),2,true)
+		center(mp+Vector2(-36,45),"SAFE",10,Color("#a0eab2"))
+		for x in game.shards:
+			if is_instance_valid(x): diamond(map_pt(x.position,mp,62),4,GOLD)
+		for cache in game.caches:
+			if is_instance_valid(cache): diamond(map_pt(cache.position,mp,62),3,Color("#a6d899"))
+		for resource in game.resource_nodes:
+			if is_instance_valid(resource.n): draw_circle(map_pt(resource.n.position,mp,62),2.3,game.resource_color(resource.kind))
+		for e in game.enemies:
+			if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),4 if int(e.get("hunt_id",-1))>=0 else 3,game.hunts.COLOR if int(e.get("hunt_id",-1))>=0 else Color("#ec7787"))
+		diamond(map_pt(game.gate.position,mp,62),5,CYAN)
+		diamond(map_pt(game.guide.position,mp,62),5,GOLD)
+		if is_instance_valid(game.waystone): diamond(map_pt(game.waystone.position,mp,62),4,game.WaystoneArt.COLOR)
+		for p in game.contracts.map_positions():
+			var pt:=map_pt(p,mp,62)
+			if game.contracts.status()=="ready":
+				draw_circle(pt,5.5,Color("#18232f"))
+				draw_rect(Rect2(pt-Vector2(4.5,4.5),Vector2(9,9)),game.FieldContracts.TURN_IN_COLOR,true)
+				center(pt+Vector2(0,3.5),"?",10,Color("#18232f"))
+			else: draw_rect(Rect2(pt-Vector2(3.5,3.5),Vector2(7,7)),game.FieldContracts.COLOR,false,2)
+		if game.contracts.escort_started:
+			draw_arc(map_pt(game.contracts.ESCORT_WAYPOINTS[-1],mp,62),6,0,TAU,20,Color("#94e1b4"),1.5,true)
+		if game.hunts.available() and is_instance_valid(game.hunts.giver):
+			var pt:=map_pt(game.hunts.giver.position,mp,62)
+			draw_circle(pt,6,Color("#172331"))
+			center(pt+Vector2(0,4),"?" if game.hunts.status()=="ready" else "H",11,game.GOLD if game.hunts.status()=="ready" else game.hunts.COLOR)
+		if is_instance_valid(game.delve.entrance):
+			var vault_pt:=map_pt(game.delve.ENTRY,mp,62)
+			draw_circle(vault_pt,6,BG)
+			center(vault_pt+Vector2(0,4),"D",11,game.delve.COLOR)
+		var hp_pt:=map_pt(game.hero.position,mp,62)
+		var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
+		var side:=Vector2(-fw.y,fw.x)
+		draw_colored_polygon(PackedVector2Array([hp_pt+fw*8,hp_pt-fw*5+side*5,hp_pt-fw*5-side*5]),Color.WHITE)
+		center(mp+Vector2(0,-58),"N",12,GOLD)
+		center(Vector2(w-94,184),region.name,13,GOLD)
+		# Compact quest tracker; story and full objectives stay in the journal.
+		panel(q,.78)
+		txt(q.position+Vector2(12,20),"CURRENT QUEST",11,DIM)
+		if game.RegionProgress.cleared(st,int(st.region)):
+			txt(q.position+Vector2(12,40),"✓  Campaign cleared",15,GOLD)
+			txt(q.position+Vector2(12,62),"J  Hunts  •  M Map",13,P)
+		elif not game.guide_seen():
+			txt(q.position+Vector2(12,42),"!  Speak to your guide",15,GOLD)
+			txt(q.position+Vector2(12,62),"Ahead of you • press E",13,P)
 		else:
-			txt(field.position+Vector2(12,19),job.short,14,game.FieldContracts.COLOR)
-			txt(field.position+Vector2(12,40),game.contracts.summary(),13,P)
-			txt(field.position+Vector2(12,59),game.contracts.target_distance()+"  •  L details",12,DIM)
-	if game.hunts.status() in ["active","ready"]:
-		var y:=q.end.y+6+(82 if contract_status in ["active","ready"] else 0)
-		var hunt:=Rect2(w-252,y,234,65)
-		panel(hunt,.87)
-		txt(hunt.position+Vector2(12,19),"WILDERNESS HUNT",11,game.hunts.COLOR)
-		txt(hunt.position+Vector2(12,39),game.hunts.summary(),14,game.GOLD if game.hunts.status()=="ready" else P)
-		txt(hunt.position+Vector2(12,56),game.hunts.distance(),12,DIM)
+			txt(q.position+Vector2(12,40),"◆  Fragments   %d / 3"%st.found,14,GOLD)
+			txt(q.position+Vector2(12,60),"◆  Guardians   %d / %d"%[st.kills,region.count],14,P)
+		# Only accepted field contracts deserve space in the tracker.
+		var contract_status:String=game.contracts.status()
+		if contract_status in ["active","ready"]:
+			var job:Dictionary=game.FieldContracts.job(int(st.region))
+			var field:=Rect2(q.position+Vector2(0,q.size.y+6),Vector2(q.size.x,76))
+			panel(field,.87)
+			if contract_status=="ready":
+				txt(field.position+Vector2(12,19),"✓  OBJECTIVE COMPLETE",13,game.FieldContracts.TURN_IN_COLOR)
+				txt(field.position+Vector2(12,39),game.contracts.target_caption(),13,P)
+				txt(field.position+Vector2(12,59),game.contracts.target_distance()+"  •  M map",12,game.FieldContracts.TURN_IN_COLOR)
+			else:
+				txt(field.position+Vector2(12,19),job.short,14,game.FieldContracts.COLOR)
+				txt(field.position+Vector2(12,40),game.contracts.summary(),13,P)
+				txt(field.position+Vector2(12,59),game.contracts.target_distance()+"  •  L details",12,DIM)
+		if game.hunts.status() in ["active","ready"]:
+			var y:=q.end.y+6+(82 if contract_status in ["active","ready"] else 0)
+			var hunt:=Rect2(w-252,y,234,65)
+			panel(hunt,.87)
+			txt(hunt.position+Vector2(12,19),"WILDERNESS HUNT",11,game.hunts.COLOR)
+			txt(hunt.position+Vector2(12,39),game.hunts.summary(),14,game.GOLD if game.hunts.status()=="ready" else P)
+			txt(hunt.position+Vector2(12,56),game.hunts.distance(),12,DIM)
 	# Combatant health plates appear only on enemies near the player.
 	for e in game.enemies:
 		var actor:Node3D=e.n
@@ -226,8 +233,8 @@ func _draw():
 		bar(Rect2(pt+Vector2(-31,-3),Vector2(62,5)),e.hp,e.max,RED)
 	# Clear safe-zone indicator, no extra panels.
 	if game.hero.position.z>game.SAFE_EDGE:
-		center(Vector2(w*.5,26),game.RegionArt.palette(int(st.region)).settlement.to_upper()+"  •  SAFE",14,Color("#b8f4c6"))
-	if st.found==3 and st.kills==region.count and not game.RegionProgress.cleared(st,int(st.region)):
+		center(Vector2(w*.5,26),("ECHO VAULT • ENTRY" if game.delve.active else game.RegionArt.palette(int(st.region)).settlement.to_upper())+"  •  SAFE",14,Color("#b8f4c6"))
+	if not game.delve.active and st.found==3 and st.kills==region.count and not game.RegionProgress.cleared(st,int(st.region)):
 		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
 	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.tonic_cd,game.masteries.cooldowns[0],game.masteries.cooldowns[1],game.dash_cd]
@@ -288,3 +295,37 @@ func _draw():
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
 	txt(Vector2(20,h-22),"I Pack    M Map    K Talents    J Journal    L Contract",13,DIM)
 	txt(Vector2(w-175,h-22),"RMB drag • camera",13,DIM)
+
+
+func vault_pt(p:Vector3,mp:Vector2)->Vector2:
+	return mp+Vector2(p.x*2.05,p.z*1.18)
+
+func draw_delve(mp:Vector2,q:Rect2):
+	draw_circle(mp,76,Color("#152637"))
+	draw_circle(mp,70,Color("#20393e"))
+	draw_arc(mp,75,0,TAU,64,EDGE,2,true)
+	draw_rect(Rect2(mp-Vector2(29,61),Vector2(58,122)),Color("#38535a"))
+	draw_rect(Rect2(mp+Vector2(-29,26),Vector2(58,35)),Color("#35594c"))
+	draw_rect(Rect2(mp-Vector2(29,61),Vector2(58,122)),EDGE,false,1)
+	for i in range(2):
+		var y:float=float(game.delve.DOORS[i])*1.18
+		draw_line(mp+Vector2(-29,y),mp+Vector2(-6,y),EDGE,2)
+		draw_line(mp+Vector2(6,y),mp+Vector2(29,y),EDGE,2)
+		if game.delve.doors[i].visible: draw_line(mp+Vector2(-6,y),mp+Vector2(6,y),GOLD,3)
+	for e in game.enemies: draw_circle(vault_pt(e.n.position,mp),4 if e.profile.id=="vault" else 3,RED)
+	if game.delve.stage==1 and game.enemies.is_empty():
+		for i in range(2):
+			if not game.delve.lit[i]: diamond(vault_pt(game.delve.PYLONS[i],mp),5,CYAN)
+	if game.delve.stage==3:
+		center(vault_pt(game.delve.CHEST,mp)+Vector2(0,4),"?",14,GOLD)
+	diamond(vault_pt(game.delve.EXIT,mp),5,CYAN)
+	var pos:=vault_pt(game.hero.position,mp)
+	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
+	var side:=Vector2(-fw.y,fw.x)
+	draw_colored_polygon(PackedVector2Array([pos+fw*7,pos-fw*4+side*4,pos-fw*4-side*4]),Color.WHITE)
+	center(mp+Vector2(49,-39),"N",12,GOLD)
+	center(Vector2(mp.x,184),"Echo Vault",13,GOLD)
+	panel(q,.90)
+	txt(q.position+Vector2(12,20),game.delve.chamber().to_upper(),11,DIM)
+	txt(q.position+Vector2(12,42),game.delve.summary(),14,GOLD if game.delve.stage>=3 else P)
+	txt(q.position+Vector2(12,63),game.delve.distance(),13,CYAN)

@@ -26,3 +26,5 @@ Field navigation 0.9.2: original schematic local map, panel tabs, quest completi
 Wilderness Hunts 0.9.3: original notice-board mesh, hunt rings and map indicators; existing original regional enemy rigs reused. No new third-party assets.
 
 Class Mastery 0.9.4: original skill icons, armor fracture sparks, shield aura, frost shards, lightning links, venom motes, Nightfall ribbons, Judgment ray, Dawnfield ring/pillars and eight procedural poses. Reuses existing CC0 KayKit animation clips; no new third-party assets.
+
+Echo Vault 0.9.5: original procedural reservoir architecture, interlocking brass gates, relay pylons, cache, teal entrance seal, local dungeon map, and articulated Tidebound Custodian diving-bell construct authored for Radical Origins. Existing original regional enemy rigs and cast warning shader reused. No new third-party assets.

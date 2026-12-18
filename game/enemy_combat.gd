@@ -2,6 +2,9 @@ extends RefCounted
 ## Deterministic encounter profiles. No combat state is persisted in campaign saves.
 ## A cast captures its geometry once: its visual warning and hit test use the same data.
 const ATTACKS={
+	"vault_crush":{"name":"Custodian crush","shape":"circle","at_target":false,"range":3.5,"radius":4.2,"wind":1.35,"recover":1.70,"damage":1.35},
+	"vault_lance":{"name":"Tidal lance","shape":"lane","range":10.5,"length":12.4,"width":2.8,"wind":1.40,"recover":1.80,"damage":1.50},
+	"vault_pulse":{"name":"Echo pulse","shape":"circle","at_target":true,"range":10.0,"radius":3.0,"wind":1.55,"recover":1.90,"damage":1.35},
 	"swipe":{"name":"Tidal rake","shape":"circle","at_target":false,"range":2.45,"radius":2.95,"wind":.82,"recover":1.45,"damage":1.0},
 	"mire":{"name":"Drowned surge","shape":"circle","at_target":true,"range":8.0,"radius":2.15,"wind":1.30,"recover":1.85,"damage":1.05},
 	"root":{"name":"Root crush","shape":"circle","at_target":false,"range":2.7,"radius":3.2,"wind":1.04,"recover":1.55,"damage":1.25},
@@ -34,6 +37,10 @@ static func profile(region:int,slot:int)->Dictionary:
 	return {"id":data.id,"role":data.roles[role],"attack":data.patterns[role],"speed":data.speed,
 		"plate":data.plate,"ring":data.ring,"variant":role}
 static func attack_for(e:Dictionary,distance:float)->String:
+	if e.profile.id=="vault":
+		var vault_choices:Array=["vault_crush","vault_lance","vault_pulse"]
+		var vault_choice:String=vault_choices[posmod(int(e.sequence),3)]
+		return "vault_lance" if vault_choice=="vault_crush" and distance>3.5 else vault_choice
 	if e.profile.id!="warden": return e.profile.attack
 	var choices:Array=["warden_slam","warden_ray","warden_nova"]
 	var choice:String=choices[posmod(int(e.sequence),choices.size())]

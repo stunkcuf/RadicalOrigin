@@ -162,7 +162,7 @@ func cast(slot:int)->bool:
 
 func slow_factor(e:Dictionary)->float:
 	if float(e.get("chill",0.0))<=0: return 1.0
-	return .75 if e.profile.id=="warden" else .45
+	return .75 if e.profile.id in ["warden","vault"] else .45
 
 func amplify(e:Dictionary,damage:float)->float:
 	return damage*1.25 if float(e.get("sunder",0.0))>0 else damage
