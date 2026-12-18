@@ -9,7 +9,8 @@ import tempfile
 import time
 
 
-def exercise(pack, port):
+def exercise(pack, port, upgrade_from=None):
+    current_pack = upgrade_from or pack
     sample = f"127.0.0.1:{port}\n"
     script = Path(__file__).resolve().with_name("start_capture.gd")
     with tempfile.TemporaryDirectory() as tmp:
@@ -27,7 +28,7 @@ def exercise(pack, port):
             env = dict(os.environ, XDG_DATA_HOME=str(home), XDG_CACHE_HOME=str(home), XDG_CONFIG_HOME=str(home))
             log = root / f"{name}-{len(logs)}.log"
             with log.open("w") as file:
-                proc = subprocess.Popen([binary, "--headless", "--main-pack", pack, *args],
+                proc = subprocess.Popen([binary, "--headless", "--main-pack", current_pack, *args],
                                         stdout=file, stderr=subprocess.STDOUT, env=env)
             logs.append(log)
             children.append(proc)
@@ -69,6 +70,7 @@ def exercise(pack, port):
             assert len(profiles) == 2 and {p["name"] for p in profiles.values()} == {"Flint", "Aelia"}
             keys = read_keys()
             assert keys[0] != keys[1]
+            current_pack = pack
             endpoint.unlink()
             proc = server()
             assert endpoint.read_text() == sample
@@ -98,5 +100,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("pack", type=Path)
     parser.add_argument("--port", type=int, default=26242)
+    parser.add_argument("--upgrade-from", type=Path)
     options = parser.parse_args()
-    exercise(options.pack.resolve(strict=True), options.port)
+    exercise(options.pack.resolve(strict=True), options.port, options.upgrade_from)

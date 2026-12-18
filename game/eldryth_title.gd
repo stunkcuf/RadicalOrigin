@@ -145,3 +145,9 @@ static func show(g:Node):
 		b.flat=true
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size",17)
+	var version:=Label.new()
+	version.text="0.30.1"
+	version.add_theme_color_override("font_color",Color("#a3bbc7"))
+	version.add_theme_font_size_override("font_size",15)
+	version.position=Vector2(24,678)
+	g.overlay.add_child(version)
