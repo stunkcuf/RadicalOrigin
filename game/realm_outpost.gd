@@ -26,7 +26,43 @@ static func shelter(g:Node,p:Vector3,color:Color):
 	g.box(n,Vector3(0,3.66,0),Vector3(5.7,.25,3.8),STONE)
 	for x in [-2.1,0,2.1]: g.box(n,Vector3(x,3.1,1.9),Vector3(.8,.45,.13),LIGHT,true)
 
+static func skyline(g:Node):
+	# Exterior architecture is backdrop only, beyond the authoritative
+	# collision walls. Never add decorative obstacles in playable routes.
+	var distant:Node3D=g.node(g.world,Vector3.ZERO)
+	var dark:=Color("#465d68")
+	var roof:=Color("#385c68")
+	g.box(distant,Vector3(0,-1.22,0),Vector3(60,1.35,68),Color("#798c79"))
+	for side in [-1,1]:
+		for i in range(3):
+			var base:=Vector3(side*(22.0+float(i%2)*5.0),0,-15+float(i)*16)
+			var n:Node3D=g.node(distant,base)
+			var h:=6.2+i*.9
+			g.cylinder(n,Vector3(0,h*.5,0),2.1,2.65,h,dark)
+			g.cylinder(n,Vector3(0,h+.55,0),2.65,2.1,1.1,BRASS)
+			g.cylinder(n,Vector3(0,h+2.1,0),.35,2.8,2.2,roof)
+			g.RegionArt.gem(g,n,Vector3(0,h+3.6,0),.35,.9,LIGHT)
+			for z in [-1.5,1.5]:
+				g.box(n,Vector3(-side*1.9,h*.62,z),Vector3(.22,1.45,.50),LIGHT,true)
+		for i in range(4):
+			var q:=Vector3(side*(32+i*4),-.5,-26+float(i%2)*24)
+			g.cylinder(distant,q+Vector3(0,1.9,0),1.15,4.6,4.6,Color("#829485"))
+	# Far central observatory, a distinctive guild-free city silhouette.
+	var tower:Node3D=g.node(distant,Vector3(0,0,-31))
+	g.cylinder(tower,Vector3(0,2.0,0),5.5,7.2,4,STONE)
+	g.cylinder(tower,Vector3(0,6.7,0),2.8,3.6,5.7,dark)
+	g.ring(tower,Vector3(0,9.8,0),3.6,BRASS)
+	g.cylinder(tower,Vector3(0,10.7,0),1.3,3.5,1.8,roof)
+	g.RegionArt.gem(g,tower,Vector3(0,13,0),1.1,2.6,LIGHT)
+	for x in [-4.5,4.5]:
+		g.box(tower,Vector3(x,2,3.0),Vector3(.9,2.6,.3),LIGHT,true)
+	# Boundary parapets remain below camera sight lines.
+	for side in [-1,1]:
+		g.box(g.world,Vector3(side*16.5,1.56,0),Vector3(1.18,.22,40),BRASS)
+		g.box(g.world,Vector3(0,1.56,side*19.5),Vector3(34,.22,1.18),BRASS)
+
 static func create(g:Node)->Dictionary:
+	skyline(g)
 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
 	# Original central avenue and plaza with continuous open sight lines.
@@ -54,8 +90,8 @@ static func create(g:Node)->Dictionary:
 		g.ring(n,Vector3(0,2.5,0),.65,BRASS)
 		g.RegionArt.gem(g,n,Vector3(0,3.05,0),.30,.86,LIGHT)
 	# The named steward and actual workshop have matching server interact points.
-	shelter(g,Sim.STEWARD+Vector3(0,0,1.8),Color("#4e676a"))
-	shelter(g,Sim.WORKSHOP+Vector3(0,0,1.8),Color("#5a677f"))
+	shelter(g,Sim.STEWARD+Vector3(-1.6,0,1.0),Color("#4e676a"))
+	shelter(g,Sim.WORKSHOP+Vector3(1.8,0,1.0),Color("#5a677f"))
 	var steward:Node3D=g.FactionArt.create(g,Sim.STEWARD,3,"Cleric",0)
 	var steward_label:Label3D=g.floating(steward,Vector3(0,3.4,0),"Steward Ilyra",GOLD)
 	steward_label.pixel_size=.0052

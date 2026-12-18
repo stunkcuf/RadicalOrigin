@@ -4853,6 +4853,77 @@ func realm_capacity_qa():
 	world.close()
 	print("PASS: eight-player realm capacity (eight distinct arrival slots, ninth denied, paged hub frames, stale/malformed/missing page guards, atomic four-player gate admission, trial cohort cap, guaranteed return, reconnect slot reuse, compact eight-hero HUD); largest hub page ",largest," bytes")
 
+func realm_wayfinder_qa():
+	var W=TrialRuntime.World
+	var Guide=TrialRuntime.Wayfinder
+	var S=TrialSim
+	var world=W.new()
+	assert(world.add_player(2,"Wayfinder",3,1))
+	var me:Dictionary=world.players[2]
+	var snap:Dictionary=world.snapshot_for(2)
+	assert(Guide.resolve("auto",snap,me).p==S.STEWARD)
+	me.commission_active=true
+	assert(Guide.resolve("commission",snap,me).p in S.LUMEN_NODES)
+	var stone:Vector3=Guide.resolve("commission",snap,me).p
+	snap.node_cd[S.LUMEN_NODES.find(stone)]=4.0
+	assert(Guide.resolve("commission",snap,me).p!=stone)
+	snap.node_cd=[1.0,2.0,3.0,4.0]
+	assert(Guide.resolve("commission",snap,me).line.contains("reforming"))
+	me.ore=3
+	assert(Guide.resolve("auto",snap,me).p==S.WORKSHOP)
+	me.seal=1
+	assert(Guide.resolve("auto",snap,me).p==S.STEWARD)
+	assert(Guide.resolve("atlas",snap,me).p==S.Atlas.CARTOGRAPHER)
+	me.atlas=1
+	assert(Guide.resolve("atlas",snap,me).p==S.WILDS_GATE)
+	snap.world_counts[4]=4
+	assert(Guide.resolve("tideglass",snap,me).p==S.Reservoir.GATE and Guide.resolve("tideglass",snap,me).line.contains("unavailable"))
+	world.transfer(2,W.RESERVOIR)
+	snap=world.snapshot_for(2)
+	assert(Guide.resolve("auto",snap,me).p==S.Reservoir.ENGINEER)
+	assert(Guide.resolve("commission",snap,me).p==S.Reservoir.CAMP)
+	snap.reservoir_state=S.Reservoir.PUMPS
+	snap.guard_mask=3
+	snap.valve_mask=1
+	assert(Guide.resolve("tideglass",snap,me).p==S.Reservoir.VALVES[1])
+	snap.reservoir_state=S.Reservoir.VICTORY
+	assert(Guide.resolve("auto",snap,me).p==null and Guide.resolve("auto",snap,me).line.contains("return"))
+	snap.award_state=2
+	assert(Guide.resolve("auto",snap,me).p==null and Guide.resolve("auto",snap,me).line.contains("storage"))
+	world.transfer(2,W.FIELD)
+	me.atlas=2
+	snap=world.snapshot_for(2)
+	assert(Guide.resolve("atlas",snap,me).p in S.Atlas.POINTS)
+	snap.wild_defeated=2
+	assert(Guide.resolve("auto",snap,me).p==S.WILD_SITES[1])
+	snap.wild_attuned=2
+	assert(Guide.resolve("auto",snap,me).p!=S.WILD_SITES[1])
+	world.transfer(2,W.FRONTIER)
+	snap=world.snapshot_for(2)
+	assert(Guide.resolve("auto",snap,me).p==S.Frontier.WARDEN)
+	assert(Guide.resolve("ashglass",snap,me).p==S.Frontier.CAMP)
+	world.transfer(2,W.TRIAL)
+	snap=world.snapshot_for(2)
+	snap.phase="alignment"
+	snap.link_mask=1
+	snap.link_required=2
+	assert(Guide.resolve("auto",snap,me).p==S.RELAYS[1])
+	assert(Guide.resolve("return",snap,me).p==null)
+	me.hp=0
+	assert(Guide.resolve("auto",snap,me).line.contains("Downed"))
+	for view in [Vector2(1280,720),Vector2(1024,600),Vector2(800,480),Vector2(640,480)]:
+		var a:Dictionary=TrialRuntime.HUD.wayfinder_layout(view)
+		assert(Rect2(Vector2.ZERO,view).encloses(a.panel) and a.panel.encloses(a.map_area) and a.panel.encloses(a.close))
+		for i in range(a.rows.size()):
+			assert(a.panel.encloses(a.rows[i]) and not a.rows[i].intersects(a.map_area))
+			if i>0: assert(not a.rows[i].intersects(a.rows[i-1]))
+	for z in range(5):
+		var bounds:Vector2=Guide.extent(z)
+		var point:=TrialRuntime.camera_inside(Vector3(999,5,-999),bounds)
+		assert(is_equal_approx(point.x,bounds.x-.85) and is_equal_approx(point.z,-bounds.y+.85) and point.y==5)
+	world.close()
+	print("PASS: Wayfinder atlas (commission and Atlas paths, gate capacity, cross-zone return, dynamic reservoir valves, Ashglass signals, Heartwood and relays, downed guard, 8 clickable rows at four viewport sizes)")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
@@ -4866,6 +4937,7 @@ func self_test():
 	realm_reservoir_qa()
 	realm_social_qa()
 	realm_capacity_qa()
+	realm_wayfinder_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

@@ -61,6 +61,8 @@ def run(command, output, port):
                 check_log(log, ["complete paged eight-hero roster and eight 3D avatars",
                                 "eight realm members across three isolated zones",
                                 "complete eight-hero paged roster restored", "received all 24 authoritative realm messages"])
+                if i == 0:
+                    check_log(log, ["live Wayfinder map key, mouse route selection, marker position, Escape and no combat intent"])
                 blocked += "fifth entrant remained in Waystation" in log.read_text()
                 key_file = Path(env["XDG_DATA_HOME"]) / "godot/app_userdata/Radical Origins/radical_origin_realm_keys.json"
                 key = json.loads(key_file.read_text())["keys"][endpoint]

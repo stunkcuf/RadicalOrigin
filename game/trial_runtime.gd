@@ -9,6 +9,7 @@ const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
 const VERSION=14
+const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
 const SocialPanel=preload("res://realm_social_panel.gd")
@@ -119,6 +120,10 @@ var social_notice_until:=0
 var social_notice_sent:Dictionary={}
 var rally_markers:Dictionary={}
 var rally_art:Dictionary={}
+var map_open:=false
+var route_mode:="auto"
+var route_art:Node3D
+var route_target:=Vector3.INF
 var journal_open:=false
 var armory_open:=false
 var gear_notice:=""
@@ -428,6 +433,8 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir
 	# Actor transforms, roster and inventory continue to come from snapshots.
 	release_drag()
 	rally_art.clear()
+	route_art=null
+	route_target=Vector3.INF
 	player_art.clear()
 	foe_art.clear()
 	warnings.clear()
@@ -445,7 +452,7 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir
 	zone_frontier=to_frontier
 	zone_reservoir=to_reservoir
 	g.atmosphere(0 if zone_outpost or zone_reservoir else 3 if zone_wilds else 1 if zone_frontier else 2)
-	g.cam.position=Vector3(0,8,23)
+	g.cam.position=Vector3(0,8,18)
 	g.cam.look_at(Vector3(0,1,10))
 	if zone_outpost:
 		outpost_art=Outpost.create(g)
@@ -719,7 +726,7 @@ func refresh_chat():
 	chat_panel.update_panel(hud.size,chat_records,chat_open,frame.get("realm",false),chat_channel,not journal_open and not armory_open and joined and not departing,note)
 
 func open_chat():
-	if not joined or not is_instance_valid(chat_panel) or departing or journal_open or armory_open: return
+	if not joined or not is_instance_valid(chat_panel) or departing or journal_open or armory_open or map_open: return
 	chat_open=true
 	release_drag()
 	send_move(Vector2.ZERO)
@@ -820,7 +827,7 @@ func send_action(code:int):
 	else: action_intent.rpc_id(1,action_seq,code)
 
 func physical_move()->Vector2:
-	if journal_open or armory_open or chat_open: return Vector2.ZERO
+	if journal_open or armory_open or chat_open or map_open: return Vector2.ZERO
 	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	direction=direction.normalized().rotated(Vector3.UP,yaw)
 	return Vector2(direction.x,direction.z)
@@ -897,6 +904,7 @@ func can_use_armory()->bool:
 	return not me.is_empty() and frame.get("realm",false) and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and me.travel_lock<=.05 and me.hp>0 and me.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH
 
 func open_armory():
+	map_open=false
 	armory_open=true
 	journal_open=false
 	release_drag()
@@ -923,16 +931,27 @@ func input_event(event:InputEvent):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if joined and frame.get("realm",false):
+			if event.physical_keycode==KEY_M:
+				map_open=not map_open
+				journal_open=false
+				armory_open=false
+				release_drag()
+				if map_open: send_move(Vector2.ZERO)
+				return
 			if event.physical_keycode in [KEY_I,KEY_B]:
 				if armory_open: armory_open=false
 				else: open_armory()
 				return
 			if event.physical_keycode==KEY_J:
 				journal_open=not journal_open
+				map_open=false
 				armory_open=false
 				release_drag()
 				if journal_open: send_move(Vector2.ZERO)
 				return
+		if map_open:
+			if event.physical_keycode==KEY_ESCAPE: map_open=false
+			return
 		if armory_open:
 			match event.physical_keycode:
 				KEY_ESCAPE: armory_open=false
@@ -949,6 +968,13 @@ func input_event(event:InputEvent):
 			if not (me.commission_active and me.ore==3 and me.seal==0):
 				open_armory()
 				return
+	if map_open:
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+			var picked:int=hud.wayfinder_hit(event.position)
+			if picked>=0:
+				if picked==Wayfinder.KEYS.size(): map_open=false
+				else: route_mode=Wayfinder.KEYS[picked];map_open=false
+		return
 	if armory_open:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
 			var item:int=hud.armory_hit(event.position)
@@ -1228,14 +1254,52 @@ func render(dt:float):
 			g.EnemyArt.animate(n,g.clock,"move" if moving else "idle")
 	if player_art.has(local_id()):
 		var local:Node3D=player_art[local_id()]
-		var target:Vector3=local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw)
-		target.x=clampf(target.x,-32 if zone_frontier else -19,32 if zone_frontier else 19)
-		target.z=clampf(target.z,-36 if zone_frontier else -28 if zone_reservoir else -22,36 if zone_frontier else 28 if zone_reservoir else 22)
-		g.cam.position=g.cam.position.lerp(target,minf(1,dt*9))
+		var bounds:=Wayfinder.extent(Wayfinder.zone(frame.phase))
+		var target:=camera_inside(local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw),bounds)
+		var arm:=Vector2(target.x-local.position.x,target.z-local.position.z).length()
+		if arm<distance:
+			target.y=local.position.y+maxf(3.0,pitch*arm/distance)
+		# The camera cannot drift through perimeter walls on arrival or orbit.
+		# Shortening the camera arm near the boundary prevents wall occlusion.
+		g.cam.position=camera_inside(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
 		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
+	update_wayfinder()
 	update_rallies()
 	refresh_chat()
 	if is_instance_valid(hud): hud.queue_redraw()
+
+static func camera_inside(target:Vector3,bounds:Vector2)->Vector3:
+	target.x=clampf(target.x,-bounds.x+.85,bounds.x-.85)
+	target.z=clampf(target.z,-bounds.y+.85,bounds.y-.85)
+	return target
+
+func route()->Dictionary:
+	if frame.is_empty(): return {}
+	return Wayfinder.resolve(route_mode,frame,frame.get("players",{}).get(local_id(),{}))
+
+func update_wayfinder():
+	var guidance:=route()
+	var target:Variant=guidance.get("p")
+	# Foes move; guide to the current objective in the HUD but avoid creating
+	# a misleading gold goal ring under hostile units or a live relay.
+	var dynamic_target:bool=frame.get("foes",{}).values().any(func(e):return e.p==target)
+	if not target is Vector3 or dynamic_target or not is_instance_valid(g.world):
+		if is_instance_valid(route_art): route_art.hide()
+		return
+	if not is_instance_valid(route_art):
+		route_art=g.node(g.world,Vector3.ZERO)
+		g.ring(route_art,Vector3(0,.19,0),.95,Color("#f3d58c"))
+		g.ring(route_art,Vector3(0,.21,0),1.15,Color("#e0b45d"))
+		var diamond:Node3D=g.RegionArt.gem(g,route_art,Vector3(0,3.9,0),.24,.65,Color("#ffe2a1"))
+		diamond.name="GuideDiamond"
+		route_target=Vector3.INF
+	if route_target!=target:
+		route_target=target
+		route_art.position=target
+	route_art.show()
+	var gem:Node3D=route_art.get_node("GuideDiamond")
+	gem.position.y=3.9+sin(g.clock*2.3)*.20
+	gem.rotation.y=g.clock*.8
 
 func pose_name(p:Dictionary)->String:
 	match int(p.action):
@@ -1298,6 +1362,10 @@ func leave(reason:=""):
 	atlas_notice_age=0
 	journal_open=false
 	armory_open=false
+	map_open=false
+	route_mode="auto"
+	route_art=null
+	route_target=Vector3.INF
 	gear_notice=""
 	gear_notice_age=0.0
 	aether_seen=-1
@@ -1936,6 +2004,28 @@ func capacity_client_qa(phase_now:String,me:Dictionary):
 	var expected:=Sim.REALM_CAPACITY
 	if test_capacity_stage==0:
 		if frame.world_counts!=[8,0,0,0,0] or hub_pages.completed<=0 or player_art.size()!=expected: return
+		if test_capacity_index==0:
+			var before_action:=action_seq
+			social_key(KEY_M)
+			if not map_open or physical_move()!=Vector2.ZERO or journal_open or armory_open:
+				test_fail("Wayfinder failed to open or focus");return
+			social_key(KEY_1)
+			var click:=InputEventMouseButton.new()
+			click.button_index=MOUSE_BUTTON_LEFT
+			click.position=HUD.wayfinder_layout(hud.size).rows[6].get_center()
+			click.pressed=true
+			input_event(click)
+			if map_open or route_mode!="tideglass" or route().p!=Reservoir.GATE or action_seq!=before_action:
+				test_fail("Map click changed combat or failed to track Tideglass");return
+			update_wayfinder()
+			if not is_instance_valid(route_art) or route_art.position!=Reservoir.GATE:
+				test_fail("Waypoint marker failed to follow selected activity");return
+			social_key(KEY_M)
+			social_key(KEY_ESCAPE)
+			if map_open or departing:
+				test_fail("Map Escape incorrectly departed");return
+			route_mode="auto"
+			print("PASS: live Wayfinder map key, mouse route selection, marker position, Escape and no combat intent")
 		send_chat(Social.REALM,"Gather "+str(test_capacity_index))
 		test_capacity_stage=1
 		print("PASS: complete paged eight-hero roster and eight 3D avatars")

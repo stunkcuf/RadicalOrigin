@@ -54,3 +54,5 @@ Tideglass Reservoir 0.16.0: original procedural tidal waterworks, brass gate and
 Realm Signals 0.17.0: original procedural rally beacon rings, light column, crystal, label and radar marker; original chat layout using Godot built-in UI controls and existing font. No new third-party asset imports.
 
 Waystation Assembly 0.18.0: original illuminated paving and eight arrival inlays, updated gate signs and roster layout authored for Radical Origins. No new third-party assets.
+
+Wayfinder Atlas 0.19.0: original procedural exterior Waystation observatory, spire towers, windows and trim; gold waypoint diamond, ground rings and schematic map UI authored for Radical Origins. No new third-party assets.

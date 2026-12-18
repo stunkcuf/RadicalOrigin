@@ -1,5 +1,6 @@
 extends Control
 const Sim=preload("res://trial_sim.gd")
+const Wayfinder=preload("res://realm_wayfinder.gd")
 const Social=preload("res://realm_social.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
@@ -308,7 +309,10 @@ func _draw():
 	var ready_phase:bool=phase in ["lobby","victory","defeat","outpost"]
 	var roster:Dictionary=s.get("players",{})
 	var realm:bool=s.get("realm",false)
-	var quest:bool=realm and roster.has(who) and (hub or (wild and roster[who].atlas>0))
+	if realm and trial.map_open and roster.has(who):
+		wayfinder(s,roster[who])
+		return
+	var quest:bool=realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest)
 	panel(areas.objective)
 	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
@@ -321,9 +325,14 @@ func _draw():
 	if hub and roster.has(who):
 		var p:Dictionary=roster[who]
 		subtitle="Speak to Steward Ilyra" if not p.commission_active and p.commissions==0 else "Commission, trial or Ashglass" if not p.commission_active else "Deliver seal to Steward Ilyra" if p.seal==1 else "Forge seal at Artificer Renn" if p.ore==3 else "Gather Lumenstone • %d / 3"%p.ore
+		if trial.route_mode in ["auto","commission"]:
+			center(Vector2(size.x*.5,83),"Ward +%d HP  •  Pathfinder +%d%% damage"%[trial.Sim.ward_bonus(p.commissions),trial.Sim.sigil_bonus(p.expeditions)],13,DIM)
+			bar(Rect2(size.x*.5-166,92,332,10),3 if p.seal else p.ore,3,GOLD)
+		else:
+			var guide:Dictionary=trial.route()
+			subtitle=guide.get("line","Choose an activity in M")
+			center(Vector2(size.x*.5,83),"Follow the gold waypoint • M to change route",13,DIM)
 		if s.hub_fault: subtitle="Progression paused • contact operator"
-		center(Vector2(size.x*.5,83),"Ward +%d HP  •  Pathfinder +%d%% damage"%[trial.Sim.ward_bonus(p.commissions),trial.Sim.sigil_bonus(p.expeditions)],13,DIM)
-		bar(Rect2(size.x*.5-166,92,332,10),3 if p.seal else p.ore,3,GOLD)
 	if wild:
 		var restored:=0
 		for i in range(3):
@@ -429,7 +438,7 @@ func _draw():
 	panel(link)
 	text(link.position+Vector2(12,20),"REALM %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
 	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
-	text(link.position+Vector2(12,58),"I Satchel  •  J Journal" if realm else "Esc  Leave session",13,DIM)
+	text(link.position+Vector2(12,58),"M Map  •  I Satchel  •  J" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
 		text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
 		text(link.position+Vector2(12,95),"Hub %d • W %d • G %d • H %d • D %d"%s.world_counts,11,DIM)
@@ -440,6 +449,13 @@ func _draw():
 		elif frontier: frontier_radar(s,who,areas.radar)
 		elif reservoir: reservoir_radar(s,who,areas.radar)
 		else: relay_radar(s,who,areas.radar)
+	if realm and areas.radar_visible and roster.has(who):
+		var guide:Dictionary=trial.route()
+		if guide.get("p") is Vector3:
+			var rr:Rect2=areas.radar
+			var mm:=Rect2(rr.position+Vector2(12,32),rr.size-Vector2(24,44)) if reservoir else Rect2(rr.position+Vector2(37,29),Vector2(130,122))
+			var wp:=reservoir_at(mm,guide.p) if reservoir else frontier_at(mm,guide.p) if frontier else radar_at(mm,guide.p)
+			draw_arc(wp,11,0,TAU,24,GOLD,1.8,true)
 	if realm and trial.gear_notice_age>0 and size.x>=970 and not trial.armory_open and not trial.journal_open:
 		var toast:=Rect2(size.x*.5-175,areas.objective.end.y+6,350,30)
 		panel(toast)
@@ -461,10 +477,15 @@ func _draw():
 				if entry.id==who: continue
 				if closest.is_empty() or me.p.distance_to(entry.p)<me.p.distance_to(closest.p): closest=entry
 			if not closest.is_empty(): prompt="%s rally • %s %dm"%[closest.name,Atlas.arrow(me.p,closest.p,trial.yaw),roundi(me.p.distance_to(closest.p))]
+		if prompt.is_empty() and realm:
+			var guide:Dictionary=trial.route()
+			if guide.get("p") is Vector3:
+				prompt="%s %dm • %s"%[Atlas.arrow(me.p,guide.p,trial.yaw),roundi(me.p.distance_to(guide.p)),guide.line]
+			elif not guide.is_empty(): prompt=guide.line
 		if not prompt.is_empty():
 			panel(areas.prompt)
-			center(Vector2(size.x*.5,size.y-104),prompt,14,GOLD)
-		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB orbit  •  E interact  •  I satchel  •  J journal  •  Enter chat  •  P rally" if hub else "WASD move  •  RMB orbit  •  1/2 attack  •  3 heal  •  Shift dodge  •  Enter chat  •  P rally",13,DIM)
+			center(Vector2(size.x*.5,size.y-104),prompt,12 if font.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>400 else 14,GOLD)
+		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB orbit  •  E interact  •  M map  •  I satchel  •  J journal  •  Enter chat  •  P rally" if hub else "WASD move  •  RMB orbit  •  1/2 attack  •  3 heal  •  Shift dodge  •  M map  •  Enter chat  •  P rally" if realm else "WASD move  •  RMB orbit  •  1/2 attack  •  3 heal  •  Shift dodge  •  Enter chat  •  P rally",13,DIM)
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera):
 		if trial.journal_open and roster.has(who): journal(roster[who])
@@ -481,3 +502,89 @@ func _draw():
 	if trial.journal_open and roster.has(who): journal(roster[who])
 	elif trial.armory_open and roster.has(who): armory(roster[who])
 func COLOR_SAFE()->Color: return Color("#a5ebad")
+
+static func wayfinder_layout(view:Vector2)->Dictionary:
+	var w:=minf(1020,view.x-24)
+	var h:=minf(650,view.y-24)
+	var panel_rect:=Rect2((view-Vector2(w,h))*.5,Vector2(w,h))
+	var left_w:=clampf(w*.33,196,310)
+	var row_h:=(h-96)/Wayfinder.KEYS.size()
+	var rows:Array[Rect2]=[]
+	for i in range(Wayfinder.KEYS.size()):
+		rows.append(Rect2(panel_rect.position+Vector2(14,72+i*row_h),Vector2(left_w-18,row_h-4)))
+	var map_area:=Rect2(panel_rect.position+Vector2(left_w+16,85),Vector2(w-left_w-34,h-162))
+	var close:=Rect2(panel_rect.end-Vector2(86,h-14),Vector2(70,35))
+	return {"panel":panel_rect,"rows":rows,"map_area":map_area,"close":close}
+
+func wayfinder_hit(at:Vector2)->int:
+	var a:=wayfinder_layout(size)
+	for i in range(a.rows.size()):
+		if a.rows[i].has_point(at): return i
+	return Wayfinder.KEYS.size() if a.close.has_point(at) else -1
+
+func waypoint_at(map:Rect2,ext:Vector2,p:Vector3)->Vector2:
+	return map.position+Vector2((p.x+ext.x)/(2*ext.x)*map.size.x,(p.z+ext.y)/(2*ext.y)*map.size.y)
+
+func wayfinder(s:Dictionary,me:Dictionary):
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.66))
+	var a:=wayfinder_layout(size)
+	var r:Rect2=a.panel
+	panel(r)
+	text(r.position+Vector2(16,32),"Wayfinder atlas",24,GOLD)
+	text(r.position+Vector2(16,53),"Select an activity to track • travel at the gates",14,DIM)
+	draw_rect(a.close,Color("#314655"))
+	center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
+	var mode:String=trial.route_mode
+	var compact:=r.size.y<530
+	for i in range(Wayfinder.KEYS.size()):
+		var row:Rect2=a.rows[i]
+		var selected:bool=Wayfinder.KEYS[i]==mode
+		draw_rect(row,Color("#344a55") if selected else Color("#1d303e"))
+		draw_rect(Rect2(row.position,Vector2(3,row.size.y)),Wayfinder.COLORS[i])
+		if selected: draw_rect(row,GOLD,false,1.2)
+		text(row.position+Vector2(10,15 if compact else 21),Wayfinder.NAMES[i],13 if compact else 16,Wayfinder.COLORS[i])
+		text(row.position+Vector2(10,29 if compact else 41),Wayfinder.row_info(Wayfinder.KEYS[i],s,me),11 if compact else 13,DIM)
+	var z:=Wayfinder.zone(s.phase)
+	var ext:=Wayfinder.extent(z)
+	var m:Rect2=a.map_area
+	var aspect:=ext.x/ext.y
+	var map_size:=Vector2(minf(m.size.x-8,m.size.y*aspect),0)
+	map_size.y=map_size.x/aspect
+	var map:=Rect2(m.get_center()-map_size*.5,map_size)
+	var anchor:=Vector2(m.get_center().x,r.position.y+73)
+	center(anchor,Wayfinder.title(z).to_upper(),16,CYAN)
+	draw_rect(map,Color("#263c43"))
+	draw_rect(map.grow(3),Color("#5f8590"),false,1)
+	for i in range(1,6):
+		var offset:=float(i)/6
+		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
+		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
+	if z==0:
+		var plaza:=waypoint_at(map,ext,Vector3(0,0,0))
+		draw_line(Vector2(plaza.x,map.position.y),Vector2(plaza.x,map.end.y),Color("#779087"),6,true)
+		var south:=waypoint_at(map,ext,Vector3(0,0,11))
+		draw_line(Vector2(map.position.x,south.y),Vector2(map.end.x,south.y),Color("#779087"),6,true)
+	elif z in [3,4]:
+		var safe:=waypoint_at(map,ext,Vector3(0,0,Frontier.SAFE_Z if z==3 else Reservoir.SAFE_Z)).y
+		draw_rect(Rect2(map.position.x,safe,map.size.x,map.end.y-safe),Color("#476b55"))
+	for entry in Wayfinder.features(z):
+		var pos:=waypoint_at(map,ext,entry[0])
+		var clr:Color=[GOLD,CYAN,Color("#baa5f4"),Color("#86cbc4")][entry[2]]
+		draw_circle(pos,4 if entry[2]==3 else 6,clr)
+		if not str(entry[1]).is_empty():
+			var width:=font.get_string_size(entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
+			var label_x:=clampf(pos.x-width*.5,map.position.x+2,map.end.x-width-2)
+			text(Vector2(label_x,pos.y-9),entry[1],11,Color.WHITE)
+	for e in s.foes.values(): draw_circle(waypoint_at(map,ext,e.p),4,RED)
+	for id in s.players:
+		var pos:=waypoint_at(map,ext,s.players[id].p)
+		draw_circle(pos,5 if id==me.id else 4,Color.WHITE if id==me.id else COLOR_SAFE())
+	var route:Dictionary=trial.route()
+	if route.get("p") is Vector3:
+		var target:=waypoint_at(map,ext,route.p)
+		draw_arc(target,11,0,TAU,24,GOLD,2.0,true)
+		draw_circle(target,2.5,GOLD)
+	var legend_y:=m.end.y+17
+	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
+	center(Vector2(m.get_center().x,legend_y+22),route.get("line","Choose an activity"),13,GOLD)
+	center(Vector2(m.get_center().x,legend_y+42),"M / Esc close  •  World remains active",11,DIM)

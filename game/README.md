@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.18.0)
+# Radical Origins — Eldryth campaign (0.19.0)
 This playable 3D campaign implements the recovered original Radical Origins concept. The seven-region offline campaign is complemented by a separate experimental private LAN co-op trial. This is not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Waystation Assembly update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Wayfinder Atlas update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,13 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Wayfinder Atlas (0.19.0) — find your next adventure
+- Press **M** in a dedicated realm to open a local schematic map and select an activity: automatic local objective, Lumen Commission, Echo Atlas, Ashglass, Convergence, Heartwood, Tideglass or return to the Waystation. The map shows real local heroes, foes, interactable sites, portals and destination occupancy. Clicking a card closes the atlas and selects the tracked route; Esc closes without leaving. Combat and movement input are suspended while reading, but the shared world continues.
+- The gold ground ring and hovering diamond, minimap ring, distance/heading and contextual E prompt guide players through real objectives. Gathering targets skip depleted nodes, forging and deliveries follow inventory, Echo Atlas follows stages, event markers respond to cleared guardians, relays, and valves, and other-zone routes point back to the camp before the destination gate. The guide is advisory: no teleport, automatic fight, reward or pathfinding is granted, and server rules still decide travel and interactions. Your chosen route is session-local.
+- Original exterior Waystation observatory, towers, windows and parapet make the settlement more recognizable. A realm camera clamp keeps the orbit camera within zone walls, including the Tideglass arrival camp.
+- Protocol **v14** and ledger **v7** unchanged. No new third-party assets or save migration. The trusted private LAN remains capped at eight simultaneous heroes and four in each combat zone; public MMO infrastructure is not implemented.
+- Visual QA script `tests/wayfinder_capture.gd` opens the actual main scene, joins a local dedicated realm, captures the 3D hub and M atlas, selects Tideglass, walks to its gate and enters. Use isolated XDG data directories and a graphical Godot environment; provide the server port, absolute capture output directory as arguments (peer mode: port, idle, name, people, class). The eight-client regression also checks M, map click selection, marker position, Escape, and no unintended combat input.
 
 ## Waystation Assembly (0.18.0) — eight heroes, one realm
 - The dedicated realm now accepts **eight simultaneous heroes** sharing one Waystation and one persistent realm ledger. The private listen-host Convergence Trial still supports four, and each combat destination remains capped at four residents to preserve encounter balance. Travel is independent; the realm population display and gate signs show occupancy, and a full gate explains why a hero must wait. An oversized Convergence ring must split into groups of four or fewer. Every admitted hero can return to the Waystation.
