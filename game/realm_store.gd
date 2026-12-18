@@ -3,12 +3,15 @@ extends RefCounted
 ## offline saves; only a random bearer key is sent to its owning client.
 ## ENet is NOT encrypted/authenticated transport. Do not expose this to internet.
 const Sim=preload("res://trial_sim.gd")
-const VERSION=1
+const KEY_VERSION=1
+const LEDGER_VERSION=2
 const MAX_PROFILES=256
 const MAX_CLEARS=999999
 const CLIENT_KEYS="user://radical_origin_realm_keys.json"
 var path:=""
 var profiles:Dictionary={}
+var legacy_bytes:PackedByteArray=[]
+var last_write_failed:=false
 
 static func is_key(value:Variant)->bool:
 	if not value is String or value.length()!=64: return false
@@ -19,8 +22,11 @@ static func is_key(value:Variant)->bool:
 static func integer(value:Variant,small:int,big:int)->bool:
 	return (value is int or value is float) and is_finite(float(value)) and value>=small and value<=big and int(value)==value
 
-static func valid_profile(p:Variant)->bool:
-	return p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)
+static func valid_profile(p:Variant,legacy:=false)->bool:
+	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
+	if legacy: return true
+	if not integer(p.get("ore"),0,3) or not integer(p.get("seal"),0,1) or not p.get("commission_active") is bool or not integer(p.get("commissions"),0,Sim.MAX_COMMISSIONS): return false
+	return (p.commission_active or (p.ore==0 and p.seal==0)) and (p.seal==0 or p.ore==0)
 
 static func rank(clears:int)->String:
 	if clears>=5: return "Sentinel Paragon"
@@ -36,6 +42,9 @@ static func read_json(file:String)->Variant:
 	return parser.data
 
 static func atomic_json(file:String,data:Dictionary)->bool:
+	return atomic_bytes(file,JSON.stringify(data).to_utf8_buffer())
+
+static func atomic_bytes(file:String,bytes:PackedByteArray)->bool:
 	# Same-directory atomic replace, as used by the campaign save. Persist
 	# complete snapshots only; failed writes never update the live ledger.
 	var temporary:=file+".tmp"
@@ -46,7 +55,7 @@ static func atomic_json(file:String,data:Dictionary)->bool:
 			f.close()
 			DirAccess.remove_absolute(temporary)
 			return false
-	f.store_string(JSON.stringify(data))
+	f.store_buffer(bytes)
 	f.flush()
 	var success:=f.get_error()==OK
 	f.close()
@@ -61,18 +70,39 @@ static func atomic_json(file:String,data:Dictionary)->bool:
 func open(file:String)->bool:
 	path=file
 	profiles={}
+	legacy_bytes=[]
+	last_write_failed=false
 	if not FileAccess.file_exists(path):
 		return persist({})
 	var data:Variant=read_json(path)
-	if not data is Dictionary or data.get("version")!=VERSION or not data.get("profiles") is Dictionary or data.profiles.size()>MAX_PROFILES: return false
+	if not data is Dictionary or (data.get("version")!=1 and data.get("version")!=LEDGER_VERSION) or not data.get("profiles") is Dictionary or data.profiles.size()>MAX_PROFILES: return false
+	var legacy:bool=int(data.version)==1
 	for hash_ in data.profiles:
-		if not is_key(hash_) or not valid_profile(data.profiles[hash_]): return false
+		if not is_key(hash_) or not valid_profile(data.profiles[hash_],legacy): return false
 		var p:Dictionary=data.profiles[hash_]
-		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears)}
+		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears),
+			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions)}
+	# Preserve the exact v1 file on first successful mutation, including
+	# existing clear counts and hashed identities. A v1 executable cannot
+	# silently erase newly introduced progression by opening a v2 ledger.
+	if legacy: legacy_bytes=FileAccess.get_file_as_bytes(path)
 	return true
 
 func persist(next:Dictionary)->bool:
-	if not atomic_json(path,{"version":VERSION,"profiles":next}): return false
+	last_write_failed=false
+	if not legacy_bytes.is_empty():
+		var backup:=path+".v1-"+legacy_bytes.get_string_from_utf8().sha256_text().left(12)+".bak"
+		if FileAccess.file_exists(backup):
+			if FileAccess.get_file_as_bytes(backup)!=legacy_bytes:
+				last_write_failed=true
+				return false
+		elif not atomic_bytes(backup,legacy_bytes):
+			last_write_failed=true
+			return false
+	if not atomic_json(path,{"version":LEDGER_VERSION,"profiles":next}):
+		last_write_failed=true
+		return false
+	legacy_bytes=[]
 	profiles=next
 	return true
 
@@ -82,7 +112,7 @@ func create(name_:String,people:int,style:int)->Dictionary:
 	if not is_key(key): return {}
 	var hash_:=key.sha256_text()
 	if profiles.has(hash_): return {}
-	var profile:Dictionary={"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0}
+	var profile:Dictionary={"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0}
 	var next:=profiles.duplicate(true)
 	next[hash_]=profile
 	if not persist(next): return {}
@@ -104,10 +134,35 @@ func record_clear(members:Array)->bool:
 		next[hash_].clears=mini(MAX_CLEARS,int(next[hash_].clears)+1)
 	return persist(next)
 
+func transact(hash_:String,operation:String)->Dictionary:
+	last_write_failed=false
+	if not profiles.has(hash_): return {}
+	var next:=profiles.duplicate(true)
+	var p:Dictionary=next[hash_]
+	match operation:
+		"accept":
+			if p.commission_active: return {}
+			p.commission_active=true
+		"harvest":
+			if not p.commission_active or p.ore>=3 or p.seal!=0: return {}
+			p.ore+=1
+		"craft":
+			if not p.commission_active or p.ore!=3 or p.seal!=0: return {}
+			p.ore=0
+			p.seal=1
+		"deliver":
+			if not p.commission_active or p.seal!=1: return {}
+			p.seal=0
+			p.commission_active=false
+			p.commissions=mini(Sim.MAX_COMMISSIONS,int(p.commissions)+1)
+		_: return {}
+	if not valid_profile(p) or not persist(next): return {}
+	return profiles[hash_].duplicate(true)
+
 static func read_keys(file:=CLIENT_KEYS)->Dictionary:
 	if not FileAccess.file_exists(file): return {"ok":true,"keys":{}}
 	var raw:Variant=read_json(file)
-	if not raw is Dictionary or raw.get("version")!=VERSION or not raw.get("keys") is Dictionary or raw["keys"].size()>MAX_PROFILES: return {"ok":false,"keys":{}}
+	if not raw is Dictionary or raw.get("version")!=KEY_VERSION or not raw.get("keys") is Dictionary or raw["keys"].size()>MAX_PROFILES: return {"ok":false,"keys":{}}
 	for endpoint in raw["keys"]:
 		if not endpoint is String or endpoint.length()>64 or not is_key(raw["keys"][endpoint]): return {"ok":false,"keys":{}}
 	return {"ok":true,"keys":raw["keys"]}
@@ -120,4 +175,4 @@ static func save_key(endpoint:String,key:String,file:=CLIENT_KEYS)->bool:
 	if data["keys"].has(endpoint) and data["keys"][endpoint]!=key: return false
 	if not data["keys"].has(endpoint) and data["keys"].size()>=MAX_PROFILES: return false
 	data["keys"][endpoint]=key
-	return atomic_json(file,{"version":VERSION,"keys":data["keys"]})
+	return atomic_json(file,{"version":KEY_VERSION,"keys":data["keys"]})

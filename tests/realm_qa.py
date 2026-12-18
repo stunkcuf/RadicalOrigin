@@ -72,7 +72,7 @@ def run(command, output, players, port):
                             if probe.wait(timeout=18) != 0:
                                 raise RuntimeError(f"{probe_log}: auth probe failed")
                             check_log(probe_log, [f"PASS: realm rejected {kind} key"])
-                deadline = time.monotonic() + 200
+                deadline = time.monotonic() + 250
                 for proc in processes:
                     if proc.wait(timeout=max(1, deadline-time.monotonic())) != 0:
                         raise RuntimeError(f"Realm process {proc.pid} failed; see {logs}")
@@ -83,10 +83,10 @@ def run(command, output, players, port):
                               [f"PASS: realm profile loaded with {previous} prior clears",
                                f"PASS: realm profile advanced to {previous+1} clears with visible rank crest",
                                f"observed {players} real ENet peers", "both relay alignments and visual states",
-                               "all three waves and shared victory"])
+                               "all three waves and shared victory", "gathered shared Lumenstone", "returned to the shared waystation after victory"])
                 data = json.loads(ledger.read_text())
                 profiles = data["profiles"]
-                if len(profiles) != players:
+                if data["version"] != 2 or len(profiles) != players:
                     raise RuntimeError("Unauthorized or orphan profile appeared")
                 new_hashes = []
                 for i, (env, save, original) in enumerate(clients):
@@ -96,7 +96,7 @@ def run(command, output, players, port):
                     hashed = hashlib.sha256(key.encode()).hexdigest()
                     profile = profiles[hashed]
                     expected = dict(name=f"Realm {NAMES[STYLES[i]]}", people=STYLES[i],
-                                    style=STYLES[i], clears=previous+1)
+                                    style=STYLES[i], clears=previous+1, ore=0, seal=0, commission_active=False, commissions=previous+1)
                     if profile != expected or key in ledger.read_text() or digest(save) != original:
                         raise RuntimeError("Realm identity, clear ledger or offline save mismatch")
                     new_hashes.append(digest(keyfile))
@@ -106,7 +106,7 @@ def run(command, output, players, port):
                 if digest(server_save) != server_hash or digest(unknown[1]) != unknown[2]:
                     raise RuntimeError("A dedicated server/probe changed the offline campaign save")
                 print(f"PASS: dedicated round {previous+1}, {players} remote clients; "
-                      f"every profile has {previous+1} clears; hashed keys, campaign fixtures intact", flush=True)
+                      f"every profile has {previous+1} clears and commissions; hashed keys, campaign fixtures intact", flush=True)
             finally:
                 for proc in processes:
                     if proc.poll() is None:

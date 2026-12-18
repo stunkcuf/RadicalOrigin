@@ -3852,13 +3852,119 @@ func realm_store_qa():
 	packet[0][8]=77
 	assert(TrialRuntime.Protocol.decode(packet).is_empty())
 	sim.remove_player(99)
-	assert(sim.leader_id==0 and sim.phase=="lobby")
+	assert(sim.leader_id==0 and sim.phase=="outpost")
 	print("PASS: dedicated realm profile ledger, hashed random keys, exact clear transaction, write-failure rollback, corrupt-data preservation, restart identity, no key overwrite, peer leadership transfer and failed-award restart guard")
+
+func realm_outpost_qa():
+	var Store=TrialRuntime.Store
+	var path:="user://realm_outpost_qa_"+Crypto.new().generate_random_bytes(8).hex_encode()+".json"
+	var key:="a".repeat(64)
+	var hash_:String=key.sha256_text()
+	var old:=" { \"version\": 1, \"profiles\": { \""+hash_+"\": {\"name\":\"Legacy\",\"people\":0,\"style\":0,\"clears\":2} } } "
+	var f:=FileAccess.open(path,FileAccess.WRITE)
+	f.store_string(old)
+	f.close()
+	var store=Store.new()
+	assert(store.open(path) and store.resume(key).profile.clears==2 and FileAccess.get_file_as_string(path)==old)
+	var ally:Dictionary=store.create("Ally",1,1)
+	var backup:=path+".v1-"+old.sha256_text().left(12)+".bak"
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==2)
+	var sim:=TrialSim.new()
+	sim.realm=true
+	sim.phase="outpost"
+	assert(sim.add_player(2,"Legacy",0,0) and sim.add_player(3,"Ally",1,1))
+	var a:Dictionary=sim.players[2]
+	var b:Dictionary=sim.players[3]
+	sim.apply_profile(a,store.resume(key).profile)
+	sim.apply_profile(b,ally.profile)
+	sim.realm_transact=func(id:int,op:String):return store.transact(hash_ if id==2 else ally.hash,op)
+	a.p=Vector3.ZERO
+	sim.hub_use(a)
+	assert(not a.commission_active)
+	a.p=TrialSim.STEWARD
+	b.p=TrialSim.STEWARD
+	sim.hub_use(a)
+	sim.hub_use(b)
+	assert(a.commission_active and b.commission_active)
+	a.hub_cd=0.0
+	a.p=TrialSim.WORKSHOP
+	sim.hub_use(a)
+	assert(a.seal==0)
+	a.hub_cd=0.0
+	b.hub_cd=0.0
+	a.p=TrialSim.LUMEN_NODES[0]
+	b.p=a.p
+	sim.hub_use(a)
+	sim.hub_use(b)
+	assert(a.ore==1 and b.ore==0 and sim.node_cd[0]>0)
+	var reloaded=Store.new()
+	assert(reloaded.open(path) and reloaded.resume(key).profile.ore==1 and reloaded.resume(key).profile.commission_active)
+	for i in range(101): sim.step()
+	assert(sim.node_cd[0]<=.01)
+	sim.hub_use(b)
+	assert(b.ore==1)
+	var previous:=FileAccess.get_file_as_string(path)
+	store.path=path+"/absent"
+	a.hub_cd=0.0
+	a.p=TrialSim.LUMEN_NODES[1]
+	sim.hub_use(a)
+	assert(a.ore==1 and sim.node_cd[1]==0 and store.last_write_failed and FileAccess.get_file_as_string(path)==previous)
+	store.path=path
+	for i in [1,2]:
+		a.hub_cd=0.0
+		a.p=TrialSim.LUMEN_NODES[i]
+		sim.hub_use(a)
+	assert(a.ore==3)
+	a.hub_cd=0.0
+	a.p=TrialSim.WORKSHOP
+	sim.hub_use(a)
+	assert(a.ore==0 and a.seal==1)
+	a.hub_cd=0.0
+	sim.hub_use(a)
+	assert(a.seal==1)
+	a.p=TrialSim.STEWARD
+	a.hub_cd=0.0
+	sim.hub_use(a)
+	assert(a.commissions==1 and a.clears==2 and a.hp==156 and not a.commission_active)
+	assert(reloaded.open(path) and reloaded.resume(key).profile.commissions==1 and reloaded.resume(key).profile.clears==2)
+	var packet:=TrialRuntime.Protocol.encode(sim.snapshot())
+	var decoded:=TrialRuntime.Protocol.decode(packet)
+	assert(decoded.phase=="outpost" and decoded.players[2].commissions==1 and decoded.players[3].ore==1 and decoded.node_cd[1]>0)
+	packet[0][12]=-1
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	packet=TrialRuntime.Protocol.encode(sim.snapshot())
+	packet[1][0][0][9]=4
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	a.p=TrialSim.TRIAL_GATE
+	a.hub_cd=0.0
+	sim.hub_use(a)
+	assert(sim.phase=="outpost")
+	b.p=TrialSim.TRIAL_GATE
+	b.hub_cd=0.0
+	sim.hub_use(b)
+	assert(b.ready)
+	b.p=TrialSim.STEWARD
+	sim.step()
+	assert(not b.ready)
+	b.p=TrialSim.TRIAL_GATE
+	b.hub_cd=0.0
+	sim.hub_use(b)
+	a.hub_cd=0.0
+	sim.hub_use(a)
+	assert(sim.phase=="wave" and a.max_hp==156 and a.hp==156)
+	sim.finish("victory")
+	sim.award_state=1
+	for i in range(125): sim.step()
+	assert(sim.phase=="outpost" and a.hp==156 and a.commissions==1 and b.ore==1)
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(backup)
+	print("PASS: shared waystation range, node contention and regeneration, durable crafting and Ward, partial reconnect, legacy ledger byte backup, write rollback, gate readiness, return and malformed packets")
 
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
 	realm_store_qa()
+	realm_outpost_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

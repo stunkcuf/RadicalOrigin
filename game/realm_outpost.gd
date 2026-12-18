@@ -1,0 +1,99 @@
+extends RefCounted
+## Original Eldryth waystation architecture and interactive object presentation.
+## No imported assets beyond existing tracked faction character rigs.
+const Sim=preload("res://trial_sim.gd")
+const STONE=Color("#546778")
+const BRASS=Color("#b49a68")
+const LIGHT=Color("#7fded2")
+const GOLD=Color("#efc880")
+
+static func lamp(g:Node,p:Vector3):
+	var n:Node3D=g.node(g.world,p)
+	g.cylinder(n,Vector3(0,1.0,0),.13,.29,2.0,STONE)
+	g.box(n,Vector3(0,2.0,0),Vector3(.78,.17,.78),BRASS)
+	g.RegionArt.gem(g,n,Vector3(0,2.34,0),.23,.55,LIGHT)
+	g.box(n,Vector3(0,2.72,0),Vector3(.8,.10,.8),STONE)
+
+static func shelter(g:Node,p:Vector3,color:Color):
+	var n:Node3D=g.node(g.world,p)
+	g.box(n,Vector3(0,.06,0),Vector3(6,.12,4),STONE)
+	for x in [-2.7,2.7]:
+		for z in [-1.65,1.65]:
+			g.cylinder(n,Vector3(x,1.7,z),.15,.23,3.4,BRASS)
+	g.box(n,Vector3(0,3.45,0),Vector3(6.4,.24,4.3),color)
+	g.box(n,Vector3(0,3.66,0),Vector3(5.7,.25,3.8),STONE)
+	for x in [-2.1,0,2.1]: g.box(n,Vector3(x,3.1,1.9),Vector3(.8,.45,.13),LIGHT,true)
+
+static func create(g:Node)->Dictionary:
+	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
+	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
+	# Original central avenue and plaza with continuous open sight lines.
+	g.box(g.world,Vector3(0,.035,-1),Vector3(4,.07,36),Color("#a0a79a"))
+	g.box(g.world,Vector3(0,.042,11),Vector3(26,.08,5),Color("#909b98"))
+	for z in range(-16,17,2):
+		g.box(g.world,Vector3(-2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
+		g.box(g.world,Vector3(2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
+	for side in [-1,1]:
+		g.box(g.world,Vector3(side*16.5,.75,0),Vector3(1.0,1.5,40),STONE)
+		g.box(g.world,Vector3(0,.75,side*19.5),Vector3(34,1.5,1),STONE)
+		for z in [-16,-2,15]: lamp(g,Vector3(side*14.8,0,z))
+	# Four collision-matched columns mark the settlement's survey corners.
+	for p in Sim.PILLARS:
+		var n:Node3D=g.node(g.world,p)
+		g.cylinder(n,Vector3(0,.18,0),1.04,1.04,.36,STONE)
+		g.cylinder(n,Vector3(0,1.25,0),.56,.78,2.5,Color("#82968c"))
+		g.ring(n,Vector3(0,2.5,0),.65,BRASS)
+		g.RegionArt.gem(g,n,Vector3(0,3.05,0),.30,.86,LIGHT)
+	# The named steward and actual workshop have matching server interact points.
+	shelter(g,Sim.STEWARD+Vector3(0,0,1.8),Color("#4e676a"))
+	shelter(g,Sim.WORKSHOP+Vector3(0,0,1.8),Color("#5a677f"))
+	var steward:Node3D=g.FactionArt.create(g,Sim.STEWARD,3,"Cleric",0)
+	var steward_label:Label3D=g.floating(steward,Vector3(0,3.4,0),"Steward Ilyra",GOLD)
+	steward_label.pixel_size=.0052
+	g.ring(g.world,Sim.STEWARD+Vector3(0,.11,0),Sim.USE_REACH,Color("#adbd85"))
+	var artisan:Node3D=g.FactionArt.create(g,Sim.WORKSHOP+Vector3(2,0,1.6),1,"Warrior",0)
+	g.floating(artisan,Vector3(0,3.4,0),"Artificer Renn",GOLD).pixel_size=.005
+	var forge:Node3D=g.node(g.world,Sim.WORKSHOP)
+	g.box(forge,Vector3(0,.38,0),Vector3(1.7,.76,1.05),STONE)
+	g.box(forge,Vector3(0,.85,0),Vector3(2.1,.18,1.3),BRASS)
+	g.cylinder(forge,Vector3(0,1.02,0),.56,.68,.25,Color("#283e50"))
+	g.RegionArt.gem(g,forge,Vector3(0,1.42,0),.26,.60,LIGHT)
+	g.ring(g.world,Sim.WORKSHOP+Vector3(0,.11,0),Sim.USE_REACH,Color("#adbd85"))
+	g.floating(forge,Vector3(0,2.65,0),"Conduit forge",GOLD).pixel_size=.0052
+	# Gate leads somewhere real: all party members must stand in its ring.
+	var gate:Node3D=g.node(g.world,Sim.TRIAL_GATE)
+	g.ring(gate,Vector3(0,.13,0),Sim.GATE_REACH,LIGHT)
+	g.box(gate,Vector3(0,.13,-1.5),Vector3(7,.26,3.4),STONE)
+	for side in [-1,1]:
+		g.cylinder(gate,Vector3(side*3.25,2.6,-2),.62,.92,5.2,STONE)
+		g.RegionArt.gem(g,gate,Vector3(side*3.25,5.65,-2),.48,1.05,GOLD)
+	g.box(gate,Vector3(0,5.25,-2),Vector3(7.4,.65,.9),BRASS)
+	g.box(gate,Vector3(0,4.8,-1.95),Vector3(5.6,.16,.23),LIGHT,true)
+	for i in range(5):
+		g.ring(gate,Vector3(0,.15+i*.72,-2),1.9-i*.12,LIGHT)
+	g.floating(gate,Vector3(0,6.3,-2),"Convergence gate",GOLD).pixel_size=.0056
+	var deposits:Array=[]
+	for i in range(Sim.LUMEN_NODES.size()):
+		var n:Node3D=g.node(g.world,Sim.LUMEN_NODES[i])
+		g.cylinder(n,Vector3(0,.11,0),1.10,1.30,.22,Color("#526561"))
+		g.ring(n,Vector3(0,.11,0),1.29,Color("#91a890"))
+		var crystals:Node3D=g.node(n,Vector3.ZERO)
+		for j in range(3):
+			var angle:=TAU*j/3+i*.5
+			g.RegionArt.gem(g,crystals,Vector3(cos(angle)*.47,.60+(j%2)*.18,sin(angle)*.47),.28,.93+(j%2)*.32,LIGHT)
+		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
+		label.pixel_size=.005
+		deposits.append({"crystals":crystals,"label":label})
+	return {"deposits":deposits,"steward":steward,"steward_label":steward_label}
+
+static func update(art:Dictionary,frame:Dictionary,who:int):
+	if art.is_empty() or frame.get("phase","")!="outpost": return
+	var timers:Array=frame.node_cd
+	for i in range(art.deposits.size()):
+		var entry:Dictionary=art.deposits[i]
+		entry.crystals.visible=timers[i]<=.01
+		entry.label.text="Lumenstone "+str(i+1) if timers[i]<=.01 else "Reforming • "+str(ceili(timers[i]))+"s"
+		entry.label.modulate=LIGHT if timers[i]<=.01 else Color("#a3aeb4")
+	var me:Dictionary=frame.players.get(who,{})
+	if not me.is_empty():
+		art.steward_label.text="Steward Ilyra • "+("✓" if me.seal==1 else "!" if not me.commission_active else "Commission")

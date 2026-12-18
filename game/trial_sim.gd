@@ -14,6 +14,16 @@ const RELAYS=[Vector3(-6,0,1),Vector3(6,0,1),Vector3(0,0,-5)]
 const RELAY_RADIUS=2.1
 const LINK_TIME=3.0
 const RELAY_PHASES=["alignment","shield"]
+# Shared dedicated-realm waystation. All interacting positions are fixed on
+# the server, and movement uses the same bounded collision as the arena.
+const STEWARD=Vector3(-8,0,11)
+const WORKSHOP=Vector3(8,0,11)
+const TRIAL_GATE=Vector3(0,0,-14)
+const LUMEN_NODES=[Vector3(-7,0,2),Vector3(7,0,2),Vector3(-5,0,-6),Vector3(5,0,-6)]
+const NODE_REGEN=5.0
+const USE_REACH=2.7
+const GATE_REACH=4.5
+const MAX_COMMISSIONS=999999
 var players:Dictionary={}
 var leader_id:=0
 var realm:=false
@@ -30,6 +40,9 @@ var link_required:=0
 var link_mask:=0
 var link_progress:=0.0
 var alignments:=0
+var node_cd:Array[float]=[0.0,0.0,0.0,0.0]
+var realm_transact:Callable
+var hub_fault:=false
 
 static func clean_name(value:String)->String:
 	var result:=""
@@ -39,15 +52,15 @@ static func clean_name(value:String)->String:
 	return result if not result.is_empty() else "Reincarnate"
 
 func add_player(id:int,name:String,people:int,style:int)->bool:
-	if id<=0 or players.has(id) or players.size()>=MAX_PLAYERS or phase not in ["lobby","victory","defeat"]: return false
+	if id<=0 or players.has(id) or players.size()>=MAX_PLAYERS or phase not in ["lobby","victory","defeat","outpost"]: return false
 	if people<0 or people>=5 or style<0 or style>=STYLES.size(): return false
 	var slot:=0
 	var used:Array=[]
 	for p in players.values(): used.append(p.slot)
 	while slot in used: slot+=1
-	var max_hp:=150.0 if style==0 else 120.0 if style==2 else 110.0 if style==1 else 130.0
+	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"hub_cd":0.0,
 		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -64,11 +77,77 @@ func remove_player(id:int):
 			players[leader_id].ready=true
 	if players.is_empty():
 		foes.clear()
-		phase="lobby"
+		phase="outpost" if realm else "lobby"
 		wave=0
 		countdown=0.0
 		clear_links()
 		award_state=0
+
+static func base_hp(style:int)->float:
+	return [150.0,110.0,120.0,130.0][clampi(style,0,3)]
+
+static func ward_bonus(commissions:int)->int:
+	return mini(3,maxi(0,commissions))*6
+
+static func hub_context(pos:Vector3)->Dictionary:
+	if pos.distance_to(TRIAL_GATE)<=GATE_REACH: return {"kind":"gate","p":TRIAL_GATE}
+	if pos.distance_to(STEWARD)<=USE_REACH: return {"kind":"steward","p":STEWARD}
+	if pos.distance_to(WORKSHOP)<=USE_REACH: return {"kind":"workshop","p":WORKSHOP}
+	for i in range(LUMEN_NODES.size()):
+		if pos.distance_to(LUMEN_NODES[i])<=USE_REACH: return {"kind":"ore","p":LUMEN_NODES[i],"index":i}
+	return {}
+
+func apply_profile(p:Dictionary,profile:Dictionary):
+	for key in ["clears","ore","seal","commission_active","commissions"]: p[key]=profile[key]
+	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)
+	if phase=="outpost": p.hp=p.max_hp
+
+func hub_use(p:Dictionary):
+	if not realm or hub_fault or p.hub_cd>0: return
+	var context:=hub_context(p.p)
+	if context.is_empty(): return
+	p.hub_cd=.30
+	if context.kind=="gate":
+		if p.id==leader_id:
+			if party_ready() and award_state!=2: reset_trial()
+		else: p.ready=not p.ready
+		return
+	var operation:=""
+	match context.kind:
+		"steward":
+			if not p.commission_active: operation="accept"
+			elif p.seal==1: operation="deliver"
+		"workshop":
+			if p.commission_active and p.ore==3 and p.seal==0: operation="craft"
+		"ore":
+			if p.commission_active and p.ore<3 and p.seal==0 and node_cd[context.index]<=0: operation="harvest"
+	if operation.is_empty() or not realm_transact.is_valid(): return
+	# Only the server chooses the operation and writes the profile. Commit
+	# before updating the visible inventory or depleting a shared node.
+	var profile:Dictionary=realm_transact.call(p.id,operation)
+	if profile.is_empty(): return
+	apply_profile(p,profile)
+	if operation=="harvest": node_cd[context.index]=NODE_REGEN
+	p.action=5
+	p.fx=context.p
+	p.action_id+=1
+
+func return_outpost():
+	phase="outpost"
+	wave=0
+	countdown=0
+	alignments=0
+	award_state=0
+	foes.clear()
+	clear_links()
+	for p in players.values():
+		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
+		p.hp=p.max_hp
+		p.ready=p.id==leader_id
+		p.move=Vector2.ZERO
+		p.queued=[]
+		p.hub_cd=0.0
+		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
 
 func movement(id:int,seq:int,dir:Vector2)->bool:
 	if not players.has(id): rejected+=1;return false
@@ -127,7 +206,7 @@ func hit_player(p:Dictionary,amount:float):
 		if p.hp==0: p.move=Vector2.ZERO
 
 func party_ready()->bool:
-	return not players.is_empty() and players.values().all(func(p): return p.ready)
+	return not players.is_empty() and players.values().all(func(p): return p.ready and (phase!="outpost" or p.p.distance_to(TRIAL_GATE)<=GATE_REACH))
 
 func clear_links():
 	link_required=0
@@ -181,6 +260,7 @@ func update_links():
 
 func finish(next_phase:String):
 	phase=next_phase
+	if realm: countdown=6.0
 	clear_links()
 	foes.clear()
 	for p in players.values(): p.ready=p.id==leader_id
@@ -213,6 +293,14 @@ func spawn_wave():
 		foes[id]={"id":id,"profile":profile,"p":Vector3((float(i)-float(count-1)/2)*5.0,0,-7.5),"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.65+float(i)*.15,"sequence":0}
 
 func perform(p:Dictionary,code:int):
+	if phase=="outpost":
+		if code==5: hub_use(p)
+		return
+	if realm and phase in ["victory","defeat"]:
+		# Let the result and earned reward be visible; the leader may return
+		# sooner, but a failed durable write must not silently clear itself.
+		if code==5 and p.id==leader_id and award_state!=2: return_outpost()
+		return
 	if code==5:
 		# Host controls encounter start/reset; any live player can revive a nearby ally.
 		if phase in ["lobby","victory","defeat"]:
@@ -282,17 +370,24 @@ func perform(p:Dictionary,code:int):
 
 func step():
 	tick+=1
+	for i in range(node_cd.size()): node_cd[i]=maxf(0,node_cd[i]-TICK)
 	for p in players.values():
-		for key in ["basic","power","heal","dodge","invuln"]: p[key]=maxf(0,float(p[key])-TICK)
+		for key in ["basic","power","heal","dodge","invuln","hub_cd"]: p[key]=maxf(0,float(p[key])-TICK)
 		if tick-int(p.last_input_tick)>12: p.move=Vector2.ZERO
 		if p.hp>0:
 			var direction:=Vector3(p.move.x,0,p.move.y)
 			if direction.length_squared()>.001:
 				p.p=walk(p.p,direction*5.6*TICK)
 				p.yaw=atan2(-direction.x,-direction.z)
+		if phase=="outpost" and p.id!=leader_id and p.p.distance_to(TRIAL_GATE)>GATE_REACH: p.ready=false
 		var queued:Array=p.queued.duplicate()
 		p.queued=[]
 		for code in queued: perform(p,int(code))
+	if realm and phase in ["victory","defeat"]:
+		if award_state!=2:
+			countdown=maxf(0,countdown-TICK)
+			if countdown<=0: return_outpost()
+		return
 	if phase=="intermission":
 		countdown=maxf(0,countdown-TICK)
 		if countdown<=0:
@@ -352,6 +447,6 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","clears","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
-	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}
+	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}

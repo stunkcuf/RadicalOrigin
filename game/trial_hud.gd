@@ -59,6 +59,21 @@ func relay_radar(s:Dictionary,who:int,r:Rect2):
 		draw_circle(p,4.4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else RED)
 	for e in s.foes.values(): draw_circle(radar_at(map,e.p),4.0,RED)
 
+func hub_radar(s:Dictionary,who:int,r:Rect2):
+	panel(r)
+	text(r.position+Vector2(12,20),"WAYSTATION",13,GOLD)
+	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
+	draw_rect(map,Color("#243a4a"))
+	draw_rect(map,Color("#56747e"),false,1)
+	for entry in [[trial.Sim.STEWARD,"!"],[trial.Sim.WORKSHOP,"F"],[trial.Sim.TRIAL_GATE,"G"]]:
+		var pos:=radar_at(map,entry[0])
+		draw_circle(pos,8,GOLD)
+		center(pos+Vector2(0,4),entry[1],11,BG)
+	for i in range(trial.Sim.LUMEN_NODES.size()):
+		draw_circle(radar_at(map,trial.Sim.LUMEN_NODES[i]),5,CYAN if s.node_cd[i]<=.01 else DIM.darkened(.5))
+	for id in s.players:
+		draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa"))
+
 func radar_at(r:Rect2,p:Vector3)->Vector2:
 	return r.position+Vector2((p.x+16)/32*r.size.x,(p.z+19)/38*r.size.y)
 
@@ -68,18 +83,25 @@ func _draw():
 	var who:int=trial.local_id()
 	var phase:String=s.get("phase","connecting")
 	var linking:bool=phase in trial.Sim.RELAY_PHASES
-	var ready_phase:bool=phase in ["lobby","victory","defeat"]
+	var hub:=phase=="outpost"
+	var ready_phase:bool=phase in ["lobby","victory","defeat","outpost"]
 	var roster:Dictionary=s.get("players",{})
 	var realm:bool=s.get("realm",false)
-	var areas:=layout(size,roster.size(),linking,trial.hosting or realm)
+	var areas:=layout(size,roster.size(),linking or hub,trial.hosting or realm)
 	panel(areas.objective)
-	center(Vector2(size.x*.5,37),"CONVERGENCE TRIAL",17,GOLD)
+	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
 	var subtitle:="Ready check  •  %d / %d ready"%[ready_count,roster.size()] if phase=="lobby" else "Wave %d / 3  •  %d foes"%[s.get("wave",0),s.get("foes",{}).size()] if phase=="wave" else "Regroup • next wave in %.1fs"%s.get("countdown",0) if phase=="intermission" else "✓  TRIAL CLEARED" if phase=="victory" else "Party defeated • ready up to retry" if phase=="defeat" else "Sentinel shield • align relays" if phase=="shield" else "Stabilize the conduit • align relays" if phase=="alignment" else "Connecting to host…"
 	if phase=="victory" and realm:
 		subtitle="Clear saved • progression recorded" if s.get("award_state",0)==1 else "Clear not saved • contact operator"
+	if hub and roster.has(who):
+		var p:Dictionary=roster[who]
+		subtitle="Speak to Steward Ilyra" if not p.commission_active and p.commissions==0 else "Commission or trial gate" if not p.commission_active else "Deliver seal to Steward Ilyra" if p.seal==1 else "Forge seal at Artificer Renn" if p.ore==3 else "Gather Lumenstone • %d / 3"%p.ore
+		if s.hub_fault: subtitle="Progression paused • contact operator"
+		center(Vector2(size.x*.5,83),"Commissions: %d  •  Ward: +%d HP"%[p.commissions,trial.Sim.ward_bonus(p.commissions)],13,DIM)
+		bar(Rect2(size.x*.5-166,92,332,10),3 if p.seal else p.ore,3,GOLD)
 	center(Vector2(size.x*.5,61),subtitle,15,RED if phase=="defeat" or s.get("award_state",0)==2 else CYAN)
 	if linking:
 		var held:=0
@@ -98,6 +120,7 @@ func _draw():
 		if id==int(s.get("leader_id",0)): suffix+=" ★"
 		text(Vector2(30,y),fit_name(p.name,suffix),15,clr)
 		var status:="Ready" if p.ready else "Not ready"
+		if hub: status="At gate" if p.p.distance_to(trial.Sim.TRIAL_GATE)<=trial.Sim.GATE_REACH and p.ready else "Exploring"
 		if not ready_phase: status="DOWN" if p.hp<=0 else "%d / %d"%[int(p.hp),int(p.max_hp)]
 		text(Vector2(30,y+17),"%s • %s"%[trial.Sim.STYLES[p.style],status],12,(CYAN if p.ready else GOLD) if ready_phase else RED if p.hp<=0 else DIM)
 		bar(Rect2(30,y+22,224,7),p.hp,p.max_hp,RED if p.hp<=0 else CYAN)
@@ -109,12 +132,14 @@ func _draw():
 	text(link.position+Vector2(12,58),"Esc  Leave session",13,DIM)
 	if realm and roster.has(who): text(link.position+Vector2(12,76),"Recorded clears: "+str(roster[who].clears),13,CYAN)
 	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
-	if areas.radar_visible: relay_radar(s,who,areas.radar)
+	if areas.radar_visible:
+		if hub: hub_radar(s,who,areas.radar)
+		else: relay_radar(s,who,areas.radar)
 	if roster.has(who):
 		var me:Dictionary=roster[who]
 		var names:Array=["Strike",["Earthshatter","Astral surge","Nightfall","Sanctuary"][me.style],"Recovery","Dodge"]
 		var cds:Array=[me.basic,me.power,me.heal,me.dodge]
-		for i in range(4):
+		for i in range(0 if hub else 4):
 			var r:=slot_rect(i)
 			panel(r)
 			text(r.position+Vector2(8,16),["1","2","3","Shift"][i],12,GOLD)
@@ -124,7 +149,7 @@ func _draw():
 		if not prompt.is_empty():
 			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,14,GOLD)
-		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
+		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  E interact" if hub else "WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera): return
 	for id in s.get("foes",{}):
