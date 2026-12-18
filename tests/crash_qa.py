@@ -13,10 +13,10 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import realm_live as live
 import realm_snapshot as cold
-from issue_pass import issue
+from issue_pass import issue, digest
 
 
-def run(pack, binary, pictures):
+def run(pack, binary, pictures, bridge=False):
     jobs = []
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
@@ -67,7 +67,10 @@ def run(pack, binary, pictures):
             raise AssertionError(marker+"\n"+log.read_text()[-1200:])
 
         def server(name):
-            job = launch(name, [sys.executable, SCRIPTS/"realm_live.py", db, "serve", binary, secret])
+            if bridge:
+                job = launch(name, ["node", Path(__file__).with_name("cloud_host_qa.mjs"), binary, base, name])
+            else:
+                job = launch(name, [sys.executable, SCRIPTS/"realm_live.py", db, "serve", binary, secret])
             text = wait(job, "Eldryth TLS ready")
             return job, int(text.split("Authority PID ")[1].splitlines()[0])
 
@@ -76,7 +79,7 @@ def run(pack, binary, pictures):
             path.mkdir(parents=True)
             (path/"eldryth_test_ca.crt").write_bytes((secret/"eldryth.crt").read_bytes())
             (path/"test.pass").write_text(code)
-            (path/"test.server").write_text("wss://localhost:24781")
+            if not bridge: (path/"test.server").write_text("wss://localhost:24781")
             flags = ["--disable-vsync", "--audio-driver", "Dummy", "--resolution", "1280x720"] if graphical else ["--headless"]
             return launch(name, ["godot", *flags, "--main-pack", pack, "--script",
                                  Path(__file__).with_name("secure_qa.gd").resolve(),
@@ -84,10 +87,17 @@ def run(pack, binary, pictures):
 
         try:
             old, pid = server("first")
-            try:
-                with live.writer(db): raise AssertionError("Concurrent writer")
-            except BlockingIOError:
-                pass
+            if bridge:
+                tickets = [digest(digest("Eldryth/Gateway/1/"+digest("Eldryth/1/"+p))) for p in passes]
+                (base/"gate.json").write_text(json.dumps(tickets))
+                gate = launch("gateway", ["node", Path(__file__).with_name("gateway_qa.mjs"),
+                                           secret, base/"gate.json", "--local-bridge"])
+                wait(gate, "Gateway ready")
+            else:
+                try:
+                    with live.writer(db): raise AssertionError("Concurrent writer")
+                except BlockingIOError:
+                    pass
             flint = client("Flint", passes[0], False)
             wait(flint, "PASS: TLS admission Flint")
             aelia = client("Aelia", passes[1], pictures is not None)
@@ -106,12 +116,14 @@ def run(pack, binary, pictures):
             new[0].terminate()
             new[0].wait(timeout=8)
             with live.writer(db) as conn:
-                state = live.read_state(conn)
+                state = (json.loads((base/"test-vault.json").read_text())["files"]
+                         if bridge else live.read_state(conn))
                 profiles = json.loads(state[cold.LEDGER])["profiles"]
                 assert len(profiles)==2
                 assert sorted(p["ore"] for p in profiles.values()) == [0,1]
                 assert sorted(p["story"][0] for p in profiles.values()) == [0,1025]
-            print("PASS: single writer, SIGKILL, fresh runtime, auto rejoin, personal story, hearth, camera and ore")
+            print("PASS:", "managed host with local vault" if bridge else "single writer",
+                  "SIGKILL, fresh runtime, auto rejoin, personal story, hearth, camera and ore")
         finally:
             for proc, log in reversed(jobs):
                 if proc.poll() is None:
@@ -126,6 +138,8 @@ if __name__=="__main__":
     parser.add_argument("pack", type=Path)
     parser.add_argument("--authority", type=Path, required=True)
     parser.add_argument("--pictures", type=Path)
+    parser.add_argument("--bridge", action="store_true")
     args = parser.parse_args()
+    if args.bridge: os.environ["ELDRYTH_QA_GATE"]="1"
     if args.pictures: args.pictures.mkdir(parents=True, exist_ok=True)
-    run(args.pack.resolve(strict=True), args.authority.resolve(strict=True), args.pictures)
+    run(args.pack.resolve(strict=True), args.authority.resolve(strict=True), args.pictures, args.bridge)

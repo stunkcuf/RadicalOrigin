@@ -1,0 +1,98 @@
+// Exercise the exact Worker modules on Node 24 with local runtime substitutes.
+// No external requests, no real accounts or credentials, no Cloudflare runtime.
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {registerHooks} from "node:module";
+import {createHash} from "node:crypto";
+
+const packed=readFileSync(process.argv[2]);
+const sha=b=>createHash("sha256").update(b).digest("hex");
+assert.equal(sha(packed),"3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744");
+const host=readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8");
+registerHooks({
+  resolve(spec,ctx,next) {
+    if(spec==="cloudflare:workers" || spec==="./host.txt")
+      return {shortCircuit:true,url:"fixture:"+spec};
+    return next(spec,ctx);
+  },
+  load(url,ctx,next) {
+    if(url.startsWith("fixture:")) return {shortCircuit:true,format:"module",
+      source:url.endsWith("host.txt")?"export default "+JSON.stringify(host):
+        "export class DurableObject {constructor(ctx,env){this.ctx=ctx;this.env=env}} export class WorkerEntrypoint extends DurableObject {}"};
+    return next(url,ctx);
+  }
+});
+const {default:worker,Eldryth,Vault}=await import("../hosting/cloudflare/worker.mjs");
+let vault,realm,alarm,starts=0,synced=false;
+const data=new Map();
+const env={
+  TEST_END:String(Date.now()+100000),LOCAL_KEY:"fixture",LOCAL_CERT:"fixture",
+  ELDRYTH_GATE_HASHES:JSON.stringify([sha("b".repeat(64))]),
+  ELDRYTH:{getByName(name){assert.equal(name,"eldryth");return realm;}},
+  BUILDS:{async get(key){
+    const i=Number(key.split("-").at(-1));
+    assert.equal(key,"boot-3b33a7a02f85d820-720000-"+i);
+    return new Blob([packed.subarray(i*720000,(i+1)*720000)]);
+  }}
+};
+const storage={
+  async get(k){return structuredClone(data.get(k));},
+  async put(k,v){data.set(k,structuredClone(v));},
+  async transaction(fn){return fn(storage);},
+  async sync(){synced=true;},
+  async setAlarm(t){alarm=t;}
+};
+const container={
+  running:false,
+  async interceptOutboundHttp(host,v){assert.equal(host,"vault.internal");vault=v;},
+  start(opts){
+    assert.equal(opts.enableInternet,false);
+    assert.equal(opts.entrypoint.at(-1),host);
+    assert.equal(opts.image,"cloudflare/debian-trixie");
+    starts++;
+    this.running=true;
+  },
+  getTcpPort(n){
+    assert.equal(n,8080);
+    return {async fetch(req){
+      if(req==="http://container/ready") return new Response();
+      assert.equal(req.headers.has("Authorization"),false);
+      assert.equal(req.url,"http://container/");
+      return new Response("private port");
+    }};
+  },
+  destroy(){this.running=false;}
+};
+realm=new Eldryth({storage,container,blockConcurrencyWhile:fn=>fn(),exports:{Vault:ctx=>new Vault(ctx,env)}},env);
+const join=(token="b")=>worker.fetch(new Request("https://realm.example/",{
+  headers:{Authorization:"Bearer "+token.repeat(64),Upgrade:"websocket"}}),env);
+assert.equal((await join("c")).status,403);
+assert.equal((await join()).status,503);
+assert.equal(starts,0);
+env.INITIAL_POLICY=JSON.stringify(["d".repeat(64)]);
+assert.equal(await (await join()).text(),"private port");
+assert.equal(await (await join()).text(),"private port");
+assert.equal(starts,1);
+assert.equal(alarm,Number(env.TEST_END));
+const call=(v,path,msg)=>v.fetch(new Request("http://vault.internal/"+path,
+  msg?{method:"POST",body:JSON.stringify(msg)}:{}));
+assert.equal(sha(await (await call(vault,"binary")).bytes()),sha(packed));
+const handshake={seq:1,file:"",data:""};
+assert.equal((await (await call(vault,"commit",handshake)).json()).seq,1);
+assert(synced);
+const stale=vault;
+container.running=false;
+delete env.INITIAL_POLICY;
+assert.equal((await join()).status,200);
+assert.equal(starts,2);
+await assert.rejects(call(stale,"state"));
+await assert.rejects(call(stale,"commit",handshake));
+await realm.alarm();
+assert(!container.running);
+data.delete("realm");
+env.INITIAL_POLICY=JSON.stringify(["d".repeat(64)]);
+assert.equal((await join()).status,503);
+assert.equal(starts,2);
+env.TEST_END="0";
+assert.equal((await join()).status,503);
+console.log("PASS: local Worker contract, deny, one boot, 51 parts, sync, stale writer, alarm, missing realm and expiry");

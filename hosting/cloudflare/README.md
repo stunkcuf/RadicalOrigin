@@ -1,6 +1,27 @@
-# Eldryth hosted entry • 0.30.2
+# Eldryth private hosting • Launch package, December 18, 2026
 
-The connected account was inspected on December 18, 2026. It had a private staging bucket, no container applications and no Eldryth Worker. No online endpoint has been issued. Keep HOSTED_ORIGIN empty until a verified service exists. Do not route users to an unclaimed hostname. A configured hosted origin takes priority over any adjacent LAN file. The QA script supplies a loopback origin in memory only.
+**Offline.** Cloudflare accepted the isolated `radical-origins-eldryth` Worker, SQLite-backed Eldryth Durable Object namespace and container application with durable_object scheduling. The namespace and application IDs matched, Worker module readback matched all four local files, and both workers.dev and previews were disabled. No invite secrets, public route or running instance. Existing account applications and domains were left alone. Keep the client HOSTED_ORIGIN empty until the actual service passes a connection test.
+
+## What is staged
+
+The private radical-origins-eldryth-staging bucket contains the compressed 0.30.2 Linux authority. Every one of 51 objects was retrieved and checked against its local chunk. Use keys `boot-3b33a7a02f85d820-720000-0` through `-50` (decimal indices, 720000 bytes except the final 461661). The SHA-256 of the concatenated gzip is `3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744`. The host checks the decompressed executable against `e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728` before execution. For a new build, change the immutable prefix and pin together. Never overwrite a running build.
+
+Worker modules use compatibility date 2026-12-18. The main module is worker.mjs with state.mjs and admission.mjs as JS modules. Supply host.mjs as the text module host.txt. Bind BUILDS to the private bucket and ELDRYTH to the container-enabled Eldryth class. The named object starts one basic managed Debian instance after admission. Its outbound internet is disabled. Only the private vault intercept provides binary and checkpoint access. Container port 8080 must stay private. The Node bridge proxies WebSocket upgrades to certificate-checked Godot on loopback.
+
+Each boot replaces the generation in one SQLite-backed storage transaction. A previous process cannot commit after replacement. Each acknowledgment follows a durable sync. The ledger, shared map, personal maps and fingerprints share one bounded record for at most eight authorized heroes. The host stops on invalid writes, wrong ordering, missing data or a lost acknowledgment. A new hero gets a blank personal map in the same write. The 96 KB guard, per-file commit model, synchronous Godot wait and one process are small playtest limits. Backups and migration of existing identities still need separate verification.
+
+## Test and activation boundaries
+
+Use the exact staged Linux authority and gzip for these checks. The Worker test substitutes Cloudflare bindings in Node 24. The bridge drill uses two Godot clients with temporary homes, a TLS gateway on loopback, a local file in place of the vault and the real Node host and Linux authority. It kills only its own Godot authority and reconstructs the home. Both players rejoined after a missed retry. Aelia kept her story fragment and hearth, Flint his ore. The Worker contract separately checked admission, 51-part reconstruction, one startup, durable acknowledgment ordering, stale generation rejection, expiry and refusal to reseed a missing initialized world.
+
+```sh
+node tests/cloud_worker_qa.mjs "$AUTHORITY_GZIP"
+python3 -B tests/crash_qa.py updates/windows/game.pck --authority "$LINUX_EXE" --bridge
+```
+
+For a separately approved timed test only, use private bindings for LOCAL_CERT and LOCAL_KEY (matching localhost certificate and key), paired ELDRYTH_GATE_HASHES and INITIAL_POLICY fingerprint arrays for new disposable invites, and TEST_END in epoch milliseconds no more than 24 hours ahead. Never put passes in source, logs, the player package or R2. Remove initialization permission after first seed. Do not initialize over an existing world. The timer limits session duration and does not cap the account bill.
+
+Before inviting players, verify a real cold start, private WebSocket forwarding, invalid-pass denial, latency under the checkpoint timeout, external persistence and backup recovery. Recheck costs, rate limits and shutdown. Verify native Windows clients on two independent networks with original identities and progression after reconnect. No cloud execution or internet play has been demonstrated.
 
 ## One entrance for all players
 
@@ -15,10 +36,6 @@ Use the matching Linux export and Windows data pack, Godot 4.8, Node 24, Python 
 ```sh
 ELDRYTH_QA_GATE=1 TEST_R2_CONTRACT=1 python3 -B tests/secure_qa.py updates/windows/game.pck --authority "$LINUX_EXE"
 ```
-
-## Release blockers
-
-The admission module is a component, not a deployable realm. The next step is to bind a single named Durable Object to a tested server container and commit durable world data outside its ephemeral disk with a single active writer. Verify shutdown, recovery and cost controls in isolation. Docker, Podman and a Windows runtime were unavailable for this milestone. No public listener, DNS or live access change was made. Verify independent Windows players on separate networks and their saved progress after reconnecting before announcing access.
 
 ## Earlier recovery work • 0.30.0
 

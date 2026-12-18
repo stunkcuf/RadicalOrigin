@@ -2,6 +2,16 @@
 
 One download per installation. Keep RadicalOrigins.exe with Eldryth.base.pck and the license folder. The base is the exported 0.30.2 Windows pack from updates/windows/game.pck, also supplied in the Windows archive. Its SHA-256 is pinned in boot.gd. The Windows executable embeds only the launcher. Both projects use the same Godot application name and project settings for saves, rendering and controls.
 
+## Packaging a fresh install
+
+From the repository root, use the Windows launcher export and its original seed. The notices directory supplies Godot's license, authors and copyright files. The script collects the other notices from game/assets and checks every archived byte. Choose a new output filename.
+
+```sh
+python3 -B scripts/package_windows.py "$LAUNCHER_EXE" "$SEED_PACK" "$GODOT_NOTICES" "$NEW_ZIP"
+```
+
+The Launch ZIP puts RadicalOrigins.exe and Eldryth.base.pck directly at the top level alongside licenses. Never zip a working directory, personal save, server distribution or credential folder. A content patch cannot reorganize an existing installation.
+
 ## Publishing a compatible patch
 
 The launcher trusts writes to updates/windows on playable-eldryth-campaign. Treat changes there as executable releases to every tester. Never include credentials, private worlds, host configuration or developer records. Unrelated commits do not publish a patch. Use only assets covered by the distributed notices.

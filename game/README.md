@@ -4,13 +4,15 @@
 
 ## Play this build
 
+Choose **Extract All** on the Launch ZIP and open **RadicalOrigins.exe** in the extracted folder. Keep Eldryth.base.pck and licenses beside it. The package contains no server or StartEldrythServer script.
+
 The public realm is offline. A clean Windows installation will show **Realm offline** when you choose **Start Game**. Neither player needs to run a server or configure a network. A later release must enable the verified internet host. This archive contains the client. The hosted path has only been exercised in an isolated test environment.
 
 The 0.30.2 test uses **Start Game → Sign in → Select character → Enter Eldryth**. A new player creates a hero on first sign-in. Each personal pass owns one character. Returning players see the server's name, people, class, rank, Aether and restored memories on a 3D preview. The server checks admission again before spawning. Sign out to switch account. An interrupted in-world session tries to reconnect to its original character five times. Esc cancels. No password or pass is written to disk by the game.
 
 ## Automatic updates on Windows
 
-If you have 0.30.1, reopen your launcher to check for updates. Look for 0.30.2 at the lower left of the title screen. The 0.30.2 ZIP includes the current pack for offline startup. Extract the entire ZIP and keep Players/RadicalOrigins.exe, Players/Eldryth.base.pck and the license folder together. Compatible content updates arrive on launch. Installer or engine changes may still require another download. GitHub and the repository writers are trusted for this development channel. Independent release signing remains pending.
+If you have 0.30.1, reopen your launcher to check for updates. Look for 0.30.2 at the lower left of the title screen. The 0.30.2 ZIP includes the current pack for offline startup. Earlier installations can keep their Players folder. Patches update game data and leave the launcher in its existing location. Compatible content updates arrive on launch. Installer or engine changes may still require another download. GitHub and the repository writers are trusted for this development channel. Independent release signing remains pending.
 
 Keep your previous installation and back up your own Windows profile data privately in `%APPDATA%\Godot\app_userdata\Radical Origins`. Never share keys or server backups. Existing private test configurations remain usable while the hosted address is inactive. The encrypted service cannot yet transfer a LAN identity. Original saves remain separate and untouched. Never downgrade upgraded world data.
 
@@ -131,6 +133,11 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.2 Launch package
+
+- RadicalOrigins-0.30.2-Launch-Windows-x64.zip is 43,794,881 bytes, SHA-256 `6669cf4956f2624ddb1619f9cf62a949cc9c07566f8d043d1e46b9c2fa322a6a`. The packaging check reproduced the archive byte for byte. The existing launcher and game pack hashes below are unchanged. No game patch or save conversion is needed.
+- Linux Godot loaded the extracted Windows data pack. Two local clients joined the same authority and reconnected after a forced crash through the new host bridge. See [the hosting record](../hosting/cloudflare/README.md) for the private deployment, test commands and release blockers. Windows execution and cross-home play remain unverified.
 
 ### 0.30.2 evidence
 

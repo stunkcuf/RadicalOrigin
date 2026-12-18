@@ -3,6 +3,7 @@
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import https from "node:https";
+import net from "node:net";
 import tls from "node:tls";
 import assert from "node:assert/strict";
 import {admit} from "../hosting/cloudflare/admission.mjs";
@@ -34,7 +35,8 @@ server.on("upgrade", async (req, client, head) => {
     client.end("HTTP/1.1 "+clean.status+" Denied\r\nConnection: close\r\n\r\n");
     return;
   }
-  const upstream = tls.connect({host:"127.0.0.1",port:24781,servername:"localhost",ca:cert},()=>{
+  const bridge = process.argv[4]==="--local-bridge";
+  const upstream = (bridge?net.connect:tls.connect)(bridge?{host:"127.0.0.1",port:24880}:{host:"127.0.0.1",port:24781,servername:"localhost",ca:cert},()=>{
     let msg = "GET / HTTP/1.1\r\nHost: localhost:24781\r\n";
     for (const [k,v] of clean.headers) msg+=k+": "+v+"\r\n";
     upstream.write(msg+"\r\n");

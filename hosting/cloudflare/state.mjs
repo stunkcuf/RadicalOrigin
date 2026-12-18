@@ -1,0 +1,54 @@
+// The invite test keeps one small atomic record. No automatic reset on error.
+export const ledger = "radical_realm_127_0_0_1_24781.json";
+export const world = ledger + ".world";
+const empty = JSON.stringify({version:1,rows:Array(20).fill(0),broad:Array(20).fill(0),provinces:0,towns:0});
+const fog = id => world+"."+id+".fog";
+const check = valid => { if (!valid) throw Error("Invalid realm checkpoint"); };
+
+function validate(state) {
+  const {files,policy} = state;
+  check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
+    new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
+  const {version,profiles} = JSON.parse(files[ledger]);
+  check(version===10 && profiles && typeof profiles==="object" && !Array.isArray(profiles));
+  const ids = Object.keys(profiles);
+  check(ids.every(id=>policy.includes(id)) && Object.keys(files).length===ids.length+2);
+  for (const name of [world,...ids.map(fog)]) {
+    const map = JSON.parse(files[name]);
+    check(Array.isArray(map.rows) && Array.isArray(map.broad));
+  }
+  check(new TextEncoder().encode(JSON.stringify(state)).length < 96000);
+  return profiles;
+}
+
+export function seed(policy) {
+  const state = {policy,files:{[ledger]:JSON.stringify({version:10,profiles:{}}),[world]:empty}};
+  validate(state);
+  return state;
+}
+
+export function boot(previous, generation) {
+  validate(previous);
+  return {...previous,generation,seq:0};
+}
+
+export function advance(previous,generation,{seq,file,data}) {
+  const old = validate(previous);
+  check(generation === previous.generation && seq === previous.seq+1);
+  if (seq===1) {
+    check(file==="" && data==="");
+    return {...previous,seq};
+  }
+  check(typeof file==="string" && Object.hasOwn(previous.files,file) && typeof data==="string");
+  const files = {...previous.files,[file]:data};
+  if (file===ledger) {
+    const {profiles} = JSON.parse(data);
+    for (const [id,hero] of Object.entries(old))
+      check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
+    for (const id of Object.keys(profiles))
+      if (!Object.hasOwn(old,id)) files[fog(id)]=empty;
+  }
+  const next = {...previous,seq,files};
+  validate(next);
+  return next;
+}
