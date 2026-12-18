@@ -1,4 +1,26 @@
-# Eldryth server recovery • 0.30.0
+# Eldryth hosted entry • 0.30.2
+
+The connected account was inspected on December 18, 2026. It had a private staging bucket, no container applications and no Eldryth Worker. No online endpoint has been issued. Keep HOSTED_ORIGIN empty until a verified service exists. Do not route users to an unclaimed hostname. A configured hosted origin takes priority over any adjacent LAN file. The QA script supplies a loopback origin in memory only.
+
+## One entrance for all players
+
+admission.mjs accepts HTTPS WebSocket upgrades at the root from native clients. It validates a separate gateway token against the secret ELDRYTH_GATE_HASHES before requesting the fixed ELDRYTH binding named eldryth. The forwarded headers exclude cookies and the token. The authority separately checks the player's pass and refuses a second active instance of the same character. Never log request headers or private pass material. Gate credentials are reusable and require rotation support and rate limits before release.
+
+The lookup request uses a reserved negative people value and empty name only in an authenticated TLS session. The server responds privately with the saved hero card and ends the lookup without adding anyone to the world. Enter performs a fresh lookup without creation privileges. Missing and changed characters fail closed. Network recovery keeps the original identity and bypasses the character screen.
+
+## Reproduce locally
+
+Use the matching Linux export and Windows data pack, Godot 4.8, Node 24, Python and OpenSSL from the source tree. The following test generates disposable passes and certificates. The Node adapter binds exclusively to loopback and uses real TLS in both directions. It substitutes a local transport for the Worker runtime and the Durable Object binding. The test checks rejected and duplicate passes, one fixed destination, selection and restored progression after a restart. Omit the environment flag to run against the authority directly.
+
+```sh
+ELDRYTH_QA_GATE=1 TEST_R2_CONTRACT=1 python3 -B tests/secure_qa.py updates/windows/game.pck --authority "$LINUX_EXE"
+```
+
+## Release blockers
+
+The admission module is a component, not a deployable realm. The next step is to bind a single named Durable Object to a tested server container and commit durable world data outside its ephemeral disk with a single active writer. Verify shutdown, recovery and cost controls in isolation. Docker, Podman and a Windows runtime were unavailable for this milestone. No public listener, DNS or live access change was made. Verify independent Windows players on separate networks and their saved progress after reconnecting before announcing access.
+
+## Earlier recovery work • 0.30.0
 
 ## 0.30.0 • Private Linux checkpoint supervisor
 

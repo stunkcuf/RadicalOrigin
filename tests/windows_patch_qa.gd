@@ -48,6 +48,10 @@ func checks():
 	if m.is_empty():
 		quit(2)
 		return
+	if m.build==Fixture.FLOOR:
+		f.base_path=args[1].path_join("game.pck")
+		check(await f.update()=="Up to date" and f.downloads==0,"no redownload of bundled release")
+		f.base_path="user://missing-base.pck"
 	for key in ["build","sha256","format","bytes"]:
 		var wrong:Dictionary=JSON.parse_string(f.manifest.get_string_from_utf8())
 		wrong[key]="../outside"

@@ -16,6 +16,8 @@ def run(pack, pictures, authority=None, exchange=None):
         base = Path(tmp)
         script = Path(__file__).resolve().with_suffix(".gd")
         jobs = []
+        gateway = os.environ.get("ELDRYTH_QA_GATE")=="1"
+        gateways = []
         def home(name):
             path = base / name / "godot/app_userdata/Radical Origins"
             path.mkdir(parents=True, exist_ok=True)
@@ -52,13 +54,21 @@ def run(pack, pictures, authority=None, exchange=None):
         def server(name="host"):
             job = start(name,["--","--eldryth-secure"])
             wait(job,"Eldryth TLS ready")
+            if gateway:
+                log = base / (name+"-gateway.log")
+                with log.open("w") as stream:
+                    proc = subprocess.Popen(["node",script.with_name("gateway_qa.mjs"),home(name),base/"gate.json"],
+                                            stdout=stream,stderr=subprocess.STDOUT)
+                jobs.append((proc,log))
+                gateways.append((proc,log))
+                wait(gateways[-1],"Gateway ready")
             return job[0]
         def client(name, role, mode, gui=False):
             path = home(name)
             source = home("untrusted" if mode=="untrusted" else "fresh" if mode=="resume" else "host")
             (path/"eldryth_test_ca.crt").write_bytes((source/"eldryth.crt").read_bytes())
             (path/"test.pass").write_text(secrets.token_hex(16) if mode=="deny" else passes[role])
-            (path/"test.server").write_text("wss://localhost:24781")
+            assert not (path/"test.server").exists()
             args = ["--script",script,"--","--isolated-local-qa",role,mode]
             if gui: args.append(pictures)
             return start(name,args,gui)
@@ -76,6 +86,9 @@ def run(pack, pictures, authority=None, exchange=None):
             def digest(s): return hashlib.sha256(s.encode()).hexdigest()
             fingerprints = [digest(digest("Eldryth/1/"+p)) for p in passes.values()]
             assert json.loads(policy.read_text()) == fingerprints
+            if gateway:
+                tickets = [digest(digest("Eldryth/Gateway/1/"+digest("Eldryth/1/"+p))) for p in passes.values()]
+                (base/"gate.json").write_text(json.dumps(tickets))
             host = server()
             ledger = home("host")/"radical_realm_127_0_0_1_24781.json"
             for mode in ["deny","untrusted"]:
@@ -94,6 +107,11 @@ def run(pack, pictures, authority=None, exchange=None):
                 raise AssertionError("Backed up live writer")
             except OSError:
                 assert not snapshot.exists()
+            if gateway:
+                gateways[0][0].terminate()
+                gateways[0][0].wait(timeout=8)
+                report = gateways[0][1].read_text()
+                assert "Denied before authority 403" in report and report.count("Admitted to single authority")==5,report
             host.terminate()
             host.wait(timeout=10)
             before=ledger.read_bytes()
@@ -139,7 +157,10 @@ def run(pack, pictures, authority=None, exchange=None):
             ledger = fresh / ledger.name
             host=server("fresh")
             for who in passes:
-                wait(client(who+"OtherPC",who,"resume"),"PASS: resume "+who,True)
+                wait(client(who+"OtherPC",who,"resume",bool(pictures) and who=="Aelia"),"PASS: resume "+who,True)
+            if gateway:
+                assert gateways[1][1].read_text().count("Admitted to single authority")==4
+                print("PASS: gateway denied invalid pass before the server, routed both heroes through selection and admission")
             assert ledger.read_bytes()==before
             print("PASS: fresh host disk, new TLS certificate and new clients recovered heroes, story, fog and commission")
         finally:
@@ -147,7 +168,7 @@ def run(pack, pictures, authority=None, exchange=None):
                 if proc.poll() is None:
                     proc.terminate()
                     proc.wait(timeout=10)
-                if "SCRIPT ERROR" in log.read_text(): print(log.read_text()[-1200:])
+                if "SCRIPT ERROR" in log.read_text() or "gateway" in log.name: print(log.read_text()[-1200:])
                 if pictures and log.name.startswith("Aelia") and not "Other" in log.name:
                     print(log.read_text()[-750:])
 

@@ -1,0 +1,49 @@
+// Loopback-only adapter for the same Worker admission function. The TLS
+// connection to the private authority is also certificate checked.
+import {readFileSync} from "node:fs";
+import {join} from "node:path";
+import https from "node:https";
+import tls from "node:tls";
+import assert from "node:assert/strict";
+import {admit} from "../hosting/cloudflare/admission.mjs";
+
+const [home, file] = process.argv.slice(2);
+const hashes = readFileSync(file, "utf8");
+function check(request, secret=hashes) {
+  return admit(request, {ELDRYTH_GATE_HASHES:secret, ELDRYTH:{getByName(name) {
+    assert.equal(name,"eldryth");
+    return {fetch(clean) {
+      assert.equal(clean.headers.has("Authorization"),false);
+      assert.equal(clean.headers.has("Cookie"),false);
+      return clean;
+    }};
+  }}});
+}
+const fake = {upgrade:"websocket",authorization:"Bearer "+"a".repeat(64)};
+assert.equal((await check(new Request("https://localhost/", {headers:fake}))).status,403);
+assert.equal((await check(new Request("https://localhost/", {headers:fake}),"bad")).status,503);
+assert.equal((await check(new Request("https://localhost/", {headers:{upgrade:"websocket"}}))).status,401);
+assert.equal((await check(new Request("https://localhost/?world=other", {headers:fake}))).status,404);
+const cert = readFileSync(join(home,"eldryth.crt"));
+const server = https.createServer({cert,key:readFileSync(join(home,"eldryth.key"))});
+server.on("upgrade", async (req, client, head) => {
+  client.on("error",()=>client.destroy());
+  const clean = await check(new Request("https://localhost"+req.url, {headers:req.headers}));
+  if (clean instanceof Response) {
+    console.log("Denied before authority",clean.status);
+    client.end("HTTP/1.1 "+clean.status+" Denied\r\nConnection: close\r\n\r\n");
+    return;
+  }
+  const upstream = tls.connect({host:"127.0.0.1",port:24781,servername:"localhost",ca:cert},()=>{
+    let msg = "GET / HTTP/1.1\r\nHost: localhost:24781\r\n";
+    for (const [k,v] of clean.headers) msg+=k+": "+v+"\r\n";
+    upstream.write(msg+"\r\n");
+    if (head.length) upstream.write(head);
+    upstream.pipe(client).pipe(upstream);
+    console.log("Admitted to single authority");
+  });
+  upstream.on("error",()=>client.destroy());
+  client.on("close",()=>upstream.destroy());
+  upstream.on("close",()=>client.destroy());
+});
+server.listen(24782,"127.0.0.1",()=>console.log("Gateway ready"));

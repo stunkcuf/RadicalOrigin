@@ -6,6 +6,9 @@ const Entry=preload("res://eldryth_entry.gd")
 const ACCESS="user://eldryth_access.json"
 const CERT="user://eldryth.crt"
 const PRIVATE_KEY="user://eldryth.key"
+# Set only in a verified release, after the shared gateway is serving.
+# No executable-adjacent file can redirect a configured shared client.
+const HOSTED_ORIGIN=""
 const LISTENER=24781
 const LOOPBACK="127.0.0.1"
 

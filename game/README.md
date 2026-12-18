@@ -1,30 +1,18 @@
-# Radical Origins • Eldryth 0.30.1
+# Radical Origins • Eldryth 0.30.2
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Play this build
 
-This is a development build for a trusted private network. There is no public Eldryth endpoint in this archive. The operator starts the dedicated server once as described below. Players open **Players/RadicalOrigins.exe → Start Game**. There is one player entry point. If the server is unavailable the client stays at the connection screen. Back up the entire server data directory first.
+The public realm is offline. A clean Windows installation will show **Realm offline** when you choose **Start Game**. Neither player needs to run a server or configure a network. A later release must enable the verified internet host. This archive contains the client. The hosted path has only been exercised in an isolated test environment.
+
+The 0.30.2 test uses **Start Game → Sign in → Select character → Enter Eldryth**. A new player creates a hero on first sign-in. Each personal pass owns one character. Returning players see the server's name, people, class, rank, Aether and restored memories on a 3D preview. The server checks admission again before spawning. Sign out to switch account. An interrupted in-world session tries to reconnect to its original character five times. Esc cancels. No password or pass is written to disk by the game.
 
 ## Automatic updates on Windows
 
-Older ZIPs need one manual upgrade to this launcher. Keep Players/RadicalOrigins.exe and Players/Eldryth.base.pck together. Every launch checks GitHub for a published patch. The first patch adds 0.30.1 at the bottom left of the title screen. The Windows host checks when restarted. No update interrupts a game in progress. If the check or download fails, the installed version starts and the next launch tries again. If the installed pack is damaged, reconnect for repair. The bundled fallback is 0.30.0 and has no version label.
+If you have 0.30.1, reopen your launcher to check for updates. Look for 0.30.2 at the lower left of the title screen. The 0.30.2 ZIP includes the current pack for offline startup. Extract the entire ZIP and keep Players/RadicalOrigins.exe, Players/Eldryth.base.pck and the license folder together. Compatible content updates arrive on launch. Installer or engine changes may still require another download. GitHub and the repository writers are trusted for this development channel. Independent release signing remains pending.
 
-Only the game data updates. Changes to the engine or launcher may require a new download. For this public development channel, trust rests on the GitHub repository and its writers. Independent release signatures are still pending.
-
-### Moving from an older ZIP
-
-Use the same release on the host and both PCs. Different protocols can block login, and matching protocols alone do not guarantee the same game behavior.
-
-1. Have everyone quit and stop the server. Each person should privately back up their own `%APPDATA%\Godot\app_userdata\Radical Origins` directory. The host's copy contains the world. Never share these backups.
-2. Extract the new ZIP to a new folder. Keep the old release. Use the same host computer, Windows account, address and port. Retain the existing Players/Eldryth.server for that world. Run the new host once and confirm the original realm loads.
-3. Give each friend only the updated Players folder with that same Eldryth.server. Each person runs the new executable under their usual Windows login. If a returning hero sees character creation, stop and check the endpoint, local keys and host data before proceeding.
-
-Keep the previous backup intact. Older servers may reject new Tidewatch checkpoints. Never point an old build at upgraded data.
-
-## Reconnecting
-
-In the encrypted private test, an interrupted session makes up to five attempts to return to your original hero. Cancel or press Esc to leave. Your personal pass stays in memory for the session. If your hero is missing or different, the game stops recovery. The trusted LAN build still uses manual Start Game. No public login service is configured.
+Keep your previous installation and back up your own Windows profile data privately in `%APPDATA%\Godot\app_userdata\Radical Origins`. Never share keys or server backups. Existing private test configurations remain usable while the hosted address is inactive. The encrypted service cannot yet transfer a LAN identity. Original saves remain separate and untouched. Never downgrade upgraded world data.
 
 ## The Eternal Order in the shared world
 
@@ -43,13 +31,13 @@ Use matching protocol 25 clients and server. The server upgrades ledger v1–9 o
 
 A fresh Shattered Shores guardian has 148 HP. Later enemies have 168–242 HP and the Eternal Warden has 420 HP. Read enemy windups, step aside or dodge, and heal between attacks.
 
-## Start Game on a trusted LAN
+## Operator reference for earlier trusted LAN tests
 
 **Players** need only the configured Players folder from the host. Open RadicalOrigins.exe and select **Start Game**. On first entry choose a name, people and class, then press **Enter Eldryth**. The 3D preview updates as you choose. On return, Start Game connects directly to your saved hero. Esc cancels a pending connection or leaves the realm. An unavailable server gives you Retry and Back. The client never starts a replacement realm.
 
 **One host for the group** runs the dedicated process on a trusted private network. It continues when the player clients exit. No paid service or public server is bundled. Leave internet port forwarding disabled. Connections are unencrypted and use saved bearer keys.
 
-1. Extract the complete ZIP to a writable folder on the host computer. Run StartEldrythServer.cmd once per server session. Keep it running. If Windows asks, allow the game on the trusted private network only.
+1. Only for a pre-existing private playtest, keep the original operator folder and world backup. The legacy scripts/StartEldrythServer.cmd is in the source repository. Run it once per server session. Keep it running. If Windows asks, allow the game on the trusted private network only.
 2. Confirm that Eldryth.log says “Eldryth ready”. With a single private IPv4 address the host writes Players/Eldryth.server automatically. With multiple network adapters or an existing dedicated world, set that file before first launch to a single plain-text line such as `192.168.1.20:24680` using the host’s actual private IPv4 address and original UDP port. Reserve that address on your router. A loopback address is for one-machine testing only.
 3. Give the **Players** folder, including Eldryth.server and licenses, to each trusted player. Everyone uses the same address. The host can also play from that folder. Guests do not run the server launcher. Never distribute the server's application data or a player's key file.
 4. Let players exit before ending the headless server. Keep backups of the entire Radical Origins data folder on the host, including eldryth_host.server, the ledger, .world and all .fog files. On Windows the default location is `%APPDATA%\Godot\app_userdata\Radical Origins`. A returning operator can regenerate the address file from the saved binding. A different address or a missing established ledger stops startup to protect the original world.
@@ -62,7 +50,7 @@ In an isolated disposable environment run `python3 tests/secure_qa.py "$EXE"` wi
 
 The private test process starts with `--headless -- --eldryth-secure` and listens on loopback only at TCP 24781. It requires private user data files eldryth.key, eldryth.crt and eldryth_access.json. The script scripts/issue_pass.py takes a new policy file path and an optional --count. It prints each random 128-bit pass once in a private terminal and refuses to replace an existing policy. Never distribute that directory, log the passes or include them in a build. The server uses the established ledger and reserves its UDP endpoint to prevent simultaneous LAN writers.
 
-The operator-supplied Eldryth.server file accepts a wss:// hostname and optional port. Only localhost can use an isolated test CA. Other names require normal certificate checks. Start Game prompts for a personal pass, then opens creation once or resumes the existing hero. Esc returns to title. Sign out or quit to clear the in-memory login. A pass grants control of the hero. This prototype lacks recovery, rotation with identity retention, migration of existing LAN keys and hardened internet admission. Do not publish either listener.
+The operator-supplied Eldryth.server file accepts a wss:// hostname and optional port. Only localhost can use an isolated test CA. Other names require normal certificate checks. Start Game prompts for a personal pass, then opens creation once or shows the existing hero for selection. Esc returns to title. Sign out or quit to clear the in-memory login. A pass grants control of the hero. This prototype lacks recovery, rotation with identity retention, migration of existing LAN keys and hardened internet admission. Do not publish either listener.
 
 ## Cutwater • a rescue on the Glassrun
 
@@ -143,6 +131,12 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.2 evidence
+
+- The Godot 4.8 Windows pack ran under Linux against the matching native Linux authority. Two private clients reached the same Waystation, completed login and creation, restarted with fresh homes and a new server certificate, selected their own characters, and returned. Aelia retained the Tidewatch discovery, commission and story fragment. Flint retained his separate record. Duplicate login, unknown pass and untrusted TLS were denied. A second run used the local gateway adapter. No connection file was present in either secure test.
+- The 0.30.1 → 0.30.2 LAN upgrade preserved the exact two keys and ledger. Entry failures, campaign fixtures, old trails, map separation, 34 story fights, four classes and forging passed. The combat fixture printed a shutdown leak warning in one run and exited cleanly on a verbose rerun. Both launcher versions accepted build 3002 in isolated response tests. Local HTTPS downloaded the pack once and rechecked after restart.
+- Windows launcher SHA-256 `7c840ad3b384f84ded834a390a3f29536951e347720213c8aa2e0de9a29f7994`. Pack SHA-256 `1d919cd288349c6a50d54d07e5aadd2d0b8ce4c622388956c34f1eed9879f9ef`. These tests do not establish native Windows behavior, a live gateway, two-network play, production load tolerance or Steam readiness.
 
 ### 0.30.1 evidence
 

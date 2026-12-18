@@ -76,6 +76,10 @@ var pass_field:LineEdit
 var signed_in:="" # memory only
 var signed_origin:=""
 var secure_lookup:=false
+var hosted_origin:=Secure.HOSTED_ORIGIN
+var selected_hero:Dictionary={}
+const PREVIEW_REQUEST= -1
+const HERO_CARD="eldryth-hero/1"
 var pending:Dictionary={}
 var player_art:Dictionary={}
 var foe_art:Dictionary={}
@@ -341,6 +345,7 @@ func update_rejoin():
 	lookup(origin)
 
 func entry_error(reason:String):
+	selected_hero.clear()
 	clear_rejoin()
 	signed_in=""
 	signed_origin=""
@@ -353,17 +358,33 @@ func entry_error(reason:String):
 
 func start_game():
 	if running or starting or reconnect_at>0: return
+	selected_hero={}
+	if not hosted_origin.is_empty():
+		var service:=Secure.parse(hosted_origin)
+		if service.is_empty():
+			entry_error("The realm address is invalid. Reopen the launcher to check for updates.")
+			return
+		connect_service(service)
+		return
+	if not FileAccess.file_exists(entry_path):
+		var v:=Title.column(g)
+		Title.line(g,v,"E L D R Y T H",16,Title.STAR)
+		Title.line(g,v,"Realm offline",35,Title.PAPER)
+		Title.line(g,v,"The shared server has not opened yet.",19,Title.PAPER)
+		Title.line(g,v,"When it opens, restart the launcher to join. Your saved heroes are unchanged.",17,Color("#b8d5ea"))
+		Title.primary(g,v,"Retry",start_game)
+		g.button(v,"Back",g.main_menu)
+		return
 	var address:=Entry.read(entry_path)
 	if address.is_empty() and FileAccess.file_exists(entry_path):
 		var config:=FileAccess.open(entry_path,FileAccess.READ)
 		if config!=null and config.get_length()<=66:
 			address=Secure.parse(config.get_as_text().strip_edges())
 	if address.get("secure",false):
-		if signed_origin!=address.endpoint or signed_in.is_empty(): sign_in(address)
-		else: lookup(address)
+		connect_service(address)
 		return
 	if address.is_empty():
-		entry_error("Ask the server host for the Players folder with Eldryth.server included.")
+		entry_error("This private test address is unreadable. No new world was created.")
 		return
 	var keys:=Store.read_keys()
 	if not keys.ok:
@@ -374,6 +395,10 @@ func start_game():
 	else:
 		create_traveler(address)
 
+func connect_service(address:Dictionary):
+	if signed_origin!=address.endpoint or signed_in.is_empty(): sign_in(address)
+	else: lookup(address)
+
 func sign_out():
 	if running or starting: return
 	clear_rejoin()
@@ -381,6 +406,7 @@ func sign_out():
 	signed_origin=""
 	realm_key=""
 	secure_lookup=false
+	selected_hero={}
 	identity={}
 	g.main_menu()
 
@@ -388,7 +414,7 @@ func sign_in(address:Dictionary):
 	var v:=Title.column(g)
 	Title.line(g,v,"E L D R Y T H",16,Title.STAR)
 	Title.line(g,v,"Welcome, traveler",34,Title.PAPER)
-	Title.line(g,v,"Private playtest   •   "+address.host,16,Color("#b8d5ea"))
+	Title.line(g,v,"Shared realm   •   Private playtest",16,Color("#b8d5ea"))
 	pass_field=LineEdit.new()
 	pass_field.placeholder_text="Player pass"
 	pass_field.secret=true
@@ -412,6 +438,26 @@ func sign_in(address:Dictionary):
 
 func lookup(address:Dictionary):
 	join_eldryth(address,{"name":"","people":0,"style":0})
+
+func show_character(card:Array):
+	if card.size()!=7 or not card[1] is String or card[1]!=Sim.clean_name(card[1]) or not Store.integer(card[2],0,4) or not Store.integer(card[3],0,3) or not Store.integer(card[4],0,Store.MAX_CLEARS) or not Store.integer(card[5],0,Gear.MAX_AETHER) or not Store.integer(card[6],0,7):
+		leave("Character details unavailable. Please sign in again.")
+		return
+	var address:=Secure.parse(signed_origin)
+	leave()
+	selected_hero={"name":card[1],"people":int(card[2]),"style":int(card[3])}
+	var v:=Title.column(g)
+	Title.model(g,selected_hero.people,selected_hero.style)
+	Title.line(g,v,"✦     E L D R Y T H     ✦",17,Title.STAR)
+	Title.line(g,v,"Select character",32,Title.PAPER)
+	v.add_child(HSeparator.new())
+	Title.line(g,v,selected_hero.name,34,Color("#f3c781"))
+	Title.line(g,v,g.FactionArt.NAMES[selected_hero.people]+"   •   "+Sim.STYLES[selected_hero.style],21,Title.PAPER)
+	Title.line(g,v,Store.rank(int(card[4]))+"   •   %d Aether"%int(card[5]),17,Title.STAR)
+	Title.line(g,v,"Eternal Order   •   %d / 7 memories"%int(card[6]),17,Color("#badbe8"))
+	v.add_child(HSeparator.new())
+	Title.primary(g,v,"Enter Eldryth",func():lookup(address))
+	g.button(v,"Sign out",sign_out)
 
 func create_traveler(address:Dictionary):
 	var v:=Title.column(g)
@@ -497,6 +543,10 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 			return false
 		var ws:=WebSocketMultiplayerPeer.new()
 		peer=ws
+		if not hosted_origin.is_empty():
+			# Separate admission credential. The game pass stays inside the TLS session.
+			var ticket:=("Eldryth/Gateway/1/"+signed_in).sha256_text()
+			ws.handshake_headers=PackedStringArray(["Authorization: Bearer "+ticket])
 		err=ws.create_client(signed_origin,options)
 	else:
 		var udp:=ENetMultiplayerPeer.new()
@@ -848,7 +898,8 @@ func on_peer_disconnected(id:int):
 
 func on_connected():
 	if not running or hosting: return
-	request_join.rpc_id(1,VERSION,identity.name,identity.people,identity.style,wants_realm,realm_key)
+	var preview:=secure_lookup and selected_hero.is_empty() and reconnect_hero.is_empty()
+	request_join.rpc_id(1,VERSION,identity.name,PREVIEW_REQUEST if preview else identity.people,identity.style,wants_realm,realm_key)
 
 @rpc("any_peer","call_remote","reliable",0)
 func request_join(version:int,name_:String,people:int,style:int,realm_client:bool,key:String):
@@ -895,6 +946,16 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 			deny_join.rpc_id(id,"Realm profile unavailable, already connected, or invalid key.")
 			return
 		var profile:Dictionary=entry.profile
+		# The pass owner may inspect one saved character without spawning or
+		# reserving a slot. Admission rechecks identity and capacity on Enter.
+		if peer is WebSocketMultiplayerPeer and name_.is_empty() and people==PREVIEW_REQUEST:
+			var memories:=0
+			for i in range(7):
+				if int(profile.story[i])&Sim.Story.CLAIM: memories+=1
+			pending.erase(id)
+			disconnect_pending[id]=0.
+			accept_join.rpc_id(id,[HERO_CARD,profile.name,profile.people,profile.style,profile.clears,profile.aether,memories],"")
+			return
 		if not sim.add_player(id,profile.name,profile.people,profile.style):
 			deny_join.rpc_id(id,"Realm cannot admit a new party member.")
 			return
@@ -916,7 +977,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 @rpc("authority","call_remote","reliable",0)
 func needs_hero():
 	if running and not hosting and not joined and secure_lookup and peer is WebSocketMultiplayerPeer:
-		if not reconnect_hero.is_empty():
+		if not reconnect_hero.is_empty() or not selected_hero.is_empty():
 			leave("The server could not find your original hero. No replacement was created.")
 			return
 		var address:=Secure.parse(signed_origin)
@@ -942,6 +1003,12 @@ func accept_join(packet:Array,issued_key:String):
 	if running and not hosting and not joined:
 		if not test_probe.is_empty():
 			test_fail("Realm accepted an unauthorized probe");return
+		if secure_lookup and peer is WebSocketMultiplayerPeer and reconnect_hero.is_empty() and selected_hero.is_empty():
+			if packet.is_empty() or packet[0]!=HERO_CARD or not issued_key.is_empty():
+				leave("This server needs the character selection update.")
+				return
+			show_character(packet)
+			return
 		var data:=Protocol.decode(packet)
 		if data.is_empty() or not data.players.has(multiplayer.get_unique_id()) or data.realm!=wants_realm: return
 		if wants_realm:
@@ -956,6 +1023,10 @@ func accept_join(packet:Array,issued_key:String):
 				else: leave("Realm key changed unexpectedly; original key preserved.")
 				return
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
+			if secure_lookup and not selected_hero.is_empty() and (profile.name!=selected_hero.name or profile.people!=selected_hero.people or profile.style!=selected_hero.style):
+				leave("The selected character changed. Sign in again.")
+				return
+			selected_hero={}
 			if not reconnect_hero.is_empty() and (profile.name!=reconnect_hero.name or profile.people!=reconnect_hero.people or profile.style!=reconnect_hero.style):
 				leave("Unexpected hero on return. Please verify the realm.")
 				return

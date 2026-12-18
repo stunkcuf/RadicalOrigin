@@ -17,6 +17,8 @@ func run():
 	root.add_child(g)
 	t=g.trial
 	t.entry_path="user://test.server"
+	if not FileAccess.file_exists(t.entry_path):
+		t.hosted_origin="wss://localhost:24782" if OS.get_environment("ELDRYTH_QA_GATE")=="1" else "wss://localhost:24781"
 	for target in ["ws://localhost:24781","wss://host.example:0","wss://host.example/path","wss://a@b.example","wss://test.example:65536","wss://bad..example"]:
 		if not t.Secure.parse(target).is_empty(): failed("Bad address accepted");return
 	if t.Secure.parse("wss://realm.example").get("port")!=443: failed("TLS default");return
@@ -40,6 +42,14 @@ func run():
 			for i in range(3): await process_frame
 			await photo("FirstVisit")
 			if not g.press_menu_button("Enter Eldryth"): failed("Enter");return
+		if mode=="resume":
+			if not await wait_for(func():return not t.running and not t.selected_hero.is_empty()): failed("Selection missing");return
+			var card:Dictionary=t.selected_hero
+			if card.name!=role or card.people!=(2 if role=="Flint" else 4) or card.style!=(0 if role=="Flint" else 2) or t.joined or t.starting or is_instance_valid(t.name_entry): failed("Selection identity");return
+			await create_timer(.5).timeout
+			await photo("Select"+role)
+			print("PASS: authenticated preview before admission ",role)
+			if not g.press_menu_button("Enter Eldryth"): failed("Select Enter");return
 		if not await wait_for(func():return t.joined and t.player_art.has(t.local_id())): failed("No admission");return
 		if not t.peer is WebSocketMultiplayerPeer or hero().name!=role or t.hosting or is_instance_valid(t.local_root):
 			failed("Identity or transport");return
@@ -122,6 +132,7 @@ func run():
 				if not hero().commission_active or t.frame.story[0]!=1025 or not (t.frame.towns&1): failed("Lost commission, map or chapter");return
 				await g.send_key_qa(KEY_L)
 				if not t.journal_open or not t.story_page: failed("Story resume");return
+				await photo("ResumedStory")
 				await g.send_key_qa(KEY_ESCAPE)
 			elif t.frame.story!=t.Sim.Story.EMPTY: failed("Story leaked between players");return
 		await g.send_key_qa(KEY_ESCAPE)

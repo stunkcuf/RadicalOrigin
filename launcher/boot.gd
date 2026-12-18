@@ -5,8 +5,8 @@ const FEED="https://raw.githubusercontent.com/stunkcuf/RadicalOrigin/playable-el
 const OWNER="https://api.github.com/repos/stunkcuf/RadicalOrigin"
 const REPO_ID=993001160
 const CACHE="user://windows-patches"
-const FLOOR=3000
-const BASE="291257640b4a32fecf88733cda7ebcbe0881d8f98164881a33b9d1d777db694a"
+const FLOOR=3002
+const BASE="1d919cd288349c6a50d54d07e5aadd2d0b8ce4c622388956c34f1eed9879f9ef"
 const MAX_BYTES=67108864
 var status:Label
 var request:HTTPRequest
@@ -70,7 +70,7 @@ static func channel(bytes:PackedByteArray)->Dictionary:
 	if not item is Dictionary or item.get("format")!="eldryth-win64-godot48-v1": return {}
 	for key in ["build","bytes"]:
 		if not item.get(key) is float or not is_finite(item[key]) or item[key]!=floor(item[key]): return {}
-	if item.build<=FLOOR or item.build>999999999 or item.bytes<4 or item.bytes>MAX_BYTES: return {}
+	if item.build<FLOOR or item.build>999999999 or item.bytes<4 or item.bytes>MAX_BYTES: return {}
 	if not item.get("sha256") is String or not valid_hash(item.sha256): return {}
 	return {"build":int(item.build),"bytes":int(item.bytes),"sha256":item.sha256}
 
@@ -82,7 +82,7 @@ static func installed()->Array:
 			var fields:=file.trim_suffix(".pck").split("-")
 			if fields.size()!=2 or not valid_hash(fields[1]) or not fields[0].is_valid_int(): continue
 			var build:=int(fields[0])
-			if build<=FLOOR or build>999999999 or fields[0]!=str(build): continue
+			if build<FLOOR or build>999999999 or fields[0]!=str(build): continue
 			found.append({"build":build,"sha256":fields[1],"path":CACHE.path_join(file)})
 	found.sort_custom(func(a,b):return a.build>b.build)
 	return found
@@ -115,6 +115,9 @@ func update()->String:
 		if item.build==latest.build:
 			if item.sha256!=latest.sha256: return "Inconsistent update"
 			if FileAccess.get_sha256(latest.path)==latest.sha256: return "Up to date"
+	if item.build==FLOOR:
+		if item.sha256!=BASE: return "Inconsistent update"
+		if FileAccess.get_sha256(base_path)==BASE: return "Up to date"
 	# Cross-check repository ownership before trusting any new code.
 	var repo:=JSON.new()
 	var info:=await fetch(OWNER,65536,5)
@@ -132,7 +135,7 @@ func start():
 	var path:=base_path
 	var build:=FLOOR
 	var expected:=BASE
-	if not active.is_empty():
+	if not active.is_empty() and (active[0].build>FLOOR or FileAccess.get_sha256(base_path)!=BASE):
 		path=active[0].path
 		build=active[0].build
 		expected=active[0].sha256

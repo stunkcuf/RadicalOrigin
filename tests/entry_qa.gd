@@ -13,6 +13,11 @@ func run():
 	if not t.Entry.select_host(PackedStringArray(["172.16.0.5","10.2.0.10"]),24680).is_empty(): failed("Ambiguous host");return
 	if not g.press_menu_button("Start Game") or t.running or not g.press_menu_button("Retry") or not g.press_menu_button("Back"): failed("Missing destination");return
 	if not t.Store.atomic_bytes(t.entry_path,"127.0.0.1:26239\n".to_utf8_buffer()): failed("Fixture");return
+	t.hosted_origin="ws://invalid.example"
+	if not g.press_menu_button("Start Game") or t.running or not g.press_menu_button("Back"): failed("Unencrypted destination accepted");return
+	t.hosted_origin="wss://realm.example"
+	if not g.press_menu_button("Start Game") or not is_instance_valid(t.pass_field) or t.running or not g.press_menu_button("Back"): failed("Stale file redirected shared sign-in");return
+	t.hosted_origin=""
 	if not g.press_menu_button("Start Game") or not g.press_menu_button("Enter Eldryth") or not t.starting: failed("Connect");return
 	await g.send_key_qa(KEY_ESCAPE)
 	if t.running or t.starting or not g.press_menu_button("Start Game") or not g.press_menu_button("Enter Eldryth"): failed("Cancel");return
