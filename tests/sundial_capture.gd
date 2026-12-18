@@ -17,6 +17,8 @@ func run():
 	shots=args[1]
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
+	g.legacy_saves=true
+	g.main_menu()
 	t=g.trial
 	var dial=t.Sim.Dial
 	for i in range(3):

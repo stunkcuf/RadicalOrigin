@@ -22,7 +22,7 @@ ERRORS = ("SCRIPT ERROR", "Parse Error", "ERROR:", "WARNING:", "NETWORK QA faile
 SUITES = {
     "self-test": ("PASS: Starfall Coast two-way walk", "PASS: Windreach v7 backup", "PASS: authoritative trial model", "PASS: cooperative relay objectives",
                   "PASS: seven restoration plazas", "PASS: 7 settlement Waystones", "PASS: dedicated realm profile ledger", "PASS: shared waystation", "PASS: Ashglass expedition", "PASS: independent realm zones", "PASS: Echo Atlas personal cross-zone quest", "PASS: Heartwood public frontier", "PASS: Aether armory", "PASS: Tideglass reservoir", "PASS: realm social", "PASS: eight-player realm capacity", "PASS: Wayfinder atlas", "PASS: realm presentation"),
-    "interaction-test": ("PASS: LAN trial title",),
+    "interaction-test": ("PASS: single Eldryth title",),
     "atlas-layout-test": ("PASS:",),
 }
 

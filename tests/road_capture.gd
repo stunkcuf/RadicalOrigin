@@ -7,6 +7,8 @@ func run():
 	shots=args[1]
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
+	g.legacy_saves=true
+	g.main_menu()
 	t=g.trial
 	if not g.press_menu_button("Play local realm"): failed("Title");return
 	t.name_entry.text="Aelia"

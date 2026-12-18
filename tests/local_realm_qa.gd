@@ -41,6 +41,8 @@ func run():
 	if args.size()==2: shots=args[1]
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
+	g.legacy_saves=true
+	g.main_menu()
 	t=g.trial
 	var frame_rate:=Engine.max_fps
 	await photo("07-title")

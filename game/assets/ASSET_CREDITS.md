@@ -80,3 +80,7 @@ Original artwork generated in Godot for Radical Origins includes the sunweave fl
 ## Cutwater • 0.26.0
 
 The Cutwater sky ray, faceted wing meshes, articulated tail, tether posts, cords and flight animation are original procedural art for Radical Origins in sky_ray_art.gd. The short cues use the project’s tone generator. No external samples, models, textures or additional licenses were introduced.
+
+## Eldryth title • 0.27.0
+
+The title and creation stage use original procedural geometry, a rotating brass meridian, crystal islands, particles and a layered gradient created for Radical Origins in eldryth_title.gd. Character models and the ocean shader come from the existing project. No additional third-party art, typefaces or licenses.

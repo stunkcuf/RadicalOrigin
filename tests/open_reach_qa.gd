@@ -102,6 +102,8 @@ func run():
 	if args.size()==2: shots=args[1]
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
+	g.legacy_saves=true
+	g.main_menu()
 	t=g.trial
 	for i in range(2):
 		if not g.press_menu_button("Play local realm"): failed("Local entry missing");return

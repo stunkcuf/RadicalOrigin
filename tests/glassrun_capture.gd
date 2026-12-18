@@ -8,6 +8,8 @@ func run():
 	shots=args[1]
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
+	g.legacy_saves=true
+	g.main_menu()
 	t=g.trial
 	var saved:=Vector3.ZERO
 	for i in range(2):

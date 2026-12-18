@@ -18,6 +18,8 @@ const HuntRuntime = preload("res://hunt_runtime.gd")
 const ClassMastery = preload("res://class_mastery.gd")
 const DelveRuntime = preload("res://delve_runtime.gd")
 const Restoration = preload("res://restoration.gd")
+const Title=preload("res://eldryth_title.gd")
+var legacy_saves:=false
 const TrialRuntime = preload("res://trial_runtime.gd")
 const TrialSim = preload("res://trial_sim.gd")
 const SAVE = "user://radical_origin_campaign.json"
@@ -142,6 +144,13 @@ func _ready():
 	trial.name="TrialRuntime"
 	add_child(trial)
 	# A dedicated process owns no camera, preview, UI, audio or campaign state.
+	legacy_saves="--legacy-saves" in OS.get_cmdline_user_args()
+	if "--eldryth-host" in OS.get_cmdline_user_args():
+		var problem:String=trial.Entry.launch(trial)
+		if not problem.is_empty():
+			push_error(problem)
+			get_tree().quit(2)
+		return
 	var realm_args:PackedStringArray=[]
 	var realm_qa:PackedStringArray=[]
 	for arg in OS.get_cmdline_user_args():
@@ -316,6 +325,9 @@ func atmosphere(index:int):
 	cam.far=220
 
 func preview():
+	if not legacy_saves:
+		Title.stage(self)
+		return
 	clear_world()
 	atmosphere(0)
 	terrain(0)
@@ -1135,7 +1147,10 @@ func _process(dt):
 	if is_instance_valid(waystone):
 		waystone.get_node("Orbit").rotation.y=clock*.55
 		waystone.get_node("Core").position.y=2.55+sin(clock*1.4)*.10
-	if not active: return
+	if not active:
+		if status=="menu" and world.has_node("Meridian"):
+			world.get_node("Meridian").rotation.z=clock*.036
+		return
 	for citizen in citizens:
 		if not citizen.patrol: continue
 		var q:Vector3=citizen.home+Vector3(sin(clock*.28)*1.3,0,1.2+cos(clock*.28)*1.2)
@@ -1989,9 +2004,11 @@ func menu(title:String,subtitle:String,width:=650,can_resume:=false,screen_id:="
 func main_menu():
 	status="menu"
 	if is_instance_valid(hud): hud.hide()
-	var v:=menu("RADICAL ORIGINS","ELDRYTH  /  A NEW LIFE BEYOND THE LIGHT",690)
+	if not legacy_saves:
+		Title.show(self)
+		return
+	var v:=menu("Saved games","Legacy characters on this device",690)
 	label(v,"Awaken in another dimension. Recover the memories of the Eternal Order, unite the five factions and decide the fate of the light.",21)
-	button(v,"Enter Eldryth • shared realm",trial.setup)
 	button(v,"Play local realm",trial.local_setup)
 	var cont:=button(v,"Continue campaign",resume_save)
 	cont.disabled=read_save().is_empty()
@@ -2140,7 +2157,10 @@ func pause_menu():
 func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse",760,during)
-	label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
+	if not during and not legacy_saves:
+		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE    Interact       M    Map       I    Gear       J    Journal\nEnter    Chat       P    Rally       Esc    Close or leave Eldryth",18)
+	else:
+		label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -3146,15 +3166,16 @@ func restoration_layout_qa(name:String):
 
 func interaction_qa():
 	get_tree().root.size=Vector2i(1280,720)
-	await restoration_layout_qa("campaign title with LAN trial")
-	assert(press_menu_button("Enter Eldryth • shared realm"))
-	await restoration_layout_qa("LAN trial setup")
-	trial.ip_entry.text="8.8.8.8"
-	assert(press_menu_button("Join private trial") and not trial.running)
-	trial.ip_entry.text="8.8.8.8"
-	assert(press_menu_button("Join dedicated realm") and not trial.running)
-	await restoration_layout_qa("LAN invalid address warning")
-	assert(press_menu_button("Back to campaign title"))
+	await restoration_layout_qa("Eldryth title")
+	assert(not press_menu_button("Play local realm") and not press_menu_button("New reincarnation"))
+	assert(press_menu_button("Settings") and press_menu_button("Back"))
+	assert(trial.Entry.parse("8.8.8.8:24680").is_empty() and not trial.running)
+	trial.create_traveler({"host":"127.0.0.1","port":24680})
+	await restoration_layout_qa("First traveler")
+	assert(press_menu_button("Back"))
+	trial.entry_error("Unable to reach Eldryth.")
+	await restoration_layout_qa("Unavailable realm")
+	assert(press_menu_button("Back"))
 	await send_key_qa(KEY_I)
 	assert(not active and overlay_screen=="" and not overlay_can_resume)
 	faction=0
@@ -3439,7 +3460,7 @@ func interaction_qa():
 		assert(poses.sunder!=poses.iron_guard and poses.frostbind!=poses.arc_chain and poses.venom!=poses.nightfall and poses.judgment!=poses.dawnfield)
 	# Full campaign QA tests class signatures and combat bookkeeping separately.
 	DirAccess.remove_absolute(save_path)
-	print("PASS: LAN trial title, setup, invalid-address guard and dialog layout; restoration locked/available/confirmation/active/ready dialogue and map layout; Echo Vault tabs and map fit; distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	print("PASS: single Eldryth title, creation, invalid-address guard and dialog layout; restoration locked/available/confirmation/active/ready dialogue and map layout; Echo Vault tabs and map fit; distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
 	await finish_qa()
 
 func delve_clear_combat_qa():

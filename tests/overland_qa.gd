@@ -7,6 +7,8 @@ func run():
 	if args.size()==2: shots=args[1]
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
+	g.legacy_saves=true
+	g.main_menu()
 	g.save_path="user://walk_qa.json"
 	if not g.press_menu_button("New reincarnation"): failed("Title");return
 	g.build="Mage"

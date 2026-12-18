@@ -552,12 +552,12 @@ func _draw():
 	var link:Rect2=areas.connection
 	panel(link)
 	var solo:=is_instance_valid(trial.local_root)
-	text(link.position+Vector2(12,20),"LOCAL REALM" if solo else "REALM %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
+	text(link.position+Vector2(12,20),"LOCAL REALM" if solo else "ELDRYTH   %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
 	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
 	text(link.position+Vector2(12,58),"M Map  •  I Gear  •  J Journal" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
 		text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
-		text(link.position+Vector2(12,95),"Esc  •  Return to title" if solo else "Hub %d • W %d • G %d • H %d • D %d"%s.world_counts,11,DIM)
+		text(link.position+Vector2(12,95),"Esc  •  Return to title",11,DIM)
 	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
 	if areas.radar_visible:
 		if hub: hub_radar(s,who,areas.radar)

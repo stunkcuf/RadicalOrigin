@@ -155,8 +155,10 @@ var test_saw_craft:=false
 var test_saw_delivery:=false
 var hud:Control
 var name_entry:LineEdit
-var ip_entry:LineEdit
-var port_entry:SpinBox
+const Entry=preload("res://eldryth_entry.gd")
+const Title=preload("res://eldryth_title.gd")
+var entry_path:String=OS.get_executable_path().get_base_dir().path_join(Entry.FILE)
+var starting:=false
 var race_entry:OptionButton
 var style_entry:OptionButton
 var identity:Dictionary={}
@@ -201,7 +203,7 @@ func _ready():
 	multiplayer.peer_connected.connect(on_peer_connected)
 	multiplayer.peer_disconnected.connect(on_peer_disconnected)
 	multiplayer.connected_to_server.connect(on_connected)
-	multiplayer.connection_failed.connect(func(): if running: leave("Could not connect to host."))
+	multiplayer.connection_failed.connect(func(): if running: leave("Could not reach Eldryth. Check that the server is running."))
 	multiplayer.server_disconnected.connect(func():
 		if running and not hosting:
 			if departing and not test_role.is_empty(): test_finish()
@@ -278,32 +280,52 @@ func stop_local():
 	local_root=null
 	local_server=null
 
-func setup(error:=""):
-	var v:VBoxContainer=g.menu("Enter Eldryth","Shared realm  •  Trusted private network  •  8 heroes",760)
-	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
-	g.label(v,"Join friends on the same server or explore on your own. Your map unfolds as you travel.",18)
+func entry_error(reason:String):
+	starting=false
+	var v:=Title.column(g)
+	Title.line(g,v,"Eldryth is unavailable",29,Title.PAPER)
+	Title.line(g,v,reason,18,Color("#b8d5ea"))
+	Title.primary(g,v,"Retry",start_game)
+	g.button(v,"Back",g.main_menu)
+
+func start_game():
+	if running or starting: return
+	var address:=Entry.read(entry_path)
+	if address.is_empty():
+		entry_error("Ask the server host for the Players folder with Eldryth.server included.")
+		return
+	var keys:=Store.read_keys()
+	if not keys.ok:
+		entry_error("Restore the original character key file to continue. Your saves are unchanged.")
+		return
+	if keys["keys"].has(address.endpoint):
+		join_eldryth(address,{"name":"Reincarnate","people":0,"style":0})
+	else:
+		create_traveler(address)
+
+func create_traveler(address:Dictionary):
+	var v:=Title.column(g)
+	Title.line(g,v,"E L D R Y T H",16,Title.STAR)
+	Title.line(g,v,"Create your hero",35,Title.PAPER)
 	identity_fields(v)
-	var address:=HBoxContainer.new()
-	v.add_child(address)
-	ip_entry=LineEdit.new()
-	ip_entry.text=host_addr if wants_realm and not host_addr.is_empty() else "127.0.0.1"
-	ip_entry.placeholder_text="Host private IPv4 address"
-	ip_entry.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	address.add_child(ip_entry)
-	port_entry=SpinBox.new()
-	port_entry.min_value=1024
-	port_entry.max_value=65535
-	port_entry.value=host_port if wants_realm else DEFAULT_PORT
-	port_entry.custom_minimum_size.x=144
-	address.add_child(port_entry)
-	g.label(v,"Trusted LAN only. Dedicated realms remember your hero through a local access key; name, people and class are fixed after your first join. Never expose a realm publicly.",15,Color("#b7cbd5"))
-	g.button(v,"Join dedicated realm",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity(),false,true))
-	var trial_buttons:=HBoxContainer.new()
-	v.add_child(trial_buttons)
-	for b in [g.button(trial_buttons,"Host private trial",func(): begin(true,"",int(port_entry.value),selected_identity())),
-		g.button(trial_buttons,"Join private trial",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity()))]:
-		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	g.button(v,"Back to campaign title",g.main_menu)
+	var lore:Label=Title.line(g,v,"",17,Color("#b8d5ea"))
+	lore.custom_minimum_size.y=65
+	var update:=func(_choice):
+		Title.model(g,race_entry.selected,style_entry.selected)
+		lore.text=g.FactionArt.DESCRIPTIONS[race_entry.selected]
+	race_entry.item_selected.connect(update)
+	style_entry.item_selected.connect(update)
+	update.call(0)
+	Title.primary(g,v,"Enter Eldryth",func():join_eldryth(address,selected_identity()))
+	g.button(v,"Back",g.main_menu)
+
+func join_eldryth(address:Dictionary,chosen:Dictionary):
+	if running or starting: return
+	starting=true
+	var v:=Title.column(g)
+	Title.line(g,v,"Entering Eldryth…",32,Title.PAPER)
+	Title.line(g,v,"Esc   Cancel",16,Title.STAR)
+	begin(false,address.host,address.port,chosen,false,true)
 
 func identity_fields(v:VBoxContainer):
 	var row:=HBoxContainer.new()
@@ -334,7 +356,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	if running: return false
 	identity=chosen.duplicate(true)
 	if not as_host and private_ip(address).is_empty():
-		if test_role.is_empty(): setup("Use a private IPv4 address, such as 192.168.x.x.")
+		if test_role.is_empty(): entry_error("Use a private IPv4 address, such as 192.168.x.x.")
 		return false
 	if port<1024 or port>65535: return false
 	dedicated=false
@@ -346,7 +368,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	if realm_client:
 		var data:Dictionary=Store.read_keys()
 		if not data.ok:
-			if test_role.is_empty(): setup("Realm key file unreadable; it was not changed.")
+			if test_role.is_empty(): entry_error("Realm key file unreadable; it was not changed.")
 			return false
 		realm_endpoint=private_ip(address)+":"+str(port)
 		realm_key=data["keys"].get(realm_endpoint,"")
@@ -355,7 +377,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	var err:=peer.create_server(port,3,3) if as_host else peer.create_client(private_ip(address),port,3)
 	if err!=OK:
 		peer=null
-		if test_role.is_empty(): setup("Network start failed: "+error_string(err))
+		if test_role.is_empty(): entry_error("Network start failed: "+error_string(err))
 		return false
 	running=true
 	hosting=as_host
@@ -385,7 +407,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 			peer.close();running=false;return false
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
-	enter_world()
+	if not starting: enter_world()
 	if hosting: receive_local(sim.snapshot())
 	return true
 
@@ -785,6 +807,9 @@ func accept_join(packet:Array,issued_key:String):
 				print("PASS: realm profile loaded with %d prior Tideglass clears"%profile.tidal if test_reservoir else "PASS: realm profile loaded with "+str(profile.heartwood)+" prior Heartwood defenses" if test_frontier else "PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
 			identity={"name":profile.name,"people":profile.people,"style":profile.style}
 		elif not issued_key.is_empty(): return
+		if starting:
+			starting=false
+			enter_world()
 		joined=true
 		last_snapshot_age=0
 		receive_local(data)
@@ -1066,6 +1091,7 @@ func _process(dt:float):
 	if dedicated:
 		if realm_qa_expected>0: realm_server_qa(dt)
 		return
+	if starting: return
 	render(delta)
 	for i in range(g.effects.size()-1,-1,-1):
 		g.effects[i].t-=delta
@@ -1095,6 +1121,9 @@ func try_relic(item:int):
 	send_action(Gear.action_code(item))
 
 func input_event(event:InputEvent):
+	if starting:
+		if event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE: request_exit()
+		return
 	if not running or dedicated: return
 	if chat_open:
 		if chat_command_event(event):
@@ -1640,12 +1669,13 @@ func leave(reason:=""):
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
 	chat_panel=null
+	starting=false
 	var local_session:=is_instance_valid(local_root)
 	if local_session: stop_local.call_deferred()
 	g.preview()
 	if reason.is_empty(): g.main_menu()
 	elif local_session: local_setup(reason)
-	else: setup(reason)
+	else: entry_error(reason)
 
 # Actual two-process network QA. Bots send the same intent RPCs as keyboard input.
 func start_network_test(role:String,port:int,expected:=2,style:=-1):
