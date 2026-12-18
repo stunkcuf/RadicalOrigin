@@ -41,7 +41,7 @@ func restore(old:Variant)->bool:
 	if not camp.is_empty():
 		if camp.size()!=3 or not Store.integer(camp[0],-1439950,3359950) or not Store.integer(camp[1],-2339950,1259950) or not Store.integer(camp[2],1,10000): return false
 		var pos:=Vector3(camp[0]*.01,0,camp[1]*.01)
-		if Land.Wild.edge(pos)<=0 or not seen(PackedInt32Array(outer),outer_cell(pos)): return false
+		if (Land.Wild.edge(pos)<=0 and (pos!=Land.SITES[0]+Land.Sites.REST or not (int(old.get("towns",0))&1))) or not seen(PackedInt32Array(outer),outer_cell(pos)): return false
 	trail=camp.duplicate()
 	towns=int(old.get("towns",0))
 	provinces=int(old.get("provinces",0))
@@ -84,7 +84,12 @@ func resume(hero:Dictionary):
 
 func checkpoint(hero:Dictionary,flush:bool)->Array:
 	var p:Vector3=hero.p
-	if hero.hp<=0 or Land.Wild.edge(p)<=.02: return []
+	if hero.hp<=0: return []
+	# Resume inside Tidewatch at its safe hearth, away from roaming shades.
+	if Land.Sites.nearby(p)==0:
+		var hearth:Vector3=Land.SITES[0]+Land.Sites.REST
+		return [roundi(hearth.x*100.),roundi(hearth.z*100.),maxi(1,ceili(hero.hp))]
+	if Land.Wild.edge(p)<=.02: return []
 	var next:=[roundi(p.x*100.),roundi(p.z*100.),maxi(1,ceili(hero.hp))]
 	if not flush and not trail.is_empty() and trail[2]==next[2]:
 		var previous:=Vector3(trail[0]*.01,0,trail[1]*.01)

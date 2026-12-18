@@ -30,7 +30,7 @@ func run():
 		if t.joined or not t.signed_in.is_empty() or not g.press_menu_button("Back"): failed("Denied sign-in leaked into play");return
 		print("PASS: refused ",mode)
 	else:
-		if mode=="new":
+		if mode in ["new","crash"]:
 			if not await wait_for(func():return not t.running and is_instance_valid(t.name_entry)): failed("Creation");return
 			t.name_entry.text=role
 			t.race_entry.select(2 if role=="Flint" else 4)
@@ -44,10 +44,17 @@ func run():
 		if not t.peer is WebSocketMultiplayerPeer or hero().name!=role or t.hosting or is_instance_valid(t.local_root):
 			failed("Identity or transport");return
 		print("PASS: TLS admission ",role)
-		if mode=="new":
+		if mode in ["new","crash"]:
 			if not await wait_for(func():return t.frame.players.size()==2): failed("Peer missing");return
 			if role=="Flint":
-				if not await wait_for(func():return t.frame.players.size()==1): failed("Departure missing");return
+				if mode=="crash":
+					if not await walk_to(t.Sim.STEWARD): failed("Flint walk");return
+					await g.send_key_qa(KEY_E)
+					if not await wait_for(func():return hero().commission_active): failed("Flint commission");return
+					if not await walk_to(t.Sim.LUMEN_NODES[0]): failed("Ore walk");return
+					await g.send_key_qa(KEY_E)
+					if not await wait_for(func():return hero().ore==1): failed("Ore");return
+				elif not await wait_for(func():return t.frame.players.size()==1): failed("Departure missing");return
 			else:
 				t.pitch=3.6
 				t.distance=8.
@@ -88,6 +95,27 @@ func run():
 				await g.send_key_qa(KEY_E)
 				if not await wait_for(func():return t.frame.story[0]==1025): failed("Fragment credit");return
 				print("PASS: TLS walk, story dialogue and memory")
+			if mode=="crash":
+				t.yaw=-.77
+				t.pitch=3.3
+				t.distance=8.6
+				print("READY: cut ",role)
+				if not await wait_for(func():return t.reconnect_at>0): failed("No retry");return
+				print("RETRY: ",role)
+				await photo("Rejoin")
+				if not await wait_for(func():return t.joined and t.player_art.has(t.local_id()) and t.frame.has("story") and t.frame.players.size()==2): failed("Rejoin");return
+				if not t.reconnect_hero.is_empty() or t.reconnect_at!=0 or t.hosting or not hero().commission_active or hero().name!=role or absf(t.yaw+.77)>.01: failed("Changed hero or camera");return
+				if role=="Aelia":
+					if t.frame.story[0]!=1025 or not (t.frame.towns&1) or hero().p.distance_to(t.Sim.Land.SITES[0]+t.Sim.Land.Sites.REST)>.05: failed("Checkpoint");return
+					await create_timer(.6).timeout
+					await photo("HearthReturn")
+					await g.send_key_qa(KEY_L)
+					await photo("RecoveredMemory")
+					await g.send_key_qa(KEY_ESCAPE)
+				elif hero().ore!=1 or t.frame.story!=t.Sim.Story.EMPTY or (t.frame.towns&1): failed("Lost ore or shared personal state");return
+				print("PASS: rejoined ",role)
+				if role=="Flint":
+					if not await wait_for(func():return t.frame.players.size()==1): failed("Departure after recovery");return
 		else:
 			if not await wait_for(func():return t.frame.has("story")): failed("Missing story");return
 			if role=="Aelia":

@@ -203,6 +203,12 @@ var host_port:=DEFAULT_PORT
 var test_disconnect_age:=0.0
 var departed:Dictionary={}
 var disconnect_pending:Dictionary={}
+const REJOIN_DELAYS=[1.5,3.,6.,10.,15.]
+var reconnect_hero:Dictionary={}
+var reconnect_index:=0
+var reconnect_at:=0
+var reconnect_label:Label
+var reconnect_camera:=Vector3.ZERO
 var departing:=false
 var depart_age:=0.0
 
@@ -212,11 +218,11 @@ func _ready():
 	multiplayer.peer_connected.connect(on_peer_connected)
 	multiplayer.peer_disconnected.connect(on_peer_disconnected)
 	multiplayer.connected_to_server.connect(on_connected)
-	multiplayer.connection_failed.connect(func(): if running: leave("Could not reach Eldryth. Check that the server is running."))
+	multiplayer.connection_failed.connect(func(): if running: lost_link("Could not reach Eldryth. Check that the server is running."))
 	multiplayer.server_disconnected.connect(func():
 		if running and not hosting:
 			if departing and not test_role.is_empty(): test_finish()
-			else: leave("" if departing else "The host ended the session."))
+			else: lost_link("" if departing else "The host ended the session."))
 
 func local_id()->int:
 	return multiplayer.get_unique_id() if running and joined and not dedicated else 0
@@ -289,7 +295,53 @@ func stop_local():
 	local_root=null
 	local_server=null
 
+func clear_rejoin():
+	reconnect_hero={}
+	reconnect_at=0
+	reconnect_index=0
+	reconnect_label=null
+
+func cancel_rejoin():
+	clear_rejoin()
+	if running: leave()
+	else: g.main_menu()
+
+func lost_link(reason:String):
+	if departing or hosting or not peer is WebSocketMultiplayerPeer or signed_in.is_empty() or (not joined and reconnect_hero.is_empty()):
+		leave(reason)
+		return
+	if joined:
+		reconnect_hero=identity.duplicate()
+		reconnect_camera=Vector3(yaw,pitch,distance)
+	if reconnect_index>=REJOIN_DELAYS.size():
+		leave("Connection interrupted. Sign in to try again.")
+		return
+	leave("",true)
+	var v:=Title.column(g)
+	Title.line(g,v,"E L D R Y T H",16,Title.STAR)
+	Title.line(g,v,"Connection interrupted",29,Title.PAPER)
+	Title.line(g,v,"Rejoining as "+reconnect_hero.name,21,Color("#badbe8"))
+	reconnect_label=Title.line(g,v,"Waiting for the realm…",17,Title.STAR)
+	g.button(v,"Cancel",cancel_rejoin)
+	reconnect_at=Time.get_ticks_msec()+roundi(1000.*REJOIN_DELAYS[reconnect_index])
+	reconnect_index+=1
+
+func update_rejoin():
+	var remaining:=reconnect_at-Time.get_ticks_msec()
+	if remaining>0:
+		if is_instance_valid(reconnect_label):
+			reconnect_label.text="Attempt %d of %d   •   %d s"%[reconnect_index,REJOIN_DELAYS.size(),ceili(remaining*.001)]
+		return
+	reconnect_at=0
+	var origin:=Secure.parse(signed_origin)
+	if origin.is_empty() or signed_in.is_empty():
+		entry_error("Sign in again to return.")
+		return
+	# A retry can only look up the original hero at the original TLS origin.
+	lookup(origin)
+
 func entry_error(reason:String):
+	clear_rejoin()
 	signed_in=""
 	signed_origin=""
 	starting=false
@@ -300,7 +352,7 @@ func entry_error(reason:String):
 	g.button(v,"Back",g.main_menu)
 
 func start_game():
-	if running or starting: return
+	if running or starting or reconnect_at>0: return
 	var address:=Entry.read(entry_path)
 	if address.is_empty() and FileAccess.file_exists(entry_path):
 		var config:=FileAccess.open(entry_path,FileAccess.READ)
@@ -324,6 +376,7 @@ func start_game():
 
 func sign_out():
 	if running or starting: return
+	clear_rejoin()
 	signed_in=""
 	signed_origin=""
 	realm_key=""
@@ -863,6 +916,9 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 @rpc("authority","call_remote","reliable",0)
 func needs_hero():
 	if running and not hosting and not joined and secure_lookup and peer is WebSocketMultiplayerPeer:
+		if not reconnect_hero.is_empty():
+			leave("The server could not find your original hero. No replacement was created.")
+			return
 		var address:=Secure.parse(signed_origin)
 		leave()
 		create_traveler(address)
@@ -900,6 +956,9 @@ func accept_join(packet:Array,issued_key:String):
 				else: leave("Realm key changed unexpectedly; original key preserved.")
 				return
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
+			if not reconnect_hero.is_empty() and (profile.name!=reconnect_hero.name or profile.people!=reconnect_hero.people or profile.style!=reconnect_hero.style):
+				leave("Unexpected hero on return. Please verify the realm.")
+				return
 			if test_capacity_index>=0:
 				if profile.name!="Capacity Hero %d"%test_capacity_index or profile.style!=test_capacity_index%4:
 					test_fail("Capacity identity mismatch");return
@@ -920,6 +979,13 @@ func accept_join(packet:Array,issued_key:String):
 		if starting:
 			starting=false
 			enter_world()
+		if not reconnect_hero.is_empty():
+			yaw=reconnect_camera.x
+			pitch=reconnect_camera.y
+			distance=reconnect_camera.z
+			gear_notice="Reconnected   •   "+identity.name
+			gear_notice_age=6.
+			clear_rejoin()
 		joined=true
 		last_snapshot_age=0
 		receive_local(data)
@@ -1153,7 +1219,13 @@ func physical_move()->Vector2:
 	return Vector2(direction.x,direction.z)
 
 func _process(dt:float):
+	if reconnect_at>0:
+		update_rejoin()
+		return
 	if not running: return
+	if dedicated and Store.Checkpoint.failed:
+		get_tree().quit(3)
+		return
 	var delta:=minf(dt,.15)
 	connect_age+=dt
 	last_snapshot_age+=dt
@@ -1165,7 +1237,7 @@ func _process(dt:float):
 		return
 	if not hosting and (not joined and connect_age>12 or joined and last_snapshot_age>12):
 		if not test_role.is_empty(): test_fail("Connection or snapshot timeout")
-		else: leave("Connection timed out.")
+		else: lost_link("Connection timed out.")
 		return
 	if hosting:
 		for id in disconnect_pending.keys():
@@ -1781,8 +1853,9 @@ func clear_warning(id:int):
 		if is_instance_valid(warnings[id].node): warnings[id].node.queue_free()
 		warnings.erase(id)
 
-func leave(reason:=""):
+func leave(reason:="",retry:=false):
 	if not running: return
+	if not retry: clear_rejoin()
 	reset_social()
 	if dedicated:
 		running=false
@@ -1846,6 +1919,7 @@ func leave(reason:=""):
 	var local_session:=is_instance_valid(local_root)
 	if local_session: stop_local.call_deferred()
 	g.preview()
+	if retry: return
 	if reason.is_empty(): g.main_menu()
 	elif local_session: local_setup(reason)
 	else: entry_error(reason)

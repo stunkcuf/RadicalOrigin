@@ -1746,6 +1746,11 @@ func select_panel(screen:String,toggle:=true)->bool:
 	return true
 
 func _input(event):
+	if is_instance_valid(trial) and trial.reconnect_at>0:
+		if event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE:
+			trial.cancel_rejoin()
+			get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(trial) and trial.running:
 		# Native LineEdit gets ordinary keys, IME and clipboard input;
 		# only chat commands are intercepted before Godot GUI dispatch.

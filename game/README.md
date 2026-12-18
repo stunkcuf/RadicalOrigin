@@ -1,10 +1,24 @@
-# Radical Origins • Eldryth 0.29.0
+# Radical Origins • Eldryth 0.30.0
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Play this build
 
 This is a development build for a trusted private network. There is no public Eldryth endpoint in this archive. The operator starts the dedicated server once as described below. Players open **Players/RadicalOrigins.exe → Start Game**. There is one player entry point. If the server is unavailable the client stays at the connection screen. Back up the entire server data directory first.
+
+## Updating a shared ZIP
+
+This ZIP does not auto-update. A source commit or a new ZIP leaves both installed copies alone. Use the same release on the host and both PCs. Different protocols can block login, and matching protocols alone do not guarantee the same game behavior.
+
+1. Have everyone quit and stop the server. Each person should privately back up their own `%APPDATA%\Godot\app_userdata\Radical Origins` directory. The host's copy contains the world. Never share these backups.
+2. Extract the new ZIP to a new folder. Keep the old release. Use the same host computer, Windows account, address and port. Retain the existing Players/Eldryth.server for that world. Run the new host once and confirm the original realm loads.
+3. Give each friend only the updated Players folder with that same Eldryth.server. Each person runs the new executable under their usual Windows login. If a returning hero sees character creation, stop and check the endpoint, local keys and host data before proceeding.
+
+Keep the previous backup intact. Older servers may reject new Tidewatch checkpoints. Never point an old build at upgraded data.
+
+## Reconnecting
+
+In the encrypted private test, an interrupted session makes up to five attempts to return to your original hero. Cancel or press Esc to leave. Your personal pass stays in memory for the session. If your hero is missing or different, the game stops recovery. The trusted LAN build still uses manual Start Game. No public login service is configured.
 
 ## The Eternal Order in the shared world
 
@@ -72,12 +86,12 @@ Choose **Start Game**. From the Waystation, head north on foot past the trial cr
 - The short route goes straight toward the Sundial. Hold a direction and tap Shift to dodge when the current begins to pull you west. In open water you drift even when you stop moving or open the map.
 - For calmer water turn west along the near bank. Two turquoise markers and pale stones mark Bellstone Ford about 100 m downstream. Turn east on the far side to reach the monument.
 - Follow the river upstream to the northeast into Valenwood. The river is a landmark and a physical route choice. The crystal under the Sundial holds a personal memory. Markers and stones indicate wider shallow strips, so precise platform jumps are unnecessary.
-- Escape leaves the realm. Choose **Start Game** to return. Living realm characters beyond the original 720 × 640 m basin resume at their server-recorded location with saved health. The starter area, downed characters and side encounters still use Waystation arrival. The server uses its own position and records a checkpoint after moving 48 m from the last one, on HP changes and on orderly departure. A sudden process loss may roll travel back to the last complete checkpoint. Camera direction and temporary combat timers are not persisted.
+- Escape leaves the realm. Choose **Start Game** to return. Living realm characters beyond the original 720 × 640 m basin resume at their server-recorded location with saved health. Living travelers at Tidewatch return to its safe hearth with saved HP. The rest of the starter area, downed characters and side encounters use Waystation arrival. The server uses its own position and records a checkpoint after moving 48 m from the last one, on HP changes and on orderly departure. A sudden process loss may roll travel back to the last complete checkpoint. Camera direction and temporary combat timers are not persisted.
 - Existing personal fog records open without conversion. Position and HP are optional data in the same atomic file. Keep the ledger, world, individual fog files and original local keys together when backing up. Match client and server versions so both sides know the same river.
 
 ## Enter the shared world
 
-- Host and clients should use the same 0.29.0 build. The dedicated server uses protocol 25 and ledger v10. The host launcher runs `RadicalOrigins.exe --headless -- --eldryth-host`. The older explicit --realm-server command remains available to operators and automated tests.
+- Host and clients should use the same 0.30.0 build. The dedicated server uses protocol 25 and ledger v10. The host launcher runs `RadicalOrigins.exe --headless -- --eldryth-host`. The older explicit --realm-server command remains available to operators and automated tests.
 - Press **M** to see the ground you have discovered and **Tab** in the outdoor map to change scale. Local exploration reveals small patches. The continent chart uncovers coarse sections. Your friends' journeys leave your fog intact. Your first commission or atlas progress and victories in expeditions or trials can increase how far you see on the local map.
 - Try walking south from the Waystation. Red spires mark Cinder Crown. The elite can knock down a new traveler who ignores its attacks. Fight together, dodge and run, turn back, or take the longer western approach. Recovery at the Waystation is available with E. North, east and west are open from the beginning too.
 - The server stores individual exploration beside its hero ledger using files ending in `.fog`. Keep these files with the server's `.json` and `.json.world` records. The world file tracks aggregate survey coverage internally. Other players cannot lift your fog. Discovery updates travel separately from movement packets. The existing endpoint, hero keys, profiles and progress still apply. Never share the local bearer key file.
@@ -102,7 +116,7 @@ Build wilderness encounters and useful outposts along multiple paths between tow
 
 Play alone in the same realm as other people. The main story, optional quests, hunting, gathering and wandering should remain viable independent ways to play. A hostile patrol can drive someone back. A quest might reveal a tunnel or a new ability might make a crossing possible. Avoid arbitrary level locks. Preserve each traveler's own fog of war, even when other players have already crossed the same ground.
 
-The private realm supports eight connected clients total and four per secondary encounter. These are local functional limits. Remaining work includes online authentication, old character migration, durable live writes, hardware profiling, native Windows tests, population testing and Steam integration.
+The private realm supports eight connected clients total and four per secondary encounter. These are local functional limits. Remaining work includes online authentication, old character migration, off-host durable writes, hardware profiling, native Windows tests, population testing and Steam integration.
 
 ## Verification
 
@@ -123,6 +137,13 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.0 evidence
+
+- A Linux authority was forcibly stopped with two encrypted clients playing. The supervisor restarted from the same SQLite database in a fresh runtime directory. Both clients rejoined automatically. Aelia returned to the Tidewatch hearth with her first fragment and camera angle. Flint retained his ore and his own story state. A second writer was refused. This covers loss of a process on one machine. Losing the disk is still a risk.
+- Run `python3 -B tests/live_store_qa.py` for persistence faults and `python3 -B tests/crash_qa.py "$EXE" --authority "$LINUX_EXE"` for the crash drill. Add `--pictures /absolute/new/folder` to the latter on a graphical desktop. See hosting/cloudflare/README.md for setup.
+- Isolated tests covered entry and keys, TLS admission, simulated R2 recovery, four-player trials, eight-client capacity, combat, crafting, story, travel, rescue, individual fog, campaign fixtures and old trails. A combat test emitted an ObjectDB leak warning on shutdown once. A verbose rerun did not reproduce it.
+- Protocol 25 and ledger v10 remain in use. Native Windows, automatic software updates, external networks, remote durable writes and Steam distribution remain unverified or unavailable.
 
 ### 0.29.0 evidence
 
@@ -158,10 +179,10 @@ python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 2542
 - A local realm mage completed a commission, hunted twice, forged a two-Aether upgrade and returned after shutdown. Walking through Ashglass preserved the actor and camera. A four-client split across three areas verified durable rewards and isolated credit. Four live trial clients finished both relays and three waves. Interaction, layout and self-tests passed.
 - Eight clients joined the private realm and a ninth was refused. The capacity run checked secondary encounter limits, the reunited roster, 24 chat messages and unchanged campaign fixtures. This is a local functional check. Long-running performance and public hosting remain unverified.
 
-Windows executable SHA-256 for this export is `035afce831ce55596d4fa0679ce4e9d270c11b22167251a881bdee0f40fee2cf`.
+Windows executable SHA-256 for this export is `ae88d90fa0483e04ae0427bc9af2df019eebc8d30579debca3f3fe370d14ade9`.
 
 ## Archived offline campaign controls
-The following applies to older builds only. The shared server is the only player entry in 0.29.0.
+The following applies to older builds only. The shared server is the only player entry in 0.30.0.
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.

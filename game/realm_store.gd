@@ -3,6 +3,7 @@ extends RefCounted
 ## offline saves; only a random bearer key is sent to its owning client.
 ## ENet is NOT encrypted/authenticated transport. Do not expose this to internet.
 const Sim=preload("res://trial_sim.gd")
+const Checkpoint=preload("res://realm_checkpoint.gd")
 const KEY_VERSION=1
 const LEDGER_VERSION=10
 const Gear=Sim.Gear
@@ -68,7 +69,11 @@ static func atomic_bytes(file:String,bytes:PackedByteArray)->bool:
 	if not success:
 		DirAccess.remove_absolute(temporary)
 		return false
+	if not Checkpoint.commit(file,bytes):
+		DirAccess.remove_absolute(temporary)
+		return false
 	if DirAccess.rename_absolute(temporary,file)!=OK:
+		if Checkpoint.active: Checkpoint.fault()
 		DirAccess.remove_absolute(temporary)
 		return false
 	return true

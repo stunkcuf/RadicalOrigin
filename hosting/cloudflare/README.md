@@ -1,4 +1,36 @@
-# Eldryth server recovery • 0.29.0
+# Eldryth server recovery • 0.30.0
+
+## 0.30.0 • Private Linux checkpoint supervisor
+
+Run on Linux with Python 3.10+ and an exclusive persistent local filesystem. Keep all files private. Preserve the unmodified stopped-world snapshot and credentials separately. Use only an approved copy of a v10 secure loopback realm. Never start an old server on the source data while playing on the imported world.
+
+1. Stop the original server. Use scripts/realm_snapshot.py backup with the private user-data folder and a new snapshot path. Inspect and preserve the result.
+2. Import once. This refuses an existing database. Reuse that database on every boot. The credentials directory must contain eldryth.crt and eldryth.key. Never bundle them with the client.
+3. Start the supervisor. Stop it with SIGTERM after players leave. Export to a new private snapshot while stopped. Test restore in isolation before relying on a backup.
+
+```sh
+python3 scripts/realm_live.py "$STATE/realm.sqlite" import "$STATE/seed.snapshot"
+python3 scripts/realm_live.py "$STATE/realm.sqlite" serve "$AUTHORITY" "$CREDENTIALS"
+python3 scripts/realm_live.py "$STATE/realm.sqlite" export "$STATE/new.snapshot"
+```
+
+Each boot reconstructs a private disposable runtime from verified records. A local lock excludes a second supervised writer. A fresh ledger entry and its blank map are committed together. Godot stages the existing ledger, world and individual fog records one at a time. The supervisor checks the sequence and contents, commits with SQLite synchronous FULL and returns a matching acknowledgment. A missing or out-of-order acknowledgment stops writes. A failed boot never initializes a replacement world.
+
+Recovery is per file. A map checkpoint and a reward can land in separate transactions. An unacknowledged change may already have committed, so the client looks up its hero again and never replays input. The authority waits synchronously for writes. Measure stalls before increasing population. Flock only protects a single filesystem. The bridge needs durable storage outside the container and cross-host fencing before deployment. A database inside an ephemeral container would disappear along with the game.
+
+Run the following checks from the source root with new isolated test homes. The crash drill uses SIGKILL only on its own child authority after both test clients observe progress. It restarts the supervisor from the same database with a completely new game home.
+
+```sh
+python3 -B tests/live_store_qa.py
+python3 -B tests/crash_qa.py "$WINDOWS_EXE" --authority "$LINUX_EXE"
+```
+
+
+In the local crash drill, both clients automatically returned after the first retry met an offline server. The operator restarted from the same external SQLite file. A stopped copy of the earlier disposable R2 test snapshot also survived an import/export byte for byte. The 0.30 tests made no new live storage transfers. No Docker or Podman runtime was available for container verification.
+
+Deployment still requires off-machine durable commits, exclusive ownership across hosts, secure admission, verified cost controls within the shared account and separate Eldryth resources. Keep existing domains and applications untouched. A running independent host and two actual Windows connections from different networks remain unverified.
+
+## Earlier Cloudflare storage test • 0.29.0
 
 The goal is one persistent authority. The current private Linux executable runs headless on loopback. No public listener, Worker route or game endpoint has been deployed. The game does not connect to object storage. Keep the server, fingerprints, snapshots and signing material out of player packages.
 

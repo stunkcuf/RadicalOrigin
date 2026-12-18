@@ -69,6 +69,9 @@ static func launch(server:Node)->String:
 		return "Restore the original world ledger."
 	var guard:=PacketPeerUDP.new()
 	if guard.bind(entry.port,entry.host)!=OK: return "Stop the other realm server before switching transports."
+	if not Store.Checkpoint.attach():
+		guard.close()
+		return "Start this realm with its original checkpoint supervisor."
 	server.world_guard=guard
 	var error:String=server.open_realm(entry.port,entry.host,TLSOptions.server(key,cert))
 	if not error.is_empty():
