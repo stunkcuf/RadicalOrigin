@@ -280,6 +280,14 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 		"mitpal": mitpal(g,rig,limbs,ornaments,profile.variant)
 		"warden": warden(g,rig,limbs,ornaments)
 		"vault": vault(g,rig,limbs,ornaments)
+		"tideglass":
+			vault(g,rig,limbs,ornaments)
+			rig.scale=Vector3.ONE*1.14
+			for side in [-1,1]:
+				F.ellipsoid(g,rig,Vector3(side*.90,2.30,.18),Vector3(.44,.30,.52),Color("#527f8a"))
+				R.gem(g,rig,Vector3(side*.96,2.68,.10),.22,.98,Color("#76d9eb"))
+				tapered(g,rig,Vector3(side*.70,1.82,.20),Vector3(side*1.40,2.70,.35),.17,Color("#b5a16f"),.04)
+			R.gem(g,rig,Vector3(0,3.18,0),.26,.82,Color("#c9f4ff"))
 		"heartwood":
 			# Older original Rootguard anatomy becomes a tall, crowned
 			# colossus with a thick crystal carapace and luminous horns.
@@ -302,7 +310,7 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
 	var rig:=n.get_node("EncounterRig") as Node3D
 	var type:String=n.get_meta("encounter_species")
-	var floating_type:bool=type in ["shore","astral","warden","vault"]
+	var floating_type:bool=type in ["shore","astral","warden","vault","tideglass"]
 	var speed:=10.0 if type=="dusk" else 7.0
 	var moving:=pose=="move"
 	var charging:=pose=="wind"
@@ -319,10 +327,10 @@ static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
 		part.rotation.z=0.0
 		if charging:
 			if type in ["forest","mitpal","shore","heartwood"]: part.rotation.x=-.9*progress if i>=2 or type=="shore" else -.12
-			elif type in ["astral","warden","vault"]: part.rotation.z=alternating*.65*progress
+			elif type in ["astral","warden","vault","tideglass"]: part.rotation.z=alternating*.65*progress
 			else: part.rotation.x=-.18*progress
 		elif striking: part.rotation.x=.42
 	for part in n.get_meta("encounter_ornaments"):
-		if type in ["astral","warden","shore","vault"]: part.rotation.y=clock*(1.8 if charging else .68)
+		if type in ["astral","warden","shore","vault","tideglass"]: part.rotation.y=clock*(1.8 if charging else .68)
 		elif type=="dusk": part.rotation.y=sin(clock*4.0)*.31
 		elif type=="relay": part.rotation.x=-.12*progress if charging else .0

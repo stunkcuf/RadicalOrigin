@@ -8,9 +8,11 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=11
+const VERSION=12
 const Gear=Sim.Gear
 const GearArt=preload("res://realm_gear_art.gd")
+const Reservoir=Sim.Reservoir
+const ReservoirArt=preload("res://realm_reservoir_art.gd")
 const Frontier=Sim.Frontier
 const FrontierArt=preload("res://realm_frontier_art.gd")
 const Atlas=Sim.Atlas
@@ -35,6 +37,9 @@ var realm_qa_won:=false
 var realm_qa_wild_won:=false
 var realm_qa_split:=false
 var realm_qa_atlas:=false
+var realm_qa_reservoir:=false
+var realm_qa_reservoir_won:=false
+var realm_qa_reservoir_boss:=false
 var realm_qa_frontier:=false
 var realm_qa_frontier_won:=false
 var realm_qa_frontier_reset:=false
@@ -56,6 +61,8 @@ var relay_art:Array=[]
 var outpost_art:Dictionary={}
 var zone_outpost:=false
 var zone_wilds:=false
+var zone_reservoir:=false
+var reservoir_art:Dictionary={}
 var zone_frontier:=false
 var frontier_art:Dictionary={}
 var wild_art:Dictionary={}
@@ -64,6 +71,11 @@ var test_wild_returned:=false
 var test_wild_available:=0
 var test_split:=false
 var test_atlas:=false
+var test_reservoir:=false
+var test_reservoir_won:=false
+var test_reservoir_pumps:=false
+var test_reservoir_valve:=false
+var test_reservoir_boss:=false
 var test_frontier:=false
 var test_frontier_won:=false
 var test_frontier_reset:=false
@@ -268,7 +280,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	if hosting: receive_local(sim.snapshot())
 	return true
 
-func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false,qa_frontier:=false):
+func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false,qa_frontier:=false,qa_reservoir:=false):
 	if running: return
 	var binding:=private_ip(address)
 	if port<1024 or port>65535 or binding.is_empty() or (not binding.begins_with("127.") and binding not in IP.get_local_addresses()):
@@ -305,6 +317,7 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 	realm_qa_split=qa_split
 	realm_qa_atlas=qa_atlas
 	realm_qa_frontier=qa_frontier
+	realm_qa_reservoir=qa_reservoir
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
 	receive_local(sim.snapshot())
@@ -327,8 +340,9 @@ func realm_transaction(id:int,operation:String)->Dictionary:
 	return updated
 
 func save_realm_clear(zone_id:int,zone:RefCounted):
+	var tidal_event:bool=zone_id==World.RESERVOIR and zone.reservoir_state==Reservoir.VICTORY
 	var public_event:bool=zone_id==World.FRONTIER and zone.frontier_state==Frontier.VICTORY
-	if not dedicated or (zone.phase not in ["victory","wilds_victory"] and not public_event) or zone.run_number==int(realm_awarded_runs.get(zone_id,0)): return
+	if not dedicated or (zone.phase not in ["victory","wilds_victory"] and not public_event and not tidal_event) or zone.run_number==int(realm_awarded_runs.get(zone_id,0)): return
 	var expedition:bool=zone.phase=="wilds_victory"
 	# World calls this before any victory frame/return. Each zone has its own
 	# run number and atomic reward. Ashglass requires actual participation.
@@ -336,7 +350,7 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
 	var eligible:Array=[]
 	var member_keys:Array=[]
 	for id in zone.players:
-		if (expedition or public_event) and (not zone.players[id].field_contrib or sim.pending_travel.get(id,-1)==World.HUB): continue
+		if (expedition or public_event or tidal_event) and (not zone.players[id].field_contrib or sim.pending_travel.get(id,-1)==World.HUB): continue
 		if not realm_members.has(id):
 			realm_fault=true
 			sim.hub_fault=true
@@ -344,14 +358,17 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
 			return
 		eligible.append(id)
 		member_keys.append(realm_members[id])
-	var saved:bool=realm_store.record_heartwood(member_keys) if public_event else realm_store.record_expedition(member_keys) if expedition else realm_store.record_clear(member_keys)
+	if tidal_event and member_keys.is_empty():
+		zone.award_state=1
+		return
+	var saved:bool=realm_store.record_tidal(member_keys) if tidal_event else realm_store.record_heartwood(member_keys) if public_event else realm_store.record_expedition(member_keys) if expedition else realm_store.record_clear(member_keys)
 	if not saved:
 		realm_fault=true
 		sim.hub_fault=true
 		zone.award_state=2
 		push_error("Realm result could not be saved. Further runs are paused.")
 		return
-	var field:="heartwood" if public_event else "expeditions" if expedition else "clears"
+	var field:="tidal" if tidal_event else "heartwood" if public_event else "expeditions" if expedition else "clears"
 	for id in eligible:
 		zone.players[id][field]=realm_store.profiles[realm_members[id]][field]
 		zone.players[id].aether=realm_store.profiles[realm_members[id]].aether
@@ -369,7 +386,7 @@ func enter_world():
 	hud.trial=self
 	g.ui.add_child(hud)
 
-func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false):
+func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir:=false):
 	# The server controls the phase; clients rebuild only the visual scene.
 	# Actor transforms, roster and inventory continue to come from snapshots.
 	release_drag()
@@ -380,6 +397,7 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false):
 	outpost_art.clear()
 	wild_art.clear()
 	frontier_art.clear()
+	reservoir_art.clear()
 	g.clear_world()
 	g.hero=null
 	g.guide=null
@@ -387,7 +405,8 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false):
 	zone_outpost=to_outpost
 	zone_wilds=to_wilds
 	zone_frontier=to_frontier
-	g.atmosphere(0 if zone_outpost else 3 if zone_wilds else 1 if zone_frontier else 2)
+	zone_reservoir=to_reservoir
+	g.atmosphere(0 if zone_outpost or zone_reservoir else 3 if zone_wilds else 1 if zone_frontier else 2)
 	g.cam.position=Vector3(0,8,23)
 	g.cam.look_at(Vector3(0,1,10))
 	if zone_outpost:
@@ -398,6 +417,9 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false):
 		return
 	if zone_frontier:
 		frontier_art=FrontierArt.create(g)
+		return
+	if zone_reservoir:
+		reservoir_art=ReservoirArt.create(g)
 		return
 	build_arena()
 
@@ -538,16 +560,16 @@ func accept_join(packet:Array,issued_key:String):
 				return
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
 			if test_realm_previous>=0:
-				var previous_other:=0 if test_frontier else test_realm_previous
+				var previous_other:=0 if test_frontier or test_reservoir else test_realm_previous
 				var prior_relic:=Gear.BULWARK if test_frontier and test_realm_style==1 and test_realm_previous>0 else Gear.NONE
-				if profile.aether!=previous_other*6 or profile.relic!=prior_relic or profile.relics!=(1 if prior_relic else 0):
+				if profile.aether!=(test_realm_previous*3 if test_reservoir else previous_other*6) or profile.relic!=prior_relic or profile.relics!=(1 if prior_relic else 0):
 					test_fail("Stored Aether or relic ownership did not survive reconnect");return
 				if prior_relic!=0 and profile.max_hp!=Sim.base_hp(profile.style)+Gear.health(prior_relic):
 					test_fail("Persisted relic health effect missing");return
-				if profile.heartwood!=(test_realm_previous if test_frontier and test_realm_style==1 else 0) or profile.atlas!=(Atlas.COMPLETE if test_atlas and test_realm_style==1 and test_realm_previous>0 else 0) or profile.clears!=previous_other or profile.commissions!=previous_other or profile.expeditions!=previous_other or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
+				if profile.tidal!=(test_realm_previous if test_reservoir else 0) or profile.heartwood!=(test_realm_previous if test_frontier and test_realm_style==1 else 0) or profile.atlas!=(Atlas.COMPLETE if test_atlas and test_realm_style==1 and test_realm_previous>0 else 0) or profile.clears!=previous_other or profile.commissions!=previous_other or profile.expeditions!=previous_other or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
 					test_fail("Stored profile identity or clear count did not survive reconnect")
 					return
-				print("PASS: realm profile loaded with "+str(profile.heartwood)+" prior Heartwood defenses" if test_frontier else "PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
+				print("PASS: realm profile loaded with %d prior Tideglass clears"%profile.tidal if test_reservoir else "PASS: realm profile loaded with "+str(profile.heartwood)+" prior Heartwood defenses" if test_frontier else "PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
 			identity={"name":profile.name,"people":profile.people,"style":profile.style}
 		elif not issued_key.is_empty(): return
 		joined=true
@@ -757,6 +779,7 @@ func prompt()->String:
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		var context:=Sim.hub_context(me.p)
 		match context.get("kind",""):
+			"reservoir_gate": return "E   Travel to Tideglass Reservoir" if Reservoir.admitted(frame.reservoir_state) else "Tideglass floodgate sealed • encounter underway"
 			"frontier_gate": return "E   Travel to Heartwood Frontier"
 			"atlas":
 				if me.atlas==0: return "E   Accept Echo Atlas"
@@ -794,6 +817,20 @@ func prompt()->String:
 		return "E   Cancel ready • wait for leader" if me.ready else "E   Ready up"
 
 	if me.is_empty(): return ""
+	if phase=="reservoir":
+		if Reservoir.result(frame.reservoir_state): return "Reward storage paused" if frame.award_state==2 else "E   Return now • automatically in %ds"%ceili(frame.countdown)
+		if me.hp<=0: return "Downed • E regroup at camp or await revive"
+		for p in frame.players.values():
+			if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<=3.0: return "E   Revive "+p.name
+		if me.p.distance_to(Reservoir.CAMP)<=Reservoir.CAMP_REACH: return "E   Return to waystation"
+		if frame.reservoir_state==Reservoir.READY and me.p.distance_to(Reservoir.ENGINEER)<=Reservoir.USE_REACH: return "E   Help Engineer Sola restore the pumps"
+		var valve:=Reservoir.valve_index(me.p)
+		if frame.reservoir_state==Reservoir.PUMPS and valve>=0:
+			if frame.guard_mask!=3: return "Defeat both pump guardians"
+			if (int(frame.valve_mask)&(1<<valve))!=0: return "Valve latched • activate the other before pressure drops"
+			return "E   Activate valve %d"%(valve+1)
+		if Reservoir.safe(me.p): return "Safe camp • health recovering"
+		return ""
 	if phase=="frontier":
 		if me.hp<=0: return "Downed • E regroup at camp or await revive"
 		for p in frame.players.values():
@@ -854,10 +891,12 @@ func render(dt:float):
 		var desired:bool=frame.phase=="outpost"
 		var desired_wild:bool=frame.phase in Sim.WILD_PHASES
 		var desired_frontier:bool=frame.phase=="frontier"
-		if desired!=zone_outpost or desired_wild!=zone_wilds or desired_frontier!=zone_frontier: switch_zone(desired,desired_wild,desired_frontier)
+		var desired_reservoir:bool=frame.phase=="reservoir"
+		if desired!=zone_outpost or desired_wild!=zone_wilds or desired_frontier!=zone_frontier or desired_reservoir!=zone_reservoir: switch_zone(desired,desired_wild,desired_frontier,desired_reservoir)
 		if desired: Outpost.update(g,outpost_art,frame,local_id())
 		if desired_wild: Wilds.update(g,wild_art,frame,local_id())
 		if desired_frontier: FrontierArt.update(g,frontier_art,frame)
+		if desired_reservoir: ReservoirArt.update(g,reservoir_art,frame)
 	var roster:Dictionary=frame.get("players",{})
 	var enemies:Dictionary=frame.get("foes",{})
 	var mask:int=frame.get("link_mask",0)
@@ -917,6 +956,8 @@ func render(dt:float):
 			AtlasArt.compass(g,n)
 		if frame.get("realm",false) and p.heartwood>0 and not n.has_node("HeartwoodInsignia"):
 			FrontierArt.insignia(g,n)
+		if frame.get("realm",false) and p.tidal>0 and not n.has_node("TideglassMedallion"):
+			ReservoirArt.medallion(g,n)
 		if p.action_id!=n.get_meta("action_id"):
 			n.set_meta("action_id",p.action_id)
 			n.set_meta("until",g.clock+.50)
@@ -939,7 +980,7 @@ func render(dt:float):
 		var e:Dictionary=enemies[id]
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
-			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier else "Trial "+e.profile.role,Color("#ee9b9c"))
+			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir else "Trial "+e.profile.role,Color("#ee9b9c"))
 			plate.pixel_size=.0045
 			if e.profile.id=="vault":
 				var shield:Node3D=g.node(n,Vector3.ZERO)
@@ -969,7 +1010,7 @@ func render(dt:float):
 		var local:Node3D=player_art[local_id()]
 		var target:Vector3=local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw)
 		target.x=clampf(target.x,-32 if zone_frontier else -19,32 if zone_frontier else 19)
-		target.z=clampf(target.z,-36 if zone_frontier else -22,36 if zone_frontier else 22)
+		target.z=clampf(target.z,-36 if zone_frontier else -28 if zone_reservoir else -22,36 if zone_frontier else 28 if zone_reservoir else 22)
 		g.cam.position=g.cam.position.lerp(target,minf(1,dt*9))
 		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
 	if is_instance_valid(hud): hud.queue_redraw()
@@ -1045,6 +1086,7 @@ func leave(reason:=""):
 	outpost_art.clear()
 	wild_art.clear()
 	frontier_art.clear()
+	reservoir_art.clear()
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
 	g.preview()
@@ -1063,10 +1105,11 @@ func start_realm_probe(port:int,kind:String):
 	test_probe=kind
 	if not begin(false,"127.0.0.1",port,{"name":"Probe","people":0,"style":0},true,true): test_fail("Probe could not connect")
 
-func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,atlas_run:=false,frontier_run:=false):
+func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,atlas_run:=false,frontier_run:=false,reservoir_run:=false):
 	test_split=split
 	test_atlas=atlas_run
 	test_frontier=frontier_run
+	test_reservoir=reservoir_run
 	test_role="realm-client"
 	test_expected=expected
 	test_realm_previous=previous
@@ -1080,12 +1123,15 @@ func realm_server_qa(dt:float):
 		test_fail("Dedicated realm timed out");return
 	if realm_fault:
 		test_fail("Dedicated realm save failed");return
+	if realm_qa_reservoir:
+		reservoir_server_qa(dt)
+		return
 	if realm_qa_frontier:
 		frontier_server_qa(dt)
 		return
 	var wild:RefCounted=sim.zones[World.FIELD]
 	var arena:RefCounted=sim.zones[World.TRIAL]
-	if realm_qa_split and not realm_qa_split_seen and sim.counts()==[1,2,1,0]:
+	if realm_qa_split and not realm_qa_split_seen and sim.counts()==[1,2,1,0,0]:
 		realm_qa_split_seen=true
 		print("PASS: server simultaneously hosted one waystation resident, two Ashglass adventurers and one trial participant")
 	if wild.phase=="wilds_victory" and not realm_qa_wild_won:
@@ -1125,11 +1171,30 @@ func realm_server_qa(dt:float):
 			test_finish()
 		elif realm_qa_depart_age>22: test_fail("Realm departure cleanup timed out")
 
+func reservoir_server_qa(dt:float):
+	var zone:RefCounted=sim.zones[World.RESERVOIR]
+	if zone.reservoir_state==Reservoir.BOSS: realm_qa_reservoir_boss=true
+	if zone.reservoir_state==Reservoir.VICTORY and not realm_qa_reservoir_won:
+		if not realm_qa_reservoir_boss or zone.award_state!=1 or sim.counts()!=[0,0,0,0,2] or sim.rejected<2 or is_instance_valid(g.world) or sim.players.has(1):
+			test_fail("Tideglass authority result incorrect");return
+		for p in zone.players.values():
+			if p.tidal!=realm_qa_previous+1 or p.aether!=3*(realm_qa_previous+1) or not p.field_contrib or p.heartwood!=0 or p.clears!=0 or p.commissions!=0 or p.expeditions!=0:
+				test_fail("Tideglass personal reward incorrect");return
+		realm_qa_reservoir_won=true
+		print("PASS: reservoir restored both valves and defeated custodian, both contributors received durable Tideglass rewards")
+	if realm_qa_reservoir_won:
+		realm_qa_depart_age+=dt
+		if sim.players.is_empty() and departed.size()>=realm_qa_expected:
+			if zone.reservoir_state!=Reservoir.READY: test_fail("Reservoir failed to reset");return
+			print("PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers")
+			test_finish()
+		elif realm_qa_depart_age>40: test_fail("Tideglass departure timed out")
+
 func frontier_server_qa(dt:float):
 	var front:RefCounted=sim.zones[World.FRONTIER]
 	if front.frontier_state==Frontier.BOSS: realm_qa_frontier_boss=true
 	if front.frontier_state==Frontier.VICTORY and not realm_qa_frontier_won:
-		if not realm_qa_frontier_boss or front.award_state!=1 or sim.counts()!=[0,0,0,2] or sim.rejected<2 or is_instance_valid(g.world) or sim.players.has(1):
+		if not realm_qa_frontier_boss or front.award_state!=1 or sim.counts()!=[0,0,0,2,0] or sim.rejected<2 or is_instance_valid(g.world) or sim.players.has(1):
 			test_fail("Frontier event, award, roster, or dedicated authority incorrect");return
 		for p in front.players.values():
 			if p.heartwood!=(realm_qa_previous+1 if p.style==1 else 0) or p.field_contrib!=(p.style==1) or p.clears!=0 or p.commissions!=0 or p.expeditions!=0 or p.aether!=(2 if p.style==1 else 0):
@@ -1137,7 +1202,7 @@ func frontier_server_qa(dt:float):
 		realm_qa_frontier_won=true
 		print("PASS: public encounter defeated surge and colossus, one durable Heartwood reward, safe witness received none")
 	if realm_qa_frontier_won and not realm_qa_frontier_reset and front.frontier_state==Frontier.READY:
-		if sim.counts()!=[0,0,0,2] or front.players.values().any(func(p):return p.field_contrib):
+		if sim.counts()!=[0,0,0,2,0] or front.players.values().any(func(p):return p.field_contrib):
 			test_fail("Public reset displaced residents or retained contribution");return
 		realm_qa_frontier_reset=true
 		print("PASS: public encounter reformed without teleporting residents")
@@ -1183,6 +1248,32 @@ func bot_input():
 		action_intent.rpc_id(1,9999,99)
 		if test_frontier: action_intent.rpc_id(1,9998,Gear.action_code(Gear.BULWARK))
 		test_invalid_sent=true
+	if test_reservoir:
+		if phase=="outpost":
+			if not test_reservoir_won: atlas_bot_target(me,Reservoir.GATE)
+			return
+		if phase=="reservoir":
+			if Reservoir.result(frame.reservoir_state) or frame.world_counts[4]<2:
+				send_move(Vector2.ZERO)
+				return
+			if me.hp<=0:
+				send_action(5)
+				return
+			if frame.reservoir_state==Reservoir.READY:
+				if me.style==1: atlas_bot_target(me,Reservoir.ENGINEER)
+				else: send_move(Vector2.ZERO)
+				return
+			if frame.reservoir_state==Reservoir.PUMPS and frame.guard_mask==3:
+				var target:Vector3=Reservoir.VALVES[0 if me.style==1 else 1]
+				if me.style!=1 and frame.valve_mask==0:
+					var diff:Vector3=target-me.p
+					send_move(Vector2(diff.x,diff.z).normalized() if diff.length()>1.6 else Vector2.ZERO)
+				else: atlas_bot_target(me,target)
+				return
+			if frame.reservoir_state==Reservoir.BOSS and me.p.z>Reservoir.FLOOD_Z-1.2:
+				var diff:=Vector3(0,0,-10)-Vector3(me.p)
+				send_move(Vector2(diff.x,diff.z).normalized())
+				return
 	if test_frontier:
 		if phase=="outpost":
 			if test_frontier_reset:
@@ -1217,7 +1308,7 @@ func bot_input():
 		if test_split: target=Sim.WILDS_GATE if split_local_target()==World.FIELD else Sim.TRIAL_GATE
 		var interact:=false
 		var distance_limit:=1.9
-		var total:int=int(frame.world_counts[0])+int(frame.world_counts[1])+int(frame.world_counts[2])+int(frame.world_counts[3])
+		var total:int=int(frame.world_counts[0])+int(frame.world_counts[1])+int(frame.world_counts[2])+int(frame.world_counts[3])+int(frame.world_counts[4])
 		if me.commissions<=test_realm_previous:
 			if not me.commission_active or me.seal==1:
 				target=Sim.STEWARD
@@ -1338,7 +1429,7 @@ func bot_input():
 					send_action(5)
 					test_action_age=0
 			return
-	if phase not in ["wave","wilds","frontier"]:
+	if phase not in ["wave","wilds","frontier","reservoir"]:
 		send_move(Vector2.ZERO)
 		return
 	var nearest:Dictionary={}
@@ -1381,7 +1472,10 @@ func network_test_update(dt:float):
 		if counts[Sim.zone_for_phase(phase_now)]!=roster.size():
 			test_fail("Received cross-zone actor roster");return
 		if counts[0]>0 and counts[1]>0: test_seen_zoned=true
-		if test_split and counts==[1,2,1,0]: test_split_seen=true
+		if test_split and counts==[1,2,1,0,0]: test_split_seen=true
+	if test_reservoir and roster.has(local_id()):
+		reservoir_client_qa(phase_now,roster[local_id()])
+		return
 	if test_frontier and roster.has(local_id()):
 		frontier_client_qa(phase_now,roster[local_id()],dt)
 		return
@@ -1532,6 +1626,33 @@ func network_test_update(dt:float):
 			print("PASS: host rejected invalid client intents and cleaned up disconnected peers")
 			test_finish()
 		elif test_disconnect_age>12: test_fail("Guest disconnect was not observed")
+
+func reservoir_client_qa(phase_now:String,me:Dictionary):
+	if phase_now=="reservoir":
+		if not zone_reservoir or reservoir_art.is_empty():
+			test_fail("Missing reservoir scene");return
+		var stage:int=frame.reservoir_state
+		if reservoir_art.gate.visible!=(stage in [Reservoir.READY,Reservoir.PUMPS]):
+			test_fail("Floodgate art does not match authority");return
+		for i in range(2):
+			if reservoir_art.valves[i].lit.visible!=((int(frame.valve_mask)&(1<<i))!=0):
+				test_fail("Timed valve art does not match authority");return
+		if stage==Reservoir.PUMPS and not frame.foes.is_empty(): test_reservoir_pumps=true
+		if stage==Reservoir.PUMPS and frame.valve_mask!=0 and frame.valve_time>0: test_reservoir_valve=true
+		if stage==Reservoir.BOSS and frame.foes.values().any(func(e):return e.profile.id=="tideglass"): test_reservoir_boss=true
+		if stage==Reservoir.FAILED:
+			test_fail("Reservoir failed");return
+		if stage==Reservoir.VICTORY and not test_reservoir_won:
+			if not test_reservoir_pumps or not test_reservoir_valve or not test_reservoir_boss or frame.award_state!=1 or me.tidal!=test_realm_previous+1 or me.aether!=3*(test_realm_previous+1) or not me.field_contrib or not player_art.has(local_id()) or not player_art[local_id()].has_node("TideglassMedallion"):
+				test_fail("Reservoir encounter or reward missing");return
+			test_reservoir_won=true
+			print("PASS: Tideglass guardians, timed valves, floodgate and custodian; durable reward and medallion")
+	elif phase_now=="outpost" and test_reservoir_won:
+		if me.tidal!=test_realm_previous+1 or me.aether!=3*(test_realm_previous+1):
+			test_fail("Reservoir return lost progress");return
+		if not departing:
+			print("PASS: Tideglass auto-returned to waystation")
+			request_exit()
 
 func frontier_client_qa(phase_now:String,me:Dictionary,dt:float):
 	if phase_now=="outpost" and not test_armory_checked:

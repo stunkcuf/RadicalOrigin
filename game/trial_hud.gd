@@ -1,4 +1,5 @@
 extends Control
+const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Gear=preload("res://realm_gear.gd")
 const Atlas=preload("res://realm_atlas.gd")
@@ -68,7 +69,7 @@ func hub_radar(s:Dictionary,who:int,r:Rect2):
 	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
 	draw_rect(map,Color("#243a4a"))
 	draw_rect(map,Color("#56747e"),false,1)
-	for entry in [[trial.Sim.STEWARD,"!"],[trial.Sim.WORKSHOP,"F"],[trial.Sim.TRIAL_GATE,"G"],[trial.Sim.WILDS_GATE,"W"],[Frontier.GATE,"H"]]:
+	for entry in [[trial.Sim.STEWARD,"!"],[trial.Sim.WORKSHOP,"F"],[trial.Sim.TRIAL_GATE,"G"],[trial.Sim.WILDS_GATE,"W"],[Frontier.GATE,"H"],[Reservoir.GATE,"D"]]:
 		var pos:=radar_at(map,entry[0])
 		draw_circle(pos,8,GOLD)
 		center(pos+Vector2(0,4),entry[1],11,BG)
@@ -144,7 +145,7 @@ func radar_at(r:Rect2,p:Vector3)->Vector2:
 
 static func journal_rect(view:Vector2)->Rect2:
 	var w:=minf(544.0,view.x-30)
-	var h:=minf(376.0,view.y-24)
+	var h:=minf(398.0,view.y-24)
 	return Rect2((view-Vector2(w,h))*.5,Vector2(w,h))
 
 func journal(me:Dictionary):
@@ -178,6 +179,28 @@ func journal(me:Dictionary):
 	text(Vector2(x,y+303),"Ashglass (W)  •  %d clears  •  Pathfinder +%d%% damage"%[me.expeditions,trial.Sim.sigil_bonus(me.expeditions)],14,DIM)
 	text(Vector2(x,y+324),"Convergence (G)  •  %d clears  •  "%me.clears+trial.Store.rank(me.clears),14,DIM)
 	text(Vector2(x,y+345),"Heartwood (H)  •  %d defenses  •  Recovery +%d HP"%[me.heartwood,Frontier.recovery_bonus(me.heartwood)],14,Frontier.COLOR)
+
+	text(Vector2(x,y+367),"Tideglass (D)  •  %d clears  •  Dodge CD -%.1fs"%[me.tidal,Reservoir.dodge_bonus(me.tidal)],14,Reservoir.COLOR)
+
+func reservoir_at(map:Rect2,p:Vector3)->Vector2:
+	return map.position+Vector2((p.x+Reservoir.EXTENT.x)/(2*Reservoir.EXTENT.x)*map.size.x,(p.z+Reservoir.EXTENT.y)/(2*Reservoir.EXTENT.y)*map.size.y)
+
+func reservoir_radar(s:Dictionary,who:int,r:Rect2):
+	panel(r)
+	text(r.position+Vector2(12,21),"TIDEGLASS",14,GOLD)
+	var map:=Rect2(r.position+Vector2(12,32),r.size-Vector2(24,44))
+	draw_rect(map,Color("#344f62"))
+	var safe_y:=reservoir_at(map,Vector3(0,0,Reservoir.SAFE_Z)).y
+	draw_rect(Rect2(map.position.x,safe_y,map.size.x,map.end.y-safe_y),Color("#466e54"))
+	if s.reservoir_state in [Reservoir.READY,Reservoir.PUMPS]:
+		var flood_y:=reservoir_at(map,Vector3(0,0,Reservoir.FLOOD_Z)).y
+		draw_line(Vector2(map.position.x,flood_y),Vector2(map.end.x,flood_y),GOLD,2)
+	for entry in [[Reservoir.CAMP,"R"],[Reservoir.ENGINEER,"S"],[Reservoir.VALVES[0],"1"],[Reservoir.VALVES[1],"2"]]:
+		var at:=reservoir_at(map,entry[0])
+		draw_circle(at,8,Reservoir.COLOR if entry[1]=="R" or (entry[1]=="1" and (int(s.valve_mask)&1)!=0) or (entry[1]=="2" and (int(s.valve_mask)&2)!=0) else GOLD)
+		center(at+Vector2(0,4),entry[1],11,BG)
+	for e in s.foes.values(): draw_circle(reservoir_at(map,e.p),5 if e.profile.id=="tideglass" else 3.7,RED)
+	for id in s.players: draw_circle(reservoir_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else DIM)
 
 static func armory_layout(view:Vector2)->Dictionary:
 	var width:=minf(590,view.x-24)
@@ -267,14 +290,15 @@ func _draw():
 	var linking:bool=phase in trial.Sim.RELAY_PHASES
 	var hub:=phase=="outpost"
 	var frontier:=phase=="frontier"
+	var reservoir:=phase=="reservoir"
 	var wild:bool=phase in trial.Sim.WILD_PHASES
 	var ready_phase:bool=phase in ["lobby","victory","defeat","outpost"]
 	var roster:Dictionary=s.get("players",{})
 	var realm:bool=s.get("realm",false)
 	var quest:bool=realm and roster.has(who) and (hub or (wild and roster[who].atlas>0))
-	var areas:=layout(size,roster.size(),linking or hub or wild or frontier,trial.hosting or realm,realm,quest)
+	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest)
 	panel(areas.objective)
-	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "CONVERGENCE TRIAL",17,GOLD)
+	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
@@ -320,6 +344,37 @@ func _draw():
 		if stage in [Frontier.VICTORY,Frontier.FAILED]: detail="Ward reforms in %ds • stay or return to camp"%ceili(s.countdown)
 		center(Vector2(size.x*.5,83),detail,13,DIM)
 		bar(Rect2(size.x*.5-166,92,332,10),s.countdown,Frontier.EVENT_TIME if Frontier.active(stage) else Frontier.REFORM,Frontier.COLOR)
+	if reservoir:
+		var stage:int=s.reservoir_state
+		var me:Dictionary=roster.get(who,{})
+		var detail:=""
+		var elapsed:float=s.countdown
+		var limit:float=Reservoir.EVENT_TIME if Reservoir.active(stage) else Reservoir.RESULT_TIME
+		match stage:
+			Reservoir.READY:
+				subtitle="Speak to Engineer Sola"
+				if not me.is_empty(): detail="Sola • %s %dm  |  E restore pumps"%[Atlas.arrow(me.p,Reservoir.ENGINEER,trial.yaw),roundi(me.p.distance_to(Reservoir.ENGINEER))]
+			Reservoir.PUMPS:
+				subtitle="Defeat pump guardians • %d / 2"%int((1 if (int(s.guard_mask)&1)!=0 else 0)+(1 if (int(s.guard_mask)&2)!=0 else 0))
+				detail="%ds left • valves protected"%ceili(s.countdown)
+				if s.guard_mask==3:
+					subtitle="Activate both valves (1 and 2)"
+					detail="E at each valve within 9 seconds"
+					if s.valve_mask!=0:
+						detail="Pressure falling • %ds to operate other valve"%ceili(s.valve_time)
+						elapsed=s.valve_time
+						limit=Reservoir.VALVE_TIME
+			Reservoir.BOSS:
+				subtitle="Defeat the Tideglass Custodian"
+				detail="%ds left • %s"%[ceili(s.countdown),"Contribution recorded" if me.get("field_contrib",false) else "Fight or support allies"]
+			Reservoir.VICTORY:
+				subtitle="Medallion earned • +3 Aether" if me.get("field_contrib",false) and s.award_state==1 else "Reservoir restored • no personal credit"
+				detail="Return to waystation in %ds • E return now"%ceili(s.countdown)
+			Reservoir.FAILED:
+				subtitle="Pressure lost • try again"
+				detail="Return in %ds • E return now"%ceili(s.countdown)
+		center(Vector2(size.x*.5,83),detail,13,DIM)
+		bar(Rect2(size.x*.5-166,92,332,10),elapsed,limit,Reservoir.COLOR)
 	if s.get("hub_fault",false): subtitle="Realm progression paused • contact operator"
 	center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 or s.get("hub_fault",false) else CYAN)
 	if quest:
@@ -358,12 +413,13 @@ func _draw():
 	text(link.position+Vector2(12,58),"I Satchel  •  J Journal" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
 		text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
-		text(link.position+Vector2(12,95),"Hub %d • W %d • G %d • H %d"%s.world_counts,12,DIM)
+		text(link.position+Vector2(12,95),"Hub %d • W %d • G %d • H %d • D %d"%s.world_counts,11,DIM)
 	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
 	if areas.radar_visible:
 		if hub: hub_radar(s,who,areas.radar)
 		elif wild: wild_radar(s,who,areas.radar)
 		elif frontier: frontier_radar(s,who,areas.radar)
+		elif reservoir: reservoir_radar(s,who,areas.radar)
 		else: relay_radar(s,who,areas.radar)
 	if realm and trial.gear_notice_age>0 and size.x>=970 and not trial.armory_open and not trial.journal_open:
 		var toast:=Rect2(size.x*.5-175,areas.objective.end.y+6,350,30)

@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.15.0)
+# Radical Origins — Eldryth campaign (0.16.0)
 This playable 3D campaign implements the recovered original Radical Origins concept. The seven-region offline campaign is complemented by a separate experimental private LAN co-op trial. This is not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Aether Armory update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Tideglass Reservoir update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,14 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Tideglass Reservoir (0.16.0) — a shared waterworks dungeon
+- The blue-brass **D** gate at Eldryth Waystation leads independently to the original Tideglass Reservoir (32×48 playable units), with illuminated aqueduct walls, pressure valves, a safe return camp and Engineer Sola. Up to four realm players can explore the five destinations independently; this is a trusted-LAN milestone, not a public or scalable MMO.
+- Approach Sola (**S** on the radar) and press **E**. Defeat two pump guardians, then activate valves **1** and **2** within nine seconds of one another. A physical floodgate opens only after both are operated; a missed window resets the valve latch, not the defeated guardians. Complete the entire event within 135 seconds. Heroes can enter while the pumps are active, but not once the floodgate opens.
+- Enter the northern chamber and defeat the original Tideglass Custodian. Its telegraphed lance, crushing and pulse attacks require movement and dodging. The camp heals 10 HP/s, blocks enemy damage, and permits individual return; regrouping there after being downed forfeits current contribution. Guardian health scales with active residents.
+- Contributors (actual damage, healing/revival, or a successful valve operation) who remain receive a durable **Tideglass Medallion** and 3 Aether. Each clear reduces Dodge cooldown by 0.1 seconds (maximum 0.4 seconds). J journal displays the bonus; the medallion visibly follows the player. Victory or failure returns residents in 12 seconds; press E for immediate return. Idle witnesses do not receive rewards.
+- Protocol **v12** requires matching clients/server and retains a compact 1,192-byte full four-player/three-cast snapshot. Ledger **v7** adds only the tidal clear count; upgrades from v6 preserve actual spent Aether and owned/equipped relics, and the original ledger is backed up byte-for-byte before its first successful write. Older v1–5 migration is retained. No offline campaign changes.
+- Source regression and real two-client QA cover the pressure window, collision and attack authority, participation-only rewards, state replication, medallion, E-driven interactions, automatic retreat, exact ledger rewards/reconnect and byte-preserved campaign fixtures. Run `python3 tests/realm_qa.py --output /tmp/tideglass-qa --players 2 --reservoir -- godot --headless --path game`.
 
 ## Aether Armory (0.15.0) — earn, forge and equip
 - Realm activities now award a spendable personal material: **Aether shards**. Complete a Lumen Commission for 1, an Ashglass expedition or Heartwood defense for 2, or a Convergence Trial for 3. Successful authoritative reward transactions record the balance alongside existing lifetime clear counters; inactive field witnesses and early retreaters earn no Aether from that event. Failed writes never display an uncommitted reward.
@@ -37,7 +45,7 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Realm ledger version 4 adds only the personal atlas stage. Version 1/2/3 profiles retain their names, people/classes, access keys, partial and complete commissions, expedition and trial counters. First successful v4 mutation creates a byte-exact private backup of the previous ledger alongside it. No offline save migration or replacement. Protocol v9 uses a measured 1,088-byte four-player/three-cast snapshot; clients and server must upgrade together. Same private four-player trust boundary.
 - QA includes version 3 migration, exact backups, stage/order/range/duplicate validation, local quest isolation, failed-write rollback, partial retreat/reconnect, one-time claim, server-owned movement, packet and journal/HUD bounds. A real dedicated server and two independent clients run the quest and ordinary commission/expedition/trial, restart, and assert only the designated player retains the Compass (`python3 tests/realm_qa.py --output /tmp/atlas-qa --players 2 --atlas -- godot --headless --path game`).
 
-The previous version descriptions below are historical; current v0.15.0 equipment, ledger and protocol details supersede the older versions.
+The previous version descriptions below are historical; current v0.16.0 destinations, equipment, ledger and protocol details supersede older versions.
 
 ## Independent Realms (0.12.0) — separate concurrent locations
 - The dedicated realm now simulates the Eldryth Waystation, Ashglass Verge and Convergence Trial independently. Four active profiles can distribute themselves across the three places. Each client sees, moves among, assists and fights only the residents and creatures of their current location. The HUD displays the nearby roster and population of all three locations; illuminated portal markers show destinations and availability.

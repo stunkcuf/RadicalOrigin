@@ -120,6 +120,14 @@ static func create(g:Node)->Dictionary:
 	g.ring(frontier,Vector3(0,.16,-.8),1.45,jade)
 	var frontier_label:Label3D=g.floating(frontier,Vector3(0,4.9,-1.1),"Heartwood Frontier",jade)
 	frontier_label.pixel_size=.0054
+	var cistern:Node3D=g.node(g.world,Sim.Reservoir.GATE)
+	g.ring(cistern,Vector3(0,.13,0),Sim.Reservoir.GATE_REACH,Sim.Reservoir.COLOR)
+	for side in [-1,1]:
+		g.cylinder(cistern,Vector3(side*1.65,1.85,-1.4),.38,.70,3.7,BRASS)
+		g.RegionArt.gem(g,cistern,Vector3(side*1.65,4.1,-1.4),.34,.82,Sim.Reservoir.COLOR)
+	g.box(cistern,Vector3(0,3.6,-1.4),Vector3(4.2,.48,.7),STONE)
+	var reservoir_label:Label3D=g.floating(cistern,Vector3(0,4.85,-1.4),"Tideglass Reservoir",Sim.Reservoir.COLOR)
+	reservoir_label.pixel_size=.0054
 	var deposits:Array=[]
 	for i in range(Sim.LUMEN_NODES.size()):
 		var n:Node3D=g.node(g.world,Sim.LUMEN_NODES[i])
@@ -132,7 +140,7 @@ static func create(g:Node)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"artisan":artisan,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
@@ -143,6 +151,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	art.wild_closed.visible=not frame.field_open
 	art.trial_label.text="Convergence • ready" if counts[2]==0 else "Convergence • %d inside"%counts[2]
 	art.trial_label.modulate=GOLD if counts[2]==0 else Color("#df9a9a")
+	art.reservoir_label.text="Tideglass • %d exploring"%counts[4] if Sim.Reservoir.admitted(frame.reservoir_state) else "Tideglass • sealed"
 	art.frontier_label.text="Heartwood • %d exploring"%counts[3]
 	art.wild_label.text="Ashglass • %d exploring"%counts[1] if frame.field_open else "Ashglass • resolving"
 	var timers:Array=frame.node_cd

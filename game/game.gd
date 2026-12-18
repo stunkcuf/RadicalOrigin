@@ -129,7 +129,7 @@ func _ready():
 		if arg.begins_with("--realm-server="): realm_args=arg.get_slice("=",1).split(",")
 		elif arg.begins_with("--realm-qa="): realm_qa=arg.get_slice("=",1).split(",")
 	if not realm_args.is_empty():
-		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split",realm_qa.size()>2 and realm_qa[2]=="atlas",realm_qa.size()>2 and realm_qa[2]=="frontier")
+		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split",realm_qa.size()>2 and realm_qa[2]=="atlas",realm_qa.size()>2 and realm_qa[2]=="frontier",realm_qa.size()>2 and realm_qa[2]=="reservoir")
 		return
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -150,7 +150,7 @@ func _ready():
 				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2,int(args[2]) if args.size()>2 else -1)
 			elif arg.begins_with("--realm-net-client="):
 				var args:=arg.get_slice("=",1).split(",")
-				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split",args.size()==5 and args[4]=="atlas",args.size()==5 and args[4]=="frontier")
+				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split",args.size()==5 and args[4]=="atlas",args.size()==5 and args[4]=="frontier",args.size()==5 and args[4]=="reservoir")
 			elif arg.begins_with("--realm-probe="):
 				var args:=arg.get_slice("=",1).split(",")
 				if args.size()==2: trial.start_realm_probe.call_deferred(int(args[0]),args[1])
@@ -3868,7 +3868,7 @@ func realm_outpost_qa():
 	assert(store.open(path) and store.resume(key).profile.clears==2 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v1-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==6)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==7)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -3976,7 +3976,7 @@ func realm_wilds_qa():
 	assert(FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v2-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==6)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==7)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -4115,19 +4115,19 @@ func realm_zones_qa():
 	a.p=TrialSim.WILDS_GATE
 	assert(world.action(2,1,5))
 	world.step()
-	assert(world.zone_of(2)==World.FIELD and world.counts()==[2,1,0,0] and field.foes.size()==3)
+	assert(world.zone_of(2)==World.FIELD and world.counts()==[2,1,0,0,0] and field.foes.size()==3)
 	# A different player may enter Convergence while A explores Ashglass.
 	b.p=TrialSim.TRIAL_GATE
 	assert(world.action(3,1,5))
 	world.step()
-	assert(world.zone_of(3)==World.TRIAL and world.counts()==[1,1,1,0] and arena.foes.size()==2)
+	assert(world.zone_of(3)==World.TRIAL and world.counts()==[1,1,1,0,0] and arena.foes.size()==2)
 	assert(world.add_player(5,"D",3,3) and not world.add_player(6,"Full",0,0))
 	var d:Dictionary=world.players[5]
 	assert(world.zone_of(5)==World.HUB)
 	# Only local actors, local enemies and a global count are exposed.
 	for id in [2,3,4,5]:
 		var snap:Dictionary=world.snapshot_for(id)
-		assert(snap.world_counts==[2,1,1,0] and snap.players.has(id))
+		assert(snap.world_counts==[2,1,1,0,0] and snap.players.has(id))
 		assert(snap.players.size()==snap.world_counts[world.zone_of(id)])
 		var decoded:Dictionary=TrialRuntime.Protocol.decode(TrialRuntime.Protocol.encode(snap))
 		assert(not decoded.is_empty() and decoded.players.keys()==snap.players.keys() and decoded.world_counts==snap.world_counts)
@@ -4150,7 +4150,7 @@ func realm_zones_qa():
 	d.p=TrialSim.WILDS_GATE
 	assert(world.action(5,1,5))
 	world.step()
-	assert(world.zone_of(5)==World.FIELD and world.counts()==[1,2,1,0])
+	assert(world.zone_of(5)==World.FIELD and world.counts()==[1,2,1,0,0])
 	assert(field.run_number==f_run and field.foes.has(f_id) and is_equal_approx(field.foes[f_id].hp/field.foes[f_id].max_hp,fraction))
 	assert(not d.field_contrib)
 	# New party residents do not restart AoE, trial or hub state. A retreat
@@ -4171,7 +4171,7 @@ func realm_zones_qa():
 	arena.countdown=0
 	b.travel_lock=0
 	world.step()
-	assert(world.zone_of(3)==World.HUB and world.counts()==[3,1,0,0])
+	assert(world.zone_of(3)==World.HUB and world.counts()==[3,1,0,0,0])
 	c.p=TrialSim.TRIAL_GATE
 	a.p=TrialSim.TRIAL_GATE+Vector3(1,0,0)
 	a.travel_lock=0
@@ -4224,7 +4224,7 @@ func realm_atlas_qa():
 	assert(store.open(path) and store.resume(key).profile.atlas==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v3-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==6)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==7)
 	assert(store.transact(hash_,"atlas_claim").is_empty() and store.transact(hash_,"atlas_echo_0").is_empty())
 	var world=World.new()
 	assert(world.add_player(2,"Cartographer",1,1) and world.add_player(3,"Witness",2,3))
@@ -4334,7 +4334,7 @@ func realm_frontier_qa():
 	assert(store.open(path) and store.resume(key).profile.heartwood==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v4-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==6)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==7)
 	var world=W.new()
 	assert(world.add_player(2,"Heartwarden",1,1) and world.add_player(3,"Witness",2,3) and world.add_player(4,"Scout",3,0) and world.add_player(5,"Vanguard",4,2))
 	var a:Dictionary=world.players[2]
@@ -4355,10 +4355,10 @@ func realm_frontier_qa():
 	use.call(2,F.GATE,1)
 	use.call(4,TrialSim.WILDS_GATE,1)
 	use.call(5,TrialSim.TRIAL_GATE,1)
-	assert(world.counts()==[1,1,1,1] and F.safe(a.p))
+	assert(world.counts()==[1,1,1,1,0] and F.safe(a.p))
 	for id in [2,3,4,5]:
 		var snap:Dictionary=world.snapshot_for(id)
-		assert(snap.players.size()==1 and snap.players.has(id) and snap.world_counts==[1,1,1,1])
+		assert(snap.players.size()==1 and snap.players.has(id) and snap.world_counts==[1,1,1,1,0])
 		assert(not TrialRuntime.Protocol.decode(TrialRuntime.Protocol.encode(snap)).is_empty())
 	world.remove_player(4)
 	world.remove_player(5)
@@ -4371,7 +4371,7 @@ func realm_frontier_qa():
 	front.enemy_damage(enemy,23,a)
 	var fraction:float=enemy.hp/enemy.max_hp
 	use.call(3,F.GATE,1)
-	assert(world.counts()==[0,0,0,2] and F.safe(b.p) and not b.field_contrib and is_equal_approx(fraction,enemy.hp/enemy.max_hp))
+	assert(world.counts()==[0,0,0,2,0] and F.safe(b.p) and not b.field_contrib and is_equal_approx(fraction,enemy.hp/enemy.max_hp))
 	var safe_hp:float=b.hp
 	front.hit_player(b,1000)
 	front.enemy_damage(enemy,1000,b)
@@ -4399,7 +4399,7 @@ func realm_frontier_qa():
 	var exact:=FileAccess.get_file_as_string(path)
 	var pos:Vector3=a.p
 	for i in range(248): world.step()
-	assert(front.frontier_state==F.READY and world.counts()==[0,0,0,2] and a.p==pos and not a.field_contrib)
+	assert(front.frontier_state==F.READY and world.counts()==[0,0,0,2,0] and a.p==pos and not a.field_contrib)
 	assert(FileAccess.get_file_as_string(path)==exact and not store.record_heartwood([hash_,hash_]))
 	a.hp=50
 	a.heal=0
@@ -4421,6 +4421,129 @@ func realm_frontier_qa():
 	DirAccess.remove_absolute(backup)
 	print("PASS: Heartwood public frontier (v4 exact migration, four-zone isolation, remote activation rejection, safe camp, late-join scaling and collision, compact protocol, two stages, durable contribution reward, actual Recovery bonus, reset without travel, failure, regroup and individual retreat)")
 
+func realm_reservoir_qa():
+	var S=TrialRuntime.Store
+	var R=TrialSim.Reservoir
+	var W=TrialRuntime.World
+	var key:="f".repeat(64)
+	var hash_:=key.sha256_text()
+	var path:="user://reservoir_qa_"+Crypto.new().generate_random_bytes(8).hex_encode()+".json"
+	var old:=" { \"version\": 6, \"profiles\": { \""+hash_+"\": {\"name\":\"Tidekeeper\",\"people\":1,\"style\":1,\"clears\":4,\"commissions\":2,\"commission_active\":true,\"ore\":2,\"seal\":0,\"expeditions\":3,\"atlas\":10,\"heartwood\":1,\"aether\":1,\"relics\":5,\"relic\":3} } } "
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(old)
+	file.close()
+	var store=S.new()
+	assert(store.open(path) and store.resume(key).profile.tidal==0 and store.resume(key).profile.aether==1)
+	var ally:Dictionary=store.create("Witness",2,3)
+	var backup:=path+".v6-"+old.sha256_text().left(12)+".bak"
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==7)
+	assert(store.resume(key).profile.relics==5 and store.resume(key).profile.relic==3 and store.resume(key).profile.ore==2 and store.resume(key).profile.commission_active)
+	assert(not store.record_tidal([hash_,hash_]))
+	var world=W.new()
+	assert(world.add_player(2,"Tidekeeper",1,1) and world.add_player(3,"Witness",2,3) and world.add_player(4,"Observer",0,0))
+	var a:Dictionary=world.players[2]
+	var b:Dictionary=world.players[3]
+	var c:Dictionary=world.players[4]
+	world.apply_profile(a,store.resume(key).profile)
+	world.apply_profile(b,store.resume(ally.key).profile)
+	world.result_award=func(zone_id:int,zone:RefCounted):
+		assert(zone_id==W.RESERVOIR and zone.reservoir_state==R.VICTORY)
+		assert(a.field_contrib and not b.field_contrib and store.record_tidal([hash_]))
+		a.tidal=store.profiles[hash_].tidal
+		a.aether=store.profiles[hash_].aether
+		zone.award_state=1
+	var zone:RefCounted=world.zones[W.RESERVOIR]
+	world.request_travel(2,W.RESERVOIR)
+	world.step()
+	assert(world.zone_of(2)==W.HUB)
+	for p in [a,b]:
+		p.p=R.GATE
+		p.travel_lock=0.0
+		world.request_travel(p.id,W.RESERVOIR)
+	world.step()
+	assert(world.counts()==[1,0,0,0,2] and R.safe(a.p) and R.safe(b.p))
+	for id in [2,3,4]:
+		var snap:Dictionary=world.snapshot_for(id)
+		var decoded:=TrialRuntime.Protocol.decode(TrialRuntime.Protocol.encode(snap))
+		assert(not decoded.is_empty() and decoded.players.size()==(1 if id==4 else 2) and decoded.world_counts==[1,0,0,0,2])
+	assert(zone.walk(Vector3(0,0,0),Vector3(0,0,-20)).z>R.FLOOD_Z)
+	a.travel_lock=0.0
+	a.hub_cd=0.0
+	zone.perform(a,5)
+	# Arrival is close to, but not necessarily inside, the camp return ring.
+	assert(zone.reservoir_state==R.READY)
+	world.pending_travel.clear()
+	a.p=R.ENGINEER
+	a.hub_cd=0.0
+	zone.perform(a,5)
+	assert(zone.reservoir_state==R.PUMPS and zone.foes.size()==2)
+	a.p=R.VALVES[0]
+	a.hub_cd=0.0
+	zone.perform(a,5)
+	assert(zone.valve_mask==0)
+	var e:Dictionary=zone.foes.values()[0]
+	var enemy_hp:float=e.hp
+	zone.enemy_damage(e,999,b)
+	assert(e.hp==enemy_hp and not b.field_contrib)
+	for enemy in zone.foes.values(): zone.enemy_damage(enemy,999,a)
+	assert(zone.guard_mask==3 and zone.foes.is_empty() and a.field_contrib)
+	a.field_contrib=false
+	a.hub_cd=0.0
+	zone.perform(a,5)
+	assert(zone.valve_mask==1 and zone.valve_time==R.VALVE_TIME and not a.field_contrib)
+	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(2))
+	assert(not TrialRuntime.Protocol.decode(packet).is_empty())
+	packet[0][27]=0
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	zone.valve_time=.05
+	world.step()
+	assert(zone.valve_mask==0 and not a.valve_operator and not a.field_contrib)
+	a.hub_cd=0.0
+	zone.perform(a,5)
+	a.p=R.VALVES[1]
+	a.hub_cd=0.0
+	zone.perform(a,5)
+	assert(zone.reservoir_state==R.BOSS and zone.valve_mask==3 and a.field_contrib and zone.foes.size()==1)
+	assert(zone.walk(Vector3(0,0,0),Vector3(0,0,-20)).z<R.FLOOD_Z)
+	c.p=R.GATE
+	c.travel_lock=0.0
+	world.request_travel(4,W.RESERVOIR)
+	world.step()
+	assert(world.zone_of(4)==W.HUB and world.snapshot_for(4).reservoir_state==R.BOSS)
+	e=zone.foes.values()[0]
+	assert(e.profile.id=="tideglass")
+	enemy_hp=e.hp
+	zone.enemy_damage(e,999,a)
+	assert(e.hp==enemy_hp)
+	a.p=R.CHAMPION+Vector3(0,0,2)
+	zone.enemy_damage(e,999,a)
+	world.step()
+	assert(zone.reservoir_state==R.VICTORY and zone.award_state==1 and a.tidal==1 and a.aether==4 and b.tidal==0 and b.aether==0)
+	assert(store.profiles[hash_].relics==5 and store.profiles[hash_].relic==3)
+	packet=TrialRuntime.Protocol.encode(world.snapshot_for(2))
+	assert(not TrialRuntime.Protocol.decode(packet).is_empty())
+	packet[1][0][0][21]=-1
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	a.travel_lock=0.0
+	b.travel_lock=0.0
+	zone.countdown=.05
+	world.step()
+	assert(world.counts()==[3,0,0,0,0] and zone.reservoir_state==R.READY and a.tidal==1 and a.aether==4)
+	var restarted=S.new()
+	assert(restarted.open(path) and restarted.resume(key).profile.tidal==1 and restarted.resume(key).profile.aether==4)
+	var sim:=TrialSim.new()
+	sim.realm=true
+	assert(sim.add_player(2,"Tidekeeper",1,1))
+	sim.phase="wave"
+	var hero:Dictionary=sim.players[2]
+	sim.apply_profile(hero,restarted.resume(key).profile)
+	sim.perform(hero,4)
+	assert(is_equal_approx(hero.dodge,1.7) and is_equal_approx(R.dodge_bonus(50),.4))
+	world.close()
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(backup)
+	print("PASS: Tideglass reservoir (migration, isolated travel, physical floodgate, expired valve latch, boss access, contribution-only durable reward, auto-return, dodge bonus and malformed frames)")
+
 func realm_gear_qa():
 	var S=TrialRuntime.Store
 	var W=TrialRuntime.World
@@ -4436,7 +4559,7 @@ func realm_gear_qa():
 	assert(store.open(path) and store.resume(key).profile.aether==9 and store.resume(key).profile.relics==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v5-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==6)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==7)
 	assert(not store.record_clear([ally.hash,ally.hash]) and store.profiles[ally.hash].aether==0)
 	assert(store.record_clear([ally.hash]) and store.record_expedition([ally.hash]) and store.record_heartwood([ally.hash]))
 	assert(store.profiles[ally.hash].aether==7)
@@ -4552,6 +4675,7 @@ func self_test():
 	realm_atlas_qa()
 	realm_frontier_qa()
 	realm_gear_qa()
+	realm_reservoir_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

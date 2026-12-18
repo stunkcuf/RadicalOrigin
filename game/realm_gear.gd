@@ -45,7 +45,7 @@ static func action_code(item:int)->int:
 
 static func reward(field:String)->int:
 	match field:
-		"clears": return 3
+		"clears","tidal": return 3
 		"expeditions","heartwood": return 2
 		"commissions": return 1
 	return 0

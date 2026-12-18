@@ -41,7 +41,7 @@ static func attack_for(e:Dictionary,distance:float)->String:
 		var choices_:Array=["root","spores","quake"]
 		var choice_:String=choices_[posmod(int(e.sequence),3)]
 		return "spores" if choice_=="root" and distance>2.7 else choice_
-	if e.profile.id=="vault":
+	if e.profile.id in ["vault","tideglass"]:
 		var vault_choices:Array=["vault_crush","vault_lance","vault_pulse"]
 		var vault_choice:String=vault_choices[posmod(int(e.sequence),3)]
 		return "vault_lance" if vault_choice=="vault_crush" and distance>3.5 else vault_choice
