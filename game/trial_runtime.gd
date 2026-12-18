@@ -1,0 +1,623 @@
+extends Node
+## LAN listen-server: ENet peer 1 owns all simulation. No account or campaign data crosses the wire.
+const Sim=preload("res://trial_sim.gd")
+const HUD=preload("res://trial_hud.gd")
+const Combat=preload("res://enemy_combat.gd")
+const Protocol=preload("res://trial_protocol.gd")
+const VERSION=3
+const DEFAULT_PORT=24680
+var g:Node3D
+var sim:RefCounted
+var frame:Dictionary={}
+var running:=false
+var hosting:=false
+var joined:=false
+var peer:ENetMultiplayerPeer
+var pending:Dictionary={}
+var player_art:Dictionary={}
+var foe_art:Dictionary={}
+var warnings:Dictionary={}
+var hud:Control
+var name_entry:LineEdit
+var ip_entry:LineEdit
+var port_entry:SpinBox
+var race_entry:OptionButton
+var style_entry:OptionButton
+var identity:Dictionary={}
+var input_seq:=0
+var action_seq:=0
+var send_accum:=0.0
+var sim_accum:=0.0
+var connect_age:=0.0
+var last_snapshot_age:=0.0
+var pitch:=5.2
+var distance:=10.0
+var yaw:=0.0
+var drag:=0
+var cursor:=Vector2.ZERO
+var test_role:=""
+var test_age:=0.0
+var test_action_age:=0.0
+var test_seen_remote:=false
+var test_seen_hit:=false
+var test_seen_motion:=false
+var test_ever_two:=false
+var test_victory:=false
+var test_invalid_sent:=false
+var test_first_pos:Dictionary={}
+var test_expected:=2
+var host_addr:="127.0.0.1"
+var host_port:=DEFAULT_PORT
+var test_disconnect_age:=0.0
+var departed:Dictionary={}
+var disconnect_pending:Dictionary={}
+var departing:=false
+var depart_age:=0.0
+
+func _init(game:Node3D): g=game
+
+func _ready():
+	multiplayer.peer_connected.connect(on_peer_connected)
+	multiplayer.peer_disconnected.connect(on_peer_disconnected)
+	multiplayer.connected_to_server.connect(on_connected)
+	multiplayer.connection_failed.connect(func(): if running: leave("Could not connect to host."))
+	multiplayer.server_disconnected.connect(func():
+		if running and not hosting:
+			if departing and not test_role.is_empty(): test_finish()
+			else: leave("" if departing else "The host ended the session."))
+
+func local_id()->int:
+	return multiplayer.get_unique_id() if running and joined else 0
+
+static func private_ip(raw:String)->String:
+	var value:=raw.strip_edges()
+	if value=="localhost": return "127.0.0.1"
+	if not value.is_valid_ip_address() or ":" in value: return ""
+	var parts:=value.split(".")
+	if parts.size()!=4: return ""
+	var first:=int(parts[0])
+	var second:=int(parts[1])
+	if first==127 or first==10 or (first==192 and second==168) or (first==172 and second>=16 and second<=31): return value
+	return ""
+
+func setup(error:=""):
+	var v:VBoxContainer=g.menu("Convergence Trial","Experimental private co-op • up to four players",760)
+	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
+	g.label(v,"A separate three-wave combat arena. Your offline character, gear and campaign save are not used or changed.",18)
+	var row:=HBoxContainer.new()
+	v.add_child(row)
+	var who:Label=g.label(row,"Trial name",16)
+	who.custom_minimum_size.x=112
+	name_entry=LineEdit.new()
+	name_entry.text=identity.get("name","Reincarnate")
+	name_entry.max_length=24
+	name_entry.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(name_entry)
+	var choices:=HBoxContainer.new()
+	v.add_child(choices)
+	race_entry=OptionButton.new()
+	style_entry=OptionButton.new()
+	for people in g.FactionArt.NAMES: race_entry.add_item(people)
+	for style in Sim.STYLES: style_entry.add_item(style)
+	race_entry.select(int(identity.get("people",0)))
+	style_entry.select(int(identity.get("style",0)))
+	for box in [race_entry,style_entry]:
+		box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		choices.add_child(box)
+	var address:=HBoxContainer.new()
+	v.add_child(address)
+	ip_entry=LineEdit.new()
+	ip_entry.text="127.0.0.1"
+	ip_entry.placeholder_text="Host private IPv4 address"
+	ip_entry.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	address.add_child(ip_entry)
+	port_entry=SpinBox.new()
+	port_entry.min_value=1024
+	port_entry.max_value=65535
+	port_entry.value=DEFAULT_PORT
+	port_entry.custom_minimum_size.x=144
+	address.add_child(port_entry)
+	g.label(v,"Host on your home network, or join a friend's private IPv4 address and port. No public matchmaking or accounts. Do not expose the port to the internet.",15,Color("#b7cbd5"))
+	g.button(v,"Host private trial",func(): begin(true,"",int(port_entry.value),selected_identity()))
+	g.button(v,"Join private trial",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity()))
+	g.button(v,"Back to campaign title",g.main_menu)
+
+func selected_identity()->Dictionary:
+	return {"name":Sim.clean_name(name_entry.text),"people":race_entry.selected,"style":style_entry.selected}
+
+func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false)->bool:
+	if running: return false
+	identity=chosen.duplicate(true)
+	if not as_host and private_ip(address).is_empty():
+		if test_role.is_empty(): setup("Use a private IPv4 address, such as 192.168.x.x.")
+		return false
+	if port<1024 or port>65535: return false
+	peer=ENetMultiplayerPeer.new()
+	if as_host: peer.set_bind_ip("127.0.0.1" if loopback_only else "0.0.0.0")
+	var err:=peer.create_server(port,3,3) if as_host else peer.create_client(private_ip(address),port,3)
+	if err!=OK:
+		peer=null
+		if test_role.is_empty(): setup("Network start failed: "+error_string(err))
+		return false
+	running=true
+	hosting=as_host
+	joined=as_host
+	host_port=port
+	host_addr="127.0.0.1"
+	if as_host and not loopback_only:
+		for address_ in IP.get_local_addresses():
+			if not private_ip(address_).is_empty() and not address_.begins_with("127."):
+				host_addr=address_;break
+	input_seq=0
+	action_seq=0
+	frame={}
+	pending.clear()
+	departed.clear()
+	disconnect_pending.clear()
+	departing=false
+	depart_age=0
+	sim_accum=0
+	send_accum=0
+	last_snapshot_age=0
+	connect_age=0
+	sim=Sim.new() if hosting else null
+	if hosting:
+		if not sim.add_player(1,identity.name,identity.people,identity.style):
+			peer.close();running=false;return false
+	multiplayer.server_relay=false
+	multiplayer.multiplayer_peer=peer
+	enter_world()
+	if hosting: receive_local(sim.snapshot())
+	return true
+
+func enter_world():
+	g.remove_overlay()
+	if is_instance_valid(g.hud): g.hud.hide()
+	g.active=false
+	g.clear_world()
+	g.hero=null
+	g.guide=null
+	g.gate=null
+	g.atmosphere(2)
+	yaw=0
+	pitch=5.2
+	distance=10
+	g.cam.position=Vector3(0,8,23)
+	g.cam.look_at(Vector3(0,1,10))
+	# Original circular sanctum in a separate training dimension. All collision
+	# coordinates are identical to the server simulation.
+	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.23,0),Vector3(34,.46,40),Color("#354a55"))
+	g.ground_surface(floor,Color("#3c515d"),Color("#657987"),1.6,true)
+	for side in [-1,1]:
+		g.box(g.world,Vector3(side*16.6,1,0),Vector3(1.2,2,40),Color("#263c4e"))
+		g.box(g.world,Vector3(side*16.05,2.03,0),Vector3(.16,.13,39.5),Color("#6ecfc9"),true)
+		g.box(g.world,Vector3(0,1,side*19.6),Vector3(34,2,1.2),Color("#263c4e"))
+		g.box(g.world,Vector3(0,2.03,side*19.05),Vector3(33,.13,.16),Color("#6ecfc9"),true)
+		for z in [-17,-8,0,8,17]:
+			g.cylinder(g.world,Vector3(side*17.4,2.3,z),.40,.72,4.6,Color("#31495d"))
+			g.RegionArt.gem(g,g.world,Vector3(side*17.4,4.95,z),.33,.95,Color("#71e6dc"))
+	for p in Sim.PILLARS:
+		var pillar:Node3D=g.node(g.world,p)
+		g.cylinder(pillar,Vector3(0,.25,0),1.04,1.04,.50,Color("#344a5c"))
+		g.cylinder(pillar,Vector3(0,1.45,0),.66,.84,2.2,Color("#456576"))
+		g.ring(pillar,Vector3(0,2.6,0),.61,Color("#83d9ca"))
+		g.RegionArt.gem(g,pillar,Vector3(0,3.25,0),.35,.96,Color("#7ae8d1"))
+	for r in [4.0,8.8,14.6]: g.ring(g.world,Vector3(0,.09,0),r,Color("#568b91"))
+	for i in range(8):
+		var a:=TAU*i/8
+		var line:Node3D=g.box(g.world,Vector3(cos(a)*10.1,.035,sin(a)*10.1),Vector3(5,.025,.13),Color("#5fa7a7"),true)
+		line.rotation.y=-a
+	var beacon:Node3D=g.node(g.world,Sim.BEACON)
+	g.cylinder(beacon,Vector3(0,.13,0),1.45,1.65,.26,Color("#534d3e"))
+	g.ring(beacon,Vector3(0,.29,0),1.3,Color("#efc880"))
+	g.RegionArt.gem(g,beacon,Vector3(0,1.28,0),.44,1.23,Color("#edc67d"))
+	g.floating(beacon,Vector3(0,2.55,0),"CONVERGENCE",Color("#efc880"))
+	hud=HUD.new()
+	hud.trial=self
+	g.ui.add_child(hud)
+
+func on_peer_connected(id:int):
+	if running and hosting: pending[id]=0.0
+
+func on_peer_disconnected(id:int):
+	if running and hosting:
+		pending.erase(id)
+		disconnect_pending.erase(id)
+		departed[id]=true
+		sim.remove_player(id)
+
+func on_connected():
+	if not running or hosting: return
+	request_join.rpc_id(1,VERSION,identity.name,identity.people,identity.style)
+
+@rpc("any_peer","call_remote","reliable",0)
+func request_join(version:int,name_:String,people:int,style:int):
+	if not running or not hosting: return
+	var id:=multiplayer.get_remote_sender_id()
+	if not pending.has(id): return
+	if version!=VERSION or not sim.add_player(id,name_,people,style):
+		deny_join.rpc_id(id,"Trial in progress, full, or incompatible version.")
+		return
+	pending.erase(id)
+	accept_join.rpc_id(id,Protocol.encode(sim.snapshot()))
+
+@rpc("authority","call_remote","reliable",0)
+func deny_join(reason:String):
+	if running and not hosting:
+		if not test_role.is_empty(): test_fail("Join denied: "+reason)
+		else: leave(reason)
+
+@rpc("authority","call_remote","reliable",0)
+func accept_join(packet:Array):
+	if running and not hosting:
+		var data:=Protocol.decode(packet)
+		if data.is_empty() or not data.players.has(multiplayer.get_unique_id()): return
+		joined=true
+		last_snapshot_age=0
+		receive_local(data)
+
+@rpc("any_peer","call_remote","reliable",0)
+func request_leave():
+	if hosting and running:
+		var id:=multiplayer.get_remote_sender_id()
+		if sim.players.has(id):
+			sim.remove_player(id)
+			disconnect_pending[id]=0.0
+
+func request_exit():
+	if not running or departing: return
+	if hosting or not joined:
+		leave()
+		return
+	departing=true
+	depart_age=0.0
+	release_drag()
+	request_leave.rpc_id(1)
+
+@rpc("any_peer","call_remote","unreliable_ordered",1)
+func move_intent(seq:int,dir:Vector2):
+	if hosting and running: sim.movement(multiplayer.get_remote_sender_id(),seq,dir)
+
+@rpc("any_peer","call_remote","reliable",0)
+func action_intent(seq:int,code:int):
+	if hosting and running: sim.action(multiplayer.get_remote_sender_id(),seq,code)
+
+@rpc("authority","call_remote","unreliable_ordered",2)
+func receive_frame(packet:Array):
+	if running and joined and not hosting:
+		var data:=Protocol.decode(packet)
+		if not data.is_empty(): receive_local(data)
+
+func receive_local(data:Dictionary):
+	if int(data.get("tick",-1))<int(frame.get("tick",-1)): return
+	frame=data
+	last_snapshot_age=0
+
+func send_move(dir:Vector2):
+	if not joined or departing: return
+	input_seq+=1
+	if hosting: sim.movement(1,input_seq,dir)
+	else: move_intent.rpc_id(1,input_seq,dir)
+
+func send_action(code:int):
+	if not joined or departing: return
+	action_seq+=1
+	if hosting: sim.action(1,action_seq,code)
+	else: action_intent.rpc_id(1,action_seq,code)
+
+func physical_move()->Vector2:
+	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+	direction=direction.normalized().rotated(Vector3.UP,yaw)
+	return Vector2(direction.x,direction.z)
+
+func _process(dt:float):
+	if not running: return
+	var delta:=minf(dt,.15)
+	connect_age+=dt
+	last_snapshot_age+=dt
+	if departing:
+		depart_age+=dt
+		if depart_age>4:
+			if not test_role.is_empty(): test_fail("Orderly leave timed out")
+			else: leave()
+		return
+	if not hosting and (not joined and connect_age>12 or joined and last_snapshot_age>12):
+		if not test_role.is_empty(): test_fail("Connection or snapshot timeout")
+		else: leave("Connection timed out.")
+		return
+	if hosting:
+		for id in disconnect_pending.keys():
+			disconnect_pending[id]+=dt
+			if disconnect_pending[id]>.35:
+				disconnect_pending.erase(id)
+				if id in multiplayer.get_peers(): peer.disconnect_peer(id)
+		for id in pending.keys():
+			pending[id]+=dt
+			if pending[id]>8:
+				pending.erase(id)
+				peer.disconnect_peer(id)
+	if joined:
+		send_accum+=delta
+		if send_accum>=Sim.TICK:
+			send_accum=fmod(send_accum,Sim.TICK)
+			if test_role.is_empty(): send_move(physical_move())
+			else: bot_input()
+		if hosting:
+			sim_accum+=delta
+			while sim_accum>=Sim.TICK:
+				sim_accum-=Sim.TICK
+				sim.step()
+				var data:Dictionary=sim.snapshot()
+				receive_local(data)
+				var packet:=Protocol.encode(data)
+				for id in sim.players.keys():
+					if id!=1 and id in multiplayer.get_peers():
+						var endpoint:=peer.get_peer(id)
+						if endpoint!=null and endpoint.get_state()==ENetPacketPeer.STATE_CONNECTED: receive_frame.rpc_id(id,packet)
+	render(delta)
+	for i in range(g.effects.size()-1,-1,-1):
+		g.effects[i].t-=delta
+		if g.effects[i].t<=0:
+			if is_instance_valid(g.effects[i].n): g.effects[i].n.queue_free()
+			g.effects.remove_at(i)
+	if not test_role.is_empty(): network_test_update(dt)
+
+func input_event(event:InputEvent):
+	if not running: return
+	if event is InputEventMouseButton and not event.pressed and event.button_index==drag: release_drag()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_ESCAPE: request_exit()
+			KEY_1,KEY_SPACE: send_action(1)
+			KEY_2: send_action(2)
+			KEY_3: send_action(3)
+			KEY_SHIFT: send_action(4)
+			KEY_E: send_action(5)
+	elif event is InputEventMouseMotion and drag!=0:
+		yaw=wrapf(yaw-event.screen_relative.x*.009,-PI,PI)
+		pitch=clampf(pitch-event.screen_relative.y*.035,3.0,11.0)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE] and drag==0:
+			drag=event.button_index
+			cursor=event.position
+			Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+		elif event.button_index==MOUSE_BUTTON_WHEEL_UP: distance=clampf(distance-1,5,15)
+		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: distance=clampf(distance+1,5,15)
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
+			send_action(slot if slot>0 else 1)
+
+func release_drag(restore:=true):
+	if drag==0: return
+	drag=0
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	if restore and DisplayServer.get_name()!="headless": get_viewport().warp_mouse(cursor)
+
+func prompt()->String:
+	var phase:String=frame.get("phase","connecting")
+	if departing: return "Leaving session…"
+	if phase=="lobby": return "E   Begin trial when everyone is ready" if hosting else "Waiting for host to begin"
+	if phase=="victory": return "E   Start another trial" if hosting else "Victory • Esc to leave"
+	if phase=="defeat": return "E   Retry encounter" if hosting else "Waiting for host to retry"
+	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if me.is_empty(): return ""
+	if me.hp<=0: return "Downed • a nearby ally can revive you"
+	for p in frame.players.values():
+		if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
+	return ""
+
+func render(dt:float):
+	var roster:Dictionary=frame.get("players",{})
+	var enemies:Dictionary=frame.get("foes",{})
+	for id in player_art.keys():
+		if not roster.has(id): player_art[id].queue_free();player_art.erase(id)
+	for id in roster:
+		var p:Dictionary=roster[id]
+		if not player_art.has(id):
+			var style:String=Sim.STYLES[p.style]
+			var models:=["Knight","Mage","Rogue_Hooded","Mage"]
+			var n:Node3D=g.licensed_actor(p.p,models[p.style],1.08) if p.people==0 else g.FactionArt.create(g,p.p,p.people,style,0)
+			g.ring(n,Vector3(0,.10,0),.72,Color("#7df5ff") if id==local_id() else Color("#8cdda7"))
+			var plate:Label3D=g.floating(n,Vector3(0,3.15,0),p.name,Color("#f1d490") if id==local_id() else Color("#a5efb2"))
+			plate.name="TrialName"
+			plate.pixel_size=.0047
+			plate.visibility_range_end=26
+			n.set_meta("action_id",p.action_id)
+			n.set_meta("until",0.0)
+			player_art[id]=n
+		var n:Node3D=player_art[id]
+		var target:Vector3=p.p
+		var moving:=n.position.distance_to(target)>.09
+		n.position=target if n.position.distance_to(target)>4.0 else n.position.lerp(target,minf(1,dt*14))
+		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
+		n.rotation.z=1.20 if p.hp<=0 else 0.0
+		n.get_node("TrialName").text=p.name+(" • DOWN" if p.hp<=0 else "")
+		if p.action_id!=n.get_meta("action_id"):
+			n.set_meta("action_id",p.action_id)
+			n.set_meta("until",g.clock+.50)
+			var kind:=pose_name(p)
+			if n.has_meta("anim"): g.play_actor(n,g.PlayerActions.clip(kind))
+			play_fx(p,n)
+			if id==local_id(): g.tone(460 if p.action<=2 else 640,.12)
+		if p.hp>0:
+			var acting:bool=g.clock<float(n.get_meta("until"))
+			if not acting or not n.has_meta("anim"):
+				g.animate_actor(n,moving,false)
+				if acting and n.has_node("Rig"): g.PlayerActions.pose(n.get_node("Rig"),pose_name(p),clampf(1.0-(float(n.get_meta("until"))-g.clock)/.50,0,1))
+		else: g.play_actor(n,"Idle")
+	for id in foe_art.keys():
+		if not enemies.has(id):
+			foe_art[id].queue_free()
+			foe_art.erase(id)
+			clear_warning(id)
+	for id in enemies:
+		var e:Dictionary=enemies[id]
+		if not foe_art.has(id):
+			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
+			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Trial "+e.profile.role,Color("#ee9b9c"))
+			plate.pixel_size=.0045
+			foe_art[id]=n
+		var n:Node3D=foe_art[id]
+		var moving:=n.position.distance_to(e.p)>.08
+		n.position=n.position.lerp(e.p,minf(1,dt*13))
+		n.rotation.y=lerp_angle(n.rotation.y,float(e.yaw),minf(1,dt*12))
+		if not e.cast.is_empty():
+			if not warnings.has(id) or int(warnings[id].seq)!=int(e.sequence):
+				clear_warning(id)
+				warnings[id]={"node":Combat.warning(g,e.cast),"seq":e.sequence}
+			var progress:=1.0-float(e.wind)/float(e.cast.duration)
+			Combat.warning_progress(warnings[id].node,progress)
+			g.EnemyArt.animate(n,g.clock,"wind",progress)
+		else:
+			clear_warning(id)
+			g.EnemyArt.animate(n,g.clock,"move" if moving else "idle")
+	if player_art.has(local_id()):
+		var local:Node3D=player_art[local_id()]
+		var target:Vector3=local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw)
+		target.x=clampf(target.x,-19,19)
+		target.z=clampf(target.z,-22,22)
+		g.cam.position=g.cam.position.lerp(target,minf(1,dt*9))
+		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
+	if is_instance_valid(hud): hud.queue_redraw()
+
+func pose_name(p:Dictionary)->String:
+	match int(p.action):
+		1: return "bolt" if int(p.style) in [1,3] else "strike_a"
+		2: return ["earthshatter","astral","nightfall","sanctuary"][p.style]
+		3: return "recovery"
+		4: return "dodge"
+		_: return "interact"
+
+func play_fx(p:Dictionary,n:Node3D):
+	var from:Vector3=n.position
+	var target:Vector3=p.fx
+	match int(p.action):
+		1:
+			if p.style in [1,3]: g.SkillFX.bolt(g,from+Vector3(0,1.4,0),target+Vector3(0,1.2,0),Color("#b4dcff") if p.style==1 else Color("#f2e5a1"))
+			else: g.SkillFX.slash(g,from,float(p.yaw),Color("#f0ba78") if p.style==0 else Color("#c6a8f1"))
+		2:
+			match int(p.style):
+				0: g.SkillFX.earthshatter(g,from,5.0)
+				1: g.SkillFX.astral(g,target,5.0)
+				2: g.SkillFX.nightfall(g,from,target,float(p.yaw))
+				3: g.SkillFX.restoration(g,from,"sanctuary")
+		3: g.SkillFX.restoration(g,from,"recovery")
+		4: g.SkillFX.trail(g,target,p.p,Color("#8ee6e1"),"dodge")
+		5: g.SkillFX.restoration(g,target,"recovery")
+
+func clear_warning(id:int):
+	if warnings.has(id):
+		if is_instance_valid(warnings[id].node): warnings[id].node.queue_free()
+		warnings.erase(id)
+
+func leave(reason:=""):
+	if not running: return
+	running=false
+	release_drag()
+	joined=false
+	hosting=false
+	if peer!=null: peer.close()
+	multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
+	peer=null
+	sim=null
+	frame={}
+	pending.clear()
+	disconnect_pending.clear()
+	departing=false
+	player_art.clear()
+	foe_art.clear()
+	warnings.clear()
+	if is_instance_valid(hud): hud.queue_free()
+	hud=null
+	g.preview()
+	if reason.is_empty(): g.main_menu()
+	else: setup(reason)
+
+# Actual two-process network QA. Bots send the same intent RPCs as keyboard input.
+func start_network_test(role:String,port:int,expected:=2):
+	test_role=role
+	test_expected=expected
+	var chosen:Dictionary={"name":"Host" if role=="host" else "Guest","people":1 if role=="host" else 3,"style":1 if role=="host" else 3}
+	if not begin(role=="host","127.0.0.1",port,chosen,true): test_fail("ENet start failed")
+
+func bot_input():
+	var roster:Dictionary=frame.get("players",{})
+	var me:Dictionary=roster.get(local_id(),{})
+	if me.is_empty(): return
+	var phase:String=frame.get("phase","lobby")
+	if not hosting and not test_invalid_sent:
+		move_intent.rpc_id(1,9999,Vector2(1000,0))
+		action_intent.rpc_id(1,9999,99)
+		test_invalid_sent=true
+	if phase=="lobby":
+		# Demonstrate distinct actor movement before beginning combat.
+		send_move(Vector2(0, -1) if test_age<2.2 else Vector2.ZERO)
+		if hosting and roster.size()==test_expected and test_age>4.0: send_action(5)
+		return
+	if phase!="wave":
+		send_move(Vector2.ZERO)
+		return
+	var nearest:Dictionary={}
+	for e in frame.foes.values():
+		if nearest.is_empty() or me.p.distance_to(e.p)<me.p.distance_to(nearest.p): nearest=e
+	if nearest.is_empty(): return
+	var direction:Vector3=nearest.p-me.p
+	var movement:=Vector2.ZERO
+	var dist:=direction.length()
+	if dist>7.2: movement=Vector2(direction.x,direction.z).normalized()
+	if dist<4.3: movement=-Vector2(direction.x,direction.z).normalized()
+	for e in frame.foes.values():
+		if not e.cast.is_empty() and Combat.contains(e.cast,me.p):
+			movement=Vector2(-direction.z,direction.x).normalized()
+			if me.dodge<=.01:
+				send_move(movement);send_action(4)
+	send_move(movement)
+	# One action each few ticks; the server still enforces cooldown and reach.
+	test_action_age+=Sim.TICK
+	if test_action_age>.19:
+		test_action_age=0
+		if me.hp<me.max_hp*.66 and me.heal<=.01: send_action(3)
+		elif me.power<=.01: send_action(2)
+		elif me.basic<=.01: send_action(1)
+		for p in roster.values():
+			if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: send_action(5)
+
+func network_test_update(dt:float):
+	test_age+=dt
+	if test_age>110: test_fail("Trial timed out; phase "+str(frame.get("phase","connecting")));return
+	var roster:Dictionary=frame.get("players",{})
+	if roster.size()==test_expected:
+		test_ever_two=true
+		for id in roster:
+			if id==local_id(): continue
+			var p:Dictionary=roster[id]
+			test_seen_remote=true
+			if not test_first_pos.has(id): test_first_pos[id]=p.p
+			if p.p.distance_to(test_first_pos[id])>.8: test_seen_motion=true
+			if p.hits>0: test_seen_hit=true
+	if frame.get("phase")=="defeat": test_fail("Party defeated during bot test");return
+	if frame.get("phase")=="victory" and not test_victory:
+		if not test_ever_two or not test_seen_remote or not test_seen_motion or not test_seen_hit: test_fail("Remote roster/movement/attack missing");return
+		if hosting and sim.rejected<2: test_fail("Invalid client intents were not rejected");return
+		test_victory=true
+		print("PASS: "+test_role+" observed %d real ENet peers, replicated remote movement and hits, all three waves and shared victory"%test_expected)
+		if not hosting:
+			request_exit()
+			return
+	if hosting and test_victory:
+		test_disconnect_age+=dt
+		if roster.size()==1 and departed.size()>=test_expected-1:
+			print("PASS: host rejected invalid client intents and cleaned up disconnected peers")
+			test_finish()
+		elif test_disconnect_age>12: test_fail("Guest disconnect was not observed")
+
+func test_finish(code:=0):
+	if running: leave()
+	g.sfx.stop()
+	g.sfx.stream=null
+	await get_tree().create_timer(.35).timeout
+	get_tree().quit(code)
+
+func test_fail(reason:String):
+	push_error("NETWORK QA failed: "+reason)
+	test_finish(1)

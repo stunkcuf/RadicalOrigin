@@ -1,0 +1,254 @@
+extends RefCounted
+## Server-only simulation. Clients submit bounded movement intent and named actions,
+## never transforms, damage, rewards or health. Independent of the offline campaign.
+const Combat=preload("res://enemy_combat.gd")
+const STYLES=["Warrior","Mage","Rogue","Cleric"]
+const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
+const TICK=.05
+const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
+const BEACON=Vector3(0,0,13)
+const MAX_PLAYERS=4
+var players:Dictionary={}
+var foes:Dictionary={}
+var phase:="lobby"
+var wave:=0
+var countdown:=0.0
+var tick:=0
+var next_enemy:=1
+var rejected:=0
+
+static func clean_name(value:String)->String:
+	var result:=""
+	for character in value.left(24):
+		if character in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_": result+=character
+	result=result.strip_edges()
+	return result if not result.is_empty() else "Reincarnate"
+
+func add_player(id:int,name:String,people:int,style:int)->bool:
+	if players.has(id) or players.size()>=MAX_PLAYERS or phase not in ["lobby","victory","defeat"]: return false
+	if people<0 or people>=5 or style<0 or style>=STYLES.size(): return false
+	var slot:=0
+	var used:Array=[]
+	for p in players.values(): used.append(p.slot)
+	while slot in used: slot+=1
+	var max_hp:=150.0 if style==0 else 120.0 if style==2 else 110.0 if style==1 else 130.0
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,
+		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
+		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
+		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
+	return true
+
+func remove_player(id:int):
+	players.erase(id)
+	if players.is_empty():
+		foes.clear()
+		phase="lobby"
+		wave=0
+		countdown=0.0
+
+func movement(id:int,seq:int,dir:Vector2)->bool:
+	if not players.has(id): rejected+=1;return false
+	var p:Dictionary=players[id]
+	if seq<=int(p.last_input) or seq>int(p.last_input)+10000 or not dir.is_finite() or dir.length_squared()>1.02:
+		rejected+=1;return false
+	p.last_input=seq
+	p.move=dir.limit_length(1.0)
+	p.last_input_tick=tick
+	return true
+
+func action(id:int,seq:int,code:int)->bool:
+	if not players.has(id): rejected+=1;return false
+	var p:Dictionary=players[id]
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or code not in ACTIONS or p.queued.size()>=4:
+		rejected+=1;return false
+	p.last_action=seq
+	p.queued.append(code)
+	return true
+
+func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
+	var dest:=p+delta
+	dest.x=clampf(dest.x,-16+radius,16-radius)
+	dest.z=clampf(dest.z,-19+radius,19-radius)
+	for obstacle in PILLARS:
+		if Vector2(dest.x-obstacle.x,dest.z-obstacle.z).length()<1.04+radius: return p
+	return dest
+
+func nearest_foe(p:Vector3,reach:float)->Dictionary:
+	var nearest:Dictionary={}
+	for e in foes.values():
+		var distance:=p.distance_to(e.p)
+		if distance<=reach and (nearest.is_empty() or distance<p.distance_to(nearest.p)): nearest=e
+	return nearest
+
+func nearest_player(p:Vector3)->Dictionary:
+	var nearest:Dictionary={}
+	for other in players.values():
+		if other.hp<=0: continue
+		if nearest.is_empty() or p.distance_to(other.p)<p.distance_to(nearest.p): nearest=other
+	return nearest
+
+func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
+	e.hp=maxf(0,float(e.hp)-amount)
+	p.hits+=1
+	if e.hp<=0: foes.erase(e.id)
+
+func hit_player(p:Dictionary,amount:float):
+	if p.hp>0 and p.invuln<=0:
+		p.hp=maxf(0,float(p.hp)-amount)
+		if p.hp==0: p.move=Vector2.ZERO
+
+func reset_trial():
+	foes.clear()
+	for p in players.values():
+		p.hp=p.max_hp
+		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
+		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
+		p.queued=[]
+		p.hits=0
+		p.revives=0
+	wave=1
+	spawn_wave()
+
+func spawn_wave():
+	phase="wave"
+	var count:=2 if wave==1 else 3 if wave==2 else 1
+	var size_scale:=1.0+float(maxi(0,players.size()-1))*.45
+	for i in range(count):
+		var profile:Dictionary=Combat.profile(2,i) if wave==1 else Combat.profile(4,i) if wave==2 else {"id":"vault","role":"Convergence Sentinel","attack":"vault_pulse","speed":2.45,"plate":4.7,"ring":1.45,"variant":0}
+		var maximum:float=(55 if wave==1 else 76 if wave==2 else 245)*size_scale
+		var id:=next_enemy
+		next_enemy+=1
+		foes[id]={"id":id,"profile":profile,"p":Vector3((float(i)-float(count-1)/2)*5.0,0,-7.5),"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.65+float(i)*.15,"sequence":0}
+
+func perform(p:Dictionary,code:int):
+	if code==5:
+		# Host controls encounter start/reset; any live player can revive a nearby ally.
+		if phase in ["lobby","victory","defeat"]:
+			if p.id==1: reset_trial()
+			return
+		if p.hp<=0: return
+		for other in players.values():
+			if other.id!=p.id and other.hp<=0 and p.p.distance_to(other.p)<=3.0:
+				other.hp=float(other.max_hp)*.4
+				other.invuln=2.5
+				p.revives+=1
+				p.action=5
+				p.fx=other.p
+				p.action_id+=1
+				return
+		return
+	if p.hp<=0 or phase not in ["wave","intermission"]: return
+	var style:int=p.style
+	var fx_at:Vector3=p.p
+	match code:
+		1:
+			if p.basic>0 or phase!="wave": return
+			var reach:=3.4 if style in [0,2] else 10.2
+			var target:=nearest_foe(p.p,reach)
+			if target.is_empty(): return
+			var diff:Vector3=target.p-p.p
+			p.yaw=atan2(-diff.x,-diff.z)
+			fx_at=target.p
+			enemy_damage(target,[28.0,22.0,25.0,20.0][style],p)
+			p.basic=[.75,.78,.55,.81][style]
+		2:
+			if p.power>0 or phase!="wave": return
+			var target:=nearest_foe(p.p,4.8 if style==0 else 3.8 if style==2 else 10.2)
+			if style!=3 and target.is_empty(): return
+			if not target.is_empty() and style!=3:
+				var diff:Vector3=target.p-p.p
+				p.yaw=atan2(-diff.x,-diff.z)
+				fx_at=target.p if style!=0 else p.p
+			if style==3:
+				for other in players.values():
+					if other.hp>0 and p.p.distance_to(other.p)<7.5: other.hp=minf(float(other.max_hp),float(other.hp)+38)
+				if not target.is_empty(): enemy_damage(target,26,p)
+			elif style==2:
+				enemy_damage(target,62 if target.hp<target.max_hp*.4 else 46,p)
+			else:
+				var center:Vector3=p.p if style==0 else target.p
+				for enemy in foes.values():
+					if center.distance_to(enemy.p)<5.0: enemy_damage(enemy,42 if style==0 else 38,p)
+			p.power=5.5 if style!=3 else 7.0
+		3:
+			if p.heal>0 or p.hp>=p.max_hp: return
+			p.hp=minf(float(p.max_hp),float(p.hp)+40)
+			p.heal=10.0
+		4:
+			if p.dodge>0: return
+			var d:=Vector3(p.move.x,0,p.move.y).normalized()
+			if d.length_squared()<.01: d=Vector3(0,0,-1).rotated(Vector3.UP,p.yaw)
+			for i in range(10): p.p=walk(p.p,d*.38)
+			p.invuln=.85
+			p.dodge=1.8
+		_: return
+	p.action=code
+	p.fx=fx_at
+	p.action_id+=1
+
+func step():
+	tick+=1
+	for p in players.values():
+		for key in ["basic","power","heal","dodge","invuln"]: p[key]=maxf(0,float(p[key])-TICK)
+		if tick-int(p.last_input_tick)>12: p.move=Vector2.ZERO
+		if p.hp>0:
+			var direction:=Vector3(p.move.x,0,p.move.y)
+			if direction.length_squared()>.001:
+				p.p=walk(p.p,direction*5.6*TICK)
+				p.yaw=atan2(-direction.x,-direction.z)
+		var queued:Array=p.queued.duplicate()
+		p.queued=[]
+		for code in queued: perform(p,int(code))
+	if phase=="intermission":
+		countdown=maxf(0,countdown-TICK)
+		if countdown<=0:
+			wave+=1
+			spawn_wave()
+		return
+	if phase!="wave": return
+	if players.values().all(func(p): return p.hp<=0):
+		phase="defeat"
+		foes.clear()
+		return
+	for e in foes.values():
+		e.cd=maxf(0,float(e.cd)-TICK)
+		if not e.cast.is_empty():
+			e.wind=maxf(0,float(e.wind)-TICK)
+			if e.wind<=0:
+				for p in players.values():
+					if Combat.contains(e.cast,p.p):
+						hit_player(p,(16.0 if wave<3 else 20.0)*float(e.cast.damage))
+				e.cast={}
+			continue
+		var p:=nearest_player(e.p)
+		if p.is_empty(): continue
+		var diff:Vector3=p.p-e.p
+		var distance:=diff.length()
+		if distance>.02: e.yaw=atan2(-diff.x,-diff.z)
+		var kind:=Combat.attack_for(e,distance)
+		if distance<=float(Combat.ATTACKS[kind].range) and e.cd<=0:
+			e.cast=Combat.cast(kind,e.p,p.p,wave==3 and e.hp<=e.max_hp*.5)
+			e.wind=e.cast.duration
+			e.cd=float(e.cast.duration)+float(e.cast.recover)
+			e.sequence+=1
+		elif distance>float(Combat.ATTACKS[kind].range)*.75:
+			var direction:=diff.normalized()
+			for angle in [0.0,.50,-.50,1.0,-1.0]:
+				var dest:=walk(e.p,direction.rotated(Vector3.UP,angle)*float(e.profile.speed)*TICK,1.0)
+				if dest!=e.p: e.p=dest;break
+	if foes.is_empty():
+		if wave==3: phase="victory"
+		else:
+			phase="intermission"
+			countdown=3.5
+			for p in players.values():
+				if p.hp>0: p.hp=minf(float(p.max_hp),float(p.hp)+25)
+
+func snapshot()->Dictionary:
+	var roster:Dictionary={}
+	for id in players:
+		var p:Dictionary=players[id]
+		var entry:Dictionary={}
+		for field in ["id","name","people","style","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		roster[id]=entry
+	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"players":roster,"foes":foes.duplicate(true)}

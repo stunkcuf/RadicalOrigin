@@ -18,6 +18,8 @@ const HuntRuntime = preload("res://hunt_runtime.gd")
 const ClassMastery = preload("res://class_mastery.gd")
 const DelveRuntime = preload("res://delve_runtime.gd")
 const Restoration = preload("res://restoration.gd")
+const TrialRuntime = preload("res://trial_runtime.gd")
+const TrialSim = preload("res://trial_sim.gd")
 const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
@@ -74,6 +76,7 @@ var hunts:=HuntRuntime.new(self)
 var masteries:=ClassMastery.new(self)
 var delve:=DelveRuntime.new(self)
 var restoration:=Restoration.new(self)
+var trial:Node
 var tonic_cd:=0.0
 var region_width:=48.0
 var region_length:=54.0
@@ -120,6 +123,9 @@ func _ready():
 	add_child(ui)
 	sfx = AudioStreamPlayer.new()
 	add_child(sfx)
+	trial=TrialRuntime.new(self)
+	trial.name="TrialRuntime"
+	add_child(trial)
 	preview()
 	main_menu()
 	if "--self-test" in OS.get_cmdline_user_args():
@@ -128,6 +134,11 @@ func _ready():
 		call_deferred("atlas_layout_qa")
 	elif "--interaction-test" in OS.get_cmdline_user_args():
 		call_deferred("interaction_qa")
+	else:
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--trial-net-host=") or arg.begins_with("--trial-net-client="):
+				var args:=arg.get_slice("=",1).split(",")
+				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2)
 
 func material(c: Color, glow := false) -> StandardMaterial3D:
 	var id := str(c)+str(glow)
@@ -1004,6 +1015,7 @@ func tone(freq:float,duration:=.14):
 
 func _process(dt):
 	clock+=dt
+	if is_instance_valid(trial) and trial.running: return
 	if not is_instance_valid(world): return
 	for m in motes:
 		m.n.position=m.p+Vector3(sin(clock*.5+m.phase)*.35,sin(clock+m.phase)*.24,cos(clock*.45+m.phase)*.3)
@@ -1578,6 +1590,7 @@ func stop_camera_drag(restore_cursor:=true):
 func _notification(what:int):
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		stop_camera_drag(false)
+		if is_instance_valid(trial): trial.release_drag(false)
 
 func panel_binding(key:int)->String:
 	match key:
@@ -1605,6 +1618,10 @@ func select_panel(screen:String,toggle:=true)->bool:
 	return true
 
 func _input(event):
+	if is_instance_valid(trial) and trial.running:
+		trial.input_event(event)
+		get_viewport().set_input_as_handled()
+		return
 	# Release capture even if the mouse-up is consumed by a newly opened menu.
 	if event is InputEventMouseButton and not event.pressed and event.button_index==camera_drag_button:
 		stop_camera_drag()
@@ -1841,9 +1858,10 @@ func main_menu():
 	var cont:=button(v,"Continue campaign",resume_save)
 	cont.disabled=read_save().is_empty()
 	button(v,"New reincarnation",creation)
+	button(v,"Convergence Trial • LAN co-op",trial.setup)
 	button(v,"Controls & settings",settings)
 	button(v,"Quit game",func(): get_tree().quit())
-	label(v,"Offline campaign • Keyboard and mouse",15,Color("#a1becb"))
+	label(v,"Offline campaign  •  Separate experimental LAN trial",15,Color("#a1becb"))
 
 func creation():
 	status="creation"
@@ -2979,6 +2997,13 @@ func restoration_layout_qa(name:String):
 
 func interaction_qa():
 	get_tree().root.size=Vector2i(1280,720)
+	await restoration_layout_qa("campaign title with LAN trial")
+	assert(press_menu_button("Convergence Trial • LAN co-op"))
+	await restoration_layout_qa("LAN trial setup")
+	trial.ip_entry.text="8.8.8.8"
+	assert(press_menu_button("Join private trial") and not trial.running)
+	await restoration_layout_qa("LAN invalid address warning")
+	assert(press_menu_button("Back to campaign title"))
 	await send_key_qa(KEY_I)
 	assert(not active and overlay_screen=="" and not overlay_can_resume)
 	faction=0
@@ -3263,7 +3288,7 @@ func interaction_qa():
 		assert(poses.sunder!=poses.iron_guard and poses.frostbind!=poses.arc_chain and poses.venom!=poses.nightfall and poses.judgment!=poses.dawnfield)
 	# Full campaign QA tests class signatures and combat bookkeeping separately.
 	DirAccess.remove_absolute(save_path)
-	print("PASS: restoration locked/available/confirmation/active/ready dialogue and map layout; Echo Vault tabs and map fit; distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	print("PASS: LAN trial title, setup, invalid-address guard and dialog layout; restoration locked/available/confirmation/active/ready dialogue and map layout; Echo Vault tabs and map fit; distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
 	await finish_qa()
 
 func delve_clear_combat_qa():
@@ -3548,7 +3573,100 @@ func restoration_qa():
 		await get_tree().process_frame
 	print("PASS: seven restoration plazas and reachable stewards/survey sites, three real confirmation projects per region, legacy save compatibility, non-deadlocking repeatable supply routes, real harvests and durable partial travel/reload and Echo Vault isolation, distinct world upgrades, exact rewards/discount/yield, remote/duplicate/insufficient guards, separate campaign ledger")
 
+func trial_sim_qa():
+	var sim:=TrialSim.new()
+	assert(not sim.add_player(1,"bad",5,0))
+	for id in range(1,5):
+		assert(sim.add_player(id,"TwentyFourCharacterName-"+str(id),id-1,id-1))
+	assert(sim.players.size()==4 and not sim.add_player(7,"Full",0,0))
+	assert(TrialSim.clean_name("  abc\n<>  ")=="abc")
+	assert(not sim.movement(999,1,Vector2.ONE))
+	assert(not sim.movement(2,1,Vector2(100,0)))
+	assert(not sim.movement(2,1,Vector2(NAN,0)))
+	assert(sim.movement(2,1,Vector2(1,0)))
+	assert(not sim.movement(2,1,Vector2.ZERO))
+	var original:Vector3=sim.players[2].p
+	sim.step()
+	assert(is_equal_approx(sim.players[2].p.distance_to(original),5.6*TrialSim.TICK))
+	for i in range(15): sim.step()
+	var quiet:Vector3=sim.players[2].p
+	sim.step()
+	assert(sim.players[2].p==quiet)
+	assert(sim.walk(Vector3(15.1,0,0),Vector3(5,0,0)).x<=15.45)
+	assert(sim.walk(TrialSim.PILLARS[0]+Vector3(2,0,0),Vector3(-.7,0,0))==TrialSim.PILLARS[0]+Vector3(2,0,0))
+	assert(not sim.action(999,1,1) and not sim.action(2,1,99))
+	assert(sim.action(2,1,5))
+	sim.step()
+	assert(sim.phase=="lobby")
+	assert(sim.action(1,1,5))
+	sim.step()
+	assert(sim.phase=="wave" and sim.wave==1 and sim.foes.size()==2)
+	assert(not sim.add_player(9,"Late",0,0))
+	var p:Dictionary=sim.players[1]
+	var e:Dictionary=sim.foes.values()[0]
+	var before:float=e.hp
+	p.p=Vector3(0,0,17)
+	assert(sim.action(1,2,1))
+	sim.step()
+	assert(e.hp==before and p.basic<=.01)
+	p.p=e.p+Vector3(0,0,2)
+	assert(sim.action(1,3,1))
+	sim.step()
+	assert(e.hp==before-28 and p.basic>0)
+	assert(sim.action(1,4,1))
+	sim.step()
+	assert(e.hp==before-28)
+	# A guest cannot spoof damage, and duplicate action ids are discarded.
+	assert(not sim.action(1,4,1))
+	# Real cooldown and revive rules apply, including distance and invulnerability.
+	var ally:Dictionary=sim.players[2]
+	ally.hp=0
+	ally.p=p.p+Vector3(0,0,8)
+	assert(sim.action(1,5,5))
+	sim.step()
+	assert(ally.hp==0)
+	ally.p=p.p+Vector3(0,0,1)
+	assert(sim.action(1,6,5))
+	sim.step()
+	assert(ally.hp>0 and ally.invuln>0 and p.revives==1)
+	var hp_before:float=ally.hp
+	sim.hit_player(ally,50)
+	assert(ally.hp==hp_before)
+	ally.invuln=0
+	sim.hit_player(ally,10)
+	assert(ally.hp==hp_before-10)
+	var recovered:float=ally.hp
+	assert(sim.action(2,2,3))
+	sim.step()
+	assert(ally.hp>recovered and ally.heal>0)
+	# Full party and all three casting enemies exercise the compact protocol.
+	sim.wave=2
+	sim.foes.clear()
+	sim.spawn_wave()
+	for enemy in sim.foes.values():
+		var cast:=EnemyCombat.cast("lance",enemy.p,p.p)
+		enemy.cast=cast
+		enemy.wind=float(cast.duration)*.5
+		enemy.sequence=1
+	var packet:=TrialRuntime.Protocol.encode(sim.snapshot())
+	var wire_bytes:=var_to_bytes(packet).size()
+	assert(wire_bytes<1200,"Snapshot exceeds reserved packet budget: "+str(wire_bytes))
+	var restored:=TrialRuntime.Protocol.decode(packet)
+	assert(restored.players.size()==4 and restored.foes.size()==3 and restored.wave==2)
+	for id in sim.players:
+		assert(restored.players[id].p.distance_to(sim.players[id].p)<.001)
+	for id in sim.foes:
+		var remote:Dictionary=restored.foes[id]
+		assert(remote.cast.kind=="lance" and EnemyCombat.contains(remote.cast,remote.cast.center))
+	assert(TrialRuntime.Protocol.decode([1,2,3]).is_empty())
+	assert(TrialRuntime.private_ip("127.0.0.1")=="127.0.0.1" and TrialRuntime.private_ip("192.168.1.5")=="192.168.1.5")
+	assert(TrialRuntime.private_ip("8.8.8.8").is_empty())
+	sim.remove_player(2)
+	assert(sim.players.size()==3)
+	print("PASS: authoritative trial model (4-player cap, input/rate/sequence guards, collision, attack range/cooldowns, revive, invulnerability, heal, disconnect), compact four-player/three-cast snapshot ",wire_bytes," bytes, malformed packet and public-address guards")
+
 func self_test():
+	trial_sim_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)
