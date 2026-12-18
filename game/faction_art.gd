@@ -63,6 +63,12 @@ static func create(g:Node3D,p:Vector3,people:int,style:String,sub_faction:int=0,
 	var head_y:=1.88
 	var head_shape:=Vector3(.24,.27,.23)
 	match people:
+		0:
+			armor=Color({"Warrior":"#6e4151","Mage":"#473276","Cleric":"#336558","Rogue":"#293851"}.get(style,"#374562"))
+			trim=Color("#d3a568")
+			accent=Color({"Mage":"#74ceff","Cleric":"#9cf5d0","Rogue":"#bd9ffc"}.get(style,"#ffd77d"))
+			shoulder_width=.40
+			head_shape=Vector3(.208,.244,.208)
 		1:
 			armor=Color("#52687a")
 			skin=Color("#23323d")
@@ -135,6 +141,41 @@ static func create(g:Node3D,p:Vector3,people:int,style:String,sub_faction:int=0,
 					claw.rotation.x=-.38
 				segment(g,arm,Vector3(side*.10,.08,0),Vector3(side*.28,.30,0),.07,.009,trim)
 	match people:
+		0:
+			# PAX expedition gear on the existing articulated rig. A faceted
+			# mantle, split coat and class insignia read from the chase camera.
+			var mantle:Node3D=g.node(rig,Vector3(0,1.45,.19))
+			mantle.name="PaxMantle"
+			var hood:Node3D=ellipsoid(g,rig,Vector3(0,1.91,.045),Vector3(.253,.289,.265),armor)
+			hood.name="Cowl"
+			ellipsoid(g,rig,Vector3(0,1.89,-.137),Vector3(.20,.22,.135),skin.darkened(.35))
+			g.box(rig,Vector3(0,1.92,-.272),Vector3(.23,.031,.022),accent,true)
+			g.cylinder(rig,Vector3(0,1.65,.01),.27,.40,.15,trim)
+			g.cylinder(rig,Vector3(0,1.58,.01),.34,.41,.13,armor)
+			for side in [-1,1]:
+				var tail:Node3D=g.node(mantle,Vector3(side*.158,-.54,.132))
+				tail.rotation=Vector3(-.20,0,side*.105)
+				g.box(tail,Vector3.ZERO,Vector3(.342,1.16,.072),armor)
+				g.box(tail,Vector3(side*.145,0,.046),Vector3(.035,1.14,.018),trim)
+				g.box(tail,Vector3(0,-.488,.048),Vector3(.32,.065,.018),trim)
+				var arm:Node3D=rig.get_node("ArmL" if side==-1 else "ArmR")
+				g.cylinder(arm,Vector3(0,-.13,0),.217,.199,.066,trim)
+				g.cylinder(arm,Vector3(0,-.42,0),.165,.158,.055,trim)
+			var crest:Node3D=g.box(mantle,Vector3(0,-.105,.186),Vector3(.29,.29,.08),trim)
+			crest.rotation.z=PI*.25
+			g.box(crest,Vector3(0,0,.05),Vector3(.215,.215,.03),armor)
+			g.box(crest,Vector3(0,0,.072),Vector3(.118,.118,.028),accent,true)
+			if style=="Mage":
+				var focus:Node3D=g.ring(mantle,Vector3(0,-.12,.24),.27,accent)
+				focus.scale=Vector3(.76,.32,.76)
+				focus.rotation.x=PI*.5
+				for side in [-1,1]: segment(g,rig,Vector3(side*.15,2.05,.03),Vector3(side*.21,2.3,.13),.056,.004,trim)
+			elif style=="Cleric":
+				g.ring(rig,Vector3(0,2.24,.04),.31,accent).scale.y=.31
+			elif style=="Warrior":
+				g.box(rig,Vector3(0,2.15,.04),Vector3(.10,.18,.36),trim)
+			else:
+				segment(g,mantle,Vector3(-.32,-.6,.24),Vector3(.36,.25,.22),.045,.045,trim)
 		1:
 			g.box(rig,Vector3(0,head_y,-.22),Vector3(.39,.095,.068),accent,true)
 			g.box(rig,Vector3(0,head_y+.16,0),Vector3(.13,.15,.40),trim)

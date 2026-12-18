@@ -1,4 +1,5 @@
 extends Control
+const Compass=preload("res://realm_atlas.gd")
 # Original compact field interface. All world markers are drawn from live game positions.
 var game: Node3D
 var font: Font = ThemeDB.fallback_font
@@ -102,6 +103,25 @@ func mastery_icon(p:Vector2,id:String,c:Color):
 			draw_line(p+Vector2(0,-6),p+Vector2(0,6),c,3,true)
 			draw_line(p+Vector2(-6,0),p+Vector2(6,0),c,3,true)
 
+func bearing(destination:Vector3)->String:
+	var pos:Vector3=game.hero.position
+	return "%s %dm"%[Compass.arrow(pos,destination,game.camera_yaw),roundi(pos.distance_to(destination))]
+
+func story_route()->String:
+	if not game.shards.is_empty():
+		var closest:Node3D=game.shards[0]
+		for shard in game.shards:
+			if shard.position.distance_squared_to(game.hero.position)<closest.position.distance_squared_to(game.hero.position):
+				closest=shard
+		return "Fragment  "+bearing(closest.position)
+	var nearest:Node3D
+	for e in game.enemies:
+		if e.get("campaign_id",-1)<0: continue
+		if nearest==null or e.n.position.distance_squared_to(game.hero.position)<nearest.position.distance_squared_to(game.hero.position):
+			nearest=e.n
+	if nearest!=null: return "Guardian  "+bearing(nearest.position)
+	return "Path unlocked  "+bearing(game.gate.position)
+
 func _draw():
 	if not is_instance_valid(game) or game.state.is_empty() or not is_instance_valid(game.hero): return
 	var st:Dictionary=game.state
@@ -204,10 +224,11 @@ func _draw():
 			txt(q.position+Vector2(12,62),"J  Hunts  •  M Map",13,P)
 		elif not game.guide_seen():
 			txt(q.position+Vector2(12,42),"!  Speak to your guide",15,GOLD)
-			txt(q.position+Vector2(12,62),"Ahead of you • press E",13,P)
+			txt(q.position+Vector2(12,62),"Guide  "+bearing(game.guide.position)+"  •  E to speak",13,P)
 		else:
 			txt(q.position+Vector2(12,40),"◆  Fragments   %d / 3"%st.found,14,GOLD)
-			txt(q.position+Vector2(12,60),"◆  Guardians   %d / %d"%[st.kills,region.count],14,P)
+			txt(q.position+Vector2(12,58),"◆  Guardians   %d / %d"%[st.kills,region.count],14,P)
+			txt(q.position+Vector2(12,75),story_route(),12,CYAN)
 		# Only accepted field contracts deserve space in the tracker.
 		var contract_status:String=game.contracts.status()
 		if contract_status in ["active","ready"]:
@@ -246,8 +267,6 @@ func _draw():
 	# Clear safe-zone indicator, no extra panels.
 	if game.hero.position.z>game.SAFE_EDGE:
 		center(Vector2(w*.5,26),("ECHO VAULT • ENTRY" if game.delve.active else game.RegionArt.palette(int(st.region)).settlement.to_upper())+"  •  SAFE",14,Color("#b8f4c6"))
-	if not game.delve.active and st.found==3 and st.kills==region.count and not game.RegionProgress.cleared(st,int(st.region)):
-		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
 	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.tonic_cd,game.masteries.cooldowns[0],game.masteries.cooldowns[1],game.dash_cd]
 	var names: Array = ["Strike","Resonance","Recovery","Dodge"]
@@ -305,8 +324,10 @@ func _draw():
 		center(Vector2(w*.5,h-110),hint,15,GOLD)
 	elif game.message_time>0 and game.message.length()<100 and not game.message.begins_with("Quest objective complete!"):
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
-	txt(Vector2(20,h-22),"I Pack    M Map    K Talents    J Journal    L Contract",13,DIM)
-	txt(Vector2(w-175,h-22),"RMB drag • camera",13,DIM)
+	draw_rect(Rect2(0,h-37,322,25),Color(BG,.84))
+	draw_rect(Rect2(w-188,h-37,188,25),Color(BG,.84))
+	txt(Vector2(20,h-20),"I Pack    M Map    K Talents    J Journal    L Contract",13,DIM)
+	txt(Vector2(w-175,h-20),"RMB drag • camera",13,DIM)
 
 
 func vault_pt(p:Vector3,mp:Vector2)->Vector2:

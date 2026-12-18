@@ -213,7 +213,9 @@ static func settlement(g:Node3D,index:int):
 	community_landmark(g,index)
 	var name_plate:Label3D=g.floating(g.world,Vector3(0,4.8,48),palette(index).settlement,color(index,"light"))
 	name_plate.visibility_range_end=18
-	name_plate.pixel_size=.005
+	name_plate.fixed_size=true
+	name_plate.visibility_range_begin=6.0
+	name_plate.pixel_size=.00072
 
 static func fortification(g:Node3D,index:int):
 	var wall:=color(index,"wall")

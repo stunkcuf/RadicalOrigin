@@ -1,6 +1,7 @@
 extends RefCounted
 ## Original Eldryth waystation architecture and interactive object presentation.
 ## No imported assets beyond existing tracked faction character rigs.
+const Vista=preload("res://realm_vista.gd")
 const Sim=preload("res://trial_sim.gd")
 const GearArt=preload("res://realm_gear_art.gd")
 const AtlasArt=preload("res://realm_atlas_art.gd")
@@ -63,10 +64,12 @@ static func skyline(g:Node):
 
 static func create(g:Node)->Dictionary:
 	skyline(g)
+	Vista.environment(g,false)
 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
 	# Original central avenue and plaza with continuous open sight lines.
-	g.box(g.world,Vector3(0,.035,-1),Vector3(4,.07,36),Color("#a0a79a"))
+	var avenue:MeshInstance3D=g.box(g.world,Vector3(0,.035,-1),Vector3(4,.07,36),STONE)
+	g.ground_surface(avenue,Color("#61667c"),Color("#9398a4"),.68,true)
 	g.box(g.world,Vector3(0,.042,11),Vector3(26,.08,5),Color("#909b98"))
 	# Eight inlaid arrival stations match authoritative spawn slots.
 	g.box(g.world,Vector3(0,.055,14.4),Vector3(13.8,.10,5.4),Color("#79888b"))
@@ -115,8 +118,8 @@ static func create(g:Node)->Dictionary:
 		g.RegionArt.gem(g,gate,Vector3(side*3.25,5.65,-2),.48,1.05,GOLD)
 	g.box(gate,Vector3(0,5.25,-2),Vector3(7.4,.65,.9),BRASS)
 	g.box(gate,Vector3(0,4.8,-1.95),Vector3(5.6,.16,.23),LIGHT,true)
-	for i in range(5):
-		g.ring(gate,Vector3(0,.15+i*.72,-2),1.9-i*.12,LIGHT)
+	var arch:=Vista.iris(g,gate,Vector3(0,2.49,-1.99),2.18,Color("#be97ff"))
+	for side in [-1,1]: Vista.pennant(g,gate,Vector3(side*3.2,5.3,-.91),Color("#573c79"))
 	var trial_label:Label3D=g.floating(gate,Vector3(0,6.3,-2),"Convergence gate",GOLD)
 	trial_label.pixel_size=.0056
 	var trial_ready:Node3D=g.node(gate,Vector3.ZERO)
@@ -138,7 +141,7 @@ static func create(g:Node)->Dictionary:
 		g.RegionArt.gem(g,ob,Vector3(0,4.1,0),.48,1.25,amber)
 	g.box(wild,Vector3(0,3.65,-2),Vector3(5.7,.42,.66),BRASS)
 	g.ring(wild,Vector3(0,.20,-1.5),1.7,amber)
-	g.ring(wild,Vector3(0,1.4,-1.5),1.2,amber)
+	var ash_portal:=Vista.iris(g,wild,Vector3(0,1.91,-1.84),1.53,amber)
 	var wild_label:Label3D=g.floating(wild,Vector3(0,5.1,-2.0),"Ashglass Verge",amber)
 	wild_label.pixel_size=.0057
 	var wild_open:Node3D=g.node(wild,Vector3.ZERO)
@@ -161,6 +164,7 @@ static func create(g:Node)->Dictionary:
 		g.RegionArt.gem(g,frontier,Vector3(side*1.9,4.17,-1.25),.32,.90,jade)
 	g.box(frontier,Vector3(0,3.65,-1.25),Vector3(4.5,.43,.58),BRASS)
 	g.ring(frontier,Vector3(0,.16,-.8),1.45,jade)
+	var forest_portal:=Vista.iris(g,frontier,Vector3(0,1.83,-1.24),1.44,jade)
 	var frontier_label:Label3D=g.floating(frontier,Vector3(0,4.9,-1.1),"Heartwood Frontier",jade)
 	frontier_label.pixel_size=.0054
 	var cistern:Node3D=g.node(g.world,Sim.Reservoir.GATE)
@@ -169,6 +173,7 @@ static func create(g:Node)->Dictionary:
 		g.cylinder(cistern,Vector3(side*1.65,1.85,-1.4),.38,.70,3.7,BRASS)
 		g.RegionArt.gem(g,cistern,Vector3(side*1.65,4.1,-1.4),.34,.82,Sim.Reservoir.COLOR)
 	g.box(cistern,Vector3(0,3.6,-1.4),Vector3(4.2,.48,.7),STONE)
+	var tide_portal:=Vista.iris(g,cistern,Vector3(0,1.88,-1.32),1.35,Sim.Reservoir.COLOR)
 	var reservoir_label:Label3D=g.floating(cistern,Vector3(0,4.85,-1.4),"Tideglass Reservoir",Sim.Reservoir.COLOR)
 	reservoir_label.pixel_size=.0054
 	var deposits:Array=[]
@@ -183,11 +188,15 @@ static func create(g:Node)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
 	var counts:Array=frame.world_counts
+	var open:Array=[counts[2]==0,frame.field_open and counts[1]<Sim.MAX_PLAYERS,counts[3]<Sim.MAX_PLAYERS,Sim.Reservoir.admitted(frame.reservoir_state) and counts[4]<Sim.MAX_PLAYERS]
+	for i in range(4):
+		art.portals[i].visible=open[i] and not frame.hub_fault
+		art.portals[i].rotation.z=g.clock*(.17+.025*i)
 	art.trial_ready.visible=counts[2]==0
 	art.trial_busy.visible=counts[2]>0
 	art.wild_open.visible=frame.field_open and counts[1]<Sim.MAX_PLAYERS
@@ -203,6 +212,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	for i in range(art.deposits.size()):
 		var entry:Dictionary=art.deposits[i]
 		entry.crystals.visible=timers[i]<=.01
+		entry.label.visible=frame.players.has(who) and frame.players[who].p.distance_to(Sim.LUMEN_NODES[i])<6.5
 		entry.label.text="Lumenstone "+str(i+1) if timers[i]<=.01 else "Reforming • "+str(ceili(timers[i]))+"s"
 		entry.label.modulate=LIGHT if timers[i]<=.01 else Color("#a3aeb4")
 	var me:Dictionary=frame.players.get(who,{})

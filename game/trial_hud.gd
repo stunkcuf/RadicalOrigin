@@ -158,7 +158,7 @@ func radar_at(r:Rect2,p:Vector3)->Vector2:
 
 static func journal_rect(view:Vector2)->Rect2:
 	var w:=minf(544.0,view.x-30)
-	var h:=minf(398.0,view.y-24)
+	var h:=minf(448.0,view.y-24)
 	return Rect2((view-Vector2(w,h))*.5,Vector2(w,h))
 
 func journal(me:Dictionary):
@@ -194,6 +194,10 @@ func journal(me:Dictionary):
 	text(Vector2(x,y+345),"Heartwood (H)  •  %d defenses  •  Recovery +%d HP"%[me.heartwood,Frontier.recovery_bonus(me.heartwood)],14,Frontier.COLOR)
 
 	text(Vector2(x,y+367),"Tideglass (D)  •  %d clears  •  Dodge CD -%.1fs"%[me.tidal,Reservoir.dodge_bonus(me.tidal)],14,Reservoir.COLOR)
+
+	if me.tidal>0:
+		text(Vector2(x,y+392),"Sola’s song  •  Tideglass memory",15,GOLD)
+		text(Vector2(x,y+414),"“I thought my mother sang it. Then I remembered my daughter.”",14,DIM)
 
 func reservoir_at(map:Rect2,p:Vector3)->Vector2:
 	return map.position+Vector2((p.x+Reservoir.EXTENT.x)/(2*Reservoir.EXTENT.x)*map.size.x,(p.z+Reservoir.EXTENT.y)/(2*Reservoir.EXTENT.y)*map.size.y)
@@ -313,7 +317,8 @@ func _draw():
 		wayfinder(s,roster[who])
 		return
 	var quest:bool=realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
-	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest)
+	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
+	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)
 	panel(areas.objective)
 	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
@@ -396,7 +401,8 @@ func _draw():
 				subtitle="Pressure lost • try again"
 				detail="Return in %ds • E return now"%ceili(s.countdown)
 		center(Vector2(size.x*.5,83),detail,13,DIM)
-		bar(Rect2(size.x*.5-166,92,332,10),elapsed,limit,Reservoir.COLOR)
+		if stage!=Reservoir.READY: bar(Rect2(size.x*.5-166,92,332,10),elapsed,limit,Reservoir.COLOR)
+		if hearing: center(Vector2(size.x*.5,124),trial.reservoir_art.cue,14,GOLD)
 	if s.get("hub_fault",false): subtitle="Realm progression paused • contact operator"
 	center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 or s.get("hub_fault",false) else CYAN)
 	if quest:
@@ -436,12 +442,13 @@ func _draw():
 		y+=float(areas.row_h)
 	var link:Rect2=areas.connection
 	panel(link)
-	text(link.position+Vector2(12,20),"REALM %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
+	var solo:=is_instance_valid(trial.local_root)
+	text(link.position+Vector2(12,20),"LOCAL REALM" if solo else "REALM %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
 	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
-	text(link.position+Vector2(12,58),"M Map  •  I Satchel  •  J" if realm else "Esc  Leave session",13,DIM)
+	text(link.position+Vector2(12,58),"M Map  •  I Gear  •  J Journal" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
 		text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
-		text(link.position+Vector2(12,95),"Hub %d • W %d • G %d • H %d • D %d"%s.world_counts,11,DIM)
+		text(link.position+Vector2(12,95),"Esc  •  Return to title" if solo else "Hub %d • W %d • G %d • H %d • D %d"%s.world_counts,11,DIM)
 	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
 	if areas.radar_visible:
 		if hub: hub_radar(s,who,areas.radar)
@@ -462,7 +469,7 @@ func _draw():
 		center(toast.get_center()+Vector2(0,5),trial.gear_notice,13,GOLD)
 	if roster.has(who):
 		var me:Dictionary=roster[who]
-		var names:Array=["Strike",["Earthshatter","Astral surge","Nightfall","Sanctuary"][me.style],"Recovery","Dodge"]
+		var names:Array=[["Strike","Arc bolt","Stab","Light bolt"][me.style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][me.style],"Recovery","Dodge"]
 		var cds:Array=[me.basic,me.power,me.heal,me.dodge]
 		for i in range(0 if hub else 4):
 			var r:=slot_rect(i)
@@ -485,7 +492,12 @@ func _draw():
 		if not prompt.is_empty():
 			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,12 if font.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>400 else 14,GOLD)
-		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB orbit  •  E interact  •  M map  •  I satchel  •  J journal  •  Enter chat  •  P rally" if hub else "WASD move  •  RMB orbit  •  1/2 attack  •  3 heal  •  Shift dodge  •  M map  •  Enter chat  •  P rally" if realm else "WASD move  •  RMB orbit  •  1/2 attack  •  3 heal  •  Shift dodge  •  Enter chat  •  P rally",13,DIM)
+		draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))
+		var help:="WASD move  •  RMB orbit  •  "
+		help+="E interact  •  M map  •  I satchel  •  J journal" if hub else "1/2 attack  •  3 heal  •  Shift dodge"
+		if realm and not hub: help+="  •  E interact  •  M map"
+		if not solo: help+="  •  Enter chat  •  P rally"
+		center(Vector2(size.x*.5,size.y-6),help,13,DIM)
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera):
 		if trial.journal_open and roster.has(who): journal(roster[who])
@@ -498,7 +510,7 @@ func _draw():
 		var pos:Vector3=n.position+Vector3(0,float(e.profile.plate)+.22,0)
 		if camera.is_position_behind(pos): continue
 		var at:=camera.unproject_position(pos)
-		bar(Rect2(at-Vector2(34,3),Vector2(68,7)),e.hp,e.max_hp,GOLD if phase=="shield" else RED)
+		bar(Rect2(at-Vector2(34,10),Vector2(68,7)),e.hp,e.max_hp,GOLD if phase=="shield" else RED)
 	if trial.journal_open and roster.has(who): journal(roster[who])
 	elif trial.armory_open and roster.has(who): armory(roster[who])
 func COLOR_SAFE()->Color: return Color("#a5ebad")

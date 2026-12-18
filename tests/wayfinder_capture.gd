@@ -111,19 +111,22 @@ func run():
 		push_error("Travel through Tideglass gate failed")
 		quit(2);return
 	await create_timer(1.5).timeout
-	var engineer:Vector3=trial.Reservoir.ENGINEER
+	var engineer:Vector3=trial.Reservoir.ENGINEER+Vector3(1.95,0,.4)
 	var until_sola:=Time.get_ticks_msec()+12000
 	while Time.get_ticks_msec()<until_sola:
 		var me:Dictionary=trial.frame.players[trial.local_id()]
 		var diff:Vector3=engineer-me.p
-		if diff.length()<2.0: break
-		key(KEY_D,diff.x>.8)
-		key(KEY_A,diff.x<-.8)
-		key(KEY_W,diff.z<-.8)
-		key(KEY_S,diff.z>.8)
-		await create_timer(.16).timeout
+		if diff.length()<.72: break
+		key(KEY_D,diff.x>.46)
+		key(KEY_A,diff.x<-.46)
+		key(KEY_W,diff.z<-.46)
+		key(KEY_S,diff.z>.46)
+		await create_timer(.09).timeout
 	for code in [KEY_A,KEY_D,KEY_W,KEY_S]: key(code,false)
 	await create_timer(.6).timeout
+	if trial.frame.players[trial.local_id()].p.distance_to(trial.Reservoir.ENGINEER)>trial.Reservoir.USE_REACH:
+		push_error("Could not reach Sola")
+		quit(2);return
 	await capture("04-tideglass-reservoir.png")
 	tap(KEY_E)
 	if not await until(func():return trial.frame.get("reservoir_state",0)==trial.Reservoir.PUMPS and trial.foe_art.size()==2,10):
@@ -134,9 +137,13 @@ func run():
 	key(KEY_W,false)
 	await create_timer(.8).timeout
 	await capture("05-tideglass-guardians.png")
+	tap(KEY_2)
+	if not await until(func():return trial.frame.foes.values().any(func(foe):return foe.hp<foe.max_hp),4):
+		push_error("Expected real spell damage")
+		quit(2);return
+	await capture("06-astral-surge.png")
 	trial.request_exit()
 	await until(func():return not trial.running,6)
 	game.queue_free()
-	await process_frame
-	await RenderingServer.frame_post_draw
+	for i in range(6): await RenderingServer.frame_post_draw
 	quit()

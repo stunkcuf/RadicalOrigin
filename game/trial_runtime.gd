@@ -1,6 +1,8 @@
 extends Node
 ## ENet peer 1 owns all simulation. Private listen-host and dedicated realm modes. No campaign data crosses the wire.
+const Feedback=preload("res://hero_feedback.gd")
 const Sim=preload("res://trial_sim.gd")
+const Vista=preload("res://realm_vista.gd")
 const HUD=preload("res://trial_hud.gd")
 const Combat=preload("res://enemy_combat.gd")
 const Protocol=preload("res://trial_protocol.gd")
@@ -29,6 +31,9 @@ var hub_pages=HubPages.new()
 var running:=false
 var hosting:=false
 var dedicated:=false
+var local_root:Node
+var local_server:Node
+var local_owner:=0
 var wants_realm:=false
 var realm_endpoint:=""
 var realm_key:=""
@@ -209,30 +214,68 @@ static func private_ip(raw:String)->String:
 	if first==127 or first==10 or (first==192 and second==168) or (first==172 and second>=16 and second<=31): return value
 	return ""
 
+func local_setup(error:=""):
+	var keys:=Store.read_keys()
+	var existing:bool=keys.ok and keys["keys"].has("127.0.0.1:"+str(DEFAULT_PORT))
+	var v:VBoxContainer=g.menu("Eldryth Waystation","Local realm  •  On this computer only",700)
+	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
+	if not keys.ok:
+		g.label(v,"Your realm key file could not be read. Restore it before playing.",17)
+	elif existing:
+		g.label(v,"Resume your local realm hero. Your offline campaign is separate.",18)
+		g.button(v,"Continue local hero",func(): start_local({"name":"Reincarnate","people":0,"style":0}))
+	else:
+		g.label(v,"Choose your permanent realm hero. Your campaign save stays separate.",17)
+		identity_fields(v)
+		g.button(v,"Enter Waystation",func(): start_local(selected_identity()))
+	g.label(v,"M tracks an adventure. Press E at its marker. Esc leaves the realm.",16)
+	g.button(v,"Back to campaign title",g.main_menu)
+
+func start_local(chosen:Dictionary):
+	if running or is_instance_valid(local_root): return
+	var keys:=Store.read_keys()
+	if not keys.ok:
+		local_setup()
+		return
+	if keys["keys"].has("127.0.0.1:"+str(DEFAULT_PORT)) and not FileAccess.file_exists(ledger_path("127.0.0.1",DEFAULT_PORT)):
+		local_setup("Realm save missing. Restore the original local ledger to continue.")
+		return
+	# A separate SceneMultiplayer root preserves the normal RPC path and
+	# dedicated simulation without spawning an unmanaged background process.
+	local_root=Node.new()
+	local_root.name="LocalAuthority"
+	get_tree().root.add_child(local_root,true)
+	get_tree().set_multiplayer(SceneMultiplayer.new(),local_root.get_path())
+	var mirror:=Node3D.new()
+	mirror.name=g.name
+	local_root.add_child(mirror)
+	local_server=get_script().new(mirror)
+	local_server.name=name
+	mirror.add_child(local_server)
+	var error:String=local_server.open_realm(DEFAULT_PORT,"127.0.0.1")
+	if not error.is_empty():
+		stop_local()
+		local_setup(error)
+		return
+	if not begin(false,"127.0.0.1",DEFAULT_PORT,chosen,true,true):
+		stop_local()
+		local_setup("Could not join the local realm. Check your realm key and storage.")
+		return
+	local_server.local_owner=peer.get_unique_id()
+
+func stop_local():
+	if not is_instance_valid(local_root): return
+	if local_server.running: local_server.leave()
+	get_tree().set_multiplayer(null,local_root.get_path())
+	local_root.queue_free()
+	local_root=null
+	local_server=null
+
 func setup(error:=""):
 	var v:VBoxContainer=g.menu("Convergence Trial","Private trial (4) • dedicated realm (8)",760)
 	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
 	g.label(v,"Explore independently in the shared realm, gather and craft a Ward, restore Ashglass or join a trial. Private trials remain temporary.",18)
-	var row:=HBoxContainer.new()
-	v.add_child(row)
-	var who:Label=g.label(row,"Trial name",16)
-	who.custom_minimum_size.x=112
-	name_entry=LineEdit.new()
-	name_entry.text=identity.get("name","Reincarnate")
-	name_entry.max_length=24
-	name_entry.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	row.add_child(name_entry)
-	var choices:=HBoxContainer.new()
-	v.add_child(choices)
-	race_entry=OptionButton.new()
-	style_entry=OptionButton.new()
-	for people in g.FactionArt.NAMES: race_entry.add_item(people)
-	for style in Sim.STYLES: style_entry.add_item(style)
-	race_entry.select(int(identity.get("people",0)))
-	style_entry.select(int(identity.get("style",0)))
-	for box in [race_entry,style_entry]:
-		box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		choices.add_child(box)
+	identity_fields(v)
 	var address:=HBoxContainer.new()
 	v.add_child(address)
 	ip_entry=LineEdit.new()
@@ -254,6 +297,28 @@ func setup(error:=""):
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	g.button(v,"Join dedicated realm",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity(),false,true))
 	g.button(v,"Back to campaign title",g.main_menu)
+
+func identity_fields(v:VBoxContainer):
+	var row:=HBoxContainer.new()
+	v.add_child(row)
+	var who:Label=g.label(row,"Hero name",16)
+	who.custom_minimum_size.x=112
+	name_entry=LineEdit.new()
+	name_entry.text=identity.get("name","Reincarnate")
+	name_entry.max_length=24
+	name_entry.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(name_entry)
+	var choices:=HBoxContainer.new()
+	v.add_child(choices)
+	race_entry=OptionButton.new()
+	style_entry=OptionButton.new()
+	for people in g.FactionArt.NAMES: race_entry.add_item(people)
+	for style in Sim.STYLES: style_entry.add_item(style)
+	race_entry.select(int(identity.get("people",0)))
+	style_entry.select(int(identity.get("style",0)))
+	for box in [race_entry,style_entry]:
+		box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		choices.add_child(box)
 
 func selected_identity()->Dictionary:
 	return {"name":Sim.clean_name(name_entry.text),"people":race_entry.selected,"style":style_entry.selected}
@@ -322,22 +387,36 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 		push_error("Realm server requires a local private IPv4 bind address and port 1024-65535.")
 		get_tree().quit(2)
 		return
+	var error:=open_realm(port,binding)
+	if not error.is_empty():
+		push_error(error)
+		get_tree().quit(2)
+		return
+	Engine.max_fps=40
+	realm_qa_expected=qa_expected
+	realm_qa_previous=qa_previous
+	realm_qa_split=qa_split
+	realm_qa_atlas=qa_atlas
+	realm_qa_frontier=qa_frontier
+	realm_qa_reservoir=qa_reservoir
+	realm_qa_social=qa_social
+	realm_qa_capacity=qa_capacity
+	print("Realm ready: "+binding+":"+str(port)+" | profiles: "+str(realm_store.profiles.size())+" | trusted LAN only")
+
+static func ledger_path(binding:String,port:int)->String:
+	return "user://radical_realm_"+binding.replace(".","_")+"_"+str(port)+".json"
+
+func open_realm(port:int,binding:String)->String:
 	peer=ENetMultiplayerPeer.new()
 	peer.set_bind_ip(binding)
 	var err:=peer.create_server(port,Sim.REALM_CAPACITY+2,3)
 	if err!=OK:
-		push_error("Realm listen failed: "+error_string(err))
-		get_tree().quit(2)
-		return
+		return "Realm port unavailable. Close any running realm server and try again."
 	realm_store=Store.new()
-	var ledger:="user://radical_realm_"+binding.replace(".","_")+"_"+str(port)+".json"
+	var ledger:=ledger_path(binding,port)
 	if not realm_store.open(ledger):
 		peer.close()
-		push_error("Realm ledger unavailable or malformed. No existing data was replaced.")
-		get_tree().quit(2)
-		return
-	# Dedicated process needs only the 20 Hz simulation, not frame-rate busy looping.
-	Engine.max_fps=40
+		return "Realm ledger unavailable or malformed. No existing data was replaced."
 	dedicated=true
 	hosting=true
 	joined=true
@@ -347,18 +426,10 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 	sim=World.new()
 	sim.realm_transact=realm_transaction
 	sim.result_award=save_realm_clear
-	realm_qa_expected=qa_expected
-	realm_qa_previous=qa_previous
-	realm_qa_split=qa_split
-	realm_qa_atlas=qa_atlas
-	realm_qa_frontier=qa_frontier
-	realm_qa_reservoir=qa_reservoir
-	realm_qa_social=qa_social
-	realm_qa_capacity=qa_capacity
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
 	receive_local(sim.snapshot())
-	print("Realm ready: "+binding+":"+str(port)+" | profiles: "+str(realm_store.profiles.size())+" | trusted LAN only")
+	return ""
 
 func remove_member(id:int):
 	social.remove(id)
@@ -456,6 +527,7 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir
 	g.cam.look_at(Vector3(0,1,10))
 	if zone_outpost:
 		outpost_art=Outpost.create(g)
+		prepare_site_labels()
 		return
 	if zone_wilds:
 		wild_art=Wilds.create(g)
@@ -465,8 +537,13 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir
 		return
 	if zone_reservoir:
 		reservoir_art=ReservoirArt.create(g)
+		prepare_site_labels()
 		return
 	build_arena()
+
+func prepare_site_labels():
+	for child in g.world.find_children("*","Label3D",true,false):
+		Vista.readable_label(child)
 
 func build_arena():
 	# Original circular sanctum in a separate training dimension. All collision
@@ -545,6 +622,9 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 	if not running or not hosting: return
 	var id:=multiplayer.get_remote_sender_id()
 	if not pending.has(id): return
+	if local_owner!=0 and id!=local_owner:
+		deny_join.rpc_id(id,"This local session is private.")
+		return
 	if dedicated and sim.players.size()>=Sim.REALM_CAPACITY:
 		if realm_qa_capacity: capacity_join_denied=true
 		deny_join.rpc_id(id,"Realm is full (8/8). Try again after a hero leaves.")
@@ -1161,17 +1241,22 @@ func render(dt:float):
 		var p:Dictionary=roster[id]
 		if not player_art.has(id):
 			var style:String=Sim.STYLES[p.style]
-			var models:=["Knight","Mage","Rogue_Hooded","Mage"]
-			var n:Node3D=g.licensed_actor(p.p,models[p.style],1.08) if p.people==0 else g.FactionArt.create(g,p.p,p.people,style,0)
+			var n:Node3D=g.FactionArt.create(g,p.p,p.people,style,0)
+			if id==local_id(): Feedback.mark_local(n)
 			g.ring(n,Vector3(0,.10,0),.72,Color("#7df5ff") if id==local_id() else Color("#8cdda7"))
 			var plate:Label3D=g.floating(n,Vector3(0,3.15,0),p.name,Color("#f1d490") if id==local_id() else Color("#a5efb2"))
 			plate.name="TrialName"
-			plate.pixel_size=.0047
+			Vista.readable_label(plate)
+			plate.visible=id!=local_id()
 			plate.visibility_range_end=26
 			n.set_meta("action_id",p.action_id)
 			n.set_meta("until",0.0)
 			player_art[id]=n
 		var n:Node3D=player_art[id]
+		if id==local_id(): Feedback.sample(g,n,Vector2(p.hp,p.max_hp),false)
+		if n.has_node("Rig/PaxMantle"):
+			var cloak:Node3D=n.get_node("Rig/PaxMantle")
+			cloak.rotation.x=-.09+.043*sin(g.clock*2.7)
 		var target:Vector3=p.p
 		var moving:=n.position.distance_to(target)>.09
 		n.position=target if n.position.distance_to(target)>4.0 else n.position.lerp(target,minf(1,dt*14))
@@ -1227,7 +1312,8 @@ func render(dt:float):
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
 			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir else "Trial "+e.profile.role,Color("#ee9b9c"))
-			plate.pixel_size=.0045
+			Vista.readable_label(plate)
+			plate.visibility_range_begin=0.0
 			if e.profile.id=="vault":
 				var shield:Node3D=g.node(n,Vector3.ZERO)
 				shield.name="RelayShield"
@@ -1237,6 +1323,7 @@ func render(dt:float):
 				shield.hide()
 			foe_art[id]=n
 		var n:Node3D=foe_art[id]
+		Feedback.sample(g,n,Vector2(e.hp,e.max_hp),true)
 		if n.has_node("RelayShield"):
 			n.get_node("RelayShield").visible=frame.phase=="shield"
 		var moving:=n.position.distance_to(e.p)>.08
@@ -1382,8 +1469,11 @@ func leave(reason:=""):
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
 	chat_panel=null
+	var local_session:=is_instance_valid(local_root)
+	if local_session: stop_local.call_deferred()
 	g.preview()
 	if reason.is_empty(): g.main_menu()
+	elif local_session: local_setup(reason)
 	else: setup(reason)
 
 # Actual two-process network QA. Bots send the same intent RPCs as keyboard input.

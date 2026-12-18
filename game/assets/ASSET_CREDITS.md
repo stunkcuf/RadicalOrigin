@@ -56,3 +56,5 @@ Realm Signals 0.17.0: original procedural rally beacon rings, light column, crys
 Waystation Assembly 0.18.0: original illuminated paving and eight arrival inlays, updated gate signs and roster layout authored for Radical Origins. No new third-party assets.
 
 Wayfinder Atlas 0.19.0: original procedural exterior Waystation observatory, spire towers, windows and trim; gold waypoint diamond, ground rings and schematic map UI authored for Radical Origins. No new third-party assets.
+
+Open the Waystation 0.20.0 — Original work created for Radical Origins. Includes the PAX realm class outfits and rig additions, hero silhouette shader, combat feedback, procedural peaks, sky settings, hovering islands, masonry, banners, portal shader, animated water shader, floodgate gauges, Sola's dialogue and synthesized pipe melody. The game generates the sound in code. No sampled recordings, new third-party assets or new license obligations. Existing campaign character and engine credits remain in effect.

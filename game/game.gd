@@ -24,6 +24,7 @@ const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
 const INK = Color("#101b2b")
+const Feedback=preload("res://hero_feedback.gd")
 var world: Node3D
 var hero: Node3D
 var cam: Camera3D
@@ -612,6 +613,7 @@ func make_region(index: int,arrival:=false):
 	var character_model:String=hero_models.get(build,"Knight")
 	hero=licensed_actor(spawn,character_model,1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
 	hero.set_meta("people",faction)
+	Feedback.mark_local(hero)
 	local_hub(index,character_model)
 	waystone=WaystoneArt.create(self,index)
 	contracts.spawn(index,character_model)
@@ -685,6 +687,7 @@ func make_delve():
 	var spawn:=Vector3(0,0,40)
 	hero=licensed_actor(spawn,models.get(build,"Knight"),1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
 	hero.set_meta("people",faction)
+	Feedback.mark_local(hero)
 	nav=hero.position
 	ring(hero,Vector3(0,.09,0),.81 if faction==2 else .72,Color("#7df5ff"))
 	target_marker=ring(world,Vector3(0,-5,0),.9,HOSTILE)
@@ -695,6 +698,7 @@ func make_delve():
 
 func reset_region_player():
 	hp=max_hp()
+	hero.set_meta("shown_hp",Vector2(hp,hp))
 	energy=100
 	tonic_cd=0
 	cooldown=0
@@ -1110,6 +1114,7 @@ func _process(dt):
 		if e.t<=0:
 			e.n.queue_free()
 			effects.remove_at(i)
+	Feedback.sample(self,hero,Vector2(hp,max_hp()),false)
 	if hp<=0:
 		die()
 		return
@@ -1344,9 +1349,7 @@ func hit_enemy(i:int,damage:float,interrupt:bool):
 		cancel_enemy_cast(e)
 		e.cd=1.8
 		say("Attack interrupted",1.5)
-	var damage_label:=floating(world,e.n.position+Vector3(0,float(e.profile.plate)+.20,0),str(int(damage)),GOLD)
-	damage_label.pixel_size=.0047
-	effects.append({"n":damage_label,"t":.55})
+	Feedback.show_change(self,e.n,-roundi(minf(before,damage)),true)
 	var burst:=ball(world,e.n.position+Vector3(0,minf(float(e.profile.plate)*.55,2.6),0),.12,Color("#ffe5b1"),true)
 	effects.append({"n":burst,"t":.16})
 	if e.hp<=0:
@@ -1879,10 +1882,11 @@ func main_menu():
 	var cont:=button(v,"Continue campaign",resume_save)
 	cont.disabled=read_save().is_empty()
 	button(v,"New reincarnation",creation)
+	button(v,"Play local realm",trial.local_setup)
 	button(v,"Convergence Trial • LAN co-op",trial.setup)
 	button(v,"Controls & settings",settings)
 	button(v,"Quit game",func(): get_tree().quit())
-	label(v,"Offline campaign  •  Private LAN trial & persistent realm",15,Color("#a1becb"))
+	label(v,"Campaign and realm heroes progress separately",15,Color("#a1becb"))
 
 func creation():
 	status="creation"
@@ -4924,6 +4928,38 @@ func realm_wayfinder_qa():
 	world.close()
 	print("PASS: Wayfinder atlas (commission and Atlas paths, gate capacity, cross-zone return, dynamic reservoir valves, Ashglass signals, Heartwood and relays, downed guard, 8 clickable rows at four viewport sizes)")
 
+func presentation_qa():
+	assert(Feedback.health_delta(Vector2.ZERO,Vector2(60,70))==0)
+	assert(Feedback.health_delta(Vector2(50,70),Vector2(45,70))==-5)
+	assert(Feedback.health_delta(Vector2(50,70),Vector2(63,70))==13)
+	assert(Feedback.health_delta(Vector2(50,70),Vector2(25,35))==0)
+	for style in TrialSim.STYLES:
+		var actor_node:Node3D=FactionArt.create(self,Vector3.ZERO,0,style)
+		assert(actor_node.has_node("Rig/PaxMantle") and actor_node.has_node("Rig/Cowl"))
+		animate_actor(actor_node,true,false)
+		PlayerActions.pose(actor_node.get_node("Rig"),"bolt",.5)
+		actor_node.free()
+	var art=TrialRuntime.ReservoirArt
+	var r=TrialSim.Reservoir
+	assert(art.pipe_song(r.VICTORY).get_length()>art.pipe_song(r.READY).get_length())
+	var cues:={}
+	for step in [[r.READY,0,0],[r.PUMPS,0,0],[r.PUMPS,3,0],[r.PUMPS,3,1],[r.BOSS,3,3],[r.VICTORY,3,3],[r.FAILED,0,0]]:
+		var line:String=art.story_line(step[0],step[1],step[2])
+		assert(not line.is_empty() and not cues.has(line))
+		assert(ThemeDB.fallback_font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x<384)
+		cues[line]=true
+	var waterworks:=TrialRuntime.ReservoirArt.create(self)
+	var mock:={"reservoir_state":TrialSim.Reservoir.PUMPS,"guard_mask":3,"valve_mask":0}
+	for mask in [0,1,2,0,3]:
+		mock.valve_mask=mask
+		TrialRuntime.ReservoirArt.update(self,waterworks,mock)
+		assert(waterworks.gate.visible)
+		for i in range(2): assert(waterworks.works.gauges[i].visible==((mask&(1<<i))!=0))
+	mock.reservoir_state=TrialSim.Reservoir.BOSS
+	TrialRuntime.ReservoirArt.update(self,waterworks,mock)
+	assert(not waterworks.gate.visible and not waterworks.works.wheel.is_visible_in_tree())
+	print("PASS: realm presentation (four PAX rigs, signed HP changes and rescaling guard, independent valve indicators, expired latches and gate opening)")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
@@ -4938,6 +4974,7 @@ func self_test():
 	realm_social_qa()
 	realm_capacity_qa()
 	realm_wayfinder_qa()
+	presentation_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

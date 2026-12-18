@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.19.0)
+# Radical Origins — Eldryth campaign (0.20.0)
 This playable 3D campaign implements the recovered original Radical Origins concept. The seven-region offline campaign is complemented by a separate experimental private LAN co-op trial. This is not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Wayfinder Atlas update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. Choose Play local realm for the Waystation or Continue campaign for your offline story. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,22 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Open the Waystation (0.20.0)
+
+**Play local realm** on the title screen starts the Waystation in the same game process. Pick a permanent hero and choose **Enter Waystation**. Returning players choose **Continue local hero**. There is no need to launch a script or enter an address. For LAN groups keep using the separate dedicated server and **Convergence Trial • LAN co-op**.
+
+- Solo play starts an isolated server on 127.0.0.1 port 24680 with the same authority, travel rules and persistence as the existing local launcher. It admits the initiating client only. Close any previous local server before starting. Esc closes a panel first, then leaves and stops the session. Active encounters reset on departure. Saved progress, including accepted commissions and earned rewards, stays with your realm hero.
+- Campaign and realm progression are separate. Local play reuses the existing 127.0.0.1:24680 key and ledger. Keep both the ledger and the realm keys file when backing up. Protocol 14 and ledger version 7 are unchanged.
+- Press **M** to track an adventure. Start with Steward Ilyra's commission or choose **Tideglass Reservoir**. Follow the gold marker to the blue gate, press **E** to travel and speak to Engineer Sola. Her story follows a tune in the pumps. Defeat both guardians, use both valves within nine seconds, then cross the open gate and defeat the Custodian. The two side gauges mirror the valve latches. The last note and a memory in **J** reward a successful run, with the journal entry tied to your saved Tideglass clear count.
+- New animated waygates, aqueducts, water, pennants and skyline. The four PAX class outfits in network and local realm play use original articulated rigs. The campaign retains its existing PAX models. In both modes, a cyan silhouette helps locate your hero behind large obstacles. Gold numbers show enemy damage, red shows health lost and green shows recovery. Network values reflect net changes between received snapshots. Initial spawns and population rescaling are excluded.
+- Across the seven campaign regions the tracker gives camera-relative directions to the guide, fragments, guardians and unlocked path. Nearby settlement titles keep a fixed text size. Offline control bindings remain unchanged.
+
+### Verification and next release priorities
+
+Run the existing trial, capacity and reservoir suites with isolated data. For the local title flow use a fresh disposable user directory with no realm keys, a free UDP port 24680 and the Godot editor binary. From repository root run `XDG_DATA_HOME="$(mktemp -d)" godot --headless --path game --script "$PWD/tests/local_realm_qa.gd" -- --isolated-local-qa`. The test launches a Mage through the menu, moves to Ilyra, accepts a commission, checks the journal, exits, restarts the authority and verifies saved progress. A graphical run with an extra output directory argument also captures the campaign and a synthetic occlusion check.
+
+Release follow-up should exercise a complete Windows play session on real hardware, including launch, first quest, crafting, combat, exit and resume. Investigate the software OpenGL texture messages on teardown, test across separate PCs and measure performance before larger-scale networking or Steam distribution. This remains a private prototype.
 
 ## Wayfinder Atlas (0.19.0) — find your next adventure
 - Press **M** in a dedicated realm to open a local schematic map and select an activity: automatic local objective, Lumen Commission, Echo Atlas, Ashglass, Convergence, Heartwood, Tideglass or return to the Waystation. The map shows real local heroes, foes, interactable sites, portals and destination occupancy. Clicking a card closes the atlas and selects the tracked route; Esc closes without leaving. Combat and movement input are suspended while reading, but the shared world continues.
