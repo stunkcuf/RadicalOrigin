@@ -44,3 +44,5 @@ Ashglass Verge 0.11.0: original volcanic ravine terrain and causeway, basalt out
 Independent Realms 0.12.0: original procedural glowing waystation portal state crystals, directional stones, destination labels and Ashglass return arch; original local/world population HUD. Reuses existing licensed and original game assets; no new third-party assets.
 
 Echo Atlas 0.13.0: original procedural cartography station, etched luminous map table, survey scout receiver and three personal echo pylons, quest marker states, Wayfinder Compass badge, local journal and quest radar/notification art. Vey and Maelin reuse the original U-X13 and Mitpal faction rigs. No new third-party assets.
+
+Heartwood Frontier 0.14.0: original procedural woodland trees, paths and ground, fern/crystal clusters, refuge shelter, beacon, ward structure and state visuals, cairns, jade Waystation gate, Heartwood Colossus with original timber/crystal silhouette, Heartwood Insignia, radar and event HUD authored for Radical Origins. Named residents reuse existing original faction rig and licensed CC0 KayKit Mage; guardian and cast art reuse existing original game assets. No new third-party assets.

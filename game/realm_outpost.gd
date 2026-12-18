@@ -107,6 +107,17 @@ static func create(g:Node)->Dictionary:
 		var path_pos:=Vector3(-10.8,.05,-2.0-i*1.9)
 		g.box(g.world,path_pos,Vector3(.85,.08,.36),amber,true)
 		g.box(g.world,Vector3(0,.055,-2.0-i*1.9),Vector3(.85,.08,.36),LIGHT,true)
+	# The jade gate leads to the independent forest public-event zone.
+	var frontier:Node3D=g.node(g.world,Sim.Frontier.GATE)
+	var jade:=Color("#9fe0a0")
+	g.ring(frontier,Vector3(0,.13,0),Sim.Frontier.GATE_REACH,jade)
+	for side in [-1,1]:
+		g.cylinder(frontier,Vector3(side*1.9,1.9,-1.25),.27,.60,3.8,STONE)
+		g.RegionArt.gem(g,frontier,Vector3(side*1.9,4.17,-1.25),.32,.90,jade)
+	g.box(frontier,Vector3(0,3.65,-1.25),Vector3(4.5,.43,.58),BRASS)
+	g.ring(frontier,Vector3(0,.16,-.8),1.45,jade)
+	var frontier_label:Label3D=g.floating(frontier,Vector3(0,4.9,-1.1),"Heartwood Frontier",jade)
+	frontier_label.pixel_size=.0054
 	var deposits:Array=[]
 	for i in range(Sim.LUMEN_NODES.size()):
 		var n:Node3D=g.node(g.world,Sim.LUMEN_NODES[i])
@@ -119,7 +130,7 @@ static func create(g:Node)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
@@ -130,6 +141,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	art.wild_closed.visible=not frame.field_open
 	art.trial_label.text="Convergence • ready" if counts[2]==0 else "Convergence • %d inside"%counts[2]
 	art.trial_label.modulate=GOLD if counts[2]==0 else Color("#df9a9a")
+	art.frontier_label.text="Heartwood • %d exploring"%counts[3]
 	art.wild_label.text="Ashglass • %d exploring"%counts[1] if frame.field_open else "Ashglass • resolving"
 	var timers:Array=frame.node_cd
 	for i in range(art.deposits.size()):

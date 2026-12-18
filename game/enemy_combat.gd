@@ -37,6 +37,10 @@ static func profile(region:int,slot:int)->Dictionary:
 	return {"id":data.id,"role":data.roles[role],"attack":data.patterns[role],"speed":data.speed,
 		"plate":data.plate,"ring":data.ring,"variant":role}
 static func attack_for(e:Dictionary,distance:float)->String:
+	if e.profile.id=="heartwood":
+		var choices_:Array=["root","spores","quake"]
+		var choice_:String=choices_[posmod(int(e.sequence),3)]
+		return "spores" if choice_=="root" and distance>2.7 else choice_
 	if e.profile.id=="vault":
 		var vault_choices:Array=["vault_crush","vault_lance","vault_pulse"]
 		var vault_choice:String=vault_choices[posmod(int(e.sequence),3)]

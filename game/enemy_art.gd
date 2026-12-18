@@ -280,6 +280,15 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 		"mitpal": mitpal(g,rig,limbs,ornaments,profile.variant)
 		"warden": warden(g,rig,limbs,ornaments)
 		"vault": vault(g,rig,limbs,ornaments)
+		"heartwood":
+			# Older original Rootguard anatomy becomes a tall, crowned
+			# colossus with a thick crystal carapace and luminous horns.
+			forest(g,rig,limbs,ornaments,1)
+			rig.scale=Vector3.ONE*1.45
+			for side in [-1,1]:
+				R.gem(g,rig,Vector3(side*.70,2.24,.12),.23,.92,Color("#92eac4"))
+				tapered(g,rig,Vector3(side*.60,1.62,.13),Vector3(side*1.05,2.60,.17),.15,Color("#77634e"),.025)
+			R.gem(g,rig,Vector3(0,2.85,-.12),.25,.72,Color("#dc9271"))
 	n.set_meta("encounter_species",profile.id)
 	n.set_meta("encounter_limbs",limbs)
 	n.set_meta("encounter_ornaments",ornaments)
@@ -309,7 +318,7 @@ static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
 		part.rotation.x=alternating*step
 		part.rotation.z=0.0
 		if charging:
-			if type in ["forest","mitpal","shore"]: part.rotation.x=-.9*progress if i>=2 or type=="shore" else -.12
+			if type in ["forest","mitpal","shore","heartwood"]: part.rotation.x=-.9*progress if i>=2 or type=="shore" else -.12
 			elif type in ["astral","warden","vault"]: part.rotation.z=alternating*.65*progress
 			else: part.rotation.x=-.18*progress
 		elif striking: part.rotation.x=.42

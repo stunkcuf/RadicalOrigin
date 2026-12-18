@@ -1,4 +1,5 @@
 extends Control
+const Frontier=preload("res://realm_frontier.gd")
 const Atlas=preload("res://realm_atlas.gd")
 var trial:Node
 var font:Font=ThemeDB.fallback_font
@@ -66,7 +67,7 @@ func hub_radar(s:Dictionary,who:int,r:Rect2):
 	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
 	draw_rect(map,Color("#243a4a"))
 	draw_rect(map,Color("#56747e"),false,1)
-	for entry in [[trial.Sim.STEWARD,"!"],[trial.Sim.WORKSHOP,"F"],[trial.Sim.TRIAL_GATE,"G"],[trial.Sim.WILDS_GATE,"W"]]:
+	for entry in [[trial.Sim.STEWARD,"!"],[trial.Sim.WORKSHOP,"F"],[trial.Sim.TRIAL_GATE,"G"],[trial.Sim.WILDS_GATE,"W"],[Frontier.GATE,"H"]]:
 		var pos:=radar_at(map,entry[0])
 		draw_circle(pos,8,GOLD)
 		center(pos+Vector2(0,4),entry[1],11,BG)
@@ -113,6 +114,24 @@ func wild_radar(s:Dictionary,who:int,r:Rect2):
 	for id in s.players:
 		draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else DIM)
 
+func frontier_at(map:Rect2,p:Vector3)->Vector2:
+	return map.position+Vector2((p.x+Frontier.EXTENT.x)/(2*Frontier.EXTENT.x)*map.size.x,(p.z+Frontier.EXTENT.y)/(2*Frontier.EXTENT.y)*map.size.y)
+
+func frontier_radar(s:Dictionary,who:int,r:Rect2):
+	panel(r)
+	text(r.position+Vector2(12,20),"HEARTWOOD FRONTIER",13,GOLD)
+	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
+	draw_rect(map,Color("#243d34"))
+	draw_rect(map,Color("#56747e"),false,1)
+	var safe_y:=frontier_at(map,Vector3(0,0,Frontier.SAFE_Z)).y
+	draw_rect(Rect2(map.position.x,safe_y,map.size.x,map.end.y-safe_y),Color("#466e54"))
+	for entry in [[Frontier.CAMP,"R"],[Frontier.WARDEN,"W"]]:
+		var at:=frontier_at(map,entry[0])
+		draw_circle(at,8,Frontier.COLOR if entry[1]=="R" else GOLD)
+		center(at+Vector2(0,4),entry[1],11,BG)
+	for e in s.foes.values(): draw_circle(frontier_at(map,e.p),5 if e.profile.id=="heartwood" else 3.7,RED)
+	for id in s.players: draw_circle(frontier_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else DIM)
+
 func atlas_radar(s:Dictionary,who:int,map:Rect2):
 	var me:Dictionary=s.players.get(who,{})
 	if me.is_empty(): return
@@ -124,7 +143,7 @@ func radar_at(r:Rect2,p:Vector3)->Vector2:
 
 static func journal_rect(view:Vector2)->Rect2:
 	var w:=minf(544.0,view.x-30)
-	var h:=minf(354.0,view.y-24)
+	var h:=minf(376.0,view.y-24)
 	return Rect2((view-Vector2(w,h))*.5,Vector2(w,h))
 
 func journal(me:Dictionary):
@@ -157,6 +176,7 @@ func journal(me:Dictionary):
 	text(Vector2(x,y+282),"Realm expeditions",17,GOLD)
 	text(Vector2(x,y+303),"Ashglass (W)  •  %d clears  •  Pathfinder +%d%% damage"%[me.expeditions,trial.Sim.sigil_bonus(me.expeditions)],14,DIM)
 	text(Vector2(x,y+324),"Convergence (G)  •  %d clears  •  "%me.clears+trial.Store.rank(me.clears),14,DIM)
+	text(Vector2(x,y+345),"Heartwood (H)  •  %d defenses  •  Recovery +%d HP"%[me.heartwood,Frontier.recovery_bonus(me.heartwood)],14,Frontier.COLOR)
 
 func _draw():
 	if not is_instance_valid(trial): return
@@ -165,14 +185,15 @@ func _draw():
 	var phase:String=s.get("phase","connecting")
 	var linking:bool=phase in trial.Sim.RELAY_PHASES
 	var hub:=phase=="outpost"
+	var frontier:=phase=="frontier"
 	var wild:bool=phase in trial.Sim.WILD_PHASES
 	var ready_phase:bool=phase in ["lobby","victory","defeat","outpost"]
 	var roster:Dictionary=s.get("players",{})
 	var realm:bool=s.get("realm",false)
 	var quest:bool=realm and roster.has(who) and (hub or (wild and roster[who].atlas>0))
-	var areas:=layout(size,roster.size(),linking or hub or wild,trial.hosting or realm,realm,quest)
+	var areas:=layout(size,roster.size(),linking or hub or wild or frontier,trial.hosting or realm,realm,quest)
 	panel(areas.objective)
-	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "CONVERGENCE TRIAL",17,GOLD)
+	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
@@ -198,6 +219,26 @@ func _draw():
 		elif phase=="wilds_defeat": detail="No expedition reward this time"
 		center(Vector2(size.x*.5,83),detail,13,DIM)
 		bar(Rect2(size.x*.5-166,92,332,10),restored,3,CYAN)
+	if frontier:
+		var stage:int=s.frontier_state
+		var me:Dictionary=roster.get(who,{})
+		var detail:=""
+		match stage:
+			Frontier.READY:
+				subtitle="Speak to Warden Elowen"
+				if not me.is_empty(): detail="Ward • %s %dm  |  E awaken"%[Atlas.arrow(me.p,Frontier.WARDEN,trial.yaw),roundi(me.p.distance_to(Frontier.WARDEN))]
+			Frontier.SURGE:
+				subtitle="Drive back corruption • %d guardians"%s.foes.size()
+			Frontier.BOSS:
+				subtitle="Defeat the Heartwood Colossus"
+			Frontier.VICTORY:
+				subtitle="Ward restored • Heartwood insignia earned" if me.get("field_contrib",false) and s.award_state==1 else "Ward restored • no personal credit"
+			Frontier.FAILED:
+				subtitle="Ward overwhelmed • regroup"
+		if Frontier.active(stage): detail="%ds left • %s"%[ceili(s.countdown),"Contribution recorded" if me.get("field_contrib",false) else "Fight or support allies"]
+		if stage in [Frontier.VICTORY,Frontier.FAILED]: detail="Ward reforms in %ds • stay or return to camp"%ceili(s.countdown)
+		center(Vector2(size.x*.5,83),detail,13,DIM)
+		bar(Rect2(size.x*.5-166,92,332,10),s.countdown,Frontier.EVENT_TIME if Frontier.active(stage) else Frontier.REFORM,Frontier.COLOR)
 	if s.get("hub_fault",false): subtitle="Realm progression paused • contact operator"
 	center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 or s.get("hub_fault",false) else CYAN)
 	if quest:
@@ -236,11 +277,12 @@ func _draw():
 	text(link.position+Vector2(12,58),"J Journal  •  Esc Leave" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
 		text(link.position+Vector2(12,76),"Trials %d  •  Expeditions %d"%[roster[who].clears,roster[who].expeditions],13,CYAN)
-		text(link.position+Vector2(12,95),"Hub %d  •  Verge %d  •  Trial %d"%s.world_counts,12,DIM)
+		text(link.position+Vector2(12,95),"Hub %d • W %d • G %d • H %d"%s.world_counts,12,DIM)
 	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
 	if areas.radar_visible:
 		if hub: hub_radar(s,who,areas.radar)
 		elif wild: wild_radar(s,who,areas.radar)
+		elif frontier: frontier_radar(s,who,areas.radar)
 		else: relay_radar(s,who,areas.radar)
 	if roster.has(who):
 		var me:Dictionary=roster[who]

@@ -3,8 +3,8 @@ extends RefCounted
 ## three-enemy snapshot below the typical ENet unreliable-packet MTU.
 const Sim=preload("res://trial_sim.gd")
 const Combat=preload("res://enemy_combat.gd")
-const PHASES=["lobby","wave","intermission","victory","defeat","alignment","shield","outpost","wilds","wilds_victory","wilds_defeat"]
-const SPECIES=["relay","astral","vault","forest","dusk","mitpal"]
+const PHASES=["lobby","wave","intermission","victory","defeat","alignment","shield","outpost","wilds","wilds_victory","wilds_defeat","frontier"]
+const SPECIES=["relay","astral","vault","forest","dusk","mitpal","heartwood"]
 const CASTS=["beam","shock","pulse","lance","vault_crush","vault_lance","vault_pulse","root","spores","charge","howl","hammer","quake"]
 
 static func encode(frame:Dictionary)->Array:
@@ -14,9 +14,10 @@ static func encode(frame:Dictionary)->Array:
 	header.append(frame.wild_attuned)
 	for count in frame.world_counts: header.append(count)
 	header.append(int(frame.field_open))
+	header.append(int(frame.frontier_state))
 	var roster:Array=[]
 	for p in frame.players.values():
-		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted),int(p.field_contrib),p.atlas]),
+		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted),int(p.field_contrib),p.atlas,p.heartwood]),
 			PackedFloat32Array([p.p.x,p.p.z,p.yaw,p.hp,p.max_hp,p.basic,p.power,p.heal,p.dodge,p.invuln,p.fx.x,p.fx.z,p.travel_lock]),p.name])
 	var foes:Array=[]
 	for e in frame.foes.values():
@@ -35,11 +36,11 @@ static func finite(values:PackedFloat32Array)->bool:
 static func decode(packet:Array)->Dictionary:
 	if packet.size()!=3 or not packet[0] is PackedInt32Array or not packet[1] is Array or not packet[2] is Array: return {}
 	var header:PackedInt32Array=packet[0]
-	if header.size()!=22 or header[0]<0 or header[1]<0 or header[1]>=PHASES.size() or header[2]<0 or header[2]>3 or header[3]<0: return {}
+	if header.size()!=24 or header[0]<0 or header[1]<0 or header[1]>=PHASES.size() or header[2]<0 or header[2]>3 or header[3]<0: return {}
 	if header[4]<0 or header[4]>Sim.RELAYS.size() or header[5]<0 or header[5]>((1<<header[4])-1) or header[6]<0 or header[6]>roundi(Sim.LINK_TIME*1000) or header[7]<0 or header[7]>2: return {}
 	if PHASES[header[1]] not in Sim.RELAY_PHASES and (header[4]!=0 or header[5]!=0 or header[6]!=0): return {}
 	if header[8]<0 or header[9]<0 or header[9]>1 or header[10]<0 or header[10]>2 or (header[9]==0 and header[10]!=0): return {}
-	if header[11]<0 or header[11]>1 or (header[9]==0 and (header[11]!=0 or PHASES[header[1]] in ["outpost","wilds","wilds_victory","wilds_defeat"])): return {}
+	if header[11]<0 or header[11]>1 or (header[9]==0 and (header[11]!=0 or PHASES[header[1]] in ["outpost","wilds","wilds_victory","wilds_defeat","frontier"])): return {}
 	var node_cd:Array[float]=[]
 	for j in range(12,16):
 		if header[j]<0 or header[j]>roundi(Sim.NODE_REGEN*1000): return {}
@@ -50,10 +51,20 @@ static func decode(packet:Array)->Dictionary:
 	if phase=="wilds_victory" and header[17]!=7: return {}
 	if phase=="wilds" and header[17]==7: return {}
 	if phase in Sim.WILD_PHASES and header[2]!=0: return {}
-	var world_counts:Array[int]=[header[18],header[19],header[20]]
+	var world_counts:Array[int]=[header[18],header[19],header[20],header[21]]
 	if world_counts.any(func(count):return count<0 or count>Sim.MAX_PLAYERS): return {}
-	if header[21] not in [0,1] or (header[9]==0 and header[21]!=0): return {}
-	var total:int=world_counts[0]+world_counts[1]+world_counts[2]
+	if header[22] not in [0,1] or (header[9]==0 and header[22]!=0): return {}
+	var frontier_state:int=header[23]
+	if frontier_state<0 or frontier_state>Sim.Frontier.FAILED or (phase!="frontier" and frontier_state!=0): return {}
+	if phase=="frontier":
+		if header[2]!=0 or header[7]!=0: return {}
+		var time_limit:float=Sim.Frontier.EVENT_TIME if Sim.Frontier.active(frontier_state) else Sim.Frontier.REFORM if frontier_state in [Sim.Frontier.VICTORY,Sim.Frontier.FAILED] else 0.0
+		if header[3]>roundi(time_limit*1000) or (frontier_state!=Sim.Frontier.VICTORY and header[10]!=0): return {}
+		if not Sim.Frontier.active(frontier_state) and not packet[2].is_empty(): return {}
+		if frontier_state==Sim.Frontier.BOSS and packet[2].size()!=1: return {}
+	var limit_x:float=Sim.Frontier.EXTENT.x+.1 if phase=="frontier" else 16.1
+	var limit_z:float=Sim.Frontier.EXTENT.y+.1 if phase=="frontier" else 19.1
+	var total:int=world_counts[0]+world_counts[1]+world_counts[2]+world_counts[3]
 	if total>Sim.MAX_PLAYERS or (header[9]==0 and total!=0) or (header[9]==1 and world_counts[Sim.zone_for_phase(phase)]!=packet[1].size()): return {}
 	if packet[1].size()>Sim.MAX_PLAYERS or packet[2].size()>3: return {}
 	var roster:Dictionary={}
@@ -62,14 +73,15 @@ static func decode(packet:Array)->Dictionary:
 		var i:PackedInt32Array=row[0]
 		var f:PackedFloat32Array=row[1]
 		var name_:String=row[2]
-		if i.size()!=17 or f.size()!=13 or not finite(f) or name_!=Sim.clean_name(name_): return {}
+		if i.size()!=18 or f.size()!=13 or not finite(f) or name_!=Sim.clean_name(name_): return {}
 		if i[0]<=0 or roster.has(i[0]) or i[1]<0 or i[1]>4 or i[2]<0 or i[2]>=Sim.STYLES.size() or i[3]<0 or i[3]>5 or i[4]<0 or i[5]<0 or i[6]<0 or i[7]<0 or i[7]>1 or i[8]<0 or i[8]>999999: return {}
 		if i[9]<0 or i[9]>3 or i[10]<0 or i[10]>1 or i[11]<0 or i[11]>1 or i[12]<0 or i[12]>Sim.MAX_COMMISSIONS or (i[11]==0 and (i[9]!=0 or i[10]!=0)) or (i[10]==1 and i[9]!=0): return {}
 		if i[13]<0 or i[13]>Sim.MAX_EXPEDITIONS or (header[9]==0 and i[13]!=0): return {}
+		if i[17]<0 or i[17]>Sim.Frontier.MAX_CLEARS or (header[9]==0 and i[17]!=0): return {}
 		if i[16]<0 or i[16]>Sim.Atlas.COMPLETE or (header[9]==0 and i[16]!=0): return {}
-		if i[14] not in [0,1] or i[15] not in [0,1] or (i[14]==1 and phase!="outpost") or (i[15]==1 and phase not in Sim.WILD_PHASES): return {}
-		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0])>16.1 or absf(f[1])>19.1 or f[12]<0 or f[12]>1.01: return {}
-		roster[i[0]]={"id":i[0],"people":i[1],"style":i[2],"action":i[3],"action_id":i[4],"hits":i[5],"revives":i[6],"ready":bool(i[7]),"clears":i[8],"ore":i[9],"seal":i[10],"commission_active":bool(i[11]),"commissions":i[12],"expeditions":i[13],"trial_opted":bool(i[14]),"field_contrib":bool(i[15]),"atlas":i[16],"name":name_,
+		if i[14] not in [0,1] or i[15] not in [0,1] or (i[14]==1 and phase!="outpost") or (i[15]==1 and phase not in Sim.WILD_PHASES and phase!="frontier"): return {}
+		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0])>limit_x or absf(f[1])>limit_z or f[12]<0 or f[12]>1.01: return {}
+		roster[i[0]]={"id":i[0],"people":i[1],"style":i[2],"action":i[3],"action_id":i[4],"hits":i[5],"revives":i[6],"ready":bool(i[7]),"clears":i[8],"ore":i[9],"seal":i[10],"commission_active":bool(i[11]),"commissions":i[12],"expeditions":i[13],"trial_opted":bool(i[14]),"field_contrib":bool(i[15]),"atlas":i[16],"heartwood":i[17],"name":name_,
 			"p":Vector3(f[0],0,f[1]),"yaw":f[2],"hp":f[3],"max_hp":f[4],"basic":f[5],"power":f[6],"heal":f[7],"dodge":f[8],"invuln":f[9],"fx":Vector3(f[10],0,f[11]),"travel_lock":f[12]}
 	if (roster.is_empty() and header[8]!=0) or (not roster.is_empty() and (not roster.has(header[8]) or not roster[header[8]].ready)): return {}
 	var foes:Dictionary={}
@@ -80,11 +92,14 @@ static func decode(packet:Array)->Dictionary:
 		var f:PackedFloat32Array=row[1]
 		if i.size()!=5 or f.size()!=11 or not finite(f): return {}
 		if i[0]<=0 or foes.has(i[0]) or i[1]<0 or i[1]>=SPECIES.size() or i[2]<0 or i[2]>2 or i[3]<0 or i[4]< -1 or i[4]>=CASTS.size(): return {}
-		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0])>16.1 or absf(f[1])>19.1: return {}
+		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0])>limit_x or absf(f[1])>limit_z: return {}
 		if phase=="wilds":
-			if i[1]<3 or (wild_seen&(1<<(i[1]-3)))!=0 or (header[16]&(1<<(i[1]-3)))!=0: return {}
+			if i[1]<3 or i[1]>5 or (wild_seen&(1<<(i[1]-3)))!=0 or (header[16]&(1<<(i[1]-3)))!=0: return {}
 			if i[2]!=(0 if i[1]==3 else 1): return {}
 			wild_seen|=1<<(i[1]-3)
+		elif phase=="frontier":
+			if frontier_state==Sim.Frontier.SURGE and i[1]!=3: return {}
+			if frontier_state==Sim.Frontier.BOSS and (i[1]!=6 or i[2]!=0): return {}
 		elif i[1]>=3 or phase in ["wilds_victory","wilds_defeat"]: return {}
 		var profile:Dictionary
 		match i[1]:
@@ -94,6 +109,7 @@ static func decode(packet:Array)->Dictionary:
 			3: profile=Combat.profile(1,i[2])
 			4: profile=Combat.profile(3,i[2])
 			5: profile=Combat.profile(5,i[2])
+			6: profile=Sim.Frontier.champion_profile()
 		var cast:Dictionary={}
 		if i[4]>=0:
 			if f[6]<=0 or f[5]<0 or f[5]>f[6]+.001: return {}
@@ -102,4 +118,4 @@ static func decode(packet:Array)->Dictionary:
 		foes[i[0]]={"id":i[0],"profile":profile,"sequence":i[3],"p":Vector3(f[0],0,f[1]),"yaw":f[2],
 			"hp":f[3],"max_hp":f[4],"wind":f[5],"cast":cast}
 	if phase=="wilds" and (wild_seen|header[16])!=7: return {}
-	return {"world_counts":world_counts,"field_open":bool(header[21]),"tick":header[0],"phase":PHASES[header[1]],"wave":header[2],"countdown":float(header[3])*.001,"link_required":header[4],"link_mask":header[5],"link_progress":float(header[6])*.001,"alignments":header[7],"leader_id":header[8],"realm":bool(header[9]),"award_state":header[10],"hub_fault":bool(header[11]),"node_cd":node_cd,"wild_defeated":header[16],"wild_attuned":header[17],"players":roster,"foes":foes}
+	return {"frontier_state":frontier_state,"world_counts":world_counts,"field_open":bool(header[22]),"tick":header[0],"phase":PHASES[header[1]],"wave":header[2],"countdown":float(header[3])*.001,"link_required":header[4],"link_mask":header[5],"link_progress":float(header[6])*.001,"alignments":header[7],"leader_id":header[8],"realm":bool(header[9]),"award_state":header[10],"hub_fault":bool(header[11]),"node_cd":node_cd,"wild_defeated":header[16],"wild_attuned":header[17],"players":roster,"foes":foes}

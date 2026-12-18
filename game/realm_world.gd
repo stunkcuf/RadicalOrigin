@@ -6,6 +6,8 @@ const Sim=preload("res://trial_sim.gd")
 const HUB=Sim.HUB_ZONE
 const FIELD=Sim.FIELD_ZONE
 const TRIAL=Sim.TRIAL_ZONE
+const FRONTIER=Sim.FRONTIER_ZONE
+const FrontierSim=preload("res://realm_frontier_sim.gd")
 var zones:Array=[]
 var residents:Dictionary={}
 var players:Dictionary={}
@@ -26,11 +28,11 @@ var rejected:int:
 		return total
 
 func _init():
-	for i in range(3):
-		var zone:=Sim.new()
+	for i in range(4):
+		var zone:RefCounted=FrontierSim.new() if i==FRONTIER else Sim.new()
 		zone.realm=true
 		zone.managed=true
-		zone.phase="outpost"
+		zone.phase="frontier" if i==FRONTIER else "outpost"
 		zone.realm_travel=request_travel
 		zones.append(zone)
 
@@ -38,7 +40,7 @@ func zone_of(id:int)->int:
 	return int(residents.get(id,-1))
 
 func counts()->Array[int]:
-	return [zones[HUB].players.size(),zones[FIELD].players.size(),zones[TRIAL].players.size()]
+	return [zones[HUB].players.size(),zones[FIELD].players.size(),zones[TRIAL].players.size(),zones[FRONTIER].players.size()]
 
 func add_player(id:int,name_:String,people:int,style:int)->bool:
 	if players.size()>=Sim.MAX_PLAYERS or players.has(id) or hub_fault: return false
@@ -75,7 +77,9 @@ func request_travel(id:int,destination:int):
 	var p:Dictionary=players[id]
 	if p.travel_lock>0: return
 	if source==HUB:
-		if destination==FIELD and p.p.distance_to(Sim.WILDS_GATE)<=Sim.GATE_REACH:
+		if destination==FRONTIER and p.p.distance_to(Sim.Frontier.GATE)<=Sim.Frontier.GATE_REACH:
+			pending_travel[id]=FRONTIER
+		elif destination==FIELD and p.p.distance_to(Sim.WILDS_GATE)<=Sim.GATE_REACH:
 			if zones[FIELD].phase not in Sim.RESULT_PHASES: pending_travel[id]=FIELD
 		elif destination==TRIAL and p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH and zones[TRIAL].players.is_empty():
 			# Gate cohort, not realm-wide party: every hero in the ring opts in.
@@ -83,6 +87,8 @@ func request_travel(id:int,destination:int):
 	elif destination==HUB:
 		var zone:RefCounted=zones[source]
 		if zone.phase in Sim.RESULT_PHASES and zone.award_state!=2:
+			pending_travel[id]=HUB
+		elif source==FRONTIER and p.hp>0 and p.p.distance_to(Sim.Frontier.CAMP)<=Sim.Frontier.CAMP_REACH:
 			pending_travel[id]=HUB
 		elif source==FIELD and zone.phase=="wilds" and (p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH):
 			pending_travel[id]=HUB
@@ -106,7 +112,7 @@ func transfer(id:int,destination:int):
 
 func step():
 	tick+=1
-	for i in range(3):
+	for i in range(4):
 		# A failed durable write anywhere freezes every simulation before
 		# another zone can award or advance a result.
 		if hub_fault: break
@@ -114,7 +120,7 @@ func step():
 		zone.hub_fault=hub_fault
 		zone.step()
 		# Commit result before any residents can see or leave its victory.
-		if not hub_fault and i!=HUB and result_award.is_valid() and zone.phase in ["victory","wilds_victory"] and zone.award_state==0:
+		if not hub_fault and i!=HUB and result_award.is_valid() and (zone.phase in ["victory","wilds_victory"] or (i==FRONTIER and zone.frontier_state==Sim.Frontier.VICTORY)) and zone.award_state==0:
 			result_award.call(i,zone)
 	if hub_fault:
 		for zone in zones:
@@ -127,12 +133,14 @@ func step():
 	for id in pending_travel.keys():
 		var destination:int=pending_travel[id]
 		var current:=zone_of(id)
-		if current==HUB and destination==FIELD and zones[FIELD].phase not in Sim.RESULT_PHASES and players[id].p.distance_to(Sim.WILDS_GATE)<=Sim.GATE_REACH:
+		if current==HUB and destination==FRONTIER and players[id].p.distance_to(Sim.Frontier.GATE)<=Sim.Frontier.GATE_REACH:
+			transfer(id,destination)
+		elif current==HUB and destination==FIELD and zones[FIELD].phase not in Sim.RESULT_PHASES and players[id].p.distance_to(Sim.WILDS_GATE)<=Sim.GATE_REACH:
 			transfer(id,destination)
 		elif destination==HUB and current>HUB:
 			var zone:RefCounted=zones[current]
 			var p:Dictionary=players[id]
-			if (zone.phase in Sim.RESULT_PHASES and zone.award_state!=2) or (current==FIELD and zone.phase=="wilds" and (p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH)):
+			if (zone.phase in Sim.RESULT_PHASES and zone.award_state!=2) or (current==FIELD and zone.phase=="wilds" and (p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH)) or (current==FRONTIER and p.hp>0 and p.p.distance_to(Sim.Frontier.CAMP)<=Sim.Frontier.CAMP_REACH):
 				transfer(id,HUB)
 	pending_travel.clear()
 	# Only the physically present opted-in cohort transfers. Other waystation

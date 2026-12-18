@@ -3,6 +3,7 @@ extends RefCounted
 ## never transforms, damage, rewards or health. Independent of the offline campaign.
 const Combat=preload("res://enemy_combat.gd")
 const Atlas=preload("res://realm_atlas.gd")
+const Frontier=preload("res://realm_frontier.gd")
 const STYLES=["Warrior","Mage","Rogue","Cleric"]
 const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
 const TICK=.05
@@ -12,6 +13,7 @@ const MAX_PLAYERS=4
 const HUB_ZONE=0
 const FIELD_ZONE=1
 const TRIAL_ZONE=2
+const FRONTIER_ZONE=3
 # Numbered, non-overlapping floor stations. Their positions are shared by
 # simulation, presentation and bot QA, never claimed by a client RPC.
 const RELAYS=[Vector3(-6,0,1),Vector3(6,0,1),Vector3(0,0,-5)]
@@ -80,7 +82,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
 		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -114,7 +116,7 @@ func receive_player(p:Dictionary):
 	players[id]=p
 
 static func zone_for_phase(value:String)->int:
-	return HUB_ZONE if value=="outpost" else FIELD_ZONE if value in WILD_PHASES else TRIAL_ZONE
+	return HUB_ZONE if value=="outpost" else FIELD_ZONE if value in WILD_PHASES else FRONTIER_ZONE if value=="frontier" else TRIAL_ZONE
 
 func remove_player(id:int):
 	players.erase(id)
@@ -148,6 +150,7 @@ static func at_gate(pos:Vector3)->bool:
 	return pos.distance_to(TRIAL_GATE)<=GATE_REACH or pos.distance_to(WILDS_GATE)<=GATE_REACH
 
 static func hub_context(pos:Vector3)->Dictionary:
+	if pos.distance_to(Frontier.GATE)<=Frontier.GATE_REACH: return {"kind":"frontier_gate","p":Frontier.GATE}
 	if pos.distance_to(WILDS_GATE)<=GATE_REACH: return {"kind":"wild_gate","p":WILDS_GATE}
 	if pos.distance_to(TRIAL_GATE)<=GATE_REACH: return {"kind":"gate","p":TRIAL_GATE}
 	if pos.distance_to(Atlas.CARTOGRAPHER)<=Atlas.REACH: return {"kind":"atlas","p":Atlas.CARTOGRAPHER}
@@ -158,7 +161,7 @@ static func hub_context(pos:Vector3)->Dictionary:
 	return {}
 
 func apply_profile(p:Dictionary,profile:Dictionary):
-	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas"]: p[key]=profile[key]
+	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)
 	if phase=="outpost": p.hp=p.max_hp
 
@@ -167,6 +170,9 @@ func hub_use(p:Dictionary):
 	var context:=hub_context(p.p)
 	if context.is_empty(): return
 	p.hub_cd=.30
+	if context.kind=="frontier_gate":
+		if managed: realm_travel.call(p.id,FRONTIER_ZONE)
+		return
 	if context.kind in ["gate","wild_gate"]:
 		if managed:
 			realm_travel.call(p.id,FIELD_ZONE if context.kind=="wild_gate" else TRIAL_ZONE)
@@ -489,6 +495,9 @@ func spawn_wave():
 		next_enemy+=1
 		foes[id]={"id":id,"profile":profile,"p":Vector3((float(i)-float(count-1)/2)*5.0,0,-7.5),"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.65+float(i)*.15,"sequence":0}
 
+func contribution_active()->bool:
+	return phase=="wilds"
+
 func perform(p:Dictionary,code:int):
 	if managed and p.travel_lock>0: return
 	if phase=="outpost":
@@ -524,12 +533,12 @@ func perform(p:Dictionary,code:int):
 				return
 		if phase=="wilds": wild_use(p)
 		return
-	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield","wilds"]: return
+	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield","wilds","frontier"]: return
 	var style:int=p.style
 	var fx_at:Vector3=p.p
 	match code:
 		1:
-			if p.basic>0 or phase not in ["wave","wilds"]: return
+			if p.basic>0 or phase not in ["wave","wilds","frontier"]: return
 			var reach:=3.4 if style in [0,2] else 10.2
 			var target:=nearest_foe(p.p,reach)
 			if target.is_empty(): return
@@ -539,7 +548,7 @@ func perform(p:Dictionary,code:int):
 			enemy_damage(target,[28.0,22.0,25.0,20.0][style],p)
 			p.basic=[.75,.78,.55,.81][style]
 		2:
-			if p.power>0 or (phase not in ["wave","wilds"] and style!=3): return
+			if p.power>0 or (phase not in ["wave","wilds","frontier"] and style!=3): return
 			var target:=nearest_foe(p.p,4.8 if style==0 else 3.8 if style==2 else 10.2)
 			if style!=3 and target.is_empty(): return
 			if not target.is_empty() and style!=3:
@@ -549,7 +558,7 @@ func perform(p:Dictionary,code:int):
 			if style==3:
 				for other in players.values():
 					if other.hp>0 and p.p.distance_to(other.p)<7.5:
-						if phase=="wilds" and other.id!=p.id and other.hp<other.max_hp: p.field_contrib=true
+						if other.id!=p.id and other.hp<other.max_hp and contribution_active() and (phase!="frontier" or not Frontier.safe(other.p)): p.field_contrib=true
 						other.hp=minf(float(other.max_hp),float(other.hp)+38)
 				if not target.is_empty(): enemy_damage(target,26,p)
 			elif style==2:
@@ -561,7 +570,7 @@ func perform(p:Dictionary,code:int):
 			p.power=5.5 if style!=3 else 7.0
 		3:
 			if p.heal>0 or p.hp>=p.max_hp: return
-			p.hp=minf(float(p.max_hp),float(p.hp)+40)
+			p.hp=minf(float(p.max_hp),float(p.hp)+40+Frontier.recovery_bonus(p.heartwood))
 			p.heal=10.0
 		4:
 			if p.dodge>0: return
@@ -668,8 +677,8 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
-	var counts:Array[int]=[0,0,0]
+	var counts:Array[int]=[0,0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()
-	return {"world_counts":counts,"field_open":realm and not hub_fault and phase not in RESULT_PHASES,"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"wild_defeated":wild_defeated,"wild_attuned":wild_attuned,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}
+	return {"frontier_state":0,"world_counts":counts,"field_open":realm and not hub_fault and phase not in RESULT_PHASES,"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"wild_defeated":wild_defeated,"wild_attuned":wild_attuned,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}

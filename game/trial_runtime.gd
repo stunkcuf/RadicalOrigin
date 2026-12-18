@@ -8,7 +8,9 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=9
+const VERSION=10
+const Frontier=Sim.Frontier
+const FrontierArt=preload("res://realm_frontier_art.gd")
 const Atlas=Sim.Atlas
 const AtlasArt=preload("res://realm_atlas_art.gd")
 const DEFAULT_PORT=24680
@@ -31,6 +33,10 @@ var realm_qa_won:=false
 var realm_qa_wild_won:=false
 var realm_qa_split:=false
 var realm_qa_atlas:=false
+var realm_qa_frontier:=false
+var realm_qa_frontier_won:=false
+var realm_qa_frontier_reset:=false
+var realm_qa_frontier_boss:=false
 var realm_qa_split_seen:=false
 var realm_qa_split_checked:=false
 var realm_qa_age:=0.0
@@ -48,12 +54,19 @@ var relay_art:Array=[]
 var outpost_art:Dictionary={}
 var zone_outpost:=false
 var zone_wilds:=false
+var zone_frontier:=false
+var frontier_art:Dictionary={}
 var wild_art:Dictionary={}
 var test_wild_won:=false
 var test_wild_returned:=false
 var test_wild_available:=0
 var test_split:=false
 var test_atlas:=false
+var test_frontier:=false
+var test_frontier_won:=false
+var test_frontier_reset:=false
+var test_frontier_boss:=false
+var test_frontier_surge:=false
 var test_atlas_seen:=0
 var test_atlas_done:=false
 var atlas_stage_seen:=-1
@@ -243,7 +256,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	if hosting: receive_local(sim.snapshot())
 	return true
 
-func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false):
+func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false,qa_frontier:=false):
 	if running: return
 	var binding:=private_ip(address)
 	if port<1024 or port>65535 or binding.is_empty() or (not binding.begins_with("127.") and binding not in IP.get_local_addresses()):
@@ -279,6 +292,7 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 	realm_qa_previous=qa_previous
 	realm_qa_split=qa_split
 	realm_qa_atlas=qa_atlas
+	realm_qa_frontier=qa_frontier
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
 	receive_local(sim.snapshot())
@@ -301,7 +315,8 @@ func realm_transaction(id:int,operation:String)->Dictionary:
 	return updated
 
 func save_realm_clear(zone_id:int,zone:RefCounted):
-	if not dedicated or zone.phase not in ["victory","wilds_victory"] or zone.run_number==int(realm_awarded_runs.get(zone_id,0)): return
+	var public_event:bool=zone_id==World.FRONTIER and zone.frontier_state==Frontier.VICTORY
+	if not dedicated or (zone.phase not in ["victory","wilds_victory"] and not public_event) or zone.run_number==int(realm_awarded_runs.get(zone_id,0)): return
 	var expedition:bool=zone.phase=="wilds_victory"
 	# World calls this before any victory frame/return. Each zone has its own
 	# run number and atomic reward. Ashglass requires actual participation.
@@ -309,7 +324,7 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
 	var eligible:Array=[]
 	var member_keys:Array=[]
 	for id in zone.players:
-		if expedition and (not zone.players[id].field_contrib or sim.pending_travel.get(id,-1)==World.HUB): continue
+		if (expedition or public_event) and (not zone.players[id].field_contrib or sim.pending_travel.get(id,-1)==World.HUB): continue
 		if not realm_members.has(id):
 			realm_fault=true
 			sim.hub_fault=true
@@ -317,14 +332,14 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
 			return
 		eligible.append(id)
 		member_keys.append(realm_members[id])
-	var saved:bool=realm_store.record_expedition(member_keys) if expedition else realm_store.record_clear(member_keys)
+	var saved:bool=realm_store.record_heartwood(member_keys) if public_event else realm_store.record_expedition(member_keys) if expedition else realm_store.record_clear(member_keys)
 	if not saved:
 		realm_fault=true
 		sim.hub_fault=true
 		zone.award_state=2
 		push_error("Realm result could not be saved. Further runs are paused.")
 		return
-	var field:="expeditions" if expedition else "clears"
+	var field:="heartwood" if public_event else "expeditions" if expedition else "clears"
 	for id in eligible:
 		zone.players[id][field]=realm_store.profiles[realm_members[id]][field]
 	zone.award_state=1
@@ -341,7 +356,7 @@ func enter_world():
 	hud.trial=self
 	g.ui.add_child(hud)
 
-func switch_zone(to_outpost:bool,to_wilds:=false):
+func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false):
 	# The server controls the phase; clients rebuild only the visual scene.
 	# Actor transforms, roster and inventory continue to come from snapshots.
 	release_drag()
@@ -351,13 +366,15 @@ func switch_zone(to_outpost:bool,to_wilds:=false):
 	relay_art.clear()
 	outpost_art.clear()
 	wild_art.clear()
+	frontier_art.clear()
 	g.clear_world()
 	g.hero=null
 	g.guide=null
 	g.gate=null
 	zone_outpost=to_outpost
 	zone_wilds=to_wilds
-	g.atmosphere(0 if zone_outpost else 3 if zone_wilds else 2)
+	zone_frontier=to_frontier
+	g.atmosphere(0 if zone_outpost else 3 if zone_wilds else 1 if zone_frontier else 2)
 	g.cam.position=Vector3(0,8,23)
 	g.cam.look_at(Vector3(0,1,10))
 	if zone_outpost:
@@ -365,6 +382,9 @@ func switch_zone(to_outpost:bool,to_wilds:=false):
 		return
 	if zone_wilds:
 		wild_art=Wilds.create(g)
+		return
+	if zone_frontier:
+		frontier_art=FrontierArt.create(g)
 		return
 	build_arena()
 
@@ -505,10 +525,11 @@ func accept_join(packet:Array,issued_key:String):
 				return
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
 			if test_realm_previous>=0:
-				if profile.atlas!=(Atlas.COMPLETE if test_atlas and test_realm_style==1 and test_realm_previous>0 else 0) or profile.clears!=test_realm_previous or profile.commissions!=test_realm_previous or profile.expeditions!=test_realm_previous or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
+				var previous_other:=0 if test_frontier else test_realm_previous
+				if profile.heartwood!=(test_realm_previous if test_frontier and test_realm_style==1 else 0) or profile.atlas!=(Atlas.COMPLETE if test_atlas and test_realm_style==1 and test_realm_previous>0 else 0) or profile.clears!=previous_other or profile.commissions!=previous_other or profile.expeditions!=previous_other or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
 					test_fail("Stored profile identity or clear count did not survive reconnect")
 					return
-				print("PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
+				print("PASS: realm profile loaded with "+str(profile.heartwood)+" prior Heartwood defenses" if test_frontier else "PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
 			identity={"name":profile.name,"people":profile.people,"style":profile.style}
 		elif not issued_key.is_empty(): return
 		joined=true
@@ -678,6 +699,7 @@ func prompt()->String:
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		var context:=Sim.hub_context(me.p)
 		match context.get("kind",""):
+			"frontier_gate": return "E   Travel to Heartwood Frontier"
 			"atlas":
 				if me.atlas==0: return "E   Accept Echo Atlas"
 				if me.atlas==Atlas.READY: return "E   Deliver atlas • earn Wayfinder Compass"
@@ -714,6 +736,15 @@ func prompt()->String:
 		return "E   Cancel ready • wait for leader" if me.ready else "E   Ready up"
 
 	if me.is_empty(): return ""
+	if phase=="frontier":
+		if me.hp<=0: return "Downed • E regroup at camp or await revive"
+		for p in frame.players.values():
+			if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
+		if me.p.distance_to(Frontier.CAMP)<=Frontier.CAMP_REACH: return "E   Return to waystation"
+		if me.p.distance_to(Frontier.WARDEN)<=Frontier.USE_REACH:
+			return "E   Help Warden Elowen awaken the ward" if frame.frontier_state==Frontier.READY else "Defend the grove" if Frontier.active(frame.frontier_state) else "The ward is reforming"
+		if Frontier.safe(me.p): return "Safe camp • health recovering"
+		return ""
 	if me.hp<=0: return "Downed • E return or await ally revive" if phase=="wilds" else "Downed • a nearby ally can revive you"
 	for p in frame.players.values():
 		if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
@@ -753,9 +784,11 @@ func render(dt:float):
 	if not frame.is_empty():
 		var desired:bool=frame.phase=="outpost"
 		var desired_wild:bool=frame.phase in Sim.WILD_PHASES
-		if desired!=zone_outpost or desired_wild!=zone_wilds: switch_zone(desired,desired_wild)
+		var desired_frontier:bool=frame.phase=="frontier"
+		if desired!=zone_outpost or desired_wild!=zone_wilds or desired_frontier!=zone_frontier: switch_zone(desired,desired_wild,desired_frontier)
 		if desired: Outpost.update(g,outpost_art,frame,local_id())
 		if desired_wild: Wilds.update(g,wild_art,frame,local_id())
+		if desired_frontier: FrontierArt.update(g,frontier_art,frame)
 	var roster:Dictionary=frame.get("players",{})
 	var enemies:Dictionary=frame.get("foes",{})
 	var mask:int=frame.get("link_mask",0)
@@ -810,6 +843,8 @@ func render(dt:float):
 					g.RegionArt.gem(g,emblem,Vector3((j-float(sigil-1)*.5)*.24,0,0),.095,.25,Color("#e3a16e"))
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):
 			AtlasArt.compass(g,n)
+		if frame.get("realm",false) and p.heartwood>0 and not n.has_node("HeartwoodInsignia"):
+			FrontierArt.insignia(g,n)
 		if p.action_id!=n.get_meta("action_id"):
 			n.set_meta("action_id",p.action_id)
 			n.set_meta("until",g.clock+.50)
@@ -832,7 +867,7 @@ func render(dt:float):
 		var e:Dictionary=enemies[id]
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
-			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else "Trial "+e.profile.role,Color("#ee9b9c"))
+			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier else "Trial "+e.profile.role,Color("#ee9b9c"))
 			plate.pixel_size=.0045
 			if e.profile.id=="vault":
 				var shield:Node3D=g.node(n,Vector3.ZERO)
@@ -861,8 +896,8 @@ func render(dt:float):
 	if player_art.has(local_id()):
 		var local:Node3D=player_art[local_id()]
 		var target:Vector3=local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw)
-		target.x=clampf(target.x,-19,19)
-		target.z=clampf(target.z,-22,22)
+		target.x=clampf(target.x,-32 if zone_frontier else -19,32 if zone_frontier else 19)
+		target.z=clampf(target.z,-36 if zone_frontier else -22,36 if zone_frontier else 22)
 		g.cam.position=g.cam.position.lerp(target,minf(1,dt*9))
 		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
 	if is_instance_valid(hud): hud.queue_redraw()
@@ -931,6 +966,7 @@ func leave(reason:=""):
 	relay_art.clear()
 	outpost_art.clear()
 	wild_art.clear()
+	frontier_art.clear()
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
 	g.preview()
@@ -949,9 +985,10 @@ func start_realm_probe(port:int,kind:String):
 	test_probe=kind
 	if not begin(false,"127.0.0.1",port,{"name":"Probe","people":0,"style":0},true,true): test_fail("Probe could not connect")
 
-func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,atlas_run:=false):
+func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,atlas_run:=false,frontier_run:=false):
 	test_split=split
 	test_atlas=atlas_run
+	test_frontier=frontier_run
 	test_role="realm-client"
 	test_expected=expected
 	test_realm_previous=previous
@@ -965,9 +1002,12 @@ func realm_server_qa(dt:float):
 		test_fail("Dedicated realm timed out");return
 	if realm_fault:
 		test_fail("Dedicated realm save failed");return
+	if realm_qa_frontier:
+		frontier_server_qa(dt)
+		return
 	var wild:RefCounted=sim.zones[World.FIELD]
 	var arena:RefCounted=sim.zones[World.TRIAL]
-	if realm_qa_split and not realm_qa_split_seen and sim.counts()==[1,2,1]:
+	if realm_qa_split and not realm_qa_split_seen and sim.counts()==[1,2,1,0]:
 		realm_qa_split_seen=true
 		print("PASS: server simultaneously hosted one waystation resident, two Ashglass adventurers and one trial participant")
 	if wild.phase=="wilds_victory" and not realm_qa_wild_won:
@@ -1007,6 +1047,29 @@ func realm_server_qa(dt:float):
 			test_finish()
 		elif realm_qa_depart_age>22: test_fail("Realm departure cleanup timed out")
 
+func frontier_server_qa(dt:float):
+	var front:RefCounted=sim.zones[World.FRONTIER]
+	if front.frontier_state==Frontier.BOSS: realm_qa_frontier_boss=true
+	if front.frontier_state==Frontier.VICTORY and not realm_qa_frontier_won:
+		if not realm_qa_frontier_boss or front.award_state!=1 or sim.counts()!=[0,0,0,2] or sim.rejected<2 or is_instance_valid(g.world) or sim.players.has(1):
+			test_fail("Frontier event, award, roster, or dedicated authority incorrect");return
+		for p in front.players.values():
+			if p.heartwood!=(realm_qa_previous+1 if p.style==1 else 0) or p.field_contrib!=(p.style==1) or p.clears!=0 or p.commissions!=0 or p.expeditions!=0:
+				test_fail("Public event gave incorrect contribution reward");return
+		realm_qa_frontier_won=true
+		print("PASS: public encounter defeated surge and colossus, one durable Heartwood reward, safe witness received none")
+	if realm_qa_frontier_won and not realm_qa_frontier_reset and front.frontier_state==Frontier.READY:
+		if sim.counts()!=[0,0,0,2] or front.players.values().any(func(p):return p.field_contrib):
+			test_fail("Public reset displaced residents or retained contribution");return
+		realm_qa_frontier_reset=true
+		print("PASS: public encounter reformed without teleporting residents")
+	if realm_qa_frontier_reset:
+		realm_qa_depart_age+=dt
+		if sim.players.is_empty() and departed.size()>=realm_qa_expected:
+			print("PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers")
+			test_finish()
+		elif realm_qa_depart_age>35: test_fail("Frontier departure timed out")
+
 func split_local_target()->int:
 	if test_realm_style==1: return World.TRIAL
 	if test_realm_style in [0,3]: return World.FIELD
@@ -1035,6 +1098,27 @@ func bot_input():
 		move_intent.rpc_id(1,9999,Vector2(1000,0))
 		action_intent.rpc_id(1,9999,99)
 		test_invalid_sent=true
+	if test_frontier:
+		if phase=="outpost":
+			if test_frontier_reset: send_move(Vector2.ZERO)
+			else: atlas_bot_target(me,Frontier.GATE)
+			return
+		if phase=="frontier":
+			if test_frontier_reset:
+				atlas_bot_target(me,Frontier.CAMP)
+				return
+			if me.hp<=0:
+				send_action(5)
+				return
+			if me.style!=1 or frame.world_counts[3]<2 or test_frontier_won:
+				send_move(Vector2.ZERO)
+				return
+			if frame.frontier_state==Frontier.READY:
+				atlas_bot_target(me,Frontier.WARDEN)
+				return
+			if not Frontier.active(frame.frontier_state):
+				send_move(Vector2.ZERO)
+				return
 	if phase=="outpost":
 		if test_atlas and me.style==1 and me.atlas in [0,Atlas.READY] and not test_victory:
 			atlas_bot_target(me,Atlas.CARTOGRAPHER)
@@ -1046,7 +1130,7 @@ func bot_input():
 		if test_split: target=Sim.WILDS_GATE if split_local_target()==World.FIELD else Sim.TRIAL_GATE
 		var interact:=false
 		var distance_limit:=1.9
-		var total:int=int(frame.world_counts[0])+int(frame.world_counts[1])+int(frame.world_counts[2])
+		var total:int=int(frame.world_counts[0])+int(frame.world_counts[1])+int(frame.world_counts[2])+int(frame.world_counts[3])
 		if me.commissions<=test_realm_previous:
 			if not me.commission_active or me.seal==1:
 				target=Sim.STEWARD
@@ -1167,7 +1251,7 @@ func bot_input():
 					send_action(5)
 					test_action_age=0
 			return
-	if phase not in ["wave","wilds"]:
+	if phase not in ["wave","wilds","frontier"]:
 		send_move(Vector2.ZERO)
 		return
 	var nearest:Dictionary={}
@@ -1210,7 +1294,10 @@ func network_test_update(dt:float):
 		if counts[Sim.zone_for_phase(phase_now)]!=roster.size():
 			test_fail("Received cross-zone actor roster");return
 		if counts[0]>0 and counts[1]>0: test_seen_zoned=true
-		if test_split and counts==[1,2,1]: test_split_seen=true
+		if test_split and counts==[1,2,1,0]: test_split_seen=true
+	if test_frontier and roster.has(local_id()):
+		frontier_client_qa(phase_now,roster[local_id()])
+		return
 	if roster.size()==needed:
 		test_ever_two=true
 		for id in roster:
@@ -1358,6 +1445,31 @@ func network_test_update(dt:float):
 			print("PASS: host rejected invalid client intents and cleaned up disconnected peers")
 			test_finish()
 		elif test_disconnect_age>12: test_fail("Guest disconnect was not observed")
+
+func frontier_client_qa(phase_now:String,me:Dictionary):
+	if phase_now=="frontier":
+		if not zone_frontier or frontier_art.is_empty():
+			test_fail("Missing frontier scene");return
+		var stage:int=frame.frontier_state
+		if not frontier_art.states[stage].visible:
+			test_fail("Ward visual stage mismatch");return
+		if stage==Frontier.SURGE and not frame.foes.is_empty(): test_frontier_surge=true
+		if stage==Frontier.BOSS and frame.foes.values().any(func(e):return e.profile.id=="heartwood"): test_frontier_boss=true
+		if stage==Frontier.FAILED:
+			test_fail("Public encounter timed out");return
+		if stage==Frontier.VICTORY and not test_frontier_won:
+			if not test_frontier_surge or not test_frontier_boss or frame.award_state!=1 or me.heartwood!=(test_realm_previous+1 if me.style==1 else 0) or me.field_contrib!=(me.style==1) or not player_art.has(local_id()) or player_art[local_id()].has_node("HeartwoodInsignia")!=(me.style==1) or (me.style!=1 and not Frontier.safe(me.p)):
+				test_fail("Public encounter stage, credit or insignia mismatch");return
+			test_frontier_won=true
+			print("PASS: frontier surge and colossus, personal reward and visible insignia" if me.style==1 else "PASS: frontier surge and colossus, safe witness not rewarded")
+		if test_frontier_won and stage==Frontier.READY and not test_frontier_reset:
+			test_frontier_reset=true
+			print("PASS: frontier reformed while resident remained in zone")
+	elif phase_now=="outpost" and test_frontier_reset:
+		if not zone_outpost or me.heartwood!=(test_realm_previous+1 if me.style==1 else 0):
+			test_fail("Frontier retreat lost personal progress");return
+		print("PASS: frontier returned individually to waystation")
+		request_exit()
 
 func test_finish(code:=0):
 	if running: leave()
