@@ -14,12 +14,15 @@ static var cached_scatter:Array[MultiMesh]=[]
 
 static func height_at(p:Vector3)->float:
 	p.y=0
+	var border:=Land.Wild.edge(p)
+	if border>=0: return Land.Wild.surface(p)
 	var edge:=Land.apron(p)
 	if edge<=0: return interior(p)
 	var y:=Land.relief(p,Land.nearest(p))
 	# A gently rounded overlook leaves a clear view of Tidewatch and the forest.
 	if absf(p.x-Land.START.x)<21 and absf(p.z-Land.START.z)<21:
 		y=lerpf(12.,y,smoothstep(9.,20.,p.distance_to(Land.START)))
+	if border> -35.: return lerpf(y,3.,smoothstep(-35,0,border))
 	return y if edge>=24 else lerpf(interior(p),y,smoothstep(0,24,edge))
 
 static func interior(p:Vector3)->float:
@@ -177,8 +180,11 @@ static func scatter(g:Node):
 
 static func create(g:Node):
 	ground(g)
+	var wild:=Land.Wild.new()
+	wild.name="Continent"
+	g.world.add_child(wild)
 	scatter(g)
-	Vista.water(g,Vector3(-48,-.53,0),Vector3(860,.5,780),false,true)
+	Vista.water(g,Vector3(-48,-.53,0),Vector3(720,.5,640),false,true)
 	Coast.create(g)
 	horizons(g)
 	for z in range(1,5):

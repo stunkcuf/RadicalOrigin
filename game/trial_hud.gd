@@ -590,11 +590,12 @@ func wayfinder_hit(at:Vector2)->int:
 
 func waypoint_at(map:Rect2,ext:Vector2,p:Vector3)->Vector2:
 	if ext==Sim.REACH: p-=Sim.CENTER
-	return map.position+Vector2((p.x+ext.x)/(2*ext.x)*map.size.x,(p.z+ext.y)/(2*ext.y)*map.size.y)
+	return map.position+Vector2((p.x+ext.x)/(2*ext.x),(p.z+ext.y)/(2*ext.y)).clamp(Vector2.ZERO,Vector2.ONE)*map.size
 
 const Survey=preload("res://realm_survey.gd")
 const Relief=preload("res://reach_art.gd")
 var relief_map:Texture2D
+var mist=preload("res://map_mist.gd").new()
 
 func draw_chart(map:Rect2,rows:PackedInt32Array):
 	if relief_map==null:
@@ -610,11 +611,31 @@ func draw_chart(map:Rect2,rows:PackedInt32Array):
 				img.set_pixel(x,y,col*shade if h>-.26 else Color("#298faf"))
 		relief_map=ImageTexture.create_from_image(img)
 	draw_texture_rect(relief_map,map,false)
-	var tile:=map.size/Vector2(Survey.WIDTH,Survey.HEIGHT)
-	for j in range(Survey.HEIGHT):
-		for i in range(Survey.WIDTH):
-			if rows.size()!=Survey.HEIGHT or (rows[j]&(1<<i))==0:
-				draw_rect(Rect2(map.position+Vector2(i,j)*tile,tile+Vector2(.5,.5)),Color("#0d2137b3"))
+	mist.draw(self,map,rows)
+
+func draw_continent(map:Rect2,s:Dictionary,me:Dictionary):
+	var world=Sim.Land.Wild
+	draw_texture_rect(world.overview(),map,false)
+	mist.draw(self,map,s.broad)
+	for i in range(world.NAMES.size()):
+		var marker:Vector2=map.position+world.LOCATIONS[i]*map.size
+		var known:bool=(int(s.get("provinces",0))&(1<<i))!=0
+		if not known: continue
+		var name_:String=world.NAMES[i]
+		if not Survey.seen(s.broad,Survey.outer_cell(world.point(world.LOCATIONS[i]))):
+			if i!=world.province(me.p): continue
+			marker=map.position+world.uv(me.p)*map.size+Vector2(0,-21)
+			marker.y=clampf(marker.y,map.position.y+12,map.end.y-12)
+		var width:=font.get_string_size(name_,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x+10
+		marker.x=clampf(marker.x,map.position.x+width*.5,map.end.x-width*.5)
+		draw_rect(Rect2(marker-Vector2(width*.5,10),Vector2(width,18)),Color(BG,.88))
+		center(marker+Vector2(0,3),name_,11,GOLD if known else DIM)
+	for other in s.players.values():
+		if other.id==me.id or not Survey.seen(s.broad,Survey.outer_cell(other.p)): continue
+		draw_circle(map.position+world.uv(other.p)*map.size,4,CYAN)
+	var you:Vector2=map.position+world.uv(me.p)*map.size
+	draw_arc(you,8,0,TAU,24,Color(BG,.9),4)
+	draw_circle(you,5,Color.WHITE)
 
 func wayfinder(s:Dictionary,me:Dictionary):
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.66))
@@ -622,7 +643,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	var r:Rect2=a.panel
 	panel(r)
 	text(r.position+Vector2(16,32),"Wayfinder atlas",24,GOLD)
-	text(r.position+Vector2(16,53),"Everyone here charts the same land. Explore to reveal it.",14,DIM)
+	text(r.position+Vector2(16,53),"Your travels lift the mist. Tab switches map scale.",14,DIM)
 	draw_rect(a.close,Color("#314655"))
 	center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
 	var mode:String=trial.route_mode
@@ -633,23 +654,33 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		draw_rect(row,Color("#344a55") if selected else Color("#1d303e"))
 		draw_rect(Rect2(row.position,Vector2(3,row.size.y)),Wayfinder.COLORS[i])
 		if selected: draw_rect(row,GOLD,false,1.2)
+		var hidden:bool=s.phase=="outpost" and ((i in [3,4,5,6] and not Sim.discovered(me,i-2)) or (i>=8 and not Survey.known(s.chart,Sim.HUNTS[i-8])))
+		if hidden:
+			text(row.position+Vector2(10,18),"Uncharted crossing" if i<8 else "Wild country",13,DIM)
+			continue
 		text(row.position+Vector2(10,18),Wayfinder.NAMES[i],13 if compact else 16,Wayfinder.COLORS[i])
 		if not compact: text(row.position+Vector2(10,36),Wayfinder.row_info(Wayfinder.KEYS[i],s,me),11 if compact else 13,DIM)
 	var z:=Wayfinder.zone(s.phase)
 	var ext:=Wayfinder.extent(z)
 	var m:Rect2=a.map_area
-	var aspect:=ext.x/ext.y
+	var large:bool=z==0 and trial.continent_map
+	var aspect:=4./3. if large else ext.x/ext.y
 	var map_size:=Vector2(minf(m.size.x-8,m.size.y*aspect),0)
 	map_size.y=map_size.x/aspect
 	var map:=Rect2(m.get_center()-map_size*.5,map_size)
 	var anchor:=Vector2(m.get_center().x,r.position.y+73)
-	center(anchor,"ELDRYTH   •   SHARED MAP" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
+	center(anchor,"ELDRYTH   •   48 × 36 km" if large else "SUNVALE   •   YOUR TRAIL" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
 	draw_rect(map,Color("#263c43"))
 	draw_rect(map.grow(3),Color("#5f8590"),false,1)
 	for i in range(1,6):
 		var offset:=float(i)/6
 		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
 		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
+	if large:
+		draw_continent(map,s,me)
+		center(Vector2(m.get_center().x,m.end.y+17),"White dot   •   You      Gold   •   Places you have seen",12,DIM)
+		center(Vector2(m.get_center().x,m.end.y+39),"Tab   Sunvale detail      M   Close",13,GOLD)
+		return
 	if z==0:
 		var rows:PackedInt32Array=s.get("chart",PackedInt32Array())
 		draw_chart(map,rows)
@@ -658,14 +689,16 @@ func wayfinder(s:Dictionary,me:Dictionary):
 			if Survey.known(rows,Sim.Land.SITES[i]):
 				draw_rect(Rect2(pos-Vector2(48,9),Vector2(96,18)),Color(BG,.82))
 				center(pos+Vector2(0,4),Sim.Land.NAMES[i],11,GOLD)
-			else: center(pos+Vector2(0,4),"?",15,DIM)
 		var plaza:=waypoint_at(map,ext,Vector3.ZERO)
-		draw_circle(plaza,4,GOLD)
-		center(plaza+Vector2(0,-10),"Waystation",11,GOLD)
+		if Survey.known(rows,Vector3.ZERO):
+			draw_circle(plaza,4,GOLD)
+			center(plaza+Vector2(0,-10),"Waystation",11,GOLD)
 		for i in range(3):
+			if not Survey.known(rows,Sim.HUNTS[i]): continue
 			var at:=waypoint_at(map,ext,Sim.HUNTS[i])
 			draw_circle(at,4,Sim.HUNT_COLORS[i])
 		for i in range(1,5):
+			if not Survey.known(rows,Sim.PASSES[i]): continue
 			var at:=waypoint_at(map,ext,Sim.PASSES[i])
 			draw_arc(at,5,0,TAU,20,CYAN,2)
 			if Sim.discovered(me,i): draw_circle(at,3,CYAN)
@@ -680,16 +713,18 @@ func wayfinder(s:Dictionary,me:Dictionary):
 			var width:=font.get_string_size(entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
 			var label_x:=clampf(pos.x-width*.5,map.position.x+2,map.end.x-width-2)
 			text(Vector2(label_x,pos.y-9),entry[1],11,Color.WHITE)
-	for e in s.foes.values(): draw_circle(waypoint_at(map,ext,e.p),4,RED)
+	for e in s.foes.values():
+		if z!=0 or Survey.known(s.chart,e.p): draw_circle(waypoint_at(map,ext,e.p),4,RED)
 	for id in s.players:
+		if z==0 and id!=me.id and not Survey.known(s.chart,s.players[id].p): continue
 		var pos:=waypoint_at(map,ext,s.players[id].p)
 		draw_circle(pos,5 if id==me.id else 4,Color.WHITE if id==me.id else COLOR_SAFE())
 	var route:Dictionary=trial.route()
-	if route.get("p") is Vector3:
+	if route.get("p") is Vector3 and (z!=0 or Survey.known(s.chart,route.p)):
 		var target:=waypoint_at(map,ext,route.p)
 		draw_arc(target,11,0,TAU,24,GOLD,2.0,true)
 		draw_circle(target,2.5,GOLD)
 	var legend_y:=m.end.y+17
 	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
 	center(Vector2(m.get_center().x,legend_y+22),route.get("line","Choose an activity"),13,GOLD)
-	center(Vector2(m.get_center().x,legend_y+42),"M / Esc close  •  World remains active",11,DIM)
+	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close",11,DIM)

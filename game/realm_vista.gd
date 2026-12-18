@@ -25,7 +25,7 @@ static func environment(g:Node,tidal:bool):
 			child.rotation_degrees=Vector3(-39,36,0)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=431 if tidal else 657
-	for i in range(40):
+	for i in range(40 if tidal else 0):
 		var angle:=TAU*float(i)/40.
 		var h:=rng.randf_range(10,30)
 		var pos:=Vector3(cos(angle),0,sin(angle))*(rng.randf_range(46,70) if tidal else rng.randf_range(515,550))

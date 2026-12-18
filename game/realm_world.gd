@@ -12,6 +12,7 @@ const ReservoirSim=preload("res://realm_reservoir_sim.gd")
 const FrontierSim=preload("res://realm_frontier_sim.gd")
 const Survey=preload("res://realm_survey.gd")
 var survey:=Survey.new()
+var personal:Dictionary={}
 var zones:Array=[]
 var residents:Dictionary={}
 var players:Dictionary={}
@@ -53,6 +54,7 @@ func add_player(id:int,name_:String,people:int,style:int)->bool:
 	if not zones[HUB].add_player(id,name_,people,style): return false
 	players[id]=zones[HUB].players[id]
 	residents[id]=HUB
+	personal[id]=Survey.new()
 	return true
 
 func apply_profile(p:Dictionary,profile:Dictionary):
@@ -62,6 +64,7 @@ func remove_player(id:int):
 	var zone:=zone_of(id)
 	if zone<0: return
 	residents.erase(id)
+	personal.erase(id)
 	players.erase(id)
 	pending_travel.erase(id)
 	zones[zone].remove_player(id)
@@ -159,7 +162,10 @@ func step():
 		var zone:RefCounted=zones[i]
 		zone.hub_fault=hub_fault
 		zone.step()
-		if i==HUB and not hub_fault and not survey.observe(zone.players): hub_fault=true
+		if i==HUB and not hub_fault:
+			if not survey.observe(zone.players): hub_fault=true
+			for id in zone.players:
+				if not hub_fault and not personal[id].observe({id:zone.players[id]}): hub_fault=true
 		# Commit result before any residents can see or leave its victory.
 		if not hub_fault and i!=HUB and result_award.is_valid() and (zone.phase in ["victory","wilds_victory"] or (i==FRONTIER and zone.frontier_state==Sim.Frontier.VICTORY) or (i==RESERVOIR and zone.reservoir_state==Sim.Reservoir.VICTORY)) and zone.award_state==0:
 			result_award.call(i,zone)
@@ -207,7 +213,9 @@ func snapshot_for(id:int)->Dictionary:
 	var result:Dictionary=zones[zone].snapshot()
 	result.tick=tick
 	result.world_counts=counts()
-	result.chart=survey.rows.duplicate()
+	result.chart=personal[id].rows.duplicate()
+	result.broad=personal[id].broad.duplicate()
+	result.provinces=personal[id].provinces
 	result.reservoir_state=zones[RESERVOIR].reservoir_state
 	result.field_open=not hub_fault and zones[FIELD].phase not in Sim.RESULT_PHASES
 	result.hub_fault=hub_fault
@@ -218,6 +226,7 @@ func snapshot()->Dictionary:
 	result.tick=tick
 	result.world_counts=counts()
 	result.chart=survey.rows.duplicate()
+	result.provinces=survey.provinces
 	result.reservoir_state=zones[RESERVOIR].reservoir_state
 	result.field_open=not hub_fault and zones[FIELD].phase not in Sim.RESULT_PHASES
 	result.hub_fault=hub_fault
@@ -232,4 +241,5 @@ func close():
 	zones.clear()
 	players.clear()
 	residents.clear()
+	personal.clear()
 	pending_travel.clear()

@@ -1,13 +1,14 @@
-# Radical Origins • Eldryth 0.22.0
+# Radical Origins • Eldryth 0.23.0
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Enter the shared world
 
-- Unzip the Windows build. Run RadicalOrigins.exe and select **Enter Eldryth • shared realm**. People on the same trusted LAN can choose **Join dedicated realm** using the same running server's private IPv4 address and port. Use matching 0.22.0 clients and server, protocol 17. No public server is included.
+- Unzip the Windows build. Run RadicalOrigins.exe and select **Enter Eldryth • shared realm**. People on the same trusted LAN can choose **Join dedicated realm** using the same running server's private IPv4 address and port. Use matching 0.23.0 clients and server, protocol 20. No public server is included.
 - For one computer, **Play local realm** starts a private copy on loopback. Friends on other PCs cannot join this copy. To host a trusted private group, start one server from the game folder with `RadicalOrigins.exe --headless -- --realm-server=24680,192.168.1.20`, substituting the host PC's actual private LAN IPv4 address. Do not expose the server to the internet. The transport is unencrypted.
-- On that server, press **M** to see the shared map. Walk beyond the Waystation. Every living traveler uncovers terrain for everyone, even when traveling apart. Uncharted regions appear as question marks. Tread the coast west to Ashglass, or head east and turn north for the Shattered Shores overlook. Discovering a passage for your own Waystation shortcut is separate from surveying land for the group.
-- The server stores a 24 by 20 grid in a separate `.json.world` file beside its hero ledger. This records terrain coverage, never player routes, names or keys. Only the authoritative simulation adds discoveries. Failed writes halt the simulation before publishing new survey data. Keep the map and ledger together when backing up the server. Existing realm identities and progression still belong to their original endpoint. Joining another address does not migrate a character.
+- Press **M** to see the ground you have discovered and **Tab** in the outdoor map to change scale. Local exploration reveals small patches. The continent chart uncovers coarse sections. Your friends' journeys leave your fog intact. Your first commission or atlas progress and victories in expeditions or trials can increase how far you see on the local map. Campaign levels and restored memories widen local discovery too.
+- Try walking south from the Waystation. Red spires mark Cinder Crown. The elite can knock down a new traveler who ignores its attacks. Fight together, dodge and run, turn back, or take the longer western approach. Recovery at the Waystation is available with E. North, east and west are open from the beginning too.
+- The server stores individual exploration beside its hero ledger using files ending in `.fog`. Keep these files with the server's `.json` and `.json.world` records. The world file tracks aggregate survey coverage internally. Other players cannot lift your fog. Discovery updates travel separately from movement packets. The existing endpoint, hero keys, profiles and progress still apply. Never share the local bearer key file.
 
 ## Existing campaign saves
 
@@ -15,15 +16,23 @@
 - A new life starts above Shattered Shores. The violet-hatted mage in the screenshots is the player. The group of roofs downhill is Tidewatch. Hold the right mouse button to look around. Turn toward north and walk over the ridge to Mystic Forest, or follow the horizon in another direction. No story task is needed to cross.
 - Press **M** for the continent. Click the map to switch to nearby objectives. A settlement Waystone offers optional travel to discovered regions. Find memories and guardians in whatever order you choose. Use E at a memory shrine to claim that story's reward and remain where you are. The six memories are required for the final choice at the Core.
 - Use Esc and **Save and return to title** to resume from the trail. The first load of an earlier campaign creates a byte-for-byte backup beside it. The new visited list and the completed stories are independent. Avoid opening these new saves in older game versions.
-- **Play local realm** or join a trusted dedicated server with matching protocol 17. From the Waystation, walk west along the coast to the waterfall and continue through the opening into Ashglass. Walking across preserves health and cooldowns. The server can hold an adventurer at the rim when the four encounter slots are full. The realm identity, routes, crafting ledger and progression stay separate from campaign saves.
+- **Play local realm** or join a trusted dedicated server with matching protocol 20. From the Waystation, walk west along the coast to the waterfall and continue through the opening into Ashglass. Walking across preserves health and cooldowns. The server can hold an adventurer at the rim when the four encounter slots are full. The realm identity, routes, crafting ledger and progression stay separate from campaign saves.
 
-## What is shared and what remains
+## World scale and direction
 
-The campaign and private realm now render one 720 by 640 metre terrain with common site coordinates, settlement buildings, floating landmarks, Windreach and Starfall Coast. The campaign repositions the active simulation around the nearest story area and keeps the landscape, player and camera. Quest actors and enemies still load by area. A long trip can pause briefly during the handoff. Local settlements still share a layout and the open spaces need more encounters.
+The creator's world reference places Sunvale in the southwest, forests to the north, the ice beyond them and the scar in the northeast. This build tests a 48 × 36 km playable rectangle, using a 1 to 50 travel scale relative to the illustrated 2,400 × 1,800 km envelope. It covers 1,728 km² including shallows. At the base realm speed of 5.6 m/s the width would take about 2 hours 23 minutes in a straight line without stops. That is a calculation. No full-width playthrough was timed.
 
-The server can move and replicate players across those coordinates. The seven campaign populations, quest scripts, crafting, collision details and rewards have not yet moved to the authoritative simulation. Other realm encounters still use separate instances. There is no cross-mode character transfer or automatic conversion. This is a Windows development build for solo play and trusted private groups, with eight connected heroes total and four per secondary encounter. It has no public MMO service or Steam certification.
+The 720 × 640 metre starter area sits inside Sunvale. The original campaign locations are still concentrated there. The wider terrain draws on the ten numbered areas from the reference. Ironroot Wastes is a named landscape without a separate zone number because the reference also lists Mythrid Jungle as Z6. The Core is currently terrain. Sky islands, underground layers, deep-water navigation, finished provinces and the reference population targets are outstanding.
 
-**Next world milestone** — Extend the server-owned wilderness with connected valleys, coastlines, passes and navigable rivers. Stream the terrain around travelers, test long journeys with parties separating and reuniting, and measure client memory, transition time and simulation cost. Use those journeys to decide the scale of the world before adding more heroes and then placing cities, villages and unusual settlements. Keep existing populations and saves available during the transition. Native Windows testing, Steam integration, long-session profiling, resilient authentication, recovery and public server load tests remain open.
+Terrain loads around the viewer in a maximum of 25 nearby 120 × 128 metre tiles plus one lower-resolution horizon and the resident starter area. Outside the starter area the landscapes are procedural and sparsely populated. The current renderer can show repeating shapes or gaps in the distance. Rivers are fordable, vegetation can be crossed, and the terrain is a surface prototype. Shared coordinates are only the first part of bringing all the gameplay into one server world.
+
+### What the next session should build
+
+Use the authoritative realm as the destination for the game. Make a continuous watershed from Sunvale into Valenwood worth exploring before adding more characters or placing settlements. Walk and time at least two distinct routes. Vary erosion, biodiversity, silhouettes and sight lines. Give travelers a dangerous shortcut and a legible, longer alternative. Test split parties, reunion and discovery persistence. Use the resulting trade routes and resources to place cities, small villages and specialized settlements later.
+
+Play alone in the same realm as other people. The main story, optional quests, hunting, gathering and wandering should remain viable independent ways to play. A hostile patrol can drive someone back. A quest might reveal a tunnel or a new ability might make a crossing possible. Avoid arbitrary level locks. Preserve each traveler's own fog of war, even when other players have already crossed the same ground.
+
+The private realm supports eight connected clients total and four per secondary encounter. The other encounters still have separate simulation areas. Story actors, campaign combat and crafting, saves and authentication have not yet been unified with the server. Preserve existing story characters and realm records through that work. Remaining release work includes persistent logout locations for realm travelers, Windows device testing, reliable recovery, performance measurements on hardware, larger population tests, public authentication and Steam integration.
 
 ## Verification
 
@@ -33,7 +42,7 @@ Set EXE to the absolute path of the extracted executable. From the repository ro
 
 ```sh
 home="$(mktemp -d)"
-for test in overland_qa trail_save_qa realm_overland_qa world_survey_qa open_reach_qa; do
+for test in overland_qa trail_save_qa realm_overland_qa world_survey_qa continent_server_qa road_qa open_reach_qa; do
   d="$(mktemp -d)"
   XDG_DATA_HOME="$d" XDG_CONFIG_HOME="$d" XDG_CACHE_HOME="$d" godot --headless --main-pack "$EXE" --script "$PWD/tests/$test.gd" -- --isolated-local-qa || exit 1
 done
@@ -44,13 +53,14 @@ python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 2542
 
 ### Milestone evidence
 
-Campaign creation, a task-free walk into Mystic Forest with unchanged health, save and resume at the same coordinates, out-of-order region changes, preservation of an old save and damaged-ledger rejection passed. The realm simulation reached all seven sites with two players. Independent east and west discoveries were present in both snapshots and survived a server restart for a new arrival. Invalid survey masks, failed writes and malformed maps were tested. The campaign, interaction and layout suites passed, as did a four-process ENet trial with both relays and all three waves.
+- Campaign creation, movement from Shattered Shores to Mystic Forest without quest completion, preserved health, saves outside the starter bounds, sparse discovery and exact legacy backup were exercised in disposable data directories.
+- Server movement ran for 5,100 ticks east to x = 1,423.6 m. Separate fixture placements tested all eleven landscape samples, four corners, coordinate rejection and persistence of discoveries. A party was not marched across the entire world.
+- Two heroes explored in opposite directions. Neither received the other's discoveries. A visitor arrived with a blank map after restart. The returning player saw the original map. Tests also covered larger sight radius, invalid masks, failed writes and corrupt records.
+- One fresh mage was downed by Cinder Crown and recovered. Another skirted its territory to reach the southern crossing unharmed. No quest, special gear or minimum level was applied in the test.
+- A local realm mage completed a commission, hunted twice, forged a two-Aether upgrade and returned after shutdown. Walking through Ashglass preserved the actor and camera. A four-client split across three areas verified durable rewards and isolated credit. Four live trial clients finished both relays and three waves. Interaction, layout and self-tests passed.
+- Eight clients joined the private realm and a ninth was refused. The capacity run checked secondary encounter limits, the reunited roster, 24 chat messages and unchanged campaign fixtures. This is a local functional check. Long-running performance and public hosting remain unverified.
 
-Eight actual clients on one private server received the chart, a ninth was refused and paged rosters reassembled. The largest tested hub page was 1016 bytes. Four clients occupied three encounter areas simultaneously with isolated rewards. The local realm walk verified a commission, two hunts, entry and exit on foot at Ashglass, forge purchase, shutdown, resumption with chart and hero intact, and a return via the shortcut. The split-party bot now waits for both expedition members before starting its solo fight so the time they spend walking does not leave the fighter idle under attack.
-
-A rendered realm walk from Waystation to the campaign overlook and its shared map used the final package data. The campaign and coast pictures were captured earlier in the same milestone before adding the shared chart. The additional graphical scripts shared_capture.gd, coast_capture.gd and overland_qa.gd take a second argument pointing at an existing output directory. Run each in a fresh data directory with a graphical display.
-
-Windows executable SHA-256 for this export is `c8fc1c3ab56fff6c399830da8ecc4bda939b6d3123dcc08f80639bbff2387945`.
+Windows executable SHA-256 for this export is `017a396cf8d47d1ce94d024d70428ecacf1680877ddc03e14606080422a9deaa`.
 
 ## Offline campaign controls
 On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. Choose Play local realm for the Waystation or Continue campaign for your offline story. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).

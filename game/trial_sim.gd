@@ -37,7 +37,7 @@ const VERGE=Vector3(-144,0,-14)
 const MOUTH=3.1
 const LIP=19.0
 const COAST_X=-88.0
-const HUNTS=[Vector3(-55,0,-24),Vector3(50,0,-45),Vector3(22,0,55)]
+const HUNTS=[Vector3(-55,0,-24),Vector3(50,0,-45),Vector3(6,0,55)]
 const HUNT_NAMES=["Sunfall Grove","Glassfrost Vale","Cinder Crown"]
 const HUNT_COLORS=[Color("#ffc264"),Color("#8deaff"),Color("#ff937b")]
 const PASSES=[Vector3.ZERO,VERGE+Vector3(0,0,22),Vector3(0,0,-77),Vector3(0,0,78),Vector3(85,0,3)]
@@ -312,10 +312,11 @@ func action(id:int,seq:int,code:int)->bool:
 
 func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
 	var dest:=p+delta
-	var bounds:=REACH if phase=="outpost" else Vector2(16,19)
-	var cx:=CENTER.x if phase=="outpost" else 0.0
+	var bounds:=Land.Wild.EXTENT if phase=="outpost" else Vector2(16,19)
+	var cx:=Land.Wild.CENTER.x if phase=="outpost" else 0.0
+	var cz:=Land.Wild.CENTER.z if phase=="outpost" else 0.0
 	dest.x=clampf(dest.x,cx-bounds.x+radius,cx+bounds.x-radius)
-	dest.z=clampf(dest.z,-bounds.y+radius,bounds.y-radius)
+	dest.z=clampf(dest.z,cz-bounds.y+radius,cz+bounds.y-radius)
 	if phase=="outpost":
 		# The basalt walls wrap three sides of the Verge. The opening
 		# itself is reserved for the router, even during a dodge.
@@ -435,7 +436,7 @@ func update_hunts():
 		var home:Vector3=HUNTS[i]
 		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<28): continue
 		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
-		var maximum:float=[105.0,120.0,140.0][i]
+		var maximum:float=[105.0,120.0,420.0][i]
 		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":home,"home":home,"site":i,"alert":false,
 			"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.6,"sequence":0,"contributors":{}}
 		next_enemy+=1
@@ -765,7 +766,10 @@ func step():
 			if e.wind<=0:
 				for p in players.values():
 					if Combat.contains(e.cast,p.p):
-						hit_player(p,(16.0 if wave<3 else 20.0)*float(e.cast.damage))
+						# Cinder Crown guards the direct southern approach. A wide
+						# detour stays outside its leash, without a level check.
+						var power:=58. if phase=="outpost" and e.site==2 else 16. if wave<3 else 20.
+						hit_player(p,power*float(e.cast.damage))
 				e.cast={}
 			continue
 		var p:=target if phase in ["outpost","wilds"] else nearest_player(e.p)

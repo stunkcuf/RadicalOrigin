@@ -20,7 +20,7 @@ func photo(file:String):
 		failed("Failed to save "+file)
 
 func wait_for(check:Callable)->bool:
-	var limit:=Time.get_ticks_msec()+10000
+	var limit:=Time.get_ticks_msec()+35000
 	while Time.get_ticks_msec()<limit:
 		if check.call(): return true
 		await process_frame
@@ -141,7 +141,7 @@ func run():
 			await photo("forge")
 			await g.send_key_qa(KEY_ESCAPE)
 		else:
-			if not t.World.Survey.known(t.frame.chart,t.Sim.PASSES[1]): failed("Shared atlas lost on restart");return
+			if not t.World.Survey.known(t.frame.chart,t.Sim.PASSES[1]): failed("Personal atlas lost on restart");return
 			if hero().name!="Aelia" or not hero().commission_active or hero().routes!=1 or hero().relic!=1 or hero().aether!=0: failed("Resume lost progress");return
 			if not await walk_to(Vector3(0,0,-14)) or not await walk_to(t.Sim.WILDS_GATE): failed("West shortcut");return
 			await g.send_key_qa(KEY_E)

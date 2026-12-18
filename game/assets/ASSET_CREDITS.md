@@ -64,3 +64,7 @@ Windreach (0.21.0) uses original procedural terrain, vertex colors, tree and cry
 ## Eldryth overland • 0.22.0
 
 Original procedural work for Radical Origins includes the continental elevation and biome colors, sky observatories, memory shrines, forests, Starfall arches and levitating aqueduct, coast water and foliage shaders, maps and signs. These reuse project-made settlement kits and existing licensed hero and prop models credited above. No new third-party downloads or asset licenses.
+
+## Eldryth traversal prototype • 0.23.0
+
+Original code generates the streamed terrain tiles, low-resolution horizon, surface material, clustered foliage, stone formations, relief maps and personal fog. The creator's supplied Eldryth world overview informed names, relative positions and travel scale. The reference bitmap is not included. No newly sourced third-party assets.

@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=17
+const VERSION=20
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -128,6 +128,9 @@ var social_notice_sent:Dictionary={}
 var rally_markers:Dictionary={}
 var rally_art:Dictionary={}
 var map_open:=false
+var continent_map:=false
+var sent_maps:Dictionary={}
+var my_map:Dictionary={}
 var route_mode:="auto"
 var route_art:Node3D
 var route_target:=Vector3.INF
@@ -276,7 +279,7 @@ func stop_local():
 func setup(error:=""):
 	var v:VBoxContainer=g.menu("Enter Eldryth","Shared realm  •  Trusted private network  •  8 heroes",760)
 	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
-	g.label(v,"Use the same server address as your friends. Every explorer adds to the world map, even when traveling alone.",18)
+	g.label(v,"Join friends on the same server or explore on your own. Your map unfolds as you travel.",18)
 	identity_fields(v)
 	var address:=HBoxContainer.new()
 	v.add_child(address)
@@ -336,6 +339,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	wants_realm=realm_client
 	realm_endpoint=""
 	realm_key=""
+	my_map={}
+	sent_maps.clear()
 	if realm_client:
 		var data:Dictionary=Store.read_keys()
 		if not data.ok:
@@ -443,6 +448,7 @@ func remove_member(id:int):
 	social_notice_sent.erase(id)
 	sim.remove_player(id)
 	realm_members.erase(id)
+	sent_maps.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
@@ -694,6 +700,10 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 		if not sim.add_player(id,profile.name,profile.people,profile.style):
 			deny_join.rpc_id(id,"Realm cannot admit a new party member.")
 			return
+		if not sim.personal[id].open(sim.survey.path+"."+entry.hash+".fog"):
+			sim.remove_player(id)
+			deny_join.rpc_id(id,"Personal map unreadable. Restore your exploration record.")
+			return
 		realm_members[id]=entry.hash
 		sim.apply_profile(sim.players[id],profile)
 		issued=entry.key
@@ -934,10 +944,22 @@ func receive_hub_page(page:Array):
 		var decoded:=hub_pages.push(page,int(frame.get("tick",-1)))
 		if not decoded.is_empty() and decoded.players.has(local_id()): receive_local(decoded)
 
+@rpc("authority","call_remote","reliable",0)
+func receive_map(packet:PackedInt32Array):
+	if not running or not wants_realm or hosting or not joined: return
+	var decoded:=Protocol.decode_map(packet)
+	if decoded.is_empty(): return
+	my_map=decoded
+	frame.merge(my_map,true)
+
 func receive_local(data:Dictionary):
 	if int(data.get("tick",-1))<int(frame.get("tick",-1)): return
 	hub_pages.discard_through(int(data.tick))
 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
+	if wants_realm and not hosting:
+		if my_map.is_empty():
+			my_map={"chart":World.Survey.blank(),"broad":World.Survey.blank(),"provinces":0}
+		data.merge(my_map,true)
 	frame=data
 	last_snapshot_age=0
 
@@ -1009,6 +1031,11 @@ func _process(dt:float):
 						receive_frame.rpc_id(id,private_packet)
 						continue
 					var zone:int=sim.zone_of(id)
+					if zone==World.HUB:
+						var own:=Protocol.encode_map(sim.personal[id])
+						if sent_maps.get(id)!=own:
+							receive_map.rpc_id(id,own)
+							sent_maps[id]=own
 					if not packets.has(zone):
 						packets[zone]=Protocol.encode(data if zone==World.HUB else sim.snapshot_for(id))
 						paged[zone]=Protocol.hub_pages(packets[zone]) if zone==World.HUB else []
@@ -1060,6 +1087,7 @@ func input_event(event:InputEvent):
 		if joined and frame.get("realm",false):
 			if event.physical_keycode==KEY_M:
 				map_open=not map_open
+				continent_map=frame.phase=="outpost" and frame.players.has(local_id()) and Sim.Land.Wild.edge(frame.players[local_id()].p)>0
 				journal_open=false
 				armory_open=false
 				release_drag()
@@ -1077,6 +1105,7 @@ func input_event(event:InputEvent):
 				if journal_open: send_move(Vector2.ZERO)
 				return
 		if map_open:
+			if event.physical_keycode==KEY_TAB and frame.phase=="outpost": continent_map=not continent_map
 			if event.physical_keycode==KEY_ESCAPE: map_open=false
 			return
 		if armory_open:
@@ -1149,6 +1178,9 @@ func prompt()->String:
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
+		var threat:float=me.p.distance_to(Sim.HUNTS[2])
+		if threat<24 and frame.foes.values().any(func(e):return e.profile.id=="mitpal"):
+			return "Cinder Crown  •  Elite territory" if threat<12 else "A roar carries from the red spires"
 		for site in Sim.HUNTS:
 			if me.p.distance_to(site)>12: continue
 			if not frame.foes.values().any(func(e):return e.p.distance_to(site)<14):
@@ -1259,7 +1291,7 @@ func prompt()->String:
 
 func orbit_limit(pos:Vector3,bounds:Vector2)->Vector3:
 	if zone_outpost:
-		var point:=camera_inside(pos-Sim.CENTER,bounds)+Sim.CENTER
+		var point:=camera_inside(pos-Sim.Land.Wild.CENTER,Sim.Land.Wild.EXTENT)+Sim.Land.Wild.CENTER
 		point.y=maxf(point.y,Outpost.Reach.height_at(point)+1.3)
 		return point
 	if zone_wilds and pos.z>12:
@@ -1389,6 +1421,10 @@ func render(dt:float):
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
 			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir or zone_outpost else "Trial "+e.profile.role,Color("#ee9b9c"))
+			if zone_outpost and e.profile.id=="mitpal":
+				plate.text="Cinder Crown  •  Elite"
+				plate.modulate=Color("#ff9565")
+				n.scale*=1.28
 			Vista.readable_label(plate)
 			plate.visibility_range_begin=0.0
 			if e.profile.id=="vault":
@@ -1521,6 +1557,8 @@ func leave(reason:=""):
 	disconnect_pending.clear()
 	departing=false
 	realm_key=""
+	my_map={}
+	sent_maps.clear()
 	atlas_stage_seen=-1
 	atlas_notice=""
 	atlas_notice_age=0
@@ -2178,7 +2216,7 @@ func capacity_client_qa(phase_now:String,me:Dictionary):
 	if test_capacity_stage==0:
 		if frame.world_counts!=[8,0,0,0,0] or hub_pages.completed<=0 or player_art.size()!=expected: return
 		if not World.Survey.known(frame.chart,Sim.arrival_position(0)):
-			test_fail("Shared world survey missing from paged roster");return
+			return # Reliable map may arrive after the first unreliable roster.
 		if test_capacity_index==0:
 			var before_action:=action_seq
 			social_key(KEY_M)

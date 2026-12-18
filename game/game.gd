@@ -25,6 +25,20 @@ const Land=TrialSim.Land
 const Reach=preload("res://reach_art.gd")
 const Plaza=preload("res://realm_outpost.gd")
 var continent:Node3D
+var personal_map:=TrialRuntime.World.Survey.new()
+var previous_square:=Vector2i(-1,-1)
+var previous_rank:=-1
+
+func survey_journey():
+	var p:=outdoor_point()
+	var square:=Vector2i(floori(p.x/6.),floori(p.z/6.))
+	var rank:=int(int(state.level)>=2)+int(int(state.level)>=5 or not state.get("cleared_regions",[]).is_empty())
+	if square==previous_square and rank==previous_rank: return
+	previous_square=square
+	previous_rank=rank
+	personal_map.observe({1:{"p":p,"hp":hp,"insight":rank}})
+
+
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
 const INK = Color("#101b2b")
@@ -657,8 +671,9 @@ func place_outdoors(point:Vector3,yaw:float):
 func overland_step():
 	var p:=outdoor_point()
 	var current:=int(state.region)
-	var next:=Land.nearest(p,current)
 	hero.position.y=Reach.height_at(p)
+	if Land.Wild.edge(p)>0: return
+	var next:=Land.nearest(p,current)
 	if next==current: return
 	RegionProgress.discover(state,next)
 	if not RegionProgress.move_to(state,next): return
@@ -671,9 +686,13 @@ func overland_step():
 	if Land.apron(p)>12: say("Entering "+Land.NAMES[next],2.8)
 	else: message_time=0
 
-func make_region(index: int,arrival:=false,crossing:=false):
+func make_region(index: int,arrival:=false,crossing:=false,defer_save:=false):
 	RegionProgress.initialize(state)
 	RegionProgress.discover(state,index)
+	if not crossing:
+		personal_map=TrialRuntime.World.Survey.new()
+		previous_rank= -1
+		if state.has("exploration"): personal_map.restore(state.exploration)
 	clear_world(crossing)
 	rng.seed=2011+index
 	var r: Dictionary=L.REGIONS[index]
@@ -747,7 +766,7 @@ func make_region(index: int,arrival:=false,crossing:=false):
 	if not crossing:
 		reset_region_player()
 		say("Speak to the marked guide" if not guide_seen() else "Explore freely  •  M for the map",4)
-	save_game()
+	if not defer_save: save_game()
 
 func make_delve():
 	clear_world()
@@ -1142,7 +1161,9 @@ func _process(dt):
 		var p:Vector3=hero.position+dir*dt*(5.1+float(stats[1]-8)*.18)*(1+.06*talent_rank("stride"))
 		hero.position=safe_position(p,hero.position)
 		nav=hero.position
-	if not delve.active: overland_step()
+	if not delve.active:
+		overland_step()
+		survey_journey()
 	if hero.position.z<=SAFE_EDGE and message.begins_with("Safe settlement"): message_time=0
 	if is_instance_valid(locked_target) and (hero.position.distance_to(locked_target.position)>27.0 or hero.position.z>SAFE_EDGE):
 		locked_target=null
@@ -1768,6 +1789,8 @@ func save_game():
 	RegionProgress.track(state)
 	if is_instance_valid(hero) and not delve.active and hp>0 and is_instance_valid(continent) and continent.get_parent()==world:
 		var p:=outdoor_point()
+		survey_journey()
+		state.exploration=personal_map.record()
 		state.trail=[p.x,p.z,camera_yaw]
 	else:
 		state.erase("trail")
@@ -1813,6 +1836,7 @@ func read_save()->Dictionary:
 		var count:Variant=data.echo_vault_clears
 		if not (count is int or count is float) or count<0 or count!=int(count): return {}
 		data.echo_vault_clears=int(count)
+	if data.has("exploration") and not TrialRuntime.World.Survey.new().restore(data.exploration): return {}
 	if not RegionProgress.normalize_save(data) or not HuntRuntime.normalize_save(data) or not Restoration.normalize_save(data): return {}
 	return data
 
@@ -1821,7 +1845,7 @@ func start_new():
 	if hero_name.is_empty() or spend()!=27: return
 	state={"name":hero_name,"faction":faction,"sub":sub,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":1,"xp":0,"gold":0,"relics":[],"ending":-1}
 	remove_overlay()
-	make_region(0)
+	make_region(0,false,false,true)
 	place_outdoors(Land.START,-2.37)
 	hero.rotation.y=camera_yaw
 	say("Find your own path through Eldryth",4)
@@ -1859,13 +1883,13 @@ func resume_save():
 	hero_name=state.name
 	remove_overlay()
 	var trail:Variant=state.get("trail",[])
-	make_region(state.region)
+	make_region(state.region,false,false,true)
 	if trail is Array and trail.size()==3 and trail.all(func(v):return (v is float or v is int) and is_finite(v)):
 		var p:=Vector3(trail[0],0,trail[1])
-		if Land.bound(p)==p and Land.nearest(p,state.region)==state.region:
+		if Land.bound(p)==p and (Land.Wild.edge(p)>0 or Land.nearest(p,state.region)==state.region):
 			place_outdoors(p,trail[2])
 			say(Land.title(p),2)
-			save_game()
+	save_game()
 	if state.ending>=0 and int(state.region)==6: show_ending(state.ending)
 
 func remove_overlay():
@@ -2190,7 +2214,7 @@ func waystone_menu():
 		row.add_child(details)
 		details.add_theme_constant_override("separation",0)
 		var color:=GOLD if i==state.region else Color("#d5e5e9") if RegionProgress.unlocked(state,i) else Color("#8296a1")
-		label(details,RegionArt.palette(i).settlement+"  /  "+L.REGIONS[i].name,17,color)
+		label(details,RegionArt.palette(i).settlement+"  /  "+L.REGIONS[i].name if RegionProgress.unlocked(state,i) else "Uncharted land",17,color)
 		var info:=""
 		if RegionProgress.unlocked(state,i):
 			var r:=RegionProgress.record(state,i)
@@ -2199,12 +2223,12 @@ func waystone_menu():
 			var survey:String=" • Survey claimed" if Crafting.survey_done(state,i) else ""
 			info=mission+"  |  Contract "+("claimed" if side=="done" else side)+survey
 		else:
-			info="Explore on foot  •  "+Land.bearing(outdoor_point(),Land.SITES[i])
+			info="Explore to reveal this place"
 		label(details,info,13,Color("#a5bac5"))
 		var b:=button(row,travel_label(i),func(): waystone_travel(i))
 		b.custom_minimum_size.x=132
 		b.set_meta("waystone_destination",i)
-		b.tooltip_text=RegionArt.palette(i).settlement+" • Restoration %d/3"%Restoration.record(state,i).tier
+		if RegionProgress.unlocked(state,i): b.tooltip_text=RegionArt.palette(i).settlement+" • Restoration %d/3"%Restoration.record(state,i).tier
 		b.disabled=not near or not RegionProgress.unlocked(state,i) or i==int(state.region)
 	button(v,"Return to game",close_menu)
 
@@ -4817,7 +4841,7 @@ func realm_social_qa():
 	world.players[2].hp=0
 	assert(social.route_ping(world,2,16000,true).is_empty())
 	world.players[2].hp=world.players[2].max_hp
-	route.event.p=Vector3(999,0,0)
+	route.event.p=Vector3(33999,0,0)
 	assert(not S.valid_event(route.event,true))
 	assert(not S.valid_event({"kind":99},true))
 	world.players[2].p=TrialSim.Reservoir.CAMP
@@ -5112,7 +5136,7 @@ func reach_qa():
 	assert(join.push(pages[1],-1).is_empty())
 	var merged:=join.push(pages[0],-1)
 	assert(merged.players.size()==8 and merged.foes.size()==3 and merged.players[2].routes==15)
-	var enemy:Dictionary=hub.foes.values()[0]
+	var enemy:Dictionary=hub.foes.values().filter(func(e):return e.site==0)[0]
 	hub.enemy_damage(enemy,999,world.players[3])
 	assert(enemy.hp==enemy.max_hp)
 	hub.enemy_damage(enemy,999,p)
@@ -5155,10 +5179,10 @@ func shore_qa():
 	assert(world.zone_of(6)==1 and world.zone_of(2)==0)
 	var wall:Vector3=s.VERGE+Vector3(9,0,s.LIP+.61)
 	assert(hub.walk(wall,Vector3.FORWARD*.28)==wall)
-	assert(hub.walk(Vector3(-407,0,0),Vector3.LEFT*3).x> -408)
+	assert(hub.walk(Vector3(-14399,0,0),Vector3.LEFT*3).x> -14400)
 	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(2))
 	assert(TrialRuntime.Protocol.decode(packet).players[2].p.distance_to(anchor)<1)
-	packet[1][0][1][0]=313.
+	packet[1][0][1][0]=33601.
 	assert(TrialRuntime.Protocol.decode(packet).is_empty())
 	world.close()
 	print("PASS: Starfall Coast two-way walk, health and cooldown continuity, four admitted, fifth held at rim then admitted, west bounds and east rejection")

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Coordinates are meters in one north-up frame. A campaign scene can rebase
 ## its actors around the nearest story site without moving anything outdoors.
+const Wild=preload("res://continent.gd")
 const START=Vector3(121,0,-52)
 const CENTER=Vector3(-48,0,0)
 const EXTENT=Vector2(360,320)
@@ -21,12 +22,13 @@ static func nearest(p:Vector3,current:=-1)->int:
 	return best
 
 static func bound(p:Vector3)->Vector3:
-	return Vector3(clampf(p.x,CENTER.x-EXTENT.x+.6,CENTER.x+EXTENT.x-.6),0,clampf(p.z,-EXTENT.y+.6,EXTENT.y-.6))
+	return Vector3(clampf(p.x,Wild.WEST+.6,Wild.EAST-.6),0,clampf(p.z,Wild.NORTH+.6,Wild.SOUTH-.6))
 
 static func apron(p:Vector3)->float:
 	return maxf(absf(p.x-CENTER.x)-144.,absf(p.z)-88.)
 
 static func title(p:Vector3)->String:
+	if Wild.edge(p)>0: return Wild.NAMES[Wild.province(p)]
 	if apron(p)>12.: return NAMES[nearest(p)]
 	return "Starfall Coast" if p.x< -88 else "Windreach"
 

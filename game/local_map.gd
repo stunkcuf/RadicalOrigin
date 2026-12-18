@@ -2,6 +2,7 @@ extends Control
 ## Original live schematic of the current region, with exact world positions.
 var game:Node3D
 var wide:=true
+var mist=preload("res://map_mist.gd").new()
 var font:Font=ThemeDB.fallback_font
 const C_TEXT=Color("#cbdce4")
 const C_BOUND=Color("#537181")
@@ -25,9 +26,21 @@ func locate(p:Vector3)->Vector2:
 
 func continent_map():
 	var r:=map_rect()
+	if game.Land.Wild.edge(game.outdoor_point())>0:
+		var atlas:=Rect2(r.position,Vector2(r.size.x,r.size.x*.75))
+		text(Vector2(12,21),"ELDRYTH    /    NORTH  ↑",14)
+		draw_texture_rect(game.Land.Wild.overview(),atlas,false)
+		mist.draw(self,atlas,game.personal_map.broad)
+		var here:Vector2=atlas.position+game.Land.Wild.uv(game.outdoor_point())*atlas.size
+		draw_circle(here,7,Color("#132332"))
+		diamond(here,Color.WHITE,5)
+		text(Vector2(12,atlas.end.y+22),game.Land.title(game.outdoor_point()),14)
+		text(Vector2(12,atlas.end.y+44),"Windreach   "+game.Land.bearing(game.outdoor_point(),Vector3.ZERO),13)
+		return
 	text(Vector2(12,21),"ELDRYTH    /    NORTH  ↑",14,Color("#eac886"))
 	draw_rect(r,Color("#172d36"))
 	for i in range(7):
+		if not game.RegionProgress.unlocked(game.state,i): continue
 		var here:Vector2=locate(game.Land.SITES[i])
 		var hue:Color=game.Land.COLORS[i]
 		draw_circle(here,29,Color(hue,.24))
@@ -38,15 +51,15 @@ func continent_map():
 		var width:=font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
 		text(Vector2(clampf(here.x-width*.5,r.position.x+2,r.end.x-width-2),here.y+18),title,12)
 	var basin:=locate(Vector3.ZERO)
-	text(basin+Vector2(-25,4),"Windreach",11)
-	text(locate(Vector3(-144,0,0))+Vector2(-24,-8),"Starfall",11)
+	if game.personal_map.known(game.personal_map.rows,Vector3.ZERO): text(basin+Vector2(-25,4),"Windreach",11)
+	if game.personal_map.known(game.personal_map.rows,Vector3(-144,0,0)): text(locate(Vector3(-144,0,0))+Vector2(-24,-8),"Starfall",11)
 	var point:=locate(game.outdoor_point())
 	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
 	var side:=Vector2(-fw.y,fw.x)
 	draw_circle(point,10,Color("#091725"))
 	draw_colored_polygon(PackedVector2Array([point+fw*8,point-fw*5+side*5,point-fw*5-side*5]),Color.WHITE)
 	text(Vector2(12,r.end.y+23),"Click map for local objectives",14,Color("#95e4df"))
-	text(Vector2(12,r.end.y+45),"▲  You     ?  Unexplored",13)
+	text(Vector2(12,r.end.y+45),"▲  You     ◆  Discovered",13)
 	text(Vector2(12,r.end.y+66),"Follow the landscape on foot.",13)
 
 func map_rect()->Rect2:
