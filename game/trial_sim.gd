@@ -1,6 +1,7 @@
 extends RefCounted
 ## Server-only simulation. Clients submit bounded movement intent and named actions,
 ## never transforms, damage, rewards or health. Independent of the offline campaign.
+const Dial=preload("res://sundial.gd")
 const Combat=preload("res://enemy_combat.gd")
 const Atlas=preload("res://realm_atlas.gd")
 const Gear=preload("res://realm_gear.gd")
@@ -112,7 +113,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
 		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -209,7 +210,7 @@ static func hub_context(pos:Vector3)->Dictionary:
 	return {}
 
 func apply_profile(p:Dictionary,profile:Dictionary):
-	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","aether","relics","relic"]: p[key]=profile[key]
+	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
 	if phase=="outpost": p.hp=p.max_hp
 
@@ -258,6 +259,23 @@ func hub_use(p:Dictionary):
 func can_forge(p:Dictionary)->bool:
 	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and p.p.distance_to(WORKSHOP)<=USE_REACH
 
+func river_use(p:Dictionary,forge:bool)->bool:
+	if not managed or not realm or hub_fault or not realm_transact.is_valid() or p.hub_cd>0: return false
+	var op:=Dial.at(p.p,p.glass)
+	if forge:
+		if not can_forge(p) or not Dial.ready(p.glass): return false
+		op="riverstride"
+	if op.is_empty(): return false
+	var updated:Dictionary=realm_transact.call(p.id,op)
+	if updated.is_empty(): return false
+	# Picking a bloom should never heal the traveler or change a loadout.
+	p.glass=updated.glass
+	p.hub_cd=.3
+	p.action=5
+	p.fx=p.p
+	p.action_id+=1
+	return true
+
 func forge_relic(p:Dictionary,item:int):
 	if not can_forge(p) or p.hub_cd>0 or not realm_transact.is_valid(): return
 	p.hub_cd=.30
@@ -302,7 +320,9 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and not Gear.is_action(code)) or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and not Gear.is_action(code) and code!=Dial.FORGE) or p.queued.size()>=4:
+		rejected+=1;return false
+	if code==Dial.FORGE and (not can_forge(p) or not Dial.ready(p.glass)):
 		rejected+=1;return false
 	if Gear.is_action(code) and not can_forge(p):
 		rejected+=1;return false
@@ -614,10 +634,14 @@ func perform(p:Dictionary,code:int):
 				p.move=Vector2.ZERO
 				p.invuln=2.0
 			return
+		if code==Dial.FORGE:
+			river_use(p,true)
+			return
 		if Gear.is_action(code):
 			forge_relic(p,Gear.action_item(code))
 			return
 		if code==5 and managed:
+			if river_use(p,false): return
 			for z in range(1,5):
 				if p.p.distance_to(PASSES[z])<=4.5:
 					realm_travel.call(p.id,z)
@@ -715,7 +739,11 @@ func step():
 		if p.hp>0:
 			var direction:=Vector3(p.move.x,0,p.move.y)
 			var velocity:=direction*Atlas.speed(p.atlas)
-			if phase=="outpost": velocity=Land.Wild.River.velocity(p.p,velocity)
+			if phase=="outpost":
+				var fitted:bool=(p.glass&Dial.BOOTS)!=0 and Land.Wild.edge(p.p)>0
+				if fitted: velocity*=1.35
+				var flow:=Land.Wild.River.velocity(p.p,velocity)
+				velocity=velocity.lerp(flow,.3) if fitted else flow
 			if velocity.length_squared()>.001: p.p=walk(p.p,velocity*TICK)
 			if direction.length_squared()>.001: p.yaw=atan2(-direction.x,-direction.z)
 		if phase=="outpost":
@@ -807,7 +835,7 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","aether","relics","relic","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
 	var counts:Array[int]=[0,0,0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()

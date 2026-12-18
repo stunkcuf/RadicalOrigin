@@ -23,7 +23,7 @@ static func encode(frame:Dictionary)->Array:
 	header.append(roundi(float(frame.valve_time)*1000))
 	var roster:Array=[]
 	for p in frame.players.values():
-		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted)|(p.routes<<1),int(p.field_contrib),p.atlas,p.heartwood,p.aether,p.relics,p.relic,p.tidal]),
+		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted)|(p.routes<<1)|(p.glass<<5),int(p.field_contrib),p.atlas,p.heartwood,p.aether,p.relics,p.relic,p.tidal]),
 			PackedFloat32Array([p.p.x,p.p.z,p.yaw,p.hp,p.max_hp,p.basic,p.power,p.heal,p.dodge,p.invuln,p.fx.x,p.fx.z,p.travel_lock]),p.name])
 	var foes:Array=[]
 	for e in frame.foes.values():
@@ -113,13 +113,13 @@ static func decode(packet:Array)->Dictionary:
 		if i[13]<0 or i[13]>Sim.MAX_EXPEDITIONS or (header[9]==0 and i[13]!=0): return {}
 		if i[17]<0 or i[17]>Sim.Frontier.MAX_CLEARS or (header[9]==0 and i[17]!=0): return {}
 		if i[18]<0 or i[18]>Sim.Gear.MAX_AETHER or not Sim.Gear.valid(i[19],i[20]) or (header[9]==0 and (i[18]!=0 or i[19]!=0 or i[20]!=0)): return {}
-		# Slot 14 packs trial readiness and the four discovery bits.
-		if i[14]<0 or i[14]>31 or (header[9]==0 and i[14]>1): return {}
+		# Slot 14 packs trial readiness, four route bits and personal Sundial progress.
+		if i[14]<0 or not Sim.Dial.valid(i[14]>>5) or (header[9]==0 and i[14]>1): return {}
 		if i[21]<0 or i[21]>Sim.Reservoir.MAX_CLEARS or (header[9]==0 and i[21]!=0): return {}
 		if i[16]<0 or i[16]>Sim.Atlas.COMPLETE or (header[9]==0 and i[16]!=0): return {}
 		if i[15] not in [0,1] or ((i[14]&1)==1 and phase!="outpost") or (i[15]==1 and phase not in Sim.WILD_PHASES and phase!="frontier" and phase!="reservoir"): return {}
 		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0]-center_x)>limit_x or absf(f[1]-center_z)>limit_z or f[12]<0 or f[12]>1.01: return {}
-		roster[i[0]]={"id":i[0],"people":i[1],"style":i[2],"action":i[3],"action_id":i[4],"hits":i[5],"revives":i[6],"ready":bool(i[7]),"clears":i[8],"ore":i[9],"seal":i[10],"commission_active":bool(i[11]),"commissions":i[12],"expeditions":i[13],"trial_opted":bool(i[14]&1),"field_contrib":bool(i[15]),"atlas":i[16],"heartwood":i[17],"aether":i[18],"relics":i[19],"relic":i[20],"tidal":i[21],"routes":i[14]>>1,"name":name_,
+		roster[i[0]]={"id":i[0],"people":i[1],"style":i[2],"action":i[3],"action_id":i[4],"hits":i[5],"revives":i[6],"ready":bool(i[7]),"clears":i[8],"ore":i[9],"seal":i[10],"commission_active":bool(i[11]),"commissions":i[12],"expeditions":i[13],"trial_opted":bool(i[14]&1),"field_contrib":bool(i[15]),"atlas":i[16],"heartwood":i[17],"aether":i[18],"relics":i[19],"relic":i[20],"tidal":i[21],"routes":(i[14]>>1)&15,"glass":i[14]>>5,"name":name_,
 			"p":Vector3(f[0],0,f[1]),"yaw":f[2],"hp":f[3],"max_hp":f[4],"basic":f[5],"power":f[6],"heal":f[7],"dodge":f[8],"invuln":f[9],"fx":Vector3(f[10],0,f[11]),"travel_lock":f[12]}
 	if (roster.is_empty() and header[8]!=0) or (not roster.is_empty() and (not roster.has(header[8]) or not roster[header[8]].ready)): return {}
 	var foes:Dictionary={}

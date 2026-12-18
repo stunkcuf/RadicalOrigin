@@ -33,7 +33,7 @@ func exploring()->bool:
 	var frame:Dictionary=trial.frame
 	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.route_mode!="auto": return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
-	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.gear_notice_age>0 or trial.atlas_notice_age>0: return false
+	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
 	return Sim.HUNTS.all(func(site):return me.p.distance_to(site)>27)
 
 func exploration_hud(me:Dictionary):
@@ -44,6 +44,12 @@ func exploration_hud(me:Dictionary):
 	draw_rect(base,Color(BG,.78))
 	draw_line(base.position+Vector2(0,33),base.end,GOLD,1.)
 	center(Vector2(x,38),heading+"    •    "+name_,16,GOLD)
+	if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
+		panel(Rect2(x-181,54,362,29))
+		center(Vector2(x,74),trial.gear_notice,13,GOLD)
+	elif Sim.Dial.ready(me.glass):
+		panel(Rect2(x-119,54,238,28))
+		center(Vector2(x,73),"Renn’s forge   •   "+Sim.Land.bearing(me.p,Sim.WORKSHOP),13,CYAN)
 	var note:String=trial.prompt()
 	if not note.is_empty():
 		panel(Rect2(x-192,size.y-90,384,34))
@@ -202,6 +208,39 @@ static func journal_rect(view:Vector2)->Rect2:
 	var h:=minf(448.0,view.y-24)
 	return Rect2((view-Vector2(w,h))*.5,Vector2(w,h))
 
+func memory(me:Dictionary,r:Rect2):
+	var bits:int=me.glass
+	var known:bool=(bits&Sim.Dial.MEMORY)!=0
+	var fitted:bool=(bits&Sim.Dial.BOOTS)!=0
+	var x:=r.position.x+22
+	var y:=r.position.y
+	text(Vector2(x,y+30),"A promise in brass" if known else "The river north of home",23,GOLD)
+	text(Vector2(x,y+51),"Tab   Realm journal      J / Esc   Close",13,DIM)
+	draw_line(Vector2(x,y+65),Vector2(r.end.x-22,y+65),Color("#466775"))
+	var seal:=Vector2(r.get_center().x,y+122)
+	draw_arc(seal,37,.28,TAU-.36,42,GOLD,2.3,true)
+	for i in range(12):
+		var d:=Vector2.RIGHT.rotated(i*TAU/12.)
+		draw_line(seal+d*26,seal+d*32,GOLD,2.)
+	draw_colored_polygon(PackedVector2Array([seal+Vector2.UP*23,seal+Vector2.RIGHT*10,seal+Vector2.DOWN*23,seal+Vector2.LEFT*10]),CYAN if known else DIM)
+	if known:
+		center(Vector2(seal.x,y+191),Sim.Dial.RECALL[me.people],14,GOLD)
+		center(Vector2(seal.x,y+220),"A voice rises through the brass. It is yours.",15,Color.WHITE)
+		center(Vector2(seal.x,y+246),"“When the Order sends me back, I’ll forget your name.",15,Color.WHITE)
+		center(Vector2(seal.x,y+268),"Leave the flowers by the river. I’ll find you again.”",15,Color.WHITE)
+	else:
+		center(Vector2(seal.x,y+194),"Renn’s field notes",17,GOLD)
+		center(Vector2(seal.x,y+225),"“Beyond the north ridge, the old dial casts two shadows.",15,Color.WHITE)
+		center(Vector2(seal.x,y+249),"One follows the sun. The other follows you.”",15,Color.WHITE)
+	draw_line(Vector2(x,y+291),Vector2(r.end.x-22,y+291),Color("#466775"))
+	text(Vector2(x,y+321),"Riverstride   •   "+("Fitted" if fitted else "Renn’s workshop"),17,CYAN)
+	text(Vector2(x,y+349),"Bound to your boots. Your relic slot stays free." if fitted else ("Memory recovered" if known else "Missing memory")+"     •     Sunweave   %d / 2"%Sim.Dial.count(bits),14,DIM)
+	var task:=Sim.Dial.next(bits)
+	if Sim.Dial.ready(bits) and trial.frame.phase=="outpost":
+		task="Renn’s forge    •    "+Sim.Land.bearing(me.p,Sim.WORKSHOP)+"    •    I then 4 at the anvil"
+	text(Vector2(x,y+380),task,14,GOLD)
+	text(Vector2(x,y+411),"The soles hold firm in the Glassrun." if fitted else "The fitted soles improve wilderness speed and footing in rapids.",13,DIM)
+
 func journal(me:Dictionary):
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.48))
 	var r:=journal_rect(size)
@@ -209,8 +248,11 @@ func journal(me:Dictionary):
 	draw_rect(r,Color("#6d8d97"),false,1.5)
 	var x:=r.position.x+22
 	var y:=r.position.y
+	if trial.memory_page:
+		memory(me,r)
+		return
 	text(Vector2(x,y+29),"Realm journal",23,GOLD)
-	text(Vector2(x,y+49),"J / Esc close   •   Realm remains active",13,DIM)
+	text(Vector2(x,y+49),"Tab   River notes      J / Esc   Close      •   Realm remains active",13,DIM)
 	draw_line(Vector2(x,y+61),Vector2(r.end.x-22,y+61),Color("#466775"))
 	var stage:int=me.atlas
 	var atlas_status:="Available" if stage==0 else "Return to Vey" if stage==Atlas.READY else "Complete" if stage==Atlas.COMPLETE else "In progress"
@@ -263,22 +305,24 @@ func reservoir_radar(s:Dictionary,who:int,r:Rect2):
 
 static func armory_layout(view:Vector2)->Dictionary:
 	var width:=minf(590,view.x-24)
-	var height:=minf(412,view.y-24)
+	var height:=minf(480,view.y-24)
 	var r:=Rect2((view-Vector2(width,height))*.5,Vector2(width,height))
 	var rows:Array[Rect2]=[]
 	var buttons:Array[Rect2]=[]
-	var rh:=minf(80,(height-170)/3)
+	var rh:=minf(80,(height-231)/3)
 	for i in range(3):
 		var row:=Rect2(r.position+Vector2(18,91+i*rh),Vector2(width-36,rh-7))
 		rows.append(row)
 		buttons.append(Rect2(Vector2(row.end.x-146,row.position.y+(row.size.y-32)*.5),Vector2(134,32)))
 	var stow:=Rect2(r.end-Vector2(160,62),Vector2(142,32))
-	return {"panel":r,"rows":rows,"buttons":buttons,"stow":stow}
+	var stride:=Rect2(r.end-Vector2(164,127),Vector2(134,32))
+	return {"stride":stride,"panel":r,"rows":rows,"buttons":buttons,"stow":stow}
 
 func armory_hit(p:Vector2)->int:
 	var boxes:=armory_layout(size)
 	for i in range(3):
 		if boxes.buttons[i].has_point(p): return i+1
+	if boxes.stride.has_point(p): return 4
 	if boxes.stow.has_point(p): return 0
 	return -1
 
@@ -314,7 +358,7 @@ func armory(me:Dictionary):
 	var x:=r.position.x+18
 	var y:=r.position.y
 	text(Vector2(x,y+30),"Relic forge" if near else "Relic satchel",23,GOLD)
-	text(Vector2(x,y+50),"I / Esc close  •  1–3 select  •  0 stow",13,DIM)
+	text(Vector2(x,y+50),"I / Esc close  •  1–3 relics  •  4 soles  •  0 stow",13,DIM)
 	var balance:="◆  %d Aether"%me.aether
 	text(Vector2(r.end.x-18-font.get_string_size(balance,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x,y+30),balance,18,CYAN)
 	text(Vector2(x,y+76),"Forge or swap at Renn's workshop (F)." if not near else "One active relic • forged items stay in your satchel",14,CYAN if near else DIM)
@@ -336,6 +380,13 @@ func armory(me:Dictionary):
 		var can:bool=near and not equipped and (owned or me.aether>=data.cost)
 		var label:="Equipped" if equipped else "Equip" if owned else "Forge & equip" if me.aether>=data.cost else "Need %d more"%(data.cost-me.aether)
 		armory_button(button,label,can,equipped)
+	var fitted:bool=(me.glass&Sim.Dial.BOOTS)!=0
+	var ready:=Sim.Dial.ready(me.glass)
+	var row:=r.end.y-126
+	text(Vector2(x+6,row+11),"Riverstride   •   Boots",16,GOLD)
+	var detail:="Sunweave  %d / 2     •     "%Sim.Dial.count(me.glass)+("Memory held" if me.glass&Sim.Dial.MEMORY else "J   River notes")
+	text(Vector2(x+6,row+31),"+35% wilderness speed and less drift" if fitted else detail,13,CYAN)
+	armory_button(boxes.stride,"Fitted" if fitted else "4   Forge soles" if ready and near else "Visit Renn" if ready else "Find materials",ready and near,fitted)
 	var notice:String=trial.gear_notice if trial.gear_notice_age>0 else ("Equipped: "+str(Gear.ITEMS[me.relic].name) if me.relic!=0 else "No relic equipped")
 	text(Vector2(x,r.end.y-48),notice,13,GOLD)
 	text(Vector2(x,r.end.y-20),"Earn Aether from commissions and realm victories.",12,DIM)
@@ -358,6 +409,10 @@ func _draw():
 	if realm and trial.map_open and roster.has(who):
 		wayfinder(s,roster[who])
 		return
+	if realm and roster.has(who) and (trial.journal_open or trial.armory_open):
+		if trial.journal_open: journal(roster[who])
+		else: armory(roster[who])
+		return
 	if roaming and exploring():
 		exploration_hud(roster[who])
 		return
@@ -374,7 +429,7 @@ func _draw():
 		subtitle="Clear saved • progression recorded" if s.get("award_state",0)==1 else "Clear not saved • contact operator"
 	if hub and roster.has(who):
 		var p:Dictionary=roster[who]
-		subtitle="Speak to Steward Ilyra" if not p.commission_active and p.commissions==0 else "Commission, trial or Ashglass" if not p.commission_active else "Deliver seal to Steward Ilyra" if p.seal==1 else "Forge seal at Artificer Renn" if p.ore==3 else "Gather Lumenstone • %d / 3"%p.ore
+		subtitle="Riverstride ready  •  Take sunweave to Renn" if Sim.Dial.ready(p.glass) and trial.route_mode=="auto" else "Speak to Steward Ilyra" if not p.commission_active and p.commissions==0 else "Commission, trial or Ashglass" if not p.commission_active else "Deliver seal to Steward Ilyra" if p.seal==1 else "Forge seal at Artificer Renn" if p.ore==3 else "Gather Lumenstone • %d / 3"%p.ore
 		if roaming:
 			subtitle=trial.route().get("line","")
 			if trial.route_mode=="auto":

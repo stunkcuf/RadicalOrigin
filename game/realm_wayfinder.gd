@@ -49,6 +49,8 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 		if z!=0: return return_route(s)
 		var i:=KEYS.find(mode)-8
 		return dest(Sim.HUNTS[i],Sim.HUNT_NAMES[i]+" • Hunt for Aether")
+	if mode=="auto" and z==0 and me.p.length()<=23 and Sim.Dial.ready(me.get("glass",0)):
+		return dest(Sim.WORKSHOP,"Bring sunweave to Renn")
 	if mode=="auto" and z==0 and me.p.length()>23:
 		return dest(null,"Free exploration")
 	if mode=="auto": mode=["commission","ashglass","convergence","heartwood","tideglass"][z]

@@ -4002,7 +4002,7 @@ func realm_outpost_qa():
 	assert(store.open(path) and store.resume(key).profile.clears==2 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v1-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==8)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==9)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -4110,7 +4110,7 @@ func realm_wilds_qa():
 	assert(FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v2-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==8)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==9)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -4360,7 +4360,7 @@ func realm_atlas_qa():
 	assert(store.open(path) and store.resume(key).profile.atlas==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v3-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==8)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==9)
 	assert(store.transact(hash_,"atlas_claim").is_empty() and store.transact(hash_,"atlas_echo_0").is_empty())
 	var world=World.new()
 	assert(world.add_player(2,"Cartographer",1,1) and world.add_player(3,"Witness",2,3))
@@ -4470,7 +4470,7 @@ func realm_frontier_qa():
 	assert(store.open(path) and store.resume(key).profile.heartwood==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v4-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==8)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==9)
 	var world=W.new()
 	assert(world.add_player(2,"Heartwarden",1,1) and world.add_player(3,"Witness",2,3) and world.add_player(4,"Scout",3,0) and world.add_player(5,"Vanguard",4,2))
 	for resident in world.players.values(): resident.routes=15 # returning travelers
@@ -4574,7 +4574,7 @@ func realm_reservoir_qa():
 	assert(store.open(path) and store.resume(key).profile.tidal==0 and store.resume(key).profile.aether==1)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v6-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==8)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==9)
 	assert(store.resume(key).profile.relics==5 and store.resume(key).profile.relic==3 and store.resume(key).profile.ore==2 and store.resume(key).profile.commission_active)
 	assert(not store.record_tidal([hash_,hash_]))
 	var world=W.new()
@@ -4699,7 +4699,7 @@ func realm_gear_qa():
 	assert(store.open(path) and store.resume(key).profile.aether==9 and store.resume(key).profile.relics==0 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Witness",2,3)
 	var backup:=path+".v5-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==8)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and S.read_json(path).version==9)
 	assert(not store.record_clear([ally.hash,ally.hash]) and store.profiles[ally.hash].aether==0)
 	assert(store.record_clear([ally.hash]) and store.record_expedition([ally.hash]) and store.record_heartwood([ally.hash]))
 	assert(store.profiles[ally.hash].aether==7)

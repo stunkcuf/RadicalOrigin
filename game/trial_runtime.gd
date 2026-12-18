@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=21
+const VERSION=22
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -135,6 +135,8 @@ var route_mode:="auto"
 var route_art:Node3D
 var route_target:=Vector3.INF
 var journal_open:=false
+var memory_page:=false
+var glass_seen:= -1
 var armory_open:=false
 var gear_notice:=""
 var gear_notice_age:=0.0
@@ -1065,6 +1067,9 @@ func open_armory():
 	release_drag()
 	send_move(Vector2.ZERO)
 
+func try_stride():
+	if can_use_armory() and Sim.Dial.ready(frame.players[local_id()].glass): send_action(Sim.Dial.FORGE)
+
 func try_relic(item:int):
 	if not can_use_armory() or item<0 or item>Gear.HEARTROOT: return
 	var me:Dictionary=frame.players[local_id()]
@@ -1100,6 +1105,9 @@ func input_event(event:InputEvent):
 				return
 			if event.physical_keycode==KEY_J:
 				journal_open=not journal_open
+				if journal_open:
+					var own:Dictionary=frame.players.get(local_id(),{})
+					memory_page=own.get("glass",0)>0 and frame.phase=="outpost" and Sim.Land.Wild.edge(own.p)>0
 				map_open=false
 				armory_open=false
 				release_drag()
@@ -1115,10 +1123,12 @@ func input_event(event:InputEvent):
 				KEY_1: try_relic(Gear.BULWARK)
 				KEY_2: try_relic(Gear.PRISM)
 				KEY_3: try_relic(Gear.HEARTROOT)
+				KEY_4: try_stride()
 				KEY_0: try_relic(Gear.NONE)
 			return
 		if journal_open:
 			if event.physical_keycode==KEY_ESCAPE: journal_open=false
+			if event.physical_keycode==KEY_TAB: memory_page=not memory_page
 			return
 		if event.physical_keycode==KEY_E and can_use_armory():
 			var me:Dictionary=frame.players[local_id()]
@@ -1135,7 +1145,8 @@ func input_event(event:InputEvent):
 	if armory_open:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
 			var item:int=hud.armory_hit(event.position)
-			if item>=0: try_relic(item)
+			if item==4: try_stride()
+			elif item>=0: try_relic(item)
 		return
 	if journal_open: return
 	if event is InputEventMouseButton and not event.pressed and event.button_index==drag: release_drag()
@@ -1179,6 +1190,8 @@ func prompt()->String:
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
+		var dial_hint:=Sim.Dial.hint(me)
+		if not dial_hint.is_empty(): return dial_hint
 		var water:=Sim.Land.Wild.River.hint(me.p)
 		if not water.is_empty(): return water
 		var threat:float=me.p.distance_to(Sim.HUNTS[2])
@@ -1215,7 +1228,7 @@ func prompt()->String:
 				return "Ilyra waits for the forged seal"
 			"workshop":
 				if me.commission_active and me.ore==3: return "E   Forge conduit seal (3 Lumenstone)"
-				return "E   Open relic forge  •  I satchel"
+				return "E   Forge Riverstride with Renn" if Sim.Dial.ready(me.glass) else "E   Open relic forge  •  I satchel"
 			"ore":
 				if not me.commission_active: return "Speak to Steward Ilyra first"
 				if me.ore==3 or me.seal==1: return "Commission materials collected"
@@ -1321,6 +1334,18 @@ func render(dt:float):
 			elif own.aether>aether_seen:
 				gear_notice="+%d Aether shards • I satchel"%(own.aether-aether_seen)
 				gear_notice_age=3.2
+		if glass_seen>=0 and glass_seen!=int(own.glass):
+			if own.glass&Sim.Dial.BOOTS:
+				gear_notice="Riverstride fitted  •  +35% wilderness speed"
+				g.tone(880,.27)
+			elif own.glass&Sim.Dial.MEMORY and not (glass_seen&Sim.Dial.MEMORY):
+				gear_notice="You remember this river  •  J to read"
+				g.tone(528,.32)
+			else:
+				gear_notice="Sunweave ready  •  Take it to Renn’s forge" if Sim.Dial.ready(own.glass) else "Sunweave  %d / 2  •  J for your notes"%Sim.Dial.count(own.glass)
+				g.tone(720,.17)
+			gear_notice_age=4.5
+		glass_seen=own.glass
 		aether_seen=own.aether
 		relic_seen=own.relic
 		relic_mask_seen=own.relics
@@ -1394,6 +1419,7 @@ func render(dt:float):
 					g.RegionArt.gem(g,emblem,Vector3((j-float(sigil-1)*.5)*.24,0,0),.095,.25,Color("#e3a16e"))
 		if frame.get("realm",false):
 			GearArt.equip(g,n,p.relic)
+			if p.glass&Sim.Dial.BOOTS: Outpost.DialArt.stride(g,n,g.clock,moving)
 			if n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):
 			AtlasArt.compass(g,n)
@@ -1530,7 +1556,7 @@ func play_fx(p:Dictionary,n:Node3D):
 				3: g.SkillFX.restoration(g,from,"sanctuary")
 		3: g.SkillFX.restoration(g,from,"recovery")
 		4: g.SkillFX.trail(g,target,p.p,Color("#8ee6e1"),"dodge")
-		5: g.SkillFX.restoration(g,target,"recovery")
+		5: g.SkillFX.restoration(g,from if zone_outpost else target,"recovery")
 
 func clear_warning(id:int):
 	if warnings.has(id):
@@ -1576,6 +1602,8 @@ func leave(reason:=""):
 	route_target=Vector3.INF
 	gear_notice=""
 	gear_notice_age=0.0
+	glass_seen= -1
+	memory_page=false
 	aether_seen=-1
 	relic_seen=-1
 	relic_mask_seen=-1

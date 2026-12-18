@@ -4,7 +4,7 @@ extends RefCounted
 ## ENet is NOT encrypted/authenticated transport. Do not expose this to internet.
 const Sim=preload("res://trial_sim.gd")
 const KEY_VERSION=1
-const LEDGER_VERSION=8
+const LEDGER_VERSION=9
 const Gear=Sim.Gear
 const Atlas=preload("res://realm_atlas.gd")
 const MAX_PROFILES=256
@@ -28,6 +28,7 @@ static func integer(value:Variant,small:int,big:int)->bool:
 static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
 	if version==1: return true
+	if version>=9 and (not integer(p.get("glass"),0,127) or not Sim.Dial.valid(int(p.glass))): return false
 	if version>=8 and not integer(p.get("routes"),0,15): return false
 	if not integer(p.get("ore"),0,3) or not integer(p.get("seal"),0,1) or not p.get("commission_active") is bool or not integer(p.get("commissions"),0,Sim.MAX_COMMISSIONS): return false
 	return (p.commission_active or (p.ore==0 and p.seal==0)) and (p.seal==0 or p.ore==0) and (version==2 or integer(p.get("expeditions"),0,Sim.MAX_EXPEDITIONS)) and (version<4 or integer(p.get("atlas"),0,Atlas.COMPLETE)) and (version<5 or integer(p.get("heartwood"),0,Sim.Frontier.MAX_CLEARS)) and (version<7 or integer(p.get("tidal"),0,Sim.Reservoir.MAX_CLEARS)) and (version<6 or (integer(p.get("aether"),0,Gear.MAX_AETHER) and integer(p.get("relics"),0,Gear.ALL) and integer(p.get("relic"),0,Gear.HEARTROOT) and Gear.valid(int(p.relics),int(p.relic))))
@@ -88,6 +89,7 @@ func open(file:String)->bool:
 		var p:Dictionary=data.profiles[hash_]
 		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears),
 			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions),"expeditions":0 if version<3 else int(p.expeditions),"atlas":0 if version<4 else int(p.atlas),"heartwood":0 if version<5 else int(p.heartwood),"aether":0,"relics":0,"relic":0,"tidal":0}
+		profiles[hash_].glass=0 if version<9 else int(p.glass)
 		profiles[hash_].routes=15 if version<8 else int(p.routes)
 		if version>=7: profiles[hash_].tidal=int(p.tidal)
 		if version<6:
@@ -125,7 +127,7 @@ func create(name_:String,people:int,style:int)->Dictionary:
 	if not is_key(key): return {}
 	var hash_:=key.sha256_text()
 	if profiles.has(hash_): return {}
-	var profile:Dictionary={"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0}
+	var profile:Dictionary={"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
 	var next:=profiles.duplicate(true)
 	next[hash_]=profile
 	if not persist(next): return {}
@@ -168,6 +170,10 @@ func transact(hash_:String,operation:String)->Dictionary:
 	match operation:
 		"pass_1","pass_2","pass_3","pass_4":
 			p.routes|=1<<(int(operation.right(1))-1)
+		"remember","bloom_0","bloom_1","bloom_2","bloom_3","bloom_4","riverstride":
+			var value:=Sim.Dial.advance(p.glass,operation)
+			if value<0: return {}
+			p.glass=value
 		"hunt": p.aether=mini(Gear.MAX_AETHER,int(p.aether)+1)
 		"accept":
 			if p.commission_active: return {}

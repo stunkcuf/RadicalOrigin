@@ -72,3 +72,7 @@ Original code generates the streamed terrain tiles, low-resolution horizon, surf
 ## The Glassrun • 0.24.0
 
 Original procedural artwork for Radical Origins includes the broken Sundial, Bellstone and Reed Crossing markers, stepping stones, faceted tree canopies, flowers, boulders, the crystal shader and the Glassrun riverbed. It uses existing project water and foliage shaders. No new third-party art, data or licenses.
+
+## A Promise in Brass • 0.25.0
+
+Original artwork generated in Godot for Radical Origins includes the sunweave flower with orbiting pollen, the memory pedestal and its brass gyroscope, the recalled memory's dial emblem, the crystal vanes for Riverstride and the workshop interface. These reuse existing project materials and geometry helpers. No new third-party art, audio or license obligations.
