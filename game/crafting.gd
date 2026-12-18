@@ -73,14 +73,20 @@ static func claim_survey(state:Dictionary,region:int)->bool:
 	state.gold=int(state.get("gold",0))+18+region*5
 	return true
 
-static func recipe(id:String,region:int)->Dictionary:
+static func restoration_discount(state:Dictionary,region:int)->int:
+	var table:Variant=state.get("restoration",{})
+	if not table is Dictionary: return 0
+	var r:Variant=table.get(str(region),{})
+	return 2 if r is Dictionary and int(r.get("tier",0)) in [2,3] else 0
+
+static func recipe(id:String,region:int,discount:=0)->Dictionary:
 	if region<0 or region>=PREFIX.size(): return {}
 	for bp in BLUEPRINTS:
 		if bp.id==id:
 			var r:Dictionary=bp.duplicate(true)
 			r.name=bp.suffix if bp.id=="tonic" else PREFIX[region]+" "+bp.suffix
 			r.power=0 if bp.id=="tonic" else 4+region*3
-			r.fee=int(bp.fee)+2*region
+			r.fee=maxi(1,int(bp.fee)+2*region-clampi(discount,0,2))
 			return r
 	return {}
 
@@ -94,7 +100,7 @@ static func blocked_reason(state:Dictionary,r:Dictionary)->String:
 
 static func craft(state:Dictionary,id:String,region:int)->bool:
 	if region!=int(state.get("region",-1)): return false
-	var r:=recipe(id,region)
+	var r:=recipe(id,region,restoration_discount(state,region))
 	if not blocked_reason(state,r).is_empty(): return false
 	var held:Variant=state.get("materials",{})
 	var mats:Dictionary=held.duplicate(true) if held is Dictionary else {}

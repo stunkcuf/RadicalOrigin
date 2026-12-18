@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.9.5)
+# Radical Origins — Eldryth campaign (0.9.6)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Echo Vault update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Settlement Restoration update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,14 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Settlement Restoration (0.9.6)
+- All seven safe settlements have a named local steward and construction plaza, marked **R** on the map. In Tidewatch, look toward the western lane near the inn and Waystone. Approach the steward and press E, or open the read-only restoration plan from the Cartographer or Artisan. Each region has its own rebuilding narrative, original prop kit and completed landmark.
+- Restore the lamps (2 of each material), supply depot (4 of each), then culture-specific landmark (6 of each). Each explicit confirmation consumes exactly that amount of Ironroot Ore, Dawnleaf and Echo Quartz and pays gold and XP. The 21 projects replace rubble with functional lamps, supply crates and seven unique silhouettes: Beacon of Return, Heartwood, Signal Crown, Ember Vigil, Luminara Spire, Oathstone and Dawn Array. Art changes immediately and persists through death, travel, and save/load.
+- The existing one-time survey deposits retain their exact IDs and locations. Discover one of each material in a region to unlock renewable **reclamation routes**, even if all gathered materials were spent on crafting. Accept at the steward; three distinct green-marked supply crates appear at already-discovered sites, one per material. Gather with E, retain the materials immediately, and return to the named steward when the tracker and map show the gold ?. The reward is 14+4×region gold and 20+5×region XP; the restored lamps add 8 gold to every completed route. No extra campaign kills, relics or survey XP. Routes can be repeated, with rotating locations as more sites are discovered.
+- Restored supply depots reduce workshop gold fees by 2 in that region, without changing material costs. A completed landmark raises reclaimed material yield from 2 to 3 per crate. These rewards make repeat exploration and crafting sustainable rather than resource-limited.
+- Restoration is optional and independent of story gates/field contracts/hunts and Echo Vault. Only new restoration records are added, per region. Older saves still load with all previously collected materials, gear, survey history and story progress unchanged. Partial route harvests and completed project/reward counts persist; no individual crate can be harvested twice in one run and a reward requires returning to the steward.
+- Automated QA covers all seven construction sites and route reachability, 21 actual project confirmations, material costs and project art, locked/remote/duplicate/insufficient guards, the no-material recovery loop, exact rewards, local workshop discount, enhanced yield, old-save compatibility, partial route travel/reload and dungeon isolation, plus 1280x720 dialog and map checks.
 
 ## Echo Vault (0.9.5)
 - First original 3D solo dungeon in Tidewatch Refuge. Reach level 2, look for the teal **Echo Vault** arch on the eastern settlement lane (D on M map), or ask the regional guide. Approach the arch and press E to enter.

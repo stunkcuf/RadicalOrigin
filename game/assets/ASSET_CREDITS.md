@@ -28,3 +28,5 @@ Wilderness Hunts 0.9.3: original notice-board mesh, hunt rings and map indicator
 Class Mastery 0.9.4: original skill icons, armor fracture sparks, shield aura, frost shards, lightning links, venom motes, Nightfall ribbons, Judgment ray, Dawnfield ring/pillars and eight procedural poses. Reuses existing CC0 KayKit animation clips; no new third-party assets.
 
 Echo Vault 0.9.5: original procedural reservoir architecture, interlocking brass gates, relay pylons, cache, teal entrance seal, local dungeon map, and articulated Tidebound Custodian diving-bell construct authored for Radical Origins. Existing original regional enemy rigs and cast warning shader reused. No new third-party assets.
+
+Settlement Restoration 0.9.6: original procedural settlement restoration plazas, lamp posts, supply depots, field reclamation crates and seven culture-specific landmarks; original route icons/map markers. Named stewards reuse the existing original faction rigs or licensed CC0 KayKit humanoids. No new third-party assets.

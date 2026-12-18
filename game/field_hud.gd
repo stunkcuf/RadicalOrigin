@@ -185,6 +185,11 @@ func _draw():
 			var vault_pt:=map_pt(game.delve.ENTRY,mp,62)
 			draw_circle(vault_pt,6,BG)
 			center(vault_pt+Vector2(0,4),"D",11,game.delve.COLOR)
+		if is_instance_valid(game.restoration.steward):
+			var rest_pt:=map_pt(game.restoration.PLAZA_POS,mp,62)
+			draw_circle(rest_pt,6,BG)
+			center(rest_pt+Vector2(0,4),"?" if game.restoration.status()=="ready" else "R",11,GOLD if game.restoration.status()=="ready" else game.restoration.COLOR)
+			for site in game.restoration.sites: diamond(map_pt(site.n.position,mp,62),4,game.restoration.COLOR)
 		var hp_pt:=map_pt(game.hero.position,mp,62)
 		var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
 		var side:=Vector2(-fw.y,fw.x)
@@ -224,6 +229,13 @@ func _draw():
 			txt(hunt.position+Vector2(12,19),"WILDERNESS HUNT",11,game.hunts.COLOR)
 			txt(hunt.position+Vector2(12,39),game.hunts.summary(),14,game.GOLD if game.hunts.status()=="ready" else P)
 			txt(hunt.position+Vector2(12,56),game.hunts.distance(),12,DIM)
+		if game.restoration.status() in ["active","ready"]:
+			var ry:=q.end.y+6+(82 if contract_status in ["active","ready"] else 0)+(71 if game.hunts.status() in ["active","ready"] else 0)
+			var rr:=Rect2(w-252,ry,234,65)
+			panel(rr,.87)
+			txt(rr.position+Vector2(12,19),"RECLAMATION ROUTE",11,game.restoration.COLOR)
+			txt(rr.position+Vector2(12,39),game.restoration.summary(),14,GOLD if game.restoration.status()=="ready" else P)
+			txt(rr.position+Vector2(12,56),game.restoration.distance(),12,DIM)
 	# Combatant health plates appear only on enemies near the player.
 	for e in game.enemies:
 		var actor:Node3D=e.n

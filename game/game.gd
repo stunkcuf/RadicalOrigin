@@ -17,6 +17,7 @@ const LocalMap = preload("res://local_map.gd")
 const HuntRuntime = preload("res://hunt_runtime.gd")
 const ClassMastery = preload("res://class_mastery.gd")
 const DelveRuntime = preload("res://delve_runtime.gd")
+const Restoration = preload("res://restoration.gd")
 const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
@@ -72,6 +73,7 @@ var contracts:=ContractRuntime.new(self)
 var hunts:=HuntRuntime.new(self)
 var masteries:=ClassMastery.new(self)
 var delve:=DelveRuntime.new(self)
+var restoration:=Restoration.new(self)
 var tonic_cd:=0.0
 var region_width:=48.0
 var region_length:=54.0
@@ -202,6 +204,7 @@ func clear_world():
 	stop_camera_drag()
 	contracts.clear()
 	delve.clear()
+	restoration.clear()
 	hunts.clear()
 	masteries.reset()
 	waystone=null
@@ -634,9 +637,11 @@ func make_region(index: int,arrival:=false):
 		var health:=42.0+index*8.0 if index!=6 else 270.0
 		var enemy_name:String=r.enemy if index==6 else r.enemy+" • "+profile.role
 		spawn_enemy(profile,p,health,enemy_name,false,i)
-	spawn_resources(index)
+	var resource_positions:=resource_sites(index)
+	spawn_resources(index,resource_positions)
 	hunts.spawn(index)
 	delve.spawn_entrance(index)
+	restoration.spawn(index,resource_positions)
 	reset_region_player()
 	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
 	save_game()
@@ -736,8 +741,7 @@ func resource_sites(index:int)->Array[Vector3]:
 func resource_color(kind:String)->Color:
 	return Color("#e8a56a") if kind=="ore" else Color("#8de3a3") if kind=="herb" else Color("#b6a1ff")
 
-func spawn_resources(index:int):
-	var positions:=resource_sites(index)
+func spawn_resources(index:int,positions:Array[Vector3]):
 	var taken:=Crafting.gathered(state,index)
 	for id in range(positions.size()):
 		if id in taken: continue
@@ -803,10 +807,11 @@ func craft_at_workshop(id:String)->bool:
 	return true
 
 func workshop_menu():
-	var v:=menu("Artisan • crafting","Gather materials in the wilderness and craft gear suited to this region.",840,true)
+	var discount:=Crafting.restoration_discount(state,int(state.region))
+	var v:=menu("Artisan • crafting","Restored depot: 2 gold off each recipe at this workshop." if discount>0 else "Gather materials in the wilderness and craft gear suited to this region.",840,true)
 	label(v,material_summary()+"  •  %d gold"%state.gold,18,GOLD)
 	for bp in Crafting.BLUEPRINTS:
-		var recipe:=Crafting.recipe(bp.id,int(state.region))
+		var recipe:=Crafting.recipe(bp.id,int(state.region),discount)
 		var parts:PackedStringArray=[]
 		for k in recipe.cost: parts.append("%d %s"%[recipe.cost[k],Crafting.MATERIAL_NAMES[k]])
 		var row:=HBoxContainer.new()
@@ -822,6 +827,7 @@ func workshop_menu():
 		b.custom_minimum_size.x=155
 		b.disabled=not reason.is_empty()
 	button(v,"Equipment & pack",gear_menu)
+	button(v,"Settlement restoration",restoration.menu)
 	button(v,"Return",close_menu)
 
 func claim_survey()->bool:
@@ -849,6 +855,7 @@ func cartographer_menu():
 		if claim_survey(): cartographer_menu())
 	b.disabled=done or not ready
 	if hunts.available(): button(v,"Wilderness hunts",hunts.menu)
+	button(v,"Settlement restoration",restoration.menu)
 	button(v,"Campaign journal",journal)
 	button(v,"Return",close_menu)
 
@@ -1419,6 +1426,7 @@ func interact():
 			save_game()
 		guide_menu()
 		return
+	if restoration.interact(): return
 	if near_waystone():
 		waystone_menu()
 		return
@@ -1690,7 +1698,7 @@ func read_save()->Dictionary:
 		var count:Variant=data.echo_vault_clears
 		if not (count is int or count is float) or count<0 or count!=int(count): return {}
 		data.echo_vault_clears=int(count)
-	if not RegionProgress.normalize_save(data) or not HuntRuntime.normalize_save(data): return {}
+	if not RegionProgress.normalize_save(data) or not HuntRuntime.normalize_save(data) or not Restoration.normalize_save(data): return {}
 	return data
 
 func start_new():
@@ -1936,6 +1944,8 @@ func context_prompt()->String:
 	if delve.active: return delve.prompt()
 	if delve.near_entrance(): return "E   Enter Echo Vault"
 	if hero.position.distance_to(guide.position)<4.5: return "E   Speak to "+L.REGIONS[state.region].npc
+	var restore_prompt:=restoration.prompt()
+	if not restore_prompt.is_empty(): return restore_prompt
 	if near_waystone(): return "E   Waystone travel"
 	var contract_prompt:=contracts.prompt()
 	if not contract_prompt.is_empty(): return contract_prompt
@@ -2017,6 +2027,7 @@ func journal():
 		label(v,"Objective complete • follow the gold ? map marker to claim your reward.",16,FieldContracts.TURN_IN_COLOR)
 	button(v,"Field contract details",contracts.menu)
 	if hunts.available(): button(v,"Wilderness hunts • "+hunts.summary(),hunts.menu)
+	if restoration.status() in ["active","ready"]: button(v,"Reclamation • "+restoration.summary(),restoration.menu)
 	button(v,"Waystone atlas",waystone_menu)
 	button(v,"Return to game  [Esc]",close_menu)
 
@@ -2064,7 +2075,7 @@ func waystone_menu():
 		var b:=button(row,travel_label(i),func(): waystone_travel(i))
 		b.custom_minimum_size.x=132
 		b.set_meta("waystone_destination",i)
-		b.tooltip_text=RegionArt.palette(i).settlement
+		b.tooltip_text=RegionArt.palette(i).settlement+" • Restoration %d/3"%Restoration.record(state,i).tier
 		b.disabled=not near or not RegionProgress.unlocked(state,i) or i==int(state.region)
 	button(v,"Return to game",close_menu)
 
@@ -2956,6 +2967,16 @@ func panel_keys_qa():
 	assert(not active and overlay_screen=="" and not overlay_can_resume)
 	assert(press_menu_button("Reawaken") and active)
 
+func restoration_layout_qa(name:String):
+	for i in range(4): await get_tree().process_frame
+	var boundary:=get_viewport().get_visible_rect()
+	var panel:=overlay.find_children("*","PanelContainer",true,false)[0] as Control
+	assert(boundary.encloses(panel.get_global_rect()),name+" panel clipped: "+str(panel.get_global_rect()))
+	for c in overlay.find_children("*","Label",true,false):
+		assert(boundary.encloses(c.get_global_rect()) and c.size.y>=c.get_combined_minimum_size().y,name+" label clipped: "+c.text)
+	for c in overlay.find_children("*","Button",true,false):
+		assert(boundary.encloses(c.get_global_rect()) and c.size.x>=c.get_combined_minimum_size().x,name+" button clipped: "+c.text)
+
 func interaction_qa():
 	get_tree().root.size=Vector2i(1280,720)
 	await send_key_qa(KEY_I)
@@ -3030,6 +3051,47 @@ func interaction_qa():
 		assert(contracts.target_caption().begins_with("Claim: "))
 		_input(qa_key(KEY_ESCAPE))
 		assert(active and not is_instance_valid(overlay))
+	# Validate the restoration dialogue, confirmation, active/ready route and maps at 1280x720.
+	faction=0
+	state={"name":"Restoration layout QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":2,"found":0,"collected":[],"kills":0,"level":4,"xp":0,"gold":120,"relics":[],"ending":-1}
+	make_region(2)
+	hero.position=restoration.steward.position
+	interact()
+	await restoration_layout_qa("locked restoration")
+	close_menu()
+	for i in range(3):
+		hero.position=resource_nodes[0].n.position
+		interact()
+	hero.position=restoration.steward.position
+	interact()
+	await restoration_layout_qa("available projects and route")
+	assert(press_menu_button("Contribute"))
+	await restoration_layout_qa("confirmation")
+	assert(press_menu_button("Confirm contribution"))
+	await restoration_layout_qa("tier one restoration")
+	assert(press_menu_button("Accept reclamation route"))
+	journal()
+	await journal_layout_qa("active reclamation journal")
+	assert(press_menu_button("Reclamation • "+restoration.summary()))
+	await restoration_layout_qa("active route away")
+	close_menu()
+	hero.position=restoration.steward.position
+	interact()
+	await restoration_layout_qa("active route")
+	assert(press_menu_button("Local map"))
+	await window_fit_qa()
+	close_menu()
+	while not restoration.sites.is_empty():
+		hero.position=restoration.sites[0].n.position
+		interact()
+	hero.position=restoration.steward.position
+	interact()
+	await restoration_layout_qa("ready reclamation")
+	assert(press_menu_button("Claim reclamation reward"))
+	close_menu()
+	journal()
+	await journal_layout_qa("restoration journal after claim")
+	close_menu()
 	# The same hotkeys open distinct screens in the vault; no stale outdoor guide pointers.
 	faction=0
 	state={"name":"Vault layout QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":2,"xp":0,"gold":40,"relics":[],"ending":-1}
@@ -3201,7 +3263,7 @@ func interaction_qa():
 		assert(poses.sunder!=poses.iron_guard and poses.frostbind!=poses.arc_chain and poses.venom!=poses.nightfall and poses.judgment!=poses.dawnfield)
 	# Full campaign QA tests class signatures and combat bookkeeping separately.
 	DirAccess.remove_absolute(save_path)
-	print("PASS: Echo Vault tabs and map fit; distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	print("PASS: restoration locked/available/confirmation/active/ready dialogue and map layout; Echo Vault tabs and map fit; distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
 	await finish_qa()
 
 func delve_clear_combat_qa():
@@ -3328,6 +3390,164 @@ func delve_qa():
 	assert(state.gold==gold+35)
 	print("PASS: Echo Vault entrance level gate, real combat, sealed/physical gates, ordered relays, boss telegraphs/dodge/phase, isolated campaign and contract progress, death reset, first and repeat rewards, duplicate protection and reload")
 
+func restoration_route_qa(expected_yield:int,expected_reward:int,reload_midway:=false,travel_midway:=false):
+	hero.position=restoration.steward.position
+	interact()
+	assert(press_menu_button("Accept reclamation route") and active and restoration.status()=="active")
+	var planned:Array=restoration.current().sites
+	assert(planned.size()==3 and restoration.sites.size()==3)
+	assert(not restoration.accept())
+	var old_ledger:Array=Crafting.gathered(state,int(state.region)).duplicate()
+	var counts:Dictionary={}
+	for kind in Crafting.MATERIALS: counts[kind]=Crafting.count(state,kind)
+	var gold:int=state.gold
+	var runs:int=restoration.current().runs
+	var picked:Array=[]
+	assert(not restoration.collect(planned[0]) and not restoration.claim())
+	while not restoration.sites.is_empty():
+		var site:Dictionary=restoration.sites[0]
+		var id:int=site.id
+		hero.position=site.n.position
+		assert(context_prompt().begins_with("E   Reclaim"))
+		interact()
+		picked.append(id)
+		assert(Crafting.count(state,Crafting.kind(id))==counts[Crafting.kind(id)]+expected_yield)
+		assert(not restoration.collect(id) and state.gold==gold)
+		if picked.size()==1 and (reload_midway or travel_midway):
+			var region:int=state.region
+			var snapshot:=restoration.current()
+			assert(Restoration.record(read_save(),region)==snapshot)
+			if travel_midway:
+				hero.position=waystone.position
+				assert(waystone_travel(0))
+				assert(restoration.index==0 and restoration.current().sites.is_empty())
+				hero.position=waystone.position
+				assert(waystone_travel(region))
+			else:
+				state=read_save()
+				make_region(region)
+			assert(restoration.current()==snapshot and restoration.sites.size()==2)
+			assert(Crafting.count(state,Crafting.kind(id))==counts[Crafting.kind(id)]+expected_yield)
+	assert(restoration.status()=="ready" and restoration.plate.text.begins_with("?"))
+	assert(Crafting.gathered(state,int(state.region))==old_ledger and not restoration.claim())
+	var xp_expected:=state.duplicate(true)
+	Progression.add_xp(xp_expected,20+int(state.region)*5)
+	hero.position=restoration.steward.position
+	assert(context_prompt()=="E   Claim reclamation reward")
+	interact()
+	assert(press_menu_button("Claim reclamation reward"))
+	assert(restoration.status()=="available" and restoration.current().runs==runs+1)
+	assert(state.gold==gold+expected_reward and state.xp==xp_expected.xp and state.level==xp_expected.level)
+	assert(not restoration.claim() and state.gold==gold+expected_reward)
+	close_menu()
+	for kind in Crafting.MATERIALS: assert(Crafting.count(state,kind)==counts[kind]+expected_yield)
+
+func restoration_project_qa(tier_before:int):
+	hero.position=restoration.steward.position
+	var gold:int=state.gold
+	var before:Dictionary=state.duplicate(true)
+	var old_art:=restoration.built
+	var xp_expected:=state.duplicate(true)
+	Progression.add_xp(xp_expected,35+int(state.region)*5+tier_before*15)
+	interact()
+	assert(press_menu_button("Contribute"))
+	assert(state==before)
+	assert(press_menu_button("Cancel") and state==before)
+	assert(press_menu_button("Contribute") and press_menu_button("Confirm contribution"))
+	assert(restoration.tier()==tier_before+1 and restoration.built!=old_art)
+	assert(restoration.built.get_meta("restoration_tier")==tier_before+1)
+	assert(state.gold==gold+30+int(state.region)*6+tier_before*10)
+	assert(state.xp==xp_expected.xp and state.level==xp_expected.level)
+	for kind in Crafting.MATERIALS: assert(Crafting.count(state,kind)==Crafting.count(before,kind)-Restoration.PROJECT_COST[tier_before])
+	assert(not restoration.contribute(tier_before))
+	assert(Restoration.record(read_save(),int(state.region)).tier==tier_before+1)
+	close_menu()
+
+func restoration_qa():
+	# Let previous worlds and GPU RIDs be released before generating more regions.
+	active=false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	faction=0
+	sub=0
+	build="Warrior"
+	stats=L.PRESETS[build].duplicate()
+	for region in range(7):
+		remove_overlay()
+		state={"name":"Restoration QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":region,"found":1,"collected":[1],"kills":0,"level":3,"xp":0,"gold":200,"relics":[],"ending":-1}
+		make_region(region)
+		assert(restoration.tier()==0 and restoration.built.get_meta("restoration_tier")==0)
+		assert(not read_save().has("restoration") and restoration.status()=="locked")
+		assert(not restoration.accept() and not restoration.contribute(0))
+		var reachable:Array[Vector3]=restoration.positions.duplicate()
+		reachable.append(Restoration.STEWARD_POS)
+		contract_reachability_qa(reachable)
+		var old_progress:Dictionary=state.region_progress.duplicate(true)
+		hero.position=restoration.steward.position
+		interact()
+		assert(not press_menu_button("Contribute") and not press_menu_button("Accept reclamation route"))
+		close_menu()
+		# All resources come from the actual gather interaction. The original nine-site survey is not changed.
+		while not resource_nodes.is_empty():
+			hero.position=resource_nodes[0].n.position
+			interact()
+		assert(restoration.status()=="available" and Crafting.gathered(state,region).size()==9)
+		for kind in Crafting.MATERIALS: assert(Crafting.count(state,kind)==6)
+		# Prove the economy cannot deadlock even if a player used all survey supplies.
+		if region==0:
+			hero.position=citizens[4].n.position
+			for id in ["weapon","armor","focus","tonic"]: assert(craft_at_workshop(id))
+			for kind in Crafting.MATERIALS: assert(Crafting.count(state,kind)==0)
+			hero.position=restoration.steward.position
+			assert(not restoration.contribute(0))
+			restoration_route_qa(2,14,true)
+			restoration_project_qa(0)
+			for i in range(2): restoration_route_qa(2,22)
+		else:
+			assert(not restoration.contribute(0))
+			restoration_project_qa(0)
+		restoration_project_qa(1)
+		assert(Crafting.restoration_discount(state,region)==2)
+		assert(Crafting.recipe("weapon",region,2).fee==Crafting.recipe("weapon",region).fee-2)
+		if region==1:
+			restoration_route_qa(2,22+region*4,false,true)
+			assert(restoration.tier()==2 and state.region==region and Restoration.record(state,0).tier==0)
+			# Actual workshop transaction uses the displayed local discount.
+			var money:int=state.gold
+			hero.position=citizens[4].n.position
+			assert(craft_at_workshop("tonic"))
+			assert(state.gold==money-Crafting.recipe("tonic",region,2).fee)
+		# Fund the final landmark through renewable routes rather than magic materials.
+		while Crafting.MATERIALS.any(func(k): return Crafting.count(state,k)<6):
+			restoration_route_qa(2,22+region*4)
+		restoration_project_qa(2)
+		restoration_route_qa(3,22+region*4,region==6)
+		assert(restoration.tier()==3 and restoration.built.get_meta("restoration_tier")==3)
+		assert(not restoration.contribute(3) and state.region_progress==old_progress)
+		if region==0:
+			hero.position=restoration.steward.position
+			assert(restoration.accept())
+			hero.position=restoration.sites[0].n.position
+			interact()
+			var route_before:=restoration.current()
+			hero.position=delve.ENTRY
+			interact()
+			assert(press_menu_button("Enter Echo Vault") and delve.active and restoration.index==-1)
+			delve.leave()
+			assert(restoration.current()==route_before and restoration.sites.size()==2)
+		var durable:=restoration.current()
+		state=read_save()
+		make_region(region)
+		assert(restoration.current()==durable and restoration.built.get_meta("restoration_tier")==3)
+		assert(resource_nodes.is_empty() and Crafting.gathered(state,region).size()==9)
+		var malformed:=state.duplicate(true)
+		malformed.restoration[str(region)].tier=4
+		assert(not Restoration.normalize_save(malformed))
+		active=false
+		await get_tree().process_frame
+		await get_tree().process_frame
+	print("PASS: seven restoration plazas and reachable stewards/survey sites, three real confirmation projects per region, legacy save compatibility, non-deadlocking repeatable supply routes, real harvests and durable partial travel/reload and Echo Vault isolation, distinct world upgrades, exact rewards/discount/yield, remote/duplicate/insufficient guards, separate campaign ledger")
+
 func self_test():
 	encounter_geometry_qa()
 	creation()
@@ -3339,6 +3559,7 @@ func self_test():
 	hunt_qa()
 	mastery_qa()
 	delve_qa()
+	await restoration_qa()
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)

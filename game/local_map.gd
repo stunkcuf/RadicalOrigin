@@ -76,13 +76,18 @@ func _draw():
 		var hunt_pt:=project(game.hunts.giver.position)
 		draw_circle(hunt_pt,7,Color("#152336"))
 		text(hunt_pt+Vector2(-4,4),"?" if game.hunts.status()=="ready" else "H",12,game.GOLD if game.hunts.status()=="ready" else game.hunts.COLOR)
+	if is_instance_valid(game.restoration.steward):
+		var rest_pt:=project(game.restoration.PLAZA_POS)
+		draw_circle(rest_pt,8,Color("#152336"))
+		text(rest_pt+Vector2(-4,4),"?" if game.restoration.status()=="ready" else "R",12,game.GOLD if game.restoration.status()=="ready" else game.restoration.COLOR)
+		for site in game.restoration.sites: diamond(project(site.n.position),game.restoration.COLOR,5)
 	var you:=project(game.hero.position)
 	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
 	var right:=Vector2(-fw.y,fw.x)
 	draw_colored_polygon(PackedVector2Array([you+fw*9,you-fw*5+right*5,you-fw*5-right*5]),Color.WHITE)
 	text(Vector2(13,r.end.y+16),"◇ Memory     ● Foe     ◇ Waystone",11)
 	text(Vector2(13,r.end.y+33),"□ Quest     ? Turn-in     ▲ You",11)
-	text(Vector2(13,r.end.y+50),"H Hunts     D Echo Vault (Lv.2)",11,game.hunts.COLOR)
+	text(Vector2(13,r.end.y+50),"H Hunts   D Vault   R Restoration",11,game.hunts.COLOR)
 	var aim:String=game.contracts.target_caption()
 	var distance:String=game.contracts.target_distance()
 	var aim_color:Color=game.FieldContracts.TURN_IN_COLOR if game.contracts.status()=="ready" else C_QUEST
@@ -90,6 +95,10 @@ func _draw():
 		aim=game.hunts.summary()
 		distance=game.hunts.distance()
 		aim_color=game.hunts.COLOR
+	if game.restoration.status() in ["active","ready"] and not game.contracts.status() in ["active","ready"] and not game.hunts.status() in ["active","ready"]:
+		aim=game.restoration.summary()
+		distance=game.restoration.distance()
+		aim_color=game.GOLD if game.restoration.status()=="ready" else game.restoration.COLOR
 	if not aim.is_empty():
 		text(Vector2(13,r.end.y+69),aim,12,aim_color)
 		text(Vector2(13,r.end.y+85),distance,12,C_TEXT)
