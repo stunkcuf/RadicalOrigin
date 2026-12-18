@@ -3868,7 +3868,7 @@ func realm_outpost_qa():
 	assert(store.open(path) and store.resume(key).profile.clears==2 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v1-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==2)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==3)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -3960,11 +3960,150 @@ func realm_outpost_qa():
 	DirAccess.remove_absolute(backup)
 	print("PASS: shared waystation range, node contention and regeneration, durable crafting and Ward, partial reconnect, legacy ledger byte backup, write rollback, gate readiness, return and malformed packets")
 
+func realm_wilds_qa():
+	var Store=TrialRuntime.Store
+	var path:="user://wild_qa_"+Crypto.new().generate_random_bytes(8).hex_encode()+".json"
+	var key:="b".repeat(64)
+	var hash_:String=key.sha256_text()
+	var old:=" { \"version\": 2, \"profiles\": { \""+hash_+"\": {\"name\":\"Legacy\",\"people\":0,\"style\":0,\"clears\":4,\"commissions\":2,\"commission_active\":true,\"ore\":1,\"seal\":0} } } "
+	var f:=FileAccess.open(path,FileAccess.WRITE)
+	f.store_string(old)
+	f.close()
+	var store=Store.new()
+	assert(store.open(path))
+	var prior:Dictionary=store.resume(key).profile
+	assert(prior.clears==4 and prior.commissions==2 and prior.ore==1 and prior.commission_active and prior.expeditions==0)
+	assert(FileAccess.get_file_as_string(path)==old)
+	var ally:Dictionary=store.create("Ally",1,1)
+	var backup:=path+".v2-"+old.sha256_text().left(12)+".bak"
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==3)
+	var sim:=TrialSim.new()
+	sim.realm=true
+	sim.phase="outpost"
+	assert(sim.add_player(2,"Legacy",0,0) and sim.add_player(3,"Ally",1,1))
+	var a:Dictionary=sim.players[2]
+	var b:Dictionary=sim.players[3]
+	sim.apply_profile(a,prior)
+	sim.apply_profile(b,ally.profile)
+	a.p=TrialSim.WILDS_GATE
+	b.p=TrialSim.TRIAL_GATE
+	sim.hub_use(b)
+	sim.hub_use(a)
+	assert(sim.phase=="outpost")
+	b.p=Vector3.ZERO
+	sim.step()
+	assert(not b.ready)
+	b.p=TrialSim.WILDS_GATE
+	b.hub_cd=0
+	sim.hub_use(b)
+	a.hub_cd=0
+	sim.hub_use(a)
+	assert(sim.phase=="wilds" and sim.foes.size()==3 and sim.run_number==1 and a.hp==162)
+	assert(not sim.add_player(4,"Late",2,2))
+	assert(sim.foes.values().map(func(e):return e.profile.id)==["forest","dusk","mitpal"])
+	var packet:=TrialRuntime.Protocol.encode(sim.snapshot())
+	assert(TrialRuntime.Protocol.decode(packet).foes.size()==3 and var_to_bytes(packet).size()<1200)
+	packet[0][17]=1
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	packet=TrialRuntime.Protocol.encode(sim.snapshot())
+	packet[0][16]=1
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	packet=TrialRuntime.Protocol.encode(sim.snapshot())
+	packet[1][0][0][13]=-1
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	# Retreat is a no-reward option; cannot abandon a distant living ally.
+	a.p=TrialSim.WILD_CAMP
+	b.p=Vector3.ZERO
+	sim.wild_use(a)
+	assert(sim.phase=="wilds")
+	b.p=TrialSim.WILD_CAMP+Vector3(1,0,0)
+	sim.wild_use(a)
+	assert(sim.phase=="outpost" and a.expeditions==0 and sim.wild_attuned==0)
+	# Territorial enemies patrol without cross-map aggro, and reset when disengaged.
+	sim.start_wilds()
+	var e:Dictionary=sim.foes.values()[2]
+	var home:Vector3=e.home
+	var initial:Vector3=e.p
+	for i in range(30): sim.step()
+	assert(e.p.distance_to(initial)>.1 and e.p.distance_to(home)<2.0 and not e.alert)
+	a.p=home+Vector3(0,0,2)
+	var full:float=e.hp
+	sim.enemy_damage(e,25,a)
+	assert(e.alert and is_equal_approx(e.hp,full-25))
+	a.p=TrialSim.WILD_CAMP
+	b.p=a.p
+	e.p=home+Vector3(0,0,3)
+	for i in range(90): sim.step()
+	assert(not e.alert and e.hp==e.max_hp and e.p.distance_to(home)<2)
+	# Real server interactions: guarded sites, remote claims, duplicate claims,
+	# and all-three objective requirement, including no extra clears/commissions.
+	for i in [2,0,1]:
+		a.p=TrialSim.WILD_SITES[i]
+		a.hub_cd=0
+		sim.wild_use(a)
+		assert((sim.wild_attuned&(1<<i))==0)
+		var guardian:Dictionary={}
+		for candidate in sim.foes.values():
+			if candidate.site==i: guardian=candidate
+		assert(not guardian.is_empty())
+		a.p=TrialSim.WILD_CAMP if i==2 else Vector3(0,0,-17)
+		sim.enemy_damage(guardian,10000,a)
+		assert(sim.foes.has(guardian.id))
+		a.p=guardian.p
+		sim.enemy_damage(guardian,10000,a)
+		assert(not sim.foes.has(guardian.id) and (sim.wild_defeated&(1<<i))!=0)
+		a.p=TrialSim.WILD_CAMP if i==2 else Vector3(0,0,-17)
+		# Use non-leader for remote-range check, avoiding camp retreat.
+		b.p=a.p
+		b.hub_cd=0
+		sim.wild_use(b)
+		assert((sim.wild_attuned&(1<<i))==0)
+		a.p=TrialSim.WILD_SITES[i]
+		a.hub_cd=0
+		sim.wild_use(a)
+		assert((sim.wild_attuned&(1<<i))!=0)
+		a.hub_cd=0
+		sim.wild_use(a)
+	assert(sim.phase=="wilds_victory" and sim.wild_attuned==7 and sim.wild_defeated==7 and a.expeditions==0)
+	assert(not store.record_expedition([hash_,hash_]))
+	var saved:=FileAccess.get_file_as_string(path)
+	store.path=path+"/absent"
+	assert(not store.record_expedition([hash_,ally.hash]) and store.profiles[hash_].expeditions==0 and FileAccess.get_file_as_string(path)==saved)
+	store.path=path
+	assert(store.record_expedition([hash_,ally.hash]))
+	a.expeditions=store.profiles[hash_].expeditions
+	b.expeditions=store.profiles[ally.hash].expeditions
+	sim.award_state=2
+	for i in range(170): sim.step()
+	assert(sim.phase=="wilds_victory")
+	sim.award_state=1
+	for i in range(170): sim.step()
+	assert(sim.phase=="outpost" and a.expeditions==1 and sim.wild_attuned==0)
+	var reopened=Store.new()
+	assert(reopened.open(path) and reopened.resume(key).profile.expeditions==1 and reopened.resume(key).profile.clears==4 and reopened.resume(key).profile.ore==1 and reopened.resume(key).profile.commissions==2)
+	sim.reset_trial()
+	e=sim.foes.values()[0]
+	full=e.hp
+	sim.enemy_damage(e,28,a)
+	assert(is_equal_approx(e.hp,full-28*1.04))
+	assert(TrialSim.sigil_bonus(0)==0 and TrialSim.sigil_bonus(99)==12)
+	sim.start_wilds()
+	a.hp=0
+	b.hp=0
+	sim.step()
+	assert(sim.phase=="wilds_defeat" and a.expeditions==1 and sim.award_state==0)
+	for i in range(170): sim.step()
+	assert(sim.phase=="outpost" and b.hp==b.max_hp)
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(backup)
+	print("PASS: Ashglass expedition (v2 partial commission migration, separate gate readiness, territorial patrol/leash, remote and guarded signal rejection, exact objective mask, defeat/retreat, atomic award rollback and Sigil damage, malformed packets)")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
 	realm_store_qa()
 	realm_outpost_qa()
+	realm_wilds_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

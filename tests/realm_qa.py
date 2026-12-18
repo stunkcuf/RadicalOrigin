@@ -72,21 +72,21 @@ def run(command, output, players, port):
                             if probe.wait(timeout=18) != 0:
                                 raise RuntimeError(f"{probe_log}: auth probe failed")
                             check_log(probe_log, [f"PASS: realm rejected {kind} key"])
-                deadline = time.monotonic() + 250
+                deadline = time.monotonic() + 320
                 for proc in processes:
                     if proc.wait(timeout=max(1, deadline-time.monotonic())) != 0:
                         raise RuntimeError(f"Realm process {proc.pid} failed; see {logs}")
                 check_log(server_log, [f"PASS: dedicated server awarded {players} profiles exactly one durable clear",
-                                       "PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers"])
+                                       "PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers", "restored three Ashglass signals and awarded the party one durable Pathfinder Sigil"])
                 for i in range(players):
                     check_log(logs / f"client-{i}.txt",
                               [f"PASS: realm profile loaded with {previous} prior clears",
                                f"PASS: realm profile advanced to {previous+1} clears with visible rank crest",
-                               f"observed {players} real ENet peers", "both relay alignments and visual states",
-                               "all three waves and shared victory", "gathered shared Lumenstone", "returned to the shared waystation after victory"])
+                               (f"observed {players} real ENet peers" if players>1 else "solo dedicated realm completed real combat"), "both relay alignments and visual states",
+                               "all three waves and shared victory", "gathered shared Lumenstone", "returned to the shared waystation after victory", "defeated three distinct roaming guardians", "returned from Ashglass to the shared waystation with Pathfinder Sigil"])
                 data = json.loads(ledger.read_text())
                 profiles = data["profiles"]
-                if data["version"] != 2 or len(profiles) != players:
+                if data["version"] != 3 or len(profiles) != players:
                     raise RuntimeError("Unauthorized or orphan profile appeared")
                 new_hashes = []
                 for i, (env, save, original) in enumerate(clients):
@@ -96,7 +96,7 @@ def run(command, output, players, port):
                     hashed = hashlib.sha256(key.encode()).hexdigest()
                     profile = profiles[hashed]
                     expected = dict(name=f"Realm {NAMES[STYLES[i]]}", people=STYLES[i],
-                                    style=STYLES[i], clears=previous+1, ore=0, seal=0, commission_active=False, commissions=previous+1)
+                                    style=STYLES[i], clears=previous+1, ore=0, seal=0, commission_active=False, commissions=previous+1, expeditions=previous+1)
                     if profile != expected or key in ledger.read_text() or digest(save) != original:
                         raise RuntimeError("Realm identity, clear ledger or offline save mismatch")
                     new_hashes.append(digest(keyfile))
@@ -106,13 +106,13 @@ def run(command, output, players, port):
                 if digest(server_save) != server_hash or digest(unknown[1]) != unknown[2]:
                     raise RuntimeError("A dedicated server/probe changed the offline campaign save")
                 print(f"PASS: dedicated round {previous+1}, {players} remote clients; "
-                      f"every profile has {previous+1} clears and commissions; hashed keys, campaign fixtures intact", flush=True)
+                      f"every profile has {previous+1} clears, commissions and expeditions; hashed keys, campaign fixtures intact", flush=True)
             finally:
                 for proc in processes:
                     if proc.poll() is None:
                         proc.kill()
                         proc.wait()
-        print("PASS: independent process restart retained identity, rank, clear count and keys; "
+        print("PASS: independent process restart retained identity, rank, clear/commission/expedition counts and keys; "
               "duplicate/unknown token rejected, no local server hero", flush=True)
 
 
@@ -120,7 +120,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=24820)
-    parser.add_argument("--players", type=int, choices=(2, 3, 4), default=4)
+    parser.add_argument("--players", type=int, choices=(1, 2, 3, 4), default=4)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command

@@ -72,6 +72,19 @@ static func create(g:Node)->Dictionary:
 	for i in range(5):
 		g.ring(gate,Vector3(0,.15+i*.72,-2),1.9-i*.12,LIGHT)
 	g.floating(gate,Vector3(0,6.3,-2),"Convergence gate",GOLD).pixel_size=.0056
+	# A separately marked portal leads to the open-field expedition.
+	var wild:Node3D=g.node(g.world,Sim.WILDS_GATE)
+	var amber:=Color("#e1a16d")
+	g.ring(wild,Vector3(0,.13,0),Sim.GATE_REACH,amber)
+	g.box(wild,Vector3(0,.13,-1.7),Vector3(6.1,.26,3.1),STONE)
+	for side in [-1,1]:
+		var ob:Node3D=g.node(wild,Vector3(side*2.45,0,-2.0))
+		g.cylinder(ob,Vector3(0,2.0,0),.38,.78,4.0,STONE)
+		g.RegionArt.gem(g,ob,Vector3(0,4.1,0),.48,1.25,amber)
+	g.box(wild,Vector3(0,3.65,-2),Vector3(5.7,.42,.66),BRASS)
+	g.ring(wild,Vector3(0,.20,-1.5),1.7,amber)
+	g.ring(wild,Vector3(0,1.4,-1.5),1.2,amber)
+	g.floating(wild,Vector3(0,5.1,-2.0),"Ashglass Verge",amber).pixel_size=.0057
 	var deposits:Array=[]
 	for i in range(Sim.LUMEN_NODES.size()):
 		var n:Node3D=g.node(g.world,Sim.LUMEN_NODES[i])
@@ -84,7 +97,7 @@ static func create(g:Node)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"deposits":deposits,"steward":steward,"steward_label":steward_label}
+	return {"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild}
 
 static func update(art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return

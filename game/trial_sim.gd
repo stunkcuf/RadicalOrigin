@@ -19,6 +19,17 @@ const RELAY_PHASES=["alignment","shield"]
 const STEWARD=Vector3(-8,0,11)
 const WORKSHOP=Vector3(8,0,11)
 const TRIAL_GATE=Vector3(0,0,-14)
+const WILDS_GATE=Vector3(-11,0,-14)
+const WILD_SITES=[Vector3(-8,0,3),Vector3(8,0,-3),Vector3(0,0,-13)]
+const WILD_HOMES=[Vector3(-8,0,6),Vector3(8,0,-6),Vector3(0,0,-10)]
+const WILD_NAMES=["Briar signal","Ash signal","Obsidian signal"]
+const WILD_PHASES=["wilds","wilds_victory","wilds_defeat"]
+const RESULT_PHASES=["victory","defeat","wilds_victory","wilds_defeat"]
+const WILD_CAMP=Vector3(0,0,15.5)
+const WILD_RETREAT_REACH=4.5
+const WILD_AGGRO=9.0
+const WILD_LEASH=12.0
+const MAX_EXPEDITIONS=999999
 const LUMEN_NODES=[Vector3(-7,0,2),Vector3(7,0,2),Vector3(-5,0,-6),Vector3(5,0,-6)]
 const NODE_REGEN=5.0
 const USE_REACH=2.7
@@ -43,6 +54,8 @@ var alignments:=0
 var node_cd:Array[float]=[0.0,0.0,0.0,0.0]
 var realm_transact:Callable
 var hub_fault:=false
+var wild_defeated:=0
+var wild_attuned:=0
 
 static func clean_name(value:String)->String:
 	var result:=""
@@ -60,7 +73,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"hub_cd":0.0,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"hub_cd":0.0,
 		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -82,6 +95,8 @@ func remove_player(id:int):
 		countdown=0.0
 		clear_links()
 		award_state=0
+		wild_defeated=0
+		wild_attuned=0
 
 static func base_hp(style:int)->float:
 	return [150.0,110.0,120.0,130.0][clampi(style,0,3)]
@@ -89,7 +104,14 @@ static func base_hp(style:int)->float:
 static func ward_bonus(commissions:int)->int:
 	return mini(3,maxi(0,commissions))*6
 
+static func sigil_bonus(expeditions:int)->int:
+	return mini(3,maxi(0,expeditions))*4
+
+static func at_gate(pos:Vector3)->bool:
+	return pos.distance_to(TRIAL_GATE)<=GATE_REACH or pos.distance_to(WILDS_GATE)<=GATE_REACH
+
 static func hub_context(pos:Vector3)->Dictionary:
+	if pos.distance_to(WILDS_GATE)<=GATE_REACH: return {"kind":"wild_gate","p":WILDS_GATE}
 	if pos.distance_to(TRIAL_GATE)<=GATE_REACH: return {"kind":"gate","p":TRIAL_GATE}
 	if pos.distance_to(STEWARD)<=USE_REACH: return {"kind":"steward","p":STEWARD}
 	if pos.distance_to(WORKSHOP)<=USE_REACH: return {"kind":"workshop","p":WORKSHOP}
@@ -98,7 +120,7 @@ static func hub_context(pos:Vector3)->Dictionary:
 	return {}
 
 func apply_profile(p:Dictionary,profile:Dictionary):
-	for key in ["clears","ore","seal","commission_active","commissions"]: p[key]=profile[key]
+	for key in ["clears","ore","seal","commission_active","commissions","expeditions"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)
 	if phase=="outpost": p.hp=p.max_hp
 
@@ -107,9 +129,11 @@ func hub_use(p:Dictionary):
 	var context:=hub_context(p.p)
 	if context.is_empty(): return
 	p.hub_cd=.30
-	if context.kind=="gate":
+	if context.kind in ["gate","wild_gate"]:
 		if p.id==leader_id:
-			if party_ready() and award_state!=2: reset_trial()
+			if party_ready(context.p) and award_state!=2:
+				if context.kind=="wild_gate": start_wilds()
+				else: reset_trial()
 		else: p.ready=not p.ready
 		return
 	var operation:=""
@@ -134,6 +158,8 @@ func hub_use(p:Dictionary):
 
 func return_outpost():
 	phase="outpost"
+	wild_defeated=0
+	wild_attuned=0
 	wave=0
 	countdown=0
 	alignments=0
@@ -179,6 +205,7 @@ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
 func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	var nearest:Dictionary={}
 	for e in foes.values():
+		if phase=="wilds" and p.distance_to(e.home)>WILD_LEASH: continue
 		var distance:=p.distance_to(e.p)
 		if distance<=reach and (nearest.is_empty() or distance<p.distance_to(nearest.p)): nearest=e
 	return nearest
@@ -190,23 +217,109 @@ func nearest_player(p:Vector3)->Dictionary:
 		if nearest.is_empty() or p.distance_to(other.p)<p.distance_to(nearest.p): nearest=other
 	return nearest
 
+func start_wilds():
+	run_number+=1
+	award_state=0
+	phase="wilds"
+	wave=0
+	countdown=0
+	wild_defeated=0
+	wild_attuned=0
+	alignments=0
+	clear_links()
+	foes.clear()
+	for p in players.values():
+		p.hp=p.max_hp
+		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
+		p.move=Vector2.ZERO
+		p.queued=[]
+		p.move=Vector2.ZERO
+		p.hits=0
+		p.revives=0
+		for key in ["basic","power","heal","dodge","invuln","hub_cd"]: p[key]=0.0
+	var scale_:float=1.0+float(maxi(0,players.size()-1))*.30
+	for i in range(WILD_HOMES.size()):
+		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
+		var maximum:float=[72.0,90.0,124.0][i]*scale_
+		var id:=next_enemy
+		next_enemy+=1
+		var home:Vector3=WILD_HOMES[i]
+		foes[id]={"id":id,"profile":profile,"p":home,"home":home,"site":i,"alert":false,"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.6,"sequence":0}
+
+static func wild_context(pos:Vector3)->int:
+	for i in range(WILD_SITES.size()):
+		if pos.distance_to(WILD_SITES[i])<=USE_REACH: return i
+	return -1
+
+func wild_use(p:Dictionary):
+	if phase!="wilds" or p.hp<=0 or p.hub_cd>0 or hub_fault: return
+	if p.id==leader_id and p.p.distance_to(WILD_CAMP)<=WILD_RETREAT_REACH and players.values().all(func(member):return member.hp<=0 or member.p.distance_to(WILD_CAMP)<=WILD_RETREAT_REACH):
+		return_outpost()
+		return
+	var site:=wild_context(p.p)
+	if site<0 or (wild_defeated&(1<<site))==0 or (wild_attuned&(1<<site))!=0: return
+	p.hub_cd=.3
+	wild_attuned|=1<<site
+	p.action=5
+	p.action_id+=1
+	p.fx=WILD_SITES[site]
+	if wild_attuned==7: finish("wilds_victory")
+
+func wild_target(e:Dictionary)->Dictionary:
+	var result:Dictionary={}
+	for p in players.values():
+		if p.hp<=0 or p.p.distance_to(e.home)>WILD_LEASH: continue
+		if not e.alert and p.p.distance_to(e.p)>WILD_AGGRO: continue
+		if result.is_empty() or p.p.distance_to(e.p)<result.p.distance_to(e.p): result=p
+	return result
+
+func walk_enemy(e:Dictionary,target:Vector3,speed:float):
+	var diff:Vector3=target-e.p
+	if diff.length()<.06: return
+	var direction:=diff.normalized()
+	e.yaw=atan2(-direction.x,-direction.z)
+	for angle in [0.0,.50,-.50,1.0,-1.0]:
+		var dest:=walk(e.p,direction.rotated(Vector3.UP,angle)*minf(diff.length(),speed*TICK),1.0)
+		if dest!=e.p: e.p=dest;break
+
+func wild_idle(e:Dictionary):
+	# A disengaged guardian returns to its territory and restores health.
+	# Idle patrol stays close to its signal; it will not chase across the map.
+	e.cast={}
+	e.wind=0.0
+	if e.alert:
+		walk_enemy(e,e.home,float(e.profile.speed)*1.35)
+		if e.p.distance_to(e.home)<.15:
+			e.hp=e.max_hp
+			e.alert=false
+		return
+	var angle:=tick*TICK*.4+float(e.site)*2.0
+	var patrol:Vector3=e.home+Vector3(cos(angle)*1.25,0,sin(angle)*1.25)
+	walk_enemy(e,patrol,1.15)
+
 func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	# The Sentinel cannot be burst past its cooperative shield mechanic.
-	if phase!="wave": return
+	if phase not in ["wave","wilds"]: return
+	if phase=="wilds":
+		# Strike cannot exploit the return-to-home state from outside territory.
+		if p.p.distance_to(e.home)>WILD_LEASH: return
+		e.alert=true
 	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
-	e.hp=maxf(minimum,float(e.hp)-amount)
+	e.hp=maxf(minimum,float(e.hp)-amount*(1.0+float(sigil_bonus(p.expeditions))*.01))
 	p.hits+=1
 	if minimum>0 and e.hp<=minimum:
 		begin_links("shield")
-	elif e.hp<=0: foes.erase(e.id)
+	elif e.hp<=0:
+		if phase=="wilds": wild_defeated|=1<<int(e.site)
+		foes.erase(e.id)
 
 func hit_player(p:Dictionary,amount:float):
 	if p.hp>0 and p.invuln<=0:
 		p.hp=maxf(0,float(p.hp)-amount)
 		if p.hp==0: p.move=Vector2.ZERO
 
-func party_ready()->bool:
-	return not players.is_empty() and players.values().all(func(p): return p.ready and (phase!="outpost" or p.p.distance_to(TRIAL_GATE)<=GATE_REACH))
+func party_ready(gate:Vector3=TRIAL_GATE)->bool:
+	return not players.is_empty() and players.values().all(func(p): return p.ready and (phase!="outpost" or p.p.distance_to(gate)<=GATE_REACH))
 
 func clear_links():
 	link_required=0
@@ -260,13 +373,18 @@ func update_links():
 
 func finish(next_phase:String):
 	phase=next_phase
-	if realm: countdown=6.0
+	if realm: countdown=8.0 if next_phase in WILD_PHASES else 6.0
 	clear_links()
 	foes.clear()
-	for p in players.values(): p.ready=p.id==leader_id
+	for p in players.values():
+		p.ready=p.id==leader_id
+		p.move=Vector2.ZERO
+		p.queued=[]
 
 func reset_trial():
 	run_number+=1
+	wild_defeated=0
+	wild_attuned=0
 	award_state=0
 	foes.clear()
 	clear_links()
@@ -276,6 +394,7 @@ func reset_trial():
 		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
 		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
 		p.queued=[]
+		p.move=Vector2.ZERO
 		p.hits=0
 		p.revives=0
 	wave=1
@@ -296,7 +415,7 @@ func perform(p:Dictionary,code:int):
 	if phase=="outpost":
 		if code==5: hub_use(p)
 		return
-	if realm and phase in ["victory","defeat"]:
+	if realm and phase in RESULT_PHASES:
 		# Let the result and earned reward be visible; the leader may return
 		# sooner, but a failed durable write must not silently clear itself.
 		if code==5 and p.id==leader_id and award_state!=2: return_outpost()
@@ -318,13 +437,14 @@ func perform(p:Dictionary,code:int):
 				p.fx=other.p
 				p.action_id+=1
 				return
+		if phase=="wilds": wild_use(p)
 		return
-	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield"]: return
+	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield","wilds"]: return
 	var style:int=p.style
 	var fx_at:Vector3=p.p
 	match code:
 		1:
-			if p.basic>0 or phase!="wave": return
+			if p.basic>0 or phase not in ["wave","wilds"]: return
 			var reach:=3.4 if style in [0,2] else 10.2
 			var target:=nearest_foe(p.p,reach)
 			if target.is_empty(): return
@@ -334,7 +454,7 @@ func perform(p:Dictionary,code:int):
 			enemy_damage(target,[28.0,22.0,25.0,20.0][style],p)
 			p.basic=[.75,.78,.55,.81][style]
 		2:
-			if p.power>0 or (phase!="wave" and style!=3): return
+			if p.power>0 or (phase not in ["wave","wilds"] and style!=3): return
 			var target:=nearest_foe(p.p,4.8 if style==0 else 3.8 if style==2 else 10.2)
 			if style!=3 and target.is_empty(): return
 			if not target.is_empty() and style!=3:
@@ -379,11 +499,15 @@ func step():
 			if direction.length_squared()>.001:
 				p.p=walk(p.p,direction*5.6*TICK)
 				p.yaw=atan2(-direction.x,-direction.z)
-		if phase=="outpost" and p.id!=leader_id and p.p.distance_to(TRIAL_GATE)>GATE_REACH: p.ready=false
+		if phase=="outpost" and p.id!=leader_id and not at_gate(p.p): p.ready=false
 		var queued:Array=p.queued.duplicate()
 		p.queued=[]
-		for code in queued: perform(p,int(code))
-	if realm and phase in ["victory","defeat"]:
+		for code in queued:
+			var before:=phase
+			perform(p,int(code))
+			# Never replay queued input across a zone boundary or successful expedition.
+			if (before=="outpost" and phase!="outpost") or (before in RESULT_PHASES+WILD_PHASES and phase=="outpost") or phase=="wilds_victory" and before!="wilds_victory": return
+	if realm and phase in RESULT_PHASES:
 		if award_state!=2:
 			countdown=maxf(0,countdown-TICK)
 			if countdown<=0: return_outpost()
@@ -394,15 +518,22 @@ func step():
 			wave+=1
 			spawn_wave()
 		return
-	if phase not in ["wave","alignment","shield"]: return
+	if phase not in ["wave","alignment","shield","wilds"]: return
 	if living_count()==0:
-		finish("defeat")
+		finish("wilds_defeat" if phase=="wilds" else "defeat")
 		return
 	if phase=="alignment":
 		update_links()
 		return
 	for e in foes.values():
 		e.cd=maxf(0,float(e.cd)-TICK)
+		var target:Dictionary={}
+		if phase=="wilds":
+			if e.p.distance_to(e.home)<=WILD_LEASH: target=wild_target(e)
+			if target.is_empty():
+				wild_idle(e)
+				continue
+			e.alert=true
 		if not e.cast.is_empty():
 			e.wind=maxf(0,float(e.wind)-TICK)
 			if e.wind<=0:
@@ -411,7 +542,7 @@ func step():
 						hit_player(p,(16.0 if wave<3 else 20.0)*float(e.cast.damage))
 				e.cast={}
 			continue
-		var p:=nearest_player(e.p)
+		var p:=target if phase=="wilds" else nearest_player(e.p)
 		if p.is_empty(): continue
 		var diff:Vector3=p.p-e.p
 		var distance:=diff.length()
@@ -423,13 +554,11 @@ func step():
 			e.cd=float(e.cast.duration)+float(e.cast.recover)
 			e.sequence+=1
 		elif distance>float(Combat.ATTACKS[kind].range)*.75:
-			var direction:=diff.normalized()
-			for angle in [0.0,.50,-.50,1.0,-1.0]:
-				var dest:=walk(e.p,direction.rotated(Vector3.UP,angle)*float(e.profile.speed)*TICK,1.0)
-				if dest!=e.p: e.p=dest;break
+			walk_enemy(e,p.p,float(e.profile.speed))
 	if living_count()==0:
-		finish("defeat")
+		finish("wilds_defeat" if phase=="wilds" else "defeat")
 		return
+	if phase=="wilds": return
 	if phase=="shield":
 		update_links()
 		return
@@ -447,6 +576,6 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
-	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}
+	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"wild_defeated":wild_defeated,"wild_attuned":wild_attuned,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}

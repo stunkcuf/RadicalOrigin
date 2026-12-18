@@ -6,7 +6,8 @@ const Combat=preload("res://enemy_combat.gd")
 const Protocol=preload("res://trial_protocol.gd")
 const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
-const VERSION=6
+const Wilds=preload("res://realm_wilds.gd")
+const VERSION=7
 const DEFAULT_PORT=24680
 var g:Node3D
 var sim:RefCounted
@@ -24,6 +25,7 @@ var realm_fault:=false
 var realm_qa_expected:=0
 var realm_qa_previous:=0
 var realm_qa_won:=false
+var realm_qa_wild_won:=false
 var realm_qa_age:=0.0
 var realm_qa_depart_age:=0.0
 var test_realm_previous:=-1
@@ -38,6 +40,12 @@ var warnings:Dictionary={}
 var relay_art:Array=[]
 var outpost_art:Dictionary={}
 var zone_outpost:=false
+var zone_wilds:=false
+var wild_art:Dictionary={}
+var test_wild_won:=false
+var test_wild_returned:=false
+var test_wild_available:=0
+var test_wild_species:=0
 var test_saw_hub:=false
 var test_saw_gather:=false
 var test_saw_craft:=false
@@ -113,7 +121,7 @@ static func private_ip(raw:String)->String:
 func setup(error:=""):
 	var v:VBoxContainer=g.menu("Convergence Trial","Experimental private co-op • up to four players",760)
 	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
-	g.label(v,"Explore the shared waystation, gather and forge a Ward in a dedicated realm. Private trials remain temporary.",18)
+	g.label(v,"Explore the waystation, forge a Ward and restore the Ashglass Verge in a dedicated realm. Private trials remain temporary.",18)
 	var row:=HBoxContainer.new()
 	v.add_child(row)
 	var who:Label=g.label(row,"Trial name",16)
@@ -269,7 +277,8 @@ func realm_transaction(id:int,operation:String)->Dictionary:
 	return updated
 
 func save_realm_clear():
-	if not dedicated or sim.phase!="victory" or sim.run_number==realm_awarded_run: return
+	if not dedicated or sim.phase not in ["victory","wilds_victory"] or sim.run_number==realm_awarded_run: return
+	var expedition:bool=sim.phase=="wilds_victory"
 	# Called before the first victory snapshot. Only connected members of
 	# the completed encounter are credited; late joins cannot claim past runs.
 	realm_awarded_run=sim.run_number
@@ -280,13 +289,15 @@ func save_realm_clear():
 			sim.award_state=2
 			return
 		member_keys.append(realm_members[id])
-	if not realm_store.record_clear(member_keys):
+	var saved:bool=realm_store.record_expedition(member_keys) if expedition else realm_store.record_clear(member_keys)
+	if not saved:
 		realm_fault=true
 		sim.award_state=2
-		push_error("Realm clear could not be saved. Further runs are paused.")
+		push_error("Realm result could not be saved. Further runs are paused.")
 		return
+	var field:="expeditions" if expedition else "clears"
 	for id in sim.players:
-		sim.players[id].clears=realm_store.profiles[realm_members[id]].clears
+		sim.players[id][field]=realm_store.profiles[realm_members[id]][field]
 	sim.award_state=1
 
 func enter_world():
@@ -301,7 +312,7 @@ func enter_world():
 	hud.trial=self
 	g.ui.add_child(hud)
 
-func switch_zone(to_outpost:bool):
+func switch_zone(to_outpost:bool,to_wilds:=false):
 	# The server controls the phase; clients rebuild only the visual scene.
 	# Actor transforms, roster and inventory continue to come from snapshots.
 	release_drag()
@@ -310,16 +321,21 @@ func switch_zone(to_outpost:bool):
 	warnings.clear()
 	relay_art.clear()
 	outpost_art.clear()
+	wild_art.clear()
 	g.clear_world()
 	g.hero=null
 	g.guide=null
 	g.gate=null
 	zone_outpost=to_outpost
-	g.atmosphere(0 if zone_outpost else 2)
+	zone_wilds=to_wilds
+	g.atmosphere(0 if zone_outpost else 3 if zone_wilds else 2)
 	g.cam.position=Vector3(0,8,23)
 	g.cam.look_at(Vector3(0,1,10))
 	if zone_outpost:
 		outpost_art=Outpost.create(g)
+		return
+	if zone_wilds:
+		wild_art=Wilds.create(g)
 		return
 	build_arena()
 
@@ -459,7 +475,7 @@ func accept_join(packet:Array,issued_key:String):
 				return
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
 			if test_realm_previous>=0:
-				if profile.clears!=test_realm_previous or profile.commissions!=test_realm_previous or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
+				if profile.clears!=test_realm_previous or profile.commissions!=test_realm_previous or profile.expeditions!=test_realm_previous or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
 					test_fail("Stored profile identity or clear count did not survive reconnect")
 					return
 				print("PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
@@ -632,12 +648,13 @@ func prompt()->String:
 				if me.ore==3 or me.seal==1: return "Commission materials collected"
 				if frame.node_cd[context.index]>.01: return "Reforming • "+str(ceili(frame.node_cd[context.index]))+"s"
 				return "E   Gather Lumenstone"
-			"gate":
-				if local_id()!=int(frame.leader_id): return "E   Cancel ready" if me.ready else "E   Ready for trial"
-				var ready:bool=frame.players.values().all(func(p):return p.ready and p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH)
-				return "E   Enter Convergence Trial" if ready else "Waiting for ready party in gate"
+			"gate","wild_gate":
+				var field:bool=context.kind=="wild_gate"
+				if local_id()!=int(frame.leader_id): return "E   Cancel ready" if me.ready else "E   Ready for expedition" if field else "E   Ready for trial"
+				var ready:bool=frame.players.values().all(func(p):return p.ready and p.p.distance_to(context.p)<=Sim.GATE_REACH)
+				return ("E   Enter Ashglass Verge" if field else "E   Enter Convergence Trial") if ready else "Waiting for ready party in this gate"
 		return ""
-	if frame.get("realm",false) and phase in ["victory","defeat"]:
+	if frame.get("realm",false) and phase in Sim.RESULT_PHASES:
 		if frame.get("award_state",0)==2: return "Clear not saved • contact operator"
 		return "Returning to waystation • "+str(ceili(frame.countdown))+"s"
 	if phase in ["lobby","victory","defeat"]:
@@ -652,6 +669,17 @@ func prompt()->String:
 	if me.hp<=0: return "Downed • a nearby ally can revive you"
 	for p in frame.players.values():
 		if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
+	if phase=="wilds":
+		if me.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH:
+			if local_id()!=int(frame.leader_id): return "Retreat point • wait for party leader"
+			var can_retreat:bool=frame.players.values().all(func(p):return p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH)
+			return "E   Retreat • forfeit this expedition" if can_retreat else "Gather living party here to retreat"
+		var site:=Sim.wild_context(me.p)
+		if site>=0:
+			if (int(frame.wild_attuned)&(1<<site))!=0: return "Signal restored"
+			if (int(frame.wild_defeated)&(1<<site))!=0: return "E   Restore "+Sim.WILD_NAMES[site]
+			return "Defeat this signal's guardian"
+		return ""
 	if phase in Sim.RELAY_PHASES:
 		for i in range(int(frame.link_required)):
 			if me.p.distance_to(Sim.RELAYS[i])<=Sim.RELAY_RADIUS: return "Relay "+str(i+1)+" held • stay in the ring"
@@ -661,8 +689,10 @@ func prompt()->String:
 func render(dt:float):
 	if not frame.is_empty():
 		var desired:bool=frame.phase=="outpost"
-		if desired!=zone_outpost: switch_zone(desired)
+		var desired_wild:bool=frame.phase in Sim.WILD_PHASES
+		if desired!=zone_outpost or desired_wild!=zone_wilds: switch_zone(desired,desired_wild)
 		if desired: Outpost.update(outpost_art,frame,local_id())
+		if desired_wild: Wilds.update(wild_art,frame)
 	var roster:Dictionary=frame.get("players",{})
 	var enemies:Dictionary=frame.get("foes",{})
 	var mask:int=frame.get("link_mask",0)
@@ -707,6 +737,14 @@ func render(dt:float):
 				crest.name="RealmCrest"
 				for j in range(tier):
 					g.ring(crest,Vector3(0,.15+j*.055,0),.83+j*.12,Color("#edc67d") if j==0 else Color("#92ead7") if j==1 else Color("#bda2ff"))
+			var sigil:=mini(3,int(p.expeditions))
+			if sigil!=int(n.get_meta("pathfinder_tier",-1)):
+				n.set_meta("pathfinder_tier",sigil)
+				if n.has_node("PathfinderSigil"): n.get_node("PathfinderSigil").free()
+				var emblem:Node3D=g.node(n,Vector3(0,2.75,0))
+				emblem.name="PathfinderSigil"
+				for j in range(sigil):
+					g.RegionArt.gem(g,emblem,Vector3((j-float(sigil-1)*.5)*.24,0,0),.095,.25,Color("#e3a16e"))
 		if p.action_id!=n.get_meta("action_id"):
 			n.set_meta("action_id",p.action_id)
 			n.set_meta("until",g.clock+.50)
@@ -729,7 +767,7 @@ func render(dt:float):
 		var e:Dictionary=enemies[id]
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
-			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Trial "+e.profile.role,Color("#ee9b9c"))
+			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else "Trial "+e.profile.role,Color("#ee9b9c"))
 			plate.pixel_size=.0045
 			if e.profile.id=="vault":
 				var shield:Node3D=g.node(n,Vector3.ZERO)
@@ -821,6 +859,7 @@ func leave(reason:=""):
 	warnings.clear()
 	relay_art.clear()
 	outpost_art.clear()
+	wild_art.clear()
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
 	g.preview()
@@ -849,17 +888,22 @@ func start_realm_test(port:int,expected:int,style:int,previous:int):
 
 func realm_server_qa(dt:float):
 	realm_qa_age+=dt
-	if realm_qa_age>230:
+	if realm_qa_age>300:
 		test_fail("Dedicated realm timed out");return
 	if realm_fault:
 		test_fail("Dedicated realm save failed");return
+	if sim.phase=="wilds_victory" and not realm_qa_wild_won:
+		if sim.award_state!=1 or sim.wild_attuned!=7 or sim.wild_defeated!=7 or sim.players.size()!=realm_qa_expected or not sim.players.values().all(func(p):return p.expeditions==realm_qa_previous+1 and p.clears==realm_qa_previous):
+			test_fail("Expedition completion or atomic award incorrect");return
+		realm_qa_wild_won=true
+		print("PASS: dedicated server restored three Ashglass signals and awarded the party one durable Pathfinder Sigil")
 	if sim.phase=="victory" and not realm_qa_won:
 		if is_instance_valid(g.world) or is_instance_valid(g.cam) or is_instance_valid(g.ui) or is_instance_valid(g.sfx) or sim.players.has(1):
 			test_fail("Dedicated server created a local player or gameplay scene");return
-		if sim.players.size()!=realm_qa_expected or sim.award_state!=1 or sim.rejected<2:
+		if not realm_qa_wild_won or sim.players.size()!=realm_qa_expected or sim.award_state!=1 or sim.rejected<2:
 			test_fail("Dedicated realm victory state, roster, or intent validation failed");return
 		for p in sim.players.values():
-			if p.clears!=realm_qa_previous+1 or p.commissions!=realm_qa_previous+1 or p.hp>p.max_hp or p.max_hp!=Sim.base_hp(p.style)+Sim.ward_bonus(p.commissions):
+			if p.clears!=realm_qa_previous+1 or p.commissions!=realm_qa_previous+1 or p.expeditions!=realm_qa_previous+1 or p.hp>p.max_hp or p.max_hp!=Sim.base_hp(p.style)+Sim.ward_bonus(p.commissions):
 				test_fail("Dedicated realm clear, commission, or Ward count incorrect");return
 		realm_qa_won=true
 		print("PASS: dedicated server awarded "+str(realm_qa_expected)+" profiles exactly one durable clear and verified durable commission Ward")
@@ -883,7 +927,7 @@ func bot_input():
 		if test_victory:
 			send_move(Vector2.ZERO)
 			return
-		var target:Vector3=Sim.TRIAL_GATE
+		var target:Vector3=Sim.WILDS_GATE if me.expeditions<=test_realm_previous else Sim.TRIAL_GATE
 		var interact:=false
 		var distance_limit:=1.9
 		if me.commissions<=test_realm_previous:
@@ -902,7 +946,7 @@ func bot_input():
 		else:
 			distance_limit=2.6
 			if local_id()==int(frame.leader_id):
-				interact=roster.size()==test_expected and roster.values().all(func(p):return p.ready and p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH and p.commissions>test_realm_previous)
+				interact=roster.size()==test_expected and roster.values().all(func(p):return p.ready and p.p.distance_to(target)<=Sim.GATE_REACH and p.commissions>test_realm_previous and (p.expeditions<=test_realm_previous)==(target==Sim.WILDS_GATE))
 			else: interact=not me.ready
 		var diff:Vector3=target-me.p
 		send_move(Vector2(diff.x,diff.z).normalized() if diff.length()>distance_limit else Vector2.ZERO)
@@ -941,7 +985,27 @@ func bot_input():
 		if me.hp<me.max_hp*.72 and me.heal<=.01: send_action(3)
 		elif me.style==3 and me.power<=.01: send_action(2)
 		return
-	if phase!="wave":
+	if phase=="wilds":
+		# Recover any available field signal before moving to the next guardian.
+		var free_sites:int=int(frame.wild_defeated)&~int(frame.wild_attuned)
+		var best:=-1
+		var best_distance:=INF
+		for i in range(Sim.WILD_SITES.size()):
+			if (free_sites&(1<<i))==0: continue
+			var d:float=me.p.distance_to(Sim.WILD_SITES[i])
+			if d<best_distance:
+				best_distance=d
+				best=i
+		if best>=0:
+			var diff:Vector3=Sim.WILD_SITES[best]-me.p
+			send_move(Vector2(diff.x,diff.z).normalized() if best_distance>1.8 else Vector2.ZERO)
+			if best_distance<=1.8:
+				test_action_age+=Sim.TICK
+				if test_action_age>.4:
+					send_action(5)
+					test_action_age=0
+			return
+	if phase not in ["wave","wilds"]:
 		send_move(Vector2.ZERO)
 		return
 	var nearest:Dictionary={}
@@ -975,7 +1039,7 @@ func phase_is_outpost()->bool:
 
 func network_test_update(dt:float):
 	test_age+=dt
-	if test_age>215: test_fail("Trial timed out; phase "+str(frame.get("phase","connecting")));return
+	if test_age>285: test_fail("Trial timed out; phase "+str(frame.get("phase","connecting")));return
 	var roster:Dictionary=frame.get("players",{})
 	if roster.size()==test_expected:
 		test_ever_two=true
@@ -988,6 +1052,14 @@ func network_test_update(dt:float):
 			if p.hits>0: test_seen_hit=true
 	if frame.get("phase") in ["lobby","outpost"] and roster.size()==test_expected and roster.values().all(func(p):return p.ready): test_seen_ready=true
 	if phase_is_outpost():
+		if test_wild_won and not test_wild_returned:
+			var returned:Dictionary=roster.get(local_id(),{})
+			if not zone_outpost or returned.get("expeditions",-1)!=test_realm_previous+1:
+				test_fail("Expedition return or persistent reward missing");return
+			test_wild_returned=true
+			test_seen_hit=false
+			test_seen_ready=false
+			print("PASS: returned from Ashglass to the shared waystation with Pathfinder Sigil")
 		if test_victory:
 			if not zone_outpost or outpost_art.is_empty():
 				test_fail("Return to waystation art missing");return
@@ -1006,6 +1078,29 @@ func network_test_update(dt:float):
 				if outpost_art.deposits[i].crystals.visible!=(frame.node_cd[i]<=.01):
 					test_fail("Shared deposit art differs from server state");return
 	var phase:String=frame.get("phase","connecting")
+	if phase in Sim.WILD_PHASES:
+		if not zone_wilds or wild_art.is_empty() or wild_art.signals.size()!=3:
+			test_fail("Ashglass field art missing");return
+		for e in frame.foes.values():
+			var species:int=Protocol.SPECIES.find(e.profile.id)-3
+			if species<0 or species>2:
+				test_fail("Unexpected Ashglass guardian");return
+			test_wild_species|=1<<species
+		for i in range(3):
+			var stage:=2 if (int(frame.wild_attuned)&(1<<i))!=0 else 1 if (int(frame.wild_defeated)&(1<<i))!=0 else 0
+			if stage==1: test_wild_available|=1<<i
+			for j in range(3):
+				if wild_art.signals[i].states[j].visible!=(stage==j):
+					test_fail("Signal visual state differs from server");return
+		if phase=="wilds_defeat": test_fail("Party defeated in Ashglass");return
+		if phase=="wilds_victory" and not test_wild_won:
+			var me:Dictionary=roster.get(local_id(),{})
+			if frame.award_state!=1 or frame.wild_attuned!=7 or test_wild_species!=7 or test_wild_available!=7 or me.get("expeditions",-1)!=test_realm_previous+1:
+				test_fail("Ashglass combat, progress, or durable reward missing");return
+			if not player_art.has(local_id()) or not player_art[local_id()].has_node("PathfinderSigil") or player_art[local_id()].get_node("PathfinderSigil").get_child_count()<1:
+				test_fail("Pathfinder Sigil visual missing");return
+			test_wild_won=true
+			print("PASS: defeated three distinct roaming guardians, restored all three signals, observed shared visual states and earned Pathfinder Sigil")
 	if phase=="alignment": test_seen_alignment=true
 	if phase=="shield": test_seen_shield=true
 	if phase in Sim.RELAY_PHASES:
@@ -1022,12 +1117,13 @@ func network_test_update(dt:float):
 		if frame.get("link_progress",0)>.4: test_seen_charge=true
 	if phase=="defeat": test_fail("Party defeated during bot test");return
 	if frame.get("phase")=="victory" and not test_victory:
-		if not test_ever_two or not test_seen_remote or not test_seen_motion or not test_seen_hit: test_fail("Remote roster/movement/attack missing");return
+		if not test_ever_two or (test_expected>1 and (not test_seen_remote or not test_seen_motion or not test_seen_hit)): test_fail("Remote roster/movement/attack missing");return
+		if test_expected==1 and roster.get(local_id(),{}).get("hits",0)<=0: test_fail("Solo trial did not register real combat");return
 		if not test_seen_ready or not test_seen_alignment or not test_seen_shield or not test_seen_charge or frame.get("alignments",0)!=2: test_fail("Missing ready check or linked relay and shield objectives");return
 		if hosting and sim.rejected<2: test_fail("Invalid client intents were not rejected");return
 		if test_realm_previous>=0:
 			var me:Dictionary=roster.get(local_id(),{})
-			if not test_saw_hub or not test_saw_gather or not test_saw_craft or not test_saw_delivery or zone_outpost or me.get("commissions",-1)!=test_realm_previous+1:
+			if not test_wild_returned or not test_saw_hub or not test_saw_gather or not test_saw_craft or not test_saw_delivery or zone_outpost or me.get("commissions",-1)!=test_realm_previous+1 or me.get("expeditions",-1)!=test_realm_previous+1:
 				test_fail("Waystation quest, crafting, delivery or zone travel missing");return
 			print("PASS: gathered shared Lumenstone, forged seal, delivered commission and equipped Ward before entering arena")
 			if frame.award_state!=1 or me.get("clears",-1)!=test_realm_previous+1:
@@ -1036,7 +1132,10 @@ func network_test_update(dt:float):
 				test_fail("Earned realm rank crest missing");return
 			print("PASS: realm profile advanced to "+str(me.clears)+" clears with visible rank crest")
 		test_victory=true
-		print("PASS: "+test_role+" observed %d real ENet peers, replicated ready check, remote movement and hits, both relay alignments and visual states, all three waves and shared victory"%test_expected)
+		if test_expected==1:
+			print("PASS: solo dedicated realm completed real combat, both relay alignments and visual states, all three waves and shared victory")
+		else:
+			print("PASS: "+test_role+" observed %d real ENet peers, replicated ready check, remote movement and hits, both relay alignments and visual states, all three waves and shared victory"%test_expected)
 		if not hosting:
 			if test_realm_previous<0: request_exit()
 			return
