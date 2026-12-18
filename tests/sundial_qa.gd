@@ -106,5 +106,5 @@ func _initialize():
 		var ui:Dictionary=api.HUD.armory_layout(size)
 		if not ui.panel.encloses(ui.stride) or ui.stride.intersects(ui.stow) or ui.stride.intersects(ui.rows[2]): quit(27);return
 	realm.close()
-	print("PASS: v8 exact backup, v9 resume, separate keys, no gear, Aether or quest loss, +35% wilderness speed, 70% drift reduction, normal hub speed, wire, ledger and layout guards")
+	print("PASS: v8 exact backup, current ledger resume, separate keys, no gear, Aether or quest loss, +35% wilderness speed, 70% drift reduction, normal hub speed, wire, ledger and layout guards")
 	quit()

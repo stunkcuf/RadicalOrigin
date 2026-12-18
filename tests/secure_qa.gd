@@ -1,7 +1,7 @@
 extends "open_reach_qa.gd"
 ## A private ephemeral pass comes from the test home. Never print it.
 func wait_for(check:Callable)->bool:
-	var limit:=Time.get_ticks_msec()+97000
+	var limit:=Time.get_ticks_msec()+220000
 	while Time.get_ticks_msec()<limit:
 		if check.call(): return true
 		await process_frame
@@ -65,7 +65,37 @@ func run():
 				await g.send_key_qa(KEY_J)
 				await photo("Commission")
 				await g.send_key_qa(KEY_ESCAPE)
-		elif role=="Aelia" and not hero().commission_active: failed("Lost commission");return
+				var town:Vector3=t.Sim.Land.SITES[0]
+				var guide:Vector3=town+t.Sim.Story.GUIDE
+				for target in [Vector3(38,0,20),guide+Vector3(0,0,6)]:
+					if not await walk_to(target,3.): failed("Approach");return
+				t.pitch=2.65
+				t.distance=7.
+				t.yaw=-.69
+				await create_timer(.55).timeout
+				await photo("Wayfarer")
+				if not await walk_to(guide,2.6): failed("Guide");return
+				if not "Speak" in t.prompt(): failed("Guide hint "+t.prompt());return
+				await g.send_key_qa(KEY_E)
+				if not await wait_for(func():return t.journal_open and t.story_page): failed("Story page");return
+				await photo("Awakening")
+				await g.send_key_qa(KEY_L)
+				if t.journal_open: failed("L close");return
+				var shard:Vector3=town+t.Sim.Story.SHARDS[0]
+				if not await walk_to(shard+Vector3(-4,0,5),2.5): failed("Find memory");return
+				await look_at_site(shard,"Memory")
+				if not await walk_to(shard,2.6): failed("Fragment");return
+				await g.send_key_qa(KEY_E)
+				if not await wait_for(func():return t.frame.story[0]==1025): failed("Fragment credit");return
+				print("PASS: TLS walk, story dialogue and memory")
+		else:
+			if not await wait_for(func():return t.frame.has("story")): failed("Missing story");return
+			if role=="Aelia":
+				if not hero().commission_active or t.frame.story[0]!=1025 or not (t.frame.towns&1): failed("Lost commission, map or chapter");return
+				await g.send_key_qa(KEY_L)
+				if not t.journal_open or not t.story_page: failed("Story resume");return
+				await g.send_key_qa(KEY_ESCAPE)
+			elif t.frame.story!=t.Sim.Story.EMPTY: failed("Story leaked between players");return
 		await g.send_key_qa(KEY_ESCAPE)
 		if not await wait_for(func():return not t.running): failed("Exit");return
 		if not g.press_menu_button("Sign out") or not t.signed_in.is_empty() or not t.signed_origin.is_empty(): failed("Sign out");return

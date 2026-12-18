@@ -33,6 +33,8 @@ const RELAY_PHASES=["alignment","shield"]
 # client mesh and atlas. Combat and movement stay authoritative on the XZ plane.
 # Windreach uses world coordinates, Ashglass keeps local battle coordinates.
 # One shared datum places its open south rim in the coastal terrain.
+const Story=preload("res://realm_story.gd")
+var story_spawns:=Story.new()
 const Land=preload("res://eldryth_land.gd")
 const REACH=Land.EXTENT
 const CENTER=Land.CENTER
@@ -116,7 +118,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
 		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -213,7 +215,15 @@ static func hub_context(pos:Vector3)->Dictionary:
 		if pos.distance_to(LUMEN_NODES[i])<=USE_REACH: return {"kind":"ore","p":LUMEN_NODES[i],"index":i}
 	return {}
 
+func story_commit(p:Dictionary,op:String):
+	if hub_fault or not realm_transact.is_valid() or op.is_empty(): return
+	var next:Dictionary=realm_transact.call(p.id,op)
+	if next.is_empty(): return
+	p.story=next.story.duplicate()
+	p.aether=next.aether
+
 func apply_profile(p:Dictionary,profile:Dictionary):
+	p.story=profile.get("story",Story.EMPTY).duplicate()
 	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
 	if phase=="outpost": p.hp=p.max_hp
@@ -324,7 +334,9 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and not Gear.is_action(code) and code!=Dial.FORGE) or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13] and not Gear.is_action(code) and code!=Dial.FORGE) or p.queued.size()>=4:
+		rejected+=1;return false
+	if code in [11,12,13] and (not managed or phase!="outpost" or p.hp<=0 or Story.use(p.story,p.p,code).is_empty()):
 		rejected+=1;return false
 	if code==Dial.FORGE and (not can_forge(p) or not Dial.ready(p.glass)):
 		rejected+=1;return false
@@ -455,8 +467,9 @@ func wild_use(p:Dictionary):
 	if wild_attuned==7: finish("wilds_victory")
 
 func update_hunts():
+	story_spawns.populate(self)
 	for i in range(HUNTS.size()):
-		if tick<hunt_return[i] or foes.values().any(func(e):return e.site==i): continue
+		if tick<hunt_return[i] or foes.values().any(func(e):return not e.has("chapter") and e.site==i): continue
 		var home:Vector3=HUNTS[i]
 		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<28): continue
 		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
@@ -521,7 +534,9 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	if minimum>0 and e.hp<=minimum:
 		begin_links("shield")
 	elif e.hp<=0:
-		if phase=="outpost": resolve_hunt(e)
+		if phase=="outpost":
+			if e.has("chapter"): story_spawns.defeat(self,e)
+			else: resolve_hunt(e)
 		if phase=="wilds": wild_defeated|=1<<int(e.site)
 		foes.erase(e.id)
 
@@ -638,6 +653,12 @@ func perform(p:Dictionary,code:int):
 				p.move=Vector2.ZERO
 				p.invuln=2.0
 			return
+		if managed and code in [5,11,12,13]:
+			var op:=Story.use(p.story,p.p,code)
+			if not op.is_empty():
+				story_commit(p,op)
+				return
+			if code!=5: return
 		if code==Dial.FORGE:
 			river_use(p,true)
 			return
@@ -806,7 +827,7 @@ func step():
 					if Combat.contains(e.cast,p.p):
 						# Cinder Crown guards the direct southern approach. A wide
 						# detour stays outside its leash, without a level check.
-						var power:=58. if phase=="outpost" and e.site==2 else 16. if wave<3 else 20.
+						var power:=58. if phase=="outpost" and not e.has("chapter") and e.site==2 else 16. if wave<3 else 20.
 						hit_player(p,power*float(e.cast.damage))
 				e.cast={}
 			continue
@@ -817,7 +838,7 @@ func step():
 		if distance>.02: e.yaw=atan2(-diff.x,-diff.z)
 		var kind:=Combat.attack_for(e,distance)
 		if distance<=float(Combat.ATTACKS[kind].range) and e.cd<=0:
-			e.cast=Combat.cast(kind,e.p,p.p,wave==3 and e.hp<=e.max_hp*.5)
+			e.cast=Combat.cast(kind,e.p,p.p,(wave==3 or e.profile.id=="warden") and e.hp<=e.max_hp*.5)
 			e.wind=e.cast.duration
 			e.cd=float(e.cast.duration)+float(e.cast.recover)
 			e.sequence+=1

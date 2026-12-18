@@ -1,4 +1,5 @@
 extends RefCounted
+const StoryArt=preload("res://realm_story_art.gd")
 ## Original Eldryth waystation architecture and interactive object presentation.
 ## No imported assets beyond existing tracked faction character rigs.
 const Vista=preload("res://realm_vista.gd")
@@ -157,10 +158,11 @@ static func create(g:Node,story:=false)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
+	art.story.update(g,frame,who)
 	var counts:Array=frame.world_counts
 	var open:Array=[counts[2]==0,frame.field_open and counts[1]<Sim.MAX_PLAYERS,counts[3]<Sim.MAX_PLAYERS,Sim.Reservoir.admitted(frame.reservoir_state) and counts[4]<Sim.MAX_PLAYERS]
 	for i in range(4):

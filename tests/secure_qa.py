@@ -11,7 +11,7 @@ import runpy
 import time
 
 
-def run(pack, pictures):
+def run(pack, pictures, authority=None, exchange=None):
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         script = Path(__file__).resolve().with_suffix(".gd")
@@ -32,13 +32,15 @@ def run(pack, pictures):
             flags = ["--disable-vsync","--audio-driver","Dummy","--resolution","1280x720","--position","0,0"] if gui else ["--headless"]
             log = base / (name+str(len(jobs))+".log")
             with log.open("w") as stream:
-                proc = subprocess.Popen(["godot", *flags,"--main-pack",pack,*args],env=env,
+                command = [authority, *flags, *args] if authority and "--eldryth-secure" in args else [
+                    "godot", *flags, "--main-pack", pack, *args]
+                proc = subprocess.Popen(command, env=env,
                                         stdout=stream,stderr=subprocess.STDOUT)
             jobs.append((proc,log))
             return proc,log
         def wait(job, marker, done=False):
             proc, log = job
-            end = time.monotonic()+140
+            end = time.monotonic()+240
             while time.monotonic()<end:
                 text = log.read_text()
                 if marker in text and (not done or proc.poll()==0) and "SCRIPT ERROR" not in text:
@@ -47,13 +49,13 @@ def run(pack, pictures):
                 if proc.poll() is not None: break
                 time.sleep(.15)
             raise RuntimeError(log.read_text()[-1800:])
-        def server():
-            job = start("host",["--","--eldryth-secure"])
+        def server(name="host"):
+            job = start(name,["--","--eldryth-secure"])
             wait(job,"Eldryth TLS ready")
             return job[0]
         def client(name, role, mode, gui=False):
             path = home(name)
-            source = home("untrusted" if mode=="untrusted" else "host")
+            source = home("untrusted" if mode=="untrusted" else "fresh" if mode=="resume" else "host")
             (path/"eldryth_test_ca.crt").write_bytes((source/"eldryth.crt").read_bytes())
             (path/"test.pass").write_text(secrets.token_hex(16) if mode=="deny" else passes[role])
             (path/"test.server").write_text("wss://localhost:24781")
@@ -85,15 +87,61 @@ def run(pack, pictures):
             player = client("Aelia","Aelia","new",bool(pictures))
             wait(player,"PASS: new Aelia",True)
             wait(other,"PASS: new Flint",True)
+            tools = runpy.run_path(str(script.parents[1] / "scripts/realm_snapshot.py"))
+            snapshot = base / "cold.snapshot"
+            try:
+                tools["backup"](home("host"), snapshot)
+                raise AssertionError("Backed up live writer")
+            except OSError:
+                assert not snapshot.exists()
             host.terminate()
             host.wait(timeout=10)
             before=ledger.read_bytes()
             assert set(json.loads(before)["profiles"])==set(fingerprints)
-            host=server()
+            tools["backup"](home("host"), snapshot)
+            if os.environ.get("TEST_R2_CONTRACT") == "1":
+                subprocess.run(["node", script.with_name("snapshot_qa.mjs"), snapshot], check=True)
+            if exchange:
+                # Optional operator test with a disposable private bucket.
+                # No real accounts, passes or private keys leave the test home.
+                exchange.mkdir(mode=0o700)
+                outbound = exchange / "out.snapshot"
+                inbound = exchange / "in.snapshot"
+                outbound.write_bytes(snapshot.read_bytes())
+                print("Awaiting private snapshot round trip", flush=True)
+                end = time.monotonic() + 240
+                while not inbound.exists() and time.monotonic() < end:
+                    time.sleep(.25)
+                if inbound.read_bytes() != snapshot.read_bytes():
+                    raise ValueError("Remote snapshot changed")
+                snapshot = inbound
+                print("PASS: returned snapshot byte-identical")
+            damaged = base / "bad.snapshot"
+            damaged.write_bytes(snapshot.read_bytes()[:-4])
+            fresh = base / "fresh/godot/app_userdata/Radical Origins"
+            fresh.parent.mkdir(parents=True)
+            try:
+                tools["restore"](damaged, fresh)
+                raise AssertionError("Accepted truncated backup")
+            except ValueError:
+                assert not fresh.exists()
+            tools["restore"](snapshot, fresh)
+            try:
+                tools["restore"](snapshot, fresh)
+                raise AssertionError("Overwrote an existing home")
+            except FileExistsError:
+                pass
+            assert not (fresh/"eldryth.key").exists() and not (fresh/"eldryth.crt").exists()
+            assert len(list(fresh.glob("*.fog"))) == 2
+            for item in fresh.iterdir():
+                assert item.read_bytes() == (home("host")/item.name).read_bytes()
+            cert("fresh")
+            ledger = fresh / ledger.name
+            host=server("fresh")
             for who in passes:
                 wait(client(who+"OtherPC",who,"resume"),"PASS: resume "+who,True)
             assert ledger.read_bytes()==before
-            print("PASS: new client homes recovered the same two heroes and commission after restart")
+            print("PASS: fresh host disk, new TLS certificate and new clients recovered heroes, story, fog and commission")
         finally:
             for proc,log in jobs:
                 if proc.poll() is None:
@@ -108,6 +156,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("pack",type=Path)
     parser.add_argument("--pictures",type=Path)
+    parser.add_argument("--authority", type=Path, help="Native Linux server export")
+    parser.add_argument("--exchange", type=Path, help="New directory for a manual private snapshot round trip")
     args=parser.parse_args()
     if args.pictures: args.pictures.mkdir(parents=True,exist_ok=True)
-    run(args.pack.resolve(strict=True),args.pictures)
+    run(args.pack.resolve(strict=True),args.pictures,args.authority.resolve(strict=True) if args.authority else None, args.exchange)

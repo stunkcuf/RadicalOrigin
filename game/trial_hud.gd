@@ -35,6 +35,7 @@ func exploring()->bool:
 	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.route_mode!="auto": return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
+	if frame.foes.values().any(func(e):return e.p.distance_to(me.p)<19): return false
 	return Sim.HUNTS.all(func(site):return me.p.distance_to(site)>27)
 
 func exploration_hud(me:Dictionary):
@@ -48,6 +49,9 @@ func exploration_hud(me:Dictionary):
 	if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
 		panel(Rect2(x-181,54,362,29))
 		center(Vector2(x,74),trial.gear_notice,13,GOLD)
+	elif Sim.Land.Sites.nearby(me.p)>=0:
+		panel(Rect2(x-181,54,362,29))
+		center(Vector2(x,74),Sim.Story.objective(trial.frame.get("story",Sim.Story.EMPTY),Sim.Land.Sites.nearby(me.p),me.p),13,CYAN)
 	elif Sim.Dial.ready(me.glass):
 		panel(Rect2(x-119,54,238,28))
 		center(Vector2(x,73),"Renn’s forge   •   "+Sim.Land.bearing(me.p,Sim.WORKSHOP),13,CYAN)
@@ -58,7 +62,7 @@ func exploration_hud(me:Dictionary):
 	if not note.is_empty():
 		panel(Rect2(x-192,size.y-90,384,34))
 		center(Vector2(x,size.y-68),note,14,GOLD)
-	var controls:="M  Map    I  Gear    J  Journal    Shift  Dodge"
+	var controls:="M  Map    I  Gear    J  Notes    L  Story    Shift  Dodge"
 	if me.dodge>.05: controls+="  %.1f"%me.dodge
 	draw_rect(Rect2(x-175,size.y-38,350,26),Color(BG,.78))
 	center(Vector2(x,size.y-20),controls,13,Color.WHITE)
@@ -252,11 +256,14 @@ func journal(me:Dictionary):
 	draw_rect(r,Color("#6d8d97"),false,1.5)
 	var x:=r.position.x+22
 	var y:=r.position.y
+	if trial.story_page:
+		story(me,r)
+		return
 	if trial.memory_page:
 		memory(me,r)
 		return
 	text(Vector2(x,y+29),"Realm journal",23,GOLD)
-	text(Vector2(x,y+49),"Tab   River notes      J / Esc   Close      •   Realm remains active",13,DIM)
+	text(Vector2(x,y+49),"Tab   River notes      L   Story      J / Esc   Close      •   World stays live",13,DIM)
 	draw_line(Vector2(x,y+61),Vector2(r.end.x-22,y+61),Color("#466775"))
 	var stage:int=me.atlas
 	var atlas_status:="Available" if stage==0 else "Return to Vey" if stage==Atlas.READY else "Complete" if stage==Atlas.COMPLETE else "In progress"
@@ -439,9 +446,14 @@ func _draw():
 			if trial.route_mode=="auto":
 				var closest:Vector3=Wayfinder.nearest(p.p,Sim.HUNTS)
 				subtitle=Sim.HUNT_NAMES[Sim.HUNTS.find(closest)] if p.p.distance_to(closest)<26 else "M  •  Wayfinder"
-			center(Vector2(size.x*.5,83),"Crossings found  •  %d / 4"%[1,2,3,4].filter(func(z):return Sim.discovered(p,z)).size(),13,DIM)
+			var site:=Sim.Land.Sites.nearby(p.p)
+			var status:="Crossings found  •  %d / 4"%[1,2,3,4].filter(func(z):return Sim.discovered(p,z)).size()
+			if site>=0: status=Sim.Story.objective(s.get("story",Sim.Story.EMPTY),site,p.p)
+			center(Vector2(size.x*.5,83),status,13,DIM)
 		elif trial.route_mode in ["auto","commission"]:
-			center(Vector2(size.x*.5,83),"Ward +%d HP  •  Pathfinder +%d%% damage"%[trial.Sim.ward_bonus(p.commissions),trial.Sim.sigil_bonus(p.expeditions)],13,DIM)
+			var line:="Ward +%d HP  •  Pathfinder +%d%% damage"%[trial.Sim.ward_bonus(p.commissions),trial.Sim.sigil_bonus(p.expeditions)]
+			if s.get("story",Sim.Story.EMPTY)[0]==0: line="L   Awakening    •    "+Sim.Land.bearing(p.p,Sim.Land.SITES[0]+Sim.Story.GUIDE)
+			center(Vector2(size.x*.5,83),line,13,DIM)
 			bar(Rect2(size.x*.5-166,92,332,10),3 if p.seal else p.ore,3,GOLD)
 		else:
 			var guide:Dictionary=trial.route()
@@ -792,3 +804,49 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
 	center(Vector2(m.get_center().x,legend_y+22),route.get("line","Choose an activity"),13,GOLD)
 	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close",11,DIM)
+
+func passage(at:Vector2,words:String,width:float,col:Color):
+	draw_multiline_string(font,at,words,HORIZONTAL_ALIGNMENT_LEFT,width,16,-1,col)
+
+func story(me:Dictionary,r:Rect2):
+	var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
+	var i:=Sim.Land.Sites.nearby(me.p) if trial.frame.phase=="outpost" else -1
+	var seals:=0
+	for j in range(7):
+		if book[j]&Sim.Story.CLAIM: seals+=1
+	if i<0:
+		i=0
+		for j in range(7):
+			if book[j] and not (book[j]&Sim.Story.CLAIM): i=j;break
+	var region:Dictionary=Sim.Story.Lore.REGIONS[i]
+	var left:=r.position+Vector2(23,0)
+	var width:=r.size.x-46
+	var choice:bool=trial.can_decide()
+	var finale:bool=choice or book[7]!=0
+	text(left+Vector2(0,36),"The fate of the light" if finale else region.name,23,GOLD)
+	text(left+Vector2(0,61),"Eternal Order    •    %d / 7 memories restored"%seals,14,CYAN)
+	draw_line(left+Vector2(0,76),left+Vector2(width,76),Color("#466775"))
+	if finale:
+		if choice:
+			text(left+Vector2(0,110),"Your decision is permanent for this hero.",16,GOLD)
+			for n in range(3):
+				var selected:bool=trial.story_choice==n
+				passage(left+Vector2(0,155+72*n),"%d    "%(n+1)+Sim.Story.Lore.ENDINGS[n],width,CYAN if selected else Color.WHITE)
+			text(left+Vector2(0,380),"Enter   Confirm your choice" if trial.story_choice>=0 else "1 / 2 / 3    Select a fate",16,GOLD)
+		else:
+			passage(left+Vector2(0,126),Sim.Story.Lore.ENDINGS[book[7]-1],width,GOLD)
+			text(left+Vector2(0,242),"Your journey through Eldryth continues.",16,CYAN)
+	else:
+		text(left+Vector2(0,108),region.npc,18,GOLD)
+		passage(left+Vector2(0,138),region.intro,width,Color.WHITE)
+		passage(left+Vector2(0,238),region.quest,width,CYAN)
+		var clue:=Sim.Story.objective(book,i,me.p)
+		if trial.frame.phase!="outpost": clue="Return to the overworld to continue."
+		elif seals==7: clue="Seek the Echo at Sanctum Prime."
+		elif book[i]&Sim.Story.CLAIM: clue="Follow the distant signals to another settlement."
+		elif not Sim.Story.ready(book[i],i) and book[i]:
+			clue+="    •    "+Sim.Story.nearest(book,i,me.p)
+		text(left+Vector2(0,316),clue,15,GOLD)
+		text(left+Vector2(0,353),region.reward+("    •    Claimed" if book[i]&Sim.Story.CLAIM else "    •    2 Aether at the guide"),15,DIM)
+	draw_line(left+Vector2(0,399),left+Vector2(width,399),Color("#466775"))
+	text(left+Vector2(0,427),"L / Esc   Close       J   Journal       •   World stays live",14,DIM)

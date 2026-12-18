@@ -1,5 +1,5 @@
 extends Node
-## ENet peer 1 owns all simulation. Private listen-host and dedicated realm modes. No campaign data crosses the wire.
+## ENet peer 1 owns all simulation. Private listen-host and dedicated realm modes. Story records are private to their owner.
 const Feedback=preload("res://hero_feedback.gd")
 const Sim=preload("res://trial_sim.gd")
 const Vista=preload("res://realm_vista.gd")
@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=24
+const VERSION=25
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -142,6 +142,8 @@ var route_mode:="auto"
 var route_art:Node3D
 var route_target:=Vector3.INF
 var journal_open:=false
+var story_page:=false
+var story_choice:=-1
 var memory_page:=false
 var glass_seen:= -1
 var armory_open:=false
@@ -1103,8 +1105,23 @@ func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
 	var decoded:=Protocol.decode_map(packet)
 	if decoded.is_empty(): return
+	var previous:Array=my_map.get("story",[])
 	my_map=decoded
 	frame.merge(my_map,true)
+	if previous.is_empty() or previous==decoded.story: return
+	for i in range(7):
+		var delta:int=previous[i]^decoded.story[i]
+		if not delta: continue
+		if delta&Sim.Story.CLAIM:
+			gear_notice=Sim.Story.Lore.REGIONS[i].reward+"   •   +2 Aether"
+		elif delta&Sim.Story.TALK:
+			if not departing and not chat_open: open_story()
+			return
+		elif delta&7: gear_notice="Memory recovered   •   L   Story"
+		else: gear_notice="Guardian defeated   •   L   Story"
+		if Sim.Story.ready(decoded.story[i],i) and not (delta&Sim.Story.CLAIM):
+			gear_notice="Ready   •   Return to "+Sim.Story.Lore.REGIONS[i].npc
+		gear_notice_age=5.
 
 func receive_local(data:Dictionary):
 	if int(data.get("tick",-1))<int(frame.get("tick",-1)): return
@@ -1191,10 +1208,18 @@ func _process(dt:float):
 						continue
 					var zone:int=sim.zone_of(id)
 					if zone==World.HUB:
-						var own:=Protocol.encode_map(sim.personal[id])
+						var own:=Protocol.encode_map(sim.personal[id],sim.players[id].story)
 						if sent_maps.get(id)!=own:
 							receive_map.rpc_id(id,own)
 							sent_maps[id]=own
+					# Each traveler receives the three closest threats when
+					# different groups are active at distant towns.
+					if zone==World.HUB and data.foes.size()>3:
+						packets.erase(zone)
+						var view:=data.duplicate(false)
+						view.foes=Sim.Story.visible(data.foes,sim.players[id].p)
+						packets[zone]=Protocol.encode(view)
+						paged[zone]=Protocol.hub_pages(packets[zone])
 					if not packets.has(zone):
 						packets[zone]=Protocol.encode(data if zone==World.HUB else sim.snapshot_for(id))
 						paged[zone]=Protocol.hub_pages(packets[zone]) if zone==World.HUB else []
@@ -1233,6 +1258,20 @@ func try_relic(item:int):
 	if item==me.relic or (item!=0 and not Gear.owns(me.relics,item) and me.aether<Gear.cost(item)): return
 	send_action(Gear.action_code(item))
 
+func can_decide()->bool:
+	if frame.get("phase","")!="outpost" or not frame.players.has(local_id()): return false
+	var me:Dictionary=frame.players[local_id()]
+	return me.hp>0 and not Sim.Story.use(frame.get("story",Sim.Story.EMPTY),me.p,Sim.Story.CHOICE).is_empty()
+
+func open_story():
+	map_open=false
+	armory_open=false
+	journal_open=true
+	story_page=true
+	story_choice=-1
+	release_drag()
+	send_move(Vector2.ZERO)
+
 func input_event(event:InputEvent):
 	if starting:
 		if event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE: request_exit()
@@ -1263,8 +1302,13 @@ func input_event(event:InputEvent):
 				if armory_open: armory_open=false
 				else: open_armory()
 				return
+			if event.physical_keycode==KEY_L:
+				if journal_open and story_page: journal_open=false
+				else: open_story()
+				return
 			if event.physical_keycode==KEY_J:
-				journal_open=not journal_open
+				journal_open=not journal_open or story_page
+				story_page=false
 				if journal_open:
 					var own:Dictionary=frame.players.get(local_id(),{})
 					memory_page=own.get("glass",0)>0 and frame.phase=="outpost" and Sim.Land.Wild.edge(own.p)>0
@@ -1288,7 +1332,13 @@ func input_event(event:InputEvent):
 			return
 		if journal_open:
 			if event.physical_keycode==KEY_ESCAPE: journal_open=false
-			if event.physical_keycode==KEY_TAB: memory_page=not memory_page
+			if story_page and can_decide():
+				if event.physical_keycode in [KEY_1,KEY_2,KEY_3]:
+					story_choice=event.physical_keycode-KEY_1
+				elif event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and story_choice>=0:
+					send_action(Sim.Story.CHOICE+story_choice)
+					story_choice=-1
+			elif not story_page and event.physical_keycode==KEY_TAB: memory_page=not memory_page
 			return
 		if event.physical_keycode==KEY_E and can_use_armory():
 			var me:Dictionary=frame.players[local_id()]
@@ -1350,6 +1400,8 @@ func prompt()->String:
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
+		var hint:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),me.p)
+		if not hint.is_empty(): return hint
 		if Sim.Land.Sites.hearth(me.p): return "E   Rest at the hearth" if me.hp<me.max_hp else "Hearth   •   Fully rested"
 		var dial_hint:=Sim.Dial.hint(me)
 		if not dial_hint.is_empty(): return dial_hint
@@ -1494,7 +1546,7 @@ func render(dt:float):
 			if relic_seen!=int(own.relic) or relic_mask_seen!=int(own.relics):
 				gear_notice="Relic stowed" if own.relic==0 else str(Gear.ITEMS[own.relic].name)+" equipped"
 				gear_notice_age=3.2
-			elif own.aether>aether_seen:
+			elif own.aether>aether_seen and gear_notice_age<4.:
 				gear_notice="+%d Aether shards • I satchel"%(own.aether-aether_seen)
 				gear_notice_age=3.2
 		if glass_seen>=0 and glass_seen!=int(own.glass):
@@ -1613,7 +1665,10 @@ func render(dt:float):
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
 			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir or zone_outpost else "Trial "+e.profile.role,Color("#ee9b9c"))
-			if zone_outpost and e.profile.id=="mitpal":
+			if zone_outpost and e.has("chapter"):
+				plate.text=Sim.Story.Lore.REGIONS[e.chapter].enemy
+				plate.visibility_range_end=20
+			elif zone_outpost and e.profile.id=="mitpal":
 				plate.text="Cinder Crown  •  Elite"
 				plate.modulate=Color("#ff9565")
 				n.scale*=1.28
@@ -1766,6 +1821,8 @@ func leave(reason:=""):
 	route_art=null
 	route_target=Vector3.INF
 	gear_notice=""
+	story_page=false
+	story_choice=-1
 	gear_notice_age=0.0
 	glass_seen= -1
 	memory_page=false

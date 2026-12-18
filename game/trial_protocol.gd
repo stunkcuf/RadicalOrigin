@@ -6,8 +6,8 @@ const HUB_HEADER=28
 const Sim=preload("res://trial_sim.gd")
 const Combat=preload("res://enemy_combat.gd")
 const PHASES=["lobby","wave","intermission","victory","defeat","alignment","shield","outpost","wilds","wilds_victory","wilds_defeat","frontier","reservoir"]
-const SPECIES=["relay","astral","vault","forest","dusk","mitpal","heartwood","shore","tideglass"]
-const CASTS=["beam","shock","pulse","lance","vault_crush","vault_lance","vault_pulse","root","spores","charge","howl","hammer","quake","swipe","mire"]
+const SPECIES=["relay","astral","vault","forest","dusk","mitpal","heartwood","shore","tideglass","warden"]
+const CASTS=["beam","shock","pulse","lance","vault_crush","vault_lance","vault_pulse","root","spores","charge","howl","hammer","quake","swipe","mire","warden_slam","warden_ray","warden_nova"]
 
 static func encode(frame:Dictionary)->Array:
 	var header:=PackedInt32Array([int(frame.tick),PHASES.find(frame.phase),int(frame.wave),roundi(float(frame.countdown)*1000),frame.link_required,frame.link_mask,roundi(float(frame.link_progress)*1000),frame.alignments,frame.leader_id,int(frame.realm),frame.award_state,int(frame.hub_fault)])
@@ -33,7 +33,7 @@ static func encode(frame:Dictionary)->Array:
 		var cast:Dictionary=e.cast
 		var origin:Vector3=cast.get("origin",Vector3.ZERO)
 		var target:Vector3=cast.get("target",Vector3.ZERO)
-		foes.append([PackedInt32Array([e.id,SPECIES.find(e.profile.id),e.profile.variant,e.sequence,CASTS.find(cast.get("kind",""))]),
+		foes.append([PackedInt32Array([e.id,10+e.chapter if e.has("chapter") else SPECIES.find(e.profile.id),e.profile.variant,e.sequence,CASTS.find(cast.get("kind",""))]),
 			PackedFloat32Array([e.p.x,e.p.z,e.yaw,e.hp,e.max_hp,e.wind,cast.get("duration",0),origin.x,origin.z,target.x,target.z])])
 	return [header,roster,foes]
 
@@ -135,9 +135,11 @@ static func decode(packet:Array)->Dictionary:
 		var i:PackedInt32Array=row[0]
 		var f:PackedFloat32Array=row[1]
 		if i.size()!=5 or f.size()!=11 or not finite(f): return {}
-		if i[0]<=0 or foes.has(i[0]) or i[1]<0 or i[1]>=SPECIES.size() or i[2]<0 or i[2]>2 or i[3]<0 or i[4]< -1 or i[4]>=CASTS.size(): return {}
+		if i[0]<=0 or foes.has(i[0]) or i[1]<0 or i[1]>=17 or i[2]<0 or i[2]>2 or i[3]<0 or i[4]< -1 or i[4]>=CASTS.size(): return {}
 		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0]-center_x)>limit_x or absf(f[1]-center_z)>limit_z: return {}
-		if phase in ["wilds","outpost"]:
+		if i[1]>=10:
+			if phase!="outpost" or (i[1]==16 and i[2]!=0): return {}
+		elif phase in ["wilds","outpost"]:
 			if i[1]<3 or i[1]>5 or (wild_seen&(1<<(i[1]-3)))!=0 or (header[16]&(1<<(i[1]-3)))!=0: return {}
 			if i[2]!=(0 if i[1]==3 else 1): return {}
 			wild_seen|=1<<(i[1]-3)
@@ -161,6 +163,7 @@ static func decode(packet:Array)->Dictionary:
 			6: profile=Sim.Frontier.champion_profile()
 			7: profile=Combat.profile(0,i[2])
 			8: profile=Sim.Reservoir.champion_profile()
+			_: profile=Combat.profile(i[1]-10,i[2])
 		var cast:Dictionary={}
 		if i[4]>=0:
 			if f[6]<=0 or f[5]<0 or f[5]>f[6]+.001: return {}
@@ -168,21 +171,25 @@ static func decode(packet:Array)->Dictionary:
 			cast.duration=f[6]
 		foes[i[0]]={"id":i[0],"profile":profile,"sequence":i[3],"p":Vector3(f[0],0,f[1]),"yaw":f[2],
 			"hp":f[3],"max_hp":f[4],"wind":f[5],"cast":cast}
+		if i[1]>=10: foes[i[0]].chapter=i[1]-10
 	if phase=="wilds" and (wild_seen|header[16])!=7: return {}
 	if phase=="reservoir" and reservoir_state==Sim.Reservoir.PUMPS and (guard_seen|guard_mask)!=3: return {}
 	return {"reservoir_state":reservoir_state,"valve_mask":valve_mask,"guard_mask":guard_mask,"valve_time":valve_time,"frontier_state":frontier_state,"world_counts":world_counts,"field_open":bool(header[22]),"tick":header[0],"phase":PHASES[header[1]],"wave":header[2],"ray":ray,"countdown":0. if phase=="outpost" else float(header[3])*.001,"link_required":header[4],"link_mask":header[5],"link_progress":float(header[6])*.001,"alignments":header[7],"leader_id":header[8],"realm":bool(header[9]),"award_state":header[10],"hub_fault":bool(header[11]),"node_cd":node_cd,"wild_defeated":header[16],"wild_attuned":header[17],"players":roster,"foes":foes}
 
 # Reliable, personal exploration deltas are sent only when visibility changes.
 # Keeping this out of movement frames preserves the eight-player MTU budget.
-static func encode_map(map:RefCounted)->PackedInt32Array:
+static func encode_map(map:RefCounted,story:Array=Sim.Story.EMPTY)->PackedInt32Array:
 	var output:PackedInt32Array=map.rows.duplicate()
 	output.append_array(map.broad)
 	output.append(map.provinces)
 	output.append(map.towns)
+	output.append_array(PackedInt32Array(story))
 	return output
 
 static func decode_map(packet:PackedInt32Array)->Dictionary:
-	if packet.size()!=Survey.HEIGHT*2+2 or packet[-2]<0 or packet[-2]>2047 or packet[-1]<0 or packet[-1]>127: return {}
+	if packet.size()!=Survey.HEIGHT*2+10 or packet[-10]<0 or packet[-10]>2047 or packet[-9]<0 or packet[-9]>127: return {}
 	for i in range(Survey.HEIGHT*2):
 		if packet[i]<0 or packet[i]>=Survey.LIMIT: return {}
-	return {"chart":packet.slice(0,Survey.HEIGHT),"broad":packet.slice(Survey.HEIGHT,Survey.HEIGHT*2),"provinces":packet[-2],"towns":packet[-1]}
+	var story:=Array(packet.slice(packet.size()-8))
+	if not Sim.Story.valid(story): return {}
+	return {"story":story,"chart":packet.slice(0,Survey.HEIGHT),"broad":packet.slice(Survey.HEIGHT,Survey.HEIGHT*2),"provinces":packet[-10],"towns":packet[-9]}
