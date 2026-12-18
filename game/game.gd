@@ -15,6 +15,7 @@ const PlayerActions = preload("res://player_actions.gd")
 const SkillFX = preload("res://skill_fx.gd")
 const LocalMap = preload("res://local_map.gd")
 const HuntRuntime = preload("res://hunt_runtime.gd")
+const ClassMastery = preload("res://class_mastery.gd")
 const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
@@ -68,6 +69,7 @@ var caches: Array[Node3D]=[]
 var resource_nodes:Array[Dictionary]=[]
 var contracts:=ContractRuntime.new(self)
 var hunts:=HuntRuntime.new(self)
+var masteries:=ClassMastery.new(self)
 var tonic_cd:=0.0
 var region_width:=48.0
 var region_length:=54.0
@@ -198,6 +200,7 @@ func clear_world():
 	stop_camera_drag()
 	contracts.clear()
 	hunts.clear()
+	masteries.reset()
 	waystone=null
 	if is_instance_valid(world):
 		remove_child(world)
@@ -855,11 +858,16 @@ func signature()->Dictionary:
 	return Progression.SIGNATURES[Progression.signature_class(build,stats)]
 
 func award_xp(amount:int):
+	var old_level:int=int(state.level)
 	var levels:=Progression.add_xp(state,amount)
 	if levels>0:
 		hp=max_hp()
 		energy=100
-		say("Level %d! Talent point available (K)"%state.level,4)
+		var unlocks:PackedStringArray=[]
+		if old_level<2 and state.level>=2: unlocks.append("4")
+		if old_level<3 and state.level>=3: unlocks.append("6")
+		if old_level<5 and state.level>=5: unlocks.append("7")
+		say("Level %d! New ability %s • K details"%[state.level,", ".join(unlocks)] if not unlocks.is_empty() else "Level %d! Talent point available (K)"%state.level,4)
 		tone(780,.32)
 
 func talents_menu():
@@ -879,6 +887,7 @@ func talents_menu():
 				save_game()
 				talents_menu())
 		learn.disabled=Progression.points(state)==0 or talent_rank(t.id)>=int(t.cap)
+	button(v,"Class abilities • levels 2, 3 and 5",masteries.menu)
 	button(v,"Return to game",close_menu)
 
 func gain_gear():
@@ -1019,6 +1028,7 @@ func _process(dt):
 	for s in shards:
 		s.rotation.y+=dt*.8
 	contracts.update(dt)
+	masteries.update(dt)
 	for e in enemies:
 		update_enemy(e,dt)
 	if is_instance_valid(target_marker):
@@ -1083,7 +1093,7 @@ func advance_enemy_cast(e:Dictionary,dt:float):
 		else:
 			var boss:bool=e.profile.id=="warden"
 			var base:=maxf(3,9+int(state.region)*1.5-float(stats[2]-8)*.4-gear_bonus("Armor")*.18)+(12 if boss else 0)
-			hp=maxf(0,hp-base*float(data.damage)*(1.0-.05*talent_rank("ward"))*(.35 if ward_time>0 else 1.0))
+			hp=maxf(0,hp-masteries.incoming(base*float(data.damage)*(1.0-.05*talent_rank("ward"))*(.35 if ward_time>0 else 1.0)))
 			tone(92)
 			say(str(data.name)+" hit • move out of the warning",1.6)
 	cast_impact(data)
@@ -1169,10 +1179,10 @@ func update_enemy(e:Dictionary,dt:float):
 		return
 	var moving:=false
 	if distance<16.0 and distance>attack_range*.80:
-		moving=enemy_move(e,hero.position,float(e.profile.speed)*minf(dt,.10))
+		moving=enemy_move(e,hero.position,float(e.profile.speed)*minf(dt,.10)*masteries.slow_factor(e))
 	elif distance<2.3 and e.cd>.35 and e.profile.id in ["relay","astral"] and attack_range>7.0 and a.position.distance_to(e.origin)<13.0:
 		var away:Vector3=(a.position-hero.position).normalized()
-		moving=enemy_move(e,a.position+away*2,float(e.profile.speed)*.44*minf(dt,.10))
+		moving=enemy_move(e,a.position+away*2,float(e.profile.speed)*.44*minf(dt,.10)*masteries.slow_factor(e))
 	# If no movement, turn toward nearby player but keep the cast heading frozen while casting.
 	if not moving and distance<16 and distance>.05:
 		var d:=hero.position-a.position
@@ -1257,6 +1267,8 @@ func attack(power:bool):
 func hit_enemy(i:int,damage:float,interrupt:bool):
 	var e:=enemies[i]
 	var before:float=e.hp
+	damage=masteries.amplify(e,damage)
+	masteries.on_hit(e,damage)
 	e.hp-=damage
 	if e.profile.id=="warden" and before>float(e.max)*.5 and e.hp<=float(e.max)*.5 and e.hp>0:
 		say("The Eternal Warden is destabilized • attacks accelerate",3.0)
@@ -1571,6 +1583,8 @@ func _unhandled_input(event):
 			KEY_3: use_recovery()
 			KEY_4: use_signature()
 			KEY_5: use_tonic()
+			KEY_6: masteries.cast(0)
+			KEY_7: masteries.cast(1)
 			KEY_SHIFT: dodge()
 			KEY_TAB: select_next()
 	if event is InputEventMouseMotion and camera_drag_button!=0:
@@ -1588,7 +1602,9 @@ func _unhandled_input(event):
 				2: use_recovery()
 				3: use_signature()
 				4: use_tonic()
-				5: dodge()
+				5: masteries.cast(0)
+				6: masteries.cast(1)
+				7: dodge()
 				_: attack(false)
 
 func save_game():
@@ -1914,8 +1930,8 @@ func pause_menu():
 
 func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
-	var v:=menu("Controls & settings","Keyboard and mouse",650,during)
-	label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
+	var v:=menu("Controls & settings","Keyboard and mouse",760,during)
+	label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -2511,6 +2527,174 @@ func waystone_qa():
 	damaged.region_progress.erase("0")
 	assert(not RegionProgress.normalize_save(damaged))
 
+func mastery_qa():
+	# Exercise real game combat, not only table values. Every skill is
+	# level/cooldown/resource gated and works on the normal enemy records.
+	faction=0
+	sub=0
+	for style in Progression.SIGNATURES:
+		build=style
+		stats=L.PRESETS[build].duplicate()
+		hero_name="Mastery QA"
+		state={"name":hero_name,"faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":1,"xp":0,"gold":100,"relics":[],"ending":-1}
+		make_region(0)
+		var first:Dictionary=enemies[0]
+		var second:Dictionary=enemies[1]
+		var third:Dictionary=enemies[2]
+		var fourth:Dictionary=enemies[3]
+		for e in enemies: e.hp=5000.0;e.max=5000.0
+		first.n.position=Vector3(0,0,-10)
+		second.n.position=Vector3(5.5,0,-10)
+		third.n.position=Vector3(11,0,-10)
+		fourth.n.position=Vector3(-24,0,-25)
+		for e in enemies: e.origin=e.n.position
+		hero.position=Vector3(0,0,-8.5)
+		locked_target=first.n
+		var a:=masteries.ability(0)
+		var b:=masteries.ability(1)
+		assert(not masteries.cast(0) and not masteries.cast(1) and energy==100 and masteries.cooldowns==[0.0,0.0])
+		state.level=3
+		assert(masteries.unlocked(0) and not masteries.unlocked(1) and not masteries.cast(1))
+		state.level=5
+		hero.position=Vector3(0,0,43)
+		assert(not masteries.cast(0) and energy==100)
+		hero.position=Vector3(0,0,-8.5)
+		locked_target=fourth.n
+		assert(not masteries.cast(0) and energy==100)
+		locked_target=first.n
+		energy=0
+		assert(not masteries.cast(0) and not masteries.cast(1))
+		energy=100
+		var damage:=masteries.base_damage()
+		var before:float=first.hp
+		assert(masteries.cast(0) and energy==100-float(a.cost))
+		assert(player_action==a.id and has_skill_fx(a.id) and masteries.cooldowns[0]==a.cd)
+		var ap:AnimationPlayer=hero.get_meta("anim")
+		assert(ap.current_animation==PlayerActions.clip(a.id))
+		var paid:float=energy
+		assert(not masteries.cast(0) and energy==paid)
+		match style:
+			"Warrior":
+				assert(is_equal_approx(first.hp,before-damage*.85) and masteries.target_status(first).contains("Sundered"))
+				before=first.hp
+				hit_enemy(0,20.0,false)
+				assert(is_equal_approx(first.hp,before-25.0))
+				energy=100
+				assert(masteries.cast(1) and energy==80 and masteries.guard_time==5.0)
+				var expected:=maxf(3,9-float(stats[2]-8)*.4)*.5
+				hp=max_hp()
+				var hp_before:=hp
+				begin_enemy_cast(first,"swipe")
+				advance_enemy_cast(first,first.wind+.01)
+				assert(is_equal_approx(hp,hp_before-expected) and energy==100 and masteries.guard_refunded)
+				energy=40
+				begin_enemy_cast(first,"swipe")
+				advance_enemy_cast(first,first.wind+.01)
+				assert(energy==40)
+				masteries.update(6.1)
+				assert(masteries.guard_time==0 and masteries.target_status(first).is_empty())
+			"Mage":
+				assert(is_equal_approx(first.hp,before-damage*.7) and masteries.slow_factor(first)==.45 and masteries.target_status(first).contains("Chilled"))
+				var test_boss:Dictionary={"profile":EnemyCombat.profile(6,0),"chill":4.0}
+				assert(masteries.slow_factor(test_boss)==.75)
+				hero.position=Vector3(0,0,-2)
+				first.cd=2.0
+				var p:Vector3=first.n.position
+				update_enemy(first,.1)
+				assert(is_equal_approx(first.n.position.distance_to(p),float(first.profile.speed)*.1*.45))
+				first.n.position=p
+				hero.position=Vector3(0,0,-8.5)
+				before=first.hp
+				energy=100
+				assert(masteries.cast(1))
+				assert(is_equal_approx(first.hp,before-damage*1.35*1.35))
+				assert(is_equal_approx(second.hp,5000-damage*1.1) and is_equal_approx(third.hp,5000-damage*.85) and fourth.hp==5000)
+				masteries.update(5.1)
+				assert(masteries.slow_factor(first)==1.0 and masteries.target_status(first).is_empty())
+			"Rogue":
+				assert(is_equal_approx(first.hp,before-damage*.6) and masteries.target_status(first).contains("Venom"))
+				before=first.hp
+				masteries.update(.99)
+				assert(first.hp==before)
+				masteries.update(.02)
+				assert(is_equal_approx(first.hp,before-damage*.30))
+				before=first.hp
+				energy=100
+				assert(masteries.cast(1) and invuln>=.75)
+				assert(is_equal_approx(first.hp,before-damage*1.55*1.4))
+				before=first.hp
+				masteries.update(3.0)
+				assert(is_equal_approx(first.hp,before-damage*.30*3) and masteries.target_status(first).is_empty())
+				# Clean full-health targets take baseline finisher damage;
+				# unpoisoned low-health targets still receive the execute bonus.
+				first.hp=5000.0
+				masteries.cooldowns[1]=0
+				energy=100
+				assert(masteries.cast(1) and is_equal_approx(first.hp,5000-damage*1.55))
+				first.hp=1600.0
+				masteries.cooldowns[1]=0
+				energy=100
+				assert(masteries.cast(1) and is_equal_approx(first.hp,1600-damage*1.55*1.4))
+				masteries.cooldowns[0]=0
+				energy=100
+				assert(masteries.cast(0))
+				before=first.hp
+				hero.position=Vector3(0,0,43)
+				masteries.update(1.1)
+				assert(first.hp==before and masteries.target_status(first).is_empty())
+				hero.position=Vector3(0,0,-8.5)
+				# A lethal venom tick uses ordinary campaign kill, XP and save once.
+				masteries.cooldowns[0]=0
+				energy=100
+				first.hp=damage*.60+damage*.15
+				assert(masteries.cast(0))
+				assert(state.kills==0)
+				masteries.update(1.1)
+				assert(state.kills==1 and state.defeated==[0] and enemies.size()==3)
+				var gold:int=state.gold
+				var xp:int=state.xp
+				masteries.update(4.0)
+				assert(state.gold==gold and state.xp==xp and read_save().defeated==[0])
+			"Cleric":
+				assert(is_equal_approx(first.hp,before-damage*.75) and masteries.target_status(first).contains("Judged"))
+				hp=20
+				hit_enemy(0,40.0,false)
+				assert(is_equal_approx(hp,27.2))
+				second.n.position=Vector3(2,0,-10)
+				var old_second:float=second.hp
+				var old_third:float=third.hp
+				energy=100
+				hp=20
+				assert(masteries.cast(1) and masteries.field_ticks==4)
+				assert(masteries.field_origin==hero.position and has_skill_fx("dawnfield"))
+				masteries.update(.99)
+				assert(hp==20 and second.hp==old_second)
+				masteries.update(.02)
+				assert(hp>20 and is_equal_approx(second.hp,old_second-damage*.34) and third.hp==old_third and masteries.field_ticks==3)
+				hero.position=Vector3(0,0,43)
+				var healed:=hp
+				old_second=second.hp
+				masteries.update(1.0)
+				assert(hp==healed and second.hp==old_second and masteries.target_status(first).is_empty())
+				hero.position=masteries.field_origin
+				masteries.update(2.1)
+				assert(masteries.field_ticks==0 and is_equal_approx(second.hp,old_second-damage*.34*2))
+		assert(player_action==b.id or (style=="Rogue" and player_action==a.id))
+		assert(has_skill_fx(b.id))
+		masteries.update(20.0)
+		assert(masteries.cooldowns==[0.0,0.0] and masteries.guard_time==0 and masteries.field_ticks==0)
+		# Effects/cooldowns are transient, old saves need no schema migration.
+		save_game()
+		state=read_save()
+		make_region(0)
+		assert(masteries.cooldowns==[0.0,0.0] and masteries.player_status().is_empty())
+		for e in enemies: assert(masteries.target_status(e).is_empty())
+		assert(not state.has("masteries") and state.level==5 and masteries.unlocked(0) and masteries.unlocked(1))
+	# Custom builds inherit the proper class kit from their highest attribute.
+	build="Custom"
+	stats=L.PRESETS["Mage"].duplicate()
+	assert(masteries.style()=="Mage" and masteries.ability(0).id=="frostbind")
+
 func hunt_qa():
 	# Old cleared campaigns obtain the repeatable activity without changing any
 	# guardian or field-contract ledger. Every site is walkable in all regions.
@@ -2823,6 +3007,40 @@ func interaction_qa():
 	interact()
 	await journal_layout_qa("ready hunt reward")
 	assert(press_menu_button("Claim hunt reward") and active)
+	# Real key routing and hotbar selection for both new mastery slots.
+	for style in Progression.SIGNATURES:
+		faction=0
+		build=style
+		stats=L.PRESETS[style].duplicate()
+		state={"name":"Mastery UI QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":5,"xp":0,"gold":0,"relics":[],"ending":-1}
+		make_region(0)
+		await send_key_qa(KEY_K)
+		await window_fit_qa()
+		assert(press_menu_button("Class abilities • levels 2, 3 and 5"))
+		await journal_layout_qa("class abilities "+style)
+		assert(press_menu_button("Back to Soul talents"))
+		await send_key_qa(KEY_ESCAPE)
+		var foe:Dictionary=enemies[0]
+		foe.hp=5000.0
+		foe.max=5000.0
+		hero.position=foe.n.position+Vector3(0,0,1.0)
+		locked_target=foe.n
+		await send_key_qa(KEY_6)
+		assert(masteries.cooldowns[0]>0 and player_action==masteries.ability(0).id)
+		await send_key_qa(KEY_7)
+		assert(masteries.cooldowns[1]>0 and player_action==masteries.ability(1).id)
+		for slot in [5,6]:
+			masteries.cooldowns[slot-5]=0
+			energy=100
+			var click:=qa_mouse(MOUSE_BUTTON_LEFT,true)
+			click.position=field_hud.hot_rect(slot).get_center()
+			assert(field_hud.hot_slot(click.position)==slot)
+			_unhandled_input(click)
+			assert(masteries.cooldowns[slot-5]>0 and player_action==masteries.ability(slot-5).id)
+		for slot in range(8):
+			assert(get_viewport().get_visible_rect().encloses(field_hud.hot_rect(slot)))
+	build="Warrior"
+	stats=L.PRESETS[build].duplicate()
 	# Actual camera event handler: RMB is free to orbit and cannot spend energy
 	# or hit the enemy; pitch, yaw and real camera position change together.
 	faction=0
@@ -2908,15 +3126,16 @@ func interaction_qa():
 		var rig:Node3D=hero.get_node("Rig")
 		var arm:Node3D=rig.get_node("ArmR")
 		var poses:Dictionary={}
-		for kind in ["strike_a","strike_b","bolt","resonance","earthshatter","astral","shadowstep","recovery","sanctuary","tonic","dodge","gather","interact"]:
+		for kind in ["strike_a","strike_b","bolt","resonance","earthshatter","astral","shadowstep","recovery","sanctuary","tonic","dodge","gather","interact","sunder","iron_guard","frostbind","arc_chain","venom","nightfall","judgment","dawnfield"]:
 			start_action(kind,1.0)
 			attacking=.5
 			animate_actor(hero,false,true)
 			poses[kind]=Vector3(arm.rotation.x,arm.rotation.z,rig.rotation.x)
 		assert(poses.strike_a!=poses.strike_b and poses.strike_a!=poses.resonance and poses.earthshatter!=poses.astral and poses.dodge!=poses.tonic)
+		assert(poses.sunder!=poses.iron_guard and poses.frostbind!=poses.arc_chain and poses.venom!=poses.nightfall and poses.judgment!=poses.dawnfield)
 	# Full campaign QA tests class signatures and combat bookkeeping separately.
 	DirAccess.remove_absolute(save_path)
-	print("PASS: distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	print("PASS: distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, cleared journal/hunt accept/active/ready layouts and map, 8 class mastery key/hotbar actions, ability panels and eight-slot bounds, distinct procedural mastery poses, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
 	await finish_qa()
 
 func self_test():
@@ -2928,6 +3147,7 @@ func self_test():
 	field_contracts_qa()
 	waystone_qa()
 	hunt_qa()
+	mastery_qa()
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)
@@ -3115,5 +3335,5 @@ func self_test():
 		var f:=FileAccess.open(save_path,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 8 class masteries, unlock/resource/range guards, sunder damage, real incoming guard and energy refund, frost pursuit slowdown, three-target chain, venom timed lethal tick and save, Nightfall bonus, judgment healing and exact field pulses, safety, expiration and reload; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	await finish_qa()

@@ -24,3 +24,5 @@ Player feedback 0.9.1: original mesh slash ribbons, expanding energy pulses, Ear
 Field navigation 0.9.2: original schematic local map, panel tabs, quest completion and escort destination indicators. No new third-party assets.
 
 Wilderness Hunts 0.9.3: original notice-board mesh, hunt rings and map indicators; existing original regional enemy rigs reused. No new third-party assets.
+
+Class Mastery 0.9.4: original skill icons, armor fracture sparks, shield aura, frost shards, lightning links, venom motes, Nightfall ribbons, Judgment ray, Dawnfield ring/pillars and eight procedural poses. Reuses existing CC0 KayKit animation clips; no new third-party assets.

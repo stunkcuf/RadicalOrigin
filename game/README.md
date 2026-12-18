@@ -1,16 +1,23 @@
-# Radical Origins — Eldryth campaign (0.9.3)
+# Radical Origins — Eldryth campaign (0.9.4)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Wilderness Hunts update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Class Mastery update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
-- 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
+- 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
 - I/B: equipment & pack. M: local map and Waystone atlas. K: talents. J: campaign journal. L: field contract. Press the same shortcut or Esc to close; switch directly using another shortcut or the panel tabs. Tab: select a target. Hold right mouse and drag: orbit camera (middle mouse also works); mouse wheel: zoom.
 - Create a hero using exactly 27 attribute points; choose from five factions and ten sub-factions. Preset classes and editable attributes affect damage, range, health, movement, recovery and loot.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Class Mastery (0.9.4)
+- Four combat classes now have two additional abilities, unlocked automatically by existing levels at level 3 (key 6) and level 5 (key 7). The eight-slot clickable hotbar displays level locks, cooldowns, original skill icons, energy availability and hover tooltips. K → Class abilities explains costs and mechanics. Custom stat builds inherit their existing signature class.
+- Warrior: Sundering Blow exposes armor for 6s (+25% subsequent damage); Iron Resolve halves incoming damage for 5s and restores 20 resonance on the first actual hit. Mage: Frostbind slows pursuit for 5s (55%, or 25% for the Warden); Conduit Arc chains through at most three distinct targets, with 35% extra damage against chilled foes. Chain range is 9m initially and 6m per hop.
+- Rogue: Venom Cut applies four one-second damage ticks; Nightfall is a heavier finisher, 40% stronger against poisoned or below-35%-health targets and grants 0.75s of evasion. Cleric: Judgment marks a target for 6s and restores 18% of actual damage on later hits (up to 12 HP per hit); Dawnfield places a 4.5m field with four one-second pulses that heal the player when inside and damage nearby foes.
+- Distinct original spell effects, short-lived meshes, eight procedural action poses, and existing commercially usable character animations. Target frame shows relevant debuff durations; the player frame shows defensive/field durations. Standard skill input keeps the selected target, respects reach, energy, level and cooldown. Offensive abilities cannot be cast from the safe zone; timed enemy effects clear when retreating or leashed, while fields cannot harm foes from safety.
+- All new damage routes through the existing single enemy-defeat ledger (campaign, contracts and hunts). No saved fields are added: skills derive from existing class/level, and combat timers reset on death or travel. Old saves are compatible. QA tests actual input, the eight skills and their conditional effects, UI and animation poses, exact poison-kill persistence, boss slow resistance, safe-zone behavior, and the complete campaign.
 
 ## Wilderness Hunts (0.9.3)
 - Once a region's main campaign gate has been cleared, return to its Cartographer to take a renewable wilderness hunt. Newly accepted hunts spawn three local roaming enemies in accessible, deterministic sites away from story objectives and resource deposits. Orange rings/map dots distinguish hunt targets from other hostiles; the Cartographer's H marker becomes a gold ? when the hunt is ready for turn-in. Sanctum hunts use Order sentinels rather than resurrecting the unique final boss.

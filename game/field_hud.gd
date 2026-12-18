@@ -37,9 +37,9 @@ func map_pt(pos:Vector3,mid:Vector2,radius:float)->Vector2:
 func diamond(p:Vector2,size:float,c:Color):
 	draw_colored_polygon(PackedVector2Array([p+Vector2(0,-size),p+Vector2(size,0),p+Vector2(0,size),p+Vector2(-size,0)]),c)
 func hot_rect(i:int)->Rect2:
-	return Rect2(Vector2(size.x*.5-219+i*74,size.y-88),Vector2(66,64))
+	return Rect2(Vector2(size.x*.5-293+i*74,size.y-88),Vector2(66,64))
 func hot_slot(p:Vector2)->int:
-	for i in range(6):
+	for i in range(8):
 		if hot_rect(i).has_point(p): return i
 	return -1
 func skill_icon(p:Vector2,i:int,c:Color):
@@ -61,10 +61,47 @@ func skill_icon(p:Vector2,i:int,c:Color):
 			draw_rect(Rect2(p+Vector2(-8,-7),Vector2(16,19)),c)
 			draw_rect(Rect2(p+Vector2(-4,-14),Vector2(8,7)),GOLD)
 			draw_rect(Rect2(p+Vector2(-6,-3),Vector2(12,8)),Color("#4e9d77"))
-		5:
+		5,6:
+			mastery_icon(p,str(game.masteries.ability(i-5).id),c)
+		7:
 			for j in range(2):
 				var q:=p+Vector2(-9+j*10,0)
 				draw_polyline(PackedVector2Array([q+Vector2(-4,-9),q+Vector2(4,0),q+Vector2(-4,9)]),c,3,true)
+func mastery_icon(p:Vector2,id:String,c:Color):
+	match id:
+		"sunder":
+			# Fractured shield.
+			draw_polyline(PackedVector2Array([p+Vector2(-11,-12),p+Vector2(-11,2),p+Vector2(0,14),p+Vector2(11,2),p+Vector2(11,-12),p+Vector2(-11,-12)]),c,2,true)
+			draw_polyline(PackedVector2Array([p+Vector2(-1,-11),p+Vector2(-5,-2),p+Vector2(4,1),p+Vector2(0,12)]),GOLD,2,true)
+		"iron_guard":
+			draw_colored_polygon(PackedVector2Array([p+Vector2(-12,-11),p+Vector2(12,-11),p+Vector2(10,5),p+Vector2(0,14),p+Vector2(-10,5)]),c)
+			diamond(p,6,BG)
+		"frostbind":
+			for j in range(3):
+				var d:=Vector2.from_angle(j*PI/3)*13
+				draw_line(p-d,p+d,c,2,true)
+			diamond(p,5,GOLD)
+		"arc_chain":
+			draw_polyline(PackedVector2Array([p+Vector2(-13,-11),p+Vector2(-5,0),p+Vector2(3,-5),p+Vector2(0,9),p+Vector2(12,13)]),c,3,true)
+			draw_circle(p+Vector2(-13,-11),3,GOLD)
+			draw_circle(p+Vector2(12,13),3,GOLD)
+		"venom":
+			draw_colored_polygon(PackedVector2Array([p+Vector2(0,-14),p+Vector2(10,2),p+Vector2(0,12),p+Vector2(-10,2)]),c)
+			draw_circle(p+Vector2(-2,3),3,BG)
+		"nightfall":
+			draw_line(p+Vector2(-12,12),p+Vector2(9,-12),c,3,true)
+			draw_line(p+Vector2(-9,-12),p+Vector2(12,12),c,3,true)
+			diamond(p,4,GOLD)
+		"judgment":
+			draw_arc(p,12,0,TAU,28,c,2,true)
+			draw_line(p+Vector2(0,-15),p+Vector2(0,15),c,3,true)
+			draw_line(p+Vector2(-8,0),p+Vector2(8,0),GOLD,2,true)
+		"dawnfield":
+			draw_arc(p,13,0,TAU,32,c,3,true)
+			draw_arc(p,8,0,TAU,24,GOLD,1,true)
+			draw_line(p+Vector2(0,-6),p+Vector2(0,6),c,3,true)
+			draw_line(p+Vector2(-6,0),p+Vector2(6,0),c,3,true)
+
 func _draw():
 	if not is_instance_valid(game) or game.state.is_empty() or not is_instance_valid(game.hero): return
 	var st:Dictionary=game.state
@@ -84,12 +121,17 @@ func _draw():
 	txt(Vector2(31,101),"%d g"%st.gold,12,GOLD)
 	var points:int=game.Progression.points(st)
 	if points>0: txt(Vector2(112,101),"K  %d talent point(s)"%points,12,GOLD)
+	var buff:String=game.masteries.player_status()
+	if not buff.is_empty():
+		panel(Rect2(18,115,204,27),.92)
+		txt(Vector2(28,134),buff,13,Color("#d5e9a8"))
 	# Selected target, shown only when relevant.
 	var target:Dictionary=game.selected_target()
 	if not target.is_empty():
 		var casting:bool=not target.cast.is_empty()
 		var boss:bool=target.profile.id=="warden"
-		var r:=Rect2(w*.5-152,18,304,96 if casting else 67)
+		var debuffs:String=game.masteries.target_status(target)
+		var r:=Rect2(w*.5-152,18,304,(96 if casting else 67)+(22 if not debuffs.is_empty() else 0))
 		panel(r)
 		center(Vector2(w*.5,39),target.n.get_meta("enemy_name",region.enemy),15,Color("#f4afb1"))
 		var name:String="Unstable" if boss and target.hp<=target.max*.5 else "Eternal Engine" if boss else game.EnemyCombat.ATTACKS[target.profile.attack].name
@@ -101,6 +143,7 @@ func _draw():
 			var progress:float=1.0-float(target.wind)/float(target.cast.duration)
 			bar(Rect2(r.position+Vector2(12,63),Vector2(280,10)),progress*100.0,100.0,Color("#ed9c57"))
 			center(Vector2(w*.5,109),"%.1fs  •  MOVE OR INTERRUPT"%float(target.wind),11,GOLD)
+		if not debuffs.is_empty(): center(Vector2(w*.5,r.end.y-6),debuffs,12,Color("#cbe9ad"))
 	# Minimap, explicit marks for live objectives, enemies and player.
 	var mp:=Vector2(w-94,94)
 	draw_circle(mp,76,Color("#152637"))
@@ -187,26 +230,48 @@ func _draw():
 	if st.found==3 and st.kills==region.count and not game.RegionProgress.cleared(st,int(st.region)):
 		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
-	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.tonic_cd,game.dash_cd]
+	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.tonic_cd,game.masteries.cooldowns[0],game.masteries.cooldowns[1],game.dash_cd]
 	var names: Array = ["Strike","Resonance","Recovery","Dodge"]
 	if game.build=="Mage": names=["Arc bolt","Light burst","Recovery","Dodge"]
 	elif game.build=="Rogue": names=["Quick cut","Shadow burst","Recovery","Dodge"]
 	elif game.build=="Cleric": names=["Radiant bolt","Sanctify","Recovery","Dodge"]
 	names.insert(3,game.signature().name if st.level>=2 else "Lv. 2")
 	names.insert(4,"Tonic ×%d"%game.Crafting.tonic_count(st))
-	var keys: Array = ["1","2","3","4","5","Shift"]
-	var colors: Array = [GOLD,CYAN,Color("#82d7ab"),Color("#caa1ff"),Color("#92dab9"),Color("#a8b9eb")]
-	for i in range(6):
+	names.insert(5,game.masteries.ability(0).short if game.masteries.unlocked(0) else "Lv. 3")
+	names.insert(6,game.masteries.ability(1).short if game.masteries.unlocked(1) else "Lv. 5")
+	var keys: Array = ["1","2","3","4","5","6","7","Shift"]
+	var colors: Array = [GOLD,CYAN,Color("#82d7ab"),Color("#caa1ff"),Color("#92dab9"),Color(game.masteries.ability(0).color),Color(game.masteries.ability(1).color),Color("#a8b9eb")]
+	for i in range(8):
 		var r:=hot_rect(i)
 		panel(r,.95)
 		var c:Color=colors[i]
-		if cds[i]>.08 or (i==3 and st.level<2) or (i==4 and game.Crafting.tonic_count(st)==0): c=c.darkened(.45)
+		if cds[i]>.08 or (i==3 and st.level<2) or (i==4 and game.Crafting.tonic_count(st)==0) or (i in [5,6] and (not game.masteries.unlocked(i-5) or game.energy<float(game.masteries.ability(i-5).cost))): c=c.darkened(.45)
 		skill_icon(r.position+Vector2(33,25),i,c)
 		txt(r.position+Vector2(5,13),keys[i],11,DIM)
 		center(r.position+Vector2(33,55),names[i],10,P)
 		if cds[i]>.08:
 			center(r.position+Vector2(33,34),str(ceil(cds[i])),16,Color.WHITE)
-	bar(Rect2(w*.5-219,h-16,436,5),st.xp,st.level*100,GOLD)
+	bar(Rect2(w*.5-293,h-16,584,5),st.xp,st.level*100,GOLD)
+	# Contextual tooltip only when a new ability is hovered; the world stays clear.
+	var hover:=hot_slot(get_local_mouse_position()) if game.active else -1
+	if hover in [5,6] and not (game.message_time>0 and game.message.begins_with("Quest objective complete!")):
+		var a:Dictionary=game.masteries.ability(hover-5)
+		var tooltip:=Rect2(clampf(hot_rect(hover).get_center().x-205,12,w-422),h-252,410,104)
+		panel(tooltip,.98)
+		var condition:="Level %d"%a.level if not game.masteries.unlocked(hover-5) else "Recharging" if cds[hover]>.08 else "Low resonance" if game.energy<float(a.cost) else "Ready"
+		txt(tooltip.position+Vector2(12,22),str(a.name)+"  •  "+condition,15,Color(a.color))
+		# Wrap to two lines at actual font width.
+		var lines:PackedStringArray=[]
+		var line:=""
+		for word in str(a.description).split(" "):
+			var trial:=line+" "+word if not line.is_empty() else word
+			if font.get_string_size(trial,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x>386 and not line.is_empty():
+				lines.append(line)
+				line=word
+			else: line=trial
+		if not line.is_empty(): lines.append(line)
+		for j in range(lines.size()): txt(tooltip.position+Vector2(12,42+j*16),lines[j],13,P)
+		txt(tooltip.position+Vector2(12,92),"%d resonance  •  %ds cooldown"%[a.cost,int(a.cd)],12,DIM)
 	# Minimal contextual interaction and transient feedback.
 	var hint:String=game.context_prompt()
 	if game.message_time>0 and game.message.begins_with("Quest objective complete!"):

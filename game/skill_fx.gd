@@ -100,3 +100,93 @@ static func restoration(g:Node3D,p:Vector3,kind:String):
 		mote.create_tween().tween_property(mote,"position",dest,duration*.80)
 	if kind=="sanctuary":
 		pulse(g,root,1.55,Color("#b6ffcc"),.64,.05,1.1)
+
+static func sunder(g:Node3D,p:Vector3,target:Vector3,yaw:float):
+	slash(g,p,yaw,Color("#ffab68"))
+	var root:=effect(g,target,"sunder",.48)
+	pulse(g,root,1.5,Color("#ffc080"),.38)
+	for i in range(7):
+		var a:=float(i)*TAU/7
+		var spark:Node3D=g.box(root,Vector3(0,1.15,0),Vector3(.08,.36,.08),Color("#ffe3ac"),true)
+		spark.rotation.z=a
+		spark.create_tween().tween_property(spark,"position",Vector3(sin(a)*1.15,.35,cos(a)*1.15),.40)
+
+static func iron_guard(g:Node3D):
+	var root:=effect(g,g.hero.position,"iron_guard",5.0)
+	# Keep the shield visually attached to the player while moving.
+	root.reparent(g.hero)
+	var gold:=Color("#f4ca82")
+	pulse(g,root,1.4,gold,.35)
+	for i in range(6):
+		var a:=float(i)*TAU/6
+		var shield:Node3D=g.box(root,Vector3(sin(a)*1.05,1.0,cos(a)*1.05),Vector3(.12,.75,.13),gold,true)
+		shield.rotation.z=-.25*sin(a)
+		var t:=shield.create_tween().set_loops(5)
+		t.tween_property(shield,"position:y",1.5,.50)
+		t.tween_property(shield,"position:y",.9,.50)
+
+static func frostbind(g:Node3D,p:Vector3):
+	var root:=effect(g,p,"frostbind",.75)
+	var ice:=Color("#9be8ff")
+	pulse(g,root,1.7,ice,.5)
+	for i in range(8):
+		var a:=float(i)*TAU/8.0
+		var shard:Node3D=g.box(root,Vector3(sin(a)*.8,.20,cos(a)*.8),Vector3(.13,.68,.13),ice,true)
+		shard.rotation.z=.25*cos(a)
+		shard.create_tween().tween_property(shard,"position:y",1.0,.28).set_trans(Tween.TRANS_BACK)
+
+static func conduit_arc(g:Node3D,from:Vector3,to:Vector3):
+	var root:=effect(g,from,"arc_chain",.40)
+	var previous:=from
+	for i in range(1,6):
+		var point:=from.lerp(to,float(i)/5.0)
+		if i<5: point.y+=.24 if i%2==0 else -.24
+		var delta:=point-previous
+		if delta.length()>.02:
+			var link:Node3D=g.box(root,(previous+point)*.5-from,Vector3(.085,.085,delta.length()),Color("#b4adff"),true)
+			link.look_at(point,Vector3.UP if absf(delta.normalized().y)<.99 else Vector3.RIGHT)
+		previous=point
+	var burst:Node3D=g.ball(root,to-from,.25,Color("#e5c9ff"),true)
+	burst.create_tween().tween_property(burst,"scale",Vector3.ONE*2.2,.27)
+
+static func venom_cut(g:Node3D,p:Vector3,target:Vector3,yaw:float):
+	slash(g,p,yaw,Color("#9be77f"),true)
+	var root:=effect(g,target,"venom",.62)
+	pulse(g,root,1.0,Color("#9be77f"),.46)
+	for i in range(6):
+		var a:=float(i)*TAU/6
+		var mote:Node3D=g.ball(root,Vector3(cos(a)*.25,1.15,sin(a)*.25),.10,Color("#aeef85"),true)
+		mote.create_tween().tween_property(mote,"position",Vector3(cos(a)*.85,.28,sin(a)*.85),.52)
+
+static func nightfall(g:Node3D,p:Vector3,target:Vector3,yaw:float):
+	slash(g,p,yaw,Color("#b38aff"))
+	slash(g,p,yaw+.35,Color("#eee3ff"),true)
+	var root:=effect(g,target,"nightfall",.42)
+	pulse(g,root,1.6,Color("#b38aff"),.30)
+	for i in range(4):
+		var a:=float(i)*TAU/4
+		g.box(root,Vector3(cos(a)*.6,1.0,sin(a)*.6),Vector3(.10,.85,.10),Color("#c8a8ff"),true).rotation.z=a
+
+static func judgment(g:Node3D,p:Vector3):
+	var root:=effect(g,p,"judgment",.75)
+	pulse(g,root,1.35,Color("#ffe4a4"),.44)
+	var shaft:Node3D=g.cylinder(root,Vector3(0,1.7,0),.12,.18,3.4,Color("#fff1a8"),true)
+	shaft.create_tween().tween_property(shaft,"scale",Vector3(.05,1,.05),.60)
+	var seal:Node3D=g.ring(root,Vector3(0,1.7,0),.58,Color("#ffe7aa"))
+	seal.rotation.x=PI*.5
+	seal.create_tween().tween_property(seal,"position:y",.3,.60)
+
+static func dawnfield(g:Node3D,p:Vector3,radius:float):
+	var root:=effect(g,p,"dawnfield",4.25)
+	g.ring(root,Vector3(0,.14,0),radius,Color("#96f4bf"))
+	g.ring(root,Vector3(0,.16,0),radius*.90,Color("#f9e5a2"))
+	for i in range(8):
+		var a:=float(i)*TAU/8
+		g.cylinder(root,Vector3(cos(a)*radius,.32,sin(a)*radius),.055,.09,.6,Color("#a6f3c5"),true)
+	dawn_pulse(g,p,radius)
+
+static func dawn_pulse(g:Node3D,p:Vector3,radius:float):
+	var root:=effect(g,p,"dawn_pulse",.55)
+	pulse(g,root,radius,Color("#d7ffe1"),.50)
+	var beacon:Node3D=g.cylinder(root,Vector3(0,1.15,0),.12,.38,2.3,Color("#f3ffe1"),true)
+	beacon.create_tween().tween_property(beacon,"scale",Vector3(.08,1,.08),.50)

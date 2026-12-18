@@ -14,7 +14,15 @@ const CLIPS={
 	"tonic":"Interact",
 	"dodge":"Dodge_Forward",
 	"gather":"PickUp",
-	"interact":"Interact"
+	"interact":"Interact",
+	"sunder":"1H_Melee_Attack_Chop",
+	"iron_guard":"Block",
+	"frostbind":"Spellcast_Shoot",
+	"arc_chain":"Spellcast_Raise",
+	"venom":"1H_Melee_Attack_Slice_Diagonal",
+	"nightfall":"1H_Melee_Attack_Chop",
+	"judgment":"Spellcast_Shoot",
+	"dawnfield":"Spellcast_Raise"
 }
 
 static func clip(kind:String)->String:
@@ -81,3 +89,36 @@ static func pose(rig:Node3D,kind:String,phase:float):
 			right.rotation.x=-.65*arc
 		"interact":
 			left.rotation.x=-.95*arc
+
+		"sunder":
+			right.rotation=Vector3(-2.45*arc,0,-.34*arc)
+			left.rotation.x=-.42*arc
+			rig.rotation.x=.34*arc
+		"iron_guard":
+			left.rotation=Vector3(-1.55*arc,0,-.38*arc)
+			right.rotation=Vector3(-.8*arc,0,.45*arc)
+			rig.position.y-=.12*arc
+			leg_l.rotation.x=.28*arc
+		"frostbind":
+			right.rotation=Vector3(-1.88*arc,0,-.36*arc)
+			left.rotation=Vector3(-1.05*arc,0,.15*arc)
+		"arc_chain":
+			left.rotation=Vector3(-2.15*arc,0,-.55*arc)
+			right.rotation=Vector3(-2.1*arc,0,.80*arc)
+			rig.rotation.x=-.12*arc
+		"venom":
+			right.rotation=Vector3(-1.35*arc,0,lerpf(1.25,-.8,phase)*arc)
+			rig.rotation.y=lerpf(.60,-.55,phase)*arc
+			rig.position.y-=.18*arc
+		"nightfall":
+			right.rotation=Vector3(-2.55*arc,0,.85*arc)
+			left.rotation=Vector3(-1.2*arc,0,-.45*arc)
+			rig.rotation=Vector3(.38*arc,lerpf(-.8,.8,phase)*arc,0)
+		"judgment":
+			right.rotation=Vector3(-2.45*arc,0,.12*arc)
+			left.rotation.x=-.8*arc
+			rig.rotation.x=-.1*arc
+		"dawnfield":
+			left.rotation=Vector3(-2.35*arc,0,-.7*arc)
+			right.rotation=Vector3(-2.35*arc,0,.7*arc)
+			rig.position.y+=.12*arc
