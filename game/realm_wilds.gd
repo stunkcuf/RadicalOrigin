@@ -3,6 +3,7 @@ extends RefCounted
 ## Large solid obstacles share trial_sim pillar coordinates; other props are
 ## low ground decoration or outside the movement boundary.
 const Sim=preload("res://trial_sim.gd")
+const AtlasArt=preload("res://realm_atlas_art.gd")
 const ASH=Color("#514957")
 const BASALT=Color("#353545")
 const BRASS=Color("#b89a70")
@@ -93,10 +94,12 @@ static func create(g:Node3D)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.9,0),Sim.WILD_NAMES[i],EMBER)
 		label.pixel_size=.0055
 		signals.append({"states":states,"label":label})
-	return {"signals":signals}
+	return {"signals":signals,"atlas":AtlasArt.scout(g)}
 
-static func update(art:Dictionary,frame:Dictionary):
+static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty(): return
+	var me:Dictionary=frame.players.get(who,{})
+	if not me.is_empty(): AtlasArt.update_field(g,art.atlas,me.atlas,frame.phase)
 	for i in range(art.signals.size()):
 		var item:Dictionary=art.signals[i]
 		var stage:=2 if (int(frame.wild_attuned)&(1<<i))!=0 else 1 if (int(frame.wild_defeated)&(1<<i))!=0 else 0

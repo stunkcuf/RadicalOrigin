@@ -42,3 +42,5 @@ Eldryth Waystation 0.10.0: original settlement architecture, shelters, forge, br
 Ashglass Verge 0.11.0: original volcanic ravine terrain and causeway, basalt outcrops, crystal ruin pillars, scorched vegetation, three signal structures and state visuals, return camp, amber Waystation gate, Sigil emblem, radar and indicators authored for Radical Origins. Reuses existing original Rootguard, Howler and Runekeeper creature rigs and telegraph art; no new third-party assets.
 
 Independent Realms 0.12.0: original procedural glowing waystation portal state crystals, directional stones, destination labels and Ashglass return arch; original local/world population HUD. Reuses existing licensed and original game assets; no new third-party assets.
+
+Echo Atlas 0.13.0: original procedural cartography station, etched luminous map table, survey scout receiver and three personal echo pylons, quest marker states, Wayfinder Compass badge, local journal and quest radar/notification art. Vey and Maelin reuse the original U-X13 and Mitpal faction rigs. No new third-party assets.

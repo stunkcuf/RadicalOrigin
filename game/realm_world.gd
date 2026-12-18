@@ -18,6 +18,7 @@ var realm_transact:Callable:
 	set(value):
 		realm_transact=value
 		zones[HUB].realm_transact=value
+		zones[FIELD].realm_transact=value
 var rejected:int:
 	get:
 		var total:=invalid
@@ -113,7 +114,7 @@ func step():
 		zone.hub_fault=hub_fault
 		zone.step()
 		# Commit result before any residents can see or leave its victory.
-		if i!=HUB and result_award.is_valid() and zone.phase in ["victory","wilds_victory"] and zone.award_state==0:
+		if not hub_fault and i!=HUB and result_award.is_valid() and zone.phase in ["victory","wilds_victory"] and zone.award_state==0:
 			result_award.call(i,zone)
 	if hub_fault:
 		for zone in zones:

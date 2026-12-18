@@ -4,7 +4,8 @@ extends RefCounted
 ## ENet is NOT encrypted/authenticated transport. Do not expose this to internet.
 const Sim=preload("res://trial_sim.gd")
 const KEY_VERSION=1
-const LEDGER_VERSION=3
+const LEDGER_VERSION=4
+const Atlas=preload("res://realm_atlas.gd")
 const MAX_PROFILES=256
 const MAX_CLEARS=999999
 const CLIENT_KEYS="user://radical_origin_realm_keys.json"
@@ -27,7 +28,7 @@ static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
 	if version==1: return true
 	if not integer(p.get("ore"),0,3) or not integer(p.get("seal"),0,1) or not p.get("commission_active") is bool or not integer(p.get("commissions"),0,Sim.MAX_COMMISSIONS): return false
-	return (p.commission_active or (p.ore==0 and p.seal==0)) and (p.seal==0 or p.ore==0) and (version==2 or integer(p.get("expeditions"),0,Sim.MAX_EXPEDITIONS))
+	return (p.commission_active or (p.ore==0 and p.seal==0)) and (p.seal==0 or p.ore==0) and (version==2 or integer(p.get("expeditions"),0,Sim.MAX_EXPEDITIONS)) and (version<4 or integer(p.get("atlas"),0,Atlas.COMPLETE))
 
 static func rank(clears:int)->String:
 	if clears>=5: return "Sentinel Paragon"
@@ -77,15 +78,15 @@ func open(file:String)->bool:
 	if not FileAccess.file_exists(path):
 		return persist({})
 	var data:Variant=read_json(path)
-	if not data is Dictionary or (data.get("version")!=1 and data.get("version")!=2 and data.get("version")!=LEDGER_VERSION) or not data.get("profiles") is Dictionary or data.profiles.size()>MAX_PROFILES: return false
+	if not data is Dictionary or not integer(data.get("version"),1,LEDGER_VERSION) or not data.get("profiles") is Dictionary or data.profiles.size()>MAX_PROFILES: return false
 	var version:int=int(data.version)
 	var legacy:=version==1
 	for hash_ in data.profiles:
 		if not is_key(hash_) or not valid_profile(data.profiles[hash_],version): return false
 		var p:Dictionary=data.profiles[hash_]
 		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears),
-			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions),"expeditions":0 if version<3 else int(p.expeditions)}
-	# Preserve the exact prior ledger before the first v3 write.
+			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions),"expeditions":0 if version<3 else int(p.expeditions),"atlas":0 if version<4 else int(p.atlas)}
+	# Preserve the exact prior ledger before the first current-version write.
 	if version<LEDGER_VERSION:
 		legacy_bytes=FileAccess.get_file_as_bytes(path)
 		legacy_version=version
@@ -116,7 +117,7 @@ func create(name_:String,people:int,style:int)->Dictionary:
 	if not is_key(key): return {}
 	var hash_:=key.sha256_text()
 	if profiles.has(hash_): return {}
-	var profile:Dictionary={"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0}
+	var profile:Dictionary={"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0}
 	var next:=profiles.duplicate(true)
 	next[hash_]=profile
 	if not persist(next): return {}
@@ -165,7 +166,10 @@ func transact(hash_:String,operation:String)->Dictionary:
 			p.seal=0
 			p.commission_active=false
 			p.commissions=mini(Sim.MAX_COMMISSIONS,int(p.commissions)+1)
-		_: return {}
+		_:
+			var stage:=Atlas.advance(int(p.atlas),operation)
+			if stage<0: return {}
+			p.atlas=stage
 	if not valid_profile(p) or not persist(next): return {}
 	return profiles[hash_].duplicate(true)
 

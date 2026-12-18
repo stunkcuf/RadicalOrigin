@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.12.0)
+# Radical Origins — Eldryth campaign (0.13.0)
 This playable 3D campaign implements the recovered original Radical Origins concept. The seven-region offline campaign is complemented by a separate experimental private LAN co-op trial. This is not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Independent Realms update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Echo Atlas update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -12,6 +12,16 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
 
+## Echo Atlas (0.13.0) — personal realm quest and journal
+- U-X13 Cartographer Vey at the northeastern waystation station (**A**, gold ring) is reconstructing traces of the Eternal Order's fractured light. Approach and press E to accept **Echo Atlas**. Travel through **W** to Ashglass, approach the Mitpal Scout Maelin (**S**) near the return camp, and press E to receive the survey instrument.
+- Chart three **personal echo receivers** (small turquoise/brass tripods with gold rings, **E** on the radar) in the Briar, Ash and Obsidian territories. Walk close and press E to record each distinct echo in any order. The receivers are separate from the large shared signal towers. Guardians remain dangerous, but defeating them or completing the shared expedition is not a prerequisite for a reading. Charting an echo alone does not count as expedition participation.
+- Every accepted stage and reading is durably saved before the UI changes. Partial surveys survive individual retreat, defeat, disconnect, and server restart. If the field expedition ends before you finish, return on another visit. When all three echoes are recorded, return to Vey (gold ? at A) and press E to obtain the **Wayfinder Compass**, a one-time equip effect giving +8% authoritative walking speed in all three realm zones. The small original compass badge appears on your hero. Normal reward counts and the offline campaign remain separate.
+- Press **J** in the dedicated realm for a readable journal showing the personal Echo Atlas steps, exact recorded sites, Lumen Commission, Ward, Ashglass and Convergence progression. J or Esc closes the journal; Esc otherwise leaves the session. The realm continues while reading, so use it somewhere safe. The normal HUD gives context-sensitive prompts, live quest distance and camera-relative arrows, gold radar target rings, and brief acceptance/reading/turn-in notifications.
+- Realm ledger version 4 adds only the personal atlas stage. Version 1/2/3 profiles retain their names, people/classes, access keys, partial and complete commissions, expedition and trial counters. First successful v4 mutation creates a byte-exact private backup of the previous ledger alongside it. No offline save migration or replacement. Protocol v9 uses a measured 1,088-byte four-player/three-cast snapshot; clients and server must upgrade together. Same private four-player trust boundary.
+- QA includes version 3 migration, exact backups, stage/order/range/duplicate validation, local quest isolation, failed-write rollback, partial retreat/reconnect, one-time claim, server-owned movement, packet and journal/HUD bounds. A real dedicated server and two independent clients run the quest and ordinary commission/expedition/trial, restart, and assert only the designated player retains the Compass (`python3 tests/realm_qa.py --output /tmp/atlas-qa --players 2 --atlas -- godot --headless --path game`).
+
+The previous version descriptions below are historical; current v0.13.0 quest, ledger and protocol details supersede the older versions.
+
 ## Independent Realms (0.12.0) — separate concurrent locations
 - The dedicated realm now simulates the Eldryth Waystation, Ashglass Verge and Convergence Trial independently. Four active profiles can distribute themselves across the three places. Each client sees, moves among, assists and fights only the residents and creatures of their current location. The HUD displays the nearby roster and population of all three locations; illuminated portal markers show destinations and availability.
 - Walk into the amber **W** gate and press E to enter Ashglass individually, even while an expedition is already active. Guardian health scales with the active roster without resurrecting defeated creatures or erasing its existing damage fraction. Returning to the **R** camp and pressing E retreats only your own hero; a downed hero can also return. At victory E returns you immediately, or return automatically after eight seconds. Completed signals remain shared while a resident stays in the field.
@@ -20,7 +30,7 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Rewards commit before the victory snapshot. Ledger version 3 and access keys are unchanged; existing realm profiles and offline campaign files require no migration. Protocol v8 uses a measured 1,072-byte four-hero/three-cast packet; all participants need 0.12.0. No public hosting, seamless world, more than four simultaneous players, or production account security yet.
 - Regression tests cover independent admission, retreat, presence, sequence retention, health scaling, contribution, gate cohorts, disconnect and packet/HUD bounds. The real-process split scenario (`python3 tests/realm_qa.py --output /tmp/realm-split --players 4 --split -- godot --headless --path game`) checks concurrent population [1,2,1], local-only rosters, two field rewards, one trial reward and no combat reward for the waystation resident. Ordinary dedicated and temporary listen-host trials remain separate.
 
-The sections below document **historical changes**; where they describe party-wide gates, older protocol versions or return rules, the current 0.12.0 behavior above supersedes them.
+The sections below document **historical changes**; where they describe party-wide gates, older protocol versions or return rules, the current independent-travel behavior above supersedes them.
 
 ## Ashglass Verge (0.11.0) — shared wilderness expedition
 - The dedicated realm now includes a third playable location beyond the waystation and Convergence arena. Look for the amber **W** gate and walk into its ring. Guests press E to ready; the leader presses E only when the whole party is physically present and ready at that **same** gate. The Convergence **G** gate remains independent.

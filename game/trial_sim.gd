@@ -2,6 +2,7 @@ extends RefCounted
 ## Server-only simulation. Clients submit bounded movement intent and named actions,
 ## never transforms, damage, rewards or health. Independent of the offline campaign.
 const Combat=preload("res://enemy_combat.gd")
+const Atlas=preload("res://realm_atlas.gd")
 const STYLES=["Warrior","Mage","Rogue","Cleric"]
 const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
 const TICK=.05
@@ -22,13 +23,13 @@ const RELAY_PHASES=["alignment","shield"]
 const STEWARD=Vector3(-8,0,11)
 const WORKSHOP=Vector3(8,0,11)
 const TRIAL_GATE=Vector3(0,0,-14)
-const WILDS_GATE=Vector3(-11,0,-14)
+const WILDS_GATE=Atlas.ENTRY
 const WILD_SITES=[Vector3(-8,0,3),Vector3(8,0,-3),Vector3(0,0,-13)]
 const WILD_HOMES=[Vector3(-8,0,6),Vector3(8,0,-6),Vector3(0,0,-10)]
 const WILD_NAMES=["Briar signal","Ash signal","Obsidian signal"]
 const WILD_PHASES=["wilds","wilds_victory","wilds_defeat"]
 const RESULT_PHASES=["victory","defeat","wilds_victory","wilds_defeat"]
-const WILD_CAMP=Vector3(0,0,15.5)
+const WILD_CAMP=Atlas.RETURN_POINT
 const WILD_RETREAT_REACH=4.5
 const WILD_AGGRO=9.0
 const WILD_LEASH=12.0
@@ -79,7 +80,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
 		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -149,6 +150,7 @@ static func at_gate(pos:Vector3)->bool:
 static func hub_context(pos:Vector3)->Dictionary:
 	if pos.distance_to(WILDS_GATE)<=GATE_REACH: return {"kind":"wild_gate","p":WILDS_GATE}
 	if pos.distance_to(TRIAL_GATE)<=GATE_REACH: return {"kind":"gate","p":TRIAL_GATE}
+	if pos.distance_to(Atlas.CARTOGRAPHER)<=Atlas.REACH: return {"kind":"atlas","p":Atlas.CARTOGRAPHER}
 	if pos.distance_to(STEWARD)<=USE_REACH: return {"kind":"steward","p":STEWARD}
 	if pos.distance_to(WORKSHOP)<=USE_REACH: return {"kind":"workshop","p":WORKSHOP}
 	for i in range(LUMEN_NODES.size()):
@@ -156,7 +158,7 @@ static func hub_context(pos:Vector3)->Dictionary:
 	return {}
 
 func apply_profile(p:Dictionary,profile:Dictionary):
-	for key in ["clears","ore","seal","commission_active","commissions","expeditions"]: p[key]=profile[key]
+	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)
 	if phase=="outpost": p.hp=p.max_hp
 
@@ -177,6 +179,7 @@ func hub_use(p:Dictionary):
 		return
 	var operation:=""
 	match context.kind:
+		"atlas": operation=Atlas.hub_operation(p.atlas,p.p)
 		"steward":
 			if not p.commission_active: operation="accept"
 			elif p.seal==1: operation="deliver"
@@ -302,8 +305,25 @@ static func wild_context(pos:Vector3)->int:
 		if pos.distance_to(WILD_SITES[i])<=USE_REACH: return i
 	return -1
 
+# Personal map readings do not modify shared signal state or expedition credit.
+# Each successful stage is durably committed immediately, including a retreat.
+func atlas_field_use(p:Dictionary)->bool:
+	if not managed or not realm or hub_fault or p.hp<=0 or p.hub_cd>0 or phase not in ["wilds","wilds_victory"] or not realm_transact.is_valid(): return false
+	var operation:=Atlas.field_operation(p.atlas,p.p)
+	if operation.is_empty(): return false
+	if phase=="wilds_victory" and operation=="atlas_brief": return false
+	p.hub_cd=.3
+	var profile:Dictionary=realm_transact.call(p.id,operation)
+	if not profile.is_empty():
+		apply_profile(p,profile)
+		p.action=5
+		p.action_id+=1
+		p.fx=Atlas.SCOUT if operation=="atlas_brief" else Atlas.POINTS[Atlas.field_index(p.p)]
+	return true
+
 func wild_use(p:Dictionary):
 	if phase!="wilds" or p.hp<=0 or p.hub_cd>0 or hub_fault: return
+	if atlas_field_use(p): return
 	if managed and p.p.distance_to(WILD_CAMP)<=WILD_RETREAT_REACH:
 		realm_travel.call(p.id,HUB_ZONE)
 		return
@@ -478,6 +498,7 @@ func perform(p:Dictionary,code:int):
 		# Let the result and earned reward be visible; the leader may return
 		# sooner, but a failed durable write must not silently clear itself.
 		if code==5 and award_state!=2:
+			if phase=="wilds_victory" and atlas_field_use(p): return
 			if managed: realm_travel.call(p.id,HUB_ZONE)
 			elif p.id==leader_id: return_outpost()
 		return
@@ -563,7 +584,7 @@ func step():
 		if p.hp>0:
 			var direction:=Vector3(p.move.x,0,p.move.y)
 			if direction.length_squared()>.001:
-				p.p=walk(p.p,direction*5.6*TICK)
+				p.p=walk(p.p,direction*Atlas.speed(p.atlas)*TICK)
 				p.yaw=atan2(-direction.x,-direction.z)
 		if phase=="outpost":
 			if p.id!=leader_id and not at_gate(p.p): p.ready=false
@@ -647,7 +668,7 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
 	var counts:Array[int]=[0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()

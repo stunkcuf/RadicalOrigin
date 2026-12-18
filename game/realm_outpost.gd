@@ -2,6 +2,7 @@ extends RefCounted
 ## Original Eldryth waystation architecture and interactive object presentation.
 ## No imported assets beyond existing tracked faction character rigs.
 const Sim=preload("res://trial_sim.gd")
+const AtlasArt=preload("res://realm_atlas_art.gd")
 const STONE=Color("#546778")
 const BRASS=Color("#b49a68")
 const LIGHT=Color("#7fded2")
@@ -118,9 +119,9 @@ static func create(g:Node)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
-static func update(art:Dictionary,frame:Dictionary,who:int):
+static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
 	var counts:Array=frame.world_counts
 	art.trial_ready.visible=counts[2]==0
@@ -138,4 +139,6 @@ static func update(art:Dictionary,frame:Dictionary,who:int):
 		entry.label.modulate=LIGHT if timers[i]<=.01 else Color("#a3aeb4")
 	var me:Dictionary=frame.players.get(who,{})
 	if not me.is_empty():
+		AtlasArt.update_hub(g,art.atlas,me.atlas)
+		g.animate_actor(art.steward,false,false)
 		art.steward_label.text="Steward Ilyra • "+("✓" if me.seal==1 else "!" if not me.commission_active else "Commission")

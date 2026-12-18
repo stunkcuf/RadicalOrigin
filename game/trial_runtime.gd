@@ -8,7 +8,9 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=8
+const VERSION=9
+const Atlas=Sim.Atlas
+const AtlasArt=preload("res://realm_atlas_art.gd")
 const DEFAULT_PORT=24680
 var g:Node3D
 var sim:RefCounted
@@ -28,6 +30,7 @@ var realm_qa_previous:=0
 var realm_qa_won:=false
 var realm_qa_wild_won:=false
 var realm_qa_split:=false
+var realm_qa_atlas:=false
 var realm_qa_split_seen:=false
 var realm_qa_split_checked:=false
 var realm_qa_age:=0.0
@@ -50,6 +53,14 @@ var test_wild_won:=false
 var test_wild_returned:=false
 var test_wild_available:=0
 var test_split:=false
+var test_atlas:=false
+var test_atlas_seen:=0
+var test_atlas_done:=false
+var atlas_stage_seen:=-1
+var atlas_notice:=""
+var atlas_notice_age:=0.0
+var journal_open:=false
+var test_journal_checked:=false
 var test_split_seen:=false
 var test_split_exit:=false
 var test_split_exit_age:=0.0
@@ -232,7 +243,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	if hosting: receive_local(sim.snapshot())
 	return true
 
-func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false):
+func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false):
 	if running: return
 	var binding:=private_ip(address)
 	if port<1024 or port>65535 or binding.is_empty() or (not binding.begins_with("127.") and binding not in IP.get_local_addresses()):
@@ -267,6 +278,7 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 	realm_qa_expected=qa_expected
 	realm_qa_previous=qa_previous
 	realm_qa_split=qa_split
+	realm_qa_atlas=qa_atlas
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
 	receive_local(sim.snapshot())
@@ -277,12 +289,15 @@ func remove_member(id:int):
 	realm_members.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
-	if not dedicated or realm_fault or not realm_members.has(id) or sim.zone_of(id)!=World.HUB: return {}
+	if not dedicated or realm_fault or not realm_members.has(id): return {}
+	var zone:int=sim.zone_of(id)
+	var field_op:bool=operation=="atlas_brief" or operation in ["atlas_echo_0","atlas_echo_1","atlas_echo_2"]
+	if zone!=(World.FIELD if field_op else World.HUB): return {}
 	var updated:Dictionary=realm_store.transact(realm_members[id],operation)
 	if realm_store.last_write_failed:
 		realm_fault=true
 		sim.hub_fault=true
-		push_error("Realm commission could not be persisted. Realm interactions paused.")
+		push_error("Realm quest progress could not be persisted. Realm interactions paused.")
 	return updated
 
 func save_realm_clear(zone_id:int,zone:RefCounted):
@@ -490,7 +505,7 @@ func accept_join(packet:Array,issued_key:String):
 				return
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
 			if test_realm_previous>=0:
-				if profile.clears!=test_realm_previous or profile.commissions!=test_realm_previous or profile.expeditions!=test_realm_previous or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
+				if profile.atlas!=(Atlas.COMPLETE if test_atlas and test_realm_style==1 and test_realm_previous>0 else 0) or profile.clears!=test_realm_previous or profile.commissions!=test_realm_previous or profile.expeditions!=test_realm_previous or profile.ore!=0 or profile.seal!=0 or profile.commission_active or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
 					test_fail("Stored profile identity or clear count did not survive reconnect")
 					return
 				print("PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
@@ -551,6 +566,7 @@ func send_action(code:int):
 	else: action_intent.rpc_id(1,action_seq,code)
 
 func physical_move()->Vector2:
+	if journal_open: return Vector2.ZERO
 	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	direction=direction.normalized().rotated(Vector3.UP,yaw)
 	return Vector2(direction.x,direction.z)
@@ -612,6 +628,16 @@ func _process(dt:float):
 
 func input_event(event:InputEvent):
 	if not running or dedicated: return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode==KEY_J and joined and frame.get("realm",false):
+			journal_open=not journal_open
+			release_drag()
+			if journal_open: send_move(Vector2.ZERO)
+			return
+		if journal_open:
+			if event.physical_keycode==KEY_ESCAPE: journal_open=false
+			return
+	if journal_open: return
 	if event is InputEventMouseButton and not event.pressed and event.button_index==drag: release_drag()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
@@ -652,6 +678,11 @@ func prompt()->String:
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		var context:=Sim.hub_context(me.p)
 		match context.get("kind",""):
+			"atlas":
+				if me.atlas==0: return "E   Accept Echo Atlas"
+				if me.atlas==Atlas.READY: return "E   Deliver atlas • earn Wayfinder Compass"
+				if me.atlas==Atlas.COMPLETE: return "Vey • The five peoples thank you"
+				return "Vey • Follow Maelin in Ashglass"
 			"steward":
 				if not me.commission_active: return "E   Accept Lumen Commission"
 				if me.seal==1: return "E   Deliver seal • upgrade Ward"
@@ -672,6 +703,7 @@ func prompt()->String:
 		return ""
 	if frame.get("realm",false) and phase in Sim.RESULT_PHASES:
 		if frame.get("award_state",0)==2: return "Clear not saved • contact operator"
+		if phase=="wilds_victory" and me.get("hp",0)>0 and Atlas.field_index(me.p)>=0 and Atlas.can_chart(me.atlas,Atlas.field_index(me.p)): return "E   Chart remaining echo"
 		return "E   Return now • automatically in "+str(ceili(frame.countdown))+"s"
 	if phase in ["lobby","victory","defeat"]:
 		if me.is_empty(): return ""
@@ -686,8 +718,17 @@ func prompt()->String:
 	for p in frame.players.values():
 		if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
 	if phase=="wilds":
+		if me.p.distance_to(Atlas.SCOUT)<=Atlas.REACH:
+			if me.atlas==1: return "E   Receive Maelin’s survey instrument"
+			if me.atlas==0: return "Maelin • Visit Vey in the waystation"
+			return "Maelin • Follow your personal echo markers"
+		var echo:=Atlas.field_index(me.p)
+		if echo>=0:
+			if Atlas.can_chart(me.atlas,echo): return "E   Chart "+Atlas.NAMES[echo]
+			if me.atlas>=2 and (Atlas.mask(me.atlas)&(1<<echo))!=0: return "Echo recorded in your atlas"
+			return "Find Vey (A) in the waystation" if me.atlas==0 else "Maelin can provide a survey instrument"
 		if me.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH:
-			return "E   Return to waystation • forfeit this visit"
+			return "E   Return • keep Atlas, forfeit expedition"
 		var site:=Sim.wild_context(me.p)
 		if site>=0:
 			if (int(frame.wild_attuned)&(1<<site))!=0: return "Signal restored"
@@ -701,12 +742,20 @@ func prompt()->String:
 	return ""
 
 func render(dt:float):
+	atlas_notice_age=maxf(0,atlas_notice_age-dt)
+	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if frame.get("realm",false) and not own.is_empty():
+		var stage:int=own.atlas
+		if atlas_stage_seen>=0 and stage>atlas_stage_seen:
+			atlas_notice="Vey: chart the Order’s fractured light" if stage==1 else "Maelin: survey instrument received" if stage==2 else "Atlas complete • return to Vey" if stage==Atlas.READY else "Wayfinder Compass earned • +8% speed" if stage==Atlas.COMPLETE else "Echo recorded • %d / 3"%Atlas.count(stage)
+			atlas_notice_age=3.8
+		atlas_stage_seen=stage
 	if not frame.is_empty():
 		var desired:bool=frame.phase=="outpost"
 		var desired_wild:bool=frame.phase in Sim.WILD_PHASES
 		if desired!=zone_outpost or desired_wild!=zone_wilds: switch_zone(desired,desired_wild)
-		if desired: Outpost.update(outpost_art,frame,local_id())
-		if desired_wild: Wilds.update(wild_art,frame)
+		if desired: Outpost.update(g,outpost_art,frame,local_id())
+		if desired_wild: Wilds.update(g,wild_art,frame,local_id())
 	var roster:Dictionary=frame.get("players",{})
 	var enemies:Dictionary=frame.get("foes",{})
 	var mask:int=frame.get("link_mask",0)
@@ -759,6 +808,8 @@ func render(dt:float):
 				emblem.name="PathfinderSigil"
 				for j in range(sigil):
 					g.RegionArt.gem(g,emblem,Vector3((j-float(sigil-1)*.5)*.24,0,0),.095,.25,Color("#e3a16e"))
+		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):
+			AtlasArt.compass(g,n)
 		if p.action_id!=n.get_meta("action_id"):
 			n.set_meta("action_id",p.action_id)
 			n.set_meta("until",g.clock+.50)
@@ -870,6 +921,10 @@ func leave(reason:=""):
 	disconnect_pending.clear()
 	departing=false
 	realm_key=""
+	atlas_stage_seen=-1
+	atlas_notice=""
+	atlas_notice_age=0
+	journal_open=false
 	player_art.clear()
 	foe_art.clear()
 	warnings.clear()
@@ -894,8 +949,9 @@ func start_realm_probe(port:int,kind:String):
 	test_probe=kind
 	if not begin(false,"127.0.0.1",port,{"name":"Probe","people":0,"style":0},true,true): test_fail("Probe could not connect")
 
-func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false):
+func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,atlas_run:=false):
 	test_split=split
+	test_atlas=atlas_run
 	test_role="realm-client"
 	test_expected=expected
 	test_realm_previous=previous
@@ -942,6 +998,11 @@ func realm_server_qa(dt:float):
 			print("PASS: simultaneous zone rewards remained isolated; waystation resident received no combat credit")
 		realm_qa_depart_age+=dt
 		if sim.players.is_empty() and departed.size()>=realm_qa_expected:
+			if realm_qa_atlas:
+				for p in realm_store.profiles.values():
+					if p.atlas!=(Atlas.COMPLETE if p.style==1 else 0):
+						test_fail("Personal Atlas progression leaked or was incomplete");return
+				print("PASS: dedicated server persisted one personal Echo Atlas Compass, other profiles untouched")
 			print("PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers")
 			test_finish()
 		elif realm_qa_depart_age>22: test_fail("Realm departure cleanup timed out")
@@ -955,6 +1016,16 @@ func expected_here(phase:String)->int:
 	if not test_split: return test_expected
 	return 2 if phase in Sim.WILD_PHASES else 1 if phase!="outpost" else test_expected
 
+func atlas_bot_target(me:Dictionary,target:Vector3):
+	var diff:Vector3=target-me.p
+	send_move(Vector2(diff.x,diff.z).normalized() if diff.length()>1.6 else Vector2.ZERO)
+	test_action_age+=Sim.TICK
+	if diff.length()<=1.6 and test_action_age>.45:
+		send_action(5)
+		test_action_age=0
+	elif me.hp<me.max_hp*.65 and me.heal<=.01:
+		send_action(3)
+
 func bot_input():
 	var roster:Dictionary=frame.get("players",{})
 	var me:Dictionary=roster.get(local_id(),{})
@@ -965,6 +1036,9 @@ func bot_input():
 		action_intent.rpc_id(1,9999,99)
 		test_invalid_sent=true
 	if phase=="outpost":
+		if test_atlas and me.style==1 and me.atlas in [0,Atlas.READY] and not test_victory:
+			atlas_bot_target(me,Atlas.CARTOGRAPHER)
+			return
 		if test_victory or test_split_exit or (test_split and test_wild_returned):
 			send_move(Vector2.ZERO)
 			return
@@ -1043,6 +1117,37 @@ func bot_input():
 		elif me.style==3 and me.power<=.01: send_action(2)
 		return
 	if phase=="wilds":
+		if test_atlas:
+			var mapper:Dictionary={}
+			for p in roster.values():
+				if p.style==1: mapper=p;break
+			if not mapper.is_empty() and mapper.atlas<Atlas.READY:
+				# Let the designated player receive a briefing, then fight
+				# normally. Chart defeated territories while others fight.
+				if mapper.atlas==1:
+					if me.id==mapper.id: atlas_bot_target(me,Atlas.SCOUT)
+					else: send_move(Vector2.ZERO)
+					return
+				if mapper.hp<=0 and me.hp>0 and frame.foes.is_empty():
+					atlas_bot_target(me,mapper.p)
+					return
+				if me.id==mapper.id:
+					var best_echo:=-1
+					var best_echo_distance:=INF
+					for i in range(Atlas.POINTS.size()):
+						if not Atlas.can_chart(me.atlas,i) or (int(frame.wild_defeated)&(1<<i))==0: continue
+						var dist:float=me.p.distance_to(Atlas.POINTS[i])
+						if dist<best_echo_distance:
+							best_echo=i
+							best_echo_distance=dist
+					if best_echo>=0:
+						atlas_bot_target(me,Atlas.POINTS[best_echo])
+						return
+				# Do not finish the shared expedition before the QA mapper
+				# has all personal readings. Ordinary players are never held.
+				if frame.foes.is_empty():
+					send_move(Vector2.ZERO)
+					return
 		# Recover any available field signal before moving to the next guardian.
 		var free_sites:int=int(frame.wild_defeated)&~int(frame.wild_attuned)
 		var best:=-1
@@ -1127,6 +1232,36 @@ func network_test_update(dt:float):
 				print("PASS: observed simultaneous isolated zone rosters and exact distinct role rewards")
 				request_exit()
 			return
+	if test_atlas and roster.has(local_id()):
+		if not test_journal_checked and phase_now=="outpost":
+			var shortcut:=InputEventKey.new()
+			shortcut.physical_keycode=KEY_J
+			shortcut.pressed=true
+			input_event(shortcut)
+			if not journal_open or physical_move()!=Vector2.ZERO: test_fail("Realm journal did not open or stop movement");return
+			shortcut.physical_keycode=KEY_ESCAPE
+			input_event(shortcut)
+			if journal_open or not running or not joined: test_fail("Escape did not close realm journal");return
+			test_journal_checked=true
+			print("PASS: dedicated realm J journal opens and Escape closes without leaving")
+		var own:Dictionary=roster[local_id()]
+		if own.style==1:
+			if own.atlas in range(2,Atlas.COMPLETE): test_atlas_seen|=Atlas.mask(own.atlas)
+			if own.atlas==Atlas.COMPLETE and not test_atlas_done:
+				if not player_art.has(local_id()) or not player_art[local_id()].has_node("WayfinderCompass") or (test_realm_previous==0 and test_atlas_seen!=7):
+					test_fail("Missing personal Atlas stages or visual Compass");return
+				test_atlas_done=true
+				print("PASS: Echo Atlas Compass earned with all three individual readings" if test_realm_previous==0 else "PASS: Echo Atlas Compass retained after restart")
+		elif own.atlas!=0:
+			test_fail("Quest stage leaked to another profile");return
+		if phase_now=="outpost" and (outpost_art.is_empty() or not outpost_art.has("atlas") or outpost_art.atlas.ring.visible!=(own.atlas in [0,Atlas.READY])):
+			test_fail("Cartographer quest marker differs from personal state");return
+		if phase_now in Sim.WILD_PHASES:
+			if wild_art.is_empty() or not wild_art.has("atlas") or wild_art.atlas.echoes.size()!=3:
+				test_fail("Survey scout and echo art missing");return
+			for i in range(3):
+				if wild_art.atlas.echoes[i].available.visible!=(Atlas.can_chart(own.atlas,i) and phase_now!="wilds_defeat"):
+					test_fail("Echo marker disagrees with personal progress");return
 	if phase_is_outpost():
 		if test_wild_won and not test_wild_returned:
 			var returned:Dictionary=roster.get(local_id(),{})
@@ -1199,6 +1334,7 @@ func network_test_update(dt:float):
 		if hosting and sim.rejected<2: test_fail("Invalid client intents were not rejected");return
 		if test_realm_previous>=0:
 			var me:Dictionary=roster.get(local_id(),{})
+			if test_atlas and me.style==1 and (not test_atlas_done or me.atlas!=Atlas.COMPLETE): test_fail("Missing delivered personal Echo Atlas");return
 			if (not test_split and not test_wild_returned) or not test_saw_hub or not test_saw_gather or not test_saw_craft or not test_saw_delivery or zone_outpost or me.get("commissions",-1)!=test_realm_previous+1 or me.get("expeditions",-1)!=test_realm_previous+(0 if test_split else 1):
 				test_fail("Waystation quest, crafting, delivery or zone travel missing");return
 			print("PASS: gathered shared Lumenstone, forged seal, delivered commission and equipped Ward before entering arena")

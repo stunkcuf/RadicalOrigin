@@ -30,7 +30,7 @@ def wait_log(path, marker, proc, limit=20):
     raise RuntimeError(f"{path}: did not reach {marker!r}")
 
 
-def run(command, output, players, port, split=False):
+def run(command, output, players, port, split=False, atlas=False):
     with tempfile.TemporaryDirectory(prefix="realm-qa-") as folder:
         root = Path(folder)
         env_server, server_save, server_hash = isolated_env(root, "server")
@@ -42,7 +42,7 @@ def run(command, output, players, port, split=False):
         # Valid-format but unknown key. The server must not silently create it.
         key_path(unknown[0]).write_text(json.dumps({"version": 1, "keys": {endpoint: "0"*64}}))
         token_hashes = []
-        suffix = ',split' if split else ''
+        suffix = ',split' if split else ',atlas' if atlas else ''
         for previous in ((0,) if split else (0, 1)):
             logs = output / f"round-{previous+1}"
             logs.mkdir(parents=True, exist_ok=True)
@@ -79,6 +79,8 @@ def run(command, output, players, port, split=False):
                         raise RuntimeError(f"Realm process {proc.pid} failed; see {logs}")
                 check_log(server_log, [f"PASS: dedicated server awarded {1 if split else players} profiles exactly one durable clear",
                                        "PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers", "restored three Ashglass signals and awarded the party one durable Pathfinder Sigil"])
+                if atlas:
+                    check_log(server_log, ["persisted one personal Echo Atlas Compass, other profiles untouched"])
                 if split:
                     check_log(server_log, ["server simultaneously hosted one waystation resident, two Ashglass adventurers and one trial participant",
                                            "simultaneous zone rewards remained isolated"])
@@ -96,9 +98,11 @@ def run(command, output, players, port, split=False):
                                    f"PASS: realm profile advanced to {previous+1} clears with visible rank crest",
                                    (f"observed {players} real ENet peers" if players>1 else "solo dedicated realm completed real combat"), "both relay alignments and visual states",
                                    "all three waves and shared victory", "gathered shared Lumenstone", "returned to the shared waystation after victory", "defeated three distinct roaming guardians", "returned from Ashglass to the shared waystation with Pathfinder Sigil"])
+                if atlas:
+                    check_log(logs / "client-0.txt", ["dedicated realm J journal opens and Escape closes without leaving", "Echo Atlas Compass earned with all three individual readings" if previous == 0 else "Echo Atlas Compass retained after restart"])
                 data = json.loads(ledger.read_text())
                 profiles = data["profiles"]
-                if data["version"] != 3 or len(profiles) != players:
+                if data["version"] != 4 or len(profiles) != players:
                     raise RuntimeError("Unauthorized or orphan profile appeared")
                 new_hashes = []
                 for i, (env, save, original) in enumerate(clients):
@@ -108,7 +112,7 @@ def run(command, output, players, port, split=False):
                     hashed = hashlib.sha256(key.encode()).hexdigest()
                     profile = profiles[hashed]
                     expected = dict(name=f"Realm {NAMES[STYLES[i]]}", people=STYLES[i],
-                                    style=STYLES[i], clears=(int(STYLES[i] == 1) if split else previous+1), ore=0, seal=0, commission_active=False, commissions=previous+1, expeditions=(int(STYLES[i] in (0, 3)) if split else previous+1))
+                                    style=STYLES[i], clears=(int(STYLES[i] == 1) if split else previous+1), ore=0, seal=0, commission_active=False, commissions=previous+1, expeditions=(int(STYLES[i] in (0, 3)) if split else previous+1), atlas=(10 if atlas and STYLES[i] == 1 else 0))
                     if profile != expected or key in ledger.read_text() or digest(save) != original:
                         raise RuntimeError("Realm identity, clear ledger or offline save mismatch")
                     new_hashes.append(digest(keyfile))
@@ -138,6 +142,7 @@ def main():
     parser.add_argument("--port", type=int, default=24820)
     parser.add_argument("--players", type=int, choices=(1, 2, 3, 4), default=4)
     parser.add_argument("--split", action="store_true", help="Test four clients in three simultaneous zones")
+    parser.add_argument("--atlas", action="store_true", help="Exercise one player’s personal quest and restart retention")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -146,7 +151,9 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     if args.split and args.players != 4:
         parser.error("--split requires four clients")
-    run(command, args.output, args.players, args.port, args.split)
+    if args.split and args.atlas:
+        parser.error("--atlas and --split are separate scenarios")
+    run(command, args.output, args.players, args.port, args.split, args.atlas)
 
 
 if __name__ == "__main__":

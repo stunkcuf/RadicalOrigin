@@ -129,7 +129,7 @@ func _ready():
 		if arg.begins_with("--realm-server="): realm_args=arg.get_slice("=",1).split(",")
 		elif arg.begins_with("--realm-qa="): realm_qa=arg.get_slice("=",1).split(",")
 	if not realm_args.is_empty():
-		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split")
+		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split",realm_qa.size()>2 and realm_qa[2]=="atlas")
 		return
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -150,7 +150,7 @@ func _ready():
 				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2,int(args[2]) if args.size()>2 else -1)
 			elif arg.begins_with("--realm-net-client="):
 				var args:=arg.get_slice("=",1).split(",")
-				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split")
+				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split",args.size()==5 and args[4]=="atlas")
 			elif arg.begins_with("--realm-probe="):
 				var args:=arg.get_slice("=",1).split(",")
 				if args.size()==2: trial.start_realm_probe.call_deferred(int(args[0]),args[1])
@@ -3868,7 +3868,7 @@ func realm_outpost_qa():
 	assert(store.open(path) and store.resume(key).profile.clears==2 and FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v1-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==3)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==4)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -3976,7 +3976,7 @@ func realm_wilds_qa():
 	assert(FileAccess.get_file_as_string(path)==old)
 	var ally:Dictionary=store.create("Ally",1,1)
 	var backup:=path+".v2-"+old.sha256_text().left(12)+".bak"
-	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==3)
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==4)
 	var sim:=TrialSim.new()
 	sim.realm=true
 	sim.phase="outpost"
@@ -4209,6 +4209,116 @@ func realm_zones_qa():
 	world.close()
 	print("PASS: independent realm zones (individual travel and retreat, active admission and roster isolation, persistent sequence guards, late field join scaling, independent gate cohort, disconnect isolation, all-zone storage pause, malformed world counts, multi-zone HUD)")
 
+func realm_atlas_qa():
+	var Store=TrialRuntime.Store
+	var World=TrialRuntime.World
+	var Atlas=TrialSim.Atlas
+	var key:="c".repeat(64)
+	var hash_:=key.sha256_text()
+	var path:="user://atlas_qa_"+Crypto.new().generate_random_bytes(8).hex_encode()+".json"
+	var old:=" { \"version\": 3, \"profiles\": { \""+hash_+"\": {\"name\":\"Cartographer\",\"people\":1,\"style\":1,\"clears\":4,\"commissions\":2,\"commission_active\":true,\"ore\":2,\"seal\":0,\"expeditions\":3} } } "
+	var f:=FileAccess.open(path,FileAccess.WRITE)
+	f.store_string(old)
+	f.close()
+	var store=Store.new()
+	assert(store.open(path) and store.resume(key).profile.atlas==0 and FileAccess.get_file_as_string(path)==old)
+	var ally:Dictionary=store.create("Witness",2,3)
+	var backup:=path+".v3-"+old.sha256_text().left(12)+".bak"
+	assert(not ally.is_empty() and FileAccess.get_file_as_string(backup)==old and Store.read_json(path).version==4)
+	assert(store.transact(hash_,"atlas_claim").is_empty() and store.transact(hash_,"atlas_echo_0").is_empty())
+	var world=World.new()
+	assert(world.add_player(2,"Cartographer",1,1) and world.add_player(3,"Witness",2,3))
+	world.apply_profile(world.players[2],store.resume(key).profile)
+	world.apply_profile(world.players[3],ally.profile)
+	world.realm_transact=func(id:int,operation:String):return store.transact(ally.hash if id==3 else hash_,operation)
+	var use:=func(id:int,pos:Vector3,seq:int):
+		var hero_:Dictionary=world.players[id]
+		hero_.p=pos
+		hero_.hub_cd=0.0
+		hero_.travel_lock=0.0
+		assert(world.action(id,seq,5))
+		world.step()
+	var a:Dictionary=world.players[2]
+	var b:Dictionary=world.players[3]
+	# All waypoints are accessible and their E ranges do not overlap
+	# existing shared interaction triggers.
+	assert(TrialSim.hub_context(Atlas.CARTOGRAPHER).kind=="atlas")
+	assert(Atlas.SCOUT.distance_to(TrialSim.WILD_CAMP)>Atlas.REACH+TrialSim.WILD_RETREAT_REACH)
+	assert(Atlas.arrow(Vector3.ZERO,Vector3(0,0,-10),0)=="↑" and Atlas.arrow(Vector3.ZERO,Vector3(10,0,0),0)=="→" and Atlas.arrow(Vector3.ZERO,Vector3(-10,0,0),PI*.5)=="↑")
+	for i in range(Atlas.POINTS.size()):
+		var pos:Vector3=Atlas.POINTS[i]
+		assert(absf(pos.x)<14 and absf(pos.z)<17)
+		for pillar in TrialSim.PILLARS: assert(pos.distance_to(pillar)>1.6)
+		for site in TrialSim.WILD_SITES: assert(pos.distance_to(site)>Atlas.REACH+TrialSim.USE_REACH)
+		for j in range(i): assert(pos.distance_to(Atlas.POINTS[j])>Atlas.REACH*2)
+		assert(pos.distance_to(TrialSim.WILD_CAMP)>Atlas.REACH+TrialSim.WILD_RETREAT_REACH)
+	use.call(2,Vector3.ZERO,1)
+	assert(a.atlas==0)
+	use.call(2,Atlas.CARTOGRAPHER,2)
+	assert(a.atlas==1 and b.atlas==0 and a.ore==2 and a.expeditions==3)
+	use.call(2,Atlas.CARTOGRAPHER,3)
+	assert(a.atlas==1)
+	use.call(2,TrialSim.WILDS_GATE,4)
+	assert(world.zone_of(2)==World.FIELD and a.atlas==1)
+	use.call(2,Atlas.POINTS[0],5)
+	assert(a.atlas==1 and not a.field_contrib)
+	use.call(2,Atlas.SCOUT,6)
+	assert(a.atlas==2 and b.atlas==0)
+	use.call(2,Atlas.POINTS[2],7)
+	assert(a.atlas==6 and not a.field_contrib)
+	use.call(2,Atlas.POINTS[2],8)
+	assert(a.atlas==6)
+	# Failed save cannot grant the next reading or modify the prior ledger.
+	var saved:=FileAccess.get_file_as_string(path)
+	store.path=path+"/absent"
+	use.call(2,Atlas.POINTS[0],9)
+	assert(a.atlas==6 and store.last_write_failed and FileAccess.get_file_as_string(path)==saved)
+	store.path=path
+	use.call(2,Atlas.POINTS[0],10)
+	assert(a.atlas==7 and Atlas.count(a.atlas)==2 and not a.field_contrib)
+	use.call(2,TrialSim.WILD_CAMP,11)
+	assert(world.zone_of(2)==World.HUB and a.atlas==7 and a.expeditions==3)
+	world.remove_player(2)
+	var reopened=Store.new()
+	assert(reopened.open(path) and reopened.resume(key).profile.atlas==7 and reopened.resume(ally.key).profile.atlas==0)
+	assert(world.add_player(8,"Cartographer",1,1))
+	world.apply_profile(world.players[8],reopened.resume(key).profile)
+	a=world.players[8]
+	use.call(8,Atlas.CARTOGRAPHER,1)
+	assert(a.atlas==7)
+	use.call(8,TrialSim.WILDS_GATE,2)
+	assert(world.zone_of(8)==World.FIELD)
+	use.call(8,Atlas.POINTS[1],3)
+	assert(a.atlas==Atlas.READY and not a.field_contrib)
+	use.call(8,TrialSim.WILD_CAMP,4)
+	use.call(8,Atlas.CARTOGRAPHER,5)
+	assert(a.atlas==Atlas.COMPLETE and b.atlas==0 and a.clears==4 and a.commissions==2 and a.ore==2 and a.expeditions==3)
+	var exact:=FileAccess.get_file_as_string(path)
+	use.call(8,Atlas.CARTOGRAPHER,6)
+	assert(a.atlas==Atlas.COMPLETE and FileAccess.get_file_as_string(path)==exact)
+	assert(reopened.open(path) and reopened.resume(key).profile.atlas==Atlas.COMPLETE)
+	assert(reopened.resume(ally.key).profile.atlas==0 and FileAccess.get_file_as_string(backup)==old)
+	# Compare actual server displacement and compact protocol, not UI claims.
+	a.p=Vector3(0,0,0)
+	b.p=Vector3(0,0,0)
+	assert(world.movement(8,1,Vector2.UP) and world.movement(3,1,Vector2.UP))
+	world.step()
+	assert(is_equal_approx(a.p.length(),b.p.length()*1.08))
+	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(8))
+	var decoded:=TrialRuntime.Protocol.decode(packet)
+	assert(decoded.players[8].atlas==Atlas.COMPLETE and decoded.players[3].atlas==0)
+	packet[1][0][0][16]=11
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	for view in [Vector2(1280,720),Vector2(1024,600),Vector2(800,600),Vector2(640,480)]:
+		var layout:=TrialRuntime.HUD.layout(view,4,true,true,true,true)
+		assert(not layout.objective.intersects(layout.party) and not layout.objective.intersects(layout.connection))
+		assert(not layout.connection.intersects(layout.prompt) and not layout.party.intersects(layout.prompt))
+		assert(Rect2(Vector2.ZERO,view).encloses(TrialRuntime.HUD.journal_rect(view)))
+	world.close()
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(backup)
+	print("PASS: Echo Atlas personal cross-zone quest (v3 ledger migration and exact backup, ordered acceptance and briefing, independent readings, remote and duplicate rejection, save rollback, retreat and reconnect, exact one-time Compass reward and actual movement, profile isolation, wire and HUD bounds)")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
@@ -4216,6 +4326,7 @@ func self_test():
 	realm_outpost_qa()
 	realm_wilds_qa()
 	realm_zones_qa()
+	realm_atlas_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

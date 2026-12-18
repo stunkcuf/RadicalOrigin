@@ -16,7 +16,7 @@ static func encode(frame:Dictionary)->Array:
 	header.append(int(frame.field_open))
 	var roster:Array=[]
 	for p in frame.players.values():
-		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted),int(p.field_contrib)]),
+		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted),int(p.field_contrib),p.atlas]),
 			PackedFloat32Array([p.p.x,p.p.z,p.yaw,p.hp,p.max_hp,p.basic,p.power,p.heal,p.dodge,p.invuln,p.fx.x,p.fx.z,p.travel_lock]),p.name])
 	var foes:Array=[]
 	for e in frame.foes.values():
@@ -62,13 +62,14 @@ static func decode(packet:Array)->Dictionary:
 		var i:PackedInt32Array=row[0]
 		var f:PackedFloat32Array=row[1]
 		var name_:String=row[2]
-		if i.size()!=16 or f.size()!=13 or not finite(f) or name_!=Sim.clean_name(name_): return {}
+		if i.size()!=17 or f.size()!=13 or not finite(f) or name_!=Sim.clean_name(name_): return {}
 		if i[0]<=0 or roster.has(i[0]) or i[1]<0 or i[1]>4 or i[2]<0 or i[2]>=Sim.STYLES.size() or i[3]<0 or i[3]>5 or i[4]<0 or i[5]<0 or i[6]<0 or i[7]<0 or i[7]>1 or i[8]<0 or i[8]>999999: return {}
 		if i[9]<0 or i[9]>3 or i[10]<0 or i[10]>1 or i[11]<0 or i[11]>1 or i[12]<0 or i[12]>Sim.MAX_COMMISSIONS or (i[11]==0 and (i[9]!=0 or i[10]!=0)) or (i[10]==1 and i[9]!=0): return {}
 		if i[13]<0 or i[13]>Sim.MAX_EXPEDITIONS or (header[9]==0 and i[13]!=0): return {}
+		if i[16]<0 or i[16]>Sim.Atlas.COMPLETE or (header[9]==0 and i[16]!=0): return {}
 		if i[14] not in [0,1] or i[15] not in [0,1] or (i[14]==1 and phase!="outpost") or (i[15]==1 and phase not in Sim.WILD_PHASES): return {}
 		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0])>16.1 or absf(f[1])>19.1 or f[12]<0 or f[12]>1.01: return {}
-		roster[i[0]]={"id":i[0],"people":i[1],"style":i[2],"action":i[3],"action_id":i[4],"hits":i[5],"revives":i[6],"ready":bool(i[7]),"clears":i[8],"ore":i[9],"seal":i[10],"commission_active":bool(i[11]),"commissions":i[12],"expeditions":i[13],"trial_opted":bool(i[14]),"field_contrib":bool(i[15]),"name":name_,
+		roster[i[0]]={"id":i[0],"people":i[1],"style":i[2],"action":i[3],"action_id":i[4],"hits":i[5],"revives":i[6],"ready":bool(i[7]),"clears":i[8],"ore":i[9],"seal":i[10],"commission_active":bool(i[11]),"commissions":i[12],"expeditions":i[13],"trial_opted":bool(i[14]),"field_contrib":bool(i[15]),"atlas":i[16],"name":name_,
 			"p":Vector3(f[0],0,f[1]),"yaw":f[2],"hp":f[3],"max_hp":f[4],"basic":f[5],"power":f[6],"heal":f[7],"dodge":f[8],"invuln":f[9],"fx":Vector3(f[10],0,f[11]),"travel_lock":f[12]}
 	if (roster.is_empty() and header[8]!=0) or (not roster.is_empty() and (not roster.has(header[8]) or not roster[header[8]].ready)): return {}
 	var foes:Dictionary={}

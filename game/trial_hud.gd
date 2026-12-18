@@ -1,4 +1,5 @@
 extends Control
+const Atlas=preload("res://realm_atlas.gd")
 var trial:Node
 var font:Font=ThemeDB.fallback_font
 const BG=Color("#132331")
@@ -25,10 +26,10 @@ func hot_slot(p:Vector2)->int:
 	for i in range(4):
 		if slot_rect(i).has_point(p): return i+1
 	return 0
-static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false)->Dictionary:
-	var objective:=Rect2(view.x*.5-200,16,400,104 if linking else 68)
+static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false,quest:=false)->Dictionary:
+	var objective:=Rect2(view.x*.5-200,16,400,126 if quest else 104 if linking else 68)
 	var side_y:=18.0 if view.x>=970 else objective.end.y+8
-	var row_h:=42.0 if view.y<620 and view.x<970 else 51.0
+	var row_h:=39.0 if quest and view.y<620 and view.x<970 else 42.0 if view.y<620 and view.x<970 else 51.0
 	var party:=Rect2(18,side_y,252,maxf(76,42+party_size*row_h))
 	var link:=Rect2(view.x-222,side_y,204,113 if realm else 94 if host else 74)
 	var prompt:=Rect2(view.x*.5-211,view.y-125,422,32)
@@ -69,6 +70,13 @@ func hub_radar(s:Dictionary,who:int,r:Rect2):
 		var pos:=radar_at(map,entry[0])
 		draw_circle(pos,8,GOLD)
 		center(pos+Vector2(0,4),entry[1],11,BG)
+	var local:Dictionary=s.players.get(who,{})
+	if not local.is_empty():
+		var stage:int=local.atlas
+		var pos:=radar_at(map,Atlas.CARTOGRAPHER)
+		draw_circle(pos,7,GOLD if stage in [0,Atlas.READY] else DIM)
+		center(pos+Vector2(0,4),"A",10,BG)
+		atlas_radar(s,who,map)
 	for i in range(trial.Sim.LUMEN_NODES.size()):
 		draw_circle(radar_at(map,trial.Sim.LUMEN_NODES[i]),5,CYAN if s.node_cd[i]<=.01 else DIM.darkened(.5))
 	for id in s.players:
@@ -88,12 +96,67 @@ func wild_radar(s:Dictionary,who:int,r:Rect2):
 		var stage:=2 if (int(s.wild_attuned)&(1<<i))!=0 else 1 if (int(s.wild_defeated)&(1<<i))!=0 else 0
 		draw_circle(at,9,[RED,GOLD,CYAN][stage])
 		center(at+Vector2(0,4),str(i+1),11,BG)
+	var local:Dictionary=s.players.get(who,{})
+	if not local.is_empty():
+		var stage:int=local.atlas
+		if stage==1:
+			var scout:=radar_at(map,Atlas.SCOUT)
+			draw_circle(scout,7,GOLD)
+			center(scout+Vector2(0,4),"S",10,BG)
+		for i in range(Atlas.POINTS.size()):
+			if Atlas.can_chart(stage,i):
+				var echo:=radar_at(map,Atlas.POINTS[i])
+				draw_circle(echo,5,Atlas.COLOR)
+				center(echo+Vector2(0,3),"E",9,BG)
+		atlas_radar(s,who,map)
 	for e in s.foes.values(): draw_circle(radar_at(map,e.p),3.7,RED)
 	for id in s.players:
 		draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else DIM)
 
+func atlas_radar(s:Dictionary,who:int,map:Rect2):
+	var me:Dictionary=s.players.get(who,{})
+	if me.is_empty(): return
+	var destination:Variant=Atlas.target(me.atlas,s.phase,me.p)
+	if destination is Vector3: draw_arc(radar_at(map,destination),11,0,TAU,22,GOLD,1.8,true)
+
 func radar_at(r:Rect2,p:Vector3)->Vector2:
 	return r.position+Vector2((p.x+16)/32*r.size.x,(p.z+19)/38*r.size.y)
+
+static func journal_rect(view:Vector2)->Rect2:
+	var w:=minf(544.0,view.x-30)
+	var h:=minf(354.0,view.y-24)
+	return Rect2((view-Vector2(w,h))*.5,Vector2(w,h))
+
+func journal(me:Dictionary):
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.48))
+	var r:=journal_rect(size)
+	draw_rect(r,Color(BG,.99))
+	draw_rect(r,Color("#6d8d97"),false,1.5)
+	var x:=r.position.x+22
+	var y:=r.position.y
+	text(Vector2(x,y+29),"Realm journal",23,GOLD)
+	text(Vector2(x,y+49),"J / Esc close   •   Realm remains active",13,DIM)
+	draw_line(Vector2(x,y+61),Vector2(r.end.x-22,y+61),Color("#466775"))
+	var stage:int=me.atlas
+	var atlas_status:="Available" if stage==0 else "Return to Vey" if stage==Atlas.READY else "Complete" if stage==Atlas.COMPLETE else "In progress"
+	text(Vector2(x,y+82),"Echo Atlas  •  "+atlas_status,18,CYAN)
+	text(Vector2(x,y+104),"Vey seeks traces of the Eternal Order’s fractured light.",14,DIM)
+	text(Vector2(x,y+127),("✓" if stage>0 else "○")+"  Speak to Cartographer Vey (A, Waystation)",14,CYAN if stage>0 else GOLD)
+	text(Vector2(x,y+147),("✓" if stage>=2 else "○")+"  Receive Scout Maelin’s instrument (S, Ashglass)",14,CYAN if stage>=2 else GOLD if stage==1 else DIM)
+	var sites:=""
+	for i in range(3):
+		var recorded:bool=(Atlas.mask(stage)&(1<<i))!=0
+		sites+=("   " if i>0 else "")+("✓" if recorded else "○")+" "+Atlas.NAMES[i]
+	text(Vector2(x,y+169),sites,13,CYAN if stage>=Atlas.READY else GOLD if stage>=2 else DIM)
+	text(Vector2(x,y+191),("✓" if stage==Atlas.COMPLETE else "○")+"  Deliver atlas to Vey • Compass +8% movement",14,CYAN if stage==Atlas.COMPLETE else GOLD if stage==Atlas.READY else DIM)
+	draw_line(Vector2(x,y+203),Vector2(r.end.x-22,y+203),Color("#466775"))
+	text(Vector2(x,y+226),"Lumen Commission",17,GOLD)
+	var commission:="Speak to Ilyra (!)" if not me.commission_active else "Deliver seal to Ilyra (!)" if me.seal==1 else "Forge seal (F)" if me.ore==3 else "Gather Lumenstone (%d / 3)"%me.ore
+	text(Vector2(x,y+247),commission+"    •    Ward +%d HP"%trial.Sim.ward_bonus(me.commissions),14,DIM)
+	draw_line(Vector2(x,y+260),Vector2(r.end.x-22,y+260),Color("#466775"))
+	text(Vector2(x,y+282),"Realm expeditions",17,GOLD)
+	text(Vector2(x,y+303),"Ashglass (W)  •  %d clears  •  Pathfinder +%d%% damage"%[me.expeditions,trial.Sim.sigil_bonus(me.expeditions)],14,DIM)
+	text(Vector2(x,y+324),"Convergence (G)  •  %d clears  •  "%me.clears+trial.Store.rank(me.clears),14,DIM)
 
 func _draw():
 	if not is_instance_valid(trial): return
@@ -106,7 +169,8 @@ func _draw():
 	var ready_phase:bool=phase in ["lobby","victory","defeat","outpost"]
 	var roster:Dictionary=s.get("players",{})
 	var realm:bool=s.get("realm",false)
-	var areas:=layout(size,roster.size(),linking or hub or wild,trial.hosting or realm,realm)
+	var quest:bool=realm and roster.has(who) and (hub or (wild and roster[who].atlas>0))
+	var areas:=layout(size,roster.size(),linking or hub or wild,trial.hosting or realm,realm,quest)
 	panel(areas.objective)
 	center(Vector2(size.x*.5,37),"ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
@@ -136,6 +200,13 @@ func _draw():
 		bar(Rect2(size.x*.5-166,92,332,10),restored,3,CYAN)
 	if s.get("hub_fault",false): subtitle="Realm progression paused • contact operator"
 	center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 or s.get("hub_fault",false) else CYAN)
+	if quest:
+		var me:Dictionary=roster[who]
+		var line:=Atlas.objective(me.atlas,phase)
+		var destination:Variant=Atlas.target(me.atlas,phase,me.p)
+		if destination is Vector3: line+=" • %s %dm"%[Atlas.arrow(me.p,destination,trial.yaw),roundi(me.p.distance_to(destination))]
+		if trial.atlas_notice_age>0: line=trial.atlas_notice
+		if not line.is_empty(): center(Vector2(size.x*.5,119),line,13,GOLD if me.atlas!=Atlas.COMPLETE else CYAN)
 	if linking:
 		var held:=0
 		for i in range(int(s.link_required)):
@@ -162,7 +233,7 @@ func _draw():
 	panel(link)
 	text(link.position+Vector2(12,20),"PERSISTENT REALM" if realm else "PRIVATE TRIAL",14,GOLD)
 	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
-	text(link.position+Vector2(12,58),"Esc  Leave session",13,DIM)
+	text(link.position+Vector2(12,58),"J Journal  •  Esc Leave" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
 		text(link.position+Vector2(12,76),"Trials %d  •  Expeditions %d"%[roster[who].clears,roster[who].expeditions],13,CYAN)
 		text(link.position+Vector2(12,95),"Hub %d  •  Verge %d  •  Trial %d"%s.world_counts,12,DIM)
@@ -185,9 +256,11 @@ func _draw():
 		if not prompt.is_empty():
 			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,14,GOLD)
-		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  E interact" if hub else "WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
+		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  E interact  •  J journal" if hub else "WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
 	var camera:Camera3D=trial.g.cam
-	if not is_instance_valid(camera): return
+	if not is_instance_valid(camera):
+		if trial.journal_open and roster.has(who): journal(roster[who])
+		return
 	for id in s.get("foes",{}):
 		var e:Dictionary=s.foes[id]
 		if not trial.foe_art.has(id): continue
@@ -196,4 +269,5 @@ func _draw():
 		if camera.is_position_behind(pos): continue
 		var at:=camera.unproject_position(pos)
 		bar(Rect2(at-Vector2(34,3),Vector2(68,7)),e.hp,e.max_hp,GOLD if phase=="shield" else RED)
+	if trial.journal_open and roster.has(who): journal(roster[who])
 func COLOR_SAFE()->Color: return Color("#a5ebad")
