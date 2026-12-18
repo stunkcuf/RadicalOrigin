@@ -28,7 +28,35 @@ func bar(r:Rect2,hp:float,maximum:float,c:Color):
 	draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(hp/maxf(1,maximum),0,1),r.size.y)),c)
 func slot_rect(i:int)->Rect2:
 	return Rect2(size.x*.5-180+i*90,size.y-83,82,64)
+func exploring()->bool:
+	if not is_instance_valid(trial) or not is_instance_valid(trial.local_root): return false
+	var frame:Dictionary=trial.frame
+	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.route_mode!="auto": return false
+	var me:Dictionary=frame.players.get(trial.local_id(),{})
+	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.gear_notice_age>0 or trial.atlas_notice_age>0: return false
+	return Sim.HUNTS.all(func(site):return me.p.distance_to(site)>27)
+
+func exploration_hud(me:Dictionary):
+	var name_:=Sim.Land.title(me.p)
+	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
+	var x:=size.x*.5
+	var base:=Rect2(x-110,16,220,33)
+	draw_rect(base,Color(BG,.78))
+	draw_line(base.position+Vector2(0,33),base.end,GOLD,1.)
+	center(Vector2(x,38),heading+"    •    "+name_,16,GOLD)
+	var note:String=trial.prompt()
+	if not note.is_empty():
+		panel(Rect2(x-192,size.y-90,384,34))
+		center(Vector2(x,size.y-68),note,14,GOLD)
+	var controls:="M  Map    I  Gear    J  Journal    Shift  Dodge"
+	if me.dodge>.05: controls+="  %.1f"%me.dodge
+	draw_rect(Rect2(x-175,size.y-38,350,26),Color(BG,.78))
+	center(Vector2(x,size.y-20),controls,13,Color.WHITE)
+	if trial.journal_open: journal(me)
+	elif trial.armory_open: armory(me)
+
 func hot_slot(p:Vector2)->int:
+	if exploring(): return 0
 	for i in range(4):
 		if slot_rect(i).has_point(p): return i+1
 	return 0
@@ -69,11 +97,12 @@ func relay_radar(s:Dictionary,who:int,r:Rect2):
 
 func hub_radar(s:Dictionary,who:int,r:Rect2):
 	panel(r)
-	text(r.position+Vector2(12,20),"WINDREACH",13,GOLD)
+	text(r.position+Vector2(12,20),Sim.Land.title(s.players[who].p).to_upper() if s.players.has(who) else "ELDRYTH",13,GOLD)
 	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
 	draw_rect(map,Color("#243a4a"))
 	draw_rect(map,Color("#56747e"),false,1)
 	if s.players.has(who) and s.players[who].p.length()>23:
+		for site in Sim.Land.SITES: draw_circle(radar_at(map,site),3,GOLD)
 		draw_circle(radar_at(map,Vector3.ZERO),6,GOLD)
 		for z in range(1,5): draw_circle(radar_at(map,Sim.PASSES[z]),4,CYAN)
 		for i in range(3): draw_circle(radar_at(map,Sim.HUNTS[i]),5,Sim.HUNT_COLORS[i])
@@ -329,11 +358,14 @@ func _draw():
 	if realm and trial.map_open and roster.has(who):
 		wayfinder(s,roster[who])
 		return
+	if roaming and exploring():
+		exploration_hud(roster[who])
+		return
 	var quest:bool=realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)
 	panel(areas.objective)
-	center(Vector2(size.x*.5,37),"WINDREACH" if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
+	center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
@@ -428,6 +460,9 @@ func _draw():
 		var me:Dictionary=roster[who]
 		var line:=Atlas.objective(me.atlas,phase)
 		var destination:Variant=Atlas.target(me.atlas,phase,me.p)
+		if hub and me.atlas>0 and me.atlas<Atlas.READY and not Sim.discovered(me,1):
+			destination=Sim.PASSES[1]
+			line="Explore west to open Ashglass"
 		if destination is Vector3: line+=" • %s %dm"%[Atlas.arrow(me.p,destination,trial.yaw),roundi(me.p.distance_to(destination))]
 		if trial.atlas_notice_age>0: line=trial.atlas_notice
 		if not line.is_empty(): center(Vector2(size.x*.5,119),line,13,GOLD if me.atlas!=Atlas.COMPLETE else CYAN)
@@ -554,7 +589,32 @@ func wayfinder_hit(at:Vector2)->int:
 	return Wayfinder.KEYS.size() if a.close.has_point(at) else -1
 
 func waypoint_at(map:Rect2,ext:Vector2,p:Vector3)->Vector2:
+	if ext==Sim.REACH: p-=Sim.CENTER
 	return map.position+Vector2((p.x+ext.x)/(2*ext.x)*map.size.x,(p.z+ext.y)/(2*ext.y)*map.size.y)
+
+const Survey=preload("res://realm_survey.gd")
+const Relief=preload("res://reach_art.gd")
+var relief_map:Texture2D
+
+func draw_chart(map:Rect2,rows:PackedInt32Array):
+	if relief_map==null:
+		# Sample the actual terrain once. No separate hand-painted map to drift.
+		var img:=Image.create_empty(216,192,false,Image.FORMAT_RGB8)
+		for y in range(img.get_height()):
+			for x in range(img.get_width()):
+				var p:Vector3=Sim.CENTER+Vector3(x-107.5,0,y-95.5)*(10./3.)
+				var h:=Relief.height_at(p)
+				var col:Color=Sim.Land.COLORS[Sim.Land.nearest(p)]
+				if Sim.Land.apron(p)<0: col=Color("#418282") if p.x<Sim.COAST_X else Color("#799567")
+				var shade:=clampf(.68+.078*(h-Relief.height_at(p+Vector3(-3,0,-3))),.43,.94)
+				img.set_pixel(x,y,col*shade if h>-.26 else Color("#298faf"))
+		relief_map=ImageTexture.create_from_image(img)
+	draw_texture_rect(relief_map,map,false)
+	var tile:=map.size/Vector2(Survey.WIDTH,Survey.HEIGHT)
+	for j in range(Survey.HEIGHT):
+		for i in range(Survey.WIDTH):
+			if rows.size()!=Survey.HEIGHT or (rows[j]&(1<<i))==0:
+				draw_rect(Rect2(map.position+Vector2(i,j)*tile,tile+Vector2(.5,.5)),Color("#0d2137b3"))
 
 func wayfinder(s:Dictionary,me:Dictionary):
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.66))
@@ -562,7 +622,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	var r:Rect2=a.panel
 	panel(r)
 	text(r.position+Vector2(16,32),"Wayfinder atlas",24,GOLD)
-	text(r.position+Vector2(16,53),"Walk to each crossing to unlock its town shortcut",14,DIM)
+	text(r.position+Vector2(16,53),"Everyone here charts the same land. Explore to reveal it.",14,DIM)
 	draw_rect(a.close,Color("#314655"))
 	center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
 	var mode:String=trial.route_mode
@@ -583,7 +643,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	map_size.y=map_size.x/aspect
 	var map:=Rect2(m.get_center()-map_size*.5,map_size)
 	var anchor:=Vector2(m.get_center().x,r.position.y+73)
-	center(anchor,"WINDREACH" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
+	center(anchor,"ELDRYTH   •   SHARED MAP" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
 	draw_rect(map,Color("#263c43"))
 	draw_rect(map.grow(3),Color("#5f8590"),false,1)
 	for i in range(1,6):
@@ -591,19 +651,24 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
 		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
 	if z==0:
-		var town:=map.size*Vector2(.17,.22)
-		draw_rect(Rect2(map.get_center()-town*.5,town),Color("#546966"))
-		center(map.get_center()+Vector2(0,-16),"Waystation",12,GOLD)
+		var rows:PackedInt32Array=s.get("chart",PackedInt32Array())
+		draw_chart(map,rows)
+		for i in range(7):
+			var pos:=waypoint_at(map,ext,Sim.Land.SITES[i])
+			if Survey.known(rows,Sim.Land.SITES[i]):
+				draw_rect(Rect2(pos-Vector2(48,9),Vector2(96,18)),Color(BG,.82))
+				center(pos+Vector2(0,4),Sim.Land.NAMES[i],11,GOLD)
+			else: center(pos+Vector2(0,4),"?",15,DIM)
+		var plaza:=waypoint_at(map,ext,Vector3.ZERO)
+		draw_circle(plaza,4,GOLD)
+		center(plaza+Vector2(0,-10),"Waystation",11,GOLD)
 		for i in range(3):
 			var at:=waypoint_at(map,ext,Sim.HUNTS[i])
-			draw_circle(at,map.size.x*.09,Color(Sim.HUNT_COLORS[i],.19))
-			draw_circle(at,5,Sim.HUNT_COLORS[i])
-			center(at+Vector2(0,-10),Sim.HUNT_NAMES[i],12,Sim.HUNT_COLORS[i])
+			draw_circle(at,4,Sim.HUNT_COLORS[i])
 		for i in range(1,5):
 			var at:=waypoint_at(map,ext,Sim.PASSES[i])
-			draw_arc(at,7,0,TAU,20,CYAN,2)
-			if Sim.discovered(me,i): draw_circle(at,4,CYAN)
-			center(Vector2(clampf(at.x,map.position.x+40,map.end.x-40),at.y+(19 if i==2 else -12)),Sim.PASS_NAMES[i].get_slice(" ",0),12,CYAN)
+			draw_arc(at,5,0,TAU,20,CYAN,2)
+			if Sim.discovered(me,i): draw_circle(at,3,CYAN)
 	elif z in [3,4]:
 		var safe:=waypoint_at(map,ext,Vector3(0,0,Frontier.SAFE_Z if z==3 else Reservoir.SAFE_Z)).y
 		draw_rect(Rect2(map.position.x,safe,map.size.x,map.end.y-safe),Color("#476b55"))

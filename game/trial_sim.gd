@@ -28,11 +28,19 @@ const RELAY_PHASES=["alignment","shield"]
 # the server, and movement uses the same bounded collision as the arena.
 # Windreach surrounds the original plaza. Coordinates are shared with the
 # client mesh and atlas. Combat and movement stay authoritative on the XZ plane.
-const REACH=Vector2(96,88)
+# Windreach uses world coordinates, Ashglass keeps local battle coordinates.
+# One shared datum places its open south rim in the coastal terrain.
+const Land=preload("res://eldryth_land.gd")
+const REACH=Land.EXTENT
+const CENTER=Land.CENTER
+const VERGE=Vector3(-144,0,-14)
+const MOUTH=3.1
+const LIP=19.0
+const COAST_X=-88.0
 const HUNTS=[Vector3(-55,0,-24),Vector3(50,0,-45),Vector3(22,0,55)]
 const HUNT_NAMES=["Sunfall Grove","Glassfrost Vale","Cinder Crown"]
 const HUNT_COLORS=[Color("#ffc264"),Color("#8deaff"),Color("#ff937b")]
-const PASSES=[Vector3.ZERO,Vector3(-83,0,4),Vector3(0,0,-77),Vector3(0,0,78),Vector3(85,0,3)]
+const PASSES=[Vector3.ZERO,VERGE+Vector3(0,0,22),Vector3(0,0,-77),Vector3(0,0,78),Vector3(85,0,3)]
 const PORTALS=[Vector3.ZERO,Atlas.ENTRY,Vector3(0,0,-14),Frontier.GATE,Reservoir.GATE]
 const DIRECTIONS=["","west","north","south","east"]
 const PASS_NAMES=["","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir"]
@@ -305,11 +313,27 @@ func action(id:int,seq:int,code:int)->bool:
 func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
 	var dest:=p+delta
 	var bounds:=REACH if phase=="outpost" else Vector2(16,19)
-	dest.x=clampf(dest.x,-bounds.x+radius,bounds.x-radius)
+	var cx:=CENTER.x if phase=="outpost" else 0.0
+	dest.x=clampf(dest.x,cx-bounds.x+radius,cx+bounds.x-radius)
 	dest.z=clampf(dest.z,-bounds.y+radius,bounds.y-radius)
+	if phase=="outpost":
+		# The basalt walls wrap three sides of the Verge. The opening
+		# itself is reserved for the router, even during a dodge.
+		var local:=dest-VERGE
+		if absf(local.x)<21+radius and local.z> -26-radius and local.z<LIP+radius:
+			var prev:=p-VERGE
+			if absf(prev.x)>=21+radius: dest.x=p.x
+			else: dest.z=p.z
 	for obstacle in PILLARS:
 		if Vector2(dest.x-obstacle.x,dest.z-obstacle.z).length()<1.04+radius: return p
 	return dest
+
+func walking_across(p:Dictionary)->bool:
+	if p.hp<=0 or p.travel_lock>0 or not managed: return false
+	if phase=="outpost":
+		var at:Vector3=p.p-VERGE
+		return discovered(p,FIELD_ZONE) and absf(at.x)<MOUTH and at.z<=LIP+.86 and at.z>=LIP and p.move.y<-.2
+	return phase=="wilds" and absf(p.p.x)<MOUTH and p.p.z>=LIP-.86 and p.move.y>.2
 
 func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	var nearest:Dictionary={}
@@ -696,6 +720,8 @@ func step():
 			if p.id!=leader_id and not at_gate(p.p): p.ready=false
 			if managed and p.hp>0: survey(p)
 			if not entrance(p,TRIAL_ZONE): p.trial_opted=false
+		if walking_across(p) and realm_travel.is_valid():
+			realm_travel.call(p.id,FIELD_ZONE if phase=="outpost" else HUB_ZONE)
 		var queued:Array=p.queued.duplicate()
 		p.queued=[]
 		for code in queued:

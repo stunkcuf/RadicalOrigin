@@ -58,7 +58,7 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 		if me.atlas==Atlas.COMPLETE: return dest(null,"Echo Atlas complete • Compass equipped")
 		wanted=1 if me.atlas>0 and me.atlas<Atlas.READY else 0
 		if z in [0,1]:
-			if z==0 and wanted==1 and not Sim.discovered(me,1): return dest(Sim.PASSES[1],"Chart the western pass to Ashglass")
+			if z==0 and wanted==1 and not Sim.discovered(me,1): return dest(Sim.PASSES[1],"Follow the west shore to Ashglass")
 			var point:Variant=Atlas.target(me.atlas,s.phase,me.p)
 			if point is Vector3: return dest(point,Atlas.objective(me.atlas,s.phase))
 			if z==1 and me.atlas==0: return return_route(s)
@@ -68,6 +68,7 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 		if not Sim.discovered(me,wanted): return dest(Sim.PASSES[wanted],"Explore "+Sim.DIRECTIONS[wanted]+" • "+title(wanted))
 		var gate:Vector3=nearest(me.p,[Sim.PORTALS[wanted],Sim.PASSES[wanted]])
 		var blocked:bool=s.world_counts[wanted]>=Sim.MAX_PLAYERS or (wanted==2 and s.world_counts[2]>0) or (wanted==1 and not s.field_open) or (wanted==4 and not Reservoir.admitted(s.reservoir_state))
+		if wanted==1 and gate==Sim.PASSES[1] and not blocked: return dest(gate,"Walk north through the Ashglass arch")
 		return dest(gate,title(wanted)+(" • gate unavailable" if blocked else " • E at gate"))
 	match mode:
 		"commission":

@@ -6,7 +6,8 @@ const INK=Color("#182637")
 const LIGHT=Color("#59d6e4")
 
 static func environment(g:Node,tidal:bool):
-	for child in g.world.get_children():
+	var scene:Node3D=g.world.get_parent() if g.world.name=="Windreach" else g.world
+	for child in scene.get_children():
 		if child is WorldEnvironment:
 			var env:Environment=child.environment
 			env.fog_density=.013 if tidal else .004
@@ -27,7 +28,8 @@ static func environment(g:Node,tidal:bool):
 	for i in range(40):
 		var angle:=TAU*float(i)/40.
 		var h:=rng.randf_range(10,30)
-		var pos:=Vector3(cos(angle),0,sin(angle))*(rng.randf_range(46,70) if tidal else rng.randf_range(148,175))
+		var pos:=Vector3(cos(angle),0,sin(angle))*(rng.randf_range(46,70) if tidal else rng.randf_range(515,550))
+		if not tidal: pos.x-=48
 		var peak:Node3D=g.cylinder(g.world,pos+Vector3(0,h*.4-3,0),rng.randf_range(.6,3),rng.randf_range(10,18),h,Color("#274456" if tidal else "#415568"))
 		peak.rotation.z=rng.randf_range(-.25,.25)
 		if i%3==0:
@@ -53,10 +55,10 @@ static func environment(g:Node,tidal:bool):
 	sparks.position.y=1.8
 	g.world.add_child(sparks)
 
-static func water(g:Node,p:Vector3,size:Vector3,fall:=false):
+static func water(g:Node,p:Vector3,size:Vector3,fall:=false,coastal:=false):
 	var n:MeshInstance3D=g.box(g.world,p,size,BLUE)
 	var mat:=ShaderMaterial.new()
-	mat.shader=preload("res://realm_tides.gdshader")
+	mat.shader=preload("res://coast_water.gdshader") if coastal else preload("res://realm_tides.gdshader")
 	mat.set_shader_parameter("cascade",fall)
 	n.material_override=mat
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Fixed, compact snapshot wire format. Packed rows keep a full four-player
 ## three-enemy snapshot below the typical ENet unreliable-packet MTU.
+const Survey=preload("res://realm_survey.gd")
+const HUB_HEADER=28+Survey.HEIGHT
 const Sim=preload("res://trial_sim.gd")
 const Combat=preload("res://enemy_combat.gd")
 const PHASES=["lobby","wave","intermission","victory","defeat","alignment","shield","outpost","wilds","wilds_victory","wilds_defeat","frontier","reservoir"]
@@ -19,6 +21,7 @@ static func encode(frame:Dictionary)->Array:
 	header.append(int(frame.reservoir_state))
 	header.append(int(frame.valve_mask)|(int(frame.guard_mask)<<2))
 	header.append(roundi(float(frame.valve_time)*1000))
+	if frame.phase=="outpost": header.append_array(frame.chart if frame.has("chart") else Survey.blank())
 	var roster:Array=[]
 	for p in frame.players.values():
 		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted)|(p.routes<<1),int(p.field_contrib),p.atlas,p.heartwood,p.aether,p.relics,p.relic,p.tidal]),
@@ -48,7 +51,14 @@ static func finite(values:PackedFloat32Array)->bool:
 static func decode(packet:Array)->Dictionary:
 	if packet.size()!=3 or not packet[0] is PackedInt32Array or not packet[1] is Array or not packet[2] is Array: return {}
 	var header:PackedInt32Array=packet[0]
-	if header.size()!=28 or header[0]<0 or header[1]<0 or header[1]>=PHASES.size() or header[2]<0 or header[2]>3 or header[3]<0: return {}
+	if header.size()<28 or header[0]<0 or header[1]<0 or header[1]>=PHASES.size() or header[2]<0 or header[2]>3 or header[3]<0: return {}
+	var chart:=PackedInt32Array()
+	if PHASES[header[1]]=="outpost":
+		if header.size()!=HUB_HEADER: return {}
+		chart=header.slice(28)
+		for row in chart:
+			if row<0 or row>=Survey.LIMIT: return {}
+	elif header.size()!=28: return {}
 	if header[4]<0 or header[4]>Sim.RELAYS.size() or header[5]<0 or header[5]>((1<<header[4])-1) or header[6]<0 or header[6]>roundi(Sim.LINK_TIME*1000) or header[7]<0 or header[7]>2: return {}
 	if PHASES[header[1]] not in Sim.RELAY_PHASES and (header[4]!=0 or header[5]!=0 or header[6]!=0): return {}
 	if header[8]<0 or header[9]<0 or header[9]>1 or header[10]<0 or header[10]>2 or (header[9]==0 and header[10]!=0): return {}
@@ -93,6 +103,7 @@ static func decode(packet:Array)->Dictionary:
 		if reservoir_state in [Sim.Reservoir.BOSS,Sim.Reservoir.VICTORY] and (valve_mask!=3 or guard_mask!=3): return {}
 		if reservoir_state==Sim.Reservoir.BOSS and packet[2].size()!=1: return {}
 	var limit_x:float=Sim.Frontier.EXTENT.x+.1 if phase=="frontier" else Sim.Reservoir.EXTENT.x+.1 if phase=="reservoir" else Sim.REACH.x+.1 if phase=="outpost" else 16.1
+	var center_x:=Sim.CENTER.x if phase=="outpost" else 0.0
 	var limit_z:float=Sim.Frontier.EXTENT.y+.1 if phase=="frontier" else Sim.Reservoir.EXTENT.y+.1 if phase=="reservoir" else Sim.REACH.y+.1 if phase=="outpost" else 19.1
 	var total:int=world_counts[0]+world_counts[1]+world_counts[2]+world_counts[3]+world_counts[4]
 	if total>Sim.REALM_CAPACITY or (header[9]==0 and total!=0) or (header[9]==1 and world_counts[Sim.zone_for_phase(phase)]!=packet[1].size()): return {}
@@ -114,7 +125,7 @@ static func decode(packet:Array)->Dictionary:
 		if i[21]<0 or i[21]>Sim.Reservoir.MAX_CLEARS or (header[9]==0 and i[21]!=0): return {}
 		if i[16]<0 or i[16]>Sim.Atlas.COMPLETE or (header[9]==0 and i[16]!=0): return {}
 		if i[15] not in [0,1] or ((i[14]&1)==1 and phase!="outpost") or (i[15]==1 and phase not in Sim.WILD_PHASES and phase!="frontier" and phase!="reservoir"): return {}
-		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0])>limit_x or absf(f[1])>limit_z or f[12]<0 or f[12]>1.01: return {}
+		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0]-center_x)>limit_x or absf(f[1])>limit_z or f[12]<0 or f[12]>1.01: return {}
 		roster[i[0]]={"id":i[0],"people":i[1],"style":i[2],"action":i[3],"action_id":i[4],"hits":i[5],"revives":i[6],"ready":bool(i[7]),"clears":i[8],"ore":i[9],"seal":i[10],"commission_active":bool(i[11]),"commissions":i[12],"expeditions":i[13],"trial_opted":bool(i[14]&1),"field_contrib":bool(i[15]),"atlas":i[16],"heartwood":i[17],"aether":i[18],"relics":i[19],"relic":i[20],"tidal":i[21],"routes":i[14]>>1,"name":name_,
 			"p":Vector3(f[0],0,f[1]),"yaw":f[2],"hp":f[3],"max_hp":f[4],"basic":f[5],"power":f[6],"heal":f[7],"dodge":f[8],"invuln":f[9],"fx":Vector3(f[10],0,f[11]),"travel_lock":f[12]}
 	if (roster.is_empty() and header[8]!=0) or (not roster.is_empty() and (not roster.has(header[8]) or not roster[header[8]].ready)): return {}
@@ -127,7 +138,7 @@ static func decode(packet:Array)->Dictionary:
 		var f:PackedFloat32Array=row[1]
 		if i.size()!=5 or f.size()!=11 or not finite(f): return {}
 		if i[0]<=0 or foes.has(i[0]) or i[1]<0 or i[1]>=SPECIES.size() or i[2]<0 or i[2]>2 or i[3]<0 or i[4]< -1 or i[4]>=CASTS.size(): return {}
-		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0])>limit_x or absf(f[1])>limit_z: return {}
+		if f[3]<0 or f[4]<=0 or f[3]>f[4] or absf(f[0]-center_x)>limit_x or absf(f[1])>limit_z: return {}
 		if phase in ["wilds","outpost"]:
 			if i[1]<3 or i[1]>5 or (wild_seen&(1<<(i[1]-3)))!=0 or (header[16]&(1<<(i[1]-3)))!=0: return {}
 			if i[2]!=(0 if i[1]==3 else 1): return {}
@@ -161,4 +172,4 @@ static func decode(packet:Array)->Dictionary:
 			"hp":f[3],"max_hp":f[4],"wind":f[5],"cast":cast}
 	if phase=="wilds" and (wild_seen|header[16])!=7: return {}
 	if phase=="reservoir" and reservoir_state==Sim.Reservoir.PUMPS and (guard_seen|guard_mask)!=3: return {}
-	return {"reservoir_state":reservoir_state,"valve_mask":valve_mask,"guard_mask":guard_mask,"valve_time":valve_time,"frontier_state":frontier_state,"world_counts":world_counts,"field_open":bool(header[22]),"tick":header[0],"phase":PHASES[header[1]],"wave":header[2],"countdown":float(header[3])*.001,"link_required":header[4],"link_mask":header[5],"link_progress":float(header[6])*.001,"alignments":header[7],"leader_id":header[8],"realm":bool(header[9]),"award_state":header[10],"hub_fault":bool(header[11]),"node_cd":node_cd,"wild_defeated":header[16],"wild_attuned":header[17],"players":roster,"foes":foes}
+	return {"chart":chart,"reservoir_state":reservoir_state,"valve_mask":valve_mask,"guard_mask":guard_mask,"valve_time":valve_time,"frontier_state":frontier_state,"world_counts":world_counts,"field_open":bool(header[22]),"tick":header[0],"phase":PHASES[header[1]],"wave":header[2],"countdown":float(header[3])*.001,"link_required":header[4],"link_mask":header[5],"link_progress":float(header[6])*.001,"alignments":header[7],"leader_id":header[8],"realm":bool(header[9]),"award_state":header[10],"hub_fault":bool(header[11]),"node_cd":node_cd,"wild_defeated":header[16],"wild_attuned":header[17],"players":roster,"foes":foes}

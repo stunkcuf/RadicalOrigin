@@ -21,6 +21,10 @@ const Restoration = preload("res://restoration.gd")
 const TrialRuntime = preload("res://trial_runtime.gd")
 const TrialSim = preload("res://trial_sim.gd")
 const SAVE = "user://radical_origin_campaign.json"
+const Land=TrialSim.Land
+const Reach=preload("res://reach_art.gd")
+const Plaza=preload("res://realm_outpost.gd")
+var continent:Node3D
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
 const INK = Color("#101b2b")
@@ -230,19 +234,28 @@ func floating(parent: Node3D,p: Vector3,txt: String,c := Color.WHITE) -> Label3D
 	a.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	return a
 
-func clear_world():
-	stop_camera_drag()
+func clear_world(crossing:=false):
+	if not crossing: stop_camera_drag()
 	contracts.clear()
 	delve.clear()
 	restoration.clear()
 	hunts.clear()
-	masteries.reset()
+	if not crossing: masteries.reset()
 	waystone=null
-	if is_instance_valid(world):
-		remove_child(world)
-		world.queue_free()
-	world = Node3D.new()
-	add_child(world)
+	if crossing:
+		for child in world.get_children():
+			if child in [hero,cam,continent] or child is WorldEnvironment or child is DirectionalLight3D: continue
+			world.remove_child(child)
+			child.queue_free()
+	else:
+		if is_instance_valid(world):
+			if is_instance_valid(continent) and continent.get_parent()==world:
+				continent.reparent(self,false)
+				continent.hide()
+			remove_child(world)
+			world.queue_free()
+		world = Node3D.new()
+		add_child(world)
 	enemies.clear()
 	locked_target=null
 	shards.clear()
@@ -355,11 +368,8 @@ func prop(name:String,parent:Node3D,p:Vector3,scale_factor:=1.0,angle:=0.0)->Nod
 	model.rotation.y=angle
 	return model
 
-func settlement_border(index:int):
-	RegionArt.fortification(self,index)
-
 func local_hub(index:int, hero_model:String):
-	RegionArt.settlement(self,index)
+	obstacles.append_array(continent.get_node("Town"+str(index)).get_meta("colliders"))
 	var people:int=FactionArt.REGION_PEOPLE[index]
 	# Residents have roles and fixed stations. Only the guard patrols.
 	var models_available:Array=["Knight","Rogue_Hooded","Barbarian","Mage"]
@@ -388,7 +398,6 @@ func local_hub(index:int, hero_model:String):
 	cylinder(bench,Vector3(.55,1.17,0),.22,.31,.28,Color("#343943"))
 	ball(bench,Vector3(.55,1.35,0),.17,Color("#ff9b4b"),true)
 	obstacles.append(Vector3(10,1.1,44))
-	settlement_border(index)
 	for i in range(2):
 		var p:=Vector3(-31.0 if i==0 else 31.0,0,0 if i==0 else -31.0)
 		var box_node:=node(world,p)
@@ -398,27 +407,32 @@ func local_hub(index:int, hero_model:String):
 		if not i in state.get("caches",[]): caches.append(box_node)
 		else: box_node.hide()
 
-func terrain(index: int):
+func terrain(index: int,overland:=false):
 	var c:=RegionArt.color(index,"ground")
-	var ground:=box(world,Vector3(0,-.52,0),Vector3(102,1,120),c.darkened(.18))
-	ground_surface(ground,c,RegionArt.color(index,"shade"),1.0)
-	var water:=PlaneMesh.new()
-	water.size=Vector2(250,250)
-	water.subdivide_width=60
-	water.subdivide_depth=60
-	var sea:=mesh(world,water,Vector3(0,-.62,0),Color("#274e68"))
-	var wm:=ShaderMaterial.new()
-	wm.shader=preload("res://water_surface.gdshader")
-	sea.material_override=wm
-	# Irregular weathered causeway, bordered by worn stone.
-	for j in range(-54,23,2):
-		var road:=box(world,Vector3(0,.006,j),Vector3(4.5,.08,2.06),c.lightened(.1))
-		ground_surface(road,RegionArt.color(index,"paving"),RegionArt.color(index,"trim").lightened(.26),1.7,true)
-		road.rotation.y=0
-		for side in [-1,1]:
-			if rng.randf()<.7:
-				stone(world,Vector3(side*2.45,.12,j),.23,c.darkened(.25),Vector3(1.3,.7,.9))
-	RegionArt.vista(self,index)
+	if not overland:
+		var ground:=box(world,Vector3(0,-.52,0),Vector3(102,1,120),c.darkened(.18))
+		ground_surface(ground,c,RegionArt.color(index,"shade"),1.0)
+		var water:=PlaneMesh.new()
+		water.size=Vector2(250,250)
+		water.subdivide_width=60
+		water.subdivide_depth=60
+		var sea:=mesh(world,water,Vector3(0,-.62,0),Color("#274e68"))
+		var wm:=ShaderMaterial.new()
+		wm.shader=preload("res://water_surface.gdshader")
+		sea.material_override=wm
+		# Irregular weathered causeway, bordered by worn stone.
+		for j in range(-54,23,2):
+			var road:=box(world,Vector3(0,.006,j),Vector3(4.5,.08,2.06),c.lightened(.1))
+			ground_surface(road,RegionArt.color(index,"paving"),RegionArt.color(index,"trim").lightened(.26),1.7,true)
+			road.rotation.y=0
+			for side in [-1,1]:
+				if rng.randf()<.7:
+					stone(world,Vector3(side*2.45,.12,j),.23,c.darkened(.25),Vector3(1.3,.7,.9))
+		RegionArt.vista(self,index)
+	else:
+		# Preserve the original seeded ecology and gathering sites.
+		for j in range(-54,23,2):
+			for side in [-1,1]: rng.randf()
 	# Protect quest, cache and enemy spawn points from impassable scenery.
 	var reserved:Array[Vector2]=[Vector2(-31,0),Vector2(31,-31),Vector2(0,-33)]
 	var total:int=L.REGIONS[index].count
@@ -601,24 +615,83 @@ func animate_actor(n:Node3D,moving:bool,swinging:bool):
 			PlayerActions.pose(rig,player_action,phase)
 		else: right.rotation.x=-1.65
 
-func make_region(index: int,arrival:=false):
+func mount_land(index:int):
+	if not is_instance_valid(continent):
+		var scene:=world
+		continent=node(scene,Vector3.ZERO)
+		continent.name="Windreach"
+		world=continent
+		Plaza.create(self,true)
+		world=node(continent,TrialSim.VERGE)
+		TrialRuntime.Wilds.create(self)
+		world=scene
+	elif continent.get_parent()!=world:
+		continent.reparent(world,false)
+		continent.show()
+	continent.position= -Land.SITES[index]
+
+func in_wilderness()->bool:
+	return not delve.active and (absf(hero.position.x)>50 or absf(hero.position.z)>58)
+
+func outdoor_point()->Vector3:
+	return Land.SITES[int(state.region)]+hero.position
+
+func clear_sightline(eye:Vector3)->Vector3:
+	var focus:=hero.position+Vector3.UP*1.25
+	for j in range(1,7):
+		var ratio:=j/6.
+		var sample:=focus.lerp(eye,ratio)
+		var surface:=Reach.height_at(sample+Land.SITES[state.region])
+		eye.y+=maxf(0.,surface+.65-sample.y)/ratio
+	return eye
+
+func place_outdoors(point:Vector3,yaw:float):
+	var p:=Land.bound(point)
+	hero.position=p-Land.SITES[int(state.region)]
+	hero.position.y=Reach.height_at(p)
+	nav=hero.position
+	camera_yaw=yaw
+	cam.position=clear_sightline(hero.position+Vector3(1.35,camera_pitch,camera_dist).rotated(Vector3.UP,yaw))
+	cam.look_at(hero.position+Vector3(.30,1.4,-1.7).rotated(Vector3.UP,yaw))
+
+func overland_step():
+	var p:=outdoor_point()
+	var current:=int(state.region)
+	var next:=Land.nearest(p,current)
+	hero.position.y=Reach.height_at(p)
+	if next==current: return
+	RegionProgress.discover(state,next)
+	if not RegionProgress.move_to(state,next): return
+	# Rebase the existing hero and camera together. Do not run the spawn,
+	# heal or cooldown reset path when walking across a watershed.
+	var offset:Vector3=Land.SITES[current]-Land.SITES[next]
+	hero.position+=offset
+	cam.position+=offset
+	make_region(next,false,true)
+	if Land.apron(p)>12: say("Entering "+Land.NAMES[next],2.8)
+	else: message_time=0
+
+func make_region(index: int,arrival:=false,crossing:=false):
 	RegionProgress.initialize(state)
-	clear_world()
+	RegionProgress.discover(state,index)
+	clear_world(crossing)
 	rng.seed=2011+index
 	var r: Dictionary=L.REGIONS[index]
-	atmosphere(index)
-	terrain(index)
+	if not crossing: atmosphere(index)
+	mount_land(index)
+	terrain(index,true)
 	var spawn:=WaystoneArt.ARRIVAL if arrival else Vector3(0,0,43)
 	var hero_models:Dictionary={"Warrior":"Knight","Mage":"Mage","Rogue":"Rogue_Hooded","Cleric":"Mage","Custom":"Knight"}
 	var character_model:String=hero_models.get(build,"Knight")
-	hero=licensed_actor(spawn,character_model,1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
-	hero.set_meta("people",faction)
-	Feedback.mark_local(hero)
+	if not crossing:
+		hero=licensed_actor(spawn,character_model,1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
+		hero.set_meta("people",faction)
+		Feedback.mark_local(hero)
 	local_hub(index,character_model)
 	waystone=WaystoneArt.create(self,index)
 	contracts.spawn(index,character_model)
 	nav=hero.position
-	ring(hero,Vector3(0,.09,0),.81 if faction==2 else .72,Color("#7df5ff"))
+	if not crossing: ring(hero,Vector3(0,.09,0),.81 if faction==2 else .72,Color("#7df5ff"))
 	# Regional guide is distinct from the player and wears a gold quest marker.
 	var local_people:int=FactionArt.REGION_PEOPLE[index]
 	guide=actor(Vector3(-2.7,0,39.8),Color("#9ba88a"),false) if local_people==0 else FactionArt.create(self,Vector3(-2.7,0,39.8),local_people,"Cleric",1,5)
@@ -633,18 +706,16 @@ func make_region(index: int,arrival:=false):
 	quest_gem.rotation.z=PI/4
 	target_marker=ring(world,Vector3(0,-5,0),.9,HOSTILE)
 	target_marker.hide()
-	gate=node(world,Vector3(0,0,-51))
+	# Memory shrines conclude a story locally. They never control travel.
+	gate=node(world,Vector3([0,-31,27,-24,32,-37,0][index],0,-51))
+	var glow:=RegionArt.color(index,"light")
+	cylinder(gate,Vector3.UP*.24,1.5,2,.48,Color("#394257"))
 	for side in [-1,1]:
-		box(gate,Vector3(side*2,2,0),Vector3(.8,4,.8),Color("#28384a"))
-		box(gate,Vector3(side*2,2,0.44),Vector3(.16,3,.12),Color("#8ce2de"),true)
-	box(gate,Vector3(0,4,0),Vector3(4.8,.6,1.1),Color("#28384a"))
-	for side in [-1,1]:
-		box(gate,Vector3(side*2,.26,0),Vector3(1.7,.52,1.7),Color("#476172"))
-		cylinder(gate,Vector3(side*2,4.8,0),0,.50,1.35,Color("#88e6ed"),true)
-	var arch:=ring(gate,Vector3(0,2.4,0),1.85,Color("#73bacc"))
-	arch.rotation.x=PI/2
-	ring(gate,Vector3(0,.15,0),2.4,GOLD)
-	floating(gate,Vector3(0,5,0),"SANCTUM PATH" if index<6 else "THE CORE",GOLD)
+		var stone:=cylinder(gate,Vector3(side*1.4,1.7,0),.1,.54,3.8,Color("#435467"))
+		stone.rotation.z=-side*.24
+	RegionArt.gem(self,gate,Vector3.UP*2.7,.77,2.5,glow)
+	ring(gate,Vector3.UP*.51,1.5,glow)
+	floating(gate,Vector3(0,4.5,0),"Memory shrine" if index<6 else "THE CORE",GOLD).visibility_range_end=26
 	var coords: Array = [Vector3(-18,0,18),Vector3(19,0,-9),Vector3(-23,0,-32)]
 	if index%2==1:
 		for k in range(coords.size()): coords[k].x=-coords[k].x
@@ -673,8 +744,9 @@ func make_region(index: int,arrival:=false):
 	hunts.spawn(index)
 	delve.spawn_entrance(index)
 	restoration.spawn(index,resource_positions)
-	reset_region_player()
-	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
+	if not crossing:
+		reset_region_player()
+		say("Speak to the marked guide" if not guide_seen() else "Explore freely  •  M for the map",4)
 	save_game()
 
 func make_delve():
@@ -1070,6 +1142,7 @@ func _process(dt):
 		var p:Vector3=hero.position+dir*dt*(5.1+float(stats[1]-8)*.18)*(1+.06*talent_rank("stride"))
 		hero.position=safe_position(p,hero.position)
 		nav=hero.position
+	if not delve.active: overland_step()
 	if hero.position.z<=SAFE_EDGE and message.begins_with("Safe settlement"): message_time=0
 	if is_instance_valid(locked_target) and (hero.position.distance_to(locked_target.position)>27.0 or hero.position.z>SAFE_EDGE):
 		locked_target=null
@@ -1079,18 +1152,9 @@ func _process(dt):
 		desired_camera.x=clampf(desired_camera.x,-12.65,12.65)
 		desired_camera.z=clampf(desired_camera.z,-49,49)
 		desired_camera.y=maxf(desired_camera.y,5.1)
-	# Keep the view clear when the camera would cross a fortified wall.
-	if not delve.active and (desired_camera.z-SAFE_EDGE)*(hero.position.z-SAFE_EDGE)<0:
-		var ratio:float=(SAFE_EDGE-hero.position.z)/(desired_camera.z-hero.position.z)
-		var crossing:Vector3=hero.position.lerp(desired_camera,ratio)
-		if absf(crossing.x)>3.0:
-			desired_camera.y=maxf(desired_camera.y,5.5)
-			desired_camera.z=lerpf(hero.position.z,SAFE_EDGE,.72)
-			cam.position=desired_camera
-		else:
-			cam.position=cam.position.lerp(desired_camera,minf(1,dt*8))
-	else:
-		cam.position=cam.position.lerp(desired_camera,minf(1,dt*8))
+	if not delve.active:
+		desired_camera=clear_sightline(desired_camera)
+	cam.position=cam.position.lerp(desired_camera,minf(1,dt*8))
 	cam.look_at(hero.position+Vector3(.30,1.4,-1.7).rotated(Vector3.UP,camera_yaw))
 	attacking=maxf(0,attacking-dt)
 	animate_actor(hero,dir.length()>0,attacking>0)
@@ -1262,9 +1326,14 @@ func update_enemy(e:Dictionary,dt:float):
 	EnemyArt.animate(a,clock,"move" if moving else "idle")
 
 func safe_position(p:Vector3,old:Vector3)->Vector3:
-	p.x=clampf(p.x,-region_width,region_width)
-	p.z=clampf(p.z,-region_length,region_length)
-	if delve.active and not delve.permits(p,old): return old
+	if delve.active:
+		p.x=clampf(p.x,-region_width,region_width)
+		p.z=clampf(p.z,-region_length,region_length)
+		if not delve.permits(p,old): return old
+	else:
+		var base:Vector3=Land.SITES[int(state.region)]
+		var bounded:=Land.bound(p+base)
+		if bounded!=p+base: p=bounded-base
 	for ob in obstacles:
 		if Vector2(p.x-ob.x,p.z-ob.z).length()<ob.y+.28:
 			return old
@@ -1514,7 +1583,7 @@ func interact():
 			return
 	if hero.position.distance_to(gate.position)<4.5:
 		if state.found<3 or state.kills<L.REGIONS[state.region].count:
-			say("The path is sealed. Recover all fragments and defeat the guardians.")
+			say("Recover the memories and defeat the guardians to claim this relic.")
 			return
 		travel_region()
 		return
@@ -1536,6 +1605,9 @@ func waystone_travel(index:int)->bool:
 func travel_region():
 	if hero.position.distance_to(gate.position)>=4.5 or state.found<3 or state.kills<L.REGIONS[state.region].count: return
 	var index:int=int(state.region)
+	if index==6 and not range(6).all(func(i):return RegionProgress.cleared(state,i)):
+		say("The Core needs the six regional memories. You can explore in any order.",5)
+		return
 	var cleared:Array=state.get("cleared_regions",[])
 	if not RegionProgress.cleared(state,index):
 		cleared.append(index)
@@ -1548,14 +1620,11 @@ func travel_region():
 		if state.ending>=0: show_ending(state.ending)
 		else: ending_menu()
 		return
-	# Reward and destination enter one atomic save, so a revisit can never
-	# duplicate the regional relic or the gold/XP completion award.
 	var reward:String=L.REGIONS[index].reward
 	if not reward in state.relics: state.relics.append(reward)
-	if not RegionProgress.unlock_next(state) or not RegionProgress.move_to(state,index+1): return
-	remove_overlay()
-	make_region(index+1)
-
+	if not is_instance_valid(hunts.marker): hunts.spawn(index)
+	save_game()
+	say("Memory restored  •  "+reward,4)
 
 func use_recovery():
 	if heal_cd<=0 and energy>=20:
@@ -1697,6 +1766,11 @@ func _unhandled_input(event):
 func save_game():
 	if state.is_empty(): return
 	RegionProgress.track(state)
+	if is_instance_valid(hero) and not delve.active and hp>0 and is_instance_valid(continent) and continent.get_parent()==world:
+		var p:=outdoor_point()
+		state.trail=[p.x,p.z,camera_yaw]
+	else:
+		state.erase("trail")
 	var f:=FileAccess.open(save_path+".tmp",FileAccess.WRITE)
 	if f==null:
 		say("Could not save progress.")
@@ -1748,6 +1822,10 @@ func start_new():
 	state={"name":hero_name,"faction":faction,"sub":sub,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":1,"xp":0,"gold":0,"relics":[],"ending":-1}
 	remove_overlay()
 	make_region(0)
+	place_outdoors(Land.START,-2.37)
+	hero.rotation.y=camera_yaw
+	say("Find your own path through Eldryth",4)
+	save_game()
 
 func backup_legacy_save()->bool:
 	# Preserve the exact pre-migration file. Older builds do not understand the
@@ -1755,8 +1833,9 @@ func backup_legacy_save()->bool:
 	if not FileAccess.file_exists(save_path): return true
 	var contents:=FileAccess.get_file_as_bytes(save_path)
 	var raw:Variant=JSON.parse_string(contents.get_string_from_utf8())
-	if not raw is Dictionary or raw.has("region_progress"): return true
-	var backup:String=save_path+".pre-waystones-"+contents.get_string_from_utf8().sha256_text().left(12)+".bak"
+	if not raw is Dictionary or raw.has("visited"): return true
+	var version:=".pre-overland-" if raw.has("region_progress") else ".pre-waystones-"
+	var backup:String=save_path+version+contents.get_string_from_utf8().sha256_text().left(12)+".bak"
 	if FileAccess.file_exists(backup): return FileAccess.get_file_as_bytes(backup)==contents
 	var f:=FileAccess.open(backup,FileAccess.WRITE)
 	if f==null: return false
@@ -1779,7 +1858,14 @@ func resume_save():
 	build=state.build
 	hero_name=state.name
 	remove_overlay()
+	var trail:Variant=state.get("trail",[])
 	make_region(state.region)
+	if trail is Array and trail.size()==3 and trail.all(func(v):return (v is float or v is int) and is_finite(v)):
+		var p:=Vector3(trail[0],0,trail[1])
+		if Land.bound(p)==p and Land.nearest(p,state.region)==state.region:
+			place_outdoors(p,trail[2])
+			say(Land.title(p),2)
+			save_game()
 	if state.ending>=0 and int(state.region)==6: show_ending(state.ending)
 
 func remove_overlay():
@@ -1879,11 +1965,11 @@ func main_menu():
 	if is_instance_valid(hud): hud.hide()
 	var v:=menu("RADICAL ORIGINS","ELDRYTH  /  A NEW LIFE BEYOND THE LIGHT",690)
 	label(v,"Awaken in another dimension. Recover the memories of the Eternal Order, unite the five factions and decide the fate of the light.",21)
+	button(v,"Enter Eldryth • shared realm",trial.setup)
+	button(v,"Play local realm",trial.local_setup)
 	var cont:=button(v,"Continue campaign",resume_save)
 	cont.disabled=read_save().is_empty()
 	button(v,"New reincarnation",creation)
-	button(v,"Play local realm",trial.local_setup)
-	button(v,"Convergence Trial • LAN co-op",trial.setup)
 	button(v,"Controls & settings",settings)
 	button(v,"Quit game",func(): get_tree().quit())
 	label(v,"Campaign and realm heroes progress separately",15,Color("#a1becb"))
@@ -2002,7 +2088,7 @@ func context_prompt()->String:
 			return "E   "+citizen.title
 	for s in shards:
 		if hero.position.distance_to(s.position)<2.8: return "E   Recover fragment"
-	if hero.position.distance_to(gate.position)<4.5: return "E   Travel"
+	if hero.position.distance_to(gate.position)<4.5: return "E   Memory shrine" if state.region!=6 else "E   The Core"
 	return ""
 
 func update_hud():
@@ -2050,7 +2136,7 @@ func journal():
 	if RegionProgress.cleared(state,int(state.region)):
 		label(v,"Campaign cleared • revisit the wilds or use the Waystone.",18,FRIENDLY)
 	elif state.found==3 and state.kills>=r.count:
-		label(v,"Path unlocked • travel to the north gate to continue.",18,FRIENDLY)
+		label(v,"Visit the memory shrine marked on your map.",18,FRIENDLY)
 	else:
 		label(v,r.quest,18)
 		label(v,"Fragments  %d / 3     Guardians  %d / %d"%[state.found,state.kills,r.count],17,Color("#b8cbd8"))
@@ -2076,13 +2162,13 @@ func journal():
 
 func travel_label(index:int)->String:
 	if index==int(state.region): return "Here"
-	if not RegionProgress.unlocked(state,index): return "Sealed"
+	if not RegionProgress.unlocked(state,index): return "On foot"
 	return "Travel"
 
 func waystone_menu():
 	if delve.active: delve.map_menu();return
 	var near:=near_waystone()
-	var v:=menu("Eldryth • Map & waystones","Choose a connected settlement. Travel is free." if near else "Visit the violet Waystone in a safe settlement to travel.",1140,true,"atlas")
+	var v:=menu("Eldryth • Map & waystones","Choose a connected settlement. Travel is free." if near else "Walk anywhere. Waystones offer shortcuts to discovered regions.",1140,true,"atlas")
 	var body:=HBoxContainer.new()
 	body.add_theme_constant_override("separation",14)
 	v.add_child(body)
@@ -2113,7 +2199,7 @@ func waystone_menu():
 			var survey:String=" • Survey claimed" if Crafting.survey_done(state,i) else ""
 			info=mission+"  |  Contract "+("claimed" if side=="done" else side)+survey
 		else:
-			info="Complete the previous region's campaign gate"
+			info="Explore on foot  •  "+Land.bearing(outdoor_point(),Land.SITES[i])
 		label(details,info,13,Color("#a5bac5"))
 		var b:=button(row,travel_label(i),func(): waystone_travel(i))
 		b.custom_minimum_size.x=132
@@ -2496,10 +2582,18 @@ func field_contracts_qa():
 	assert(contracts.accept())
 	hero.position=gate.position
 	interact()
+	assert(state.region==1)
+	walk_region_qa(2)
 	assert(state.region==2 and active)
 	assert(FieldContracts.record(state,1).status=="active" and contracts.status()=="available")
 	hero.position=WaystoneArt.ARRIVAL
 	assert(waystone_travel(1) and contracts.status()=="active")
+
+func walk_region_qa(destination:int):
+	# Use the same rebase as continuous movement, including discovery and saves.
+	place_outdoors(Land.SITES[destination]+Vector3(0,0,43),0.)
+	overland_step()
+	assert(state.region==destination)
 
 func press_waystone_destination(index:int)->bool:
 	if not is_instance_valid(overlay): return false
@@ -2576,6 +2670,8 @@ func waystone_qa():
 	var before_gate_xp:=state.duplicate(true)
 	Progression.add_xp(before_gate_xp,65)
 	interact()
+	assert(state.region==0)
+	walk_region_qa(1)
 	assert(state.region==1 and state.frontier==1 and state.gold==before_gate_gold+35 and state.relics.size()==1)
 	assert(state.level==before_gate_xp.level and state.xp==before_gate_xp.xp)
 	# Kill the last actual guardian out of spawn order to prove exact identity
@@ -2613,6 +2709,8 @@ func waystone_qa():
 	var no_duplicate:=state.duplicate(true)
 	hero.position=gate.position
 	interact()
+	assert(state.region==0)
+	walk_region_qa(1)
 	assert(state.region==1 and state.gold==no_duplicate.gold and state.xp==no_duplicate.xp and state.relics==no_duplicate.relics)
 	assert(state.defeated==[last_id] and enemies.size()==L.REGIONS[1].count-1)
 	assert(not enemies.any(func(e): return e.campaign_id==last_id))
@@ -3023,7 +3121,7 @@ func restoration_layout_qa(name:String):
 func interaction_qa():
 	get_tree().root.size=Vector2i(1280,720)
 	await restoration_layout_qa("campaign title with LAN trial")
-	assert(press_menu_button("Convergence Trial • LAN co-op"))
+	assert(press_menu_button("Enter Eldryth • shared realm"))
 	await restoration_layout_qa("LAN trial setup")
 	trial.ip_entry.text="8.8.8.8"
 	assert(press_menu_button("Join private trial") and not trial.running)
@@ -4719,7 +4817,7 @@ func realm_social_qa():
 	world.players[2].hp=0
 	assert(social.route_ping(world,2,16000,true).is_empty())
 	world.players[2].hp=world.players[2].max_hp
-	route.event.p=Vector3(99,0,0)
+	route.event.p=Vector3(999,0,0)
 	assert(not S.valid_event(route.event,true))
 	assert(not S.valid_event({"kind":99},true))
 	world.players[2].p=TrialSim.Reservoir.CAMP
@@ -5029,7 +5127,44 @@ func reach_qa():
 	for file in [path,backup]: DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	print("PASS: Windreach v7 backup, four locked shortcuts, durable discoveries, eight heroes with three hunts, territory and recovery")
 
+func shore_qa():
+	var world:=TrialRuntime.World.new()
+	var s=TrialSim
+	var hub:RefCounted=world.zones[0]
+	var anchor:Vector3=s.VERGE+Vector3(0,0,s.LIP+.83)
+	for id in range(2,7):
+		assert(world.add_player(id,"Walker "+str(id),id%5,1))
+		var p:Dictionary=world.players[id]
+		p.routes=1
+		p.p=anchor
+		p.hp=73
+		p.heal=8.0
+		assert(world.movement(id,1,Vector2.UP))
+	world.step()
+	assert(world.counts()==[1,4,0,0,0] and world.capacity_denied==1)
+	var walker:Dictionary=world.players[2]
+	assert(walker.hp==73 and walker.heal>7 and walker.move==Vector2.UP)
+	assert((walker.p+s.VERGE).distance_to(anchor)<1.5 and world.players[6].p.z>5)
+	for id in range(2,7): assert(world.movement(id,2,Vector2.ZERO))
+	for i in range(6): world.step()
+	assert(world.movement(2,3,Vector2.DOWN))
+	world.step()
+	assert(world.counts()==[2,3,0,0,0] and walker.hp==73 and walker.heal>7 and walker.p.distance_to(anchor)<.5)
+	assert(world.movement(6,3,Vector2.UP))
+	world.step()
+	assert(world.zone_of(6)==1 and world.zone_of(2)==0)
+	var wall:Vector3=s.VERGE+Vector3(9,0,s.LIP+.61)
+	assert(hub.walk(wall,Vector3.FORWARD*.28)==wall)
+	assert(hub.walk(Vector3(-407,0,0),Vector3.LEFT*3).x> -408)
+	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(2))
+	assert(TrialRuntime.Protocol.decode(packet).players[2].p.distance_to(anchor)<1)
+	packet[1][0][1][0]=313.
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	world.close()
+	print("PASS: Starfall Coast two-way walk, health and cooldown continuity, four admitted, fifth held at rim then admitted, west bounds and east rejection")
+
 func self_test():
+	shore_qa()
 	reach_qa()
 	trial_sim_qa()
 	trial_links_qa()
@@ -5119,8 +5254,8 @@ func self_test():
 		assert(context_prompt().begins_with("E   Speak"))
 		assert(citizens.filter(func(c): return c.patrol).size()==1)
 		assert(citizens.size()==5 and guide.get_meta("people")==FactionArt.REGION_PEOPLE[i])
-		assert(world.get_children().filter(func(n): return n.has_meta("art_kit")).size()==10)
-		assert(world.get_children().filter(func(n): return n.has_meta("community_landmark")).size()==1)
+		assert(continent.get_node("Town"+str(i)).get_children().filter(func(n): return n.has_meta("art_kit")).size()==10)
+		assert(continent.get_node("Town"+str(i)).get_children().filter(func(n): return n.has_meta("community_landmark")).size()==1)
 		# Validate the road from the initial spawn through the full safe gate to the exit.
 		for z in range(-51,44):
 			var road_point:=Vector3(0,0,z)
@@ -5221,6 +5356,7 @@ func self_test():
 			for id in places: assert(restored[int(id)]==places[id])
 		hero.position=gate.position
 		interact()
+		if i<6: walk_region_qa(i+1)
 	show_ending(2)
 	assert(read_save().ending==2 and read_save().relics.size()==6)
 	assert(read_save().cleared_regions.size()==7 and read_save().talents.might==1)
@@ -5243,5 +5379,5 @@ func self_test():
 		var f:=FileAccess.open(save_path,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 8 class masteries, unlock/resource/range guards, sunder damage, real incoming guard and energy refund, frost pursuit slowdown, three-target chain, venom timed lethal tick and save, Nightfall bonus, judgment healing and exact field pulses, safety, expiration and reload; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 18 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: 7 settlement Waystones, real atlas buttons, discovery checks, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, one-time shrine rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 8 class masteries, unlock/resource/range guards, sunder damage, real incoming guard and energy refund, frost pursuit slowdown, three-target chain, venom timed lethal tick and save, Nightfall bonus, judgment healing and exact field pulses, safety, expiration and reload; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 18 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	await finish_qa()

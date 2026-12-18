@@ -3,15 +3,33 @@ extends RefCounted
 ## Keep the town, crossings and combat telegraphs on level ground.
 const Sim=preload("res://trial_sim.gd")
 const Vista=preload("res://realm_vista.gd")
+const Coast=preload("res://starfall_coast.gd")
 const BRASS=Color("#bb8645")
 const STONE=Color("#354758")
 const LIGHTS=[Color.WHITE,Color("#ffa265"),Color("#dbafff"),Color("#a7ff88"),Color("#73ecff")]
 
+const Land=Sim.Land
+static var cached_ground:ArrayMesh
+static var cached_scatter:Array[MultiMesh]=[]
+
 static func height_at(p:Vector3)->float:
+	p.y=0
+	var edge:=Land.apron(p)
+	if edge<=0: return interior(p)
+	var y:=Land.relief(p,Land.nearest(p))
+	# A gently rounded overlook leaves a clear view of Tidewatch and the forest.
+	if absf(p.x-Land.START.x)<21 and absf(p.z-Land.START.z)<21:
+		y=lerpf(12.,y,smoothstep(9.,20.,p.distance_to(Land.START)))
+	return y if edge>=24 else lerpf(interior(p),y,smoothstep(0,24,edge))
+
+static func interior(p:Vector3)->float:
+	if p.x< -96: return Coast.elevation(p)
 	var weight:=smoothstep(27,47,p.length())
 	for h in Sim.HUNTS: weight*=smoothstep(16,30,p.distance_to(h))
 	for h in Sim.PASSES: weight*=smoothstep(7,20,p.distance_to(h))
-	return weight*(2.4+1.6*sin(p.x*.12+p.z*.057)+1.4*cos(p.z*.15))
+	var level:=weight*(2.4+1.6*sin(p.x*.12+p.z*.057)+1.4*cos(p.z*.15))
+	if p.x<Sim.COAST_X: level=lerpf(level,Coast.elevation(p),smoothstep(88,96,-p.x))
+	return level
 
 static func biome(p:Vector3)->int:
 	if p.z>34+sin(p.x*.14)*6: return 2
@@ -19,11 +37,11 @@ static func biome(p:Vector3)->int:
 	if p.x< -25: return 0
 	return 3
 
-static func ground(g:Node):
+static func generate()->ArrayMesh:
 	var plane:=PlaneMesh.new()
 	plane.size=Sim.REACH*2
-	plane.subdivide_width=191
-	plane.subdivide_depth=175
+	plane.subdivide_width=int(plane.size.x/2)-1
+	plane.subdivide_depth=int(plane.size.y/2)-1
 	var arrays:=plane.get_mesh_arrays()
 	var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 	var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
@@ -32,40 +50,69 @@ static func ground(g:Node):
 	noise.seed=771
 	noise.frequency=.085
 	for i in range(vertices.size()):
-		var p:=vertices[i]
+		var p:=vertices[i]+Sim.CENTER
+		vertices[i]=p
 		var y:=height_at(p)
 		var c:Color=[Color("#ae9f49"),Color("#8ac1ca"),Color("#a96551"),Color("#7fa66a")][biome(p)]
+		if p.x<Sim.COAST_X: c=c.lerp(Coast.dye(p,y),smoothstep(88,96,-p.x))
+		var edge:=Land.apron(p)
+		if edge>0:
+			var region:=Land.nearest(p)
+			var tint:Color=Land.COLORS[region]
+			var q:Vector3=p-Land.SITES[region]
+			if y<.6: tint=tint.lerp(Color("#dabd8b"),.23)
+			if absf(q.x)<14 and q.z>24 and q.z<55: tint=tint.lightened(.20)
+			c=c.lerp(tint,smoothstep(0,35,edge))
 		var fleck:=noise.get_noise_2d(p.x,p.z)
 		c=c.lightened(maxf(0,fleck*.46)).darkened(maxf(0,-fleck*.44))
 		var path:=minf(absf(p.x-4*sin(p.z*.12)),absf(p.z-4-4*cos(p.x*.11)))
-		c=c.lerp(Color("#d0b68b"),.67*(1-smoothstep(.65,2.8,path)))
-		colors.append(c)
+		if p.x<Sim.COAST_X: path=absf(p.z-8-2*sin(p.x*.14))
+		c=c.lerp(Color("#d0b68b"),.67*(1-smoothstep(0,18,edge))*(1-smoothstep(.65,2.8,path)))
+		colors.append(c.darkened(.16))
 		vertices[i].y=y-.045
-		normals[i]=Vector3(y-height_at(p+Vector3.RIGHT),1,y-height_at(p+Vector3.BACK)).normalized()
+	# Reuse the sampled mesh for normals instead of evaluating every hill
+	# two more times per vertex during initial load.
+	var stride:=plane.subdivide_width+2
+	for i in range(vertices.size()):
+		var left:=i-1 if i%stride>0 else i
+		var right:=i+1 if i%stride<stride-1 else i
+		var back:=i-stride if i>=stride else i
+		var front:=i+stride if i+stride<vertices.size() else i
+		normals[i]=Vector3(vertices[left].y-vertices[right].y,4,vertices[back].y-vertices[front].y).normalized()
 	arrays[Mesh.ARRAY_VERTEX]=vertices
 	arrays[Mesh.ARRAY_COLOR]=colors
 	arrays[Mesh.ARRAY_NORMAL]=normals
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+static func ground(g:Node):
+	if not cached_ground: cached_ground=generate()
 	var land:=MeshInstance3D.new()
-	land.mesh=mesh
+	land.mesh=cached_ground
 	var mat:=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	land.material_override=mat
 	g.world.add_child(land)
 
-static func scatter(g:Node):
+static func vegetation():
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=3187
 	var batch:=[[],[],[],[]]
-	for i in range(4100):
+	for i in range(6100):
 		var p:=Vector3(rng.randf_range(-95,95),0,rng.randf_range(-87,87))
+		if i>=4100:
+			p.x=rng.randf_range(-191,-93)
+			if absf(p.x-Sim.VERGE.x)<22 and p.z<11 and p.z> -41: continue
 		if p.length()<27 or absf(p.x)<6 or absf(p.z-4)<6: continue
 		var kind:=biome(p)
 		var c:Color=[Color("#f4aa32"),Color("#87dfed"),Color("#ed6047"),Color("#5d975a")][kind]
 		var size:=rng.randf_range(.65,1.36)
 		p.y=height_at(p)
-		if i<240 and Sim.HUNTS.all(func(h):return p.distance_to(h)>15):
+		if p.x<Sim.COAST_X:
+			if p.y<.25 or absf(p.z-8)<5: continue
+			c=Color("#529c8c") if i%3 else Color("#ef8883")
+		if (i<240 or (i>=4100 and i<4220)) and Sim.HUNTS.all(func(h):return p.distance_to(h)>15):
 			if kind==1:
 				batch[2].append([p+Vector3.UP*2*size,Vector3(1,5,1)*size,c])
 			else:
@@ -76,6 +123,28 @@ static func scatter(g:Node):
 		else:
 			var tint:=c.lightened(.37) if i%5==0 else c.darkened(.27)
 			batch[3].append([p,Vector3(.13,.53,.14)*size,tint])
+	# Broken tree lines, crystal ridges and flower banks outside the central basin.
+	for i in range(13900):
+		var p:=Vector3(rng.randf_range(-407,311),0,rng.randf_range(-319,319))
+		if Land.apron(p)<2: continue
+		var region:=Land.nearest(p)
+		var q:Vector3=p-Land.SITES[region]
+		if absf(q.x)<50 and absf(q.z)<57: continue
+		p.y=height_at(p)
+		if p.y<.1: continue
+		var c:Color=Land.LEAVES[region]
+		var size:=rng.randf_range(.68,1.64)
+		var grove:=sin(p.x*.12)+cos(p.z*.117)
+		if i<3200 and p.distance_to(Land.START)>15 and grove>(-.9 if region==1 else .55):
+			if region in [2,3,6]:
+				batch[2].append([p+Vector3.UP*2.8*size,Vector3(1.4,6.4,1.4)*size,c])
+			else:
+				batch[0].append([p+Vector3.UP*2.6*size,Vector3(.43,5.8,.43)*size,Color("#684542")])
+				for j in range(3):
+					var off:=Vector3(cos(j*2.),4.4+j*1.22,sin(j*2.))*size
+					batch[1].append([p+off,Vector3(3.-j*.54,2.,3.-j*.54)*size,c.darkened(.34-j*.16)])
+		else:
+			batch[3].append([p,Vector3(.21,.85,.21)*size,c.lightened(.33)])
 	for k in range(4):
 		var shape:=CylinderMesh.new()
 		shape.height=1
@@ -92,10 +161,16 @@ static func scatter(g:Node):
 			var b:=Basis(Vector3.FORWARD,rng.randf_range(-.23,.23) if k!=0 else 0).scaled_local(entry[1])
 			mm.set_instance_transform(j,Transform3D(b,entry[0]))
 			mm.set_instance_color(j,entry[2])
+		cached_scatter.append(mm)
+
+static func scatter(g:Node):
+	if cached_scatter.is_empty(): vegetation()
+	for k in range(cached_scatter.size()):
+		var mm:=cached_scatter[k]
 		var n:=MultiMeshInstance3D.new()
 		n.multimesh=mm
-		var mat:=StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo=true
+		var mat:=ShaderMaterial.new()
+		mat.shader=preload("res://leaves.gdshader")
 		n.material_override=mat
 		if k==3: n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.world.add_child(n)
@@ -103,10 +178,12 @@ static func scatter(g:Node):
 static func create(g:Node):
 	ground(g)
 	scatter(g)
-	Vista.water(g,Vector3(0,-1.3,0),Vector3(400,.5,400))
+	Vista.water(g,Vector3(-48,-.53,0),Vector3(860,.5,780),false,true)
+	Coast.create(g)
+	horizons(g)
 	for z in range(1,5):
 		var n:Node3D=g.node(g.world,Sim.PASSES[z])
-		n.rotation.y=atan2(-n.position.x,-n.position.z)
+		n.rotation.y=0. if z==1 else atan2(-n.position.x,-n.position.z)
 		for side in [-1,1]:
 			var tower:Node3D=g.node(n,Vector3(side*4,0,0))
 			g.cylinder(tower,Vector3.UP*5,1,1.75,10,STONE)
@@ -139,3 +216,52 @@ static func create(g:Node):
 		var halo:Node3D=g.ring(n,Vector3(0,10,-9),3.5,tint)
 		halo.rotation.x=PI/2
 		g.RegionArt.gem(g,n,Vector3(0,10,-9),1.1,4.4,tint)
+
+# All seven skylines stay anchored in the terrain. Both clients use the
+# same kits, including the settlement foundations and signature monuments.
+static func towns(g:Node):
+	var parent:Node3D=g.world
+	var saved:Array[Vector3]=g.obstacles
+	for i in range(Land.SITES.size()):
+		var town:Node3D=g.node(parent,Land.SITES[i])
+		town.name="Town"+str(i)
+		g.world=town
+		g.obstacles=[] as Array[Vector3]
+		g.RegionArt.settlement(g,i)
+		g.RegionArt.fortification(g,i)
+		town.set_meta("colliders",g.obstacles)
+		for child in town.find_children("*","GeometryInstance3D",true,false):
+			if child.visibility_range_end==0: child.visibility_range_end=138.
+	g.obstacles=saved
+	g.world=parent
+
+# Ancient observatories leave distinct silhouettes above the watersheds.
+# They form sight lines across open country, away from the old north road.
+static func horizons(g:Node):
+	for i in range(7):
+		var p:Vector3=Land.SITES[i]+[Vector3(49,0,2),Vector3(-40,0,-16),Vector3(33,0,41),Vector3(45,0,-34),Vector3(-37,0,7),Vector3(-45,0,36),Vector3(38,0,-31)][i]
+		var pivot:Node3D=g.node(g.world,p)
+		var tint:Color=Land.LEAVES[i]
+		var h:=24.+i*2.
+		# Floating fragments leave the trail below unobstructed.
+		var body:Node3D=g.node(pivot,Vector3.UP*h)
+		body.rotation=Vector3(.15,1.+i*.63,i*.32)
+		match i:
+			0,4,6:
+				for j in range(2+i%3):
+					var halo:Node3D=g.ring(body,Vector3.ZERO,8.-j*1.6,BRASS if j==0 else tint)
+					halo.rotation=Vector3(PI*.5,j*.77,.1)
+				g.RegionArt.gem(g,body,Vector3.ZERO,2.4,11.,tint)
+			1,5:
+				for j in range(6):
+					var arm:Node3D=g.node(body,Vector3.ZERO)
+					arm.rotation.z=TAU*j/6.
+					g.RegionArt.gem(g,arm,Vector3.UP*7,2.3,11,tint)
+				g.RegionArt.gem(g,body,Vector3.ZERO,3.,6.,Color("#fff3b9"))
+			2,3:
+				for j in range(4):
+					var arm:Node3D=g.node(body,Vector3.ZERO)
+					arm.rotation.z=TAU*j/4.
+					g.box(arm,Vector3.UP*9,Vector3(15,1.8,2.5),STONE)
+					g.box(arm,Vector3.UP*8,Vector3(14,.43,2.6),tint,true)
+				g.RegionArt.gem(g,body,Vector3.ZERO,3.,13.,tint)

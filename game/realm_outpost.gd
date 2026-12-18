@@ -29,8 +29,9 @@ static func shelter(g:Node,p:Vector3,color:Color):
 
 const Reach=preload("res://reach_art.gd")
 
-static func create(g:Node)->Dictionary:
+static func create(g:Node,story:=false)->Dictionary:
 	Reach.create(g)
+	Reach.towns(g)
 	Vista.environment(g,false)
 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
@@ -60,6 +61,7 @@ static func create(g:Node)->Dictionary:
 	# The named steward and actual workshop have matching server interact points.
 	shelter(g,Sim.STEWARD+Vector3(-1.6,0,1.0),Color("#4e676a"))
 	shelter(g,Sim.WORKSHOP+Vector3(1.8,0,1.0),Color("#5a677f"))
+	if story: return {}
 	var steward:Node3D=g.FactionArt.create(g,Sim.STEWARD,3,"Cleric",0)
 	var steward_label:Label3D=g.floating(steward,Vector3(0,3.4,0),"Steward Ilyra",GOLD)
 	steward_label.pixel_size=.0052

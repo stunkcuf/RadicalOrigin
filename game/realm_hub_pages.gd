@@ -19,7 +19,7 @@ func discard_through(tick:int):
 func push(page:Array,latest_tick:int)->Dictionary:
 	if page.size()!=4 or not page[3] is Array or not page[0] is PackedInt32Array or not page[1] is Array or not page[2] is int: return {}
 	var incoming:PackedInt32Array=page[0]
-	if incoming.size()!=28 or incoming[0]<=latest_tick or incoming[1]!=Protocol.PHASES.find("outpost") or incoming[9]!=1: return {}
+	if incoming.size()!=Protocol.HUB_HEADER or incoming[0]<=latest_tick or incoming[1]!=Protocol.PHASES.find("outpost") or incoming[9]!=1: return {}
 	var count:int=incoming[18]
 	var index:int=page[2]
 	if count<=Sim.MAX_PLAYERS or count>Sim.REALM_CAPACITY or index not in [0,1] or page[1].size()!=(Sim.MAX_PLAYERS if index==0 else count-Sim.MAX_PLAYERS): return {}

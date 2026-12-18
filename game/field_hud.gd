@@ -34,7 +34,7 @@ func bar(r:Rect2,value:float,max_value:float,c:Color):
 	draw_rect(Rect2(r.position+Vector2(1,1),Vector2(maxf(0,(r.size.x-2)*clampf(value/maxf(1,max_value),0,1)),r.size.y-2)),c)
 	draw_rect(r,Color("#5c7180"),false,1)
 func map_pt(pos:Vector3,mid:Vector2,radius:float)->Vector2:
-	return mid+Vector2(pos.x/51,pos.z/59)*radius
+	return mid+Vector2(pos.x/51,pos.z/59).limit_length(1.)*radius
 func diamond(p:Vector2,size:float,c:Color):
 	draw_colored_polygon(PackedVector2Array([p+Vector2(0,-size),p+Vector2(size,0),p+Vector2(0,size),p+Vector2(-size,0)]),c)
 func hot_rect(i:int)->Rect2:
@@ -120,7 +120,7 @@ func story_route()->String:
 		if nearest==null or e.n.position.distance_squared_to(game.hero.position)<nearest.position.distance_squared_to(game.hero.position):
 			nearest=e.n
 	if nearest!=null: return "Guardian  "+bearing(nearest.position)
-	return "Path unlocked  "+bearing(game.gate.position)
+	return "Memory shrine  "+bearing(game.gate.position)
 
 func _draw():
 	if not is_instance_valid(game) or game.state.is_empty() or not is_instance_valid(game.hero): return
@@ -169,6 +169,14 @@ func _draw():
 	var q:=Rect2(w-252,202,234,82)
 	if game.delve.active:
 		draw_delve(mp,q)
+	elif game.in_wilderness():
+		var p:Vector3=game.outdoor_point()
+		var name_:String=game.Land.title(p)
+		var x:=w*.5
+		var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(game.camera_yaw/(PI*.25)),8)]
+		panel(Rect2(x-131,15,262,34),.76)
+		center(Vector2(x,38),heading+"   •   "+name_,16,GOLD)
+		center(Vector2(x,67),"M   World map",14,P)
 	else:
 		draw_circle(mp,76,Color("#152637"))
 		draw_circle(mp,70,Color(region.color).darkened(.55))
@@ -265,7 +273,7 @@ func _draw():
 		var pt:Vector2=game.cam.unproject_position(actor.position+Vector3(0,height-.14,0))
 		bar(Rect2(pt+Vector2(-31,-3),Vector2(62,5)),e.hp,e.max,RED)
 	# Clear safe-zone indicator, no extra panels.
-	if game.hero.position.z>game.SAFE_EDGE:
+	if game.hero.position.z>game.SAFE_EDGE and not game.in_wilderness():
 		center(Vector2(w*.5,26),("ECHO VAULT • ENTRY" if game.delve.active else game.RegionArt.palette(int(st.region)).settlement.to_upper())+"  •  SAFE",14,Color("#b8f4c6"))
 	# Hotbar: original icon set and readable cooldowns.
 	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.tonic_cd,game.masteries.cooldowns[0],game.masteries.cooldowns[1],game.dash_cd]
@@ -323,8 +331,10 @@ func _draw():
 		panel(Rect2(w*.5-rw*.5,h-132,rw,32),.78)
 		center(Vector2(w*.5,h-110),hint,15,GOLD)
 	elif game.message_time>0 and game.message.length()<100 and not game.message.begins_with("Quest objective complete!"):
+		var width:=font.get_string_size(game.message,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+38
+		panel(Rect2((w-width)*.5,h-136,width,32),.81)
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
-	draw_rect(Rect2(0,h-37,322,25),Color(BG,.84))
+	draw_rect(Rect2(0,h-37,336,25),Color(BG,.84))
 	draw_rect(Rect2(w-188,h-37,188,25),Color(BG,.84))
 	txt(Vector2(20,h-20),"I Pack    M Map    K Talents    J Journal    L Contract",13,DIM)
 	txt(Vector2(w-175,h-20),"RMB drag • camera",13,DIM)

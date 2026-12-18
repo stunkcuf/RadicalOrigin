@@ -54,6 +54,7 @@ static func initialize(state:Dictionary):
 
 static func normalize_save(state:Dictionary)->bool:
 	if not state.has("region_progress"):
+		if state.has("visited"): return false
 		initialize(state)
 		return true
 	var raw:Variant=state.region_progress
@@ -62,7 +63,12 @@ static func normalize_save(state:Dictionary)->bool:
 	var frontier:int=int(boundary)
 	if frontier!=boundary or frontier<int(state.region) or frontier>=TOTAL: return false
 	var normalized:Dictionary={}
-	for i in range(frontier+1):
+	var route:=range(frontier+1)
+	if state.has("visited"):
+		route=ids(state.visited,TOTAL)
+		if not state.visited is Array or route.size()!=state.visited.size() or not state.region in route or not frontier in route or route.max()!=frontier or route.size()!=raw.size(): return false
+		state.visited=route
+	for i in route:
 		var r:Variant=raw.get(str(i))
 		if not r is Dictionary: return false
 		var record:Dictionary={}
@@ -73,7 +79,7 @@ static func normalize_save(state:Dictionary)->bool:
 			var values:=ids(source,limit)
 			if values.size()!=source.size(): return false
 			record[key]=values
-		if i<frontier and (record.collected.size()!=3 or record.defeated.size()!=Lore.REGIONS[i].count): return false
+		if not state.has("visited") and i<frontier and (record.collected.size()!=3 or record.defeated.size()!=Lore.REGIONS[i].count): return false
 		normalized[str(i)]=record
 	var current:Dictionary=normalized[str(state.region)]
 	# Save is atomic: active values and stored snapshot must agree. Reject damaged
@@ -84,8 +90,14 @@ static func normalize_save(state:Dictionary)->bool:
 	state.region_progress=normalized
 	state.frontier=frontier
 	var cleared:=ids(state.get("cleared_regions",[]),TOTAL)
-	for i in range(frontier):
-		if not i in cleared: cleared.append(i)
+	if state.has("visited"):
+		for i in cleared:
+			if not i in route: return false
+			var saved:Dictionary=normalized[str(i)]
+			if saved.collected.size()!=3 or saved.defeated.size()!=Lore.REGIONS[i].count: return false
+	else:
+		for i in range(frontier):
+			if not i in cleared: cleared.append(i)
 	state.cleared_regions=cleared
 	apply(state,current)
 	return true
@@ -103,19 +115,18 @@ static func frontier(state:Dictionary)->int:
 	return int(state.get("frontier",state.region))
 
 static func unlocked(state:Dictionary,index:int)->bool:
-	return index>=0 and index<=frontier(state)
+	return index in state.visited if state.has("visited") else index>=0 and index<=frontier(state)
 
 static func cleared(state:Dictionary,index:int)->bool:
-	return index<frontier(state) or index in state.get("cleared_regions",[])
+	return (not state.has("visited") and index<frontier(state)) or index in state.get("cleared_regions",[])
 
-static func unlock_next(state:Dictionary)->bool:
-	var index:int=int(state.region)
-	if index>=TOTAL-1 or state.found!=3 or state.kills!=Lore.REGIONS[index].count: return false
-	track(state)
-	if index==frontier(state):
-		state.frontier=index+1
-		state.region_progress[str(index+1)]=empty()
-	return true
+static func discover(state:Dictionary,index:int):
+	initialize(state)
+	if not state.has("visited"): state.visited=range(frontier(state)+1)
+	if index in state.visited or index<0 or index>=TOTAL: return
+	state.visited.append(index)
+	state.frontier=maxi(index,frontier(state))
+	state.region_progress[str(index)]=empty()
 
 static func move_to(state:Dictionary,index:int)->bool:
 	if not unlocked(state,index) or index==int(state.region): return false

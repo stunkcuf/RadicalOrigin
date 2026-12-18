@@ -10,6 +10,8 @@ const FRONTIER=Sim.FRONTIER_ZONE
 const RESERVOIR=Sim.RESERVOIR_ZONE
 const ReservoirSim=preload("res://realm_reservoir_sim.gd")
 const FrontierSim=preload("res://realm_frontier_sim.gd")
+const Survey=preload("res://realm_survey.gd")
+var survey:=Survey.new()
 var zones:Array=[]
 var residents:Dictionary={}
 var players:Dictionary={}
@@ -110,6 +112,23 @@ func request_travel(id:int,destination:int):
 		elif source==FIELD and zone.phase=="wilds" and (p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH):
 			pending_travel[id]=HUB
 
+# A foot crossing changes simulation ownership without replacing the hero.
+# Reset area participation like other travel, but carry movement, health and
+# cooldowns through the opening so crossing cannot refresh abilities.
+func cross_rim(id:int,destination:int)->bool:
+	var p:Dictionary=players[id]
+	var entering:=destination==FIELD
+	var local:Vector3=p.p-Sim.VERGE if entering else p.p
+	var movement_state:Dictionary={}
+	for key in ["yaw","move","hp","basic","power","heal","dodge","invuln","hub_cd"]:
+		movement_state[key]=p[key]
+	if not transfer(id,destination): return false
+	p.merge(movement_state,true)
+	p.p=Vector3(local.x,0,Sim.LIP-.6) if entering else Sim.VERGE+Vector3(local.x,0,Sim.LIP+.6)
+	p.fx=p.p
+	p.travel_lock=.18
+	return true
+
 func transfer(id:int,destination:int)->bool:
 	# Called only after all simulations have completed their tick. Never mutate
 	# the renderer's roster or another zone during action iteration.
@@ -140,6 +159,7 @@ func step():
 		var zone:RefCounted=zones[i]
 		zone.hub_fault=hub_fault
 		zone.step()
+		if i==HUB and not hub_fault and not survey.observe(zone.players): hub_fault=true
 		# Commit result before any residents can see or leave its victory.
 		if not hub_fault and i!=HUB and result_award.is_valid() and (zone.phase in ["victory","wilds_victory"] or (i==FRONTIER and zone.frontier_state==Sim.Frontier.VICTORY) or (i==RESERVOIR and zone.reservoir_state==Sim.Reservoir.VICTORY)) and zone.award_state==0:
 			result_award.call(i,zone)
@@ -159,10 +179,14 @@ func step():
 		elif current==HUB and destination==FRONTIER and Sim.entrance(players[id],destination):
 			transfer(id,destination)
 		elif current==HUB and destination==FIELD and zones[FIELD].phase not in Sim.RESULT_PHASES and Sim.entrance(players[id],destination):
-			transfer(id,destination)
+			if zones[HUB].walking_across(players[id]): cross_rim(id,FIELD)
+			else: transfer(id,destination)
 		elif destination==HUB and current>HUB:
 			var zone:RefCounted=zones[current]
 			var p:Dictionary=players[id]
+			if current==FIELD and zone.walking_across(p):
+				cross_rim(id,HUB)
+				continue
 			if (zone.phase in Sim.RESULT_PHASES and zone.award_state!=2) or (current==FIELD and zone.phase=="wilds" and (p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH)) or (current==FRONTIER and p.hp>0 and p.p.distance_to(Sim.Frontier.CAMP)<=Sim.Frontier.CAMP_REACH) or (current==RESERVOIR and zone.award_state!=2 and (Sim.Reservoir.result(zone.reservoir_state) or (p.hp>0 and p.p.distance_to(Sim.Reservoir.CAMP)<=Sim.Reservoir.CAMP_REACH))):
 				transfer(id,HUB)
 	pending_travel.clear()
@@ -183,6 +207,7 @@ func snapshot_for(id:int)->Dictionary:
 	var result:Dictionary=zones[zone].snapshot()
 	result.tick=tick
 	result.world_counts=counts()
+	result.chart=survey.rows.duplicate()
 	result.reservoir_state=zones[RESERVOIR].reservoir_state
 	result.field_open=not hub_fault and zones[FIELD].phase not in Sim.RESULT_PHASES
 	result.hub_fault=hub_fault
@@ -192,6 +217,7 @@ func snapshot()->Dictionary:
 	var result:Dictionary=zones[HUB].snapshot()
 	result.tick=tick
 	result.world_counts=counts()
+	result.chart=survey.rows.duplicate()
 	result.reservoir_state=zones[RESERVOIR].reservoir_state
 	result.field_open=not hub_fault and zones[FIELD].phase not in Sim.RESULT_PHASES
 	result.hub_fault=hub_fault

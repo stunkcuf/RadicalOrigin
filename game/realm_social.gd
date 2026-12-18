@@ -78,7 +78,7 @@ static func valid_event(event:Dictionary,realm:bool)->bool:
 	if event.channel!=ZONE or not event.get("p") is Vector3: return false
 	var pos:Vector3=event.p
 	var bounds:=Sim.REACH if event.zone==Sim.HUB_ZONE else Vector2(32,36)
-	return pos.is_finite() and absf(pos.x)<=bounds.x and absf(pos.z)<=bounds.y and absf(pos.y)<=.01
+	return pos.is_finite() and absf(pos.x-(Sim.CENTER.x if event.zone==Sim.HUB_ZONE else 0.0))<=bounds.x and absf(pos.z)<=bounds.y and absf(pos.y)<=.01
 
 static func caption(event:Dictionary,realm:bool)->String:
 	return "Realm" if event.channel==REALM else ZONE_NAMES[event.zone] if realm else "Party"

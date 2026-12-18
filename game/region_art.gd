@@ -223,7 +223,7 @@ static func fortification(g:Node3D,index:int):
 	var roof_col:=color(index,"roof")
 	var glow:=color(index,"light")
 	for side in [-1,1]:
-		for i in range(19):
+		for i in range(2):
 			var x:float=side*(4.9+i*2.4)
 			var p:=Vector3(x,0,g.SAFE_EDGE)
 			g.box(g.world,p+Vector3(0,1.05,0),Vector3(2.4,2.1,.47),wall.darkened(.17))

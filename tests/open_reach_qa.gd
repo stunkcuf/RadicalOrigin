@@ -39,7 +39,7 @@ func hero()->Dictionary:
 
 func walk_to(target:Vector3,reach:=1.55)->bool:
 	t.yaw=0
-	var limit:=Time.get_ticks_msec()+42000
+	var limit:=Time.get_ticks_msec()+78000
 	while Time.get_ticks_msec()<limit:
 		var d:Vector3=target-hero().p
 		if d.length()<reach: break
@@ -56,8 +56,8 @@ func walk_to(target:Vector3,reach:=1.55)->bool:
 func look_at_site(site:Vector3,file:String):
 	var diff:Vector3=site-hero().p
 	t.yaw=atan2(-diff.x,-diff.z)-.08
-	t.pitch=3.4
-	t.distance=8.5
+	t.pitch=3.0
+	t.distance=12.0 if file in ["ridge","islands","rim","return"] else 8.5
 	await create_timer(.52).timeout
 	await photo(file)
 
@@ -74,6 +74,26 @@ func hunt(i:int)->bool:
 		if hero().hp<75: t.input_event(g.qa_key(KEY_3))
 		await create_timer(.25).timeout
 	return false
+
+func cross_shore()->bool:
+	var scene:Node3D=g.world
+	var actor:Node3D=t.player_art[t.local_id()]
+	var camera:Camera3D=g.cam
+	var hp:float=hero().hp
+	t.yaw=0
+	key(KEY_W,true)
+	var entered:=await wait_for(func():return t.frame.phase=="wilds" and hero().p.z<16.5)
+	key(KEY_W,false)
+	await create_timer(.45).timeout
+	if not entered or hero().hp!=hp or t.frame.foes.size()!=3 or t.player_art.get(t.local_id())!=actor or g.world!=scene or g.cam!=camera: return false
+	await photo("inside")
+	key(KEY_S,true)
+	var left:=await wait_for(func():return t.frame.phase=="outpost" and hero().p.z>8)
+	key(KEY_S,false)
+	await create_timer(.55).timeout
+	if not left or hero().p.distance_to(t.Sim.PASSES[1])>6 or t.player_art.get(t.local_id())!=actor or g.world!=scene or g.cam!=camera: return false
+	print("PASS: walked in and out of Ashglass without interact, scene reload, camera or local actor replacement")
+	return true
 
 func run():
 	var args:=OS.get_cmdline_user_args()
@@ -108,6 +128,8 @@ func run():
 			await g.send_key_qa(KEY_M)
 			await photo("atlas")
 			await g.send_key_qa(KEY_M)
+			if not await cross_shore(): failed("Foot crossing");return
+			if not await walk_to(Vector3(-110,0,9)): failed("East bank");return
 			if not await walk_to(Vector3(-8,0,-46)) or not await walk_to(Vector3(29,0,-44)): failed("Cross-country");return
 			await look_at_site(t.Sim.HUNTS[1],"frost")
 			if not await hunt(1): failed("Vale hunt");return
@@ -119,6 +141,7 @@ func run():
 			await photo("forge")
 			await g.send_key_qa(KEY_ESCAPE)
 		else:
+			if not t.World.Survey.known(t.frame.chart,t.Sim.PASSES[1]): failed("Shared atlas lost on restart");return
 			if hero().name!="Aelia" or not hero().commission_active or hero().routes!=1 or hero().relic!=1 or hero().aether!=0: failed("Resume lost progress");return
 			if not await walk_to(Vector3(0,0,-14)) or not await walk_to(t.Sim.WILDS_GATE): failed("West shortcut");return
 			await g.send_key_qa(KEY_E)

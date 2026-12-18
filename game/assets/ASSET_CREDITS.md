@@ -60,3 +60,7 @@ Wayfinder Atlas 0.19.0: original procedural exterior Waystation observatory, spi
 Open the Waystation 0.20.0 — Original work created for Radical Origins. Includes the PAX realm class outfits and rig additions, hero silhouette shader, combat feedback, procedural peaks, sky settings, hovering islands, masonry, banners, portal shader, animated water shader, floodgate gauges, Sola's dialogue and synthesized pipe melody. The game generates the sound in code. No sampled recordings, new third-party assets or new license obligations. Existing campaign character and engine credits remain in effect.
 
 Windreach (0.21.0) uses original procedural terrain, vertex colors, tree and crystal instances, hunt monuments and crossing towers in reach_art.gd. The pennants and water use existing Radical Origins materials. Character licenses remain as listed above. No third-party art was added for this milestone.
+
+## Eldryth overland • 0.22.0
+
+Original procedural work for Radical Origins includes the continental elevation and biome colors, sky observatories, memory shrines, forests, Starfall arches and levitating aqueduct, coast water and foliage shaders, maps and signs. These reuse project-made settlement kits and existing licensed hero and prop models credited above. No new third-party downloads or asset licenses.

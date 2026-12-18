@@ -1,6 +1,7 @@
 extends Control
 ## Original live schematic of the current region, with exact world positions.
 var game:Node3D
+var wide:=true
 var font:Font=ThemeDB.fallback_font
 const C_TEXT=Color("#cbdce4")
 const C_BOUND=Color("#537181")
@@ -8,7 +9,45 @@ const C_QUEST=Color("#b0c9ff")
 
 func _ready():
 	custom_minimum_size=Vector2(270,350)
-	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	mouse_filter=Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+
+func _gui_input(event):
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and not game.delve.active:
+		wide=not wide
+		queue_redraw()
+		accept_event()
+
+func locate(p:Vector3)->Vector2:
+	var delta:Vector3=p-game.Land.CENTER
+	var r:=map_rect()
+	return r.get_center()+Vector2(delta.x,delta.z)*minf(r.size.x/720.,r.size.y/640.)
+
+func continent_map():
+	var r:=map_rect()
+	text(Vector2(12,21),"ELDRYTH    /    NORTH  ↑",14,Color("#eac886"))
+	draw_rect(r,Color("#172d36"))
+	for i in range(7):
+		var here:Vector2=locate(game.Land.SITES[i])
+		var hue:Color=game.Land.COLORS[i]
+		draw_circle(here,29,Color(hue,.24))
+		draw_arc(here,29,0,TAU,32,Color(hue,.47),1.2,true)
+		var seen:bool=game.RegionProgress.unlocked(game.state,i)
+		diamond(here,hue if seen else Color("#879fa7"),4)
+		var title:String=["Shores","Forest","Relays","Wastes","Vale","Island","Sanctum"][i] if seen else "?"
+		var width:=font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+		text(Vector2(clampf(here.x-width*.5,r.position.x+2,r.end.x-width-2),here.y+18),title,12)
+	var basin:=locate(Vector3.ZERO)
+	text(basin+Vector2(-25,4),"Windreach",11)
+	text(locate(Vector3(-144,0,0))+Vector2(-24,-8),"Starfall",11)
+	var point:=locate(game.outdoor_point())
+	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
+	var side:=Vector2(-fw.y,fw.x)
+	draw_circle(point,10,Color("#091725"))
+	draw_colored_polygon(PackedVector2Array([point+fw*8,point-fw*5+side*5,point-fw*5-side*5]),Color.WHITE)
+	text(Vector2(12,r.end.y+23),"Click map for local objectives",14,Color("#95e4df"))
+	text(Vector2(12,r.end.y+45),"▲  You     ?  Unexplored",13)
+	text(Vector2(12,r.end.y+66),"Follow the landscape on foot.",13)
 
 func map_rect()->Rect2:
 	return Rect2(Vector2(13,32),Vector2(maxf(1,size.x-26),maxf(1,size.y-125)))
@@ -27,6 +66,7 @@ func diamond(p:Vector2,col:Color,r:=4.0):
 func _draw():
 	if not is_instance_valid(game) or game.state.is_empty() or not is_instance_valid(game.hero): return
 	if game.delve.active: draw_vault();return
+	if wide: continent_map();return
 	var r:=map_rect()
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#152336"))
 	text(Vector2(13,21),"LOCAL MAP",14,Color("#edcb92"))

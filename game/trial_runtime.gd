@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=15
+const VERSION=17
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -75,6 +75,8 @@ var foe_art:Dictionary={}
 var warnings:Dictionary={}
 var relay_art:Array=[]
 var outpost_art:Dictionary={}
+var coast_root:Node3D
+var verge_root:Node3D
 var zone_outpost:=false
 var zone_wilds:=false
 var zone_reservoir:=false
@@ -272,9 +274,9 @@ func stop_local():
 	local_server=null
 
 func setup(error:=""):
-	var v:VBoxContainer=g.menu("Convergence Trial","Private trial (4) • dedicated realm (8)",760)
+	var v:VBoxContainer=g.menu("Enter Eldryth","Shared realm  •  Trusted private network  •  8 heroes",760)
 	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
-	g.label(v,"Explore independently in the shared realm, gather and craft a Ward, restore Ashglass or join a trial. Private trials remain temporary.",18)
+	g.label(v,"Use the same server address as your friends. Every explorer adds to the world map, even when traveling alone.",18)
 	identity_fields(v)
 	var address:=HBoxContainer.new()
 	v.add_child(address)
@@ -290,12 +292,12 @@ func setup(error:=""):
 	port_entry.custom_minimum_size.x=144
 	address.add_child(port_entry)
 	g.label(v,"Trusted LAN only. Dedicated realms remember your hero through a local access key; name, people and class are fixed after your first join. Never expose a realm publicly.",15,Color("#b7cbd5"))
+	g.button(v,"Join dedicated realm",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity(),false,true))
 	var trial_buttons:=HBoxContainer.new()
 	v.add_child(trial_buttons)
 	for b in [g.button(trial_buttons,"Host private trial",func(): begin(true,"",int(port_entry.value),selected_identity())),
 		g.button(trial_buttons,"Join private trial",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity()))]:
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	g.button(v,"Join dedicated realm",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity(),false,true))
 	g.button(v,"Back to campaign title",g.main_menu)
 
 func identity_fields(v:VBoxContainer):
@@ -417,13 +419,18 @@ func open_realm(port:int,binding:String)->String:
 	if not realm_store.open(ledger):
 		peer.close()
 		return "Realm ledger unavailable or malformed. No existing data was replaced."
+	var shared:=World.new()
+	if not shared.survey.open(ledger+".world"):
+		shared.close()
+		peer.close()
+		return "World map unreadable. Restore the realm .world file. No map was replaced."
 	dedicated=true
 	hosting=true
 	joined=true
 	running=true
 	host_addr=binding
 	host_port=port
-	sim=World.new()
+	sim=shared
 	sim.realm_transact=realm_transaction
 	sim.result_award=save_realm_clear
 	multiplayer.server_relay=false
@@ -499,7 +506,38 @@ func enter_world():
 	hud.add_child(chat_panel)
 	chat_panel.field.text_submitted.connect(func(_value:String): if chat_open: submit_chat())
 
+# Both sides of the western boundary are rendered in one resident scene.
+# Rebase only the presentation when the server changes coordinate systems.
+# Do not reuse enemy IDs across simulations or interpolate an old telegraph.
+func change_shore(to_wilds:bool):
+	var shift:= -Sim.VERGE if to_wilds else Sim.VERGE
+	zone_outpost=not to_wilds
+	zone_wilds=to_wilds
+	coast_root.position= -Sim.VERGE if to_wilds else Vector3.ZERO
+	verge_root.position=Sim.VERGE
+	for id in warnings.keys(): clear_warning(id)
+	for n in foe_art.values(): n.queue_free()
+	foe_art.clear()
+	if is_instance_valid(route_art): route_art.hide()
+	route_target=Vector3.INF
+	for id in player_art.keys():
+		if id!=local_id():
+			player_art[id].queue_free()
+			player_art.erase(id)
+		else:
+			player_art[id].position+=shift
+	g.cam.position+=shift
+	var me:Dictionary=frame.players.get(local_id(),{})
+	if not me.is_empty() and g.cam.position.distance_to(me.p)>28:
+		# Earned town shortcut, result or recovery. No flight over the map.
+		g.cam.position=me.p+Vector3(1,pitch,distance).rotated(Vector3.UP,yaw)
+
 func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir:=false):
+	if (to_outpost or to_wilds) and (zone_outpost or zone_wilds) and is_instance_valid(coast_root) and coast_root.get_parent()==g.world:
+		if to_wilds!=zone_wilds: change_shore(to_wilds)
+		return
+	coast_root=null
+	verge_root=null
 	# The server controls the phase; clients rebuild only the visual scene.
 	# Actor transforms, roster and inventory continue to come from snapshots.
 	release_drag()
@@ -522,15 +560,23 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir
 	zone_wilds=to_wilds
 	zone_frontier=to_frontier
 	zone_reservoir=to_reservoir
-	g.atmosphere(0 if zone_outpost or zone_reservoir else 3 if zone_wilds else 1 if zone_frontier else 2)
+	g.atmosphere(0 if zone_outpost or zone_reservoir or zone_wilds else 1 if zone_frontier else 2)
 	g.cam.position=Vector3(0,8,18)
 	g.cam.look_at(Vector3(0,1,10))
-	if zone_outpost:
+	if zone_outpost or zone_wilds:
+		var scene:Node3D=g.world
+		coast_root=g.node(scene,-Sim.VERGE if zone_wilds else Vector3.ZERO)
+		coast_root.name="Windreach"
+		g.world=coast_root
 		outpost_art=Outpost.create(g)
-		prepare_site_labels()
-		return
-	if zone_wilds:
+		verge_root=g.node(coast_root,Sim.VERGE)
+		verge_root.name="Ashglass"
+		g.world=verge_root
 		wild_art=Wilds.create(g)
+		g.world=scene
+		prepare_site_labels()
+		for mesh in verge_root.find_children("*","MeshInstance3D",true,false):
+			mesh.visibility_range_end=86
 		return
 	if zone_frontier:
 		frontier_art=FrontierArt.create(g)
@@ -1113,6 +1159,7 @@ func prompt()->String:
 				if not Sim.discovered(me,z): return "Charting "+Sim.PASS_NAMES[z]
 				if me.p.distance_to(Sim.PASSES[z])>4.5: return "Shortcut unlocked  •  Approach "+Sim.PASS_NAMES[z]
 				if frame.world_counts[z]>=4: return Sim.PASS_NAMES[z]+" is full (4/4)"
+				if z==1: return "Walk north into Ashglass  •  E to enter"
 				if z==2: return "Trial underway" if frame.world_counts[z]>0 else "E   Cancel ready" if me.trial_opted else "E   Ready for Convergence"
 				if (z==1 and not frame.field_open) or (z==4 and not Reservoir.admitted(frame.reservoir_state)): return "Crossing closed during encounter"
 				return "E   Enter "+Sim.PASS_NAMES[z]+"  •  Shortcut unlocked"
@@ -1197,7 +1244,7 @@ func prompt()->String:
 			if me.atlas>=2 and (Atlas.mask(me.atlas)&(1<<echo))!=0: return "Echo recorded in your atlas"
 			return "Find Vey (A) in the waystation" if me.atlas==0 else "Maelin can provide a survey instrument"
 		if me.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH:
-			return "E   Return • keep Atlas, forfeit expedition"
+			return "Walk south to the coast  •  E to return to town"
 		var site:=Sim.wild_context(me.p)
 		if site>=0:
 			if (int(frame.wild_attuned)&(1<<site))!=0: return "Signal restored"
@@ -1209,6 +1256,18 @@ func prompt()->String:
 			if me.p.distance_to(Sim.RELAYS[i])<=Sim.RELAY_RADIUS: return "Relay "+str(i+1)+" held • stay in the ring"
 		return "Step onto an open numbered relay"
 	return ""
+
+func orbit_limit(pos:Vector3,bounds:Vector2)->Vector3:
+	if zone_outpost:
+		var point:=camera_inside(pos-Sim.CENTER,bounds)+Sim.CENTER
+		point.y=maxf(point.y,Outpost.Reach.height_at(point)+1.3)
+		return point
+	if zone_wilds and pos.z>12:
+		# The southern camp opens onto the same coast. Keep the full camera
+		# arm here instead of pinning it to the simulation boundary.
+		pos.x=clampf(pos.x,-15,15)
+		return pos
+	return camera_inside(pos,bounds)
 
 func render(dt:float):
 	atlas_notice_age=maxf(0,atlas_notice_age-dt)
@@ -1360,13 +1419,13 @@ func render(dt:float):
 	if player_art.has(local_id()):
 		var local:Node3D=player_art[local_id()]
 		var bounds:=Wayfinder.extent(Wayfinder.zone(frame.phase))
-		var target:=camera_inside(local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw),bounds)
+		var target:=orbit_limit(local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw),bounds)
 		var arm:=Vector2(target.x-local.position.x,target.z-local.position.z).length()
 		if arm<distance:
 			target.y=local.position.y+maxf(3.0,pitch*arm/distance)
 		# The camera cannot drift through perimeter walls on arrival or orbit.
 		# Shortening the camera arm near the boundary prevents wall occlusion.
-		g.cam.position=camera_inside(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
+		g.cam.position=orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
 		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
 	update_wayfinder()
 	update_rallies()
@@ -1484,6 +1543,8 @@ func leave(reason:=""):
 	wild_art.clear()
 	frontier_art.clear()
 	reservoir_art.clear()
+	coast_root=null
+	verge_root=null
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
 	chat_panel=null
@@ -1792,7 +1853,7 @@ func bot_input():
 			var wild:bool=target==Sim.WILDS_GATE
 			target=Sim.PASSES[1 if wild else 2]
 			if test_split:
-				interact=total==4 and (frame.field_open if wild else frame.world_counts[2]==0 and not me.trial_opted)
+				interact=total==4 and (frame.field_open if wild else frame.world_counts[1]==2 and frame.world_counts[2]==0 and not me.trial_opted)
 			elif wild:
 				# First hero enters alone, then the other residents follow.
 				# Every client must observe the split before the expedition.
@@ -2116,6 +2177,8 @@ func capacity_client_qa(phase_now:String,me:Dictionary):
 	var expected:=Sim.REALM_CAPACITY
 	if test_capacity_stage==0:
 		if frame.world_counts!=[8,0,0,0,0] or hub_pages.completed<=0 or player_art.size()!=expected: return
+		if not World.Survey.known(frame.chart,Sim.arrival_position(0)):
+			test_fail("Shared world survey missing from paged roster");return
 		if test_capacity_index==0:
 			var before_action:=action_seq
 			social_key(KEY_M)
