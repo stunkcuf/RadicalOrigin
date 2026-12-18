@@ -67,7 +67,7 @@ func begin_event():
 		p.hits=0
 		p.revives=0
 	for i in range(Frontier.HOMES.size()):
-		summon(Combat.profile(1,i),Frontier.HOMES[i],[62.0,76.0,62.0][i])
+		summon(Combat.profile(1,i),Frontier.HOMES[i],[105.,126.,105.][i])
 
 func finish_event(success:bool):
 	frontier_state=Frontier.VICTORY if success else Frontier.FAILED

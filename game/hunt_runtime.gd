@@ -129,7 +129,7 @@ func spawn_targets():
 		if id in r.defeated: continue
 		var profile:=Combat.profile(mini(region,5),id)
 		var level:int=mini(int(r.level),30)
-		var health:=52.0+region*12+level*5
+		var health:=158.0+region*32+level*7
 		var e:Dictionary=g.spawn_enemy(profile,spots[id],health,"Hunt • "+str(profile.role),false,-1,id)
 		g.ring(e.n,Vector3(0,.10,0),float(profile.ring)*1.15,COLOR)
 

@@ -145,8 +145,8 @@ func _ready():
 	add_child(trial)
 	# A dedicated process owns no camera, preview, UI, audio or campaign state.
 	legacy_saves="--legacy-saves" in OS.get_cmdline_user_args()
-	if "--eldryth-host" in OS.get_cmdline_user_args():
-		var problem:String=trial.Entry.launch(trial)
+	if "--eldryth-secure" in OS.get_cmdline_user_args() or "--eldryth-host" in OS.get_cmdline_user_args():
+		var problem:String=trial.Secure.launch(trial) if "--eldryth-secure" in OS.get_cmdline_user_args() else trial.Entry.launch(trial)
 		if not problem.is_empty():
 			push_error(problem)
 			get_tree().quit(2)
@@ -684,9 +684,8 @@ func overland_step():
 	var p:=outdoor_point()
 	var current:=int(state.region)
 	hero.position.y=Reach.height_at(p)
-	if Land.Wild.edge(p)>0: return
-	var next:=Land.nearest(p,current)
-	if next==current: return
+	var next:=Land.Sites.nearby(p)
+	if next<0 or next==current: return
 	RegionProgress.discover(state,next)
 	if not RegionProgress.move_to(state,next): return
 	# Rebase the existing hero and camera together. Do not run the spawn,
@@ -767,7 +766,8 @@ func make_region(index: int,arrival:=false,crossing:=false,defer_save:=false):
 		var p:=Vector3(sin(angle)*19,0,-12+cos(angle)*22)
 		if index==6: p=Vector3(0,0,-33)
 		var profile:=EnemyCombat.profile(index,i)
-		var health:=42.0+index*8.0 if index!=6 else 270.0
+		# Fixed local threats. Advancing a weapon still helps on a return trip.
+		var health:float=[148.,196.,238.,288.,340.,396.,1020.][index]
 		var enemy_name:String=r.enemy if index==6 else r.enemy+" • "+profile.role
 		spawn_enemy(profile,p,health,enemy_name,false,i)
 	var resource_positions:=resource_sites(index)
@@ -1809,6 +1809,7 @@ func save_game():
 		survey_journey()
 		state.exploration=personal_map.record()
 		state.trail=[p.x,p.z,camera_yaw]
+		state.settlement_layout=2
 	else:
 		state.erase("trail")
 	var f:=FileAccess.open(save_path+".tmp",FileAccess.WRITE)
@@ -1874,8 +1875,9 @@ func backup_legacy_save()->bool:
 	if not FileAccess.file_exists(save_path): return true
 	var contents:=FileAccess.get_file_as_bytes(save_path)
 	var raw:Variant=JSON.parse_string(contents.get_string_from_utf8())
-	if not raw is Dictionary or raw.has("visited"): return true
+	if not raw is Dictionary or raw.get("settlement_layout",0)==2: return true
 	var version:=".pre-overland-" if raw.has("region_progress") else ".pre-waystones-"
+	if raw.has("visited"): version=".pre-settlements-"
 	var backup:String=save_path+version+contents.get_string_from_utf8().sha256_text().left(12)+".bak"
 	if FileAccess.file_exists(backup): return FileAccess.get_file_as_bytes(backup)==contents
 	var f:=FileAccess.open(backup,FileAccess.WRITE)
@@ -1903,7 +1905,12 @@ func resume_save():
 	make_region(state.region,false,false,true)
 	if trail is Array and trail.size()==3 and trail.all(func(v):return (v is float or v is int) and is_finite(v)):
 		var p:=Vector3(trail[0],0,trail[1])
-		if Land.bound(p)==p and (Land.Wild.edge(p)>0 or Land.nearest(p,state.region)==state.region):
+		# Old town saves follow their settlement. Open-country coordinates
+		# are already absolute and must not be translated on subsequent loads.
+		if state.get("settlement_layout",0)!=2:
+			var delta:Vector3=p-Land.Sites.OLD[state.region]
+			if absf(delta.x)<=51 and absf(delta.z)<=58: p=Land.SITES[state.region]+delta
+		if Land.bound(p)==p:
 			place_outdoors(p,trail[2])
 			say(Land.title(p),2)
 	save_game()
@@ -3491,7 +3498,7 @@ func delve_clear_combat_qa():
 	var before:=hp
 	advance_enemy_cast(boss,10)
 	assert(hp<before and boss.cast.is_empty())
-	hit_enemy(0,90,false)
+	hit_enemy(0,float(boss.max)*.52,false)
 	assert(boss.hp<=boss.max*.5 and boss.hp>0)
 	begin_enemy_cast(boss,"vault_pulse")
 	assert(boss.cast.duration<EnemyCombat.ATTACKS.vault_pulse.wind)
@@ -5275,7 +5282,7 @@ func self_test():
 		var ap:AnimationPlayer=hero.get_meta("anim")
 		assert(ap.current_animation==PlayerActions.clip(expected_action))
 		if style=="Cleric": assert(hp>20 and ward_time>0)
-		else: assert(enemies.size()<prior)
+		else: assert(enemies.size()==prior and enemies[0].hp>0 and enemies[0].hp<enemies[0].max)
 		var prior_energy:=energy
 		use_signature()
 		assert(energy==prior_energy)

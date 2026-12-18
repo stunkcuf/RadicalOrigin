@@ -47,6 +47,7 @@ const PASSES=[Vector3.ZERO,VERGE+Vector3(0,0,22),Vector3(0,0,-77),Vector3(0,0,78
 const PORTALS=[Vector3.ZERO,Atlas.ENTRY,Vector3(0,0,-14),Frontier.GATE,Reservoir.GATE]
 const DIRECTIONS=["","west","north","south","east"]
 const PASS_NAMES=["","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir"]
+const WILD_HEALTH=[122.,148.,184.]
 const HUNT_REST=1200
 var hunt_return:=[0,0,0]
 const STEWARD=Vector3(-8,0,11)
@@ -397,7 +398,7 @@ func start_wilds():
 	var scale_:float=1.0+float(maxi(0,players.size()-1))*.30
 	for i in range(WILD_HOMES.size()):
 		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
-		var maximum:float=[72.0,90.0,124.0][i]*scale_
+		var maximum:float=WILD_HEALTH[i]*scale_
 		var id:=next_enemy
 		next_enemy+=1
 		var home:Vector3=WILD_HOMES[i]
@@ -410,7 +411,7 @@ func resize_wilds():
 	var scale_:float=1.0+float(maxi(0,players.size()-1))*.30
 	for e in foes.values():
 		var ratio:float=float(e.hp)/float(e.max_hp)
-		e.max_hp=[72.0,90.0,124.0][e.site]*scale_
+		e.max_hp=WILD_HEALTH[e.site]*scale_
 		e.hp=e.max_hp*ratio
 
 static func wild_context(pos:Vector3)->int:
@@ -459,7 +460,7 @@ func update_hunts():
 		var home:Vector3=HUNTS[i]
 		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<28): continue
 		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
-		var maximum:float=[105.0,120.0,420.0][i]
+		var maximum:float=[152.0,178.0,420.0][i]
 		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":home,"home":home,"site":i,"alert":false,
 			"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.6,"sequence":0,"contributors":{}}
 		next_enemy+=1
@@ -619,7 +620,7 @@ func spawn_wave():
 	var size_scale:=1.0+float(maxi(0,players.size()-1))*.45
 	for i in range(count):
 		var profile:Dictionary=Combat.profile(2,i) if wave==1 else Combat.profile(4,i) if wave==2 else {"id":"vault","role":"Convergence Sentinel","attack":"vault_pulse","speed":2.45,"plate":4.7,"ring":1.45,"variant":0}
-		var maximum:float=(55 if wave==1 else 76 if wave==2 else 245)*size_scale
+		var maximum:float=(96 if wave==1 else 128 if wave==2 else 320)*size_scale
 		var id:=next_enemy
 		next_enemy+=1
 		foes[id]={"id":id,"profile":profile,"p":Vector3((float(i)-float(count-1)/2)*5.0,0,-7.5),"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.65+float(i)*.15,"sequence":0}
@@ -644,6 +645,9 @@ func perform(p:Dictionary,code:int):
 			forge_relic(p,Gear.action_item(code))
 			return
 		if code==5 and managed:
+			if not hub_fault and Land.Sites.hearth(p.p):
+				p.hp=p.max_hp
+				return
 			if not hub_fault and ray.cut(p,players): return
 			if river_use(p,false): return
 			for z in range(1,5):

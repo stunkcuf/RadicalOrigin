@@ -84,3 +84,5 @@ The Cutwater sky ray, faceted wing meshes, articulated tail, tether posts, cords
 ## Eldryth title • 0.27.0
 
 The title and creation stage use original procedural geometry, a rotating brass meridian, crystal islands, particles and a layered gradient created for Radical Origins in eldryth_title.gd. Character models and the ocean shader come from the existing project. No additional third-party art, typefaces or licenses.
+
+The gold hearth rings, paired crystal lanterns, settlement clearings, map pins and private playtest sign-in are original procedural work for Radical Origins 0.28.0. No new third-party assets.

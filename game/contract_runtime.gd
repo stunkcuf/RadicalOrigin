@@ -320,7 +320,7 @@ func spawn_wave():
 		var profile:=Combat.profile(model_region,i+wave-1)
 		var p:Vector3=center+offsets[i]
 		var name:="Ward Echo" if region==4 else "Rogue Construct"
-		var health:float=36+region*5+(8 if wave==2 else 0)
+		var health:float=108+region*21+(26 if wave==2 else 0)
 		g.spawn_enemy(profile,p,health,name+" • "+profile.role,true)
 	g.say("Defense wave %d / 2"%wave,2.5)
 	refresh()

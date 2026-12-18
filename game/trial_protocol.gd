@@ -178,10 +178,11 @@ static func encode_map(map:RefCounted)->PackedInt32Array:
 	var output:PackedInt32Array=map.rows.duplicate()
 	output.append_array(map.broad)
 	output.append(map.provinces)
+	output.append(map.towns)
 	return output
 
 static func decode_map(packet:PackedInt32Array)->Dictionary:
-	if packet.size()!=Survey.HEIGHT*2+1 or packet[-1]<0 or packet[-1]>2047: return {}
+	if packet.size()!=Survey.HEIGHT*2+2 or packet[-2]<0 or packet[-2]>2047 or packet[-1]<0 or packet[-1]>127: return {}
 	for i in range(Survey.HEIGHT*2):
 		if packet[i]<0 or packet[i]>=Survey.LIMIT: return {}
-	return {"chart":packet.slice(0,Survey.HEIGHT),"broad":packet.slice(Survey.HEIGHT,Survey.HEIGHT*2),"provinces":packet[-1]}
+	return {"chart":packet.slice(0,Survey.HEIGHT),"broad":packet.slice(Survey.HEIGHT,Survey.HEIGHT*2),"provinces":packet[-2],"towns":packet[-1]}

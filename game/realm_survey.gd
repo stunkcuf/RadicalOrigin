@@ -11,6 +11,7 @@ var trail:Array=[]
 var path:=""
 var rows:=blank()
 var provinces:=0
+var towns:=0
 var broad:=blank()
 
 static func blank()->PackedInt32Array:
@@ -34,6 +35,7 @@ func restore(old:Variant)->bool:
 	for value in old.rows+outer:
 		if not Store.integer(value,0,LIMIT-1): return false
 	if not Store.integer(old.get("provinces",0),0,2047): return false
+	if not Store.integer(old.get("towns",0),0,127): return false
 	var camp:Variant=old.get("trail",[])
 	if not camp is Array: return false
 	if not camp.is_empty():
@@ -41,6 +43,7 @@ func restore(old:Variant)->bool:
 		var pos:=Vector3(camp[0]*.01,0,camp[1]*.01)
 		if Land.Wild.edge(pos)<=0 or not seen(PackedInt32Array(outer),outer_cell(pos)): return false
 	trail=camp.duplicate()
+	towns=int(old.get("towns",0))
 	provinces=int(old.get("provinces",0))
 	rows=PackedInt32Array(old.rows)
 	broad=PackedInt32Array(outer)
@@ -53,12 +56,13 @@ func open(file:String)->bool:
 		trail=[]
 		rows=blank()
 		broad=blank()
+		towns=0
 		provinces=0
 	path=file
 	return true
 
 func record()->Dictionary:
-	return {"version":VERSION,"rows":Array(rows),"broad":Array(broad),"provinces":provinces}
+	return {"version":VERSION,"rows":Array(rows),"broad":Array(broad),"provinces":provinces,"towns":towns}
 
 static func outer_cell(p:Vector3)->Vector2i:
 	var uv:=Land.Wild.uv(p)
@@ -92,6 +96,7 @@ func observe(residents:Dictionary,owner:=0,flush:=false)->bool:
 	var next:=rows.duplicate()
 	var outside:=broad.duplicate()
 	var found:=provinces
+	var visited:=towns
 	for hero in residents.values():
 		if hero.hp<=0: continue
 		var p:Vector3=hero.p
@@ -102,11 +107,13 @@ func observe(residents:Dictionary,owner:=0,flush:=false)->bool:
 		# sight increases with progress but never requires it to explore.
 		reveal(outside,outer_cell(p),0)
 		found|=1<<Land.Wild.province(p)
+		var site:=Land.Sites.nearby(p)
+		if site>=0: visited|=1<<site
 		if Land.Wild.edge(p)<=0: reveal(next,cell(p),1+clampi(rank,0,2))
 	var camp:=checkpoint(residents[owner],flush) if owner!=0 else []
-	if next==rows and found==provinces and outside==broad and camp==trail: return true
+	if visited==towns and next==rows and found==provinces and outside==broad and camp==trail: return true
 	if not path.is_empty():
-		var data:={"version":VERSION,"rows":Array(next),"broad":Array(outside),"provinces":found}
+		var data:={"version":VERSION,"rows":Array(next),"broad":Array(outside),"provinces":found,"towns":visited}
 		if not camp.is_empty():
 			# Rounding to centimetres can move a position over a cell edge.
 			var exact:=Vector3(camp[0]*.01,0,camp[1]*.01)
@@ -116,6 +123,7 @@ func observe(residents:Dictionary,owner:=0,flush:=false)->bool:
 		if not Store.atomic_json(path,data): return false
 	trail=camp
 	provinces=found
+	towns=visited
 	rows=next
 	broad=outside
 	return true

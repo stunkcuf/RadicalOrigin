@@ -223,6 +223,7 @@ func snapshot_for(id:int)->Dictionary:
 	result.chart=personal[id].rows.duplicate()
 	result.broad=personal[id].broad.duplicate()
 	result.provinces=personal[id].provinces
+	result.towns=personal[id].towns
 	result.reservoir_state=zones[RESERVOIR].reservoir_state
 	result.field_open=not hub_fault and zones[FIELD].phase not in Sim.RESULT_PHASES
 	result.hub_fault=hub_fault

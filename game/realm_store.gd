@@ -121,9 +121,9 @@ func persist(next:Dictionary)->bool:
 	profiles=next
 	return true
 
-func create(name_:String,people:int,style:int)->Dictionary:
+func create(name_:String,people:int,style:int,assigned_key:String="")->Dictionary:
 	if profiles.size()>=MAX_PROFILES or people<0 or people>4 or style<0 or style>3: return {}
-	var key:=Crypto.new().generate_random_bytes(32).hex_encode()
+	var key:=Crypto.new().generate_random_bytes(32).hex_encode() if assigned_key.is_empty() else assigned_key
 	if not is_key(key): return {}
 	var hash_:=key.sha256_text()
 	if profiles.has(hash_): return {}

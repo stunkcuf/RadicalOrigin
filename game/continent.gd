@@ -4,6 +4,7 @@ extends Node3D
 ## Only surface geometry is generated here. No additional town or quest copies.
 const Art=preload("res://river_art.gd")
 const River=preload("res://glassrun.gd")
+const Sites=preload("res://settlement_sites.gd")
 const CENTER=Vector3(9600,0,-5400)
 const EXTENT=Vector2(24000,18000)
 const WEST= -14400.
@@ -76,7 +77,7 @@ static func height(p:Vector3)->float:
 	var h:=lerpf(maxf(.12,height_),-.64,water)
 	# Feather into the existing two-metre mesh at the edge of the basin.
 	h=River.carve(p,h,rolls,detail)
-	return lerpf(3.,h,smoothstep(0,74,edge(p)))
+	return lerpf(3.,h,smoothstep(0,74,edge(p)))*(1.-Sites.clearing(p))
 
 static func paint(p:Vector3,h:float,i:int)->Color:
 	if h<-.24: return Color("#32789b")
@@ -92,7 +93,13 @@ static func paint(p:Vector3,h:float,i:int)->Color:
 	tint=tint.lightened(maxf(0.,grain)).darkened(maxf(0.,-grain))
 	if i==4: tint=tint.lerp(Color("#e2f7ff"),smoothstep(60,125,h))
 	elif i==3: tint=tint.lerp(Color("#da4b1e"),smoothstep(60,130,h))
-	return Color("#dbbd84").lerp(tint,smoothstep(0.,3.2,h))
+	var base:=Color("#dbbd84").lerp(tint,smoothstep(0.,3.2,h))
+	var town:=Sites.nearby(p,165.)
+	if town>0:
+		var q:Vector3=p-Sites.POINTS[town]
+		var dirt:Color=Sites.TINT[town].lerp(Color("#d7b881"),1.-smoothstep(2.,6.,absf(q.x)))
+		base=base.lerp(dirt,Sites.clearing(p))
+	return base
 
 static func overview()->Texture2D:
 	if atlas: return atlas
@@ -202,7 +209,7 @@ func grove(root:Node3D,id:Vector2i):
 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
 		var p:=at+root.position
 		at.y=height(p)
-		if at.y<.5: continue
+		if at.y<.5 or Sites.clearing(p)>.68: continue
 		var c:Color=CROWN[biome]
 		var scale_:=rng.randf_range(.65,1.52)
 		if river and River.reach(p)>.15:

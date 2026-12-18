@@ -26,16 +26,20 @@ func locate(p:Vector3)->Vector2:
 
 func continent_map():
 	var r:=map_rect()
-	if game.Land.Wild.edge(game.outdoor_point())>0:
+	if game.Land.Wild.edge(game.outdoor_point())>0 or game.state.visited.size()>1:
 		var atlas:=Rect2(r.position,Vector2(r.size.x,r.size.x*.75))
 		text(Vector2(12,21),"ELDRYTH    /    NORTH  ↑",14)
 		draw_texture_rect(game.Land.Wild.overview(),atlas,false)
 		mist.draw(self,atlas,game.personal_map.broad)
+		for i in game.state.visited:
+			var mark:Vector2=atlas.position+game.Land.Wild.uv(game.Land.SITES[i])*atlas.size
+			diamond(mark,Color("#f7c770"),3)
 		var here:Vector2=atlas.position+game.Land.Wild.uv(game.outdoor_point())*atlas.size
 		draw_circle(here,7,Color("#132332"))
 		diamond(here,Color.WHITE,5)
 		text(Vector2(12,atlas.end.y+22),game.Land.title(game.outdoor_point()),14)
 		text(Vector2(12,atlas.end.y+44),"Windreach   "+game.Land.bearing(game.outdoor_point(),Vector3.ZERO),13)
+		text(Vector2(12,atlas.end.y+66),game.Land.trail_hint(game.outdoor_point(),game.Land.visits(game.state.visited)),13)
 		return
 	text(Vector2(12,21),"ELDRYTH    /    NORTH  ↑",14,Color("#eac886"))
 	draw_rect(r,Color("#172d36"))

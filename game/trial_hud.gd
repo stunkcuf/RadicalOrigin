@@ -29,7 +29,8 @@ func bar(r:Rect2,hp:float,maximum:float,c:Color):
 func slot_rect(i:int)->Rect2:
 	return Rect2(size.x*.5-180+i*90,size.y-83,82,64)
 func exploring()->bool:
-	if not is_instance_valid(trial) or not is_instance_valid(trial.local_root): return false
+	if not is_instance_valid(trial): return false
+	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
 	var frame:Dictionary=trial.frame
 	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.route_mode!="auto": return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
@@ -50,6 +51,9 @@ func exploration_hud(me:Dictionary):
 	elif Sim.Dial.ready(me.glass):
 		panel(Rect2(x-119,54,238,28))
 		center(Vector2(x,73),"Renn’s forge   •   "+Sim.Land.bearing(me.p,Sim.WORKSHOP),13,CYAN)
+	elif me.p.length()>125. and Sim.Land.Sites.nearby(me.p)<0:
+		panel(Rect2(x-136,54,272,28))
+		center(Vector2(x,73),Sim.Land.trail_hint(me.p,trial.frame.get("towns",0)),13,CYAN)
 	var note:String=trial.prompt()
 	if not note.is_empty():
 		panel(Rect2(x-192,size.y-90,384,34))
@@ -108,7 +112,7 @@ func hub_radar(s:Dictionary,who:int,r:Rect2):
 	draw_rect(map,Color("#243a4a"))
 	draw_rect(map,Color("#56747e"),false,1)
 	if s.players.has(who) and s.players[who].p.length()>23:
-		for site in Sim.Land.SITES: draw_circle(radar_at(map,site),3,GOLD)
+		if s.get("towns",0)&1: draw_circle(radar_at(map,Sim.Land.SITES[0]),3,GOLD)
 		draw_circle(radar_at(map,Vector3.ZERO),6,GOLD)
 		for z in range(1,5): draw_circle(radar_at(map,Sim.PASSES[z]),4,CYAN)
 		for i in range(3): draw_circle(radar_at(map,Sim.HUNTS[i]),5,Sim.HUNT_COLORS[i])
@@ -688,6 +692,11 @@ func draw_continent(map:Rect2,s:Dictionary,me:Dictionary):
 	for other in s.players.values():
 		if other.id==me.id or not Survey.seen(s.broad,Survey.outer_cell(other.p)): continue
 		draw_circle(map.position+world.uv(other.p)*map.size,4,CYAN)
+	for i in range(Sim.Land.SITES.size()):
+		if not (s.get("towns",0)&(1<<i)): continue
+		var pin:Vector2=map.position+world.uv(Sim.Land.SITES[i])*map.size
+		draw_circle(pin,5,BG)
+		draw_circle(pin,3,GOLD)
 	var you:Vector2=map.position+world.uv(me.p)*map.size
 	draw_arc(you,8,0,TAU,24,Color(BG,.9),4)
 	draw_circle(you,5,Color.WHITE)
@@ -734,14 +743,14 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	if large:
 		draw_continent(map,s,me)
 		center(Vector2(m.get_center().x,m.end.y+17),"White dot   •   You      Gold   •   Places you have seen",12,DIM)
-		center(Vector2(m.get_center().x,m.end.y+39),"Tab   Sunvale detail      M   Close",13,GOLD)
+		center(Vector2(m.get_center().x,m.end.y+39),"Waystation  "+Sim.Land.bearing(me.p,Vector3.ZERO)+"    •    Tab  Local     M  Close",13,GOLD)
 		return
 	if z==0:
 		var rows:PackedInt32Array=s.get("chart",PackedInt32Array())
 		draw_chart(map,rows)
 		for i in range(7):
 			var pos:=waypoint_at(map,ext,Sim.Land.SITES[i])
-			if Survey.known(rows,Sim.Land.SITES[i]):
+			if Sim.Land.Wild.edge(Sim.Land.SITES[i])<=0 and (s.get("towns",0)&(1<<i)):
 				draw_rect(Rect2(pos-Vector2(48,9),Vector2(96,18)),Color(BG,.82))
 				center(pos+Vector2(0,4),Sim.Land.NAMES[i],11,GOLD)
 		var plaza:=waypoint_at(map,ext,Vector3.ZERO)

@@ -165,13 +165,13 @@ func spawn_wave():
 	match stage:
 		0:
 			for i in range(3):
-				g.spawn_enemy(g.EnemyCombat.profile(0,i),Vector3((i-1)*5,0,9-i*3),47,"Vaultbound • "+["Raker","Drowned","Raker"][i],false,-1,-1,i)
+				g.spawn_enemy(g.EnemyCombat.profile(0,i),Vector3((i-1)*5,0,9-i*3),142,"Vaultbound • "+["Raker","Drowned","Raker"][i],false,-1,-1,i)
 		1:
 			for i in range(2):
-				g.spawn_enemy(g.EnemyCombat.profile(2,i),Vector3(-4+i*8,0,-16),59,"Relay sentinel",false,-1,-1,i)
+				g.spawn_enemy(g.EnemyCombat.profile(2,i),Vector3(-4+i*8,0,-16),185,"Relay sentinel",false,-1,-1,i)
 		2:
 			var profile={"id":"vault","role":"Custodian","attack":"vault_pulse","speed":2.45,"plate":4.7,"ring":1.45,"variant":0}
-			g.spawn_enemy(profile,Vector3(0,0,-39),174,"Tidebound Custodian",false,-1,-1,0)
+			g.spawn_enemy(profile,Vector3(0,0,-39),560,"Tidebound Custodian",false,-1,-1,0)
 
 func defeated():
 	if g.enemies.is_empty():

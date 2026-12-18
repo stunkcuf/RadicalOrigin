@@ -81,7 +81,7 @@ func begin_event():
 		p.hits=0
 		p.revives=0
 	for i in range(2):
-		summon(Combat.profile(0,i),Reservoir.HOMES[i],70.0+float(i)*8, i)
+		summon(Combat.profile(0,i),Reservoir.HOMES[i],112.0+float(i)*12, i)
 
 func finish_event(success:bool):
 	reservoir_state=Reservoir.VICTORY if success else Reservoir.FAILED

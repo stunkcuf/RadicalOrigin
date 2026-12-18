@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=23
+const VERSION=24
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -68,7 +68,14 @@ var test_realm_previous:=-1
 var test_realm_style:=-1
 var test_probe:=""
 var joined:=false
-var peer:ENetMultiplayerPeer
+const Secure=preload("res://eldryth_secure.gd")
+var peer:MultiplayerPeer
+var pass_list:Dictionary={}
+var world_guard:PacketPeerUDP
+var pass_field:LineEdit
+var signed_in:="" # memory only
+var signed_origin:=""
+var secure_lookup:=false
 var pending:Dictionary={}
 var player_art:Dictionary={}
 var foe_art:Dictionary={}
@@ -281,6 +288,8 @@ func stop_local():
 	local_server=null
 
 func entry_error(reason:String):
+	signed_in=""
+	signed_origin=""
 	starting=false
 	var v:=Title.column(g)
 	Title.line(g,v,"Eldryth is unavailable",29,Title.PAPER)
@@ -291,6 +300,14 @@ func entry_error(reason:String):
 func start_game():
 	if running or starting: return
 	var address:=Entry.read(entry_path)
+	if address.is_empty() and FileAccess.file_exists(entry_path):
+		var config:=FileAccess.open(entry_path,FileAccess.READ)
+		if config!=null and config.get_length()<=66:
+			address=Secure.parse(config.get_as_text().strip_edges())
+	if address.get("secure",false):
+		if signed_origin!=address.endpoint or signed_in.is_empty(): sign_in(address)
+		else: lookup(address)
+		return
 	if address.is_empty():
 		entry_error("Ask the server host for the Players folder with Eldryth.server included.")
 		return
@@ -302,6 +319,44 @@ func start_game():
 		join_eldryth(address,{"name":"Reincarnate","people":0,"style":0})
 	else:
 		create_traveler(address)
+
+func sign_out():
+	if running or starting: return
+	signed_in=""
+	signed_origin=""
+	realm_key=""
+	secure_lookup=false
+	identity={}
+	g.main_menu()
+
+func sign_in(address:Dictionary):
+	var v:=Title.column(g)
+	Title.line(g,v,"E L D R Y T H",16,Title.STAR)
+	Title.line(g,v,"Welcome, traveler",34,Title.PAPER)
+	Title.line(g,v,"Private playtest   •   "+address.host,16,Color("#b8d5ea"))
+	pass_field=LineEdit.new()
+	pass_field.placeholder_text="Player pass"
+	pass_field.secret=true
+	pass_field.max_length=48
+	pass_field.custom_minimum_size.y=51
+	v.add_child(pass_field)
+	var hint:Label=Title.line(g,v,"Use your personal pass on any PC to return to your hero.",17,Color("#b8d5ea"))
+	var submit:=func():
+		var code:=Secure.pass_key(pass_field.text)
+		pass_field.clear()
+		if code.is_empty():
+			hint.text="Check your 32-character player pass."
+			return
+		signed_in=code
+		signed_origin=address.endpoint
+		lookup(address)
+	pass_field.text_submitted.connect(func(_text):submit.call())
+	Title.primary(g,v,"Sign in",submit)
+	g.button(v,"Back",g.main_menu)
+	pass_field.grab_focus()
+
+func lookup(address:Dictionary):
+	join_eldryth(address,{"name":"","people":0,"style":0})
 
 func create_traveler(address:Dictionary):
 	var v:=Title.column(g)
@@ -325,7 +380,7 @@ func join_eldryth(address:Dictionary,chosen:Dictionary):
 	var v:=Title.column(g)
 	Title.line(g,v,"Entering Eldryth…",32,Title.PAPER)
 	Title.line(g,v,"Esc   Cancel",16,Title.STAR)
-	begin(false,address.host,address.port,chosen,false,true)
+	begin(false,address.host,address.port,chosen,false,true,address.get("secure",false))
 
 func identity_fields(v:VBoxContainer):
 	var row:=HBoxContainer.new()
@@ -352,29 +407,47 @@ func identity_fields(v:VBoxContainer):
 func selected_identity()->Dictionary:
 	return {"name":Sim.clean_name(name_entry.text),"people":race_entry.selected,"style":style_entry.selected}
 
-func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false,realm_client:=false)->bool:
+func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false,realm_client:=false,tls:=false)->bool:
 	if running: return false
 	identity=chosen.duplicate(true)
-	if not as_host and private_ip(address).is_empty():
+	if tls and (as_host or not realm_client or signed_in.is_empty() or signed_origin!="wss://"+address+":"+str(port)):
+		entry_error("Please sign in again.")
+		return false
+	if not tls and not as_host and private_ip(address).is_empty():
 		if test_role.is_empty(): entry_error("Use a private IPv4 address, such as 192.168.x.x.")
 		return false
-	if port<1024 or port>65535: return false
+	if port<(1 if tls else 1024) or port>65535: return false
 	dedicated=false
 	wants_realm=realm_client
 	realm_endpoint=""
 	realm_key=""
 	my_map={}
 	sent_maps.clear()
-	if realm_client:
+	secure_lookup=tls and chosen.name==""
+	if tls:
+		realm_key=signed_in
+		realm_endpoint=signed_origin
+	elif realm_client:
 		var data:Dictionary=Store.read_keys()
 		if not data.ok:
 			if test_role.is_empty(): entry_error("Realm key file unreadable; it was not changed.")
 			return false
 		realm_endpoint=private_ip(address)+":"+str(port)
 		realm_key=data["keys"].get(realm_endpoint,"")
-	peer=ENetMultiplayerPeer.new()
-	if as_host: peer.set_bind_ip("127.0.0.1" if loopback_only else "0.0.0.0")
-	var err:=peer.create_server(port,3,3) if as_host else peer.create_client(private_ip(address),port,3)
+	var err:int
+	if tls:
+		var options:=Secure.client_tls(address)
+		if options==null:
+			entry_error("Cannot verify the test server certificate.")
+			return false
+		var ws:=WebSocketMultiplayerPeer.new()
+		peer=ws
+		err=ws.create_client(signed_origin,options)
+	else:
+		var udp:=ENetMultiplayerPeer.new()
+		peer=udp
+		if as_host: udp.set_bind_ip("127.0.0.1" if loopback_only else "0.0.0.0")
+		err=udp.create_server(port,3,3) if as_host else udp.create_client(private_ip(address),port,3)
 	if err!=OK:
 		peer=null
 		if test_role.is_empty(): entry_error("Network start failed: "+error_string(err))
@@ -383,7 +456,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	hosting=as_host
 	joined=as_host
 	host_port=port
-	host_addr="127.0.0.1" if as_host else private_ip(address)
+	host_addr="127.0.0.1" if as_host else address if tls else private_ip(address)
 	if as_host and not loopback_only:
 		for address_ in IP.get_local_addresses():
 			if not private_ip(address_).is_empty() and not address_.begins_with("127."):
@@ -437,10 +510,17 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 static func ledger_path(binding:String,port:int)->String:
 	return "user://radical_realm_"+binding.replace(".","_")+"_"+str(port)+".json"
 
-func open_realm(port:int,binding:String)->String:
-	peer=ENetMultiplayerPeer.new()
-	peer.set_bind_ip(binding)
-	var err:=peer.create_server(port,Sim.REALM_CAPACITY+2,3)
+func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
+	var err:int
+	if tls!=null:
+		var ws:=WebSocketMultiplayerPeer.new()
+		peer=ws
+		err=ws.create_server(Secure.LISTENER,Secure.LOOPBACK,tls)
+	else:
+		var udp:=ENetMultiplayerPeer.new()
+		peer=udp
+		udp.set_bind_ip(binding)
+		err=udp.create_server(port,Sim.REALM_CAPACITY+2,3)
 	if err!=OK:
 		return "Realm port unavailable. Close any running realm server and try again."
 	realm_store=Store.new()
@@ -698,7 +778,11 @@ func build_arena():
 		relay_art.append({"waiting":waiting,"linked":linked,"plate":plate})
 
 func on_peer_connected(id:int):
-	if running and hosting: pending[id]=0.0
+	if running and hosting:
+		if peer is WebSocketMultiplayerPeer and pending.size()>=Sim.REALM_CAPACITY+2:
+			peer.disconnect_peer(id)
+			return
+		pending[id]=0.0
 
 func on_peer_disconnected(id:int):
 	if running and hosting:
@@ -734,7 +818,24 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 		return
 	var issued:=""
 	if dedicated:
-		var entry:Dictionary=realm_store.create(name_,people,style) if key.is_empty() else realm_store.resume(key)
+		var entry:Dictionary
+		if peer is WebSocketMultiplayerPeer:
+			if not Store.is_key(key) or not pass_list.has(key.sha256_text()):
+				pending.erase(id)
+				disconnect_pending[id]=0.
+				deny_join.rpc_id(id,"Player pass not recognized.")
+				return
+			entry=realm_store.resume(key)
+			if entry.is_empty():
+				if name_.is_empty():
+					pending.erase(id)
+					disconnect_pending[id]=0.
+					needs_hero.rpc_id(id)
+					return
+				entry=realm_store.create(name_,people,style,key)
+				if not entry.is_empty(): entry.key=""
+		else:
+			entry=realm_store.create(name_,people,style) if key.is_empty() else realm_store.resume(key)
 		if entry.is_empty() or entry.hash in realm_members.values():
 			deny_join.rpc_id(id,"Realm profile unavailable, already connected, or invalid key.")
 			return
@@ -756,6 +857,13 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 			return
 	pending.erase(id)
 	accept_join.rpc_id(id,Protocol.encode(sim.snapshot_for(id) if dedicated else sim.snapshot()),issued)
+
+@rpc("authority","call_remote","reliable",0)
+func needs_hero():
+	if running and not hosting and not joined and secure_lookup and peer is WebSocketMultiplayerPeer:
+		var address:=Secure.parse(signed_origin)
+		leave()
+		create_traveler(address)
 
 @rpc("authority","call_remote","reliable",0)
 func deny_join(reason:String):
@@ -1004,7 +1112,7 @@ func receive_local(data:Dictionary):
 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
 	if wants_realm and not hosting:
 		if my_map.is_empty():
-			my_map={"chart":World.Survey.blank(),"broad":World.Survey.blank(),"provinces":0}
+			my_map={"chart":World.Survey.blank(),"broad":World.Survey.blank(),"provinces":0,"towns":0}
 		data.merge(my_map,true)
 	frame=data
 	last_snapshot_age=0
@@ -1071,8 +1179,13 @@ func _process(dt:float):
 				var private_packet:=Protocol.encode(data) if not dedicated else []
 				for id in sim.players.keys():
 					if id==1 or id not in multiplayer.get_peers(): continue
-					var endpoint:=peer.get_peer(id)
-					if endpoint==null or endpoint.get_state()!=ENetPacketPeer.STATE_CONNECTED: continue
+					if peer is ENetMultiplayerPeer:
+						var endpoint:ENetPacketPeer=peer.get_peer(id)
+						if endpoint==null or endpoint.get_state()!=ENetPacketPeer.STATE_CONNECTED: continue
+					else:
+						var socket:WebSocketPeer=peer.get_peer(id)
+						if socket==null or socket.get_ready_state()!=WebSocketPeer.STATE_OPEN: continue
+						if socket.get_current_outbound_buffered_amount()>32768: continue
 					if not dedicated:
 						receive_frame.rpc_id(id,private_packet)
 						continue
@@ -1237,6 +1350,7 @@ func prompt()->String:
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
+		if Sim.Land.Sites.hearth(me.p): return "E   Rest at the hearth" if me.hp<me.max_hp else "Hearth   •   Fully rested"
 		var dial_hint:=Sim.Dial.hint(me)
 		if not dial_hint.is_empty(): return dial_hint
 		var rescue:=Sim.RayEvent.hint(frame.get("ray",0),me.p)
@@ -1621,7 +1735,9 @@ func leave(reason:=""):
 		multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
 		peer=null
 		realm_members.clear()
+		pass_list.clear()
 		if sim!=null: sim.close()
+		if world_guard: world_guard.close()
 		sim=null
 		return
 	running=false

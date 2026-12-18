@@ -28,6 +28,25 @@ func run():
 	var saved:Dictionary=g.read_save()
 	if saved.is_empty() or saved.defeated!=[2] or saved.collected!=[1] or saved.caches!=[0] or FileAccess.get_file_as_bytes(backup)!=bytes:
 		push_error("Lost progress on return");quit(4);return
+	# A saved hero in the old forest plaza follows that town once. A hero
+	# in untamed country keeps the exact world position even on second load.
+	for inside in [true,false]:
+		var start:Vector3=g.Land.Sites.OLD[1]+Vector3(1,0,41) if inside else Vector3(-1870,0,415)
+		var want:Vector3=g.Land.SITES[1]+Vector3(1,0,41) if inside else start
+		want.y=g.Reach.height_at(want)
+		var fixture:=saved.duplicate(true)
+		fixture.erase("settlement_layout")
+		fixture.trail=[start.x,start.z,1.5]
+		var source:=JSON.stringify(fixture).to_utf8_buffer()
+		file=FileAccess.open(g.save_path,FileAccess.WRITE)
+		file.store_buffer(source)
+		file.close()
+		var rollback:String=g.save_path+".pre-settlements-"+source.get_string_from_utf8().sha256_text().left(12)+".bak"
+		for load_index in range(2):
+			g.resume_save()
+			if g.outdoor_point().distance_to(want)>.1 or FileAccess.get_file_as_bytes(rollback)!=source or g.read_save().visited!=saved.visited or g.state.gold!=109:
+				push_error(str(["Settlement migration", inside,load_index,g.outdoor_point(),want,FileAccess.get_file_as_bytes(rollback)==source,g.read_save().visited,saved.visited,g.state.gold]));quit(6);return
+	print("PASS: v0.27 town and wilderness trails, exact backups and repeat resume")
 	saved.visited.append(1)
 	if g.RegionProgress.normalize_save(saved):
 		push_error("Invalid ledger accepted");quit(5);return

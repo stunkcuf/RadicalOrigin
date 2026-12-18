@@ -235,9 +235,19 @@ static func towns(g:Node):
 		g.obstacles=[] as Array[Vector3]
 		g.RegionArt.settlement(g,i)
 		g.RegionArt.fortification(g,i)
+		# Paired lanterns flank the shared rest point without blocking the road.
+		for side in [-1,1]:
+			var post:Node3D=g.node(town,Land.Sites.REST+Vector3(3*side,0,0))
+			g.cylinder(post,Vector3.UP*1.1,.18,.39,2.2,STONE)
+			for y in [.28,2.2]:
+				g.cylinder(post,Vector3.UP*y,.44,.51,.22,BRASS)
+			g.RegionArt.gem(g,post,Vector3.UP*2.96,.41,1.35,Color("#ffd893"))
+			var hoop:Node3D=g.ring(post,Vector3.UP*3,.85,BRASS)
+			hoop.rotation.x=PI*.5
+		g.ring(town,Land.Sites.REST+Vector3.UP*.09,2.8,Color("#ffcb74"))
 		town.set_meta("colliders",g.obstacles)
 		for child in town.find_children("*","GeometryInstance3D",true,false):
-			if child.visibility_range_end==0: child.visibility_range_end=138.
+			if child.visibility_range_end==0: child.visibility_range_end=242.
 	g.obstacles=saved
 	g.world=parent
 

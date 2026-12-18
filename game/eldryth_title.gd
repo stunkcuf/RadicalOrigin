@@ -63,6 +63,20 @@ static func model(g:Node,people:int,style:int):
 	g.hero.rotation.y=2.62
 	g.hero.scale=Vector3.ONE*1.27
 
+# Reuse the same fade through sign-in, creation and reconnect. Several
+# transitions can run within a single frame while a texture is uploading.
+static var fade:GradientTexture2D
+static func backdrop()->GradientTexture2D:
+	if fade!=null: return fade
+	var tex:=GradientTexture2D.new()
+	tex.gradient=Gradient.new()
+	tex.gradient.offsets=PackedFloat32Array([0.,.3,.64,1.])
+	tex.gradient.colors=PackedColorArray([INK,Color(INK,.96),Color(INK,.04),Color(INK,.14)])
+	tex.width=512
+	tex.fill_to=Vector2(1,0)
+	fade=tex
+	return fade
+
 static func column(g:Node)->VBoxContainer:
 	g.stop_camera_drag()
 	g.active=false
@@ -72,13 +86,7 @@ static func column(g:Node)->VBoxContainer:
 	g.overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	g.overlay.theme=g.theme_for()
 	var shade:=TextureRect.new()
-	var tex:=GradientTexture2D.new()
-	tex.gradient=Gradient.new()
-	tex.gradient.offsets=PackedFloat32Array([0.,.3,.64,1.])
-	tex.gradient.colors=PackedColorArray([INK,Color(INK,.96),Color(INK,.04),Color(INK,.14)])
-	tex.width=512
-	tex.fill_to=Vector2(1,0)
-	shade.texture=tex
+	shade.texture=backdrop()
 	g.overlay.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center:=CenterContainer.new()
@@ -130,7 +138,10 @@ static func show(g:Node):
 	primary(g,v,"Start Game",g.trial.start_game)
 	var row:=HBoxContainer.new()
 	v.add_child(row)
-	for b in [g.button(row,"Settings",g.settings),g.button(row,"Quit",func():g.get_tree().quit())]:
+	var actions:=[g.button(row,"Settings",g.settings)]
+	if not g.trial.signed_in.is_empty(): actions.append(g.button(row,"Sign out",g.trial.sign_out))
+	actions.append(g.button(row,"Quit",func():g.get_tree().quit()))
+	for b in actions:
 		b.flat=true
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size",17)

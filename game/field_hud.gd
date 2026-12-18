@@ -176,7 +176,8 @@ func _draw():
 		var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(game.camera_yaw/(PI*.25)),8)]
 		panel(Rect2(x-131,15,262,34),.76)
 		center(Vector2(x,38),heading+"   •   "+name_,16,GOLD)
-		center(Vector2(x,67),"M   World map",14,P)
+		var clue:String=game.Land.trail_hint(p,game.Land.visits(game.state.visited))
+		center(Vector2(x,67),clue+"    •    M  Map" if not clue.is_empty() else "M  Map",14,P)
 	else:
 		draw_circle(mp,76,Color("#152637"))
 		draw_circle(mp,70,Color(region.color).darkened(.55))

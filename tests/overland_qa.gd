@@ -22,6 +22,12 @@ func run():
 	await photo("first-light")
 	g.hp-=17
 	var original:int=g.hp
+	# Visit the old forest and the far bank first. Neither location discovers
+	# the moved town. Walk the final approach without a travel action.
+	for point in [g.Land.Sites.OLD[1],Vector3(-96,0,-880),g.Land.SITES[1]+Vector3(0,0,123)]:
+		g.place_outdoors(point,0.)
+		g.overland_step()
+		if g.state.region!=0 or g.state.visited.size()!=1: failed("Early reveal");return
 	g.camera_yaw=0.
 	key(KEY_W,true)
 	var started:=Time.get_ticks_msec()
@@ -33,7 +39,7 @@ func run():
 		failed("On foot crossing failed "+str(g.outdoor_point()));return
 	await photo("forest")
 	var pos:Vector3=g.outdoor_point()
-	g.place_outdoors(Vector3(147,0,-93),0)
+	g.place_outdoors(g.Land.SITES[1]+Vector3(0,0,78),0)
 	await photo("forest-vista")
 	g.place_outdoors(pos,0)
 	g.pause_menu()
@@ -68,7 +74,7 @@ func run():
 	await g.send_key_qa(KEY_M)
 	await photo("eldryth")
 	await g.send_key_qa(KEY_M)
-	print("PASS: created mage, held W into forest with zero tasks, retained HP, hero, camera and landscape, saved and resumed trail, discovered all seven out of order without story rewards")
+	print("PASS: created mage, walked the last stretch into forest with zero tasks, retained HP, hero, camera and landscape, saved and resumed trail, discovered all seven out of order without story rewards")
 	g.queue_free()
 	await process_frame
 	await process_frame

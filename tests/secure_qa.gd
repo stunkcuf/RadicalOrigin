@@ -1,0 +1,78 @@
+extends "open_reach_qa.gd"
+## A private ephemeral pass comes from the test home. Never print it.
+func wait_for(check:Callable)->bool:
+	var limit:=Time.get_ticks_msec()+97000
+	while Time.get_ticks_msec()<limit:
+		if check.call(): return true
+		await process_frame
+	return false
+
+func run():
+	var args:=OS.get_cmdline_user_args()
+	if args.size()<3 or args[0]!="--isolated-local-qa": failed("Isolated home required");return
+	var role:=args[1]
+	var mode:=args[2]
+	if args.size()==4: shots=args[3]
+	g=load("res://main.tscn").instantiate()
+	root.add_child(g)
+	t=g.trial
+	t.entry_path="user://test.server"
+	for target in ["ws://localhost:24781","wss://host.example:0","wss://host.example/path","wss://a@b.example","wss://test.example:65536","wss://bad..example"]:
+		if not t.Secure.parse(target).is_empty(): failed("Bad address accepted");return
+	if t.Secure.parse("wss://realm.example").get("port")!=443: failed("TLS default");return
+	if not g.press_menu_button("Start Game") or not is_instance_valid(t.pass_field): failed("Pass prompt missing");return
+	for i in range(4): await process_frame
+	await photo("SignIn")
+	t.pass_field.text=FileAccess.get_file_as_string("user://test.pass").strip_edges()
+	if not t.pass_field.secret or not g.press_menu_button("Sign in"): failed("Submit");return
+	if mode in ["deny","untrusted","duplicate"]:
+		if not await wait_for(func():return not t.running and not t.starting): failed("Admission timeout");return
+		if t.joined or not t.signed_in.is_empty() or not g.press_menu_button("Back"): failed("Denied sign-in leaked into play");return
+		print("PASS: refused ",mode)
+	else:
+		if mode=="new":
+			if not await wait_for(func():return not t.running and is_instance_valid(t.name_entry)): failed("Creation");return
+			t.name_entry.text=role
+			t.race_entry.select(2 if role=="Flint" else 4)
+			t.race_entry.item_selected.emit(t.race_entry.selected)
+			t.style_entry.select(0 if role=="Flint" else 2)
+			t.style_entry.item_selected.emit(t.style_entry.selected)
+			for i in range(3): await process_frame
+			await photo("FirstVisit")
+			if not g.press_menu_button("Enter Eldryth"): failed("Enter");return
+		if not await wait_for(func():return t.joined and t.player_art.has(t.local_id())): failed("No admission");return
+		if not t.peer is WebSocketMultiplayerPeer or hero().name!=role or t.hosting or is_instance_valid(t.local_root):
+			failed("Identity or transport");return
+		print("PASS: TLS admission ",role)
+		if mode=="new":
+			if not await wait_for(func():return t.frame.players.size()==2): failed("Peer missing");return
+			if role=="Flint":
+				if not await wait_for(func():return t.frame.players.size()==1): failed("Departure missing");return
+			else:
+				t.pitch=3.6
+				t.distance=8.
+				t.yaw=-.14
+				for i in range(9): await process_frame
+				await photo("SharedRealm")
+				# A slow software frame can carry a full-speed keypress past the
+				# steward. Stop earlier for the capture and check actual E range.
+				for attempt in range(3):
+					await walk_to(t.Sim.STEWARD,1.7 if shots.is_empty() else 2.55)
+					if hero().p.distance_to(t.Sim.STEWARD)<=t.Sim.USE_REACH: break
+				if hero().p.distance_to(t.Sim.STEWARD)>t.Sim.USE_REACH: failed("Walk to Ilyra");return
+				await g.send_key_qa(KEY_E)
+				if not await wait_for(func():return hero().commission_active): failed("Commission");return
+				await g.send_key_qa(KEY_J)
+				await photo("Commission")
+				await g.send_key_qa(KEY_ESCAPE)
+		elif role=="Aelia" and not hero().commission_active: failed("Lost commission");return
+		await g.send_key_qa(KEY_ESCAPE)
+		if not await wait_for(func():return not t.running): failed("Exit");return
+		if not g.press_menu_button("Sign out") or not t.signed_in.is_empty() or not t.signed_origin.is_empty(): failed("Sign out");return
+		if not g.press_menu_button("Start Game") or not is_instance_valid(t.pass_field) or not t.pass_field.text.is_empty(): failed("Reused sign-in");return
+		print("PASS: ",mode," ",role)
+	if FileAccess.file_exists(t.Store.CLIENT_KEYS): failed("Secure pass saved on disk");return
+	for i in range(3): await process_frame
+	g.queue_free()
+	for i in range(3): await process_frame
+	quit()
