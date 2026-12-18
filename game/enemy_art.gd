@@ -1,0 +1,294 @@
+extends RefCounted
+## Original hostile fauna and constructs of Eldryth. The rigs deliberately avoid
+## the humanoid player silhouettes, and are animated by movement and cast state.
+const F=preload("res://faction_art.gd")
+const R=preload("res://region_art.gd")
+const RED=Color("#ff7355")
+const AMBER=Color("#ffaf67")
+
+static func limb(g:Node3D,rig:Node3D,pos:Vector3,limbs:Array)->Node3D:
+	var n:Node3D=g.node(rig,pos)
+	limbs.append(n)
+	return n
+
+static func tapered(g:Node3D,root:Node3D,a:Vector3,b:Vector3,thick:float,col:Color,end_radius:=0.025):
+	return F.segment(g,root,a,b,thick,end_radius,col)
+
+static func mask(g:Node3D,root:Node3D,pos:Vector3,size:Vector3,face:Color,eye:Color):
+	var n:Node3D=g.node(root,pos)
+	F.ellipsoid(g,n,Vector3.ZERO,size,face)
+	for side in [-1,1]:
+		var eye_socket:Node3D=g.box(n,Vector3(side*size.x*.42,size.y*.12,-size.z*.83),Vector3(size.x*.55,size.y*.34,size.z*.36),Color("#24212b"))
+		eye_socket.rotation.z=-side*.22
+		g.box(eye_socket,Vector3(0,0,-size.z*.19),Vector3(size.x*.31,size.y*.13,size.z*.09),eye,true)
+	return n
+
+static func claws(g:Node3D,parent:Node3D,p:Vector3,span:float,col:Color):
+	for i in range(3):
+		var v:=p+Vector3((i-1)*span,0,0)
+		tapered(g,parent,v,v+Vector3((i-1)*.048,-.27,-.15),.07,col,.01)
+
+static func shore(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
+	var bone:=Color("#b4c3b2")
+	var sea:=Color("#476d73")
+	var dark:=Color("#233f4a")
+	var light:=AMBER if variant==1 else RED
+	# Fragmented sea-worn armor drifts above a tapered tail rather than legs.
+	for j in range(4):
+		var center:=Vector3(0,.34+j*.24,.06+j*.06)
+		F.ellipsoid(g,rig,center,Vector3(.16+j*.055,.19,.19+j*.025),sea.darkened(.08*j))
+	F.ellipsoid(g,rig,Vector3(0,1.30,0),Vector3(.48,.37,.31),dark)
+	for j in range(3):
+		var y:=1.05+j*.20
+		g.box(rig,Vector3(0,y,-.25),Vector3(.58-j*.07,.10,.13),bone.darkened(j*.10))
+	var face:Node3D=mask(g,rig,Vector3(0,1.80,-.015),Vector3(.29,.31,.25),bone,light)
+	g.box(face,Vector3(0,-.17,-.21),Vector3(.15,.10,.11),dark)
+	for side in [-1,1]:
+		var arm:=limb(g,rig,Vector3(side*.41,1.40,0),limbs)
+		var shield:Node3D=F.ellipsoid(g,arm,Vector3(side*.09,0,0),Vector3(.28,.23,.30),sea)
+		shield.rotation.z=side*.30
+		tapered(g,arm,Vector3.ZERO,Vector3(side*.15,-.51,-.12),.14,bone,.09)
+		tapered(g,arm,Vector3(side*.15,-.51,-.12),Vector3(side*.18,-.73,-.19),.12,sea,.10)
+		claws(g,arm,Vector3(side*.18,-.72,-.20),.10,bone)
+		tapered(g,face,Vector3(side*.20,.09,.05),Vector3(side*.37,.42,.14),.10,sea,.015)
+	var core:Node3D=g.node(rig,Vector3(0,1.37,.25))
+	R.gem(g,core,Vector3.ZERO,.16,.40,light)
+	ornaments.append(core)
+	if variant==1:
+		for side in [-1,1]:
+			R.gem(g,rig,Vector3(side*.46,2.08,.18),.13,.36,light,true)
+	else:
+		for side in [-1,1]:
+			tapered(g,rig,Vector3(side*.22,1.53,.20),Vector3(side*.65,1.89,.24),.10,sea,.015)
+
+static func forest(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
+	var bark:=Color("#594538")
+	var stone:=Color("#575f49")
+	var leaf:=Color("#658454")
+	var glow:=Color("#e9a94e") if variant==1 else RED
+	# Huge root feet, a stump torso and branching shoulders.
+	for side in [-1,1]:
+		var leg:=limb(g,rig,Vector3(side*.32,.94,0),limbs)
+		tapered(g,leg,Vector3.ZERO,Vector3(side*.10,-.55,.05),.24,bark,.20)
+		F.ellipsoid(g,leg,Vector3(side*.10,-.68,-.10),Vector3(.32,.25,.42),stone)
+		for j in range(3):
+			tapered(g,leg,Vector3(side*.09+(j-1)*.15,-.72,-.21),Vector3(side*.10+(j-1)*.22,-.87,-.51),.08,bark,.018)
+	g.cylinder(rig,Vector3(0,1.45,0),.48,.32,1.18,bark)
+	F.ellipsoid(g,rig,Vector3(0,1.60,0),Vector3(.56,.48,.41),stone)
+	for side in [-1,1]:
+		var arm:=limb(g,rig,Vector3(side*.54,1.78,.01),limbs)
+		F.ellipsoid(g,arm,Vector3(side*.10,-.06,0),Vector3(.35,.34,.37),leaf)
+		tapered(g,arm,Vector3(side*.09,-.03,0),Vector3(side*.20,-.55,-.15),.23,bark,.18)
+		F.ellipsoid(g,arm,Vector3(side*.23,-.64,-.17),Vector3(.26,.28,.26),stone)
+		claws(g,arm,Vector3(side*.23,-.78,-.24),.13,bark)
+		for k in range(2):
+			tapered(g,rig,Vector3(side*.33,1.75,.09+k*.19),Vector3(side*(.68+k*.13),2.43+k*.1,.16),.13,bark,.025)
+	var face:Node3D=mask(g,rig,Vector3(0,2.11,-.16),Vector3(.45,.32,.29),bark,glow)
+	for j in range(3):
+		var x:float=-.36+j*.36
+		tapered(g,face,Vector3(x,.20,.05),Vector3(x*1.37,.63,.08),.12,bark,.018)
+		if variant==1: R.gem(g,face,Vector3(x*1.37,.70,.08),.13,.30,glow)
+	R.gem(g,rig,Vector3(0,1.51,-.45),.21,.56,glow)
+	for side in [-1,1]:
+		F.ellipsoid(g,rig,Vector3(side*.5,2.14,.22),Vector3(.32,.20,.36),leaf)
+
+static func relay(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
+	var metal:=Color("#536175")
+	var plate:=Color("#7e8493")
+	var dark:=Color("#282d38")
+	var light:=RED if variant==2 else AMBER
+	# Spider-like relay carcass with armored triangular head and four articulated legs.
+	F.ellipsoid(g,rig,Vector3(0,.88,.1),Vector3(.67,.38,.72),dark)
+	var shell:Node3D=g.box(rig,Vector3(0,1.11,.09),Vector3(.90,.42,1.0),metal)
+	shell.rotation.z=.04
+	for side in [-1,1]:
+		for end in [-1,1]:
+			var leg:=limb(g,rig,Vector3(side*.42,.9,end*.36),limbs)
+			var knee:=Vector3(side*.59,.19,end*.30)
+			tapered(g,leg,Vector3.ZERO,knee,.15,metal,.13)
+			F.ellipsoid(g,leg,knee,Vector3(.17,.17,.17),light)
+			tapered(g,leg,knee,Vector3(side*.75,-.78,end*.49),.15,plate,.045)
+			g.box(leg,Vector3(side*.74,-.78,end*.48),Vector3(.26,.13,.28),dark)
+		g.box(rig,Vector3(side*.46,1.02,-.31),Vector3(.19,.22,.54),plate)
+		g.box(rig,Vector3(side*.52,1.02,-.33),Vector3(.06,.07,.43),light,true)
+	var turret:Node3D=g.node(rig,Vector3(0,1.35,-.10))
+	ornaments.append(turret)
+	g.cylinder(turret,Vector3(0,.09,0),.37,.48,.18,plate)
+	var sensor:Node3D=mask(g,turret,Vector3(0,.28,-.14),Vector3(.36,.24,.37),metal,light)
+	g.box(sensor,Vector3(0,-.04,-.38),Vector3(.39,.10,.09),light,true)
+	if variant==2:
+		gem_crown(g,turret,Vector3(0,.54,.13),light)
+	else:
+		for side in [-1,1]:
+			var barrel:Node3D=g.cylinder(turret,Vector3(side*.33,.28,-.61),.10,.17,.70,dark)
+			barrel.rotation.x=PI/2
+			g.box(turret,Vector3(side*.33,.28,-.97),Vector3(.18,.17,.06),light,true)
+
+static func gem_crown(g:Node3D,root:Node3D,p:Vector3,c:Color):
+	R.gem(g,root,p,.20,.53,c)
+	for i in range(3):
+		var a:=i*TAU/3
+		tapered(g,root,p+Vector3(cos(a)*.22,-.10,sin(a)*.22),p+Vector3(cos(a)*.44,.28,sin(a)*.44),.06,Color("#aeb5bd"),.01)
+
+static func dusk(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
+	var skin:=Color("#463a4c")
+	var bone:=Color("#c1ad9e")
+	var mantle:=Color("#6c505f")
+	var light:=RED if variant!=1 else Color("#ffc06b")
+	# Lean four-legged revenant beast, stretched skull and ragged mane.
+	F.ellipsoid(g,rig,Vector3(0,.94,.06),Vector3(.39,.39,.90),skin)
+	F.ellipsoid(g,rig,Vector3(0,1.12,-.43),Vector3(.47,.48,.44),mantle)
+	for side in [-1,1]:
+		for end in [-1,1]:
+			var leg:=limb(g,rig,Vector3(side*.29,.93,end*.49),limbs)
+			var joint:=Vector3(side*.10,-.4,end*.12)
+			tapered(g,leg,Vector3.ZERO,joint,.145,skin,.10)
+			tapered(g,leg,joint,Vector3(side*.13,-.84,-end*.08),.10,mantle,.065)
+			F.ellipsoid(g,leg,Vector3(side*.13,-.83,-end*.08-.075),Vector3(.14,.095,.20),skin)
+		for j in range(3):
+			tapered(g,rig,Vector3(side*.14,1.24,-.46+j*.37),Vector3(side*.26,1.57-j*.08,-.28+j*.37),.105,bone,.008)
+	var neck:Node3D=F.ellipsoid(g,rig,Vector3(0,1.28,-.62),Vector3(.28,.39,.36),skin)
+	neck.rotation.x=-.32
+	var skull:Node3D=mask(g,rig,Vector3(0,1.46,-.87),Vector3(.31,.28,.35),bone,light)
+	F.ellipsoid(g,skull,Vector3(0,-.10,-.28),Vector3(.20,.14,.27),bone.darkened(.12))
+	g.box(skull,Vector3(0,-.20,-.31),Vector3(.32,.055,.25),skin)
+	for side in [-1,1]:
+		tapered(g,skull,Vector3(side*.20,.08,.06),Vector3(side*.40,.46,.12),.11,bone,.018)
+		tapered(g,skull,Vector3(side*.15,-.14,-.32),Vector3(side*.15,-.33,-.40),.06,bone,.012)
+		if variant==1: R.gem(g,skull,Vector3(side*.44,.37,.08),.12,.4,light)
+	var tail:Node3D=g.node(rig,Vector3(0,.99,.71))
+	tapered(g,tail,Vector3.ZERO,Vector3(0,.12,.47),.14,skin,.08)
+	tapered(g,tail,Vector3(0,.12,.47),Vector3(0,.42,.68),.08,mantle,.012)
+	ornaments.append(tail)
+
+static func astral(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
+	var shell:=Color("#675478")
+	var crystal:=Color("#b38ac5")
+	var light:=Color("#ff7178") if variant!=1 else Color("#ffb172")
+	var core:Node3D=g.node(rig,Vector3(0,1.43,0))
+	ornaments.append(core)
+	R.gem(g,core,Vector3(0,.27,0),.43,1.23,light)
+	for i in range(3):
+		var r:Node3D=g.ring(core,Vector3(0,.13,0),.72+i*.13,crystal)
+		r.rotation=Vector3(PI*.36,TAU*i/3,PI*.4)
+	for side in [-1,1]:
+		var wing:=limb(g,rig,Vector3(side*.45,1.53,0),limbs)
+		for j in range(3):
+			var shard:Node3D=R.gem(g,wing,Vector3(side*(.27+j*.14),.34-j*.36,.05),.20,.68-j*.08,shell.lightened(j*.13),false)
+			shard.rotation.z=-side*.28
+		R.gem(g,wing,Vector3(side*.54,.40,.01),.095,.30,light)
+	R.gem(g,rig,Vector3(0,2.53,0),.27,.53,crystal,false)
+	R.gem(g,rig,Vector3(0,.45,0),.21,.55,shell,false)
+
+static func mitpal(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
+	var slate:=Color("#71675e")
+	var dark:=Color("#3d3939")
+	var gold:=Color("#b59457")
+	var light:=RED if variant!=1 else AMBER
+	# Eternal Order's heavy stone armor, not a Buggane civilian model.
+	g.cylinder(rig,Vector3(0,1.42,0),.55,.41,1.0,dark)
+	g.box(rig,Vector3(0,1.73,0),Vector3(1.20,.75,.70),slate)
+	for side in [-1,1]:
+		g.box(rig,Vector3(side*.44,1.80,-.37),Vector3(.16,.60,.09),gold)
+		var leg:=limb(g,rig,Vector3(side*.33,.96,0),limbs)
+		g.box(leg,Vector3(0,-.25,0),Vector3(.40,.53,.44),slate)
+		g.box(leg,Vector3(0,-.52,-.10),Vector3(.50,.21,.49),gold)
+		g.box(leg,Vector3(0,-.76,-.10),Vector3(.46,.41,.68),dark)
+		var arm:=limb(g,rig,Vector3(side*.68,1.99,0),limbs)
+		g.box(arm,Vector3(side*.12,-.04,0),Vector3(.56,.50,.80),slate)
+		g.box(arm,Vector3(side*.16,.22,0),Vector3(.60,.10,.85),gold)
+		g.box(arm,Vector3(side*.14,-.47,0),Vector3(.28,.53,.39),dark)
+		g.box(arm,Vector3(side*.19,-.78,-.10),Vector3(.56,.41,.58),gold.darkened(.13))
+		for j in range(2):
+			g.box(arm,Vector3(side*.19,-.78+(j-.5)*.18,-.41),Vector3(.40,.055,.045),light,true)
+		if variant==1:
+			R.gem(g,arm,Vector3(side*.17,.52,0),.13,.52,light)
+		else:
+			tapered(g,arm,Vector3(side*.08,.16,.12),Vector3(side*.30,.60,.12),.15,gold,.02)
+	g.box(rig,Vector3(0,2.35,0),Vector3(.62,.53,.62),dark)
+	g.box(rig,Vector3(0,2.43,-.31),Vector3(.57,.12,.075),light,true)
+	g.box(rig,Vector3(0,2.65,.045),Vector3(.69,.17,.72),gold)
+	for side in [-1,1]:
+		tapered(g,rig,Vector3(side*.27,2.57,.06),Vector3(side*.46,3.0,.08),.12,slate,.01)
+	R.gem(g,rig,Vector3(0,1.66,-.44),.23,.61,light)
+	for j in range(3):
+		g.box(rig,Vector3(0,1.75-j*.18,.40),Vector3(.57,.075,.10),gold)
+
+static func warden(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array):
+	var shell:=Color("#303a51")
+	var plating:=Color("#8a8c9b")
+	var trim:=Color("#bda36f")
+	var light:=Color("#ff784b")
+	# The final guardian is a towering, levitating relic-engine, not a rescaled soldier.
+	var core:Node3D=g.node(rig,Vector3(0,2.45,0))
+	ornaments.append(core)
+	R.gem(g,core,Vector3(0,.12,0),.72,2.2,light,true)
+	for i in range(3):
+		var r:Node3D=g.ring(core,Vector3(0,.12,0),1.03+i*.23,trim.lightened(.07*i))
+		r.rotation=Vector3(PI*.27,TAU*i/3,PI*.41)
+	for side in [-1,1]:
+		var wing:=limb(g,rig,Vector3(side*.82,2.42,0),limbs)
+		for j in range(3):
+			var p:=Vector3(side*(.40+.13*j),.98-j*.73,.08)
+			var armor:Node3D=g.box(wing,p,Vector3(.46,.66,.91),shell)
+			armor.rotation.z=-side*.21
+			g.box(armor,Vector3(0,0,-.48),Vector3(.30,.48,.095),plating)
+			g.box(armor,Vector3(0,0,-.54),Vector3(.09,.42,.07),light,true)
+			tapered(g,wing,p+Vector3(side*.20,.25,.03),p+Vector3(side*.50,.53,.03),.16,trim,.025)
+		R.gem(g,wing,Vector3(side*.58,-1.71,.06),.18,.65,light)
+	g.cylinder(rig,Vector3(0,4.12,0),.40,.76,.39,plating)
+	R.gem(g,rig,Vector3(0,4.61,0),.41,1.10,trim,false)
+	g.cylinder(rig,Vector3(0,.91,0),.67,.32,.62,shell)
+	R.gem(g,rig,Vector3(0,.42,0),.30,.85,light)
+
+static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
+	var n:Node3D=g.node(g.world,p)
+	var rig:Node3D=g.node(n,Vector3.ZERO)
+	rig.name="EncounterRig"
+	var limbs:Array=[]
+	var ornaments:Array=[]
+	match String(profile.id):
+		"shore": shore(g,rig,limbs,ornaments,profile.variant)
+		"forest": forest(g,rig,limbs,ornaments,profile.variant)
+		"relay": relay(g,rig,limbs,ornaments,profile.variant)
+		"dusk": dusk(g,rig,limbs,ornaments,profile.variant)
+		"astral": astral(g,rig,limbs,ornaments,profile.variant)
+		"mitpal": mitpal(g,rig,limbs,ornaments,profile.variant)
+		"warden": warden(g,rig,limbs,ornaments)
+	n.set_meta("encounter_species",profile.id)
+	n.set_meta("encounter_limbs",limbs)
+	n.set_meta("encounter_ornaments",ornaments)
+	n.set_meta("plate_height",profile.plate)
+	n.set_meta("target_radius",profile.ring)
+	# A subdued hostile ground marker, distinct from the cyan player ring.
+	var marker:Node3D=g.ring(n,Vector3(0,.075,0),float(profile.ring)*.78,Color("#a74643"))
+	marker.scale.y=.48
+	return n
+
+static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
+	var rig:=n.get_node("EncounterRig") as Node3D
+	var type:String=n.get_meta("encounter_species")
+	var floating_type:bool=type in ["shore","astral","warden"]
+	var speed:=10.0 if type=="dusk" else 7.0
+	var moving:=pose=="move"
+	var charging:=pose=="wind"
+	var striking:=pose=="strike"
+	var step:=sin(clock*speed)*(.46 if moving else .035)
+	var bob:=sin(clock*2.1)*(.12 if floating_type else .025)
+	rig.position.y=(.17+bob if floating_type else absf(step)*.10) + (.13*sin(progress*PI) if charging else .0)
+	rig.rotation.x=-.14 if moving else -.21*progress if charging else .17 if striking else .0
+	rig.rotation.z=sin(clock*3)*.06 if floating_type else .0
+	for i in range(n.get_meta("encounter_limbs").size()):
+		var part:Node3D=n.get_meta("encounter_limbs")[i]
+		var alternating:=1.0 if i%2==0 else -1.0
+		part.rotation.x=alternating*step
+		part.rotation.z=0.0
+		if charging:
+			if type in ["forest","mitpal","shore"]: part.rotation.x=-.9*progress if i>=2 or type=="shore" else -.12
+			elif type in ["astral","warden"]: part.rotation.z=alternating*.65*progress
+			else: part.rotation.x=-.18*progress
+		elif striking: part.rotation.x=.42
+	for part in n.get_meta("encounter_ornaments"):
+		if type in ["astral","warden","shore"]: part.rotation.y=clock*(1.8 if charging else .68)
+		elif type=="dusk": part.rotation.y=sin(clock*4.0)*.31
+		elif type=="relay": part.rotation.x=-.12*progress if charging else .0

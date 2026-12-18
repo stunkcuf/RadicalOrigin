@@ -87,11 +87,20 @@ func _draw():
 	# Selected target, shown only when relevant.
 	var target:Dictionary=game.selected_target()
 	if not target.is_empty():
-		var r:=Rect2(w*.5-120,18,240,62)
+		var casting:bool=not target.cast.is_empty()
+		var boss:bool=target.profile.id=="warden"
+		var r:=Rect2(w*.5-152,18,304,96 if casting else 67)
 		panel(r)
-		center(Vector2(w*.5,40),target.n.get_meta("enemy_name",region.enemy),15,Color("#f4afb1"))
-		bar(Rect2(r.position+Vector2(12,29),Vector2(216,18)),target.hp,target.max,RED)
-		center(Vector2(w*.5,61),"%d / %d"%[maxi(0,int(target.hp)),int(target.max)],12,Color.WHITE)
+		center(Vector2(w*.5,39),target.n.get_meta("enemy_name",region.enemy),15,Color("#f4afb1"))
+		var name:String="Unstable" if boss and target.hp<=target.max*.5 else "Eternal Engine" if boss else game.EnemyCombat.ATTACKS[target.profile.attack].name
+		if casting: name=target.cast.name
+		center(Vector2(w*.5,53),name,11,Color("#f5ba8e") if casting else DIM)
+		bar(Rect2(r.position+Vector2(12,39),Vector2(280,17)),target.hp,target.max,RED)
+		center(Vector2(w*.5,69),"%d / %d"%[maxi(0,int(target.hp)),int(target.max)],12,Color.WHITE)
+		if casting:
+			var progress:float=1.0-float(target.wind)/float(target.cast.duration)
+			bar(Rect2(r.position+Vector2(12,63),Vector2(280,10)),progress*100.0,100.0,Color("#ed9c57"))
+			center(Vector2(w*.5,109),"%.1fs  •  MOVE OR INTERRUPT"%float(target.wind),11,GOLD)
 	# Minimap, explicit marks for live objectives, enemies and player.
 	var mp:=Vector2(w-94,94)
 	draw_circle(mp,76,Color("#152637"))
@@ -130,8 +139,9 @@ func _draw():
 	# Combatant health plates appear only on enemies near the player.
 	for e in game.enemies:
 		var actor:Node3D=e.n
-		if actor.position.distance_to(game.hero.position)>20 or game.cam.is_position_behind(actor.position+Vector3(0,2.9,0)): continue
-		var pt:Vector2=game.cam.unproject_position(actor.position+Vector3(0,2.27*actor.scale.y,0))
+		var height:float=actor.get_meta("plate_height",2.45)
+		if actor.position.distance_to(game.hero.position)>20 or game.cam.is_position_behind(actor.position+Vector3(0,height,0)): continue
+		var pt:Vector2=game.cam.unproject_position(actor.position+Vector3(0,height-.14,0))
 		bar(Rect2(pt+Vector2(-31,-3),Vector2(62,5)),e.hp,e.max,RED)
 	# Clear safe-zone indicator, no extra panels.
 	if game.hero.position.z>game.SAFE_EDGE:

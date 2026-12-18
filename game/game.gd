@@ -5,6 +5,8 @@ const Crafting = preload("res://crafting.gd")
 const FieldHUD = preload("res://field_hud.gd")
 const RegionArt = preload("res://region_art.gd")
 const FactionArt = preload("res://faction_art.gd")
+const EnemyArt = preload("res://enemy_art.gd")
+const EnemyCombat = preload("res://enemy_combat.gd")
 const SAVE = "user://radical_origin_campaign.json"
 const GOLD = Color("#f3c68b")
 const INK = Color("#101b2b")
@@ -20,6 +22,7 @@ var camera_dist:=8.2
 var camera_pitch:=3.9
 var locked_target: Node3D
 var attacking:=0.0
+var attack_anim_duration:=.36
 var hud_title: Label
 var hud_quest: Label
 var hud_status: Label
@@ -492,7 +495,7 @@ func animate_actor(n:Node3D,moving:bool,swinging:bool):
 	if n.has_meta("anim"):
 		var ap:AnimationPlayer=n.get_meta("anim")
 		if swinging:
-			play_actor(n,"Spellcast_Shoot" if n==hero and build in ["Mage","Cleric"] else "1H_Melee_Attack_Slice_Diagonal")
+			play_actor(n,"Spellcast_Shoot" if n==hero and Progression.signature_class(build,stats) in ["Mage","Cleric"] else "1H_Melee_Attack_Slice_Diagonal")
 		elif ap.current_animation in ["1H_Melee_Attack_Chop","Spellcast_Raise","Spellcast_Shoot","1H_Melee_Attack_Slice_Diagonal"] and ap.is_playing():
 			return
 		else: play_actor(n,"Running_A" if moving else "Idle")
@@ -503,8 +506,26 @@ func animate_actor(n:Node3D,moving:bool,swinging:bool):
 	rig.position.y=abs(sin(clock*9))*.045 if moving else sin(clock*2)*.018
 	(rig.get_node("LegL") as Node3D).rotation.x=step
 	(rig.get_node("LegR") as Node3D).rotation.x=-step
-	(rig.get_node("ArmL") as Node3D).rotation.x=-step*.65
-	(rig.get_node("ArmR") as Node3D).rotation.x=-1.65 if swinging else step*.65
+	var left:=rig.get_node("ArmL") as Node3D
+	var right:=rig.get_node("ArmR") as Node3D
+	left.rotation=Vector3(-step*.65,0,0)
+	right.rotation=Vector3(step*.65,0,0)
+	rig.rotation.y=0
+	if swinging:
+		if n==hero:
+			var phase:=clampf(1.0-attacking/maxf(.1,attack_anim_duration),0.0,1.0)
+			var arc:=sin(phase*PI)
+			var style:=Progression.signature_class(build,stats)
+			if style in ["Mage","Cleric"]:
+				right.rotation.x=-1.7*arc
+				left.rotation.x=-.75*arc
+				right.rotation.z=-.20*arc
+			else:
+				right.rotation.x=-1.35*arc
+				right.rotation.z=lerpf(-.60,.58,phase)*arc
+				rig.rotation.y=lerpf(-.23,.28,phase)*arc
+				left.rotation.x=-.28*arc
+		else: right.rotation.x=-1.65
 
 func make_region(index: int):
 	clear_world()
@@ -564,17 +585,17 @@ func make_region(index: int):
 		var angle:float=float(i)*TAU/maxi(total,1)
 		var p:=Vector3(sin(angle)*19,0,-12+cos(angle)*22)
 		if index==6: p=Vector3(0,0,-33)
-		var ranged:=i%3==1 and index!=6
-		var e:=actor(p,Color("#d0784c"),true,index==6) if index in [2,6] else licensed_actor(p,"Skeleton_Minion" if ranged else "Skeleton_Rogue" if i%3==2 else "Skeleton_Warrior",1.24)
-		if index==6: e.scale=Vector3.ONE*2.4
+		var profile:=EnemyCombat.profile(index,i)
+		var e:=EnemyArt.create(self,p,profile)
+		e.rotation.y=PI
 		var health:=42.0+index*8.0 if index!=6 else 270.0
-		var enemy_name:String=r.enemy
-		if ranged: enemy_name+=" • Caster"
-		elif i%3==2 and index!=6: enemy_name+=" • Stalker"
-		var plate:=floating(e,Vector3(0,2.45,0),enemy_name,HOSTILE)
+		var enemy_name:String=r.enemy if index==6 else r.enemy+" • "+profile.role
+		var plate:=floating(e,Vector3(0,profile.plate,0),enemy_name,HOSTILE)
+		plate.pixel_size=.0043
 		plate.visibility_range_end=23.0
 		e.set_meta("enemy_name",enemy_name)
-		enemies.append({"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,"wind":0.0,"ranged":ranged,"strike_pos":p,"size":e.scale.x})
+		enemies.append({"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,
+			"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false})
 	spawn_resources(index)
 	hp=max_hp()
 	energy=100
@@ -587,6 +608,7 @@ func make_region(index: int):
 	ward_time=0
 	invuln=0
 	camera_yaw=0
+	attacking=0.0
 	cam.position=hero.position+Vector3(1.35,camera_pitch,camera_dist)
 	cam.look_at(hero.position+Vector3(.30,1.3,-2.0))
 	active=true
@@ -917,6 +939,9 @@ func _process(dt):
 		var p:Vector3=hero.position+dir*dt*(5.1+float(stats[1]-8)*.18)*(1+.06*talent_rank("stride"))
 		hero.position=safe_position(p,hero.position)
 		nav=hero.position
+	if hero.position.z<=SAFE_EDGE and message.begins_with("Safe settlement"): message_time=0
+	if is_instance_valid(locked_target) and (hero.position.distance_to(locked_target.position)>27.0 or hero.position.z>SAFE_EDGE):
+		locked_target=null
 	var offset:=Vector3(1.35,camera_pitch,camera_dist).rotated(Vector3.UP,camera_yaw)
 	var desired_camera:Vector3=hero.position+offset
 	# Keep the view clear when the camera would cross a fortified wall.
@@ -937,53 +962,14 @@ func _process(dt):
 	if Input.is_physical_key_pressed(KEY_SPACE) and cooldown<=0: attack(false)
 	for s in shards:
 		s.rotation.y+=dt*.8
-	for i in range(enemies.size()-1,-1,-1):
-		var e:=enemies[i]
-		var a:Node3D=e.n
-		var d:=hero.position-a.position
-		var distance:=d.length()
-		e.cd=maxf(0,e.cd-dt)
-		if hero.position.z>SAFE_EDGE or a.position.distance_to(e.origin)>18.0:
-			e.wind=0.0
-			a.position=a.position.move_toward(e.origin,dt*3.5)
-			animate_actor(a,a.position.distance_to(e.origin)>.15,false)
-			continue
-		var ranged:bool=e.get("ranged",false)
-		var attack_range:=10.0 if ranged else 2.2
-		var boss:bool=int(state.region)==6
-		if boss and distance>4 and distance<12: ranged=true;attack_range=10
-		elif boss: attack_range=3.5
-		if e.wind>0:
-			e.wind-=dt
-			if e.wind<=0:
-				var hit_position:Vector3=e.strike_pos if ranged else a.position
-				var radius:=2.2 if ranged else 4.0 if boss else 2.65
-				if hero.position.distance_to(hit_position)<radius and invuln<=0:
-					var incoming:=maxf(3,9+int(state.region)*1.5-float(stats[2]-8)*.4-gear_bonus("Armor")*.18)+(12 if boss else 0)
-					hp-=incoming*(1.0-.05*talent_rank("ward"))*(.35 if ward_time>0 else 1.0)
-					tone(92)
-					say("Dodge the marked attack!",1.5)
-				a.scale=Vector3.ONE*float(e.size)
-		elif distance<attack_range and e.cd<=0:
-			e.wind=1.15 if ranged or boss else .62
-			e.cd=3.3 if ranged else 2.1
-			e.strike_pos=hero.position
-			a.rotation.y=atan2(-d.x,-d.z)
-			play_actor(a,"Spellcast_Raise" if ranged else "1H_Melee_Attack_Chop")
-			flash(e.strike_pos if ranged else a.position,2.2 if ranged else 4.0 if boss else 2.65,Color("#e85d5d"),e.wind)
-		elif distance<16 and distance>attack_range*.82:
-			a.rotation.y=atan2(-d.x,-d.z)
-			a.position+=d.normalized()*dt*(2.6+int(state.region)*.14)
-			a.position.z=minf(a.position.z,SAFE_EDGE-2.0)
-			animate_actor(a,true,false)
-		elif distance>=16 and a.position.distance_to(e.origin)>.3:
-			a.position=a.position.move_toward(e.origin,dt*1.3)
-			animate_actor(a,true,false)
-		else:
-			animate_actor(a,false,false)
+	for e in enemies:
+		update_enemy(e,dt)
 	if is_instance_valid(target_marker):
 		target_marker.visible=is_instance_valid(locked_target)
-		if target_marker.visible: target_marker.position=locked_target.position+Vector3(0,.10,0)
+		if target_marker.visible:
+			target_marker.position=locked_target.position+Vector3(0,.10,0)
+			var radius:float=locked_target.get_meta("target_radius",.9)
+			target_marker.scale=Vector3(radius/.9,.65,radius/.9)
 	for i in range(effects.size()-1,-1,-1):
 		var e:=effects[i]
 		e.t-=dt
@@ -994,6 +980,129 @@ func _process(dt):
 		die()
 		return
 	update_hud()
+
+# Combat warnings are committed at cast start and cannot home in or change shape.
+func begin_enemy_cast(e:Dictionary,kind:String):
+	cancel_enemy_cast(e)
+	var a:Node3D=e.n
+	var enraged:bool=e.profile.id=="warden" and e.hp<=e.max*.5
+	e.cast=EnemyCombat.cast(kind,a.position,hero.position,enraged)
+	e.wind=e.cast.duration
+	e.warning=EnemyCombat.warning(self,e.cast)
+	e.sequence=int(e.sequence)+1
+	e.cd=e.wind+float(e.cast.recover)*(.80 if enraged else 1.0)
+	a.rotation.y=atan2(-e.cast.dir.x,-e.cast.dir.z)
+	EnemyArt.animate(a,clock,"wind",.0)
+
+func cancel_enemy_cast(e:Dictionary):
+	if is_instance_valid(e.get("warning")):
+		var marker:MeshInstance3D=e.warning
+		marker.hide()
+		marker.queue_free()
+	e.warning=null
+	e.wind=0.0
+	e.cast={}
+
+func cast_impact(data:Dictionary):
+	if data.shape=="circle":
+		flash(data.center,float(data.radius),Color("#ffad73"),.24)
+	else:
+		var ray:=box(world,data.center+Vector3(0,.30,0),Vector3(float(data.width)*.24,.29,float(data.length)),Color("#ff875f"),true)
+		ray.rotation.y=atan2(-data.dir.x,-data.dir.z)
+		effects.append({"n":ray,"t":.23})
+
+func advance_enemy_cast(e:Dictionary,dt:float):
+	if e.cast.is_empty(): return
+	e.wind=maxf(0,float(e.wind)-dt)
+	var data:Dictionary=e.cast
+	var progress:float=1.0-float(e.wind)/float(data.duration)
+	EnemyCombat.warning_progress(e.warning,progress)
+	EnemyArt.animate(e.n,clock,"wind",progress)
+	if e.wind>0: return
+	# The hit test uses exactly the same frozen origin, dimensions and heading as the warning.
+	if hero.position.z<=SAFE_EDGE and EnemyCombat.contains(data,hero.position):
+		if invuln>0:
+			say("Dodged "+str(data.name),1.25)
+		else:
+			var boss:bool=e.profile.id=="warden"
+			var base:=maxf(3,9+int(state.region)*1.5-float(stats[2]-8)*.4-gear_bonus("Armor")*.18)+(12 if boss else 0)
+			hp=maxf(0,hp-base*float(data.damage)*(1.0-.05*talent_rank("ward"))*(.35 if ward_time>0 else 1.0))
+			tone(92)
+			say(str(data.name)+" hit • move out of the warning",1.6)
+	cast_impact(data)
+	if data.get("dash",false):
+		# Leap down the declared lane; obstacles and the safe boundary may stop the creature.
+		var a:Node3D=e.n
+		var travel:=minf(float(data.length)-.8,data.origin.distance_to(data.target))
+		for j in range(int(ceil(travel/.35))):
+			var next:Vector3=a.position+data.dir*minf(.35,travel-float(j)*.35)
+			if next.z>SAFE_EDGE-2 or next.distance_to(e.origin)>18.0: break
+			var safe:=safe_position(next,a.position)
+			if safe==a.position: break
+			a.position=safe
+	cancel_enemy_cast(e)
+	e.strike=.25
+	EnemyArt.animate(e.n,clock,"strike")
+
+func enemy_move(e:Dictionary,target:Vector3,amount:float)->bool:
+	var a:Node3D=e.n
+	var direction:=target-a.position
+	direction.y=0
+	var distance:=direction.length()
+	if distance<.035: return false
+	direction=direction.normalized()
+	var step:=minf(distance,amount)
+	# Local steering avoids scenery and stops enemies at the settlement boundary.
+	for angle in [0.0,.48,-.48,.95,-.95,1.42,-1.42]:
+		var heading:=direction.rotated(Vector3.UP,float(angle))
+		var candidate:Vector3=a.position+heading*step
+		if candidate.z>SAFE_EDGE-2.0: continue
+		if candidate.distance_to(e.origin)>18.0 and not e.returning: continue
+		var safe:=safe_position(candidate,a.position)
+		if safe.distance_squared_to(a.position)<.000001: continue
+		a.position=safe
+		a.rotation.y=atan2(-heading.x,-heading.z)
+		return true
+	return false
+
+func update_enemy(e:Dictionary,dt:float):
+	var a:Node3D=e.n
+	var distance:=hero.position.distance_to(a.position)
+	e.cd=maxf(0,float(e.cd)-dt)
+	e.strike=maxf(0,float(e.strike)-dt)
+	if hero.position.z>SAFE_EDGE or a.position.distance_to(e.origin)>17.8 or distance>19.0:
+		e.returning=true
+	if e.returning:
+		cancel_enemy_cast(e)
+		var moving:=enemy_move(e,e.origin,minf(dt,.10)*3.5) if a.position.distance_to(e.origin)>.20 else false
+		if a.position.distance_to(e.origin)<=.20 and hero.position.z<=SAFE_EDGE:
+			e.returning=false
+			e.cd=maxf(e.cd,.48)
+		EnemyArt.animate(a,clock,"move" if moving else "idle")
+		return
+	if not e.cast.is_empty():
+		advance_enemy_cast(e,dt)
+		return
+	if e.strike>0:
+		EnemyArt.animate(a,clock,"strike")
+		return
+	var kind:=EnemyCombat.attack_for(e,distance)
+	var attack_data:Dictionary=EnemyCombat.ATTACKS[kind]
+	var attack_range:float=attack_data.range
+	if e.cd<=0 and distance<=attack_range:
+		begin_enemy_cast(e,kind)
+		return
+	var moving:=false
+	if distance<16.0 and distance>attack_range*.80:
+		moving=enemy_move(e,hero.position,float(e.profile.speed)*minf(dt,.10))
+	elif distance<2.3 and e.cd>.35 and e.profile.id in ["relay","astral"] and attack_range>7.0 and a.position.distance_to(e.origin)<13.0:
+		var away:Vector3=(a.position-hero.position).normalized()
+		moving=enemy_move(e,a.position+away*2,float(e.profile.speed)*.44*minf(dt,.10))
+	# If no movement, turn toward nearby player but keep the cast heading frozen while casting.
+	if not moving and distance<16 and distance>.05:
+		var d:=hero.position-a.position
+		a.rotation.y=lerp_angle(a.rotation.y,atan2(-d.x,-d.z),minf(1.0,dt*8))
+	EnemyArt.animate(a,clock,"move" if moving else "idle")
 
 func safe_position(p:Vector3,old:Vector3)->Vector3:
 	p.x=clampf(p.x,-region_width,region_width)
@@ -1032,7 +1141,8 @@ func attack(power:bool):
 		damage*=1.65
 		reach=maxf(reach,5.4)+1.3
 	cooldown=.46 if combat_style=="Rogue" else .62
-	attacking=.24
+	attack_anim_duration=.36 if combat_style!="Rogue" else .28
+	attacking=attack_anim_duration
 	var best:=-1
 	var nearest:=reach
 	for i in range(enemies.size()):
@@ -1067,14 +1177,21 @@ func attack(power:bool):
 
 func hit_enemy(i:int,damage:float,interrupt:bool):
 	var e:=enemies[i]
+	var before:float=e.hp
 	e.hp-=damage
-	if interrupt and e.wind>0:
-		e.wind=0.0
+	if e.profile.id=="warden" and before>float(e.max)*.5 and e.hp<=float(e.max)*.5 and e.hp>0:
+		say("The Eternal Warden is destabilized • attacks accelerate",3.0)
+	if interrupt and not e.cast.is_empty():
+		cancel_enemy_cast(e)
 		e.cd=1.8
 		say("Attack interrupted",1.5)
-	var damage_label:=floating(world,e.n.position+Vector3(0,2.7,0),str(int(damage)),GOLD)
+	var damage_label:=floating(world,e.n.position+Vector3(0,float(e.profile.plate)+.20,0),str(int(damage)),GOLD)
+	damage_label.pixel_size=.0047
 	effects.append({"n":damage_label,"t":.55})
+	var burst:=ball(world,e.n.position+Vector3(0,minf(float(e.profile.plate)*.55,2.6),0),.12,Color("#ffe5b1"),true)
+	effects.append({"n":burst,"t":.16})
 	if e.hp<=0:
+		cancel_enemy_cast(e)
 		if locked_target==e.n: locked_target=null
 		e.n.queue_free()
 		enemies.remove_at(i)
@@ -1132,6 +1249,8 @@ func use_signature():
 			if enemies[i].n==primary or enemies[i].n.position.distance_to(center)<=radius:
 				hit_enemy(i,dmg*(1.25 if combat_style=="Rogue" else 1.0),true)
 	energy-=float(sig.cost)
+	attack_anim_duration=.52
+	attacking=attack_anim_duration
 	signature_cd=float(sig.cooldown)
 	tone(540,.3)
 	say(sig.name,2)
@@ -1234,7 +1353,9 @@ func use_recovery():
 
 func dodge():
 	if dash_cd<=0:
-		var direction:Vector3=-hero.basis.z
+		var input_dir:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+		var direction:Vector3=input_dir.normalized().rotated(Vector3.UP,camera_yaw) if input_dir.length_squared()>0 else -hero.basis.z
+		hero.rotation.y=atan2(-direction.x,-direction.z)
 		for i in range(10):
 			hero.position=safe_position(hero.position+direction*.38,hero.position)
 		dash_cd=1.4*(1-.10*talent_rank("stride"))
@@ -1242,7 +1363,7 @@ func dodge():
 		flash(hero.position,1.1,Color("#b3f4ff"))
 
 func select_next():
-	var candidates:=enemies.duplicate()
+	var candidates:=enemies.filter(func(e): return hero.position.distance_to(e.n.position)<24.0 and hero.position.z<=SAFE_EDGE)
 	candidates.sort_custom(func(a,b): return hero.position.distance_squared_to(a.n.position)<hero.position.distance_squared_to(b.n.position))
 	if candidates.is_empty(): locked_target=null;return
 	var idx:=-1
@@ -1637,7 +1758,135 @@ func show_ending(choice:int):
 	button(v,"Return to title",func(): preview();main_menu())
 	button(v,"Return to Sanctum Prime",close_menu)
 
+func encounter_geometry_qa():
+	# Boundary tests for every attack use its own declared visual dimensions.
+	for kind in EnemyCombat.ATTACKS:
+		var origin:=Vector3(2,0,-3)
+		var aim:=Vector3(5,0,-7)
+		var data:=EnemyCombat.cast(kind,origin,aim)
+		assert(data.duration>0 and EnemyCombat.contains(data,data.center))
+		if data.shape=="circle":
+			assert(EnemyCombat.contains(data,data.center+Vector3(float(data.radius)-.01,0,0)))
+			assert(not EnemyCombat.contains(data,data.center+Vector3(float(data.radius)+.01,0,0)))
+		else:
+			var side:=Vector3(-data.dir.z,0,data.dir.x)
+			assert(EnemyCombat.contains(data,data.center+side*(float(data.width)*.5-.01)))
+			assert(not EnemyCombat.contains(data,data.center+side*(float(data.width)*.5+.01)))
+			assert(not EnemyCombat.contains(data,data.origin-data.dir*.01))
+			assert(not EnemyCombat.contains(data,data.origin+data.dir*(float(data.length)+.01)))
+
+func encounter_region_qa(index:int):
+	for e in enemies:
+		assert(e.n.get_meta("encounter_species")==EnemyCombat.ROSTERS[index].id)
+		assert(e.n.has_node("EncounterRig") and e.n.get_meta("encounter_limbs").size()>=2)
+		EnemyArt.animate(e.n,clock,"move")
+		EnemyArt.animate(e.n,clock,"strike")
+	var e:Dictionary=enemies[0]
+	var a:Node3D=e.n
+	var original_health:float=e.hp
+	var start_health:=max_hp()
+	# Simulate real AI approach over successive ticks, including melee enemies out of reach.
+	hero.position=a.position+Vector3(0,0,7.0)
+	e.cd=0.0
+	for tick in range(90):
+		update_enemy(e,.05)
+		if not e.cast.is_empty(): break
+	assert(not e.cast.is_empty() and a.position.z<SAFE_EDGE-2.0 and a.position.distance_to(e.origin)<18.0)
+	cancel_enemy_cast(e)
+	a.position=e.origin
+	e.sequence=0
+	e.strike=0.0
+	# Actual AI chooses and commits an attack after approach.
+	hero.position=a.position+Vector3(0,0,1.2)
+	e.cd=0.0
+	update_enemy(e,.05)
+	assert(not e.cast.is_empty() and e.cast.kind==e.profile.attack)
+	var data:Dictionary=e.cast.duplicate()
+	var warning:MeshInstance3D=e.warning
+	assert(warning.is_visible() and warning.position.is_equal_approx(data.center+Vector3(0,.125,0)))
+	var plane:=warning.mesh as PlaneMesh
+	if data.shape=="circle": assert(plane.size.is_equal_approx(Vector2.ONE*float(data.radius)*2))
+	else: assert(plane.size.is_equal_approx(Vector2(data.width,data.length)))
+	hp=start_health
+	hero.position=a.position+Vector3(13,0,0)
+	assert(not EnemyCombat.contains(data,hero.position))
+	advance_enemy_cast(e,float(data.duration)*.45)
+	assert(e.cast.center==data.center and e.cast.dir==data.dir and hp==start_health)
+	advance_enemy_cast(e,float(data.duration))
+	assert(hp==start_health and e.cast.is_empty() and not warning.is_visible())
+	a.position=e.origin
+	# Standing in the locked warning deals damage; dodge immunity prevents the same hit.
+	e.sequence=0
+	hero.position=a.position+Vector3(0,0,1.2)
+	invuln=0
+	begin_enemy_cast(e,e.profile.attack)
+	assert(EnemyCombat.contains(e.cast,hero.position))
+	advance_enemy_cast(e,float(e.cast.duration)+.1)
+	assert(hp<start_health and e.cast.is_empty())
+	a.position=e.origin
+	hp=start_health
+	hero.position=a.position+Vector3(0,0,1.2)
+	begin_enemy_cast(e,e.profile.attack)
+	invuln=1.0
+	advance_enemy_cast(e,float(e.cast.duration)+.1)
+	assert(hp==start_health)
+	a.position=e.origin
+	invuln=0.0
+	hero.position=a.position+Vector3(0,0,1.2)
+	begin_enemy_cast(e,e.profile.attack)
+	warning=e.warning
+	hit_enemy(0,1.0,true)
+	assert(e.cast.is_empty() and not warning.is_visible() and e.wind==0.0 and e.hp==original_health-1.0)
+	e.hp=original_health
+	# Safe settlement cancels the cast and leaves the player unharmed.
+	begin_enemy_cast(e,e.profile.attack)
+	warning=e.warning
+	hero.position=Vector3(0,0,43)
+	update_enemy(e,.1)
+	assert(e.returning and e.cast.is_empty() and not warning.is_visible() and hp==start_health)
+	e.returning=false
+	a.position=e.origin
+	if index==6:
+		e.sequence=0
+		assert(EnemyCombat.attack_for(e,2.0)=="warden_slam")
+		assert(EnemyCombat.attack_for(e,9.0)=="warden_ray")
+		e.sequence=1
+		assert(EnemyCombat.attack_for(e,2.0)=="warden_ray")
+		e.sequence=2
+		assert(EnemyCombat.attack_for(e,2.0)=="warden_nova")
+		e.hp=e.max*.49
+		hero.position=a.position+Vector3(0,0,4)
+		begin_enemy_cast(e,"warden_ray")
+		assert(e.cast.duration<float(EnemyCombat.ATTACKS.warden_ray.wind) and e.cast.damage>float(EnemyCombat.ATTACKS.warden_ray.damage))
+		var locked:Dictionary=e.cast.duplicate()
+		hero.position=a.position+Vector3(0,0,-5)
+		advance_enemy_cast(e,float(locked.duration))
+		assert(hp==start_health)
+		e.hp=original_health
+	# Test obstacle steering by putting a temporary obstacle just ahead of the enemy.
+	var goal:Vector3=a.position+Vector3(1.2,0,0)
+	obstacles.append(Vector3(a.position.x+.75,.32,a.position.z))
+	var old:Vector3=a.position
+	var moved:=enemy_move(e,goal,.35)
+	assert(not moved or (a.position.distance_to(old)<=.36 and Vector2(a.position.x-obstacles[-1].x,a.position.z-obstacles[-1].z).length()>=obstacles[-1].y+.28))
+	obstacles.pop_back()
+	a.position=e.origin
+	# Exercise the actual dodge action, not just its hit-test immunity flag.
+	hero.position=Vector3(0,0,13)
+	hero.rotation.y=PI
+	dash_cd=0
+	dodge()
+	assert(dash_cd>0 and invuln>=.80 and hero.position.z>13)
+	dash_cd=0
+	e.cd=.6
+	e.strike=0
+	e.returning=false
+	hero.position=Vector3(0,0,43)
+	hp=start_health
+	invuln=0.0
+
 func self_test():
+	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)
 	var original:=""
@@ -1706,6 +1955,7 @@ func self_test():
 			assert(safe_position(point,Vector3(999,0,999))==point)
 		for c in citizens: assert(c.n.get_meta("people")==FactionArt.REGION_PEOPLE[i])
 		for e in enemies: assert(e.origin.z < SAFE_EDGE-2.0)
+		encounter_region_qa(i)
 		interact()
 		assert(guide_seen())
 		close_menu()
@@ -1713,10 +1963,16 @@ func self_test():
 		while not shards.is_empty():
 			hero.position=shards[0].position
 			interact()
+		# A basic attack can kill a casting enemy; its marker must disappear immediately.
+		var casting_enemy:=enemies[0]
+		hero.position=casting_enemy.n.position+Vector3(0,0,1.1)
+		begin_enemy_cast(casting_enemy,casting_enemy.profile.attack)
+		var dead_warning:MeshInstance3D=casting_enemy.warning
 		while not enemies.is_empty():
 			hero.position=enemies[0].n.position
 			cooldown=0
 			attack(false)
+		assert(casting_enemy.cast.is_empty() and not dead_warning.is_visible())
 		assert(state.found==3 and state.kills==L.REGIONS[i].count)
 		if i==0:
 			assert(state.level>=2 and Progression.points(state)>=1)
@@ -1800,5 +2056,5 @@ func self_test():
 		var f:=FileAccess.open(SAVE,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	get_tree().quit()

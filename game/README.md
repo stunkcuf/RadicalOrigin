@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.6.0)
+# Radical Origins — Eldryth campaign (0.7.0)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Five Peoples update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Guardians of Eldryth update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,13 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Guardians of Eldryth update
+- Seven original enemy families replace generic humanoid/skeleton campaign opponents: sea-worn floating Shorebound Shades, corrupted root sentries, quadruped relay constructs, four-legged dusk revenants, astral shard spirits, stone-armored Order Gatekeepers and the levitating Eternal Warden.
+- Each region has its own attack roster and animation poses; 15 attack patterns include melee sweeps, targeted bursts, beam lanes, charges and heavy slams. A red warning fills during the cast, remains locked to its original geometry, and exactly defines the hit area. The selected-target UI displays the attack and cast progress.
+- Step out of the warning, dodge using Shift plus movement direction, or interrupt via Resonance (2) and damaging signatures (4). Enemies locally steer around obstacles, telegraph their attacks, and disengage when the player enters the safe settlement or they exceed their leash. The original player rigs now use class-specific casts and melee swing arcs; Tab targets nearby enemies only.
+- The Eternal Warden alternates three attacks, becoming faster and stronger below 50% health. Health totals, campaign enemy counts, lore, objective IDs and save schema remain unchanged.
+- Headless QA verifies the seven models, all attack geometry boundaries, real hits and misses, invulnerability, interrupts, safe zone, boss phase, movement steering, approach, the actual dodge action and warning removal on death. These are original stylized procedural rigs, not motion-captured skeletal animations; network multiplayer is not yet implemented.
 
 ## Five Peoples update
 - All seven settlements have individual names, culturally themed architecture, paving, fortifications, banners, atmosphere, wilderness scenery, mountain/citadel silhouettes and a unique community landmark (signal tower, grove, relay array, remembrance monument, astral crystal, rune-stones and ring-spire).
