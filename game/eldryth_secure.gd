@@ -6,9 +6,10 @@ const Entry=preload("res://eldryth_entry.gd")
 const ACCESS="user://eldryth_access.json"
 const CERT="user://eldryth.crt"
 const PRIVATE_KEY="user://eldryth.key"
-# Set only in a verified release, after the shared gateway is serving.
+# Only the invite launcher selects this endpoint. Older installations retain their binding.
 # No executable-adjacent file can redirect a configured shared client.
-const HOSTED_ORIGIN=""
+const LAUNCH_ORIGIN="wss://radical-origins-eldryth.mychal-bert.workers.dev"
+const INSTALL_FILE="user://eldryth_install_v1.key"
 const LISTENER=24781
 const LOOPBACK="127.0.0.1"
 
@@ -87,3 +88,18 @@ static func launch(server:Node)->String:
 	Engine.max_fps=40
 	print("Eldryth TLS ready on loopback")
 	return ""
+
+# A random, per-profile login generated locally. Never package this file, use
+# machine identifiers, or replace a damaged credential with a new identity.
+static func installation()->String:
+	if not FileAccess.file_exists(INSTALL_FILE):
+		var bytes:=Crypto.new().generate_random_bytes(32)
+		if bytes.size()!=32 or not Store.atomic_bytes(INSTALL_FILE,bytes.hex_encode().to_ascii_buffer()): return ""
+	var file:=FileAccess.open(INSTALL_FILE,FileAccess.READ)
+	if file==null or file.get_length()!=64: return ""
+	var key:=file.get_as_text()
+	return key if Store.is_key(key) else ""
+
+static func invitation()->String:
+	var invite:Variant=Engine.get_meta("eldryth_invite","")
+	return invite if Store.is_key(invite) else ""

@@ -13,6 +13,8 @@ func run():
 	var role:=args[1]
 	var mode:=args[2]
 	if args.size()==4: shots=args[3]
+	var auto_login:=OS.get_environment("ELDRYTH_INSTALL_QA")=="1" and mode in ["new","resume"]
+	if auto_login: Engine.set_meta("eldryth_invite","c".repeat(64))
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
 	t=g.trial
@@ -22,11 +24,17 @@ func run():
 	for target in ["ws://localhost:24781","wss://host.example:0","wss://host.example/path","wss://a@b.example","wss://test.example:65536","wss://bad..example"]:
 		if not t.Secure.parse(target).is_empty(): failed("Bad address accepted");return
 	if t.Secure.parse("wss://realm.example").get("port")!=443: failed("TLS default");return
-	if not g.press_menu_button("Start Game") or not is_instance_valid(t.pass_field): failed("Pass prompt missing");return
-	for i in range(4): await process_frame
-	await photo("SignIn")
-	t.pass_field.text=FileAccess.get_file_as_string("user://test.pass").strip_edges()
-	if not t.pass_field.secret or not g.press_menu_button("Sign in"): failed("Submit");return
+	if auto_login:
+		if FileAccess.file_exists("user://test.pass"): failed("Unexpected pass");return
+		if not g.press_menu_button("Start Game") or is_instance_valid(t.pass_field): failed("Launcher login");return
+		if not await wait_for(func():return not is_instance_valid(t.login_request)): failed("Login timeout");return
+		if t.signed_in.is_empty(): failed("Install rejected");return
+	else:
+		if not g.press_menu_button("Start Game") or not is_instance_valid(t.pass_field): failed("Pass prompt missing");return
+		for i in range(4): await process_frame
+		await photo("SignIn")
+		t.pass_field.text=FileAccess.get_file_as_string("user://test.pass").strip_edges()
+		if not t.pass_field.secret or not g.press_menu_button("Sign in"): failed("Submit");return
 	if mode in ["deny","untrusted","duplicate"]:
 		if not await wait_for(func():return not t.running and not t.starting): failed("Admission timeout");return
 		if t.joined or not t.signed_in.is_empty() or not g.press_menu_button("Back"): failed("Denied sign-in leaked into play");return
@@ -137,8 +145,11 @@ func run():
 			elif t.frame.story!=t.Sim.Story.EMPTY: failed("Story leaked between players");return
 		await g.send_key_qa(KEY_ESCAPE)
 		if not await wait_for(func():return not t.running): failed("Exit");return
-		if not g.press_menu_button("Sign out") or not t.signed_in.is_empty() or not t.signed_origin.is_empty(): failed("Sign out");return
-		if not g.press_menu_button("Start Game") or not is_instance_valid(t.pass_field) or not t.pass_field.text.is_empty(): failed("Reused sign-in");return
+		if auto_login:
+			if g.press_menu_button("Sign out") or not t.Store.is_key(t.Secure.installation()): failed("Installation lost");return
+		else:
+			if not g.press_menu_button("Sign out") or not t.signed_in.is_empty() or not t.signed_origin.is_empty(): failed("Sign out");return
+			if not g.press_menu_button("Start Game") or not is_instance_valid(t.pass_field) or not t.pass_field.text.is_empty(): failed("Reused sign-in");return
 		print("PASS: ",mode," ",role)
 	if FileAccess.file_exists(t.Store.CLIENT_KEYS): failed("Secure pass saved on disk");return
 	for i in range(3): await process_frame

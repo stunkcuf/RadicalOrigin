@@ -1,11 +1,12 @@
 // Loopback-only adapter for the same Worker admission function. The TLS
 // connection to the private authority is also certificate checked.
-import {readFileSync} from "node:fs";
+import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {join} from "node:path";
 import https from "node:https";
 import net from "node:net";
 import tls from "node:tls";
 import assert from "node:assert/strict";
+import {join as enroll,assign} from "../hosting/cloudflare/entry.mjs";
 import {admit} from "../hosting/cloudflare/admission.mjs";
 
 const [home, file] = process.argv.slice(2);
@@ -27,6 +28,25 @@ assert.equal((await check(new Request("https://localhost/", {headers:{upgrade:"w
 assert.equal((await check(new Request("https://localhost/?world=other", {headers:fake}))).status,404);
 const cert = readFileSync(join(home,"eldryth.crt"));
 const server = https.createServer({cert,key:readFileSync(join(home,"eldryth.key"))});
+if (process.env.ELDRYTH_INSTALL_QA==="1") {
+  const env=JSON.parse(readFileSync(file+".fixture","utf8"));
+  const saved=file+".seats";
+  const storage={
+    async transaction(fn){return fn({
+      async get(key){
+        if(key==="realm") return {policy:JSON.parse(env.INITIAL_POLICY)};
+        return existsSync(saved)?JSON.parse(readFileSync(saved,"utf8")):[];
+      },
+      async put(key,seats){assert.equal(key,"seats");writeFileSync(saved,JSON.stringify(seats));}
+    });}
+  };
+  env.ELDRYTH={getByName(){return {enroll:device=>assign(storage,env,device)};}};
+  server.on("request",async(req,res)=>{
+    const r=await enroll(new Request("https://localhost"+req.url,{method:req.method,headers:req.headers}),env);
+    res.writeHead(r.status,{"Cache-Control":"no-store"}).end(await r.text());
+    console.log("Launcher enrollment",r.status);
+  });
+}
 server.on("upgrade", async (req, client, head) => {
   client.on("error",()=>client.destroy());
   const clean = await check(new Request("https://localhost"+req.url, {headers:req.headers}));

@@ -1,6 +1,7 @@
 import {DurableObject,WorkerEntrypoint} from "cloudflare:workers";
 import {admit} from "./admission.mjs";
 import {advance,boot,seed} from "./state.mjs";
+import {assign,join} from "./entry.mjs";
 import source from "./host.txt";
 
 const closed = () => new Response(null,{status:503});
@@ -11,7 +12,24 @@ function open(env) {
 export default {
   async fetch(request,env) {
     if (!open(env)) return closed();
-    try { return await admit(request,env); } catch { return closed(); }
+    try {
+      const path=new URL(request.url).pathname;
+      if(path==="/join") return await join(request,env);
+      if(path==="/health" && request.method==="GET") {
+        const obj=env.ELDRYTH.getByName("eldryth");
+        const ready=Number(env.PROBE_END)>Date.now()?await obj.launchCheck():await obj.ready();
+        return new Response(ready?"ready":"idle",{headers:{"Cache-Control":"no-store"}});
+      }
+      return await admit(request,env);
+    } catch { return closed(); }
+  },
+  async scheduled(_event,env) {
+    if(!open(env) || !(Number(env.PROBE_END)>Date.now())) return;
+    const key="launch-check-303.json";
+    if(await env.BUILDS.head(key)) return;
+    let ready=false;
+    try { ready=await env.ELDRYTH.getByName("eldryth").launchCheck(); } catch {}
+    await env.BUILDS.put(key,JSON.stringify({ready,time:Date.now()}));
   }
 };
 
@@ -43,7 +61,7 @@ export class Vault extends WorkerEntrypoint {
       return Response.json(await realm.restore(generation));
     if(request.method==="POST" && url.pathname==="/commit")
       return Response.json(await realm.commit(generation,await request.json()));
-    return closed();
+    return false;
   }
 }
 
@@ -64,10 +82,73 @@ export class Eldryth extends DurableObject {
     return result;
   }
   async alarm() {
-    if(this.ctx.container.running) await this.ctx.container.destroy();
+    if(!open(this.env)) {
+      if(this.ctx.container.running) await this.ctx.container.destroy();
+      return;
+    }
+    const until=await this.ctx.storage.get("warmUntil");
+    if(until>Date.now()) {
+      await this.warm();
+      await this.ctx.storage.setAlarm(Math.min(Number(this.env.TEST_END),Date.now()+15000));
+    } else if(this.ctx.container.running) {
+      await this.ctx.storage.setAlarm(Number(this.env.TEST_END));
+    }
+  }
+  // One bounded startup per rollout. No access to a player, game socket or
+  // world data is granted by this readiness check.
+  async launchCheck() {
+    if(!(Number(this.env.PROBE_END)>Date.now())) return this.ready();
+    const start=await this.ctx.storage.transaction(async tx=>{
+      if(await tx.get("probe")===this.env.PROBE_END) return false;
+      await tx.put("probe",this.env.PROBE_END);
+      return true;
+    });
+    if(!start) return this.ready();
+    await this.ctx.storage.put("warmUntil",Date.now()+600000);
+    const ready=await this.warm();
+    await this.ctx.storage.setAlarm(Math.min(Number(this.env.TEST_END),Date.now()+15000));
+    // Exercise the internal WebSocket path once without claiming a seat or
+    // sending a player identity. Keep details in the private staging bucket.
+    let switched=false,status=0,denied=0;
+    if(ready) {
+      try {
+        const request=token=>new Request("https://eldryth.internal/",{headers:{
+          Upgrade:"websocket",Authorization:"Bearer "+token}});
+        const env={ELDRYTH_GATE_HASHES:this.env.ELDRYTH_GATE_HASHES,ELDRYTH:{getByName:()=>this}};
+        denied=(await admit(request("0".repeat(64)),env)).status;
+        const login=JSON.parse(this.env.INSTALL_POOL)[0];
+        const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("Eldryth/Gateway/1/"+login));
+        const probe=await admit(request(Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("")),env);
+        status=probe.status;
+        if(probe.status===101 && probe.webSocket) {
+          probe.webSocket.accept();
+          probe.webSocket.close(1000,"Probe complete");
+          switched=true;
+        }
+      } catch { switched=false; }
+    }
+    const record=await this.ctx.storage.get("realm");
+    await this.env.BUILDS.put("bridge-check-"+this.env.PROBE_END+".json",
+      JSON.stringify({ready,switched,status,denied,checkpoint:record?.seq>=1,time:Date.now()}));
+    return ready;
+  }
+  async ready() {
+    if(!this.ctx.container.running) return false;
+    const response=await this.ctx.container.getTcpPort(8080).fetch("http://container/ready").catch(()=>null);
+    return response?.ok===true;
+  }
+  async enroll(device) {
+    if(!await this.warm()) throw Error("Realm unavailable");
+    return assign(this.ctx.storage,this.env,device);
   }
   async fetch(request) {
-    if(!open(this.env) || request.headers.get("Upgrade")?.toLowerCase()!=="websocket") return closed();
+    if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket" || !await this.warm()) return closed();
+    // The runtime negotiates a fresh upgrade. A forwarded client handshake
+    // key would no longer match the independently generated upstream key.
+    return this.ctx.container.getTcpPort(8080).fetch(new Request("http://container/",{headers:{Upgrade:"websocket"}}));
+  }
+  async warm() {
+    if(!open(this.env)) return false;
     const c=this.ctx.container;
     // Only serialize startup. A running container must be able to call the
     // restore and checkpoint methods while its first client waits for a port.
@@ -81,20 +162,20 @@ export class Eldryth extends DurableObject {
           if(!INITIAL_POLICY || await tx.get("initialized")) throw Error("No seed");
           record=seed(JSON.parse(INITIAL_POLICY));
           await tx.put("initialized",true);
+          await tx.put("seats",[]);
         }
         await tx.put("realm",boot(record,generation));
       });
-      await this.ctx.storage.setAlarm(Number(TEST_END));
+      const warmUntil=await this.ctx.storage.get("warmUntil");
+      await this.ctx.storage.setAlarm(warmUntil>Date.now()?Math.min(Number(TEST_END),Date.now()+15000):Number(TEST_END));
       await c.interceptOutboundHttp("vault.internal",this.ctx.exports.Vault({props:{generation}}));
       c.start({image:"cloudflare/debian-trixie",instance:"basic",enableInternet:false,
         env:{TEST_END,LOCAL_CERT,LOCAL_KEY},entrypoint:["node","--input-type=module","-e",source]});
     });
-    const port=c.getTcpPort(8080);
-    for(let n=0;n<80 && c.running;n++) {
-      const ready=await port.fetch("http://container/ready").catch(()=>null);
-      if(ready?.ok) return port.fetch(new Request("http://container/",request));
+    for(let n=0;n<140;n++) {
+      if(await this.ready()) return true;
       await new Promise(resolve=>setTimeout(resolve,250));
     }
-    return closed();
+    return false;
   }
 }

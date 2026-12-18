@@ -1,6 +1,22 @@
-# Eldryth private hosting • Launch package, December 18, 2026
+# Eldryth hosted playtest • December 18, 2026
 
-**Offline.** Cloudflare accepted the isolated `radical-origins-eldryth` Worker, SQLite-backed Eldryth Durable Object namespace and container application with durable_object scheduling. The namespace and application IDs matched, Worker module readback matched all four local files, and both workers.dev and previews were disabled. No invite secrets, public route or running instance. Existing account applications and domains were left alone. Keep the client HOSTED_ORIGIN empty until the actual service passes a connection test.
+The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The authority remains the protocol-compatible 0.30.2 headless Linux build. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
+
+## Live evidence and limits
+
+- Cloudflare accepted five matching modules, including entry.mjs. The first process stopped after about 24 seconds. The new check keeps the service warm for ten minutes during rollout. Afterward the private enrollment and authenticated WebSocket paths can wake it on demand. A temporary startup schedule was removed.
+- Cloudflare reported the named instance running in western North America. GET /health returned ready. The private object `bridge-check-1797637080003.json` recorded a successful checkpoint handshake, status 101 through internal admission to the WebSocket bridge, and status 403 for an invalid ticket. The first probe forwarded handshake headers that interfered with the upgrade. The runtime now negotiates its own WebSocket key. No live hero slot was consumed by the probe.
+- The automatic two-client login, gameplay and restart tests ran locally with disposable credentials. External Windows enrollment, full gameplay, reconnect across two homes and long idle recovery remain unverified. Test first login from both homes, confirm both heroes appear at Waystation, gain different progress, exit, reopen and compare. Verify a live backup and restore before widening access. Enforce abuse controls and move to recoverable accounts for a wider release.
+- The group invite is a transferable bearer capability. It cannot establish a genuine, unmodified client. Only its SHA-256 belongs in LAUNCH_HASH. INSTALL_POOL is a secret ordered list of eight game keys. Never rotate, reorder or log it independently of the hero and ticket fingerprints. The storage transaction binds each random installation to a distinct seat and keeps existing assignments. The initial policy only seeds a new authorized realm. The game keeps the individual session key in memory and only the random device credential on disk.
+
+```sh
+ELDRYTH_INSTALL_QA=1 ELDRYTH_QA_GATE=1 TEST_R2_CONTRACT=1 python3 -B tests/secure_qa.py updates/windows/game.pck --authority "$LINUX_EXE"
+node tests/cloud_worker_qa.mjs "$AUTHORITY_GZIP"
+```
+
+## Earlier private staging record
+
+**Before activation.** Cloudflare accepted the isolated `radical-origins-eldryth` Worker, SQLite-backed Eldryth Durable Object namespace and container application with durable_object scheduling. The namespace and application IDs matched, Worker module readback matched all four local files, and both workers.dev and previews were disabled. No invite secrets, public route or running instance. Existing account applications and domains were left alone. The launch archive supersedes this initial state.
 
 ## What is staged
 

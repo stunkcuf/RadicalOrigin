@@ -1,20 +1,18 @@
-# Radical Origins • Eldryth 0.30.2
+# Radical Origins • Eldryth 0.30.3
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
-## Play this build
+## Join the hosted playtest
 
-Choose **Extract All** on the Launch ZIP and open **RadicalOrigins.exe** in the extracted folder. Keep Eldryth.base.pck and licenses beside it. The package contains no server or StartEldrythServer script.
+Use **RadicalOrigins-0.30.3-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
-The public realm is offline. A clean Windows installation will show **Realm offline** when you choose **Start Game**. Neither player needs to run a server or configure a network. A later release must enable the verified internet host. This archive contains the client. The hosted path has only been exercised in an isolated test environment.
+The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
-The 0.30.2 test uses **Start Game → Sign in → Select character → Enter Eldryth**. A new player creates a hero on first sign-in. Each personal pass owns one character. Returning players see the server's name, people, class, rank, Aether and restored memories on a 3D preview. The server checks admission again before spawning. Sign out to switch account. An interrupted in-world session tries to reconnect to its original character five times. Esc cancels. No password or pass is written to disk by the game.
+The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The service and launcher have separate tests. Two Windows households playing together and returning with the original progress still need verification.
 
 ## Automatic updates on Windows
 
-If you have 0.30.1, reopen your launcher to check for updates. Look for 0.30.2 at the lower left of the title screen. The 0.30.2 ZIP includes the current pack for offline startup. Earlier installations can keep their Players folder. Patches update game data and leave the launcher in its existing location. Compatible content updates arrive on launch. Installer or engine changes may still require another download. GitHub and the repository writers are trusted for this development channel. Independent release signing remains pending.
-
-Keep your previous installation and back up your own Windows profile data privately in `%APPDATA%\Godot\app_userdata\Radical Origins`. Never share keys or server backups. Existing private test configurations remain usable while the hosted address is inactive. The encrypted service cannot yet transfer a LAN identity. Original saves remain separate and untouched. Never downgrade upgraded world data.
+The invite is in the 0.30.3 launcher. Older launchers cannot acquire that invite via the public patch channel. Keep the launcher, Eldryth.base.pck and licenses together. Compatible content updates arrive on launch. Installer or engine changes may still require a new download. GitHub and repository writers are trusted for this development channel. Independent release signing remains pending.
 
 ## The Eternal Order in the shared world
 
@@ -133,6 +131,12 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.3 hosted playtest
+
+- Archive SHA-256 `49f73f6de05b43fdb44f878f1b7fef8a9d88e71f9f878b0ca072d487d383ca97`, 43,797,720 bytes. Windows launcher SHA-256 `d0549afca61bdfd09c3884edbc6bb899616804a6a9f9991d428f0e8a6b9d9e55`. Game pack SHA-256 `7e2300d5a59a4a357b74499d0a732e812b2eaf2e85f21e832951db3f5921c308`.
+- Linux Godot ran the exported launcher resources and Windows pack. Verified invite handoff, stable identity, refusal to overwrite a damaged key, HTTPS patch download and restart, automatic enrollment of two local clients, new characters, movement, commission, memory pickup, restored story and map after a server restart. A separate 0.30.2 to 0.30.3 legacy test retained both keys and profiles.
+- See [the deployment record](../hosting/cloudflare/README.md) for live checks and remaining limits. No new external assets. Existing notices ship in the root ZIP.
 
 ### 0.30.2 Launch package
 

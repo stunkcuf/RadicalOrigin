@@ -17,6 +17,8 @@ def run(pack, pictures, authority=None, exchange=None):
         script = Path(__file__).resolve().with_suffix(".gd")
         jobs = []
         gateway = os.environ.get("ELDRYTH_QA_GATE")=="1"
+        auto = os.environ.get("ELDRYTH_INSTALL_QA")=="1"
+        if auto: assert gateway
         gateways = []
         def home(name):
             path = base / name / "godot/app_userdata/Radical Origins"
@@ -67,7 +69,11 @@ def run(pack, pictures, authority=None, exchange=None):
             path = home(name)
             source = home("untrusted" if mode=="untrusted" else "fresh" if mode=="resume" else "host")
             (path/"eldryth_test_ca.crt").write_bytes((source/"eldryth.crt").read_bytes())
-            (path/"test.pass").write_text(secrets.token_hex(16) if mode=="deny" else passes[role])
+            if auto and mode in ("new","resume"):
+                if mode=="resume":
+                    (path/"eldryth_install_v1.key").write_bytes((home(role)/"eldryth_install_v1.key").read_bytes())
+            else:
+                (path/"test.pass").write_text(secrets.token_hex(16) if mode=="deny" else passes[role])
             assert not (path/"test.server").exists()
             args = ["--script",script,"--","--isolated-local-qa",role,mode]
             if gui: args.append(pictures)
@@ -89,6 +95,11 @@ def run(pack, pictures, authority=None, exchange=None):
             if gateway:
                 tickets = [digest(digest("Eldryth/Gateway/1/"+digest("Eldryth/1/"+p))) for p in passes.values()]
                 (base/"gate.json").write_text(json.dumps(tickets))
+                if auto:
+                    fixture = dict(LAUNCH_HASH=digest("c"*64),INITIAL_POLICY=json.dumps(fingerprints),
+                                   INSTALL_POOL=json.dumps([digest("Eldryth/1/"+p) for p in passes.values()]),
+                                   ELDRYTH_GATE_HASHES=json.dumps(tickets))
+                    (base/"gate.json.fixture").write_text(json.dumps(fixture))
             host = server()
             ledger = home("host")/"radical_realm_127_0_0_1_24781.json"
             for mode in ["deny","untrusted"]:
@@ -160,6 +171,10 @@ def run(pack, pictures, authority=None, exchange=None):
                 wait(client(who+"OtherPC",who,"resume",bool(pictures) and who=="Aelia"),"PASS: resume "+who,True)
             if gateway:
                 assert gateways[1][1].read_text().count("Admitted to single authority")==4
+                if auto:
+                    for _,log in gateways: assert log.read_text().count("Launcher enrollment 200")==2
+                    assert len(set(json.loads((base/"gate.json.seats").read_text())))==2
+                    print("PASS: two distinct installs, automatic launch and same characters after restart")
                 print("PASS: gateway denied invalid pass before the server, routed both heroes through selection and admission")
             assert ledger.read_bytes()==before
             print("PASS: fresh host disk, new TLS certificate and new clients recovered heroes, story, fog and commission")

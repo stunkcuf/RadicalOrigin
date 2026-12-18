@@ -5,8 +5,10 @@ const FEED="https://raw.githubusercontent.com/stunkcuf/RadicalOrigin/playable-el
 const OWNER="https://api.github.com/repos/stunkcuf/RadicalOrigin"
 const REPO_ID=993001160
 const CACHE="user://windows-patches"
-const FLOOR=3002
-const BASE="1d919cd288349c6a50d54d07e5aadd2d0b8ce4c622388956c34f1eed9879f9ef"
+const FLOOR=3003
+# Filled in a temporary export only. Never publish an invite in a game patch.
+const INVITE=""
+const BASE="7e2300d5a59a4a357b74499d0a732e812b2eaf2e85f21e832951db3f5921c308"
 const MAX_BYTES=67108864
 var status:Label
 var request:HTTPRequest
@@ -14,6 +16,7 @@ var total:=0
 var base_path:=OS.get_executable_path().get_base_dir().path_join("Eldryth.base.pck")
 
 func _ready():
+	if valid_hash(INVITE): Engine.set_meta("eldryth_invite",INVITE)
 	var back:=ColorRect.new()
 	back.color=Color("#09182b")
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

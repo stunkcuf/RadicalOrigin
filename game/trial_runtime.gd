@@ -76,7 +76,9 @@ var pass_field:LineEdit
 var signed_in:="" # memory only
 var signed_origin:=""
 var secure_lookup:=false
-var hosted_origin:=Secure.HOSTED_ORIGIN
+var launch_invite:=Secure.invitation()
+var hosted_origin:=Secure.LAUNCH_ORIGIN if not launch_invite.is_empty() else ""
+var login_request:HTTPRequest
 var selected_hero:Dictionary={}
 const PREVIEW_REQUEST= -1
 const HERO_CARD="eldryth-hero/1"
@@ -396,8 +398,71 @@ func start_game():
 		create_traveler(address)
 
 func connect_service(address:Dictionary):
-	if signed_origin!=address.endpoint or signed_in.is_empty(): sign_in(address)
-	else: lookup(address)
+	if signed_origin==address.endpoint and not signed_in.is_empty():
+		lookup(address)
+	elif not launch_invite.is_empty():
+		launcher_login(address)
+	else:
+		sign_in(address)
+
+func launcher_login(address:Dictionary):
+	if hosted_origin!=Secure.LAUNCH_ORIGIN and address.host!="localhost":
+		entry_error("The launcher could not verify Eldryth.")
+		return
+	var install:=Secure.installation()
+	if install.is_empty():
+		entry_error("Your saved login could not be read. Your character is safe.")
+		return
+	var tls:=Secure.client_tls(address.host)
+	if tls==null:
+		entry_error("Could not verify the server certificate.")
+		return
+	starting=true
+	var v:=Title.column(g)
+	Title.line(g,v,"E L D R Y T H",16,Title.STAR)
+	Title.line(g,v,"Connecting to Eldryth…",29,Title.PAPER)
+	Title.line(g,v,"Signing in and finding your hero",17,Color("#b8d5ea"))
+	var req:=HTTPRequest.new()
+	login_request=req
+	add_child(req)
+	req.set_tls_options(tls)
+	req.max_redirects=0
+	req.body_size_limit=256
+	req.timeout=50
+	req.accept_gzip=false
+	g.button(v,"Cancel",func():
+		if login_request==req:
+			cancel_login()
+			g.main_menu())
+	req.request_completed.connect(func(result:int,status:int,_headers:PackedStringArray,body:PackedByteArray):
+		if login_request!=req: return
+		login_request=null
+		req.queue_free()
+		starting=false
+		var code:=body.get_string_from_ascii()
+		if result==HTTPRequest.RESULT_SUCCESS and status==200 and Store.is_key(code):
+			signed_in=code
+			signed_origin=address.endpoint
+			lookup(address)
+		elif status==409:
+			entry_error("All eight playtest places have been claimed.")
+		elif status==403:
+			entry_error("This launcher invite is no longer active.")
+		else:
+			entry_error("Eldryth couldn’t sign you in. Wait a moment and retry.")
+	)
+	var headers:=PackedStringArray(["Authorization: Bearer "+launch_invite,"X-Eldryth-Install: "+install])
+	var url:String=address.endpoint.replace("wss://","https://")+"/join"
+	if req.request(url,headers,HTTPClient.METHOD_POST)!=OK:
+		cancel_login()
+		entry_error("Unable to reach Eldryth. Please retry.")
+
+func cancel_login():
+	if is_instance_valid(login_request):
+		login_request.cancel_request()
+		login_request.queue_free()
+	login_request=null
+	starting=false
 
 func sign_out():
 	if running or starting: return
