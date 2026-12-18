@@ -23,7 +23,7 @@ registerHooks({
   }
 });
 const {default:worker,Eldryth,Vault}=await import("../hosting/cloudflare/worker.mjs");
-let vault,realm,alarm,starts=0,synced=false;
+let vault,realm,alarm,starts=0,synced=false,playing=false,upgrade=false;
 const data=new Map();
 const env={
   TEST_END:String(Date.now()+100000),LOCAL_KEY:"fixture",LOCAL_CERT:"fixture",
@@ -40,6 +40,7 @@ const storage={
   async put(k,v){data.set(k,structuredClone(v));},
   async transaction(fn){return fn(storage);},
   async sync(){synced=true;},
+  async getAlarm(){return alarm??null;},
   async setAlarm(t){alarm=t;}
 };
 const container={
@@ -55,10 +56,10 @@ const container={
   getTcpPort(n){
     assert.equal(n,8080);
     return {async fetch(req){
-      if(req==="http://container/ready") return new Response();
+      if(req==="http://container/ready") return new Response(null,{headers:{"X-Eldryth-Active":playing?"1":"0"}});
       assert.equal(req.headers.has("Authorization"),false);
       assert.equal(req.url,"http://container/");
-      return new Response("private port");
+      return upgrade?{status:101,webSocket:{}}:new Response("private port");
     }};
   },
   destroy(){this.running=false;}
@@ -90,7 +91,24 @@ env.INSTALL_POOL=JSON.stringify(pool.toReversed());
 assert.equal((await enroll("1")).status,503);
 env.ELDRYTH_GATE_HASHES=old;
 console.log("PASS: group invite, separate heroes, returning installation, full realm, invalid invite and pool change");
-assert.equal(alarm,Number(env.TEST_END));
+assert(alarm<=Date.now()+10000 && data.get("warmUntil")>Date.now()+75000);
+data.set("warmUntil",0);
+alarm=Number(env.TEST_END);
+assert.equal((await join("c")).status,403);
+assert.equal(data.get("warmUntil"),0);
+upgrade=true;
+assert.equal((await join()).status,101);
+upgrade=false;
+assert(data.get("warmUntil")>Date.now()+75000 && alarm<=Date.now()+10000);
+playing=true;
+data.set("warmUntil",Date.now()-1);
+await realm.alarm();
+assert(data.get("warmUntil")>Date.now()+75000 && alarm<=Date.now()+10000);
+playing=false;
+const grace=data.get("warmUntil");
+await realm.alarm();
+assert.equal(data.get("warmUntil"),grace);
+assert.equal(starts,1);
 const call=(v,path,msg)=>v.fetch(new Request("http://vault.internal/"+path,
   msg?{method:"POST",body:JSON.stringify(msg)}:{}));
 assert.equal(sha(await (await call(vault,"binary")).bytes()),sha(packed));
@@ -100,10 +118,22 @@ assert(synced);
 const stale=vault;
 container.running=false;
 delete env.INITIAL_POLICY;
+await realm.alarm();
+assert.equal(starts,2);
+assert.equal(data.get("warmUntil"),grace);
+assert(data.get("lastRecovery")>0);
 assert.equal((await join()).status,200);
 assert.equal(starts,2);
 await assert.rejects(call(stale,"state"));
 await assert.rejects(call(stale,"commit",handshake));
+data.set("warmUntil",Date.now()-1);
+await realm.alarm();
+assert.equal(alarm,Number(env.TEST_END));
+container.running=false;
+await realm.alarm();
+assert.equal(starts,2);
+container.running=true;
+console.log("PASS: enrollment, upgrade, active socket renews, empty host drains, bounded recovery, idle stays asleep");
 const end=env.TEST_END;
 env.TEST_END="0";
 await realm.alarm();

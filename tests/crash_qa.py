@@ -1,5 +1,6 @@
 """Kill a live TLS server, discard its home, recover two still-open clients."""
 import argparse
+import http.client
 import json
 import os
 from pathlib import Path
@@ -74,6 +75,23 @@ def run(pack, binary, pictures, bridge=False):
             text = wait(job, "Eldryth TLS ready")
             return job, int(text.split("Authority PID ")[1].splitlines()[0])
 
+        def check_sessions(active):
+            if not bridge:
+                return
+            for _ in range(30):
+                conn = http.client.HTTPConnection("127.0.0.1", 24880, timeout=2)
+                try:
+                    conn.request("GET", "/ready")
+                    response = conn.getresponse()
+                    assert response.status == 200
+                    if response.getheader("X-Eldryth-Active") == ("1" if active else "0"):
+                        print("PASS: private bridge active flag", active, flush=True)
+                        return
+                finally:
+                    conn.close()
+                time.sleep(.1)
+            raise AssertionError("Incorrect bridge activity")
+
         def client(name, code, graphical):
             path = base/name/"godot/app_userdata/Radical Origins"
             path.mkdir(parents=True)
@@ -98,11 +116,13 @@ def run(pack, binary, pictures, bridge=False):
                     with live.writer(db): raise AssertionError("Concurrent writer")
                 except BlockingIOError:
                     pass
+            check_sessions(False)
             flint = client("Flint", passes[0], False)
             wait(flint, "PASS: TLS admission Flint")
             aelia = client("Aelia", passes[1], pictures is not None)
             wait(flint, "READY: cut Flint", 140)
             wait(aelia, "READY: cut Aelia", 230)
+            check_sessions(True)
             os.kill(pid, signal.SIGKILL)
             if old[0].wait(timeout=8)==0: raise AssertionError("Expected forced kill")
             wait(aelia, "RETRY: Aelia")
@@ -113,6 +133,7 @@ def run(pack, binary, pictures, bridge=False):
             wait(flint, "PASS: rejoined Flint", 90)
             for role, job in [("Aelia", aelia), ("Flint", flint)]:
                 wait(job, "PASS: crash "+role, done=True)
+            check_sessions(False)
             new[0].terminate()
             new[0].wait(timeout=8)
             with live.writer(db) as conn:

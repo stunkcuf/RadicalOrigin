@@ -81,18 +81,44 @@ export class Eldryth extends DurableObject {
     await this.ctx.storage.sync();
     return result;
   }
+  // Only successful enrollment and upgrades arm the session watchdog.
+  // Keep a short grace period for hero selection and transport recovery.
+  async watchSession() {
+    const now=Date.now(), end=Number(this.env.TEST_END);
+    await this.ctx.storage.transaction(async tx=>{
+      const until=await tx.get("warmUntil")??0;
+      await tx.put("warmUntil",Math.min(end,Math.max(until,now+90000)));
+      const due=await tx.getAlarm();
+      await tx.setAlarm(Math.min(end,now+10000,due??Infinity));
+    });
+  }
   async alarm() {
     if(!open(this.env)) {
       if(this.ctx.container.running) await this.ctx.container.destroy();
       return;
     }
-    const until=await this.ctx.storage.get("warmUntil");
-    if(until>Date.now()) {
+    const c=this.ctx.container, store=this.ctx.storage;
+    const until=await store.get("warmUntil")??0;
+    let playing=false;
+    if(c.running) {
+      const response=await c.getTcpPort(8080).fetch("http://container/ready").catch(()=>null);
+      playing=response?.ok && response.headers.get("X-Eldryth-Active")==="1";
+    } else if(until>Date.now()) {
+      // A failed recovery cannot extend its own lease. Only an actual player
+      // connection can renew it. Retain one timestamp, never identity data.
+      await store.put("lastRecovery",Date.now());
       await this.warm();
-      await this.ctx.storage.setAlarm(Math.min(Number(this.env.TEST_END),Date.now()+15000));
-    } else if(this.ctx.container.running) {
-      await this.ctx.storage.setAlarm(Number(this.env.TEST_END));
     }
+    await store.transaction(async tx=>{
+      // An upgrade may have completed while the health request was in flight.
+      const now=Date.now(), end=Number(this.env.TEST_END);
+      let next=await tx.get("warmUntil")??0;
+      if(playing && next<now+60000) {
+        next=Math.min(end,now+90000);
+        await tx.put("warmUntil",next);
+      }
+      await tx.setAlarm(next>now?Math.min(end,now+10000):end);
+    });
   }
   // One bounded startup per rollout. No access to a player, game socket or
   // world data is granted by this readiness check.
@@ -139,13 +165,17 @@ export class Eldryth extends DurableObject {
   }
   async enroll(device) {
     if(!await this.warm()) throw Error("Realm unavailable");
-    return assign(this.ctx.storage,this.env,device);
+    const key=await assign(this.ctx.storage,this.env,device);
+    if(key) await this.watchSession();
+    return key;
   }
   async fetch(request) {
     if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket" || !await this.warm()) return closed();
     // The runtime negotiates a fresh upgrade. A forwarded client handshake
     // key would no longer match the independently generated upstream key.
-    return this.ctx.container.getTcpPort(8080).fetch(new Request("http://container/",{headers:{Upgrade:"websocket"}}));
+    const response=await this.ctx.container.getTcpPort(8080).fetch(new Request("http://container/",{headers:{Upgrade:"websocket"}}));
+    if(response.status===101 && response.webSocket) await this.watchSession();
+    return response;
   }
   async warm() {
     if(!open(this.env)) return false;

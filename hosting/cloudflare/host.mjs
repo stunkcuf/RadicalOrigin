@@ -49,10 +49,18 @@ child=spawn(root+"/authority",["--headless","--","--eldryth-secure","--live-chec
 });
 child.once("exit",stop);
 child.once("error",stop);
-const proxy=http.createServer((req,res)=>res.writeHead(req.url==="/ready"?200:404).end());
+// This header never leaves the private container boundary. Polling /ready
+// must not itself count as playing or prevent an empty host going idle.
+const sockets=new Set();
+const proxy=http.createServer((req,res)=>{
+  if(req.url!=="/ready") return res.writeHead(404).end();
+  res.writeHead(200,{"X-Eldryth-Active":sockets.size?"1":"0","Cache-Control":"no-store"}).end();
+});
 proxy.on("upgrade",(req,socket,head)=>{
   socket.on("error",()=>socket.destroy());
   if (req.url!=="/" || req.headers.upgrade?.toLowerCase()!=="websocket") return socket.destroy();
+  sockets.add(socket);
+  socket.once("close",()=>sockets.delete(socket));
   const upstream=tls.connect({host:"127.0.0.1",port:24781,servername:"localhost",ca:cert},()=>{
     let wire="GET / HTTP/1.1\r\nHost: localhost:24781\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n";
     for (const k of ["sec-websocket-key","sec-websocket-version","sec-websocket-protocol"])

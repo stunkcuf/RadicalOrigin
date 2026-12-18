@@ -2,6 +2,19 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The authority remains the protocol-compatible 0.30.2 headless Linux build. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
+## December 18 connection interruptions
+
+Cloudflare recorded several stops beginning at 23:38:53 UTC, followed by fresh starts roughly 1.5 seconds later. The recorded termination times include 23:39:21, 23:39:55, 23:40:52, 23:41:20 and 23:41:48. The instance metadata did not report a cause. The original ten-minute rollout check had expired and there was no equivalent check for players.
+
+Successful enrollment and WebSocket admission now schedule a private readiness check every ten seconds. The Node bridge reports only whether game sockets are open. An active session renews a 90-second grace period. If the process stops within that period the next check can restore the existing realm. An empty service cannot extend its own recovery period. The original test deadline still wins. A stopped process must load the same stored world under a new writer generation. No game client update, networking policy change, credential rotation or save migration is required.
+
+Run the Worker fixture and the two-client crash drill below in isolation. Check both the internal activity flag and the launcher reconnect behavior. Inspect the named instance's start and last termination times to distinguish a real restart from a network failure. GET /health checks readiness, not session continuity. Never test a forced shutdown on the live realm.
+
+### Recovery verification
+
+- Node Worker tests passed for failed admission, separate enrollment, authenticated upgrade, renewal while occupied, no renewal when empty, bounded restart, stale writer rejection and expiry. The real Linux bridge reported empty, active with two clients, then empty again. Both clients returned automatically after a forced local authority death with their respective progression, camera and hearth intact.
+- The December 18 deployment retained the namespace, secrets, server build and deadline. All five deployed Worker modules matched local source. Private receipt `bridge-check-1797637542543.json` recorded readiness, a checkpoint handshake, an admitted WebSocket upgrade (101) and invalid ticket denial (403). No live player identities were used by the check. This does not establish the reason for the incident, long session stability or Windows reconnect from two homes.
+
 ## Live evidence and limits
 
 - Cloudflare accepted five matching modules, including entry.mjs. The first process stopped after about 24 seconds. The new check keeps the service warm for ten minutes during rollout. Afterward the private enrollment and authenticated WebSocket paths can wake it on demand. A temporary startup schedule was removed.
