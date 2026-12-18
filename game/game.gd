@@ -13,6 +13,7 @@ const RegionProgress = preload("res://region_progress.gd")
 const WaystoneArt = preload("res://waystone_art.gd")
 const PlayerActions = preload("res://player_actions.gd")
 const SkillFX = preload("res://skill_fx.gd")
+const LocalMap = preload("res://local_map.gd")
 const SAVE = "user://radical_origin_campaign.json"
 var save_path:=SAVE
 const GOLD = Color("#f3c68b")
@@ -28,6 +29,7 @@ var camera_yaw:=0.0
 var camera_drag_button:=0
 var camera_drag_cursor:=Vector2.ZERO
 var overlay_can_resume:=false
+var overlay_screen:=""
 var player_action:="strike_a"
 var basic_variant:=false
 var camera_dist:=8.2
@@ -856,7 +858,7 @@ func award_xp(amount:int):
 		tone(780,.32)
 
 func talents_menu():
-	var v:=menu("Soul talents","Earn one point with every level. Choose how your reincarnate grows.",800,true)
+	var v:=menu("Soul talents","Earn one point with every level. Choose how your reincarnate grows.",800,true,"talents")
 	label(v,"Available points: %d   •   Level %d"%[Progression.points(state),state.level],18,GOLD)
 	var sig:=signature()
 	label(v,"%s • %s"%[sig.name,"Unlocked (4)" if state.level>=2 else "Unlocks at level 2"],19,GOLD)
@@ -890,7 +892,7 @@ func gain_gear():
 		say("Loot: "+item.name+" • "+quality,3)
 
 func gear_menu():
-	var v:=menu("Equipment & pack","Choose equipment to shape your build. Items remain in the pack when you swap.",790,true)
+	var v:=menu("Equipment & pack","Choose equipment to shape your build. Items remain in the pack when you swap.",790,true,"pack")
 	var e:Dictionary=state.get("equipped",{})
 	for slot in GEAR_SLOTS:
 		var item:Dictionary=e.get(slot,{})
@@ -1493,14 +1495,42 @@ func _notification(what:int):
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		stop_camera_drag(false)
 
+func panel_binding(key:int)->String:
+	match key:
+		KEY_I,KEY_B: return "pack"
+		KEY_M: return "atlas"
+		KEY_K: return "talents"
+		KEY_J: return "journal"
+		KEY_L: return "contract"
+	return ""
+
+func select_panel(screen:String,toggle:=true)->bool:
+	if not active and not overlay_can_resume: return false
+	if not active and overlay_screen==screen and toggle:
+		close_menu()
+		return true
+	match screen:
+		"pack": gear_menu()
+		"atlas": waystone_menu()
+		"talents": talents_menu()
+		"journal": journal()
+		"contract": contracts.menu()
+		_: return false
+	return true
+
 func _input(event):
 	# Release capture even if the mouse-up is consumed by a newly opened menu.
 	if event is InputEventMouseButton and not event.pressed and event.button_index==camera_drag_button:
 		stop_camera_drag()
 		get_viewport().set_input_as_handled()
-	elif not active and overlay_can_resume and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
-		close_menu()
-		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if not active and overlay_can_resume and event.physical_keycode==KEY_ESCAPE:
+			close_menu()
+			get_viewport().set_input_as_handled()
+		elif active or overlay_can_resume:
+			var panel_id:=panel_binding(event.physical_keycode)
+			if not panel_id.is_empty() and select_panel(panel_id):
+				get_viewport().set_input_as_handled()
 
 func _unhandled_input(event):
 	if not active: return
@@ -1513,12 +1543,8 @@ func _unhandled_input(event):
 			KEY_3: use_recovery()
 			KEY_4: use_signature()
 			KEY_5: use_tonic()
-			KEY_K: talents_menu()
 			KEY_SHIFT: dodge()
 			KEY_TAB: select_next()
-			KEY_B: gear_menu()
-			KEY_I: journal()
-			KEY_M: waystone_menu()
 	if event is InputEventMouseMotion and camera_drag_button!=0:
 		camera_yaw=wrapf(camera_yaw-event.screen_relative.x*.009,-PI,PI)
 		camera_pitch=clampf(camera_pitch-event.screen_relative.y*.035,2.8,11)
@@ -1623,6 +1649,7 @@ func resume_save():
 
 func remove_overlay():
 	overlay_can_resume=false
+	overlay_screen=""
 	if is_instance_valid(overlay):
 		ui.remove_child(overlay)
 		overlay.queue_free()
@@ -1662,11 +1689,12 @@ func button(parent:Node,txt:String,fn:Callable)->Button:
 	parent.add_child(b)
 	return b
 
-func menu(title:String,subtitle:String,width:=650,can_resume:=false)->VBoxContainer:
+func menu(title:String,subtitle:String,width:=650,can_resume:=false,screen_id:="")->VBoxContainer:
 	stop_camera_drag()
 	active=false
 	remove_overlay()
 	overlay_can_resume=can_resume
+	overlay_screen=screen_id
 	overlay=Control.new()
 	ui.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1696,6 +1724,17 @@ func menu(title:String,subtitle:String,width:=650,can_resume:=false)->VBoxContai
 	v.add_theme_constant_override("separation",9)
 	label(v,title,36,GOLD)
 	label(v,subtitle,18,Color("#a1becb"))
+	if not screen_id.is_empty():
+		var tabs:=HBoxContainer.new()
+		tabs.add_theme_constant_override("separation",6)
+		v.add_child(tabs)
+		for entry in [["pack","I  Pack"],["atlas","M  Map"],["talents","K  Talents"],["journal","J  Journal"],["contract","L  Contract"]]:
+			var id:String=entry[0]
+			var tab:=button(tabs,entry[1],func(): select_panel(id,false))
+			tab.add_theme_font_size_override("font_size",14)
+			tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			tab.set_meta("panel_tab",id)
+			tab.disabled=id==screen_id
 	var line:=HSeparator.new()
 	v.add_child(line)
 	return v
@@ -1846,7 +1885,7 @@ func pause_menu():
 func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse",650,during)
-	label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I — Journal   M — Waystone atlas   Esc — Close journal / pause",19)
+	label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -1862,7 +1901,7 @@ func settings():
 
 func journal():
 	var r:Dictionary=L.REGIONS[state.region]
-	var v:=menu("Eldryth • Campaign journal","%s  /  %s  /  %s"%[hero_name,L.FACTIONS[faction][0],L.FACTIONS[faction][2+sub]],780,true)
+	var v:=menu("Eldryth • Campaign journal","%s  /  %s  /  %s"%[hero_name,L.FACTIONS[faction][0],L.FACTIONS[faction][2+sub]],780,true,"journal")
 	label(v,r.name,23,GOLD)
 	if RegionProgress.cleared(state,int(state.region)):
 		label(v,"Campaign cleared • revisit the wilds or use the Waystone.",18,FRIENDLY)
@@ -1884,7 +1923,7 @@ func journal():
 	if contract_status=="active":
 		label(v,q.hint,16)
 	elif contract_status=="ready":
-		label(v,"Find the blue marker at the contract giver to claim your reward.",16)
+		label(v,"Objective complete • follow the gold ? map marker to claim your reward.",16,FieldContracts.TURN_IN_COLOR)
 	button(v,"Field contract details",contracts.menu)
 	button(v,"Waystone atlas",waystone_menu)
 	button(v,"Return to game  [Esc]",close_menu)
@@ -1896,11 +1935,21 @@ func travel_label(index:int)->String:
 
 func waystone_menu():
 	var near:=near_waystone()
-	var v:=menu("Eldryth • Waystone atlas","Choose a connected settlement. Travel is free." if near else "Visit the violet Waystone in a safe settlement to travel.",920,true)
+	var v:=menu("Eldryth • Map & waystones","Choose a connected settlement. Travel is free." if near else "Visit the violet Waystone in a safe settlement to travel.",1140,true,"atlas")
+	var body:=HBoxContainer.new()
+	body.add_theme_constant_override("separation",14)
+	v.add_child(body)
+	var local:=LocalMap.new()
+	local.game=self
+	body.add_child(local)
+	var routes:=VBoxContainer.new()
+	routes.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	routes.add_theme_constant_override("separation",5)
+	body.add_child(routes)
 	for i in range(L.REGIONS.size()):
 		var row:=HBoxContainer.new()
 		row.add_theme_constant_override("separation",10)
-		v.add_child(row)
+		routes.add_child(row)
 		var route_icon:=label(row,"◆" if i==state.region else "●" if RegionProgress.unlocked(state,i) else "◇",20,WaystoneArt.COLOR if RegionProgress.unlocked(state,i) else Color("#647988"))
 		route_icon.custom_minimum_size.x=23
 		var details:=VBoxContainer.new()
@@ -2156,25 +2205,48 @@ func field_contracts_qa():
 			"escort":
 				hero.position=contracts.sites[0].n.position
 				interact()
-				assert(contracts.escort_started)
+				assert(contracts.escort_started and contracts.escort_destination.visible)
 				var n:Node3D=contracts.sites[0].n
 				var p:=n.position
 				hero.position=Vector3(0,0,43)
 				contracts.update(.1)
-				assert(n.position==p)
+				assert(n.position==p and contracts.escort_waiting and contracts.summary().contains("Waiting"))
+				assert((n.get_meta("anim") as AnimationPlayer).current_animation=="Idle")
 				hero.position=n.position
 				contracts.update(.12)
-				assert(n.position.distance_to(p)>.01)
+				assert(n.position.distance_to(p)>.01 and not contracts.escort_waiting)
+				contracts.menu()
+				assert(press_menu_button("Regroup survivor at the causeway") and active)
+				assert(contracts.status()=="active" and not contracts.escort_started and n.position==p)
+				hero.position=n.position
+				interact()
+				assert(contracts.escort_started)
 				state=read_save()
 				make_region(index)
 				assert(contracts.status()=="active" and not contracts.escort_started)
 				hero.position=contracts.sites[0].n.position
 				interact()
-				for tick in range(240):
-					hero.position=contracts.sites[0].n.position
-					contracts.update(.12)
+				# Walk the real causeway from origin to refuge instead of keeping
+				# the player artificially glued to the NPC each test tick.
+				var finish:=Vector3(0,0,32)
+				for tick in range(360):
+					var dt:=1.0/30.0
+					hero.position=safe_position(hero.position.move_toward(finish,dt*7.5),hero.position)
+					contracts.update(dt)
 					if contracts.status()=="ready": break
-				assert(contracts.status()=="ready" and contracts.sites[0].n.position.z>SAFE_EDGE)
+				assert(contracts.status()=="ready" and contracts.sites[0].n.position.z>SAFE_EDGE and not contracts.escort_started)
+				assert(not contracts.escort_destination.visible and contracts.sites[0].plate.text=="Survivor • safe")
+				assert(contracts.target_caption()=="Claim: Tidewatch Scout" and contracts.giver_plate.text.contains("Claim reward"))
+				assert(message.begins_with("Quest objective complete!"))
+				var rescued:Node3D=contracts.sites[0].n
+				assert((rescued.get_meta("anim") as AnimationPlayer).current_animation=="Idle")
+				contracts.update(.5)
+				assert((rescued.get_meta("anim") as AnimationPlayer).current_animation=="Idle")
+				state=read_save()
+				make_region(index)
+				assert(contracts.status()=="ready" and (contracts.sites[0].n.get_meta("anim") as AnimationPlayer).current_animation=="Idle")
+				assert(contracts.sites[0].plate.visible and contracts.sites[0].plate.text=="Survivor • safe")
+
 			"defend":
 				var center:Vector3=contracts.sites[0].n.position
 				hero.position=center+Vector3(0,0,1.8)
@@ -2240,7 +2312,9 @@ func field_contracts_qa():
 						assert(not contracts.sites[id].plate.visible)
 				assert(contracts.status()=="ready")
 		assert(FieldContracts.record(read_save(),index).status=="ready")
-		assert(contracts.map_positions().size()==1)
+		assert(contracts.map_positions().size()==1 and contracts.map_positions()[0]==contracts.giver.position)
+		assert(contracts.target_caption()=="Claim: "+q.giver and contracts.giver_marker.text=="?")
+		assert(contracts.giver_plate.text.contains("Claim reward") and contracts.giver_marker.modulate==FieldContracts.TURN_IN_COLOR)
 		hero.position=Vector3(0,0,43)
 		assert(not contracts.claim())
 		hero.position=contracts.giver.position
@@ -2434,6 +2508,15 @@ func atlas_layout_qa():
 		assert(c.size.y>=c.get_combined_minimum_size().y)
 	print("PASS: atlas controls fit the 1280x720 viewport with all seven regions unlocked")
 	DirAccess.remove_absolute(save_path)
+	await finish_qa()
+
+# Let the audio server and deferred region/menu deletion settle before
+# shutting down an automated test, including fast headless exports.
+func finish_qa():
+	active=false
+	sfx.stop()
+	sfx.stream=null
+	await get_tree().create_timer(.15).timeout
 	get_tree().quit()
 
 func qa_key(key:int)->InputEventKey:
@@ -2468,8 +2551,66 @@ func journal_layout_qa(name:String):
 		var c:Button=child
 		assert(boundary.encloses(c.get_global_rect()) and c.size.x>=c.get_combined_minimum_size().x,name+" button clipped: "+c.text)
 
+func send_key_qa(key:int):
+	var e:=qa_key(key)
+	e.keycode=key
+	Input.parse_input_event(e)
+	await get_tree().process_frame
+	var up:=InputEventKey.new()
+	up.physical_keycode=key
+	up.keycode=key
+	up.pressed=false
+	Input.parse_input_event(up)
+	await get_tree().process_frame
+
+func window_fit_qa():
+	for i in range(4): await get_tree().process_frame
+	var boundary:=get_viewport().get_visible_rect()
+	var panel:=overlay.find_children("*","PanelContainer",true,false)[0] as Control
+	assert(boundary.encloses(panel.get_global_rect()),"Panel clipped: "+overlay_screen+" "+str(panel.get_global_rect()))
+	var tabs:=overlay.find_children("*","Button",true,false).filter(func(c): return c.has_meta("panel_tab"))
+	assert(tabs.size()==5)
+	for tab in tabs:
+		assert(boundary.encloses(tab.get_global_rect()))
+		assert(tab.disabled==(tab.get_meta("panel_tab")==overlay_screen))
+
+func panel_keys_qa():
+	var bindings:Dictionary={KEY_I:"pack",KEY_M:"atlas",KEY_K:"talents",KEY_J:"journal",KEY_L:"contract"}
+	# Do not require Escape between panels; actual Godot input dispatch must
+	# switch the view before GUI focus can swallow a hotkey.
+	for key in bindings:
+		await send_key_qa(key)
+		assert(not active and overlay_screen==bindings[key],"Wrong screen after hotkey "+str(key))
+		await window_fit_qa()
+		if overlay_screen=="atlas":
+			var map:Control=null
+			for c in overlay.find_children("*","Control",true,false):
+				if c.get_script()==LocalMap: map=c;break
+			assert(is_instance_valid(map))
+			assert(map.map_rect().has_point(map.project(hero.position)))
+			assert(map.map_rect().has_point(map.project(contracts.giver.position)))
+	# Same key toggles, B remains an inventory alias, and tabs switch too.
+	await send_key_qa(KEY_L)
+	assert(active and not is_instance_valid(overlay))
+	await send_key_qa(KEY_B)
+	assert(overlay_screen=="pack")
+	var tab:Button=null
+	for c in overlay.find_children("*","Button",true,false):
+		if c.get_meta("panel_tab","")=="journal": tab=c;break
+	assert(is_instance_valid(tab))
+	tab.pressed.emit()
+	assert(overlay_screen=="journal")
+	await send_key_qa(KEY_ESCAPE)
+	assert(active)
+	die()
+	await send_key_qa(KEY_I)
+	assert(not active and overlay_screen=="" and not overlay_can_resume)
+	assert(press_menu_button("Reawaken") and active)
+
 func interaction_qa():
 	get_tree().root.size=Vector2i(1280,720)
+	await send_key_qa(KEY_I)
+	assert(not active and overlay_screen=="" and not overlay_can_resume)
 	faction=0
 	sub=0
 	build="Warrior"
@@ -2482,15 +2623,39 @@ func interaction_qa():
 	interact()
 	assert(not active and press_menu_button("Accept contract") and active)
 	assert(contracts.status()=="active" and contracts.summary()=="Find survivor on the causeway")
-	_unhandled_input(qa_key(KEY_I))
+	_input(qa_key(KEY_J))
 	assert(not active and overlay_can_resume)
 	await journal_layout_qa("accepted Shore contract journal")
 	assert(press_menu_button("Field contract details"))
 	await journal_layout_qa("accepted Shore contract details")
 	_input(qa_key(KEY_ESCAPE))
 	assert(active and not is_instance_valid(overlay))
-	_unhandled_input(qa_key(KEY_I))
+	_input(qa_key(KEY_J))
 	assert(press_menu_button("Return to game  [Esc]") and active)
+	await panel_keys_qa()
+	# Reproduce the second screenshot: a level-2 Mage with 2 fragments, all
+	# guardians defeated and a READY escort saved from the previous build.
+	build="Mage"
+	stats=L.PRESETS[build].duplicate()
+	state={"name":"Reincarnate","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":2,"collected":[0,1],"kills":4,"level":2,"xp":0,"gold":60,"relics":[],"ending":-1,"field_contracts":{"lost":{"status":"ready","steps":[0]}}}
+	make_region(0)
+	assert(contracts.status()=="ready" and contracts.target_caption()=="Claim: Tidewatch Scout")
+	hero.position=Vector3(0,0,29)
+	await send_key_qa(KEY_L)
+	await journal_layout_qa("ready escort from screenshot")
+	assert(not press_menu_button("Claim reward"))
+	assert(contracts.giver_plate.text.contains("Claim reward") and contracts.target_distance().contains("m"))
+	await send_key_qa(KEY_M)
+	await window_fit_qa()
+	assert(overlay_screen=="atlas")
+	await send_key_qa(KEY_ESCAPE)
+	hero.position=contracts.giver.position
+	interact()
+	assert(press_menu_button("Claim reward") and active)
+	assert(contracts.status()=="done" and state.gold==92 and not contracts.giver_marker.visible)
+	assert(not contracts.claim())
+	stats=L.PRESETS["Warrior"].duplicate()
+	build="Warrior"
 	# All seven journal and quest panels, including longest faction names,
 	# accepted quests, and every relic, must fit, rather than wrapping per letter.
 	for index in range(7):
@@ -2508,6 +2673,12 @@ func interaction_qa():
 		await journal_layout_qa("active journal %d"%index)
 		assert(press_menu_button("Field contract details"))
 		await journal_layout_qa("active contract %d"%index)
+		_input(qa_key(KEY_ESCAPE))
+		FieldContracts.write_record(state,index,{"status":"ready","steps":range(FieldContracts.sites(index).size())})
+		contracts.refresh()
+		contracts.menu()
+		await journal_layout_qa("ready contract %d"%index)
+		assert(contracts.target_caption().begins_with("Claim: "))
 		_input(qa_key(KEY_ESCAPE))
 		assert(active and not is_instance_valid(overlay))
 	# Actual camera event handler: RMB is free to orbit and cannot spend energy
@@ -2542,7 +2713,7 @@ func interaction_qa():
 	assert(camera_yaw==yaw_after)
 	_unhandled_input(qa_mouse(MOUSE_BUTTON_MIDDLE,true))
 	assert(camera_drag_button==MOUSE_BUTTON_MIDDLE)
-	_unhandled_input(qa_key(KEY_I))
+	_input(qa_key(KEY_J))
 	assert(camera_drag_button==0 and not active)
 	_input(qa_key(KEY_ESCAPE))
 	assert(active)
@@ -2603,8 +2774,8 @@ func interaction_qa():
 		assert(poses.strike_a!=poses.strike_b and poses.strike_a!=poses.resonance and poses.earthshatter!=poses.astral and poses.dodge!=poses.tonic)
 	# Full campaign QA tests class signatures and combat bookkeeping separately.
 	DirAccess.remove_absolute(save_path)
-	print("PASS: 7 journal and contract layouts, reported quest acceptance flow, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
-	get_tree().quit()
+	print("PASS: distinct I/M/K/J/L/B hotkeys with real input and tab switching, locked title/death menus, local map projection, 7 active/ready journal and contract layouts, screenshot-ready escort claim, Esc dismissal, RMB/middle orbit, zoom, capture release on menu/focus loss, no RMB attack, key and hotbar resonance, alternating melee clips, distinct healing/dodge/gather and procedural action poses")
+	await finish_qa()
 
 func self_test():
 	encounter_geometry_qa()
@@ -2801,5 +2972,5 @@ func self_test():
 		var f:=FileAccess.open(save_path,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, escort, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
-	get_tree().quit()
+	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	await finish_qa()

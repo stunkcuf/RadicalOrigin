@@ -2,11 +2,12 @@ extends RefCounted
 ## Optional regional contracts. Legacy saves read as available. Only accepted,
 ## durable milestones and claimed rewards enter the save; live encounters do not.
 const COLOR=Color("#a9c7ff")
+const TURN_IN_COLOR=Color("#f4d580")
 const GIVER_POS=Vector3(-8,0,33)
 const JOBS=[
 	{"id":"lost","title":"A Light to Lead Them","short":"Lead the survivor","giver":"Tidewatch Scout","mode":"escort",
 	"story":"A reincarnate has woken beyond the refuge without a name or a weapon. Find them on the causeway and walk beside them back through Tidewatch's gate.",
-	"hint":"Stay within seven paces of the survivor. They will wait if you rush ahead. The road passes through the hunting grounds.",
+	"hint":"Follow the road back through the refuge gate. The survivor will keep pace; if you get too far apart, return to their blue marker.",
 	"sites":[{"name":"Lost Reincarnate","p":Vector3(0,0,2),"action":"Lead the survivor","result":"I can see the refuge. Please stay close."}],
 	"gold":32,"xp":55,"tonics":0},
 	{"id":"heartwood","title":"The Heartwood Wards","short":"Awaken the wards","giver":"Grove Tender","mode":"visit",

@@ -6,11 +6,17 @@ const Art=preload("res://contract_art.gd")
 const Faction=preload("res://faction_art.gd")
 const Combat=preload("res://enemy_combat.gd")
 const DEFENSE_RADIUS=12.0
+const ESCORT_LEASH=18.0
+const ESCORT_RESUME=13.0
 const ESCORT_WAYPOINTS=[Vector3(0,0,8),Vector3(0,0,18),Vector3(0,0,25),Vector3(0,0,28.5)]
 var g:Node3D
 var region:=-1
 var giver:Node3D
 var giver_marker:Label3D
+var giver_plate:Label3D
+var escort_destination:Node3D
+var escort_waiting:=false
+var escort_blocked_time:=0.0
 var sites:Array[Dictionary]=[]
 var escort_started:=false
 var escort_waypoint:=0
@@ -25,6 +31,10 @@ func clear():
 	region=-1
 	giver=null
 	giver_marker=null
+	giver_plate=null
+	escort_destination=null
+	escort_waiting=false
+	escort_blocked_time=0.0
 	sites.clear()
 	escort_started=false
 	escort_waypoint=0
@@ -47,6 +57,7 @@ func spawn(index:int,hero_model:String):
 	var height:=3.12 if people==4 else 2.70
 	var nameplate:Label3D=g.floating(giver,Vector3(0,height,0),q.giver,Data.COLOR)
 	nameplate.pixel_size=.0048
+	giver_plate=nameplate
 	giver_marker=g.floating(giver,Vector3(0,height+.62,0),"!",Data.COLOR)
 	giver_marker.pixel_size=.008
 	giver_marker.visibility_range_end=35
@@ -70,6 +81,13 @@ func spawn(index:int,hero_model:String):
 		var ring:MeshInstance3D=g.ring(n,Vector3(0,.095,0),1.55 if q.mode=="defend" else 1.0,Data.COLOR)
 		ring.scale.y=.58
 		sites.append({"n":n,"id":id,"plate":plate,"ring":ring})
+	if q.mode=="escort":
+		escort_destination=g.node(g.world,ESCORT_WAYPOINTS[-1])
+		g.ring(escort_destination,Vector3(0,.15,0),1.65,Color("#94e1b4"))
+		var goal_plate:Label3D=g.floating(escort_destination,Vector3(0,1.8,0),"Refuge • safety",Color("#94e1b4"))
+		goal_plate.visibility_range_end=35
+		goal_plate.pixel_size=.0048
+		escort_destination.hide()
 	refresh()
 
 func refresh():
@@ -78,16 +96,27 @@ func refresh():
 	var q:=Data.job(region)
 	giver_marker.visible=r.status in ["available","ready"]
 	giver_marker.text="?" if r.status=="ready" else "!"
+	giver_marker.modulate=Data.TURN_IN_COLOR if r.status=="ready" else Data.COLOR
+	giver_plate.text=q.giver+" • Claim reward" if r.status=="ready" else q.giver
+	giver_plate.modulate=Data.TURN_IN_COLOR if r.status=="ready" else Data.COLOR
+	if is_instance_valid(escort_destination):
+		escort_destination.visible=r.status=="active" and escort_started
 	for site in sites:
 		var available:bool=r.status=="active" and not int(site.id) in r.steps
-		site.plate.visible=available
+		site.plate.visible=available or (q.mode=="escort" and r.status=="ready")
 		site.ring.visible=available
-		if q.mode=="escort" and available and escort_started:
-			site.plate.text="◆  Stay close"
+		if q.mode=="escort" and r.status=="ready":
+			site.plate.text="Survivor • safe"
+			site.plate.modulate=Color("#a3e6b4")
+			g.animate_actor(site.n,false,false)
+		elif q.mode=="escort" and available and escort_started:
+			site.plate.text="◆  Waiting for you" if escort_waiting else "◆  Escort to refuge"
+			site.plate.modulate=Data.COLOR
 		elif q.mode=="defend" and available and wave>0:
 			site.plate.text="◆  "+str(q.sites[site.id].name)+" • Wave %d"%wave
 		else:
 			site.plate.text="◆  "+str(q.sites[site.id].name)
+			site.plate.modulate=Data.COLOR
 		if site.n.has_meta("contract_spin") and r.status in ["ready","done"]:
 			site.n.get_meta("contract_spin").scale=Vector3.ONE*.82
 
@@ -145,6 +174,8 @@ func activate_site(id:int)->bool:
 	match String(q.mode):
 		"escort":
 			escort_started=true
+			escort_waiting=false
+			escort_blocked_time=0.0
 			escort_waypoint=0
 		"defend":
 			wave=1
@@ -160,8 +191,10 @@ func activate_site(id:int)->bool:
 				return true
 			g.save_game()
 	g.start_action("interact",.54)
-	g.say(q.sites[id].result,4)
-	g.tone(610,.22)
+	if status()=="ready": notify_ready()
+	else:
+		g.say(q.sites[id].result,4)
+		g.tone(610,.22)
 	refresh()
 	return true
 
@@ -175,11 +208,64 @@ func map_positions()->Array[Vector3]:
 			if is_instance_valid(site.n) and not int(site.id) in r.steps: result.append(site.n.position)
 	return result
 
+func notify_ready():
+	# Durable ready status already exists in the ledger. The HUD also shows
+	# this message even when another nearby NPC supplies an interaction prompt.
+	g.save_game()
+	g.say("Quest objective complete! Claim at "+str(Data.job(region).giver),7)
+	g.tone(780,.30)
+
+func target_caption()->String:
+	if region<0: return ""
+	var q:=Data.job(region)
+	match status():
+		"available": return "Accept: "+str(q.giver)
+		"ready": return "Claim: "+str(q.giver)
+		"active":
+			if q.mode=="escort":
+				return "Follow the survivor" if escort_started else "Find lost reincarnate"
+			return str(q.short)
+	return ""
+
+func target_distance()->String:
+	if region<0 or not is_instance_valid(g.hero): return ""
+	var positions:=map_positions()
+	if positions.is_empty(): return ""
+	var nearest:Vector3=positions[0]
+	for p in positions:
+		if g.hero.position.distance_squared_to(p)<g.hero.position.distance_squared_to(nearest): nearest=p
+	var d:Vector3=nearest-g.hero.position
+	var gap:=d.length()
+	if gap<2.8: return "Nearby • press E" if not escort_started else "Beside survivor"
+	var heading:=""
+	if absf(d.z)>absf(d.x)*.45: heading="N" if d.z<0 else "S"
+	if absf(d.x)>absf(d.z)*.45: heading+="E" if d.x>0 else "W"
+	return "%d m  •  %s"%[roundi(gap),heading]
+
+func restart_escort()->bool:
+	if region!=0 or status()!="active" or not escort_started: return false
+	escort_started=false
+	escort_waiting=false
+	escort_waypoint=0
+	escort_blocked_time=0.0
+	var n:Node3D=sites[0].n
+	n.position=Data.sites(region)[0].p
+	n.rotation.y=PI
+	g.animate_actor(n,false,false)
+	refresh()
+	g.say("Survivor regrouped at the causeway • return to the blue marker",5)
+	return true
+
 func summary()->String:
 	if region<0: return ""
 	var r:=Data.record(g.state,region)
 	if r.status=="active":
-		if Data.job(region).mode=="escort": return "Stay beside the survivor" if escort_started else "Find survivor on the causeway"
+		if Data.job(region).mode=="escort":
+			if not escort_started: return "Find survivor on the causeway"
+			if escort_blocked_time>2.0: return "Route blocked • L to regroup"
+			if escort_waiting: return "Waiting for you • return"
+			var remaining:float=sites[0].n.position.distance_to(ESCORT_WAYPOINTS[-1])
+			return "Escort to refuge • %d m"%roundi(remaining)
 		if Data.job(region).mode=="defend" and wave>0:
 			return "Wave %d/2 • %d foes"%[wave,remaining_foes()]
 	return Data.summary(g.state,region)
@@ -188,11 +274,19 @@ func menu():
 	if region<0: return
 	var q:=Data.job(region)
 	var r:=Data.record(g.state,region)
-	var v:VBoxContainer=g.menu(q.title,q.giver+"  •  Optional field contract",790,true)
-	g.label(v,q.story,19)
-	g.label(v,summary(),20,Data.COLOR)
-	g.label(v,q.hint,16,Color("#b5cedc"))
-	if q.mode in ["visit","order","deliver"]:
+	var v:VBoxContainer=g.menu(q.title,q.giver+"  •  Optional field contract",790,true,"contract")
+	if r.status in ["available","active"]: g.label(v,q.story,19)
+	if r.status=="ready":
+		g.label(v,"✓  OBJECTIVE COMPLETE",21,Data.TURN_IN_COLOR)
+		g.label(v,"Claim your reward from "+str(q.giver)+" in "+str(g.RegionArt.palette(region).settlement)+". Follow the gold ? marker on the local map (M).",17,Data.TURN_IN_COLOR)
+		g.label(v,target_distance(),16)
+	elif r.status=="done":
+		g.label(v,"✓  Reward claimed",20,g.FRIENDLY)
+	else:
+		g.label(v,summary(),20,Data.COLOR)
+		g.label(v,q.hint,16,Color("#b5cedc"))
+		if r.status=="active": g.label(v,target_distance(),16)
+	if r.status in ["available","active"] and q.mode in ["visit","order","deliver"]:
 		for id in range(q.sites.size()):
 			var site:Dictionary=q.sites[id]
 			var completed:bool=id in r.steps
@@ -200,17 +294,19 @@ func menu():
 	var reward:="Reward: %d gold  •  %d XP"%[q.gold,q.xp]
 	if int(q.tonics)>0: reward+="  •  %d tonic(s)"%q.tonics
 	g.label(v,reward,17,g.GOLD)
+	if r.status=="active" and q.mode=="escort" and escort_started:
+		g.button(v,"Regroup survivor at the causeway",func():
+			if restart_escort(): g.close_menu())
 	if r.status=="available":
 		var b:Button=g.button(v,"Accept contract" if near_giver() else "Visit the contract giver to accept",func():
 			if accept(): g.close_menu())
 		b.disabled=not near_giver()
 	elif r.status=="ready":
 		var b:Button=g.button(v,"Claim reward" if near_giver() else "Return to the contract giver",func():
-			if claim(): menu())
+			if claim(): g.close_menu())
 		b.disabled=not near_giver()
-	elif r.status=="done":
-		g.label(v,"Contract complete",17,g.FRIENDLY)
-	g.button(v,"Campaign journal",g.journal)
+	if r.status=="ready": g.button(v,"Map & turn-in location",g.waystone_menu)
+	elif r.status=="active": g.button(v,"Map & objective location",g.waystone_menu)
 	g.button(v,"Return to game",g.close_menu)
 
 func remaining_foes()->int:
@@ -239,9 +335,7 @@ func enemy_defeated():
 		g.say("Wave cleared • brace for the second wave",2.5)
 	else:
 		if Data.complete_event(g.state,region,"defend"):
-			g.save_game()
-			g.say("Defense complete • return to "+str(Data.job(region).giver),4)
-			g.tone(780,.28)
+			notify_ready()
 		wave=0
 		wave_delay=0.0
 		hide_defense_ring()
@@ -274,23 +368,53 @@ func update(dt:float):
 	if q.mode=="escort" and escort_started and status()=="active":
 		var n:Node3D=sites[0].n
 		var moving:=false
-		if g.hero.position.distance_to(n.position)<=7.0:
+		var gap:float=g.hero.position.distance_to(n.position)
+		var behind:float=n.position.z-g.hero.position.z
+		var was_waiting:=escort_waiting
+		# Match a normally walking player's pace. Slow down when close, speed
+		# up to catch a player ahead, and stop clearly if they stray or lag.
+		if escort_waiting:
+			escort_waiting=gap>ESCORT_RESUME or behind>4.5
+		else:
+			escort_waiting=gap>ESCORT_LEASH or behind>7.0
+		if was_waiting!=escort_waiting:
+			refresh()
+			if escort_waiting: g.say("Survivor waiting • return to the blue marker",3.5)
+		if not escort_waiting:
 			var destination:Vector3=ESCORT_WAYPOINTS[escort_waypoint]
 			var d:=destination-n.position
 			if d.length()>.035:
-				n.rotation.y=atan2(-d.x,-d.z)
-				var candidate:=n.position.move_toward(destination,minf(dt,.12)*2.65)
-				var prior:=n.position
-				n.position=g.safe_position(candidate,n.position)
+				var speed:=clampf(3.5+maxf(0,gap-2.0)*.85,3.5,7.6)
+				var prior:Vector3=n.position
+				var step:=minf(d.length(),minf(dt,.12)*speed)
+				var candidate:=n.position.move_toward(destination,step)
+				var safe:Vector3=g.safe_position(candidate,n.position)
+				# The main road is reserved; local steering handles an unexpected
+				# small obstacle while retaining the same safe-refuge waypoint.
+				if safe==prior:
+					for degrees in [-35,35,-65,65,-90,90]:
+						var detour:Vector3=prior+d.normalized().rotated(Vector3.UP,deg_to_rad(degrees))*step
+						var alt:Vector3=g.safe_position(detour,prior)
+						if alt!=prior:
+							safe=alt
+							break
+				n.position=safe
 				moving=n.position.distance_squared_to(prior)>.000001
+				if moving:
+					var heading:Vector3=n.position-prior
+					n.rotation.y=atan2(-heading.x,-heading.z)
+					escort_blocked_time=0.0
+				else: escort_blocked_time+=dt
 			if n.position.distance_to(destination)<.12:
 				escort_waypoint+=1
 				if escort_waypoint>=ESCORT_WAYPOINTS.size():
 					escort_started=false
-					if Data.complete_event(g.state,region,"escort"):
-						g.save_game()
-						g.say("Survivor safe • return to the Tidewatch Scout",4)
-						g.tone(780,.25)
+					escort_waiting=false
+					escort_blocked_time=0.0
+					moving=false
+					n.position=ESCORT_WAYPOINTS[-1]
+					g.animate_actor(n,false,false)
+					if Data.complete_event(g.state,region,"escort"): notify_ready()
 					refresh()
 		g.animate_actor(n,moving,false)
 	if wave>0:

@@ -1,16 +1,22 @@
-# Radical Origins — Eldryth campaign (0.9.1)
+# Radical Origins — Eldryth campaign (0.9.2)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Waystones of Eldryth / Player Feedback update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Field Navigation and Quest Clarity update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
-- B: equipment & pack. I: journal; M: Waystone atlas. Tab: select a target. Hold right mouse and drag: orbit camera (middle mouse also works); mouse wheel: zoom. Escape: dismiss the journal or pause.
+- I/B: equipment & pack. M: local map and Waystone atlas. K: talents. J: campaign journal. L: field contract. Press the same shortcut or Esc to close; switch directly using another shortcut or the panel tabs. Tab: select a target. Hold right mouse and drag: orbit camera (middle mouse also works); mouse wheel: zoom.
 - Create a hero using exactly 27 attribute points; choose from five factions and ten sub-factions. Preset classes and editable attributes affect damage, range, health, movement, recovery and loot.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Field navigation and quest clarity (0.9.2)
+- Inventory, map, talents, journal and field contract now use separate shortcuts and visible tabs. Menus can be switched directly, including while another is open. Title, creation and death screens retain their own input handling.
+- The local schematic map shows player position, settlement, roads, live fragments, hostiles, Waystone and contract targets. Completed contracts show a gold question mark over the named giver, on the minimap and on the map. A persistent objective-complete tracker gives the exact turn-in NPC, distance/direction and map shortcut; a completion toast announces when the objective is ready. The contract panel changes from field instructions to reward collection.
+- The rescued reincarnate keeps pace with the player, waits when separated, steers around nearby obstacles and has a visible refuge destination. An active escort can be regrouped from its contract panel if separated or stuck. On reaching safety the survivor immediately stops running and remains idle. Rewards still require reaching the actual giver, and cannot be claimed twice.
+- No new save fields, rewards or third-party assets. Previous accepted and completed-but-unclaimed contracts use the new state-specific UI. QA uses real routed input for each menu, map projection checks, all seven contract layouts and turn-in markers, realistic escort traversal, wait/regroup, idle/reload and one-time claim, plus the existing campaign and combat suite.
 
 ## Player feedback hotfix (0.9.1)
 - Hold right mouse and drag for free horizontal/vertical camera orbit, with cursor capture until release. Middle mouse remains an alternative. The camera releases on opening menus or losing focus. WASD remains camera-relative. Resonance moves to key 2 or the clickable hotbar, so orbiting does not attack.

@@ -123,7 +123,13 @@ func _draw():
 	if is_instance_valid(game.waystone): diamond(map_pt(game.waystone.position,mp,62),4,game.WaystoneArt.COLOR)
 	for p in game.contracts.map_positions():
 		var pt:=map_pt(p,mp,62)
-		draw_rect(Rect2(pt-Vector2(3.5,3.5),Vector2(7,7)),game.FieldContracts.COLOR,false,2)
+		if game.contracts.status()=="ready":
+			draw_circle(pt,5.5,Color("#18232f"))
+			draw_rect(Rect2(pt-Vector2(4.5,4.5),Vector2(9,9)),game.FieldContracts.TURN_IN_COLOR,true)
+			center(pt+Vector2(0,3.5),"?",10,Color("#18232f"))
+		else: draw_rect(Rect2(pt-Vector2(3.5,3.5),Vector2(7,7)),game.FieldContracts.COLOR,false,2)
+	if game.contracts.escort_started:
+		draw_arc(map_pt(game.contracts.ESCORT_WAYPOINTS[-1],mp,62),6,0,TAU,20,Color("#94e1b4"),1.5,true)
 	var hp_pt:=map_pt(game.hero.position,mp,62)
 	var fw:=Vector2(-sin(game.camera_yaw),-cos(game.camera_yaw))
 	var side:=Vector2(-fw.y,fw.x)
@@ -147,11 +153,16 @@ func _draw():
 	var contract_status:String=game.contracts.status()
 	if contract_status in ["active","ready"]:
 		var job:Dictionary=game.FieldContracts.job(int(st.region))
-		var field:=Rect2(q.position+Vector2(0,q.size.y+6),Vector2(q.size.x,56))
-		panel(field,.78)
-		txt(field.position+Vector2(12,19),job.short,14,game.FieldContracts.COLOR)
-		var detail:String="Return to contract giver" if contract_status=="ready" else game.contracts.summary()
-		txt(field.position+Vector2(12,40),detail,13,P)
+		var field:=Rect2(q.position+Vector2(0,q.size.y+6),Vector2(q.size.x,76))
+		panel(field,.87)
+		if contract_status=="ready":
+			txt(field.position+Vector2(12,19),"✓  OBJECTIVE COMPLETE",13,game.FieldContracts.TURN_IN_COLOR)
+			txt(field.position+Vector2(12,39),game.contracts.target_caption(),13,P)
+			txt(field.position+Vector2(12,59),game.contracts.target_distance()+"  •  M map",12,game.FieldContracts.TURN_IN_COLOR)
+		else:
+			txt(field.position+Vector2(12,19),job.short,14,game.FieldContracts.COLOR)
+			txt(field.position+Vector2(12,40),game.contracts.summary(),13,P)
+			txt(field.position+Vector2(12,59),game.contracts.target_distance()+"  •  L details",12,DIM)
 	# Combatant health plates appear only on enemies near the player.
 	for e in game.enemies:
 		var actor:Node3D=e.n
@@ -187,13 +198,17 @@ func _draw():
 	bar(Rect2(w*.5-219,h-16,436,5),st.xp,st.level*100,GOLD)
 	# Minimal contextual interaction and transient feedback.
 	var hint:String=game.context_prompt()
+	if game.message_time>0 and game.message.begins_with("Quest objective complete!"):
+		var ww:=maxf(250,font.get_string_size(game.message,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+32)
+		panel(Rect2(w*.5-ww*.5,h-180,ww,36),.95)
+		center(Vector2(w*.5,h-156),game.message,15,game.FieldContracts.TURN_IN_COLOR)
 	if game.message_time>0 and game.message.begins_with("Circuit unchanged"):
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
 	elif not hint.is_empty():
 		var rw:=maxf(190,font.get_string_size(hint).x+42)
 		panel(Rect2(w*.5-rw*.5,h-132,rw,32),.78)
 		center(Vector2(w*.5,h-110),hint,15,GOLD)
-	elif game.message_time>0 and game.message.length()<100:
+	elif game.message_time>0 and game.message.length()<100 and not game.message.begins_with("Quest objective complete!"):
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
-	txt(Vector2(20,h-22),"B Pack    K Talents    I Journal    M Atlas    Esc Menu",13,DIM)
+	txt(Vector2(20,h-22),"I Pack    M Map    K Talents    J Journal    L Contract",13,DIM)
 	txt(Vector2(w-175,h-22),"RMB drag • camera",13,DIM)
