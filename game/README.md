@@ -1,24 +1,31 @@
-# Radical Origins — Eldryth campaign (0.8.0)
+# Radical Origins — Eldryth campaign (0.9.0)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Field Contracts update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Waystones of Eldryth update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
-- B: equipment & pack. I/M: journal & campaign route. Tab: select a target. Middle mouse drag: orbit camera, mouse wheel: zoom. Escape: pause and save/return.
+- B: equipment & pack. I: journal; M: Waystone atlas. Tab: select a target. Middle mouse drag: orbit camera, mouse wheel: zoom. Escape: pause and save/return.
 - Create a hero using exactly 27 attribute points; choose from five factions and ten sub-factions. Preset classes and editable attributes affect damage, range, health, movement, recovery and loot.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Waystones of Eldryth update
+- Eldryth is now connected: violet Waystones in all seven safe settlements allow free return travel between unlocked regions. Approach one and press E, or open the atlas with M anywhere to review destinations. Actual travel requires being near the device; the next unvisited region still requires completing the current campaign gate.
+- Track campaign completion, fragments, guardians, side contracts and claimed surveys across the atlas. Travel arrives at the destination Waystone. You can finish earlier field contracts and explore uncollected caches and resources without losing later progress, including after the final story choice.
+- Per-region progress records exact defeated guardian IDs, collected fragments and opened chests. Repeated gate crossings cannot duplicate relics, gold or XP. Gathered materials, equipment, talents, surveys, optional contract milestones and the ending remain global/durable. Live enemy health, unfinished escorts and defense waves reset when the region is unloaded. Defeated campaign guardians and collected resources do not respawn.
+- Older campaigns retain original character, inventory, rewards, current region and objectives. On Continue, the exact original save is backed up as a `radical_origin_campaign.json.pre-waystones-*.bak` file before migration. Historical regions were necessarily cleared to advance; mark them complete and suppress both historical chest spawns because older builds did not record whether they were opened. Current-region chest history and known gathered sites retain their original IDs. Old partial kill counts migrate using the prior first-N spawn suppression; new kills use exact identities.
+- QA validates actual atlas travel buttons, sealed and remote travel guards, all seven safe arrivals, older save migration and byte-identical backup, independent fragment/guardian/chest ledgers, resource and field contract continuation, repeat rewards, round-trip save/load, and return travel after the ending. Separate layout QA checks all seven atlas rows inside a 1280x720 viewport. Test modes use dedicated QA save filenames, not the real campaign.
 
 ## Field Contracts update
 - Seven optional, region-specific activities with named local quest givers and original field props. Look for blue markers, accept at the quest giver, complete the activity, and return for the reward. The journal shows the active contract and its clues.
 - Tidewatch: walk beside a rescued reincarnate until they reach the safe gate. They wait if you move too far away; no separate escort health bar.
 - Mystic Forest: awaken three living rootstones. Northern Relays: align three terminals in the correct order using the engineer's clue. Dusk Wastes: hear three different preserved memories. Island of Light: carry two provision bundles to supply stations without spending crafting resources.
 - Astral Vale and Sanctum Prime: defend a resonator or capacitor against two waves of original enemies. Stay inside the light-blue ring; retreating or reawakening resets the encounter, while the accepted contract persists. Contract foes do not contribute campaign kills, loot or XP; rewards are paid once on return.
-- Accepted, completed and claimed states persist, and older saves default to available contracts. Main campaign gates and rewards remain unchanged. Before travelling onward, unfinished accepted contracts prompt a warning because earlier regions cannot yet be revisited. Saved gathered-site IDs are unchanged, but new field props may shift uncollected resource positions.
-- Headless QA validates the full quest flow, all new sites reachable by the existing movement collision rules, escort movement and reload, ordered terminal rejection, individual discoveries and deliveries, live-defense wave cleanup/reset, separate combat kill accounting, one-time rewards, save/load, travel warning and all existing campaign tests.
+- Accepted, completed and claimed states persist, and older saves default to available contracts. Main campaign gates and rewards remain unchanged. Since v0.9 you can return to unfinished contracts through Waystones. Saved gathered-site IDs are unchanged; v0.8 field props may have shifted uncollected positions from earlier builds.
+- Headless QA validates the full quest flow, all new sites reachable by the existing movement collision rules, escort movement and reload, ordered terminal rejection, individual discoveries and deliveries, live-defense wave cleanup/reset, separate combat kill accounting, one-time rewards, save/load, revisits and all existing campaign tests.
 
 ## Guardians of Eldryth update
 - Seven original enemy families replace generic humanoid/skeleton campaign opponents: sea-worn floating Shorebound Shades, corrupted root sentries, quadruped relay constructs, four-legged dusk revenants, astral shard spirits, stone-armored Order Gatekeepers and the levitating Eternal Warden.
@@ -38,14 +45,14 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Each settlement has a stationary artisan with an original procedural workbench. Craft the region's weapon, armor, focus or a pair of healing tonics with gathered materials and a gold fee. Crafted equipment goes in the existing inventory and may be equipped or sold normally; a full bag and insufficient materials or gold block transactions without spending items.
 - Press 5 or the tonic hotbar button to restore up to 55 health (12-second cooldown). The craft journal and bag show materials, while the hotbar shows tonic count.
 - The cartographer offers a separate optional wilderness survey in every region: discover one of each of the three resource types, then claim a one-time gold/XP reward. You keep all gathered resources.
-- Old saves are read as before, defaulting to an empty crafting ledger. New resource history, materials, crafted gear, tonics and survey rewards persist through death and region travel. Previous regions are not revisitable yet.
+- Old saves are read as before, defaulting to an empty crafting ledger. New resource history, materials, crafted gear, tonics and survey rewards persist through death and region travel. Previous regions are revisitable through Waystones as of v0.9.
 - Headless QA tests all region spawns, gathering, real workshop button callback, four recipes, insufficient/full-pack guards, single-claim survey, healing, cooldown, save/load and the campaign.
 
 ## Soul Talents update
 - Level 2 unlocks the class signature on key 4: Warrior Earthshatter, Mage Astral Surge, Rogue Shadowstep, Cleric Sanctuary. Each has a distinct combat or defensive behavior, energy cost and cooldown.
 - K opens Soul Talents. One point per level after the first; spend on five talents, up to three ranks each. Changes affect real damage, mitigation, energy generation, movement, dodge cooldown and recovery.
 - XP now carries across levels and awards for guardians, fragments, exploration caches, and first-time regional completion. First-time completion also awards gold.
-- Existing saves remain readable; talent points derive from level and unsaved legacy talent keys default to zero. Newly introduced completion rewards apply upon first recorded completion; already travelled regions cannot be replayed in this build.
+- Existing saves remain readable; talent points derive from level and unsaved legacy talent keys default to zero. Completion rewards apply once; previously cleared regions can be revisited without duplicating rewards.
 - Abilities and progression are tested headlessly, including all four signature abilities and the full campaign. Multiplayer remains unimplemented.
 
 ## Living Settlements update
@@ -70,6 +77,7 @@ The original browser prototype in the repository root remains unchanged. The off
 ## Build/QA
 Install official Godot 4.8 export templates matching the editor version.
     godot --headless --path game -- --self-test
+    godot --headless --path game -- --atlas-layout-test
     mkdir -p dist
     godot --headless --path game --export-release "Windows Desktop" dist/RadicalOrigins.exe
     godot --headless --path game --export-release "Linux Desktop" dist/RadicalOrigins.x86_64

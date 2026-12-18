@@ -38,7 +38,7 @@ const JOBS=[
 	"gold":75,"xp":130,"tonics":2},
 	{"id":"bridge","title":"The Bridgeward Supply","short":"Deliver supplies","giver":"Bridge Quartermaster","mode":"deliver",
 	"story":"The Spirit-Bound Shamans are rebuilding the route to Sanctum Prime. Carry the quartermaster's provision bundles to the two isolated bridgeward stations.",
-	"hint":"The bundles are quest supplies, not your inventory. Deliver both before leaving the island.",
+	"hint":"The bundles are quest supplies, not your inventory. Deliver both to complete the contract.",
 	"sites":[{"name":"Western Supply Cairn","p":Vector3(-12,0,9),"action":"Deliver provisions","result":"The western builders have their supplies."},
 	{"name":"Bridgeward Depot","p":Vector3(12,0,-25),"action":"Deliver provisions","result":"The bridgeward depot is stocked."}],
 	"gold":70,"xp":115,"tonics":1},

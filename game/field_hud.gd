@@ -109,7 +109,7 @@ func _draw():
 	draw_line(mp+Vector2(0,-64),mp+Vector2(0,64),Color("#a0abb1"),7,true)
 	var safe_y:float=game.SAFE_EDGE/59.0*62
 	draw_line(mp+Vector2(-55,safe_y),mp+Vector2(55,safe_y),Color("#81d3a0"),2,true)
-	center(mp+Vector2(0,52),"SAFE",10,Color("#a0eab2"))
+	center(mp+Vector2(-36,45),"SAFE",10,Color("#a0eab2"))
 	for x in game.shards:
 		if is_instance_valid(x): diamond(map_pt(x.position,mp,62),4,GOLD)
 	for cache in game.caches:
@@ -120,6 +120,7 @@ func _draw():
 		if is_instance_valid(e.n): draw_circle(map_pt(e.n.position,mp,62),3,Color("#ec7787"))
 	diamond(map_pt(game.gate.position,mp,62),5,CYAN)
 	diamond(map_pt(game.guide.position,mp,62),5,GOLD)
+	if is_instance_valid(game.waystone): diamond(map_pt(game.waystone.position,mp,62),4,game.WaystoneArt.COLOR)
 	for p in game.contracts.map_positions():
 		var pt:=map_pt(p,mp,62)
 		draw_rect(Rect2(pt-Vector2(3.5,3.5),Vector2(7,7)),game.FieldContracts.COLOR,false,2)
@@ -133,7 +134,10 @@ func _draw():
 	var q:=Rect2(w-252,202,234,82)
 	panel(q,.78)
 	txt(q.position+Vector2(12,20),"CURRENT QUEST",11,DIM)
-	if not game.guide_seen():
+	if game.RegionProgress.cleared(st,int(st.region)):
+		txt(q.position+Vector2(12,40),"✓  Campaign cleared",15,GOLD)
+		txt(q.position+Vector2(12,62),"M  Waystone atlas",13,P)
+	elif not game.guide_seen():
 		txt(q.position+Vector2(12,42),"!  Speak to your guide",15,GOLD)
 		txt(q.position+Vector2(12,62),"Ahead of you • press E",13,P)
 	else:
@@ -158,7 +162,7 @@ func _draw():
 	# Clear safe-zone indicator, no extra panels.
 	if game.hero.position.z>game.SAFE_EDGE:
 		center(Vector2(w*.5,26),game.RegionArt.palette(int(st.region)).settlement.to_upper()+"  •  SAFE",14,Color("#b8f4c6"))
-	if st.found==3 and st.kills==region.count:
+	if st.found==3 and st.kills==region.count and not game.RegionProgress.cleared(st,int(st.region)):
 		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
 	var cds: Array = [game.cooldown,game.power_cd,game.heal_cd,game.signature_cd,game.tonic_cd,game.dash_cd]
@@ -191,4 +195,4 @@ func _draw():
 		center(Vector2(w*.5,h-110),hint,15,GOLD)
 	elif game.message_time>0 and game.message.length()<100:
 		center(Vector2(w*.5,h-113),game.message,15,GOLD)
-	txt(Vector2(20,h-22),"B Pack    K Talents    I Journal    Esc Menu",13,DIM)
+	txt(Vector2(20,h-22),"B Pack    K Talents    I Journal    M Atlas    Esc Menu",13,DIM)

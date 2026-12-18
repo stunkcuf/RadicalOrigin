@@ -9,7 +9,10 @@ const EnemyArt = preload("res://enemy_art.gd")
 const EnemyCombat = preload("res://enemy_combat.gd")
 const FieldContracts = preload("res://field_contracts.gd")
 const ContractRuntime = preload("res://contract_runtime.gd")
+const RegionProgress = preload("res://region_progress.gd")
+const WaystoneArt = preload("res://waystone_art.gd")
 const SAVE = "user://radical_origin_campaign.json"
+var save_path:=SAVE
 const GOLD = Color("#f3c68b")
 const INK = Color("#101b2b")
 var world: Node3D
@@ -62,6 +65,7 @@ var weather_time:=0.0
 const GEAR_SLOTS=["Weapon","Armor","Focus"]
 var effects: Array[Dictionary] = []
 var nav := Vector3.ZERO
+var waystone: Node3D
 var gate: Node3D
 var guide: Node3D
 var beam: Node3D
@@ -89,6 +93,10 @@ var sub_select: OptionButton
 var volume := 0.55
 
 func _ready():
+	# QA never touches the actual campaign, even if somebody runs the tests
+	# from the editor with their normal user-data directory.
+	if "--self-test" in OS.get_cmdline_user_args(): save_path="user://radical_origin_qa.json"
+	elif "--atlas-layout-test" in OS.get_cmdline_user_args(): save_path="user://radical_origin_atlas_qa.json"
 	rng.seed = 1001
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -98,6 +106,8 @@ func _ready():
 	main_menu()
 	if "--self-test" in OS.get_cmdline_user_args():
 		call_deferred("self_test")
+	elif "--atlas-layout-test" in OS.get_cmdline_user_args():
+		call_deferred("atlas_layout_qa")
 
 func material(c: Color, glow := false) -> StandardMaterial3D:
 	var id := str(c)+str(glow)
@@ -172,6 +182,7 @@ func floating(parent: Node3D,p: Vector3,txt: String,c := Color.WHITE) -> Label3D
 
 func clear_world():
 	contracts.clear()
+	waystone=null
 	if is_instance_valid(world):
 		remove_child(world)
 		world.queue_free()
@@ -537,18 +548,20 @@ func animate_actor(n:Node3D,moving:bool,swinging:bool):
 				left.rotation.x=-.28*arc
 		else: right.rotation.x=-1.65
 
-func make_region(index: int):
+func make_region(index: int,arrival:=false):
+	RegionProgress.initialize(state)
 	clear_world()
 	rng.seed=2011+index
 	var r: Dictionary=L.REGIONS[index]
 	atmosphere(index)
 	terrain(index)
-	var spawn:=Vector3(0,0,43)
+	var spawn:=WaystoneArt.ARRIVAL if arrival else Vector3(0,0,43)
 	var hero_models:Dictionary={"Warrior":"Knight","Mage":"Mage","Rogue":"Rogue_Hooded","Cleric":"Mage","Custom":"Knight"}
 	var character_model:String=hero_models.get(build,"Knight")
 	hero=licensed_actor(spawn,character_model,1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
 	hero.set_meta("people",faction)
 	local_hub(index,character_model)
+	waystone=WaystoneArt.create(self,index)
 	contracts.spawn(index,character_model)
 	nav=hero.position
 	ring(hero,Vector3(0,.09,0),.81 if faction==2 else .72,Color("#7df5ff"))
@@ -592,14 +605,15 @@ func make_region(index: int):
 		floating(s,Vector3(0,1.8,0),"✦",GOLD)
 		shards.append(s)
 	var total:int=r.count
-	for i in range(int(state.get("kills",0)),total):
+	for i in range(total):
+		if i in state.defeated: continue
 		var angle:float=float(i)*TAU/maxi(total,1)
 		var p:=Vector3(sin(angle)*19,0,-12+cos(angle)*22)
 		if index==6: p=Vector3(0,0,-33)
 		var profile:=EnemyCombat.profile(index,i)
 		var health:=42.0+index*8.0 if index!=6 else 270.0
 		var enemy_name:String=r.enemy if index==6 else r.enemy+" • "+profile.role
-		spawn_enemy(profile,p,health,enemy_name)
+		spawn_enemy(profile,p,health,enemy_name,false,i)
 	spawn_resources(index)
 	hp=max_hp()
 	energy=100
@@ -621,7 +635,7 @@ func make_region(index: int):
 	say("Speak to the marked guide" if not guide_seen() else "Safe settlement • follow the north road",4)
 	save_game()
 
-func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,contract_foe:=false)->Dictionary:
+func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,contract_foe:=false,campaign_id:=-1)->Dictionary:
 	var e:=EnemyArt.create(self,p,profile)
 	e.rotation.y=PI
 	var plate:=floating(e,Vector3(0,profile.plate,0),enemy_name,HOSTILE)
@@ -630,7 +644,7 @@ func spawn_enemy(profile:Dictionary,p:Vector3,health:float,enemy_name:String,con
 	e.set_meta("enemy_name",enemy_name)
 	e.set_meta("contract_foe",contract_foe)
 	var record:Dictionary={"n":e,"hp":health,"max":health,"cd":rng.randf_range(.3,1),"origin":p,
-		"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false,"contract_foe":contract_foe}
+		"wind":0.0,"cast":{},"warning":null,"profile":profile,"sequence":0,"strike":0.0,"returning":false,"contract_foe":contract_foe,"campaign_id":campaign_id}
 	enemies.append(record)
 	return record
 
@@ -932,6 +946,9 @@ func _process(dt):
 	if not is_instance_valid(world): return
 	for m in motes:
 		m.n.position=m.p+Vector3(sin(clock*.5+m.phase)*.35,sin(clock+m.phase)*.24,cos(clock*.45+m.phase)*.3)
+	if is_instance_valid(waystone):
+		waystone.get_node("Orbit").rotation.y=clock*.55
+		waystone.get_node("Core").position.y=2.55+sin(clock*1.4)*.10
 	if not active: return
 	for citizen in citizens:
 		if not citizen.patrol: continue
@@ -1218,7 +1235,9 @@ func hit_enemy(i:int,damage:float,interrupt:bool):
 		if e.get("contract_foe",false):
 			contracts.enemy_defeated()
 			return
-		state.kills=int(state.kills)+1
+		if int(e.campaign_id) in state.defeated: return
+		state.defeated.append(int(e.campaign_id))
+		state.kills=state.defeated.size()
 		state.gold=int(state.gold)+9+int((stats[5]-8)/2.0)
 		gain_gear()
 		award_xp(20+int(state.region)*5)
@@ -1296,6 +1315,9 @@ func interact():
 			save_game()
 		guide_menu()
 		return
+	if near_waystone():
+		waystone_menu()
+		return
 	if contracts.interact(): return
 	for i in range(caches.size()-1,-1,-1):
 		var cache:Node3D=caches[i]
@@ -1346,35 +1368,44 @@ func interact():
 		if state.found<3 or state.kills<L.REGIONS[state.region].count:
 			say("The path is sealed. Recover all fragments and defeat the guardians.")
 			return
-		if state.region<6 and contracts.status() in ["active","ready"]:
-			var v:=menu("Travel onward?","Your optional field contract here is unfinished. Earlier regions cannot yet be revisited.",740)
-			label(v,"Complete the contract and claim the reward before leaving, or continue the main campaign.",19)
-			button(v,"Stay in this region",close_menu)
-			button(v,"Travel anyway",travel_region)
-		else: travel_region()
+		travel_region()
 		return
 	say("Move closer to a marked object or guide.",2)
 
+func near_waystone()->bool:
+	return is_instance_valid(waystone) and is_instance_valid(hero) and hero.position.z>SAFE_EDGE and hero.position.distance_to(waystone.position)<4.5
+
+func waystone_travel(index:int)->bool:
+	# The atlas may be opened anywhere, but only a nearby safe hub device can
+	# transport the player. No skipping locked frontier regions or combat escape.
+	if not near_waystone() or not RegionProgress.unlocked(state,index) or index==int(state.region): return false
+	if not RegionProgress.move_to(state,index): return false
+	remove_overlay()
+	make_region(index,true)
+	say("Arrived at "+RegionArt.palette(index).settlement,4.0)
+	return true
+
 func travel_region():
 	if hero.position.distance_to(gate.position)>=4.5 or state.found<3 or state.kills<L.REGIONS[state.region].count: return
+	var index:int=int(state.region)
 	var cleared:Array=state.get("cleared_regions",[])
-	if not int(state.region) in cleared:
-		cleared.append(int(state.region))
+	if not RegionProgress.cleared(state,index):
+		cleared.append(index)
 		state.cleared_regions=cleared
-		state.gold+=35+int(state.region)*15
-		award_xp(65+int(state.region)*20)
+		state.gold+=35+index*15
+		award_xp(65+index*20)
+	if index==6:
 		save_game()
-	if state.region==6:
-		ending_menu()
-	else:
-		state.relics.append(L.REGIONS[state.region].reward)
-		state.region+=1
-		state.collected=[]
-		state.caches=[]
-		state.found=0
-		state.kills=0
-		remove_overlay()
-		make_region(state.region)
+		if state.ending>=0: show_ending(state.ending)
+		else: ending_menu()
+		return
+	# Reward and destination enter one atomic save, so a revisit can never
+	# duplicate the regional relic or the gold/XP completion award.
+	var reward:String=L.REGIONS[index].reward
+	if not reward in state.relics: state.relics.append(reward)
+	if not RegionProgress.unlock_next(state) or not RegionProgress.move_to(state,index+1): return
+	remove_overlay()
+	make_region(index+1)
 
 
 func use_recovery():
@@ -1428,7 +1459,7 @@ func _unhandled_input(event):
 			KEY_TAB: select_next()
 			KEY_B: gear_menu()
 			KEY_I: journal()
-			KEY_M: journal()
+			KEY_M: waystone_menu()
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		camera_yaw-=event.relative.x*.009
 		camera_pitch=clampf(camera_pitch-event.relative.y*.035,2.8,11)
@@ -1449,18 +1480,19 @@ func _unhandled_input(event):
 
 func save_game():
 	if state.is_empty(): return
-	var f:=FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
+	RegionProgress.track(state)
+	var f:=FileAccess.open(save_path+".tmp",FileAccess.WRITE)
 	if f==null:
 		say("Could not save progress.")
 		return
 	f.store_string(JSON.stringify(state))
 	f.close()
-	if DirAccess.rename_absolute(SAVE+".tmp",SAVE)!=OK:
+	if DirAccess.rename_absolute(save_path+".tmp",save_path)!=OK:
 		say("Could not replace save file.")
 
 func read_save()->Dictionary:
-	if not FileAccess.file_exists(SAVE): return {}
-	var data: Variant=JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if not FileAccess.file_exists(save_path): return {}
+	var data: Variant=JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not data is Dictionary: return {}
 	for k in ["name","faction","sub","build","stats","region","found","collected","kills","level","xp","gold","relics","ending"]:
 		if not data.has(k): return {}
@@ -1487,6 +1519,7 @@ func read_save()->Dictionary:
 		for id in data[k]:
 			if (id is int or id is float) and int(id)==id: ids.append(int(id))
 		data[k]=ids
+	if not RegionProgress.normalize_save(data): return {}
 	return data
 
 func start_new():
@@ -1496,10 +1529,29 @@ func start_new():
 	remove_overlay()
 	make_region(0)
 
+func backup_legacy_save()->bool:
+	# Preserve the exact pre-migration file. Older builds do not understand the
+	# new non-linear route, so keep a rollback copy for the user.
+	if not FileAccess.file_exists(save_path): return true
+	var contents:=FileAccess.get_file_as_bytes(save_path)
+	var raw:Variant=JSON.parse_string(contents.get_string_from_utf8())
+	if not raw is Dictionary or raw.has("region_progress"): return true
+	var backup:String=save_path+".pre-waystones-"+contents.get_string_from_utf8().sha256_text().left(12)+".bak"
+	if FileAccess.file_exists(backup): return FileAccess.get_file_as_bytes(backup)==contents
+	var f:=FileAccess.open(backup,FileAccess.WRITE)
+	if f==null: return false
+	f.store_buffer(contents)
+	f.close()
+	return FileAccess.get_file_as_bytes(backup)==contents
+
 func resume_save():
 	state=read_save()
 	if state.is_empty():
 		main_menu()
+		return
+	if not backup_legacy_save():
+		var v:=menu("Save migration paused","Could not make a backup of the older save. Your existing save has not been replaced.")
+		button(v,"Return to title",main_menu)
 		return
 	stats=state.stats.duplicate()
 	faction=state.faction
@@ -1508,7 +1560,7 @@ func resume_save():
 	hero_name=state.name
 	remove_overlay()
 	make_region(state.region)
-	if state.ending>=0: show_ending(state.ending)
+	if state.ending>=0 and int(state.region)==6: show_ending(state.ending)
 
 func remove_overlay():
 	if is_instance_valid(overlay):
@@ -1695,6 +1747,7 @@ func show_hud():
 
 func context_prompt()->String:
 	if hero.position.distance_to(guide.position)<4.5: return "E   Speak to "+L.REGIONS[state.region].npc
+	if near_waystone(): return "E   Waystone travel"
 	var contract_prompt:=contracts.prompt()
 	if not contract_prompt.is_empty(): return contract_prompt
 	for cache in caches:
@@ -1722,7 +1775,8 @@ func pause_menu():
 	button(v,"Resume",close_menu)
 	button(v,"Equipment & pack",gear_menu)
 	button(v,"Soul talents",talents_menu)
-	button(v,"Journal & world route",journal)
+	button(v,"Campaign journal",journal)
+	button(v,"Waystone atlas",waystone_menu)
 	button(v,"Controls & settings",settings)
 	button(v,"Save and return to title",func(): save_game();preview();main_menu())
 	button(v,"Save and quit",func(): save_game();get_tree().quit())
@@ -1730,7 +1784,7 @@ func pause_menu():
 func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse")
-	label(v,"WASD / arrows — Move\nMiddle mouse drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I / M — Journal & route   Esc — Pause",19)
+	label(v,"WASD / arrows — Move\nMiddle mouse drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic   Shift — Dodge\nE — Interact   B — Equipment   K — Talents   I — Journal   M — Waystone atlas   Esc — Pause",19)
 	label(v,"Sound effects volume",17)
 	var slider:=HSlider.new()
 	v.add_child(slider)
@@ -1750,7 +1804,7 @@ func journal():
 	route.columns=2
 	v.add_child(route)
 	for i in range(L.REGIONS.size()):
-		label(route,("✓ " if i<state.region else "◆ " if i==state.region else "◇ ")+L.REGIONS[i].name,18,GOLD if i==state.region else Color("#d2e0e5"))
+		label(route,("◆ " if i==state.region else "✓ " if RegionProgress.cleared(state,i) else "◇ ")+L.REGIONS[i].name,18,GOLD if i==state.region else Color("#d2e0e5"))
 	var attrs: PackedStringArray=[]
 	for i in range(6): attrs.append("%s %d"%[L.STATS[i].left(3),stats[i]])
 	label(v,"Attributes: "+"   ".join(attrs),17)
@@ -1759,6 +1813,44 @@ func journal():
 	label(v,"Level %d   •   XP %d / %d   •   Gold %d"%[state.level,state.xp,state.level*100,state.gold],18)
 	var q:=FieldContracts.job(int(state.region))
 	button(v,"Field contract: "+q.title+"  •  "+contracts.status().capitalize(),contracts.menu)
+	button(v,"Waystone atlas",waystone_menu)
+	button(v,"Return to game",close_menu)
+
+func travel_label(index:int)->String:
+	if index==int(state.region): return "Here"
+	if not RegionProgress.unlocked(state,index): return "Sealed"
+	return "Travel"
+
+func waystone_menu():
+	var near:=near_waystone()
+	var v:=menu("Eldryth • Waystone atlas","Choose a connected settlement. Travel is free." if near else "Visit the violet Waystone in a safe settlement to travel.",920)
+	for i in range(L.REGIONS.size()):
+		var row:=HBoxContainer.new()
+		row.add_theme_constant_override("separation",10)
+		v.add_child(row)
+		var route_icon:=label(row,"◆" if i==state.region else "●" if RegionProgress.unlocked(state,i) else "◇",20,WaystoneArt.COLOR if RegionProgress.unlocked(state,i) else Color("#647988"))
+		route_icon.custom_minimum_size.x=23
+		var details:=VBoxContainer.new()
+		details.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		row.add_child(details)
+		details.add_theme_constant_override("separation",0)
+		var color:=GOLD if i==state.region else Color("#d5e5e9") if RegionProgress.unlocked(state,i) else Color("#8296a1")
+		label(details,RegionArt.palette(i).settlement+"  /  "+L.REGIONS[i].name,17,color)
+		var info:=""
+		if RegionProgress.unlocked(state,i):
+			var r:=RegionProgress.record(state,i)
+			var mission:String="Campaign cleared" if RegionProgress.cleared(state,i) else "%d/3 fragments • %d/%d guardians"%[r.collected.size(),r.defeated.size(),L.REGIONS[i].count]
+			var side:String=FieldContracts.record(state,i).status
+			var survey:String=" • Survey claimed" if Crafting.survey_done(state,i) else ""
+			info=mission+"  |  Contract "+("claimed" if side=="done" else side)+survey
+		else:
+			info="Complete the previous region's campaign gate"
+		label(details,info,13,Color("#a5bac5"))
+		var b:=button(row,travel_label(i),func(): waystone_travel(i))
+		b.custom_minimum_size.x=132
+		b.set_meta("waystone_destination",i)
+		b.tooltip_text=RegionArt.palette(i).settlement
+		b.disabled=not near or not RegionProgress.unlocked(state,i) or i==int(state.region)
 	button(v,"Return to game",close_menu)
 
 func die():
@@ -1795,7 +1887,7 @@ func show_ending(choice:int):
 	label(v,"CAMPAIGN COMPLETE",27,GOLD)
 	label(v,"%s of %s • Level %d\nSeven regions explored. The five factions now face a future shaped by your choice."%[hero_name,L.FACTIONS[faction][0],state.level],21)
 	button(v,"Return to title",func(): preview();main_menu())
-	button(v,"Return to Sanctum Prime",close_menu)
+	button(v,"Return to game",close_menu)
 
 func encounter_geometry_qa():
 	# Boundary tests for every attack use its own declared visual dimensions.
@@ -2095,25 +2187,190 @@ func field_contracts_qa():
 		make_region(index)
 		assert(contracts.status()=="done" and contracts.map_positions().is_empty())
 		assert(not contracts.giver_marker.visible and not contracts.sites[0].plate.visible)
-	# Unfinished contracts warn before irreversible travel but never block the story.
+	# An unfinished contract no longer blocks onward travel; a real visit back
+	# from the next Waystone restores its accepted status.
 	state={"name":"Travel QA","faction":faction,"sub":sub,"build":build,"stats":stats.duplicate(),"region":1,"found":3,"collected":[0,1,2],"kills":L.REGIONS[1].count,"level":3,"xp":0,"gold":0,"relics":[],"ending":-1}
 	make_region(1)
 	hero.position=contracts.giver.position
 	assert(contracts.accept())
 	hero.position=gate.position
 	interact()
-	assert(not active and press_menu_button("Stay in this region") and state.region==1 and active)
-	interact()
-	assert(not active and press_menu_button("Travel anyway") and state.region==2 and active)
+	assert(state.region==2 and active)
 	assert(FieldContracts.record(state,1).status=="active" and contracts.status()=="available")
+	hero.position=WaystoneArt.ARRIVAL
+	assert(waystone_travel(1) and contracts.status()=="active")
+
+func press_waystone_destination(index:int)->bool:
+	if not is_instance_valid(overlay): return false
+	for control in overlay.find_children("*","Button",true,false):
+		if control.get_meta("waystone_destination",-1)==index and not control.disabled:
+			control.pressed.emit()
+			return true
+	return false
+
+func waystone_arrive_qa(index:int):
+	hero.position=WaystoneArt.ARRIVAL
+	assert(near_waystone() and context_prompt()=="E   Waystone travel")
+	interact()
+	assert(not active and press_waystone_destination(index))
+	assert(active and state.region==index and hero.position==WaystoneArt.ARRIVAL)
+
+func waystone_qa():
+	faction=0
+	sub=0
+	build="Warrior"
+	stats=L.PRESETS[build].duplicate()
+	# Real legacy JSON with a partial current region and earlier completion.
+	var old:Dictionary={"name":"Legacy QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":2,"found":1,"collected":[2],"kills":2,"caches":[1],"level":4,"xp":33,"gold":77,"relics":[L.REGIONS[0].reward,L.REGIONS[1].reward],"ending":-1,"gathered_sites":{"0":[1,4],"2":[3]},"survey_claimed":[0],"field_contracts":{"heartwood":{"status":"active","steps":[1]}}}
+	var original_text:=JSON.stringify(old)
+	var f:=FileAccess.open(save_path,FileAccess.WRITE)
+	f.store_string(original_text)
+	f.close()
+	var historical:=read_save()
+	assert(FileAccess.get_file_as_string(save_path)==original_text)
+	assert(historical.frontier==2 and historical.defeated==[0,1])
+	assert(historical.collected==[2] and historical.caches==[1] and historical.gold==77 and historical.xp==33)
+	assert(RegionProgress.record(historical,0)==RegionProgress.complete(0,[0,1]))
+	assert(RegionProgress.record(historical,1)==RegionProgress.complete(1,[0,1]))
+	assert(historical.cleared_regions==[0,1] and historical.relics==old.relics)
+	assert(Crafting.gathered(historical,0)==[1,4] and Crafting.survey_done(historical,0))
+	assert(FieldContracts.record(historical,1).steps==[1])
+	resume_save()
+	var backup:String=save_path+".pre-waystones-"+original_text.sha256_text().left(12)+".bak"
+	assert(FileAccess.get_file_as_string(backup)==original_text)
+	assert(state.region==2 and enemies.size()==3 and shards.size()==2 and caches.size()==1)
+	assert(read_save().region_progress==state.region_progress)
+	assert(state.gold==77 and state.xp==33)
+	waystone_arrive_qa(1)
+	assert(state.found==3 and enemies.is_empty() and caches.is_empty() and contracts.status()=="active")
+	assert(FieldContracts.record(state,1).steps==[1] and state.gold==77)
+	waystone_arrive_qa(2)
+	assert(state.defeated==[0,1] and state.collected==[2] and state.caches==[1])
+	DirAccess.remove_absolute(backup)
+	# New campaign: one unlocked hub, no skipping ahead and no remote travel.
+	state={"name":"Waystone QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":1,"xp":0,"gold":0,"relics":[],"ending":-1}
+	make_region(0)
+	assert(state.frontier==0 and not RegionProgress.unlocked(state,1))
+	hero.position=gate.position
+	interact()
+	assert(state.region==0 and state.frontier==0)
+	hero.position=WaystoneArt.ARRIVAL
+	interact()
+	assert(not active and not press_waystone_destination(1) and not waystone_travel(1))
+	close_menu()
+	hero.position=contracts.giver.position
+	assert(contracts.accept())
+	hero.position=caches[0].position
+	interact()
+	assert(state.caches==[0])
+	hero.position=resource_nodes[0].n.position
+	interact()
+	assert(Crafting.gathered(state,0)==[0])
+	while not shards.is_empty():
+		hero.position=shards[0].position
+		interact()
+	while not enemies.is_empty(): hit_enemy(0,9999,false)
+	hero.position=gate.position
+	var before_gate_gold:int=state.gold
+	var before_gate_xp:=state.duplicate(true)
+	Progression.add_xp(before_gate_xp,65)
+	interact()
+	assert(state.region==1 and state.frontier==1 and state.gold==before_gate_gold+35 and state.relics.size()==1)
+	assert(state.level==before_gate_xp.level and state.xp==before_gate_xp.xp)
+	# Kill the last actual guardian out of spawn order to prove exact identity
+	# survives travel instead of suppressing the first N enemies.
+	var last_id:int=enemies[-1].campaign_id
+	hit_enemy(enemies.size()-1,9999,false)
+	assert(state.defeated==[last_id] and state.kills==1)
+	hero.position=shards[-1].position
+	interact()
+	assert(state.collected==[2])
+	hero.position=caches[1].position
+	interact()
+	assert(state.caches==[1])
+	hero.position=resource_nodes[1].n.position
+	interact()
+	assert(Crafting.gathered(state,1)==[1])
+	hero.position=contracts.giver.position
+	assert(contracts.accept())
+	hero.position=contracts.sites[1].n.position
+	interact()
+	assert(FieldContracts.record(state,1).steps==[1])
+	var shared:Dictionary=state.duplicate(true)
+	hero.position=Vector3(0,0,10)
+	waystone_menu()
+	assert(not press_waystone_destination(0) and not waystone_travel(0))
+	close_menu()
+	waystone_arrive_qa(0)
+	assert(state.frontier==1 and state.kills==L.REGIONS[0].count and shards.is_empty() and enemies.is_empty())
+	assert(caches.size()==1 and caches[0].get_meta("cache_id")==1 and resource_nodes.size()==8 and contracts.status()=="active")
+	assert(state.gold==shared.gold and state.xp==shared.xp and state.inventory==shared.inventory and state.relics==shared.relics)
+	# The remaining earlier chest is lootable once, and the old gate is free
+	# to cross again without awarding its completion gold, XP or relic.
+	hero.position=caches[0].position
+	interact()
+	var no_duplicate:=state.duplicate(true)
+	hero.position=gate.position
+	interact()
+	assert(state.region==1 and state.gold==no_duplicate.gold and state.xp==no_duplicate.xp and state.relics==no_duplicate.relics)
+	assert(state.defeated==[last_id] and enemies.size()==L.REGIONS[1].count-1)
+	assert(not enemies.any(func(e): return e.campaign_id==last_id))
+	assert(enemies.any(func(e): return e.campaign_id==0))
+	assert(state.collected==[2] and shards.size()==2 and caches.size()==1 and caches[0].get_meta("cache_id")==0)
+	assert(resource_nodes.size()==8 and FieldContracts.record(state,1).steps==[1])
+	var reload:=read_save()
+	assert(reload.region==1 and reload.frontier==1 and reload.defeated==[last_id])
+	state=reload
+	make_region(1)
+	assert(not enemies.any(func(e): return e.campaign_id==last_id))
+	waystone_arrive_qa(0)
+	assert(caches.is_empty() and state.found==3 and state.kills==L.REGIONS[0].count)
+	waystone_arrive_qa(1)
+	assert(state.defeated==[last_id] and FieldContracts.record(state,1).steps==[1])
+	# An invalid new ledger must not reset claimed zones.
+	var damaged:=state.duplicate(true)
+	damaged.region_progress.erase("0")
+	assert(not RegionProgress.normalize_save(damaged))
+
+func atlas_layout_qa():
+	# Measure the real
+	# control bounds after layout, including the longest unlocked routes.
+	get_tree().root.size=Vector2i(1280,720)
+	faction=0
+	sub=0
+	build="Warrior"
+	stats=L.PRESETS[build].duplicate()
+	state={"name":"Atlas QA","faction":0,"sub":0,"build":build,"stats":stats.duplicate(),"region":6,"found":0,"collected":[],"kills":0,"level":8,"xp":10,"gold":100,"relics":[],"ending":-1}
+	state.survey_claimed=[0,1,2,3,4,5,6]
+	state.field_contracts={"heartwood":{"status":"active","steps":[1]},"lumen":{"status":"ready","steps":[0]}}
+	make_region(6)
+	hero.position=WaystoneArt.ARRIVAL
+	waystone_menu()
+	# Allow containers to resolve minimum sizes and layout.
+	for i in range(4): await get_tree().process_frame
+	var viewport_rect:=get_viewport().get_visible_rect()
+	print("Atlas viewport ",viewport_rect)
+	var panel:=overlay.find_children("*","PanelContainer",true,false)[0] as Control
+	print("Atlas panel ",panel.get_global_rect())
+	assert(viewport_rect.encloses(panel.get_global_rect()))
+	for c in overlay.find_children("*","Button",true,false):
+		assert(viewport_rect.encloses(c.get_global_rect()))
+		assert(c.get_global_rect().size.x>=c.get_combined_minimum_size().x)
+	for c in overlay.find_children("*","Label",true,false):
+		assert(viewport_rect.encloses(c.get_global_rect()))
+		assert(c.size.y>=c.get_combined_minimum_size().y)
+	print("PASS: atlas controls fit the 1280x720 viewport with all seven regions unlocked")
+	DirAccess.remove_absolute(save_path)
+	get_tree().quit()
 
 func self_test():
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)
 	var original:=""
-	if FileAccess.file_exists(SAVE): original=FileAccess.get_file_as_string(SAVE)
+	if FileAccess.file_exists(save_path): original=FileAccess.get_file_as_string(save_path)
 	field_contracts_qa()
+	waystone_qa()
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)
@@ -2163,6 +2420,12 @@ func self_test():
 		assert(enemies.size()==L.REGIONS[i].count)
 		assert(shards.size()==3)
 		assert(resource_nodes.size()==Crafting.NODE_COUNT)
+		assert(waystone.get_meta("waystone_region")==i and WaystoneArt.ARRIVAL.z>SAFE_EDGE)
+		assert(safe_position(WaystoneArt.ARRIVAL,Vector3(999,0,999))==WaystoneArt.ARRIVAL)
+		assert(waystone.has_node("Orbit") and waystone.has_node("Core"))
+		for step in range(21):
+			var p:=Vector3(0,0,43).lerp(WaystoneArt.ARRIVAL,float(step)/20.0)
+			assert(safe_position(p,Vector3(999,0,999))==p)
 		assert(guide.position.distance_to(hero.position)<4.5)
 		assert(context_prompt().begins_with("E   Speak"))
 		assert(citizens.filter(func(c): return c.patrol).size()==1)
@@ -2273,11 +2536,23 @@ func self_test():
 	assert(read_save().ending==2 and read_save().relics.size()==6)
 	assert(read_save().cleared_regions.size()==7 and read_save().talents.might==1)
 	assert(Crafting.tonic_count(read_save())==1 and Crafting.survey_done(read_save(),0))
+	close_menu()
+	var completed:=state.duplicate(true)
+	waystone_arrive_qa(0)
+	assert(state.ending==2 and state.frontier==6 and enemies.is_empty() and shards.is_empty())
+	resume_save()
+	assert(active and state.region==0 and state.ending==2)
+	waystone_arrive_qa(6)
+	assert(enemies.is_empty() and shards.is_empty())
+	hero.position=gate.position
+	interact()
+	assert(not active and state.ending==2 and press_menu_button("Return to game"))
+	assert(state.gold==completed.gold and state.xp==completed.xp and state.relics==completed.relics)
 	if original.is_empty():
-		DirAccess.remove_absolute(SAVE)
+		DirAccess.remove_absolute(save_path)
 	else:
-		var f:=FileAccess.open(SAVE,FileAccess.WRITE)
+		var f:=FileAccess.open(save_path,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: 7 optional field contracts, reachable sites, NPC acceptance/claim UI, escort, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and travel warning; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: 7 settlement Waystones, real atlas buttons, frontier locking, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, single gate rewards, return after ending; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, escort, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 15 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	get_tree().quit()

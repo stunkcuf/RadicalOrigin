@@ -16,3 +16,5 @@ Five Peoples: original procedural character meshes and joint rigs for U-X13, Mit
 Guardians of Eldryth: seven new original hostile creature and construct models, articulated procedural rigs, cast warning shader and impact visuals, authored for Radical Origins. Existing CC0 skeleton assets remain in the source archive but are not used by the campaign enemy roster. No new third-party assets.
 
 Field Contracts: original procedural rootstones, terminal stations, memorials, resonator/capacitor, provision depots, markers and encounter boundary. Existing CC0 humanoid or original faction rigs are reused for the named quest givers and rescued traveler. No new third-party assets.
+
+Waystones of Eldryth: animated transit ring, crystal, regional plinth, ground runes and atlas markers are original procedural meshes and interface art authored for Radical Origins. No new third-party assets.
