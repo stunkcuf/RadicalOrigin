@@ -405,6 +405,27 @@ func armory(me:Dictionary):
 
 func _draw():
 	if not is_instance_valid(trial): return
+	draw_world_hud()
+	if not trial.joined or trial.departing: return
+	var stalled:bool=trial.link_stalled
+	if not stalled and Time.get_ticks_msec()>=trial.link_restored_until: return
+	var accent:=GOLD if stalled else CYAN
+	var x:=size.x*.5
+	var y:=size.y*.25
+	var w:=332. if stalled else 214.
+	var card:=Rect2(x-w*.5,y,w,62 if stalled else 38)
+	draw_rect(card,Color("#0b1927"),true)
+	draw_rect(card,Color(accent,.65),false,1.)
+	var origin:=card.position+Vector2(18,24)
+	for i in range(3):
+		draw_rect(Rect2(origin-Vector2(-6*i,5+5*i),Vector2(4,5+5*i)),accent if not stalled or i==0 else DIM.darkened(.55))
+	center(Vector2(x+12,y+24),"Waiting for Eldryth" if stalled else "Back in sync",16,accent)
+	if stalled:
+		var left:float=maxf(0.,trial.SNAPSHOT_TIMEOUT-trial.last_snapshot_age)
+		center(Vector2(x,y+46),"Actions paused   •   Auto-reconnect in %d s"%ceili(left),13,Color.WHITE)
+		draw_rect(Rect2(card.position.x,card.end.y-3,w*left/(trial.SNAPSHOT_TIMEOUT-trial.STALL_SECONDS),3),accent)
+
+func draw_world_hud():
 	var s:Dictionary=trial.frame
 	var who:int=trial.local_id()
 	var phase:String=s.get("phase","connecting")

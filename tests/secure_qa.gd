@@ -117,12 +117,35 @@ func run():
 				t.yaw=-.77
 				t.pitch=3.3
 				t.distance=8.6
+				t.route_mode="commission"
 				print("READY: cut ",role)
+				if OS.get_environment("ELDRYTH_QA_GATE")=="1":
+					if not await wait_for(func():return t.link_stalled): failed("No stall warning");return
+					var inputs:int=t.input_seq
+					var actions:int=t.action_seq
+					var socket=t.peer
+					t.send_move(Vector2.RIGHT)
+					t.send_action(1)
+					t.send_action(5)
+					t.receive_local(t.frame.duplicate())
+					await photo("Waiting")
+					if not t.link_stalled or t.input_seq!=inputs or t.action_seq!=actions: failed("Stale input");return
+					print("PASS: stale inputs blocked ",role)
+					if not await wait_for(func():return not t.link_stalled): failed("Stayed stale");return
+					if not t.joined or t.peer!=socket or t.link_restored_until<=Time.get_ticks_msec(): failed("Unexpected reconnect");return
+					await photo("BackInSync")
+					if not await wait_for(func():return t.input_seq>inputs): failed("Controls locked");return
+					print("PASS: same socket recovered ",role)
+					if shots.is_empty() and OS.get_environment("ELDRYTH_STALE_SOCKET_QA")=="1":
+						if not await wait_for(func():return t.reconnect_index>=2): failed("No retry on busy hero");return
+						if not await wait_for(func():return t.joined and t.frame.has("story") and t.frame.players.size()==2): failed("Busy hero recovery");return
+						if hero().name!=role or t.route_mode!="commission" or t.reconnect_index!=0: failed("Busy hero identity");return
+						print("PASS: stale socket retry ",role)
 				if not await wait_for(func():return t.reconnect_at>0): failed("No retry");return
 				print("RETRY: ",role)
 				await photo("Rejoin")
 				if not await wait_for(func():return t.joined and t.player_art.has(t.local_id()) and t.frame.has("story") and t.frame.players.size()==2): failed("Rejoin");return
-				if not t.reconnect_hero.is_empty() or t.reconnect_at!=0 or t.hosting or not hero().commission_active or hero().name!=role or absf(t.yaw+.77)>.01: failed("Changed hero or camera");return
+				if not t.reconnect_hero.is_empty() or t.reconnect_at!=0 or t.hosting or not hero().commission_active or hero().name!=role or absf(t.yaw+.77)>.01 or t.route_mode!="commission": failed("Changed hero or camera");return
 				if role=="Aelia":
 					if t.frame.story[0]!=1025 or not (t.frame.towns&1) or hero().p.distance_to(t.Sim.Land.SITES[0]+t.Sim.Land.Sites.REST)>.05: failed("Checkpoint");return
 					await create_timer(.6).timeout

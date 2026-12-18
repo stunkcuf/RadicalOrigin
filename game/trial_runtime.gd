@@ -183,6 +183,10 @@ var send_accum:=0.0
 var sim_accum:=0.0
 var connect_age:=0.0
 var last_snapshot_age:=0.0
+const STALL_SECONDS:=2.
+const SNAPSHOT_TIMEOUT:=12.
+var link_stalled:=false
+var link_restored_until:=0
 var pitch:=5.2
 var distance:=10.0
 var yaw:=0.0
@@ -215,6 +219,7 @@ var reconnect_index:=0
 var reconnect_at:=0
 var reconnect_label:Label
 var reconnect_camera:=Vector3.ZERO
+var reconnect_route:="auto"
 var departing:=false
 var depart_age:=0.0
 
@@ -319,6 +324,7 @@ func lost_link(reason:String):
 	if joined:
 		reconnect_hero=identity.duplicate()
 		reconnect_camera=Vector3(yaw,pitch,distance)
+		reconnect_route=route_mode
 	if reconnect_index>=REJOIN_DELAYS.size():
 		leave("Connection interrupted. Sign in to try again.")
 		return
@@ -544,7 +550,9 @@ func join_eldryth(address:Dictionary,chosen:Dictionary):
 	if running or starting: return
 	starting=true
 	var v:=Title.column(g)
-	Title.line(g,v,"Entering Eldryth…",32,Title.PAPER)
+	Title.line(g,v,"Entering Eldryth…" if reconnect_hero.is_empty() else "Rejoining Eldryth…",32,Title.PAPER)
+	if not reconnect_hero.is_empty():
+		Title.line(g,v,"%s   •   Attempt %d of %d"%[reconnect_hero.name,reconnect_index,REJOIN_DELAYS.size()],18,Title.STAR)
 	Title.line(g,v,"Esc   Cancel",16,Title.STAR)
 	begin(false,address.host,address.port,chosen,false,true,address.get("secure",false))
 
@@ -1061,6 +1069,12 @@ func deny_join(reason:String):
 				test_finish()
 			else: test_fail("Probe rejected for unexpected reason: "+reason)
 		elif not test_role.is_empty(): test_fail("Join denied: "+reason)
+		# A previous socket can outlive the client when only one direction
+		# drops. Retry the existing lookup within its original attempt budget.
+		elif not joined and not reconnect_hero.is_empty() and reason in [
+			"Realm profile unavailable, already connected, or invalid key.",
+			"Realm is full (8/8). Try again after a hero leaves."]:
+			lost_link(reason)
 		else: leave(reason)
 
 @rpc("authority","call_remote","reliable",0)
@@ -1119,6 +1133,7 @@ func accept_join(packet:Array,issued_key:String):
 			yaw=reconnect_camera.x
 			pitch=reconnect_camera.y
 			distance=reconnect_camera.z
+			route_mode=reconnect_route
 			gear_notice="Reconnected   •   "+identity.name
 			gear_notice_age=6.
 			clear_rejoin()
@@ -1205,11 +1220,13 @@ func receive_social_local(event:Dictionary):
 		rally_art.erase(entry.id)
 
 func send_chat(channel:int,message:String):
+	if link_stalled: return
 	if not running or not joined or departing or dedicated: return
 	if hosting: route_social(1,channel,message,false)
 	else: chat_intent.rpc_id(1,channel,message)
 
 func send_rally():
+	if link_stalled: return
 	if not running or not joined or departing or dedicated: return
 	if hosting: route_social(1,Social.ZONE,"",true)
 	else: rally_intent.rpc_id(1)
@@ -1220,6 +1237,7 @@ func refresh_chat():
 	chat_panel.update_panel(hud.size,chat_records,chat_open,frame.get("realm",false),chat_channel,not journal_open and not armory_open and joined and not departing,note)
 
 func open_chat():
+	if link_stalled: return
 	if not joined or not is_instance_valid(chat_panel) or departing or journal_open or armory_open or map_open: return
 	chat_open=true
 	release_drag()
@@ -1236,6 +1254,7 @@ func close_chat():
 		refresh_chat()
 
 func submit_chat():
+	if link_stalled: return
 	if not chat_open or not is_instance_valid(chat_panel): return
 	var message:String=chat_panel.field.text
 	close_chat()
@@ -1326,23 +1345,28 @@ func receive_map(packet:PackedInt32Array):
 		gear_notice_age=5.
 
 func receive_local(data:Dictionary):
-	if int(data.get("tick",-1))<int(frame.get("tick",-1)): return
+	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
 	hub_pages.discard_through(int(data.tick))
 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
 	if wants_realm and not hosting:
 		if my_map.is_empty():
 			my_map={"chart":World.Survey.blank(),"broad":World.Survey.blank(),"provinces":0,"towns":0}
 		data.merge(my_map,true)
+	if link_stalled:
+		link_stalled=false
+		link_restored_until=Time.get_ticks_msec()+2200
 	frame=data
 	last_snapshot_age=0
 
 func send_move(dir:Vector2):
+	if link_stalled: return
 	if not joined or departing or dedicated: return
 	input_seq+=1
 	if hosting: sim.movement(1,input_seq,dir)
 	else: move_intent.rpc_id(1,input_seq,dir)
 
 func send_action(code:int):
+	if link_stalled: return
 	if not joined or departing or dedicated: return
 	action_seq+=1
 	if hosting: sim.action(1,action_seq,code)
@@ -1371,7 +1395,14 @@ func _process(dt:float):
 			if not test_role.is_empty(): test_fail("Orderly leave timed out")
 			else: leave()
 		return
-	if not hosting and (not joined and connect_age>12 or joined and last_snapshot_age>12):
+	if joined and not departing and not hosting and peer is WebSocketMultiplayerPeer and not link_stalled and last_snapshot_age>=STALL_SECONDS:
+		# Stop once if the uplink still works. Never queue combat, crafting
+		# or movement against a frozen view. The server clock keeps running.
+		send_move(Vector2.ZERO)
+		link_stalled=true
+		story_choice=-1
+	var connect_limit:=45. if peer is WebSocketMultiplayerPeer else 12.
+	if not hosting and (not joined and connect_age>connect_limit or joined and last_snapshot_age>SNAPSHOT_TIMEOUT):
 		if not test_role.is_empty(): test_fail("Connection or snapshot timeout")
 		else: lost_link("Connection timed out.")
 		return
@@ -2007,6 +2038,8 @@ func leave(reason:="",retry:=false):
 		return
 	running=false
 	release_drag()
+	link_stalled=false
+	link_restored_until=0
 	joined=false
 	hosting=false
 	if peer!=null: peer.close()

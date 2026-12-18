@@ -47,6 +47,21 @@ if (process.env.ELDRYTH_INSTALL_QA==="1") {
     console.log("Launcher enrollment",r.status);
   });
 }
+// A test can cut just the client half and leave the original authority
+// socket open through the first retry. No control route or real credential.
+const connections = new Map();
+if(process.argv[4]==="--local-bridge") process.on("SIGUSR2",()=>{
+  assert.equal(connections.size,2);
+  for(const [client,upstream] of connections) {
+    connections.delete(client);
+    client.unpipe(upstream);
+    upstream.unpipe(client);
+    upstream.resume();
+    client.destroy();
+    setTimeout(()=>upstream.destroy(),3400);
+  }
+  console.log("Held old authority sockets");
+});
 server.on("upgrade", async (req, client, head) => {
   client.on("error",()=>client.destroy());
   const clean = await check(new Request("https://localhost"+req.url, {headers:req.headers}));
@@ -61,11 +76,12 @@ server.on("upgrade", async (req, client, head) => {
     for (const [k,v] of clean.headers) msg+=k+": "+v+"\r\n";
     upstream.write(msg+"\r\n");
     if (head.length) upstream.write(head);
+    connections.set(client,upstream);
     upstream.pipe(client).pipe(upstream);
     console.log("Admitted to single authority");
   });
   upstream.on("error",()=>client.destroy());
-  client.on("close",()=>upstream.destroy());
+  client.on("close",()=>{if(connections.delete(client) || upstream.connecting) upstream.destroy();});
   upstream.on("close",()=>client.destroy());
 });
 server.listen(24782,"127.0.0.1",()=>console.log("Gateway ready"));

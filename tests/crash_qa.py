@@ -48,6 +48,7 @@ def run(pack, binary, pictures, bridge=False):
             job.mkdir(exist_ok=True)
             env = dict(os.environ, XDG_DATA_HOME=str(job), XDG_CONFIG_HOME=str(job),
                        XDG_CACHE_HOME=str(job), PYTHONDONTWRITEBYTECODE="1")
+            env["ELDRYTH_STALE_SOCKET_QA"] = "1" if bridge and pictures is None else "0"
             log = job/"run.log"
             with log.open("w") as stream:
                 proc = subprocess.Popen(command, env=env, stdout=stream, stderr=subprocess.STDOUT)
@@ -123,6 +124,24 @@ def run(pack, binary, pictures, bridge=False):
             wait(flint, "READY: cut Flint", 140)
             wait(aelia, "READY: cut Aelia", 230)
             check_sessions(True)
+            if bridge:
+                # Stop only the isolated loopback gateway, leaving both TLS
+                # sockets and the game process open during a silent drop.
+                gate[0].send_signal(signal.SIGSTOP)
+                try:
+                    for name, job in [("Flint", flint), ("Aelia", aelia)]:
+                        wait(job, "PASS: stale inputs blocked "+name, 10)
+                finally:
+                    gate[0].send_signal(signal.SIGCONT)
+                for name, job in [("Flint", flint), ("Aelia", aelia)]:
+                    wait(job, "PASS: same socket recovered "+name, 15)
+                if pictures is None:
+                    # Exercise an occupied hero slot before the full crash.
+                    gate[0].send_signal(signal.SIGUSR2)
+                    wait(gate, "Held old authority sockets")
+                    for name, job in [("Flint", flint), ("Aelia", aelia)]:
+                        wait(job, "PASS: stale socket retry "+name, 25)
+                    check_sessions(True)
             os.kill(pid, signal.SIGKILL)
             if old[0].wait(timeout=8)==0: raise AssertionError("Expected forced kill")
             wait(aelia, "RETRY: Aelia")

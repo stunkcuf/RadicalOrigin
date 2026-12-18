@@ -1,10 +1,10 @@
-# Radical Origins • Eldryth 0.30.4
+# Radical Origins • Eldryth 0.30.5
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Join the hosted playtest
 
-Existing 0.30.3 players can exit and reopen the launcher for the 0.30.4 patch. For a new installation use **RadicalOrigins-0.30.4-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Existing 0.30.3 and 0.30.4 players can exit and reopen the launcher for the 0.30.5 patch. For a new installation use **RadicalOrigins-0.30.5-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -131,6 +131,14 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.5 connection recovery
+
+**Waiting for Eldryth** appears after two seconds without a newer world update. The client sends a stop and suppresses new movement, combat, interaction, crafting, chat and rally commands while waiting. The world still runs. A fresh update restores controls in place with a brief **Back in sync** message. A closed socket or twelve seconds without a fresh update starts automatic rejoin. Esc or Cancel stops retrying. A full rejoin loads the saved return point, camera and selected route. The original character may take a moment to leave the server. A busy slot during automatic rejoin uses the remaining five-attempt budget. Normal duplicate sign-ins remain denied. No changes to the server, protocol, credential, campaign or realm save format.
+
+- Godot 4.8 on Linux exercised the Windows data with disposable profiles against the 0.30.2 Linux authority. Run `python3 -B tests/crash_qa.py updates/windows/game.pck --bridge --authority "$LINUX_EXE"` on loopback. Both heroes ignored actions and duplicate ticks during a silent gateway pause, resumed on the same socket, retried a held slot and rejoined after a forced process loss. Aelia retained her fragment, Flint retained ore, and both kept the selected commission and camera. A separate graphical run captured pause, recovery and process loss. Never use the live server for these tests.
+- The camera, interaction, four-class combat, seven-chapter story, legacy travel and Sundial crafting checks passed. The combat fixture now lets the mixer release the final sound before exiting. The 0.30.3 and 0.30.4 launcher packs accepted 3005 in the update fixture. Local HTTPS install and repeat launch, archive integrity, bundled launcher, invite handoff and damaged identity checks passed. Native Windows delivery, two-household reconnect, long-session stability and verified live backup recovery remain open.
+- Patch SHA-256 `60370327fda0fafc509f490ea8468c149de3a1f6109e44cf14993fe061216637`. Full invite archive SHA-256 `d7b5c0107b6b7edeb8f82d6328c7bff11f88333b56f486b005d599bff226f456`. The archive contains a group invite and stays outside Git.
 
 ### 0.30.4 mouse look
 

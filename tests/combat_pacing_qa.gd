@@ -81,5 +81,7 @@ func run():
 			realm.close()
 	print("PASS: all four realm classes, three hunts each, signature plus basic survived with and without Prism and three sigils")
 	g.queue_free()
-	for i in range(3): await process_frame
+	# Let the audio mixer release the last swing after the scene is freed.
+	# Three uncapped headless frames can finish before a single audio mix.
+	await create_timer(.35).timeout
 	quit()
