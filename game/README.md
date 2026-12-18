@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.5.0)
+# Radical Origins — Eldryth campaign (0.6.0)
 This playable offline 3D campaign implements the recovered original Radical Origins concept. It is a standalone campaign build, not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Gather & Forge update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Five Peoples update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. Right mouse / 2: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,12 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Five Peoples update
+- All seven settlements have individual names, culturally themed architecture, paving, fortifications, banners, atmosphere, wilderness scenery, mountain/citadel silhouettes and a unique community landmark (signal tower, grove, relay array, remembrance monument, astral crystal, rune-stones and ring-spire).
+- Four original non-human playable character rigs: U-X13 reactor-armored cyborgs, horned Mitpal Bugganes, floating Swathern Ethereals, and antlered Actorian Wendigo. Local service residents and story guides reflect their region's people. PAX retains its existing CC0 animated human models.
+- Distinct class weapons and sub-faction accent colors for the original rigs. Existing character and campaign save fields are unchanged. Already gathered resource IDs persist; positions of uncollected deposits can change with the new scenery.
+- Original GDScript mesh art is in region_art.gd and faction_art.gd. Structures are exterior scenery, not enterable buildings. The appearance remains stylized, with simple procedural character locomotion rather than fully authored skeletal animation.
 
 ## Gather & Forge update
 - Nine persistent, hand-identifiable resource sites in each of seven regions (63 total): Ironroot Ore, Dawnleaf, and Echo Quartz. Gather with E near a node; deposits yield two material units. Colored dots on the minimap identify live resources. Gathered deposits do not respawn in this campaign yet.
@@ -52,7 +58,7 @@ Install official Godot 4.8 export templates matching the editor version.
     mkdir -p dist
     godot --headless --path game --export-release "Windows Desktop" dist/RadicalOrigins.exe
     godot --headless --path game --export-release "Linux Desktop" dist/RadicalOrigins.x86_64
-The test exercises the 27-point presets, character creation, every region, normal combat/collection functions, gate progression, reading saved data and the final choice. It is not a substitute for Windows interactive QA.
+The test exercises all five playable rigs, each regional art kit and landmark, clear road and resident stations, the 27-point presets, character creation, every region, normal combat/collection functions, gathering, crafting, gate progression, reading saved data and the final choice. It is not a substitute for Windows interactive QA.
 
 ## Steam release status
 This is a playable development build, not a completed Steam release. Before commercial release: expand the offline campaign into the requested MMO (authoritative servers, sessions, persistence, multiplayer combat, anti-cheat and operations); improve art, animation, audio, performance, accessibility and test on target operating systems; obtain Steamworks App ID and depots; prepare accurate store artwork and description; upload and test build; submit the store/build checklists for Valve review. Do not market it as multiplayer yet.

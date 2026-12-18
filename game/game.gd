@@ -3,6 +3,8 @@ const L = preload("res://lore.gd")
 const Progression = preload("res://progression.gd")
 const Crafting = preload("res://crafting.gd")
 const FieldHUD = preload("res://field_hud.gd")
+const RegionArt = preload("res://region_art.gd")
+const FactionArt = preload("res://faction_art.gd")
 const SAVE = "user://radical_origin_campaign.json"
 const GOLD = Color("#f3c68b")
 const INK = Color("#101b2b")
@@ -101,7 +103,7 @@ func material(c: Color, glow := false) -> StandardMaterial3D:
 	if glow:
 		m.emission_enabled = true
 		m.emission = c
-		m.emission_energy_multiplier = 1.25
+		m.emission_energy_multiplier = .68
 	mat_cache[id] = m
 	return m
 
@@ -178,32 +180,34 @@ func clear_world():
 	resource_nodes.clear()
 	effects.clear()
 
-func atmosphere(color: Color):
+func atmosphere(index:int):
+	var palette:=RegionArt.palette(index)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode=Environment.BG_SKY
 	var sky:=Sky.new()
 	var sky_mat:=ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color=color.darkened(.52)
-	sky_mat.sky_horizon_color=color.lightened(.24)
-	sky_mat.ground_horizon_color=color.lightened(.18)
-	sky_mat.ground_bottom_color=color.darkened(.65)
+	sky_mat.sky_top_color=Color(palette.sky)
+	sky_mat.sky_horizon_color=Color(palette.horizon)
+	sky_mat.ground_horizon_color=Color(palette.horizon)
+	sky_mat.ground_bottom_color=Color(palette.shade)
 	sky_mat.sun_angle_max=18
 	sky.sky_material=sky_mat
 	e.sky=sky
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color=Color("#b3c9de")
-	e.ambient_light_energy=0.42
+	e.ambient_light_energy=0.43
 	e.fog_enabled=true
-	e.fog_light_color=color
-	e.fog_density=0.007
+	e.fog_light_color=Color(palette.mist)
+	e.fog_density=palette.density*.65
+	e.fog_sky_affect=.15
 	env.environment=e
 	world.add_child(env)
 	var light := DirectionalLight3D.new()
 	world.add_child(light)
 	light.rotation_degrees=Vector3(-46,-37,0)
-	light.light_color=Color("#ffe3b6")
-	light.light_energy=0.95
+	light.light_color=Color(palette.sun)
+	light.light_energy=0.82
 	light.shadow_enabled=true
 	cam=Camera3D.new()
 	world.add_child(cam)
@@ -213,18 +217,19 @@ func atmosphere(color: Color):
 
 func preview():
 	clear_world()
-	atmosphere(Color("#536c83"))
+	atmosphere(0)
 	terrain(0)
 	hero = actor(Vector3(0,0,14),Color("#8cd6e6"),false)
 	cam.position=Vector3(12,12,27)
 	cam.look_at(Vector3(0,2,-13))
 
-func ground_surface(n:MeshInstance3D,c:Color,accent:Color,detail:=1.0):
+func ground_surface(n:MeshInstance3D,c:Color,accent:Color,detail:=1.0,paving:=false):
 	var m:=ShaderMaterial.new()
 	m.shader=preload("res://terrain_surface.gdshader")
 	m.set_shader_parameter("base_color",c)
 	m.set_shader_parameter("accent",accent)
 	m.set_shader_parameter("detail_scale",detail)
+	m.set_shader_parameter("paving",paving)
 	n.material_override=m
 
 func stone(parent:Node3D,p:Vector3,r:float,c:Color,scale_vec:Vector3)->MeshInstance3D:
@@ -278,61 +283,11 @@ func prop(name:String,parent:Node3D,p:Vector3,scale_factor:=1.0,angle:=0.0)->Nod
 	return model
 
 func settlement_border(index:int):
-	# Two palisades flank the causeway. Only the road passes through.
-	for side in [-1,1]:
-		for i in range(19):
-			var x:float=side*(4.9+i*2.4)
-			var p:=Vector3(x,0,SAFE_EDGE)
-			var post_color:=Color("#73563c") if index not in [2,6] else Color("#435b69")
-			box(world,p+Vector3(0,1.05,0),Vector3(2.4,2.1,.38),post_color)
-			box(world,p+Vector3(0,2.1,0),Vector3(.28,.48,.6),post_color.darkened(.30))
-			box(world,p+Vector3(0,.66,.24),Vector3(2.4,.19,.12),post_color.darkened(.24))
-			obstacles.append(Vector3(x,1.14,SAFE_EDGE))
-		var pillar:=node(world,Vector3(side*3.65,0,SAFE_EDGE))
-		box(pillar,Vector3(0,1.55,0),Vector3(.65,3.1,.88),Color("#443a30"))
-		box(pillar,Vector3(0,3.16,0),Vector3(.95,.30,1.08),Color("#947d5d"))
-		prop("torch",pillar,Vector3(0,2.5,.55),1.0)
-		obstacles.append(Vector3(side*3.65,.52,SAFE_EDGE))
-	box(world,Vector3(-3.65,3.17,SAFE_EDGE+.57),Vector3(2.05,.48,.18),Color("#625441"))
-	var road_sign:=floating(world,Vector3(-3.65,3.18,SAFE_EDGE+.69),"WILDERNESS",GOLD)
-	road_sign.billboard=BaseMaterial3D.BILLBOARD_DISABLED
-	road_sign.double_sided=false
-	road_sign.pixel_size=.0019
-	road_sign.visibility_range_end=34
-	# Distinct central settlement plaza and directional paving.
-	var plaza:=box(world,Vector3(0,.005,39),Vector3(14,.10,19),Color("#81786a"))
-	ground_surface(plaza,Color("#a69a83"),Color("#615748"),2.3)
-	for side in [-1,1]:
-		for z in [28,36,44,52]:
-			var lamp:=node(world,Vector3(side*5.9,0,z))
-			cylinder(lamp,Vector3(0,1.13,0),.11,.18,2.26,Color("#5a4a39"))
-			box(lamp,Vector3(0,2.25,0),Vector3(.38,.45,.38),Color("#ffc977"),true)
-			box(lamp,Vector3(0,2.55,0),Vector3(.55,.16,.55),Color("#534236"))
-			obstacles.append(Vector3(side*5.9,.25,z))
+	RegionArt.fortification(self,index)
 
 func local_hub(index:int, hero_model:String):
-	var colors:=["blue","green","blue","green","blue","green","blue"]
-	var village:bool=index not in [2,6]
-	var rows:Array=[Vector3(-10,0,43),Vector3(11,0,40),Vector3(-12,0,29),Vector3(12,0,28)]
-	var models:Array=["building_tavern_","building_blacksmith_","building_market_","building_well_"]
-	for i in range(rows.size()):
-		var p:Vector3=rows[i]
-		if village:
-			prop(models[i]+colors[index],world,p,3.1,0 if p.x<0 else PI)
-			obstacles.append(Vector3(p.x,3.0,p.z))
-		else:
-			var hub:=node(world,p)
-			box(hub,Vector3(0,2.6,0),Vector3(6,5,5),Color("#304859"))
-			box(hub,Vector3(0,5.3,0),Vector3(6.3,.4,5.3),Color("#708b9c"))
-			box(hub,Vector3(0,1.6,2.52),Vector3(1.8,3.2,.1),Color("#0c2534"))
-			for side in [-1,1]:
-				box(hub,Vector3(side*2,3.2,2.55),Vector3(.3,2.8,.12),Color("#7ed8e5"),true)
-			obstacles.append(Vector3(p.x,3.2,p.z))
-	if village:
-		prop("tent",world,Vector3(12,0,50),3.0,-.4)
-		prop("barrel",world,Vector3(11,0,46),2.0)
-		prop("crate_A_big",world,Vector3(-12,0,48),2.0)
-		prop("flag_blue",world,Vector3(-8,0,42),2.2)
+	RegionArt.settlement(self,index)
+	var people:int=FactionArt.REGION_PEOPLE[index]
 	# Residents have roles and fixed stations. Only the guard patrols.
 	var models_available:Array=["Knight","Rogue_Hooded","Barbarian","Mage"]
 	models_available.erase(hero_model)
@@ -340,10 +295,11 @@ func local_hub(index:int, hero_model:String):
 	var roles:Array=["Innkeeper","Quartermaster","Gate Guard","Cartographer","Artisan"]
 	for i in range(roles.size()):
 		var p:Vector3=locations[i]
-		var npc:=licensed_actor(p,models_available[i%models_available.size()],0.98)
+		var npc:Node3D=licensed_actor(p,models_available[i%models_available.size()],0.98) if people==0 else FactionArt.create(self,p,people,"Warrior",i%2,i)
+		npc.set_meta("people",people)
 		npc.rotation.y=PI if i==2 else (-PI/2 if p.x<0 else PI/2)
 		var title:String=roles[i]
-		var label_node:=floating(npc,Vector3(0,2.55,0),title,FRIENDLY)
+		var label_node:=floating(npc,Vector3(0,3.14 if people==4 else 2.70,0),title,FRIENDLY)
 		label_node.visibility_range_end=23
 		label_node.visibility_range_end_margin=2
 		var patrol:=i==2
@@ -370,10 +326,9 @@ func local_hub(index:int, hero_model:String):
 		else: box_node.hide()
 
 func terrain(index: int):
-	var r: Dictionary=L.REGIONS[index]
-	var c:=Color(r.color)
+	var c:=RegionArt.color(index,"ground")
 	var ground:=box(world,Vector3(0,-.52,0),Vector3(102,1,120),c.darkened(.18))
-	ground_surface(ground,c.darkened(.05),c.darkened(.6),1.0)
+	ground_surface(ground,c,RegionArt.color(index,"shade"),1.0)
 	var water:=PlaneMesh.new()
 	water.size=Vector2(250,250)
 	water.subdivide_width=60
@@ -385,43 +340,27 @@ func terrain(index: int):
 	# Irregular weathered causeway, bordered by worn stone.
 	for j in range(-54,23,2):
 		var road:=box(world,Vector3(0,.006,j),Vector3(4.5,.08,2.06),c.lightened(.1))
-		ground_surface(road,c.lightened(.08),c.darkened(.36),1.8)
+		ground_surface(road,RegionArt.color(index,"paving"),RegionArt.color(index,"trim").lightened(.26),1.7,true)
 		road.rotation.y=0
 		for side in [-1,1]:
 			if rng.randf()<.7:
 				stone(world,Vector3(side*2.45,.12,j),.23,c.darkened(.25),Vector3(1.3,.7,.9))
-	# Horizon silhouettes, coastal cliffs and outlying mountains.
-	for i in range(15):
-		var angle:=float(i)*TAU/24
-		var rr:=rng.randf_range(85,135)
-		var h:=rng.randf_range(4,13)
-		var p:=Vector3(cos(angle)*rr,h*.33-2,sin(angle)*rr)
-		stone(world,p,h,c.darkened(.5),Vector3(1.3,1.2,1.1))
-	# Each faction gets distinct ecology and structures.
+	RegionArt.vista(self,index)
+	# Protect quest, cache and enemy spawn points from impassable scenery.
+	var reserved:Array[Vector2]=[Vector2(-31,0),Vector2(31,-31),Vector2(0,-33)]
+	var total:int=L.REGIONS[index].count
+	for i in range(total):
+		var angle:float=float(i)*TAU/maxi(total,1)
+		reserved.append(Vector2(sin(angle)*19,-12+cos(angle)*22))
 	for i in range(180):
 		var x:=rng.randf_range(-47,47)
 		var z:=rng.randf_range(-53,53)
 		if abs(x)<6 or z>23 or Vector2(absf(x),z).distance_to(Vector2(18,18))<5 or Vector2(absf(x),z).distance_to(Vector2(19,-9))<5 or Vector2(absf(x),z).distance_to(Vector2(23,-32))<5: continue
+		var site:=Vector2(x,z)
+		if reserved.any(func(q): return q.distance_to(site)<4.6): continue
 		var n:=node(world,Vector3(x,0,z))
 		var h:=rng.randf_range(1.4,4.8)
-		if index==0 and i%3==0:
-			tree(n,h*.9,Color("#657450"))
-			obstacles.append(Vector3(x,.75,z))
-		elif index==1 or index==4:
-			prop("tree_single_A" if i%3 else "tree_single_B",n,Vector3.ZERO,h*1.3,rng.randf_range(0,TAU))
-			obstacles.append(Vector3(x,.7,z))
-		elif index==2 or index==6:
-			var metal:=Color("#263c4c")
-			box(n,Vector3(0,.18,0),Vector3(1.8,.36,1.8),metal)
-			box(n,Vector3(0,h*.5+.18,0),Vector3(1.05,h,1.05),metal.lightened(.11))
-			for side in [-1,1]:
-				box(n,Vector3(side*.47,h*.55,.55),Vector3(.14,h*.76,.13),Color("#a4f3e8"),true)
-				box(n,Vector3(side*.72,h*.36,0),Vector3(.32,h*.7,1.2),metal.darkened(.18))
-			box(n,Vector3(0,h+.24,0),Vector3(1.3,.22,1.3),metal.lightened(.35))
-			obstacles.append(Vector3(x,.95,z))
-		else:
-			prop("rock_single_A" if i%2 else "rock_single_C",n,Vector3.ZERO,h*1.15,rng.randf_range(0,TAU))
-			obstacles.append(Vector3(x,h*.43,z))
+		RegionArt.ecology(self,index,n,h,i,n.position)
 	# Ground foliage, beach reeds, crystals and small debris.
 	for i in range(200):
 		var x:=rng.randf_range(-47,47)
@@ -458,19 +397,6 @@ func terrain(index: int):
 	lamp.light_color=Color("#ffc487")
 	lamp.light_energy=1.8
 	lamp.omni_range=7
-	# Central city silhouette: layered ring base, five tall spires, glowing beam.
-	var landmark:=node(world,Vector3(0,0,-68))
-	for i in range(4):
-		cylinder(landmark,Vector3(0,.5+i*.7,0),6-i*.95,6.4-i*.95,.7,Color("#304656"))
-	for i in range(6):
-		var a:=i*TAU/6
-		var p:=Vector3(cos(a)*5,0,sin(a)*5)
-		var h:=5.0+(i%3)*2.0
-		cylinder(landmark,p+Vector3(0,h*.5,0),.8,1.3,h,Color("#354b5c"))
-		cylinder(landmark,p+Vector3(0,h+.8,0),0,.9,1.8,Color("#89cdef"),true)
-	cylinder(landmark,Vector3(0,8,0),.4,1.2,12,Color("#87e9ea"),true)
-	beam=cylinder(landmark,Vector3(0,39,0),.45,.8,65,Color("#b9faff"),true)
-	for i in range(3): ring(landmark,Vector3(0,3+i*2,0),3.4+i*.45,Color("#8bdadf"))
 	for i in range(48):
 		var p:=Vector3(rng.randf_range(-26,26),rng.randf_range(.6,7),rng.randf_range(-47,47))
 		var a:=ball(world,p,.025,Color("#e4eac0"),true)
@@ -584,26 +510,27 @@ func make_region(index: int):
 	clear_world()
 	rng.seed=2011+index
 	var r: Dictionary=L.REGIONS[index]
-	atmosphere(Color(r.fog))
+	atmosphere(index)
 	terrain(index)
 	var spawn:=Vector3(0,0,43)
 	var hero_models:Dictionary={"Warrior":"Knight","Mage":"Mage","Rogue":"Rogue_Hooded","Cleric":"Mage","Custom":"Knight"}
 	var character_model:String=hero_models.get(build,"Knight")
-	if faction==2: character_model="Barbarian"
-	elif faction==3: character_model="Mage"
-	elif faction==4: character_model="Rogue_Hooded"
-	hero=actor(spawn,Color(L.FACTIONS[faction][4]),false) if faction==1 else licensed_actor(spawn,character_model,1.08)
+	hero=licensed_actor(spawn,character_model,1.08) if faction==0 else FactionArt.create(self,spawn,faction,Progression.signature_class(build,stats),sub)
+	hero.set_meta("people",faction)
 	local_hub(index,character_model)
 	nav=hero.position
-	ring(hero,Vector3(0,.09,0),.72,Color("#7df5ff"))
-	# Guide is a unique silhouette, never another copy of the player's class.
-	guide=actor(Vector3(-2.7,0,39.8),Color("#9ba88a"),false) if faction!=1 else licensed_actor(Vector3(-2.7,0,39.8),"Mage",1.12)
+	ring(hero,Vector3(0,.09,0),.81 if faction==2 else .72,Color("#7df5ff"))
+	# Regional guide is distinct from the player and wears a gold quest marker.
+	var local_people:int=FactionArt.REGION_PEOPLE[index]
+	guide=actor(Vector3(-2.7,0,39.8),Color("#9ba88a"),false) if local_people==0 else FactionArt.create(self,Vector3(-2.7,0,39.8),local_people,"Cleric",1,5)
+	guide.set_meta("people",local_people)
 	guide.rotation.y=PI+.5
-	guide_plate=floating(guide,Vector3(0,2.8,0),"!  "+r.npc,Color("#ffd56b"))
-	guide_plate.visibility_range_end=35
+	guide_plate=floating(guide,Vector3(0,3.14 if local_people==4 else 2.8,0),"!  "+r.npc,Color("#ffd56b"))
+	guide_plate.visibility_range_end=28
+	guide_plate.pixel_size=.0048
 	if guide_seen(): guide_plate.text=r.npc
-	var quest_marker:=node(guide,Vector3(0,3.45,0))
-	var quest_gem:=box(quest_marker,Vector3.ZERO,Vector3(.22,.37,.22),GOLD,true)
+	var quest_marker:=node(guide,Vector3(0,3.70,0))
+	var quest_gem:=box(quest_marker,Vector3.ZERO,Vector3(.16,.28,.16),GOLD,true)
 	quest_gem.rotation.z=PI/4
 	target_marker=ring(world,Vector3(0,-5,0),.9,HOSTILE)
 	target_marker.hide()
@@ -1534,7 +1461,12 @@ func creation():
 	row.add_child(sub_select)
 	sub_select.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	set_subs()
-	clan_select.item_selected.connect(func(i): faction=i;sub=0;set_subs())
+	var heritage:=Label.new()
+	heritage.text=FactionArt.DESCRIPTIONS[faction]
+	heritage.add_theme_color_override("font_color",Color("#b5dbe5"))
+	heritage.add_theme_font_size_override("font_size",14)
+	v.add_child(heritage)
+	clan_select.item_selected.connect(func(i): faction=i;sub=0;set_subs();heritage.text=FactionArt.DESCRIPTIONS[i])
 	sub_select.item_selected.connect(func(i): sub=i)
 	var preset:=HBoxContainer.new()
 	v.add_child(preset)
@@ -1713,6 +1645,21 @@ func self_test():
 	for k in L.PRESETS:
 		stats=L.PRESETS[k].duplicate()
 		assert(spend()==27)
+	# Every playable people uses an independently identifiable rig, including legacy saves.
+	for people in range(5):
+		faction=people
+		build="Warrior"
+		stats=L.PRESETS[build].duplicate()
+		state={"name":"Heritage QA","faction":people,"sub":1,"build":build,"stats":stats.duplicate(),"region":0,"found":0,"collected":[],"kills":0,"level":1,"xp":0,"gold":0,"relics":[],"ending":-1}
+		remove_overlay()
+		make_region(0)
+		assert(hero.get_meta("people")==people and read_save().faction==people)
+		if people>0:
+			for part in ["ArmL","ArmR","LegL","LegR"]: assert(hero.has_node("Rig/"+part))
+		animate_actor(hero,true,false)
+		animate_actor(hero,false,true)
+	faction=0
+	sub=0
 	# Test every signature in a real region with real combatants, without altering the normal save.
 	for style in Progression.SIGNATURES:
 		build=style
@@ -1747,6 +1694,17 @@ func self_test():
 		assert(guide.position.distance_to(hero.position)<4.5)
 		assert(context_prompt().begins_with("E   Speak"))
 		assert(citizens.filter(func(c): return c.patrol).size()==1)
+		assert(citizens.size()==5 and guide.get_meta("people")==FactionArt.REGION_PEOPLE[i])
+		assert(world.get_children().filter(func(n): return n.has_meta("art_kit")).size()==10)
+		assert(world.get_children().filter(func(n): return n.has_meta("community_landmark")).size()==1)
+		# Validate the road from the initial spawn through the full safe gate to the exit.
+		for z in range(-51,44):
+			var road_point:=Vector3(0,0,z)
+			assert(safe_position(road_point,Vector3(999,0,999))==road_point)
+		for c in citizens:
+			var point:Vector3=c.home
+			assert(safe_position(point,Vector3(999,0,999))==point)
+		for c in citizens: assert(c.n.get_meta("people")==FactionArt.REGION_PEOPLE[i])
 		for e in enemies: assert(e.origin.z < SAFE_EDGE-2.0)
 		interact()
 		assert(guide_seen())
@@ -1842,5 +1800,5 @@ func self_test():
 		var f:=FileAccess.open(SAVE,FileAccess.WRITE)
 		f.store_string(original)
 		f.close()
-	print("PASS: presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
+	print("PASS: five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	get_tree().quit()

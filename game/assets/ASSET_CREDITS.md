@@ -10,3 +10,5 @@ CC0: https://creativecommons.org/publicdomain/zero/1.0/
 No assets from World of Warcraft, Final Fantasy XIV or RF Online are used.
 
 Gather & Forge: original procedural resource models (ore, herbs, quartz), workbench, anvil, crucible, and tonic hotbar icon were authored for Radical Origins; no new third-party assets.
+
+Five Peoples: original procedural character meshes and joint rigs for U-X13, Mitpal, Swathern Lights, and Actorian; seven regional architecture kits, fortifications, banners, mountain and citadel silhouettes, crystals, regional atmospheres, and paving shader. Authored for Radical Origins; no new third-party assets.

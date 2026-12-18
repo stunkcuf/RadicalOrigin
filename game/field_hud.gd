@@ -135,7 +135,7 @@ func _draw():
 		bar(Rect2(pt+Vector2(-31,-3),Vector2(62,5)),e.hp,e.max,RED)
 	# Clear safe-zone indicator, no extra panels.
 	if game.hero.position.z>game.SAFE_EDGE:
-		center(Vector2(w*.5,26),"SAFE SETTLEMENT",14,Color("#b8f4c6"))
+		center(Vector2(w*.5,26),game.RegionArt.palette(int(st.region)).settlement.to_upper()+"  •  SAFE",14,Color("#b8f4c6"))
 	if st.found==3 and st.kills==region.count:
 		txt(q.position+Vector2(12,77),"Path unlocked",12,CYAN)
 	# Hotbar: original icon set and readable cooldowns.
