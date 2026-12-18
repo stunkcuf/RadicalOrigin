@@ -70,14 +70,17 @@ func _draw():
 	var linking:bool=phase in trial.Sim.RELAY_PHASES
 	var ready_phase:bool=phase in ["lobby","victory","defeat"]
 	var roster:Dictionary=s.get("players",{})
-	var areas:=layout(size,roster.size(),linking,trial.hosting)
+	var realm:bool=s.get("realm",false)
+	var areas:=layout(size,roster.size(),linking,trial.hosting or realm)
 	panel(areas.objective)
 	center(Vector2(size.x*.5,37),"CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
 	var subtitle:="Ready check  •  %d / %d ready"%[ready_count,roster.size()] if phase=="lobby" else "Wave %d / 3  •  %d foes"%[s.get("wave",0),s.get("foes",{}).size()] if phase=="wave" else "Regroup • next wave in %.1fs"%s.get("countdown",0) if phase=="intermission" else "✓  TRIAL CLEARED" if phase=="victory" else "Party defeated • ready up to retry" if phase=="defeat" else "Sentinel shield • align relays" if phase=="shield" else "Stabilize the conduit • align relays" if phase=="alignment" else "Connecting to host…"
-	center(Vector2(size.x*.5,61),subtitle,15,CYAN if phase!="defeat" else RED)
+	if phase=="victory" and realm:
+		subtitle="Clear saved • progression recorded" if s.get("award_state",0)==1 else "Clear not saved • contact operator"
+	center(Vector2(size.x*.5,61),subtitle,15,RED if phase=="defeat" or s.get("award_state",0)==2 else CYAN)
 	if linking:
 		var held:=0
 		for i in range(int(s.link_required)):
@@ -91,7 +94,9 @@ func _draw():
 	for id in roster:
 		var p:Dictionary=roster[id]
 		var clr:=GOLD if id==who else COLOR_SAFE()
-		text(Vector2(30,y),fit_name(p.name," (you)" if id==who else ""),15,clr)
+		var suffix:=" (you)" if id==who else ""
+		if id==int(s.get("leader_id",0)): suffix+=" ★"
+		text(Vector2(30,y),fit_name(p.name,suffix),15,clr)
 		var status:="Ready" if p.ready else "Not ready"
 		if not ready_phase: status="DOWN" if p.hp<=0 else "%d / %d"%[int(p.hp),int(p.max_hp)]
 		text(Vector2(30,y+17),"%s • %s"%[trial.Sim.STYLES[p.style],status],12,(CYAN if p.ready else GOLD) if ready_phase else RED if p.hp<=0 else DIM)
@@ -99,10 +104,11 @@ func _draw():
 		y+=float(areas.row_h)
 	var link:Rect2=areas.connection
 	panel(link)
-	text(link.position+Vector2(12,20),"PRIVATE TRIAL",14,GOLD)
-	text(link.position+Vector2(12,39),"Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
+	text(link.position+Vector2(12,20),"PERSISTENT REALM" if realm else "PRIVATE TRIAL",14,GOLD)
+	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
 	text(link.position+Vector2(12,58),"Esc  Leave session",13,DIM)
-	if trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
+	if realm and roster.has(who): text(link.position+Vector2(12,76),"Recorded clears: "+str(roster[who].clears),13,CYAN)
+	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
 	if areas.radar_visible: relay_radar(s,who,areas.radar)
 	if roster.has(who):
 		var me:Dictionary=roster[who]

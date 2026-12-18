@@ -34,3 +34,5 @@ Settlement Restoration 0.9.6: original procedural settlement restoration plazas,
 Convergence Trial 0.9.7: original procedural multi-player arena architecture, rune inlays, conductor pillars, central beacon, party/cooldown HUD. Reuses the original Radical Origins faction, foe rigs and skill VFX plus existing CC0 KayKit characters for PAX. No new third-party assets.
 
 Relay Covenant 0.9.8: original procedural numbered conduit floor plates, emissive open/linked indicators, Sentinel shield rings, party ready states, relay radar and charge display. Existing Convergence Trial arena, character rigs, animation and combat VFX reused. No new third-party assets.
+
+Eldryth Realm 0.9.9: original procedural gold, teal and violet rank crests and persistent realm HUD states. Existing original arena, playable rigs, animation and combat VFX reused. No new third-party assets.

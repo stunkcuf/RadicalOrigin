@@ -1,16 +1,33 @@
 extends Node
-## LAN listen-server: ENet peer 1 owns all simulation. No account or campaign data crosses the wire.
+## ENet peer 1 owns all simulation. Private listen-host and dedicated realm modes. No campaign data crosses the wire.
 const Sim=preload("res://trial_sim.gd")
 const HUD=preload("res://trial_hud.gd")
 const Combat=preload("res://enemy_combat.gd")
 const Protocol=preload("res://trial_protocol.gd")
-const VERSION=4
+const Store=preload("res://realm_store.gd")
+const VERSION=5
 const DEFAULT_PORT=24680
 var g:Node3D
 var sim:RefCounted
 var frame:Dictionary={}
 var running:=false
 var hosting:=false
+var dedicated:=false
+var wants_realm:=false
+var realm_endpoint:=""
+var realm_key:=""
+var realm_store:RefCounted
+var realm_members:Dictionary={}
+var realm_awarded_run:=0
+var realm_fault:=false
+var realm_qa_expected:=0
+var realm_qa_previous:=0
+var realm_qa_won:=false
+var realm_qa_age:=0.0
+var realm_qa_depart_age:=0.0
+var test_realm_previous:=-1
+var test_realm_style:=-1
+var test_probe:=""
 var joined:=false
 var peer:ENetMultiplayerPeer
 var pending:Dictionary={}
@@ -73,7 +90,7 @@ func _ready():
 			else: leave("" if departing else "The host ended the session."))
 
 func local_id()->int:
-	return multiplayer.get_unique_id() if running and joined else 0
+	return multiplayer.get_unique_id() if running and joined and not dedicated else 0
 
 static func private_ip(raw:String)->String:
 	var value:=raw.strip_edges()
@@ -89,7 +106,7 @@ static func private_ip(raw:String)->String:
 func setup(error:=""):
 	var v:VBoxContainer=g.menu("Convergence Trial","Experimental private co-op • up to four players",760)
 	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
-	g.label(v,"A three-wave cooperative arena with linked relays and a shielded Sentinel. Trial heroes are temporary; campaign saves stay separate.",18)
+	g.label(v,"Fight the Sentinel with up to four players. A private trial is temporary; dedicated realm heroes earn lasting ranks.",18)
 	var row:=HBoxContainer.new()
 	v.add_child(row)
 	var who:Label=g.label(row,"Trial name",16)
@@ -113,31 +130,46 @@ func setup(error:=""):
 	var address:=HBoxContainer.new()
 	v.add_child(address)
 	ip_entry=LineEdit.new()
-	ip_entry.text="127.0.0.1"
+	ip_entry.text=host_addr if wants_realm and not host_addr.is_empty() else "127.0.0.1"
 	ip_entry.placeholder_text="Host private IPv4 address"
 	ip_entry.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	address.add_child(ip_entry)
 	port_entry=SpinBox.new()
 	port_entry.min_value=1024
 	port_entry.max_value=65535
-	port_entry.value=DEFAULT_PORT
+	port_entry.value=host_port if wants_realm else DEFAULT_PORT
 	port_entry.custom_minimum_size.x=144
 	address.add_child(port_entry)
-	g.label(v,"Host on your home network, or join a friend's private IPv4 address and port. No public matchmaking or accounts. Do not expose the port to the internet.",15,Color("#b7cbd5"))
-	g.button(v,"Host private trial",func(): begin(true,"",int(port_entry.value),selected_identity()))
-	g.button(v,"Join private trial",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity()))
+	g.label(v,"Trusted LAN only. Dedicated realms remember your hero through a local access key; name, people and class are fixed after your first join. Never expose a realm publicly.",15,Color("#b7cbd5"))
+	var trial_buttons:=HBoxContainer.new()
+	v.add_child(trial_buttons)
+	for b in [g.button(trial_buttons,"Host private trial",func(): begin(true,"",int(port_entry.value),selected_identity())),
+		g.button(trial_buttons,"Join private trial",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity()))]:
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	g.button(v,"Join dedicated realm",func(): begin(false,ip_entry.text,int(port_entry.value),selected_identity(),false,true))
 	g.button(v,"Back to campaign title",g.main_menu)
 
 func selected_identity()->Dictionary:
 	return {"name":Sim.clean_name(name_entry.text),"people":race_entry.selected,"style":style_entry.selected}
 
-func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false)->bool:
+func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false,realm_client:=false)->bool:
 	if running: return false
 	identity=chosen.duplicate(true)
 	if not as_host and private_ip(address).is_empty():
 		if test_role.is_empty(): setup("Use a private IPv4 address, such as 192.168.x.x.")
 		return false
 	if port<1024 or port>65535: return false
+	dedicated=false
+	wants_realm=realm_client
+	realm_endpoint=""
+	realm_key=""
+	if realm_client:
+		var data:Dictionary=Store.read_keys()
+		if not data.ok:
+			if test_role.is_empty(): setup("Realm key file unreadable; it was not changed.")
+			return false
+		realm_endpoint=private_ip(address)+":"+str(port)
+		realm_key=data["keys"].get(realm_endpoint,"")
 	peer=ENetMultiplayerPeer.new()
 	if as_host: peer.set_bind_ip("127.0.0.1" if loopback_only else "0.0.0.0")
 	var err:=peer.create_server(port,3,3) if as_host else peer.create_client(private_ip(address),port,3)
@@ -149,7 +181,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	hosting=as_host
 	joined=as_host
 	host_port=port
-	host_addr="127.0.0.1"
+	host_addr="127.0.0.1" if as_host else private_ip(address)
 	if as_host and not loopback_only:
 		for address_ in IP.get_local_addresses():
 			if not private_ip(address_).is_empty() and not address_.begins_with("127."):
@@ -175,6 +207,69 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	enter_world()
 	if hosting: receive_local(sim.snapshot())
 	return true
+
+func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0):
+	if running: return
+	var binding:=private_ip(address)
+	if port<1024 or port>65535 or binding.is_empty() or (not binding.begins_with("127.") and binding not in IP.get_local_addresses()):
+		push_error("Realm server requires a local private IPv4 bind address and port 1024-65535.")
+		get_tree().quit(2)
+		return
+	peer=ENetMultiplayerPeer.new()
+	peer.set_bind_ip(binding)
+	var err:=peer.create_server(port,Sim.MAX_PLAYERS,3)
+	if err!=OK:
+		push_error("Realm listen failed: "+error_string(err))
+		get_tree().quit(2)
+		return
+	realm_store=Store.new()
+	var ledger:="user://radical_realm_"+binding.replace(".","_")+"_"+str(port)+".json"
+	if not realm_store.open(ledger):
+		peer.close()
+		push_error("Realm ledger unavailable or malformed. No existing data was replaced.")
+		get_tree().quit(2)
+		return
+	# Dedicated process needs only the 20 Hz simulation, not frame-rate busy looping.
+	Engine.max_fps=40
+	dedicated=true
+	hosting=true
+	joined=true
+	running=true
+	host_addr=binding
+	host_port=port
+	sim=Sim.new()
+	sim.realm=true
+	realm_qa_expected=qa_expected
+	realm_qa_previous=qa_previous
+	multiplayer.server_relay=false
+	multiplayer.multiplayer_peer=peer
+	receive_local(sim.snapshot())
+	print("Realm ready: "+binding+":"+str(port)+" | profiles: "+str(realm_store.profiles.size())+" | trusted LAN only")
+
+func remove_member(id:int):
+	sim.remove_player(id)
+	realm_members.erase(id)
+
+func save_realm_clear():
+	if not dedicated or sim.phase!="victory" or sim.run_number==realm_awarded_run: return
+	# Called before the first victory snapshot. Only connected members of
+	# the completed encounter are credited; late joins cannot claim past runs.
+	realm_awarded_run=sim.run_number
+	var member_keys:Array=[]
+	for id in sim.players:
+		if not realm_members.has(id):
+			realm_fault=true
+			sim.award_state=2
+			return
+		member_keys.append(realm_members[id])
+	if not realm_store.record_clear(member_keys):
+		realm_fault=true
+		sim.award_state=2
+		push_error("Realm clear could not be saved. Further runs are paused.")
+		return
+	for id in sim.players:
+		sim.players[id].clears=realm_store.profiles[realm_members[id]].clears
+	sim.award_state=1
 
 func enter_world():
 	g.remove_overlay()
@@ -258,34 +353,82 @@ func on_peer_disconnected(id:int):
 		pending.erase(id)
 		disconnect_pending.erase(id)
 		departed[id]=true
-		sim.remove_player(id)
+		remove_member(id)
 
 func on_connected():
 	if not running or hosting: return
-	request_join.rpc_id(1,VERSION,identity.name,identity.people,identity.style)
+	request_join.rpc_id(1,VERSION,identity.name,identity.people,identity.style,wants_realm,realm_key)
 
 @rpc("any_peer","call_remote","reliable",0)
-func request_join(version:int,name_:String,people:int,style:int):
+func request_join(version:int,name_:String,people:int,style:int,realm_client:bool,key:String):
 	if not running or not hosting: return
 	var id:=multiplayer.get_remote_sender_id()
 	if not pending.has(id): return
-	if version!=VERSION or not sim.add_player(id,name_,people,style):
-		deny_join.rpc_id(id,"Trial in progress, full, or incompatible version.")
+	# Authenticate only a pending connection. No ledger changes when full,
+	# in combat, mismatched protocol, or with malformed creation parameters.
+	if version!=VERSION or realm_client!=dedicated or realm_fault or sim.players.size()>=Sim.MAX_PLAYERS or sim.phase not in ["lobby","victory","defeat"]:
+		deny_join.rpc_id(id,"Realm mode, version, capacity, or encounter state prevents joining.")
 		return
+	if name_.length()>24 or key.length()>64:
+		deny_join.rpc_id(id,"Invalid trial identity.")
+		return
+	var issued:=""
+	if dedicated:
+		var entry:Dictionary=realm_store.create(name_,people,style) if key.is_empty() else realm_store.resume(key)
+		if entry.is_empty() or entry.hash in realm_members.values():
+			deny_join.rpc_id(id,"Realm profile unavailable, already connected, or invalid key.")
+			return
+		var profile:Dictionary=entry.profile
+		if not sim.add_player(id,profile.name,profile.people,profile.style):
+			deny_join.rpc_id(id,"Realm cannot admit a new party member.")
+			return
+		realm_members[id]=entry.hash
+		sim.players[id].clears=profile.clears
+		issued=entry.key
+	else:
+		if not key.is_empty() or not sim.add_player(id,name_,people,style):
+			deny_join.rpc_id(id,"Trial cannot admit this hero.")
+			return
 	pending.erase(id)
-	accept_join.rpc_id(id,Protocol.encode(sim.snapshot()))
+	accept_join.rpc_id(id,Protocol.encode(sim.snapshot()),issued)
 
 @rpc("authority","call_remote","reliable",0)
 func deny_join(reason:String):
 	if running and not hosting:
-		if not test_role.is_empty(): test_fail("Join denied: "+reason)
+		if not test_probe.is_empty():
+			if reason.contains("already connected, or invalid key"):
+				print("PASS: realm rejected "+test_probe+" key")
+				test_finish()
+			else: test_fail("Probe rejected for unexpected reason: "+reason)
+		elif not test_role.is_empty(): test_fail("Join denied: "+reason)
 		else: leave(reason)
 
 @rpc("authority","call_remote","reliable",0)
-func accept_join(packet:Array):
-	if running and not hosting:
+func accept_join(packet:Array,issued_key:String):
+	if running and not hosting and not joined:
+		if not test_probe.is_empty():
+			test_fail("Realm accepted an unauthorized probe");return
 		var data:=Protocol.decode(packet)
-		if data.is_empty() or not data.players.has(multiplayer.get_unique_id()): return
+		if data.is_empty() or not data.players.has(multiplayer.get_unique_id()) or data.realm!=wants_realm: return
+		if wants_realm:
+			if realm_key.is_empty():
+				if not Store.save_key(realm_endpoint,issued_key):
+					if not test_role.is_empty(): test_fail("Local realm key could not be saved")
+					else: leave("Could not save your realm key; check your local storage.")
+					return
+				realm_key=issued_key
+			elif not issued_key.is_empty():
+				if not test_role.is_empty(): test_fail("Server unexpectedly replaced the existing key")
+				else: leave("Realm key changed unexpectedly; original key preserved.")
+				return
+			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
+			if test_realm_previous>=0:
+				if profile.clears!=test_realm_previous or profile.style!=test_realm_style or profile.name!="Realm "+Sim.STYLES[test_realm_style]:
+					test_fail("Stored profile identity or clear count did not survive reconnect")
+					return
+				print("PASS: realm profile loaded with "+str(profile.clears)+" prior clears")
+			identity={"name":profile.name,"people":profile.people,"style":profile.style}
+		elif not issued_key.is_empty(): return
 		joined=true
 		last_snapshot_age=0
 		receive_local(data)
@@ -295,7 +438,7 @@ func request_leave():
 	if hosting and running:
 		var id:=multiplayer.get_remote_sender_id()
 		if sim.players.has(id):
-			sim.remove_player(id)
+			remove_member(id)
 			disconnect_pending[id]=0.0
 
 func request_exit():
@@ -314,7 +457,8 @@ func move_intent(seq:int,dir:Vector2):
 
 @rpc("any_peer","call_remote","reliable",0)
 func action_intent(seq:int,code:int):
-	if hosting and running: sim.action(multiplayer.get_remote_sender_id(),seq,code)
+	if hosting and running:
+		if not (dedicated and realm_fault): sim.action(multiplayer.get_remote_sender_id(),seq,code)
 
 @rpc("authority","call_remote","unreliable_ordered",2)
 func receive_frame(packet:Array):
@@ -328,13 +472,13 @@ func receive_local(data:Dictionary):
 	last_snapshot_age=0
 
 func send_move(dir:Vector2):
-	if not joined or departing: return
+	if not joined or departing or dedicated: return
 	input_seq+=1
 	if hosting: sim.movement(1,input_seq,dir)
 	else: move_intent.rpc_id(1,input_seq,dir)
 
 func send_action(code:int):
-	if not joined or departing: return
+	if not joined or departing or dedicated: return
 	action_seq+=1
 	if hosting: sim.action(1,action_seq,code)
 	else: action_intent.rpc_id(1,action_seq,code)
@@ -371,8 +515,8 @@ func _process(dt:float):
 				pending.erase(id)
 				peer.disconnect_peer(id)
 	if joined:
-		send_accum+=delta
-		if send_accum>=Sim.TICK:
+		if not dedicated: send_accum+=delta
+		if not dedicated and send_accum>=Sim.TICK:
 			send_accum=fmod(send_accum,Sim.TICK)
 			if test_role.is_empty(): send_move(physical_move())
 			else: bot_input()
@@ -381,6 +525,7 @@ func _process(dt:float):
 			while sim_accum>=Sim.TICK:
 				sim_accum-=Sim.TICK
 				sim.step()
+				if dedicated: save_realm_clear()
 				var data:Dictionary=sim.snapshot()
 				receive_local(data)
 				var packet:=Protocol.encode(data)
@@ -388,16 +533,19 @@ func _process(dt:float):
 					if id!=1 and id in multiplayer.get_peers():
 						var endpoint:=peer.get_peer(id)
 						if endpoint!=null and endpoint.get_state()==ENetPacketPeer.STATE_CONNECTED: receive_frame.rpc_id(id,packet)
+	if dedicated:
+		if realm_qa_expected>0: realm_server_qa(dt)
+		return
 	render(delta)
 	for i in range(g.effects.size()-1,-1,-1):
 		g.effects[i].t-=delta
 		if g.effects[i].t<=0:
 			if is_instance_valid(g.effects[i].n): g.effects[i].n.queue_free()
 			g.effects.remove_at(i)
-	if not test_role.is_empty(): network_test_update(dt)
+	if not test_role.is_empty() and test_probe.is_empty(): network_test_update(dt)
 
 func input_event(event:InputEvent):
-	if not running: return
+	if not running or dedicated: return
 	if event is InputEventMouseButton and not event.pressed and event.button_index==drag: release_drag()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
@@ -433,10 +581,11 @@ func prompt()->String:
 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
 	if phase in ["lobby","victory","defeat"]:
 		if me.is_empty(): return ""
-		if hosting:
+		if frame.get("award_state",0)==2: return "Clear not saved • contact realm operator"
+		if local_id()==int(frame.get("leader_id",0)):
 			var ready:bool=frame.players.values().all(func(p): return p.ready)
 			return ("E   Begin trial" if phase=="lobby" else "E   Start another trial") if ready else "Waiting for party readiness"
-		return "E   Cancel ready • wait for host" if me.ready else "E   Ready up"
+		return "E   Cancel ready • wait for leader" if me.ready else "E   Ready up"
 
 	if me.is_empty(): return ""
 	if me.hp<=0: return "Downed • a nearby ally can revive you"
@@ -484,6 +633,15 @@ func render(dt:float):
 		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
 		n.rotation.z=1.20 if p.hp<=0 else 0.0
 		n.get_node("TrialName").text=p.name+(" • DOWN" if p.hp<=0 else "")
+		if frame.get("realm",false):
+			var tier:=3 if p.clears>=5 else 2 if p.clears>=3 else 1 if p.clears>=1 else 0
+			if tier!=int(n.get_meta("realm_tier",-1)):
+				n.set_meta("realm_tier",tier)
+				if n.has_node("RealmCrest"): n.get_node("RealmCrest").free()
+				var crest:Node3D=g.node(n,Vector3.ZERO)
+				crest.name="RealmCrest"
+				for j in range(tier):
+					g.ring(crest,Vector3(0,.15+j*.055,0),.83+j*.12,Color("#edc67d") if j==0 else Color("#92ead7") if j==1 else Color("#bda2ff"))
 		if p.action_id!=n.get_meta("action_id"):
 			n.set_meta("action_id",p.action_id)
 			n.set_meta("until",g.clock+.50)
@@ -573,6 +731,13 @@ func clear_warning(id:int):
 
 func leave(reason:=""):
 	if not running: return
+	if dedicated:
+		running=false
+		if peer!=null: peer.close()
+		multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
+		peer=null
+		realm_members.clear()
+		return
 	running=false
 	release_drag()
 	joined=false
@@ -585,6 +750,7 @@ func leave(reason:=""):
 	pending.clear()
 	disconnect_pending.clear()
 	departing=false
+	realm_key=""
 	player_art.clear()
 	foe_art.clear()
 	warnings.clear()
@@ -602,6 +768,42 @@ func start_network_test(role:String,port:int,expected:=2,style:=-1):
 	var chosen:Dictionary={"name":"Host" if role=="host" else "Guest","people":1 if role=="host" else 3,"style":clampi(style,0,3) if style>=0 else 1 if role=="host" else 3}
 	if not begin(role=="host","127.0.0.1",port,chosen,true): test_fail("ENet start failed")
 
+func start_realm_probe(port:int,kind:String):
+	test_role="realm-probe"
+	test_probe=kind
+	if not begin(false,"127.0.0.1",port,{"name":"Probe","people":0,"style":0},true,true): test_fail("Probe could not connect")
+
+func start_realm_test(port:int,expected:int,style:int,previous:int):
+	test_role="realm-client"
+	test_expected=expected
+	test_realm_previous=previous
+	test_realm_style=clampi(style,0,3)
+	var chosen:Dictionary={"name":"Realm "+Sim.STYLES[test_realm_style] if previous==0 else "Ignored Rename","people":test_realm_style,"style":test_realm_style if previous==0 else (test_realm_style+1)%4}
+	if not begin(false,"127.0.0.1",port,chosen,true,true): test_fail("Realm client connection failed")
+
+func realm_server_qa(dt:float):
+	realm_qa_age+=dt
+	if realm_qa_age>180:
+		test_fail("Dedicated realm timed out");return
+	if realm_fault:
+		test_fail("Dedicated realm save failed");return
+	if sim.phase=="victory" and not realm_qa_won:
+		if is_instance_valid(g.world) or is_instance_valid(g.cam) or is_instance_valid(g.ui) or is_instance_valid(g.sfx) or sim.players.has(1):
+			test_fail("Dedicated server created a local player or gameplay scene");return
+		if sim.players.size()!=realm_qa_expected or sim.award_state!=1 or sim.rejected<2:
+			test_fail("Dedicated realm victory state, roster, or intent validation failed");return
+		for p in sim.players.values():
+			if p.clears!=realm_qa_previous+1:
+				test_fail("Dedicated realm clear count incorrect");return
+		realm_qa_won=true
+		print("PASS: dedicated server awarded "+str(realm_qa_expected)+" profiles exactly one durable clear")
+	if realm_qa_won:
+		realm_qa_depart_age+=dt
+		if sim.players.is_empty() and departed.size()>=realm_qa_expected:
+			print("PASS: dedicated server ran without a local hero, rejected invalid intents and removed all peers")
+			test_finish()
+		elif realm_qa_depart_age>12: test_fail("Realm departure cleanup timed out")
+
 func bot_input():
 	var roster:Dictionary=frame.get("players",{})
 	var me:Dictionary=roster.get(local_id(),{})
@@ -615,10 +817,10 @@ func bot_input():
 		# Real ready intents; guest waits for echoed state before toggling again.
 		send_move(Vector2(0, -1) if test_age<2.2 else Vector2.ZERO)
 		test_ready_age+=Sim.TICK
-		if not hosting and not me.ready and test_ready_age>1.0:
+		if local_id()!=int(frame.leader_id) and not me.ready and test_ready_age>1.0:
 			send_action(5)
 			test_ready_age=0
-		if hosting:
+		if local_id()==int(frame.leader_id):
 			if roster.size()==test_expected and test_age>4.0 and roster.values().all(func(p):return p.ready):
 				if test_ready_age>1.0: send_action(5)
 			else: test_ready_age=0
@@ -702,6 +904,13 @@ func network_test_update(dt:float):
 		if not test_ever_two or not test_seen_remote or not test_seen_motion or not test_seen_hit: test_fail("Remote roster/movement/attack missing");return
 		if not test_seen_ready or not test_seen_alignment or not test_seen_shield or not test_seen_charge or frame.get("alignments",0)!=2: test_fail("Missing ready check or linked relay and shield objectives");return
 		if hosting and sim.rejected<2: test_fail("Invalid client intents were not rejected");return
+		if test_realm_previous>=0:
+			var me:Dictionary=roster.get(local_id(),{})
+			if frame.award_state!=1 or me.get("clears",-1)!=test_realm_previous+1:
+				test_fail("Realm victory was not durably credited");return
+			if not player_art.has(local_id()) or not player_art[local_id()].has_node("RealmCrest") or player_art[local_id()].get_node("RealmCrest").get_child_count()<1:
+				test_fail("Earned realm rank crest missing");return
+			print("PASS: realm profile advanced to "+str(me.clears)+" clears with visible rank crest")
 		test_victory=true
 		print("PASS: "+test_role+" observed %d real ENet peers, replicated ready check, remote movement and hits, both relay alignments and visual states, all three waves and shared victory"%test_expected)
 		if not hosting:
@@ -716,8 +925,9 @@ func network_test_update(dt:float):
 
 func test_finish(code:=0):
 	if running: leave()
-	g.sfx.stop()
-	g.sfx.stream=null
+	if is_instance_valid(g.sfx):
+		g.sfx.stop()
+		g.sfx.stream=null
 	await get_tree().create_timer(.35).timeout
 	get_tree().quit(code)
 

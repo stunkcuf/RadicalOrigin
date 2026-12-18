@@ -119,13 +119,22 @@ func _ready():
 	elif "--atlas-layout-test" in OS.get_cmdline_user_args(): save_path="user://radical_origin_atlas_qa.json"
 	elif "--interaction-test" in OS.get_cmdline_user_args(): save_path="user://radical_origin_interaction_qa.json"
 	rng.seed = 1001
+	trial=TrialRuntime.new(self)
+	trial.name="TrialRuntime"
+	add_child(trial)
+	# A dedicated process owns no camera, preview, UI, audio or campaign state.
+	var realm_args:PackedStringArray=[]
+	var realm_qa:PackedStringArray=[]
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--realm-server="): realm_args=arg.get_slice("=",1).split(",")
+		elif arg.begins_with("--realm-qa="): realm_qa=arg.get_slice("=",1).split(",")
+	if not realm_args.is_empty():
+		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0)
+		return
 	ui = CanvasLayer.new()
 	add_child(ui)
 	sfx = AudioStreamPlayer.new()
 	add_child(sfx)
-	trial=TrialRuntime.new(self)
-	trial.name="TrialRuntime"
-	add_child(trial)
 	preview()
 	main_menu()
 	if "--self-test" in OS.get_cmdline_user_args():
@@ -139,6 +148,12 @@ func _ready():
 			if arg.begins_with("--trial-net-host=") or arg.begins_with("--trial-net-client="):
 				var args:=arg.get_slice("=",1).split(",")
 				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2,int(args[2]) if args.size()>2 else -1)
+			elif arg.begins_with("--realm-net-client="):
+				var args:=arg.get_slice("=",1).split(",")
+				if args.size()==4: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]))
+			elif arg.begins_with("--realm-probe="):
+				var args:=arg.get_slice("=",1).split(",")
+				if args.size()==2: trial.start_realm_probe.call_deferred(int(args[0]),args[1])
 
 func material(c: Color, glow := false) -> StandardMaterial3D:
 	var id := str(c)+str(glow)
@@ -1861,7 +1876,7 @@ func main_menu():
 	button(v,"Convergence Trial • LAN co-op",trial.setup)
 	button(v,"Controls & settings",settings)
 	button(v,"Quit game",func(): get_tree().quit())
-	label(v,"Offline campaign  •  Separate experimental LAN trial",15,Color("#a1becb"))
+	label(v,"Offline campaign  •  Private LAN trial & persistent realm",15,Color("#a1becb"))
 
 func creation():
 	status="creation"
@@ -3002,6 +3017,8 @@ func interaction_qa():
 	await restoration_layout_qa("LAN trial setup")
 	trial.ip_entry.text="8.8.8.8"
 	assert(press_menu_button("Join private trial") and not trial.running)
+	trial.ip_entry.text="8.8.8.8"
+	assert(press_menu_button("Join dedicated realm") and not trial.running)
 	await restoration_layout_qa("LAN invalid address warning")
 	assert(press_menu_button("Back to campaign title"))
 	await send_key_qa(KEY_I)
@@ -3766,9 +3783,82 @@ func trial_links_qa():
 				for other in ["objective","party","connection","prompt"]: assert(not bounds.radar.intersects(bounds[other]))
 	print("PASS: cooperative relay objectives (ready toggle/start/retry guards, distinct pad occupancy, progress decay, living party scaling and disconnect, solo, earned regroup revive, unskippable Sentinel shield and vulnerability, snapshot link fields and malformed-mask rejection, compact HUD bounds at four window sizes)")
 
+func realm_store_qa():
+	var Store=TrialRuntime.Store
+	var base:="user://realm_qa_"+Crypto.new().generate_random_bytes(8).hex_encode()
+	var ledger:=base+".json"
+	var client:=base+"_keys.json"
+	var store=Store.new()
+	assert(store.open(ledger))
+	var first:Dictionary=store.create("Lan Hero",2,1)
+	var second:Dictionary=store.create("Lan Ally",4,3)
+	assert(not first.is_empty() and not second.is_empty() and first.key!=second.key)
+	assert(first.hash==first.key.sha256_text() and not FileAccess.get_file_as_string(ledger).contains(first.key))
+	assert(store.resume(first.key).profile.name=="Lan Hero" and store.resume("not a key").is_empty())
+	assert(store.create("Invalid",9,0).is_empty())
+	assert(not store.record_clear([first.hash,first.hash]))
+	assert(store.profiles[first.hash].clears==0)
+	assert(store.record_clear([first.hash,second.hash]))
+	assert(store.profiles[first.hash].clears==1 and Store.rank(1)=="Relay Warden")
+	var saved:=FileAccess.get_file_as_string(ledger)
+	store.path=base+"/absent.json"
+	assert(not store.record_clear([first.hash]))
+	assert(store.profiles[first.hash].clears==1 and FileAccess.get_file_as_string(ledger)==saved)
+	var restarted=Store.new()
+	assert(restarted.open(ledger))
+	assert(restarted.resume(first.key).profile.clears==1 and restarted.resume(second.key).profile.style==3)
+	assert(Store.save_key("127.0.0.1:24680",first.key,client))
+	var original_keys:=FileAccess.get_file_as_string(client)
+	assert(not Store.save_key("127.0.0.1:24680",second.key,client))
+	assert(FileAccess.get_file_as_string(client)==original_keys)
+	assert(Store.read_keys(client)["keys"]["127.0.0.1:24680"]==first.key)
+	if OS.has_feature("linux") or OS.has_feature("macos"):
+		assert(FileAccess.get_unix_permissions(client)==(FileAccess.UNIX_READ_OWNER|FileAccess.UNIX_WRITE_OWNER))
+		assert(FileAccess.get_unix_permissions(ledger)==(FileAccess.UNIX_READ_OWNER|FileAccess.UNIX_WRITE_OWNER))
+	var corrupt="{bad realm data"
+	var f:=FileAccess.open(ledger,FileAccess.WRITE)
+	f.store_string(corrupt)
+	f.close()
+	assert(not restarted.open(ledger) and FileAccess.get_file_as_string(ledger)==corrupt)
+	f=FileAccess.open(client,FileAccess.WRITE)
+	f.store_string(corrupt)
+	f.close()
+	assert(not Store.read_keys(client).ok and not Store.save_key("127.0.0.1:24680",first.key,client))
+	assert(FileAccess.get_file_as_string(client)==corrupt)
+	DirAccess.remove_absolute(ledger)
+	DirAccess.remove_absolute(client)
+	# Dedicated server peer 1 is never an actor; any admitted client can
+	# become leader. Leadership transfers automatically on departure.
+	var sim:=TrialSim.new()
+	sim.realm=true
+	assert(sim.add_player(77,"Leader",0,1) and sim.add_player(99,"Guest",1,2))
+	assert(sim.leader_id==77 and sim.players[77].ready and not sim.players.has(1))
+	assert(sim.action(99,1,5))
+	sim.step()
+	assert(sim.phase=="lobby" and sim.players[99].ready)
+	assert(sim.action(77,1,5))
+	sim.step()
+	assert(sim.phase=="wave" and sim.run_number==1)
+	sim.remove_player(77)
+	assert(sim.leader_id==99 and sim.players[99].ready)
+	sim.finish("victory")
+	sim.award_state=2
+	assert(sim.action(99,2,5))
+	sim.step()
+	assert(sim.phase=="victory" and sim.run_number==1)
+	var packet:=TrialRuntime.Protocol.encode(sim.snapshot())
+	var restored:=TrialRuntime.Protocol.decode(packet)
+	assert(restored.realm and restored.leader_id==99 and restored.award_state==2)
+	packet[0][8]=77
+	assert(TrialRuntime.Protocol.decode(packet).is_empty())
+	sim.remove_player(99)
+	assert(sim.leader_id==0 and sim.phase=="lobby")
+	print("PASS: dedicated realm profile ledger, hashed random keys, exact clear transaction, write-failure rollback, corrupt-data preservation, restart identity, no key overwrite, peer leadership transfer and failed-award restart guard")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
+	realm_store_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

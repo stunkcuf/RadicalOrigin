@@ -15,6 +15,10 @@ const RELAY_RADIUS=2.1
 const LINK_TIME=3.0
 const RELAY_PHASES=["alignment","shield"]
 var players:Dictionary={}
+var leader_id:=0
+var realm:=false
+var award_state:=0 # 0: none, 1: durable clear, 2: write failed
+var run_number:=0
 var foes:Dictionary={}
 var phase:="lobby"
 var wave:=0
@@ -35,14 +39,15 @@ static func clean_name(value:String)->String:
 	return result if not result.is_empty() else "Reincarnate"
 
 func add_player(id:int,name:String,people:int,style:int)->bool:
-	if players.has(id) or players.size()>=MAX_PLAYERS or phase not in ["lobby","victory","defeat"]: return false
+	if id<=0 or players.has(id) or players.size()>=MAX_PLAYERS or phase not in ["lobby","victory","defeat"]: return false
 	if people<0 or people>=5 or style<0 or style>=STYLES.size(): return false
 	var slot:=0
 	var used:Array=[]
 	for p in players.values(): used.append(p.slot)
 	while slot in used: slot+=1
 	var max_hp:=150.0 if style==0 else 120.0 if style==2 else 110.0 if style==1 else 130.0
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==1,
+	if leader_id==0: leader_id=id
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,
 		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -50,12 +55,20 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 
 func remove_player(id:int):
 	players.erase(id)
+	if id==leader_id:
+		leader_id=0
+		if not players.is_empty():
+			var order:=players.values()
+			order.sort_custom(func(a,b):return a.slot<b.slot)
+			leader_id=order[0].id
+			players[leader_id].ready=true
 	if players.is_empty():
 		foes.clear()
 		phase="lobby"
 		wave=0
 		countdown=0.0
 		clear_links()
+		award_state=0
 
 func movement(id:int,seq:int,dir:Vector2)->bool:
 	if not players.has(id): rejected+=1;return false
@@ -170,9 +183,11 @@ func finish(next_phase:String):
 	phase=next_phase
 	clear_links()
 	foes.clear()
-	for p in players.values(): p.ready=p.id==1
+	for p in players.values(): p.ready=p.id==leader_id
 
 func reset_trial():
+	run_number+=1
+	award_state=0
 	foes.clear()
 	clear_links()
 	alignments=0
@@ -201,8 +216,8 @@ func perform(p:Dictionary,code:int):
 	if code==5:
 		# Host controls encounter start/reset; any live player can revive a nearby ally.
 		if phase in ["lobby","victory","defeat"]:
-			if p.id==1:
-				if party_ready(): reset_trial()
+			if p.id==leader_id:
+				if party_ready() and award_state!=2: reset_trial()
 			else: p.ready=not p.ready
 			return
 		if p.hp<=0: return
@@ -337,6 +352,6 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","ready","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","clears","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
-	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}
+	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}
