@@ -16,6 +16,7 @@ var players:Dictionary={}
 var pending_travel:Dictionary={}
 var tick:=0
 var invalid:=0
+var capacity_denied:=0
 var hub_fault:=false
 var result_award:Callable
 var realm_transact:Callable:
@@ -34,6 +35,7 @@ func _init():
 		var zone:RefCounted=FrontierSim.new() if i==FRONTIER else ReservoirSim.new() if i==RESERVOIR else Sim.new()
 		zone.realm=true
 		zone.managed=true
+		zone.capacity=Sim.REALM_CAPACITY if i==HUB else Sim.MAX_PLAYERS
 		zone.phase="frontier" if i==FRONTIER else "reservoir" if i==RESERVOIR else "outpost"
 		zone.realm_travel=request_travel
 		zones.append(zone)
@@ -45,7 +47,7 @@ func counts()->Array[int]:
 	return [zones[HUB].players.size(),zones[FIELD].players.size(),zones[TRIAL].players.size(),zones[FRONTIER].players.size(),zones[RESERVOIR].players.size()]
 
 func add_player(id:int,name_:String,people:int,style:int)->bool:
-	if players.size()>=Sim.MAX_PLAYERS or players.has(id) or hub_fault: return false
+	if players.size()>=Sim.REALM_CAPACITY or players.has(id) or hub_fault: return false
 	if not zones[HUB].add_player(id,name_,people,style): return false
 	players[id]=zones[HUB].players[id]
 	residents[id]=HUB
@@ -73,12 +75,20 @@ func action(id:int,seq:int,code:int)->bool:
 	if zone<0 or hub_fault: invalid+=1;return false
 	return zones[zone].action(id,seq,code)
 
+func has_room(destination:int)->bool:
+	return destination>=0 and destination<zones.size() and zones[destination].players.size()<zones[destination].capacity
+
 func request_travel(id:int,destination:int):
 	if hub_fault or not players.has(id): return
 	var source:=zone_of(id)
 	var p:Dictionary=players[id]
 	if p.travel_lock>0: return
 	if source==HUB:
+		# Combat destinations retain bounded groups. The actual transfer
+		# rechecks this at commit, since several requests can share a tick.
+		if destination in [FIELD,FRONTIER,RESERVOIR] and not has_room(destination):
+			capacity_denied+=1
+			return
 		if destination==RESERVOIR and p.p.distance_to(Sim.Reservoir.GATE)<=Sim.Reservoir.GATE_REACH and Sim.Reservoir.admitted(zones[RESERVOIR].reservoir_state):
 			pending_travel[id]=RESERVOIR
 		elif destination==FRONTIER and p.p.distance_to(Sim.Frontier.GATE)<=Sim.Frontier.GATE_REACH:
@@ -99,12 +109,15 @@ func request_travel(id:int,destination:int):
 		elif source==FIELD and zone.phase=="wilds" and (p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH):
 			pending_travel[id]=HUB
 
-func transfer(id:int,destination:int):
+func transfer(id:int,destination:int)->bool:
 	# Called only after all simulations have completed their tick. Never mutate
 	# the renderer's roster or another zone during action iteration.
-	if not players.has(id): return
+	if not players.has(id): return false
 	var source:=zone_of(id)
-	if source==destination or source<0: return
+	if source==destination or source<0: return false
+	if not has_room(destination):
+		capacity_denied+=1
+		return false
 	var p:Dictionary=players[id]
 	var target:RefCounted=zones[destination]
 	var empty:bool=target.players.is_empty()
@@ -115,6 +128,7 @@ func transfer(id:int,destination:int):
 	if destination==FIELD:
 		if empty: target.start_wilds()
 		else: target.resize_wilds()
+	return true
 
 func step():
 	tick+=1
@@ -157,7 +171,7 @@ func step():
 		var cohort:Array=[]
 		for p in zones[HUB].players.values():
 			if p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH: cohort.append(p)
-		if not cohort.is_empty() and cohort.all(func(p):return p.trial_opted and p.travel_lock<=0):
+		if not cohort.is_empty() and cohort.size()<=Sim.MAX_PLAYERS and cohort.all(func(p):return p.trial_opted and p.travel_lock<=0):
 			for p in cohort: transfer(p.id,TRIAL)
 			zones[TRIAL].reset_trial()
 			for p in zones[TRIAL].players.values(): p.ready=true

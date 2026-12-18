@@ -52,3 +52,5 @@ Aether Armory 0.15.0: original Lumen Bulwark alloy shield, Stormglass Prism cond
 Tideglass Reservoir 0.16.0: original procedural tidal waterworks, brass gate and pressure valves, floodgate state geometry, camp, Tideglass Medallion, and original articulated Tideglass Custodian variant authored for Radical Origins. Existing original shore creature and faction rigs, terrain shader and licensed assets reused. No new third-party assets.
 
 Realm Signals 0.17.0: original procedural rally beacon rings, light column, crystal, label and radar marker; original chat layout using Godot built-in UI controls and existing font. No new third-party asset imports.
+
+Waystation Assembly 0.18.0: original illuminated paving and eight arrival inlays, updated gate signs and roster layout authored for Radical Origins. No new third-party assets.

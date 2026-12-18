@@ -11,7 +11,8 @@ const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
 const TICK=.05
 const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
 const BEACON=Vector3(0,0,13)
-const MAX_PLAYERS=4
+const MAX_PLAYERS=4 # combat zone / private trial cap
+const REALM_CAPACITY=8 # total simultaneous dedicated realm residents
 const HUB_ZONE=0
 const FIELD_ZONE=1
 const TRIAL_ZONE=2
@@ -45,6 +46,7 @@ const USE_REACH=2.7
 const GATE_REACH=4.5
 const MAX_COMMISSIONS=999999
 var players:Dictionary={}
+var capacity:=MAX_PLAYERS # only the dedicated hub raises this
 var leader_id:=0
 var realm:=false
 var award_state:=0 # 0: none, 1: durable clear, 2: write failed
@@ -76,8 +78,13 @@ static func clean_name(value:String)->String:
 	result=result.strip_edges()
 	return result if not result.is_empty() else "Reincarnate"
 
+static func arrival_position(slot:int)->Vector3:
+	# Four-column plaza, two rows for the expanded hub; first four remain
+	# exactly the legacy trial positions.
+	return Vector3(-4.5+float(slot%MAX_PLAYERS)*3.0,0,13.0+floorf(float(slot)/float(MAX_PLAYERS))*2.8)
+
 func add_player(id:int,name:String,people:int,style:int)->bool:
-	if id<=0 or players.has(id) or players.size()>=MAX_PLAYERS or phase not in ["lobby","victory","defeat","outpost"]: return false
+	if id<=0 or players.has(id) or players.size()>=capacity or phase not in ["lobby","victory","defeat","outpost"]: return false
 	if people<0 or people>=5 or style<0 or style>=STYLES.size(): return false
 	var slot:=0
 	var used:Array=[]
@@ -86,7 +93,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
 	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
-		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
+		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
 	return true
@@ -105,7 +112,7 @@ func receive_player(p:Dictionary):
 	p.trial_opted=false
 	p.field_contrib=false
 	p.travel_lock=1.0
-	p.p=Vector3(-4.5+slot*3.0,0,13)
+	p.p=arrival_position(slot)
 	p.yaw=0.0
 	p.hp=p.max_hp
 	p.move=Vector2.ZERO
@@ -235,7 +242,7 @@ func return_outpost():
 	foes.clear()
 	clear_links()
 	for p in players.values():
-		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
+		p.p=arrival_position(int(p.slot))
 		p.hp=p.max_hp
 		p.ready=p.id==leader_id
 		p.trial_opted=false
@@ -302,7 +309,7 @@ func start_wilds():
 	foes.clear()
 	for p in players.values():
 		p.hp=p.max_hp
-		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
+		p.p=arrival_position(int(p.slot))
 		p.move=Vector2.ZERO
 		p.queued=[]
 		p.hits=0
@@ -495,7 +502,7 @@ func reset_trial():
 	alignments=0
 	for p in players.values():
 		p.hp=p.max_hp
-		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
+		p.p=arrival_position(int(p.slot))
 		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
 		p.queued=[]
 		p.move=Vector2.ZERO

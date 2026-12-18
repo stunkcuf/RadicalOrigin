@@ -32,6 +32,13 @@ static func create(g:Node)->Dictionary:
 	# Original central avenue and plaza with continuous open sight lines.
 	g.box(g.world,Vector3(0,.035,-1),Vector3(4,.07,36),Color("#a0a79a"))
 	g.box(g.world,Vector3(0,.042,11),Vector3(26,.08,5),Color("#909b98"))
+	# Eight inlaid arrival stations match authoritative spawn slots.
+	g.box(g.world,Vector3(0,.055,14.4),Vector3(13.8,.10,5.4),Color("#79888b"))
+	for slot in range(Sim.REALM_CAPACITY):
+		var p:=Sim.arrival_position(slot)
+		g.box(g.world,p+Vector3(0,.115,0),Vector3(2.48,.04,2.30),Color("#9aaca3"))
+		g.ring(g.world,p+Vector3(0,.151,0),.84,BRASS)
+		g.box(g.world,p+Vector3(0,.148,-.84),Vector3(.46,.035,.16),LIGHT,true)
 	for z in range(-16,17,2):
 		g.box(g.world,Vector3(-2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
 		g.box(g.world,Vector3(2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
@@ -147,13 +154,15 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	var counts:Array=frame.world_counts
 	art.trial_ready.visible=counts[2]==0
 	art.trial_busy.visible=counts[2]>0
-	art.wild_open.visible=frame.field_open
-	art.wild_closed.visible=not frame.field_open
-	art.trial_label.text="Convergence • ready" if counts[2]==0 else "Convergence • %d inside"%counts[2]
+	art.wild_open.visible=frame.field_open and counts[1]<Sim.MAX_PLAYERS
+	art.wild_closed.visible=not art.wild_open.visible
+	art.trial_label.text="Convergence • ready" if counts[2]==0 else "Convergence • %d/4 inside"%counts[2]
 	art.trial_label.modulate=GOLD if counts[2]==0 else Color("#df9a9a")
-	art.reservoir_label.text="Tideglass • %d exploring"%counts[4] if Sim.Reservoir.admitted(frame.reservoir_state) else "Tideglass • sealed"
-	art.frontier_label.text="Heartwood • %d exploring"%counts[3]
-	art.wild_label.text="Ashglass • %d exploring"%counts[1] if frame.field_open else "Ashglass • resolving"
+	art.reservoir_label.text="Tideglass • full 4/4" if counts[4]>=Sim.MAX_PLAYERS else "Tideglass • %d/4"%counts[4] if Sim.Reservoir.admitted(frame.reservoir_state) else "Tideglass • sealed"
+	art.frontier_label.text="Heartwood • full 4/4" if counts[3]>=Sim.MAX_PLAYERS else "Heartwood • %d/4"%counts[3]
+	art.wild_label.text="Ashglass • full 4/4" if counts[1]>=Sim.MAX_PLAYERS else "Ashglass • %d/4"%counts[1] if frame.field_open else "Ashglass • resolving"
+	art.reservoir_label.modulate=Color("#df9a9a") if counts[4]>=Sim.MAX_PLAYERS else Color("#6ed9ef")
+	art.frontier_label.modulate=Color("#df9a9a") if counts[3]>=Sim.MAX_PLAYERS else Color("#9fe0a0")
 	var timers:Array=frame.node_cd
 	for i in range(art.deposits.size()):
 		var entry:Dictionary=art.deposits[i]

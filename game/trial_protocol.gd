@@ -32,6 +32,14 @@ static func encode(frame:Dictionary)->Array:
 			PackedFloat32Array([e.p.x,e.p.z,e.yaw,e.hp,e.max_hp,e.wind,cast.get("duration",0),origin.x,origin.z,target.x,target.z])])
 	return [header,roster,foes]
 
+static func hub_pages(packet:Array)->Array:
+	# A packed eight-player hub may exceed the datagram budget. The hub
+	# has no foes; two independently bounded pages share the exact header.
+	# Combat frames, including four active heroes and three casts, remain
+	# byte-for-byte in the original one-datagram format.
+	if packet[1].size()<=Sim.MAX_PLAYERS: return []
+	return [[packet[0],packet[1].slice(0,Sim.MAX_PLAYERS),0],[packet[0],packet[1].slice(Sim.MAX_PLAYERS),1]]
+
 static func finite(values:PackedFloat32Array)->bool:
 	for value in values:
 		if not is_finite(value): return false
@@ -56,7 +64,8 @@ static func decode(packet:Array)->Dictionary:
 	if phase=="wilds" and header[17]==7: return {}
 	if phase in Sim.WILD_PHASES and header[2]!=0: return {}
 	var world_counts:Array[int]=[header[18],header[19],header[20],header[21],header[24]]
-	if world_counts.any(func(count):return count<0 or count>Sim.MAX_PLAYERS): return {}
+	for z in range(world_counts.size()):
+		if world_counts[z]<0 or world_counts[z]>(Sim.REALM_CAPACITY if z==Sim.HUB_ZONE else Sim.MAX_PLAYERS): return {}
 	if header[22] not in [0,1] or (header[9]==0 and header[22]!=0): return {}
 	var frontier_state:int=header[23]
 	if frontier_state<0 or frontier_state>Sim.Frontier.FAILED or (phase!="frontier" and frontier_state!=0): return {}
@@ -86,8 +95,9 @@ static func decode(packet:Array)->Dictionary:
 	var limit_x:float=Sim.Frontier.EXTENT.x+.1 if phase=="frontier" else Sim.Reservoir.EXTENT.x+.1 if phase=="reservoir" else 16.1
 	var limit_z:float=Sim.Frontier.EXTENT.y+.1 if phase=="frontier" else Sim.Reservoir.EXTENT.y+.1 if phase=="reservoir" else 19.1
 	var total:int=world_counts[0]+world_counts[1]+world_counts[2]+world_counts[3]+world_counts[4]
-	if total>Sim.MAX_PLAYERS or (header[9]==0 and total!=0) or (header[9]==1 and world_counts[Sim.zone_for_phase(phase)]!=packet[1].size()): return {}
-	if packet[1].size()>Sim.MAX_PLAYERS or packet[2].size()>3: return {}
+	if total>Sim.REALM_CAPACITY or (header[9]==0 and total!=0) or (header[9]==1 and world_counts[Sim.zone_for_phase(phase)]!=packet[1].size()): return {}
+	if packet[1].size()>(Sim.REALM_CAPACITY if phase=="outpost" and header[9]==1 else Sim.MAX_PLAYERS) or packet[2].size()>3: return {}
+	if phase=="outpost" and not packet[2].is_empty(): return {}
 	var roster:Dictionary={}
 	for row in packet[1]:
 		if not row is Array or row.size()!=3 or not row[0] is PackedInt32Array or not row[1] is PackedFloat32Array or not row[2] is String: return {}

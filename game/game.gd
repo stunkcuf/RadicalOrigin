@@ -129,7 +129,7 @@ func _ready():
 		if arg.begins_with("--realm-server="): realm_args=arg.get_slice("=",1).split(",")
 		elif arg.begins_with("--realm-qa="): realm_qa=arg.get_slice("=",1).split(",")
 	if not realm_args.is_empty():
-		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split",realm_qa.size()>2 and realm_qa[2]=="atlas",realm_qa.size()>2 and realm_qa[2]=="frontier",realm_qa.size()>2 and realm_qa[2]=="reservoir",realm_qa.size()>2 and realm_qa[2]=="social")
+		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split",realm_qa.size()>2 and realm_qa[2]=="atlas",realm_qa.size()>2 and realm_qa[2]=="frontier",realm_qa.size()>2 and realm_qa[2]=="reservoir",realm_qa.size()>2 and realm_qa[2]=="social",realm_qa.size()>2 and realm_qa[2]=="capacity")
 		return
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -151,6 +151,9 @@ func _ready():
 			elif arg.begins_with("--realm-net-client="):
 				var args:=arg.get_slice("=",1).split(",")
 				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split",args.size()==5 and args[4]=="atlas",args.size()==5 and args[4]=="frontier",args.size()==5 and args[4]=="reservoir",args.size()==5 and args[4]=="social")
+			elif arg.begins_with("--realm-capacity-client="):
+				var args:=arg.get_slice("=",1).split(",")
+				if args.size()==2: trial.start_capacity_test.call_deferred(int(args[0]),int(args[1]))
 			elif arg.begins_with("--realm-probe="):
 				var args:=arg.get_slice("=",1).split(",")
 				if args.size()==2: trial.start_realm_probe.call_deferred(int(args[0]),args[1])
@@ -4124,7 +4127,7 @@ func realm_zones_qa():
 	assert(world.action(3,1,5))
 	world.step()
 	assert(world.zone_of(3)==World.TRIAL and world.counts()==[1,1,1,0,0] and arena.foes.size()==2)
-	assert(world.add_player(5,"D",3,3) and not world.add_player(6,"Full",0,0))
+	assert(world.add_player(5,"D",3,3))
 	var d:Dictionary=world.players[5]
 	assert(world.zone_of(5)==World.HUB)
 	# Only local actors, local enemies and a global count are exposed.
@@ -4137,7 +4140,7 @@ func realm_zones_qa():
 		if id in [4,5]: assert(snap.foes.is_empty() and not snap.players.has(2) and not snap.players.has(3))
 	assert(not world.snapshot_for(2).players.has(3) and not world.snapshot_for(3).players.has(2))
 	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(2))
-	packet[0][18]=4
+	packet[0][18]=8
 	assert(TrialRuntime.Protocol.decode(packet).is_empty())
 	assert(world.movement(2,9,Vector2.ZERO) and not world.movement(2,8,Vector2.ZERO))
 	# Warm up travel lock without stepping the combat sim. The second Ashglass
@@ -4731,6 +4734,125 @@ func realm_social_qa():
 			assert(area.position.x>=0 and area.position.y>=0 and area.end.x<=view.x and area.end.y<layout.prompt.position.y and not area.intersects(layout.prompt))
 	print("PASS: realm social (zone and realm routing, authoritative identity and rally location, unauthenticated and malformed input rejection, burst/cooldown guards, travel and cleanup, party channel and compact panel bounds)")
 
+func realm_capacity_qa():
+	var W=TrialRuntime.World
+	var P=TrialRuntime.Protocol
+	var S=TrialSim
+	var world=W.new()
+	for id in range(2,10):
+		assert(world.add_player(id,"CapacityHero%012d"%id, id%5,id%4))
+	assert(not world.add_player(10,"Overflow",0,0) and world.counts()==[8,0,0,0,0])
+	var occupied:Array=[]
+	for member in world.players.values():
+		assert(member.p==S.arrival_position(member.slot) and member.p not in occupied and world.zones[W.HUB].walk(member.p,Vector3.ZERO)==member.p)
+		occupied.append(member.p)
+	world.step()
+	var full:=P.encode(world.snapshot_for(2))
+	assert(P.decode(full).players.size()==8 and var_to_bytes(full).size()>1200)
+	var pages:=P.hub_pages(full)
+	assert(pages.size()==2 and pages[0][1].size()==4 and pages[1][1].size()==4)
+	var largest:=0
+	for page in pages:
+		largest=maxi(largest,var_to_bytes(page).size())
+		assert(var_to_bytes(page).size()<1200)
+	var join:=TrialRuntime.HubPages.new()
+	assert(join.push(pages[1],-1).is_empty() and join.completed==0)
+	var merged:=join.push(pages[0],-1)
+	assert(merged.players.size()==8 and merged.players.keys()==world.players.keys() and join.completed==1)
+	assert(join.push(pages[0],world.tick).is_empty())
+	var wrong:Array=pages[1].duplicate(true)
+	wrong[0][18]=7
+	assert(join.push(wrong,-1).is_empty() and join.rows.is_empty())
+	assert(join.push(pages[0],-1).is_empty())
+	wrong=pages[1].duplicate(true)
+	wrong[0][12]=1
+	assert(join.push(wrong,-1).is_empty() and join.rows.is_empty())
+	# Missing page and next frame; no hybrid list or stale rollback.
+	assert(join.push(pages[0],-1).is_empty())
+	world.step()
+	var next:=P.hub_pages(P.encode(world.snapshot_for(2)))
+	assert(join.push(next[1],-1).is_empty() and join.push(pages[1],-1).is_empty())
+	merged=join.push(next[0],-1)
+	assert(merged.tick==world.tick and merged.players.size()==8)
+	assert(join.push(next[0],-1).is_empty())
+	wrong=next[1].duplicate(true)
+	wrong[1][0]=next[0][1][0]
+	assert(join.push(wrong,-1).is_empty() and join.completed==2)
+	var corrupt:=full.duplicate(true)
+	corrupt[0][19]=5
+	assert(P.decode(corrupt).is_empty())
+	corrupt=full.duplicate(true)
+	corrupt[0][18]=9
+	assert(P.decode(corrupt).is_empty())
+	corrupt=full.duplicate(true)
+	corrupt[0][19]=1
+	assert(P.decode(corrupt).is_empty())
+	# Five requests share a tick. Four commit; the fifth must neither move
+	# nor consume a slot. Then a real retreat releases a seat.
+	for id in range(2,7):
+		world.players[id].p=S.Reservoir.GATE
+		world.players[id].travel_lock=0.0
+		world.request_travel(id,W.RESERVOIR)
+	world.step()
+	assert(world.counts()==[4,0,0,0,4] and world.zone_of(6)==W.HUB and world.capacity_denied>=1)
+	for id in range(2,10):
+		var snap:Dictionary=world.snapshot_for(id)
+		assert(P.decode(P.encode(snap)).players.size()==4 and snap.players.has(id) and snap.world_counts==[4,0,0,0,4])
+	world.players[2].p=S.Reservoir.CAMP
+	world.players[2].travel_lock=0.0
+	world.request_travel(2,W.HUB)
+	world.step()
+	assert(world.counts()==[5,0,0,0,3] and world.zone_of(2)==W.HUB)
+	world.request_travel(6,W.RESERVOIR)
+	world.step()
+	assert(world.counts()==[4,0,0,0,4] and world.zone_of(6)==W.RESERVOIR)
+	# All residents may return; never strand a hero at a full hub.
+	for id in [3,4,5,6]:
+		world.players[id].p=S.Reservoir.CAMP
+		world.players[id].travel_lock=0.0
+		world.request_travel(id,W.HUB)
+	world.step()
+	assert(world.counts()==[8,0,0,0,0])
+	# A five-hero Convergence cohort stays in the hub. Remove one from
+	# the ring and its four ready peers can start without oversubscription.
+	for id in range(2,7):
+		world.players[id].p=S.TRIAL_GATE
+		world.players[id].travel_lock=0.0
+		world.request_travel(id,W.TRIAL)
+	world.step()
+	assert(world.counts()==[8,0,0,0,0] and world.players[6].trial_opted)
+	world.players[6].p=Vector3.ZERO
+	world.step()
+	assert(world.counts()==[4,0,4,0,0] and not world.players[6].trial_opted)
+	var arena:RefCounted=world.zones[W.TRIAL]
+	arena.finish("defeat")
+	arena.countdown=0
+	for id in [2,3,4,5]: world.players[id].travel_lock=0.0
+	world.step()
+	assert(world.counts()==[8,0,0,0,0])
+	# Capacity guard also applies to roaming Ashglass and Heartwood.
+	for info in [[W.FIELD,S.WILDS_GATE],[W.FRONTIER,S.Frontier.GATE]]:
+		for id in range(2,7):
+			world.players[id].p=info[1]
+			world.players[id].travel_lock=0.0
+			world.request_travel(id,info[0])
+		world.step()
+		assert(world.zones[info[0]].players.size()==4 and world.zone_of(6)==W.HUB)
+		for id in [2,3,4,5]:
+			world.players[id].p=S.WILD_CAMP if info[0]==W.FIELD else S.Frontier.CAMP
+			world.players[id].travel_lock=0.0
+			world.request_travel(id,W.HUB)
+		world.step()
+		assert(world.counts()==[8,0,0,0,0])
+	for view in [Vector2(1280,720),Vector2(1024,600),Vector2(800,480),Vector2(640,480)]:
+		var layout:=TrialRuntime.HUD.layout(view,8,true,true,true,true)
+		assert(Rect2(Vector2.ZERO,view).encloses(layout.party) and not layout.party.intersects(layout.prompt))
+	var released_slot:int=world.players[5].slot
+	world.remove_player(5)
+	assert(world.players.size()==7 and world.add_player(10,"Newcomer",4,1) and world.players[10].slot==released_slot)
+	world.close()
+	print("PASS: eight-player realm capacity (eight distinct arrival slots, ninth denied, paged hub frames, stale/malformed/missing page guards, atomic four-player gate admission, trial cohort cap, guaranteed return, reconnect slot reuse, compact eight-hero HUD); largest hub page ",largest," bytes")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
@@ -4743,6 +4865,7 @@ func self_test():
 	realm_gear_qa()
 	realm_reservoir_qa()
 	realm_social_qa()
+	realm_capacity_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

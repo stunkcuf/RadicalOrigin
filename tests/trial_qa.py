@@ -21,7 +21,7 @@ FIXTURE = dict(name="Preserved QA hero", faction=0, sub=0, build="Warrior",
 ERRORS = ("SCRIPT ERROR", "Parse Error", "ERROR:", "WARNING:", "NETWORK QA failed")
 SUITES = {
     "self-test": ("PASS: authoritative trial model", "PASS: cooperative relay objectives",
-                  "PASS: seven restoration plazas", "PASS: 7 settlement Waystones", "PASS: dedicated realm profile ledger", "PASS: shared waystation", "PASS: Ashglass expedition", "PASS: independent realm zones", "PASS: Echo Atlas personal cross-zone quest", "PASS: Heartwood public frontier", "PASS: Aether armory", "PASS: Tideglass reservoir", "PASS: realm social"),
+                  "PASS: seven restoration plazas", "PASS: 7 settlement Waystones", "PASS: dedicated realm profile ledger", "PASS: shared waystation", "PASS: Ashglass expedition", "PASS: independent realm zones", "PASS: Echo Atlas personal cross-zone quest", "PASS: Heartwood public frontier", "PASS: Aether armory", "PASS: Tideglass reservoir", "PASS: realm social", "PASS: eight-player realm capacity"),
     "interaction-test": ("PASS: LAN trial title",),
     "atlas-layout-test": ("PASS:",),
 }

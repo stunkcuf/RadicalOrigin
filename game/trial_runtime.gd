@@ -8,7 +8,8 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=13
+const VERSION=14
+const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
 const SocialPanel=preload("res://realm_social_panel.gd")
 const Gear=Sim.Gear
@@ -23,6 +24,7 @@ const DEFAULT_PORT=24680
 var g:Node3D
 var sim:RefCounted
 var frame:Dictionary={}
+var hub_pages=HubPages.new()
 var running:=false
 var hosting:=false
 var dedicated:=false
@@ -39,6 +41,11 @@ var realm_qa_won:=false
 var realm_qa_wild_won:=false
 var realm_qa_split:=false
 var realm_qa_atlas:=false
+var realm_qa_capacity:=false
+var capacity_full_seen:=false
+var capacity_split_seen:=false
+var capacity_return_seen:=false
+var capacity_join_denied:=false
 var realm_qa_social:=false
 var realm_qa_reservoir:=false
 var realm_qa_reservoir_won:=false
@@ -74,6 +81,9 @@ var test_wild_returned:=false
 var test_wild_available:=0
 var test_split:=false
 var test_atlas:=false
+var test_capacity_index:=-1
+var test_capacity_stage:=0
+var test_capacity_page_before:=0
 var test_social:=false
 var test_social_stage:=0
 var test_social_age:=0.0
@@ -195,7 +205,7 @@ static func private_ip(raw:String)->String:
 	return ""
 
 func setup(error:=""):
-	var v:VBoxContainer=g.menu("Convergence Trial","Experimental private co-op • up to four players",760)
+	var v:VBoxContainer=g.menu("Convergence Trial","Private trial (4) • dedicated realm (8)",760)
 	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
 	g.label(v,"Explore independently in the shared realm, gather and craft a Ward, restore Ashglass or join a trial. Private trials remain temporary.",18)
 	var row:=HBoxContainer.new()
@@ -280,6 +290,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	input_seq=0
 	action_seq=0
 	frame={}
+	hub_pages=HubPages.new()
 	pending.clear()
 	departed.clear()
 	disconnect_pending.clear()
@@ -299,7 +310,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	if hosting: receive_local(sim.snapshot())
 	return true
 
-func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false,qa_frontier:=false,qa_reservoir:=false,qa_social:=false):
+func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false,qa_frontier:=false,qa_reservoir:=false,qa_social:=false,qa_capacity:=false):
 	if running: return
 	var binding:=private_ip(address)
 	if port<1024 or port>65535 or binding.is_empty() or (not binding.begins_with("127.") and binding not in IP.get_local_addresses()):
@@ -308,7 +319,7 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 		return
 	peer=ENetMultiplayerPeer.new()
 	peer.set_bind_ip(binding)
-	var err:=peer.create_server(port,Sim.MAX_PLAYERS,3)
+	var err:=peer.create_server(port,Sim.REALM_CAPACITY+2,3)
 	if err!=OK:
 		push_error("Realm listen failed: "+error_string(err))
 		get_tree().quit(2)
@@ -338,6 +349,7 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 	realm_qa_frontier=qa_frontier
 	realm_qa_reservoir=qa_reservoir
 	realm_qa_social=qa_social
+	realm_qa_capacity=qa_capacity
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
 	receive_local(sim.snapshot())
@@ -526,10 +538,14 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 	if not running or not hosting: return
 	var id:=multiplayer.get_remote_sender_id()
 	if not pending.has(id): return
+	if dedicated and sim.players.size()>=Sim.REALM_CAPACITY:
+		if realm_qa_capacity: capacity_join_denied=true
+		deny_join.rpc_id(id,"Realm is full (8/8). Try again after a hero leaves.")
+		return
 	# Authenticate only a pending connection. No ledger changes when full,
 	# mismatched protocol, or malformed creation parameters. A dedicated realm
 	# always admits to its waystation regardless of the other zones.
-	if version!=VERSION or realm_client!=dedicated or realm_fault or sim.players.size()>=Sim.MAX_PLAYERS or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
+	if version!=VERSION or realm_client!=dedicated or realm_fault or sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
 		deny_join.rpc_id(id,"Realm mode, version, capacity, or encounter state prevents joining.")
 		return
 	if name_.length()>24 or key.length()>64:
@@ -559,7 +575,10 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 func deny_join(reason:String):
 	if running and not hosting:
 		if not test_probe.is_empty():
-			if reason.contains("already connected, or invalid key"):
+			if test_probe=="capacity" and reason.contains("Realm is full"):
+				print("PASS: ninth realm connection denied without creating a profile")
+				test_finish()
+			elif reason.contains("already connected, or invalid key"):
 				print("PASS: realm rejected "+test_probe+" key")
 				test_finish()
 			else: test_fail("Probe rejected for unexpected reason: "+reason)
@@ -585,6 +604,10 @@ func accept_join(packet:Array,issued_key:String):
 				else: leave("Realm key changed unexpectedly; original key preserved.")
 				return
 			var profile:Dictionary=data.players[multiplayer.get_unique_id()]
+			if test_capacity_index>=0:
+				if profile.name!="Capacity Hero %d"%test_capacity_index or profile.style!=test_capacity_index%4:
+					test_fail("Capacity identity mismatch");return
+				print("PASS: capacity profile admitted %d"%test_capacity_index)
 			if test_realm_previous>=0:
 				var previous_other:=0 if test_frontier or test_reservoir else test_realm_previous
 				var prior_relic:=Gear.BULWARK if test_frontier and test_realm_style==1 and test_realm_previous>0 else Gear.NONE
@@ -771,8 +794,15 @@ func receive_frame(packet:Array):
 		var data:=Protocol.decode(packet)
 		if not data.is_empty(): receive_local(data)
 
+@rpc("authority","call_remote","unreliable",2)
+func receive_hub_page(page:Array):
+	if running and joined and not hosting and wants_realm:
+		var decoded:=hub_pages.push(page,int(frame.get("tick",-1)))
+		if not decoded.is_empty() and decoded.players.has(local_id()): receive_local(decoded)
+
 func receive_local(data:Dictionary):
 	if int(data.get("tick",-1))<int(frame.get("tick",-1)): return
+	hub_pages.discard_through(int(data.tick))
 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
 	frame=data
 	last_snapshot_age=0
@@ -834,11 +864,23 @@ func _process(dt:float):
 				sim.step()
 				var data:Dictionary=sim.snapshot()
 				receive_local(data)
-				var packet:=Protocol.encode(data) if not dedicated else []
+				var packets:Dictionary={}
+				var paged:Dictionary={}
+				var private_packet:=Protocol.encode(data) if not dedicated else []
 				for id in sim.players.keys():
-					if id!=1 and id in multiplayer.get_peers():
-						var endpoint:=peer.get_peer(id)
-						if endpoint!=null and endpoint.get_state()==ENetPacketPeer.STATE_CONNECTED: receive_frame.rpc_id(id,Protocol.encode(sim.snapshot_for(id)) if dedicated else packet)
+					if id==1 or id not in multiplayer.get_peers(): continue
+					var endpoint:=peer.get_peer(id)
+					if endpoint==null or endpoint.get_state()!=ENetPacketPeer.STATE_CONNECTED: continue
+					if not dedicated:
+						receive_frame.rpc_id(id,private_packet)
+						continue
+					var zone:int=sim.zone_of(id)
+					if not packets.has(zone):
+						packets[zone]=Protocol.encode(data if zone==World.HUB else sim.snapshot_for(id))
+						paged[zone]=Protocol.hub_pages(packets[zone]) if zone==World.HUB else []
+					if paged[zone].is_empty(): receive_frame.rpc_id(id,packets[zone])
+					else:
+						for page in paged[zone]: receive_hub_page.rpc_id(id,page)
 	if dedicated:
 		if realm_qa_expected>0: realm_server_qa(dt)
 		return
@@ -955,8 +997,8 @@ func prompt()->String:
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		var context:=Sim.hub_context(me.p)
 		match context.get("kind",""):
-			"reservoir_gate": return "E   Travel to Tideglass Reservoir" if Reservoir.admitted(frame.reservoir_state) else "Tideglass floodgate sealed • encounter underway"
-			"frontier_gate": return "E   Travel to Heartwood Frontier"
+			"reservoir_gate": return "Tideglass is full (4/4) • wait for a hero to leave" if frame.world_counts[4]>=Sim.MAX_PLAYERS else "E   Travel to Tideglass Reservoir" if Reservoir.admitted(frame.reservoir_state) else "Tideglass floodgate sealed • encounter underway"
+			"frontier_gate": return "Heartwood is full (4/4) • wait for a hero to leave" if frame.world_counts[3]>=Sim.MAX_PLAYERS else "E   Travel to Heartwood Frontier"
 			"atlas":
 				if me.atlas==0: return "E   Accept Echo Atlas"
 				if me.atlas==Atlas.READY: return "E   Deliver atlas • earn Wayfinder Compass"
@@ -975,9 +1017,11 @@ func prompt()->String:
 				if frame.node_cd[context.index]>.01: return "Reforming • "+str(ceili(frame.node_cd[context.index]))+"s"
 				return "E   Gather Lumenstone"
 			"wild_gate":
-				return "E   Travel to Ashglass Verge" if frame.field_open else "Ashglass is resolving its current expedition"
+				return "Ashglass is full (4/4) • wait for a hero to leave" if frame.world_counts[1]>=Sim.MAX_PLAYERS else "E   Travel to Ashglass Verge" if frame.field_open else "Ashglass is resolving its current expedition"
 			"gate":
 				if frame.world_counts[2]>0: return "Convergence trial is already in progress"
+				var cohort:Array=frame.players.values().filter(func(p):return p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH)
+				if cohort.size()>Sim.MAX_PLAYERS: return "Convergence groups hold up to four • step out of ring"
 				return "E   Cancel ready • waiting for gate cohort" if me.trial_opted else "E   Ready • all heroes in ring must ready"
 		return ""
 	if frame.get("realm",false) and phase in Sim.RESULT_PHASES:
@@ -1244,6 +1288,7 @@ func leave(reason:=""):
 	peer=null
 	sim=null
 	frame={}
+	hub_pages=HubPages.new()
 	pending.clear()
 	disconnect_pending.clear()
 	departing=false
@@ -1298,12 +1343,46 @@ func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,
 	var chosen:Dictionary={"name":"Realm "+Sim.STYLES[test_realm_style] if previous==0 else "Ignored Rename","people":test_realm_style,"style":test_realm_style if previous==0 else (test_realm_style+1)%4}
 	if not begin(false,"127.0.0.1",port,chosen,true,true): test_fail("Realm client connection failed")
 
+func start_capacity_test(port:int,index:int):
+	test_role="realm-capacity"
+	test_expected=Sim.REALM_CAPACITY
+	test_capacity_index=index
+	var name_:="Capacity Hero %d"%index
+	if not begin(false,"127.0.0.1",port,{"name":name_,"people":index%5,"style":index%4},true,true): test_fail("Capacity client could not connect")
+
+func capacity_server_qa():
+	var counts:Array=sim.counts()
+	if counts==[8,0,0,0,0] and not capacity_full_seen:
+		var packet:=Protocol.encode(sim.snapshot())
+		var pages:=Protocol.hub_pages(packet)
+		if pages.size()!=2 or pages.any(func(page):return var_to_bytes(page).size()>=1200) or realm_store.profiles.size()!=8:
+			test_fail("Hub capacity or page budget incorrect");return
+		capacity_full_seen=true
+		print("PASS: eight real realm peers admitted to the shared Waystation")
+	if counts==[2,0,0,2,4] and not capacity_split_seen and sim.capacity_denied>0:
+		if not capacity_full_seen or sim.capacity_denied<=0:
+			test_fail("Combat capacity guard not exercised");return
+		capacity_split_seen=true
+		print("PASS: eight heroes distributed across three zones, fifth Tideglass entrant denied")
+	if capacity_split_seen and counts==[8,0,0,0,0] and not capacity_return_seen:
+		capacity_return_seen=true
+		print("PASS: all eight heroes returned to the same Waystation")
+	if capacity_return_seen and sim.players.is_empty():
+		if not capacity_join_denied or realm_store.profiles.size()!=8 or is_instance_valid(g.world) or sim.players.has(1) or social.chats_sent!=24:
+			test_fail("Capacity admission/cleanup or realm chat failed");return
+		print("PASS: ninth admission denied before persistence, all 24 realm messages accepted, all peers departed")
+		test_finish()
+	elif realm_qa_age>140: test_fail("Capacity scenario timed out")
+
 func realm_server_qa(dt:float):
 	realm_qa_age+=dt
 	if realm_qa_age>340:
 		test_fail("Dedicated realm timed out");return
 	if realm_fault:
 		test_fail("Dedicated realm save failed");return
+	if realm_qa_capacity:
+		capacity_server_qa()
+		return
 	if realm_qa_social:
 		if sim.players.is_empty() and departed.size()>=realm_qa_expected:
 			if social.chats_sent!=6 or social.pings_sent!=3 or social.rejected<9 or not social.messages.is_empty() or not social.pings.is_empty() or is_instance_valid(g.world) or sim.players.has(1):
@@ -1437,6 +1516,15 @@ func bot_input():
 		action_intent.rpc_id(1,9999,99)
 		if test_frontier: action_intent.rpc_id(1,9998,Gear.action_code(Gear.BULWARK))
 		test_invalid_sent=true
+	if test_capacity_index>=0:
+		if test_capacity_stage==1 and phase=="outpost" and capacity_chat_seen("Gather"):
+			if test_capacity_index<5: atlas_bot_target(me,Reservoir.GATE)
+			elif test_capacity_index<7 and frame.world_counts[4]==4: atlas_bot_target(me,Frontier.GATE)
+			else: send_move(Vector2.ZERO)
+		elif test_capacity_stage==3 and phase=="reservoir": atlas_bot_target(me,Reservoir.CAMP)
+		elif test_capacity_stage==3 and phase=="frontier": atlas_bot_target(me,Frontier.CAMP)
+		else: send_move(Vector2.ZERO)
+		return
 	if test_social:
 		# Two clients enter an independent dungeon; a third remains in the
 		# waystation. No combat/ledger mutations are needed to exercise chat.
@@ -1669,6 +1757,9 @@ func network_test_update(dt:float):
 			test_fail("Received cross-zone actor roster");return
 		if counts[0]>0 and counts[1]>0: test_seen_zoned=true
 		if test_split and counts==[1,2,1,0,0]: test_split_seen=true
+	if test_capacity_index>=0 and roster.has(local_id()):
+		capacity_client_qa(phase_now,roster[local_id()])
+		return
 	if test_social and roster.has(local_id()):
 		social_client_qa(phase_now,roster[local_id()],dt)
 		return
@@ -1834,6 +1925,48 @@ func network_test_update(dt:float):
 			print("PASS: host rejected invalid client intents and cleaned up disconnected peers")
 			test_finish()
 		elif test_disconnect_age>12: test_fail("Guest disconnect was not observed")
+
+func capacity_chat_seen(prefix:String)->bool:
+	for i in range(Sim.REALM_CAPACITY):
+		if not chat_records.any(func(e):return e.channel==Social.REALM and e.name=="Capacity Hero %d"%i and e.text==prefix+" "+str(i)): return false
+	return true
+
+func capacity_client_qa(phase_now:String,me:Dictionary):
+	if test_age>125: test_fail("Capacity client timed out at stage %d"%test_capacity_stage);return
+	var expected:=Sim.REALM_CAPACITY
+	if test_capacity_stage==0:
+		if frame.world_counts!=[8,0,0,0,0] or hub_pages.completed<=0 or player_art.size()!=expected: return
+		send_chat(Social.REALM,"Gather "+str(test_capacity_index))
+		test_capacity_stage=1
+		print("PASS: complete paged eight-hero roster and eight 3D avatars")
+		return
+	if test_capacity_stage==1:
+		if not capacity_chat_seen("Gather"): return
+		if frame.world_counts!=[2,0,0,2,4]: return
+		if player_art.size()!=frame.players.size(): return
+		if test_capacity_index<5 and phase_now=="outpost":
+			if me.p.distance_to(Reservoir.GATE)>Reservoir.GATE_REACH or not prompt().contains("full (4/4)"): return
+			print("PASS: fifth entrant remained in Waystation and saw full-gate prompt")
+		elif (test_capacity_index<5 and phase_now!="reservoir") or (test_capacity_index in [5,6] and phase_now!="frontier") or (test_capacity_index==7 and phase_now!="outpost"):
+			test_fail("Incorrect zone in eight-hero split");return
+		send_chat(Social.REALM,"Split "+str(test_capacity_index))
+		test_capacity_stage=2
+		test_capacity_page_before=hub_pages.completed
+		print("PASS: observed eight realm members across three isolated zones")
+		return
+	if test_capacity_stage==2:
+		if not capacity_chat_seen("Split"): return
+		test_capacity_stage=3
+		return
+	if test_capacity_stage==3:
+		if frame.world_counts!=[8,0,0,0,0] or phase_now!="outpost" or me.travel_lock>.05 or hub_pages.completed<=test_capacity_page_before or player_art.size()!=expected: return
+		send_chat(Social.REALM,"Returned "+str(test_capacity_index))
+		test_capacity_stage=4
+		print("PASS: complete eight-hero paged roster restored after independent travel")
+		return
+	if test_capacity_stage==4 and capacity_chat_seen("Returned") and not departing:
+		print("PASS: received all 24 authoritative realm messages during gather, split and return")
+		request_exit()
 
 func social_key(code:Key,character:=0):
 	var key:=InputEventKey.new()

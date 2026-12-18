@@ -1,4 +1,5 @@
 extends Control
+const Sim=preload("res://trial_sim.gd")
 const Social=preload("res://realm_social.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
@@ -33,7 +34,7 @@ func hot_slot(p:Vector2)->int:
 static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false,quest:=false)->Dictionary:
 	var objective:=Rect2(view.x*.5-200,16,400,126 if quest else 104 if linking else 68)
 	var side_y:=18.0 if view.x>=970 else objective.end.y+8
-	var row_h:=39.0 if quest and view.y<620 and view.x<970 else 42.0 if view.y<620 and view.x<970 else 51.0
+	var row_h:=(19.0 if view.y<620 else 25.0) if realm and party_size>Sim.MAX_PLAYERS else 39.0 if quest and view.y<620 and view.x<970 else 42.0 if view.y<620 and view.x<970 else 51.0
 	var party:=Rect2(18,side_y,252,maxf(76,42+party_size*row_h))
 	var link:=Rect2(view.x-222,side_y,204,113 if realm else 94 if host else 74)
 	var prompt:=Rect2(view.x*.5-211,view.y-125,422,32)
@@ -406,11 +407,17 @@ func _draw():
 	panel(party)
 	text(party.position+Vector2(12,21),("NEARBY  %d" if realm else "PARTY  %d / 4")%roster.size(),15,CYAN)
 	var y:=party.position.y+42
+	var compact_roster:=hub and roster.size()>Sim.MAX_PLAYERS
 	for id in roster:
 		var p:Dictionary=roster[id]
 		var clr:=GOLD if id==who else COLOR_SAFE()
 		var suffix:=" (you)" if id==who else ""
 		if not realm and id==int(s.get("leader_id",0)): suffix+=" ★"
+		if compact_roster:
+			if p.trial_opted: suffix+=" • ready"
+			text(Vector2(30,y),fit_name(p.name,suffix),14,clr)
+			y+=float(areas.row_h)
+			continue
 		text(Vector2(30,y),fit_name(p.name,suffix),15,clr)
 		var status:="Ready" if p.ready else "Not ready"
 		if hub: status="Trial ready" if p.trial_opted else "Travelling" if p.travel_lock>.05 else "Exploring"
@@ -420,7 +427,7 @@ func _draw():
 		y+=float(areas.row_h)
 	var link:Rect2=areas.connection
 	panel(link)
-	text(link.position+Vector2(12,20),"PERSISTENT REALM" if realm else "PRIVATE TRIAL",14,GOLD)
+	text(link.position+Vector2(12,20),"REALM %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
 	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
 	text(link.position+Vector2(12,58),"I Satchel  •  J Journal" if realm else "Esc  Leave session",13,DIM)
 	if realm and roster.has(who):
