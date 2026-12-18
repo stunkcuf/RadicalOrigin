@@ -76,3 +76,7 @@ Original procedural artwork for Radical Origins includes the broken Sundial, Bel
 ## A Promise in Brass • 0.25.0
 
 Original artwork generated in Godot for Radical Origins includes the sunweave flower with orbiting pollen, the memory pedestal and its brass gyroscope, the recalled memory's dial emblem, the crystal vanes for Riverstride and the workshop interface. These reuse existing project materials and geometry helpers. No new third-party art, audio or license obligations.
+
+## Cutwater • 0.26.0
+
+The Cutwater sky ray, faceted wing meshes, articulated tail, tether posts, cords and flight animation are original procedural art for Radical Origins in sky_ray_art.gd. The short cues use the project’s tone generator. No external samples, models, textures or additional licenses were introduced.

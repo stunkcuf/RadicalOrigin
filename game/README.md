@@ -1,6 +1,16 @@
-# Radical Origins • Eldryth 0.25.0
+# Radical Origins • Eldryth 0.26.0
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
+
+## Cutwater • a rescue on the Glassrun
+
+Select **Play local realm** or join a trusted private realm with the same version. Look for wings over the water about 100 m east of the broken Sundial, north of the Waystation. Hold the right mouse button to lower the camera to eye level. The sky ray is a living creature caught in a snare. Follow the pink lines down to the banks. You can watch, keep walking or help without accepting a quest.
+
+- **E** beside a red crystal severs a tether. The first cut starts a shared 90-second countdown. There are two anchors on the south bank and one on the north. Choose any order. The current can take you downstream. Try starting upriver and dodging across, or have someone cover the opposite bank.
+- Anyone nearby can finish a rescue in progress. Each living player who cut at least one cord and remains connected within 90 m of the bend earns **2 Aether** once, up to the wallet limit. That pays for a Lumen Bulwark at Renn’s forge. Watching costs nothing and earns nothing. No one has to return to town to claim the reward.
+- On success the ray takes flight. After 30 seconds the next snare appears at a different bend. The three locations cycle from east of the Sundial to Bellstone Ford to the steep reach farther upstream. Running out of time restores all three cords at the same bend.
+- The server validates each cut within 3.6 m. It saves all eligible balances together before releasing the last cord. Leaving the overworld or disconnecting ends your contribution. A restart keeps earned Aether and resets the encounter to its first bend. Mid-rescue recovery and a persistent migration schedule are still open work.
+- This encounter belongs to the realm. The legacy campaign continues to use its original saves. The realm ledger stays at v9. Protocol 23 carries the bend, cut mask and remaining ticks in the overworld’s unused arena countdown field, with no increase to the packet length. Use matching builds on all machines.
 
 ## A Promise in Brass
 
@@ -11,7 +21,7 @@
 3. Take the two strands and memory to Artificer Renn. Free exploration shows the direction and distance when ready. At the forge, press **I** then **4** or click **Forge soles**. The strands are consumed once. Riverstride remains fitted through logout, stacks with the compass, and leaves Aether, relics and the Lumen Commission untouched.
 4. Outside the original starter basin, Riverstride adds 35% walking speed and reduces the effect of the Glassrun current by 70%. It leaves town speed, dodge distance and side encounters unchanged. You can still get swept downstream.
 
-The server checks distance, life state, location, ownership and recipe eligibility. The client sends interact or forge intent. The server writes the result before notifying players. Protocol 22 keeps the prior packet length by reusing spare bits. Ledger version 9 backs up the exact prior bytes before the first successful upgrade write. Keep the backup, keys, world and fog records together. Use matching versions for hosting and joining.
+The server checks distance, life state, location, ownership and recipe eligibility. The client sends interact or forge intent. The server writes the result before notifying players. Protocol 23 keeps the packet length unchanged. Ledger version 9 backs up the exact prior bytes before the first successful upgrade write. Keep the backup, keys, world and fog records together. Use matching versions for hosting and joining.
 
 ## The Glassrun
 
@@ -25,7 +35,7 @@ Choose **Play local realm**. From the Waystation, head north on foot past the tr
 
 ## Enter the shared world
 
-- Unzip the Windows build. Run RadicalOrigins.exe and select **Enter Eldryth • shared realm**. People on the same trusted LAN can choose **Join dedicated realm** using the same running server's private IPv4 address and port. Use matching 0.25.0 clients and server, protocol 22. No public server is included.
+- Unzip the Windows build. Run RadicalOrigins.exe and select **Enter Eldryth • shared realm**. People on the same trusted LAN can choose **Join dedicated realm** using the same running server's private IPv4 address and port. Use matching 0.26.0 clients and server, protocol 23. No public server is included.
 - For one computer, **Play local realm** starts a private copy on loopback. Friends on other PCs cannot join this copy. To host a trusted private group, start one server from the game folder with `RadicalOrigins.exe --headless -- --realm-server=24680,192.168.1.20`, substituting the host PC's actual private LAN IPv4 address. Do not expose the server to the internet. The transport is unencrypted.
 - Press **M** to see the ground you have discovered and **Tab** in the outdoor map to change scale. Local exploration reveals small patches. The continent chart uncovers coarse sections. Your friends' journeys leave your fog intact. Your first commission or atlas progress and victories in expeditions or trials can increase how far you see on the local map. Campaign levels and restored memories widen local discovery too.
 - Try walking south from the Waystation. Red spires mark Cinder Crown. The elite can knock down a new traveler who ignores its attacks. Fight together, dodge and run, turn back, or take the longer western approach. Recovery at the Waystation is available with E. North, east and west are open from the beginning too.
@@ -37,7 +47,7 @@ Choose **Play local realm**. From the Waystation, head north on foot past the tr
 - A new life starts above Shattered Shores. The group of roofs downhill is Tidewatch. The screenshots in this release show Aelia, the caped mage in the local realm. Hold the right mouse button to look around. Turn toward north and walk over the ridge to Mystic Forest, or follow the horizon in another direction. No story task is needed to cross.
 - Press **M** for the continent. Click the map to switch to nearby objectives. A settlement Waystone offers optional travel to discovered regions. Find memories and guardians in whatever order you choose. Use E at a memory shrine to claim that story's reward and remain where you are. The six memories are required for the final choice at the Core.
 - Use Esc and **Save and return to title** to resume from the trail. The first load of an earlier campaign creates a byte-for-byte backup beside it. The new visited list and the completed stories are independent. Avoid opening these new saves in older game versions.
-- **Play local realm** or join a trusted dedicated server with matching protocol 22. From the Waystation, walk west along the coast to the waterfall and continue through the opening into Ashglass. Walking across preserves health and cooldowns. The server can hold an adventurer at the rim when the four encounter slots are full. The realm identity, routes, crafting ledger and progression stay separate from campaign saves.
+- **Play local realm** or join a trusted dedicated server with matching protocol 23. From the Waystation, walk west along the coast to the waterfall and continue through the opening into Ashglass. Walking across preserves health and cooldowns. The server can hold an adventurer at the rim when the four encounter slots are full. The realm identity, routes, crafting ledger and progression stay separate from campaign saves.
 
 ## World scale and direction
 
@@ -49,7 +59,7 @@ Terrain loads around the viewer in a maximum of 25 nearby 120 × 128 metre tiles
 
 ### What the next session should build
 
-Make the country beyond the river a place where other players' actions matter. Prioritize an encounter on the open Valenwood trail that travelers can avoid, watch or join in progress. Keep it in overworld coordinates. Measure server and rendering cost when players are far apart and reunite. Test reconnect, contribution, and independent exploration before adding more settlements.
+Make encounters survive a realm restart and extend exploration into Valenwood. Save the active bend and timer alongside the world, recover participation by verified character identity, and test a crash either side of a payout without issuing duplicate Aether. Then stream moving wildlife and hostile patrols by distance and measure the cost of eight players separating and meeting again. Keep routes open for travelers who choose to avoid combat.
 
 Play alone in the same realm as other people. The main story, optional quests, hunting, gathering and wandering should remain viable independent ways to play. A hostile patrol can drive someone back. A quest might reveal a tunnel or a new ability might make a crossing possible. Avoid arbitrary level locks. Preserve each traveler's own fog of war, even when other players have already crossed the same ground.
 
@@ -57,16 +67,17 @@ The private realm supports eight connected clients total and four per secondary 
 
 ## Verification
 
-The Windows x64 release was exported in Godot 4.8. Tests use isolated directories with Linux Godot loading embedded game data. This does not exercise the native Windows executable. Graphics were captured with software OpenGL. The renderer reported unavailable VSync, a shader cache directory error and texture leaks during teardown.
+The Windows x64 development build was exported in Godot 4.8. This unsigned export leaves executable resources unchanged, so use the archive name and SHA-256 to identify it. Tests use isolated directories with Linux Godot loading embedded game data. This does not exercise the native Windows executable. Graphics were captured with software OpenGL. The renderer reported unavailable VSync, a shader cache directory error and texture leaks during teardown.
 
 Set EXE to the absolute path of the extracted executable. From the repository root, run the following in a disposable environment.
 
 ```sh
 home="$(mktemp -d)"
-for test in overland_qa trail_save_qa realm_overland_qa world_survey_qa continent_server_qa road_qa glassrun_qa sundial_qa open_reach_qa; do
+for test in overland_qa trail_save_qa realm_overland_qa world_survey_qa continent_server_qa road_qa glassrun_qa sundial_qa sky_ray_qa open_reach_qa; do
   d="$(mktemp -d)"
   XDG_DATA_HOME="$d" XDG_CONFIG_HOME="$d" XDG_CACHE_HOME="$d" godot --headless --main-pack "$EXE" --script "$PWD/tests/$test.gd" -- --isolated-local-qa || exit 1
 done
+python3 tests/sky_ray_network.py "$EXE" 25424
 python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot --headless --main-pack "$EXE"
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
@@ -74,10 +85,15 @@ python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 2542
 
 ### Milestone evidence
 
+- The Cutwater network test ran one local authority and three separate ENet clients. Server fixtures placed the travelers at the river. Aelia freed the first cord and walked to the second bank-side anchor. Flint connected after the first cut and freed the far bank. Reed observed. The test checked the release on all three clients and reloaded the server ledger after departure to confirm balances of 2, 2 and 0.
+- A separate simulation walked 590 m from the plaza before a late helper finished. Solo movement from the first south anchor across each of the three bends took 64.70, 19.55 and 48.90 simulated seconds including interactions. Each run started without Riverstride, compass or dodge. These timings describe one route per bend. The steeper bend exposed a distance check that excluded its western anchor. Tests now cover the interaction radius at all nine locations.
+- Other checks exercised an expired rescue, a disconnected helper, repeated input, reordered eight-resident snapshots, invalid timers and an injected failed ledger write. Expect one deliberate storage error in sky_ray_qa followed by a passing rollback check. A write failure leaves the last tether intact, blocks further realm interactions and pays nobody.
+- For graphical verification run tests/sky_ray_capture.gd with the isolated flag followed by an empty absolute capture directory and a fresh graphical data directory. It stages Aelia at each camera position, exercises low orbit and verifies that fast water and nearby flower prompts stay readable. The client cuts the three tethers with E and checks the balance after exiting and returning. The PNGs illustrate game state, not travel times.
+
 - The Glassrun server test sent movement intent from two new heroes at plaza spawns. They separated on the south bank and reunited at the same point north of the Sundial. The dodge route took 20.30 simulated seconds with 22.21 m of displacement downstream. Bellstone took 48.15 seconds with 0.27 m of lateral drift. Neither needed a travel unlock.
 - One continued for 16,683 m along the north bank into Valenwood in 2,979.2 simulated seconds at 20 Hz. The test checked periodic saves, disconnect, HP, resumed position, corrupt coordinates, failed writes, old records, death and clearing the checkpoint on return. It ran headless and did not measure graphics performance.
 - The Sundial test walked an authoritative hero 1,495 m round trip via Bellstone and back to the forge. A second simulated hero gathered the same flower independently. The test checked duplicate actions, a distant craft, failed storage, exact v8 backup, v9 restart, partial commission and relic preservation, movement speed, drift, normal town speed, invalid records and forge layout at 640 × 480 and 1280 × 720.
-- For the seven pictures use tests/sundial_capture.gd in an isolated graphical environment with the same pack, the isolated flag and an absolute output directory after it. Real local client input gathered sunweave, touched the Sundial, switched journal pages, resumed on the far bank, walked to a second bloom, forged the soles with Renn and confirmed the fitted result after a second restart. Test-server placements at the first bloom, the pedestal, the forge and Bellstone skipped the long transit legs for photography. The separate round-trip simulation used movement intents for the traveler throughout.
+- For the previous Sundial sequence use tests/sundial_capture.gd in an isolated graphical environment with the same pack, the isolated flag and an absolute output directory after it. Real local client input gathered sunweave, touched the Sundial, switched journal pages, resumed on the far bank, walked to a second bloom, forged the soles with Renn and confirmed the fitted result after a second restart. Test-server placements at the first bloom, the pedestal, the forge and Bellstone skipped the long transit legs for photography. The separate round-trip simulation used movement intents for the traveler throughout.
 - Long sightlines still show occasional tile boundaries. Software rendering is slow. The trees and grass use batched instances, simplified geometry and limited distant grass. Native hardware profiling is still needed.
 
 - Campaign creation, movement from Shattered Shores to Mystic Forest without quest completion, preserved health, Glassrun drift, standing still on the ford, campaign resume outside the starter bounds, sparse discovery and exact legacy backup were exercised in disposable data directories.
@@ -87,7 +103,7 @@ python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 2542
 - A local realm mage completed a commission, hunted twice, forged a two-Aether upgrade and returned after shutdown. Walking through Ashglass preserved the actor and camera. A four-client split across three areas verified durable rewards and isolated credit. Four live trial clients finished both relays and three waves. Interaction, layout and self-tests passed.
 - Eight clients joined the private realm and a ninth was refused. The capacity run checked secondary encounter limits, the reunited roster, 24 chat messages and unchanged campaign fixtures. This is a local functional check. Long-running performance and public hosting remain unverified.
 
-Windows executable SHA-256 for this export is `28690271fa9ff4e22e0038f6b0ca99f5a1ba2ec4c792fe5ce9d25016fb9815bc`.
+Windows executable SHA-256 for this export is `3e585b21710809c70d380440d7eb24cec9c1fb7b686722508e7cf546fe0dc069`.
 
 ## Offline campaign controls
 On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. Choose Play local realm for the Waystation or Continue campaign for your offline story. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).

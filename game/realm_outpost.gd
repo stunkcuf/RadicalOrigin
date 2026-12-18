@@ -3,6 +3,7 @@ extends RefCounted
 ## No imported assets beyond existing tracked faction character rigs.
 const Vista=preload("res://realm_vista.gd")
 const Sim=preload("res://trial_sim.gd")
+const RayArt=preload("res://sky_ray_art.gd")
 const DialArt=preload("res://sundial_art.gd")
 const GearArt=preload("res://realm_gear_art.gd")
 const AtlasArt=preload("res://realm_atlas_art.gd")
@@ -194,6 +195,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	var me:Dictionary=frame.players.get(who,{})
 	if not me.is_empty():
 		DialArt.update(art.dial,me,g.clock)
+		RayArt.update(g,art,me.p,frame.get("ray",0),Reach.height_at)
 		AtlasArt.update_hub(g,art.atlas,me.atlas)
 		g.animate_actor(art.steward,false,false)
 		g.animate_actor(art.artisan,false,false)

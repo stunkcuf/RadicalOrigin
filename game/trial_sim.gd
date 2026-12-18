@@ -1,6 +1,8 @@
 extends RefCounted
 ## Server-only simulation. Clients submit bounded movement intent and named actions,
 ## never transforms, damage, rewards or health. Independent of the offline campaign.
+const RayEvent=preload("res://sky_ray.gd")
+var ray:=RayEvent.new()
 const Dial=preload("res://sundial.gd")
 const Combat=preload("res://enemy_combat.gd")
 const Atlas=preload("res://realm_atlas.gd")
@@ -151,6 +153,7 @@ static func zone_for_phase(value:String)->int:
 
 func remove_player(id:int):
 	players.erase(id)
+	ray.helpers.erase(id)
 	if phase=="outpost":
 		for e in foes.values(): e.contributors.erase(id)
 	if id==leader_id:
@@ -641,6 +644,7 @@ func perform(p:Dictionary,code:int):
 			forge_relic(p,Gear.action_item(code))
 			return
 		if code==5 and managed:
+			if not hub_fault and ray.cut(p,players): return
 			if river_use(p,false): return
 			for z in range(1,5):
 				if p.p.distance_to(PASSES[z])<=4.5:
@@ -732,6 +736,7 @@ func perform(p:Dictionary,code:int):
 
 func step():
 	tick+=1
+	if managed and phase=="outpost": ray.step()
 	for i in range(node_cd.size()): node_cd[i]=maxf(0,node_cd[i]-TICK)
 	for p in players.values():
 		for key in ["basic","power","heal","dodge","invuln","hub_cd","travel_lock"]: p[key]=maxf(0,float(p[key])-TICK)
@@ -839,4 +844,4 @@ func snapshot()->Dictionary:
 		roster[id]=entry
 	var counts:Array[int]=[0,0,0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()
-	return {"reservoir_state":0,"valve_mask":0,"guard_mask":0,"valve_time":0.0,"frontier_state":0,"world_counts":counts,"field_open":realm and not hub_fault and phase not in RESULT_PHASES,"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"wild_defeated":wild_defeated,"wild_attuned":wild_attuned,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}
+	return {"ray":ray.packed(),"reservoir_state":0,"valve_mask":0,"guard_mask":0,"valve_time":0.0,"frontier_state":0,"world_counts":counts,"field_open":realm and not hub_fault and phase not in RESULT_PHASES,"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"wild_defeated":wild_defeated,"wild_attuned":wild_attuned,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}

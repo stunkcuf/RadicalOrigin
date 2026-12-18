@@ -10,7 +10,7 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=22
+const VERSION=23
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
@@ -438,6 +438,7 @@ func open_realm(port:int,binding:String)->String:
 	host_addr=binding
 	host_port=port
 	sim=shared
+	sim.zones[World.HUB].ray.award=save_rescue
 	sim.realm_transact=realm_transaction
 	sim.result_award=save_realm_clear
 	multiplayer.server_relay=false
@@ -463,6 +464,22 @@ func realm_transaction(id:int,operation:String)->Dictionary:
 		sim.hub_fault=true
 		push_error("Realm quest progress could not be persisted. Realm interactions paused.")
 	return updated
+
+func save_rescue(ids:Array)->bool:
+	if not dedicated or realm_fault: return false
+	var keys:Array=[]
+	for id in ids:
+		if not realm_members.has(id) or sim.zone_of(id)!=World.HUB: return false
+		keys.append(realm_members[id])
+	if not realm_store.rescue(keys):
+		realm_fault=true
+		sim.hub_fault=true
+		sim.zones[World.HUB].hub_fault=true
+		push_error("Rescue reward could not be saved. Realm interactions paused.")
+		return false
+	for id in ids:
+		sim.players[id].aether=realm_store.profiles[realm_members[id]].aether
+	return true
 
 func save_realm_clear(zone_id:int,zone:RefCounted):
 	var tidal_event:bool=zone_id==World.RESERVOIR and zone.reservoir_state==Reservoir.VICTORY
@@ -541,6 +558,7 @@ func change_shore(to_wilds:bool):
 		g.cam.position=me.p+Vector3(1,pitch,distance).rotated(Vector3.UP,yaw)
 
 func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir:=false):
+	if not to_outpost: pitch=maxf(pitch,3.)
 	if (to_outpost or to_wilds) and (zone_outpost or zone_wilds) and is_instance_valid(coast_root) and coast_root.get_parent()==g.world:
 		if to_wilds!=zone_wilds: change_shore(to_wilds)
 		return
@@ -1162,7 +1180,7 @@ func input_event(event:InputEvent):
 			KEY_E: send_action(5)
 	elif event is InputEventMouseMotion and drag!=0:
 		yaw=wrapf(yaw-event.screen_relative.x*.009,-PI,PI)
-		pitch=clampf(pitch-event.screen_relative.y*.035,3.0,11.0)
+		pitch=clampf(pitch-event.screen_relative.y*.035,1.35 if zone_outpost else 3.,11.0)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE] and drag==0:
 			drag=event.button_index
@@ -1192,6 +1210,8 @@ func prompt()->String:
 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
 		var dial_hint:=Sim.Dial.hint(me)
 		if not dial_hint.is_empty(): return dial_hint
+		var rescue:=Sim.RayEvent.hint(frame.get("ray",0),me.p)
+		if not rescue.is_empty(): return rescue
 		var water:=Sim.Land.Wild.River.hint(me.p)
 		if not water.is_empty(): return water
 		var threat:float=me.p.distance_to(Sim.HUNTS[2])

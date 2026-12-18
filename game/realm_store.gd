@@ -151,6 +151,16 @@ func record_heartwood(members:Array)->bool:
 func record_tidal(members:Array)->bool:
 	return record_result(members,"tidal",Sim.Reservoir.MAX_CLEARS)
 
+func rescue(members:Array)->bool:
+	if members.is_empty() or members.size()>3: return false
+	var next:=profiles.duplicate(true)
+	var seen:Dictionary={}
+	for key in members:
+		if seen.has(key) or not next.has(key): return false
+		seen[key]=true
+		next[key].aether=mini(Gear.MAX_AETHER,int(next[key].aether)+Sim.RayEvent.REWARD)
+	return persist(next)
+
 func record_result(members:Array,field:String,maximum:int)->bool:
 	if members.is_empty(): return false
 	var next:=profiles.duplicate(true)

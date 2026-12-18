@@ -240,6 +240,7 @@ func snapshot()->Dictionary:
 	return result
 
 func close():
+	if not zones.is_empty(): zones[HUB].ray.award=Callable()
 	for id in players: save_trail(id)
 	for zone in zones:
 		zone.realm_travel=Callable()

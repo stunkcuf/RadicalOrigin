@@ -11,6 +11,9 @@ const CASTS=["beam","shock","pulse","lance","vault_crush","vault_lance","vault_p
 
 static func encode(frame:Dictionary)->Array:
 	var header:=PackedInt32Array([int(frame.tick),PHASES.find(frame.phase),int(frame.wave),roundi(float(frame.countdown)*1000),frame.link_required,frame.link_mask,roundi(float(frame.link_progress)*1000),frame.alignments,frame.leader_id,int(frame.realm),frame.award_state,int(frame.hub_fault)])
+	# The open world never uses the arena countdown. Keep both hub pages
+	# within the datagram budget by using its slot for the current rescue.
+	if frame.phase=="outpost": header[3]=frame.get("ray",0)
 	for timer in frame.node_cd: header.append(roundi(float(timer)*1000))
 	header.append(frame.wild_defeated)
 	header.append(frame.wild_attuned)
@@ -60,6 +63,8 @@ static func decode(packet:Array)->Dictionary:
 		if header[j]<0 or header[j]>roundi(Sim.NODE_REGEN*1000): return {}
 		node_cd.append(float(header[j])*.001)
 	var phase:String=PHASES[header[1]]
+	var ray:=header[3] if phase=="outpost" else 0
+	if not Sim.RayEvent.valid(ray): return {}
 	if header[16]<0 or header[16]>7 or header[17]<0 or header[17]>7 or (header[17]&header[16])!=header[17]: return {}
 	if phase not in Sim.WILD_PHASES and (header[16]!=0 or header[17]!=0): return {}
 	if phase=="wilds_victory" and header[17]!=7: return {}
@@ -165,7 +170,7 @@ static func decode(packet:Array)->Dictionary:
 			"hp":f[3],"max_hp":f[4],"wind":f[5],"cast":cast}
 	if phase=="wilds" and (wild_seen|header[16])!=7: return {}
 	if phase=="reservoir" and reservoir_state==Sim.Reservoir.PUMPS and (guard_seen|guard_mask)!=3: return {}
-	return {"reservoir_state":reservoir_state,"valve_mask":valve_mask,"guard_mask":guard_mask,"valve_time":valve_time,"frontier_state":frontier_state,"world_counts":world_counts,"field_open":bool(header[22]),"tick":header[0],"phase":PHASES[header[1]],"wave":header[2],"countdown":float(header[3])*.001,"link_required":header[4],"link_mask":header[5],"link_progress":float(header[6])*.001,"alignments":header[7],"leader_id":header[8],"realm":bool(header[9]),"award_state":header[10],"hub_fault":bool(header[11]),"node_cd":node_cd,"wild_defeated":header[16],"wild_attuned":header[17],"players":roster,"foes":foes}
+	return {"reservoir_state":reservoir_state,"valve_mask":valve_mask,"guard_mask":guard_mask,"valve_time":valve_time,"frontier_state":frontier_state,"world_counts":world_counts,"field_open":bool(header[22]),"tick":header[0],"phase":PHASES[header[1]],"wave":header[2],"ray":ray,"countdown":0. if phase=="outpost" else float(header[3])*.001,"link_required":header[4],"link_mask":header[5],"link_progress":float(header[6])*.001,"alignments":header[7],"leader_id":header[8],"realm":bool(header[9]),"award_state":header[10],"hub_fault":bool(header[11]),"node_cd":node_cd,"wild_defeated":header[16],"wild_attuned":header[17],"players":roster,"foes":foes}
 
 # Reliable, personal exploration deltas are sent only when visibility changes.
 # Keeping this out of movement frames preserves the eight-player MTU budget.
