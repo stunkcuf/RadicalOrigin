@@ -129,7 +129,7 @@ func _ready():
 		if arg.begins_with("--realm-server="): realm_args=arg.get_slice("=",1).split(",")
 		elif arg.begins_with("--realm-qa="): realm_qa=arg.get_slice("=",1).split(",")
 	if not realm_args.is_empty():
-		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split",realm_qa.size()>2 and realm_qa[2]=="atlas",realm_qa.size()>2 and realm_qa[2]=="frontier",realm_qa.size()>2 and realm_qa[2]=="reservoir")
+		trial.start_dedicated.call_deferred(int(realm_args[0]),realm_args[1] if realm_args.size()>1 else "127.0.0.1",int(realm_qa[0]) if realm_qa.size()>0 else 0,int(realm_qa[1]) if realm_qa.size()>1 else 0,realm_qa.size()>2 and realm_qa[2]=="split",realm_qa.size()>2 and realm_qa[2]=="atlas",realm_qa.size()>2 and realm_qa[2]=="frontier",realm_qa.size()>2 and realm_qa[2]=="reservoir",realm_qa.size()>2 and realm_qa[2]=="social")
 		return
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -150,7 +150,7 @@ func _ready():
 				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2,int(args[2]) if args.size()>2 else -1)
 			elif arg.begins_with("--realm-net-client="):
 				var args:=arg.get_slice("=",1).split(",")
-				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split",args.size()==5 and args[4]=="atlas",args.size()==5 and args[4]=="frontier",args.size()==5 and args[4]=="reservoir")
+				if args.size() in [4,5]: trial.start_realm_test.call_deferred(int(args[0]),int(args[1]),int(args[2]),int(args[3]),args.size()==5 and args[4]=="split",args.size()==5 and args[4]=="atlas",args.size()==5 and args[4]=="frontier",args.size()==5 and args[4]=="reservoir",args.size()==5 and args[4]=="social")
 			elif arg.begins_with("--realm-probe="):
 				var args:=arg.get_slice("=",1).split(",")
 				if args.size()==2: trial.start_realm_probe.call_deferred(int(args[0]),args[1])
@@ -1634,6 +1634,9 @@ func select_panel(screen:String,toggle:=true)->bool:
 
 func _input(event):
 	if is_instance_valid(trial) and trial.running:
+		# Native LineEdit gets ordinary keys, IME and clipboard input;
+		# only chat commands are intercepted before Godot GUI dispatch.
+		if trial.chat_open and not trial.chat_command_event(event): return
 		trial.input_event(event)
 		get_viewport().set_input_as_handled()
 		return
@@ -4665,6 +4668,69 @@ func realm_gear_qa():
 	DirAccess.remove_absolute(backup)
 	print("PASS: Aether armory (legacy credit and exact v5 backup, atomic rewards and purchases, duplicate and insufficient-funds rejection, weapon swapping and stowing, storage rollback, range and zone validation, actual health/damage/recovery effects, independent loadouts, restart, malformed wire fields and HUD bounds)")
 
+func realm_social_qa():
+	var S=TrialRuntime.Social
+	var W=TrialRuntime.World
+	var world=W.new()
+	assert(world.add_player(2,"Aether Scout",1,1) and world.add_player(3,"Tidal Guard",2,3) and world.add_player(4,"Wayfarer",0,0))
+	# Isolated zones are server truth: no destination or sender fields on RPC.
+	for id in [2,3]:
+		world.players[id].p=TrialSim.Reservoir.GATE
+		world.players[id].travel_lock=0.0
+		world.request_travel(id,W.RESERVOIR)
+	world.step()
+	assert(world.counts()==[1,0,0,0,2])
+	var social=S.new()
+	assert(social.route_chat(world,99,S.REALM,"Intruder",0,true).is_empty())
+	assert(social.route_chat(world,2,99,"Bad channel",0,true).is_empty())
+	assert(social.route_chat(world,2,S.ZONE,"bad\nline",0,true).is_empty())
+	assert(social.route_chat(world,2,S.ZONE,"evil"+String.chr(0x202e),0,true).is_empty())
+	assert(social.route_chat(world,2,S.ZONE,"x".repeat(S.MAX_TEXT+1),0,true).is_empty())
+	assert(S.clean("  Hola, Eldryth!  ")=="Hola, Eldryth!" and S.clean("   ").is_empty() and S.clean("こんにちは")=="こんにちは")
+	var route:Dictionary=social.route_chat(world,2,S.ZONE," [b]Rally[/b] ",0,true)
+	assert(route.recipients==[2,3] and route.event.name=="Aether Scout" and route.event.zone==W.RESERVOIR and route.event.text=="[b]Rally[/b]" and S.valid_event(route.event,true))
+	assert(social.route_chat(world,2,S.REALM,"Too soon",100,true).is_empty())
+	route=social.route_chat(world,2,S.REALM,"Meet at Tideglass",1000,true)
+	assert(route.recipients.size()==3 and 4 in route.recipients and route.event.channel==S.REALM and route.event.name==world.players[2].name)
+	assert(not social.route_chat(world,2,S.ZONE,"Third",2000,true).is_empty())
+	assert(not social.route_chat(world,2,S.ZONE,"Fourth",3000,true).is_empty())
+	assert(social.route_chat(world,2,S.ZONE,"Flood",4000,true).is_empty())
+	assert(not social.route_chat(world,2,S.ZONE,"Window reset",10000,true).is_empty())
+	assert(social.route_ping(world,2,10000,true).is_empty()) # arrival lock
+	world.players[2].travel_lock=0.0
+	route=social.route_ping(world,2,10000,true)
+	assert(route.recipients==[2,3] and route.event.p==world.players[2].p and S.valid_event(route.event,true))
+	assert(social.route_ping(world,2,10001,true).is_empty())
+	assert(not social.route_ping(world,2,13000,true).is_empty())
+	world.players[2].hp=0
+	assert(social.route_ping(world,2,16000,true).is_empty())
+	world.players[2].hp=world.players[2].max_hp
+	route.event.p=Vector3(99,0,0)
+	assert(not S.valid_event(route.event,true))
+	assert(not S.valid_event({"kind":99},true))
+	world.players[2].p=TrialSim.Reservoir.CAMP
+	world.request_travel(2,W.HUB)
+	world.step()
+	assert(world.zone_of(2)==W.HUB)
+	route=social.route_chat(world,2,S.ZONE,"Now in hub",11000,true)
+	assert(route.recipients.size()==2 and 4 in route.recipients and not 3 in route.recipients and route.event.zone==W.HUB)
+	social.remove(2)
+	assert(not social.messages.has(2) and not social.pings.has(2))
+	world.close()
+	var sim:=TrialSim.new()
+	assert(sim.add_player(1,"Host",1,1) and sim.add_player(2,"Guest",2,3))
+	assert(social.route_chat(sim,1,S.REALM,"Not a realm",20000,false).is_empty())
+	route=social.route_chat(sim,1,S.ZONE,"Party ready",20000,false)
+	assert(route.recipients==[1,2] and S.valid_event(route.event,false))
+	assert(social.route_ping(sim,1,20000,false).recipients==[1,2])
+	# Composer and prompt/hotbar do not overlap, even at the compact viewport.
+	for view in [Vector2(800,480),Vector2(960,540),Vector2(1280,720),Vector2(1920,1080)]:
+		for editing in [false,true]:
+			var area:=TrialRuntime.SocialPanel.bounds(view,editing)
+			var layout:=TrialRuntime.HUD.layout(view,4,true,true,true,true)
+			assert(area.position.x>=0 and area.position.y>=0 and area.end.x<=view.x and area.end.y<layout.prompt.position.y and not area.intersects(layout.prompt))
+	print("PASS: realm social (zone and realm routing, authoritative identity and rally location, unauthenticated and malformed input rejection, burst/cooldown guards, travel and cleanup, party channel and compact panel bounds)")
+
 func self_test():
 	trial_sim_qa()
 	trial_links_qa()
@@ -4676,6 +4742,7 @@ func self_test():
 	realm_frontier_qa()
 	realm_gear_qa()
 	realm_reservoir_qa()
+	realm_social_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)

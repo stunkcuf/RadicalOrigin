@@ -1,8 +1,8 @@
-# Radical Origins — Eldryth campaign (0.16.0)
+# Radical Origins — Eldryth campaign (0.17.0)
 This playable 3D campaign implements the recovered original Radical Origins concept. The seven-region offline campaign is complemented by a separate experimental private LAN co-op trial. This is not the final networked MMORPG.
 
 ## Play
-On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Tideglass Reservoir update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
+On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe. No Godot editor or internet connection is required for an exported build. This is the Realm Signals update. For source development open project.godot in Godot 4.8 and press F6/F5 (F5 runs the main scene).
 
 - WASD/arrow keys: move. Left mouse / 1 / Space: strike. 2 or the Resonance hotbar button: area resonance.
 - 3: heal; 4: class signature from level 2; 5: consume a crafted tonic; 6: class technique from level 3; 7: class mastery from level 5; Shift: dodge. E: harvest a resource, recover a fragment, or interact with an NPC or gate.
@@ -11,6 +11,14 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Defeat guardians and collect 3 fragments in every region to unlock the next gate. Guides heal and offer gold-funded weapon refinement.
 - Your campaign saves automatically at each fragment, victory and region transition. Death preserves completed objectives.
 - Choose to restore, destroy, or reforge the light after the final boss.
+
+## Realm Signals (0.17.0) — live social coordination
+- Press **Enter** in the shared realm or private Convergence trial to open a compact, scrollable native chat composer. Type a message and press Enter to send, or **Esc** to cancel without leaving. Movement, combat shortcuts and camera input are suspended while typing; the world remains active. The last 24 messages are retained for this connection only. Recent chat fades from the HUD after 14 seconds; reopen Enter to read the history.
+- Shared realm chat defaults to **ZONE** (only players currently in your destination). **Tab** switches between ZONE and REALM (all connected players in the five independent destinations). The private listen-host trial has just the PARTY channel. Messages display authoritative character names and source labels; neither player identity nor destination is accepted from the client. Local history is cleared on travel; realm messages remain until leaving the session.
+- Press **P** to share a rally beacon at your current server-owned location. It is only sent to your current zone/party. Allies see a seven-second gold beam and rings, a name label, radar marker when the regional radar is visible, and a direction/distance hint when no interaction prompt takes priority. Pings are disabled while downed or arriving; entering another destination clears old markers.
+- The server rejects unknown peers, invalid channels, control/bidi characters, empty or overlong messages (160 characters maximum), excessive sends (850 ms minimum interval and four messages per 10 seconds), and repeated pings (three-second cooldown). Chat is plain text, never interpreted as rich markup. Rate rejection is private and bounded. Chat and rallies are ephemeral, do not modify player progression, and are never written to realm/campaign saves.
+- Protocol **v13** adds reliable social intents and authoritative delivery while retaining the measured 1,192-byte combat snapshot and ledger **v7**. Upgrade every client and server together. Existing identity, keys, gear, and offline campaign saves are unchanged. This remains a private four-player LAN prototype with no public moderation or production security.
+- `python3 tests/social_qa.py --output /tmp/social-qa -- godot --headless --path game` runs three independent clients across the Waystation and Tideglass, including native keyboard/composer input, channel switching, invalid/rate-limited sends, real cross-zone delivery, 3D beacon lifecycle, exact unchanged save fixtures, and disconnect cleanup. The standard private four-player trial regression also verifies live party chat and rally replication.
 
 ## Tideglass Reservoir (0.16.0) — a shared waterworks dungeon
 - The blue-brass **D** gate at Eldryth Waystation leads independently to the original Tideglass Reservoir (32×48 playable units), with illuminated aqueduct walls, pressure valves, a safe return camp and Engineer Sola. Up to four realm players can explore the five destinations independently; this is a trusted-LAN milestone, not a public or scalable MMO.
@@ -45,7 +53,7 @@ On Windows 10/11 x64, unzip the Windows distribution and run RadicalOrigins.exe.
 - Realm ledger version 4 adds only the personal atlas stage. Version 1/2/3 profiles retain their names, people/classes, access keys, partial and complete commissions, expedition and trial counters. First successful v4 mutation creates a byte-exact private backup of the previous ledger alongside it. No offline save migration or replacement. Protocol v9 uses a measured 1,088-byte four-player/three-cast snapshot; clients and server must upgrade together. Same private four-player trust boundary.
 - QA includes version 3 migration, exact backups, stage/order/range/duplicate validation, local quest isolation, failed-write rollback, partial retreat/reconnect, one-time claim, server-owned movement, packet and journal/HUD bounds. A real dedicated server and two independent clients run the quest and ordinary commission/expedition/trial, restart, and assert only the designated player retains the Compass (`python3 tests/realm_qa.py --output /tmp/atlas-qa --players 2 --atlas -- godot --headless --path game`).
 
-The previous version descriptions below are historical; current v0.16.0 destinations, equipment, ledger and protocol details supersede older versions.
+The previous version descriptions below are historical; current v0.17.0 destinations, social features, equipment, ledger and protocol details supersede older versions.
 
 ## Independent Realms (0.12.0) — separate concurrent locations
 - The dedicated realm now simulates the Eldryth Waystation, Ashglass Verge and Convergence Trial independently. Four active profiles can distribute themselves across the three places. Each client sees, moves among, assists and fights only the residents and creatures of their current location. The HUD displays the nearby roster and population of all three locations; illuminated portal markers show destinations and availability.

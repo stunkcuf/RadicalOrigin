@@ -21,7 +21,7 @@ FIXTURE = dict(name="Preserved QA hero", faction=0, sub=0, build="Warrior",
 ERRORS = ("SCRIPT ERROR", "Parse Error", "ERROR:", "WARNING:", "NETWORK QA failed")
 SUITES = {
     "self-test": ("PASS: authoritative trial model", "PASS: cooperative relay objectives",
-                  "PASS: seven restoration plazas", "PASS: 7 settlement Waystones", "PASS: dedicated realm profile ledger", "PASS: shared waystation", "PASS: Ashglass expedition", "PASS: independent realm zones", "PASS: Echo Atlas personal cross-zone quest", "PASS: Heartwood public frontier", "PASS: Aether armory", "PASS: Tideglass reservoir"),
+                  "PASS: seven restoration plazas", "PASS: 7 settlement Waystones", "PASS: dedicated realm profile ledger", "PASS: shared waystation", "PASS: Ashglass expedition", "PASS: independent realm zones", "PASS: Echo Atlas personal cross-zone quest", "PASS: Heartwood public frontier", "PASS: Aether armory", "PASS: Tideglass reservoir", "PASS: realm social"),
     "interaction-test": ("PASS: LAN trial title",),
     "atlas-layout-test": ("PASS:",),
 }
@@ -86,7 +86,7 @@ def network(root, output, command, players, port):
                 raise RuntimeError(f"{log}: exit code {code}")
             required = [f"observed {players} real ENet peers",
                         "replicated ready check", "both relay alignments",
-                        "all three waves and shared victory"]
+                        "all three waves and shared victory", "private trial host and remote peers exchanged party chat and rally beacons"]
             if i == 0:
                 required.append("host rejected invalid client intents and cleaned up disconnected peers")
             check_log(log, required)

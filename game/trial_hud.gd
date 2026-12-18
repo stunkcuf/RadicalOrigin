@@ -1,4 +1,5 @@
 extends Control
+const Social=preload("res://realm_social.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Gear=preload("res://realm_gear.gd")
@@ -62,6 +63,7 @@ func relay_radar(s:Dictionary,who:int,r:Rect2):
 		var p:=radar_at(map,s.players[id].p)
 		draw_circle(p,4.4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else RED)
 	for e in s.foes.values(): draw_circle(radar_at(map,e.p),4.0,RED)
+	rally_radar(map,0)
 
 func hub_radar(s:Dictionary,who:int,r:Rect2):
 	panel(r)
@@ -84,6 +86,7 @@ func hub_radar(s:Dictionary,who:int,r:Rect2):
 		draw_circle(radar_at(map,trial.Sim.LUMEN_NODES[i]),5,CYAN if s.node_cd[i]<=.01 else DIM.darkened(.5))
 	for id in s.players:
 		draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa"))
+	rally_radar(map,0)
 
 func wild_radar(s:Dictionary,who:int,r:Rect2):
 	panel(r)
@@ -115,6 +118,7 @@ func wild_radar(s:Dictionary,who:int,r:Rect2):
 	for e in s.foes.values(): draw_circle(radar_at(map,e.p),3.7,RED)
 	for id in s.players:
 		draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else DIM)
+	rally_radar(map,0)
 
 func frontier_at(map:Rect2,p:Vector3)->Vector2:
 	return map.position+Vector2((p.x+Frontier.EXTENT.x)/(2*Frontier.EXTENT.x)*map.size.x,(p.z+Frontier.EXTENT.y)/(2*Frontier.EXTENT.y)*map.size.y)
@@ -133,6 +137,13 @@ func frontier_radar(s:Dictionary,who:int,r:Rect2):
 		center(at+Vector2(0,4),entry[1],11,BG)
 	for e in s.foes.values(): draw_circle(frontier_at(map,e.p),5 if e.profile.id=="heartwood" else 3.7,RED)
 	for id in s.players: draw_circle(frontier_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else DIM)
+	rally_radar(map,1)
+
+func rally_radar(map:Rect2,kind:int):
+	for entry in trial.rally_markers.values():
+		var at:=frontier_at(map,entry.p) if kind==1 else reservoir_at(map,entry.p) if kind==2 else radar_at(map,entry.p)
+		draw_arc(at,9,0,TAU,24,Social.RALLY_COLOR,2.0,true)
+		draw_circle(at,2.7,Social.RALLY_COLOR)
 
 func atlas_radar(s:Dictionary,who:int,map:Rect2):
 	var me:Dictionary=s.players.get(who,{})
@@ -201,6 +212,7 @@ func reservoir_radar(s:Dictionary,who:int,r:Rect2):
 		center(at+Vector2(0,4),entry[1],11,BG)
 	for e in s.foes.values(): draw_circle(reservoir_at(map,e.p),5 if e.profile.id=="tideglass" else 3.7,RED)
 	for id in s.players: draw_circle(reservoir_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else DIM)
+	rally_radar(map,2)
 
 static func armory_layout(view:Vector2)->Dictionary:
 	var width:=minf(590,view.x-24)
@@ -436,10 +448,16 @@ func _draw():
 			center(r.position+Vector2(41,38),names[i],12,CYAN if cds[i]<=.01 else DIM)
 			if cds[i]>.01: center(r.position+Vector2(41,55),"%.1f"%cds[i],12,GOLD)
 		var prompt:String=trial.prompt()
+		if prompt.is_empty() and not trial.rally_markers.is_empty():
+			var closest:Dictionary={}
+			for entry in trial.rally_markers.values():
+				if entry.id==who: continue
+				if closest.is_empty() or me.p.distance_to(entry.p)<me.p.distance_to(closest.p): closest=entry
+			if not closest.is_empty(): prompt="%s rally • %s %dm"%[closest.name,Atlas.arrow(me.p,closest.p,trial.yaw),roundi(me.p.distance_to(closest.p))]
 		if not prompt.is_empty():
 			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,14,GOLD)
-		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  E interact  •  I satchel  •  J journal" if hub else "WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
+		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB orbit  •  E interact  •  I satchel  •  J journal  •  Enter chat  •  P rally" if hub else "WASD move  •  RMB orbit  •  1/2 attack  •  3 heal  •  Shift dodge  •  Enter chat  •  P rally",13,DIM)
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera):
 		if trial.journal_open and roster.has(who): journal(roster[who])

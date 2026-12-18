@@ -8,7 +8,9 @@ const Store=preload("res://realm_store.gd")
 const Outpost=preload("res://realm_outpost.gd")
 const Wilds=preload("res://realm_wilds.gd")
 const World=preload("res://realm_world.gd")
-const VERSION=12
+const VERSION=13
+const Social=preload("res://realm_social.gd")
+const SocialPanel=preload("res://realm_social_panel.gd")
 const Gear=Sim.Gear
 const GearArt=preload("res://realm_gear_art.gd")
 const Reservoir=Sim.Reservoir
@@ -37,6 +39,7 @@ var realm_qa_won:=false
 var realm_qa_wild_won:=false
 var realm_qa_split:=false
 var realm_qa_atlas:=false
+var realm_qa_social:=false
 var realm_qa_reservoir:=false
 var realm_qa_reservoir_won:=false
 var realm_qa_reservoir_boss:=false
@@ -71,6 +74,12 @@ var test_wild_returned:=false
 var test_wild_available:=0
 var test_split:=false
 var test_atlas:=false
+var test_social:=false
+var test_social_stage:=0
+var test_social_age:=0.0
+var test_social_done:=false
+var test_social_party_sent:=false
+var test_social_party_seen:=false
 var test_reservoir:=false
 var test_reservoir_won:=false
 var test_reservoir_pumps:=false
@@ -90,6 +99,16 @@ var test_atlas_done:=false
 var atlas_stage_seen:=-1
 var atlas_notice:=""
 var atlas_notice_age:=0.0
+var social=Social.new()
+var chat_open:=false
+var chat_channel:=Social.ZONE
+var chat_panel:Control
+var chat_records:Array=[]
+var social_notice:=""
+var social_notice_until:=0
+var social_notice_sent:Dictionary={}
+var rally_markers:Dictionary={}
+var rally_art:Dictionary={}
 var journal_open:=false
 var armory_open:=false
 var gear_notice:=""
@@ -280,7 +299,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	if hosting: receive_local(sim.snapshot())
 	return true
 
-func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false,qa_frontier:=false,qa_reservoir:=false):
+func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_split:=false,qa_atlas:=false,qa_frontier:=false,qa_reservoir:=false,qa_social:=false):
 	if running: return
 	var binding:=private_ip(address)
 	if port<1024 or port>65535 or binding.is_empty() or (not binding.begins_with("127.") and binding not in IP.get_local_addresses()):
@@ -318,12 +337,15 @@ func start_dedicated(port:int,address:String,qa_expected:=0,qa_previous:=0,qa_sp
 	realm_qa_atlas=qa_atlas
 	realm_qa_frontier=qa_frontier
 	realm_qa_reservoir=qa_reservoir
+	realm_qa_social=qa_social
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
 	receive_local(sim.snapshot())
 	print("Realm ready: "+binding+":"+str(port)+" | profiles: "+str(realm_store.profiles.size())+" | trusted LAN only")
 
 func remove_member(id:int):
+	social.remove(id)
+	social_notice_sent.erase(id)
 	sim.remove_player(id)
 	realm_members.erase(id)
 
@@ -385,11 +407,15 @@ func enter_world():
 	hud=HUD.new()
 	hud.trial=self
 	g.ui.add_child(hud)
+	chat_panel=SocialPanel.new()
+	hud.add_child(chat_panel)
+	chat_panel.field.text_submitted.connect(func(_value:String): if chat_open: submit_chat())
 
 func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir:=false):
 	# The server controls the phase; clients rebuild only the visual scene.
 	# Actor transforms, roster and inventory continue to come from snapshots.
 	release_drag()
+	rally_art.clear()
 	player_art.clear()
 	foe_art.clear()
 	warnings.clear()
@@ -603,6 +629,142 @@ func action_intent(seq:int,code:int):
 	if hosting and running:
 		if not (dedicated and realm_fault): sim.action(multiplayer.get_remote_sender_id(),seq,code)
 
+@rpc("any_peer","call_remote","reliable",0)
+func chat_intent(channel:int,message:String):
+	if hosting and running: route_social(multiplayer.get_remote_sender_id(),channel,message,false)
+
+@rpc("any_peer","call_remote","reliable",0)
+func rally_intent():
+	if hosting and running: route_social(multiplayer.get_remote_sender_id(),Social.ZONE,"",true)
+
+func route_social(id:int,channel:int,message:String,ping:bool):
+	var now:=Time.get_ticks_msec()
+	var routed:Dictionary=social.route_ping(sim,id,now,dedicated) if ping else social.route_chat(sim,id,channel,message,now,dedicated)
+	if routed.is_empty():
+		# Never amplify invalid traffic into broadcasts. At most one brief
+		# private rejection per two seconds, and only for admitted peers.
+		if sim.players.has(id) and now-int(social_notice_sent.get(id,-2000))>=2000:
+			social_notice_sent[id]=now
+			if id==1 and not dedicated: show_social_notice(ping)
+			elif id in multiplayer.get_peers(): receive_social_notice.rpc_id(id,ping)
+		return
+	for recipient in routed.recipients:
+		if recipient==1 and not dedicated: receive_social_local(routed.event)
+		elif recipient in multiplayer.get_peers(): receive_social.rpc_id(recipient,routed.event)
+
+@rpc("authority","call_remote","reliable",0)
+func receive_social(event:Dictionary):
+	if running and joined and not hosting: receive_social_local(event)
+
+@rpc("authority","call_remote","reliable",0)
+func receive_social_notice(ping:bool):
+	if running and joined and not hosting: show_social_notice(ping)
+
+func show_social_notice(ping:bool):
+	social_notice="Rally unavailable • wait or finish arriving" if ping else "Message not sent • slow down or check text"
+	social_notice_until=Time.get_ticks_msec()+3000
+
+func current_zone()->int:
+	return Sim.zone_for_phase(frame.get("phase","lobby"))
+
+func receive_social_local(event:Dictionary):
+	if not Social.valid_event(event,frame.get("realm",false)): return
+	if event.channel==Social.ZONE and event.zone!=current_zone(): return
+	var entry:=event.duplicate(true)
+	entry.received=Time.get_ticks_msec()
+	if entry.kind==Social.CHAT:
+		chat_records.append(entry)
+		if chat_records.size()>Social.HISTORY: chat_records.pop_front()
+	else:
+		rally_markers[entry.id]=entry
+		if is_instance_valid(rally_art.get(entry.id)): rally_art[entry.id].queue_free()
+		rally_art.erase(entry.id)
+
+func send_chat(channel:int,message:String):
+	if not running or not joined or departing or dedicated: return
+	if hosting: route_social(1,channel,message,false)
+	else: chat_intent.rpc_id(1,channel,message)
+
+func send_rally():
+	if not running or not joined or departing or dedicated: return
+	if hosting: route_social(1,Social.ZONE,"",true)
+	else: rally_intent.rpc_id(1)
+
+func refresh_chat():
+	if not is_instance_valid(chat_panel): return
+	var note:=social_notice if Time.get_ticks_msec()<social_notice_until else ""
+	chat_panel.update_panel(hud.size,chat_records,chat_open,frame.get("realm",false),chat_channel,not journal_open and not armory_open and joined and not departing,note)
+
+func open_chat():
+	if not joined or not is_instance_valid(chat_panel) or departing or journal_open or armory_open: return
+	chat_open=true
+	release_drag()
+	send_move(Vector2.ZERO)
+	chat_panel.field.clear()
+	refresh_chat()
+	chat_panel.field.grab_focus()
+
+func close_chat():
+	chat_open=false
+	if is_instance_valid(chat_panel):
+		chat_panel.field.release_focus()
+		chat_panel.field.clear()
+		refresh_chat()
+
+func submit_chat():
+	if not chat_open or not is_instance_valid(chat_panel): return
+	var message:String=chat_panel.field.text
+	close_chat()
+	if not message.strip_edges().is_empty(): send_chat(chat_channel,message)
+
+func chat_command_event(event:InputEvent)->bool:
+	if not (event is InputEventKey and event.pressed and not event.echo): return false
+	if event.physical_keycode in [KEY_ESCAPE,KEY_TAB]: return true
+	return event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and (not is_instance_valid(chat_panel) or not chat_panel.field.has_focus())
+
+func reset_social():
+	close_chat()
+	chat_channel=Social.ZONE
+	social=Social.new()
+	chat_records.clear()
+	social_notice=""
+	social_notice_until=0
+	social_notice_sent.clear()
+	rally_markers.clear()
+	rally_art.clear()
+
+func social_zone_changed():
+	# Cross-zone chat persists during the connection; nearby chat and pings
+	# belong only to the previous zone. Do not carry a pending local draft.
+	close_chat()
+	chat_records=chat_records.filter(func(e):return e.channel==Social.REALM)
+	rally_markers.clear()
+	for art in rally_art.values():
+		if is_instance_valid(art): art.queue_free()
+	rally_art.clear()
+
+func update_rallies():
+	var now:=Time.get_ticks_msec()
+	for id in rally_markers.keys():
+		var entry:Dictionary=rally_markers[id]
+		if entry.zone!=current_zone() or now-entry.received>=int(Social.PING_LIFETIME*1000):
+			rally_markers.erase(id)
+			if is_instance_valid(rally_art.get(id)): rally_art[id].queue_free()
+			rally_art.erase(id)
+			continue
+		if not is_instance_valid(g.world): continue
+		if not is_instance_valid(rally_art.get(id)):
+			var marker:Node3D=g.node(g.world,entry.p)
+			marker.name="RallyBeacon"
+			g.ring(marker,Vector3(0,.11,0),1.25,Social.RALLY_COLOR)
+			g.ring(marker,Vector3(0,.18,0),.83,Social.RALLY_COLOR)
+			g.box(marker,Vector3(0,1.60,0),Vector3(.075,3.2,.075),Social.RALLY_COLOR,true)
+			g.RegionArt.gem(g,marker,Vector3(0,3.18,0),.24,.62,Social.RALLY_COLOR)
+			var label:Label3D=g.floating(marker,Vector3(0,3.82,0),str(entry.name)+" • Rally",Social.RALLY_COLOR)
+			label.pixel_size=.0046
+			rally_art[id]=marker
+		rally_art[id].visible=true
+
 @rpc("authority","call_remote","unreliable_ordered",2)
 func receive_frame(packet:Array):
 	if running and joined and not hosting:
@@ -611,6 +773,7 @@ func receive_frame(packet:Array):
 
 func receive_local(data:Dictionary):
 	if int(data.get("tick",-1))<int(frame.get("tick",-1)): return
+	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
 	frame=data
 	last_snapshot_age=0
 
@@ -627,7 +790,7 @@ func send_action(code:int):
 	else: action_intent.rpc_id(1,action_seq,code)
 
 func physical_move()->Vector2:
-	if journal_open or armory_open: return Vector2.ZERO
+	if journal_open or armory_open or chat_open: return Vector2.ZERO
 	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	direction=direction.normalized().rotated(Vector3.UP,yaw)
 	return Vector2(direction.x,direction.z)
@@ -705,6 +868,17 @@ func try_relic(item:int):
 
 func input_event(event:InputEvent):
 	if not running or dedicated: return
+	if chat_open:
+		if chat_command_event(event):
+			match event.physical_keycode:
+				KEY_ESCAPE: close_chat()
+				KEY_ENTER,KEY_KP_ENTER: submit_chat()
+				KEY_TAB:
+					if frame.get("realm",false):
+						chat_channel=Social.REALM if chat_channel==Social.ZONE else Social.ZONE
+						refresh_chat()
+						chat_panel.field.grab_focus()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if joined and frame.get("realm",false):
 			if event.physical_keycode in [KEY_I,KEY_B]:
@@ -743,6 +917,8 @@ func input_event(event:InputEvent):
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_ESCAPE: request_exit()
+			KEY_ENTER,KEY_KP_ENTER: open_chat()
+			KEY_P: send_rally()
 			KEY_1,KEY_SPACE: send_action(1)
 			KEY_2: send_action(2)
 			KEY_3: send_action(3)
@@ -1013,6 +1189,8 @@ func render(dt:float):
 		target.z=clampf(target.z,-36 if zone_frontier else -28 if zone_reservoir else -22,36 if zone_frontier else 28 if zone_reservoir else 22)
 		g.cam.position=g.cam.position.lerp(target,minf(1,dt*9))
 		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
+	update_rallies()
+	refresh_chat()
 	if is_instance_valid(hud): hud.queue_redraw()
 
 func pose_name(p:Dictionary)->String:
@@ -1047,6 +1225,7 @@ func clear_warning(id:int):
 
 func leave(reason:=""):
 	if not running: return
+	reset_social()
 	if dedicated:
 		running=false
 		if peer!=null: peer.close()
@@ -1089,6 +1268,7 @@ func leave(reason:=""):
 	reservoir_art.clear()
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
+	chat_panel=null
 	g.preview()
 	if reason.is_empty(): g.main_menu()
 	else: setup(reason)
@@ -1105,11 +1285,12 @@ func start_realm_probe(port:int,kind:String):
 	test_probe=kind
 	if not begin(false,"127.0.0.1",port,{"name":"Probe","people":0,"style":0},true,true): test_fail("Probe could not connect")
 
-func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,atlas_run:=false,frontier_run:=false,reservoir_run:=false):
+func start_realm_test(port:int,expected:int,style:int,previous:int,split:=false,atlas_run:=false,frontier_run:=false,reservoir_run:=false,social_run:=false):
 	test_split=split
 	test_atlas=atlas_run
 	test_frontier=frontier_run
 	test_reservoir=reservoir_run
+	test_social=social_run
 	test_role="realm-client"
 	test_expected=expected
 	test_realm_previous=previous
@@ -1123,6 +1304,14 @@ func realm_server_qa(dt:float):
 		test_fail("Dedicated realm timed out");return
 	if realm_fault:
 		test_fail("Dedicated realm save failed");return
+	if realm_qa_social:
+		if sim.players.is_empty() and departed.size()>=realm_qa_expected:
+			if social.chats_sent!=6 or social.pings_sent!=3 or social.rejected<9 or not social.messages.is_empty() or not social.pings.is_empty() or is_instance_valid(g.world) or sim.players.has(1):
+				test_fail("Social routing, abuse rejection, or cleanup failed");return
+			print("PASS: dedicated realm delivered 6 accepted chats and 3 rallies; rejected invalid and excessive requests, cleared peer rate state")
+			test_finish()
+		elif realm_qa_age>90: test_fail("Social realm timed out")
+		return
 	if realm_qa_reservoir:
 		reservoir_server_qa(dt)
 		return
@@ -1248,6 +1437,13 @@ func bot_input():
 		action_intent.rpc_id(1,9999,99)
 		if test_frontier: action_intent.rpc_id(1,9998,Gear.action_code(Gear.BULWARK))
 		test_invalid_sent=true
+	if test_social:
+		# Two clients enter an independent dungeon; a third remains in the
+		# waystation. No combat/ledger mutations are needed to exercise chat.
+		if not test_social_done and me.style in [1,3] and phase=="outpost": atlas_bot_target(me,Reservoir.GATE)
+		elif test_social_done and phase=="reservoir": atlas_bot_target(me,Reservoir.CAMP)
+		else: send_move(Vector2.ZERO)
+		return
 	if test_reservoir:
 		if phase=="outpost":
 			if not test_reservoir_won: atlas_bot_target(me,Reservoir.GATE)
@@ -1473,6 +1669,17 @@ func network_test_update(dt:float):
 			test_fail("Received cross-zone actor roster");return
 		if counts[0]>0 and counts[1]>0: test_seen_zoned=true
 		if test_split and counts==[1,2,1,0,0]: test_split_seen=true
+	if test_social and roster.has(local_id()):
+		social_client_qa(phase_now,roster[local_id()],dt)
+		return
+	if test_realm_previous<0 and roster.size()==test_expected and not test_social_party_sent:
+		test_social_party_sent=true
+		send_chat(Social.ZONE,"Party ready "+str(roster[local_id()].style))
+		send_rally()
+	if test_realm_previous<0 and test_social_party_sent and not test_social_party_seen:
+		if chat_records.size()==test_expected and rally_markers.size()==test_expected:
+			test_social_party_seen=true
+			print("PASS: private trial host and remote peers exchanged party chat and rally beacons")
 	if test_reservoir and roster.has(local_id()):
 		reservoir_client_qa(phase_now,roster[local_id()])
 		return
@@ -1596,6 +1803,7 @@ func network_test_update(dt:float):
 		if frame.get("link_progress",0)>.4: test_seen_charge=true
 	if phase=="defeat": test_fail("Party defeated during bot test");return
 	if frame.get("phase")=="victory" and not test_victory:
+		if test_realm_previous<0 and not test_social_party_seen: test_fail("Private trial social exchange missing");return
 		if not test_ever_two or (needed>1 and (not test_seen_remote or not test_seen_motion or not test_seen_hit)): test_fail("Remote roster/movement/attack missing");return
 		if needed==1 and roster.get(local_id(),{}).get("hits",0)<=0: test_fail("Solo trial did not register real combat");return
 		if not test_seen_ready or not test_seen_alignment or not test_seen_shield or not test_seen_charge or frame.get("alignments",0)!=2: test_fail("Missing ready check or linked relay and shield objectives");return
@@ -1626,6 +1834,112 @@ func network_test_update(dt:float):
 			print("PASS: host rejected invalid client intents and cleaned up disconnected peers")
 			test_finish()
 		elif test_disconnect_age>12: test_fail("Guest disconnect was not observed")
+
+func social_key(code:Key,character:=0):
+	var key:=InputEventKey.new()
+	key.physical_keycode=code
+	key.keycode=code
+	key.unicode=character
+	key.pressed=true
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+	var released:=key.duplicate() as InputEventKey
+	released.pressed=false
+	Input.parse_input_event(released)
+	Input.flush_buffered_events()
+
+func social_type(message:String):
+	for index in range(message.length()):
+		var c:=message.unicode_at(index)
+		var key:=KEY_SPACE if c==32 else KEY_0+c-48 if c>=48 and c<=57 else KEY_A+posmod(c-65,32)
+		social_key(key,c)
+
+func social_client_qa(phase_now:String,me:Dictionary,dt:float):
+	if test_age>80:
+		test_fail("Social client timed out at stage %d"%test_social_stage);return
+	if test_social_done:
+		if phase_now=="outpost" and not departing:
+			if me.style in [1,3]:
+				if not rally_markers.is_empty() or not rally_art.is_empty() or chat_records.any(func(e):return e.channel==Social.ZONE):
+					test_fail("Nearby communication survived zone change");return
+				if chat_records.size()!=3:
+					test_fail("Realm chat did not survive travel");return
+				print("PASS: travel removed nearby history and markers, retained realm messages")
+				request_exit()
+			else:
+				test_social_age+=dt
+				if test_social_age>7.5:
+					if not rally_markers.is_empty() or not rally_art.is_empty(): test_fail("Rally expired but art remained");return
+					print("PASS: rally beacon expired without changing progression")
+					request_exit()
+		return
+	if test_social_stage==0:
+		if frame.world_counts!=[1,0,0,0,2] or me.travel_lock>.05: return
+		# Exercise the same composer shortcut, cancellation and real text widget.
+		social_key(KEY_ENTER)
+		if not chat_open or not chat_panel.visible or physical_move()!=Vector2.ZERO or not chat_panel.field.has_focus():
+			test_fail("Chat composer not focused or movement not paused");return
+		var before_action:=action_seq
+		social_type("cancelled draft")
+		if chat_panel.field.text!="cancelled draft" or action_seq!=before_action or journal_open or armory_open:
+			test_fail("Native typing did not remain isolated from gameplay");return
+		social_key(KEY_ESCAPE)
+		if chat_open or not chat_panel.field.text.is_empty() or departing:
+			test_fail("Escape failed to cancel chat safely");return
+		social_key(KEY_ENTER)
+		social_type("Local "+str(me.style))
+		if chat_panel.field.text!="Local "+str(me.style) or action_seq!=before_action:
+			test_fail("Native typed local message differs or affected combat");return
+		social_key(KEY_ENTER)
+		if chat_open: test_fail("Enter did not submit chat");return
+		social_key(KEY_P)
+		# Requests with invalid channel, control chars and too-soon duplicates.
+		chat_intent.rpc_id(1,99,"invalid")
+		chat_intent.rpc_id(1,Social.ZONE,"bad\nline")
+		chat_intent.rpc_id(1,Social.ZONE,"spam")
+		rally_intent.rpc_id(1)
+		test_social_age=0
+		test_social_stage=1
+		return
+	if test_social_stage==1:
+		test_social_age+=dt
+		if test_social_age<1.25: return
+		social_key(KEY_ENTER)
+		social_key(KEY_TAB)
+		if chat_channel!=Social.REALM or chat_panel.mode.text!="REALM":
+			test_fail("Chat channel selection failed");return
+		social_type("Realm "+str(me.style))
+		if chat_panel.field.text!="Realm "+str(me.style): test_fail("Native typed realm message differs");return
+		social_key(KEY_ENTER)
+		test_social_stage=2
+		test_social_age=0
+		return
+	if test_social_stage==2:
+		var local_styles:Array=[1,3] if me.style in [1,3] else [0]
+		var local_records:Array=chat_records.filter(func(e):return e.channel==Social.ZONE)
+		var global_records:Array=chat_records.filter(func(e):return e.channel==Social.REALM)
+		if local_records.size()>local_styles.size() or global_records.size()>3 or rally_markers.size()>local_styles.size():
+			test_fail("Cross-zone communication or spam leaked");return
+		if local_records.size()!=local_styles.size() or global_records.size()!=3 or rally_markers.size()!=local_styles.size(): return
+		for style in local_styles:
+			if not local_records.any(func(e):return e.text=="Local "+str(style) and e.name=="Realm "+Sim.STYLES[style] and e.zone==current_zone()):
+				test_fail("Local chat identity or payload incorrect");return
+			if not rally_markers.values().any(func(e):return e.name=="Realm "+Sim.STYLES[style] and e.zone==current_zone() and rally_art.has(e.id) and is_instance_valid(rally_art[e.id])):
+				test_fail("Local rally marker or authoritative name missing");return
+		for style in [0,1,3]:
+			if not global_records.any(func(e):return e.text=="Realm "+str(style) and e.name=="Realm "+Sim.STYLES[style]):
+				test_fail("Global chat missing source identity");return
+		# Open history shows exact literal text, without BBCode parsing.
+		if test_social_age==0:
+			social_key(KEY_ENTER)
+			if not chat_panel.log.get_parsed_text().contains("Realm "+str(me.style)) or not chat_panel.log.get_parsed_text().contains("Local "+str(me.style)):
+				test_fail("Rendered chat history missing messages");return
+			social_key(KEY_ESCAPE)
+		test_social_age+=dt
+		if test_social_age<.4: return
+		test_social_done=true
+		test_social_age=0
+		print("PASS: real chat composer, nearby-only messages and 3D rallies, realm-wide messages, spam rejected")
 
 func reservoir_client_qa(phase_now:String,me:Dictionary):
 	if phase_now=="reservoir":

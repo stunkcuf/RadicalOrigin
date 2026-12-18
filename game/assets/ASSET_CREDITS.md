@@ -50,3 +50,5 @@ Heartwood Frontier 0.14.0: original procedural woodland trees, paths and ground,
 Aether Armory 0.15.0: original Lumen Bulwark alloy shield, Stormglass Prism conductor, Heartroot Charm living seed, relic display rack, tethered equipped models, relic icons, satchel/forge panel and reward toast authored procedurally for Radical Origins. Existing U-X13 Artificer Renn faction rig and previously credited realm environment reused. No new third-party assets.
 
 Tideglass Reservoir 0.16.0: original procedural tidal waterworks, brass gate and pressure valves, floodgate state geometry, camp, Tideglass Medallion, and original articulated Tideglass Custodian variant authored for Radical Origins. Existing original shore creature and faction rigs, terrain shader and licensed assets reused. No new third-party assets.
+
+Realm Signals 0.17.0: original procedural rally beacon rings, light column, crystal, label and radar marker; original chat layout using Godot built-in UI controls and existing font. No new third-party asset imports.
