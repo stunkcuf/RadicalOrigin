@@ -8,6 +8,12 @@ const TICK=.05
 const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
 const BEACON=Vector3(0,0,13)
 const MAX_PLAYERS=4
+# Numbered, non-overlapping floor stations. Their positions are shared by
+# simulation, presentation and bot QA, never claimed by a client RPC.
+const RELAYS=[Vector3(-6,0,1),Vector3(6,0,1),Vector3(0,0,-5)]
+const RELAY_RADIUS=2.1
+const LINK_TIME=3.0
+const RELAY_PHASES=["alignment","shield"]
 var players:Dictionary={}
 var foes:Dictionary={}
 var phase:="lobby"
@@ -16,6 +22,10 @@ var countdown:=0.0
 var tick:=0
 var next_enemy:=1
 var rejected:=0
+var link_required:=0
+var link_mask:=0
+var link_progress:=0.0
+var alignments:=0
 
 static func clean_name(value:String)->String:
 	var result:=""
@@ -32,7 +42,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	for p in players.values(): used.append(p.slot)
 	while slot in used: slot+=1
 	var max_hp:=150.0 if style==0 else 120.0 if style==2 else 110.0 if style==1 else 130.0
-	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,
+	players[id]={"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==1,
 		"p":Vector3(-4.5+slot*3.0,0,13),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -45,6 +55,7 @@ func remove_player(id:int):
 		phase="lobby"
 		wave=0
 		countdown=0.0
+		clear_links()
 
 func movement(id:int,seq:int,dir:Vector2)->bool:
 	if not players.has(id): rejected+=1;return false
@@ -88,17 +99,83 @@ func nearest_player(p:Vector3)->Dictionary:
 	return nearest
 
 func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
-	e.hp=maxf(0,float(e.hp)-amount)
+	# The Sentinel cannot be burst past its cooperative shield mechanic.
+	if phase!="wave": return
+	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
+	e.hp=maxf(minimum,float(e.hp)-amount)
 	p.hits+=1
-	if e.hp<=0: foes.erase(e.id)
+	if minimum>0 and e.hp<=minimum:
+		begin_links("shield")
+	elif e.hp<=0: foes.erase(e.id)
 
 func hit_player(p:Dictionary,amount:float):
 	if p.hp>0 and p.invuln<=0:
 		p.hp=maxf(0,float(p.hp)-amount)
 		if p.hp==0: p.move=Vector2.ZERO
 
+func party_ready()->bool:
+	return not players.is_empty() and players.values().all(func(p): return p.ready)
+
+func clear_links():
+	link_required=0
+	link_mask=0
+	link_progress=0.0
+
+func begin_links(next_phase:String):
+	clear_links()
+	phase=next_phase
+	# The floor indicators appear immediately, even before the next tick.
+	link_required=mini(RELAYS.size(),living_count())
+
+func living_count()->int:
+	var n:=0
+	for p in players.values():
+		if p.hp>0: n+=1
+	return n
+
+func update_links():
+	var required:=mini(RELAYS.size(),living_count())
+	if required!=link_required:
+		link_progress=0
+		link_required=required
+	link_mask=0
+	for i in range(required):
+		for p in players.values():
+			if p.hp>0 and p.p.distance_to(RELAYS[i])<=RELAY_RADIUS:
+				link_mask|=1<<i
+				break
+	if required>0 and link_mask==(1<<required)-1:
+		link_progress=minf(LINK_TIME,link_progress+TICK)
+	else:
+		link_progress=maxf(0,link_progress-TICK*2)
+	if link_progress<LINK_TIME-.0001: return
+	alignments+=1
+	clear_links()
+	if phase=="alignment":
+		# An earned regroup: recover health and bring downed members back,
+		# without changing the separate campaign's progression.
+		for p in players.values():
+			p.hp=minf(float(p.max_hp),maxf(float(p.hp)+25,float(p.max_hp)*.35))
+		wave+=1
+		spawn_wave()
+	else:
+		phase="wave"
+		# The shattered shield interrupts the Sentinel and creates a damage window.
+		for e in foes.values():
+			e.cast={}
+			e.wind=0.0
+			e.cd=3.2
+
+func finish(next_phase:String):
+	phase=next_phase
+	clear_links()
+	foes.clear()
+	for p in players.values(): p.ready=p.id==1
+
 func reset_trial():
 	foes.clear()
+	clear_links()
+	alignments=0
 	for p in players.values():
 		p.hp=p.max_hp
 		p.p=Vector3(-4.5+int(p.slot)*3,0,13)
@@ -124,7 +201,9 @@ func perform(p:Dictionary,code:int):
 	if code==5:
 		# Host controls encounter start/reset; any live player can revive a nearby ally.
 		if phase in ["lobby","victory","defeat"]:
-			if p.id==1: reset_trial()
+			if p.id==1:
+				if party_ready(): reset_trial()
+			else: p.ready=not p.ready
 			return
 		if p.hp<=0: return
 		for other in players.values():
@@ -137,7 +216,7 @@ func perform(p:Dictionary,code:int):
 				p.action_id+=1
 				return
 		return
-	if p.hp<=0 or phase not in ["wave","intermission"]: return
+	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield"]: return
 	var style:int=p.style
 	var fx_at:Vector3=p.p
 	match code:
@@ -152,7 +231,7 @@ func perform(p:Dictionary,code:int):
 			enemy_damage(target,[28.0,22.0,25.0,20.0][style],p)
 			p.basic=[.75,.78,.55,.81][style]
 		2:
-			if p.power>0 or phase!="wave": return
+			if p.power>0 or (phase!="wave" and style!=3): return
 			var target:=nearest_foe(p.p,4.8 if style==0 else 3.8 if style==2 else 10.2)
 			if style!=3 and target.is_empty(): return
 			if not target.is_empty() and style!=3:
@@ -205,10 +284,12 @@ func step():
 			wave+=1
 			spawn_wave()
 		return
-	if phase!="wave": return
-	if players.values().all(func(p): return p.hp<=0):
-		phase="defeat"
-		foes.clear()
+	if phase not in ["wave","alignment","shield"]: return
+	if living_count()==0:
+		finish("defeat")
+		return
+	if phase=="alignment":
+		update_links()
 		return
 	for e in foes.values():
 		e.cd=maxf(0,float(e.cd)-TICK)
@@ -236,8 +317,15 @@ func step():
 			for angle in [0.0,.50,-.50,1.0,-1.0]:
 				var dest:=walk(e.p,direction.rotated(Vector3.UP,angle)*float(e.profile.speed)*TICK,1.0)
 				if dest!=e.p: e.p=dest;break
+	if living_count()==0:
+		finish("defeat")
+		return
+	if phase=="shield":
+		update_links()
+		return
 	if foes.is_empty():
-		if wave==3: phase="victory"
+		if wave==3: finish("victory")
+		elif wave==1: begin_links("alignment")
 		else:
 			phase="intermission"
 			countdown=3.5
@@ -249,6 +337,6 @@ func snapshot()->Dictionary:
 	for id in players:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
-		for field in ["id","name","people","style","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		for field in ["id","name","people","style","ready","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
 		roster[id]=entry
-	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"players":roster,"foes":foes.duplicate(true)}
+	return {"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}

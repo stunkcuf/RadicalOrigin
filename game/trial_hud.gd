@@ -25,31 +25,85 @@ func hot_slot(p:Vector2)->int:
 	for i in range(4):
 		if slot_rect(i).has_point(p): return i+1
 	return 0
+static func layout(view:Vector2,party_size:int,linking:bool,host:bool)->Dictionary:
+	var objective:=Rect2(view.x*.5-200,16,400,104 if linking else 68)
+	var side_y:=18.0 if view.x>=970 else objective.end.y+8
+	var row_h:=42.0 if view.y<620 and view.x<970 else 51.0
+	var party:=Rect2(18,side_y,252,maxf(76,42+party_size*row_h))
+	var link:=Rect2(view.x-222,side_y,204,94 if host else 74)
+	var prompt:=Rect2(view.x*.5-211,view.y-125,422,32)
+	var radar:=Rect2(link.position.x,link.end.y+12,204,164)
+	return {"objective":objective,"party":party,"connection":link,"prompt":prompt,
+		"radar":radar,"radar_visible":linking and radar.end.y<prompt.position.y,
+		"row_h":row_h}
+
+func fit_name(name_:String,suffix:String)->String:
+	var clipped:=name_
+	while clipped.length()>1 and font.get_string_size(clipped+suffix,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x>220:
+		clipped=clipped.left(-1)
+	return clipped+("…" if clipped!=name_ else "")+suffix
+
+func relay_radar(s:Dictionary,who:int,r:Rect2):
+	panel(r)
+	text(r.position+Vector2(12,20),"RELAY POSITIONS",13,GOLD)
+	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
+	draw_rect(map,Color("#243a4a"))
+	draw_rect(map,Color("#56747e"),false,1)
+	for i in range(int(s.link_required)):
+		var p:=radar_at(map,trial.Sim.RELAYS[i])
+		var lit:bool=(int(s.link_mask)&(1<<i))!=0
+		draw_circle(p,9,CYAN if lit else GOLD)
+		center(p+Vector2(0,4),str(i+1),11,BG)
+	for id in s.players:
+		var p:=radar_at(map,s.players[id].p)
+		draw_circle(p,4.4,Color.WHITE if id==who else Color("#9fe7aa") if s.players[id].hp>0 else RED)
+	for e in s.foes.values(): draw_circle(radar_at(map,e.p),4.0,RED)
+
+func radar_at(r:Rect2,p:Vector3)->Vector2:
+	return r.position+Vector2((p.x+16)/32*r.size.x,(p.z+19)/38*r.size.y)
+
 func _draw():
 	if not is_instance_valid(trial): return
 	var s:Dictionary=trial.frame
 	var who:int=trial.local_id()
 	var phase:String=s.get("phase","connecting")
-	panel(Rect2(size.x*.5-190,16,380,68))
-	center(Vector2(size.x*.5,37),"CONVERGENCE TRIAL",17,GOLD)
-	var subtitle:="Waiting for the host • E starts" if phase=="lobby" else "Wave %d / 3  •  %d foes"%[s.get("wave",0),s.get("foes",{}).size()] if phase=="wave" else "Regroup • next wave in %.1fs"%s.get("countdown",0) if phase=="intermission" else "✓  TRIAL CLEARED" if phase=="victory" else "Party defeated • host E to retry" if phase=="defeat" else "Connecting to host…"
-	center(Vector2(size.x*.5,61),subtitle,15,CYAN if phase!="defeat" else RED)
+	var linking:bool=phase in trial.Sim.RELAY_PHASES
+	var ready_phase:bool=phase in ["lobby","victory","defeat"]
 	var roster:Dictionary=s.get("players",{})
-	panel(Rect2(18,18,252,maxi(76,42+roster.size()*51)))
-	text(Vector2(30,39),"PARTY  %d / 4"%roster.size(),15,CYAN)
-	var y:=60.0
+	var areas:=layout(size,roster.size(),linking,trial.hosting)
+	panel(areas.objective)
+	center(Vector2(size.x*.5,37),"CONVERGENCE TRIAL",17,GOLD)
+	var ready_count:=0
+	for p in roster.values():
+		if p.ready: ready_count+=1
+	var subtitle:="Ready check  •  %d / %d ready"%[ready_count,roster.size()] if phase=="lobby" else "Wave %d / 3  •  %d foes"%[s.get("wave",0),s.get("foes",{}).size()] if phase=="wave" else "Regroup • next wave in %.1fs"%s.get("countdown",0) if phase=="intermission" else "✓  TRIAL CLEARED" if phase=="victory" else "Party defeated • ready up to retry" if phase=="defeat" else "Sentinel shield • align relays" if phase=="shield" else "Stabilize the conduit • align relays" if phase=="alignment" else "Connecting to host…"
+	center(Vector2(size.x*.5,61),subtitle,15,CYAN if phase!="defeat" else RED)
+	if linking:
+		var held:=0
+		for i in range(int(s.link_required)):
+			if int(s.link_mask)&(1<<i): held+=1
+		center(Vector2(size.x*.5,82),"%d / %d held  •  hold together for 3 seconds"%[held,s.link_required],13,DIM)
+		bar(Rect2(size.x*.5-166,92,332,10),s.link_progress,trial.Sim.LINK_TIME,CYAN)
+	var party:Rect2=areas.party
+	panel(party)
+	text(party.position+Vector2(12,21),"PARTY  %d / 4"%roster.size(),15,CYAN)
+	var y:=party.position.y+42
 	for id in roster:
 		var p:Dictionary=roster[id]
 		var clr:=GOLD if id==who else COLOR_SAFE()
-		text(Vector2(30,y),p.name+(" (you)" if id==who else ""),15,clr)
-		text(Vector2(30,y+17),"%s • %s"%[trial.Sim.STYLES[p.style],"DOWN" if p.hp<=0 else "%d / %d"%[int(p.hp),int(p.max_hp)]],12,RED if p.hp<=0 else DIM)
+		text(Vector2(30,y),fit_name(p.name," (you)" if id==who else ""),15,clr)
+		var status:="Ready" if p.ready else "Not ready"
+		if not ready_phase: status="DOWN" if p.hp<=0 else "%d / %d"%[int(p.hp),int(p.max_hp)]
+		text(Vector2(30,y+17),"%s • %s"%[trial.Sim.STYLES[p.style],status],12,(CYAN if p.ready else GOLD) if ready_phase else RED if p.hp<=0 else DIM)
 		bar(Rect2(30,y+22,224,7),p.hp,p.max_hp,RED if p.hp<=0 else CYAN)
-		y+=51
-	panel(Rect2(size.x-222,18,204,94 if trial.hosting else 74))
-	text(Vector2(size.x-210,38),"PRIVATE TRIAL",14,GOLD)
-	text(Vector2(size.x-210,57),"Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
-	text(Vector2(size.x-210,76),"Esc  Leave session",13,DIM)
-	if trial.hosting: text(Vector2(size.x-210,94),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
+		y+=float(areas.row_h)
+	var link:Rect2=areas.connection
+	panel(link)
+	text(link.position+Vector2(12,20),"PRIVATE TRIAL",14,GOLD)
+	text(link.position+Vector2(12,39),"Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
+	text(link.position+Vector2(12,58),"Esc  Leave session",13,DIM)
+	if trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
+	if areas.radar_visible: relay_radar(s,who,areas.radar)
 	if roster.has(who):
 		var me:Dictionary=roster[who]
 		var names:Array=["Strike",["Earthshatter","Astral surge","Nightfall","Sanctuary"][me.style],"Recovery","Dodge"]
@@ -62,7 +116,7 @@ func _draw():
 			if cds[i]>.01: center(r.position+Vector2(41,55),"%.1f"%cds[i],12,GOLD)
 		var prompt:String=trial.prompt()
 		if not prompt.is_empty():
-			panel(Rect2(size.x*.5-211,size.y-125,422,32))
+			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,14,GOLD)
 		center(Vector2(size.x*.5,size.y-7),"WASD move  •  RMB drag orbit  •  1/2 attack  •  3 heal  •  Shift dodge",13,DIM)
 	var camera:Camera3D=trial.g.cam
@@ -74,5 +128,5 @@ func _draw():
 		var pos:Vector3=n.position+Vector3(0,float(e.profile.plate)+.22,0)
 		if camera.is_position_behind(pos): continue
 		var at:=camera.unproject_position(pos)
-		bar(Rect2(at-Vector2(34,3),Vector2(68,7)),e.hp,e.max_hp,RED)
+		bar(Rect2(at-Vector2(34,3),Vector2(68,7)),e.hp,e.max_hp,GOLD if phase=="shield" else RED)
 func COLOR_SAFE()->Color: return Color("#a5ebad")

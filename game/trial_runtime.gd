@@ -4,7 +4,7 @@ const Sim=preload("res://trial_sim.gd")
 const HUD=preload("res://trial_hud.gd")
 const Combat=preload("res://enemy_combat.gd")
 const Protocol=preload("res://trial_protocol.gd")
-const VERSION=3
+const VERSION=4
 const DEFAULT_PORT=24680
 var g:Node3D
 var sim:RefCounted
@@ -17,6 +17,7 @@ var pending:Dictionary={}
 var player_art:Dictionary={}
 var foe_art:Dictionary={}
 var warnings:Dictionary={}
+var relay_art:Array=[]
 var hud:Control
 var name_entry:LineEdit
 var ip_entry:LineEdit
@@ -43,6 +44,11 @@ var test_seen_hit:=false
 var test_seen_motion:=false
 var test_ever_two:=false
 var test_victory:=false
+var test_seen_ready:=false
+var test_seen_alignment:=false
+var test_seen_shield:=false
+var test_seen_charge:=false
+var test_ready_age:=0.0
 var test_invalid_sent:=false
 var test_first_pos:Dictionary={}
 var test_expected:=2
@@ -83,7 +89,7 @@ static func private_ip(raw:String)->String:
 func setup(error:=""):
 	var v:VBoxContainer=g.menu("Convergence Trial","Experimental private co-op • up to four players",760)
 	if not error.is_empty(): g.label(v,error,16,Color("#f6a9a7"))
-	g.label(v,"A separate three-wave combat arena. Your offline character, gear and campaign save are not used or changed.",18)
+	g.label(v,"A three-wave cooperative arena with linked relays and a shielded Sentinel. Trial heroes are temporary; campaign saves stay separate.",18)
 	var row:=HBoxContainer.new()
 	v.add_child(row)
 	var who:Label=g.label(row,"Trial name",16)
@@ -212,6 +218,34 @@ func enter_world():
 	g.ring(beacon,Vector3(0,.29,0),1.3,Color("#efc880"))
 	g.RegionArt.gem(g,beacon,Vector3(0,1.28,0),.44,1.23,Color("#edc67d"))
 	g.floating(beacon,Vector3(0,2.55,0),"CONVERGENCE",Color("#efc880"))
+	relay_art.clear()
+	for i in range(Sim.RELAYS.size()):
+		# Recessed original technological floor plates, with three states:
+		# unpowered, waiting for a member, and held by a living member.
+		var pad:Node3D=g.node(g.world,Sim.RELAYS[i])
+		g.cylinder(pad,Vector3(0,.015,0),1.90,2.02,.07,Color("#233947"))
+		g.ring(pad,Vector3(0,.085,0),Sim.RELAY_RADIUS,Color("#50697d"))
+		for j in range(6):
+			var a:=TAU*j/6
+			var socket:Node3D=g.box(pad,Vector3(cos(a)*1.63,.09,sin(a)*1.63),Vector3(.62,.12,.14),Color("#577484"))
+			socket.rotation.y=-a
+		var waiting:Node3D=g.node(pad,Vector3.ZERO)
+		g.ring(waiting,Vector3(0,.11,0),1.86,Color("#ffc575"))
+		for j in range(4):
+			var a:=TAU*j/4+PI/4
+			g.box(waiting,Vector3(cos(a)*1.72,.55,sin(a)*1.72),Vector3(.13,1.0,.13),Color("#e1a958"),true)
+		var linked:Node3D=g.node(pad,Vector3.ZERO)
+		g.ring(linked,Vector3(0,.14,0),1.86,Color("#71f8d4"))
+		g.ring(linked,Vector3(0,.11,0),1.24,Color("#71f8d4"))
+		for j in range(4):
+			var a:=TAU*j/4+PI/4
+			g.box(linked,Vector3(cos(a)*1.72,.82,sin(a)*1.72),Vector3(.13,1.55,.13),Color("#71f8d4"),true)
+		var plate:Label3D=g.floating(pad,Vector3(0,2.50,0),"RELAY "+str(i+1),Color("#ffc575"))
+		plate.pixel_size=.0057
+		waiting.hide()
+		linked.hide()
+		plate.hide()
+		relay_art.append({"waiting":waiting,"linked":linked,"plate":plate})
 	hud=HUD.new()
 	hud.trial=self
 	g.ui.add_child(hud)
@@ -396,19 +430,37 @@ func release_drag(restore:=true):
 func prompt()->String:
 	var phase:String=frame.get("phase","connecting")
 	if departing: return "Leaving session…"
-	if phase=="lobby": return "E   Begin trial when everyone is ready" if hosting else "Waiting for host to begin"
-	if phase=="victory": return "E   Start another trial" if hosting else "Victory • Esc to leave"
-	if phase=="defeat": return "E   Retry encounter" if hosting else "Waiting for host to retry"
 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if phase in ["lobby","victory","defeat"]:
+		if me.is_empty(): return ""
+		if hosting:
+			var ready:bool=frame.players.values().all(func(p): return p.ready)
+			return ("E   Begin trial" if phase=="lobby" else "E   Start another trial") if ready else "Waiting for party readiness"
+		return "E   Cancel ready • wait for host" if me.ready else "E   Ready up"
+
 	if me.is_empty(): return ""
 	if me.hp<=0: return "Downed • a nearby ally can revive you"
 	for p in frame.players.values():
 		if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
+	if phase in Sim.RELAY_PHASES:
+		for i in range(int(frame.link_required)):
+			if me.p.distance_to(Sim.RELAYS[i])<=Sim.RELAY_RADIUS: return "Relay "+str(i+1)+" held • stay in the ring"
+		return "Step onto an open numbered relay"
 	return ""
 
 func render(dt:float):
 	var roster:Dictionary=frame.get("players",{})
 	var enemies:Dictionary=frame.get("foes",{})
+	var mask:int=frame.get("link_mask",0)
+	var required:int=frame.get("link_required",0)
+	for i in range(relay_art.size()):
+		var pad:Dictionary=relay_art[i]
+		var lit:bool=(mask&(1<<i))!=0
+		pad.waiting.visible=i<required and not lit
+		pad.linked.visible=i<required and lit
+		pad.plate.visible=i<required
+		pad.plate.text="RELAY "+str(i+1)+(" • LINKED" if lit else " • OPEN")
+		pad.plate.modulate=Color("#71f8d4") if lit else Color("#ffc575")
 	for id in player_art.keys():
 		if not roster.has(id): player_art[id].queue_free();player_art.erase(id)
 	for id in roster:
@@ -456,8 +508,17 @@ func render(dt:float):
 			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
 			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Trial "+e.profile.role,Color("#ee9b9c"))
 			plate.pixel_size=.0045
+			if e.profile.id=="vault":
+				var shield:Node3D=g.node(n,Vector3.ZERO)
+				shield.name="RelayShield"
+				for h in [.24,1.7,3.0]:
+					g.ring(shield,Vector3(0,h,0),2.24 if h<3 else 1.70,Color("#edca70"))
+				g.floating(shield,Vector3(0,5.5,0),"RELAY SHIELD",Color("#ffcf7d"))
+				shield.hide()
 			foe_art[id]=n
 		var n:Node3D=foe_art[id]
+		if n.has_node("RelayShield"):
+			n.get_node("RelayShield").visible=frame.phase=="shield"
 		var moving:=n.position.distance_to(e.p)>.08
 		n.position=n.position.lerp(e.p,minf(1,dt*13))
 		n.rotation.y=lerp_angle(n.rotation.y,float(e.yaw),minf(1,dt*12))
@@ -527,6 +588,7 @@ func leave(reason:=""):
 	player_art.clear()
 	foe_art.clear()
 	warnings.clear()
+	relay_art.clear()
 	if is_instance_valid(hud): hud.queue_free()
 	hud=null
 	g.preview()
@@ -534,10 +596,10 @@ func leave(reason:=""):
 	else: setup(reason)
 
 # Actual two-process network QA. Bots send the same intent RPCs as keyboard input.
-func start_network_test(role:String,port:int,expected:=2):
+func start_network_test(role:String,port:int,expected:=2,style:=-1):
 	test_role=role
 	test_expected=expected
-	var chosen:Dictionary={"name":"Host" if role=="host" else "Guest","people":1 if role=="host" else 3,"style":1 if role=="host" else 3}
+	var chosen:Dictionary={"name":"Host" if role=="host" else "Guest","people":1 if role=="host" else 3,"style":clampi(style,0,3) if style>=0 else 1 if role=="host" else 3}
 	if not begin(role=="host","127.0.0.1",port,chosen,true): test_fail("ENet start failed")
 
 func bot_input():
@@ -550,9 +612,32 @@ func bot_input():
 		action_intent.rpc_id(1,9999,99)
 		test_invalid_sent=true
 	if phase=="lobby":
-		# Demonstrate distinct actor movement before beginning combat.
+		# Real ready intents; guest waits for echoed state before toggling again.
 		send_move(Vector2(0, -1) if test_age<2.2 else Vector2.ZERO)
-		if hosting and roster.size()==test_expected and test_age>4.0: send_action(5)
+		test_ready_age+=Sim.TICK
+		if not hosting and not me.ready and test_ready_age>1.0:
+			send_action(5)
+			test_ready_age=0
+		if hosting:
+			if roster.size()==test_expected and test_age>4.0 and roster.values().all(func(p):return p.ready):
+				if test_ready_age>1.0: send_action(5)
+			else: test_ready_age=0
+
+		return
+	if phase in Sim.RELAY_PHASES:
+		var living:Array=[]
+		for id in roster:
+			if roster[id].hp>0: living.append(id)
+		living.sort()
+		var required:int=frame.link_required
+		var rank:int=living.find(local_id())
+		var move:=Vector2.ZERO
+		if me.hp>0 and rank>=0 and rank<required:
+			var diff:Vector3=Sim.RELAYS[rank]-me.p
+			if diff.length()>.55: move=Vector2(diff.x,diff.z).normalized()
+		send_move(move)
+		if me.hp<me.max_hp*.72 and me.heal<=.01: send_action(3)
+		elif me.style==3 and me.power<=.01: send_action(2)
 		return
 	if phase!="wave":
 		send_move(Vector2.ZERO)
@@ -564,8 +649,9 @@ func bot_input():
 	var direction:Vector3=nearest.p-me.p
 	var movement:=Vector2.ZERO
 	var dist:=direction.length()
-	if dist>7.2: movement=Vector2(direction.x,direction.z).normalized()
-	if dist<4.3: movement=-Vector2(direction.x,direction.z).normalized()
+	var melee:bool=me.style in [0,2]
+	if dist>(2.9 if melee else 7.2): movement=Vector2(direction.x,direction.z).normalized()
+	if dist<(1.6 if melee else 4.3): movement=-Vector2(direction.x,direction.z).normalized()
 	for e in frame.foes.values():
 		if not e.cast.is_empty() and Combat.contains(e.cast,me.p):
 			movement=Vector2(-direction.z,direction.x).normalized()
@@ -584,7 +670,7 @@ func bot_input():
 
 func network_test_update(dt:float):
 	test_age+=dt
-	if test_age>110: test_fail("Trial timed out; phase "+str(frame.get("phase","connecting")));return
+	if test_age>155: test_fail("Trial timed out; phase "+str(frame.get("phase","connecting")));return
 	var roster:Dictionary=frame.get("players",{})
 	if roster.size()==test_expected:
 		test_ever_two=true
@@ -595,12 +681,29 @@ func network_test_update(dt:float):
 			if not test_first_pos.has(id): test_first_pos[id]=p.p
 			if p.p.distance_to(test_first_pos[id])>.8: test_seen_motion=true
 			if p.hits>0: test_seen_hit=true
-	if frame.get("phase")=="defeat": test_fail("Party defeated during bot test");return
+	if frame.get("phase")=="lobby" and roster.size()==test_expected and roster.values().all(func(p):return p.ready): test_seen_ready=true
+	var phase:String=frame.get("phase","connecting")
+	if phase=="alignment": test_seen_alignment=true
+	if phase=="shield": test_seen_shield=true
+	if phase in Sim.RELAY_PHASES:
+		if relay_art.size()!=Sim.RELAYS.size(): test_fail("Relay mesh creation missing");return
+		for i in range(relay_art.size()):
+			var art:Dictionary=relay_art[i]
+			var occupied:bool=(int(frame.link_mask)&(1<<i))!=0
+			if art.waiting.visible!=(i<int(frame.link_required) and not occupied) or art.linked.visible!=(i<int(frame.link_required) and occupied):
+				test_fail("Relay visual state disagrees with host");return
+		if phase=="shield":
+			for id in frame.foes:
+				if not foe_art.has(id) or not foe_art[id].has_node("RelayShield") or not foe_art[id].get_node("RelayShield").visible:
+					test_fail("Sentinel shield visual missing");return
+		if frame.get("link_progress",0)>.4: test_seen_charge=true
+	if phase=="defeat": test_fail("Party defeated during bot test");return
 	if frame.get("phase")=="victory" and not test_victory:
 		if not test_ever_two or not test_seen_remote or not test_seen_motion or not test_seen_hit: test_fail("Remote roster/movement/attack missing");return
+		if not test_seen_ready or not test_seen_alignment or not test_seen_shield or not test_seen_charge or frame.get("alignments",0)!=2: test_fail("Missing ready check or linked relay and shield objectives");return
 		if hosting and sim.rejected<2: test_fail("Invalid client intents were not rejected");return
 		test_victory=true
-		print("PASS: "+test_role+" observed %d real ENet peers, replicated remote movement and hits, all three waves and shared victory"%test_expected)
+		print("PASS: "+test_role+" observed %d real ENet peers, replicated ready check, remote movement and hits, both relay alignments and visual states, all three waves and shared victory"%test_expected)
 		if not hosting:
 			request_exit()
 			return

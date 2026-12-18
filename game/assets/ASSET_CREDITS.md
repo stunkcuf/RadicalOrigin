@@ -32,3 +32,5 @@ Echo Vault 0.9.5: original procedural reservoir architecture, interlocking brass
 Settlement Restoration 0.9.6: original procedural settlement restoration plazas, lamp posts, supply depots, field reclamation crates and seven culture-specific landmarks; original route icons/map markers. Named stewards reuse the existing original faction rigs or licensed CC0 KayKit humanoids. No new third-party assets.
 
 Convergence Trial 0.9.7: original procedural multi-player arena architecture, rune inlays, conductor pillars, central beacon, party/cooldown HUD. Reuses the original Radical Origins faction, foe rigs and skill VFX plus existing CC0 KayKit characters for PAX. No new third-party assets.
+
+Relay Covenant 0.9.8: original procedural numbered conduit floor plates, emissive open/linked indicators, Sentinel shield rings, party ready states, relay radar and charge display. Existing Convergence Trial arena, character rigs, animation and combat VFX reused. No new third-party assets.

@@ -138,7 +138,7 @@ func _ready():
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--trial-net-host=") or arg.begins_with("--trial-net-client="):
 				var args:=arg.get_slice("=",1).split(",")
-				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2)
+				trial.start_network_test.call_deferred("host" if arg.begins_with("--trial-net-host=") else "client",int(args[0]),int(args[1]) if args.size()>1 else 2,int(args[2]) if args.size()>2 else -1)
 
 func material(c: Color, glow := false) -> StandardMaterial3D:
 	var id := str(c)+str(glow)
@@ -3596,8 +3596,10 @@ func trial_sim_qa():
 	assert(sim.walk(TrialSim.PILLARS[0]+Vector3(2,0,0),Vector3(-.7,0,0))==TrialSim.PILLARS[0]+Vector3(2,0,0))
 	assert(not sim.action(999,1,1) and not sim.action(2,1,99))
 	assert(sim.action(2,1,5))
+	assert(sim.action(3,1,5))
+	assert(sim.action(4,1,5))
 	sim.step()
-	assert(sim.phase=="lobby")
+	assert(sim.phase=="lobby" and sim.party_ready())
 	assert(sim.action(1,1,5))
 	sim.step()
 	assert(sim.phase=="wave" and sim.wave==1 and sim.foes.size()==2)
@@ -3665,8 +3667,108 @@ func trial_sim_qa():
 	assert(sim.players.size()==3)
 	print("PASS: authoritative trial model (4-player cap, input/rate/sequence guards, collision, attack range/cooldowns, revive, invulnerability, heal, disconnect), compact four-player/three-cast snapshot ",wire_bytes," bytes, malformed packet and public-address guards")
 
+func trial_links_qa():
+	var sim:=TrialSim.new()
+	for id in range(1,5): assert(sim.add_player(id,"Relay QA "+str(id),id-1,id-1))
+	assert(not sim.party_ready())
+	assert(sim.action(1,1,5))
+	sim.step()
+	assert(sim.phase=="lobby")
+	for id in range(2,5): assert(sim.action(id,1,5))
+	sim.step()
+	assert(sim.party_ready())
+	assert(sim.action(2,2,5))
+	sim.step()
+	assert(not sim.party_ready())
+	assert(sim.action(1,2,5))
+	sim.step()
+	assert(sim.phase=="lobby")
+	assert(sim.action(2,3,5))
+	sim.step()
+	assert(sim.action(1,3,5))
+	sim.step()
+	assert(sim.phase=="wave" and sim.wave==1)
+	# The first wave gates the real next-wave spawn.
+	sim.foes.clear()
+	sim.step()
+	assert(sim.phase=="alignment" and sim.link_required==3)
+	for p in sim.players.values(): p.p=TrialSim.RELAYS[0]
+	for i in range(70): sim.step()
+	assert(sim.link_mask==1 and sim.link_progress==0 and sim.wave==1)
+	sim.players[2].p=TrialSim.RELAYS[1]
+	sim.players[3].p=TrialSim.RELAYS[2]
+	for i in range(20): sim.step()
+	assert(sim.link_mask==7 and is_equal_approx(sim.link_progress,1.0))
+	sim.players[2].p=Vector3(0,0,14)
+	for i in range(5): sim.step()
+	assert(sim.link_progress<.51 and sim.link_mask==5)
+	sim.players[2].p=TrialSim.RELAYS[1]
+	sim.players[3].hp=0
+	sim.players[4].hp=0
+	sim.step()
+	assert(sim.link_required==2 and sim.link_progress<.06)
+	# Remaining players can finish without waiting for a downed or disconnected peer.
+	sim.remove_player(2)
+	sim.step()
+	assert(sim.link_required==1 and sim.link_progress<.06)
+	var wire:=TrialRuntime.Protocol.encode(sim.snapshot())
+	var decoded:=TrialRuntime.Protocol.decode(wire)
+	assert(decoded.phase=="alignment" and decoded.link_required==1 and decoded.link_mask==1 and decoded.players[1].ready)
+	var malformed:Array=wire.duplicate(true)
+	malformed[0][5]=7
+	assert(TrialRuntime.Protocol.decode(malformed).is_empty())
+	for i in range(60): sim.step()
+	assert(sim.phase=="wave" and sim.wave==2 and sim.alignments==1)
+	assert(sim.players[3].hp>=sim.players[3].max_hp*.35 and sim.players[4].hp>0)
+	sim.foes.clear()
+	sim.step()
+	assert(sim.phase=="intermission")
+	for i in range(75): sim.step()
+	assert(sim.phase=="wave" and sim.wave==3 and sim.foes.size()==1)
+	var boss:Dictionary=sim.foes.values()[0]
+	boss.cast={}
+	boss.cd=50.0
+	sim.enemy_damage(boss,10000,sim.players[1])
+	assert(sim.phase=="shield" and boss.hp==boss.max_hp*.5 and sim.link_required==3)
+	sim.enemy_damage(boss,10000,sim.players[1])
+	assert(boss.hp==boss.max_hp*.5)
+	var ids:Array=sim.players.keys()
+	for i in range(ids.size()): sim.players[ids[i]].p=TrialSim.RELAYS[i]
+	for i in range(61): sim.step()
+	assert(sim.phase=="wave" and sim.alignments==2 and boss.cd>3.0)
+	sim.enemy_damage(boss,10000,sim.players[1])
+	sim.step()
+	assert(sim.phase=="victory" and sim.link_mask==0 and not sim.players[3].ready)
+	assert(sim.action(1,4,5))
+	sim.step()
+	assert(sim.phase=="victory")
+	var solo:=TrialSim.new()
+	assert(solo.add_player(1,"Solo",0,0))
+	assert(solo.action(1,1,5))
+	solo.step()
+	assert(solo.phase=="wave")
+	solo.foes.clear()
+	solo.step()
+	assert(solo.link_required==1)
+	solo.players[1].p=TrialSim.RELAYS[0]
+	for i in range(60): solo.step()
+	assert(solo.phase=="wave" and solo.wave==2)
+	# Geometry used by the real draw path; test windowed and HD layouts.
+	for view in [Vector2(1280,720),Vector2(1024,576),Vector2(839,600),Vector2(640,480)]:
+		for linking in [false,true]:
+			var bounds:Dictionary=TrialRuntime.HUD.layout(view,4,linking,true)
+			for left in ["objective","party","connection","prompt"]:
+				assert(Rect2(Vector2.ZERO,view).encloses(bounds[left]))
+				for right in ["objective","party","connection","prompt"]:
+					if left!=right: assert(not bounds[left].intersects(bounds[right]))
+			if bounds.radar_visible:
+				assert(Rect2(Vector2.ZERO,view).encloses(bounds.radar))
+				for other in ["objective","party","connection","prompt"]: assert(not bounds.radar.intersects(bounds[other]))
+	print("PASS: cooperative relay objectives (ready toggle/start/retry guards, distinct pad occupancy, progress decay, living party scaling and disconnect, solo, earned regroup revive, unskippable Sentinel shield and vulnerability, snapshot link fields and malformed-mask rejection, compact HUD bounds at four window sizes)")
+
 func self_test():
 	trial_sim_qa()
+	trial_links_qa()
 	encounter_geometry_qa()
 	creation()
 	assert(stat_labels.size()==6 and not launch.disabled)
