@@ -80,15 +80,29 @@ static func contains(data:Dictionary,p:Vector3)->bool:
 	var lateral:=offset.dot(Vector3(-forward.z,0,forward.x))
 	return along>=0 and along<=float(data.length) and absf(lateral)<=float(data.width)*.5
 
-static func warning(g:Node3D,data:Dictionary)->MeshInstance3D:
+static func warning(g:Node3D,data:Dictionary,sample:=Callable())->MeshInstance3D:
 	var plane:=PlaneMesh.new()
 	var lane:bool=data.shape=="lane"
 	plane.size=Vector2(float(data.width),float(data.length)) if lane else Vector2.ONE*float(data.radius)*2
 	var n:=MeshInstance3D.new()
 	g.world.add_child(n)
-	n.mesh=plane
 	n.position=data.center+Vector3(0,.125,0)
 	if lane: n.rotation.y=atan2(-data.dir.x,-data.dir.z)
+	if sample.is_valid():
+		# Drape a tessellated plane over the rendered terrain. Preserve its
+		# horizontal footprint and UVs, which exactly match the server cast.
+		plane.subdivide_width=ceili(plane.size.x*2.)
+		plane.subdivide_depth=ceili(plane.size.y*2.)
+		var arrays:=plane.get_mesh_arrays()
+		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		for i in range(vertices.size()):
+			var at:=n.position+vertices[i].rotated(Vector3.UP,n.rotation.y)
+			vertices[i].y=float(sample.call(at))
+		arrays[Mesh.ARRAY_VERTEX]=vertices
+		var draped:=ArrayMesh.new()
+		draped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		n.mesh=draped
+	else: n.mesh=plane
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://cast_warning.gdshader")

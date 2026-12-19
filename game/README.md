@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.11
+# Radical Origins • Eldryth 0.30.12
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.10 can exit and reopen the launcher for the 0.30.11 patch. For a new installation use **RadicalOrigins-0.30.11-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.11 can exit and reopen the launcher for the 0.30.12 patch. For a new installation use **RadicalOrigins-0.30.12-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -33,6 +33,14 @@ Press **M**, then **Tab** to switch between the starter basin, 48 × 36 km conti
 Click charted ground on the regional chart to set a voluntary walking destination. Follow the gold bearing and Star Lantern. Stay within four metres for four seconds or H to cancel. The previous route resumes. It is a bearing, so choose your own path around terrain or danger. No movement, combat intent, teleport, reward or save change is issued by the click.
 
 Skybreak Lens, Windharp Stones and Pilgrim’s Arch are three scenic, original open-air ruins between the starter settlements and northern wilderness. Approach to see their names and lore while keeping your main quest. They are exploratory scenery with no reward or quest requirement at this stage.
+
+## Wilderness trails (0.30.12)
+
+The new authority adds six optional, geographically separated hunts between Waystation and Gaia’s Crown. Look for abandoned trail camps and old equipment, or watch nearby red foe markers on your personal chart. The Skybreak Rootguard, Windharp Howler and Pilgrim’s Breaker occupy separate territories. More dangerous creatures roam further north. Each has its own health and damage, and none blocks the route with a level requirement. Walk around a threat you cannot defeat. The existing main-story route remains available throughout the encounter.
+
+Approach with **WASD** and engage with **1** or **2**. Move clear of the warning, use **Shift** to dodge and **3** to recover. Nearby living contributors each earn one Aether on victory. An uninvolved visitor earns nothing. Camps reform after two minutes while the same authority runs; absent travelers leave no active creature behind. These are shared, repeatable encounters, not a new inventory or story schema. Cooldowns do not survive an authority restart. The original three basin hunts keep their existing rules.
+
+The client now places overworld creatures, cast visuals and targeted effects on the same terrain surface as the players. The warning footprint and damage remain server-owned. The client accepts the previous protocol and existing characters. The six new hunts require the matching authority to run; the invited Cloudflare test is still on 0.30.2 and has not been upgraded. Camp remnants and visual alignment are client changes; extra hunts should not be expected on the current live authority. No hosted credentials, deadlines, access rules or saves were changed.
 
 ## Fight together
 
@@ -169,6 +177,15 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.12 • Wilderness trails
+
+- Six additional authority-owned encounters use stable positions, distinct threat strengths, existing three non-story wire species and contributor-only Aether rewards. The new authority keeps two-minute in-process cooldowns and discards unoccupied enemies; nothing writes new progression fields. The 65 m interest filter keeps up to three nearby enemies in each player's hub frame and prevents distant same-species rows from invalidating older protocol packets.
+- Terrain-following enemies, health/name projection and target FX fix ground placement on hills and slopes. Cast surfaces are tessellated with their original footprint and UVs and follow the same terrain sampling as the character. The simulation's XZ hit tests do not change.
+- Final exported pack passed `wild_hunts_qa.gd` (six distant sites, isolated wire views, actual hit, contributor-only award, cooldown, despawn and open detour), `wild_hunts_capture.gd` (walking from spawn to Skybreak, terrain vertices, real input, bag, exit/rejoin). The graphical run staged the long travel leg only; combat and reward were genuine in an isolated local realm. Four 349,524-byte textures were still reported leaked during software OpenGL shutdown, despite successful exit. The two-home Windows case remains unverified.
+- Regression checks passed all four class balance checks, world traversal over 1.35 km and province flags, chart fog and scout, three-meter revive and cast advice, all seven story chapters including 34 guardians and 21 fragments, exact v9 backup, all three Glassrun bends, Sundial and Riverstride, and six-crystal/two-commission/forge inventory and resume flow. Eight actual loopback clients, ninth refused, three-zone travel and 24 realm chats passed; campaign fixtures stayed byte-identical.
+- Matching new authority crash drill: killed an isolated TLS authority, restarted from the existing durable SQLite checkpoint, both clients automatically rejoined and retained their separate story/hearth/ore, camera and accepted rally. The live realm was not restarted or changed. Read-only Cloudflare status on Dec 18 showed the invite container stopped; no wake/admission was attempted. The previous 0.30.11 authority also passed with new 0.30.12 clients: separate launcher enrollment and TLS admission, invalid/untrusted/duplicate rejection, co-op story guardian, cold snapshot integrity/restore, individual characters, story, fog and commission after restart. Local R2 contract only, no actual Cloudflare storage write.
+- Windows x64 build 3012 ZIP SHA-256 `9aadc7e1eb91aeb1f3646f4616db495c68d91bfe504610071a5018e81753d4a6`. Extracted fallback and channel pack SHA-256 `5c1be2fbe6d0b23e7236ef9b101f3fa7e1eb9d09aa5a72b86055cf81da46fd85`. The actual PE x64 archive, embedded game data and launcher handoff were inspected and tested on Linux; passed prior build 3011 patch, invalid update rejection, offline repair, isolated HTTPS update and second launch. Native Windows tests and a live server upgrade remain separate release gates.
 
 ### 0.30.11 • The uncharted way
 

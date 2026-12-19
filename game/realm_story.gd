@@ -140,11 +140,20 @@ func defeat(sim:RefCounted,e:Dictionary):
 			sim.story_commit(p,"story_%d_%d"%[e.chapter,8<<e.site])
 
 static func visible(enemies:Dictionary,pos:Vector3)->Dictionary:
-	if enemies.size()<=3: return enemies
-	var nearby:=enemies.values()
-	nearby.sort_custom(func(a,b):return pos.distance_squared_to(a.home)<pos.distance_squared_to(b.home))
+	# Legacy wire packets allow at most three enemy rows and one of each
+	# non-story species. Include nearby actors only, even when there are fewer
+	# than four in the entire realm. Distant simultaneous encounters must not
+	# invalidate a client snapshot or show red dots across the continent.
+	var nearby:=enemies.values().filter(func(e):return pos.distance_squared_to(e.p)<65.*65.)
+	nearby.sort_custom(func(a,b):return pos.distance_squared_to(a.p)<pos.distance_squared_to(b.p))
 	var result:Dictionary={}
-	for e in nearby.slice(0,3): result[e.id]=e
+	var species:Dictionary={}
+	for e in nearby:
+		if not e.has("chapter"):
+			if species.has(e.profile.id): continue
+			species[e.profile.id]=true
+		result[e.id]=e
+		if result.size()==3: break
 	return result
 
 static func nearest(book:Array,i:int,pos:Vector3)->String:

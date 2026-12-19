@@ -53,6 +53,7 @@ static func create(g:Node,story:=false)->Dictionary:
 	Reach.create(g)
 	var posts:=Reach.towns(g)
 	var landmarks:=preload("res://wilderness_landmarks.gd").art(g,Reach.height_at)
+	Sim.WildEncounters.art(g,Reach.height_at)
 	Vista.environment(g,false)
 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)

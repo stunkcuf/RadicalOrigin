@@ -889,9 +889,9 @@ func draw_world_hud():
 		return
 	for id in s.get("foes",{}):
 		var e:Dictionary=s.foes[id]
-		if not trial.foe_art.has(id) or (hub and camera.position.distance_to(e.p)>32): continue
+		if not trial.foe_art.has(id) or (hub and Vector2(camera.position.x-e.p.x,camera.position.z-e.p.z).length()>32): continue
 		var n:Node3D=trial.foe_art[id]
-		var pos:Vector3=n.position+Vector3(0,float(e.profile.plate)+.22,0)
+		var pos:Vector3=n.to_global(Vector3(0,float(e.profile.plate)+.22,0))
 		if camera.is_position_behind(pos): continue
 		var at:=camera.unproject_position(pos)
 		bar(Rect2(at-Vector2(34,10),Vector2(68,7)),e.hp,e.max_hp,GOLD if phase=="shield" else RED)

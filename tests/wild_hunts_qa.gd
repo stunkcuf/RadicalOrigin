@@ -1,0 +1,79 @@
+extends SceneTree
+## Use the production sim and wire decoder. No production ledger or credentials.
+var api=load("res://trial_runtime.gd")
+var realm:RefCounted
+var awards:Dictionary={}
+func _initialize():
+	call_deferred("run")
+
+func fail(reason:String):
+	push_error(reason)
+	if realm: realm.close()
+	quit(2)
+
+func transaction(id:int,op:String)->Dictionary:
+	if op!="hunt": return {}
+	awards[id]=int(awards.get(id,0))+1
+	return {"aether":awards[id]}
+
+func run():
+	if not "--isolated-local-qa" in OS.get_cmdline_user_args(): fail("Isolated QA required");return
+	var S=api.Sim
+	var W=S.WildEncounters
+	realm=api.World.new()
+	realm.realm_transact=transaction
+	var sim:RefCounted=realm.zones[0]
+	for i in range(W.HOMES.size()):
+		var home:Vector3=W.HOMES[i]
+		if S.Land.Sites.nearby(home,160.)>=0: fail("New hunt too close to hearth");return
+		for j in range(i):
+			if home.distance_to(W.HOMES[j])<130: fail("Overlapping hunt views");return
+		if not realm.add_player(i+2,"Trek"+str(i),i%5,i%4): fail("Join");return
+		realm.players[i+2].p=home+Vector3(5,0,0)
+	sim.update_hunts()
+	if sim.foes.size()!=6: fail("All six habitats active");return
+	for i in range(W.HOMES.size()):
+		var frame:Dictionary=api.Protocol.decode(api.Protocol.encode(realm.snapshot_for(i+2)))
+		if frame.is_empty() or frame.foes.size()!=1: fail("Per-traveler visibility "+str(i));return
+		var f:Dictionary=frame.foes.values()[0]
+		if f.max_hp!=W.HEALTH[i] or W.foe_name(f)!=W.NAMES[i]: fail("Wire identity "+str(i));return
+	print("PASS: six simultaneous distant hunts, six valid one-threat snapshots; same species in separate locations")
+	var hunter:Dictionary=realm.players[2]
+	var target:Dictionary=sim.nearest_foe(hunter.p,10.)
+	if not realm.add_player(8,"Witness",0,1) or not realm.add_player(9,"Partner",1,1): fail("Extra joins");return
+	realm.players[8].p=hunter.p+Vector3(0,0,1)
+	realm.players[9].p=hunter.p+Vector3(0,0,-1)
+	var nearby:Dictionary=realm.players[9]
+	var hp:float=target.hp
+	hunter.p=W.HOMES[0]+Vector3(15,0,0)
+	sim.enemy_damage(target,99.,hunter)
+	if target.hp!=hp: fail("Damage outside territory");return
+	hunter.p=W.HOMES[0]+Vector3(2,0,0)
+	sim.perform(hunter,1)
+	if target.hp<=0 or target.hp>=hp: fail("Normal opener");return
+	sim.perform(nearby,1)
+	if not target.contributors.has(9): fail("Partner participation");return
+	# Finish the same authority encounter and use the same eligible award path.
+	sim.enemy_damage(target,10000.,hunter)
+	if awards!= {2:1,9:1} or realm.players[8].aether!=0: fail("Credit eligibility "+str(awards));return
+	var slain_id:int=target.id
+	sim.update_hunts()
+	if sim.foes.has(slain_id) or not sim.nearest_foe(hunter.p,12.).is_empty(): fail("Immediate farm");return
+	hunter.p=Vector3(500,0,500)
+	sim.update_hunts()
+	hunter.p=W.HOMES[0]+Vector3(2,0,0)
+	sim.update_hunts()
+	if not sim.nearest_foe(hunter.p,12.).is_empty(): fail("Cooldown after detour");return
+	sim.tick+=W.REST
+	sim.update_hunts()
+	if sim.nearest_foe(hunter.p,12.).is_empty(): fail("No respawn");return
+	for id in [2,8,9]: realm.players[id].p=Vector3(500,0,500)
+	sim.update_hunts()
+	if sim.foes.size()!=5: fail("Idle despawn");return
+	# No artificial gate or level check: pass the elite from beyond leash.
+	var pos:Vector3=W.HOMES[5]+Vector3(20,0,20)
+	var dest:Vector3=sim.walk(pos,Vector3(0,0,-40))
+	if dest.distance_to(pos)<39.9: fail("Detour blocked");return
+	realm.close()
+	print("PASS: eligible co-op hunt reward, spectator excluded, cooldown survives detour, idle despawn, elite can be bypassed")
+	quit()

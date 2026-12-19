@@ -51,7 +51,8 @@ const DIRECTIONS=["","west","north","south","east"]
 const PASS_NAMES=["","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir"]
 const WILD_HEALTH=[122.,148.,184.]
 const HUNT_REST=1200
-var hunt_return:=[0,0,0]
+const WildEncounters=preload("res://wild_encounters.gd")
+var hunt_return:Array[int]=[]
 const STEWARD=Vector3(-8,0,11)
 const WORKSHOP=Vector3(8,0,11)
 const TRIAL_GATE=Vector3(0,0,-14)
@@ -96,6 +97,10 @@ var wild_attuned:=0
 # Set only by the dedicated world router. Listen-host mode keeps its existing flow.
 var managed:=false
 var realm_travel:Callable
+
+func _init():
+	hunt_return.resize(HUNTS.size()+WildEncounters.HOMES.size())
+	hunt_return.fill(0)
 
 static func clean_name(value:String)->String:
 	var result:=""
@@ -468,18 +473,30 @@ func wild_use(p:Dictionary):
 
 func update_hunts():
 	story_spawns.populate(self)
-	for i in range(HUNTS.size()):
-		if tick<hunt_return[i] or foes.values().any(func(e):return not e.has("chapter") and e.site==i): continue
-		var home:Vector3=HUNTS[i]
-		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<28): continue
-		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
-		var maximum:float=[152.0,178.0,420.0][i]
+	var sites:=HUNTS+WildEncounters.HOMES
+	var active:Dictionary={}
+	# Idle creatures despawn if no traveler is remotely close. The cooldown
+	# never resets on a walk-away or a player reconnect.
+	for e in foes.values():
+		if e.has("chapter"): continue
+		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(e.home)<WildEncounters.DESPAWN):
+			foes.erase(e.id)
+			continue
+		active[e.site]=true
+	for i in range(sites.size()):
+		if tick<hunt_return[i] or active.has(i): continue
+		var home:Vector3=sites[i]
+		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<WildEncounters.SPAWN): continue
+		var remote:=i-HUNTS.size()
+		var region:int=[1,3,5][i] if remote<0 else WildEncounters.REGION[remote]
+		var profile:=Combat.profile(region,0 if region==1 else 1)
+		var maximum:float=[152.0,178.0,420.0][i] if remote<0 else WildEncounters.HEALTH[remote]
 		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":home,"home":home,"site":i,"alert":false,
 			"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.6,"sequence":0,"contributors":{}}
 		next_enemy+=1
 
 func resolve_hunt(e:Dictionary):
-	hunt_return[e.site]=tick+HUNT_REST
+	hunt_return[e.site]=tick+(HUNT_REST if e.site<HUNTS.size() else WildEncounters.REST)
 	for id in e.contributors:
 		if hub_fault or not realm_transact.is_valid(): return
 		if not players.has(id) or players[id].hp<=0 or players[id].p.distance_to(e.home)>WILD_LEASH: continue
@@ -827,7 +844,10 @@ func step():
 					if Combat.contains(e.cast,p.p):
 						# Cinder Crown guards the direct southern approach. A wide
 						# detour stays outside its leash, without a level check.
-						var power:=58. if phase=="outpost" and not e.has("chapter") and e.site==2 else 16. if wave<3 else 20.
+						var power:=16. if wave<3 else 20.
+						if phase=="outpost" and not e.has("chapter"):
+							if e.site==2: power=58.
+							elif e.site>=HUNTS.size(): power=WildEncounters.POWER[e.site-HUNTS.size()]
 						hit_player(p,power*float(e.cast.damage))
 				e.cast={}
 			continue

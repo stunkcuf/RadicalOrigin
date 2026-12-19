@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.11.
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.12.
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -13,10 +13,10 @@ Scope: a single persistent science-fantasy world in which players explore natura
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
 2. Record the build numbers, real test conditions and retained progress without publishing secrets.
-3. Verify host restart and recovery with independent persistent storage.
+3. Verify host restart and recovery with independent persistent storage. Stage the new authority and validate a stopped-world migration/rollback before updating the invited realm.
 
 **Blocked**
-- No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged.
+- No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged. Read-only Cloudflare instance status on Dec 18 was stopped; no live wake, session or save was tested this run.
 - Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
 
 ## 2. Discovery, geography and co-op adventures — In progress
@@ -26,10 +26,11 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - Shared Glassrun tether rescue; Neri leads players through a connected rescue and gathering/forge journey.
 - 0.30.10: optional Waystation meeting, fixed ally rally and walk-back after reconnect, with a visible Star Lantern and resumed personal route.
 - 0.30.11: regional terrain chart, optional click-to-pin walking detours, and Skybreak Lens, Windharp Stones, Pilgrim’s Arch landmarks. A new hero walked to a pin and a landmark and retained survey after rejoin. Existing authority and save formats unchanged.
+- 0.30.12: six optional wilderness hunts with distinct threat strengths, terrain-aligned foes and attack shapes, shared contributor rewards, bounded spawn/despawn and per-traveler enemy views. Matching new authority verified locally; hosted authority still 0.30.2.
 
 **Next**
 1. Build routes with multiple destinations, wilderness separating communities, natural barriers, visible danger and meaningful off-road discoveries.
-2. Add distinct encounters and destinations between settlements and more reasons to explore with a friend. Avoid repetitive gate-driven progression.
+2. Expand the first six wilderness hunts into richer wildlife, encounters, ecology, safe camps and more reasons to explore with a friend. Avoid repetitive gate-driven progression.
 3. Verify a full newcomer journey without external instructions, including finding and completing a quest, taking a detour, returning and planning the next expedition.
 
 ## 3. Combat, identity, story and economy — In progress
@@ -49,18 +50,18 @@ Scope: a single persistent science-fantasy world in which players explore natura
 **Done**
 - Root-level executable and fallback pack ZIP. Integrity-checked update channel, offline recovery, rejection of bad updates and local HTTPS delivery tested.
 - Isolated Godot 4.8 tests of exported Windows game data on Linux. Actual gameplay captures.
-- Build 3011 details, regression coverage and controls: [game README](game/README.md).
+- Build 3012 details, regression coverage and controls: [game README](game/README.md).
 
 **Next**
 1. Native Windows install/upgrade/exit/resume, graphics and input on representative hardware. Test lower settings and measure frame time, memory and loading.
-2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.11 after exit/rejoin); investigate and track on native graphics.
+2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.12 after exit/rejoin); investigate and track on native graphics.
 3. Package/validate launcher and game for Steam, integration testing, release checklist, licensing and store assets. A Windows ZIP alone does not establish Steam readiness.
 
 ## 5. Persistent authoritative multiplayer at scale — In progress
 
 **Done**
-- Private playtest authority with shared world state and separate progression; 0.30.10 isolated eight-client test, ninth admission refused, three-zone travel and reunion verified.
-- Local TLS admission, authority restart, profile/fog recovery and local storage contract tests.
+- Private playtest authority with shared world state and separate progression; 0.30.12 isolated eight-client test, ninth admission refused, three-zone travel and reunion verified.
+- Local TLS admission, authority restart, profile/fog recovery and local storage contract tests. 0.30.12 passed a matching authority crash/rejoin and separate prior-authority (0.30.11) cold-restore compatibility tests.
 
 **Next**
 1. Measure latency, tick time, bandwidth and memory under increasing concurrent movement/combat, then long-duration session and reconnect tests.

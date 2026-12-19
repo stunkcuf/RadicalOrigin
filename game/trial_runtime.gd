@@ -1495,7 +1495,7 @@ func _process(dt:float):
 							sent_maps[id]=own
 					# Each traveler receives the three closest threats when
 					# different groups are active at distant towns.
-					if zone==World.HUB and data.foes.size()>3:
+					if zone==World.HUB:
 						packets.erase(zone)
 						var view:=data.duplicate(false)
 						view.foes=Sim.Story.visible(data.foes,sim.players[id].p)
@@ -1805,6 +1805,10 @@ func prompt()->String:
 			for ally in frame.players.values():
 				if ally.id!=me.id and ally.hp<=0 and me.p.distance_to(ally.p)<=3.0:
 					return "E   Revive "+ally.name
+		for e in frame.foes.values():
+			var nearby_name:=Sim.WildEncounters.foe_name(e)
+			if not nearby_name.is_empty() and me.p.distance_to(e.p)<24.:
+				return nearby_name+"  •  Optional hunt" + ("  •  Elite" if e.max_hp>=320. else "")
 		var landmark:=Landmarks.nearby(me.p,22.)
 		if landmark>=0: return Landmarks.NOTES[landmark]
 		return ""
@@ -2042,16 +2046,23 @@ func render(dt:float):
 			clear_warning(id)
 	for id in enemies:
 		var e:Dictionary=enemies[id]
+		var at:Vector3=e.p
+		if zone_outpost: at.y=Outpost.Reach.height_at(at)
 		if not foe_art.has(id):
-			var n:Node3D=g.EnemyArt.create(g,e.p,e.profile)
+			var n:Node3D=g.EnemyArt.create(g,at,e.profile)
 			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir or zone_outpost else "Trial "+e.profile.role,Color("#ee9b9c"))
 			if zone_outpost and e.has("chapter"):
 				plate.text=Sim.Story.Lore.REGIONS[e.chapter].enemy
 				plate.visibility_range_end=20
-			elif zone_outpost and e.profile.id=="mitpal":
-				plate.text="Cinder Crown  •  Elite"
-				plate.modulate=Color("#ff9565")
-				n.scale*=1.28
+			elif zone_outpost:
+				var wild_name:=Sim.WildEncounters.foe_name(e)
+				if not wild_name.is_empty():
+					plate.text=wild_name+("  •  Elite" if e.max_hp>=320. else "")
+					plate.modulate=Color("#ff9565") if e.max_hp>=320. else Color("#ee9b9c")
+				elif e.profile.id=="mitpal":
+					plate.text="Cinder Crown  •  Elite"
+					plate.modulate=Color("#ff9565")
+					n.scale*=1.28
 			Vista.readable_label(plate)
 			plate.visibility_range_begin=0.0
 			if e.profile.id=="vault":
@@ -2066,13 +2077,14 @@ func render(dt:float):
 		Feedback.sample(g,n,Vector2(e.hp,e.max_hp),true)
 		if n.has_node("RelayShield"):
 			n.get_node("RelayShield").visible=frame.phase=="shield"
-		var moving:=n.position.distance_to(e.p)>.08
-		n.position=n.position.lerp(e.p,minf(1,dt*13))
+		var moving:=Vector2(n.position.x-at.x,n.position.z-at.z).length()>.08
+		n.position=at if n.position.distance_to(at)>5. else n.position.lerp(at,minf(1,dt*13))
+		if zone_outpost: n.position.y=Outpost.Reach.height_at(n.position)
 		n.rotation.y=lerp_angle(n.rotation.y,float(e.yaw),minf(1,dt*12))
 		if not e.cast.is_empty():
 			if not warnings.has(id) or int(warnings[id].seq)!=int(e.sequence):
 				clear_warning(id)
-				warnings[id]={"node":Combat.warning(g,e.cast),"seq":e.sequence}
+				warnings[id]={"node":Combat.warning(g,e.cast,Outpost.Reach.height_at if zone_outpost else Callable()),"seq":e.sequence}
 			var progress:=1.0-float(e.wind)/float(e.cast.duration)
 			Combat.warning_progress(warnings[id].node,progress)
 			g.EnemyArt.animate(n,g.clock,"wind",progress)
@@ -2178,6 +2190,7 @@ func pose_name(p:Dictionary)->String:
 func play_fx(p:Dictionary,n:Node3D):
 	var from:Vector3=n.position
 	var target:Vector3=p.fx
+	if zone_outpost: target.y=Outpost.Reach.height_at(target)
 	match int(p.action):
 		1:
 			if p.style in [1,3]: g.SkillFX.bolt(g,from+Vector3(0,1.4,0),target+Vector3(0,1.2,0),Color("#b4dcff") if p.style==1 else Color("#f2e5a1"))
@@ -2189,7 +2202,7 @@ func play_fx(p:Dictionary,n:Node3D):
 				2: g.SkillFX.nightfall(g,from,target,float(p.yaw))
 				3: g.SkillFX.restoration(g,from,"sanctuary")
 		3: g.SkillFX.restoration(g,from,"recovery")
-		4: g.SkillFX.trail(g,target,p.p,Color("#8ee6e1"),"dodge")
+		4: g.SkillFX.trail(g,target,from,Color("#8ee6e1"),"dodge")
 		5: g.SkillFX.restoration(g,from if zone_outpost else target,"recovery")
 
 func clear_warning(id:int):
