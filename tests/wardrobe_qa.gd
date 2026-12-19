@@ -12,6 +12,34 @@ func check_mesh(parent:Node3D)->bool:
 		triangles+=indices.size()/3
 	return triangles>50 and triangles<4000
 
+# Each people scene is partitioned into articulated mesh parts. Check the
+# visible body and the actual local joint transforms, not just presence.
+func check_people(model:Node3D,people:int)->bool:
+	if not model.get_meta("authored_people",false): return false
+	var rig:=model.get_node("Rig") as Node3D
+	var torso:=rig.get_node_or_null("Torso") as MeshInstance3D
+	var head:=rig.get_node_or_null("Cowl" if people==0 else "Head") as MeshInstance3D
+	if torso==null or head==null: return false
+	if torso.mesh.get_aabb().size.y<.9 or head.mesh.get_aabb().position.y<1.5: return false
+	var triangles:=0
+	for part in rig.find_children("*","MeshInstance3D",true,false):
+		if part.name=="AuthoredMesh" or part==torso or part==head:
+			for i in range(part.mesh.get_surface_count()):
+				var arrays:=part.mesh.surface_get_arrays(i) as Array
+				triangles+=(arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()/3
+	if triangles<500 or triangles>14000: return false
+	for name_ in ["ArmL","ArmR","LegL","LegR"]:
+		var joint:=rig.get_node_or_null(name_) as Node3D
+		if joint==null: return false
+		var art:=joint.get_node_or_null("AuthoredMesh") as MeshInstance3D
+		if art==null or art.mesh.get_aabb().size.y<.6 or art.mesh.get_aabb().size.y>1.2: return false
+		if joint.visible!=(people!=3 or name_.begins_with("Arm")): return false
+		var before:=art.global_transform
+		joint.rotation.x+=.45
+		if art.global_transform==before or art.transform!=Transform3D.IDENTITY: return false
+		joint.rotation.x-=.45
+	return true
+
 func run():
 	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("route-test-"):
 		failed("Fresh wardrobe test home required");return
@@ -25,6 +53,7 @@ func run():
 	await g.send_key_qa(KEY_I)
 	await create_timer(.35).timeout
 	var bag=t.hud.bag
+	if not check_people(t.player_art[t.local_id()],hero().people): failed("World authored body");return
 	var original_yaw:float=t.yaw
 	var start:float=bag.model.rotation.y
 	var motion:=InputEventMouseMotion.new()
@@ -47,6 +76,13 @@ func run():
 			bag.prepare(t.hud,sample)
 			if not bag.model.has_node("Rig") or not bag.model.has_node("WayfinderCompass") or bag.model.has_node("EquippedRelic")!=(style>0): failed("Preview");return
 			if bag.model.has_node("Rig/VesperMantle")!=(people==4): failed("Wrong mantle");return
+			if not check_people(bag.model,people): failed("Modular body, mesh budget, or joints");return
+			var bust:MeshInstance3D=bag.model.get_node("Rig/Torso")
+			var tinted:=false
+			for k in range(bust.mesh.get_surface_count()):
+				if bust.mesh.surface_get_material(k).resource_name=="CultureCloth":
+					tinted=bust.get_surface_override_material(k)!=null
+			if not tinted: failed("Culture dye");return
 			if t.hud.size.x<1: failed("HUD");return
 			bag.click(t.hud,t.hud.size*.5+(bag.tile(1).get_center()-bag.SIZE*.5)*bag.zoom(t.hud.size),sample)
 			var listed:Array=bag.listed(sample,t.frame.story,t.field_mask>=0,t.supplies,0)
@@ -67,7 +103,7 @@ func run():
 			t.GearArt.equip(g,bag.model,t.Gear.NONE)
 			if arm.has_node("EquippedShield") or bag.model.has_node("EquippedRelic"): failed("Stow cleanup");return
 	if hero().ore!=0 or hero().aether!=0 or hero().relics!=0: failed("Preview mutation");return
-	print("PASS: turn model independently, click stack, five peoples by four classes with compass, boots and all relics, imported weapon geometry and worn shield transforms/stow. Ledger unchanged")
+	print("PASS: turn model independently, click stack, five peoples by four classes with authored bodies, limb transforms, culture dyes, compass, boots, all relics, imported weapon geometry and worn shield transforms/stow. Ledger unchanged")
 	await g.send_key_qa(KEY_ESCAPE)
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running): failed("Exit");return

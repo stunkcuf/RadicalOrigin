@@ -49,184 +49,77 @@ static func weapon(g:Node3D,hand:Node3D,style:String,_accent:Color):
 	asset.name="Asset"
 	handle.add_child(asset)
 
+# One authored GLB per people, containing meshes in local joint space.
+# Imported Mesh resources are shared; only a small cached palette of material
+# overrides varies by culture/class. Gameplay colliders, world positions and
+# authoritative equipment do not depend on visual mesh bounds.
+const PEOPLE_MODELS=[
+	preload("res://assets/peoples/pax.glb"),
+	preload("res://assets/peoples/ux13.glb"),
+	preload("res://assets/peoples/mitpal.glb"),
+	preload("res://assets/peoples/swathern.glb"),
+	preload("res://assets/peoples/actorian.glb")
+]
+const SHOULDERS=[.40,.46,.56,.43,.46]
+const HIPS=[.19,.19,.25,.15,.19]
+const COATS=["#526c77","#52687a","#596044","#80769e","#49354f"]
+const TRIMS=["#d3a568","#8b9ba7","#cdb782","#ebddf8","#bfae93"]
+const CLASS_COATS={"Warrior":"#704450","Mage":"#493879","Cleric":"#31685c","Rogue":"#2f425c"}
+const CLASS_ACCENTS={"Warrior":"#ffd77d","Mage":"#74ceff","Cleric":"#9cf5d0","Rogue":"#bd9ffc"}
+static var palette:Dictionary={}
+
+static func dye(mesh:MeshInstance3D,colors:Dictionary):
+	for i in range(mesh.mesh.get_surface_count()):
+		var original:=mesh.mesh.surface_get_material(i) as StandardMaterial3D
+		if original==null or not colors.has(original.resource_name): continue
+		var color:Color=colors[original.resource_name]
+		var key:=original.resource_name+":"+color.to_html()
+		if not palette.has(key):
+			var m:=original.duplicate() as StandardMaterial3D
+			m.albedo_color=color
+			if m.emission_enabled: m.emission=color
+			palette[key]=m
+		mesh.set_surface_override_material(i,palette[key])
+
 static func create(g:Node3D,p:Vector3,people:int,style:String,sub_faction:int=0,role:=-1)->Node3D:
+	people=clampi(people,0,PEOPLE_MODELS.size()-1)
 	var n:Node3D=g.node(g.world,p)
 	var rig:Node3D=g.node(n,Vector3.ZERO)
 	rig.name="Rig"
 	var accent:=Color(ACCENTS[people][clampi(sub_faction,0,1)])
+	var armor:=Color(COATS[people])
+	var trim:=Color(TRIMS[people])
+	if people==0:
+		armor=Color(CLASS_COATS.get(style,COATS[0]))
+		accent=Color(CLASS_ACCENTS.get(style,ACCENTS[0][0]))
 	if role>=0: accent=accent.darkened(.24)
-	var armor:=Color("#495965")
-	var skin:=Color("#242e3a")
-	var trim:=Color("#bab7a3")
-	var shoulder_width:=.46
-	var hip_width:=.19
-	var head_y:=1.88
-	var head_shape:=Vector3(.24,.27,.23)
-	match people:
-		0:
-			armor=Color({"Warrior":"#6e4151","Mage":"#473276","Cleric":"#336558","Rogue":"#293851"}.get(style,"#374562"))
-			trim=Color("#d3a568")
-			accent=Color({"Mage":"#74ceff","Cleric":"#9cf5d0","Rogue":"#bd9ffc"}.get(style,"#ffd77d"))
-			shoulder_width=.40
-			head_shape=Vector3(.208,.244,.208)
-		1:
-			armor=Color("#52687a")
-			skin=Color("#23323d")
-			trim=Color("#8b9ba7")
-		2:
-			armor=Color("#7c7958")
-			skin=Color("#5c6943")
-			trim=Color("#cdb782")
-			shoulder_width=.56
-			hip_width=.25
-			head_y=1.94
-			head_shape=Vector3(.31,.31,.27)
-		3:
-			armor=Color("#a29dbd")
-			skin=Color("#70668d")
-			trim=Color("#ebddf8")
-			shoulder_width=.43
-			hip_width=.15
-			head_y=1.94
-			head_shape=Vector3(.22,.32,.20)
-		4:
-			armor=Color("#605062")
-			skin=Color("#3e3748")
-			trim=Color("#d5c5b8")
-			shoulder_width=.46
-			hip_width=.19
-			head_y=2.0
-			head_shape=Vector3(.24,.33,.25)
+	var colors:Dictionary={"CultureCloth":armor.darkened(.18),"CulturePanel":armor.lightened(.13),"CultureTrim":trim,"CultureLumen":accent}
 	n.set_meta("people",people)
 	n.set_meta("art_role",role)
-	var body:Node3D=g.cylinder(rig,Vector3(0,1.12,0),shoulder_width*.91,.25,.67,skin)
-	body.scale.z=.76
-	var chest:Node3D=ellipsoid(g,rig,Vector3(0,1.39,-.02),Vector3(shoulder_width*.91,.30,.28),armor)
-	g.box(rig,Vector3(0,.93,0),Vector3(shoulder_width*1.35,.13,.41),trim)
-	g.box(rig,Vector3(0,.93,-.236),Vector3(.25,.17,.085),accent)
-	g.cylinder(rig,Vector3(0,1.67,0),.13,.17,.20,skin)
-	ellipsoid(g,rig,Vector3(0,head_y,0),head_shape,skin.lightened(.14))
-	for side in [-1,1]:
-		var arm:Node3D=g.node(rig,Vector3(side*shoulder_width,1.47,0))
-		arm.name="ArmL" if side==-1 else "ArmR"
-		var pad:=Vector3(.24,.19,.25) if people!=2 else Vector3(.32,.25,.28)
-		ellipsoid(g,arm,Vector3(0,-.015,0),pad,armor.lightened(.12))
-		g.cylinder(arm,Vector3(0,-.23,0),.13,.14,.32,skin)
-		g.cylinder(arm,Vector3(0,-.45,0),.14,.12,.26,armor)
-		ellipsoid(g,arm,Vector3(0,-.61,-.015),Vector3(.115,.12,.12),skin)
-		var leg:Node3D=g.node(rig,Vector3(side*hip_width,.78,0))
-		leg.name="LegL" if side==-1 else "LegR"
-		g.cylinder(leg,Vector3(0,-.18,0),.14,.125,.35,skin)
-		ellipsoid(g,leg,Vector3(0,-.35,-.015),Vector3(.15,.15,.14),armor)
-		g.box(leg,Vector3(0,-.50,0),Vector3(.20,.30,.24),armor.darkened(.15))
-		g.box(leg,Vector3(0,-.68,-.055),Vector3(.23,.18,.35),skin)
-		# Each culture's shoulder profile reads at a distance.
-		match people:
-			1:
-				g.box(arm,Vector3(side*.035,-.07,-.20),Vector3(.18,.075,.08),accent,true)
-				g.box(arm,Vector3(side*.145,-.37,-.04),Vector3(.095,.20,.10),accent,true)
-				g.box(leg,Vector3(0,-.47,-.14),Vector3(.10,.17,.03),accent,true)
-			2:
-				var flank:Node3D=ellipsoid(g,arm,Vector3(side*.13,-.04,0),Vector3(.17,.20,.28),trim.darkened(.16))
-				flank.rotation.z=side*.15
-				segment(g,arm,Vector3(side*.14,.12,0),Vector3(side*.31,.35,0),.10,.015,trim)
-				ellipsoid(g,leg,Vector3(0,-.65,-.035),Vector3(.17,.13,.23),skin.darkened(.2))
-			3:
-				var fin:=g.box(arm,Vector3(side*.19,.12,.02),Vector3(.11,.57,.27),accent,true) as Node3D
-				fin.rotation.z=-side*.45
-				leg.hide()
-			4:
-				for j in range(3):
-					var claw:=g.box(arm,Vector3(-.09+float(j)*.09,-.65,-.10),Vector3(.043,.17,.055),trim) as Node3D
-					claw.rotation.x=-.38
-				segment(g,arm,Vector3(side*.10,.08,0),Vector3(side*.28,.30,0),.07,.009,trim)
-	match people:
-		0:
-			# PAX expedition gear on the existing articulated rig. A faceted
-			# mantle, split coat and class insignia read from the chase camera.
-			var mantle:Node3D=g.node(rig,Vector3(0,1.45,.19))
-			mantle.name="PaxMantle"
-			var hood:Node3D=ellipsoid(g,rig,Vector3(0,1.91,.045),Vector3(.253,.289,.265),armor)
-			hood.name="Cowl"
-			ellipsoid(g,rig,Vector3(0,1.89,-.137),Vector3(.20,.22,.135),skin.darkened(.35))
-			g.box(rig,Vector3(0,1.92,-.272),Vector3(.23,.031,.022),accent,true)
-			g.cylinder(rig,Vector3(0,1.65,.01),.27,.40,.15,trim)
-			g.cylinder(rig,Vector3(0,1.58,.01),.34,.41,.13,armor)
-			for side in [-1,1]:
-				var tail:Node3D=g.node(mantle,Vector3(side*.158,-.54,.132))
-				tail.rotation=Vector3(-.20,0,side*.105)
-				g.box(tail,Vector3.ZERO,Vector3(.342,1.16,.072),armor)
-				g.box(tail,Vector3(side*.145,0,.046),Vector3(.035,1.14,.018),trim)
-				g.box(tail,Vector3(0,-.488,.048),Vector3(.32,.065,.018),trim)
-				var arm:Node3D=rig.get_node("ArmL" if side==-1 else "ArmR")
-				g.cylinder(arm,Vector3(0,-.13,0),.217,.199,.066,trim)
-				g.cylinder(arm,Vector3(0,-.42,0),.165,.158,.055,trim)
-			var crest:Node3D=g.box(mantle,Vector3(0,-.105,.186),Vector3(.29,.29,.08),trim)
-			crest.rotation.z=PI*.25
-			g.box(crest,Vector3(0,0,.05),Vector3(.215,.215,.03),armor)
-			g.box(crest,Vector3(0,0,.072),Vector3(.118,.118,.028),accent,true)
-			if style=="Mage":
-				var focus:Node3D=g.ring(mantle,Vector3(0,-.12,.24),.27,accent)
-				focus.scale=Vector3(.76,.32,.76)
-				focus.rotation.x=PI*.5
-				for side in [-1,1]: segment(g,rig,Vector3(side*.15,2.05,.03),Vector3(side*.21,2.3,.13),.056,.004,trim)
-			elif style=="Cleric":
-				g.ring(rig,Vector3(0,2.24,.04),.31,accent).scale.y=.31
-			elif style=="Warrior":
-				g.box(rig,Vector3(0,2.15,.04),Vector3(.10,.18,.36),trim)
-			else:
-				segment(g,mantle,Vector3(-.32,-.6,.24),Vector3(.36,.25,.22),.045,.045,trim)
-		1:
-			g.box(rig,Vector3(0,head_y,-.22),Vector3(.39,.095,.068),accent,true)
-			g.box(rig,Vector3(0,head_y+.16,0),Vector3(.13,.15,.40),trim)
-			g.box(rig,Vector3(0,1.39,-.28),Vector3(.25,.21,.06),accent,true)
-			g.box(rig,Vector3(0,1.31,.27),Vector3(.47,.57,.21),skin)
-			for side in [-1,1]:
-				g.cylinder(rig,Vector3(side*.14,1.31,.40),.085,.085,.48,accent,true)
-				g.box(rig,Vector3(side*.27,1.42,.27),Vector3(.11,.40,.19),trim)
-		2:
-			ellipsoid(g,rig,Vector3(0,head_y-.09,-.21),Vector3(.26,.16,.19),skin.lightened(.18))
-			for side in [-1,1]:
-				g.box(rig,Vector3(side*.12,head_y+.055,-.24),Vector3(.10,.055,.05),accent,true)
-				segment(g,rig,Vector3(side*.24,head_y+.09,0),Vector3(side*.44,head_y+.23,0),.13,.085,trim)
-				segment(g,rig,Vector3(side*.44,head_y+.23,0),Vector3(side*.53,head_y+.53,-.06),.085,.008,trim)
-				segment(g,rig,Vector3(side*.19,head_y-.19,-.17),Vector3(side*.22,head_y-.05,-.31),.075,.008,trim)
-			g.box(rig,Vector3(0,1.33,.25),Vector3(.62,.50,.14),trim.darkened(.24))
-			g.box(rig,Vector3(0,1.20,.34),Vector3(.23,.24,.05),accent)
-		3:
-			ellipsoid(g,rig,Vector3(0,head_y,-.16),Vector3(.18,.24,.095),trim)
-			g.box(rig,Vector3(0,head_y+.025,-.245),Vector3(.24,.047,.037),accent,true)
-			g.cylinder(rig,Vector3(0,.48,0),.24,.48,.82,armor)
-			g.cylinder(rig,Vector3(0,.11,0),.43,.48,.12,trim)
-			g.cylinder(rig,Vector3(0,.40,0),.08,.22,.52,accent,true)
-			var crown:Node3D=g.ring(rig,Vector3(0,head_y+.39,0),.34,accent)
-			crown.rotation.z=.21
-			var halo:Node3D=g.ring(rig,Vector3(0,1.55,.14),.52,accent)
-			halo.rotation.x=PI/2
-			halo.rotation.y=.19
-			g.box(rig,Vector3(0,1.37,-.285),Vector3(.19,.26,.07),accent,true)
-		4:
-			ellipsoid(g,rig,Vector3(0,head_y-.025,-.17),Vector3(.22,.28,.13),trim)
-			ellipsoid(g,rig,Vector3(0,head_y-.18,-.24),Vector3(.13,.14,.16),trim.darkened(.13))
-			for side in [-1,1]:
-				g.box(rig,Vector3(side*.095,head_y+.025,-.295),Vector3(.09,.057,.034),accent,true)
-				var a:=Vector3(side*.18,head_y+.23,0)
-				var b:=Vector3(side*.40,head_y+.47,.015)
-				var c:=Vector3(side*.32,head_y+.73,.05)
-				segment(g,rig,a,b,.072,.055,trim)
-				segment(g,rig,b,c,.055,.019,trim)
-				segment(g,rig,b,Vector3(side*.60,head_y+.63,.03),.043,.012,trim)
-				segment(g,rig,c,Vector3(side*.48,head_y+.86,.035),.027,.006,trim)
-			preload("res://field_craft.gd").new().mantle(rig,accent)
-			for side in [-1,1]:
-				var brow:Node3D=g.box(rig,Vector3(side*.112,head_y+.071,-.295),Vector3(.161,.043,.058),skin)
-				brow.rotation.z=side*.36
-				segment(g,rig,Vector3(side*.141,head_y-.013,-.275),Vector3(side*.144,head_y-.27,-.295),.046,.006,trim)
-				segment(g,rig,Vector3(side*.225,head_y+.28,0),Vector3(side*.29,head_y+.35,0),.079,.077,Color("#b1774b"))
-				var arm:Node3D=rig.get_node("ArmL" if side==-1 else "ArmR")
-				g.cylinder(arm,Vector3(0,-.34,0),.152,.147,.07,Color("#b1774b"))
-			g.cylinder(rig,Vector3(0,1.603,0),.26,.38,.133,Color("#803245"))
-			g.RegionArt.gem(g,rig,Vector3(0,1.52,-.36),.074,.206,accent)
+	n.set_meta("authored_people",true)
+	var source:Node3D=PEOPLE_MODELS[people].instantiate()
+	# The GLB uses local vertices per articulated part. Grip/boot geometry
+	# stays aligned to the existing arm/leg pivots for every animation.
+	for part in source.get_children():
+		if not part is MeshInstance3D: continue
+		var element:=part as MeshInstance3D
+		var name_:String=element.name
+		var parent:=rig
+		if name_ in ["ArmL","ArmR","LegL","LegR"]:
+			var side:float=-1.0 if name_.ends_with("L") else 1.0
+			var arm:bool=name_.begins_with("Arm")
+			parent=g.node(rig,Vector3(side*float(SHOULDERS[people]),1.47,0) if arm else Vector3(side*float(HIPS[people]),.78,0))
+			parent.name=name_
+			if not arm and people==3: parent.hide()
+		elif name_ in ["PaxMantle","VesperMantle"]:
+			parent=g.node(rig,Vector3(0,1.45,.19))
+			parent.name=name_
+		element.owner=null
+		source.remove_child(element)
+		parent.add_child(element)
+		if parent!=rig: element.name="AuthoredMesh"
+		dye(element,colors)
+	source.free()
 	if role<0 or role==2 or role==5:
 		weapon(g,rig.get_node("ArmR"),style,accent)
 	else:

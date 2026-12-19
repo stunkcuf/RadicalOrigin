@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.30
+# Radical Origins • Eldryth 0.30.31
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,11 +6,15 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.30 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.30-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.31 client patch once the channel is published. For a new installation use **RadicalOrigins-0.30.31-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
+
+## Peoples of Eldryth (0.30.31)
+
+Five modular original race models: PAX human, alloy U-X13, horned Mitpal, floating Swathern Lights and masked antlered Actorian. Contoured faces, layered armor, boots, hands and race-specific materials replace the previous primitive presentation in creation, world and inventory. Existing class weapons, worn relics, joint movement, culture colors, identity and progression remain. Rigid articulated mesh parts are not yet a deforming skeleton or per-slot armor system. [Tested evidence](../tests/evidence/3031-peoples.md).
 
 ## Arms of Eldryth (0.30.30)
 Five original Blender-authored models: a Vanguard sword, Veilblade, Astral Focus, Dawn Censer and Lumen Bulwark. All existing races and classes use their class weapon in the realm and character preview. Earn two Aether through normal combat or commissions, then use the Equipment tab at a forge to craft the Bulwark. It grants the existing +24 maximum HP and visibly fits to the left forearm. Stow or re-equip the owned relic at a forge without additional payment. This is the first modular gear-art pass, not a cloth simulation, full skeleton or new inventory schema. [Tested evidence](../tests/evidence/3030-arms.md).
