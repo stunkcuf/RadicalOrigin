@@ -93,6 +93,14 @@ func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:
 		if rect.grow(-8).has_point(at):
 			hud.draw_arc(at,5,0,TAU,20,Sites.TINTS[i],2,true)
 			caption(hud,rect,at,Sites.NAMES[i],Sites.TINTS[i])
+	if s.get("camp_services",false):
+		for i in range(Sim.Camps.POINTS.size()):
+			var p:Vector3=Sim.Camps.POINTS[i]
+			if not known(s,p) or me.p.distance_to(p)>Sim.Camps.RANGE: continue
+			var at:=project(rect,focus,p)
+			if rect.grow(-8).has_point(at):
+				hud.draw_circle(at,4,Sim.Camps.COLOR)
+				caption(hud,rect,at,Sim.Camps.NAMES[i],Sim.Camps.COLOR)
 	for e in s.foes.values():
 		if not known(s,e.p) or me.p.distance_to(e.p)>40.: continue
 		var at:=project(rect,focus,e.p)

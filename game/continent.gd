@@ -4,6 +4,7 @@ extends Node3D
 ## Only surface geometry is generated here. No additional town or quest copies.
 const Art=preload("res://river_art.gd")
 const River=preload("res://glassrun.gd")
+const Camps=preload("res://frontier_camps.gd")
 const Sites=preload("res://settlement_sites.gd")
 const CENTER=Vector3(9600,0,-5400)
 const EXTENT=Vector2(24000,18000)
@@ -209,7 +210,7 @@ func grove(root:Node3D,id:Vector2i):
 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
 		var p:=at+root.position
 		at.y=height(p)
-		if at.y<.5 or Sites.clearing(p)>.68: continue
+		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0: continue
 		var c:Color=CROWN[biome]
 		var scale_:=rng.randf_range(.65,1.52)
 		if river and River.reach(p)>.15:

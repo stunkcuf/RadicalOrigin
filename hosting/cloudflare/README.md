@@ -2,7 +2,11 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The authority remains the protocol-compatible 0.30.2 headless Linux build. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
-## 0.30.12 authority upgrade candidate — prepared, not deployed
+## 0.30.13 authority upgrade candidate — prepared, not deployed
+
+The descriptor now pins game build 3013 (6,073,496 bytes, nine parts, SHA-256 `bb1518f75edead02a6f8972ad3d41786bc0c1b19777e2dffd91d59b72beb4756`). Adds frontier camps and encounters; no ledger or roster migration. Local Worker contract with the exact 3013 pack passed; 3013 clients joined and restored two personal heroes on a 3012 TLS test authority. Real local TLS bridge passed 3012 → 3013 → 3012 using the exact packs, local Godot wrapper and file-backed vault; both active clients rejoined with retained individual progress and the fresh rollback profiles matched. Production executable and real archive remain unverified; no uploads or live deployment. Use the previous pack when exercising the cold upgrade/rollback instructions below.
+
+## 0.30.12 authority upgrade preparation — historical local evidence
 
 The exact client game pack can now be staged separately from the existing pinned Linux runtime. The new Worker privately streams nine immutable, content-addressed parts (6,065,276 bytes total) and the host verifies length and SHA-256 before opening player state or spawning Godot with `--main-pack`. The Linux executable pin is unchanged. The existing live Worker and timed invitation are unchanged.
 

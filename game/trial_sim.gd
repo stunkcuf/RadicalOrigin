@@ -52,6 +52,7 @@ const PASS_NAMES=["","Ashglass Verge","Convergence Trial","Heartwood Frontier","
 const WILD_HEALTH=[122.,148.,184.]
 const HUNT_REST=1200
 const WildEncounters=preload("res://wild_encounters.gd")
+const Camps=preload("res://frontier_camps.gd")
 var hunt_return:Array[int]=[]
 const STEWARD=Vector3(-8,0,11)
 const WORKSHOP=Vector3(8,0,11)
@@ -276,13 +277,13 @@ func hub_use(p:Dictionary):
 	p.action_id+=1
 
 func can_forge(p:Dictionary)->bool:
-	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and p.p.distance_to(WORKSHOP)<=USE_REACH
+	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and (p.p.distance_to(WORKSHOP)<=USE_REACH or Camps.forge(p.p)>=0)
 
 func river_use(p:Dictionary,forge:bool)->bool:
 	if not managed or not realm or hub_fault or not realm_transact.is_valid() or p.hub_cd>0: return false
 	var op:=Dial.at(p.p,p.glass)
 	if forge:
-		if not can_forge(p) or not Dial.ready(p.glass): return false
+		if not can_forge(p) or p.p.distance_to(WORKSHOP)>USE_REACH or not Dial.ready(p.glass): return false
 		op="riverstride"
 	if op.is_empty(): return false
 	var updated:Dictionary=realm_transact.call(p.id,op)
@@ -300,9 +301,12 @@ func forge_relic(p:Dictionary,item:int):
 	p.hub_cd=.30
 	var profile:Dictionary=realm_transact.call(p.id,"relic_"+str(item))
 	if profile.is_empty(): return
+	var camp:=Camps.forge(p.p)
+	var missing:float=p.max_hp-p.hp
 	apply_profile(p,profile)
+	if camp>=0: p.hp=clampf(p.max_hp-missing,1.,p.max_hp)
 	p.action=5
-	p.fx=WORKSHOP
+	p.fx=Camps.POINTS[camp]+Camps.FORGE_OFFSET if camp>=0 else WORKSHOP
 	p.action_id+=1
 
 func return_outpost():
@@ -683,7 +687,7 @@ func perform(p:Dictionary,code:int):
 			forge_relic(p,Gear.action_item(code))
 			return
 		if code==5 and managed:
-			if not hub_fault and Land.Sites.hearth(p.p):
+			if not hub_fault and (Land.Sites.hearth(p.p) or Camps.rest(p.p)>=0):
 				p.hp=p.max_hp
 				return
 			if not hub_fault and ray.cut(p,players): return

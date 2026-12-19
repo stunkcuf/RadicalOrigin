@@ -153,6 +153,7 @@ var regional_center:=Vector3.ZERO
 const Regional=preload("res://regional_chart.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var sent_maps:Dictionary={}
+var camp_services:=false
 var my_map:Dictionary={}
 var route_mode:="auto"
 var route_art:Node3D
@@ -611,6 +612,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	realm_endpoint=""
 	realm_key=""
 	my_map={}
+	camp_services=false
 	sent_maps.clear()
 	secure_lookup=tls and chosen.name==""
 	if tls:
@@ -1350,8 +1352,14 @@ func receive_hub_page(page:Array):
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
+	if Sim.Camps.feature(packet):
+		camp_services=true
+		if not my_map.is_empty(): my_map["camp_services"]=true
+		frame["camp_services"]=true
+		return
 	var decoded:=Protocol.decode_map(packet)
 	if decoded.is_empty(): return
+	decoded["camp_services"]=camp_services
 	var previous:Array=my_map.get("story",[])
 	my_map=decoded
 	frame.merge(my_map,true)
@@ -1391,6 +1399,7 @@ func receive_local(data:Dictionary):
 		if my_map.is_empty():
 			my_map={"chart":World.Survey.blank(),"broad":World.Survey.blank(),"provinces":0,"towns":0}
 		data.merge(my_map,true)
+		data["camp_services"]=camp_services
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
@@ -1491,6 +1500,7 @@ func _process(dt:float):
 					if zone==World.HUB:
 						var own:=Protocol.encode_map(sim.personal[id],sim.players[id].story)
 						if sent_maps.get(id)!=own:
+							if not sent_maps.has(id): receive_map.rpc_id(id,PackedInt32Array([Sim.Camps.FEATURE,1]))
 							receive_map.rpc_id(id,own)
 							sent_maps[id]=own
 					# Each traveler receives the three closest threats when
@@ -1521,7 +1531,10 @@ func _process(dt:float):
 
 func can_use_armory()->bool:
 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
-	return not me.is_empty() and frame.get("realm",false) and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and me.travel_lock<=.05 and me.hp>0 and me.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH
+	return not me.is_empty() and frame.get("realm",false) and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and me.travel_lock<=.05 and me.hp>0 and (me.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH or (camp_services and Sim.Camps.forge(me.p)>=0))
+
+func can_fit_stride()->bool:
+	return can_use_armory() and frame.players[local_id()].p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH
 
 func open_armory(inventory:=false):
 	inventory_open=inventory
@@ -1532,7 +1545,7 @@ func open_armory(inventory:=false):
 	send_move(Vector2.ZERO)
 
 func try_stride():
-	if can_use_armory() and Sim.Dial.ready(frame.players[local_id()].glass): send_action(Sim.Dial.FORGE)
+	if can_fit_stride() and Sim.Dial.ready(frame.players[local_id()].glass): send_action(Sim.Dial.FORGE)
 
 func try_relic(item:int):
 	if not can_use_armory() or item<0 or item>Gear.HEARTROOT: return
@@ -1654,7 +1667,7 @@ func input_event(event:InputEvent):
 			return
 		if event.physical_keycode==KEY_E and can_use_armory():
 			var me:Dictionary=frame.players[local_id()]
-			if (route_mode=="river" and Sim.Dial.ready(me.glass)) or not (me.commission_active and me.ore==3 and me.seal==0):
+			if (camp_services and Sim.Camps.forge(me.p)>=0) or (route_mode=="river" and Sim.Dial.ready(me.glass)) or not (me.commission_active and me.ore==3 and me.seal==0):
 				open_armory()
 				return
 	if map_open:
@@ -1746,6 +1759,9 @@ func prompt()->String:
 		var hint:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),me.p)
 		if not hint.is_empty(): return hint
 		if Sim.Land.Sites.hearth(me.p): return "E   Rest at the hearth" if me.hp<me.max_hp else "Hearth   •   Fully rested"
+		if camp_services:
+			if Sim.Camps.rest(me.p)>=0: return "E   Rest at trail hearth" if me.hp<me.max_hp else "Trail hearth   •   Fully rested"
+			if Sim.Camps.forge(me.p)>=0: return "E   Field forge   •   Craft or swap relics"
 		var dial_hint:=Sim.Dial.hint(me)
 		if not dial_hint.is_empty(): return dial_hint
 		var rescue:=Sim.RayEvent.hint(frame.get("ray",0),me.p)
@@ -1952,6 +1968,7 @@ func render(dt:float):
 		if desired:
 			Outpost.update(g,outpost_art,frame,local_id())
 			Landmarks.animate(outpost_art.get("landmarks",[]),g.clock)
+			for camp in outpost_art.get("camps",[]): camp.visible=camp_services
 			if not own.is_empty() and frame.get("realm",false):
 				var tracking:=current_route() in ["rescue","river"]
 				Wayfinder.River.update(g,outpost_art,own,route() if tracking else {},tracking,Outpost.Reach.height_at,dt)
@@ -2242,6 +2259,7 @@ func leave(reason:="",retry:=false):
 	departing=false
 	realm_key=""
 	my_map={}
+	camp_services=false
 	sent_maps.clear()
 	atlas_stage_seen=-1
 	atlas_notice=""

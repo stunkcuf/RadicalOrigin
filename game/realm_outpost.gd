@@ -35,6 +35,7 @@ static func shelter(g:Node,p:Vector3,color:Color)->Node3D:
 # Hide only the canopy crossing the camera arm. Keep the floor, character,
 # forge, interact ring and NPC label in place while looking through a stall.
 static func clear_view(art:Dictionary,camera:Vector3,focus:Vector3):
+	Sim.Camps.clear_view(art.get("camps",[]),camera,focus)
 	for cover in art.get("covers",[]):
 		var bounds:=AABB(cover.position+Vector3(-3.46,0,-2.42),Vector3(6.92,4.05,4.84))
 		cover.visible=bounds.intersects_segment(camera,focus)==null
@@ -54,6 +55,7 @@ static func create(g:Node,story:=false)->Dictionary:
 	var posts:=Reach.towns(g)
 	var landmarks:=preload("res://wilderness_landmarks.gd").art(g,Reach.height_at)
 	Sim.WildEncounters.art(g,Reach.height_at)
+	var camps:Array=[] if story else Sim.Camps.art(g,Reach.height_at)
 	Vista.environment(g,false)
 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
@@ -178,7 +180,7 @@ static func create(g:Node,story:=false)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"landmarks":landmarks,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"camps":camps,"landmarks":landmarks,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return

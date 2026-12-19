@@ -4,13 +4,14 @@ extends RefCounted
 ## Sites are deliberately separated so each local view sees at most one hunt.
 const HOMES=[
 	Vector3(130,0,-264),Vector3(-330,0,-475),Vector3(173,0,-1100),
-	Vector3(-230,0,-730),Vector3(250,0,-1424),Vector3(-755,0,-1390)
+	Vector3(-230,0,-730),Vector3(250,0,-1424),Vector3(-755,0,-1390),
+	Vector3(-1470,0,-2310),Vector3(680,0,-2540)
 ]
 const NAMES=["Skybreak Rootguard","Windharp Howler","Pilgrim’s Breaker",
-	"Ridgeback Rootguard","Hollow Howler","Ironbough Colossus"]
-const HEALTH=[184.,232.,320.,220.,278.,440.]
-const POWER=[18.,22.,32.,22.,27.,46.]
-const REGION=[1,3,5,1,3,5]
+	"Ridgeback Rootguard","Hollow Howler","Ironbough Colossus","Westwind Revenant","Northroad Colossus"]
+const HEALTH=[184.,232.,320.,220.,278.,440.,300.,510.]
+const POWER=[18.,22.,32.,22.,27.,46.,28.,46.]
+const REGION=[1,3,5,1,3,5,3,5]
 const SPAWN=28.
 const DESPAWN=44.
 const REST=2400 # 120 seconds at 20 ticks/sec; no extra currency for an elite.

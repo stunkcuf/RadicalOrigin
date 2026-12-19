@@ -51,6 +51,8 @@ func objective_card(me:Dictionary):
 	var location:String=Sim.Land.title(me.p) if me.p.length()>23 else "Eldryth Waystation"
 	var landmark:=Landmarks.nearby(me.p,48.)
 	if landmark>=0: location=Landmarks.NAMES[landmark]
+	var camp:=Sim.Camps.nearby(me.p,28.) if trial.camp_services else -1
+	if camp>=0: location=Sim.Camps.NAMES[camp]
 	var detail:="M   Choose a route"
 	var title:="EXPLORATION"
 	if mode=="story":
@@ -92,6 +94,8 @@ func exploration_hud(me:Dictionary):
 	var name_:=Sim.Land.title(me.p)
 	var landmark:=Landmarks.nearby(me.p,48.)
 	if landmark>=0: name_=Landmarks.NAMES[landmark]
+	var camp:=Sim.Camps.nearby(me.p,28.) if trial.camp_services else -1
+	if camp>=0: name_=Sim.Camps.NAMES[camp]
 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
 	var x:=size.x*.5
 	if trial.current_route() in ["story","commission","rescue","river","meeting"]:
@@ -290,6 +294,9 @@ func hub_radar(s:Dictionary,who:int):
 			if Sim.Dial.available(me.glass,i): points.append([Sim.Dial.SITES[i],"✦",GOLD])
 	for i in range(Landmarks.POINTS.size()):
 		if origin.distance_to(Landmarks.POINTS[i])<radius: points.append([Landmarks.POINTS[i],"◈",Landmarks.TINTS[i]])
+	if trial.camp_services:
+		for i in range(Sim.Camps.POINTS.size()):
+			if origin.distance_to(Sim.Camps.POINTS[i])<radius: points.append([Sim.Camps.POINTS[i],"F",Sim.Camps.COLOR])
 	var town:=Sim.Land.Sites.nearby(origin)
 	if town>=0:
 		var base:Vector3=Sim.Land.SITES[town]
@@ -575,7 +582,7 @@ func armory(me:Dictionary):
 	text(Vector2(x,y+50),"Tab   Bag   •   Esc   Close   •   1–3 Relics   •   4 Soles   •   0 Stow",13,DIM)
 	var balance:="◆  %d Aether"%me.aether
 	text(Vector2(r.end.x-18-font.get_string_size(balance,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x,y+30),balance,18,CYAN)
-	text(Vector2(x,y+76),"Forge or swap at Renn's workshop (F)." if not near else "One active relic • forged items stay in your satchel",14,CYAN if near else DIM)
+	text(Vector2(x,y+76),("Visit Renn or a trail forge (F)." if trial.camp_services else "Forge or swap at Renn's workshop (F).") if not near else "One active relic • forged items stay in your satchel",14,CYAN if near else DIM)
 	for i in range(3):
 		var item:=i+1
 		var data:Dictionary=Gear.ITEMS[item]
@@ -601,10 +608,10 @@ func armory(me:Dictionary):
 	text(Vector2(x+6,row+11),"Riverstride   •   Boots",16,GOLD)
 	var detail:="Sunweave  %d / 2     •     "%Sim.Dial.count(me.glass)+("Memory held" if me.glass&Sim.Dial.MEMORY else "J   River notes")
 	text(Vector2(x+6,row+31),"+35% wilderness speed and less drift" if fitted else detail,13,CYAN)
-	armory_button(boxes.stride,"Fitted" if fitted else "4   Forge soles" if ready and near else "Visit Renn" if ready else "Find materials",ready and near,fitted)
+	armory_button(boxes.stride,"Fitted" if fitted else "4   Forge soles" if ready and trial.can_fit_stride() else "Visit Renn" if ready else "Find materials",ready and trial.can_fit_stride(),fitted)
 	var notice:String=trial.gear_notice if trial.gear_notice_age>0 else ("Equipped: "+str(Gear.ITEMS[me.relic].name) if me.relic!=0 else "No relic equipped")
 	text(Vector2(x,r.end.y-48),notice,13,GOLD)
-	text(Vector2(x,r.end.y-20),"Earn Aether from commissions and realm victories.",12,DIM)
+	text(Vector2(x,r.end.y-20),"Earn Aether from hunts, commissions and realm victories.",12,DIM)
 	armory_button(boxes.stow,"Stow relic (0)",near and me.relic!=0)
 
 func _draw():
@@ -1048,6 +1055,13 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		if Survey.known(rows,Vector3.ZERO):
 			draw_circle(plaza,4,GOLD)
 			center(plaza+Vector2(0,-10),"Waystation",11,GOLD)
+		if trial.camp_services:
+			for i in range(Sim.Camps.POINTS.size()):
+				var camp:Vector3=Sim.Camps.POINTS[i]
+				if Sim.Land.Wild.edge(camp)>0 or not Survey.known(rows,camp): continue
+				var at:=waypoint_at(map,ext,camp)
+				draw_circle(at,4,Sim.Camps.COLOR)
+				center(at+Vector2(0,-9),Sim.Camps.NAMES[i],11,Sim.Camps.COLOR)
 		for i in range(3):
 			if not Survey.known(rows,Sim.HUNTS[i]): continue
 			var at:=waypoint_at(map,ext,Sim.HUNTS[i])

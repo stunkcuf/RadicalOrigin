@@ -1,9 +1,9 @@
 // Immutable game data for a cold authority upgrade. The executable remains
 // the existing pinned Godot 4.8 Linux runtime. Never overwrite a staged key.
 export const pack = Object.freeze({
-  build:3012,
-  bytes:6065276,
-  sha256:"5c1be2fbe6d0b23e7236ef9b101f3fa7e1eb9d09aa5a72b86055cf81da46fd85",
+  build:3013,
+  bytes:6073496,
+  sha256:"bb1518f75edead02a6f8972ad3d41786bc0c1b19777e2dffd91d59b72beb4756",
   chunkBytes:720000
 });
 export const partCount = Math.ceil(pack.bytes/pack.chunkBytes);

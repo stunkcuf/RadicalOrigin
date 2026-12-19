@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.12
+# Radical Origins • Eldryth 0.30.13
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.11 can exit and reopen the launcher for the 0.30.12 patch. For a new installation use **RadicalOrigins-0.30.12-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.12 can exit and reopen the launcher for the 0.30.13 patch. For a new installation use **RadicalOrigins-0.30.13-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -33,6 +33,14 @@ Press **M**, then **Tab** to switch between the starter basin, 48 × 36 km conti
 Click charted ground on the regional chart to set a voluntary walking destination. Follow the gold bearing and Star Lantern. Stay within four metres for four seconds or H to cancel. The previous route resumes. It is a bearing, so choose your own path around terrain or danger. No movement, combat intent, teleport, reward or save change is issued by the click.
 
 Skybreak Lens, Windharp Stones and Pilgrim’s Arch are three scenic, original open-air ruins between the starter settlements and northern wilderness. Approach to see their names and lore while keeping your main quest. They are exploratory scenery with no reward or quest requirement at this stage.
+
+## Trail shelters (0.30.13 — matching authority required)
+
+Seven original caravan camps are distributed across the shared land: Lenswatch Camp, Windward Camp, Pilgrim’s Rest, Northroad Camp, Longwatch Camp, Westwind Camp and Embertrail Camp. They are optional places to pause, not fast-travel gates or separate maps. Look for the teal F on the nearby radar and colored pennants in the world. Explore the chart yourself to reveal nearby camps. Lenswatch is north of Waystation, on the way to Skybreak.
+
+At the hearth ring press **E** to rest in place. At the field forge press **E**, then **1–3** to forge or equip a relic (usual costs and progression restrictions apply), or **0** to stow. Already owned relics cost nothing to swap. Riverstride still needs Renn’s workshop. Camp forges cannot heal damage just by equipment switching; hearths only heal living visitors standing at the station. Camps are not new respawn points and do not alter existing save positions.
+
+Two more optional hunts — Westwind Revenant and Northroad Colossus — extend the established eight-site wilderness network farther into Eldryth. The story remains available and detouring around danger is supported. Existing clients can still parse roster/map messages; older authorities do not advertise the new camp service, so the new client hides the camp models and service markers on those servers. The hosted 0.30.2 authority has **not** been upgraded and cannot offer these features yet.
 
 ## Wilderness trails (0.30.12)
 
@@ -177,6 +185,14 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.13 • Trail shelters
+
+- Production sim: all seven camp service reaches, separation from settlements/hunts, two-int capability negotiation compatible with old map parser, strictly local rest/forge, travel-lock rejection, preserved damage on gear swap, no duplicate currency spending, private profile reload. Eight simultaneously active wilderness hunts with independent one-threat snapshots, contributors only, cooldown and natural detour. Prior story, regional chart and Sundial/ledger migration tests passed.
+- Isolated local client walked from new hero creation through two hunts, earned two Aether, rested at Lenswatch, forged Lumen Bulwark using E and 1, opened the map, left and resumed with relic and fog retained. Actual graphical run repeated the same journey with only long travel legs staged for screenshots; normal keyboard combat and authority transactions used. Fixed tree/canopy interference discovered during capture. Four existing 349,524-byte GL textures still warn on shutdown after rejoin.
+- 3013 exported Windows PE x64 ZIP SHA-256 `6df162c56a97d6f37aa20e26d17e7de014c4330192d834c722f1b9d0150b54a3`, fallback and channel pack SHA-256 `bb1518f75edead02a6f8972ad3d41786bc0c1b19777e2dffd91d59b72beb4756` (6,073,496 bytes). New launcher and previous 3012 launcher tested offline recovery, corruption rejection, full local patch, HTTPS verification, second launch without redownload, invitation handoff. Both 3013 client heroes resumed on an isolated 3012 TLS authority after a fresh host disk and retained story, fog and commission. Exact Windows game data tested using Linux Godot 4.8; no native Windows proof.
+- Real local TLS bridge with exact game packs: forced process loss and cold 3012 → 3013 upgrade preserved both open clients’ characters, story, hearth, ore, camera and accepted rally; stale inputs and busy-seat retry recovered. Cold 3013 → 3012 rollback used latest vault, both fresh hero selections passed and persisted profile records matched. The local Godot wrapper and mock vault are not the production runtime or actual Cloudflare storage.
+- No live writes, purchases, production server changes or external Windows test in this run. Current hosted upgrade remains blocked by billing/host validation and the existing timed access window. No changes to player account, ledger, campaign save schemas, or existing wire layouts.
 
 ### 0.30.12 • Wilderness trails
 

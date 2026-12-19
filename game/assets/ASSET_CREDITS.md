@@ -106,3 +106,5 @@ Star Lanterns (0.30.10) — Original procedural lantern posts, orbital rings, pe
 Wilderness landmarks (0.30.11) — Original procedural Skybreak Lens, Windharp Stones and Pilgrim’s Arch geometry, decoration, animated relics and regional terrain chart authored for Radical Origins. No new third-party assets.
 
 Wilderness trails (0.30.12) — Original Radical Origins procedural abandoned camp remnants, broken pennants, stone chips and brass trim in wild_encounters.gd, and terrain-draped attack warning geometry in enemy_combat.gd. Existing original Rootguard, Howler and Breaker rigs and materials reused. No new external assets or licenses.
+
+Trail shelters (0.30.13) — Original Radical Origins procedural brass and canvas canopies, seats, trail keeper stations, crystal hearths, field forges, pennants and map symbols in frontier_camps.gd. Existing original character/creature rigs and materials reused. No new external assets or licenses.
