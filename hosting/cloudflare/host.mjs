@@ -134,8 +134,13 @@ try {
     const data=file ? fs.readFileSync(home+file+".tmp","utf8") : "";
     if (Buffer.byteLength(data)!==msg.size) stop();
     const ack=await (await vault("commit",JSON.stringify({seq,file,data}))).json();
-    if (ack.seq!==seq) stop();
+    if (ack.seq!==seq || !Array.isArray(ack.created) || !Array.isArray(ack.deleted)) stop();
     for(const key of ack.created) files[key]="";
+	for(const key of ack.deleted) {
+	  if(!Object.hasOwn(files,key)) stop();
+	  delete files[key];
+	  if(fs.existsSync(home+key)) fs.unlinkSync(home+key);
+	}
     fs.unlinkSync(home+"commit.pending");
     fs.writeFileSync(home+"commit.ack",String(seq));
     fs.renameSync(home+"commit.ack",home+"commit.done");

@@ -4,7 +4,7 @@ One download per installation. Keep RadicalOrigins.exe with Eldryth.base.pck and
 
 ## Invite export
 
-The versioned source has an empty invitation. For an authorized playtest build, use `python3 -B scripts/export_invite.py "$INVITE_FILE" "$LAUNCHER_EXE"` with a private 64-hex group invite outside the repo. Only the digest goes into the gateway. Never commit the invite, the exported EXE, a personal install key or the ZIP. The public pack contains no invite. Existing invited launchers continue to supply the same invite to compatible packs.
+The versioned source has an empty invitation. For an authorized playtest build, use `python3 -B scripts/export_invite.py "$INVITE_FILE" "$LAUNCHER_EXE"` with a private 64-hex group invite outside the repo. Only the digest goes into the gateway. Never commit the invite, the exported EXE, a personal install key or the ZIP. The public pack contains no invite. Existing invited launchers continue to supply the same invite to compatible packs. An invite-free launcher can install the latest game pack but cannot connect; a content-only patch cannot repair that missing credential. The corrected Library archive restores the verified invited launcher and matching original seed; existing successful installations need no replacement.
 
 Use `tests/invite_export_qa.gd` as the Godot script with the packaged launcher as main pack. Pass the absolute base pack path and the group invite SHA-256 after `--` in a fresh patch-test- directory. This checks handoff without contacting the hosted endpoint.
 
@@ -16,7 +16,7 @@ From the repository root, use the Windows launcher export and its original seed.
 python3 -B scripts/package_windows.py "$LAUNCHER_EXE" "$SEED_PACK" "$GODOT_NOTICES" "$NEW_ZIP"
 ```
 
-The Launch ZIP puts RadicalOrigins.exe and Eldryth.base.pck directly at the top level alongside licenses. Never zip a working directory, personal save, server distribution or credential folder. A content patch cannot reorganize an existing installation.
+The Launch ZIP puts RadicalOrigins.exe and Eldryth.base.pck directly at the top level alongside licenses. Packaging now runs a local isolated Godot admission-handoff check against the actual exported executable and seed, and refuses an invite-free or incompatible pair before creating an archive. A verified older matching launcher/seed is acceptable; the channel advances independently. Before publishing a patch, also run `tests/invited_launcher_qa.gd` with the actual distributed launcher and `-- --isolated-local-qa "$SEED_PACK" "$PWD/updates/windows"` to verify the new pack retains the private handoff. Never zip a working directory, personal save, server distribution or credential folder. A content patch cannot reorganize an existing installation.
 
 ## Publishing a compatible patch
 

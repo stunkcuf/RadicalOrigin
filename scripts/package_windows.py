@@ -1,7 +1,10 @@
 """Build the root-level Windows player ZIP from an explicit file allowlist."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
+import subprocess
+import tempfile
 import zipfile
 
 
@@ -18,9 +21,18 @@ def package(exe, pack, notices, target):
         if not embedded.startswith(b"GDPC") or b"res://boot.tscn" not in embedded:
             raise ValueError("Not the Radical Origins launcher")
     root = Path(__file__).resolve().parents[1]
-    digest = hashlib.sha256(pack.read_bytes()).hexdigest()
-    if f'const BASE="{digest}"' not in (root/"launcher/boot.gd").read_text():
-        raise ValueError("Launcher source and fallback pack disagree")
+    # Inspect the actual exported executable, not today's source placeholder.
+    # This also allows reusing a previously verified permanent launcher/seed.
+    # A public, invite-free build can patch successfully but cannot connect.
+    with tempfile.TemporaryDirectory(prefix="patch-test-") as isolated:
+        env = dict(os.environ, XDG_DATA_HOME=isolated, XDG_CONFIG_HOME=isolated,
+                   XDG_CACHE_HOME=isolated)
+        command = ["godot", "--headless", "--main-pack", str(exe.resolve()),
+                   "--script", str(root/"tests/invited_launcher_qa.gd"), "--",
+                   "--isolated-local-qa", str(pack.resolve())]
+        result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=45)
+        if result.returncode or "PASS: distributed root launcher carries hosted access" not in result.stdout:
+            raise ValueError("Refusing to package a launcher without a verified hosted access handoff and matching seed")
 
     files = {"RadicalOrigins.exe": exe, "Eldryth.base.pck": pack}
     for name in ("GODOT_AUTHORS.md", "GODOT_COPYRIGHT.txt", "GODOT_LICENSE.txt"):

@@ -28,23 +28,50 @@ const CREATURE_PIVOTS={
 static var creature_palette:Dictionary={}
 
 static func creature_dye(mesh:MeshInstance3D,profile:Dictionary):
+	var species:=String(profile.id)
 	var color:=RED if int(profile.variant)!=1 else AMBER
 	for i in range(mesh.mesh.get_surface_count()):
 		var original:=mesh.mesh.surface_get_material(i) as StandardMaterial3D
-		if original==null or original.resource_name!="CreatureLumen":continue
-		var key:=color.to_html()
+		if original==null: continue
+		var material_name:=String(original.resource_name)
+		var replacement:=color
+		if species=="dusk":
+			match material_name:
+				"CreatureBone": replacement=Color("#cdb8a2")
+				"CreatureHide": replacement=Color("#241c2d")
+				"CreatureCarapace": replacement=Color("#684353")
+				"CreatureLumen": replacement=Color("#ff694f") if int(profile.variant)!=1 else Color("#ffc06b")
+				_: continue
+		elif material_name!="CreatureLumen": continue
+		var key:="%s:%s:%s"%[species,material_name,replacement.to_html()]
 		if not creature_palette.has(key):
 			var m:=original.duplicate() as StandardMaterial3D
-			m.albedo_color=color
-			m.emission=color
+			m.albedo_color=replacement
+			if material_name=="CreatureLumen":
+				m.emission_enabled=true
+				m.emission=replacement
+				m.emission_energy_multiplier=2.25
+			else:
+				m.metallic=0.0
+				m.roughness=.76
 			creature_palette[key]=m
 		mesh.set_surface_override_material(i,creature_palette[key])
 
+static func authored_details(g:Node3D,rig:Node3D,profile:Dictionary,ornaments:Array):
+	pass
+
 static func authored(g:Node3D,rig:Node3D,profile:Dictionary,limbs:Array)->bool:
 	var species:=String(profile.id)
+	# The first imported Dusk mesh baked its four leg vertices in world space,
+	# so rotating those pieces around separate pivots visibly detached them from
+	# the torso. Use the connected original quadruped rig below until a corrected
+	# authored mesh replaces it; never ship broken anatomy just to retain a GLB.
+	if species=="dusk": return false
 	if not CREATURE_MODELS.has(species):return false
 	var source:Node3D=CREATURE_MODELS[species].instantiate()
 	var pivots:Array=CREATURE_PIVOTS[species]
+	var ordered_joints:Array=[]
+	ordered_joints.resize(pivots.size())
 	for part in source.get_children():
 		if not part is MeshInstance3D:continue
 		var element:=part as MeshInstance3D
@@ -54,13 +81,17 @@ static func authored(g:Node3D,rig:Node3D,profile:Dictionary,limbs:Array)->bool:
 			if index>=pivots.size():continue
 			parent=g.node(rig,pivots[index])
 			parent.name="CreatureJoint"+str(index)
-			limbs.append(parent)
+			parent.set_meta("joint_index",index)
+			parent.set_meta("attack_arm",species=="shore" or (species in ["forest","mitpal"] and index<2))
+			ordered_joints[index]=parent
 		element.owner=null
 		source.remove_child(element)
 		parent.add_child(element)
 		element.name="AuthoredMesh"
 		creature_dye(element,profile)
 	source.free()
+	for joint in ordered_joints:
+		if is_instance_valid(joint): limbs.append(joint)
 	rig.set_meta("authored_creature",true)
 	return true
 
@@ -190,35 +221,65 @@ static func gem_crown(g:Node3D,root:Node3D,p:Vector3,c:Color):
 		tapered(g,root,p+Vector3(cos(a)*.22,-.10,sin(a)*.22),p+Vector3(cos(a)*.44,.28,sin(a)*.44),.06,Color("#aeb5bd"),.01)
 
 static func dusk(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
-	var skin:=Color("#463a4c")
-	var bone:=Color("#c1ad9e")
-	var mantle:=Color("#6c505f")
+	var skin:=Color("#2b2233")
+	var bone:=Color("#cdb8a2")
+	var mantle:=Color("#684353")
 	var light:=RED if variant!=1 else Color("#ffc06b")
-	# Lean four-legged revenant beast, stretched skull and ragged mane.
-	F.ellipsoid(g,rig,Vector3(0,.94,.06),Vector3(.39,.39,.90),skin)
-	F.ellipsoid(g,rig,Vector3(0,1.12,-.43),Vector3(.47,.48,.44),mantle)
+	# A connected canine/horse quadruped: shoulder/hip roots sit inside the
+	# ribcage and pelvis, then every leg forms one continuous upper-lower-paw
+	# chain. Front legs carry weight almost vertically; rear legs use a readable
+	# knee/hock angle. All pieces remain children of the animated root joint.
+	F.ellipsoid(g,rig,Vector3(0,1.08,.08),Vector3(.46,.43,.91),skin)
+	F.ellipsoid(g,rig,Vector3(0,1.15,-.48),Vector3(.52,.53,.48),mantle)
+	F.ellipsoid(g,rig,Vector3(0,1.06,.62),Vector3(.47,.46,.43),skin.lightened(.035))
 	for side in [-1,1]:
-		for end in [-1,1]:
-			var leg:=limb(g,rig,Vector3(side*.29,.93,end*.49),limbs)
-			var joint:=Vector3(side*.10,-.4,end*.12)
-			tapered(g,leg,Vector3.ZERO,joint,.145,skin,.10)
-			tapered(g,leg,joint,Vector3(side*.13,-.84,-end*.08),.10,mantle,.065)
-			F.ellipsoid(g,leg,Vector3(side*.13,-.83,-end*.08-.075),Vector3(.14,.095,.20),skin)
+		var shoulder:=Vector3(side*.38,1.13,-.49)
+		var front:=limb(g,rig,shoulder,limbs)
+		front.set_meta("anatomy","front")
+		F.ellipsoid(g,front,Vector3.ZERO,Vector3(.20,.23,.20),mantle)
+		var front_knee:=Vector3(side*.025,-.43,.035)
+		var front_ankle:=Vector3(side*.015,-.82,-.035)
+		var front_paw:=Vector3(side*.015,-.91,-.16)
+		tapered(g,front,Vector3.ZERO,front_knee,.16,skin,.125)
+		F.ellipsoid(g,front,front_knee,Vector3(.14,.14,.14),mantle)
+		tapered(g,front,front_knee,front_ankle,.115,mantle,.08)
+		F.ellipsoid(g,front,front_paw,Vector3(.17,.10,.25),skin)
+		front.set_meta("chain",[Vector3.ZERO,front_knee,front_ankle,front_paw])
+
+		var hip:=Vector3(side*.36,1.08,.61)
+		var rear:=limb(g,rig,hip,limbs)
+		rear.set_meta("anatomy","rear")
+		F.ellipsoid(g,rear,Vector3.ZERO,Vector3(.22,.25,.23),skin.lightened(.04))
+		var rear_knee:=Vector3(side*.035,-.37,-.22)
+		var rear_hock:=Vector3(side*.025,-.67,.12)
+		var rear_paw:=Vector3(side*.02,-.91,-.08)
+		tapered(g,rear,Vector3.ZERO,rear_knee,.18,skin,.135)
+		F.ellipsoid(g,rear,rear_knee,Vector3(.145,.14,.15),mantle)
+		tapered(g,rear,rear_knee,rear_hock,.12,mantle,.085)
+		tapered(g,rear,rear_hock,rear_paw,.09,skin,.065)
+		F.ellipsoid(g,rear,rear_paw+Vector3(0,0,-.08),Vector3(.18,.105,.27),skin)
+		rear.set_meta("chain",[Vector3.ZERO,rear_knee,rear_hock,rear_paw])
 		for j in range(3):
-			tapered(g,rig,Vector3(side*.14,1.24,-.46+j*.37),Vector3(side*.26,1.57-j*.08,-.28+j*.37),.105,bone,.008)
-	var neck:Node3D=F.ellipsoid(g,rig,Vector3(0,1.28,-.62),Vector3(.28,.39,.36),skin)
-	neck.rotation.x=-.32
-	var skull:Node3D=mask(g,rig,Vector3(0,1.46,-.87),Vector3(.31,.28,.35),bone,light)
-	F.ellipsoid(g,skull,Vector3(0,-.10,-.28),Vector3(.20,.14,.27),bone.darkened(.12))
-	g.box(skull,Vector3(0,-.20,-.31),Vector3(.32,.055,.25),skin)
+			tapered(g,rig,Vector3(side*.16,1.34,-.39+j*.37),Vector3(side*.28,1.68-j*.07,-.22+j*.37),.10,bone,.008)
+	# The neck leaves the front of the ribcage rather than floating below the
+	# skull. The muzzle projects forward like a hound, with a clear jaw line.
+	var neck:Node3D=F.ellipsoid(g,rig,Vector3(0,1.42,-.73),Vector3(.32,.48,.39),skin)
+	neck.rotation.x=-.38
+	var skull:Node3D=mask(g,rig,Vector3(0,1.68,-1.02),Vector3(.34,.30,.38),bone,light)
+	F.ellipsoid(g,skull,Vector3(0,-.10,-.34),Vector3(.22,.16,.34),bone.darkened(.12))
+	g.box(skull,Vector3(0,-.23,-.37),Vector3(.36,.06,.30),skin)
 	for side in [-1,1]:
-		tapered(g,skull,Vector3(side*.20,.08,.06),Vector3(side*.40,.46,.12),.11,bone,.018)
-		tapered(g,skull,Vector3(side*.15,-.14,-.32),Vector3(side*.15,-.33,-.40),.06,bone,.012)
-		if variant==1: R.gem(g,skull,Vector3(side*.44,.37,.08),.12,.4,light)
-	var tail:Node3D=g.node(rig,Vector3(0,.99,.71))
-	tapered(g,tail,Vector3.ZERO,Vector3(0,.12,.47),.14,skin,.08)
-	tapered(g,tail,Vector3(0,.12,.47),Vector3(0,.42,.68),.08,mantle,.012)
+		tapered(g,skull,Vector3(side*.22,.09,.06),Vector3(side*.46,.49,.15),.115,bone,.018)
+		tapered(g,skull,Vector3(side*.17,-.15,-.36),Vector3(side*.17,-.35,-.45),.055,bone,.012)
+		R.gem(g,skull,Vector3(side*.20,.07,-.31),.07,.17,light,true)
+	var throat:Node3D=R.gem(g,rig,Vector3(0,1.40,-1.02),.14,.34,light,true)
+	ornaments.append(throat)
+	var tail:Node3D=g.node(rig,Vector3(0,1.18,.89))
+	tapered(g,tail,Vector3.ZERO,Vector3(0,.13,.48),.14,skin,.085)
+	tapered(g,tail,Vector3(0,.13,.48),Vector3(0,.43,.72),.085,mantle,.015)
 	ornaments.append(tail)
+	rig.scale=Vector3.ONE*1.22
+	rig.set_meta("dusk_anatomy_v2",true)
 
 static func astral(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
 	var shell:=Color("#675478")
@@ -330,7 +391,9 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 	rig.name="EncounterRig"
 	var limbs:Array=[]
 	var ornaments:Array=[]
-	if not authored(g,rig,profile,limbs):
+	if authored(g,rig,profile,limbs):
+		authored_details(g,rig,profile,ornaments)
+	else:
 		match String(profile.id):
 			"shore": shore(g,rig,limbs,ornaments,profile.variant)
 			"forest": forest(g,rig,limbs,ornaments,profile.variant)
@@ -385,14 +448,17 @@ static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
 	rig.rotation.z=sin(clock*3)*.06 if floating_type else .0
 	for i in range(n.get_meta("encounter_limbs").size()):
 		var part:Node3D=n.get_meta("encounter_limbs")[i]
-		var alternating:=1.0 if i%2==0 else -1.0
-		part.rotation.x=alternating*step
+		# Diagonal leg pairs, not both front legs or both legs on one side.
+		var alternating:=1.0 if (i in [0,3] if type in ["dusk","relay"] else i%2==0) else -1.0
+		var humanoid:=type in ["forest","mitpal","heartwood"]
+		var arm:bool=part.get_meta("attack_arm",i>=2 if humanoid else type=="shore")
+		part.rotation.x=alternating*step*(-1.0 if humanoid and arm else 1.0)
 		part.rotation.z=0.0
 		if charging:
-			if type in ["forest","mitpal","shore","heartwood"]: part.rotation.x=-.9*progress if i>=2 or type=="shore" else -.12
+			if type in ["forest","mitpal","shore","heartwood"]: part.rotation.x=-.9*progress if arm else -.12
 			elif type in ["astral","warden","vault","tideglass"]: part.rotation.z=alternating*.65*progress
 			else: part.rotation.x=-.18*progress
-		elif striking: part.rotation.x=.42
+		elif striking: part.rotation.x=.42 if not humanoid or arm else -.08
 	for part in n.get_meta("encounter_ornaments"):
 		if type in ["astral","warden","shore","vault","tideglass"]: part.rotation.y=clock*(1.8 if charging else .68)
 		elif type=="dusk": part.rotation.y=sin(clock*4.0)*.31

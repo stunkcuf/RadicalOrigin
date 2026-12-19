@@ -68,6 +68,8 @@ func run():
 	sample.aether=3
 	sample.ore=2
 	sample.relics=7
+	sample.heartwood=1
+	sample.tidal=1
 	for people in range(5):
 		for style in range(4):
 			sample.people=people
@@ -75,6 +77,7 @@ func run():
 			sample.relic=style
 			bag.prepare(t.hud,sample)
 			if not bag.model.has_node("Rig") or not bag.model.has_node("WayfinderCompass") or bag.model.has_node("EquippedRelic")!=(style>0): failed("Preview");return
+			if not bag.model.has_node("HeartwoodInsignia") or not bag.model.has_node("TideglassMedallion"): failed("Earned badge preview");return
 			if bag.model.has_node("Rig/VesperMantle")!=(people==4): failed("Wrong mantle");return
 			if not check_people(bag.model,people): failed("Modular body, mesh budget, or joints");return
 			var bust:MeshInstance3D=bag.model.get_node("Rig/Torso")

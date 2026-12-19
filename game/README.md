@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.38
+# Radical Origins • Eldryth 0.30.39
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,11 +6,15 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.38 client patch once the channel is published. The existing invited archive remains the installation baseline and automatically downloads the current verified game pack; no player needs a replacement ZIP for every patch. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with the verified invited launcher can exit and reopen that same launcher for the 0.30.39 client patch once the channel is published. The existing invited archive remains the installation baseline and automatically downloads the current verified game pack; no replacement launcher or ZIP is needed for each patch. Extract all files, run the top-level **RadicalOrigins.exe** and press **Start Game**. Do not open game data or a server package directly. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles patching, sign-in and connection; players do not host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
+
+## Creature anatomy and launcher repair (0.30.39)
+
+A Blender exporter had been subtracting pivot coordinates in the joined primitive's arbitrary local frame. All six original GLBs were regenerated with correct world-to-joint transforms; five continue using those authored meshes, while the Dusk Revenant/Howler uses a connected four-leg hound rig. Correct shoulder/hip attachment, diagonal quadruped stride and humanoid windup were validated against actual geometry, plus ten runtime species and 22 role/coat combinations. The Prism, Warden and Custodians intentionally hover; the Shore Wraith has two arms and a segmented tail. The creator confirmed BamBam could connect using the corrected invite-capable launcher. Earlier packaging mistakenly distributed an invite-free executable; packaging now tests the actual executable/seed before creating a ZIP. Authority-owned hitboxes, movement, damage, loot and rewards are unchanged. Character selection also offers authenticated deletion on a matching 3039+ authority: type the exact hero name, permanently remove only that hero and personal map, then create fresh. Older authorities remain compatible but hide deletion. The permanent launcher flow now labels a direct launch as missing launcher access instead of falsely saying the realm is offline. [Tested evidence](../tests/evidence/3039-dusk-delete-launch.md).
 
 ## Creatures answer back (0.30.33)
 

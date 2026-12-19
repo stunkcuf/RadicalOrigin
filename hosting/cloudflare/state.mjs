@@ -47,10 +47,16 @@ export function advance(previous,generation,{seq,file,data}) {
   if (file===ledger) {
     const {version,profiles} = JSON.parse(data);
     check(version>=JSON.parse(previous.files[ledger]).version);
+    const removed=Object.keys(old).filter(id=>!Object.hasOwn(profiles,id));
+    // One explicit, authenticated character deletion may commit at a time.
+    // This makes a bulk ledger wipe invalid while keeping the profile and its
+    // private fog record in the same durable transition.
+    check(removed.length<=1);
     for (const [id,hero] of Object.entries(old))
-      check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
+      if(Object.hasOwn(profiles,id)) check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
     for (const id of Object.keys(profiles))
       if (!Object.hasOwn(old,id)) files[fog(id)]=empty;
+    for (const id of removed) delete files[fog(id)];
   }
   const next = {...previous,seq,files};
   validate(next);

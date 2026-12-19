@@ -83,7 +83,12 @@ var hosted_origin:=Secure.LAUNCH_ORIGIN if not launch_invite.is_empty() else ""
 var login_request:HTTPRequest
 var selected_hero:Dictionary={}
 const PREVIEW_REQUEST= -1
-const HERO_CARD="eldryth-hero/1"
+const DELETE_REQUEST= -2
+const HERO_CARD="eldryth-hero/2"
+const LEGACY_HERO_CARD="eldryth-hero/1"
+const HERO_CARD_CAPABILITY=3039
+var delete_requested:=false
+var delete_expected:Dictionary={}
 var pending:Dictionary={}
 var player_art:Dictionary={}
 var foe_art:Dictionary={}
@@ -402,6 +407,8 @@ func entry_error(reason:String):
 func start_game():
 	if running or starting or reconnect_at>0: return
 	selected_hero={}
+	delete_requested=false
+	delete_expected={}
 	if not hosted_origin.is_empty():
 		var service:=Secure.parse(hosted_origin)
 		if service.is_empty():
@@ -412,10 +419,10 @@ func start_game():
 	if not FileAccess.file_exists(entry_path):
 		var v:=Title.column(g)
 		Title.line(g,v,"E L D R Y T H",16,Title.STAR)
-		Title.line(g,v,"Realm offline",35,Title.PAPER)
-		Title.line(g,v,"The shared server has not opened yet.",19,Title.PAPER)
-		Title.line(g,v,"When it opens, restart the launcher to join. Your saved heroes are unchanged.",17,Color("#b8d5ea"))
-		Title.primary(g,v,"Retry",start_game)
+		Title.line(g,v,"Launcher access missing",31,Title.PAPER)
+		Title.line(g,v,"This copy has no Eldryth access handoff.",18,Title.PAPER)
+		Title.line(g,v,"Run RadicalOrigins.exe from your extracted game folder. If this message persists, ask the host for the corrected invited download.",17,Color("#b8d5ea"))
+		Title.line(g,v,"Keep your Windows profile and saved heroes. Working launchers update automatically.",16,Title.STAR)
 		g.button(v,"Back",g.main_menu)
 		return
 	var address:=Entry.read(entry_path)
@@ -513,6 +520,8 @@ func sign_out():
 	realm_key=""
 	secure_lookup=false
 	selected_hero={}
+	delete_requested=false
+	delete_expected={}
 	identity={}
 	g.main_menu()
 
@@ -546,7 +555,7 @@ func lookup(address:Dictionary):
 	join_eldryth(address,{"name":"","people":0,"style":0})
 
 func show_character(card:Array):
-	if card.size()!=7 or not card[1] is String or card[1]!=Sim.clean_name(card[1]) or not Store.integer(card[2],0,4) or not Store.integer(card[3],0,3) or not Store.integer(card[4],0,Store.MAX_CLEARS) or not Store.integer(card[5],0,Gear.MAX_AETHER) or not Store.integer(card[6],0,7):
+	if card.size()!=7 or card[0] not in [HERO_CARD,LEGACY_HERO_CARD] or not card[1] is String or card[1]!=Sim.clean_name(card[1]) or not Store.integer(card[2],0,4) or not Store.integer(card[3],0,3) or not Store.integer(card[4],0,Store.MAX_CLEARS) or not Store.integer(card[5],0,Gear.MAX_AETHER) or not Store.integer(card[6],0,7):
 		leave("Character details unavailable. Please sign in again.")
 		return
 	var address:=Secure.parse(signed_origin)
@@ -563,7 +572,41 @@ func show_character(card:Array):
 	Title.line(g,v,"Eternal Order   •   %d / 7 memories"%int(card[6]),17,Color("#badbe8"))
 	v.add_child(HSeparator.new())
 	Title.primary(g,v,"Enter Eldryth",func():lookup(address))
+	# Older authorities can still admit this client, but they do not understand
+	# the deletion request. Only advertise deletion after a v2 capability card.
+	if card[0]==HERO_CARD:
+		g.button(v,"Delete character",func():confirm_character_delete(address))
 	g.button(v,"Sign out",sign_out)
+
+func confirm_character_delete(address:Dictionary):
+	if selected_hero.is_empty(): return
+	delete_expected=selected_hero.duplicate(true)
+	var v:=Title.column(g)
+	Title.line(g,v,"Delete character",32,Title.PAPER)
+	Title.line(g,v,"This permanently removes %s and their progress."%delete_expected.name,19,Color("#f2b09d"))
+	Title.line(g,v,"Type the character name to confirm. This cannot be undone.",16,Color("#badbe8"))
+	var field:=LineEdit.new()
+	field.placeholder_text=delete_expected.name
+	field.max_length=24
+	field.custom_minimum_size.y=51
+	v.add_child(field)
+	var erase:Button=g.button(v,"Delete permanently",func():
+		if field.text!=String(delete_expected.name): return
+		delete_requested=true
+		join_eldryth(address,{"name":"","people":0,"style":0}))
+	erase.disabled=true
+	field.text_changed.connect(func(value):erase.disabled=value!=String(delete_expected.name))
+	g.button(v,"Cancel",func():lookup(address))
+	field.grab_focus()
+
+func complete_character_delete():
+	var address:=Secure.parse(signed_origin)
+	leave()
+	selected_hero={}
+	delete_requested=false
+	delete_expected={}
+	if address.is_empty(): entry_error("Character removed. Reopen the launcher to create a new hero.")
+	else: create_traveler(address)
 
 func create_traveler(address:Dictionary):
 	var v:=Title.column(g)
@@ -1083,7 +1126,8 @@ func on_peer_disconnected(id:int):
 func on_connected():
 	if not running or hosting: return
 	var preview:=secure_lookup and selected_hero.is_empty() and reconnect_hero.is_empty()
-	request_join.rpc_id(1,VERSION,identity.name,PREVIEW_REQUEST if preview else identity.people,identity.style,wants_realm,realm_key)
+	var requested_people:int=DELETE_REQUEST if delete_requested else PREVIEW_REQUEST if preview else int(identity.people)
+	request_join.rpc_id(1,VERSION,identity.name,requested_people,HERO_CARD_CAPABILITY if requested_people==PREVIEW_REQUEST else identity.style,wants_realm,realm_key)
 
 @rpc("any_peer","call_remote","reliable",0)
 func request_join(version:int,name_:String,people:int,style:int,realm_client:bool,key:String):
@@ -1093,14 +1137,15 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 	if local_owner!=0 and id!=local_owner:
 		deny_join.rpc_id(id,"This local session is private.")
 		return
-	if dedicated and sim.players.size()>=Sim.REALM_CAPACITY:
+	var account_request:=dedicated and peer is WebSocketMultiplayerPeer and name_.is_empty() and people in [PREVIEW_REQUEST,DELETE_REQUEST]
+	if dedicated and sim.players.size()>=Sim.REALM_CAPACITY and not account_request:
 		if realm_qa_capacity: capacity_join_denied=true
 		deny_join.rpc_id(id,"Realm is full (8/8). Try again after a hero leaves.")
 		return
 	# Authenticate only a pending connection. No ledger changes when full,
 	# mismatched protocol, or malformed creation parameters. A dedicated realm
 	# admits to the overworld and restores wilderness progress there.
-	if version!=VERSION or realm_client!=dedicated or realm_fault or sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
+	if version!=VERSION or realm_client!=dedicated or realm_fault or (sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) and not account_request) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
 		deny_join.rpc_id(id,"Realm mode, version, capacity, or encounter state prevents joining.")
 		return
 	if name_.length()>24 or key.length()>64:
@@ -1130,6 +1175,22 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 			deny_join.rpc_id(id,"Realm profile unavailable, already connected, or invalid key.")
 			return
 		var profile:Dictionary=entry.profile
+		if peer is WebSocketMultiplayerPeer and name_.is_empty() and people==DELETE_REQUEST:
+			var fog:String=sim.survey.path+"."+String(entry.hash)+".fog"
+			var tomb:String=fog+".deleting"
+			if FileAccess.file_exists(tomb) or (FileAccess.file_exists(fog) and DirAccess.rename_absolute(fog,tomb)!=OK):
+				deny_join.rpc_id(id,"Character map could not be prepared for deletion.")
+				return
+			var removed:Dictionary=realm_store.erase_profile(key)
+			if removed.is_empty():
+				if FileAccess.file_exists(tomb): DirAccess.rename_absolute(tomb,fog)
+				deny_join.rpc_id(id,"Character deletion could not be saved.")
+				return
+			if FileAccess.file_exists(tomb): DirAccess.remove_absolute(tomb)
+			pending.erase(id)
+			disconnect_pending[id]=0.
+			needs_hero.rpc_id(id)
+			return
 		# The pass owner may inspect one saved character without spawning or
 		# reserving a slot. Admission rechecks identity and capacity on Enter.
 		if peer is WebSocketMultiplayerPeer and name_.is_empty() and people==PREVIEW_REQUEST:
@@ -1138,7 +1199,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 				if int(profile.story[i])&Sim.Story.CLAIM: memories+=1
 			pending.erase(id)
 			disconnect_pending[id]=0.
-			accept_join.rpc_id(id,[HERO_CARD,profile.name,profile.people,profile.style,profile.clears,profile.aether,memories],"")
+			accept_join.rpc_id(id,[HERO_CARD if style==HERO_CARD_CAPABILITY else LEGACY_HERO_CARD,profile.name,profile.people,profile.style,profile.clears,profile.aether,memories],"")
 			return
 		if not sim.add_player(id,profile.name,profile.people,profile.style):
 			deny_join.rpc_id(id,"Realm cannot admit a new party member.")
@@ -1161,6 +1222,9 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 @rpc("authority","call_remote","reliable",0)
 func needs_hero():
 	if running and not hosting and not joined and secure_lookup and peer is WebSocketMultiplayerPeer:
+		if delete_requested:
+			complete_character_delete()
+			return
 		if not reconnect_hero.is_empty() or not selected_hero.is_empty():
 			leave("The server could not find your original hero. No replacement was created.")
 			return
@@ -1194,7 +1258,7 @@ func accept_join(packet:Array,issued_key:String):
 		if not test_probe.is_empty():
 			test_fail("Realm accepted an unauthorized probe");return
 		if secure_lookup and peer is WebSocketMultiplayerPeer and reconnect_hero.is_empty() and selected_hero.is_empty():
-			if packet.is_empty() or packet[0]!=HERO_CARD or not issued_key.is_empty():
+			if packet.is_empty() or packet[0] not in [HERO_CARD,LEGACY_HERO_CARD] or not issued_key.is_empty():
 				leave("This server needs the character selection update.")
 				return
 			show_character(packet)

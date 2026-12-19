@@ -12,12 +12,14 @@ const write=(state,body)=>advance(state,"fixture",{seq:state.seq+1,file:ledger,d
 for(const invalid of [[100,0,0],[0,0,21],[1.5,0,0],[true,0,0],[],null]){
   assert.throws(()=>write(current,{...now,profiles:{...now.profiles,[id]:{...hero,supplies:invalid}}}));
 }
-assert.throws(()=>write(current,{...now,profiles:{[id]:now.profiles[id]}}));
 current=write(current,now);
 assert.deepEqual(JSON.parse(current.files[ledger]),now);
 assert.equal(current.files[world],original.files[world]);
 assert.equal(current.files[world+"."+id+".fog"],original.files[world+"."+id+".fog"]);
+const afterDelete=write(current,{...now,profiles:{[id]:now.profiles[id]}});
+assert(!Object.hasOwn(afterDelete.files,world+"."+other+".fog"));
+assert.equal(afterDelete.files[world+"."+id+".fog"],current.files[world+"."+id+".fog"]);
 assert.throws(()=>write(current,JSON.parse(original.files[ledger])));
 assert.throws(()=>write(current,{...now,profiles:{...now.profiles,[id]:{...now.profiles[id],name:"Replaced"}}}));
 assert.deepEqual(JSON.parse(boot(current,"new").files[ledger]),now);
-console.log("PASS: hosted checkpoint preserves identities and maps across v10 -> v11 and boot; bounded stocks, removal, identity overwrite and schema downgrade rejected");
+console.log("PASS: hosted checkpoint preserves identities and maps across v10 -> v11 and boot; bounded stocks, one-character deletion, identity overwrite and schema downgrade enforced");

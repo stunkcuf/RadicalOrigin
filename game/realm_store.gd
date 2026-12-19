@@ -165,6 +165,19 @@ func resume(key:String)->Dictionary:
 	if not profiles.has(hash_): return {}
 	return {"key":"","hash":hash_,"profile":profiles[hash_].duplicate(true)}
 
+func erase_profile(key:String)->Dictionary:
+	# Character deletion is an explicit authenticated server transaction. The
+	# caller owns the bearer key and must separately remove that hero's private
+	# fog file before allowing a fresh character to reuse the same identity.
+	if not is_key(key): return {}
+	var hash_:=key.sha256_text()
+	if not profiles.has(hash_): return {}
+	var old:Dictionary=profiles[hash_].duplicate(true)
+	var next:=profiles.duplicate(true)
+	next.erase(hash_)
+	if not persist(next): return {}
+	return {"hash":hash_,"profile":old}
+
 func record_clear(members:Array)->bool:
 	return record_result(members,"clears",MAX_CLEARS)
 

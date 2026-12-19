@@ -47,7 +47,9 @@ globalThis.fetch=async(url,{body})=>{
   assert.equal(url,"http://vault.internal/commit");
   const previous=load(), next=advance(previous,generation,JSON.parse(body));
   store(next);
-  return Response.json({seq:next.seq,created:Object.keys(next.files).filter(k=>!Object.hasOwn(previous.files,k))});
+  return Response.json({seq:next.seq,
+    created:Object.keys(next.files).filter(k=>!Object.hasOwn(previous.files,k)),
+    deleted:Object.keys(previous.files).filter(k=>!Object.hasOwn(next.files,k))});
 };
 process.env.TEST_END=String(Date.now()+600000);
 process.env.LOCAL_CERT=fs.readFileSync(dir+"/tls/eldryth.crt","utf8");

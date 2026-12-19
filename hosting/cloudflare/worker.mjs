@@ -92,7 +92,9 @@ export class Eldryth extends DurableObject {
       const prior=await tx.get("realm");
       const next=advance(prior,generation,msg);
       await tx.put("realm",next);
-      return {seq:next.seq,created:Object.keys(next.files).filter(k=>!Object.hasOwn(prior.files,k))};
+      return {seq:next.seq,
+        created:Object.keys(next.files).filter(k=>!Object.hasOwn(prior.files,k)),
+        deleted:Object.keys(prior.files).filter(k=>!Object.hasOwn(next.files,k))};
     });
     await this.ctx.storage.sync();
     return result;

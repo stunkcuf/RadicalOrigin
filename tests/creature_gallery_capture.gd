@@ -1,41 +1,39 @@
 extends "open_reach_qa.gd"
-## Visual inspection of the six exact imported combat models inside the actual
+## Visual inspection of the six combat models inside the actual
 ## running world. The second capture test covers natural authority spawn/damage.
 
-func lineup(species:Array,names:Array,file:String):
+# Temporary inspection camera renders the real World and the same live enemy
+# models and animation code used during encounters. No isolated model renderer.
+func review(species:String,title:String,height:float,ring_size:float,file:String):
 	var own:Vector3=hero().p
-	var nodes:Array=[]
-	for i in range(species.size()):
-		var at:=own+Vector3((i-1)*3.0,0,-7.2)
-		at.y=t.realm_height(at)
-		var profile:Dictionary={"id":species[i],"variant":i%2,"plate":3.0,"ring":1.0}
-		var n:Node3D=g.EnemyArt.create(g,at,profile)
-		n.rotation.y=PI
-		var label:Label3D=g.floating(n,Vector3(0,3.25,0),names[i],Color("#ffd1a0"))
-		label.visibility_range_end=30
-		nodes.append(n)
-	t.yaw=0
-	t.pitch=4.2
-	t.distance=13.0
-	await create_timer(.55).timeout
-	await photo(file)
-	for n in nodes:n.queue_free()
-	await process_frame
-
-func portrait(species:String,title:String,file:String):
-	var own:Vector3=hero().p
-	var at:=own+Vector3(2.15,0,-3.6)
+	var at:=own+(Vector3(3.0,0,-5.0) if height>4.0 else Vector3(-3.0,0,-4.0))
 	at.y=t.realm_height(at)
-	var profile:Dictionary={"id":species,"variant":1,"plate":3.0,"ring":1.0}
-	var n:Node3D=g.EnemyArt.create(g,at,profile)
+	var n:Node3D=g.EnemyArt.create(g,at,{"id":species,"variant":1,"plate":height+.4,"ring":ring_size})
 	n.rotation.y=PI
-	var label:Label3D=g.floating(n,Vector3(0,3.25,0),title,Color("#ffd1a0"))
-	label.visibility_range_end=30
-	t.yaw=-.18
-	t.pitch=3.4
-	t.distance=7.8
-	await create_timer(.45).timeout
-	await photo(file)
+	var zoom:=maxf(1.0,height/2.7)
+	var label:Label3D=g.floating(n,Vector3(0,height+.23,0),title,Color("#ffd1a0"))
+	label.visibility_range_end=40
+	var camera:=Camera3D.new()
+	g.world.add_child(camera)
+	camera.fov=48.
+	camera.position=at+Vector3(1.5,2.55,5.6)*zoom
+	camera.look_at(at+Vector3(0,height*.53,0))
+	camera.make_current()
+	g.EnemyArt.animate(n,0.0,"idle")
+	await create_timer(.28).timeout
+	await photo(file+"-Front")
+	# Three-quarter stride samples visible front/back legs and shoulder roots.
+	if height>4.0:
+		# Rotate the model in front of the fixed unobstructed inspection camera.
+		n.rotation.y=PI*.68
+	else:
+		camera.position=at+Vector3(4.9,2.65,2.4)*zoom
+		camera.look_at(at+Vector3(0,height*.53,0))
+	g.EnemyArt.animate(n,1.16,"move")
+	await create_timer(.28).timeout
+	await photo(file+"-Stride")
+	g.cam.make_current()
+	camera.queue_free()
 	n.queue_free()
 	await process_frame
 
@@ -53,12 +51,25 @@ func run():
 	t.race_entry.select(1)
 	t.style_entry.select(0)
 	if not g.press_menu_button("Enter Waystation"):failed("Creation");return
-	if not await wait_for(func():return t.joined and t.realm_build==3032 and t.player_art.has(t.local_id())):failed("Admission");return
-	await lineup(["forest","dusk","relay"],["Rootguard","Howler","Relay Stalker"],"GroundCreatures")
-	await lineup(["shore","astral","mitpal"],["Shore Wraith","Astral Prism","Order Sentry"],"OtherCreatures")
-	for data in [["forest","ROOTGUARD","Rootguard"],["dusk","HOWLER","Howler"],["relay","RELAY STALKER","RelayStalker"],["shore","SHORE WRAITH","ShoreWraith"],["astral","ASTRAL PRISM","AstralPrism"],["mitpal","ORDER SENTRY","OrderSentry"]]:
-		await portrait(data[0],data[1],data[2])
-	print("PASS: visually captured all six imported combat models in the actual running Eldryth world")
+	if not await wait_for(func():return t.joined and t.realm_build==t.Release.BUILD and t.player_art.has(t.local_id())):failed("Admission");return
+	# The four large rigs are reviewed in the clearing at Waystation so tall
+	# crowns cannot get hidden in the meadow's tree canopy.
+	for data in [
+		["heartwood","HEARTWOOD COLOSSUS",4.5,1.60,"07-Heartwood-Colossus"],
+		["warden","WARDEN",5.3,1.65,"08-Warden"],
+		["vault","VAULT CUSTODIAN",4.1,1.45,"09-Vault-Custodian"],
+		["tideglass","TIDEGLASS CUSTODIAN",4.6,1.45,"10-Tideglass-Custodian"]]:
+		await review(data[0],data[1],data[2],data[3],data[4])
+	if not await walk_to(Vector3(-26,0,-10),2.0):failed("Meadow inspection walk");return
+	for data in [
+		["forest","ROOTGUARD / THORNWEAVER",2.8,1.03,"01-Rootguard"],
+		["dusk","HOWLER / DUSK REVENANT",2.5,1.04,"02-Howler"],
+		["relay","RELAY STALKER",2.1,1.02,"03-Relay-Stalker"],
+		["shore","SHORE WRAITH",2.6,.86,"04-Shore-Wraith"],
+		["astral","ASTRAL PRISM",3.0,.92,"05-Astral-Prism"],
+		["mitpal","ORDER SENTRY / RUNEKEEPER",3.0,1.15,"06-Order-Sentry"]]:
+		await review(data[0],data[1],data[2],data[3],data[4])
+	print("PASS: front and stride captures of all ten runtime creature rig IDs in Eldryth")
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running):failed("Exit");return
 	quit()

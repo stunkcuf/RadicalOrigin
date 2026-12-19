@@ -6,7 +6,7 @@ No external meshes, textures or generators are used.  Every mesh is built from
 the geometry below. Blender uses Z-up; glTF export converts it for Godot.
 """
 import bpy, math, sys
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from pathlib import Path
 
 OUT=Path(sys.argv[sys.argv.index("--")+1]).resolve(); OUT.mkdir(parents=True,exist_ok=True)
@@ -75,11 +75,14 @@ def join(name,fn,origin=(0,0,0)):
     for o in objects: o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]; bpy.ops.object.join()
     o=bpy.context.object; o.name=name
-    # Keep vertices in local joint coordinates while all glTF nodes remain at zero.
-    delta=Vector(origin)
-    for v in o.data.vertices: v.co-=delta
-    bpy.context.scene.cursor.location=(0,0,0); bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-    bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    # Joined vertices are relative to the active primitive, which can have
+    # arbitrary rotation, translation and scale. Convert to design/world space
+    # first, THEN subtract the anatomical pivot in that same coordinate system.
+    # Export identity nodes: Godot supplies the pivot exactly once.
+    bpy.context.view_layer.update()
+    o.data.transform(Matrix.Translation(-Vector(origin)) @ o.matrix_world)
+    o.matrix_world=Matrix.Identity(4)
+    o.data.update()
     return o
 
 def claw_hand(p,side):

@@ -58,7 +58,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 
 # Render the same race, class and relic as the world avatar, once per change.
 func prepare(h,me:Dictionary):
-	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE]
+	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0]
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
 	if is_instance_valid(view):
@@ -97,6 +97,8 @@ func _build_model(h,me:Dictionary,key:Array):
 	h.trial.GearArt.equip(g,hero,me.relic)
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
 	if key[4]: h.trial.AtlasArt.compass(g,hero)
+	if key[5]: h.trial.FrontierArt.insignia(g,hero)
+	if key[6]: h.trial.ReservoirArt.medallion(g,hero)
 	view.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 static func zoom(size:Vector2)->float:
@@ -136,7 +138,7 @@ static func stats(me:Dictionary,relic:int)->Array:
 
 static func relic_offer(me:Dictionary,book:Array,item:int,near:bool)->Dictionary:
 	if item<1 or item>3: return {}
-	if me.relic==item: return {"label":"Equipped","enabled":false,"detail":"This relic is active."}
+	if me.relic==item: return {"label":"Equipped","enabled":false,"detail":"This relic is active. Stow it at a forge; it stays yours." if not near else "Stow below to remove this relic without losing ownership."}
 	var owned:=Gear.owns(me.relics,item)
 	if item==Gear.PRISM and not owned and not Gear.prism_ready(me,book):
 		return {"label":"Locked","enabled":false,"detail":"Complete a chapter, the Echo Atlas or a major encounter."}
@@ -266,7 +268,11 @@ func draw(h,me:Dictionary):
 	slot(h,BOOTS_SLOT,"Boots",catalog[3],"Riverstride" if fitted else "Starter",fitted)
 	var has_compass:bool=me.atlas==Sim.Atlas.COMPLETE
 	slot(h,COMPASS_SLOT,"Compass",catalog[4] if has_compass else {},"Fitted" if has_compass else "Empty",has_compass)
-	h.center(Vector2(179,372),"Drag hero to rotate",12,h.DIM)
+	h.center(Vector2(179,362),"Drag hero to rotate",12,h.DIM)
+	var badges:=PackedStringArray()
+	if me.get("heartwood",0)>0: badges.append("Heartwood Insignia")
+	if me.get("tidal",0)>0: badges.append("Tideglass Medallion")
+	if not badges.is_empty(): h.center(Vector2(179,382),"Earned badges: "+" / ".join(badges),11,h.CYAN)
 	h.text(Vector2(22,401),"CHARACTER",13,h.GOLD)
 	var current:=stats(me,me.relic)
 	h.text(Vector2(22,428),"Health",15,h.DIM)
@@ -331,7 +337,7 @@ func draw(h,me:Dictionary):
 			h.passage(Vector2(left,454),Sim.Dial.next(me.glass),580,h.DIM)
 			h.armory_button(PRIMARY,"Fitted" if fitted else "Fit Riverstride" if Sim.Dial.ready(me.glass) else "Find materials",h.trial.can_fit_stride() and Sim.Dial.ready(me.glass))
 		if not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
-		h.armory_button(SECONDARY,"Stow active relic",near and me.relic!=0)
+		h.armory_button(SECONDARY,"Stow active relic" if near else "Stow at a forge",near and me.relic!=0)
 	else:
 		h.text(Vector2(386,378),focus.get("title","No items in this category"),20,focus.get("color",h.CYAN))
 		h.passage(Vector2(386,404),focus.get("info","Explore the world, gather materials and fight creatures to fill your bag."),580,h.DIM)

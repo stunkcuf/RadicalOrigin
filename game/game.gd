@@ -155,6 +155,12 @@ func _ready():
 			push_error(problem)
 			get_tree().quit(2)
 		return
+	# Release automation validates the native authority without constructing
+	# client camera, UI, audio or campaign presentation. The complete exported
+	# client still runs --self-test separately.
+	if "--authority-self-test" in OS.get_cmdline_user_args():
+		call_deferred("authority_self_test")
+		return
 	load_camera_settings()
 	var realm_args:PackedStringArray=[]
 	var realm_qa:PackedStringArray=[]
@@ -5509,3 +5515,23 @@ func self_test():
 		f.close()
 	print("PASS: 7 settlement Waystones, real atlas buttons, discovery checks, safe travel, legacy backup and migration, exact guardian and chest persistence, partial contracts, reload, one-time shrine rewards, return after ending; repeatable hunts in seven regions, actual accept/claim buttons, reachable sites, unengaged patrols, combat and durable unique kills, travel/reload, repeat acceptance, separate campaign/contract ledgers, exact crafting/gold/XP rewards; 8 class masteries, unlock/resource/range guards, sunder damage, real incoming guard and energy refund, frost pursuit slowdown, three-target chain, venom timed lethal tick and save, Nightfall bonus, judgment healing and exact field pulses, safety, expiration and reload; 7 optional field contracts, reachable sites, NPC acceptance/claim UI, realistic escort pace, wait/regroup, idle after arrival and save/load, named gold turn-ins, ordered terminals, discoveries, deliveries, two-wave defenses, retreat/reload reset, separate kill ledger, single rewards, save/load and revisits; 7 enemy species, all 18 attack geometries, locked telegraphs, real hits/misses, dodge immunity, interruptions, safety, boss phases, obstacle steering and death cleanup; five playable peoples, seven regional art kits and local residents, presets, four signatures, talents, seven regions, resource spawn/collection, workshop UI, all recipes, full pack and duplicate guards, survey reward, tonic cooldown, save/load, ending")
 	await finish_qa()
+
+func authority_self_test():
+	# These are the same authoritative models used by the dedicated realm:
+	# input/rate/collision checks, combat, persistence, zones, social routing
+	# and the established eight-seat boundary. No player save is opened.
+	trial_sim_qa()
+	trial_links_qa()
+	realm_store_qa()
+	realm_outpost_qa()
+	realm_wilds_qa()
+	realm_zones_qa()
+	realm_atlas_qa()
+	realm_frontier_qa()
+	realm_gear_qa()
+	realm_reservoir_qa()
+	realm_social_qa()
+	realm_capacity_qa()
+	print("PASS: native authority-only self-test; no camera, UI, audio or campaign state")
+	await get_tree().process_frame
+	get_tree().quit()
