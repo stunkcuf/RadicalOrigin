@@ -377,7 +377,10 @@ static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
 	var striking:=pose=="strike"
 	var step:=sin(clock*speed)*(.46 if moving else .035)
 	var bob:=sin(clock*2.1)*(.12 if floating_type else .025)
-	rig.position.y=(.17+bob if floating_type else absf(step)*.10) + (.13*sin(progress*PI) if charging else .0)
+	var hurting:=clock<float(n.get_meta("creature_hurt_until",-1.0))
+	var warning:=clock<float(n.get_meta("creature_warn_until",-1.0))
+	rig.position.x=sin(clock*83.0)*.075 if hurting else 0.0
+	rig.position.y=(.17+bob if floating_type else absf(step)*.10) + (.13*sin(progress*PI) if charging else .0) + (.06*sin(clock*38.0) if warning else 0.0)
 	rig.rotation.x=-.14 if moving else -.21*progress if charging else .17 if striking else .0
 	rig.rotation.z=sin(clock*3)*.06 if floating_type else .0
 	for i in range(n.get_meta("encounter_limbs").size()):

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Local presentation only. No replicated fields, targets or save data.
+const CreatureFeedback=preload("res://creature_feedback.gd")
 
 static func mark_local(hero:Node3D):
 	var overlay:=ShaderMaterial.new()
@@ -17,6 +18,7 @@ static func sample(g:Node,n:Node3D,current:Vector2,foe:bool):
 	var delta:=health_delta(n.get_meta("shown_hp",Vector2.ZERO),current)
 	n.set_meta("shown_hp",current)
 	if delta==0 or (not foe and delta>0 and delta<3): return
+	if foe and delta<0: CreatureFeedback.hit(g,n)
 	show_change(g,n,delta,foe)
 
 static func show_change(g:Node,n:Node3D,delta:int,foe:bool):

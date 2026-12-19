@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.32
+# Radical Origins • Eldryth 0.30.33
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,11 +6,15 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.32 client patch once the channel is published. For a new installation use **RadicalOrigins-0.30.32-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.33 client patch once the channel is published. For a new installation use **RadicalOrigins-0.30.33-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
+
+## Creatures answer back (0.30.33)
+
+Creature combat is no longer visually silent. Rootguards, Howlers, Relay Stalkers, Shore Wraiths, Astral Prisms and Order Sentries now recoil on confirmed damage, pulse before their casts, throw short species-colored impact/defeat shards and use distinct original spatial hit, warning and defeat sounds. The same presentation responds to replicated authority health in the shared realm and to authoritative campaign results; it never chooses targets or changes damage, loot, rewards or saves. Dedicated/headless processes do not create audio nodes. [Tested evidence](../tests/evidence/3033-creature-feedback.md).
 
 ## Creatures of Eldryth (0.30.32)
 

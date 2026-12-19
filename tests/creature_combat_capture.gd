@@ -16,7 +16,7 @@ func run():
 	t.race_entry.select(4)
 	t.style_entry.select(1)
 	if not g.press_menu_button("Enter Waystation"): failed("Creation");return
-	if not await wait_for(func():return t.joined and t.realm_build==3032 and t.frame.has("story")): failed("Admission");return
+	if not await wait_for(func():return t.joined and t.realm_build==t.Release.BUILD and t.frame.has("story")): failed("Admission");return
 	var sim=t.local_server.sim.zones[0]
 	var named:Array=t.Sim.HUNTS+t.Sim.WildEncounters.HOMES+t.Sim.WildEncounters.PATROL_HOMES
 	var route_start:=Vector3(-1042.83,0,-1665.92)

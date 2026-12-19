@@ -7,6 +7,7 @@ const RegionArt = preload("res://region_art.gd")
 const FactionArt = preload("res://faction_art.gd")
 const EnemyArt = preload("res://enemy_art.gd")
 const EnemyCombat = preload("res://enemy_combat.gd")
+const CreatureFeedback = preload("res://creature_feedback.gd")
 const FieldContracts = preload("res://field_contracts.gd")
 const ContractRuntime = preload("res://contract_runtime.gd")
 const RegionProgress = preload("res://region_progress.gd")
@@ -1264,6 +1265,7 @@ func begin_enemy_cast(e:Dictionary,kind:String):
 	e.cd=e.wind+float(e.cast.recover)*(.80 if enraged else 1.0)
 	a.rotation.y=atan2(-e.cast.dir.x,-e.cast.dir.z)
 	EnemyArt.animate(a,clock,"wind",.0)
+	CreatureFeedback.warn(self,a)
 
 func cancel_enemy_cast(e:Dictionary):
 	if is_instance_valid(e.get("warning")):
@@ -1487,10 +1489,12 @@ func hit_enemy(i:int,damage:float,interrupt:bool):
 		e.cd=1.8
 		say("Attack interrupted",1.5)
 	Feedback.show_change(self,e.n,-roundi(minf(before,damage)),true)
+	CreatureFeedback.hit(self,e.n)
 	var burst:=ball(world,e.n.position+Vector3(0,minf(float(e.profile.plate)*.55,2.6),0),.12,Color("#ffe5b1"),true)
 	effects.append({"n":burst,"t":.16})
 	if e.hp<=0:
 		cancel_enemy_cast(e)
+		CreatureFeedback.defeat(self,e.n)
 		if locked_target==e.n: locked_target=null
 		e.n.queue_free()
 		enemies.remove_at(i)

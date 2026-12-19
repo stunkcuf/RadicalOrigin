@@ -1,6 +1,7 @@
 extends Node
 ## ENet peer 1 owns all simulation. Private listen-host and dedicated realm modes. Story records are private to their owner.
 const Feedback=preload("res://hero_feedback.gd")
+const CreatureFeedback=preload("res://creature_feedback.gd")
 const Sim=preload("res://trial_sim.gd")
 const Vista=preload("res://realm_vista.gd")
 const HUD=preload("res://trial_hud.gd")
@@ -2389,6 +2390,8 @@ func render(dt:float):
 		else: g.play_actor(n,"Idle")
 	for id in foe_art.keys():
 		if not enemies.has(id):
+			# Snapshot removal may mean AOI culling or a zone transfer, not death.
+			# Never manufacture a defeat cue when the authority did not send one.
 			foe_art[id].queue_free()
 			foe_art.erase(id)
 			clear_warning(id)
@@ -2432,6 +2435,7 @@ func render(dt:float):
 			if not warnings.has(id) or int(warnings[id].seq)!=int(e.sequence):
 				clear_warning(id)
 				warnings[id]={"node":Combat.warning(g,e.cast,realm_height if zone_outpost else Callable()),"seq":e.sequence}
+				CreatureFeedback.warn(g,n)
 			var progress:=1.0-float(e.wind)/float(e.cast.duration)
 			Combat.warning_progress(warnings[id].node,progress)
 			g.EnemyArt.animate(n,g.clock,"wind",progress)
