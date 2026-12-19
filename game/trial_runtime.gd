@@ -86,6 +86,7 @@ const HERO_CARD="eldryth-hero/1"
 var pending:Dictionary={}
 var player_art:Dictionary={}
 var foe_art:Dictionary={}
+var target_id:=0
 var warnings:Dictionary={}
 var relay_art:Array=[]
 var outpost_art:Dictionary={}
@@ -624,6 +625,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	field_mask=-1
 	near_veins.clear()
 	realm_build=-1
+	target_id=0
 	recall_confirm_until=0
 	recall_wait_until=0
 	sent_field.clear()
@@ -1480,7 +1482,9 @@ func receive_local(data:Dictionary):
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
+	if not frame.is_empty() and frame.phase!=data.phase: target_id=0
 	frame=data
+	if selected_target().is_empty(): target_id=0
 	if wants_realm and not hosting:
 		partner.sync(data.players,local_id())
 		meeting.sync(data.phase=="outpost",data.players.get(local_id(),{}),Time.get_ticks_msec())
@@ -1493,9 +1497,51 @@ func send_move(dir:Vector2):
 	if hosting: sim.movement(1,input_seq,dir)
 	else: move_intent.rpc_id(1,input_seq,dir)
 
+func targeting_available()->bool:
+	return joined and (realm_build>=Sim.Target.BUILD or (hosting and not wants_realm))
+
+func selected_target()->Dictionary:
+	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+	var e:Dictionary=frame.get("foes",{}).get(target_id,{})
+	if not targeting_available() or own.is_empty() or own.hp<=0 or e.is_empty() or e.hp<=0 or own.p.distance_to(e.p)>Sim.Target.SELECT_RANGE: return {}
+	return e
+
+func cycle_target():
+	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if not targeting_available() or own.is_empty() or own.hp<=0: return
+	var ordered:=Sim.Target.ordered(frame.foes,own.p)
+	if ordered.is_empty(): target_id=0;return
+	var ids:=ordered.map(func(e):return e.id)
+	target_id=ids[(ids.find(target_id)+1)%ids.size()]
+
+func click_target(at:Vector2):
+	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if not targeting_available() or own.is_empty() or own.hp<=0 or not is_instance_valid(g.cam): return
+	var picked:=0
+	var score:=INF
+	for e in Sim.Target.ordered(frame.foes,own.p):
+		var n:Node3D=foe_art.get(e.id)
+		if not is_instance_valid(n): continue
+		var foot:=n.global_position+Vector3.UP*.2
+		var head:=n.to_global(Vector3.UP*float(e.profile.plate))
+		if g.cam.is_position_behind(head) or g.cam.is_position_behind(foot): continue
+		var a:Vector2=g.cam.unproject_position(foot)
+		var b:Vector2=g.cam.unproject_position(head)
+		var closest:=Geometry2D.get_closest_point_to_segment(at,a,b)
+		var radius:=clampf(a.distance_to(b)*.34,13.,72.)
+		var hit:=at.distance_to(closest)
+		if hit<=radius:
+			var rating:float=hit/radius+g.cam.global_position.distance_to(foot)*.005
+			if rating<score: picked=e.id;score=rating
+	target_id=picked
+
 func send_action(code:int):
 	if link_stalled: return
 	if not joined or departing or dedicated: return
+	if code in [1,2] and target_id>0 and targeting_available():
+		if selected_target().is_empty(): target_id=0;return
+		code=Sim.Target.encode(code,target_id)
+		if code==0: return
 	action_seq+=1
 	if hosting: sim.action(1,action_seq,code)
 	else: action_intent.rpc_id(1,action_seq,code)
@@ -1809,6 +1855,8 @@ func input_event(event:InputEvent):
 					meeting.clear()
 				elif meeting.choose(event.physical_keycode==KEY_H,Time.get_ticks_msec()):
 					g.tone(622,.14)
+			KEY_TAB: cycle_target()
+			KEY_X: target_id=0
 			KEY_P: send_rally()
 			KEY_1,KEY_SPACE: send_action(1)
 			KEY_2: send_action(2)
@@ -1829,7 +1877,9 @@ func input_event(event:InputEvent):
 		elif event.button_index==MOUSE_BUTTON_LEFT:
 			if drag==0 and is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
-			send_action(slot if slot>0 else 1)
+			if slot>0: send_action(slot)
+			elif drag==0 and targeting_available(): click_target(event.position)
+			elif not targeting_available(): send_action(1)
 
 func release_drag(restore:=true):
 	if drag==0: return
@@ -2382,6 +2432,7 @@ func leave(reason:="",retry:=false):
 	field_mask=-1
 	near_veins.clear()
 	realm_build=-1
+	target_id=0
 	recall_confirm_until=0
 	recall_wait_until=0
 	sent_field.clear()

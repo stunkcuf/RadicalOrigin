@@ -91,7 +91,7 @@ func contribution_active()->bool:
 func perform(p:Dictionary,code:int):
 	if p.travel_lock>0 or hub_fault: return
 	if code!=5:
-		if Frontier.safe(p.p) and code in [1,2]: return
+		if Frontier.safe(p.p) and Target.skill(code) in [1,2]: return
 		super.perform(p,code)
 		return
 	if p.hub_cd>0: return

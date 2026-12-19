@@ -11,6 +11,7 @@ const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const STYLES=["Warrior","Mage","Rogue","Cleric"]
 const Recall=preload("res://realm_recall.gd")
+const Target=preload("res://realm_target.gd")
 const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
 const TICK=.05
 const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
@@ -405,7 +406,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION] and not Gear.is_action(code) and code!=Dial.FORGE) or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION] and not Gear.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
 		rejected+=1;return false
 	if code==Recall.ACTION and (not managed or phase!="outpost" or not realm_recall.is_valid() or p.recall_request>0):
 		rejected+=1;return false
@@ -446,10 +447,19 @@ func walking_across(p:Dictionary)->bool:
 		return discovered(p,FIELD_ZONE) and absf(at.x)<MOUTH and at.z<=LIP+.86 and at.z>=LIP and p.move.y<-.2
 	return phase=="wilds" and absf(p.p.x)<MOUTH and p.p.z>=LIP-.86 and p.move.y>.2
 
+func attack_target(p:Vector3,reach:float,id:int)->Dictionary:
+	if id==0: return nearest_foe(p,reach)
+	var e:Dictionary=foes.get(id,{})
+	return e if foe_reachable(p,e,reach) else {}
+
+func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
+	if e.is_empty() or e.hp<=0 or p.distance_to(e.p)>reach: return false
+	return not phase in ["outpost","wilds"] or p.distance_to(e.home)<=hunt_leash(e)
+
 func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	var nearest:Dictionary={}
 	for e in foes.values():
-		if phase in ["outpost","wilds"] and p.distance_to(e.home)>hunt_leash(e): continue
+		if not foe_reachable(p,e,reach): continue
 		var distance:=p.distance_to(e.p)
 		if distance<=reach and (nearest.is_empty() or distance<p.distance_to(nearest.p)): nearest=e
 	return nearest
@@ -780,6 +790,8 @@ func contribution_active()->bool:
 	return phase=="wilds"
 
 func perform(p:Dictionary,code:int):
+	var intent:=Target.decode(code)
+	if intent.x: code=intent.x
 	if managed and p.travel_lock>0: return
 	if phase=="outpost":
 		if code==Recall.ACTION and managed and realm_recall.is_valid():
@@ -854,8 +866,7 @@ func perform(p:Dictionary,code:int):
 	match code:
 		1:
 			if p.basic>0 or phase not in ["wave","wilds","frontier","reservoir","outpost"]: return
-			var reach:=3.4 if style in [0,2] else 10.2
-			var target:=nearest_foe(p.p,reach)
+			var target:=attack_target(p.p,Target.reach(style,1),intent.y)
 			if target.is_empty(): return
 			var diff:Vector3=target.p-p.p
 			p.yaw=atan2(-diff.x,-diff.z)
@@ -864,8 +875,8 @@ func perform(p:Dictionary,code:int):
 			p.basic=[.75,.78,.55,.81][style]
 		2:
 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
-			var target:=nearest_foe(p.p,4.8 if style==0 else 3.8 if style==2 else 10.2)
-			if style!=3 and target.is_empty(): return
+			var target:=attack_target(p.p,Target.reach(style,2),intent.y)
+			if (style!=3 or intent.y>0) and target.is_empty(): return
 			if not target.is_empty() and style!=3:
 				var diff:Vector3=target.p-p.p
 				p.yaw=atan2(-diff.x,-diff.z)

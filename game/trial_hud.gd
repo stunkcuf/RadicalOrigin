@@ -38,7 +38,7 @@ func exploring()->bool:
 	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting"]: return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
-	if not trial.danger.is_empty(): return false
+	if not trial.danger.is_empty() or not trial.selected_target().is_empty(): return false
 	if frame.foes.values().any(func(e):return e.p.distance_to(me.p)<19): return false
 	return Sim.HUNTS.all(func(site):return me.p.distance_to(site)>27)
 
@@ -623,6 +623,7 @@ func _draw():
 	partner_rows.clear()
 	if not is_instance_valid(trial): return
 	draw_world_hud()
+	if not trial.map_open and not trial.journal_open and not trial.armory_open and not trial.chat_open: target_card()
 	if not trial.joined or trial.departing: return
 	var stalled:bool=trial.link_stalled
 	if not stalled and Time.get_ticks_msec()>=trial.link_restored_until: return
@@ -641,6 +642,39 @@ func _draw():
 		var left:float=maxf(0.,trial.SNAPSHOT_TIMEOUT-trial.last_snapshot_age)
 		center(Vector2(x,y+46),"Actions paused   •   Auto-reconnect in %d s"%ceili(left),13,Color.WHITE)
 		draw_rect(Rect2(card.position.x,card.end.y-3,w*left/(trial.SNAPSHOT_TIMEOUT-trial.STALL_SECONDS),3),accent)
+
+func target_card():
+	var e:Dictionary=trial.selected_target()
+	if e.is_empty(): return
+	var me:Dictionary=trial.frame.players[trial.local_id()]
+	var dist:float=me.p.distance_to(e.p)
+	var accent:=Color("#ffd18a") if e.max_hp>=320 else Color("#e9a0ac")
+	var w:=minf(306.,size.x*.46)
+	var r:=Rect2(size.x*.5-w*.5,158,w,72)
+	panel(r)
+	draw_rect(Rect2(r.position,Vector2(3,r.size.y)),accent)
+	center(r.position+Vector2(w*.5,18),Sim.Target.name_for(e,trial.frame.phase),15,accent)
+	bar(Rect2(r.position+Vector2(9,26),Vector2(w-18,12)),e.hp,e.max_hp,RED)
+	center(r.position+Vector2(w*.5,36),"%d / %d"%( [ceili(e.hp),ceili(e.max_hp)] ),11,Color.WHITE)
+	center(r.position+Vector2(w*.5,52),"%s   •   %.1f m   •   %s"%[Sim.Target.threat(e.max_hp),dist,"In range" if dist<=Sim.Target.reach(me.style,1) else "Move closer"],12,GOLD if dist>Sim.Target.reach(me.style,1) else CYAN)
+	center(r.position+Vector2(w*.5,65),"1 / 2 attack   •   Tab next   •   X clear",11,DIM)
+	var camera:Camera3D=trial.g.cam
+	var n:Node3D=trial.foe_art.get(e.id)
+	if not is_instance_valid(camera) or not is_instance_valid(n): return
+	var pos:=n.to_global(Vector3.UP*(float(e.profile.plate)+.45))
+	if camera.is_position_behind(pos): return
+	var at:=camera.unproject_position(pos)-Vector2(0,19)
+	draw_colored_polygon(PackedVector2Array([at+Vector2(-8,-9),at+Vector2(8,-9),at]),GOLD)
+	var floor_at:=n.global_position+Vector3.UP*.09
+	if camera.is_position_behind(floor_at): return
+	var radius:=float(e.profile.ring)*1.19
+	var points:=PackedVector2Array()
+	for i in range(33):
+		var angle:=TAU*i/32.
+		var point:=floor_at+Vector3(cos(angle)*radius,0,sin(angle)*radius)
+		if camera.is_position_behind(point): return
+		points.append(camera.unproject_position(point))
+	draw_polyline(points,Color(GOLD,.9),2.3,true)
 
 func draw_world_hud():
 	var s:Dictionary=trial.frame
@@ -892,6 +926,7 @@ func draw_world_hud():
 		var help:="WASD move  •  RMB orbit  •  "
 		help+="E interact  •  M routes  •  I bag  •  L story" if hub and not roaming else "1/2 attack  •  3 heal  •  Shift dodge"
 		if realm and (not hub or roaming): help+="  •  E interact  •  M routes"
+		if trial.targeting_available() and (not hub or roaming): help="WASD move  •  RMB orbit  •  Click / Tab target  •  1/2 attack  •  3 heal  •  Shift dodge  •  E interact  •  M routes"
 		if not solo: help+="  •  Enter chat  •  P rally  •  H meet up"
 		if hub and trial.recall_available(): help+="  •  U return to town"
 		center(Vector2(size.x*.5,size.y-6),help,13,DIM)

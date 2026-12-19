@@ -110,7 +110,7 @@ func perform(p:Dictionary,code:int):
 		if code==5 and award_state!=2: realm_travel.call(p.id,HUB_ZONE)
 		return
 	if code!=5:
-		if Reservoir.safe(p.p) and code in [1,2]: return
+		if Reservoir.safe(p.p) and Target.skill(code) in [1,2]: return
 		super.perform(p,code)
 		return
 	if p.hub_cd>0: return

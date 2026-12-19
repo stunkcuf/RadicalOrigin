@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.17
+# Radical Origins • Eldryth 0.30.18
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.16 can exit and reopen the launcher for the 0.30.17 patch through the published channel. For a new installation use **RadicalOrigins-0.30.17-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.17 can exit and reopen the launcher for the 0.30.18 patch through the published channel. For a new installation use **RadicalOrigins-0.30.18-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -18,6 +18,13 @@ The last verified hosted authority is 3016. It woke successfully December 18 at 
 
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No save migration, new login or additional launcher is required.
 
+## Selected combat (matching 3018 authority)
+
+- Click a nearby enemy or press **Tab** to select/cycle within 32 m. Gold triangle and projected ground ring identify it; **X** or click empty ground clears the lock. The card distinguishes actual health, health-based threat tier and distance; numerical enemy levels are not implemented yet.
+- **1** attacks the selected enemy; **2** uses the class signature. The display reports basic attack range; signatures have their own range. Exact target, range, cooldown, protected camps and damage are checked by the authority. A stale or out-of-range selected action will not redirect to another enemy.
+- Target controls require authority 3018; older authorities keep legacy nearest-target attacks. No account changes. Terrain occlusion and richer abilities remain release gates.
+- Isolated exported-pack QA: clicked and cycled a naturally spawned Rootguard at 19.4 m, rejected an out-of-range strike, walked within reach and reduced its health from 254 to 229. Unit tests verify explicit targeting, cooldown, stale target, replay, protected camps and legacy compatibility. Prior combat pacing, wild hunts, patrols, story and commission regressions passed. Fresh native 3016 → 3018 cold migration passed on local TLS (two installations, same heroes/progression). No live writes; software-rendered graphical run still reports texture leaks on exit. Native Windows testing remains unverified.
+
 ## Wilderness journey (0.30.17)
 
 **Client 3017 works with the preceding hosted 3016 authority.** New server-side habitats, vein replication and settlement recall require matching 3017 authority, not a new account. At the time of this candidate, the hosted realm remains 3016 pending safe idle maintenance. Press I to check the actual realm build.
@@ -27,7 +34,7 @@ Press **I** in the world. The bottom of the character panel shows the installed 
 - Wilderness encounters populate deterministic terrain-checked habitats around active travelers, including deep travel legs. Avoid or fight territory patrols. Shared rewards are granted to eligible contributors; defeated ambient threats reform after 120 seconds.
 - Accept a Lumen Commission before searching for ore. Look for nearby luminous crystal clusters instead of exact map pins. Only eligible travelers see mission-only deposits; they hide after enough ore or turn-in. E near a deposit gathers a piece, shows a reach/pickup gesture and +1 feedback with a short synthesized chime. Forge and keeper still have directions. These veins are mission materials, not a general stockpile or complete mining profession.
 
-The 3017 isolated game journey tests used an artificial travel-stage setup for long distances, then actual input/network/rendering/authority/save behavior for bridge crossing, gathering, confirmation and return. The preserved user profile was not used for tests. Independent harvesting, deeper itemization, click targeting and readable threat level are next release gates. See the [roadmap](../ROADMAP.md).
+The 3017 isolated game journey tests used an artificial travel-stage setup for long distances, then actual input/network/rendering/authority/save behavior for bridge crossing, gathering, confirmation and return. The preserved user profile was not used for tests. Independent harvesting, deeper itemization, terrain-aware targeting and real level progression remain release gates. See the [roadmap](../ROADMAP.md).
 
 ## Roaming wilderness (matching 3016 authority)
 
