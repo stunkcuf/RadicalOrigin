@@ -71,8 +71,12 @@ def commit(db, files, name, data):
         raise ValueError("Invalid record length")
     updates = {name: data}
     if name == cold.LEDGER:
-        existing = json.loads(files[name])["profiles"]
-        proposed = json.loads(data)["profiles"]
+        previous = json.loads(files[name])
+        updated = json.loads(data)
+        if updated["version"] < previous["version"]:
+            raise ValueError("Ledger version downgrade")
+        existing = previous["profiles"]
+        proposed = updated["profiles"]
         if not existing.keys() <= proposed.keys():
             raise ValueError("Missing existing hero")
         for key, hero in existing.items():

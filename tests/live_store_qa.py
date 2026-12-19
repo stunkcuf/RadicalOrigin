@@ -50,6 +50,19 @@ def exercise(base):
         rejected(lambda: live.commit(conn, files, cold.POLICY, b"[]"))
         ledger["profiles"][key]["style"] = 3
         rejected(lambda: live.commit(conn, files, cold.LEDGER, json.dumps(ledger).encode()))
+        # Migrate only after a real first supply transaction. Legacy schema
+        # is still supported until then; a stale binary may not erase supplies.
+        prior = files[cold.LEDGER]
+        migrated = json.loads(prior)
+        migrated["version"] = 11
+        migrated["profiles"][key]["supplies"] = [2, 1, 0]
+        for invalid in ([100, 0, 0], [0, 0, 21], [False, 0, 0], [1.5, 0, 0], []):
+            bad = json.loads(json.dumps(migrated))
+            bad["profiles"][key]["supplies"] = invalid
+            rejected(lambda: live.commit(conn, files, cold.LEDGER, json.dumps(bad).encode()))
+        live.commit(conn, files, cold.LEDGER, json.dumps(migrated).encode())
+        assert json.loads(files[cold.LEDGER]) == migrated
+        rejected(lambda: live.commit(conn, files, cold.LEDGER, prior))
         for fields in [dict(seq=1, file="", size=0), dict(seq=2, file="../foo", size=0)]:
             (home/"commit.pending").write_text(json.dumps(fields))
             rejected(lambda: live.process_request(conn, files, home, 2))

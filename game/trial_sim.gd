@@ -58,6 +58,9 @@ const Ecology=preload("res://wilderness_ecology.gd")
 const Camps=preload("res://frontier_camps.gd")
 const FieldJobs=preload("res://trail_commissions.gd")
 const Veins=preload("res://wilderness_veins.gd")
+const Supplies=preload("res://realm_supplies.gd")
+const Herbs=preload("res://wilderness_supplies.gd")
+var herb_return:Dictionary={}
 var field_return:Array[int]=[]
 var hunt_return:Array[int]=[]
 var wildlife_return:Dictionary={}
@@ -135,7 +138,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"recall_combat":0.0,"recall_request":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"supplies":Supplies.EMPTY.duplicate(),"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"recall_combat":0.0,"recall_request":0.0,"trial_opted":false,"field_contrib":false,
 		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -241,6 +244,7 @@ func story_commit(p:Dictionary,op:String):
 
 func apply_profile(p:Dictionary,profile:Dictionary):
 	p.story=profile.get("story",Story.EMPTY).duplicate()
+	p.supplies=profile.get("supplies",Supplies.EMPTY).duplicate()
 	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
 	if phase=="outpost": p.hp=p.max_hp
@@ -339,6 +343,43 @@ func field_use(p:Dictionary)->bool:
 	p.action_id+=1
 	return true
 
+func herb_use(p:Dictionary)->bool:
+	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0: return false
+	var c:Variant=Herbs.at(p.p)
+	if c==null: return false
+	if p.hub_cd>0 or int(herb_return.get(c,0))>tick: return true
+	var result:Dictionary=realm_transact.call(p.id,"gather_dawnleaf" if Herbs.kind(c)==0 else "gather_sunresin")
+	if result.is_empty(): return true
+	p.supplies=result.supplies.duplicate()
+	herb_return[c]=tick+Herbs.REST
+	face_harvest(p,Herbs.point(c))
+	p.hub_cd=.6
+	p.action=5
+	p.fx=Herbs.point(c)
+	p.action_id+=1
+	return true
+
+func brew(p:Dictionary):
+	if not can_forge(p) or p.hub_cd>0 or not Supplies.can_brew(p.supplies) or not realm_transact.is_valid(): return
+	var result:Dictionary=realm_transact.call(p.id,"brew_tonic")
+	if result.is_empty(): return
+	p.supplies=result.supplies.duplicate()
+	p.hub_cd=.5
+	p.action=5
+	p.fx=p.p
+	p.action_id+=1
+
+func drink(p:Dictionary):
+	if not managed or not realm or hub_fault or phase not in ["wave","intermission","alignment","shield","wilds","frontier","reservoir","outpost"] or p.hp<=0 or p.hp>=p.max_hp or p.heal>0 or p.supplies[2]<=0 or not realm_transact.is_valid(): return
+	var result:Dictionary=realm_transact.call(p.id,"drink_tonic")
+	if result.is_empty(): return
+	p.supplies=result.supplies.duplicate()
+	p.hp=minf(p.max_hp,p.hp+Supplies.HEAL)
+	p.heal=Supplies.RECOVERY
+	p.action=3
+	p.fx=p.p
+	p.action_id+=1
+
 func can_forge(p:Dictionary)->bool:
 	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and (p.p.distance_to(WORKSHOP)<=USE_REACH or Camps.forge(p.p)>=0)
 
@@ -406,7 +447,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION] and not Gear.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK] and not Gear.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
 		rejected+=1;return false
 	if code==Recall.ACTION and (not managed or phase!="outpost" or not realm_recall.is_valid() or p.recall_request>0):
 		rejected+=1;return false
@@ -585,6 +626,8 @@ func update_hunts():
 	# Re-evaluate at two Hz, not against the full continent each tick.
 	if tick%Ecology.REFRESH==0:
 		update_wildlife(sites)
+		for key in herb_return.keys():
+			if tick>=int(herb_return[key]): herb_return.erase(key)
 		for key in vein_return.keys():
 			if tick>=int(vein_return[key]): vein_return.erase(key)
 
@@ -793,6 +836,12 @@ func perform(p:Dictionary,code:int):
 	var intent:=Target.decode(code)
 	if intent.x: code=intent.x
 	if managed and p.travel_lock>0: return
+	if code==Supplies.BREW:
+		brew(p)
+		return
+	if code==Supplies.DRINK:
+		drink(p)
+		return
 	if phase=="outpost":
 		if code==Recall.ACTION and managed and realm_recall.is_valid():
 			realm_recall.call(p.id)
@@ -821,6 +870,7 @@ func perform(p:Dictionary,code:int):
 				p.hp=p.max_hp
 				return
 			if field_use(p): return
+			if herb_use(p): return
 			if not hub_fault and ray.cut(p,players): return
 			if river_use(p,false): return
 			for z in range(1,5):

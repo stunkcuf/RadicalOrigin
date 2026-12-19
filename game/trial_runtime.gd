@@ -163,6 +163,9 @@ var field_mask:=-1
 var sent_field:Dictionary={}
 var sent_veins:Dictionary={}
 var near_veins:Dictionary={}
+var supplies:Array=[]
+var near_herbs:Dictionary={}
+var sent_herbs:Dictionary={}
 var my_map:Dictionary={}
 var route_mode:="auto"
 var route_art:Node3D
@@ -624,13 +627,18 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	camp_services=false
 	field_mask=-1
 	near_veins.clear()
+	supplies.clear()
+	near_herbs.clear()
 	realm_build=-1
 	target_id=0
 	recall_confirm_until=0
 	recall_wait_until=0
 	sent_field.clear()
 	sent_veins.clear()
+	sent_herbs.clear()
 	near_veins.clear()
+	supplies.clear()
+	near_herbs.clear()
 	sent_maps.clear()
 	secure_lookup=tls and chosen.name==""
 	if tls:
@@ -770,12 +778,15 @@ func remove_member(id:int):
 	sent_maps.erase(id)
 	sent_field.erase(id)
 	sent_veins.erase(id)
+	sent_herbs.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
 	var zone:int=sim.zone_of(id)
 	var field_op:bool=operation=="atlas_brief" or operation in ["atlas_echo_0","atlas_echo_1","atlas_echo_2"]
-	if zone!=(World.FIELD if field_op else World.HUB): return {}
+	if operation=="drink_tonic":
+		if zone<0: return {}
+	elif zone!=(World.FIELD if field_op else World.HUB): return {}
 	var updated:Dictionary=realm_store.transact(realm_members[id],operation)
 	if realm_store.last_write_failed:
 		realm_fault=true
@@ -1419,6 +1430,21 @@ func receive_map(packet:PackedInt32Array):
 		if not my_map.is_empty(): my_map["camp_services"]=true
 		frame["camp_services"]=true
 		return
+	var field_supplies:=Sim.Herbs.read(packet)
+	if not field_supplies.is_empty():
+		var next:Array=field_supplies.stock
+		if not supplies.is_empty():
+			for i in range(3):
+				if next[i]>supplies[i]:
+					gear_notice="+%d %s"%[next[i]-supplies[i],Sim.Supplies.NAMES[i]]
+					gear_notice_age=4.
+			if next[2]<supplies[2]:
+				gear_notice="Wayfarer tonic used"
+				gear_notice_age=3.
+		supplies=next
+		near_herbs=field_supplies.nodes
+		frame["near_herbs"]=near_herbs
+		return
 	var local_veins:Variant=Sim.Veins.read(packet)
 	if local_veins is Dictionary:
 		near_veins=local_veins
@@ -1479,6 +1505,7 @@ func receive_local(data:Dictionary):
 		data["camp_services"]=camp_services
 		data["field_mask"]=field_mask
 		data["near_veins"]=near_veins
+		data["near_herbs"]=near_herbs
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
@@ -1637,6 +1664,11 @@ func _process(dt:float):
 							if sent_veins.get(id)!=packet_:
 								receive_map.rpc_id(id,packet_)
 								sent_veins[id]=packet_
+					if not sent_herbs.has(id) or sim.tick%10<2:
+						var herb_packet:=Sim.Herbs.packet(sim.players[id],sim.zones[World.HUB].herb_return,sim.zones[World.HUB].tick,zone==World.HUB)
+						if sent_herbs.get(id)!=herb_packet:
+							receive_map.rpc_id(id,herb_packet)
+							sent_herbs[id]=herb_packet
 					# Each traveler receives the three closest threats when
 					# different groups are active at distant towns.
 					if zone==World.HUB:
@@ -1677,6 +1709,14 @@ func open_armory(inventory:=false):
 	journal_open=false
 	release_drag()
 	send_move(Vector2.ZERO)
+
+func try_brew():
+	if can_use_armory() and Sim.Supplies.can_brew(supplies): send_action(Sim.Supplies.BREW)
+
+func try_tonic():
+	if supplies.size()!=3 or supplies[2]<=0 or not frame.get("players",{}).has(local_id()): return
+	var me:Dictionary=frame.players[local_id()]
+	if me.hp>0 and me.hp<me.max_hp and me.heal<=0: send_action(Sim.Supplies.DRINK)
 
 func try_stride():
 	if can_fit_stride() and Sim.Dial.ready(frame.players[local_id()].glass): send_action(Sim.Dial.FORGE)
@@ -1861,6 +1901,7 @@ func input_event(event:InputEvent):
 			KEY_1,KEY_SPACE: send_action(1)
 			KEY_2: send_action(2)
 			KEY_3: send_action(3)
+			KEY_5: try_tonic()
 			KEY_SHIFT: send_action(4)
 			KEY_E: send_action(5)
 	elif event is InputEventMouseMotion and drag!=0:
@@ -1877,7 +1918,8 @@ func input_event(event:InputEvent):
 		elif event.button_index==MOUSE_BUTTON_LEFT:
 			if drag==0 and is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
-			if slot>0: send_action(slot)
+			if slot==Sim.Supplies.DRINK: try_tonic()
+			elif slot>0: send_action(slot)
 			elif drag==0 and targeting_available(): click_target(event.position)
 			elif not targeting_available(): send_action(1)
 
@@ -1905,6 +1947,8 @@ func prompt()->String:
 			if not job_hint.is_empty(): return job_hint
 			var vein_hint:=Sim.Veins.hint(me,near_veins)
 			if not vein_hint.is_empty(): return vein_hint
+		var herb_hint:=Sim.Herbs.hint(me.p,near_herbs,supplies)
+		if not herb_hint.is_empty(): return herb_hint
 		if camp_services:
 			if Sim.Camps.rest(me.p)>=0: return "E   Rest at trail hearth" if me.hp<me.max_hp else "Trail hearth   •   Fully rested"
 			if Sim.Camps.forge(me.p)>=0: return "E   Field forge   •   Craft or swap relics"
@@ -2203,7 +2247,8 @@ func render(dt:float):
 		if frame.get("realm",false) and p.tidal>0 and not n.has_node("TideglassMedallion"):
 			ReservoirArt.medallion(g,n)
 		if p.action_id!=n.get_meta("action_id"):
-			var harvesting:bool=zone_outpost and p.ore>int(n.get_meta("ore",p.ore))
+			var herb_pick:bool=zone_outpost and p.action==5 and p.p.distance_to(p.fx)<=Sim.Herbs.REACH and Sim.Herbs.at(p.fx)!=null
+			var harvesting:bool=zone_outpost and (p.ore>int(n.get_meta("ore",p.ore)) or herb_pick)
 			n.set_meta("action_id",p.action_id)
 			var kind:="gather" if harvesting else pose_name(p)
 			var duration:=.95 if harvesting else .50
@@ -2431,13 +2476,18 @@ func leave(reason:="",retry:=false):
 	camp_services=false
 	field_mask=-1
 	near_veins.clear()
+	supplies.clear()
+	near_herbs.clear()
 	realm_build=-1
 	target_id=0
 	recall_confirm_until=0
 	recall_wait_until=0
 	sent_field.clear()
 	sent_veins.clear()
+	sent_herbs.clear()
 	near_veins.clear()
+	supplies.clear()
+	near_herbs.clear()
 	sent_maps.clear()
 	atlas_stage_seen=-1
 	atlas_notice=""

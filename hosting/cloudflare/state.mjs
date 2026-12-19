@@ -10,8 +10,11 @@ function validate(state) {
   check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
     new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
   const {version,profiles} = JSON.parse(files[ledger]);
-  check(version===10 && profiles && typeof profiles==="object" && !Array.isArray(profiles));
+  check([10,11].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
   const ids = Object.keys(profiles);
+  if (version===11) for (const hero of Object.values(profiles))
+    check(Array.isArray(hero.supplies) && hero.supplies.length===3 &&
+      hero.supplies.every((n,i)=>Number.isInteger(n) && n>=0 && n<=[99,99,20][i]));
   check(ids.every(id=>policy.includes(id)) && Object.keys(files).length===ids.length+2);
   for (const name of [world,...ids.map(fog)]) {
     const map = JSON.parse(files[name]);
@@ -42,7 +45,8 @@ export function advance(previous,generation,{seq,file,data}) {
   check(typeof file==="string" && Object.hasOwn(previous.files,file) && typeof data==="string");
   const files = {...previous.files,[file]:data};
   if (file===ledger) {
-    const {profiles} = JSON.parse(data);
+    const {version,profiles} = JSON.parse(data);
+    check(version>=JSON.parse(previous.files[ledger]).version);
     for (const [id,hero] of Object.entries(old))
       check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
     for (const id of Object.keys(profiles))

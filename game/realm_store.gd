@@ -5,7 +5,9 @@ extends RefCounted
 const Sim=preload("res://trial_sim.gd")
 const Checkpoint=preload("res://realm_checkpoint.gd")
 const KEY_VERSION=1
-const LEDGER_VERSION=10
+const LEDGER_VERSION=11
+const BASE_VERSION=10
+const Supplies=preload("res://realm_supplies.gd")
 const Gear=Sim.Gear
 const Atlas=preload("res://realm_atlas.gd")
 const MAX_PROFILES=256
@@ -15,6 +17,7 @@ var path:=""
 var profiles:Dictionary={}
 var legacy_bytes:PackedByteArray=[]
 var legacy_version:=0
+var disk_version:=BASE_VERSION
 var last_write_failed:=false
 
 static func is_key(value:Variant)->bool:
@@ -29,6 +32,7 @@ static func integer(value:Variant,small:int,big:int)->bool:
 static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
 	if version==1: return true
+	if version>=11 and not Supplies.valid(p.get("supplies")): return false
 	if version>=10 and not Sim.Story.valid(p.get("story")): return false
 	if version>=9 and (not integer(p.get("glass"),0,127) or not Sim.Dial.valid(int(p.glass))): return false
 	if version>=8 and not integer(p.get("routes"),0,15): return false
@@ -84,17 +88,20 @@ func open(file:String)->bool:
 	legacy_bytes=[]
 	legacy_version=0
 	last_write_failed=false
+	disk_version=BASE_VERSION
 	if not FileAccess.file_exists(path):
 		return persist({})
 	var data:Variant=read_json(path)
 	if not data is Dictionary or not integer(data.get("version"),1,LEDGER_VERSION) or not data.get("profiles") is Dictionary or data.profiles.size()>MAX_PROFILES: return false
 	var version:int=int(data.version)
+	disk_version=maxi(BASE_VERSION,version)
 	var legacy:=version==1
 	for hash_ in data.profiles:
 		if not is_key(hash_) or not valid_profile(data.profiles[hash_],version): return false
 		var p:Dictionary=data.profiles[hash_]
 		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears),
 			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions),"expeditions":0 if version<3 else int(p.expeditions),"atlas":0 if version<4 else int(p.atlas),"heartwood":0 if version<5 else int(p.heartwood),"aether":0,"relics":0,"relic":0,"tidal":0}
+		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
 		profiles[hash_].story=Sim.Story.EMPTY.duplicate() if version<10 else p.story.map(func(n):return int(n))
 		profiles[hash_].glass=0 if version<9 else int(p.glass)
 		profiles[hash_].routes=15 if version<8 else int(p.routes)
@@ -104,13 +111,21 @@ func open(file:String)->bool:
 		else:
 			for field in ["aether","relics","relic"]: profiles[hash_][field]=int(p[field])
 	# Preserve the exact prior ledger before the first current-version write.
-	if version<LEDGER_VERSION:
+	if version<BASE_VERSION:
 		legacy_bytes=FileAccess.get_file_as_bytes(path)
 		legacy_version=version
 	return true
 
 func persist(next:Dictionary)->bool:
 	last_write_failed=false
+	var target:=disk_version
+	if target<LEDGER_VERSION and next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
+		target=LEDGER_VERSION
+		# The hosted checkpoint already preserves its previous generation.
+		# Local ledgers retain the exact pre-migration bytes.
+		if not Checkpoint.active and FileAccess.file_exists(path) and legacy_bytes.is_empty():
+			legacy_bytes=FileAccess.get_file_as_bytes(path)
+			legacy_version=BASE_VERSION
 	if not legacy_bytes.is_empty():
 		var backup:=path+".v"+str(legacy_version)+"-"+legacy_bytes.get_string_from_utf8().sha256_text().left(12)+".bak"
 		if FileAccess.file_exists(backup):
@@ -120,12 +135,16 @@ func persist(next:Dictionary)->bool:
 		elif not atomic_bytes(backup,legacy_bytes):
 			last_write_failed=true
 			return false
-	if not atomic_json(path,{"version":LEDGER_VERSION,"profiles":next}):
+	var saved:=next.duplicate(true)
+	if target<LEDGER_VERSION:
+		for p in saved.values(): p.erase("supplies")
+	if not atomic_json(path,{"version":target,"profiles":saved}):
 		last_write_failed=true
 		return false
 	legacy_bytes=[]
 	legacy_version=0
 	profiles=next
+	disk_version=target
 	return true
 
 func create(name_:String,people:int,style:int,assigned_key:String="")->Dictionary:
@@ -134,7 +153,7 @@ func create(name_:String,people:int,style:int,assigned_key:String="")->Dictionar
 	if not is_key(key): return {}
 	var hash_:=key.sha256_text()
 	if profiles.has(hash_): return {}
-	var profile:Dictionary={"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
+	var profile:Dictionary={"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
 	var next:=profiles.duplicate(true)
 	next[hash_]=profile
 	if not persist(next): return {}
@@ -185,6 +204,8 @@ func transact(hash_:String,operation:String)->Dictionary:
 	var next:=profiles.duplicate(true)
 	var p:Dictionary=next[hash_]
 	match operation:
+		"gather_dawnleaf","gather_sunresin","brew_tonic","drink_tonic":
+			if not Supplies.change(p.supplies,operation): return {}
 		"pass_1","pass_2","pass_3","pass_4":
 			p.routes|=1<<(int(operation.right(1))-1)
 		"remember","bloom_0","bloom_1","bloom_2","bloom_3","bloom_4","riverstride":

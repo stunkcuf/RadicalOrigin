@@ -34,11 +34,18 @@ def validate(files):
     state = json.loads(files[LEDGER])
     profiles = state["profiles"]
     policy = json.loads(files[POLICY])
-    if (state["version"] != 10 or not isinstance(profiles, dict)
+    if (state["version"] not in (10, 11) or not isinstance(profiles, dict)
             or not isinstance(policy, list) or not policy or len(set(policy)) != len(policy)
             or any(not re.fullmatch("[0-9a-f]{64}", h) for h in policy)
             or not set(profiles) <= set(policy)):
         raise ValueError("Unsupported ledger or access policy")
+    if state["version"] == 11:
+        for hero in profiles.values():
+            stock = hero.get("supplies")
+            if (not isinstance(stock, list) or len(stock) != 3
+                    or any(type(n) is not int or not 0 <= n <= limit
+                           for n, limit in zip(stock, (99, 99, 20)))):
+                raise ValueError("Invalid supply inventory")
     maps = {match[1] for n in files if (match := PLAYER.fullmatch(n))}
     if maps != set(profiles):
         raise ValueError("Incomplete personal maps")

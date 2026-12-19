@@ -30,7 +30,7 @@ func bar(r:Rect2,hp:float,maximum:float,c:Color):
 	draw_rect(r,Color("#25394a"))
 	draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(hp/maxf(1,maximum),0,1),r.size.y)),c)
 func slot_rect(i:int)->Rect2:
-	return Rect2(size.x*.5-180+i*90,size.y-83,82,64)
+	return Rect2(size.x*.5-(225 if is_instance_valid(trial) and trial.supplies.size()==3 else 180)+i*90,size.y-83,82,64)
 func exploring()->bool:
 	if not is_instance_valid(trial): return false
 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
@@ -127,8 +127,8 @@ func exploration_hud(me:Dictionary):
 
 func hot_slot(p:Vector2)->int:
 	if exploring(): return 0
-	for i in range(4):
-		if slot_rect(i).has_point(p): return i+1
+	for i in range(5 if trial.supplies.size()==3 else 4):
+		if slot_rect(i).has_point(p): return Sim.Supplies.DRINK if i==4 else i+1
 	return 0
 static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false,quest:=false)->Dictionary:
 	var objective:=Rect2(view.x*.5-200,16,400,126 if quest else 104 if linking else 68)
@@ -899,6 +899,12 @@ func draw_world_hud():
 			text(r.position+Vector2(8,16),["1","2","3","Shift"][i],12,GOLD)
 			center(r.position+Vector2(41,38),names[i],12,CYAN if cds[i]<=.01 else DIM)
 			if cds[i]>.01: center(r.position+Vector2(41,55),"%.1f"%cds[i],12,GOLD)
+		if trial.supplies.size()==3 and (not hub or roaming):
+			var r:=slot_rect(4)
+			panel(r)
+			text(r.position+Vector2(8,16),"5",12,GOLD)
+			bag.icon(self,r.position+Vector2(40,29),{"id":"tonic","color":Sim.Supplies.COLORS[2] if trial.supplies[2]>0 else DIM,"relic":0})
+			center(r.position+Vector2(41,55),"×%d"%trial.supplies[2],12,CYAN if me.heal<=.01 else DIM)
 		var prompt:String=trial.prompt()
 		if prompt.is_empty() and not trial.rally_markers.is_empty():
 			var closest:Dictionary={}

@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.18
+# Radical Origins • Eldryth 0.30.19
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.17 can exit and reopen the launcher for the 0.30.18 patch through the published channel. For a new installation use **RadicalOrigins-0.30.18-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.18 can exit and reopen the launcher for the 0.30.19 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.19-Eldryth-Windows-x64.zip**. New field alchemy requires the matching server, still an isolated candidate. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -16,7 +16,15 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 
 3018 is deployed on the existing hosted authority at 100%; it has not yet been woken. The last verified running hosted authority is 3016. It woke successfully December 18 at 11:07 PM Pacific, with a private pre-upgrade checkpoint, authorized WebSocket admission and invalid-ticket rejection. The exact 3016 client and native server also passed a fresh isolated two-client graphical test and cold restore; hosted readiness does not prove two-home Windows gameplay. See [hosting status and evidence](../hosting/cloudflare/README.md). The Windows package was exported for x64; the game data and preceding launcher update were exercised on Linux, not native Windows.
 
-Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No save migration, new login or additional launcher is required.
+Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No new login or additional launcher is required. The client update alone does not migrate server saves.
+
+## Independent field alchemy (matching 3019 authority; candidate)
+
+- Original green Dawnleaf and amber Sunresin grow near Waystation and in deterministic, terrain-checked wilderness patches. No commission or precise resource waypoint needed. Move within 2.8 m and press E. Picking plays the existing gather pose and sound; the plant vanishes with a count notification. Nearby players share the same depletion and 45-second regeneration. Mission-only deposits are unchanged.
+- Collect 2 Dawnleaf and 1 Sunresin, return to Renn's workshop or a trail forge, press I and select Brew tonic. The 18-slot visual stack view shows the actual material counts, original readable icons, recipe availability, and the rotating hero. Stacks are bounded at 99 of each ingredient and 20 tonics. This is not yet unique item instances, sorting, drag/drop or a full profession system.
+- Key 5 (or the tonic button) consumes one tonic to restore up to 65 HP to a living injured hero. It shares the recovery cooldown (12 seconds after drinking); no use at full HP, while downed or during transfer. The server checks distance, cooldown, counts and writes the durable transaction before giving the resource, craft product or healing. Supplies cannot be spent as Aether.
+- Existing v10 profiles read as empty supply stacks. First durable supply award moves the ledger to v11, preserving all previous fields and identities. Old v10 ledgers do not migrate just on launch or ordinary progress. Local transition keeps exact v10 bytes; hosted checkpoint migration is validated in the state/SQLite supervisor. Downgrade is refused; before promotion verify a rollback-compatible v11 reader. Never restore stale profiles to roll back code.
+- The actual exported 3019 data ran on Linux: a newcomer walked to three independent materials, opened the bag, made a tonic, exited and resumed. A separate real TLS client with the native checkpoint supervisor created and crafted on v10/v11, restarted on fresh disk and certificate, resumed the same hero, received actual combat damage and consumed the tonic using key 5. Two graphical software-renderer texture leaks remain on exit; native Windows and live 3019 remain unverified. See [candidate evidence](../tests/evidence/3019-supplies.md).
 
 ## Selected combat (matching 3018 authority)
 
@@ -34,7 +42,7 @@ Press **I** in the world. The bottom of the character panel shows the installed 
 - Wilderness encounters populate deterministic terrain-checked habitats around active travelers, including deep travel legs. Avoid or fight territory patrols. Shared rewards are granted to eligible contributors; defeated ambient threats reform after 120 seconds.
 - Accept a Lumen Commission before searching for ore. Look for nearby luminous crystal clusters instead of exact map pins. Only eligible travelers see mission-only deposits; they hide after enough ore or turn-in. E near a deposit gathers a piece, shows a reach/pickup gesture and +1 feedback with a short synthesized chime. Forge and keeper still have directions. These veins are mission materials, not a general stockpile or complete mining profession.
 
-The 3017 isolated game journey tests used an artificial travel-stage setup for long distances, then actual input/network/rendering/authority/save behavior for bridge crossing, gathering, confirmation and return. The preserved user profile was not used for tests. Independent harvesting, deeper itemization, terrain-aware targeting and real level progression remain release gates. See the [roadmap](../ROADMAP.md).
+The 3017 isolated game journey tests used an artificial travel-stage setup for long distances, then actual input/network/rendering/authority/save behavior for bridge crossing, gathering, confirmation and return. The preserved user profile was not used for tests. Independent harvesting is now in the 3019 candidate; deeper itemization, terrain-aware targeting and real level progression remain release gates. See the [roadmap](../ROADMAP.md).
 
 ## Roaming wilderness (matching 3016 authority)
 
