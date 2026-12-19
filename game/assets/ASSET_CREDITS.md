@@ -92,3 +92,7 @@ The gold hearth rings, paired crystal lanterns, settlement clearings, map pins a
 0.30.6 • Original Radical Origins work. The Actorian Vesper mantle and mask details, guardian Riptide fins, Tideflowers, memory plinths, pickup motion, inventory illustrations, 3D character preview and directional map use project geometry and hand-authored procedural drawing code. No external artwork, textures, fonts or new dependencies.
 
 0.30.7 • The Twin Star ally crest, radar needles, directional roster and compass are original procedural artwork for Radical Origins. Built with project geometry and Godot drawing primitives. No new third-party assets.
+
+### Escape vane (0.30.8)
+
+Original Radical Origins procedural chevron mesh, vertex colors and battle warning design in battle_sense.gd and trial_hud.gd. Created for this game with no third-party assets.

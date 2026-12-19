@@ -20,15 +20,24 @@ static func lamp(g:Node,p:Vector3):
 	g.RegionArt.gem(g,n,Vector3(0,2.34,0),.23,.55,LIGHT)
 	g.box(n,Vector3(0,2.72,0),Vector3(.8,.10,.8),STONE)
 
-static func shelter(g:Node,p:Vector3,color:Color):
+static func shelter(g:Node,p:Vector3,color:Color)->Node3D:
 	var n:Node3D=g.node(g.world,p)
-	g.box(n,Vector3(0,.06,0),Vector3(6,.12,4),STONE)
+	g.box(g.world,p+Vector3(0,.06,0),Vector3(6,.12,4),STONE)
 	for x in [-2.7,2.7]:
 		for z in [-1.65,1.65]:
 			g.cylinder(n,Vector3(x,1.7,z),.15,.23,3.4,BRASS)
 	g.box(n,Vector3(0,3.45,0),Vector3(6.4,.24,4.3),color)
 	g.box(n,Vector3(0,3.66,0),Vector3(5.7,.25,3.8),STONE)
 	for x in [-2.1,0,2.1]: g.box(n,Vector3(x,3.1,1.9),Vector3(.8,.45,.13),LIGHT,true)
+
+	return n
+
+# Hide only the canopy crossing the camera arm. Keep the floor, character,
+# forge, interact ring and NPC label in place while looking through a stall.
+static func clear_view(art:Dictionary,camera:Vector3,focus:Vector3):
+	for cover in art.get("covers",[]):
+		var bounds:=AABB(cover.position+Vector3(-3.46,0,-2.42),Vector3(6.92,4.05,4.84))
+		cover.visible=bounds.intersects_segment(camera,focus)==null
 
 const Reach=preload("res://reach_art.gd")
 
@@ -62,8 +71,8 @@ static func create(g:Node,story:=false)->Dictionary:
 		g.ring(n,Vector3(0,2.5,0),.65,BRASS)
 		g.RegionArt.gem(g,n,Vector3(0,3.05,0),.30,.86,LIGHT)
 	# The named steward and actual workshop have matching server interact points.
-	shelter(g,Sim.STEWARD+Vector3(-1.6,0,1.0),Color("#4e676a"))
-	shelter(g,Sim.WORKSHOP+Vector3(1.8,0,1.0),Color("#5a677f"))
+	var covers:=[shelter(g,Sim.STEWARD+Vector3(-1.6,0,1.0),Color("#4e676a")),
+		shelter(g,Sim.WORKSHOP+Vector3(1.8,0,1.0),Color("#5a677f"))]
 	if story: return {}
 	var steward:Node3D=g.FactionArt.create(g,Sim.STEWARD,3,"Cleric",0)
 	var steward_label:Label3D=g.floating(steward,Vector3(0,3.4,0),"Steward Ilyra",GOLD)
@@ -159,7 +168,7 @@ static func create(g:Node,story:=false)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"crystals":crystals,"label":label})
-	return {"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return

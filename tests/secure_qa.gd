@@ -7,12 +7,68 @@ func wait_for(check:Callable)->bool:
 		await process_frame
 	return false
 
+# Use only player input and observable snapshots. Both clients have to earn
+# damage credit on the same spawn. Only Aelia has the fragment and guide.
+func shared_hunt(role:String)->bool:
+	var home:Vector3=t.Sim.Story.home(0,0)
+	var other:int=t.partner.peer
+	if role=="Flint":
+		var guide:Vector3=t.Sim.Land.SITES[0]+t.Sim.Story.GUIDE
+		if not await wait_for(func():return t.frame.players.has(other) and t.frame.players[other].p.distance_to(guide)<=4.): return false
+		if not await walk_to(home+Vector3(-15,0,0),1.8): return false
+		if not await wait_for(func():return t.frame.players.has(other) and t.frame.players[other].p.distance_to(home)<10): return false
+	elif not await wait_for(func():return t.frame.players.has(other) and t.frame.players[other].p.distance_to(home)<18): return false
+	if not await walk_to(home,1.6): return false
+	var start:=Time.get_ticks_msec()
+	var saw:=false
+	var struck:=false
+	while Time.get_ticks_msec()-start<26000:
+		if hero().hp<=0: return false
+		if t.frame.story[0]&8:
+			print("PASS: shared guardian credit ",role)
+			return struck and (role=="Flint" or saw)
+		var target:Dictionary={}
+		for foe in t.frame.foes.values():
+			if foe.p.distance_to(home)<12: target=foe
+		if target.is_empty():
+			await process_frame
+			continue
+		# On a slow renderer the last movement frame can overshoot the
+		# patrol by several metres. Close on the moving foe, not its spawn.
+		var d:Vector3=target.p-hero().p
+		if d.length()>2.65:
+			t.yaw=atan2(-d.x,-d.z)
+			key(KEY_W,true)
+			await create_timer(.12).timeout
+			key(KEY_W,false)
+			await create_timer(.28).timeout
+			continue
+		if role=="Aelia":
+			if d.length()>.5: t.yaw=atan2(-d.x,-d.z)-.25
+			t.distance=7.
+			t.pitch=4.6
+			if not saw and not t.danger.is_empty() and is_instance_valid(t.vane) and t.vane.visible:
+				saw=true
+				await photo("StandTogether")
+			if saw and target.hp<target.max_hp:
+				t.input_event(g.qa_key(KEY_2))
+				t.input_event(g.qa_key(KEY_1))
+				struck=true
+		elif target.hp==target.max_hp or target.hp<target.max_hp-30:
+			t.input_event(g.qa_key(KEY_1))
+			struck=true
+		if hero().hp<65: t.input_event(g.qa_key(KEY_3))
+		await create_timer(.1).timeout
+	print("Hunt timeout ",role," saw=",saw," struck=",struck," hp=",hero().hp," at ",hero().p)
+	return false
+
 func run():
 	var args:=OS.get_cmdline_user_args()
 	if args.size()<3 or args[0]!="--isolated-local-qa": failed("Isolated home required");return
 	var role:=args[1]
 	var mode:=args[2]
 	if args.size()==4: shots=args[3]
+	var duo:=OS.get_environment("ELDRYTH_DUO_QA")=="1" and mode in ["new","resume"]
 	var auto_login:=OS.get_environment("ELDRYTH_INSTALL_QA")=="1" and mode in ["new","resume"]
 	if auto_login: Engine.set_meta("eldryth_invite","c".repeat(64))
 	g=load("res://main.tscn").instantiate()
@@ -72,7 +128,9 @@ func run():
 					if not await walk_to(t.Sim.LUMEN_NODES[0]): failed("Ore walk");return
 					await g.send_key_qa(KEY_E)
 					if not await wait_for(func():return hero().ore==1): failed("Ore");return
-				elif not await wait_for(func():return t.frame.players.size()==1): failed("Departure missing");return
+				else:
+					if duo and not await shared_hunt(role): failed("Flint hunt");return
+					if not await wait_for(func():return t.frame.players.size()==1): failed("Departure missing");return
 			else:
 				t.pitch=3.6
 				t.distance=8.
@@ -101,6 +159,15 @@ func run():
 				if t.partner.peer!=other or t.action_seq!=before or t.route_mode!=mode_before: failed("Pin changed gameplay");return
 				print("PASS: partner compass, camera, unpin, reselect and preserve story")
 				await photo("SharedRealm")
+				if duo:
+					t.yaw=-1.46
+					await create_timer(.8).timeout
+					if t.outpost_art.covers[0].visible or not t.outpost_art.covers[1].visible: failed("Occluded arrival");return
+					await photo("ClearView")
+					t.yaw=0.
+					await create_timer(.8).timeout
+					if not t.outpost_art.covers[0].visible: failed("Missing roof");return
+					print("PASS: camera clearance and restoration")
 				# A slow software frame can carry a full-speed keypress past the
 				# steward. Stop earlier for the capture and check actual E range.
 				for attempt in range(3):
@@ -144,6 +211,7 @@ func run():
 				await photo("Character")
 				await g.send_key_qa(KEY_ESCAPE)
 				print("PASS: TLS walk, story dialogue and memory")
+				if duo and not await shared_hunt(role): failed("Aelia hunt");return
 			if mode=="crash":
 				t.yaw=-.77
 				t.pitch=3.3
@@ -194,12 +262,12 @@ func run():
 		else:
 			if not await wait_for(func():return t.frame.has("story")): failed("Missing story");return
 			if role=="Aelia":
-				if not hero().commission_active or t.frame.story[0]!=1025 or not (t.frame.towns&1): failed("Lost commission, map or chapter");return
+				if not hero().commission_active or t.frame.story[0]!=(1033 if duo else 1025) or not (t.frame.towns&1): failed("Lost commission, map or chapter");return
 				await g.send_key_qa(KEY_L)
 				if not t.journal_open or not t.story_page: failed("Story resume");return
 				await photo("ResumedStory")
 				await g.send_key_qa(KEY_ESCAPE)
-			elif t.frame.story!=t.Sim.Story.EMPTY: failed("Story leaked between players");return
+			elif t.frame.story!=([8,0,0,0,0,0,0,0] if duo else t.Sim.Story.EMPTY): failed("Story leaked between players");return
 		await g.send_key_qa(KEY_ESCAPE)
 		if not await wait_for(func():return not t.running): failed("Exit");return
 		if auto_login:

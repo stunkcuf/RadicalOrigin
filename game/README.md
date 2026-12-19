@@ -1,10 +1,10 @@
-# Radical Origins • Eldryth 0.30.7
+# Radical Origins • Eldryth 0.30.8
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.6 can exit and reopen the launcher for the 0.30.7 patch. For a new installation use **RadicalOrigins-0.30.7-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.7 can exit and reopen the launcher for the 0.30.8 patch. For a new installation use **RadicalOrigins-0.30.8-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -15,6 +15,12 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 With just two of you in the same area, look for the mint Twin Star over your companion. As you separate, the mint arrow and distance guide you back. Gold still leads to your objective. Press **V** to turn the camera toward your companion. **G** cycles through allies and then turns tracking off. You can also click a name in the area roster. If your ally falls, the indicator turns red.
 
 This selection lasts for the current area and session. The compass gives a bearing, so you still choose how to get around obstacles. The map keeps your own fog of war. If you enter different instances, use **Enter** for chat and **Tab** to switch to the realm channel to arrange a meeting.
+
+## Fight together
+
+When a guardian winds up an attack that covers you, the strip above your skills counts down to impact. Follow the mint chevrons with the indicated movement keys, then press Shift to dodge. Keep moving if dodge is recharging. The cue estimates an exit from the visible attack shapes. Watch for terrain, new threats and network delays. If you see **Move clear**, none of the eight sampled dodge landings clears every active warning. Move toward the edge and time your dodge.
+
+Both heroes should land a hit and stay alive near the guardian's starting point for credit. If your companion falls in the open field, come within three metres and press **E** when the revive prompt appears.
 
 ## Automatic updates on Windows
 
@@ -145,6 +151,20 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.8 • Read the attack
+
+The escape vane is client-side guidance built from existing authoritative cast snapshots. No input automation, hit rules, access policies, server deployment, identity or save format changes. The two Waystation canopies now hide while they obstruct the camera and return when clear.
+
+Godot 4.8 ran the exported Windows game data on Linux with isolated test homes. The following results are local.
+
+- `battle_sense_qa.gd` tested overlapping circles and lanes at 32 camera headings, cooldown, immunity, downed state, a fully covered landing area and the three-metre prompt against an actual server-side revive. Use the isolated test command below under 0.30.6.
+- Seven story chapters, four classes, survey, inventory, two seal deliveries, Bulwark purchase, save migration, resume, camera and interaction regressions passed. The crash drill on the pre-canopy build restored two clients after a forced local process kill using a fresh runtime and SQLite checkpoints.
+- Two graphical runs of `dodge_route_qa.gd` staged a Mage near a real patrol on a disposable local server and followed the displayed movement keys and Shift. Both retained health and cleared the warning. Both software OpenGL shutdowns reported four 349524-byte texture leaks, including with 12 frames of cleanup. Investigate on native graphics hardware.
+- `ELDRYTH_DUO_QA=1 ELDRYTH_INSTALL_QA=1 ELDRYTH_QA_GATE=1 TEST_R2_CONTRACT=1 python3 -B tests/secure_qa.py updates/windows/game.pck --pictures "$shots"` with a fresh absolute screenshot directory and a graphical display exercised automatic admission, one graphical client, one headless client, camera clearance, walking to Tidewatch, a shared guardian kill, exit, a local storage fixture, cold restore and both hero selections. The server ran the same pack on loopback. Aelia retained one fragment, dialogue, commission and guardian credit. Flint retained guardian credit only. The separate capacity test admitted eight, refused a ninth and preserved campaign fixtures across three zones.
+- Verified the Windows ZIP, invite handoff, unchanged installation key behavior, upgrade from 3007, corrupt cache repair, bundled fallback and HTTPS recheck without repeat download.
+- Release gates remain native Windows execution and live two-home play with independent reconnect and progress verification. The current host uses the earlier 0.30.2 authority. Hosting continuity, hosted Prism enforcement, independent signing and the previous shutdown warnings are still open.
+- Patch SHA-256 `2d34e8706d0a843432c89689863829dd895f97eda73c6266bd7951a0e2d62474`. Private ZIP SHA-256 `9cd7388429d89172656e81d2e211c1120140f192fb9be7cee7aed439f576f42d`. Keep the invite out of Git.
 
 ### 0.30.7 • Twin Star
 

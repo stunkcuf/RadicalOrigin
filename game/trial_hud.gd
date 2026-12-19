@@ -36,6 +36,7 @@ func exploring()->bool:
 	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto"]: return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
+	if not trial.danger.is_empty(): return false
 	if frame.foes.values().any(func(e):return e.p.distance_to(me.p)<19): return false
 	return Sim.HUNTS.all(func(site):return me.p.distance_to(site)>27)
 
@@ -846,7 +847,15 @@ func draw_world_hud():
 			if guide.get("p") is Vector3:
 				prompt="%s %dm • %s"%[Atlas.arrow(me.p,guide.p,trial.yaw),roundi(me.p.distance_to(guide.p)),guide.line]
 			elif not guide.is_empty() and not roaming: prompt=guide.line
-		if not prompt.is_empty():
+		if not trial.danger.is_empty() and not trial.link_stalled and me.hp>0:
+			var hit:Dictionary=trial.danger
+			var r:Rect2=areas.prompt
+			draw_rect(r,Color("#381f2b"))
+			draw_rect(r,Color("#ff8c77"),false,1)
+			draw_rect(Rect2(r.position.x,r.end.y-4,r.size.x*clampf(hit.fraction,0,1),4),Color("#ff805d"))
+			text(r.position+Vector2(11,20),"%s   %.1fs"%[hit.name,hit.seconds],14,Color("#ffcead"))
+			center(r.position+Vector2(331,20),hit.advice,15,Color("#80ffe4"))
+		elif not prompt.is_empty():
 			panel(areas.prompt)
 			center(Vector2(size.x*.5,size.y-104),prompt,12 if font.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>400 else 14,GOLD)
 		draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))

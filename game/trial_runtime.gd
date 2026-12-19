@@ -138,6 +138,9 @@ var chat_records:Array=[]
 var social_notice:=""
 var social_notice_until:=0
 var social_notice_sent:Dictionary={}
+const Sense=preload("res://battle_sense.gd")
+var danger:Dictionary={}
+var vane:MeshInstance3D
 var partner:=preload("res://travel_partner.gd").new()
 var rally_markers:Dictionary={}
 var rally_art:Dictionary={}
@@ -1270,6 +1273,9 @@ func chat_command_event(event:InputEvent)->bool:
 	return event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and (not is_instance_valid(chat_panel) or not chat_panel.field.has_focus())
 
 func reset_social():
+	danger={}
+	if is_instance_valid(vane): vane.queue_free()
+	vane=null
 	partner.reset()
 	close_chat()
 	chat_channel=Social.ZONE
@@ -1735,6 +1741,11 @@ func prompt()->String:
 				var cohort:Array=frame.players.values().filter(func(p):return p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH)
 				if cohort.size()>Sim.MAX_PLAYERS: return "Convergence groups hold up to four • step out of ring"
 				return "E   Cancel ready • waiting for gate cohort" if me.trial_opted else "E   Ready • all heroes in ring must ready"
+		# The host resolves quest interactions before revives in the overworld.
+		if me.p.length()>=23:
+			for ally in frame.players.values():
+				if ally.id!=me.id and ally.hp<=0 and me.p.distance_to(ally.p)<=3.0:
+					return "E   Revive "+ally.name
 		return ""
 	if frame.get("realm",false) and phase in Sim.RESULT_PHASES:
 		if frame.get("award_state",0)==2: return "Clear not saved • contact operator"
@@ -2015,10 +2026,24 @@ func render(dt:float):
 			# A returning traveler may be kilometres from the title camera.
 			g.cam.position=target
 		g.cam.position=orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
-		g.cam.look_at(local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw))
+		var focus:=local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw)
+		g.cam.look_at(focus)
+		if zone_outpost: Outpost.clear_view(outpost_art,g.cam.position,focus)
 	update_wayfinder()
 	update_rallies()
 	refresh_chat()
+	danger={}
+	if roster.has(local_id()) and not link_stalled and not departing:
+		var hero:Dictionary=roster[local_id()]
+		danger=Sense.danger(enemies,hero,yaw)
+	if is_instance_valid(vane): vane.hide()
+	if danger.get("direction",-1)>=0:
+		if not is_instance_valid(vane):
+			vane=Sense.vane()
+			g.world.add_child(vane)
+		vane.position=roster[local_id()].p+Vector3.UP*.19
+		vane.rotation.y=yaw-int(danger.direction)*TAU/8.
+		vane.show()
 	if wants_realm and not hosting: partner.update(g,roster,player_art,local_id(),link_stalled)
 	if is_instance_valid(hud): hud.queue_redraw()
 
