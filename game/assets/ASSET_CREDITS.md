@@ -116,3 +116,5 @@ Roaming patrols 0.30.16: original procedural crystal scout crests attached to ex
 Wilderness journey 0.30.17: original Radical Origins terrain trail coloration, Bellstone timber bridge, stone supports, lamps, local Lumenstone veins, harvest gesture and synthesized metallic chime/PCM audio. Existing tracked terrain, enemy, character and pickup animation assets reused; no new external assets or license obligations.
 
 Field Alchemy 0.30.19: original procedural Dawnleaf and Sunresin meshes, Wayfarer tonic, material stack icons and recipe panel authored for Radical Origins. Reuses existing gather pose and synthesized gather sound. No new third-party assets.
+
+Personal forest salvage 0.30.20: original procedural fractured bark casing, amber deposits, recovery marker, light and label authored in realm_loot.gd. Reuses existing resin inventory art, gather pose and synthesized pickup sound. No new third-party assets.

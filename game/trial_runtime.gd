@@ -166,6 +166,10 @@ var near_veins:Dictionary={}
 var supplies:Array=[]
 var near_herbs:Dictionary={}
 var sent_herbs:Dictionary={}
+var near_loot:Dictionary={}
+var sent_loot:Dictionary={}
+var loot_pick_at:=Vector3.INF
+var loot_pick_until:=0
 var my_map:Dictionary={}
 var route_mode:="auto"
 var route_art:Node3D
@@ -629,6 +633,9 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
+	near_loot.clear()
+	loot_pick_at=Vector3.INF
+	loot_pick_until=0
 	realm_build=-1
 	target_id=0
 	recall_confirm_until=0
@@ -636,9 +643,13 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	sent_field.clear()
 	sent_veins.clear()
 	sent_herbs.clear()
+	sent_loot.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
+	near_loot.clear()
+	loot_pick_at=Vector3.INF
+	loot_pick_until=0
 	sent_maps.clear()
 	secure_lookup=tls and chosen.name==""
 	if tls:
@@ -779,6 +790,7 @@ func remove_member(id:int):
 	sent_field.erase(id)
 	sent_veins.erase(id)
 	sent_herbs.erase(id)
+	sent_loot.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
@@ -864,6 +876,10 @@ func enter_world():
 # Rebase only the presentation when the server changes coordinate systems.
 # Do not reuse enemy IDs across simulations or interpolate an old telegraph.
 func change_shore(to_wilds:bool):
+	if to_wilds:
+		near_loot.clear()
+		for entry in outpost_art.get("loot",{}).values(): entry.root.queue_free()
+		if outpost_art.has("loot"): outpost_art.loot.clear()
 	var shift:= -Sim.VERGE if to_wilds else Sim.VERGE
 	zone_outpost=not to_wilds
 	zone_wilds=to_wilds
@@ -1430,10 +1446,21 @@ func receive_map(packet:PackedInt32Array):
 		if not my_map.is_empty(): my_map["camp_services"]=true
 		frame["camp_services"]=true
 		return
+	var loot_view:Variant=Sim.Loot.read(packet)
+	if loot_view is Dictionary:
+		near_loot=loot_view
+		frame["near_loot"]=near_loot
+		return
 	var field_supplies:=Sim.Herbs.read(packet)
 	if not field_supplies.is_empty():
 		var next:Array=field_supplies.stock
 		if not supplies.is_empty():
+			var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+			if next[Sim.Loot.RESIN]>supplies[Sim.Loot.RESIN] and not me.is_empty():
+				var picked:=Sim.Loot.nearest(me.p,near_loot)
+				if picked>0:
+					loot_pick_at=near_loot[picked].p
+					loot_pick_until=Time.get_ticks_msec()+2000
 			for i in range(3):
 				if next[i]>supplies[i]:
 					gear_notice="+%d %s"%[next[i]-supplies[i],Sim.Supplies.NAMES[i]]
@@ -1506,6 +1533,7 @@ func receive_local(data:Dictionary):
 		data["field_mask"]=field_mask
 		data["near_veins"]=near_veins
 		data["near_herbs"]=near_herbs
+		data["near_loot"]=near_loot
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
@@ -1669,6 +1697,10 @@ func _process(dt:float):
 						if sent_herbs.get(id)!=herb_packet:
 							receive_map.rpc_id(id,herb_packet)
 							sent_herbs[id]=herb_packet
+					var loot_packet:=Sim.Loot.packet(sim.players[id].p,sim.zones[World.HUB].personal_loot.get(id,{}),sim.zones[World.HUB].tick,zone==World.HUB)
+					if sent_loot.get(id)!=loot_packet:
+						receive_map.rpc_id(id,loot_packet)
+						sent_loot[id]=loot_packet
 					# Each traveler receives the three closest threats when
 					# different groups are active at distant towns.
 					if zone==World.HUB:
@@ -1842,7 +1874,7 @@ func input_event(event:InputEvent):
 				route_mode="river" if (frame.get("ray",0)&7)==7 and not (own.glass&Sim.Dial.BOOTS) else "rescue"
 				g.tone(740,.2)
 			return
-		if event.physical_keycode==KEY_E and can_use_armory():
+		if event.physical_keycode==KEY_E and can_use_armory() and Sim.Loot.nearest(frame.players[local_id()].p,near_loot)==0:
 			var me:Dictionary=frame.players[local_id()]
 			if (camp_services and Sim.Camps.forge(me.p)>=0 and (field_mask<0 or not Sim.FieldJobs.craftable(me))) or (route_mode=="river" and Sim.Dial.ready(me.glass) and can_fit_stride()) or not (me.commission_active and me.ore==3 and me.seal==0):
 				open_armory()
@@ -1942,6 +1974,8 @@ func prompt()->String:
 		var hint:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),me.p)
 		if not hint.is_empty(): return hint
 		if Sim.Land.Sites.hearth(me.p): return "E   Rest at the hearth" if me.hp<me.max_hp else "Hearth   •   Fully rested"
+		var loot_hint:=Sim.Loot.hint(me.p,near_loot,supplies)
+		if not loot_hint.is_empty(): return loot_hint
 		if field_mask>=0:
 			var job_hint:=Sim.FieldJobs.hint(me,field_mask)
 			if not job_hint.is_empty(): return job_hint
@@ -1965,7 +1999,7 @@ func prompt()->String:
 			if me.p.distance_to(site)>12: continue
 			if not frame.foes.values().any(func(e):return e.p.distance_to(site)<14):
 				return "Hunt clear  •  %d Aether  •  M to choose another route"%me.aether
-			return "Defeat the guardian  •  1 Aether"
+			return "Defeat the guardian  •  Aether and forest salvage" if realm_build>=3020 and site==Sim.HUNTS[0] else "Defeat the guardian  •  1 Aether"
 		for z in range(1,5):
 			if me.p.distance_to(Sim.PASSES[z])<=6.0:
 				if not Sim.discovered(me,z): return "Charting "+Sim.PASS_NAMES[z]
@@ -2248,7 +2282,8 @@ func render(dt:float):
 			ReservoirArt.medallion(g,n)
 		if p.action_id!=n.get_meta("action_id"):
 			var herb_pick:bool=zone_outpost and p.action==5 and p.p.distance_to(p.fx)<=Sim.Herbs.REACH and Sim.Herbs.at(p.fx)!=null
-			var harvesting:bool=zone_outpost and (p.ore>int(n.get_meta("ore",p.ore)) or herb_pick)
+			var loot_pick:bool=zone_outpost and id==local_id() and p.action==5 and Time.get_ticks_msec()<loot_pick_until and p.fx.distance_to(loot_pick_at)<.3
+			var harvesting:bool=zone_outpost and (p.ore>int(n.get_meta("ore",p.ore)) or herb_pick or loot_pick)
 			n.set_meta("action_id",p.action_id)
 			var kind:="gather" if harvesting else pose_name(p)
 			var duration:=.95 if harvesting else .50
@@ -2478,6 +2513,9 @@ func leave(reason:="",retry:=false):
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
+	near_loot.clear()
+	loot_pick_at=Vector3.INF
+	loot_pick_until=0
 	realm_build=-1
 	target_id=0
 	recall_confirm_until=0
@@ -2485,9 +2523,13 @@ func leave(reason:="",retry:=false):
 	sent_field.clear()
 	sent_veins.clear()
 	sent_herbs.clear()
+	sent_loot.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
+	near_loot.clear()
+	loot_pick_at=Vector3.INF
+	loot_pick_until=0
 	sent_maps.clear()
 	atlas_stage_seen=-1
 	atlas_notice=""

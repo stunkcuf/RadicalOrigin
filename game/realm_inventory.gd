@@ -39,7 +39,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[])->Arr
 			stack(items,"relic"+str(i),item.name,1,item.color,item.effect+(". Equipped." if me.relic==i else ". Stowed.")+" Swap for free at Renn’s workshop.","return",i)
 	if Sim.Supplies.valid(supplies):
 		for i in range(3):
-			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],["A wild healing herb. Gather freely, even without a commission.","Amber resin harvested in the wild. Brew at any available forge.","Restores up to 65 HP. Press 5 when injured; shares recovery cooldown."][i])
+			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],["A wild healing herb. Gather freely, even without a commission.","Harvest amber resin from wild plants or personal forest-creature salvage. Brew at a forge.","Restores up to 65 HP. Press 5 when injured; shares recovery cooldown."][i])
 	return items
 
 # Render the same race, class and relic as the world avatar, once per change.

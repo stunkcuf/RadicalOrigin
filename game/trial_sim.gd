@@ -60,6 +60,8 @@ const FieldJobs=preload("res://trail_commissions.gd")
 const Veins=preload("res://wilderness_veins.gd")
 const Supplies=preload("res://realm_supplies.gd")
 const Herbs=preload("res://wilderness_supplies.gd")
+const Loot=preload("res://realm_loot.gd")
+var personal_loot:Dictionary={}
 var herb_return:Dictionary={}
 var field_return:Array[int]=[]
 var hunt_return:Array[int]=[]
@@ -175,6 +177,7 @@ static func zone_for_phase(value:String)->int:
 	return HUB_ZONE if value=="outpost" else FIELD_ZONE if value in WILD_PHASES else FRONTIER_ZONE if value=="frontier" else RESERVOIR_ZONE if value=="reservoir" else TRIAL_ZONE
 
 func remove_player(id:int):
+	personal_loot.erase(id)
 	players.erase(id)
 	ray.helpers.erase(id)
 	if phase=="outpost":
@@ -338,6 +341,27 @@ func field_use(p:Dictionary)->bool:
 		else: field_return[vein]=tick+FieldJobs.COOLDOWN
 		face_harvest(p,at)
 	p.hub_cd=.30
+	p.action=5
+	p.fx=at
+	p.action_id+=1
+	return true
+
+func loot_use(p:Dictionary)->bool:
+	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
+	var cache:Dictionary=personal_loot.get(p.id,{})
+	Loot.prune(cache,tick)
+	var drop:=Loot.nearest(p.p,cache)
+	if drop==0: return false
+	if p.hub_cd>0 or p.supplies[Loot.RESIN]>=Supplies.LIMITS[Loot.RESIN]: return true
+	# Reuse v11's existing material award; the operation is selected only
+	# after server-side ownership/range/expiry checks. Remove only on commit.
+	var result:Dictionary=realm_transact.call(p.id,"gather_sunresin")
+	if result.is_empty(): return true
+	var at:Vector3=cache[drop].p
+	cache.erase(drop)
+	p.supplies=result.supplies.duplicate()
+	face_harvest(p,at)
+	p.hub_cd=.6
 	p.action=5
 	p.fx=at
 	p.action_id+=1
@@ -664,7 +688,11 @@ func resolve_hunt(e:Dictionary):
 		if hub_fault or not realm_transact.is_valid(): return
 		if not players.has(id) or players[id].hp<=0 or players[id].p.distance_to(e.home)>hunt_leash(e): continue
 		var profile:Dictionary=realm_transact.call(id,"hunt")
-		if not profile.is_empty(): players[id].aether=profile.aether
+		if not profile.is_empty():
+			players[id].aether=profile.aether
+			if Loot.eligible(e):
+				if not personal_loot.has(id): personal_loot[id]={}
+				Loot.award(personal_loot[id],e,tick)
 
 func wild_target(e:Dictionary)->Dictionary:
 	var result:Dictionary={}
@@ -869,6 +897,7 @@ func perform(p:Dictionary,code:int):
 			if not hub_fault and (Land.Sites.hearth(p.p) or Camps.rest(p.p)>=0):
 				p.hp=p.max_hp
 				return
+			if loot_use(p): return
 			if field_use(p): return
 			if herb_use(p): return
 			if not hub_fault and ray.cut(p,players): return
@@ -962,7 +991,12 @@ func perform(p:Dictionary,code:int):
 
 func step():
 	tick+=1
-	if managed and phase=="outpost": ray.step()
+	if managed and phase=="outpost":
+		ray.step()
+		if tick%10==0:
+			for id in personal_loot.keys():
+				Loot.prune(personal_loot[id],tick)
+				if personal_loot[id].is_empty(): personal_loot.erase(id)
 	for i in range(node_cd.size()): node_cd[i]=maxf(0,node_cd[i]-TICK)
 	for p in players.values():
 		for key in ["basic","power","heal","dodge","invuln","hub_cd","travel_lock","recall_combat","recall_request"]: p[key]=maxf(0,float(p[key])-TICK)
