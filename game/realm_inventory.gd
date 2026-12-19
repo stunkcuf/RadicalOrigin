@@ -134,7 +134,15 @@ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,
 		return which==0 or (which==1 and it.id in MATERIALS) or (which==2 and it.id in QUEST))
 
 static func stats(me:Dictionary,relic:int)->Array:
-	return [int(me.max_hp)-Gear.health(me.relic)+Gear.health(relic),Sim.sigil_bonus(me.expeditions)+Gear.damage(relic),40+Sim.Frontier.recovery_bonus(me.heartwood)+Gear.recovery(relic)]
+	var style:int=int(me.get("style",3))
+	var sustain:int=Sim.sustain_heal(style,me.heartwood,relic) if style==3 else roundi(Sim.sustain_window(style,me.heartwood,relic)*1000.0)
+	return [int(me.max_hp)-Gear.health(me.relic)+Gear.health(relic),Sim.sigil_bonus(me.expeditions)+Gear.damage(relic),sustain]
+
+static func sustain_label(style:int)->String:
+	return "Restoring Light" if style==3 else Sim.sustain_name(style)+" window"
+
+static func sustain_unit(style:int)->String:
+	return " HP" if style==3 else " ms"
 
 static func relic_offer(me:Dictionary,book:Array,item:int,near:bool)->Dictionary:
 	if item<1 or item>3: return {}
@@ -280,8 +288,8 @@ func draw(h,me:Dictionary):
 	h.bar(Rect2(22,438,314,7),me.hp,me.max_hp,h.RED)
 	h.text(Vector2(22,471),"Damage bonus",15,h.DIM)
 	h.text(Vector2(256,471),"+%d%%"%current[1],17,h.CYAN)
-	h.text(Vector2(22,499),"Recovery heal",15,h.DIM)
-	h.text(Vector2(256,499),"+%d HP"%current[2],17,h.CYAN)
+	h.text(Vector2(22,499),sustain_label(me.style),15,h.DIM)
+	h.text(Vector2(256,499),str(current[2])+sustain_unit(me.style),17,h.CYAN)
 	h.text(Vector2(22,527),"Wilderness speed",15,h.DIM)
 	h.text(Vector2(256,527),"+35%" if fitted else "Base",17,h.CYAN)
 	h.center(Vector2(179,571),Release.status(h.trial.realm_build),12,h.CYAN if h.trial.realm_build==Release.BUILD else h.GOLD)
@@ -323,8 +331,8 @@ func draw(h,me:Dictionary):
 			for i in range(3):
 				var y:=352+41*i
 				h.draw_rect(Rect2(left,y-19,586,35),INK)
-				h.text(Vector2(left+12,y+4),["Maximum health","Damage bonus","Recovery heal"][i],16)
-				var unit:String=[" HP","%"," HP"][i]
+				h.text(Vector2(left+12,y+4),["Maximum health","Damage bonus",sustain_label(me.style)][i],16)
+				var unit:String=[" HP","%",sustain_unit(me.style)][i]
 				h.text(Vector2(663,y+4),str(current[i])+unit,16,h.DIM)
 				h.text(Vector2(819,y+4),str(next[i])+unit,16,h.CYAN if next[i]>current[i] else h.RED if next[i]<current[i] else h.DIM)
 			var offer:=relic_offer(me,book,item,near)

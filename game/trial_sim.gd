@@ -13,8 +13,10 @@ const STYLES=["Warrior","Mage","Rogue","Cleric"]
 const Recall=preload("res://realm_recall.gd")
 const Progress=preload("res://realm_progression.gd")
 const Target=preload("res://realm_target.gd")
-const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
+const ACTIONS=[1,2,3,4,5] # strike, signature, class sustain, dodge, interact
 const TICK=.05
+const PURSUIT_MISS=.75
+const PURSUIT_HIT=.30
 const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
 const PILLAR_RADIUS=1.04
 const BEACON=Vector3(0,0,13)
@@ -205,6 +207,17 @@ func remove_player(id:int):
 
 static func base_hp(style:int)->float:
 	return [150.0,110.0,120.0,130.0][clampi(style,0,3)]
+
+static func sustain_name(style:int)->String:
+	return ["Brace","Phase Ward","Feint","Restoring Light"][clampi(style,0,3)]
+
+static func sustain_window(style:int,heartwood:int,relic:int)->float:
+	var base:float=[1.25,.85,.55,0.0][clampi(style,0,3)]
+	if style==3: return 0.0
+	return base+float(Frontier.recovery_bonus(heartwood)+Gear.recovery(relic))*.01
+
+static func sustain_heal(style:int,heartwood:int,relic:int)->int:
+	return 40+Frontier.recovery_bonus(heartwood)+Gear.recovery(relic) if style==3 else 0
 
 static func ward_bonus(commissions:int)->int:
 	return mini(3,maxi(0,commissions))*6
@@ -763,6 +776,8 @@ func wild_idle(e:Dictionary):
 	# Idle patrol stays close to its signal; it will not chase across the map.
 	e.cast={}
 	e.wind=0.0
+	e.pursuit=0.0
+	e.pressure=false
 	if e.alert:
 		walk_enemy(e,e.home,float(e.profile.speed)*1.35)
 		if e.p.distance_to(e.home)<.15:
@@ -1031,9 +1046,16 @@ func perform(p:Dictionary,code:int):
 					if center.distance_to(enemy.p)<5.0: enemy_damage(enemy,42 if style==0 else 38,p)
 			p.power=(5.5 if style!=3 else 7.0)*Progress.factor(p.advancement,1)
 		3:
-			if p.heal>0 or p.hp>=p.max_hp: return
-			p.hp=minf(float(p.max_hp),float(p.hp)+40+Frontier.recovery_bonus(p.heartwood)+Gear.recovery(p.relic))
-			p.heal=10.0
+			if p.heal>0 or (style==3 and p.hp>=p.max_hp): return
+			if style==3:
+				p.hp=minf(float(p.max_hp),float(p.hp)+sustain_heal(style,p.heartwood,p.relic))
+			else:
+				# Non-healers gain a short, deliberate defensive window. It is
+				# server-owned and shares the sustain cooldown with a tonic, so
+				# pressing it is a choice rather than free health regeneration.
+				p.invuln=maxf(float(p.invuln),sustain_window(style,p.heartwood,p.relic))
+				if style==2: p.dodge=maxf(0.0,float(p.dodge)-.65)
+			p.heal=[8.0,7.0,6.0,10.0][style]
 		4:
 			if p.dodge>0: return
 			var d:=Vector3(p.move.x,0,p.move.y).normalized()
@@ -1119,6 +1141,7 @@ func step():
 		if not e.cast.is_empty():
 			e.wind=maxf(0,float(e.wind)-TICK)
 			if e.wind<=0:
+				var landed:=false
 				for p in players.values():
 					if Combat.contains(e.cast,p.p) and combat_line_clear(e.cast.origin,p.p):
 						if phase=="outpost" and managed and encounter_views.has(p.id) and not encounter_views[p.id].has(e.id): continue
@@ -1131,20 +1154,30 @@ func step():
 							elif e.has("patrol"): power=WildEncounters.PATROL_POWER[e.patrol]
 							elif e.site>=HUNTS.size(): power=WildEncounters.POWER[e.site-HUNTS.size()]
 						hit_player(p,power*float(e.cast.damage))
+						landed=true
 				e.cast={}
+				e.pursuit=PURSUIT_HIT if landed else PURSUIT_MISS
+				e.pressure=not landed
 			continue
 		var p:=target if phase in ["outpost","wilds"] else nearest_player(e.p)
 		if p.is_empty(): continue
 		var diff:Vector3=p.p-e.p
 		var distance:=diff.length()
 		if distance>.02: e.yaw=atan2(-diff.x,-diff.z)
+		var pursuit:float=float(e.get("pursuit",0.0))
+		if pursuit>0.0:
+			e.pursuit=maxf(0.0,pursuit-TICK)
+			if distance>1.15: walk_enemy(e,p.p,float(e.profile.speed)*(1.75 if e.get("pressure",false) else 1.35))
+			continue
 		var kind:=WildEncounters.patrol_attack(e,distance) if e.has("patrol") else Combat.attack_for(e,distance)
 		var clear:=combat_line_clear(e.p,p.p)
 		if distance<=float(Combat.ATTACKS[kind].range) and e.cd<=0 and clear:
-			e.cast=Combat.cast(kind,e.p,p.p,(wave==3 or e.profile.id=="warden") and e.hp<=e.max_hp*.5)
+			var pressed:bool=bool(e.get("pressure",false))
+			e.cast=Combat.cast(kind,e.p,p.p,pressed or (wave==3 or e.profile.id=="warden") and e.hp<=e.max_hp*.5)
 			e.wind=e.cast.duration
 			e.cd=float(e.cast.duration)+float(e.cast.recover)
 			e.sequence+=1
+			e.pressure=false
 		elif distance>float(Combat.ATTACKS[kind].range)*.75 or not clear:
 			walk_enemy(e,p.p,float(e.profile.speed))
 	if phase!="outpost" and living_count()==0:

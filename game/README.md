@@ -12,6 +12,12 @@ The invite admits up to eight installations. Share the original ZIP only with in
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
 
+## Development candidate 0.30.41: class sustain and fair pressure
+
+The shared authority no longer gives every class a free heal on key 3. Warrior **Brace**, Mage **Phase Ward** and Rogue **Feint** create short authority-owned defensive windows; only Cleric **Restoring Light** restores personal health. The existing Heartroot Charm and Heartwood clears strengthen the appropriate class action instead of becoming dead progression. Wayfarer tonics remain the dependable non-healer recovery: two Dawnleaf plus one Sunresin, one durable item consumed, 65 HP maximum and a visible shared sustain cooldown.
+
+Enemy warnings remain locked when cast: the damage area never follows a player at the last moment. After a missed cast, however, the creature visibly pursues for 0.75 seconds and its next attack warns faster. A hit produces only a short 0.30-second reposition. This closes the endless circle-running loophole while leaving deliberate dodge, cover and timed class defense valid. The behavior is server-authoritative and adds no client-owned damage, inventory, save or packet field. Existing public feed 3039 and hosted authority 3019 are unchanged; this candidate requires a matching 3041 authority. [Tested evidence](../tests/evidence/3041-class-sustain.md).
+
 ## Development candidate 0.30.40: realm leveling
 
 On a matching authority, eligible hunt, commission, story, rescue, brewing and encounter rewards now grant persistent XP. Level 2 starts at 100 total XP. Each level grants one point; K opens Character Mastery for actual damage and cooldown perks. The v12 ledger lazily migrates existing profiles with zero new XP, preserving their prior identity, gear and rewards; no historical XP is guessed. A real two-commission input journey and isolated two-identity cold TLS migration passed. Existing public feed 3039 and live authority are unchanged; do not install the unpromoted candidate manually. A v12-compatible recovery route must be tested before hosting promotion. [Evidence](../tests/evidence/3040-realm-advancement.md).

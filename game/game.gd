@@ -3895,7 +3895,7 @@ func trial_sim_qa():
 	var recovered:float=ally.hp
 	assert(sim.action(2,2,3))
 	sim.step()
-	assert(ally.hp>recovered and ally.heal>0)
+	assert(ally.hp==recovered and ally.invuln>0 and ally.heal>0)
 	# Full party and all three casting enemies exercise the compact protocol.
 	sim.wave=2
 	sim.foes.clear()
@@ -3920,7 +3920,7 @@ func trial_sim_qa():
 	assert(TrialRuntime.private_ip("8.8.8.8").is_empty())
 	sim.remove_player(2)
 	assert(sim.players.size()==3)
-	print("PASS: authoritative trial model (4-player cap, input/rate/sequence guards, collision, attack range/cooldowns, revive, invulnerability, heal, disconnect), compact four-player/three-cast snapshot ",wire_bytes," bytes, malformed packet and public-address guards")
+	print("PASS: authoritative trial model (4-player cap, input/rate/sequence guards, collision, attack range/cooldowns, revive, class sustain, disconnect), compact four-player/three-cast snapshot ",wire_bytes," bytes, malformed packet and public-address guards")
 
 func trial_links_qa():
 	var sim:=TrialSim.new()
@@ -4646,7 +4646,7 @@ func realm_frontier_qa():
 	a.hp=50
 	a.heal=0
 	front.perform(a,3)
-	assert(a.hp==93 and F.recovery_bonus(99)==12)
+	assert(a.hp==50 and a.invuln>.87 and F.recovery_bonus(99)==12)
 	use.call(2,F.WARDEN,4)
 	front.countdown=0
 	world.step()
@@ -4867,7 +4867,7 @@ func realm_gear_qa():
 	a.travel_lock=0
 	a.p=TrialSim.Frontier.WARDEN
 	frontier.perform(a,3)
-	assert(a.hp==85)
+	assert(a.hp==30 and a.invuln>.8)
 	a.p=TrialSim.Frontier.CAMP
 	a.hub_cd=0
 	assert(world.action(2,11,5))
@@ -4907,7 +4907,7 @@ func realm_gear_qa():
 	world.close()
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(backup)
-	print("PASS: Aether armory (legacy credit and exact v5 backup, atomic rewards and purchases, duplicate and insufficient-funds rejection, weapon swapping and stowing, storage rollback, range and zone validation, actual health/damage/recovery effects, independent loadouts, restart, malformed wire fields and HUD bounds)")
+	print("PASS: Aether armory (legacy credit and exact v5 backup, atomic rewards and purchases, duplicate and insufficient-funds rejection, weapon swapping and stowing, storage rollback, range and zone validation, actual health/damage/class-sustain effects, independent loadouts, restart, malformed wire fields and HUD bounds)")
 
 func realm_social_qa():
 	var S=TrialRuntime.Social

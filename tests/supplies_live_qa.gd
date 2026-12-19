@@ -8,6 +8,7 @@ func run():
 	var mode:=args[1]
 	if mode not in ["new","resume","fallback","forward"]: failed("Invalid isolated phase");return
 	var resume:=mode!="new"
+	var expected_build:=int(OS.get_environment("REALM_EXPECT_BUILD")) if not OS.get_environment("REALM_EXPECT_BUILD").is_empty() else 3019
 	if args.size()==3: shots=args[2]
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
@@ -26,7 +27,7 @@ func run():
 		t.race_entry.select(4)
 		t.style_entry.select(1)
 	if not g.press_menu_button("Enter Eldryth"): failed("Enter");return
-	if not await wait_for(func():return t.joined and t.realm_build==(3018 if mode=="fallback" else 3019) and (mode=="fallback" or t.supplies.size()==3)): failed("Realm supply feature");return
+	if not await wait_for(func():return t.joined and t.realm_build==(3018 if mode=="fallback" else expected_build) and (mode=="fallback" or t.supplies.size()==3)): failed("Realm supply feature");return
 	if mode=="fallback":
 		await create_timer(.6).timeout
 		if not t.supplies.is_empty() or hero().name!="Aster" or hero().commission_active: failed("Fallback compatibility");return

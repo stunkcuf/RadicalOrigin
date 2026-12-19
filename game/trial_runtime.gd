@@ -2663,7 +2663,7 @@ func pose_name(p:Dictionary)->String:
 	match int(p.action):
 		1: return "bolt" if int(p.style) in [1,3] else "strike_a"
 		2: return ["earthshatter","astral","nightfall","sanctuary"][p.style]
-		3: return "recovery"
+		3: return ["iron_guard","resonance","shadowstep","recovery"][p.style]
 		4: return "dodge"
 		_: return "interact"
 
@@ -2681,7 +2681,12 @@ func play_fx(p:Dictionary,n:Node3D):
 				1: g.SkillFX.astral(g,target,5.0)
 				2: g.SkillFX.nightfall(g,from,target,float(p.yaw))
 				3: g.SkillFX.restoration(g,from,"sanctuary")
-		3: g.SkillFX.restoration(g,from,"recovery")
+		3:
+			match int(p.style):
+				0: g.SkillFX.restoration(g,from,"guard")
+				1: g.SkillFX.restoration(g,from,"phase")
+				2: g.SkillFX.trail(g,from+Vector3(0,0,.7).rotated(Vector3.UP,float(p.yaw)),from,Color("#c6a8f1"),"feint")
+				3: g.SkillFX.restoration(g,from,"recovery")
 		4: g.SkillFX.trail(g,target,from,Color("#8ee6e1"),"dodge")
 		5: g.SkillFX.restoration(g,from if zone_outpost else target,"recovery")
 

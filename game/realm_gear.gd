@@ -11,7 +11,7 @@ const ITEMS=[
 	{},
 	{"name":"Lumen Bulwark","cost":2,"effect":"+24 maximum HP","source":"An alloy shield woven from Lumenstone.","color":Color("#82d9ee")},
 	{"name":"Stormglass Prism","cost":3,"effect":"+12% damage","source":"A prismatic shard that focuses resonance.","color":Color("#e7b37d")},
-	{"name":"Heartroot Charm","cost":2,"effect":"+12 HP per Recovery","source":"A living seed bound in brass.","color":Color("#a6e3a4")}
+	{"name":"Heartroot Charm","cost":2,"effect":"Strengthens your class sustain action","source":"A living seed bound in brass.","color":Color("#a6e3a4")}
 ]
 const FIRST_ACTION=6
 const STOW_ACTION=9

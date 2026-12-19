@@ -166,20 +166,32 @@ func step():
 		if not e.cast.is_empty():
 			e.wind=maxf(0,e.wind-TICK)
 			if e.wind<=0:
+				var landed:=false
 				for member in players.values():
-					if Combat.contains(e.cast,member.p) and combat_line_clear(e.cast.origin,member.p): hit_player(member,15.0*float(e.cast.damage))
+					if Combat.contains(e.cast,member.p) and combat_line_clear(e.cast.origin,member.p):
+						hit_player(member,15.0*float(e.cast.damage))
+						landed=true
 				e.cast={}
+				e.pursuit=PURSUIT_HIT if landed else PURSUIT_MISS
+				e.pressure=not landed
 			continue
 		var diff:Vector3=p.p-e.p
 		var dist:=diff.length()
 		if dist>.02: e.yaw=atan2(-diff.x,-diff.z)
+		var pursuit:float=float(e.get("pursuit",0.0))
+		if pursuit>0.0:
+			e.pursuit=maxf(0.0,pursuit-TICK)
+			if dist>1.15 and e.p.z<Frontier.SAFE_Z-2.0: walk_enemy(e,p.p,float(e.profile.speed)*(1.75 if e.get("pressure",false) else 1.35))
+			continue
 		var kind:=Combat.attack_for(e,dist)
 		var clear:=combat_line_clear(e.p,p.p)
 		if dist<=float(Combat.ATTACKS[kind].range) and e.cd<=0 and clear:
-			e.cast=Combat.cast(kind,e.p,p.p,e.profile.id=="heartwood" and e.hp<=e.max_hp*.5)
+			var pressed:bool=bool(e.get("pressure",false))
+			e.cast=Combat.cast(kind,e.p,p.p,pressed or e.profile.id=="heartwood" and e.hp<=e.max_hp*.5)
 			e.wind=e.cast.duration
 			e.cd=float(e.cast.duration)+float(e.cast.recover)
 			e.sequence+=1
+			e.pressure=false
 		elif (dist>float(Combat.ATTACKS[kind].range)*.8 or not clear) and e.p.z<Frontier.SAFE_Z-2.0:
 			walk_enemy(e,p.p,float(e.profile.speed))
 	# Any resident can arrive or join mid-event; time, enemies and reward

@@ -23,6 +23,7 @@ def wait(proc,log,marker):
     raise RuntimeError("Authority failed to start: "+log.read_text()[-1200:])
 
 def run(binary,pack,fallback=None,pictures=None):
+    expected_schema=int(os.environ.get("REALM_EXPECT_SCHEMA","11"))
     with tempfile.TemporaryDirectory(prefix="radical-supplies-") as temp:
         base=Path(temp)
         source=base/"seed"
@@ -71,14 +72,14 @@ def run(binary,pack,fallback=None,pictures=None):
             with live.writer(db) as conn:
                 files=live.read_state(conn)
                 ledger=json.loads(files[cold.LEDGER])
-                assert ledger["version"]==11 and set(ledger["profiles"])=={identity}
+                assert ledger["version"]==expected_schema and set(ledger["profiles"])=={identity}
                 hero=ledger["profiles"][identity]
                 assert hero["supplies"]==expected and hero["name"]=="Aster" and hero["style"]==1 and hero["people"]==4
                 assert hero["commissions"]==0 and hero["story"]==[0]*8 and hero["aether"]==0
                 assert hero["commission_active"]==(mode in ("fallback","forward"))
                 assert hero["ore"]==int(mode in ("fallback","forward"))
-                print("PASS: durable",mode,"ledger v11, same hero, stock",hero["supplies"],"commission",hero["commission_active"],"ore",hero["ore"],flush=True)
-        print("PASS: supervised native checkpoint, v10 -> v11, new TLS certificate, cold restart, same identity, actual tonic use persisted")
+                print("PASS: durable",mode,"ledger v"+str(expected_schema)+", same hero, stock",hero["supplies"],"commission",hero["commission_active"],"ore",hero["ore"],flush=True)
+        print("PASS: supervised native checkpoint, v10 -> v"+str(expected_schema)+", new TLS certificate, cold restart, same identity, actual tonic use persisted")
         if fallback:
             print("PASS: 3019 -> compatibility 3018 -> 3019; v11 inventory survived actual rollback gameplay and cold forward recovery")
 if __name__=="__main__":

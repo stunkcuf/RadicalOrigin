@@ -39,12 +39,13 @@ func action_count()->int: return 5 if trial.supplies.size()==3 else 4
 func slot_rect(i:int)->Rect2: return action_rect(size,i,action_count())
 
 static func ability_name(style:int,i:int)->String:
-	return [["Strike","Arc bolt","Stab","Light bolt"][style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][style],"Recovery","Dodge","Tonic"][i]
+	return [["Strike","Arc bolt","Stab","Light bolt"][style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][style],Sim.sustain_name(style),"Dodge","Tonic"][i]
 
 static func ability_help(style:int,i:int)->String:
 	if i==0: return "Basic attack • %.1f m reach"%Sim.Target.reach(style,1)
 	if i==1: return "Class signature • %.1f m reach"%Sim.Target.reach(style,2) if style!=3 else "Class signature • heals nearby allies and damages foe"
-	if i==2: return "Recovery • Restore health"
+	if i==2:
+		return "Restoring Light • Healer self-recovery" if style==3 else ["Brace • Time a guard against one attack","Phase Ward • Brief magical immunity","Feint • Brief evasion and faster dodge"," "][style]
 	if i==3: return "Dodge • Move out of enemy attack zones"
 	return "Wayfarer tonic • Restores up to 65 HP"
 
@@ -93,8 +94,13 @@ func action_icon(at:Vector2,style:int,i:int,c:Color):
 				draw_line(at+Vector2(-6,0),at+Vector2(6,0),c,3,true)
 				draw_line(at+Vector2(0,-6),at+Vector2(0,6),c,3,true)
 		2:
-			draw_line(at+Vector2(-8,0),at+Vector2(8,0),c,4,true)
-			draw_line(at+Vector2(0,-8),at+Vector2(0,8),c,4,true)
+			if style==3:
+				draw_line(at+Vector2(-8,0),at+Vector2(8,0),c,4,true)
+				draw_line(at+Vector2(0,-8),at+Vector2(0,8),c,4,true)
+			else:
+				draw_arc(at,10,-PI*.82,PI*.82,20,c,3,true)
+				draw_line(at+Vector2(-5,7),at+Vector2(0,11),c,2,true)
+				draw_line(at+Vector2(5,7),at+Vector2(0,11),c,2,true)
 		3:
 			for dx in [-6,4]: draw_polyline(PackedVector2Array([at+Vector2(dx-3,-8),at+Vector2(dx+4,0),at+Vector2(dx-3,8)]),c,3,true)
 		4: bag.icon(self,at,{"id":"tonic","color":c,"relic":0})
