@@ -6,6 +6,64 @@ const R=preload("res://region_art.gd")
 const RED=Color("#ff7355")
 const AMBER=Color("#ffaf67")
 
+# Six original Blender-authored modular creature bodies. Imported meshes share
+# resources across every encounter. Authority positions, hit radii, health,
+# casts and rewards remain data owned by the simulation.
+const CREATURE_MODELS={
+	"shore":preload("res://assets/creatures/shore.glb"),
+	"forest":preload("res://assets/creatures/forest.glb"),
+	"relay":preload("res://assets/creatures/relay.glb"),
+	"dusk":preload("res://assets/creatures/dusk.glb"),
+	"astral":preload("res://assets/creatures/astral.glb"),
+	"mitpal":preload("res://assets/creatures/mitpal.glb")
+}
+const CREATURE_PIVOTS={
+	"shore":[Vector3(-.43,1.55,0),Vector3(.43,1.55,0)],
+	"forest":[Vector3(-.56,1.62,0),Vector3(.56,1.62,0),Vector3(-.31,.92,0),Vector3(.31,.92,0)],
+	"relay":[Vector3(-.42,1.06,-.34),Vector3(.42,1.06,-.34),Vector3(-.42,1.06,.33),Vector3(.42,1.06,.33)],
+	"dusk":[Vector3(-.29,.93,-.43),Vector3(.29,.93,-.43),Vector3(-.29,.93,.42),Vector3(.29,.93,.42)],
+	"astral":[Vector3(-.43,1.50,0),Vector3(.43,1.50,0)],
+	"mitpal":[Vector3(-.62,1.83,0),Vector3(.62,1.83,0),Vector3(-.28,.95,0),Vector3(.28,.95,0)]
+}
+static var creature_palette:Dictionary={}
+
+static func creature_dye(mesh:MeshInstance3D,profile:Dictionary):
+	var color:=RED if int(profile.variant)!=1 else AMBER
+	for i in range(mesh.mesh.get_surface_count()):
+		var original:=mesh.mesh.surface_get_material(i) as StandardMaterial3D
+		if original==null or original.resource_name!="CreatureLumen":continue
+		var key:=color.to_html()
+		if not creature_palette.has(key):
+			var m:=original.duplicate() as StandardMaterial3D
+			m.albedo_color=color
+			m.emission=color
+			creature_palette[key]=m
+		mesh.set_surface_override_material(i,creature_palette[key])
+
+static func authored(g:Node3D,rig:Node3D,profile:Dictionary,limbs:Array)->bool:
+	var species:=String(profile.id)
+	if not CREATURE_MODELS.has(species):return false
+	var source:Node3D=CREATURE_MODELS[species].instantiate()
+	var pivots:Array=CREATURE_PIVOTS[species]
+	for part in source.get_children():
+		if not part is MeshInstance3D:continue
+		var element:=part as MeshInstance3D
+		var parent:=rig
+		if element.name.begins_with("Limb"):
+			var index:=int(element.name.trim_prefix("Limb"))
+			if index>=pivots.size():continue
+			parent=g.node(rig,pivots[index])
+			parent.name="CreatureJoint"+str(index)
+			limbs.append(parent)
+		element.owner=null
+		source.remove_child(element)
+		parent.add_child(element)
+		element.name="AuthoredMesh"
+		creature_dye(element,profile)
+	source.free()
+	rig.set_meta("authored_creature",true)
+	return true
+
 static func limb(g:Node3D,rig:Node3D,pos:Vector3,limbs:Array)->Node3D:
 	var n:Node3D=g.node(rig,pos)
 	limbs.append(n)
@@ -272,32 +330,33 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 	rig.name="EncounterRig"
 	var limbs:Array=[]
 	var ornaments:Array=[]
-	match String(profile.id):
-		"shore": shore(g,rig,limbs,ornaments,profile.variant)
-		"forest": forest(g,rig,limbs,ornaments,profile.variant)
-		"relay": relay(g,rig,limbs,ornaments,profile.variant)
-		"dusk": dusk(g,rig,limbs,ornaments,profile.variant)
-		"astral": astral(g,rig,limbs,ornaments,profile.variant)
-		"mitpal": mitpal(g,rig,limbs,ornaments,profile.variant)
-		"warden": warden(g,rig,limbs,ornaments)
-		"vault": vault(g,rig,limbs,ornaments)
-		"tideglass":
-			vault(g,rig,limbs,ornaments)
-			rig.scale=Vector3.ONE*1.14
-			for side in [-1,1]:
-				F.ellipsoid(g,rig,Vector3(side*.90,2.30,.18),Vector3(.44,.30,.52),Color("#527f8a"))
-				R.gem(g,rig,Vector3(side*.96,2.68,.10),.22,.98,Color("#76d9eb"))
-				tapered(g,rig,Vector3(side*.70,1.82,.20),Vector3(side*1.40,2.70,.35),.17,Color("#b5a16f"),.04)
-			R.gem(g,rig,Vector3(0,3.18,0),.26,.82,Color("#c9f4ff"))
-		"heartwood":
-			# Older original Rootguard anatomy becomes a tall, crowned
-			# colossus with a thick crystal carapace and luminous horns.
-			forest(g,rig,limbs,ornaments,1)
-			rig.scale=Vector3.ONE*1.45
-			for side in [-1,1]:
-				R.gem(g,rig,Vector3(side*.70,2.24,.12),.23,.92,Color("#92eac4"))
-				tapered(g,rig,Vector3(side*.60,1.62,.13),Vector3(side*1.05,2.60,.17),.15,Color("#77634e"),.025)
-			R.gem(g,rig,Vector3(0,2.85,-.12),.25,.72,Color("#dc9271"))
+	if not authored(g,rig,profile,limbs):
+		match String(profile.id):
+			"shore": shore(g,rig,limbs,ornaments,profile.variant)
+			"forest": forest(g,rig,limbs,ornaments,profile.variant)
+			"relay": relay(g,rig,limbs,ornaments,profile.variant)
+			"dusk": dusk(g,rig,limbs,ornaments,profile.variant)
+			"astral": astral(g,rig,limbs,ornaments,profile.variant)
+			"mitpal": mitpal(g,rig,limbs,ornaments,profile.variant)
+			"warden": warden(g,rig,limbs,ornaments)
+			"vault": vault(g,rig,limbs,ornaments)
+			"tideglass":
+				vault(g,rig,limbs,ornaments)
+				rig.scale=Vector3.ONE*1.14
+				for side in [-1,1]:
+					F.ellipsoid(g,rig,Vector3(side*.90,2.30,.18),Vector3(.44,.30,.52),Color("#527f8a"))
+					R.gem(g,rig,Vector3(side*.96,2.68,.10),.22,.98,Color("#76d9eb"))
+					tapered(g,rig,Vector3(side*.70,1.82,.20),Vector3(side*1.40,2.70,.35),.17,Color("#b5a16f"),.04)
+				R.gem(g,rig,Vector3(0,3.18,0),.26,.82,Color("#c9f4ff"))
+			"heartwood":
+				# Older original Rootguard anatomy becomes a tall, crowned
+				# colossus with a thick crystal carapace and luminous horns.
+				forest(g,rig,limbs,ornaments,1)
+				rig.scale=Vector3.ONE*1.45
+				for side in [-1,1]:
+					R.gem(g,rig,Vector3(side*.70,2.24,.12),.23,.92,Color("#92eac4"))
+					tapered(g,rig,Vector3(side*.60,1.62,.13),Vector3(side*1.05,2.60,.17),.15,Color("#77634e"),.025)
+				R.gem(g,rig,Vector3(0,2.85,-.12),.25,.72,Color("#dc9271"))
 	n.set_meta("encounter_species",profile.id)
 	n.set_meta("encounter_limbs",limbs)
 	n.set_meta("encounter_ornaments",ornaments)

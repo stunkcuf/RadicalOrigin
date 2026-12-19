@@ -135,3 +135,5 @@ Arms of Eldryth (0.30.30): original Vanguard blade, Veilblade, Astral Focus, Daw
 
 
 Peoples of Eldryth (0.30.31): five original Blender-authored modular glTF race bodies (PAX, U-X13, Mitpal, Swathern Lights, Actorian) including contoured heads, layered armor, hands, boots, mantles and race-specific horns, antlers, masks or robes. Generated specifically for Radical Origins by `scripts/generate_eldryth_peoples.py`. Original geometry and material colors, no external texture, third-party assets or additional license. Existing equipment and animation assets are reused.
+
+Creatures of Eldryth (0.30.32): six original Blender-authored modular glTF wilderness species (Rootguard, Howler, Relay Stalker, Shore Wraith, Astral Prism and Order Sentry), each with distinct body construction, emissive materials and articulated joint parts. Generated specifically for Radical Origins by the reproducible `scripts/generate_eldryth_creatures.py`. Original geometry and material colors; no external texture, third-party generator, third-party asset or additional license. Existing authoritative combat, reward and persistence code remains unchanged.
