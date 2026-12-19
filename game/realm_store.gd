@@ -204,7 +204,7 @@ func transact(hash_:String,operation:String)->Dictionary:
 	var next:=profiles.duplicate(true)
 	var p:Dictionary=next[hash_]
 	match operation:
-		"gather_dawnleaf","gather_sunresin","brew_tonic","drink_tonic":
+		"gather_dawnleaf","gather_sunresin","recover_tonic","brew_tonic","drink_tonic":
 			if not Supplies.change(p.supplies,operation): return {}
 		"pass_1","pass_2","pass_3","pass_4":
 			p.routes|=1<<(int(operation.right(1))-1)

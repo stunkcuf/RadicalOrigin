@@ -28,6 +28,9 @@ static func change(stock:Array,op:String)->bool:
 			var i:=int(op=="gather_sunresin")
 			if stock[i]>=LIMITS[i]: return false
 			stock[i]+=1
+		"recover_tonic":
+			if stock[2]>=LIMITS[2]: return false
+			stock[2]+=1
 		"brew_tonic":
 			if not can_brew(stock): return false
 			stock[0]-=COST[0]

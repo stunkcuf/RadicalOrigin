@@ -1,0 +1,25 @@
+{
+  "schema": "eldryth-host-wake-observation-v1",
+  "scope": "read-only Cloudflare deployment, instance lifecycle and private archive metadata; archive contents not retrieved",
+  "build": 3019,
+  "deployment": "02889026-01cb-49d6-8a35-91aa52678281",
+  "version": "804cfc41-349b-45f8-b5c5-259f472ef85d",
+  "percentage": 100,
+  "containerWakeObserved": true,
+  "instanceStartedAt": "2026-12-19T09:47:38.979Z",
+  "instanceStoppedAt": "2026-12-19T09:50:46.736Z",
+  "instanceStateAtObservation": "stopped",
+  "privatePreUpgradeCheckpoint": {
+    "observed": true,
+    "packSha256": "e94b2e4414e1bc0939027a537dbb56acc8be8d5dea592795c7e8c190ea571136",
+    "bytes": 2531,
+    "lastModified": "2026-12-19T09:47:38.780Z",
+    "contentsInspected": false
+  },
+  "readyVerified": false,
+  "authenticatedWebSocketVerified": false,
+  "twoHomeWindowsVerified": false,
+  "liveWrites": false,
+  "forcedWake": false,
+  "newSpendAuthorizedOrIncurredByThisRun": false
+}

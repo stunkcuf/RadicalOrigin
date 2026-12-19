@@ -168,6 +168,8 @@ var near_herbs:Dictionary={}
 var sent_herbs:Dictionary={}
 var near_loot:Dictionary={}
 var sent_loot:Dictionary={}
+var sent_landmarks:Dictionary={}
+var near_landmarks:Dictionary={}
 var loot_pick_at:=Vector3.INF
 var loot_pick_until:=0
 var my_map:Dictionary={}
@@ -634,6 +636,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	supplies.clear()
 	near_herbs.clear()
 	near_loot.clear()
+	near_landmarks.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	realm_build=-1
@@ -644,10 +647,12 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	sent_veins.clear()
 	sent_herbs.clear()
 	sent_loot.clear()
+	sent_landmarks.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
 	near_loot.clear()
+	near_landmarks.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	sent_maps.clear()
@@ -791,6 +796,7 @@ func remove_member(id:int):
 	sent_veins.erase(id)
 	sent_herbs.erase(id)
 	sent_loot.erase(id)
+	sent_landmarks.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
@@ -878,6 +884,9 @@ func enter_world():
 func change_shore(to_wilds:bool):
 	if to_wilds:
 		near_loot.clear()
+		near_landmarks.clear()
+		for entry in outpost_art.get("provisions",{}).values(): entry.root.queue_free()
+		if outpost_art.has("provisions"): outpost_art.provisions.clear()
 		for entry in outpost_art.get("loot",{}).values(): entry.root.queue_free()
 		if outpost_art.has("loot"): outpost_art.loot.clear()
 	var shift:= -Sim.VERGE if to_wilds else Sim.VERGE
@@ -1446,6 +1455,14 @@ func receive_map(packet:PackedInt32Array):
 		if not my_map.is_empty(): my_map["camp_services"]=true
 		frame["camp_services"]=true
 		return
+	var landmark_view:Variant=Landmarks.read(packet)
+	if landmark_view is Dictionary:
+		near_landmarks=landmark_view
+		frame["near_landmarks"]=near_landmarks
+		return
+	# New authorities publish the legacy resin-only view first for older
+	# clients, then the typed view. Never replace a typed view with legacy.
+	if not packet.is_empty() and packet[0]==Sim.Loot.FEATURE and realm_build>=Sim.Loot.BUILD: return
 	var loot_view:Variant=Sim.Loot.read(packet)
 	if loot_view is Dictionary:
 		near_loot=loot_view
@@ -1456,10 +1473,16 @@ func receive_map(packet:PackedInt32Array):
 		var next:Array=field_supplies.stock
 		if not supplies.is_empty():
 			var me:Dictionary=frame.get("players",{}).get(local_id(),{})
-			if next[Sim.Loot.RESIN]>supplies[Sim.Loot.RESIN] and not me.is_empty():
+			if not me.is_empty():
 				var picked:=Sim.Loot.nearest(me.p,near_loot)
 				if picked>0:
-					loot_pick_at=near_loot[picked].p
+					var kind:int=near_loot[picked].get("kind",Sim.Loot.RESIN)
+					if next[kind]>supplies[kind]:
+						loot_pick_at=near_loot[picked].p
+						loot_pick_until=Time.get_ticks_msec()+2000
+				var site:=Landmarks.nearby(me.p,Landmarks.REACH)
+				if site>=0 and near_landmarks.has(site) and next[Landmarks.KINDS[site]]>supplies[Landmarks.KINDS[site]]:
+					loot_pick_at=Landmarks.POINTS[site]
 					loot_pick_until=Time.get_ticks_msec()+2000
 			for i in range(3):
 				if next[i]>supplies[i]:
@@ -1534,6 +1557,7 @@ func receive_local(data:Dictionary):
 		data["near_veins"]=near_veins
 		data["near_herbs"]=near_herbs
 		data["near_loot"]=near_loot
+		data["near_landmarks"]=near_landmarks
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
@@ -1697,10 +1721,16 @@ func _process(dt:float):
 						if sent_herbs.get(id)!=herb_packet:
 							receive_map.rpc_id(id,herb_packet)
 							sent_herbs[id]=herb_packet
-					var loot_packet:=Sim.Loot.packet(sim.players[id].p,sim.zones[World.HUB].personal_loot.get(id,{}),sim.zones[World.HUB].tick,zone==World.HUB)
+					var stash:Dictionary=sim.zones[World.HUB].personal_loot.get(id,{})
+					var loot_packet:=Sim.Loot.typed_packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB)
 					if sent_loot.get(id)!=loot_packet:
+						receive_map.rpc_id(id,Sim.Loot.packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB))
 						receive_map.rpc_id(id,loot_packet)
 						sent_loot[id]=loot_packet
+					var landmark_packet:=Landmarks.packet(sim.players[id].p,sim.zones[World.HUB].landmark_return,sim.zones[World.HUB].tick,zone==World.HUB)
+					if sent_landmarks.get(id)!=landmark_packet:
+						receive_map.rpc_id(id,landmark_packet)
+						sent_landmarks[id]=landmark_packet
 					# Each traveler receives the three closest threats when
 					# different groups are active at distant towns.
 					if zone==World.HUB:
@@ -1976,6 +2006,8 @@ func prompt()->String:
 		if Sim.Land.Sites.hearth(me.p): return "E   Rest at the hearth" if me.hp<me.max_hp else "Hearth   •   Fully rested"
 		var loot_hint:=Sim.Loot.hint(me.p,near_loot,supplies)
 		if not loot_hint.is_empty(): return loot_hint
+		var landmark_hint:=Landmarks.hint(me.p,near_landmarks,supplies)
+		if not landmark_hint.is_empty(): return landmark_hint
 		if field_mask>=0:
 			var job_hint:=Sim.FieldJobs.hint(me,field_mask)
 			if not job_hint.is_empty(): return job_hint
@@ -1999,7 +2031,7 @@ func prompt()->String:
 			if me.p.distance_to(site)>12: continue
 			if not frame.foes.values().any(func(e):return e.p.distance_to(site)<14):
 				return "Hunt clear  •  %d Aether  •  M to choose another route"%me.aether
-			return "Defeat the guardian  •  Aether and forest salvage" if realm_build>=3020 and site==Sim.HUNTS[0] else "Defeat the guardian  •  1 Aether"
+			return "Defeat the guardian  •  Aether and personal salvage" if realm_build>=3022 or (realm_build>=3020 and site==Sim.HUNTS[0]) else "Defeat the guardian  •  1 Aether"
 		for z in range(1,5):
 			if me.p.distance_to(Sim.PASSES[z])<=6.0:
 				if not Sim.discovered(me,z): return "Charting "+Sim.PASS_NAMES[z]
@@ -2514,6 +2546,7 @@ func leave(reason:="",retry:=false):
 	supplies.clear()
 	near_herbs.clear()
 	near_loot.clear()
+	near_landmarks.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	realm_build=-1
@@ -2524,10 +2557,12 @@ func leave(reason:="",retry:=false):
 	sent_veins.clear()
 	sent_herbs.clear()
 	sent_loot.clear()
+	sent_landmarks.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
 	near_loot.clear()
+	near_landmarks.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	sent_maps.clear()

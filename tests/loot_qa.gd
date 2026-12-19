@@ -70,10 +70,10 @@ func run():
 	q.p=at
 	sim.tick+=L.REST
 	if sim.loot_use(q) or q.supplies!=S.Supplies.EMPTY or not other.is_empty(): fail("Expired");return
-	# Only forest mobs, bound the cache, and erase outstanding drops on leave.
+	# Exclude story mobs, bound the cache, and erase outstanding drops on leave.
 	for i in range(L.LIMIT):
 		if not L.award(other,{"id":100+i,"p":at,"profile":{"id":"forest"}},sim.tick): fail("Cap setup");return
-	if L.award(other,{"id":400,"p":at,"profile":{"id":"forest"}},sim.tick) or L.eligible({"profile":{"id":"dusk"}}) or L.eligible({"profile":{"id":"forest"},"chapter":1}): fail("Cap or eligibility");return
+	if L.award(other,{"id":400,"p":at,"profile":{"id":"forest"}},sim.tick) or L.eligible({"profile":{"id":"relay"}}) or L.eligible({"profile":{"id":"forest"},"chapter":1}): fail("Cap or eligibility");return
 	realm.remove_player(3)
 	if sim.personal_loot.has(3): fail("Departure cleanup");return
 	if not db.open(FILE) or Store.read_json(FILE).version!=11 or db.resume(a.key).profile.supplies!=[0,1,0] or db.resume(b.key).profile.supplies!=S.Supplies.EMPTY or db.resume(c.key).profile.supplies!=S.Supplies.EMPTY: fail("Durable inventory and isolation");return

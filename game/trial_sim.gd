@@ -61,6 +61,8 @@ const Veins=preload("res://wilderness_veins.gd")
 const Supplies=preload("res://realm_supplies.gd")
 const Herbs=preload("res://wilderness_supplies.gd")
 const Loot=preload("res://realm_loot.gd")
+const Landmarks=preload("res://wilderness_landmarks.gd")
+var landmark_return:Dictionary={}
 var personal_loot:Dictionary={}
 var herb_return:Dictionary={}
 var field_return:Array[int]=[]
@@ -352,10 +354,11 @@ func loot_use(p:Dictionary)->bool:
 	Loot.prune(cache,tick)
 	var drop:=Loot.nearest(p.p,cache)
 	if drop==0: return false
-	if p.hub_cd>0 or p.supplies[Loot.RESIN]>=Supplies.LIMITS[Loot.RESIN]: return true
+	var kind:int=cache[drop].get("kind",Loot.RESIN)
+	if p.hub_cd>0 or p.supplies[kind]>=Supplies.LIMITS[kind]: return true
 	# Reuse v11's existing material award; the operation is selected only
 	# after server-side ownership/range/expiry checks. Remove only on commit.
-	var result:Dictionary=realm_transact.call(p.id,"gather_sunresin")
+	var result:Dictionary=realm_transact.call(p.id,Loot.OPERATIONS[kind])
 	if result.is_empty(): return true
 	var at:Vector3=cache[drop].p
 	cache.erase(drop)
@@ -364,6 +367,25 @@ func loot_use(p:Dictionary)->bool:
 	p.hub_cd=.6
 	p.action=5
 	p.fx=at
+	p.action_id+=1
+	return true
+
+func landmark_use(p:Dictionary)->bool:
+	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
+	var site:=Landmarks.nearby(p.p,Landmarks.REACH)
+	if site<0: return false
+	var kind:int=Landmarks.KINDS[site]
+	if p.hub_cd>0 or int(landmark_return.get(site,0))>tick or p.supplies[kind]>=Supplies.LIMITS[kind]: return true
+	# Shared renewable provisions, no currency/quest credit; only consume on
+	# committed durable material award. Site identity is server-derived.
+	var result:Dictionary=realm_transact.call(p.id,Loot.OPERATIONS[kind])
+	if result.is_empty(): return true
+	p.supplies=result.supplies.duplicate()
+	landmark_return[site]=tick+Landmarks.REST
+	face_harvest(p,Landmarks.POINTS[site])
+	p.hub_cd=.6
+	p.action=5
+	p.fx=Landmarks.POINTS[site]
 	p.action_id+=1
 	return true
 
@@ -898,6 +920,7 @@ func perform(p:Dictionary,code:int):
 				p.hp=p.max_hp
 				return
 			if loot_use(p): return
+			if landmark_use(p): return
 			if field_use(p): return
 			if herb_use(p): return
 			if not hub_fault and ray.cut(p,players): return

@@ -1,6 +1,12 @@
 extends RefCounted
 ## Original scenic landmarks, separate from the story and settlements.
-## Sites are open-air, decorative and have no collision or rewards on the host.
+## Walkable ruins with shared, renewable field supplies on 3022+ authorities.
+const S=preload("res://realm_supplies.gd")
+const FEATURE=370223
+const REACH=3.0
+const REST=3600 # three minutes, shared per landmark
+const KINDS=[1,0,2]
+const PROVISIONS=["Lens salvage","Windharp medicine","Pilgrim’s provisions"]
 const POINTS=[Vector3(84,0,-238),Vector3(-285,0,-446),Vector3(132,0,-1072)]
 const NAMES=["Skybreak Lens","Windharp Stones","Pilgrim’s Arch"]
 const NOTES=["A broken sky-reader of the Eternal Order","Old wind instruments sing above the vale","A remnant of the forest pilgrimage"]
@@ -18,6 +24,29 @@ static func nearby(p:Vector3,radius:=RANGE)->int:
 			dist=gap
 			found=i
 	return found
+
+static func packet(p:Vector3,rest:Dictionary,tick:int,outdoors:bool)->PackedInt32Array:
+	var nearby_mask:=0
+	var empty_mask:=0
+	if outdoors:
+		for i in range(POINTS.size()):
+			if p.distance_squared_to(POINTS[i])<=60.*60.:
+				nearby_mask|=1<<i
+				if int(rest.get(i,0))>tick: empty_mask|=1<<i
+	return PackedInt32Array([FEATURE,nearby_mask,empty_mask])
+
+static func read(raw:PackedInt32Array)->Variant:
+	if raw.size()!=3 or raw[0]!=FEATURE or raw[1]<0 or raw[1]>7 or raw[2]<0 or raw[2]>7 or raw[2]&~raw[1]: return null
+	var view:Dictionary={}
+	for i in range(POINTS.size()):
+		if raw[1]&(1<<i): view[i]=bool(raw[2]&(1<<i))
+	return view
+
+static func hint(p:Vector3,view:Dictionary,stock:Array)->String:
+	var i:=nearby(p,REACH)
+	if i<0 or not view.has(i) or not S.valid(stock): return ""
+	var kind:int=KINDS[i]
+	return PROVISIONS[i]+" • Replenishing" if view[i] else S.NAMES[kind]+" pouch full" if stock[kind]>=S.LIMITS[kind] else "E   Recover "+S.NAMES[kind]+" • "+PROVISIONS[i]
 
 static func art(g:Node,sample:Callable)->Array[Node3D]:
 	var nodes:Array[Node3D]=[]

@@ -29,7 +29,7 @@ var category:=0
 static func stack(items:Array,id:String,title:String,n:int,color:Color,info:String,route:="",relic:=0):
 	if n>0: items.append({"id":id,"title":title,"n":n,"color":color,"info":info,"route":route,"relic":relic})
 
-static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[])->Array:
+static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm_build:=0)->Array:
 	var items:=[]
 	stack(items,"ore","Lumenstone",me.ore,Color("#7be8e0"),"Gather three crystals. Forge a Conduit Seal at Renn’s workshop or a trail forge." if trail else "Gather three crystals. Press E at Renn’s workshop to shape them into a Conduit Seal.","commission")
 	stack(items,"seal","Conduit Seal",me.seal,Color("#f6c77a"),"Deliver to Steward Ilyra or any trail keeper for Aether and a Ward upgrade." if trail else "Take the finished seal back to Steward Ilyra. Press E to deliver it for Aether.","commission")
@@ -48,8 +48,12 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[])->Arr
 			var item:Dictionary=Gear.ITEMS[i]
 			stack(items,"relic"+str(i),item.name,1,item.color,item.effect+(". Equipped." if me.relic==i else ". Stowed.")+" Swap for free at Renn’s workshop.","forge",i)
 	if Sim.Supplies.valid(supplies):
+		var typed:=realm_build>=Sim.Loot.BUILD
+		var info:=["A wild healing herb. Gather or recover from dusk hunters; no commission needed." if typed else "A wild healing herb. Gather freely, even without a commission.",
+			"Harvest amber resin from wild plants or personal creature salvage. Brew at a forge." if typed else "Harvest wild amber resin. Brew at a forge.",
+			"Brew at a forge or recover from elite guardians. Restores up to 65 HP; press 5 when injured." if typed else "Brew at a forge. Restores up to 65 HP; press 5 when injured."]
 		for i in range(3):
-			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],["A wild healing herb. Gather freely, even without a commission.","Harvest amber resin from wild plants or personal forest-creature salvage. Brew at a forge.","Restores up to 65 HP. Press 5 when injured; shares recovery cooldown."][i])
+			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],info[i])
 	return items
 
 # Render the same race, class and relic as the world avatar, once per change.
@@ -118,9 +122,9 @@ static func equipment(me:Dictionary)->Array:
 		items.append({"id":"compass","title":"Wayfinder Compass","n":1,"color":Color("#c3df99"),"info":"The cartographer’s reward for charting all three echoes. You carry it on your travels.","route":"","relic":0,"status":"Equipped"})
 	return items
 
-static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int)->Array:
+static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
 	if which==3: return equipment(me)
-	var items:=stacks(me,book,trail,supplies)
+	var items:=stacks(me,book,trail,supplies,realm_build)
 	# Currency and worn gear have their own displays. Stowed relics
 	# remain in the bag and in the equipment catalog.
 	return items.filter(func(it):
@@ -169,7 +173,7 @@ func click(h,at:Vector2,me:Dictionary):
 	if RELIC_SLOT.has_point(p): category=3;selected="relic"+str(maxi(1,me.relic));return
 	if BOOTS_SLOT.has_point(p): category=3;selected="boots";return
 	if COMPASS_SLOT.has_point(p) and me.atlas==Sim.Atlas.COMPLETE: category=3;selected="compass";return
-	var items:=listed(me,book,h.trial.field_mask>=0,stock,category)
+	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	for i in range(items.size()):
 		if tile(i).has_point(p): selected=items[i].id;return
 	var focus:=pick(items)
@@ -283,7 +287,7 @@ func draw(h,me:Dictionary):
 	for i in range(FILTERS.size()): h.armory_button(filter_rect(i),FILTERS[i],true,i==category)
 	var book:Array=h.trial.frame.get("story",[])
 	var stock:Array=h.trial.supplies
-	var items:=listed(me,book,h.trial.field_mask>=0,stock,category)
+	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	var focus:=pick(items)
 	var near:bool=h.trial.can_use_armory()
 	for i in range(6 if category==3 else 18):

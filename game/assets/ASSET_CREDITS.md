@@ -120,3 +120,5 @@ Field Alchemy 0.30.19: original procedural Dawnleaf and Sunresin meshes, Wayfare
 Personal forest salvage 0.30.20: original procedural fractured bark casing, amber deposits, recovery marker, light and label authored in realm_loot.gd. Reuses existing resin inventory art, gather pose and synthesized pickup sound. No new third-party assets.
 
 - 0.30.21 class weapon meshes (astral focus, dawn censer, crescent shortblade, vanguard greatblade) and inventory panel icons/layout: original procedural Godot art made for Radical Origins. No third-party asset or license added.
+
+- 0.30.22: original procedural leaf bundles, guardian tonic cases and landmark salvage displays, authored for Radical Origins; no external assets or license obligations.
