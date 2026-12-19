@@ -1241,7 +1241,17 @@ func move_intent(seq:int,dir:Vector2):
 @rpc("any_peer","call_remote","reliable",0)
 func action_intent(seq:int,code:int):
 	if hosting and running:
-		if not (dedicated and realm_fault): sim.action(multiplayer.get_remote_sender_id(),seq,code)
+		if dedicated and realm_fault: return
+		var id:=multiplayer.get_remote_sender_id()
+		# Capability is per admitted connection, never stored as progression.
+		if dedicated and code==Protocol.EXPANDED_VIEW_ACTION:
+			if not sim.players.has(id): return
+			var owner:Dictionary=sim.players[id]
+			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+			owner.last_action=seq
+			owner.expanded_view=true
+			return
+		sim.action(id,seq,code)
 
 @rpc("any_peer","call_remote","reliable",0)
 func chat_intent(channel:int,message:String):
@@ -1449,6 +1459,8 @@ func receive_map(packet:PackedInt32Array):
 	var remote_build:=Release.read(packet)
 	if remote_build>=0:
 		realm_build=remote_build
+		if remote_build>=Protocol.EXPANDED_VIEW_BUILD:
+			send_action(Protocol.EXPANDED_VIEW_ACTION)
 		return
 	if Sim.Camps.feature(packet):
 		camp_services=true
@@ -1731,14 +1743,15 @@ func _process(dt:float):
 					if sent_landmarks.get(id)!=landmark_packet:
 						receive_map.rpc_id(id,landmark_packet)
 						sent_landmarks[id]=landmark_packet
-					# Each traveler receives the three closest threats when
-					# different groups are active at distant towns.
+					# Each traveler receives a bounded nearby view. Older clients
+					# retain their original three-species frames.
 					if zone==World.HUB:
 						packets.erase(zone)
 						var view:=data.duplicate(false)
-						view.foes=Sim.Story.visible(data.foes,sim.players[id].p)
+						var expanded:bool=sim.players[id].get("expanded_view",false)
+						view.foes=Sim.Story.visible(data.foes,sim.players[id].p,expanded)
 						packets[zone]=Protocol.encode(view)
-						paged[zone]=Protocol.hub_pages(packets[zone])
+						paged[zone]=Protocol.hub_pages(packets[zone],expanded)
 					if not packets.has(zone):
 						packets[zone]=Protocol.encode(data if zone==World.HUB else sim.snapshot_for(id))
 						paged[zone]=Protocol.hub_pages(packets[zone]) if zone==World.HUB else []
@@ -2352,11 +2365,9 @@ func render(dt:float):
 				plate.text=Sim.Story.Lore.REGIONS[e.chapter].enemy
 				plate.visibility_range_end=20
 			elif zone_outpost:
-				var wild_name:=Sim.WildEncounters.foe_name(e)
-				if not wild_name.is_empty():
-					plate.text=wild_name+("  •  Elite" if e.max_hp>=320. else "")
-					plate.modulate=Color("#ff9565") if e.max_hp>=320. else Color("#ee9b9c")
-					if Sim.WildEncounters.roaming(e): Sim.WildEncounters.adorn(g,n,e)
+				plate.text=Sim.Target.name_for(e,"outpost")+"  •  "+Sim.Target.threat(e.max_hp)
+				plate.modulate=Color("#ff9565") if e.max_hp>=320. else Color("#ee9b9c")
+				if Sim.WildEncounters.roaming(e): Sim.WildEncounters.adorn(g,n,e)
 				elif e.profile.id=="mitpal":
 					plate.text="Cinder Crown  •  Elite"
 					plate.modulate=Color("#ff9565")

@@ -31,13 +31,15 @@ func run():
 		if not realm.add_player(i+2,"Trek"+str(i),i%5,i%4): fail("Join");return
 		realm.players[i+2].p=home+Vector3(5,0,0)
 	sim.update_hunts()
-	if sim.foes.size()!=8: fail("All eight habitats active");return
+	if sim.foes.values().filter(func(f):return not f.has("wildlife") and not f.has("chapter") and not f.has("patrol")).size()!=8: fail("All eight named habitats active");return
 	for i in range(W.HOMES.size()):
 		var frame:Dictionary=api.Protocol.decode(api.Protocol.encode(realm.snapshot_for(i+2)))
-		if frame.is_empty() or frame.foes.size()!=1: fail("Per-traveler visibility "+str(i));return
-		var f:Dictionary=frame.foes.values()[0]
+		if frame.is_empty() or frame.foes.size()>3: fail("Per-traveler visibility "+str(i));return
+		var matching:Array=frame.foes.values().filter(func(e):return W.foe_name(e)==W.NAMES[i])
+		if matching.size()!=1: fail("Named encounter visible in legacy near view");return
+		var f:Dictionary=matching[0]
 		if f.max_hp!=W.HEALTH[i] or W.foe_name(f)!=W.NAMES[i]: fail("Wire identity "+str(i));return
-	print("PASS: eight simultaneous distant hunts, eight valid one-threat snapshots; same species in separate locations")
+	print("PASS: eight simultaneous distant hunts, eight valid bounded snapshots; same species in separate locations")
 	var hunter:Dictionary=realm.players[2]
 	var target:Dictionary=sim.nearest_foe(hunter.p,10.)
 	# The two distant travelers rejoin the first hunt, remaining within the eight-resident cap.

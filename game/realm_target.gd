@@ -37,6 +37,6 @@ static func name_for(e:Dictionary,phase:String)->String:
 	if e.has("chapter"): return preload("res://lore.gd").REGIONS[e.chapter].enemy
 	var wild_name:=preload("res://wild_encounters.gd").foe_name(e) if phase=="outpost" else ""
 	if not wild_name.is_empty(): return wild_name
-	if phase=="outpost" and e.profile.id=="mitpal": return "Cinder Crown"
+	if phase=="outpost" and e.profile.id=="mitpal" and e.p.distance_to(Vector3(6,0,55))<28.: return "Cinder Crown"
 	if phase=="wilds": return "Ashglass "+e.profile.role
 	return e.profile.role

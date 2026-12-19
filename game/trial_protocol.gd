@@ -3,6 +3,10 @@ extends RefCounted
 ## three-enemy snapshot below the typical ENet unreliable-packet MTU.
 const Survey=preload("res://realm_survey.gd")
 const HUB_HEADER=28
+const EXPANDED_VIEW_BUILD=3024
+const EXPANDED_VIEW_ACTION=370183
+const EXPANDED_FOES=6
+const EXPANDED_PAGE_BASE=100
 const Sim=preload("res://trial_sim.gd")
 const Combat=preload("res://enemy_combat.gd")
 const PHASES=["lobby","wave","intermission","victory","defeat","alignment","shield","outpost","wilds","wilds_victory","wilds_defeat","frontier","reservoir"]
@@ -37,11 +41,18 @@ static func encode(frame:Dictionary)->Array:
 			PackedFloat32Array([e.p.x,e.p.z,e.yaw,e.hp,e.max_hp,e.wind,cast.get("duration",0),origin.x,origin.z,target.x,target.z])])
 	return [header,roster,foes]
 
-static func hub_pages(packet:Array)->Array:
+static func hub_pages(packet:Array,expanded:=false)->Array:
 	# A packed eight-player hub may exceed the datagram budget. Split hunt
 	# guardians across the pages so two independently bounded pages share the exact header.
 	# Combat frames, including four active heroes and three casts, remain
 	# byte-for-byte in the original one-datagram format.
+	if expanded:
+		# Two player rows and two foe rows per page; no larger datagrams.
+		var count:=maxi(ceili(packet[1].size()/2.),ceili(packet[2].size()/2.))
+		var pages:Array=[]
+		for i in range(count):
+			pages.append([packet[0],packet[1].slice(i*2,i*2+2),EXPANDED_PAGE_BASE+count*10+i,packet[2].slice(i*2,i*2+2)])
+		return pages
 	if packet[1].size()<=Sim.MAX_PLAYERS: return []
 	return [[packet[0],packet[1].slice(0,Sim.MAX_PLAYERS),0,packet[2].slice(0,2)],[packet[0],packet[1].slice(Sim.MAX_PLAYERS),1,packet[2].slice(2)]]
 
@@ -50,7 +61,7 @@ static func finite(values:PackedFloat32Array)->bool:
 		if not is_finite(value): return false
 	return true
 
-static func decode(packet:Array)->Dictionary:
+static func decode(packet:Array,expanded:=false)->Dictionary:
 	if packet.size()!=3 or not packet[0] is PackedInt32Array or not packet[1] is Array or not packet[2] is Array: return {}
 	var header:PackedInt32Array=packet[0]
 	if header.size()!=HUB_HEADER or header[0]<0 or header[1]<0 or header[1]>=PHASES.size() or header[2]<0 or header[2]>3 or header[3]<0: return {}
@@ -105,7 +116,7 @@ static func decode(packet:Array)->Dictionary:
 	var limit_z:float=Sim.Frontier.EXTENT.y+.1 if phase=="frontier" else Sim.Reservoir.EXTENT.y+.1 if phase=="reservoir" else Sim.Land.Wild.EXTENT.y+.1 if phase=="outpost" else 19.1
 	var total:int=world_counts[0]+world_counts[1]+world_counts[2]+world_counts[3]+world_counts[4]
 	if total>Sim.REALM_CAPACITY or (header[9]==0 and total!=0) or (header[9]==1 and world_counts[Sim.zone_for_phase(phase)]!=packet[1].size()): return {}
-	if packet[1].size()>(Sim.REALM_CAPACITY if phase=="outpost" and header[9]==1 else Sim.MAX_PLAYERS) or packet[2].size()>3: return {}
+	if packet[1].size()>(Sim.REALM_CAPACITY if phase=="outpost" and header[9]==1 else Sim.MAX_PLAYERS) or packet[2].size()>(EXPANDED_FOES if expanded and phase=="outpost" and header[9]==1 else 3): return {}
 	var roster:Dictionary={}
 	for row in packet[1]:
 		if not row is Array or row.size()!=3 or not row[0] is PackedInt32Array or not row[1] is PackedFloat32Array or not row[2] is String: return {}
@@ -140,7 +151,7 @@ static func decode(packet:Array)->Dictionary:
 		if i[1]>=10:
 			if phase!="outpost" or (i[1]==16 and i[2]!=0): return {}
 		elif phase in ["wilds","outpost"]:
-			if i[1]<3 or i[1]>5 or (wild_seen&(1<<(i[1]-3)))!=0 or (header[16]&(1<<(i[1]-3)))!=0: return {}
+			if i[1]<3 or i[1]>5 or (not (expanded and phase=="outpost" and header[9]==1) and (wild_seen&(1<<(i[1]-3)))!=0) or (header[16]&(1<<(i[1]-3)))!=0: return {}
 			if i[2]!=(0 if i[1]==3 else 1): return {}
 			wild_seen|=1<<(i[1]-3)
 		elif phase=="frontier":

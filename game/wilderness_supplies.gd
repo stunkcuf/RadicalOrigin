@@ -12,6 +12,17 @@ const REST=900
 const MAX=9
 const STARTERS={Vector2i(-1,0):Vector3(-26,0,25),Vector2i(0,0):Vector3(27,0,28),Vector2i(0,-1):Vector3(27,0,-31),Vector2i(-1,-1):Vector3(-28,0,-33)}
 
+# Same legacy cell coordinate function, newly enabled dry, walkable
+# basin clearings. Older clients render the exact same points if a 3024
+# authority advertises them; no new item, packet or persisted ID.
+const BASIN_GROVES=[
+	Vector2i(0,-3),Vector2i(1,-3),Vector2i(0,-5),Vector2i(1,-5),
+	Vector2i(-1,-3),Vector2i(-2,-4),Vector2i(-3,-3),Vector2i(-4,-3),
+	Vector2i(-5,-4),Vector2i(-6,-2),Vector2i(-5,0),Vector2i(-4,2),
+	Vector2i(-2,3),Vector2i(-1,3),Vector2i(0,3),Vector2i(1,3),
+	Vector2i(3,2),Vector2i(4,2),Vector2i(4,4),Vector2i(2,-2)
+]
+
 static func cell(p:Vector3)->Vector2i: return Vector2i(floori(p.x/GRID),floori(p.z/GRID))
 
 static func point(c:Vector2i)->Vector3:
@@ -22,7 +33,7 @@ static func point(c:Vector2i)->Vector3:
 static func kind(c:Vector2i)->int: return posmod(c.x+c.y,2)
 
 static func valid(c:Vector2i)->bool:
-	if STARTERS.has(c): return true
+	if STARTERS.has(c) or c in BASIN_GROVES: return true
 	var p:=point(c)
 	if Land.Wild.edge(p)<55. or p.x<Land.Wild.WEST+5 or p.x>Land.Wild.EAST-5 or p.z<Land.Wild.NORTH+5 or p.z>Land.Wild.SOUTH-5: return false
 	if Land.Sites.nearby(p,90.)>=0 or Camps.nearby(p,38.)>=0 or Fixed.clear(p,16.): return false
@@ -79,9 +90,19 @@ static func create(g,c:Vector2i,height:Callable)->Dictionary:
 			var leaf:MeshInstance3D=g.ball(plant,offset*1.6+Vector3(0,.48+float(i%2)*.2,0),.25,color)
 			leaf.scale=Vector3(.48,.33,1.4)
 			leaf.rotation=Vector3(.44,angle,0)
-		g.ball(plant,Vector3(0,.88,0),.13,Color("#f7e3a1"),true)
+		# Broad fronds and five small yellow blooms provide a different
+		# silhouette from the resin-bearing woody plant.
+		for j in range(5):
+			var angle:=TAU*j/5.
+			var off:=Vector3(cos(angle)*.20,.86+(j%2)*.05,sin(angle)*.20)
+			g.ball(plant,off,.10,Color("#f7e3a1"),true)
+		g.ball(plant,Vector3(0,.94,0),.14,Color("#f8c657"),true)
 	else:
 		g.cylinder(plant,Vector3(0,.27,0),.26,.38,.54,Color("#6d4e38"))
+		for j in range(3):
+			var branch:Node3D=g.cylinder(plant,Vector3((j-1)*.16,.54,.02),.045,.095,.69,Color("#795a42"))
+			branch.rotation.z=(1-j)*.60
+		g.ball(plant,Vector3(.05,.77,-.1),.22,Color("#a6bb67"))
 		for i in range(3):
 			var resin:MeshInstance3D=g.ball(plant,Vector3((i-1)*.18,.48+float(i%2)*.19,.18),.18,color,true)
 			resin.scale=Vector3(.72,1.35,.75)

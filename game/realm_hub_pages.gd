@@ -7,11 +7,15 @@ var pending_tick:=-1
 var header:PackedInt32Array=[]
 var rows:Dictionary={}
 var completed:=0
+var expanded_pending:=false
+var pending_count:=0
 
 func clear():
 	pending_tick=-1
 	header=PackedInt32Array()
 	rows.clear()
+	expanded_pending=false
+	pending_count=0
 
 func discard_through(tick:int):
 	if pending_tick<=tick: clear()
@@ -22,14 +26,24 @@ func push(page:Array,latest_tick:int)->Dictionary:
 	if incoming.size()!=Protocol.HUB_HEADER or incoming[0]<=latest_tick or incoming[1]!=Protocol.PHASES.find("outpost") or incoming[9]!=1: return {}
 	var count:int=incoming[18]
 	var index:int=page[2]
-	if count<=Sim.MAX_PLAYERS or count>Sim.REALM_CAPACITY or index not in [0,1] or page[1].size()!=(Sim.MAX_PLAYERS if index==0 else count-Sim.MAX_PLAYERS): return {}
-	if page[3].size()>(2 if index==0 else 1): return {}
+	var expanded:=index>=Protocol.EXPANDED_PAGE_BASE
+	var total:=2
+	if expanded:
+		total=floori((index-Protocol.EXPANDED_PAGE_BASE)/10.)
+		index=(index-Protocol.EXPANDED_PAGE_BASE)%10
+		if total<1 or total>4 or index>=total or count<1 or count>Sim.REALM_CAPACITY or total<ceili(count/2.): return {}
+		if page[1].size()!=clampi(count-index*2,0,2) or page[3].size()>2: return {}
+	else:
+		if count<=Sim.MAX_PLAYERS or count>Sim.REALM_CAPACITY or index not in [0,1] or page[1].size()!=(Sim.MAX_PLAYERS if index==0 else count-Sim.MAX_PLAYERS): return {}
+		if page[3].size()>(2 if index==0 else 1): return {}
 	if incoming[0]<pending_tick: return {}
 	if incoming[0]>pending_tick:
 		clear()
 		pending_tick=incoming[0]
 		header=incoming.duplicate()
-	elif incoming!=header:
+		expanded_pending=expanded
+		pending_count=total
+	elif incoming!=header or expanded_pending!=expanded or total!=pending_count:
 		# Same tick but divergent header: never assemble it.
 		clear()
 		return {}
@@ -37,9 +51,17 @@ func push(page:Array,latest_tick:int)->Dictionary:
 		clear()
 		return {}
 	rows[index]=[page[1],page[3]]
-	if rows.size()<2: return {}
-	var packet:Array=[header,rows[0][0]+rows[1][0],rows[0][1]+rows[1][1]]
-	var decoded:=Protocol.decode(packet)
+	if rows.size()<total: return {}
+	var players:Array=[]
+	var foes:Array=[]
+	for j in range(total):
+		players.append_array(rows[j][0])
+		foes.append_array(rows[j][1])
+	if expanded and total!=maxi(ceili(players.size()/2.),ceili(foes.size()/2.)):
+		clear()
+		return {}
+	var packet:Array=[header,players,foes]
+	var decoded:=Protocol.decode(packet,expanded)
 	clear()
 	if not decoded.is_empty(): completed+=1
 	return decoded

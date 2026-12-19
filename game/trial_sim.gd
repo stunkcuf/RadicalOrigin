@@ -687,14 +687,22 @@ func update_wildlife(named:Array):
 	for p in players.values():
 		if p.hp<=0: continue
 		possible.merge(Ecology.candidates(p.p,named))
-	for key in possible:
+	var ordered:Array=possible.keys()
+	var distances:Dictionary={}
+	for key in ordered:
+		var dist:=INF
+		for p in players.values():
+			if p.hp>0: dist=minf(dist,p.p.distance_squared_to(possible[key]))
+		distances[key]=dist
+	ordered.sort_custom(func(a,b):return (a.x<b.x or (a.x==b.x and a.y<b.y)) if is_equal_approx(distances[a],distances[b]) else distances[a]<distances[b])
+	for key in ordered:
 		if active.size()>=Ecology.CAP: break
 		if active.has(key) or wildlife_return.has(key): continue
 		var home:Vector3=possible[key]
 		var region:=Ecology.region(key,home)
 		var maximum:=Ecology.health(home)
 		var profile:=Combat.profile(region,0 if region==1 else 1)
-		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":Ecology.wander(key,tick),
+		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":Ecology.wander(key,tick,home),
 			"home":home,"site":-1,"wildlife":key,"alert":false,"hp":maximum,"max_hp":maximum,
 			"yaw":PI,"cast":{},"wind":0.,"cd":.6,"sequence":0,"contributors":{}}
 		active[key]=true
@@ -716,10 +724,13 @@ func resolve_hunt(e:Dictionary):
 				if not personal_loot.has(id): personal_loot[id]={}
 				Loot.award(personal_loot[id],e,tick)
 
+var encounter_views:Dictionary={}
+
 func wild_target(e:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for p in players.values():
 		if p.hp<=0 or p.p.distance_to(e.home)>hunt_leash(e): continue
+		if phase=="outpost" and managed and encounter_views.has(p.id) and not encounter_views[p.id].has(e.id): continue
 		if not e.alert and p.p.distance_to(e.p)>(Ecology.AGGRO if e.has("wildlife") else WildEncounters.PATROL_AGGRO if e.has("patrol") else WILD_AGGRO): continue
 		if result.is_empty() or p.p.distance_to(e.p)<result.p.distance_to(e.p): result=p
 	return result
@@ -746,7 +757,7 @@ func wild_idle(e:Dictionary):
 			e.alert=false
 		return
 	if e.has("wildlife"):
-		walk_enemy(e,Ecology.wander(e.wildlife,tick),1.6)
+		walk_enemy(e,Ecology.wander(e.wildlife,tick,e.home),1.6)
 		return
 	if e.has("patrol"):
 		walk_enemy(e,WildEncounters.patrol_target(e.patrol,tick),1.9)
@@ -1061,7 +1072,11 @@ func step():
 			wave+=1
 			spawn_wave()
 		return
-	if phase=="outpost" and realm and managed: update_hunts()
+	if phase=="outpost" and realm and managed:
+		update_hunts()
+		encounter_views.clear()
+		for p in players.values():
+			encounter_views[p.id]=Story.visible(foes,p.p,p.get("expanded_view",false))
 	elif phase not in ["wave","alignment","shield","wilds"]: return
 	if phase!="outpost" and living_count()==0:
 		finish("wilds_defeat" if phase=="wilds" else "defeat")
@@ -1083,6 +1098,7 @@ func step():
 			if e.wind<=0:
 				for p in players.values():
 					if Combat.contains(e.cast,p.p):
+						if phase=="outpost" and managed and encounter_views.has(p.id) and not encounter_views[p.id].has(e.id): continue
 						# Cinder Crown guards the direct southern approach. A wide
 						# detour stays outside its leash, without a level check.
 						var power:=16. if wave<3 else 20.

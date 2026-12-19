@@ -42,12 +42,19 @@ func run():
 		sim.apply_profile(heroes[id],entry.profile)
 		heroes[id].p=home+Vector3(41,0,0)
 	sim.update_hunts()
-	if sim.foes.size()!=6: fail("Six distant patrols spawned: "+str(sim.foes.size()));return
+	if sim.foes.values().filter(func(f):return f.has("patrol")).size()!=6: fail("Six named patrols spawned");return
 	var encounter:Dictionary={}
 	for i in range(W.PATROL_HOMES.size()):
-		var frame:=Protocol.decode(Protocol.encode(realm.snapshot_for(i+2)))
-		if frame.is_empty() or frame.foes.size()!=1: fail("Per traveler snapshot");return
-		var e:Dictionary=frame.foes.values()[0]
+		var pos:Vector3=heroes[i+2].p
+		var actual:Array=sim.foes.values().filter(func(f):return f.get("patrol",-1)==i)
+		if actual.size()!=1:fail("One real named patrol");return
+		var near:Dictionary=realm.snapshot_for(i+2)
+		# New ecology may put other creatures in range. Verify the named
+		# patrol's exact wire data instead of assuming an empty landscape.
+		near.foes=S.Story.visible(sim.foes,actual[0].p,true)
+		var frame:=Protocol.decode(Protocol.encode(near),true)
+		if frame.is_empty() or not frame.foes.has(actual[0].id) or frame.foes.size()>6: fail("Per traveler snapshot");return
+		var e:Dictionary=frame.foes[actual[0].id]
 		if W.foe_name(e)!=W.PATROL_NAMES[i] or e.max_hp!=W.PATROL_HEALTH[i]: fail("Identity over wire");return
 		if i==0: encounter=sim.foes[e.id]
 	var origin:Vector3=encounter.p

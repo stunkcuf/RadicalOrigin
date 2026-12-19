@@ -139,21 +139,24 @@ func defeat(sim:RefCounted,e:Dictionary):
 		if p.hp>0 and p.p.distance_to(e.home)<=sim.WILD_LEASH and not (p.story[e.chapter]&(8<<e.site)):
 			sim.story_commit(p,"story_%d_%d"%[e.chapter,8<<e.site])
 
-static func visible(enemies:Dictionary,pos:Vector3)->Dictionary:
+static func visible(enemies:Dictionary,pos:Vector3,expanded:=false)->Dictionary:
 	# Legacy wire packets allow at most three enemy rows and one of each
 	# non-story species. Include nearby actors only, even when there are fewer
 	# than four in the entire realm. Distant simultaneous encounters must not
 	# invalidate a client snapshot or show red dots across the continent.
 	var nearby:=enemies.values().filter(func(e):return pos.distance_squared_to(e.p)<65.*65.)
-	nearby.sort_custom(func(a,b):return pos.distance_squared_to(a.p)<pos.distance_squared_to(b.p))
+	nearby.sort_custom(func(a,b):
+		var da:=pos.distance_squared_to(a.p)
+		var db:=pos.distance_squared_to(b.p)
+		return a.id<b.id if is_equal_approx(da,db) else da<db)
 	var result:Dictionary={}
 	var species:Dictionary={}
 	for e in nearby:
-		if not e.has("chapter"):
+		if not expanded and not e.has("chapter"):
 			if species.has(e.profile.id): continue
 			species[e.profile.id]=true
 		result[e.id]=e
-		if result.size()==3: break
+		if result.size()==(6 if expanded else 3): break
 	return result
 
 static func nearest(book:Array,i:int,pos:Vector3)->String:
