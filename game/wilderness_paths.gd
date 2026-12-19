@@ -28,12 +28,13 @@ static var indexed:=false
 static func index():
 	if indexed: return
 	indexed=true
-	for route in ROUTES:
+	for route_index in ROUTES.size():
+		var route:Array=ROUTES[route_index]
 		for j in range(route.size()-1):
 			var a:Vector2=route[j]
 			var b:Vector2=route[j+1]
 			var steps:=maxi(1,ceili(a.distance_to(b)/64.))
-			var segment:=[a,b]
+			var segment:=[a,b,route_index]
 			for n in range(steps+1):
 				var p:=a.lerp(b,float(n)/steps)
 				var key:=Vector2i(floori(p.x/TILE),floori(p.y/TILE))
@@ -43,12 +44,13 @@ static func index():
 						if not cells.has(cell): cells[cell]=[]
 						if not cells[cell].has(segment): cells[cell].append(segment)
 
-static func nearest(p:Vector3,limit:=18.)->float:
+static func nearest(p:Vector3,limit:=18.,modern:=true)->float:
 	var at:=Vector2(p.x,p.z)
 	var best:=limit*limit
 	index()
 	var key:=Vector2i(floori(at.x/TILE),floori(at.y/TILE))
 	for segment in cells.get(key,[]):
+		if not modern and segment[2]==ROUTES.size()-1: continue
 		var a:Vector2=segment[0]
 		var b:Vector2=segment[1]
 		if at.x<minf(a.x,b.x)-limit or at.x>maxf(a.x,b.x)+limit or at.y<minf(a.y,b.y)-limit or at.y>maxf(a.y,b.y)+limit: continue
@@ -56,10 +58,12 @@ static func nearest(p:Vector3,limit:=18.)->float:
 		best=minf(best,at.distance_squared_to(closest))
 	return sqrt(best)
 
-static func nearby(p:Vector3,radius:float)->Array:
+static func nearby(p:Vector3,radius:float,modern:=true)->Array:
 	var origin:=Vector2(p.x,p.z)
 	var result:Array=[]
-	for route in ROUTES:
+	for route_index in ROUTES.size():
+		if not modern and route_index==ROUTES.size()-1: continue
+		var route:Array=ROUTES[route_index]
 		for j in range(route.size()-1):
 			var a:Vector2=route[j]
 			var b:Vector2=route[j+1]

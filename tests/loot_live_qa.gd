@@ -25,6 +25,13 @@ func run():
 		if t.selected_hero.name!="Aster": failed("Identity");return
 	if not g.press_menu_button("Enter Eldryth"): failed("Enter");return
 	if not await wait_for(func():return t.joined and t.supplies.size()==3 and t.realm_build==(3019 if mode=="rollback" else preload("res://release_info.gd").BUILD)): failed("Build or join");return
+	if preload("res://release_info.gd").BUILD>=3028:
+		if not await wait_for(func():return is_instance_valid(t.coast_root)):failed("World art");return
+		var modern:=mode!="rollback"
+		if t.modern_crossings()!=modern or t.coast_root.get_node("ReedlightBridge").visible!=modern or t.coast_root.get_node("TrailWaymark11").visible!=modern or not t.coast_root.get_node("BellstoneBridge").visible:failed("Authority-aware crossings");return
+		var crossing:Vector3=t.Sim.Land.Wild.Bridge.centre(1)
+		if (t.realm_height(crossing)>1.)!=modern:failed("Authority-aware height");return
+		print("PASS: real authority build ",t.realm_build," selected matching bridge art, trail signs and player height")
 	if mode=="new":
 		var home:Vector3=t.Sim.HUNTS[0]
 		if not await walk_to(home,5.5): failed("Hunt approach");return

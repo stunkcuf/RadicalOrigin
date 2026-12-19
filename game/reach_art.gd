@@ -12,12 +12,13 @@ const LIGHTS=[Color.WHITE,Color("#ffa265"),Color("#dbafff"),Color("#a7ff88"),Col
 
 const Land=Sim.Land
 static var cached_ground:ArrayMesh
+static var cached_legacy_ground:ArrayMesh
 static var cached_scatter:Array[MultiMesh]=[]
 
-static func height_at(p:Vector3)->float:
+static func height_at(p:Vector3,modern:=true)->float:
 	p.y=0
 	var border:=Land.Wild.edge(p)
-	if border>=0: return Land.Wild.surface(p)
+	if border>=0: return Land.Wild.surface(p,modern)
 	var edge:=Land.apron(p)
 	if edge<=0: return interior(p)
 	var y:=Land.relief(p,Land.nearest(p))
@@ -27,8 +28,8 @@ static func height_at(p:Vector3)->float:
 	if border> -35.: return lerpf(y,3.,smoothstep(-35,0,border))
 	return y if edge>=24 else lerpf(interior(p),y,smoothstep(0,24,edge))
 
-static func cover_height(p:Vector3)->float:
-	if Land.Wild.edge(p)>=0:return Land.Wild.surface(p)
+static func cover_height(p:Vector3,modern:=true)->float:
+	if Land.Wild.edge(p)>=0:return Land.Wild.surface(p,modern)
 	var base:=Vector3(floorf(p.x/2.)*2.,0,floorf(p.z/2.)*2.)
 	var uv_:=Vector2(p.x-base.x,p.z-base.z)*.5
 	var b:=height_at(base+Vector3(2,0,0))
@@ -51,7 +52,7 @@ static func biome(p:Vector3)->int:
 	if p.x< -25: return 0
 	return 3
 
-static func generate()->ArrayMesh:
+static func generate(modern:=true)->ArrayMesh:
 	var plane:=PlaneMesh.new()
 	plane.size=Sim.REACH*2
 	plane.subdivide_width=int(plane.size.x/2)-1
@@ -66,7 +67,7 @@ static func generate()->ArrayMesh:
 	for i in range(vertices.size()):
 		var p:=vertices[i]+Sim.CENTER
 		vertices[i]=p
-		var y:=height_at(p)
+		var y:=height_at(p,modern)
 		var c:Color=[Color("#ae9f49"),Color("#8ac1ca"),Color("#a96551"),Color("#7fa66a")][biome(p)]
 		if p.x<Sim.COAST_X: c=c.lerp(Coast.dye(p,y),smoothstep(88,96,-p.x))
 		var edge:=Land.apron(p)
@@ -88,7 +89,7 @@ static func generate()->ArrayMesh:
 		# A continuous dirt trail links the central plaza with the
 		# authored trade paths outside the basin. Keep water unpainted.
 		if y>-.19:
-			var road:=Land.Wild.Trails.nearest(p,12.)
+			var road:=Land.Wild.Trails.nearest(p,12.,modern)
 			c=c.lerp(Color("#b4a07d"),.94*(1.-smoothstep(3.,8.,road)))
 		colors.append(c.darkened(.16))
 		vertices[i].y=y-.045
@@ -108,10 +109,17 @@ static func generate()->ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
 
-static func ground(g:Node):
-	if not cached_ground: cached_ground=generate()
+static func ground_mesh(modern:bool)->ArrayMesh:
+	if modern:
+		if not cached_ground: cached_ground=generate()
+		return cached_ground
+	if not cached_legacy_ground: cached_legacy_ground=generate(false)
+	return cached_legacy_ground
+
+static func ground(g:Node,modern:=true):
 	var land:=MeshInstance3D.new()
-	land.mesh=cached_ground
+	land.name="BasinGround"
+	land.mesh=ground_mesh(modern)
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://uplands.gdshader")
 	land.material_override=mat
@@ -199,16 +207,19 @@ static func scatter(g:Node):
 		if k==3: n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.world.add_child(n)
 
-static func create(g:Node):
-	ground(g)
+static func create(g:Node,modern:=true):
+	ground(g,modern)
 	var wild:=Land.Wild.new()
 	wild.name="Continent"
+	wild.modern_crossings=modern
 	g.world.add_child(wild)
 	Land.Wild.Bridge.art(g,Land.Wild.raw_surface)
 	Waymarks.art(g,height_at)
 	scatter(g)
 	var cover:=GroundCover.new()
-	cover.sampler=cover_height
+	cover.modern_crossings=modern
+	cover.sampler=func(p:Vector3): return cover_height(p,modern)
+	cover.name="NaturalGroundCover"
 	g.world.add_child(cover)
 	Vista.water(g,Vector3(-48,-.53,0),Vector3(720,.5,640),false,true)
 	Coast.create(g)

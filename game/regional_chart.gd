@@ -15,6 +15,7 @@ const AMBER=Color("#efcb90")
 const MINT=Color("#81ded8")
 var previous:Dictionary={}
 var texture:ImageTexture
+var labels:Array[Rect2]=[]
 
 static func centre(p:Vector3)->Vector3:
 	return Vector3(clampf(roundf(p.x/200.)*200.,Sim.Land.Wild.WEST+HALF.x,Sim.Land.Wild.EAST-HALF.x),0,clampf(roundf(p.z/200.)*200.,Sim.Land.Wild.NORTH+HALF.y,Sim.Land.Wild.SOUTH-HALF.y))
@@ -42,23 +43,23 @@ static func pin(s:Dictionary,rect:Rect2,focus:Vector3,at:Vector2)->Variant:
 	if p==null or not known(s,p): return null
 	return p
 
-static func terrain(p:Vector3)->Color:
-	var h:=Relief.height_at(p)
+static func terrain(p:Vector3,modern:=true)->Color:
+	var h:=Relief.height_at(p,modern)
 	var world=Sim.Land.Wild
-	var col:=world.paint(p,h,world.province(p)) if world.edge(p)>0 else Color("#749563") if h>-.24 else Color("#347d9c")
-	var shade:=clampf(.86+(h-Relief.height_at(p+Vector3(-20,0,-20)))*.017,.55,1.12)
+	var col:=world.paint(p,h,world.province(p),modern) if world.edge(p)>0 else Color("#749563") if h>-.24 else Color("#347d9c")
+	var shade:=clampf(.86+(h-Relief.height_at(p+Vector3(-20,0,-20),modern))*.017,.55,1.12)
 	if h>0 and fposmod(h,12.)<1.6: shade*=.79
 	return col*shade
 
 # Draw only surveyed pixels. This is a cartographic road width,
 # not an exact path to any resource, and may never color opaque fog.
-static func road_pixel(p:Vector3)->bool:
-	return Trails.nearest(p,21.)<11.
+static func road_pixel(p:Vector3,modern:=true)->bool:
+	return Trails.nearest(p,21.,modern)<11.
 
-func map_texture(focus:Vector3,s:Dictionary,observer:=Vector3.INF)->ImageTexture:
+func map_texture(focus:Vector3,s:Dictionary,observer:=Vector3.INF,modern:=true)->ImageTexture:
 	if observer==Vector3.INF: observer=focus
 	observer=Vector3(roundf(observer.x/40.)*40.,0,roundf(observer.z/40.)*40.)
-	var key:={"focus":focus,"observer":observer,"chart":s.get("chart",PackedInt32Array()),"broad":s.get("broad",PackedInt32Array())}
+	var key:={"modern":modern,"focus":focus,"observer":observer,"chart":s.get("chart",PackedInt32Array()),"broad":s.get("broad",PackedInt32Array())}
 	if texture and previous==key: return texture
 	var img:=Image.create_empty(W,H,false,Image.FORMAT_RGB8)
 	var noise:=FastNoiseLite.new()
@@ -70,8 +71,8 @@ func map_texture(focus:Vector3,s:Dictionary,observer:=Vector3.INF)->ImageTexture
 			var mist:=FOG.lightened(.08+.058*noise.get_noise_2d(x,y))
 			var col:=mist
 			if known(s,p):
-				col=terrain(p)
-				if road_pixel(p): col=col.lerp(Color("#d2b68b"),.82)
+				col=terrain(p,modern)
+				if road_pixel(p,modern): col=col.lerp(Color("#d2b68b"),.82)
 				# Large continent cells grant a rough survey, not fine visibility.
 				if Sim.Land.Wild.edge(p)>0:
 					col=col.lerp(mist,.58*smoothstep(180.,410.,p.distance_to(observer)))
@@ -80,8 +81,11 @@ func map_texture(focus:Vector3,s:Dictionary,observer:=Vector3.INF)->ImageTexture
 	previous=key.duplicate(true)
 	return texture
 
-func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:Dictionary,buddy:int):
-	hud.draw_texture_rect(map_texture(focus,s,me.p),rect,false)
+func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:Dictionary,buddy:int,modern:=true):
+	labels.clear()
+	labels.append(Rect2(rect.position,Vector2(48,25)))
+	labels.append(Rect2(rect.position+Vector2(4,rect.size.y-36),Vector2(20+rect.size.x*500./(2.*HALF.x),36)))
+	hud.draw_texture_rect(map_texture(focus,s,me.p,modern),rect,false)
 	for i in range(Sim.Land.SITES.size()):
 		if not (s.get("towns",0)&(1<<i)): continue
 		var at:=project(rect,focus,Sim.Land.SITES[i])
@@ -103,7 +107,7 @@ func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:
 	# Crossing symbols summarize explored routes; they don't reveal a remote
 	# landmark or supply through personal fog.
 	var bridges=Sim.Land.Wild.Bridge
-	for i in range(bridges.NAMES.size()):
+	for i in range(bridges.NAMES.size() if modern else 1):
 		var p:Vector3=bridges.centre(i)
 		if not known(s,p) or me.p.distance_to(p)>220.:continue
 		var at:=project(rect,focus,p)
@@ -149,8 +153,26 @@ func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:
 	hud.text(left-Vector2(0,7),"500 m",11,Color.WHITE)
 	hud.text(rect.position+Vector2(10,19),"N ↑",12,Color.WHITE)
 
+# Keep markers when the label area is crowded. A caption is optional;
+# fog and the actor positions are never changed to make space for text.
+static func label_place(rect:Rect2,at:Vector2,w:float,used:Array[Rect2])->Rect2:
+	if w+4.>rect.size.x or rect.size.y<20.: return Rect2()
+	for offset in [Vector2(-w*.5,-23),Vector2(-w*.5,9),Vector2(10,-8),Vector2(-w-10,-8),Vector2(-w*.5,-43),Vector2(-w*.5,29)]:
+		var pos:=at+Vector2(offset)
+		pos=Vector2(clampf(pos.x,rect.position.x+2,rect.end.x-w-2),clampf(pos.y,rect.position.y+2,rect.end.y-18))
+		var candidate:=Rect2(pos,Vector2(w,16))
+		var free:=not candidate.grow(2).has_point(at)
+		for prior in used:
+			if candidate.grow(2).intersects(prior): free=false; break
+		if free: return candidate
+	return Rect2()
+
 func caption(hud:Control,rect:Rect2,at:Vector2,words:String,color:Color):
 	var w:float=hud.font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x+8
-	var pos:=Vector2(clampf(at.x-w*.5,rect.position.x+2,rect.end.x-w-2),clampf(at.y-20,rect.position.y+2,rect.end.y-18))
-	hud.draw_rect(Rect2(pos,Vector2(w,16)),Color("#132331e8"))
-	hud.text(pos+Vector2(4,12),words,11,color)
+	var area:=label_place(rect,at,w,labels)
+	if not area.has_area(): return
+	labels.append(area)
+	var anchor:=at.clamp(area.position,area.end)
+	hud.draw_line(at,anchor,Color(color,.72),1.,true)
+	hud.draw_rect(area,Color("#132331e8"))
+	hud.text(area.position+Vector2(4,12),words,11,color)

@@ -12,6 +12,7 @@ const GRASS=[Color("#789c48"),Color("#599486"),Color("#417e4e"),Color("#a36d44")
 const STONE=[Color("#8b8b73"),Color("#b8aa83"),Color("#586c64"),Color("#6d493d"),Color("#8193a1"),Color("#637b69"),Color("#78524c"),Color("#625776"),Color("#577e7c"),Color("#74778e"),Color("#9d7c58")]
 const BLOOM=[Color("#c7a2e7"),Color("#e3a9a0"),Color("#c7e7c3"),Color("#c9a069"),Color("#d4e8ed"),Color("#ed9bc3"),Color("#d5a89a"),Color("#cba0ea"),Color("#c7e1cf"),Color("#b4c7ed"),Color("#e3c99a")]
 var sampler:Callable
+var modern_crossings:=true
 var patches:Dictionary={}
 var pending:Array[Vector2i]=[]
 var last:=Vector2i(999999,999999)
@@ -28,10 +29,10 @@ func _ready():
 static func key_at(p:Vector3)->Vector2i:
 	return Vector2i(floori(p.x/CELL),floori(p.z/CELL))
 
-static func protected(p:Vector3)->bool:
+static func protected(p:Vector3,modern:=true)->bool:
 	if p.x<Land.Wild.WEST+1. or p.x>Land.Wild.EAST-1. or p.z<Land.Wild.NORTH+1. or p.z>Land.Wild.SOUTH-1.:return true
 	if p.length_squared()<31.*31. or Land.Sites.nearby(p,78.)>=0 or Sim.Camps.nearby(p,21.)>=0:return true
-	if Land.Wild.Trails.nearest(p,9.)<Land.Wild.Trails.WIDTH+1. or Waymarks.clear(p) or Sim.FieldJobs.clear(p,5.):return true
+	if Land.Wild.Trails.nearest(p,9.,modern)<Land.Wild.Trails.WIDTH+1. or Waymarks.clear(p,16.,modern) or Sim.FieldJobs.clear(p,5.):return true
 	if Sim.Landmarks.nearby(p,6.)>=0:return true
 	for h in Sim.HUNTS:
 		if p.distance_squared_to(h)<12.*12.:return true
@@ -41,7 +42,8 @@ static func protected(p:Vector3)->bool:
 	# hasn't enabled them. The small exclusion is art only, not a quest gate.
 	if p.distance_squared_to(Sim.Herbs.point(Sim.Herbs.cell(p)))<3.5*3.5:return true
 	if p.distance_squared_to(Sim.Veins.point(Sim.Veins.cell(p)))<4.*4.:return true
-	if Land.Wild.Bridge.within(p):return true
+	var bridge:=Land.Wild.Bridge.crossing(p)
+	if bridge>=0 and (modern or bridge==0):return true
 	return false
 
 static func zone(p:Vector3)->int:
@@ -49,7 +51,7 @@ static func zone(p:Vector3)->int:
 
 # Stable compact placement independent of frame timing, observer, save and
 # terrain tile creation order. Every root samples the actual surface.
-static func sites(k:Vector2i,height:Callable)->Array:
+static func sites(k:Vector2i,height:Callable,modern:=true)->Array:
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=posmod(k.x*73856093 ^ k.y*19349663 ^ 105373,2147483647)
 	var origin:=Vector3(k.x*CELL,0,k.y*CELL)
@@ -60,7 +62,7 @@ static func sites(k:Vector2i,height:Callable)->Array:
 		var size:=rng.randf_range(.65,1.45)
 		var rot:=rng.randf()*TAU
 		var shade:=rng.randf_range(-.17,.16)
-		if protected(p):continue
+		if protected(p,modern):continue
 		var y:float=height.call(p)
 		if y<.4:continue
 		var slope:=maxf(absf(float(height.call(p+Vector3(.6,0,0)))-y),absf(float(height.call(p+Vector3(0,0,.6)))-y))
@@ -127,7 +129,7 @@ func make_patch(k:Vector2i)->Node3D:
 	add_child(root)
 	root.position=Vector3(k.x*CELL,0,k.y*CELL)
 	var groups:=[[],[],[]]
-	for placement in sites(k,sampler):
+	for placement in sites(k,sampler,modern_crossings):
 		groups[placement[1]].append(placement)
 	for kind in range(groups.size()):
 		if groups[kind].is_empty():continue
@@ -149,6 +151,17 @@ func make_patch(k:Vector2i)->Node3D:
 		node.visibility_range_end_margin=12.
 		root.add_child(node)
 	return root
+
+func set_crossings(modern:bool,height:Callable):
+	sampler=height
+	if modern==modern_crossings:return
+	modern_crossings=modern
+	for patch in patches.values():
+		patch.hide()
+		patch.queue_free()
+	patches.clear()
+	pending.clear()
+	last=Vector2i(999999,999999)
 
 func follow(p:Vector3,immediate:=false):
 	if not sampler.is_valid():return

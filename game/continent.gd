@@ -25,6 +25,8 @@ const GROUND=[Color("#8ea952"),Color("#d9b271"),Color("#447d46"),Color("#853c2b"
 const CROWN=[Color("#d4b846"),Color("#24a48e"),Color("#39825f"),Color("#ff823e"),Color("#b4efff"),Color("#34924b"),Color("#ed583e"),Color("#c686fe"),Color("#8fe1f2"),Color("#91e3f9"),Color("#efb761")]
 static var relief:FastNoiseLite
 static var atlas:Texture2D
+static var legacy_atlas:Texture2D
+var modern_crossings:=true
 var patches:Dictionary={}
 var ground_mat:=ShaderMaterial.new()
 var horizon:MeshInstance3D
@@ -84,7 +86,7 @@ static func height(p:Vector3)->float:
 	h=River.carve(p,h,rolls,detail)
 	return lerpf(3.,h,smoothstep(0,74,edge(p)))*(1.-Sites.clearing(p))
 
-static func paint(p:Vector3,h:float,i:int)->Color:
+static func paint(p:Vector3,h:float,i:int,modern:=true)->Color:
 	if h<-.24: return Color("#32789b")
 	var tint:Color=GROUND[i]
 	var valley:=River.reach(p)
@@ -104,24 +106,27 @@ static func paint(p:Vector3,h:float,i:int)->Color:
 		var q:Vector3=p-Sites.POINTS[town]
 		var dirt:Color=Sites.TINT[town].lerp(Color("#d7b881"),1.-smoothstep(2.,6.,absf(q.x)))
 		base=base.lerp(dirt,Sites.clearing(p))
-	var trail:=Trails.nearest(p,10.)
+	var trail:=Trails.nearest(p,10.,modern)
 	if trail<Trails.WIDTH+3.:
 		var worn:=Color("#b4a07d").lerp(Color("#88765e"),smoothstep(25.,100.,h))
 		base=base.lerp(worn,1.-smoothstep(Trails.WIDTH-2.,Trails.WIDTH+3.,trail))
 	return base
 
-static func overview()->Texture2D:
-	if atlas: return atlas
+static func overview(modern:=true)->Texture2D:
+	if modern and atlas: return atlas
+	if not modern and legacy_atlas: return legacy_atlas
 	var img:=Image.create_empty(320,240,false,Image.FORMAT_RGB8)
 	for y in range(240):
 		for x in range(320):
 			var p:=point(Vector2((x+.5)/320.,(y+.5)/240.))
 			var h:=height(p)
-			var c:=paint(p,h,province(p))
+			var c:=paint(p,h,province(p),modern)
 			var intensity:=clampf(.76+.012*(h-height(p+Vector3(-90,0,-90))),.49,1.)
 			img.set_pixel(x,y,c*intensity)
-	atlas=ImageTexture.create_from_image(img)
-	return atlas
+	var result:=ImageTexture.create_from_image(img)
+	if modern: atlas=result
+	else: legacy_atlas=result
+	return result
 
 func _init():
 	ground_mat.shader=preload("res://uplands.gdshader")
@@ -135,6 +140,17 @@ func _process(_dt):
 	if camera:
 		camera.far=810.
 		follow(to_local(camera.global_position))
+
+func set_crossings(modern:bool):
+	if modern_crossings==modern: return
+	modern_crossings=modern
+	for root in patches.values():
+		root.hide()
+		root.queue_free()
+	patches.clear()
+	pending.clear()
+	if horizon: horizon.hide()
+	last=Vector2i(9999,9999)
 
 func follow(p:Vector3,immediate:=false):
 	var grid:=Vector2i((Vector2(p.x-BASIN.x,p.z-BASIN.z)/TILE).floor())
@@ -176,7 +192,7 @@ func patch(id:Vector2i)->Node3D:
 		var p:=root.position+verts[i]
 		var h:=height(p)
 		verts[i].y=h-.055
-		colors.append(paint(p,h,province(p)))
+		colors.append(paint(p,h,province(p),modern_crossings))
 		if h<-.18: wet=true
 	for i in range(verts.size()):
 		var left:=i-1 if i%31>0 else i
@@ -210,7 +226,7 @@ func grove(root:Node3D,id:Vector2i):
 	rng.seed=14137+id.x*39119+id.y*937147
 	var biome:=province(root.position)
 	var batch:=[[],[],[],[],[],[]]
-	Art.details(batch,root.position,surface)
+	Art.details(batch,root.position,func(p:Vector3): return surface(p,modern_crossings))
 	var river:=River.reach(root.position)>0 or River.reach(root.position+Vector3(60,0,64))>0 or River.reach(root.position-Vector3(60,0,64))>0
 	var density:int=[36,61,108,26,46,121,35,32,70,27,42][biome]
 	if river: density=74
@@ -218,7 +234,7 @@ func grove(root:Node3D,id:Vector2i):
 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
 		var p:=at+root.position
 		at.y=height(p)
-		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p) or Bridge.crossing(p,3.)>=0 or Trails.nearest(p,9.)<Trails.WIDTH+1.5: continue
+		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p,16.,modern_crossings) or (Bridge.crossing(p,3.)>=0 if modern_crossings else Bridge.crossing(p,3.)==0) or Trails.nearest(p,9.,modern_crossings)<Trails.WIDTH+1.5: continue
 		var c:Color=CROWN[biome]
 		var scale_:=rng.randf_range(.65,1.52)
 		if river and River.reach(p)>.15:
@@ -303,10 +319,10 @@ func grove(root:Node3D,id:Vector2i):
 
 # PlaneMesh splits each four-metre quad along its anti-diagonal. Sample the
 # same triangle under the avatar even on steep alpine slopes.
-static func surface(p:Vector3)->float:
+static func surface(p:Vector3,modern:=true)->float:
 	var ground:=raw_surface(p)
 	var crossing:=Bridge.crossing(p)
-	return maxf(ground,Bridge.deck_at(crossing,p,raw_surface)) if crossing>=0 else ground
+	return maxf(ground,Bridge.deck_at(crossing,p,raw_surface)) if crossing>=0 and (modern or crossing==0) else ground
 
 static func raw_surface(p:Vector3)->float:
 	var base:=Vector3(floorf(p.x/4.)*4.,0,floorf(p.z/4.)*4.)
@@ -339,9 +355,10 @@ func skyline(grid:Vector2i):
 		var radius:=maxf(absf(verts[i].x),absf(verts[i].z))
 		var inset:=minf(smoothstep(170.,330.,radius),smoothstep(-5.,90.,edge(p)))
 		verts[i].y=lerpf(-40.,h-5.,inset)
-		colors.append(paint(p,h,province(p)).darkened(.24))
+		colors.append(paint(p,h,province(p),modern_crossings).darkened(.24))
 	data[Mesh.ARRAY_VERTEX]=verts
 	data[Mesh.ARRAY_COLOR]=colors
 	var far_mesh:=ArrayMesh.new()
 	far_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
 	horizon.mesh=far_mesh
+	horizon.show()

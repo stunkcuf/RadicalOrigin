@@ -911,6 +911,41 @@ func change_shore(to_wilds:bool):
 		# Earned town shortcut, result or recovery. No flight over the map.
 		g.cam.position=me.p+Vector3(1,pitch,distance).rotated(Vector3.UP,yaw)
 
+# Only the authority may introduce walkable crossings. Unknown builds
+# deliberately use the conservative legacy geography until announced.
+func modern_crossings()->bool:
+	return realm_build>=3027 or (not wants_realm and hosting) or is_instance_valid(local_server)
+
+func realm_height(p:Vector3)->float:
+	return Outpost.Reach.height_at(p,modern_crossings())
+
+func apply_crossing_view():
+	if not is_instance_valid(coast_root): return
+	var modern:=modern_crossings()
+	var land=coast_root.get_node_or_null("Continent")
+	if is_instance_valid(land): land.set_crossings(modern)
+	var basin=coast_root.get_node_or_null("BasinGround")
+	if is_instance_valid(basin): basin.mesh=Outpost.Reach.ground_mesh(modern)
+	for name_ in ["ReedlightBridge","HighreachBridge","TrailWaymark11","TrailWaymark12","TrailWaymark13","TrailWaymark14"]:
+		var node=coast_root.get_node_or_null(name_)
+		if is_instance_valid(node): node.visible=modern
+	var cover=coast_root.get_node_or_null("NaturalGroundCover")
+	if is_instance_valid(cover): cover.set_crossings(modern,func(p:Vector3): return Outpost.Reach.cover_height(p,modern_crossings()))
+
+# Read a real nearby roadside post; no automatic routing or map reveal.
+func nearby_waymark(p:Vector3)->int:
+	if not is_instance_valid(coast_root):return -1
+	var best:=14.*14.
+	var chosen:=-1
+	for i in range(Outpost.Reach.Waymarks.SIGNS.size() if modern_crossings() else 11):
+		var post=coast_root.get_node_or_null("TrailWaymark"+str(i))
+		if not is_instance_valid(post) or not post.visible: continue
+		var d:=Vector2(post.position.x-p.x,post.position.z-p.z).length_squared()
+		if d<best:
+			best=d
+			chosen=i
+	return chosen
+
 func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir:=false):
 	if not to_outpost: pitch=maxf(pitch,3.)
 	if (to_outpost or to_wilds) and (zone_outpost or zone_wilds) and is_instance_valid(coast_root) and coast_root.get_parent()==g.world:
@@ -948,7 +983,8 @@ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir
 		coast_root=g.node(scene,-Sim.VERGE if zone_wilds else Vector3.ZERO)
 		coast_root.name="Windreach"
 		g.world=coast_root
-		outpost_art=Outpost.create(g)
+		outpost_art=Outpost.create(g,false,modern_crossings())
+		apply_crossing_view()
 		verge_root=g.node(coast_root,Sim.VERGE)
 		verge_root.name="Ashglass"
 		g.world=verge_root
@@ -1393,7 +1429,7 @@ func update_rallies():
 		if not is_instance_valid(g.world): continue
 		if not is_instance_valid(rally_art.get(id)):
 			var marker:Node3D=g.node(g.world,entry.p)
-			if zone_outpost: marker.position.y=Outpost.Reach.height_at(entry.p)
+			if zone_outpost: marker.position.y=realm_height(entry.p)
 			marker.name="RallyBeacon"
 			g.ring(marker,Vector3(0,.11,0),1.25,Social.RALLY_COLOR)
 			g.ring(marker,Vector3(0,.18,0),.83,Social.RALLY_COLOR)
@@ -1458,7 +1494,9 @@ func receive_map(packet:PackedInt32Array):
 		return
 	var remote_build:=Release.read(packet)
 	if remote_build>=0:
+		var before:=modern_crossings()
 		realm_build=remote_build
+		if before!=modern_crossings(): apply_crossing_view()
 		if remote_build>=Protocol.EXPANDED_VIEW_BUILD:
 			send_action(Protocol.EXPANDED_VIEW_ACTION)
 		return
@@ -2035,7 +2073,7 @@ func prompt()->String:
 		if not dial_hint.is_empty(): return dial_hint
 		var rescue:=Sim.RayEvent.hint(frame.get("ray",0),me.p)
 		if not rescue.is_empty(): return rescue
-		var water:=Sim.Land.Wild.River.hint(me.p)
+		var water:=Sim.Land.Wild.River.hint(me.p,modern_crossings())
 		if not water.is_empty(): return water
 		var threat:float=me.p.distance_to(Sim.HUNTS[2])
 		if threat<24 and frame.foes.values().any(func(e):return e.profile.id=="mitpal"):
@@ -2162,7 +2200,7 @@ func prompt()->String:
 func orbit_limit(pos:Vector3,bounds:Vector2)->Vector3:
 	if zone_outpost:
 		var point:=camera_inside(pos-Sim.Land.Wild.CENTER,Sim.Land.Wild.EXTENT)+Sim.Land.Wild.CENTER
-		point.y=maxf(point.y,Outpost.Reach.height_at(point)+1.3)
+		point.y=maxf(point.y,realm_height(point)+1.3)
 		return point
 	if zone_wilds and pos.z>12:
 		# The southern camp opens onto the same coast. Keep the full camera
@@ -2184,7 +2222,7 @@ func gather_crystal(own:Dictionary):
 			var c:Variant=Sim.Veins.at(own.p)
 			if c!=null: point=Sim.Veins.point(c)
 	if own.p.distance_to(point)>Sim.USE_REACH+2: return
-	point.y=Outpost.Reach.height_at(point)
+	point.y=realm_height(point)
 	var gem:Node3D=g.RegionArt.gem(g,hero,hero.to_local(point+Vector3.UP*.96),.2,.58,Color("#72ffed"))
 	var fly:=gem.create_tween()
 	fly.tween_property(gem,"position",Vector3(0,2.03,.4),.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -2245,12 +2283,12 @@ func render(dt:float):
 		var desired_reservoir:bool=frame.phase=="reservoir"
 		if desired!=zone_outpost or desired_wild!=zone_wilds or desired_frontier!=zone_frontier or desired_reservoir!=zone_reservoir: switch_zone(desired,desired_wild,desired_frontier,desired_reservoir)
 		if desired:
-			Outpost.update(g,outpost_art,frame,local_id())
+			Outpost.update(g,outpost_art,frame,local_id(),realm_height)
 			Landmarks.animate(outpost_art.get("landmarks",[]),g.clock)
 			for camp in outpost_art.get("camps",[]): camp.visible=camp_services
 			if not own.is_empty() and frame.get("realm",false):
 				var tracking:=current_route() in ["rescue","river"]
-				Wayfinder.River.update(g,outpost_art,own,route() if tracking else {},tracking,Outpost.Reach.height_at,dt)
+				Wayfinder.River.update(g,outpost_art,own,route() if tracking else {},tracking,realm_height,dt)
 		if desired_wild: Wilds.update(g,wild_art,frame,local_id())
 		if desired_frontier: FrontierArt.update(g,frontier_art,frame)
 		if desired_reservoir: ReservoirArt.update(g,reservoir_art,frame)
@@ -2292,7 +2330,7 @@ func render(dt:float):
 			var cloak:Node3D=n.get_node("Rig/PaxMantle")
 			cloak.rotation.x=-.09+.043*sin(g.clock*2.7)
 		var target:Vector3=p.p
-		if zone_outpost: target.y=Outpost.Reach.height_at(target)
+		if zone_outpost: target.y=realm_height(target)
 		var moving:=n.position.distance_to(target)>.09
 		n.position=target if n.position.distance_to(target)>4.0 else n.position.lerp(target,minf(1,dt*14))
 		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
@@ -2357,7 +2395,7 @@ func render(dt:float):
 	for id in enemies:
 		var e:Dictionary=enemies[id]
 		var at:Vector3=e.p
-		if zone_outpost: at.y=Outpost.Reach.height_at(at)
+		if zone_outpost: at.y=realm_height(at)
 		if not foe_art.has(id):
 			var n:Node3D=g.EnemyArt.create(g,at,e.profile)
 			var plate:Label3D=g.floating(n,Vector3(0,e.profile.plate,0),"Convergence Sentinel" if e.profile.id=="vault" else "Ashglass "+e.profile.role if zone_wilds else e.profile.role if zone_frontier or zone_reservoir or zone_outpost else "Trial "+e.profile.role,Color("#ee9b9c"))
@@ -2388,12 +2426,12 @@ func render(dt:float):
 			n.get_node("RelayShield").visible=frame.phase=="shield"
 		var moving:=Vector2(n.position.x-at.x,n.position.z-at.z).length()>.08
 		n.position=at if n.position.distance_to(at)>5. else n.position.lerp(at,minf(1,dt*13))
-		if zone_outpost: n.position.y=Outpost.Reach.height_at(n.position)
+		if zone_outpost: n.position.y=realm_height(n.position)
 		n.rotation.y=lerp_angle(n.rotation.y,float(e.yaw),minf(1,dt*12))
 		if not e.cast.is_empty():
 			if not warnings.has(id) or int(warnings[id].seq)!=int(e.sequence):
 				clear_warning(id)
-				warnings[id]={"node":Combat.warning(g,e.cast,Outpost.Reach.height_at if zone_outpost else Callable()),"seq":e.sequence}
+				warnings[id]={"node":Combat.warning(g,e.cast,realm_height if zone_outpost else Callable()),"seq":e.sequence}
 			var progress:=1.0-float(e.wind)/float(e.cast.duration)
 			Combat.warning_progress(warnings[id].node,progress)
 			g.EnemyArt.animate(n,g.clock,"wind",progress)
@@ -2460,7 +2498,7 @@ func update_wayfinder():
 	var meet_here:bool=zone_outpost and not meeting.target.is_empty() and target is Vector3
 	if meet_here:
 		var at:Vector3=target
-		at.y=Outpost.Reach.height_at(at)
+		at.y=realm_height(at)
 		var local:Dictionary=frame.players.get(local_id(),{})
 		meeting.draw_lantern(g,at,not link_stalled and not local.is_empty() and local.p.distance_to(target)<100.)
 		if is_instance_valid(route_art): route_art.hide()
@@ -2482,7 +2520,7 @@ func update_wayfinder():
 	if route_target!=target:
 		route_target=target
 		route_art.position=target
-		if zone_outpost and Sim.Land.Wild.edge(target)>0: route_art.position.y=Outpost.Reach.height_at(target)
+		if zone_outpost and Sim.Land.Wild.edge(target)>0: route_art.position.y=realm_height(target)
 	route_art.show()
 	var gem:Node3D=route_art.get_node("GuideDiamond")
 	gem.position.y=3.9+sin(g.clock*2.3)*.20
@@ -2499,7 +2537,7 @@ func pose_name(p:Dictionary)->String:
 func play_fx(p:Dictionary,n:Node3D):
 	var from:Vector3=n.position
 	var target:Vector3=p.fx
-	if zone_outpost: target.y=Outpost.Reach.height_at(target)
+	if zone_outpost: target.y=realm_height(target)
 	match int(p.action):
 		1:
 			if p.style in [1,3]: g.SkillFX.bolt(g,from+Vector3(0,1.4,0),target+Vector3(0,1.2,0),Color("#b4dcff") if p.style==1 else Color("#f2e5a1"))

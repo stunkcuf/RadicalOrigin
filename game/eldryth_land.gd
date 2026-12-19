@@ -28,11 +28,11 @@ static func bound(p:Vector3)->Vector3:
 static func apron(p:Vector3)->float:
 	return maxf(absf(p.x-CENTER.x)-144.,absf(p.z)-88.)
 
-static func title(p:Vector3)->String:
+static func title(p:Vector3,modern:=true)->String:
 	var i:=Sites.nearby(p)
 	if i>=0: return NAMES[i]
 	if Wild.edge(p)>0:
-		var local:=Wild.Bridge.name_at(p)
+		var local:=Wild.Bridge.name_at(p,modern)
 		if local.is_empty():local=Wild.River.name_at(p)
 		return local if not local.is_empty() else Wild.NAMES[Wild.province(p)]
 	if apron(p)>12.: return "Sunvale Plains"

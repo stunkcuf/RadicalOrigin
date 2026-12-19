@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.27
+# Radical Origins • Eldryth 0.30.29
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.27 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.27-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.29 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.29-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -18,11 +18,18 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No new login or additional launcher is required. The client update alone does not migrate server saves.
 
+## Readable roads and matching crossings (3028 candidate)
+
+- Walk near a real roadside sign; its destinations, compass bearings and approximate path distances appear under the explorer's status panel without pressing a journal key. Free roaming is still optional and never reveals a distant resource.
+- Regional map captions avoid overlaps; when space runs out, the site symbol remains. The chart reveals only surveyed terrain.
+- The authority build determines which crossing geography is presented. Older or unreported authorities retain Bellstone and do not show the two newer bridge decks, alternate east road or related signs; current and height presentation agree with the selected version. No client-side attempt to bypass server movement authority.
+- New bridges and the alternate branch become visible when the realm advertises 3027 or newer. Client 3029 works with the deployed 3019 authority while its readiness remains unverified. [Evidence](../tests/evidence/3029-navigation.md).
+
 ## Connected wilderness crossings (3027 candidate)
 
 - North of the Waystation, the eastern fork at Skybreak Lens leads toward Reedlight Bridge and onward to Pilgrim’s Arch. Follow the roadside signs or explore the countryside independently. The roughly 1.1 km alternative trail has no gate, quest or teleport requirement.
 - Highreach Bridge crosses the river on the distant trade road. Original timber and stone spans have raised decks, lamps, dry ramps and named landings; Bellstone Bridge remains on the western route. Nearby survey reveals the bridge symbols; they do not expose undiscovered terrain.
-- **Matching authority required:** the client shows the new geography, but the hosted 3019 server still applies the old river current and ecology. Do not rely on the new bridge’s safety until the inventory announces realm build 3027 or newer. No live authority upgrade in this run. [Evidence](../tests/evidence/3027-bridge-routes.md).
+- **Matching authority required:** 3029 hides unsupported crossings and the alternate route on older realms. The hosted 3019 server still has the older current and ecology; the matching server is required for the new routes. No live authority upgrade in this run. [Evidence](../tests/evidence/3027-bridge-routes.md).
 
 ## Persistent action bar (3026 client)
 
@@ -46,7 +53,7 @@ Press **I** in the world. The bottom of the character panel shows the installed 
 - Press **M** and select **Explore freely** to suppress the main-story pointer. **T** restores story tracking. From Waystation follow the signs north toward Lenswatch Camp: there are actual branching paths, not mandatory gates.
 - Approach a lit roadside sign to read its destinations, compass headings and approximate walking distances. Depart from the signed route whenever curiosity takes you elsewhere. The paths to Skybreak Lens, Windharp Stones and Pilgrim's Arch are optional.
 - The local and regional maps reveal the tan trail network only where you have personally explored. The radar clips road segments to its range; vegetation is cleared at marked intersections.
-- The navigation presentation works with the existing 3019 authority; the new typed salvage and landmark supplies still require 3022+ authority. No profile reset, forced quest or level gate. [Evidence](../tests/evidence/3023-waymarks.md).
+- The original signs and roads work with the existing 3019 authority; the new typed salvage and landmark supplies still require 3022+ authority. No profile reset, forced quest or level gate. [Evidence](../tests/evidence/3023-waymarks.md).
 
 ## Field discoveries and varied creature salvage (3022+ authority; candidate)
 

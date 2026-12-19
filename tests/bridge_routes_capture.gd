@@ -74,7 +74,7 @@ func run():
 	t.race_entry.select(3)
 	t.style_entry.select(1)
 	if not g.press_menu_button("Enter Waystation"):failed("Create");return
-	if not await wait_for(func():return t.joined and t.realm_build==3027 and t.supplies==[0,0,0] and is_instance_valid(t.hud)):failed("Join");return
+	if not await wait_for(func():return t.joined and t.realm_build==preload("res://release_info.gd").BUILD and t.supplies==[0,0,0] and is_instance_valid(t.hud)):failed("Join");return
 	await create_timer(.65).timeout
 	if not await interact(t.Sim.STEWARD,func():return hero().commission_active):failed("Commission");return
 	for j in range(3):
@@ -89,6 +89,9 @@ func run():
 	for at in [Vector3(26,0,24),Vector3(31,0,-31),Vector3(55,0,-92),Vector3(65,0,-160),Vector3(55,0,-212),Vector3(84,0,-238)]:
 		if not await walk_to(at,2.):failed("North route");return
 	await look_at_site(Vector3(190,0,-350),"NewTrail")
+	# Real sign card appears as a traveler approaches the existing post.
+	if t.nearby_waymark(hero().p)!=11:failed("Nearby route sign");return
+	await photo("TrailSign")
 	for at in [Vector3(190,0,-350),Vector3(305,0,-545),Vector3(400,0,-740)]:
 		if not await walk_to(at,2.):failed("Eastern trail");return
 	if not await bridge_pass(1,false):failed("Reedlight");return

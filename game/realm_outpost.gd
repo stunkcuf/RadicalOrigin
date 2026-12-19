@@ -50,8 +50,8 @@ static func clear_view(art:Dictionary,camera:Vector3,focus:Vector3):
 
 const Reach=preload("res://reach_art.gd")
 
-static func create(g:Node,story:=false)->Dictionary:
-	Reach.create(g)
+static func create(g:Node,story:=false,modern:=true)->Dictionary:
+	Reach.create(g,modern)
 	var posts:=Reach.towns(g)
 	var landmarks:=preload("res://wilderness_landmarks.gd").art(g,Reach.height_at)
 	Sim.WildEncounters.art(g,Reach.height_at)
@@ -183,7 +183,8 @@ static func create(g:Node,story:=false)->Dictionary:
 		deposits.append({"root":n,"crystals":crystals,"label":label})
 	return {"loot":{},"provisions":{},"herbs":{},"local_veins":{},"field_deposits":field_deposits,"camps":camps,"landmarks":landmarks,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
-static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
+static func update(g:Node,art:Dictionary,frame:Dictionary,who:int,sampler:=Callable()):
+	if not sampler.is_valid(): sampler=Reach.height_at
 	if art.is_empty() or frame.get("phase","")!="outpost": return
 	art.story.update(g,frame,who)
 	var counts:Array=frame.world_counts
@@ -221,7 +222,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 			local[cell].root.queue_free()
 			local.erase(cell)
 	for cell in nearby:
-		if not local.has(cell): local[cell]=Sim.FieldJobs.deposit(g,Sim.Veins.point(cell),Reach.height_at,cell.x+cell.y)
+		if not local.has(cell): local[cell]=Sim.FieldJobs.deposit(g,Sim.Veins.point(cell),sampler,cell.x+cell.y)
 		var entry:Dictionary=local[cell]
 		entry.root.show()
 		entry.crystals.visible=not nearby[cell]
@@ -234,7 +235,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 			loot_art[id].root.queue_free()
 			loot_art.erase(id)
 	for id in loot_view:
-		if not loot_art.has(id): loot_art[id]=Sim.Loot.create(g,loot_view[id].p,Reach.height_at,loot_view[id].get("kind",Sim.Loot.RESIN))
+		if not loot_art.has(id): loot_art[id]=Sim.Loot.create(g,loot_view[id].p,sampler,loot_view[id].get("kind",Sim.Loot.RESIN))
 		loot_art[id].label.visible=not owner.is_empty() and owner.p.distance_to(loot_view[id].p)<10.
 	# Only the current authority's nearby site state may render harvestable
 	# provisions. Old servers keep their original scenic landmark art.
@@ -247,7 +248,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	for i in sites:
 		if sites[i]: continue
 		if not provisions.has(i):
-			provisions[i]=Sim.Loot.create(g,Sim.Landmarks.POINTS[i],Reach.height_at,Sim.Landmarks.KINDS[i],Sim.Landmarks.PROVISIONS[i])
+			provisions[i]=Sim.Loot.create(g,Sim.Landmarks.POINTS[i],sampler,Sim.Landmarks.KINDS[i],Sim.Landmarks.PROVISIONS[i])
 		provisions[i].label.visible=not owner.is_empty() and owner.p.distance_to(Sim.Landmarks.POINTS[i])<12.
 	var herbs:Dictionary=art.herbs
 	var herb_view:Dictionary=frame.get("near_herbs",{})
@@ -256,7 +257,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 			herbs[c].root.queue_free()
 			herbs.erase(c)
 	for c in herb_view:
-		if not herbs.has(c): herbs[c]=Sim.Herbs.create(g,c,Reach.height_at)
+		if not herbs.has(c): herbs[c]=Sim.Herbs.create(g,c,sampler)
 		var entry:Dictionary=herbs[c]
 		entry.plant.visible=not herb_view[c]
 		entry.label.visible=not owner.is_empty() and owner.p.distance_to(Sim.Herbs.point(c))<8.
@@ -276,7 +277,7 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	var me:Dictionary=frame.players.get(who,{})
 	if not me.is_empty():
 		DialArt.update(art.dial,me,g.clock)
-		RayArt.update(g,art,me.p,frame.get("ray",0),Reach.height_at)
+		RayArt.update(g,art,me.p,frame.get("ray",0),sampler)
 		AtlasArt.update_hub(g,art.atlas,me.atlas)
 		g.animate_actor(art.steward,false,false)
 		g.animate_actor(art.artisan,false,false)

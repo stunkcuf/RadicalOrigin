@@ -47,10 +47,10 @@ static func lines(sign:Array)->String:
 
 # Keep the road junction and the waymark (up to 7.4 m from it)
 # free of trees and giant rocks, not just the centerline.
-static func clear(p:Vector3,radius:=16.)->bool:
+static func clear(p:Vector3,radius:=16.,modern:=true)->bool:
 	var at:=Vector2(p.x,p.z)
-	for sign in SIGNS:
-		if at.distance_squared_to(sign[0])<radius*radius: return true
+	for i in range(SIGNS.size() if modern else 11):
+		if at.distance_squared_to(SIGNS[i][0])<radius*radius: return true
 	return false
 
 static func position_for(sign:Array,sample:Callable)->Variant:

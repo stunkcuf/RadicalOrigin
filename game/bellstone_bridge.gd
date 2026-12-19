@@ -39,9 +39,9 @@ static func crossing(p:Vector3,margin:=0.)->int:
 		if absf(along)<=half(i)+margin+.002 and across.length()<=width(i)+margin+.002:return i
 	return -1
 
-static func name_at(p:Vector3)->String:
+static func name_at(p:Vector3,modern:=true)->String:
 	var i:=crossing(p)
-	return NAMES[i] if i>=0 else ""
+	return NAMES[i] if i>=0 and (modern or i==0) else ""
 
 # Compute ramp and flat deck from the same height sampler as the visible
 # terrain. Bank ends merge into the ground; the entire water span is dry.

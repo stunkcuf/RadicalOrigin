@@ -147,7 +147,7 @@ func objective_card(me:Dictionary):
 	var mode:String=trial.current_route()
 	var route:Dictionary=trial.route()
 	var x:=size.x*.5
-	var location:String=Sim.Land.title(me.p) if me.p.length()>23 else "Eldryth Waystation"
+	var location:String=Sim.Land.title(me.p,trial.modern_crossings()) if me.p.length()>23 else "Eldryth Waystation"
 	var landmark:=Landmarks.nearby(me.p,48.)
 	if landmark>=0: location=Landmarks.NAMES[landmark]
 	var camp:=Sim.Camps.nearby(me.p,28.) if trial.camp_services else -1
@@ -193,7 +193,7 @@ func objective_card(me:Dictionary):
 	center(Vector2(ox,91),detail,13,CYAN)
 
 func exploration_hud(me:Dictionary):
-	var name_:=Sim.Land.title(me.p)
+	var name_:=Sim.Land.title(me.p,trial.modern_crossings())
 	var landmark:=Landmarks.nearby(me.p,48.)
 	if landmark>=0: name_=Landmarks.NAMES[landmark]
 	var camp:=Sim.Camps.nearby(me.p,28.) if trial.camp_services else -1
@@ -220,11 +220,28 @@ func exploration_hud(me:Dictionary):
 	text(own.position+Vector2(12,20),fit_name(me.name,""),15,GOLD)
 	text(own.position+Vector2(12,39),"%s  •  %d / %d HP"%[Sim.STYLES[me.style],me.hp,me.max_hp],12,CYAN)
 	bar(Rect2(own.position+Vector2(12,46),Vector2(224,7)),me.hp,me.max_hp,CYAN)
+	var has_ally:bool=trial.frame.players.size()>1 or distant_company()
+	trail_sign_card(me,own.end.y+8+(80 if has_ally else 0))
 	var note:String=trial.prompt()
 	if note.is_empty(): note=action_help(me)
 	action_prompt(note)
 	action_bar(me)
 	controls_footer()
+
+# Sign cards must also work while injured (the normal roster HUD), not
+# just at full health. Avoid blocking chat, targeting, or danger warnings.
+func trail_sign_card(me:Dictionary,top:float):
+	if trial.chat_open or trial.link_stalled or not trial.danger.is_empty() or not trial.selected_target().is_empty():return
+	if me.hp<=0 or trial.frame.foes.values().any(func(e):return e.p.distance_to(me.p)<19):return
+	var sign:int=trial.nearby_waymark(me.p)
+	if sign<0:return
+	var signs=preload("res://trail_waymarks.gd")
+	var rows:=signs.lines(signs.SIGNS[sign]).split("\n")
+	var sign_rect:=Rect2(18,top,248,30+rows.size()*19)
+	if sign_rect.end.y>size.y-136:return
+	panel(sign_rect)
+	text(sign_rect.position+Vector2(12,20),"NEARBY TRAIL SIGN",12,GOLD)
+	for j in rows.size(): text(sign_rect.position+Vector2(12,40+j*19),rows[j],13,Color.WHITE)
 
 func hot_slot(p:Vector2)->int:
 	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or not trial.joined or trial.link_stalled or trial.departing: return 0
@@ -369,7 +386,7 @@ func hub_radar(s:Dictionary,who:int):
 					if path.size()>1: draw_polyline(path,Color("#c2ad805e"),4,true)
 					path.clear()
 			if path.size()>1: draw_polyline(path,Color("#c2ad805e"),4,true)
-	for segment in Sim.Land.Wild.Trails.nearby(origin,radius*.92):
+	for segment in Sim.Land.Wild.Trails.nearby(origin,radius*.92,trial.modern_crossings()):
 		var a:=offset_on_map(origin,segment[0],radius)
 		var b:=offset_on_map(origin,segment[1],radius)
 		if a.length()<RIM and b.length()<RIM: draw_line(c+a,c+b,Color("#cfb58c"),3.,true)
@@ -810,7 +827,7 @@ func draw_world_hud():
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)
 	panel(areas.objective)
 	if tracked: objective_card(roster[who])
-	else: center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS   •   OPTIONAL EXPEDITION" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
+	else: center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p,trial.modern_crossings()).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS   •   OPTIONAL EXPEDITION" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
@@ -958,6 +975,7 @@ func draw_world_hud():
 		text(Vector2(30,y+17),"%s • %s"%[trial.Sim.STYLES[p.style],status],12,(CYAN if p.ready else GOLD) if ready_phase else RED if p.hp<=0 else DIM)
 		bar(Rect2(30,y+22,224,7),p.hp,p.max_hp,RED if p.hp<=0 else CYAN)
 		y+=float(areas.row_h)
+	if roaming and realm: trail_sign_card(roster[who],party.end.y+8)
 	var link:Rect2=areas.connection
 	var solo:=is_instance_valid(trial.local_root)
 	if realm and hub and roster.has(who):
@@ -1062,21 +1080,23 @@ func waypoint_at(map:Rect2,ext:Vector2,p:Vector3)->Vector2:
 const Survey=preload("res://realm_survey.gd")
 const Relief=preload("res://reach_art.gd")
 var relief_map:Texture2D
+var relief_modern:=false
 var mist=preload("res://map_mist.gd").new()
 
 func draw_chart(map:Rect2,rows:PackedInt32Array):
-	if relief_map==null:
+	if relief_map==null or relief_modern!=trial.modern_crossings():
+		relief_modern=trial.modern_crossings()
 		# Sample the actual terrain once. No separate hand-painted map to drift.
 		var img:=Image.create_empty(216,192,false,Image.FORMAT_RGB8)
 		for y in range(img.get_height()):
 			for x in range(img.get_width()):
 				var p:Vector3=Sim.CENTER+Vector3(x-107.5,0,y-95.5)*(10./3.)
-				var h:=Relief.height_at(p)
+				var h:=Relief.height_at(p,relief_modern)
 				var col:Color=Sim.Land.COLORS[Sim.Land.nearest(p)]
 				if Sim.Land.apron(p)<0: col=Color("#418282") if p.x<Sim.COAST_X else Color("#799567")
-				if h>-.26 and Sim.Land.Wild.Trails.nearest(p,12.)<5.:
+				if h>-.26 and Sim.Land.Wild.Trails.nearest(p,12.,trial.modern_crossings())<5.:
 					col=Color("#d2b68b")
-				var shade:=clampf(.68+.078*(h-Relief.height_at(p+Vector3(-3,0,-3))),.43,.94)
+				var shade:=clampf(.68+.078*(h-Relief.height_at(p+Vector3(-3,0,-3),relief_modern)),.43,.94)
 				img.set_pixel(x,y,col*shade if h>-.26 else Color("#298faf"))
 		relief_map=ImageTexture.create_from_image(img)
 	draw_texture_rect(relief_map,map,false)
@@ -1084,7 +1104,7 @@ func draw_chart(map:Rect2,rows:PackedInt32Array):
 
 func draw_continent(map:Rect2,s:Dictionary,me:Dictionary):
 	var world=Sim.Land.Wild
-	draw_texture_rect(world.overview(),map,false)
+	draw_texture_rect(world.overview(trial.modern_crossings()),map,false)
 	mist.draw(self,map,s.broad)
 	for i in range(world.NAMES.size()):
 		var marker:Vector2=map.position+world.LOCATIONS[i]*map.size
@@ -1162,7 +1182,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
 		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
 	if district:
-		regional.draw(self,map,trial.regional_center,s,me,trial.route(),trial.partner.peer)
+		regional.draw(self,map,trial.regional_center,s,me,trial.route(),trial.partner.peer,trial.modern_crossings())
 		center(Vector2(m.get_center().x,m.end.y+17),"Click charted ground to pin a walking destination.",13,GOLD)
 		center(Vector2(m.get_center().x,m.end.y+37),"Tan: trails   •   Dim: surveyed sector   •   Tab  Scale   •   H  Cancel pin",12,DIM)
 		return
