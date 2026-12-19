@@ -1,0 +1,204 @@
+{
+  "schema": "eldryth-host-deployment-only-v1",
+  "scope": "idle release promotion, no forced wake or live hero inspection",
+  "localRollback": {
+    "steps": [
+      "3019 v10 seed -> real E gathering/brew v11",
+      "compatibility 3018 cold start, existing Aster/tonic; real commission accept and ore gather; unsupported alchemy actions unavailable",
+      "3019 cold start, same hero/tonic/commission/ore; natural damage then tonic consumed and health restored"
+    ],
+    "ledgerVersion": 11,
+    "verified": true
+  },
+  "previous": {
+    "deployment": "41bbce34-512b-4eb0-9ab8-b13526e58252",
+    "version": "97429621-c611-48c3-b2c4-c48b04ecc30f",
+    "percentage": 100,
+    "instanceState": "stopped",
+    "publicHealth": "idle"
+  },
+  "fallback": {
+    "id": "e46e5b62-2a3f-4956-8112-a6b9b1014489",
+    "number": 14,
+    "bindingsPreserved": true,
+    "runtimePreserved": true,
+    "etag": "89744a3cd015bdc6437f9f5b1e82ddac82e9bcc0f28c59b740c12d4ced09ba29",
+    "deadline": 1797722535266,
+    "probeEnd": 1797664249171,
+    "tailSha256": "b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c",
+    "executableSha256": "6453ca6bfa3c3569f1946f59f6378ce0434f4ad91df782e9302496a214c4c3d8",
+    "build": 3018,
+    "parts": [
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-0",
+        "bytes": 720000,
+        "sha256": "ca396da387d6252eec86de9e269f6cd2d09133fa65b8ef2e32e563bacc9fb9a3",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-1",
+        "bytes": 720000,
+        "sha256": "45a132a7e5e1aa698c71ac06bf05989da05be284f11a75f43aa207de8926b094",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-2",
+        "bytes": 720000,
+        "sha256": "68fd8c0e71e0e2ce3385348274196a80e96efc15afc224feab2d0292718005b2",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-3",
+        "bytes": 720000,
+        "sha256": "958b378715f1871294ecdf580b9372228243dbff7cfa944b237a139ec73db90f",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-4",
+        "bytes": 720000,
+        "sha256": "54e105c6f762500531389a470e8a43f043bae5fe05c0b29be903da5006504b7a",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-5",
+        "bytes": 720000,
+        "sha256": "71b5d62d66469087ed674bc38b726bc164fa39a31d3610eaf1812e4942a93c0c",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-6",
+        "bytes": 720000,
+        "sha256": "a28c6cceb7cba185524cd4413b75f9aad2606ddbf34de5fcbe36e4ab38a06db6",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-7",
+        "bytes": 720000,
+        "sha256": "48f21232b44c13df0af400e43a662e427a78e8573ca6ca53c6c7e72fbade2b01",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-b36ba0dd8cfdba75e46f9e6e5d577cf67f24ff3e17e5b1c1a3b3375ff45fff3c-8",
+        "bytes": 355416,
+        "sha256": "eebeff400617b7bb26898967a83a808defe0680f5bfe3b69385e0c4a6bf43faf",
+        "created": true,
+        "readbackMatched": true
+      }
+    ],
+    "deployed": false,
+    "unpublishedModuleReadbackAvailable": false,
+    "rejectedUnpublishedVersion": "d942f2e2-ea19-4578-8a33-02a4465f8674"
+  },
+  "candidate": {
+    "id": "804cfc41-349b-45f8-b5c5-259f472ef85d",
+    "number": 15,
+    "bindingsPreserved": true,
+    "runtimePreserved": true,
+    "etag": "a44ca4c5d07ae2264f2c18df38313502e0b8aa7cb177c01474b36544036d97aa",
+    "deadline": 1797722535266,
+    "probeEnd": 1797664249171,
+    "build": 3019,
+    "tailSha256": "023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52",
+    "executableSha256": "e8ea6cde2efa357b57e5bb0b740fbf8d37c2b7317a78868035e3069e2ee874b0",
+    "parts": [
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-0",
+        "bytes": 720000,
+        "sha256": "7b990184833b51e88eced42b2619ad1600fc408b47c52e3ec4648c8d88e93bff",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-1",
+        "bytes": 720000,
+        "sha256": "e9889a19d3d5d04991ee6a1f674df4b5636bfcbeca6aa82a365020ab53c847b2",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-2",
+        "bytes": 720000,
+        "sha256": "ce876e8998900b570659e62e0fd07b07453601973758e4a4e4fd9f27c7a455e6",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-3",
+        "bytes": 720000,
+        "sha256": "471c5df37877da6626f848e3a36edd2e1026963bf37c700fbd24b6b2d4be9c05",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-4",
+        "bytes": 720000,
+        "sha256": "6bce2643cc354984ddde2f25a7bcd71919414ad8aec83a0103d7e784ce74b059",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-5",
+        "bytes": 720000,
+        "sha256": "14597e88181c05ff4fcb70ee142f40cc057c10bbb9a8274c07110c2770d75e09",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-6",
+        "bytes": 720000,
+        "sha256": "b3a7f0c0cf14add0f3cb989d44de84b6059df0fa854f51b790d2ac4c76f6c3e6",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-7",
+        "bytes": 720000,
+        "sha256": "a0d893cf201c281a3f5564b21b6f3924c272ed0199471cfd278ffbd800e4028a",
+        "created": true,
+        "readbackMatched": true
+      },
+      {
+        "key": "linux-tail-023effbe4ff009a2aca8e2cc68cd8005858e237ee5d04debb96e6a4e49884c52-8",
+        "bytes": 366336,
+        "sha256": "71c15eb96236fa5d73dc8dfbeff6b61c56653482bb303b997a9b99e83a8c48ad",
+        "created": true,
+        "readbackMatched": true
+      }
+    ]
+  },
+  "promotion": {
+    "id": "02889026-01cb-49d6-8a35-91aa52678281",
+    "version": "804cfc41-349b-45f8-b5c5-259f472ef85d",
+    "percentage": 100,
+    "createdOn": "2026-12-19T08:54:25.412802Z",
+    "priorState": "stopped",
+    "matched": true
+  },
+  "readback": {
+    "modules": {
+      "entry.mjs": true,
+      "host.txt": true,
+      "state.mjs": true,
+      "worker.mjs": true,
+      "admission.mjs": true,
+      "build.mjs": true,
+      "checkpoint.mjs": true
+    },
+    "allSevenModulesExact": true,
+    "workersDevEnabled": true,
+    "previewsEnabled": false,
+    "instanceState": "stopped",
+    "http": 200,
+    "health": "idle"
+  },
+  "firstWakeVerified": false,
+  "twoHomeWindowsVerified": false
+}

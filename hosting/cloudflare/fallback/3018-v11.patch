@@ -1,0 +1,87 @@
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -8 +8,3 @@
+-const LEDGER_VERSION=10
++const LEDGER_VERSION=11
++const BASE_VERSION=10
++const Supplies=preload("res://realm_supplies.gd")
+@@ -17,0 +20 @@
++var disk_version:=BASE_VERSION
+@@ -31,0 +35 @@
++	if version>=11 and not Supplies.valid(p.get("supplies")): return false
+@@ -86,0 +91 @@
++	disk_version=BASE_VERSION
+@@ -91,0 +97 @@
++	disk_version=maxi(BASE_VERSION,version)
+@@ -97,0 +104 @@
++		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
+@@ -107 +114 @@
+-	if version<LEDGER_VERSION:
++	if version<BASE_VERSION:
+@@ -113,0 +121,8 @@
++	var target:=disk_version
++	if target<LEDGER_VERSION and next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
++		target=LEDGER_VERSION
++		# The hosted checkpoint already preserves its previous generation.
++		# Local ledgers retain the exact pre-migration bytes.
++		if not Checkpoint.active and FileAccess.file_exists(path) and legacy_bytes.is_empty():
++			legacy_bytes=FileAccess.get_file_as_bytes(path)
++			legacy_version=BASE_VERSION
+@@ -123 +138,4 @@
+-	if not atomic_json(path,{"version":LEDGER_VERSION,"profiles":next}):
++	var saved:=next.duplicate(true)
++	if target<LEDGER_VERSION:
++		for p in saved.values(): p.erase("supplies")
++	if not atomic_json(path,{"version":target,"profiles":saved}):
+@@ -128,0 +147 @@
++	disk_version=target
+@@ -137 +156 @@
+-	var profile:Dictionary={"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
++	var profile:Dictionary={"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
+--- /dev/null
++++ b/game/realm_supplies.gd
+@@ -0,0 +1,40 @@
++extends RefCounted
++## Original independent field supplies. Stack templates are not unique gear.
++const FEATURE=370191
++const BREW=16
++const DRINK=17
++const LIMITS=[99,99,20]
++const NAMES=["Dawnleaf","Sunresin","Wayfarer tonic"]
++const COLORS=[Color("#91d775"),Color("#ffd18b"),Color("#7ce7da")]
++const EMPTY=[0,0,0]
++const COST=[2,1]
++const HEAL=65.
++const RECOVERY=12.
++
++static func valid(stock:Variant)->bool:
++	if not stock is Array or stock.size()!=3: return false
++	for i in range(3):
++		var v:Variant=stock[i]
++		if not (v is int or v is float) or not is_finite(float(v)) or v!=int(v) or v<0 or v>LIMITS[i]: return false
++	return true
++
++static func can_brew(stock:Array)->bool:
++	return valid(stock) and stock[0]>=COST[0] and stock[1]>=COST[1] and stock[2]<LIMITS[2]
++
++static func change(stock:Array,op:String)->bool:
++	if not valid(stock): return false
++	match op:
++		"gather_dawnleaf","gather_sunresin":
++			var i:=int(op=="gather_sunresin")
++			if stock[i]>=LIMITS[i]: return false
++			stock[i]+=1
++		"brew_tonic":
++			if not can_brew(stock): return false
++			stock[0]-=COST[0]
++			stock[1]-=COST[1]
++			stock[2]+=1
++		"drink_tonic":
++			if stock[2]<=0: return false
++			stock[2]-=1
++		_: return false
++	return true
+--- /dev/null
++++ b/game/realm_supplies.gd.uid
+@@ -0,0 +1 @@
++uid://dhbliiam3pia1

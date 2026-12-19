@@ -64,10 +64,26 @@ func run():
 	await create_timer(.5).timeout
 	await photo("Resumed")
 	await g.send_key_qa(KEY_ESCAPE)
+	# New and legacy inventory loops must coexist on the same character.
+	if not await walk_to(t.Sim.STEWARD,1.8): failed("Commission approach");return
+	await g.send_key_qa(KEY_E)
+	if not await wait_for(func():return hero().commission_active): failed("Accept on return");return
+	if not await walk_to(t.Sim.LUMEN_NODES[0],1.8): failed("Commission ore approach");return
+	var delta:Vector3=t.Sim.LUMEN_NODES[0]-hero().p
+	t.yaw=atan2(-delta.x,-delta.z)+.75
+	t.pitch=4.5
+	await create_timer(.45).timeout
+	await photo("Commission")
+	await g.send_key_qa(KEY_E)
+	if not await wait_for(func():return hero().ore==1 and t.supplies==[0,0,1]): failed("Quest and supply coexistence");return
+	await g.send_key_qa(KEY_I)
+	await create_timer(.5).timeout
+	await photo("Coexist")
+	await g.send_key_qa(KEY_ESCAPE)
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running): failed("Final exit");return
 	await create_timer(.5).timeout
 	g.queue_free()
 	await create_timer(.5).timeout
-	print("PASS: new Aster, walk/gather three independent nodes using E, shared cooldown replication, inventory brew button, exit and resume same tonic")
+	print("PASS: new Aster, walk/gather three independent nodes using E, shared cooldown replication, inventory brew button, exit and resume same tonic, then accept commission and gather quest ore without losing supplies")
 	quit()
