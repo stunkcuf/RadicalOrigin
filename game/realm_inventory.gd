@@ -16,10 +16,10 @@ var selected:=""
 static func stack(items:Array,id:String,title:String,n:int,color:Color,info:String,route:="",relic:=0):
 	if n>0: items.append({"id":id,"title":title,"n":n,"color":color,"info":info,"route":route,"relic":relic})
 
-static func stacks(me:Dictionary,book:Array)->Array:
+static func stacks(me:Dictionary,book:Array,trail:=false)->Array:
 	var items:=[]
-	stack(items,"ore","Lumenstone",me.ore,Color("#7be8e0"),"Gather three crystals. Press E at Renn’s workshop to shape them into a Conduit Seal.","commission")
-	stack(items,"seal","Conduit Seal",me.seal,Color("#f6c77a"),"Take the finished seal back to Steward Ilyra. Press E to deliver it for Aether.","commission")
+	stack(items,"ore","Lumenstone",me.ore,Color("#7be8e0"),"Gather three crystals. Forge a Conduit Seal at Renn’s workshop or a trail forge." if trail else "Gather three crystals. Press E at Renn’s workshop to shape them into a Conduit Seal.","commission")
+	stack(items,"seal","Conduit Seal",me.seal,Color("#f6c77a"),"Deliver to Steward Ilyra or any trail keeper for Aether and a Ward upgrade." if trail else "Take the finished seal back to Steward Ilyra. Press E to deliver it for Aether.","commission")
 	var memories:=0
 	for i in range(mini(7,book.size())):
 		if not (int(book[i])&Sim.Story.CLAIM): memories+=Sim.Story.count(int(book[i])&7)
@@ -91,7 +91,7 @@ func rotate_model(size:Vector2,event:InputEventMouseMotion):
 
 func click(h,at:Vector2,me:Dictionary):
 	var p:Vector2=(at-h.size*.5)/zoom(h.size)+SIZE*.5
-	var items:=stacks(me,h.trial.frame.get("story",[]))
+	var items:=stacks(me,h.trial.frame.get("story",[]),h.trial.field_mask>=0)
 	for i in range(items.size()):
 		if tile(i).has_point(p): selected=items[i].id
 	if FORGE.has_point(p): h.trial.inventory_open=false
@@ -153,7 +153,7 @@ func draw(h,me:Dictionary):
 	h.text(Vector2(88,435),"Riverstride" if me.glass&Sim.Dial.BOOTS else "No upgrade",15,h.CYAN if me.glass&Sim.Dial.BOOTS else h.DIM)
 	h.text(Vector2(320,46),"Inventory",25,h.GOLD)
 	h.text(Vector2(638,44),"I  /  Esc    Close",15,h.DIM)
-	var items:=stacks(me,h.trial.frame.get("story",[]))
+	var items:=stacks(me,h.trial.frame.get("story",[]),h.trial.field_mask>=0)
 	var focus:=pick(items)
 	for i in range(12):
 		var r:=tile(i)

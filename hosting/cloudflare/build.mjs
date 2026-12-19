@@ -2,8 +2,8 @@
 // the existing pinned Godot 4.8 Linux runtime. Never overwrite a staged key.
 export const pack = Object.freeze({
   build:3013,
-  bytes:6073496,
-  sha256:"bb1518f75edead02a6f8972ad3d41786bc0c1b19777e2dffd91d59b72beb4756",
+  bytes:6082092,
+  sha256:"01b59d5f63de222900053c740d9fa4adfc3e9d3d6b3a2a4e6f0818b234a45906",
   chunkBytes:720000
 });
 export const partCount = Math.ceil(pack.bytes/pack.chunkBytes);

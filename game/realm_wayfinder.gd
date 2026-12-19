@@ -6,6 +6,7 @@ const Atlas=preload("res://realm_atlas.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
 const River=preload("res://river_guide.gd")
+const Regional=preload("res://regional_chart.gd")
 const KEYS=["story","commission","atlas","ashglass","convergence","heartwood","tideglass","return","sun","frost","cinder","free","rescue","river"]
 const NAMES=["Main story","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]+Sim.HUNT_NAMES+["Explore freely","Neri’s call","Riverstride boots"]
 const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]+Sim.HUNT_COLORS+[Color("#aac1cd"),River.ROSE,River.PEARL]
@@ -134,6 +135,27 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 		return dest(gate,title(wanted)+(" • gate unavailable" if blocked else " • E at gate"))
 	match mode:
 		"commission":
+			# Reveal only nearby or previously surveyed camps, not undiscovered locations.
+			var camp:=-1
+			var gap:float=me.p.distance_to(Sim.STEWARD)
+			if s.get("field_mask",-1)>=0:
+				for i in range(Sim.Camps.POINTS.size()):
+					var point:Vector3=Sim.Camps.POINTS[i]
+					var distance:float=me.p.distance_to(point)
+					if distance<gap and (distance<=65. or (distance<=Sim.Camps.RANGE and Regional.known(s,point))):
+						camp=i
+						gap=distance
+			if camp>=0:
+				var point:Vector3=Sim.Camps.POINTS[camp]
+				var name_:String=Sim.Camps.KEEPERS[camp]
+				if not me.commission_active: return dest(point+Sim.Camps.KEEPER_OFFSET,name_+" • Accept commission")
+				if me.seal==1: return dest(point+Sim.Camps.KEEPER_OFFSET,name_+" • Deliver seal")
+				if me.ore==3: return dest(point+Sim.Camps.FORGE_OFFSET,"Field forge • Shape Conduit Seal")
+				var sources:Array=[]
+				for n in range(camp*3,camp*3+3):
+					if not (s.field_mask&(1<<n)): sources.append(Sim.FieldJobs.point(n))
+				if sources.is_empty(): return dest(point,"Veins reforming • Rest or explore")
+				return dest(nearest(me.p,sources),"Gather trail Lumenstone %d/3"%me.ore)
 			if not me.commission_active: return dest(Sim.STEWARD,"Ilyra • accept commission")
 			if me.seal==1: return dest(Sim.STEWARD,"Ilyra • deliver seal")
 			if me.ore==3: return dest(Sim.WORKSHOP,"Renn • forge the seal")

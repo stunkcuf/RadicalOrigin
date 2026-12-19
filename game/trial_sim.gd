@@ -53,6 +53,8 @@ const WILD_HEALTH=[122.,148.,184.]
 const HUNT_REST=1200
 const WildEncounters=preload("res://wild_encounters.gd")
 const Camps=preload("res://frontier_camps.gd")
+const FieldJobs=preload("res://trail_commissions.gd")
+var field_return:Array[int]=[]
 var hunt_return:Array[int]=[]
 const STEWARD=Vector3(-8,0,11)
 const WORKSHOP=Vector3(8,0,11)
@@ -102,6 +104,8 @@ var realm_travel:Callable
 func _init():
 	hunt_return.resize(HUNTS.size()+WildEncounters.HOMES.size())
 	hunt_return.fill(0)
+	field_return.resize(FieldJobs.COUNT)
+	field_return.fill(0)
 
 static func clean_name(value:String)->String:
 	var result:=""
@@ -275,6 +279,43 @@ func hub_use(p:Dictionary):
 	p.action=5
 	p.fx=context.p
 	p.action_id+=1
+
+func field_mask()->int:
+	var mask:=0
+	for i in range(field_return.size()):
+		if field_return[i]>tick: mask|=1<<i
+	return mask
+
+func field_use(p:Dictionary)->bool:
+	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
+	var keeper:=Camps.keeper(p.p)
+	var vein:=FieldJobs.at(p.p)
+	var forge:=Camps.forge(p.p)
+	var op:=""
+	var at:Vector3=p.p
+	if keeper>=0:
+		at=Camps.POINTS[keeper]+Camps.KEEPER_OFFSET
+		if not p.commission_active: op="accept"
+		elif p.seal==1: op="deliver"
+	elif vein>=0:
+		at=FieldJobs.point(vein)
+		if FieldJobs.harvestable(p) and field_return[vein]<=tick: op="harvest"
+	elif forge>=0 and FieldJobs.craftable(p):
+		at=Camps.POINTS[forge]+Camps.FORGE_OFFSET
+		op="craft"
+	else: return false
+	if op.is_empty() or p.hub_cd>0: return true
+	var result:Dictionary=realm_transact.call(p.id,op)
+	if result.is_empty(): return true
+	var missing:float=p.max_hp-p.hp
+	apply_profile(p,result)
+	p.hp=clampf(p.max_hp-missing,1.,p.max_hp)
+	if op=="harvest": field_return[vein]=tick+FieldJobs.COOLDOWN
+	p.hub_cd=.30
+	p.action=5
+	p.fx=at
+	p.action_id+=1
+	return true
 
 func can_forge(p:Dictionary)->bool:
 	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and (p.p.distance_to(WORKSHOP)<=USE_REACH or Camps.forge(p.p)>=0)
@@ -690,6 +731,7 @@ func perform(p:Dictionary,code:int):
 			if not hub_fault and (Land.Sites.hearth(p.p) or Camps.rest(p.p)>=0):
 				p.hp=p.max_hp
 				return
+			if field_use(p): return
 			if not hub_fault and ray.cut(p,players): return
 			if river_use(p,false): return
 			for z in range(1,5):
@@ -893,4 +935,4 @@ func snapshot()->Dictionary:
 		roster[id]=entry
 	var counts:Array[int]=[0,0,0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()
-	return {"ray":ray.packed(),"reservoir_state":0,"valve_mask":0,"guard_mask":0,"valve_time":0.0,"frontier_state":0,"world_counts":counts,"field_open":realm and not hub_fault and phase not in RESULT_PHASES,"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"wild_defeated":wild_defeated,"wild_attuned":wild_attuned,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}
+	return {"field_mask":field_mask(),"ray":ray.packed(),"reservoir_state":0,"valve_mask":0,"guard_mask":0,"valve_time":0.0,"frontier_state":0,"world_counts":counts,"field_open":realm and not hub_fault and phase not in RESULT_PHASES,"tick":tick,"phase":phase,"wave":wave,"countdown":countdown,"leader_id":leader_id,"realm":realm,"award_state":award_state,"hub_fault":hub_fault,"node_cd":node_cd.duplicate(),"wild_defeated":wild_defeated,"wild_attuned":wild_attuned,"link_required":link_required,"link_mask":link_mask,"link_progress":link_progress,"alignments":alignments,"players":roster,"foes":foes.duplicate(true)}

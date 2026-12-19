@@ -14,6 +14,7 @@ const TINTS=[Color("#69d7cf"),Color("#e3b477"),Color("#bca3f2"),Color("#90c2df")
 const COLOR=Color("#82d8c1")
 const REST_OFFSET=Vector3(-3.6,0,0)
 const FORGE_OFFSET=Vector3(3.8,0,0)
+const KEEPER_OFFSET=Vector3(8.5,0,-5.5)
 const REACH=2.7
 const RANGE=160.
 # A separate reliable map message that all previous decoders ignore. No
@@ -32,11 +33,12 @@ static func nearby(p:Vector3,radius:=RANGE)->int:
 	return best
 
 static func station(p:Vector3,offset:Vector3)->int:
-	var i:=nearby(p,10.)
+	var i:=nearby(p,14.)
 	return i if i>=0 and p.distance_squared_to(POINTS[i]+offset)<=REACH*REACH else -1
 
 static func rest(p:Vector3)->int: return station(p,REST_OFFSET)
 static func forge(p:Vector3)->int: return station(p,FORGE_OFFSET)
+static func keeper(p:Vector3)->int: return station(p,KEEPER_OFFSET)
 
 static func anchor(g:Node,parent:Node3D,origin:Vector3,offset:Vector3,sample:Callable)->Node3D:
 	var p:=origin+offset
@@ -100,12 +102,14 @@ static func art(g:Node,sample:Callable)->Array[Node3D]:
 		var pennant:Node3D=g.box(beacon,Vector3(.68,3.27,0),Vector3(1.18,1.04,.06),tint)
 		pennant.rotation.z=-.12
 		g.floating(beacon,Vector3.UP*5.55,NAMES[i],tint).visibility_range_end=65.
-		var keeper_at:=p+Vector3(6.4,0,-2.0)
+		var keeper_at:=p+KEEPER_OFFSET
 		keeper_at.y=float(sample.call(keeper_at))
 		var keeper:Node3D=g.FactionArt.create(g,keeper_at,i%5,"Cleric" if i%2==0 else "Warrior")
 		keeper.reparent(root,true)
 		keeper.rotation.y=PI
-		g.floating(keeper,Vector3.UP*3.3,KEEPERS[i]+" • Trail keeper",Color("#ecce9d")).visibility_range_end=28.
+		var label:Label3D=g.floating(keeper,Vector3.UP*3.3,KEEPERS[i]+" • Trail keeper",Color("#ecce9d"))
+		label.name="TrailKeeperLabel"
+		label.visibility_range_end=28.
 		for child in root.find_children("*","GeometryInstance3D",true,false):
 			if child is not Label3D: child.visibility_range_end=220.
 		camps.append(root)

@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.13 — optional wilderness shelters and eight hunts; matching hosted candidate (not deployed).
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.14 — trail commissions, 21 shared deposits and seven field work stops; matching hosted candidate (not deployed).
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -9,7 +9,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - Windows launcher with one Start Game flow, invited installation identity, automatic game-pack updates and realm hero creation/resume.
 - Authoritative private Eldryth, distinct personal inventories/story/fog, local TLS gateway admission, disconnect recovery and cold-backup recovery tested.
 - Creator reported playing with a friend on the hosted test.
-- Matching hosted authority candidate prepared: immutable game-pack overlay, atomic pre-upgrade hero and seat checkpoint, independent private-archive readback guard and fail-closed startup. Real local bridge passed 3011 → 3012 → 3011 and 3012 → 3013 → 3012 with both saved heroes; no live changes.
+- Matching hosted authority candidate prepared: immutable game-pack overlay, atomic pre-upgrade hero and seat checkpoint, independent private-archive readback guard and fail-closed startup. Real local bridge passed 3011 → 3012 → 3011 and 3012 → 3013 → 3012 and 3013 → 3014 → 3013 with both saved heroes; no live changes.
 
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
@@ -18,7 +18,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 **Blocked**
 - No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged. Previous read-only Cloudflare instance status on Dec 18 was stopped; no live wake, session or save was tested this run.
-- Cloudflare billing usage and spend policy reads returned HTTP 403; no staging uploads, hosting changes or additional spend. Production 0.30.2 binary was not available locally; the upgrade drill used the local 4.8 engine with exact 3011/3012 game packs.
+- Cloudflare billing usage and spend policy reads returned HTTP 403; no staging uploads, hosting changes or additional spend. Production 0.30.2 binary was not available locally; the prior upgrade drills used the local 4.8 engine and exact game packs, not the production executable.
 - Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
 
 ## 2. Discovery, geography and co-op adventures — In progress
@@ -30,6 +30,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - 0.30.11: regional terrain chart, optional click-to-pin walking detours, and Skybreak Lens, Windharp Stones, Pilgrim’s Arch landmarks. A new hero walked to a pin and a landmark and retained survey after rejoin. Existing authority and save formats unchanged.
 - 0.30.12: six optional wilderness hunts with distinct threat strengths, terrain-aligned foes and attack shapes, shared contributor rewards, bounded spawn/despawn and per-traveler enemy views. Matching new authority verified locally; hosted authority still 0.30.2.
 - 0.30.13: seven optional trail camps across the connected surface, heal/forge in place, named map/radar hints, original canopy and terrain clearing, two deeper hunt territories. Local newcomer walked to two hunts, crafted with earned Aether, exited and resumed the same hero, gear and fog. Old authority does not advertise camp services.
+
+- 0.30.14: accept, craft and deliver a commission at any trail camp; 21 shared Lumenstone deposits reform on a timer, and gold guidance spans the wilderness. Full isolated new hero journey and resume passed. Two-player resource contention and cross-camp delivery verified by authority simulation. Matching 3014 authority required.
 
 **Next**
 1. Build routes with multiple destinations, wilderness separating communities, natural barriers, visible danger and meaningful off-road discoveries.
@@ -53,18 +55,18 @@ Scope: a single persistent science-fantasy world in which players explore natura
 **Done**
 - Root-level executable and fallback pack ZIP. Integrity-checked update channel, offline recovery, rejection of bad updates and local HTTPS delivery tested.
 - Isolated Godot 4.8 tests of exported Windows game data on Linux. Actual gameplay captures.
-- Build 3013 details, regression coverage and controls: [game README](game/README.md).
+- Build 3014 details, regression coverage and controls: [game README](game/README.md).
 
 **Next**
 1. Native Windows install/upgrade/exit/resume, graphics and input on representative hardware. Test lower settings and measure frame time, memory and loading.
-2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.13 after exit/rejoin); investigate and track on native graphics.
+2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.14 after exit/rejoin); investigate and track on native graphics.
 3. Package/validate launcher and game for Steam, integration testing, release checklist, licensing and store assets. A Windows ZIP alone does not establish Steam readiness.
 
 ## 5. Persistent authoritative multiplayer at scale — In progress
 
 **Done**
 - Private playtest authority with shared world state and separate progression; 0.30.12 isolated eight-client test, ninth admission refused, three-zone travel and reunion verified.
-- Local TLS admission, authority restart, profile/fog recovery and local storage contract tests. New cold-upgrade candidate preserves separate save data while verifying immutable pack and checkpoint in local tests. 0.30.12 passed a matching authority crash/rejoin and separate prior-authority (0.30.11) cold-restore compatibility tests. 0.30.13 passed eight simultaneous distant encounters inside the existing eight-resident cap and separate 3012 TLS authority cold restore.
+- Local TLS admission, authority restart, profile/fog recovery and local storage contract tests. New cold-upgrade candidate preserves separate save data while verifying immutable pack and checkpoint in local tests. 0.30.12 passed a matching authority crash/rejoin and separate prior-authority (0.30.11) cold-restore compatibility tests. 0.30.13 passed eight simultaneous distant encounters inside the existing eight-resident cap and separate 3012 TLS authority cold restore. 0.30.14 passed two-hero TLS admission and cold restoration on a local 3013 authority, as well as the 21-deposit resource contention test.
 
 **Next**
 1. Measure latency, tick time, bandwidth and memory under increasing concurrent movement/combat, then long-duration session and reconnect tests.

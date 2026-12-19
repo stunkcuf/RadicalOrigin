@@ -101,6 +101,12 @@ func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:
 			if rect.grow(-8).has_point(at):
 				hud.draw_circle(at,4,Sim.Camps.COLOR)
 				caption(hud,rect,at,Sim.Camps.NAMES[i],Sim.Camps.COLOR)
+	if s.get("field_mask",-1)>=0:
+		for i in range(Sim.FieldJobs.COUNT):
+			var point:=Sim.FieldJobs.point(i)
+			if not known(s,point) or me.p.distance_to(point)>Sim.Camps.RANGE: continue
+			var at:=project(rect,focus,point)
+			if rect.grow(-8).has_point(at): hud.draw_circle(at,3,Sim.FieldJobs.COLOR if not (s.field_mask&(1<<i)) else Color("#59666c"))
 	for e in s.foes.values():
 		if not known(s,e.p) or me.p.distance_to(e.p)>40.: continue
 		var at:=project(rect,focus,e.p)

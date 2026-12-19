@@ -2,7 +2,11 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The authority remains the protocol-compatible 0.30.2 headless Linux build. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
-## 0.30.13 authority upgrade candidate — prepared, not deployed
+## 0.30.14 authority upgrade candidate — prepared, not deployed
+
+The descriptor pins game build 3014 (6,082,092 bytes, nine parts, SHA-256 `01b59d5f63de222900053c740d9fa4adfc3e9d3d6b3a2a4e6f0818b234a45906`). Adds optional cross-camp commissions and shared regenerating deposits, with no hero ledger migration. Local Worker fixture verified reconstruction and archive guard with the exact 3014 pack; two 3014 clients joined and restored their own profiles on a 3013 TLS test authority. Real local TLS bridge passed forced-loss 3013 → 3014 upgrade and 3014 → 3013 cold rollback using exact packs, the local Godot wrapper and mock vault. Both open clients resumed and fresh rollback profiles matched. Older authority does not advertise the new services. Production executable, real archive and live release remain unverified; no uploads or live deployment.
+
+## Previous 0.30.13 evidence — not deployed
 
 The descriptor now pins game build 3013 (6,073,496 bytes, nine parts, SHA-256 `bb1518f75edead02a6f8972ad3d41786bc0c1b19777e2dffd91d59b72beb4756`). Adds frontier camps and encounters; no ledger or roster migration. Local Worker contract with the exact 3013 pack passed; 3013 clients joined and restored two personal heroes on a 3012 TLS test authority. Real local TLS bridge passed 3012 → 3013 → 3012 using the exact packs, local Godot wrapper and file-backed vault; both active clients rejoined with retained individual progress and the fresh rollback profiles matched. Production executable and real archive remain unverified; no uploads or live deployment. Use the previous pack when exercising the cold upgrade/rollback instructions below.
 

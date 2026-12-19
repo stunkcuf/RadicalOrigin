@@ -150,7 +150,7 @@ static func vegetation():
 			batch[3].append([p,Vector3(.21,.85,.21)*size,c.lightened(.33)])
 	for k in range(4):
 		# Clear only the immediate caravan stops; preserve the rest of the forest.
-		batch[k]=batch[k].filter(func(entry):return Sim.Camps.nearby(entry[0],22.)<0)
+		batch[k]=batch[k].filter(func(entry):return Sim.Camps.nearby(entry[0],22.)<0 and not Sim.FieldJobs.clear(entry[0],6.))
 		var shape:=CylinderMesh.new()
 		shape.height=1
 		shape.top_radius=[.68,.66,.025,.02][k]

@@ -294,6 +294,10 @@ func hub_radar(s:Dictionary,who:int):
 			if Sim.Dial.available(me.glass,i): points.append([Sim.Dial.SITES[i],"✦",GOLD])
 	for i in range(Landmarks.POINTS.size()):
 		if origin.distance_to(Landmarks.POINTS[i])<radius: points.append([Landmarks.POINTS[i],"◈",Landmarks.TINTS[i]])
+	if trial.field_mask>=0:
+		for i in range(Sim.FieldJobs.COUNT):
+			var point:=Sim.FieldJobs.point(i)
+			if origin.distance_to(point)<radius and not (trial.field_mask&(1<<i)): points.append([point,"◆",Sim.FieldJobs.COLOR])
 	if trial.camp_services:
 		for i in range(Sim.Camps.POINTS.size()):
 			if origin.distance_to(Sim.Camps.POINTS[i])<radius: points.append([Sim.Camps.POINTS[i],"F",Sim.Camps.COLOR])

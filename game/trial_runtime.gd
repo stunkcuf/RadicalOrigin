@@ -154,6 +154,8 @@ const Regional=preload("res://regional_chart.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var sent_maps:Dictionary={}
 var camp_services:=false
+var field_mask:=-1
+var sent_field:Dictionary={}
 var my_map:Dictionary={}
 var route_mode:="auto"
 var route_art:Node3D
@@ -613,6 +615,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	realm_key=""
 	my_map={}
 	camp_services=false
+	field_mask=-1
+	sent_field.clear()
 	sent_maps.clear()
 	secure_lookup=tls and chosen.name==""
 	if tls:
@@ -749,6 +753,7 @@ func remove_member(id:int):
 	sim.remove_player(id)
 	realm_members.erase(id)
 	sent_maps.erase(id)
+	sent_field.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
@@ -1357,6 +1362,11 @@ func receive_map(packet:PackedInt32Array):
 		if not my_map.is_empty(): my_map["camp_services"]=true
 		frame["camp_services"]=true
 		return
+	var mask:=Sim.FieldJobs.read(packet)
+	if mask>=0:
+		field_mask=mask
+		frame["field_mask"]=mask
+		return
 	var decoded:=Protocol.decode_map(packet)
 	if decoded.is_empty(): return
 	decoded["camp_services"]=camp_services
@@ -1394,12 +1404,18 @@ func receive_local(data:Dictionary):
 				elif route_mode=="river" and owner.glass&Sim.Dial.BOOTS: route_mode="auto"
 			if route_mode=="ashglass" and frame.phase in Sim.WILD_PHASES:
 				route_mode="auto"
-			if route_mode=="commission" and frame.players.has(who) and data.players.has(who) and data.players[who].commissions>frame.players[who].commissions:
-				route_mode="auto"
+			if frame.players.has(who) and data.players.has(who):
+				var old:Dictionary=frame.players[who]
+				var now:Dictionary=data.players[who]
+				if route_mode=="commission" and now.commissions>old.commissions: route_mode="auto"
+				elif field_mask>=0 and now.commission_active and not old.commission_active and Sim.Camps.keeper(now.p)>=0:
+					meeting.clear()
+					route_mode="commission"
 		if my_map.is_empty():
 			my_map={"chart":World.Survey.blank(),"broad":World.Survey.blank(),"provinces":0,"towns":0}
 		data.merge(my_map,true)
 		data["camp_services"]=camp_services
+		data["field_mask"]=field_mask
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
@@ -1503,6 +1519,10 @@ func _process(dt:float):
 							if not sent_maps.has(id): receive_map.rpc_id(id,PackedInt32Array([Sim.Camps.FEATURE,1]))
 							receive_map.rpc_id(id,own)
 							sent_maps[id]=own
+						var mask:int=data.get("field_mask",0)
+						if sent_field.get(id,-1)!=mask:
+							receive_map.rpc_id(id,Sim.FieldJobs.packet(mask))
+							sent_field[id]=mask
 					# Each traveler receives the three closest threats when
 					# different groups are active at distant towns.
 					if zone==World.HUB:
@@ -1667,7 +1687,7 @@ func input_event(event:InputEvent):
 			return
 		if event.physical_keycode==KEY_E and can_use_armory():
 			var me:Dictionary=frame.players[local_id()]
-			if (camp_services and Sim.Camps.forge(me.p)>=0) or (route_mode=="river" and Sim.Dial.ready(me.glass)) or not (me.commission_active and me.ore==3 and me.seal==0):
+			if (camp_services and Sim.Camps.forge(me.p)>=0 and (field_mask<0 or not Sim.FieldJobs.craftable(me))) or (route_mode=="river" and Sim.Dial.ready(me.glass) and can_fit_stride()) or not (me.commission_active and me.ore==3 and me.seal==0):
 				open_armory()
 				return
 	if map_open:
@@ -1759,6 +1779,9 @@ func prompt()->String:
 		var hint:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),me.p)
 		if not hint.is_empty(): return hint
 		if Sim.Land.Sites.hearth(me.p): return "E   Rest at the hearth" if me.hp<me.max_hp else "Hearth   •   Fully rested"
+		if field_mask>=0:
+			var job_hint:=Sim.FieldJobs.hint(me,field_mask)
+			if not job_hint.is_empty(): return job_hint
 		if camp_services:
 			if Sim.Camps.rest(me.p)>=0: return "E   Rest at trail hearth" if me.hp<me.max_hp else "Trail hearth   •   Fully rested"
 			if Sim.Camps.forge(me.p)>=0: return "E   Field forge   •   Craft or swap relics"
@@ -1909,7 +1932,11 @@ func gather_crystal(own:Dictionary):
 	var hero:Node3D=player_art.get(local_id())
 	if not is_instance_valid(hero) or frame.phase!="outpost": return
 	var point:Vector3=Wayfinder.nearest(own.p,Sim.LUMEN_NODES)
+	if field_mask>=0:
+		var vein:=Sim.FieldJobs.at(own.p)
+		if vein>=0: point=Sim.FieldJobs.point(vein)
 	if own.p.distance_to(point)>Sim.USE_REACH+2: return
+	point.y=Outpost.Reach.height_at(point)
 	var gem:Node3D=g.RegionArt.gem(g,hero,hero.to_local(point+Vector3.UP*.96),.2,.58,Color("#72ffed"))
 	var fly:=gem.create_tween()
 	fly.tween_property(gem,"position",Vector3(0,2.03,.4),.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -1933,7 +1960,7 @@ func render(dt:float):
 			gear_notice="+%d Lumenstone   •   I   Inventory"%(own.ore-ore_seen)
 			gear_notice_age=4.
 		if seal_seen>=0 and own.seal>seal_seen:
-			gear_notice="+1 Conduit Seal   •   Return to Ilyra"
+			gear_notice="+1 Conduit Seal   •   Deliver to a keeper" if field_mask>=0 else "+1 Conduit Seal   •   Return to Ilyra"
 			gear_notice_age=4.
 		ore_seen=own.ore
 		seal_seen=own.seal
@@ -2260,6 +2287,8 @@ func leave(reason:="",retry:=false):
 	realm_key=""
 	my_map={}
 	camp_services=false
+	field_mask=-1
+	sent_field.clear()
 	sent_maps.clear()
 	atlas_stage_seen=-1
 	atlas_notice=""

@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.13
+# Radical Origins • Eldryth 0.30.14
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.12 can exit and reopen the launcher for the 0.30.13 patch. For a new installation use **RadicalOrigins-0.30.13-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.13 can exit and reopen the launcher for the 0.30.14 patch once the channel is published. For a new installation use **RadicalOrigins-0.30.14-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -33,6 +33,14 @@ Press **M**, then **Tab** to switch between the starter basin, 48 × 36 km conti
 Click charted ground on the regional chart to set a voluntary walking destination. Follow the gold bearing and Star Lantern. Stay within four metres for four seconds or H to cancel. The previous route resumes. It is a bearing, so choose your own path around terrain or danger. No movement, combat intent, teleport, reward or save change is issued by the click.
 
 Skybreak Lens, Windharp Stones and Pilgrim’s Arch are three scenic, original open-air ruins between the starter settlements and northern wilderness. Approach to see their names and lore while keeping your main quest. They are exploratory scenery with no reward or quest requirement at this stage.
+
+## Trail commissions (0.30.14 — matching authority required)
+
+All seven trail keepers can now accept and receive the optional Lumen Commission. Look for teal F on the radar; Lenswatch is north of Waystation. Press **E** near the keeper, follow the gold bearing to one of 21 original Lumenstone deposits and press **E** within reach. A crystal is a real shared resource: after one traveler gathers it, it reforms after 60 seconds of authority time. Choose another deposit rather than waiting. The existing town crystals remain available.
+
+Gather three, then press **E** by any field forge to shape a Conduit Seal. Inspect it with **I**. Deliver to any trail keeper or Steward Ilyra for one Aether and a six-HP Ward upgrade on the first three deliveries. The reward uses the existing personal commission record, not new currency or a second quest ledger. Each friend needs their own materials and delivery. The first three Ward upgrades are capped; Aether is repeatable subject to the existing wallet cap. The route returns to the main story after delivery. Press **T** any time to track the main story instead.
+
+Acceptance, gathering, craft and delivery can happen in entirely different camps without gates or fast travel. The new deposits and services appear only if the authority advertises support; the existing hosted 0.30.2 cannot supply them. Depletion is shared while an authority runs and resets on restart. It does not migrate or change the character save schema.
 
 ## Trail shelters (0.30.13 — matching authority required)
 
@@ -185,6 +193,15 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.14 • Trail commissions
+
+- 21 geographically separated deposits near seven camps. Authority checks proximity, current quest stage, alive state, hub and travel lock, storage acceptance and shared consumption. Separate capability/bitmask packet is ignored by older clients; older server support remains optional. Original geometry and asset credits, site vegetation clearings and foreground guidance on minimap and regional chart.
+- `tests/trail_commissions_qa.gd`: distinct sites, terrain separation, wire validation, two heroes contending for a vein, timer/reappearance, remote pickup rejection, cross-camp accept/craft/deliver, duplicate claim protection, personal reward, missing HP and persisted ledger. Existing frontier camps, wilderness hunts, story, regional chart and Sundial regressions passed.
+- `tests/trail_commissions_capture.gd`: fresh Mitpal Rogue Sable walked from Waystation to Lenswatch, accepted, followed the guidance to three shared veins, checked materials in bag, forged, delivered and rejoined with Aether, Ward and fog retained. Full headless local input journey passed; separate graphical run skipped long transit legs for photography and exercised the same inputs and actual authority transactions. Inspected fresh in-game pictures; the resource/character models are still rough and overlap when approached very closely. Four existing 349,524-byte software OpenGL textures warned on shutdown after rejoin.
+- Windows x64 build 3014 ZIP SHA-256 `4ebf2dd7df05f505e24ea09a694fc3068ca61006af9a4e5f1dcefb636b50fba0`; fallback and channel pack SHA-256 `01b59d5f63de222900053c740d9fa4adfc3e9d3d6b3a2a4e6f0818b234a45906` (6,082,092 bytes). Verified archive, identical PE and pack, updated original asset credits. New launcher and prior 3013 launcher passed repair, invalid update and fallback guards, local HTTPS delivery, repeat launch without redownload, and invite handoff. Two new heroes joined a local 3013 TLS test authority and resumed after fresh host disk with story, fog and commission intact. Local Worker fixture passed the exact 3014 pack reconstruction and independent mock archive guards.
+- Real local bridge crash and cold upgrade/rollback drill passed 3013 → 3014 → 3013 with the exact packs, both active clients recovered, preserved separate story, hearth, ore, camera and rally, then fresh prior-authority selections matched the latest vault profiles. Local Godot wrapper and file-backed mock vault only.
+- Native Windows, live authority upgrade, actual Cloudflare archive and two separate external networks remain unverified. No production changes or new spend, and no campaign or realm identity/save fields changed.
 
 ### 0.30.13 • Trail shelters
 
