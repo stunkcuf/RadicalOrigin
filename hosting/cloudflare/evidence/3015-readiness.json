@@ -1,0 +1,68 @@
+{
+  "schema": "eldryth-host-readiness-v1",
+  "release": {
+    "build": 3015,
+    "packSha256": "5b69b11d0d573bb087ef7d10aa355279cb7c0308ddd97abe740d9b9346795cee",
+    "nativeSha256": "78d01b96cf4f7772aa2b1db63cb03125bfb02e75df3155ff389ff61226a271c6"
+  },
+  "deployment": {
+    "id": "16d3fd3a-c3a6-4482-a1ee-4b609b471080",
+    "version": "de0188a9-bff9-4c1a-a744-fe85d3c9e3f4",
+    "percentage": 100,
+    "deployedAt": 1797661932429,
+    "bindingsPreserved": true,
+    "runtimePreserved": true,
+    "modules": [
+      {
+        "name": "worker.mjs",
+        "match": true
+      },
+      {
+        "name": "admission.mjs",
+        "match": true
+      },
+      {
+        "name": "state.mjs",
+        "match": true
+      },
+      {
+        "name": "entry.mjs",
+        "match": true
+      },
+      {
+        "name": "build.mjs",
+        "match": true
+      },
+      {
+        "name": "checkpoint.mjs",
+        "match": true
+      },
+      {
+        "name": "host.txt",
+        "match": true
+      }
+    ]
+  },
+  "probeEnd": 1797662213137,
+  "testEnd": 1797722535266,
+  "observedAt": 1797662016423,
+  "instance": {
+    "state": "running",
+    "startedAt": 1797661935987
+  },
+  "publicHealth": "ready",
+  "receipt": {
+    "ready": true,
+    "switched": true,
+    "status": 101,
+    "denied": 403,
+    "checkpoint": true,
+    "time": 1797661941801
+  },
+  "checkpoint": {
+    "packSha256": "5b69b11d0d573bb087ef7d10aa355279cb7c0308ddd97abe740d9b9346795cee",
+    "archivedAt": 1797661935803,
+    "bytes": 2525
+  },
+  "scope": "host-readiness-only"
+}

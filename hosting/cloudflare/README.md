@@ -12,6 +12,19 @@ Verified on Linux using actual Windows data and exact native authority: two auto
 
 An inactive Worker version `b1134529-c9d8-4804-b76c-fd453fbfee9f` (v8) was accepted but its promotion was rejected by Cloudflare (100402, missing containers declaration); the live release remained intact. A second version `63c3400d-9d69-48db-b88d-d5a52ffe420c` (v9) explicitly retained the same existing container declaration, exports, all ten bindings and deadline. Deployment `76c1921a-0d44-491d-b2f8-e52f2524b7de` was accepted at 100% at 2026-12-19 06:23:04 UTC, after confirming the named instance was stopped. Readback confirmed all seven exact source modules, namespace and bucket, the same workers.dev enabled route and disabled previews. The prior active version `42987739-5b3a-41d5-a383-b44959ca2682` (v7) remains the rollback candidate; revert code only, never rewind live data. The container still reported stopped immediately after promotion; no production first wake or pre-upgrade checkpoint was observed. Owner was invited to launch normally and verify client/realm build 3015 in the inventory. Do not represent deployment alone as an end-to-end hosted gameplay test. No new subscription or hosting plan, no new access paths, no expiry extension. Actual billing remains inaccessible (403). Existing-resource staging was within the authorized hosting arrangement; charged amounts have not been verified.
 
+### Verified hosted cold startup — 10:32 PM Pacific
+
+After observing the public health endpoint idle and the existing instance stopped, only the existing bounded PROBE_END value was refreshed for five minutes. Worker version de0188a9-bff9-4c1a-a744-fe85d3c9e3f4, deployment 16d3fd3a-c3a6-4482-a1ee-4b609b471080, was read back at 100%; all seven served modules matched, runtime/container declaration and all other bindings were identical. TEST_END was unchanged. Visiting the public health endpoint then returned ready. Cloudflare showed the named container running, its private check reported a checkpoint acknowledgment, authenticated WebSocket status 101 and invalid ticket status 403, and the private checkpoint for the 3015 pack existed before the observed instance start. No profile contents were retrieved and no hero or seat was created.
+
+The [redacted observation](evidence/3015-readiness.json) is a historical snapshot, not a signed availability guarantee. Validate it offline against the current release and the independently observed active version:
+
+```sh
+node scripts/verify_host_readiness.mjs hosting/cloudflare/evidence/3015-readiness.json de0188a9-bff9-4c1a-a744-fe85d3c9e3f4
+node tests/host_readiness_qa.mjs
+```
+
+The validator requires all seven matching modules, full deployment, preserved bindings/runtime, a bounded contemporaneous probe, matching release hashes, running instance, successful authenticated upgrade, rejected invalid ticket and pre-start checkpoint metadata. It rejects incomplete or contradictory observations. Probe admission is not a player login, gameplay, native Windows or two-home reconnect test. The intentionally bounded idle warm period may expire; normal authorized entry wakes the same realm. No deadline/access change or new plan purchased; actual billing remains unverified.
+
 ### Reproduce a native authority release
 
 1. Obtain the exact pinned original production executable; do not deploy an unverified substitute.

@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.15 — verified client/realm release identity, safe capability reporting, and a verified self-contained native authority, promoted to the existing Cloudflare Worker at 10:23 PM Pacific; awaiting live login.
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.15 — matching native authority deployed and successfully woken on Cloudflare at 10:32 PM Pacific. Production checkpoint and gateway readiness verified; awaiting two-home Windows gameplay/reconnect evidence.
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -15,13 +15,17 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - Exact production 0.30.2 executable recovered from all 51 private immutable chunks and both hashes matched. Its release engine rejects --main-pack; recovered its template and exported 3015 natively with Godot. Cold upgrade between the two native executables retained both heroes and ledger, story, fog and commission. Real local bridge with exact reconstructed native executable passed forced loss, automatic rejoin, stall and busy-slot recovery. A disposable two-hero snapshot round-tripped through the actual private R2 bucket; its original and returned bytes matched and the disposable object was removed. All nine native tail chunks read back byte-identically. Active Worker deployment version 9 now points to the matching native 3015 authority. All seven served code modules matched repository source; original namespace, storage, bindings, expiry and route were retained.
 
+- 10:32 PM Pacific: existing named Cloudflare realm started successfully using 3015. The public health endpoint returned ready; an authorized internal WebSocket probe returned 101, invalid ticket returned 403, a private pre-upgrade checkpoint existed before the new instance started, and all seven served modules matched source. Only the existing five-minute probe setting changed; the original deadline, resource bindings, runtime and access stayed unchanged. Redacted [readiness observation](hosting/cloudflare/evidence/3015-readiness.json) and offline validator reject stale or contradictory evidence; no hero was created or used by the probe.
+
+- Fresh graphical integration using the exact native 3015 authority, exported Windows pack on Linux, two isolated installation identities and a real local TLS gateway: both new heroes entered together, accepted a commission, walked to story dialogue/memory, and resumed with the original character, personal story, fog and commission on a fresh authority disk and certificate. Invalid, untrusted and duplicate admission refused. Screenshots captured and inspected. 26 inconsistent readiness observations rejected.
+
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
 2. Record the build numbers, real test conditions and retained progress without publishing secrets.
-3. Verify the current native release on the hosted container, including startup checkpoint and two-home reconnect. Promote only with preserved bindings during idle maintenance; verify costs and rollback. [Authority upgrade checklist](hosting/cloudflare/README.md).
+3. Keep future native releases paired with the Windows channel. Promote only with preserved bindings during idle maintenance; verify costs and rollback. [Authority upgrade checklist](hosting/cloudflare/README.md).
 
 **Blocked**
-- No independently documented two-home Windows reconnect run yet. Existing invite and access settings remain unchanged. Cloudflare readback after promotion showed the 3015 Worker at 100% and the named instance stopped (sleeping). No live player wake, session, save or first production checkpoint was yet observed; invited players will wake it on normal login. Prior 0.30.2 deployment remains available for code rollback.
+- No independently documented two-home Windows reconnect run yet. Existing invite and access settings remain unchanged. Hosted readiness does not prove either existing player's current account or save contents. The named instance may sleep again after the bounded check; invited players wake it on normal login. Prior 0.30.2 deployment remains available for code rollback.
 - Cloudflare billing usage, subscriptions and spend policy reads returned HTTP 403 (missing Billing Read). Existing-resource read/write operations used the user's existing hosted playtest budget authorization; actual billing unverified. No new product, hosting plan, domain, policy or identity purchases. The original native executable is now verified and the incompatible overlay was replaced with a reconstructed self-contained Linux export.
 - Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
 
