@@ -1,10 +1,17 @@
 # Eldryth hosted playtest • December 18, 2026
 
-The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The last verified hosted Worker (0.30.15) was deployed at 100% and successfully woken at 10:32 PM Pacific. The matching 0.30.16 native authority remains a locally verified candidate. The original 0.30.2 deployment is retained as rollback. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
+The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The last verified hosted Worker (0.30.16) was deployed at 100% and successfully woken at 11:07 PM Pacific. The original 0.30.2 deployment is retained as rollback. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
-## 0.30.16 native candidate — not deployed
+## 0.30.16 native authority — promoted December 18, 11:06 PM Pacific
 
-6,086,488-byte embedded tail SHA-256 `7bb5c70ec8eaba0aa9db4e22f2d09529567cf3c4a6beb7bbd2cdffca59e1ea1e`, native executable SHA-256 `aeb4a71ffd793eb6fe53f0d1d1a706a808016206e2860cf900c67cd6efbe0f64`, Windows pack 6,086,484 bytes SHA-256 `4efc651d35b75491cb2c8100fd79fb36851cacadbdfdde06d2fa636c4b2e4bd1`. Exact cold migration from 3015 native to 3016 native passed with two automatic installations and restored heroes/story/fog/commission. No live promotion, staging or access changes for 3016. Readiness observation below refers to 3015 and must be validated against its matching historical release checkout, not the new candidate. When idle, stage and verify the matching native parts before any promotion.
+6,086,488-byte embedded tail SHA-256 `7bb5c70ec8eaba0aa9db4e22f2d09529567cf3c4a6beb7bbd2cdffca59e1ea1e`, native executable SHA-256 `aeb4a71ffd793eb6fe53f0d1d1a706a808016206e2860cf900c67cd6efbe0f64`, Windows pack 6,086,484 bytes SHA-256 `4efc651d35b75491cb2c8100fd79fb36851cacadbdfdde06d2fa636c4b2e4bd1`. Exact cold migration from 3015 native to 3016 native passed with two automatic installations and restored heroes/story/fog/commission. All nine immutable tail chunks were freshly uploaded and read back byte-identically. The stopped predecessor returned idle; version 473d191d-b5db-4005-8fb5-f4b9af1e782c (v11), deployment 7e0dcdae-16ab-46b7-840b-9e4d446c1f91, reached 100% at 11:06 PM Pacific, preserving all ten bindings, existing container/runtime, access and deadline. At 11:07 PM the existing bounded wake returned ready HTTP 200, authenticated internal WSS 101, invalid-ticket 403, private pre-start checkpoint and seven exact served modules. See [promotion observation](evidence/3016-promotion.json) and [readiness observation](evidence/3016-readiness.json). No new plan, seat, hero, expiry extension or policy change. Billing remains unverified. The exact native authority and Windows data passed local two-client graphical gameplay and cold restore; no native Windows execution or externally networked reconnect verified. The redacted historical observations can be checked on the 3016 checkout:
+
+```sh
+node scripts/verify_host_promotion.mjs hosting/cloudflare/evidence/3016-promotion.json hosting/cloudflare/evidence/3015-readiness.json hosting/cloudflare/evidence/3016-readiness.json de0188a9-bff9-4c1a-a744-fe85d3c9e3f4 473d191d-b5db-4005-8fb5-f4b9af1e782c
+node tests/host_promotion_qa.mjs
+```
+
+These validators check historical observations and artifact identity, not live reachability or player activity.
 
 ## 0.30.15 native authority — promoted December 18, 10:23 PM Pacific
 

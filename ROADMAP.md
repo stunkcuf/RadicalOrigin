@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.16 — six roaming wilderness patrols, tested Windows client pack and matching native Linux authority candidate. Last verified hosted build: 3015 (Cloudflare wake at 10:32 PM Pacific). 3016 native promotion, two-home Windows gameplay and reconnect remain pending.
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.16 — six roaming wilderness patrols, tested Windows client pack and matching hosted native Linux authority. Last verified hosted build: 3016 (Cloudflare wake at 11:07 PM Pacific). Two-home Windows gameplay and reconnect remain pending.
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -19,6 +19,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - Fresh graphical integration using the exact native 3015 authority, exported Windows pack on Linux, two isolated installation identities and a real local TLS gateway: both new heroes entered together, accepted a commission, walked to story dialogue/memory, and resumed with the original character, personal story, fog and commission on a fresh authority disk and certificate. Invalid, untrusted and duplicate admission refused. Screenshots captured and inspected. 26 inconsistent readiness observations rejected.
 
+- 0.30.16: all nine immutable native chunks were uploaded and read back byte-identically, and the idle hosted realm was promoted at 11:06 PM Pacific. At 11:07 PM: ready HTTP 200, authenticated internal WebSocket 101, invalid ticket 403, private pre-upgrade checkpoint before startup, all seven served modules matched. Existing bindings, runtime, access and expiry preserved. [Promotion evidence](hosting/cloudflare/evidence/3016-promotion.json), [readiness evidence](hosting/cloudflare/evidence/3016-readiness.json). Offline checks reject inconsistent records. Fresh actual graphical two-client local TLS integration verified character selection, story memory, commission, private survey and cold reconnect on the exact 3016 native authority; not an external Windows test.
+
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
 2. Record the build numbers, real test conditions and retained progress without publishing secrets.
@@ -32,6 +34,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - 3016: matching native 3016 cold upgrade from the exact native 3015 predecessor passed in isolated directories; both automatic installations, identities, story, survey, commission and private ledger recovered on new disk/certificate. Invalid and duplicate admission remained refused. A client-only update does not introduce new server-side threats.
 
 ## 2. Discovery, geography and co-op adventures — In progress
+
+**Live playtest feedback:** a player reported extremely sparse wilderness and no way to return to town. A requested read-only saved-position lookup located the affected terrain near X -1043, Z -1666 (roughly 954 units from the nearest discovered settlement and 31 units from the Timberback patrol). This reproduces the sparse-encounter problem in a long travel leg. Add intentional safe settlement recall and distribute encounters across the entire connected wilderness rather than only along fixed routes; do not reset or reposition an established hero without a player action.
 
 **Done**
 - Traversable shared surface, seven regional hearths with varied terrain, personal expanding survey/fog, compass/minimap, story and optional routes.
