@@ -5,7 +5,9 @@ extends RefCounted
 const Sim=preload("res://trial_sim.gd")
 const Checkpoint=preload("res://realm_checkpoint.gd")
 const KEY_VERSION=1
-const LEDGER_VERSION=11
+const LEDGER_VERSION=12
+const SUPPLY_VERSION=11
+const Progress=preload("res://realm_progression.gd")
 const BASE_VERSION=10
 const Supplies=preload("res://realm_supplies.gd")
 const Gear=Sim.Gear
@@ -32,6 +34,7 @@ static func integer(value:Variant,small:int,big:int)->bool:
 static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
 	if version==1: return true
+	if version>=12 and not Progress.valid(p.get("advancement")): return false
 	if version>=11 and not Supplies.valid(p.get("supplies")): return false
 	if version>=10 and not Sim.Story.valid(p.get("story")): return false
 	if version>=9 and (not integer(p.get("glass"),0,127) or not Sim.Dial.valid(int(p.glass))): return false
@@ -101,6 +104,7 @@ func open(file:String)->bool:
 		var p:Dictionary=data.profiles[hash_]
 		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears),
 			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions),"expeditions":0 if version<3 else int(p.expeditions),"atlas":0 if version<4 else int(p.atlas),"heartwood":0 if version<5 else int(p.heartwood),"aether":0,"relics":0,"relic":0,"tidal":0}
+		profiles[hash_].advancement=Progress.EMPTY.duplicate() if version<12 else p.advancement.map(func(n):return int(n))
 		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
 		profiles[hash_].story=Sim.Story.EMPTY.duplicate() if version<10 else p.story.map(func(n):return int(n))
 		profiles[hash_].glass=0 if version<9 else int(p.glass)
@@ -119,13 +123,16 @@ func open(file:String)->bool:
 func persist(next:Dictionary)->bool:
 	last_write_failed=false
 	var target:=disk_version
-	if target<LEDGER_VERSION and next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
-		target=LEDGER_VERSION
+	if next.values().any(func(p):return p.advancement!=Progress.EMPTY):
+		target=maxi(target,LEDGER_VERSION)
+	elif next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
+		target=maxi(target,SUPPLY_VERSION)
+	if target>disk_version:
 		# The hosted checkpoint already preserves its previous generation.
 		# Local ledgers retain the exact pre-migration bytes.
 		if not Checkpoint.active and FileAccess.file_exists(path) and legacy_bytes.is_empty():
 			legacy_bytes=FileAccess.get_file_as_bytes(path)
-			legacy_version=BASE_VERSION
+			legacy_version=disk_version
 	if not legacy_bytes.is_empty():
 		var backup:=path+".v"+str(legacy_version)+"-"+legacy_bytes.get_string_from_utf8().sha256_text().left(12)+".bak"
 		if FileAccess.file_exists(backup):
@@ -137,6 +144,8 @@ func persist(next:Dictionary)->bool:
 			return false
 	var saved:=next.duplicate(true)
 	if target<LEDGER_VERSION:
+		for p in saved.values(): p.erase("advancement")
+	if target<SUPPLY_VERSION:
 		for p in saved.values(): p.erase("supplies")
 	if not atomic_json(path,{"version":target,"profiles":saved}):
 		last_write_failed=true
@@ -153,7 +162,7 @@ func create(name_:String,people:int,style:int,assigned_key:String="")->Dictionar
 	if not is_key(key): return {}
 	var hash_:=key.sha256_text()
 	if profiles.has(hash_): return {}
-	var profile:Dictionary={"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
+	var profile:Dictionary={"advancement":Progress.EMPTY.duplicate(),"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
 	var next:=profiles.duplicate(true)
 	next[hash_]=profile
 	if not persist(next): return {}
@@ -198,6 +207,7 @@ func rescue(members:Array)->bool:
 		if seen.has(key) or not next.has(key): return false
 		seen[key]=true
 		next[key].aether=mini(Gear.MAX_AETHER,int(next[key].aether)+Sim.RayEvent.REWARD)
+		Progress.earn(next[key].advancement,30)
 	return persist(next)
 
 func record_result(members:Array,field:String,maximum:int)->bool:
@@ -209,6 +219,7 @@ func record_result(members:Array,field:String,maximum:int)->bool:
 		seen[hash_]=true
 		next[hash_][field]=mini(maximum,int(next[hash_][field])+1)
 		next[hash_].aether=mini(Gear.MAX_AETHER,int(next[hash_].aether)+Gear.reward(field))
+		Progress.earn(next[hash_].advancement,90)
 	return persist(next)
 
 func transact(hash_:String,operation:String)->Dictionary:
@@ -217,6 +228,8 @@ func transact(hash_:String,operation:String)->Dictionary:
 	var next:=profiles.duplicate(true)
 	var p:Dictionary=next[hash_]
 	match operation:
+		"train_0","train_1","train_2":
+			if not Progress.train(p.advancement,int(operation.right(1))): return {}
 		"gather_dawnleaf","gather_sunresin","recover_tonic","brew_tonic","drink_tonic":
 			if not Supplies.change(p.supplies,operation): return {}
 		"pass_1","pass_2","pass_3","pass_4":
@@ -250,6 +263,7 @@ func transact(hash_:String,operation:String)->Dictionary:
 			var stage:=Atlas.advance(int(p.atlas),operation)
 			if stage<0: return {}
 			p.atlas=stage
+	Progress.earn(p.advancement,Progress.reward(operation))
 	if not valid_profile(p) or not persist(next): return {}
 	return profiles[hash_].duplicate(true)
 

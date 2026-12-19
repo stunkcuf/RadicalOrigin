@@ -76,7 +76,7 @@ func run():
 	if L.award(other,{"id":400,"p":at,"profile":{"id":"forest"}},sim.tick) or L.eligible({"profile":{"id":"relay"}}) or L.eligible({"profile":{"id":"forest"},"chapter":1}): fail("Cap or eligibility");return
 	realm.remove_player(3)
 	if sim.personal_loot.has(3): fail("Departure cleanup");return
-	if not db.open(FILE) or Store.read_json(FILE).version!=11 or db.resume(a.key).profile.supplies!=[0,1,0] or db.resume(b.key).profile.supplies!=S.Supplies.EMPTY or db.resume(c.key).profile.supplies!=S.Supplies.EMPTY: fail("Durable inventory and isolation");return
+	if not db.open(FILE) or Store.read_json(FILE).version!=12 or db.resume(a.key).profile.supplies!=[0,1,0] or db.resume(b.key).profile.supplies!=S.Supplies.EMPTY or db.resume(c.key).profile.supplies!=S.Supplies.EMPTY: fail("Durable inventory and isolation");return
 	realm.close()
-	print("PASS: forest hunt personal salvage for each contributor, spectator/range/death/travel guards, bounded private packet, failed write/full stack retention, exact-once pickup, expiry, departure and v11 cold reload")
+	print("PASS: forest hunt personal salvage for each contributor, spectator/range/death/travel guards, bounded private packet, failed write/full stack retention, exact-once pickup, expiry, departure and v12 cold reload")
 	quit()

@@ -160,6 +160,11 @@ var regional_map:=false
 var regional_center:=Vector3.ZERO
 const Regional=preload("res://regional_chart.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
+var sent_progress:Dictionary={}
+var advancement:Array=[]
+var skill_view:=false
+var progress_notice:=""
+var progress_notice_age:=0.0
 var sent_maps:Dictionary={}
 var realm_build:=-1
 var recall_confirm_until:=0
@@ -700,6 +705,10 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	sent_maps.clear()
+	sent_progress.clear()
+	advancement.clear()
+	skill_view=false
+	progress_notice_age=0.0
 	secure_lookup=tls and chosen.name==""
 	if tls:
 		realm_key=signed_in
@@ -836,6 +845,7 @@ func remove_member(id:int):
 	sim.remove_player(id)
 	realm_members.erase(id)
 	sent_maps.erase(id)
+	sent_progress.erase(id)
 	sent_field.erase(id)
 	sent_veins.erase(id)
 	sent_herbs.erase(id)
@@ -850,6 +860,7 @@ func realm_transaction(id:int,operation:String)->Dictionary:
 		if zone<0: return {}
 	elif zone!=(World.FIELD if field_op else World.HUB): return {}
 	var updated:Dictionary=realm_store.transact(realm_members[id],operation)
+	if not updated.is_empty(): sim.players[id].advancement=updated.advancement.duplicate()
 	if realm_store.last_write_failed:
 		realm_fault=true
 		sim.hub_fault=true
@@ -870,6 +881,7 @@ func save_rescue(ids:Array)->bool:
 		return false
 	for id in ids:
 		sim.players[id].aether=realm_store.profiles[realm_members[id]].aether
+		sim.players[id].advancement=realm_store.profiles[realm_members[id]].advancement.duplicate()
 	return true
 
 func save_realm_clear(zone_id:int,zone:RefCounted):
@@ -905,6 +917,7 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
 	for id in eligible:
 		zone.players[id][field]=realm_store.profiles[realm_members[id]][field]
 		zone.players[id].aether=realm_store.profiles[realm_members[id]].aether
+		zone.players[id].advancement=realm_store.profiles[realm_members[id]].advancement.duplicate()
 	zone.award_state=1
 
 func enter_world():
@@ -1550,6 +1563,19 @@ func return_to_town():
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
+	var progress:=Sim.Progress.read(packet)
+	if not progress.is_empty():
+		if not advancement.is_empty() and progress[0]>=advancement[0]:
+			var before:int=Sim.Progress.level(advancement[0])
+			var after:int=Sim.Progress.level(progress[0])
+			if after>before:
+				progress_notice="Level %d!  •  K to train"%after
+				progress_notice_age=7.0
+			elif progress[0]>advancement[0]:
+				progress_notice="+%d XP"%(progress[0]-advancement[0])
+				progress_notice_age=3.0
+		advancement=progress
+		return
 	if Sim.Recall.read(packet):
 		if realm_build<Sim.Recall.BUILD: return
 		recall_wait_until=0
@@ -1842,6 +1868,10 @@ func _process(dt:float):
 							if sent_veins.get(id)!=packet_:
 								receive_map.rpc_id(id,packet_)
 								sent_veins[id]=packet_
+					var progress_packet:=Sim.Progress.packet(sim.players[id].advancement)
+					if sent_progress.get(id)!=progress_packet:
+						receive_map.rpc_id(id,progress_packet)
+						sent_progress[id]=progress_packet
 					if not sent_herbs.has(id) or sim.tick%10<2:
 						var herb_packet:=Sim.Herbs.packet(sim.players[id],sim.zones[World.HUB].herb_return,sim.zones[World.HUB].tick,zone==World.HUB)
 						if sent_herbs.get(id)!=herb_packet:
@@ -1892,12 +1922,17 @@ func can_fit_stride()->bool:
 	return can_use_armory() and frame.players[local_id()].p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH
 
 func open_armory(inventory:=false):
+	skill_view=false
 	inventory_open=inventory
 	map_open=false
 	armory_open=true
 	journal_open=false
 	release_drag()
 	send_move(Vector2.ZERO)
+
+func try_train(index:int):
+	if not advancement.is_empty() and frame.get("phase","")=="outpost" and Sim.Progress.can_train(advancement,index):
+		send_action(Sim.Progress.FIRST_ACTION+index)
 
 func try_brew():
 	if can_use_armory() and Sim.Supplies.can_brew(supplies): send_action(Sim.Supplies.BREW)
@@ -1966,8 +2001,14 @@ func input_event(event:InputEvent):
 				release_drag()
 				if map_open: send_move(Vector2.ZERO)
 				return
+			if event.physical_keycode==KEY_K:
+				if armory_open and skill_view: armory_open=false
+				else:
+					open_armory(false)
+					skill_view=true
+				return
 			if event.physical_keycode in [KEY_I,KEY_B]:
-				if armory_open: armory_open=false
+				if armory_open and not skill_view: armory_open=false
 				else: open_armory(true)
 				return
 			if event.physical_keycode==KEY_L:
@@ -2002,6 +2043,10 @@ func input_event(event:InputEvent):
 			if event.physical_keycode==KEY_H and meeting.target.get("scout",false): meeting.clear()
 			return
 		if armory_open:
+			if skill_view:
+				if event.physical_keycode==KEY_ESCAPE: armory_open=false
+				if event.physical_keycode in [KEY_1,KEY_2,KEY_3]: try_train(event.physical_keycode-KEY_1)
+				return
 			if event.physical_keycode==KEY_TAB:
 				inventory_open=not inventory_open
 				return
@@ -2057,6 +2102,10 @@ func input_event(event:InputEvent):
 		if inventory_open and event is InputEventMouseMotion and is_instance_valid(hud):
 			hud.bag.rotate_model(hud.size,event)
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+			if skill_view:
+				var rank_index:int=hud.skill_hit(event.position)
+				if rank_index>=0: try_train(rank_index)
+				return
 			if inventory_open:
 				if frame.players.has(local_id()): hud.bag.click(hud,event.position,frame.players[local_id()])
 				return
@@ -2317,6 +2366,7 @@ func render(dt:float):
 		gear_notice_age=4.
 	atlas_notice_age=maxf(0,atlas_notice_age-dt)
 	gear_notice_age=maxf(0,gear_notice_age-dt)
+	progress_notice_age=maxf(0,progress_notice_age-dt)
 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
 	if frame.get("realm",false) and not own.is_empty():
 		var stage:int=own.atlas
@@ -2698,6 +2748,10 @@ func leave(reason:="",retry:=false):
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	sent_maps.clear()
+	sent_progress.clear()
+	advancement.clear()
+	skill_view=false
+	progress_notice_age=0.0
 	atlas_stage_seen=-1
 	atlas_notice=""
 	atlas_notice_age=0

@@ -119,6 +119,7 @@ func action_bar(me:Dictionary):
 
 func controls_footer():
 	var help:="WASD move  •  RMB orbit  •  E interact  •  M routes  •  I bag  •  L story"
+	if not trial.advancement.is_empty(): help+="  •  K skills"
 	if trial.targeting_available(): help+="  •  Tab target"
 	if trial.recall_available(): help+="  •  U return"
 	if not is_instance_valid(trial.local_root): help+="  •  Enter chat"
@@ -715,7 +716,74 @@ func armory_button(r:Rect2,label:String,enabled:bool,selected:=false):
 	draw_rect(r,GOLD if selected else CYAN if enabled else Color("#46616e"),false,1.0)
 	center(r.get_center()+Vector2(0,5),label,13,GOLD if selected else CYAN if enabled else DIM)
 
+func skill_boxes()->Dictionary:
+	var w:=minf(590.,size.x-24.)
+	var h:=minf(420.,size.y-24.)
+	var rect:=Rect2((size-Vector2(w,h))*.5,Vector2(w,h))
+	var rows:Array[Rect2]=[]
+	var buttons:Array[Rect2]=[]
+	var rh:=(h-155.)/3.
+	for i in range(3):
+		var row:=Rect2(rect.position+Vector2(18,112+i*rh),Vector2(w-36,rh-6))
+		rows.append(row)
+		buttons.append(Rect2(row.end-Vector2(124,row.size.y*.5+15),Vector2(112,30)))
+	return {"rect":rect,"rows":rows,"buttons":buttons}
+
+func skill_hit(at:Vector2)->int:
+	var boxes:=skill_boxes()
+	for i in range(3):
+		if boxes.buttons[i].has_point(at): return i
+	return -1
+
+func skill_sheet(me:Dictionary):
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.56))
+	var boxes:=skill_boxes()
+	var r:Rect2=boxes.rect
+	panel(r)
+	var origin:=r.position+Vector2(18,0)
+	text(origin+Vector2(0,30),"Character mastery",23,GOLD)
+	text(origin+Vector2(0,51),"%s  •  %s  •  K / Esc Close"%[fit_name(me.name,""),Sim.STYLES[me.style]],13,DIM)
+	var stock:Array=trial.advancement
+	if stock.is_empty():
+		center(r.get_center(),"This realm has not enabled character progression.",15,DIM)
+		return
+	var lvl:=Sim.Progress.level(stock[0])
+	var remaining:=Sim.Progress.points(stock)
+	text(origin+Vector2(0,82),"Level %d     •     %d skill points available"%[lvl,remaining],17,CYAN)
+	for i in range(3):
+		var row:Rect2=boxes.rows[i]
+		var rank_:int=stock[i+1]
+		draw_rect(row,Color("#1c3544"))
+		text(row.position+Vector2(10,21),"%s   %d / %d"%[Sim.Progress.NAMES[i],rank_,Sim.Progress.MAX_RANK],15,GOLD)
+		text(row.position+Vector2(10,42),Sim.Progress.EFFECTS[i],13,DIM)
+		if row.size.y>=68:
+			for j in range(Sim.Progress.MAX_RANK):
+				draw_rect(Rect2(row.position+Vector2(10+j*14,51),Vector2(10,4)),CYAN if j<rank_ else Color("#36505e"))
+		armory_button(boxes.buttons[i],"Train (%d)"%(i+1),trial.frame.phase=="outpost" and Sim.Progress.can_train(stock,i))
+	text(Vector2(origin.x,r.end.y-16),"Train while safe in Eldryth, outside combat. Each rank costs 1 point.",12,DIM)
+
+func progress_strip():
+	var stock:Array=trial.advancement
+	if stock.is_empty() or not trial.frame.get("realm",false): return
+	var lv:=Sim.Progress.level(stock[0])
+	var current:int=stock[0]-Sim.Progress.threshold(lv)
+	var goal:int=Sim.Progress.threshold(lv+1)-Sim.Progress.threshold(lv)
+	var w:=minf(390.,size.x-30.)
+	var r:=Rect2(size.x*.5-w*.5,size.y-158,w,28)
+	panel(r)
+	var xp:="MAX" if lv==Sim.Progress.MAX_LEVEL else "%d / %d XP"%[current,goal]
+	var unspent:=Sim.Progress.points(stock)
+	center(r.position+Vector2(w*.5,13),"Lv %d   •   %s   •   K  Skills%s"%[lv,xp," (%d)"%unspent if unspent>0 else ""],12,GOLD if unspent>0 else CYAN)
+	bar(Rect2(r.position+Vector2(7,19),Vector2(w-14,4)),goal if lv==Sim.Progress.MAX_LEVEL else current,goal,CYAN)
+	if trial.progress_notice_age>0:
+		var note:=Rect2(r.position-Vector2(0,30),Vector2(w,25))
+		panel(note)
+		center(note.get_center()+Vector2(0,5),trial.progress_notice,14,GOLD)
+
 func armory(me:Dictionary):
+	if trial.skill_view:
+		skill_sheet(me)
+		return
 	if trial.inventory_open:
 		bag.draw(self,me)
 		return
@@ -767,7 +835,9 @@ func _draw():
 	partner_rows.clear()
 	if not is_instance_valid(trial): return
 	draw_world_hud()
-	if not trial.map_open and not trial.journal_open and not trial.armory_open and not trial.chat_open: target_card()
+	if not trial.map_open and not trial.journal_open and not trial.armory_open and not trial.chat_open:
+		progress_strip()
+		target_card()
 	if not trial.joined or trial.departing: return
 	var stalled:bool=trial.link_stalled
 	if not stalled and Time.get_ticks_msec()>=trial.link_restored_until: return

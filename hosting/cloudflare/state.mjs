@@ -10,11 +10,18 @@ function validate(state) {
   check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
     new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
   const {version,profiles} = JSON.parse(files[ledger]);
-  check([10,11].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
+  check([10,11,12].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
   const ids = Object.keys(profiles);
-  if (version===11) for (const hero of Object.values(profiles))
+  if (version>=11) for (const hero of Object.values(profiles))
     check(Array.isArray(hero.supplies) && hero.supplies.length===3 &&
       hero.supplies.every((n,i)=>Number.isInteger(n) && n>=0 && n<=[99,99,20][i]));
+  if (version>=12) for (const hero of Object.values(profiles)) {
+    const a = hero.advancement;
+    check(Array.isArray(a) && a.length===4 && a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=(i===0?19000:7)));
+    let level=1;
+    while (level<20 && a[0]>=50*level*(level+1)) level++;
+    check(a.slice(1).reduce((sum,n)=>sum+n,0)<=level-1);
+  }
   check(ids.every(id=>policy.includes(id)) && Object.keys(files).length===ids.length+2);
   for (const name of [world,...ids.map(fog)]) {
     const map = JSON.parse(files[name]);
@@ -53,7 +60,13 @@ export function advance(previous,generation,{seq,file,data}) {
     // private fog record in the same durable transition.
     check(removed.length<=1);
     for (const [id,hero] of Object.entries(old))
-      if(Object.hasOwn(profiles,id)) check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
+      if(Object.hasOwn(profiles,id)) {
+        check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
+        if (Array.isArray(hero.advancement)) {
+          const a=profiles[id].advancement;
+          check(Array.isArray(a) && a.length===4 && hero.advancement.every((n,i)=>a[i]>=n));
+        }
+      }
     for (const id of Object.keys(profiles))
       if (!Object.hasOwn(old,id)) files[fog(id)]=empty;
     for (const id of removed) delete files[fog(id)];

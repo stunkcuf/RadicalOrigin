@@ -76,7 +76,7 @@ func run():
 	if q.supplies!=[1,0,0]: fail("Shared regen");return
 	var backup:=FILE+".v10-"+original.get_string_from_utf8().sha256_text().left(12)+".bak"
 	if FileAccess.get_file_as_bytes(backup)!=original: fail("Legacy bytes");return
-	if not db.open(FILE) or Store.read_json(FILE).version!=11 or db.resume(a.key).profile.supplies!=[0,0,0] or db.resume(b.key).profile.supplies!=[1,0,0]: fail("v11 persistence");return
+	if not db.open(FILE) or Store.read_json(FILE).version!=12 or db.resume(a.key).profile.supplies!=[0,0,0] or db.resume(b.key).profile.supplies!=[1,0,0]: fail("v12 persistence");return
 	if db.resume(a.key).profile.name!="Aster" or db.resume(b.key).profile.name!="Briar": fail("Identity");return
 	var full:=[99,99,20]
 	if Supply.change(full,"gather_dawnleaf") or Supply.change(full,"brew_tonic") or full!=[99,99,20]: fail("Caps");return
@@ -88,5 +88,5 @@ func run():
 	sim.perform(p,5)
 	if p.supplies!=Supply.EMPTY or not sim.herb_return.is_empty(): fail("Failed checkpoint awarded or depleted");return
 	realm.close()
-	print("PASS: independent shared materials, bankless stacking, range, regeneration, atomic brew, recovery cooldown, v10 backup, v11 reload, cap, failed write and identities")
+	print("PASS: independent shared materials, bankless stacking, range, regeneration, atomic brew, recovery cooldown, v10 backup, v12 reload, cap, failed write and identities")
 	quit()

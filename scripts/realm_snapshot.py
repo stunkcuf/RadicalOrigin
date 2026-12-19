@@ -34,18 +34,29 @@ def validate(files):
     state = json.loads(files[LEDGER])
     profiles = state["profiles"]
     policy = json.loads(files[POLICY])
-    if (state["version"] not in (10, 11) or not isinstance(profiles, dict)
+    if (state["version"] not in (10, 11, 12) or not isinstance(profiles, dict)
             or not isinstance(policy, list) or not policy or len(set(policy)) != len(policy)
             or any(not re.fullmatch("[0-9a-f]{64}", h) for h in policy)
             or not set(profiles) <= set(policy)):
         raise ValueError("Unsupported ledger or access policy")
-    if state["version"] == 11:
+    if state["version"] >= 11:
         for hero in profiles.values():
             stock = hero.get("supplies")
             if (not isinstance(stock, list) or len(stock) != 3
                     or any(type(n) is not int or not 0 <= n <= limit
                            for n, limit in zip(stock, (99, 99, 20)))):
                 raise ValueError("Invalid supply inventory")
+    if state["version"] >= 12:
+        for hero in profiles.values():
+            a = hero.get("advancement")
+            if (not isinstance(a, list) or len(a) != 4
+                    or any(type(n) is not int or not 0 <= n <= limit
+                           for n, limit in zip(a, (19000, 7, 7, 7)))):
+                raise ValueError("Invalid character advancement")
+            level = max(lvl for lvl in range(1, 21)
+                        if a[0] >= 50 * lvl * (lvl - 1))
+            if sum(a[1:]) > level - 1:
+                raise ValueError("Unfunded mastery ranks")
     maps = {match[1] for n in files if (match := PLAYER.fullmatch(n))}
     if maps != set(profiles):
         raise ValueError("Incomplete personal maps")

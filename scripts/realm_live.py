@@ -82,6 +82,12 @@ def commit(db, files, name, data):
         for key, hero in existing.items():
             if any(hero[field] != proposed[key][field] for field in ("name", "people", "style")):
                 raise ValueError("Identity changed")
+            if previous["version"] >= 12:
+                a = proposed[key].get("advancement")
+                if (not isinstance(a, list) or len(a) != 4
+                        or any(type(n) is not int or n < old
+                               for n, old in zip(a, hero["advancement"]))):
+                    raise ValueError("Character advancement decreased")
         # If the server dies between creation and first movement, the hero
         # must still have a valid map in the same durable transaction.
         for key in proposed.keys() - existing.keys():

@@ -94,7 +94,7 @@ func run():
 	var old_items:Array=bag.listed(p,p.story,true,p.supplies,1,3019)
 	var new_items:Array=bag.listed(p,p.story,true,p.supplies,1,3022)
 	if old_items[0].info.contains("dusk hunters") or not new_items[0].info.contains("dusk hunters") or old_items[2].info.contains("elite guardians") or not new_items[2].info.contains("elite guardians"): fail("Build-aware tooltips");return
-	if not db.open(FILE) or Store.read_json(FILE).version!=11 or db.resume(a.key).profile.supplies!=[2,2,2] or db.resume(b.key).profile.supplies!=[2,2,2] or db.resume(c.key).profile.supplies!=[0,0,0]: fail("Cold reload without schema change");return
+	if not db.open(FILE) or Store.read_json(FILE).version!=12 or db.resume(a.key).profile.supplies!=[2,2,2] or db.resume(b.key).profile.supplies!=[2,2,2] or db.resume(c.key).profile.supplies!=[0,0,0]: fail("Cold reload after XP migration");return
 	realm.close()
-	print("PASS: forest/resin, dusk/leaf, elite/tonic; personal contribution, legacy/typed packets, full/failed write/range guards, three landmarks, shared depletion and reform, same v11 durable stocks")
+	print("PASS: forest/resin, dusk/leaf, elite/tonic; personal contribution, legacy/typed packets, full/failed write/range guards, three landmarks, shared depletion and reform, v12 durable stocks")
 	quit()
