@@ -5,15 +5,21 @@ import assert from "node:assert/strict";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import {pack,native} from "../hosting/cloudflare/build.mjs";
+import {validateNative} from "../scripts/release_identity.mjs";
 import {advance,boot,seed,ledger} from "../hosting/cloudflare/state.mjs";
 
-const [binary,dir,phase,packPath]=process.argv.slice(2);
+const [binary,dir,phase,packPath,pinPath]=process.argv.slice(2);
 const sha=b=>createHash("sha256").update(b).digest("hex");
 const fixture=process.env.ELDRYTH_HOST_FIXTURE==="1";
-const game=fs.readFileSync(fixture?(packPath??new URL("../updates/windows/game.pck",import.meta.url)):new URL("../updates/linux/authority-tail.pck",import.meta.url));
+// Test-only exact native descriptor override. Both the pack and the
+// reconstructed executable are still verified by the real host.
+assert(!pinPath || (!fixture && packPath));
+const pinned=pinPath?JSON.parse(fs.readFileSync(pinPath,"utf8")):native;
+const game=fs.readFileSync(pinPath?packPath:fixture?(packPath??new URL("../updates/windows/game.pck",import.meta.url)):new URL("../updates/linux/authority-tail.pck",import.meta.url));
+if(pinPath) validateNative({build:pinned.build},pinned,game);
 // Explicitly allow a previous pack only in the local upgrade drill.
 const descriptor=fixture && (phase==="first" || phase==="rollback")
-  ? {sha256:sha(game),bytes:game.length}:fixture?pack:native;
+  ? {sha256:sha(game),bytes:game.length}:fixture?pack:pinned;
 if(phase!=="reject") assert.equal(sha(game),descriptor.sha256);
 assert.equal(game.length,descriptor.bytes);
 const disk=dir+"/test-vault.json";
@@ -57,7 +63,7 @@ process.env.LOCAL_KEY=fs.readFileSync(dir+"/tls/eldryth.key","utf8");
 process.env.TMPDIR=process.env.XDG_DATA_HOME;
 process.env.GAME_PACK_SHA256=descriptor.sha256;
 process.env.GAME_PACK_BYTES=String(descriptor.bytes);
-process.env.NATIVE_SHA256=native.executableSha256;
+process.env.NATIVE_SHA256=pinned.executableSha256;
 let host=fs.readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8")
   .replace('proxy.listen(8080,"0.0.0.0");','proxy.listen(24880,"127.0.0.1",()=>console.log("Authority PID",child.pid,"\\nEldryth TLS ready"));');
 // Production never substitutes this pin. The test-only wrapper uses the

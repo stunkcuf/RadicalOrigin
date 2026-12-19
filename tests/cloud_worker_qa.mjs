@@ -2,20 +2,27 @@
 // No external requests, no real accounts or credentials, no Cloudflare runtime.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {resolve,join as pathJoin} from "node:path";
+import {pathToFileURL} from "node:url";
 import {registerHooks} from "node:module";
 import {createHash} from "node:crypto";
-import {pack,native,part,partCount,checkpointKey} from "../hosting/cloudflare/build.mjs";
 import {validateAuthority,validateNative,validatedRelease} from "../scripts/release_identity.mjs";
 import {ledger} from "../hosting/cloudflare/state.mjs";
 
+// Optional locally assembled candidate/recovery module directory. This
+// exercises staged modules and exact chunk files without changing the
+// published release guard or the live Worker.
+const stage=process.argv[3]==="--staging"?resolve(process.argv[4]):null;
+const stageFile=name=>pathToFileURL(pathJoin(stage,name)).href;
+const {pack,native,part,partCount,checkpointKey}=await import(stage?stageFile("build.mjs"):"../hosting/cloudflare/build.mjs");
 const fixture=process.argv[2]==="--fixture";
 const packed=fixture?Buffer.alloc(50*720000+461661,43):readFileSync(process.argv[2]);
-const game=readFileSync(new URL("../updates/linux/authority-tail.pck",import.meta.url));
+const game=stage?Buffer.concat(Array.from({length:partCount},(_,i)=>readFileSync(pathJoin(stage,"parts",part(i).key)))):readFileSync(new URL("../updates/linux/authority-tail.pck",import.meta.url));
 const sha=b=>createHash("sha256").update(b).digest("hex");
 if(!fixture) assert.equal(sha(packed),"3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744");
-validateAuthority(validatedRelease(),pack);
-validateNative(validatedRelease(),native,game);
-const host=readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8");
+if(!stage) validateAuthority(validatedRelease(),pack);
+validateNative(stage?pack:validatedRelease(),native,game);
+const host=readFileSync(stage?pathJoin(stage,"host.txt"):new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8");
 registerHooks({
   resolve(spec,ctx,next) {
     if(spec==="cloudflare:workers" || spec==="./host.txt")
@@ -29,7 +36,7 @@ registerHooks({
     return next(url,ctx);
   }
 });
-const {default:worker,Eldryth,Vault}=await import("../hosting/cloudflare/worker.mjs");
+const {default:worker,Eldryth,Vault}=await import(stage?stageFile("worker.mjs"):"../hosting/cloudflare/worker.mjs");
 let vault,realm,alarm,starts=0,synced=false,playing=false,upgrade=false,missingPart=-1;
 const data=new Map(),archives=new Map();
 let blockArchive=false, corruptArchive=false;
@@ -163,6 +170,13 @@ const id=data.get("realm").policy[0];
 const savedHero={name:"Existing",people:2,style:0,ore:4,story:[1025]};
 const payload=JSON.stringify({version:10,profiles:{[id]:savedHero}});
 assert.equal((await (await call(vault,"commit",{seq:2,file:ledger,data:payload})).json()).seq,2);
+if(stage) {
+  const advanced=JSON.stringify({version:12,profiles:{[id]:{...savedHero,supplies:[2,1,0],advancement:[130,1,0,0]}}});
+  assert.equal((await (await call(vault,"commit",{seq:3,file:ledger,data:advanced})).json()).seq,3);
+  const downgraded=JSON.stringify({version:12,profiles:{[id]:{...savedHero,supplies:[2,1,0],advancement:[65,0,0,0]}}});
+  await assert.rejects(call(vault,"commit",{seq:4,file:ledger,data:downgraded}));
+  assert.equal(data.get("realm").files[ledger],advanced);
+}
 data.delete(checkpointKey); // Earlier version had no checkpoint key.
 const prior=structuredClone(data.get("realm")), seats=structuredClone(data.get("seats"));
 const stale=vault;

@@ -1,0 +1,139 @@
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -5,7 +5,9 @@
+ const Sim=preload("res://trial_sim.gd")
+ const Checkpoint=preload("res://realm_checkpoint.gd")
+ const KEY_VERSION=1
+-const LEDGER_VERSION=11
++const LEDGER_VERSION=12
++const SUPPLY_VERSION=11
++const Progress=preload("res://realm_progression.gd")
+ const BASE_VERSION=10
+ const Supplies=preload("res://realm_supplies.gd")
+ const Gear=Sim.Gear
+@@ -32,6 +34,7 @@
+ static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
+ 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
+ 	if version==1: return true
++	if version>=12 and not Progress.valid(p.get("advancement")): return false
+ 	if version>=11 and not Supplies.valid(p.get("supplies")): return false
+ 	if version>=10 and not Sim.Story.valid(p.get("story")): return false
+ 	if version>=9 and (not integer(p.get("glass"),0,127) or not Sim.Dial.valid(int(p.glass))): return false
+@@ -101,6 +104,7 @@
+ 		var p:Dictionary=data.profiles[hash_]
+ 		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears),
+ 			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions),"expeditions":0 if version<3 else int(p.expeditions),"atlas":0 if version<4 else int(p.atlas),"heartwood":0 if version<5 else int(p.heartwood),"aether":0,"relics":0,"relic":0,"tidal":0}
++		profiles[hash_].advancement=Progress.EMPTY.duplicate() if version<12 else p.advancement.map(func(n):return int(n))
+ 		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
+ 		profiles[hash_].story=Sim.Story.EMPTY.duplicate() if version<10 else p.story.map(func(n):return int(n))
+ 		profiles[hash_].glass=0 if version<9 else int(p.glass)
+@@ -118,9 +122,19 @@
+ 
+ func persist(next:Dictionary)->bool:
+ 	last_write_failed=false
++	# Recovery build deliberately pauses XP and training, but must not
++	# alter any existing advancement or drop a hero while writing old rewards.
++	for hash_ in profiles:
++		if not next.has(hash_) or next[hash_].get("advancement")!=profiles[hash_].advancement:
++			last_write_failed=true
++			return false
++	for hash_ in next:
++		if not Progress.valid(next[hash_].get("advancement")) or (not profiles.has(hash_) and next[hash_].advancement!=Progress.EMPTY):
++			last_write_failed=true
++			return false
+ 	var target:=disk_version
+-	if target<LEDGER_VERSION and next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
+-		target=LEDGER_VERSION
++	if target<SUPPLY_VERSION and next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
++		target=SUPPLY_VERSION
+ 		# The hosted checkpoint already preserves its previous generation.
+ 		# Local ledgers retain the exact pre-migration bytes.
+ 		if not Checkpoint.active and FileAccess.file_exists(path) and legacy_bytes.is_empty():
+@@ -137,6 +151,8 @@
+ 			return false
+ 	var saved:=next.duplicate(true)
+ 	if target<LEDGER_VERSION:
++		for p in saved.values(): p.erase("advancement")
++	if target<SUPPLY_VERSION:
+ 		for p in saved.values(): p.erase("supplies")
+ 	if not atomic_json(path,{"version":target,"profiles":saved}):
+ 		last_write_failed=true
+@@ -153,7 +169,7 @@
+ 	if not is_key(key): return {}
+ 	var hash_:=key.sha256_text()
+ 	if profiles.has(hash_): return {}
+-	var profile:Dictionary={"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
++	var profile:Dictionary={"advancement":Progress.EMPTY.duplicate(),"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
+ 	var next:=profiles.duplicate(true)
+ 	next[hash_]=profile
+ 	if not persist(next): return {}
+--- /dev/null
++++ b/game/realm_progression.gd
+@@ -0,0 +1,63 @@
++extends RefCounted
++## Realm-only, durable experience and three independently trained combat perks.
++## The wire feature is optional; old clients ignore it and old hosts cannot
++## award levels or accept training. All XP and ranks originate on the server.
++const FEATURE=370231
++const FIRST_ACTION=370232
++const MAX_LEVEL=20
++const MAX_XP=19000
++const MAX_RANK=7
++const EMPTY=[0,0,0,0]
++const NAMES=["Weapon mastery","Signature mastery","Evasion mastery"]
++const EFFECTS=["+3% basic damage per rank","−4% signature cooldown per rank","−4% dodge cooldown per rank"]
++
++static func threshold(lvl:int)->int:
++	return 50*lvl*(lvl-1)
++
++static func level(xp:int)->int:
++	var result:=1
++	while result<MAX_LEVEL and xp>=threshold(result+1): result+=1
++	return result
++
++static func points(data:Array)->int:
++	return level(int(data[0]))-1-int(data[1])-int(data[2])-int(data[3])
++
++static func valid(data:Variant)->bool:
++	if not data is Array or data.size()!=4: return false
++	for i in range(4):
++		var v:Variant=data[i]
++		if not (v is int or v is float) or not is_finite(float(v)) or float(v)<0 or float(v)>(MAX_XP if i==0 else MAX_RANK) or v!=int(v): return false
++	return points(data)>=0
++
++static func earn(data:Array,amount:int):
++	data[0]=mini(MAX_XP,int(data[0])+maxi(0,amount))
++
++static func reward(op:String)->int:
++	match op:
++		"hunt": return 25
++		"deliver": return 50
++		"craft": return 15
++		"brew_tonic": return 10
++		_: return 75 if op.begins_with("story_") and op.ends_with("_2048") else 0
++
++static func can_train(data:Array,index:int)->bool:
++	return valid(data) and index>=0 and index<3 and points(data)>0 and int(data[index+1])<MAX_RANK
++
++static func train(data:Array,index:int)->bool:
++	if not can_train(data,index): return false
++	data[index+1]+=1
++	return true
++
++static func is_action(code:int)->bool:
++	return code>=FIRST_ACTION and code<FIRST_ACTION+3
++
++static func packet(data:Array)->PackedInt32Array:
++	return PackedInt32Array([FEATURE,int(data[0]),int(data[1]),int(data[2]),int(data[3])])
++
++static func read(raw:PackedInt32Array)->Array:
++	if raw.size()!=5 or raw[0]!=FEATURE: return []
++	var data:Array=Array(raw.slice(1))
++	return data if valid(data) else []
++
++static func factor(data:Array,index:int)->float:
++	return 1.0+float(data[index+1])*(.03 if index==0 else -.04)
+--- /dev/null
++++ b/game/realm_progression.gd.uid
+@@ -0,0 +1 @@
++uid://b1jkep5ga64f4

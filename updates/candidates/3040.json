@@ -1,5 +1,5 @@
 {
-  "status": "verified-candidate-not-published",
+  "status": "verified-local-recovery-not-published",
   "build": 3040,
   "publishedWindowsBuild": 3039,
   "lastKnownHostedAuthorityBuild": 3019,
@@ -15,8 +15,27 @@
     "chunkBytes": 720000
   },
   "requires": [
-    "v12-compatible rollback authority and cold recovery drill",
-    "coordinated host/Worker migration while idle",
+    "private immutable artifact staging and readback using existing authorized budget",
+    "coordinated idle host/Worker v12 migration and matching client channel publication",
+    "authorized playtest window remains open; no automatic renewal",
     "native Windows two-home reconnect evidence"
-  ]
+  ],
+  "recovery": {
+    "mode": "3019 gameplay, v12 immutable advancement",
+    "historicalWindows": {
+      "bytes": 6126328,
+      "sha256": "e94b2e4414e1bc0939027a537dbb56acc8be8d5dea592795c7e8c190ea571136"
+    },
+    "native": {
+      "build": 3019,
+      "bytes": 6129264,
+      "sha256": "a9843a1de90ba078e8eef39ca7d0c133f074d03dccc81101aa4ed81e54f1bdf7",
+      "executableSha256": "89d1d0a9323ed646cce4e2fd62a65092c211585283b5ab30ceee5156f6d80ee1",
+      "chunkBytes": 720000
+    },
+    "sourceTree": "56a0ac5398b2aa5430aa997c2892265a667b5d20",
+    "sourcePatch": "hosting/cloudflare/fallback/3019-v12.patch",
+    "stateSchema": 12,
+    "localReceipt": "tests/evidence/3040-recovery-artifacts.json"
+  }
 }
