@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.34
+# Radical Origins • Eldryth 0.30.35
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.34 client patch once the channel is published. For a new installation use **RadicalOrigins-0.30.34-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.35 client patch once the channel is published. For a new installation use **RadicalOrigins-0.30.35-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -15,6 +15,10 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 ## Creatures answer back (0.30.33)
 
 Creature combat is no longer visually silent. Rootguards, Howlers, Relay Stalkers, Shore Wraiths, Astral Prisms and Order Sentries now recoil on confirmed damage, pulse before their casts, throw short species-colored impact/defeat shards and use distinct original spatial hit, warning and defeat sounds. The same presentation responds to replicated authority health in the shared realm and to authoritative campaign results; it never chooses targets or changes damage, loot, rewards or saves. Dedicated/headless processes do not create audio nodes. [Tested evidence](../tests/evidence/3033-creature-feedback.md).
+
+## Notice reasons to leave the road (0.30.35)
+
+The local radar now turns nearby server-published opportunities into a broad colored sector and a short discovery card. Personal salvage, active landmarks, independent Dawnleaf/Sunresin, eligible commission veins and living creatures identify only a compass direction and a distance band such as *nearby* or *on the horizon*. There is no exact resource pin or metre count: the player still looks at the terrain, follows the sound and silhouette, and chooses whether to detour. Collected/depleted sites disappear, full material pouches suppress their gathering clue and personal salvage takes useful priority. This client presentation does not add a packet, action, reward, location or save field. [Tested evidence](../tests/evidence/3035-trail-sense.md).
 
 ## Follow the world, not a straight line (0.30.34)
 

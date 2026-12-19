@@ -7,6 +7,7 @@ const Frontier=preload("res://realm_frontier.gd")
 const Gear=preload("res://realm_gear.gd")
 const Atlas=preload("res://realm_atlas.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
+const TrailSense=preload("res://trail_sense.gd")
 var regional:=preload("res://regional_chart.gd").new()
 var bag:=preload("res://realm_inventory.gd").new()
 var trial:Node
@@ -403,6 +404,14 @@ func hub_radar(s:Dictionary,who:int):
 	var cone:=PackedVector2Array([c])
 	for n in range(-8,9): cone.append(c+forward.rotated(.061*n)*RIM)
 	draw_colored_polygon(cone,Color("#c8fcfe21"))
+	var opportunity:=trail_opportunity(me,s)
+	if not opportunity.is_empty():
+		# A broad rim arc suggests a direction without turning gathering into
+		# an exact GPS pin. The physical object still has to be found in-world.
+		var opportunity_direction:=offset_on_map(origin,opportunity.p,radius).normalized()
+		var opportunity_angle:=opportunity_direction.angle()
+		draw_arc(c,RIM-7.,opportunity_angle-.25,opportunity_angle+.25,18,opportunity.color,5.,true)
+		draw_circle(c+opportunity_direction*(RIM-7.),3.2,opportunity.color)
 	var route:Dictionary=trial.route()
 	var target:Variant=route.get("p")
 	var delta_goal:=Vector2.ZERO
@@ -475,6 +484,18 @@ func hub_radar(s:Dictionary,who:int):
 	center(legend.position+Vector2(33,17),"◆ Goal",12,AMBER)
 	center(legend.position+Vector2(94,17),"● Ally",12,ALLY)
 	center(legend.position+Vector2(158,17),"● Foe",12,RED)
+
+func trail_opportunity(me:Dictionary,s:Dictionary)->Dictionary:
+	return TrailSense.find(me.p,s,trial.near_herbs,trial.near_veins,trial.near_landmarks,trial.near_loot,trial.supplies)
+
+func opportunity_card(me:Dictionary,s:Dictionary):
+	var opportunity:=trail_opportunity(me,s)
+	if opportunity.is_empty(): return
+	var radar_y:=124. if size.x>=900 else 225.
+	var card:=Rect2(size.x-230,radar_y+160,220,53)
+	panel(card)
+	text(card.position+Vector2(11,19),opportunity.glyph+"  "+opportunity.title,14,opportunity.color)
+	text(card.position+Vector2(11,39),opportunity.direction+"  •  "+opportunity.band,12,CYAN)
 
 func wild_radar(s:Dictionary,who:int,r:Rect2):
 	panel(r)
@@ -983,6 +1004,7 @@ func draw_world_hud():
 	var solo:=is_instance_valid(trial.local_root)
 	if realm and hub and roster.has(who):
 		hub_radar(s,who)
+		opportunity_card(roster[who],s)
 		var c:=Vector2(size.x-120,124 if size.x>=900 else 225)
 		var status:=Rect2(c+Vector2(-97,131),Vector2(194,25))
 		draw_rect(status,Color(BG,.94))
