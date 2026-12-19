@@ -130,3 +130,5 @@ Personal forest salvage 0.30.20: original procedural fractured bark casing, ambe
 - 0.30.25: Original procedural bent grass blades, tiny decorative flower sprays, pebbles and seam-stable terrain shaders (ground_cover.gd, ground_cover.gdshader, uplands.gdshader); no third-party assets.
 
 Reedlight and Highreach Bridges (0.30.27): original procedural instanced bridge decks, rails, supports, lantern posts and trade trail waymarks authored for Radical Origins. No new third-party assets.
+
+Arms of Eldryth (0.30.30): original Vanguard blade, Veilblade, Astral Focus, Dawn Censer and Lumen Bulwark geometry, bevels, alloy/hide/bronze and emissive crystal materials. Authored specifically for Radical Origins using Blender and the reproducible `scripts/generate_eldryth_equipment.py`, exported as five glTF binary assets. No external asset, texture, third-party generator, or additional license. Existing original race rigs and licensed campaign assets remain unchanged.

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Original solid relic models used both on Renn's display rack and heroes.
 const Gear=preload("res://realm_gear.gd")
+const BULWARK_ASSET=preload("res://assets/equipment/lumen_bulwark.glb")
 const METAL=Color("#4c5c6c")
 const BRASS=Color("#c8ac74")
 
@@ -10,17 +11,9 @@ static func model(g:Node3D,parent:Node3D,item:int,pos:Vector3,scale_:float=1.0)-
 	var accent:Color=Gear.ITEMS[item].color
 	match item:
 		Gear.BULWARK:
-			# Five-sided alloy shield with raised rim and inset crystal.
-			var face:Node3D=g.node(n,Vector3.ZERO)
-			g.box(face,Vector3(0,.13,0),Vector3(.66,.64,.16),METAL)
-			var bottom:MeshInstance3D=g.box(face,Vector3(0,-.22,0),Vector3(.46,.46,.16),METAL)
-			bottom.rotation.z=PI*.25
-			for side in [-1,1]:
-				g.FactionArt.segment(g,face,Vector3(side*.32,.43,.10),Vector3(side*.32,-.14,.10),.045,.045,BRASS)
-				g.FactionArt.segment(g,face,Vector3(side*.32,-.14,.10),Vector3(0,-.53,.10),.045,.045,BRASS)
-				g.RegionArt.gem(g,face,Vector3(side*.22,.21,.12),.07,.18,accent)
-			g.box(face,Vector3(0,.45,.1),Vector3(.68,.09,.08),BRASS)
-			g.RegionArt.gem(g,face,Vector3(0,.01,.18),.16,.52,accent)
+			var asset:Node3D=BULWARK_ASSET.instantiate()
+			asset.name="Asset"
+			n.add_child(asset)
 		Gear.PRISM:
 			# Floating octahedron supported by articulated brass conductors.
 			g.RegionArt.gem(g,n,Vector3.ZERO,.25,.87,accent)
@@ -54,13 +47,23 @@ static func display(g:Node3D,forge:Node3D):
 	g.floating(rack,Vector3(0,2.40,0),"Renn's relic forge",Color("#efcb90")).pixel_size=.0046
 
 static func equip(g:Node3D,hero:Node3D,item:int):
+	if item<Gear.NONE or item>=Gear.ITEMS.size(): item=Gear.NONE
 	if item==int(hero.get_meta("relic_item",-1)): return
 	hero.set_meta("relic_item",item)
 	if hero.has_node("EquippedRelic"): hero.get_node("EquippedRelic").free()
+	var arm:=hero.get_node_or_null("Rig/ArmL") as Node3D
+	if arm!=null and arm.has_node("EquippedShield"): arm.get_node("EquippedShield").free()
 	if item==Gear.NONE: return
-	# Tethered relics hover beside the right hip, avoiding race-specific
-	# skeleton assumptions and remaining visible in the orbit camera.
+	# Retain the existing relic-state node for previews and network updates.
 	var mount:Node3D=g.node(hero,Vector3(1.02,1.48,.30))
 	mount.name="EquippedRelic"
 	mount.set_meta("item",item)
-	model(g,mount,item,Vector3.ZERO,.70)
+	if item==Gear.BULWARK and arm!=null:
+		# Shield straps are aligned to the animated left forearm. This
+		# works identically on the five race rigs and the paper doll.
+		var worn:Node3D=model(g,arm,item,Vector3(-.15,-.44,-.21),.86)
+		worn.name="EquippedShield"
+		worn.rotation.z=-.13
+		worn.rotation.y=.13
+	else:
+		model(g,mount,item,Vector3.ZERO,.70)

@@ -2,6 +2,10 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The 0.30.19 Worker is deployed at 100% after idle promotion on December 19 at 12:54 AM Pacific. The last verified running version is 0.30.16, woken at 11:07 PM Pacific on December 18. The original 0.30.2 deployment is retained as historical reference; do not use it to roll back a v11 ledger. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
+## 0.30.30 native authority — locally verified candidate, not deployed
+
+New imported class weapons and forearm-mounted Bulwark are presentation-only. Exact candidate → 3019 → candidate native TLS cold recovery passed with the same hero, resin, Aether and commission; v11 unchanged. No host check or modifications this run. Last observed 3019 stopped; game-ready proof remains 3016. [Evidence](../../tests/evidence/3030-arms.md).
+
 ## 0.30.29 native authority — locally verified candidate, not deployed
 
 Exact 3029 → 3019 → 3029 supervised native TLS recovery retained personal salvage, identity, commission and Aether without changing v11. The exported client confirmed bridge/sign visibility and player height against each real authority build. No server schema, admission, deadline or policy change. Re-read management metadata: 3019 v15 remains deployed and stopped; last game-ready proof remains 3016. No live stage, forced wake, promotion, spend or save changes. [Evidence](../../tests/evidence/3029-navigation.md).

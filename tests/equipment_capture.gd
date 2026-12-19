@@ -8,6 +8,12 @@ func click(box:Rect2):
 	event.button_index=MOUSE_BUTTON_LEFT
 	event.position=point
 	event.pressed=true
+	if DisplayServer.get_name()=="headless":
+		# No native mouse target in headless mode; invoke the same input
+		# handler with the same scaled pointer. Graphical QA clicks normally.
+		t.input_event(event)
+		await create_timer(.18).timeout
+		return
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	await process_frame
@@ -30,7 +36,7 @@ func run():
 	t.race_entry.select(4)
 	t.style_entry.select(1)
 	if not g.press_menu_button("Enter Waystation"): failed("Create");return
-	if not await wait_for(func():return t.joined and t.realm_build==3021 and t.supplies==[0,0,0]): failed("Join");return
+	if not await wait_for(func():return t.joined and t.realm_build==preload("res://release_info.gd").BUILD and t.supplies==[0,0,0]): failed("Join");return
 	for c in [Vector2i(0,0),Vector2i(-1,-1)]:
 		var p:Vector3=t.Sim.Herbs.point(c)
 		if c==Vector2i(-1,-1) and not await walk_to(Vector3(-26,0,25),2.): failed("West-side path");return
@@ -96,6 +102,9 @@ func run():
 	if not await walk_to(t.Sim.WORKSHOP,1.8): failed("Forge approach");return
 	await g.send_key_qa(KEY_E)
 	if not await wait_for(func():return hero().seal==1 and hero().ore==0): failed("Seal craft");return
+	# Wait for the shared forge interaction cooldown, particularly when
+	# the headless simulation runs much faster than graphical input.
+	if not await wait_for(func():return t.local_server.sim.players[t.local_id()].hub_cd<=0): failed("Forge cooldown");return
 	await g.send_key_qa(KEY_I)
 	await click(bag.filter_rect(1))
 	await click(bag.BREW)
@@ -114,8 +123,19 @@ func run():
 	await click(bag.PRIMARY)
 	if not await wait_for(func():return hero().relic==t.Gear.BULWARK and hero().aether==0 and hero().max_hp==before+24): failed("Craft relic");return
 	await photo("Equipped")
+	if not t.player_art[t.local_id()].has_node("Rig/ArmL/EquippedShield"): failed("Worn shield missing");return
+	await g.send_key_qa(KEY_ESCAPE)
+	t.yaw=hero().yaw+PI+.25
+	t.pitch=3.0
+	t.distance=4.7
+	await create_timer(.6).timeout
+	await photo("WornShield")
+	await g.send_key_qa(KEY_I)
+	await create_timer(.3).timeout
+	await click(bag.RELIC_SLOT)
 	await click(bag.SECONDARY)
 	if not await wait_for(func():return hero().relic==0 and hero().max_hp==before): failed("Stow");return
+	if not await wait_for(func():return t.local_server.sim.players[t.local_id()].hub_cd<=0): failed("Stow cooldown");return
 	await click(bag.PRIMARY)
 	if not await wait_for(func():return hero().relic==t.Gear.BULWARK and hero().aether==0): failed("Free reequip");return
 	await click(bag.filter_rect(1))

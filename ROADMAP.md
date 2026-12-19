@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 19, 2026 (Pacific). Current candidate: Eldryth 0.30.29 — authority-aware navigation and readable trail signs. Exact exported Windows data and matching native Linux authority verified locally; not deployed. Read-only hosting metadata still reports 3019 deployed and stopped. No fresh readiness or two-home Windows reconnect evidence; no live writes, forced wake or spend. [Candidate evidence](tests/evidence/3029-navigation.md); [last host observation](hosting/cloudflare/evidence/3019-wake-observation.json).
+Updated December 19, 2026 (Pacific). Current candidate: Eldryth 0.30.30 — Arms of Eldryth, original 3D class weapons and an articulated worn relic. Exact exported Windows data and matching native Linux authority verified locally; not deployed. Last hosting observation was 3019 deployed and stopped; no new live check this run. No fresh readiness or two-home Windows reconnect evidence; no live writes, forced wake or spend. [Candidate evidence](tests/evidence/3030-arms.md); [last host observation](hosting/cloudflare/evidence/3019-wake-observation.json).
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## Engineering requirements (Godot 4+, player-supplied guidance)
@@ -103,6 +103,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 ## 3. Combat, identity, story and economy — In progress
 
 **Done**
+- 3030: five original Blender-to-glTF game assets (Vanguard, Veilblade, Astral Focus, Dawn Censer and Lumen Bulwark), shared imported meshes in the live articulated rig and character preview, forearm-mounted shield follows animation instead of hovering. Revised rest angles after inspecting rendered character creation. Verified all 20 race/class previews, bounded mesh geometry, physical shield transform, idempotent equip and clean stow. Exact exported-data natural session from fresh hero through gathering, combat, personal salvage, a commission, brew, forge, stow, free re-equip and resume passed. No new schema/progression, third-party licenses or shop changes. [Evidence](tests/evidence/3030-arms.md).
 - 3027: procedural resource generation clears the new bridge decks; fixed resource IDs and existing stocks preserved. Loot, supplies, targeted combat, equipment and wardrobe regressions passed on exact game data.
 - 3026: same visible clickable class action bar and health card during town, quiet travel and combat; original glyphs, key hints, real cooldowns/tonic stock and hover descriptions. Existing authority and gameplay mechanics unchanged.
 - 3024: correct ambient enemy name and threat class, original distinct flower/resin silhouettes, extra independent materials; confirmed fighting and persistent materials in actual graphical journey. Existing stock and economy preserved.

@@ -2356,7 +2356,7 @@ func render(dt:float):
 		if frame.get("realm",false):
 			GearArt.equip(g,n,p.relic)
 			if p.glass&Sim.Dial.BOOTS: Outpost.DialArt.stride(g,n,g.clock,moving)
-			if n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
+			if p.relic!=Gear.BULWARK and n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):
 			AtlasArt.compass(g,n)
 		if frame.get("realm",false) and p.heartwood>0 and not n.has_node("HeartwoodInsignia"):
