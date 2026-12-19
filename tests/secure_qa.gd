@@ -78,6 +78,28 @@ func run():
 				t.distance=8.
 				t.yaw=-.14
 				for i in range(9): await process_frame
+				var other:int=t.partner.peer
+				if other==0 or t.frame.players[other].name!="Flint": failed("Unexpected partner");return
+				var before:int=t.action_seq
+				var mode_before:String=t.route_mode
+				if mode=="crash" and not await wait_for(func():return t.frame.players.get(other,{}).get("ore",0)==1): failed("Flint gathering");return
+				await g.send_key_qa(KEY_V)
+				await create_timer(.7).timeout
+				if not is_instance_valid(t.partner.beacon) or not t.partner.beacon.visible: failed("Beacon");return
+				if Vector3.FORWARD.rotated(Vector3.UP,t.yaw).dot(hero().p.direction_to(t.frame.players[other].p))<.98: failed("Face ally");return
+				await photo("TwinStar")
+				await g.send_key_qa(KEY_G)
+				if t.partner.peer: failed("Unpin");return
+				if shots.is_empty(): await g.send_key_qa(KEY_G)
+				else:
+					await RenderingServer.frame_post_draw
+					if not t.hud.partner_rows.has(other): failed("Roster");return
+					var click:InputEventMouseButton=g.qa_mouse(MOUSE_BUTTON_LEFT,true)
+					click.position=t.hud.partner_rows[other].get_center()
+					t.input_event(click)
+					t.input_event(g.qa_mouse(MOUSE_BUTTON_LEFT,false))
+				if t.partner.peer!=other or t.action_seq!=before or t.route_mode!=mode_before: failed("Pin changed gameplay");return
+				print("PASS: partner compass, camera, unpin, reselect and preserve story")
 				await photo("SharedRealm")
 				# A slow software frame can carry a full-speed keypress past the
 				# steward. Stop earlier for the capture and check actual E range.
@@ -94,6 +116,10 @@ func run():
 				var guide:Vector3=town+t.Sim.Story.GUIDE
 				for target in [Vector3(38,0,20),guide+Vector3(0,0,6)]:
 					if not await walk_to(target,3.): failed("Approach");return
+				if t.partner.peer!=other or t.frame.players[other].p.distance_to(hero().p)<150: failed("Distant partner");return
+				await g.send_key_qa(KEY_V)
+				await create_timer(.65).timeout
+				await photo("Bearings")
 				t.pitch=2.65
 				t.distance=7.
 				t.yaw=-.69
@@ -150,11 +176,14 @@ func run():
 				print("RETRY: ",role)
 				await photo("Rejoin")
 				if not await wait_for(func():return t.joined and t.player_art.has(t.local_id()) and t.frame.has("story") and t.frame.players.size()==2): failed("Rejoin");return
+				if not t.partner.peer or not t.frame.players.has(t.partner.peer) or t.frame.players[t.partner.peer].name==role: failed("Partner after restart");return
 				if not t.reconnect_hero.is_empty() or t.reconnect_at!=0 or t.hosting or not hero().commission_active or hero().name!=role or absf(t.yaw+.77)>.01 or t.route_mode!="commission": failed("Changed hero or camera");return
 				if role=="Aelia":
 					if t.frame.story[0]!=1025 or not (t.frame.towns&1) or hero().p.distance_to(t.Sim.Land.SITES[0]+t.Sim.Land.Sites.REST)>.05: failed("Checkpoint");return
 					await create_timer(.6).timeout
-					await photo("HearthReturn")
+					await g.send_key_qa(KEY_V)
+					await create_timer(.65).timeout
+					await photo("TogetherAgain")
 					await g.send_key_qa(KEY_L)
 					await photo("RecoveredMemory")
 					await g.send_key_qa(KEY_ESCAPE)

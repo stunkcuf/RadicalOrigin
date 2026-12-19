@@ -150,7 +150,7 @@ func relay_radar(s:Dictionary,who:int,r:Rect2):
 	rally_radar(map,0)
 
 # North-up and player-centred. Only the selected destination and explicit
-# party pings can point outside the local view. No new survey data is sent.
+# party pings and the selected ally can point outside the local view. No new survey data is sent.
 const RIM:=78.
 const AMBER=Color("#ffcf65")
 const ALLY=Color("#7df1ac")
@@ -169,6 +169,59 @@ func needle(at:Vector2,dir:Vector2,colour:Color):
 	draw_colored_polygon(shape,colour)
 	shape.append(shape[0])
 	draw_polyline(shape,BG,1.6,true)
+
+const Partner=preload("res://travel_partner.gd")
+var partner_rows:Dictionary={}
+
+func select_partner(at:Vector2)->bool:
+	for id in partner_rows:
+		if partner_rows[id].has_point(at):
+			if trial.joined and not trial.link_stalled and not trial.departing:
+				trial.partner.choose(id,trial.frame.players,trial.local_id())
+			return true
+	return false
+
+func ally_badge(at:Vector2,delta:Vector3,down:bool):
+	var color:=RED if down else Partner.MINT
+	draw_circle(at,15,BG)
+	draw_arc(at,14,0,TAU,32,color,1.4,true)
+	if delta.length()<2.0: draw_circle(at,5,color)
+	else:
+		var local:=delta.rotated(Vector3.UP,-trial.yaw)
+		needle(at,Vector2(local.x,local.z).normalized(),color)
+
+func distant_company()->bool:
+	var counts:Array=trial.frame.get("world_counts",[])
+	return counts.reduce(func(n,v):return int(n)+int(v),0)>trial.frame.players.size()
+
+func quiet_partner(roster:Dictionary,who:int):
+	if trial.link_stalled: return
+	if roster.size()<2:
+		if distant_company():
+			var notice:=Rect2(18,18 if size.x>=970 else 161,248,55)
+			panel(notice)
+			text(notice.position+Vector2(12,21),"Allies in other areas",14,CYAN)
+			text(notice.position+Vector2(12,42),"Enter   Chat   •   Tab   Switch channel",12,DIM)
+		return
+	var id:int=trial.partner.peer
+	var active:=roster.has(id)
+	var r:=Rect2(18,18 if size.x>=970 else 161,248,72 if active else 33)
+	panel(r)
+	if not active:
+		text(r.position+Vector2(12,22),"G   Locate ally   •   %d in area"%roster.size(),14,CYAN)
+		return
+	var p:Dictionary=roster[id]
+	var delta:Vector3=p.p-roster[who].p
+	ally_badge(r.position+Vector2(24,27),delta,p.hp<=0)
+	text(r.position+Vector2(48,22),ally_name(p.name),15,Partner.MINT)
+	text(r.position+Vector2(48,41),Partner.metres(delta.length())+"   •   "+("Down" if p.hp<=0 else Sim.STYLES[p.style]),13,RED if p.hp<=0 else DIM)
+	text(r.position+Vector2(12,61),"G   Cycle ally      V   Face ally",12,DIM)
+	partner_rows[id]=r
+
+func ally_name(value:String)->String:
+	var clipped:=value
+	while font.get_string_size(clipped,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x>174: clipped=clipped.left(-1)
+	return clipped+"…" if value!=clipped else value
 
 func hub_radar(s:Dictionary,who:int):
 	if not s.players.has(who): return
@@ -252,6 +305,16 @@ func hub_radar(s:Dictionary,who:int):
 		var at:=c+delta_goal
 		draw_arc(at,12.,0,TAU,32,AMBER,2.2,true)
 		if delta_goal.length()>12: mark(at,"!" if not route.get("hostile",false) else "×",AMBER)
+	# Use a separate inner rim so a matching gold quest bearing stays visible.
+	var buddy:int=trial.partner.peer
+	if s.players.has(buddy) and not trial.link_stalled:
+		var person:Dictionary=s.players[buddy]
+		var offset:=offset_on_map(origin,person.p,radius)
+		var tone:=Partner.MINT if person.hp>0 else RED
+		if offset.length()>RIM-8:
+			needle(c+offset.normalized()*(RIM-22),offset.normalized(),tone)
+		else:
+			draw_arc(c+offset,9,0,TAU,24,tone,2.2,true)
 	needle(c,forward,Color.WHITE)
 	var legend:=Rect2(c+Vector2(-97,104),Vector2(194,25))
 	draw_rect(legend,Color(BG,.94))
@@ -526,6 +589,7 @@ func armory(me:Dictionary):
 	armory_button(boxes.stow,"Stow relic (0)",near and me.relic!=0)
 
 func _draw():
+	partner_rows.clear()
 	if not is_instance_valid(trial): return
 	draw_world_hud()
 	if not trial.joined or trial.departing: return
@@ -569,6 +633,7 @@ func draw_world_hud():
 		return
 	if roaming and exploring():
 		exploration_hud(roster[who])
+		quiet_partner(roster,who)
 		hub_radar(s,who)
 		return
 	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free"]
@@ -673,7 +738,11 @@ func draw_world_hud():
 		bar(Rect2(size.x*.5-166,92,332,10),s.link_progress,trial.Sim.LINK_TIME,CYAN)
 	var party:Rect2=areas.party
 	panel(party)
-	text(party.position+Vector2(12,21),("NEARBY  %d" if realm else "PARTY  %d / 4")%roster.size(),15,CYAN)
+	text(party.position+Vector2(12,21),("AREA  %d" if realm else "PARTY  %d / 4")%roster.size(),15,CYAN)
+	if realm and roster.size()>1:
+		text(party.position+Vector2(94,21),"G   Cycle ally    V   Face ally",12,DIM)
+	elif realm and distant_company():
+		text(party.position+Vector2(89,21),"Other areas   •   Enter / Tab",12,DIM)
 	var y:=party.position.y+42
 	var compact_roster:=hub and roster.size()>Sim.MAX_PLAYERS
 	for id in roster:
@@ -681,6 +750,34 @@ func draw_world_hud():
 		var clr:=GOLD if id==who else COLOR_SAFE()
 		var suffix:=" (you)" if id==who else ""
 		if not realm and id==int(s.get("leader_id",0)): suffix+=" ★"
+		if realm and id!=who and roster.has(who):
+			var row:=Rect2(24,y-16,240,areas.row_h)
+			partner_rows[id]=row
+			var selected:bool=id==trial.partner.peer and not trial.link_stalled
+			var delta:Vector3=p.p-roster[who].p
+			if selected:
+				draw_rect(row,Color("#23474a"))
+				draw_rect(Rect2(row.position,Vector2(3,row.size.y)),Partner.MINT)
+			if compact_roster:
+				var compact_name:=ally_name(p.name)
+				if selected:
+					var local:=delta.rotated(Vector3.UP,-trial.yaw)
+					if delta.length()>2.: needle(Vector2(38,y-5),Vector2(local.x,local.z).normalized(),Partner.MINT)
+					else: draw_circle(Vector2(38,y-5),4,Partner.MINT)
+					while font.get_string_size(compact_name,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>141: compact_name=compact_name.left(-1)
+				text(Vector2(52 if selected else 32,y),compact_name,14,RED if p.hp<=0 else Partner.MINT if selected else clr)
+				if not trial.link_stalled:
+					center(Vector2(229,y),("✓ " if p.trial_opted else "")+Partner.metres(delta.length()),11,DIM)
+				y+=float(areas.row_h)
+				continue
+			if selected:
+				ally_badge(Vector2(236,y+2),delta,p.hp<=0)
+				text(Vector2(32,y),ally_name(p.name),15,Partner.MINT)
+				var state:="Down" if p.hp<=0 else "Ready" if p.trial_opted or (not hub and ready_phase and p.ready) else "%d HP"%p.hp
+				text(Vector2(32,y+17),"%s   •   %s   •   %s"%[Sim.STYLES[p.style],Partner.metres(delta.length()),state],12,RED if p.hp<=0 else DIM)
+				bar(Rect2(30,y+22,224,7),p.hp,p.max_hp,Partner.MINT)
+				y+=float(areas.row_h)
+				continue
 		if compact_roster:
 			if p.trial_opted: suffix+=" • ready"
 			text(Vector2(30,y),fit_name(p.name,suffix),14,clr)
@@ -838,7 +935,9 @@ func draw_continent(map:Rect2,s:Dictionary,me:Dictionary):
 		center(marker+Vector2(0,3),name_,11,GOLD if known else DIM)
 	for other in s.players.values():
 		if other.id==me.id or not Survey.seen(s.broad,Survey.outer_cell(other.p)): continue
-		draw_circle(map.position+world.uv(other.p)*map.size,4,CYAN)
+		var at:Vector2=map.position+world.uv(other.p)*map.size
+		draw_circle(at,4,CYAN)
+		if other.id==trial.partner.peer: draw_arc(at,10,0,TAU,24,Partner.MINT,2,true)
 	for i in range(Sim.Land.SITES.size()):
 		if not (s.get("towns",0)&(1<<i)): continue
 		var pin:Vector2=map.position+world.uv(Sim.Land.SITES[i])*map.size
@@ -931,6 +1030,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		if z==0 and id!=me.id and not Survey.known(s.chart,s.players[id].p): continue
 		var pos:=waypoint_at(map,ext,s.players[id].p)
 		draw_circle(pos,5 if id==me.id else 4,Color.WHITE if id==me.id else COLOR_SAFE())
+		if id==trial.partner.peer: draw_arc(pos,9,0,TAU,24,Partner.MINT,2,true)
 	var route:Dictionary=trial.route()
 	if route.get("p") is Vector3 and (z!=0 or Survey.known(s.chart,route.p)):
 		var target:=waypoint_at(map,ext,route.p)

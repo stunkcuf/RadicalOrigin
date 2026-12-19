@@ -2199,7 +2199,7 @@ func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse",760,during)
 	if not during and not legacy_saves:
-		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE   Interact    M   Map    I   Bag    J   Notes    L   Story    T   Track\nEnter    Chat       P    Rally       Esc    Close or leave Eldryth",18)
+		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE   Interact    M   Map    I   Bag    J   Notes    L   Story    T   Track\nG   Cycle ally    V   Face ally    P   Rally    Enter   Chat    Esc   Close",18)
 	else:
 		label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
 	label(v,"Mouse look",17)

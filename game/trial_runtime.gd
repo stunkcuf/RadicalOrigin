@@ -138,6 +138,7 @@ var chat_records:Array=[]
 var social_notice:=""
 var social_notice_until:=0
 var social_notice_sent:Dictionary={}
+var partner:=preload("res://travel_partner.gd").new()
 var rally_markers:Dictionary={}
 var rally_art:Dictionary={}
 var map_open:=false
@@ -1269,6 +1270,7 @@ func chat_command_event(event:InputEvent)->bool:
 	return event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and (not is_instance_valid(chat_panel) or not chat_panel.field.has_focus())
 
 func reset_social():
+	partner.reset()
 	close_chat()
 	chat_channel=Social.ZONE
 	social=Social.new()
@@ -1280,6 +1282,7 @@ func reset_social():
 	rally_art.clear()
 
 func social_zone_changed():
+	partner.reset()
 	# Cross-zone chat persists during the connection; nearby chat and pings
 	# belong only to the previous zone. Do not carry a pending local draft.
 	close_chat()
@@ -1365,6 +1368,7 @@ func receive_local(data:Dictionary):
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
 	frame=data
+	if wants_realm and not hosting: partner.sync(data.players,local_id())
 	last_snapshot_age=0
 
 func send_move(dir:Vector2):
@@ -1629,6 +1633,14 @@ func input_event(event:InputEvent):
 		match event.physical_keycode:
 			KEY_ESCAPE: request_exit()
 			KEY_ENTER,KEY_KP_ENTER: open_chat()
+			KEY_G,KEY_V:
+				if link_stalled or not joined or departing or not frame.get("realm",false): return
+				var roster:Dictionary=frame.players
+				var who:=local_id()
+				if not roster.has(who): return
+				if event.physical_keycode==KEY_G: partner.cycle(roster,who)
+				elif roster.has(partner.peer) and drag==0:
+					yaw=partner.facing(roster[who].p,roster[partner.peer].p,yaw)
 			KEY_P: send_rally()
 			KEY_1,KEY_SPACE: send_action(1)
 			KEY_2: send_action(2)
@@ -1647,6 +1659,7 @@ func input_event(event:InputEvent):
 		elif event.button_index==MOUSE_BUTTON_WHEEL_UP: distance=clampf(distance-1,5,15)
 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: distance=clampf(distance+1,5,15)
 		elif event.button_index==MOUSE_BUTTON_LEFT:
+			if drag==0 and is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
 			send_action(slot if slot>0 else 1)
 
@@ -2006,6 +2019,7 @@ func render(dt:float):
 	update_wayfinder()
 	update_rallies()
 	refresh_chat()
+	if wants_realm and not hosting: partner.update(g,roster,player_art,local_id(),link_stalled)
 	if is_instance_valid(hud): hud.queue_redraw()
 
 static func camera_inside(target:Vector3,bounds:Vector2)->Vector3:

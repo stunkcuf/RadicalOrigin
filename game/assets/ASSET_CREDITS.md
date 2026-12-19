@@ -90,3 +90,5 @@ The gold hearth rings, paired crystal lanterns, settlement clearings, map pins a
 0.29.0 • Original Radical Origins procedural story crystals, orbiting satellite gems, guide rings and story panel. The guides and guardians reuse the project's faction and enemy models. Story text is from the existing Eldryth lore. No new third-party assets.
 
 0.30.6 • Original Radical Origins work. The Actorian Vesper mantle and mask details, guardian Riptide fins, Tideflowers, memory plinths, pickup motion, inventory illustrations, 3D character preview and directional map use project geometry and hand-authored procedural drawing code. No external artwork, textures, fonts or new dependencies.
+
+0.30.7 • The Twin Star ally crest, radar needles, directional roster and compass are original procedural artwork for Radical Origins. Built with project geometry and Godot drawing primitives. No new third-party assets.

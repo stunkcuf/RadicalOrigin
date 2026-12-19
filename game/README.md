@@ -1,14 +1,20 @@
-# Radical Origins • Eldryth 0.30.6
+# Radical Origins • Eldryth 0.30.7
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.5 can exit and reopen the launcher for the 0.30.6 patch. For a new installation use **RadicalOrigins-0.30.6-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.6 can exit and reopen the launcher for the 0.30.7 patch. For a new installation use **RadicalOrigins-0.30.7-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
+
+## Travel together
+
+With just two of you in the same area, look for the mint Twin Star over your companion. As you separate, the mint arrow and distance guide you back. Gold still leads to your objective. Press **V** to turn the camera toward your companion. **G** cycles through allies and then turns tracking off. You can also click a name in the area roster. If your ally falls, the indicator turns red.
+
+This selection lasts for the current area and session. The compass gives a bearing, so you still choose how to get around obstacles. The map keeps your own fog of war. If you enter different instances, use **Enter** for chat and **Tab** to switch to the realm channel to arrange a meeting.
 
 ## Automatic updates on Windows
 
@@ -139,6 +145,18 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.7 • Twin Star
+
+The client uses existing area snapshots and peer IDs. No host, protocol, credentials, access rules or saved data changed. The procedural beacon is credited in assets/ASSET_CREDITS.md. There is no persistent party or cross-instance position tracking.
+
+Isolated Godot 4.8 tests on Linux with the Windows game pack (build 3007) passed.
+
+- Run `travel_partner_qa.gd` as described below for duplicate names, selection, departure, distance and 32 compass headings. The two-client TLS test in `secure_qa.gd` checked the visible beacon, camera, cycling, reselection, long-distance tracking and unchanged quest and action sequence. The graphical run clicked a roster row, walked to Tidewatch, collected one memory fragment and resumed.
+- With a loopback gateway, local storage test double and 0.30.2 Linux authority, two installations recovered their own characters after host replacement. The separate crash test forced a process kill and verified automatic rejoin, partner reacquisition, story, hearth, camera and ore. Three clients tested chat and rallies in two zones. Eight connected in the capacity test and a ninth was refused. These are local results.
+- Regressions covered seven chapters, 34 guardians, four classes, personal survey, inventory, crafting, delivery, Bulwark purchase, exit and resume, camera and legacy saves. Checked invitation handoff, launcher patch paths from 3003–3006, corrupt cache recovery and offline startup.
+- Before release, verify the Windows executable and updates on two independent external networks against a running host. Confirm each player's progress after reconnect. Hosting beyond the initial test window, server-side Prism rules on the hosted authority, independent patch signing and the earlier renderer shutdown warnings remain open.
+- Patch SHA-256 `7ca5d31d203a9dfa0ef7f42cf9bed9bca931c7ccad91d53fe76d561efcaae091`. Private ZIP SHA-256 `1fd081dd316d7cd5811e92172b81d0e66ce516797a6ba60d4d85cb2c7356cc8a`. Keep the invite out of Git.
 
 ### 0.30.6 • The journey and the bag
 
