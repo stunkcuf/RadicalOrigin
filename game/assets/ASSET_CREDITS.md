@@ -96,3 +96,7 @@ The gold hearth rings, paired crystal lanterns, settlement clearings, map pins a
 ### Escape vane (0.30.8)
 
 Original Radical Origins procedural chevron mesh, vertex colors and battle warning design in battle_sense.gd and trial_hud.gd. Created for this game with no third-party assets.
+
+### Neri (0.30.9)
+
+Original Radical Origins sky ray hatchling, face, glow markings, animated wings and jointed tail in river_guide.gd. Reuses this project’s Cutwater sail geometry. No external assets or additional license obligations.

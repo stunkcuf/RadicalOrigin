@@ -5,9 +5,10 @@ const Sim=preload("res://trial_sim.gd")
 const Atlas=preload("res://realm_atlas.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
-const KEYS=["story","commission","atlas","ashglass","convergence","heartwood","tideglass","return","sun","frost","cinder","free"]
-const NAMES=["Main story","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]+Sim.HUNT_NAMES+["Explore freely"]
-const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]+Sim.HUNT_COLORS+[Color("#aac1cd")]
+const River=preload("res://river_guide.gd")
+const KEYS=["story","commission","atlas","ashglass","convergence","heartwood","tideglass","return","sun","frost","cinder","free","rescue","river"]
+const NAMES=["Main story","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]+Sim.HUNT_NAMES+["Explore freely","Neri’s call","Riverstride boots"]
+const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]+Sim.HUNT_COLORS+[Color("#aac1cd"),River.ROSE,River.PEARL]
 
 static func zone(phase:String)->int:
 	return Sim.zone_for_phase(phase)
@@ -99,6 +100,10 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 		if not s.has("story"): return dest(null,"Reading your progress…")
 		return story_route(s,me.p)
 	if mode=="free": return {}
+	if mode in ["rescue","river"]:
+		if z!=0: return return_route(s)
+		if mode=="rescue": return River.rescue(s.get("ray",0),me.p)
+		return River.boots(me.glass,me.p,Sim.WORKSHOP,Sim.USE_REACH)
 	if z==0 and mode=="return": return dest(Sim.WORKSHOP,"Waystation • Renn's forge")
 	if mode in ["sun","frost","cinder"]:
 		if z!=0: return return_route(s)
@@ -193,6 +198,8 @@ static func row_info(mode:String,s:Dictionary,me:Dictionary)->String:
 	match mode:
 		"story": return "The Eternal Order"
 		"free": return "Hide route guidance"
+		"rescue": return "Rescue   •   2 Aether"
+		"river": return "Fitted" if me.glass&Sim.Dial.BOOTS else "Sunweave   %d / 2"%Sim.Dial.count(me.glass)
 		"return": return "Safe hub"
 		"commission": return "Optional  •  %d completed"%me.commissions
 		"ashglass": return "Optional  •  %d clears"%me.expeditions

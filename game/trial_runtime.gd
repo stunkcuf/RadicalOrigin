@@ -1363,6 +1363,13 @@ func receive_local(data:Dictionary):
 	if wants_realm and not hosting:
 		var who:=local_id()
 		if data.phase=="outpost" and frame.has("phase"):
+			if frame.phase=="outpost" and data.players.has(who):
+				var owner:Dictionary=data.players[who]
+				if route_mode=="rescue" and (data.get("ray",0)&7)==7 and (frame.get("ray",0)&7)!=7:
+					var center:=Sim.RayEvent.center((data.ray>>3)&3)
+					if owner.p.distance_to(center)<=Sim.RayEvent.BANK_RADIUS:
+						route_mode="auto" if owner.glass&Sim.Dial.BOOTS else "river"
+				elif route_mode=="river" and owner.glass&Sim.Dial.BOOTS: route_mode="auto"
 			if route_mode=="ashglass" and frame.phase in Sim.WILD_PHASES:
 				route_mode="auto"
 			if route_mode=="commission" and frame.players.has(who) and data.players.has(who) and data.players[who].commissions>frame.players[who].commissions:
@@ -1610,9 +1617,15 @@ func input_event(event:InputEvent):
 					story_choice=-1
 			elif not story_page and event.physical_keycode==KEY_TAB: memory_page=not memory_page
 			return
+		if event.physical_keycode==KEY_R and joined and not link_stalled and frame.get("realm",false) and frame.phase=="outpost" and frame.players.has(local_id()):
+			var own:Dictionary=frame.players[local_id()]
+			if own.hp>0 and Wayfinder.River.nearby(own.p) and route_mode not in ["rescue","river"]:
+				route_mode="river" if (frame.get("ray",0)&7)==7 and not (own.glass&Sim.Dial.BOOTS) else "rescue"
+				g.tone(740,.2)
+			return
 		if event.physical_keycode==KEY_E and can_use_armory():
 			var me:Dictionary=frame.players[local_id()]
-			if not (me.commission_active and me.ore==3 and me.seal==0):
+			if (route_mode=="river" and Sim.Dial.ready(me.glass)) or not (me.commission_active and me.ore==3 and me.seal==0):
 				open_armory()
 				return
 	if map_open:
@@ -1727,6 +1740,7 @@ func prompt()->String:
 				if me.seal==1: return "E   Deliver seal • upgrade Ward"
 				return "Ilyra waits for the forged seal"
 			"workshop":
+				if route_mode=="river" and Sim.Dial.ready(me.glass): return "E   Open forge   •   4   Fit Riverstride"
 				if me.commission_active and me.ore==3: return "E   Forge conduit seal (3 Lumenstone)"
 				return "E   Forge Riverstride with Renn" if Sim.Dial.ready(me.glass) else "E   Open relic forge  •  I Inventory"
 			"ore":
@@ -1884,7 +1898,11 @@ func render(dt:float):
 		var desired_frontier:bool=frame.phase=="frontier"
 		var desired_reservoir:bool=frame.phase=="reservoir"
 		if desired!=zone_outpost or desired_wild!=zone_wilds or desired_frontier!=zone_frontier or desired_reservoir!=zone_reservoir: switch_zone(desired,desired_wild,desired_frontier,desired_reservoir)
-		if desired: Outpost.update(g,outpost_art,frame,local_id())
+		if desired:
+			Outpost.update(g,outpost_art,frame,local_id())
+			if not own.is_empty() and frame.get("realm",false):
+				var tracking:=route_mode in ["rescue","river"]
+				Wayfinder.River.update(g,outpost_art,own,route() if tracking else {},tracking,Outpost.Reach.height_at,dt)
 		if desired_wild: Wilds.update(g,wild_art,frame,local_id())
 		if desired_frontier: FrontierArt.update(g,frontier_art,frame)
 		if desired_reservoir: ReservoirArt.update(g,reservoir_art,frame)
@@ -2080,6 +2098,7 @@ func update_wayfinder():
 	if route_target!=target:
 		route_target=target
 		route_art.position=target
+		if zone_outpost and Sim.Land.Wild.edge(target)>0: route_art.position.y=Outpost.Reach.height_at(target)
 	route_art.show()
 	var gem:Node3D=route_art.get_node("GuideDiamond")
 	gem.position.y=3.9+sin(g.clock*2.3)*.20

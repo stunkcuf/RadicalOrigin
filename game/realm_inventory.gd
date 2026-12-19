@@ -24,7 +24,7 @@ static func stacks(me:Dictionary,book:Array)->Array:
 	for i in range(mini(7,book.size())):
 		if not (int(book[i])&Sim.Story.CLAIM): memories+=Sim.Story.count(int(book[i])&7)
 	stack(items,"memory","Memory fragment",memories,Color("#c1bbff"),"Recover three fragments in each region. Defeat its guardians and return to the guide for your reward.","story")
-	stack(items,"flower","Sunweave",Sim.Dial.count(me.glass),Color("#f5bc66"),"Find two blooms and remember the river at the sundial. Renn can fit Riverstride soles.")
+	stack(items,"flower","Sunweave",Sim.Dial.count(me.glass),Color("#f5bc66"),"Find two blooms and remember the river at the sundial. Renn can fit Riverstride soles.","river")
 	stack(items,"aether","Aether",me.aether,Color("#7cd1ff"),"Spend at Renn’s workshop. A forged relic stays yours even after you swap it out.","return")
 	if me.glass&Sim.Dial.BOOTS:
 		stack(items,"boots","Riverstride",1,Color("#9ae4cf"),"Fitted to your boots. Move 35% faster in the wilderness. Your relic slot stays free.")

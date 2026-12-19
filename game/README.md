@@ -1,14 +1,22 @@
-# Radical Origins • Eldryth 0.30.8
+# Radical Origins • Eldryth 0.30.9
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.7 can exit and reopen the launcher for the 0.30.8 patch. For a new installation use **RadicalOrigins-0.30.8-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.8 can exit and reopen the launcher for the 0.30.9 patch. For a new installation use **RadicalOrigins-0.30.9-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
+
+## Follow Neri
+
+At the Waystation, look for the small indigo ray above the road. Press **R** nearby to follow her or choose **Neri’s call** on **M** from anywhere. Follow her across the hills to Glassrun. You can explore freely or press **T** to track the story again.
+
+Cut the three rose tethers with **E**. The first cut starts a shared 90-second clock. Split up with a friend and stay close to the river until the last cut. Each living helper still nearby earns 2 Aether. The flock moves to another bend after release.
+
+If you were tracking the rescue nearby and still need boots, Neri leads you to two sunweave blooms and the Sundial. Gather or touch each with **E**, then return to Renn. Press **E** at the forge and **4** to fit Riverstride for 35% faster wilderness travel and less drift. Your personal ingredients and equipment persist. To pick up the trail again, choose **Riverstride boots** on **M** or track sunweave from **I**. Each traveler chooses their own route.
 
 ## Travel together
 
@@ -151,6 +159,20 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.9 • Neri’s call
+
+An animated hatchling connects two existing Glassrun activities. Guidance reads the shared tether mask, time remaining and each hero’s own ingredients. The minimap marks nearby intact tethers, available blooms and the Sundial. Neri is a local guide. The authority still controls all movement, interactions, credit and gear. No changes to access, server deployment, saves or identities.
+
+Verified with Godot 4.8 on Linux using isolated profiles and exported Windows data.
+
+- Run `tests/river_guide_qa.gd` with the isolated route command under 0.30.6. Starting at spawn, the simulation followed the actual displayed goals through all three layouts (1,518 / 1,359 / 1,873 metres), collected two blooms, touched the Sundial, fitted boots and reloaded the ledger. No placement shortcuts in this test.
+- `sky_ray_network.py` used one loopback authority and three clients. A late helper redirected the first player's target, both helpers advanced to the boot trail with 2 Aether each, the observer received zero and the ledger survived reload. `sky_ray_qa.gd` deliberately injected a failed write and verified no partial award.
+- `sky_ray_capture.gd` used staged travel positions for screenshots, real R/E/4 interactions and a local hero restart. The 1280×720 atlas retains both lines per route. Both graphical runs logged two 349,524-byte texture leaks on software OpenGL shutdown. Investigate on native hardware.
+- Seven chapters, all four combat classes, rescue prompts, survey, bag, travel partner, interactions, orbit and save migration passed. Local TLS tests covered separate launcher enrollments, shared combat and restoring both heroes after restart. Before the final atlas spacing change, eight clients joined, the ninth was refused, two clients rejoined after a forced authority kill, and the bag run saved a purchased Bulwark across exit and resume.
+- Windows x64 build 3009 ZIP SHA-256 `1ef0682c51fc6cc1fbbd182dd9572dccc8e5536ca07b4d42de58c16de2e0abe9`. Extracted game pack matches the update channel. The embedded launcher data passed invite handoff, 3008 upgrade, offline cache recovery, corrupt patch rejection and local HTTPS delivery tests.
+
+Pending release evidence includes native Windows graphics and performance, two separate external networks connecting to an independent host and restoring each hero’s progression, and host continuity beyond the test window. These tests establish neither public scale nor Steam readiness.
 
 ### 0.30.8 • Read the attack
 

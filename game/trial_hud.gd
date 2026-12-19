@@ -33,7 +33,7 @@ func exploring()->bool:
 	if not is_instance_valid(trial): return false
 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
 	var frame:Dictionary=trial.frame
-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto"]: return false
+	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river"]: return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
 	if not trial.danger.is_empty(): return false
@@ -58,6 +58,9 @@ func objective_card(me:Dictionary):
 			elif not book[i]: detail="Tidewatch Refuge" if i==0 else Sim.Land.NAMES[i]
 			elif Sim.Story.ready(book[i],i): detail="Reward ready   •   2 Aether"
 			else: detail="Fragments %d/3    •    Guardians %d/%d"%[Sim.Story.count(book[i]&7),Sim.Story.count((book[i]>>3)&127),Sim.Story.Lore.REGIONS[i].count]
+	elif mode in ["rescue","river"]:
+		title="NERI’S CALL" if mode=="rescue" else "RIVERSTRIDE"
+		detail=route.get("detail","T   Main story")
 	elif mode=="commission":
 		title="LUMEN COMMISSION"
 		detail="E   Interact when close    •    T   Main story"
@@ -85,7 +88,7 @@ func exploration_hud(me:Dictionary):
 	var name_:=Sim.Land.title(me.p)
 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
 	var x:=size.x*.5
-	if trial.current_route() in ["story","commission"]:
+	if trial.current_route() in ["story","commission","rescue","river"]:
 		panel(Rect2(x-200,16,400,104))
 		objective_card(me)
 		if trial.gear_notice_age>0:
@@ -272,6 +275,13 @@ func hub_radar(s:Dictionary,who:int):
 	if me.commission_active and me.ore<3 and not me.seal and origin.length()<radius+10:
 		for j in range(Sim.LUMEN_NODES.size()):
 			if s.node_cd[j]<=.01: points.append([Sim.LUMEN_NODES[j],"◆",CYAN])
+	if origin.z< -355.:
+		var bend:int=(s.get("ray",0)>>3)&3
+		for i in range(3):
+			if not (s.get("ray",0)&(1<<i)): points.append([Sim.RayEvent.stake(bend,i),"×",Wayfinder.River.ROSE])
+		if not me.glass&Sim.Dial.MEMORY: points.append([Sim.Dial.DIAL,"◈",CYAN])
+		for i in range(Sim.Dial.SITES.size()):
+			if Sim.Dial.available(me.glass,i): points.append([Sim.Dial.SITES[i],"✦",GOLD])
 	var town:=Sim.Land.Sites.nearby(origin)
 	if town>=0:
 		var base:Vector3=Sim.Land.SITES[town]
@@ -637,7 +647,7 @@ func draw_world_hud():
 		quiet_partner(roster,who)
 		hub_radar(s,who)
 		return
-	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free"]
+	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river"]
 	var quest:bool=not tracked and realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)
@@ -966,7 +976,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	draw_rect(a.close,Color("#314655"))
 	center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
 	var mode:String=trial.current_route()
-	var compact:bool=a.rows[0].size.y<41
+	var compact:bool=a.rows[0].size.y<35
 	for i in range(Wayfinder.KEYS.size()):
 		var row:Rect2=a.rows[i]
 		var selected:bool=Wayfinder.KEYS[i]==mode
@@ -978,8 +988,8 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		if hidden:
 			text(row.position+Vector2(10,18),"Uncharted crossing" if i<8 else "Wild country",13,DIM)
 			continue
-		text(row.position+Vector2(10,18),Wayfinder.NAMES[i],13 if compact else 16,Wayfinder.COLORS[i])
-		if not compact: text(row.position+Vector2(10,36),Wayfinder.row_info(Wayfinder.KEYS[i],s,me),11 if compact else 13,DIM)
+		text(row.position+Vector2(10,17 if compact else 15),Wayfinder.NAMES[i],13 if compact else 15,Wayfinder.COLORS[i])
+		if not compact: text(row.position+Vector2(10,30),Wayfinder.row_info(Wayfinder.KEYS[i],s,me),12,DIM)
 	var z:=Wayfinder.zone(s.phase)
 	var ext:=Wayfinder.extent(z)
 	var m:Rect2=a.map_area

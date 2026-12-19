@@ -39,17 +39,20 @@ func run():
 		if not t.begin(false,"127.0.0.1",port,{"name":role,"people":0,"style":1 if role=="Aelia" else 0},false,true):
 			failed("Connect");return
 		if not await wait_for(func():return t.joined and t.frame.players.has(t.local_id()) and hero().p.z< -460): failed("Placement");return
+		if role!="Reed": t.route_mode="rescue"
 		if role=="Aelia":
 			await g.send_key_qa(KEY_E)
 			if not await wait_for(func():return t.frame.ray&7==1): failed("First tether");return
 			print("Cut confirmed")
 			if not await wait_for(func():return t.frame.ray&7==5): failed("Helping hand");return
+			if t.route().get("p")!=ray.stake(0,1): failed("Partner cut did not redirect guidance");return
 			if not await walk_to(ray.stake(0,1)): failed("Run along river");return
 			await g.send_key_qa(KEY_E)
 		elif role=="Flint":
 			if t.frame.ray&7!=1: failed("Late snapshot");return
 			await g.send_key_qa(KEY_E)
 		if not await wait_for(func():return t.frame.ray&7==7): failed("Shared finish");return
+		if role!="Reed" and t.route_mode!="river": failed("Missing river handoff");return
 		if hero().aether!=(0 if role=="Reed" else 2): failed("Unexpected balance");return
 		print("PASS: ",role," saw release and ",hero().aether," Aether")
 		await create_timer(.65).timeout # Let the release chime finish before closing.
