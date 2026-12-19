@@ -1638,6 +1638,9 @@ func selected_target()->Dictionary:
 
 func target_line_clear(me:Dictionary,e:Dictionary)->bool:
 	if me.is_empty() or e.is_empty(): return false
+	# Older hosted authorities predate cover validation. Do not promise a block
+	# in client presentation until the authority reports the matching rule set.
+	if realm_build<Sim.Target.COVER_BUILD and not (hosting and not wants_realm): return true
 	match frame.get("phase",""):
 		"frontier": return Sim.Target.clear_line(me.p,e.p,Sim.Frontier.OBSTACLES,Sim.Frontier.TREE_RADIUS)
 		"reservoir": return Sim.Target.clear_line(me.p,e.p,Sim.Reservoir.COLUMNS,1.05)

@@ -2,6 +2,7 @@ extends RefCounted
 ## Optional targeted attack intents. Existing RPC argument and snapshot layouts
 ## stay unchanged; older authorities never receive these reserved codes.
 const BUILD=3018
+const COVER_BUILD=3037
 const BASE=1000000000
 const MAX_ID=500000000
 const SELECT_RANGE=32.0

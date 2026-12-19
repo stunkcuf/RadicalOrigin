@@ -5,7 +5,7 @@ Verified December 19, 2026 Pacific. Client/authority candidate only; hosted auth
 ## Player-visible change
 
 - Trial pillars, Heartwood Frontier trees and Tideglass Reservoir columns now block targeted attacks as well as movement. A player can break an enemy's line by using the world instead of fighting through scenery.
-- When a selected creature is close enough but an obstacle crosses the attack segment, the target card reads `Line blocked`. Range and cover remain separate, readable conditions.
+- When a selected creature is close enough but an obstacle crosses the attack segment, the target card reads `Line blocked` on a matching 3037+ authority. Range and cover remain separate, readable conditions. The client deliberately withholds this state from the older hosted authority, whose combat rules predate cover.
 - The server authority performs the compact XZ segment test against the same obstacle positions and radii used by movement. A client never claims line of sight, damage or a cooldown.
 
 ## Verification
@@ -14,7 +14,7 @@ Verified December 19, 2026 Pacific. Client/authority candidate only; hosted auth
 - `targeting_capture.gd`: a fresh isolated traveler entered a local realm, received a natural ambient creature, selected it with Tab and direct click, proved range rejection, walked normally into range, dealt authority-confirmed damage from 254 to 229 HP and cleared the target.
 - `combat_pacing_qa.gd`: Mage, Rogue, Warrior and Cleric basics/signatures across three hunts passed with fresh and level-four geared profiles.
 - `story_route_qa.gd`, `wilderness_journey_qa.gd`, `inventory_qa.gd` and `trail_sense_qa.gd`: arrival/story travel, wilderness density/rewards, crafting and private persistence, and approximate discovery passed in separate isolated data roots.
-- Exact Godot 4.8 game pack: `7,267,132` bytes, SHA-256 `a64c98d6aba1d34cff3da49d0a2a7a9c81456a5c353792eb130bc262028f4fe6`. Complete exported-data self-test passed. The launcher passed malformed/corrupt/partial refusal, cache repair and offline launch. A separate-process isolated HTTPS run installed build 3037 and rechecked without downloading again.
+- Exact Godot 4.8 game pack: `7,267,420` bytes, SHA-256 `226b505b58a7b73bbabfe1563154b5e9fe2414f8a0cae3b5677108cd61c34094`. Complete exported-data self-test passed. The launcher passed malformed/corrupt/partial refusal, cache repair and offline launch. A separate-process isolated HTTPS run installed build 3037 and rechecked without downloading again.
 
 ## Limits
 

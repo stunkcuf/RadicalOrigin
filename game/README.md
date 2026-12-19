@@ -22,7 +22,7 @@ Up to six close visible creatures now carry compact world nameplates with their 
 
 ## Fight around the world, not through it (0.30.37)
 
-Trees, trial pillars and reservoir columns now provide real cover from targeted skills. The authority traces the attack segment through the same compact obstacle circles used to stop movement, rejects a blocked strike before damage or cooldown, and uses the correct collision set for each region. The target card says **Line blocked** when the selected creature is in nominal range but behind cover. This does not trust client physics, alter saves or add a packet field. [Tested evidence](../tests/evidence/3037-authoritative-cover.md).
+Trees, trial pillars and reservoir columns now provide real cover from targeted skills on a matching 3037+ authority. The authority traces the attack segment through the same compact obstacle circles used to stop movement, rejects a blocked strike before damage or cooldown, and uses the correct collision set for each region. The target card says **Line blocked** when the selected creature is in nominal range but behind cover; it deliberately withholds that promise on the older hosted authority. This does not trust client physics, alter saves or add a packet field. [Tested evidence](../tests/evidence/3037-authoritative-cover.md).
 
 ## Notice reasons to leave the road (0.30.35)
 

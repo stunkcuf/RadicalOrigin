@@ -8,7 +8,7 @@ const CACHE="user://windows-patches"
 const FLOOR=3037
 # Filled in a temporary export only. Never publish an invite in a game patch.
 const INVITE=""
-const BASE="a64c98d6aba1d34cff3da49d0a2a7a9c81456a5c353792eb130bc262028f4fe6"
+const BASE="226b505b58a7b73bbabfe1563154b5e9fe2414f8a0cae3b5677108cd61c34094"
 const MAX_BYTES=67108864
 var status:Label
 var request:HTTPRequest
