@@ -118,6 +118,17 @@ func run():
 		if not t.peer is WebSocketMultiplayerPeer or hero().name!=role or t.hosting or is_instance_valid(t.local_root):
 			failed("Identity or transport");return
 		print("PASS: TLS admission ",role)
+		var expected:=OS.get_environment("ELDRYTH_EXPECT_BUILD")
+		if not expected.is_empty():
+			if not await wait_for(func():return t.frame.has("story") and (t.realm_build==int(expected) or int(expected)<0)): failed("Realm announcement missing");return
+			await create_timer(.35).timeout
+			if t.realm_build!=int(expected): failed("Incorrect realm advertisement");return
+			if role=="Aelia":
+				await g.send_key_qa(KEY_I)
+				await photo("RealmBuild")
+				await g.send_key_qa(KEY_ESCAPE)
+			print("PASS: observed realm build ",t.realm_build," ",role)
+
 		if mode in ["new","crash"]:
 			if not await wait_for(func():return t.frame.players.size()==2): failed("Peer missing");return
 			if role=="Flint":

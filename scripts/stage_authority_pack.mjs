@@ -3,6 +3,8 @@ import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {join} from "node:path";
 import {pack,part,partCount} from "../hosting/cloudflare/build.mjs";
+import {validateAuthority,validatedRelease} from "./release_identity.mjs";
+validateAuthority(validatedRelease(),pack);
 const [input,output]=process.argv.slice(2);
 if(!input || !output) throw Error("Usage: node scripts/stage_authority_pack.mjs PACK NEW_DIRECTORY");
 const data=readFileSync(input);

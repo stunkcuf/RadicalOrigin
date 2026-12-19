@@ -2,9 +2,15 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The authority remains the protocol-compatible 0.30.2 headless Linux build. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
-## 0.30.14 authority upgrade candidate — prepared, not deployed
+## 0.30.15 authority upgrade candidate — prepared, not deployed
 
-The descriptor pins game build 3014 (6,082,092 bytes, nine parts, SHA-256 `01b59d5f63de222900053c740d9fa4adfc3e9d3d6b3a2a4e6f0818b234a45906`). Adds optional cross-camp commissions and shared regenerating deposits, with no hero ledger migration. Local Worker fixture verified reconstruction and archive guard with the exact 3014 pack; two 3014 clients joined and restored their own profiles on a 3013 TLS test authority. Real local TLS bridge passed forced-loss 3013 → 3014 upgrade and 3014 → 3013 cold rollback using exact packs, the local Godot wrapper and mock vault. Both open clients resumed and fresh rollback profiles matched. Older authority does not advertise the new services. Production executable, real archive and live release remain unverified; no uploads or live deployment.
+Build 3015: 6,083,204 bytes, nine immutable parts, SHA-256 `5b69b11d0d573bb087ef7d10aa355279cb7c0308ddd97abe740d9b9346795cee`. Both the approved local client fallback and authority overlay use those exact bytes. The prior descriptor accidentally labeled the 3014 bytes with build 3013. `node scripts/release_identity.mjs` now validates the version constant, Windows channel, launcher floor/seed, pack header and bytes, and authority descriptor before staging; `--write` synchronizes the descriptor from the verified channel. `node tests/release_identity_qa.mjs` checks rejection of mismatched metadata, and the local Worker fixture checks the complete staged pack. The new feature packet advertises the actual running build to compatible clients, independent of channel metadata.
+
+Read-only inspection December 18, 2026: the named Eldryth instance was stopped, last termination 9:18:12 PM Pacific. The last production deployment was at 3:42:43 PM Pacific, not this candidate. This is not evidence of billing failure or permanent outage. The invitation can normally wake the test realm; no wake was attempted in this run. Billing usage, subscriptions and spend limit API calls returned 403 (missing Billing Read). A dashboard fallback required sign-in. The timed test still expires Dec 19 at 3:22 PM Pacific. The exact pinned production Linux executable and private archive recovery remain unverified; local fixture/engine evidence cannot replace those checks. No live change, new charge, private data access, or staging upload in this run. Two independent 3015 client processes with automatic installation enrollment passed matching 3015 TLS authority gameplay and cold restore on fresh disk/certificate; two 3015 clients also recovered on prior 3014 authority. Local R2 contract only.
+
+## 0.30.14 authority upgrade evidence — historical, not deployed
+
+The intended 3014 candidate was (6,082,092 bytes, nine parts, SHA-256 `01b59d5f63de222900053c740d9fa4adfc3e9d3d6b3a2a4e6f0818b234a45906`). Adds optional cross-camp commissions and shared regenerating deposits, with no hero ledger migration. Local Worker fixture verified reconstruction and archive guard with the exact 3014 pack; two 3014 clients joined and restored their own profiles on a 3013 TLS test authority. Real local TLS bridge passed forced-loss 3013 → 3014 upgrade and 3014 → 3013 cold rollback using exact packs, the local Godot wrapper and mock vault. Both open clients resumed and fresh rollback profiles matched. Older authority does not advertise the new services. Production executable, real archive and live release remain unverified; no uploads or live deployment.
 
 ## Previous 0.30.13 evidence — not deployed
 
@@ -25,6 +31,8 @@ On the first cold boot of this candidate, the SQLite storage transaction validat
 ### Prepare and promote safely
 
 ```sh
+node scripts/release_identity.mjs
+node tests/release_identity_qa.mjs
 node scripts/stage_authority_pack.mjs updates/windows/game.pck "$NEW_DIRECTORY"
 node tests/cloud_worker_qa.mjs --fixture
 for mode in corrupt truncated oversize wrong-header missing; do

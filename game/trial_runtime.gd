@@ -69,6 +69,7 @@ var test_realm_style:=-1
 var test_probe:=""
 var joined:=false
 const Secure=preload("res://eldryth_secure.gd")
+const Release=preload("res://release_info.gd")
 var peer:MultiplayerPeer
 var pass_list:Dictionary={}
 var world_guard:PacketPeerUDP
@@ -153,6 +154,7 @@ var regional_center:=Vector3.ZERO
 const Regional=preload("res://regional_chart.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var sent_maps:Dictionary={}
+var realm_build:=-1
 var camp_services:=false
 var field_mask:=-1
 var sent_field:Dictionary={}
@@ -616,6 +618,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	my_map={}
 	camp_services=false
 	field_mask=-1
+	realm_build=-1
 	sent_field.clear()
 	sent_maps.clear()
 	secure_lookup=tls and chosen.name==""
@@ -1357,6 +1360,10 @@ func receive_hub_page(page:Array):
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
+	var remote_build:=Release.read(packet)
+	if remote_build>=0:
+		realm_build=remote_build
+		return
 	if Sim.Camps.feature(packet):
 		camp_services=true
 		if not my_map.is_empty(): my_map["camp_services"]=true
@@ -1516,7 +1523,9 @@ func _process(dt:float):
 					if zone==World.HUB:
 						var own:=Protocol.encode_map(sim.personal[id],sim.players[id].story)
 						if sent_maps.get(id)!=own:
-							if not sent_maps.has(id): receive_map.rpc_id(id,PackedInt32Array([Sim.Camps.FEATURE,1]))
+							if not sent_maps.has(id):
+								receive_map.rpc_id(id,PackedInt32Array([Sim.Camps.FEATURE,1]))
+								receive_map.rpc_id(id,Release.packet())
 							receive_map.rpc_id(id,own)
 							sent_maps[id]=own
 						var mask:int=data.get("field_mask",0)
@@ -2288,6 +2297,7 @@ func leave(reason:="",retry:=false):
 	my_map={}
 	camp_services=false
 	field_mask=-1
+	realm_build=-1
 	sent_field.clear()
 	sent_maps.clear()
 	atlas_stage_seen=-1

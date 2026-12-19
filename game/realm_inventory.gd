@@ -3,6 +3,7 @@ extends RefCounted
 ## to the ledger. The forge and all pickup interactions still go through E.
 const Sim=preload("res://trial_sim.gd")
 const Gear=Sim.Gear
+const Release=preload("res://release_info.gd")
 const SIZE=Vector2(800,488)
 const TRACK=Rect2(320,396,208,34)
 const FORGE=Rect2(558,396,214,34)
@@ -151,6 +152,8 @@ func draw(h,me:Dictionary):
 	h.text(Vector2(88,404),Gear.ITEMS[me.relic].name if me.relic else "None fitted",15,h.GOLD if me.relic else h.DIM)
 	h.text(Vector2(26,435),"Boots",14,h.DIM)
 	h.text(Vector2(88,435),"Riverstride" if me.glass&Sim.Dial.BOOTS else "No upgrade",15,h.CYAN if me.glass&Sim.Dial.BOOTS else h.DIM)
+	h.center(Vector2(147,459),Release.status(h.trial.realm_build),12,h.CYAN if h.trial.realm_build==Release.BUILD else h.GOLD)
+	h.center(Vector2(147,477),Release.services(h.trial.field_mask>=0,is_instance_valid(h.trial.local_root)),11,h.DIM)
 	h.text(Vector2(320,46),"Inventory",25,h.GOLD)
 	h.text(Vector2(638,44),"I  /  Esc    Close",15,h.DIM)
 	var items:=stacks(me,h.trial.frame.get("story",[]),h.trial.field_mask>=0)

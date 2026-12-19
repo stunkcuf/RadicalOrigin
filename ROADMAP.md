@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.14 — trail commissions, 21 shared deposits and seven field work stops; matching hosted candidate (not deployed).
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.15 — verified client/realm release identity, safe capability reporting, and a matching staged authority candidate (not deployed).
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -11,14 +11,16 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - Creator reported playing with a friend on the hosted test.
 - Matching hosted authority candidate prepared: immutable game-pack overlay, atomic pre-upgrade hero and seat checkpoint, independent private-archive readback guard and fail-closed startup. Real local bridge passed 3011 → 3012 → 3011 and 3012 → 3013 → 3012 and 3013 → 3014 → 3013 with both saved heroes; no live changes.
 
+- 0.30.15: actual game/authority build identity travels in a backwards-compatible map packet; inventory reports client build, realm build and trail service availability. Older authority reports an unknown build. Exact size/digest/build checks now prevent a mismatched release descriptor. Local 3015/3015 and 3015/3014 TLS two-client admission and cold restore passed. Matching test used two independent automatic installations, a fresh authority disk and new TLS certificate; individual heroes, story, fog and commission recovered. Invalid tickets and duplicate admission refused.
+
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
 2. Record the build numbers, real test conditions and retained progress without publishing secrets.
 3. Verify the exact production Linux executable, real private archive/restore and live readback. Promote the candidate only during approved idle maintenance after verifying costs and rollback. [Authority upgrade checklist](hosting/cloudflare/README.md).
 
 **Blocked**
-- No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged. Previous read-only Cloudflare instance status on Dec 18 was stopped; no live wake, session or save was tested this run.
-- Cloudflare billing usage and spend policy reads returned HTTP 403; no staging uploads, hosting changes or additional spend. Production 0.30.2 binary was not available locally; the prior upgrade drills used the local 4.8 engine and exact game packs, not the production executable.
+- No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged. Read-only Cloudflare instance status on Dec 18 was stopped (last termination 9:18:12 PM Pacific); the live Worker is still the previous deployment, with the 0.30.2 authority. No live wake, session or save was tested this run.
+- Cloudflare billing usage, subscriptions and spend policy reads returned HTTP 403 (missing Billing Read); no staging uploads, hosting changes or additional spend. Production 0.30.2 binary was not available locally; the prior upgrade drills used the local 4.8 engine and exact game packs, not the production executable.
 - Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
 
 ## 2. Discovery, geography and co-op adventures — In progress
@@ -55,11 +57,11 @@ Scope: a single persistent science-fantasy world in which players explore natura
 **Done**
 - Root-level executable and fallback pack ZIP. Integrity-checked update channel, offline recovery, rejection of bad updates and local HTTPS delivery tested.
 - Isolated Godot 4.8 tests of exported Windows game data on Linux. Actual gameplay captures.
-- Build 3014 details, regression coverage and controls: [game README](game/README.md).
+- Build 3015 details, regression coverage and controls: [game README](game/README.md).
 
 **Next**
 1. Native Windows install/upgrade/exit/resume, graphics and input on representative hardware. Test lower settings and measure frame time, memory and loading.
-2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.14 after exit/rejoin); investigate and track on native graphics.
+2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.15 after exit/rejoin); investigate and track on native graphics.
 3. Package/validate launcher and game for Steam, integration testing, release checklist, licensing and store assets. A Windows ZIP alone does not establish Steam readiness.
 
 ## 5. Persistent authoritative multiplayer at scale — In progress

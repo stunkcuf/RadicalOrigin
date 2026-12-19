@@ -1,6 +1,6 @@
 # Eldryth Windows updates
 
-One download per installation. Keep RadicalOrigins.exe with Eldryth.base.pck and the license folder. The base is the exported 0.30.11 Windows pack from updates/windows/game.pck, also supplied in the Windows archive. Its SHA-256 is pinned in boot.gd. The Windows executable embeds only the launcher. Both projects use the same Godot application name and project settings for saves, rendering and controls.
+One download per installation. Keep RadicalOrigins.exe with Eldryth.base.pck and the license folder. The base is the exported 0.30.15 Windows pack from updates/windows/game.pck, also supplied in the Windows archive. Its SHA-256 is pinned in boot.gd. The Windows executable embeds only the launcher. Both projects use the same Godot application name and project settings for saves, rendering and controls.
 
 ## Invite export
 
@@ -22,9 +22,9 @@ The Launch ZIP puts RadicalOrigins.exe and Eldryth.base.pck directly at the top 
 
 The launcher trusts writes to updates/windows on playable-eldryth-campaign. Treat changes there as executable releases to every tester. Never include credentials, private worlds, host configuration or developer records. Unrelated commits do not publish a patch. Use only assets covered by the distributed notices.
 
-1. Update the title version and export presets. Export with the same Godot 4.8 Windows target to a new pack. For example, run `godot --headless --path game --export-pack "Windows Desktop" "$D/game.pck"` with an absolute output directory.
+1. Update game/release_info.gd and both export presets. Export with the same Godot 4.8 Windows target to a new pack. For example, run `godot --headless --path game --export-pack "Windows Desktop" "$D/game.pck"` with an absolute output directory.
 2. Test the candidate in temporary homes, including a restart from the previous pack using `python3 -B tests/entry_network.py "$D/game.pck" --upgrade-from "$OLD"`. Use compatible protocol and save changes for a rolling transition. Schedule host restarts with backups for incompatible upgrades.
-3. Stage a strictly higher build using `python3 -B scripts/windows_channel.py "$D/game.pck" 3012` for the release after 3011. Never reuse a build, even for rollback. The maximum pack is 64 MiB. Review both the JSON and the blob digest.
+3. Stage a strictly higher build using `python3 -B scripts/windows_channel.py "$D/game.pck" 3015` for the release after 3014. Never reuse a build, even for rollback. The maximum pack is 64 MiB. Review both the JSON and the blob digest. For a new install ZIP, pin the exact base hash and channel build floor in launcher/boot.gd. Run `node scripts/release_identity.mjs --write` to synchronize the authority descriptor, then run `node scripts/release_identity.mjs` and `node tests/release_identity_qa.mjs` before exporting the launcher or staging the authority. This does not deploy anything.
 4. Run the checks below. Commit updates/windows/channel.json and updates/windows/game.pck together with verified source on the development branch. Verify the remote blob and current channel. Keep main unchanged. Different CDN cache ages can delay an update. A mismatched pack fails verification and is retried on the next launch.
 
 ## Checks
@@ -35,7 +35,7 @@ iso=$(mktemp -d /tmp/patch-test-XXXXXX)
 XDG_CONFIG_HOME="$iso" XDG_DATA_HOME="$iso" XDG_CACHE_HOME="$iso" godot --headless --main-pack "$LAUNCHER_EXE" --script "$PWD/tests/windows_patch_qa.gd" -- --isolated-local-qa "$PWD/updates/windows"
 ```
 
-Use an absolute launcher path. To rebuild the launcher, export launcher/project.godot using the Windows Desktop preset and retain the exact original 0.30.11 Eldryth.base.pck alongside it. If replacing the seed, pin its new digest, choose the appropriate build floor, retest offline startup and distribute the new launcher.
+Use an absolute launcher path. To rebuild the launcher, export launcher/project.godot using the Windows Desktop preset and retain the exact original 0.30.15 Eldryth.base.pck alongside it. If replacing the seed, pin its new digest, choose the appropriate build floor, retest offline startup and distribute the new launcher.
 
 ## Boundaries
 

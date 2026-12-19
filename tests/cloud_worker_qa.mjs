@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 import {registerHooks} from "node:module";
 import {createHash} from "node:crypto";
 import {pack,part,partCount,checkpointKey} from "../hosting/cloudflare/build.mjs";
+import {validateAuthority,validatedRelease} from "../scripts/release_identity.mjs";
 import {ledger} from "../hosting/cloudflare/state.mjs";
 
 const fixture=process.argv[2]==="--fixture";
@@ -12,6 +13,7 @@ const packed=fixture?Buffer.alloc(50*720000+461661,43):readFileSync(process.argv
 const game=readFileSync(new URL("../updates/windows/game.pck",import.meta.url));
 const sha=b=>createHash("sha256").update(b).digest("hex");
 if(!fixture) assert.equal(sha(packed),"3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744");
+validateAuthority(validatedRelease(),pack);
 assert.equal(sha(game),pack.sha256);
 assert.equal(game.length,pack.bytes);
 const host=readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8");

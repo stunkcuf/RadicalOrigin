@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.14
+# Radical Origins • Eldryth 0.30.15
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,11 +6,15 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.13 can exit and reopen the launcher for the 0.30.14 patch once the channel is published. For a new installation use **RadicalOrigins-0.30.14-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.14 can exit and reopen the launcher for the 0.30.15 patch once the channel is published. For a new installation use **RadicalOrigins-0.30.15-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
+
+## Check the running realm (0.30.15)
+
+Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. The earlier invited Cloudflare authority is 0.30.2 and cannot yet offer trail services. A client patch alone does not upgrade the hosted world. No save migration, new asset or new login is required.
 
 ## Follow Neri
 
@@ -193,6 +197,13 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.15 • Matching realm and client release
+
+- Single release constant, backwards-compatible build announcement and inventory diagnostics, cleared before reconnect. Legacy map decoder ignores the announcement; malformed announcement values are ignored.
+- New isolated graphical newcomer walked to Ilyra, accepted a commission, walked to a deposit, gathered ore, opened the bag, exited and resumed with the same U-X13 Mage Vesper and ore. Actual exported Windows game data on Linux Godot 4.8; not native Windows. Four existing texture-leak reports on graphics shutdown remain.
+- Windows root launcher ZIP SHA-256 `345ea551d65e68690935a214e60ba07500cb8a5e0df29e08c9b54e97c737e9b1`; fallback, update pack and authority candidate SHA-256 `5b69b11d0d573bb087ef7d10aa355279cb7c0308ddd97abe740d9b9346795cee` (6,083,204 bytes). ZIP integrity, PE format, invite handoff, offline/corrupt update recovery and local HTTPS download/relaunch tested. Prior 3014 authority admitted and cold-restored two 3015 clients. Matching 3015 authority and two independent 3015 launcher installations also passed admission, correct reported build, individual gameplay, and restoration after new host disk/certificate. Gateway rejected invalid passes; local R2 contract rejected missing world, corrupt reads/writes and stale writer. Exact release-identity, Worker fixture and fail-closed pack checks passed locally.
+- Corrected a previous descriptor which labeled the 3014 pack with build number 3013. The release guard now checks channel, release constant, launcher pin and authority descriptor together. No hosted deployment, no live testing or new spend.
 
 ### 0.30.14 • Trail commissions
 
