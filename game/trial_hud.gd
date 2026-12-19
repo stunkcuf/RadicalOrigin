@@ -53,7 +53,7 @@ static func ability_help(style:int,i:int)->String:
 static func field_hint(me:Dictionary,stock:Array,foes:Dictionary,targeted:bool,can_target:bool,recall:bool,mode:String,book:Array)->String:
 	if me.get("hp",0)<=0: return ""
 	if can_target and not targeted and foes.values().any(func(e):return e.hp>0 and me.p.distance_to(e.p)<=Sim.Target.SELECT_RANGE):
-		return "Click an enemy or Tab to target • then use 1 / 2"
+		return "Click or Tab to target • double-click for a basic attack"
 	if me.hp<me.max_hp*.65 and stock.size()==3 and stock[2]>0: return "Injured? Press 5 to use a Wayfarer tonic"
 	if Sim.Supplies.can_brew(stock): return "Supplies ready • I to view recipe and find a forge"
 	if stock.size()==3 and stock[0]+stock[1]>0 and stock[2]==0:
@@ -801,7 +801,7 @@ func target_card():
 	bar(Rect2(r.position+Vector2(9,26),Vector2(w-18,12)),e.hp,e.max_hp,RED)
 	center(r.position+Vector2(w*.5,36),"%d / %d"%( [ceili(e.hp),ceili(e.max_hp)] ),11,Color.WHITE)
 	center(r.position+Vector2(w*.5,52),"%s   •   %.1f m   •   %s"%[Sim.Target.threat(e.max_hp),dist,"In range" if dist<=Sim.Target.reach(me.style,1) else "Move closer"],12,GOLD if dist>Sim.Target.reach(me.style,1) else CYAN)
-	center(r.position+Vector2(w*.5,65),"1 / 2 attack   •   Tab next   •   X clear",11,DIM)
+	center(r.position+Vector2(w*.5,65),"1 / 2 attack   •   double-click basic   •   X clear",11,DIM)
 	var camera:Camera3D=trial.g.cam
 	var n:Node3D=trial.foe_art.get(e.id)
 	if not is_instance_valid(camera) or not is_instance_valid(n): return
@@ -1067,14 +1067,27 @@ func draw_world_hud():
 		if trial.journal_open and roster.has(who): journal(roster[who])
 		elif trial.armory_open and roster.has(who): armory(roster[who])
 		return
-	for id in s.get("foes",{}):
-		var e:Dictionary=s.foes[id]
-		if not trial.foe_art.has(id) or (hub and Vector2(camera.position.x-e.p.x,camera.position.z-e.p.z).length()>32): continue
+	if not roster.has(who): return
+	var me:Dictionary=roster[who]
+	for e in Sim.Target.nameplates(s.get("foes",{}),me.p,trial.target_id):
+		var id:int=e.id
+		if not trial.foe_art.has(id): continue
 		var n:Node3D=trial.foe_art[id]
 		var pos:Vector3=n.to_global(Vector3(0,float(e.profile.plate)+.22,0))
 		if camera.is_position_behind(pos): continue
 		var at:=camera.unproject_position(pos)
-		bar(Rect2(at-Vector2(34,10),Vector2(68,7)),e.hp,e.max_hp,GOLD if phase=="shield" else RED)
+		if not Rect2(Vector2.ZERO,size).grow(-18).has_point(at): continue
+		var selected:bool=id==trial.target_id
+		var accent:Color=GOLD if selected else Sim.Target.threat_color(e.max_hp)
+		var creature:String=Sim.Target.name_for(e,phase)
+		var detail:String="%s  •  %dm"%[Sim.Target.threat(e.max_hp),roundi(me.p.distance_to(e.p))]
+		var width:=clampf(maxf(font.get_string_size(creature,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x)+18.,112.,196.)
+		var plate:=Rect2(at-Vector2(width*.5,31),Vector2(width,38))
+		draw_rect(plate,Color("#0c1924d9"))
+		draw_rect(plate,Color(accent,.75),false,1.5 if selected else 1.)
+		center(at+Vector2(0,-17),creature,13,accent)
+		bar(Rect2(at-Vector2(width*.5-5,10),Vector2(width-10,6)),e.hp,e.max_hp,RED)
+		center(at+Vector2(0,4),detail,11,Color.WHITE if selected else DIM)
 	if trial.journal_open and roster.has(who): journal(roster[who])
 	elif trial.armory_open and roster.has(who): armory(roster[who])
 func COLOR_SAFE()->Color: return Color("#a5ebad")

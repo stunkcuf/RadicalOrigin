@@ -5,6 +5,8 @@ const BUILD=3018
 const BASE=1000000000
 const MAX_ID=500000000
 const SELECT_RANGE=32.0
+const NAMEPLATE_RANGE=24.0
+const NAMEPLATE_LIMIT=6
 
 static func encode(skill:int,id:int)->int:
 	return BASE+id*2+skill-1 if skill in [1,2] and id>0 and id<=MAX_ID else 0
@@ -29,9 +31,29 @@ static func ordered(foes:Dictionary,origin:Vector3)->Array:
 		return a.id<b.id if is_equal_approx(da,db) else da<db)
 	return result
 
+# Close-range identity is presentation over the same bounded enemy snapshot.
+# Keep the selected creature first, then the nearest visible threats. This
+# never discovers a global spawn, chooses an attack or changes authority state.
+static func nameplates(foes:Dictionary,origin:Vector3,selected_id:=0)->Array:
+	var result:=foes.values().filter(func(e):
+		if float(e.get("hp",0))<=0: return false
+		var distance:float=origin.distance_to(e.p)
+		return distance<=NAMEPLATE_RANGE or (int(e.id)==selected_id and distance<=SELECT_RANGE))
+	result.sort_custom(func(a,b):
+		var a_selected:bool=int(a.id)==selected_id
+		var b_selected:bool=int(b.id)==selected_id
+		if a_selected!=b_selected: return a_selected
+		var da:=origin.distance_squared_to(a.p)
+		var db:=origin.distance_squared_to(b.p)
+		return int(a.id)<int(b.id) if is_equal_approx(da,db) else da<db)
+	return result.slice(0,NAMEPLATE_LIMIT)
+
 static func threat(maximum:float)->String:
 	# Realm has encounter health, not enemy experience levels yet.
 	return "Elite" if maximum>=320 else "Formidable" if maximum>=160 else "Standard"
+
+static func threat_color(maximum:float)->Color:
+	return Color("#df78ae") if maximum>=320 else Color("#eea071") if maximum>=160 else Color("#f0cf83")
 
 static func name_for(e:Dictionary,phase:String)->String:
 	if e.has("chapter"): return preload("res://lore.gd").REGIONS[e.chapter].enemy

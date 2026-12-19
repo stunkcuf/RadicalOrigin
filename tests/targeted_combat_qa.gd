@@ -21,6 +21,13 @@ func run():
 		sim.foes[i]={"id":i,"p":Vector3(float(i),0,0),"hp":100.,"max_hp":100.,"profile":profile,"yaw":0.,"wind":0.,"cast":{},"cd":9.,"sequence":0}
 	if not check(T.decode(T.encode(1,2))==Vector2i(1,2) and T.decode(T.encode(2,T.MAX_ID))==Vector2i(2,T.MAX_ID) and T.encode(3,2)==0 and T.decode(T.BASE+1)==Vector2i.ZERO,"Codec limits"): return
 	if not check(T.ordered(sim.foes,p.p).map(func(e):return e.id)==[1,2],"Deterministic targeting order"): return
+	var plates:=T.nameplates(sim.foes,p.p,2)
+	if not check(plates.map(func(e):return e.id)==[2,1] and T.threat(plates[0].max_hp)=="Standard" and T.name_for(plates[0],"wave")==profile.role,"Selected readable nameplate first"): return
+	var distant:Dictionary=sim.foes[2].duplicate(true)
+	distant.id=3;distant.p=Vector3(T.NAMEPLATE_RANGE+2.,0,0);distant.max_hp=320.
+	sim.foes[3]=distant
+	if not check(not T.nameplates(sim.foes,p.p).any(func(e):return e.id==3) and T.nameplates(sim.foes,p.p,3)[0].id==3 and T.threat(320.)=="Elite","Only selected creature extends to target range"): return
+	sim.foes.erase(3)
 	var action:=T.encode(1,2)
 	if not check(sim.action(1,1,action),"Queue valid selected attack"): return
 	sim.perform(p,p.queued.pop_front())

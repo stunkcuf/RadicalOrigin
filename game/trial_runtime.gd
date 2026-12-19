@@ -1644,9 +1644,9 @@ func cycle_target():
 	var ids:=ordered.map(func(e):return e.id)
 	target_id=ids[(ids.find(target_id)+1)%ids.size()]
 
-func click_target(at:Vector2):
+func click_target(at:Vector2)->int:
 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
-	if not targeting_available() or own.is_empty() or own.hp<=0 or not is_instance_valid(g.cam): return
+	if not targeting_available() or own.is_empty() or own.hp<=0 or not is_instance_valid(g.cam): return 0
 	var picked:=0
 	var score:=INF
 	for e in Sim.Target.ordered(frame.foes,own.p):
@@ -1664,6 +1664,7 @@ func click_target(at:Vector2):
 			var rating:float=hit/radius+g.cam.global_position.distance_to(foot)*.005
 			if rating<score: picked=e.id;score=rating
 	target_id=picked
+	return picked
 
 func send_action(code:int):
 	if link_stalled: return
@@ -2034,7 +2035,11 @@ func input_event(event:InputEvent):
 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
 			if slot==Sim.Supplies.DRINK: try_tonic()
 			elif slot>0: send_action(slot)
-			elif drag==0 and targeting_available(): click_target(event.position)
+			elif drag==0 and targeting_available():
+				var picked:=click_target(event.position)
+				# A single click is selection only. A deliberate double click asks
+				# for the basic attack through the normal authoritative action path.
+				if event.double_click and picked>0: send_action(1)
 			elif not targeting_available(): send_action(1)
 
 func release_drag(restore:=true):
