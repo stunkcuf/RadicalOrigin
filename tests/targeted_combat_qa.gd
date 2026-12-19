@@ -21,6 +21,7 @@ func run():
 		sim.foes[i]={"id":i,"p":Vector3(float(i),0,0),"hp":100.,"max_hp":100.,"profile":profile,"yaw":0.,"wind":0.,"cast":{},"cd":9.,"sequence":0}
 	if not check(T.decode(T.encode(1,2))==Vector2i(1,2) and T.decode(T.encode(2,T.MAX_ID))==Vector2i(2,T.MAX_ID) and T.encode(3,2)==0 and T.decode(T.BASE+1)==Vector2i.ZERO,"Codec limits"): return
 	if not check(T.ordered(sim.foes,p.p).map(func(e):return e.id)==[1,2],"Deterministic targeting order"): return
+	if not check(T.clear_line(Vector3(0,0,0),Vector3(8,0,0),[Vector3(4,0,2)],1.0) and not T.clear_line(Vector3(0,0,0),Vector3(8,0,0),[Vector3(4,0,.5)],1.0),"Authoritative line segment blockers"): return
 	var plates:=T.nameplates(sim.foes,p.p,2)
 	if not check(plates.map(func(e):return e.id)==[2,1] and T.threat(plates[0].max_hp)=="Standard" and T.name_for(plates[0],"wave")==profile.role,"Selected readable nameplate first"): return
 	var distant:Dictionary=sim.foes[2].duplicate(true)
@@ -28,6 +29,23 @@ func run():
 	sim.foes[3]=distant
 	if not check(not T.nameplates(sim.foes,p.p).any(func(e):return e.id==3) and T.nameplates(sim.foes,p.p,3)[0].id==3 and T.threat(320.)=="Elite","Only selected creature extends to target range"): return
 	sim.foes.erase(3)
+	var blocked:Dictionary=sim.foes[2].duplicate(true)
+	blocked.id=3;blocked.p=Vector3(12,0,-5);blocked.home=blocked.p
+	sim.foes[3]=blocked
+	if not check(not sim.foe_reachable(Vector3(12,0,-11),blocked,10.2),"Pillar blocks targeted skill"): return
+	p.p=Vector3(12,0,-11);p.basic=0.
+	sim.perform(p,T.encode(1,3))
+	if not check(sim.foes[3].hp==blocked.max_hp and p.basic==0.,"Blocked skill applies neither damage nor cooldown"): return
+	p.p=Vector3.ZERO
+	sim.foes.erase(3)
+	var frontier:=preload("res://realm_frontier_sim.gd").new()
+	var frontier_foe:=blocked.duplicate(true)
+	frontier_foe.p=Vector3(-15,0,18);frontier_foe.home=frontier_foe.p
+	if not check(not frontier.foe_reachable(Vector3(-15,0,12),frontier_foe,10.2),"Frontier tree blocks targeted skill"): return
+	var reservoir:=preload("res://realm_reservoir_sim.gd").new()
+	var reservoir_foe:=blocked.duplicate(true)
+	reservoir_foe.p=Vector3(-13,0,-9);reservoir_foe.home=reservoir_foe.p
+	if not check(not reservoir.foe_reachable(Vector3(-13,0,-15),reservoir_foe,10.2),"Reservoir column blocks targeted skill"): return
 	var action:=T.encode(1,2)
 	if not check(sim.action(1,1,action),"Queue valid selected attack"): return
 	sim.perform(p,p.queued.pop_front())

@@ -45,6 +45,9 @@ func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	if Reservoir.safe(p) or not Reservoir.active(reservoir_state) or (reservoir_state==Reservoir.BOSS and p.z>Reservoir.FLOOD_Z): return {}
 	return super.nearest_foe(p,reach)
 
+func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
+	return super.foe_reachable(p,e,reach) and Target.clear_line(p,e.p,Reservoir.COLUMNS,1.05)
+
 func nearest_player(pos:Vector3)->Dictionary:
 	var target:Dictionary={}
 	for p in players.values():

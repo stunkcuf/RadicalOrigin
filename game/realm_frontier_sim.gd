@@ -35,6 +35,9 @@ func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	if Frontier.safe(p) or not Frontier.active(frontier_state): return {}
 	return super.nearest_foe(p,reach)
 
+func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
+	return super.foe_reachable(p,e,reach) and Target.clear_line(p,e.p,Frontier.OBSTACLES,Frontier.TREE_RADIUS)
+
 func nearest_player(pos:Vector3)->Dictionary:
 	var nearest:Dictionary={}
 	for p in players.values():

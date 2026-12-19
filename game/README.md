@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.36
+# Radical Origins • Eldryth 0.30.37
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.36 client patch once the channel is published. The existing invited archive remains the installation baseline and automatically downloads the current verified game pack; no player needs a replacement ZIP for every patch. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.37 client patch once the channel is published. The existing invited archive remains the installation baseline and automatically downloads the current verified game pack; no player needs a replacement ZIP for every patch. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -19,6 +19,10 @@ Creature combat is no longer visually silent. Rootguards, Howlers, Relay Stalker
 ## Know what is watching you (0.30.36)
 
 Up to six close visible creatures now carry compact world nameplates with their actual species name, health, broad threat band and distance. The selected target is kept first and highlighted; a selected creature can remain readable to the existing 32-metre selection boundary. Click once or press Tab to select, use 1/2 normally, or deliberately double-click the creature to request a basic attack. Double-click does not invent an auto-hit: the request still includes the exact bounded target ID and the authority rechecks life, range, encounter leash, cooldown and action sequence before damage. No save, reward, spawn or packet shape changed. [Tested evidence](../tests/evidence/3036-readable-targets.md).
+
+## Fight around the world, not through it (0.30.37)
+
+Trees, trial pillars and reservoir columns now provide real cover from targeted skills. The authority traces the attack segment through the same compact obstacle circles used to stop movement, rejects a blocked strike before damage or cooldown, and uses the correct collision set for each region. The target card says **Line blocked** when the selected creature is in nominal range but behind cover. This does not trust client physics, alter saves or add a packet field. [Tested evidence](../tests/evidence/3037-authoritative-cover.md).
 
 ## Notice reasons to leave the road (0.30.35)
 

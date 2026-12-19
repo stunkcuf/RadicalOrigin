@@ -15,6 +15,7 @@ const Target=preload("res://realm_target.gd")
 const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
 const TICK=.05
 const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
+const PILLAR_RADIUS=1.04
 const BEACON=Vector3(0,0,13)
 const MAX_PLAYERS=4 # combat zone / private trial cap
 const REALM_CAPACITY=8 # total simultaneous dedicated realm residents
@@ -524,7 +525,7 @@ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
 			if absf(prev.x)>=21+radius: dest.x=p.x
 			else: dest.z=p.z
 	for obstacle in PILLARS:
-		if Vector2(dest.x-obstacle.x,dest.z-obstacle.z).length()<1.04+radius: return p
+		if Vector2(dest.x-obstacle.x,dest.z-obstacle.z).length()<PILLAR_RADIUS+radius: return p
 	return dest
 
 func walking_across(p:Dictionary)->bool:
@@ -541,7 +542,12 @@ func attack_target(p:Vector3,reach:float,id:int)->Dictionary:
 
 func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
 	if e.is_empty() or e.hp<=0 or p.distance_to(e.p)>reach: return false
-	return not phase in ["outpost","wilds"] or p.distance_to(e.home)<=hunt_leash(e)
+	if phase in ["outpost","wilds"] and p.distance_to(e.home)>hunt_leash(e): return false
+	# Frontier trees and reservoir columns have their own collision maps in the
+	# derived authorities. Do not accidentally test those casts against the
+	# trial arena's pillar coordinates as well.
+	if phase in ["frontier","reservoir"]: return true
+	return Target.clear_line(p,e.p,PILLARS,PILLAR_RADIUS)
 
 func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	var nearest:Dictionary={}

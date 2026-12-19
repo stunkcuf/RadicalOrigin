@@ -792,6 +792,8 @@ func target_card():
 	if e.is_empty(): return
 	var me:Dictionary=trial.frame.players[trial.local_id()]
 	var dist:float=me.p.distance_to(e.p)
+	var reach:float=Sim.Target.reach(me.style,1)
+	var state:String="Move closer" if dist>reach else "Line blocked" if not trial.target_line_clear(me,e) else "In range"
 	var accent:=Color("#ffd18a") if e.max_hp>=320 else Color("#e9a0ac")
 	var w:=minf(306.,size.x*.46)
 	var r:=Rect2(size.x*.5-w*.5,158,w,72)
@@ -800,7 +802,7 @@ func target_card():
 	center(r.position+Vector2(w*.5,18),Sim.Target.name_for(e,trial.frame.phase),15,accent)
 	bar(Rect2(r.position+Vector2(9,26),Vector2(w-18,12)),e.hp,e.max_hp,RED)
 	center(r.position+Vector2(w*.5,36),"%d / %d"%( [ceili(e.hp),ceili(e.max_hp)] ),11,Color.WHITE)
-	center(r.position+Vector2(w*.5,52),"%s   •   %.1f m   •   %s"%[Sim.Target.threat(e.max_hp),dist,"In range" if dist<=Sim.Target.reach(me.style,1) else "Move closer"],12,GOLD if dist>Sim.Target.reach(me.style,1) else CYAN)
+	center(r.position+Vector2(w*.5,52),"%s   •   %.1f m   •   %s"%[Sim.Target.threat(e.max_hp),dist,state],12,CYAN if state=="In range" else RED)
 	center(r.position+Vector2(w*.5,65),"1 / 2 attack   •   double-click basic   •   X clear",11,DIM)
 	var camera:Camera3D=trial.g.cam
 	var n:Node3D=trial.foe_art.get(e.id)

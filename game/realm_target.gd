@@ -55,6 +55,21 @@ static func threat(maximum:float)->String:
 static func threat_color(maximum:float)->Color:
 	return Color("#df78ae") if maximum>=320 else Color("#eea071") if maximum>=160 else Color("#f0cf83")
 
+# The authority has a compact XZ collision model rather than rendering or
+# trusting a client physics ray. Reject a targeted skill when a solid,
+# collision-matched circle crosses the cast segment.
+static func clear_line(origin:Vector3,target:Vector3,obstacles:Array,radius:float)->bool:
+	if radius<=0 or not origin.is_finite() or not target.is_finite(): return false
+	var a:=Vector2(origin.x,origin.z)
+	var b:=Vector2(target.x,target.z)
+	if a.is_equal_approx(b): return true
+	for obstacle in obstacles:
+		if not obstacle is Vector3 or not obstacle.is_finite(): return false
+		var point:=Vector2(obstacle.x,obstacle.z)
+		var nearest:=Geometry2D.get_closest_point_to_segment(point,a,b)
+		if point.distance_to(nearest)<radius: return false
+	return true
+
 static func name_for(e:Dictionary,phase:String)->String:
 	if e.has("chapter"): return preload("res://lore.gd").REGIONS[e.chapter].enemy
 	var wild_name:=preload("res://wild_encounters.gd").foe_name(e) if phase=="outpost" else ""

@@ -1636,6 +1636,13 @@ func selected_target()->Dictionary:
 	if not targeting_available() or own.is_empty() or own.hp<=0 or e.is_empty() or e.hp<=0 or own.p.distance_to(e.p)>Sim.Target.SELECT_RANGE: return {}
 	return e
 
+func target_line_clear(me:Dictionary,e:Dictionary)->bool:
+	if me.is_empty() or e.is_empty(): return false
+	match frame.get("phase",""):
+		"frontier": return Sim.Target.clear_line(me.p,e.p,Sim.Frontier.OBSTACLES,Sim.Frontier.TREE_RADIUS)
+		"reservoir": return Sim.Target.clear_line(me.p,e.p,Sim.Reservoir.COLUMNS,1.05)
+		_: return Sim.Target.clear_line(me.p,e.p,Sim.PILLARS,Sim.PILLAR_RADIUS)
+
 func cycle_target():
 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
 	if not targeting_available() or own.is_empty() or own.hp<=0: return
