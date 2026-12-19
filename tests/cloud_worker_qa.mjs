@@ -7,7 +7,7 @@ import {pathToFileURL} from "node:url";
 import {registerHooks} from "node:module";
 import {createHash} from "node:crypto";
 import {validateAuthority,validateNative,validatedRelease} from "../scripts/release_identity.mjs";
-import {ledger} from "../hosting/cloudflare/state.mjs";
+import {ledger,seed} from "../hosting/cloudflare/state.mjs";
 
 // Optional locally assembled candidate/recovery module directory. This
 // exercises staged modules and exact chunk files without changing the
@@ -40,11 +40,17 @@ const {default:worker,Eldryth,Vault}=await import(stage?stageFile("worker.mjs"):
 let vault,realm,alarm,starts=0,synced=false,playing=false,upgrade=false,missingPart=-1;
 const data=new Map(),archives=new Map();
 let blockArchive=false, corruptArchive=false;
+let timeout=0,occupancy=null,missingActivityHeader=false;
 const env={
-  TEST_END:String(Date.now()+100000),LOCAL_KEY:"fixture",LOCAL_CERT:"fixture",
+  TEST_END:"0",PROBE_END:"0",LOCAL_KEY:"fixture",LOCAL_CERT:"fixture",
   ELDRYTH_GATE_HASHES:JSON.stringify([sha("b".repeat(64))]),
   ELDRYTH:{getByName(name){assert.equal(name,"eldryth");return realm;}},
   BUILDS:{async put(key,bytes,options) {
+    if(key==="private/ops/realm-occupancy.json"){
+      occupancy=JSON.parse(bytes);
+      assert.deepEqual(Object.keys(occupancy).sort(),["build","occupied","ready","time"]);
+      return {etag:"observation"};
+    }
     assert(key.startsWith("private/checkpoint/"+pack.sha256+"/"));
     assert.equal(options.onlyIf.get("If-None-Match"),"*");
     if(blockArchive || archives.has(key)) return null;
@@ -84,9 +90,11 @@ const storage={
 };
 const container={
   running:false,
+  async setInactivityTimeout(ms){assert(this.running);timeout=ms;},
   async interceptOutboundHttp(host,v){assert.equal(host,"vault.internal");vault=v;},
   start(opts){
     assert.equal(opts.enableInternet,false);
+    assert(!Object.hasOwn(opts.env,"TEST_END"));
     assert.equal(opts.entrypoint.at(-1),host);
     assert.equal(opts.image,"cloudflare/debian-trixie");
     assert.equal(opts.env.GAME_PACK_SHA256,native.sha256);
@@ -98,13 +106,13 @@ const container={
   getTcpPort(n){
     assert.equal(n,8080);
     return {async fetch(req){
-      if(req==="http://container/ready") return new Response(null,{headers:{"X-Eldryth-Active":playing?"1":"0"}});
+      if(req==="http://container/ready") return new Response(null,{headers:missingActivityHeader?{}:{"X-Eldryth-Active":playing?"1":"0"}});
       assert.equal(req.headers.has("Authorization"),false);
       assert.equal(req.url,"http://container/");
       return upgrade?{status:101,webSocket:{}}:new Response("private port");
     }};
   },
-  destroy(){this.running=false;}
+  destroy(){assert.fail("Intentional shutdown attempted");}
 };
 realm=new Eldryth({storage,container,blockConcurrencyWhile:fn=>fn(),exports:{Vault:ctx=>new Vault(ctx,env)}},env);
 const join=(token="b")=>worker.fetch(new Request("https://realm.example/",{
@@ -113,7 +121,10 @@ assert.equal((await join("c")).status,403);
 assert.equal((await join()).status,503);
 assert.equal(starts,0);
 const pool=["a".repeat(64),"f".repeat(64)];
-env.INITIAL_POLICY=JSON.stringify(pool.map(x=>sha(x)));
+// Production refuses absent state. Seed only the disposable fixture here.
+data.set("realm",seed(pool.map(x=>sha(x))));
+data.set("seats",[]);
+data.set("initialized",true);
 assert.equal(await (await join()).text(),"private port");
 assert.equal(await (await join()).text(),"private port");
 assert.equal(starts,1);
@@ -133,24 +144,31 @@ env.INSTALL_POOL=JSON.stringify(pool.toReversed());
 assert.equal((await enroll("1")).status,503);
 env.ELDRYTH_GATE_HASHES=old;
 console.log("PASS: group invite, separate heroes, returning installation, full realm, invalid invite and pool change");
-assert(alarm<=Date.now()+10000 && data.get("warmUntil")>Date.now()+75000);
-data.set("warmUntil",0);
-alarm=Number(env.TEST_END);
+assert(alarm>Date.now() && alarm<=Date.now()+60000);
+assert.equal(timeout,21600000);
 assert.equal((await join("c")).status,403);
-assert.equal(data.get("warmUntil"),0);
 upgrade=true;
 assert.equal((await join()).status,101);
 upgrade=false;
-assert(data.get("warmUntil")>Date.now()+75000 && alarm<=Date.now()+10000);
 playing=true;
-data.set("warmUntil",Date.now()-1);
 await realm.alarm();
-assert(data.get("warmUntil")>Date.now()+75000 && alarm<=Date.now()+10000);
+assert.equal(data.get("realm-host-health").status,"ready");
+assert.equal(occupancy.occupied,true);
 playing=false;
-const grace=data.get("warmUntil");
 await realm.alarm();
-assert.equal(data.get("warmUntil"),grace);
+assert.equal(occupancy.occupied,false);
+assert(occupancy.ready && Date.now()-occupancy.time<10000);
+missingActivityHeader=true;
+await realm.alarm();
+assert.equal(occupancy.occupied,null);
+missingActivityHeader=false;
+const publicHealth=await worker.fetch(new Request("https://realm.example/health"),env);
+assert.equal(await publicHealth.text(),"ready");
+assert.equal(publicHealth.headers.has("X-Eldryth-Active"),false);
 assert.equal(starts,1);
+assert.equal(timeout,21600000);
+assert(alarm>Date.now() && alarm<=Date.now()+60000);
+assert(!data.has("warmUntil"));
 const call=(v,path,msg)=>v.fetch(new Request("http://vault.internal/"+path,
   msg?{method:"POST",body:JSON.stringify(msg)}:{}));
 assert.equal(sha(await (await call(vault,"binary")).bytes()),sha(packed));
@@ -184,7 +202,7 @@ container.running=false;
 delete env.INITIAL_POLICY;
 await realm.alarm();
 assert.equal(starts,2);
-assert.equal(data.get("warmUntil"),grace);
+assert.equal(data.get("realm-host-health").status,"ready");
 const backup=data.get(checkpointKey);
 assert.deepEqual(backup.record,prior);
 assert.deepEqual(backup.seats,seats);
@@ -194,17 +212,15 @@ assert(archived.some(a=>a.record.generation===prior.generation && JSON.stringify
 assert.deepEqual(data.get("seats"),seats);
 assert.equal(data.get("realm").seq,0);
 assert.notEqual(data.get("realm").generation,prior.generation);
-assert(data.get("lastRecovery")>0);
+assert.equal(data.get("realm-host-last-incident").status,"stopped");
 assert.equal((await join()).status,200);
 assert.equal(starts,2);
 await assert.rejects(call(stale,"state"));
 await assert.rejects(call(stale,"commit",handshake));
-data.set("warmUntil",Date.now()-1);
 await realm.alarm();
-assert.equal(alarm,Number(env.TEST_END));
-container.running=false;
-await realm.alarm();
+assert(alarm>Date.now() && alarm<=Date.now()+60000);
 assert.equal(starts,2);
+container.running=false;
 // Restart with missing assignments must leave the ledger and backup intact.
 data.delete("seats");
 const fenced=structuredClone(data.get("realm"));
@@ -226,17 +242,16 @@ assert.equal((await join()).status,200);
 assert.equal(starts,3);
 assert.deepEqual(data.get(checkpointKey),backup);
 console.log("PASS: pinned pack reconstruction, missing part rejected, atomic pre-upgrade hero/seat backup, missing assignments fail closed, verified independent mock archive, missing/corrupt archive blocks boot, backup never overwritten");
-container.running=true;
-console.log("PASS: enrollment, upgrade, active socket renews, empty host drains, bounded recovery, idle stays asleep");
-const end=env.TEST_END;
-env.TEST_END="0";
-await realm.alarm();
-env.TEST_END=end;
-assert(!container.running);
+console.log("PASS: enrollment, upgrade, active and idle host stay warm, stopped recovery, exact six-hour timeout");
+await realm.alarm(); // expired legacy values do not cause shutdown
+assert(container.running);
+container.running=false;
 data.delete("realm");
 env.INITIAL_POLICY=JSON.stringify(["d".repeat(64)]);
 assert.equal((await join()).status,503);
 assert.equal(starts,3);
-env.TEST_END="0";
-assert.equal((await join()).status,503);
-console.log("PASS: local Worker contract, deny, one boot, 51 runtime parts ("+(fixture?"synthetic bytes":"pinned gzip")+"), "+partCount+" exact game parts, sync, stale writer, alarm, missing realm and expiry");
+assert(!data.has("realm"));
+assert.equal(await realm.maintain(),false);
+assert.equal(data.get("realm-host-last-incident").status,"startup-failed");
+assert.deepEqual([occupancy.ready,occupancy.occupied],[false,null]);
+console.log("PASS: local Worker contract, deny, 51 runtime parts ("+(fixture?"synthetic bytes":"pinned gzip")+"), "+partCount+" exact game parts, sync, stale writer, alarm, no reset and no timed expiry");

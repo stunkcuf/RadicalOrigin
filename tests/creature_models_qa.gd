@@ -75,18 +75,18 @@ func run():
 				# Astral has intentionally hovering shards rather than organic limbs.
 				if species[i]!="astral" and not limb_mesh.get_aabb().grow(.04).has_point(Vector3.ZERO):fail("Detached limb "+species[i]);return
 				var anchor:=joint.position
-				g.EnemyArt.animate(n,1.3,"move")
+				g.EnemyArt.animate(n,1.3,"move",0.,true)
 				if not joint.position.is_equal_approx(anchor):fail("Moving anchor "+species[i]);return
 				if species[i] in ["forest","mitpal"]:
 					g.EnemyArt.animate(n,1.3,"wind",1.0)
 					if not is_equal_approx(joint.rotation.x,-.9 if j<2 else -.12):fail("Wrong attack limb "+species[i]);return
 			g.EnemyArt.animate(n,0.0,"idle")
 		var before:Transform3D=n.get_meta("encounter_limbs")[0].transform
-		g.EnemyArt.animate(n,1.3,"move")
+		g.EnemyArt.animate(n,1.3,"move",0.,true)
 		if n.get_meta("encounter_limbs")[0].transform.is_equal_approx(before):fail("Static joint "+species[i]);return
 		if species[i] in ["relay","dusk"]:
 			var legs:Array=n.get_meta("encounter_limbs")
-			if not is_equal_approx(legs[0].rotation.x,legs[3].rotation.x) or not is_equal_approx(legs[0].rotation.x,-legs[1].rotation.x) or not is_equal_approx(legs[0].rotation.x,-legs[2].rotation.x):fail("Quadruped diagonal stride "+species[i]);return
+			if legs[0].get_meta("gait_phase_offset")!=legs[3].get_meta("gait_phase_offset") or legs[0].get_meta("gait_phase_offset")==legs[1].get_meta("gait_phase_offset") or legs[1].get_meta("gait_phase_offset")!=legs[2].get_meta("gait_phase_offset"):fail("Quadruped diagonal contact phase "+species[i]);return
 		for mesh in meshes:
 			if not mesh.visible or mesh.get_aabb().size.length()<.05:fail("Empty mesh "+species[i]);return
 		n.queue_free()
@@ -101,7 +101,7 @@ func run():
 				if joint.get_parent()!=n.get_node("EncounterRig") or joint.find_children("*","MeshInstance3D",true,false).is_empty():fail("Missing attached variant mesh "+id);return
 				anchors.append(joint.position)
 			for pose in ["idle","move","wind","strike"]:
-				g.EnemyArt.animate(n,1.3,pose,.8)
+				g.EnemyArt.animate(n,1.3,pose,.8,true)
 				for j in range(parts.size()):
 					if not parts[j].position.is_equal_approx(anchors[j]) or not parts[j].transform.is_finite():fail("Variant moving anchor "+id);return
 			if id=="heartwood":

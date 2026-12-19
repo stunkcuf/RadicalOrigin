@@ -3,6 +3,7 @@ extends RefCounted
 ## the humanoid player silhouettes, and are animated by movement and cast state.
 const F=preload("res://faction_art.gd")
 const R=preload("res://region_art.gd")
+const Gait=preload("res://creature_gait.gd")
 const RED=Color("#ff7355")
 const AMBER=Color("#ffaf67")
 
@@ -425,41 +426,58 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
 	n.set_meta("encounter_ornaments",ornaments)
 	n.set_meta("plate_height",profile.plate)
 	n.set_meta("target_radius",profile.ring)
+	Gait.initialize(n,limbs,profile.id)
 	# A subdued hostile ground marker, distinct from the cyan player ring.
 	var marker:Node3D=g.ring(n,Vector3(0,.075,0),float(profile.ring)*.78,Color("#a74643"))
 	marker.scale.y=.48
 	return n
 
-static func animate(n:Node3D,clock:float,pose:String,progress:=0.0):
+static func animate(n:Node3D,clock:float,pose:String,progress:=0.0,preview:=false):
 	var rig:=n.get_node("EncounterRig") as Node3D
 	var type:String=n.get_meta("encounter_species")
-	var floating_type:bool=type in ["shore","astral","warden","vault","tideglass"]
-	var speed:=10.0 if type=="dusk" else 7.0
-	var moving:=pose=="move"
-	var charging:=pose=="wind"
-	var striking:=pose=="strike"
-	var step:=sin(clock*speed)*(.46 if moving else .035)
+	var floating_type:bool=type in Gait.FLOATING
+	var gait:=Gait.sample(n,rig,clock,pose,progress,preview)
+	var phase:float=gait.phase
+	var weight:float=gait.weight
+	var actual_pose:String=gait.pose
+	var charging:=actual_pose=="wind"
+	var striking:=actual_pose=="strike"
+	var release:float=gait.release
+	var sway:=sin(phase*TAU)*weight
 	var bob:=sin(clock*2.1)*(.12 if floating_type else .025)
 	var hurting:=clock<float(n.get_meta("creature_hurt_until",-1.0))
 	var warning:=clock<float(n.get_meta("creature_warn_until",-1.0))
+	var motion_bob:float=(1.-cos(phase*TAU*2.))*.022*weight
 	rig.position.x=sin(clock*83.0)*.075 if hurting else 0.0
-	rig.position.y=(.17+bob if floating_type else absf(step)*.10) + (.13*sin(progress*PI) if charging else .0) + (.06*sin(clock*38.0) if warning else 0.0)
-	rig.rotation.x=-.14 if moving else -.21*progress if charging else .17 if striking else .0
-	rig.rotation.z=sin(clock*3)*.06 if floating_type else .0
+	rig.position.y=(.17+bob if floating_type else motion_bob) + (.13*sin(progress*PI) if charging else .0) + (.06*sin(clock*38.0) if warning else 0.0)
+	# Plant feet beneath a level pelvis while moving. Hovers deliberately bank.
+	rig.rotation.x=-.14*weight if floating_type else 0.
+	if charging: rig.rotation.x=-.21*progress
+	elif striking: rig.rotation.x=.20*sin(release*PI)
+	rig.rotation.z=sin(clock*3)*.06 if floating_type else 0.
+	rig.position.z=-.12*sin(release*PI) if striking else 0.
 	for i in range(n.get_meta("encounter_limbs").size()):
 		var part:Node3D=n.get_meta("encounter_limbs")[i]
-		# Diagonal leg pairs, not both front legs or both legs on one side.
-		var alternating:=1.0 if (i in [0,3] if type in ["dusk","relay"] else i%2==0) else -1.0
+		var alternating:=1.0 if float(part.get_meta("gait_phase_offset"))==0. else -1.0
 		var humanoid:=type in ["forest","mitpal","heartwood"]
-		var arm:bool=part.get_meta("attack_arm",i>=2 if humanoid else type=="shore")
-		part.rotation.x=alternating*step*(-1.0 if humanoid and arm else 1.0)
-		part.rotation.z=0.0
+		var arm:bool=part.get_meta("gait_arm")
+		var planted:bool=part.get_meta("gait_leg")
+		part.scale=part.get_meta("gait_rest_scale")
+		part.rotation.x=alternating*sway*(-.46 if humanoid and arm else .32)
+		part.rotation.z=0.
 		if charging:
 			if type in ["forest","mitpal","shore","heartwood"]: part.rotation.x=-.9*progress if arm else -.12
-			elif type in ["astral","warden","vault","tideglass"]: part.rotation.z=alternating*.65*progress
+			elif floating_type: part.rotation.z=alternating*.65*progress
 			else: part.rotation.x=-.18*progress
-		elif striking: part.rotation.x=.42 if not humanoid or arm else -.08
+		elif striking:
+			var follow:=lerpf(-.90,.55,clampf(release*3.6,0.,1.))*clampf((1.-release)*3.,0.,1.)
+			part.rotation.x=follow if arm else (-.10*sin(release*PI) if humanoid else .22*sin(release*PI))
+			if floating_type: part.rotation.z=alternating*.48*sin(release*PI)
+		elif planted:
+			Gait.leg(part,type,phase,weight,rig.position.y,rig.scale.y)
+		elif floating_type:
+			part.rotation.x=alternating*(sin(clock*3.1)*.06+sway*.32)
 	for part in n.get_meta("encounter_ornaments"):
-		if type in ["astral","warden","shore","vault","tideglass"]: part.rotation.y=clock*(1.8 if charging else .68)
-		elif type=="dusk": part.rotation.y=sin(clock*4.0)*.31
+		if type in Gait.FLOATING: part.rotation.y=clock*(1.8 if charging else .68)
+		elif type=="dusk": part.rotation.y=sin(clock*4.0)*(.16+.19*weight)
 		elif type=="relay": part.rotation.x=-.12*progress if charging else .0

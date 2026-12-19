@@ -1,15 +1,16 @@
 import {DurableObject,WorkerEntrypoint} from "cloudflare:workers";
 import {admit} from "./admission.mjs";
-import {advance,boot,seed} from "./state.mjs";
+import {advance,boot} from "./state.mjs";
 import {assign,join} from "./entry.mjs";
 import source from "./host.txt";
 import {pack,native,part,partCount,checkpointKey} from "./build.mjs";
 import {archiveCheckpoint,checkSeats} from "./checkpoint.mjs";
 
 const closed = () => new Response(null,{status:503});
+// Persistent private realm. Never expire access because of an idle or test deadline.
+const KEEPALIVE_MS=60_000, INACTIVITY_MS=6*60*60*1000;
 function open(env) {
-  const ms=Number(env.TEST_END)-Date.now();
-  return ms>0 && ms<=86400000 && env.LOCAL_CERT && env.LOCAL_KEY;
+  return Boolean(env.LOCAL_CERT && env.LOCAL_KEY);
 }
 export default {
   async fetch(request,env) {
@@ -19,19 +20,16 @@ export default {
       if(path==="/join") return await join(request,env);
       if(path==="/health" && request.method==="GET") {
         const obj=env.ELDRYTH.getByName("eldryth");
-        const ready=Number(env.PROBE_END)>Date.now()?await obj.launchCheck():await obj.ready();
-        return new Response(ready?"ready":"idle",{headers:{"Cache-Control":"no-store"}});
+        const ready=await obj.ready();
+        return new Response(ready?"ready":"offline",{status:ready?200:503,headers:{"Cache-Control":"no-store"}});
       }
       return await admit(request,env);
     } catch { return closed(); }
   },
   async scheduled(_event,env) {
-    if(!open(env) || !(Number(env.PROBE_END)>Date.now())) return;
-    const key="launch-check-303.json";
-    if(await env.BUILDS.head(key)) return;
-    let ready=false;
-    try { ready=await env.ELDRYTH.getByName("eldryth").launchCheck(); } catch {}
-    await env.BUILDS.put(key,JSON.stringify({ready,time:Date.now()}));
+    if(!open(env)) return;
+    // Cron is an independent alarm backstop and cold boot trigger.
+    await env.ELDRYTH.getByName("eldryth").maintain();
   }
 };
 
@@ -99,88 +97,85 @@ export class Eldryth extends DurableObject {
     await this.ctx.storage.sync();
     return result;
   }
-  // Only successful enrollment and upgrades arm the session watchdog.
-  // Keep a short grace period for hero selection and transport recovery.
+  constructor(ctx,env) {
+    super(ctx,env);
+    // A DO restart loses its inactivity configuration, not its saved realm.
+    if(ctx.container?.running) {
+      void ctx.blockConcurrencyWhile(()=>ctx.container.setInactivityTimeout(INACTIVITY_MS));
+    }
+  }
   async watchSession() {
-    const now=Date.now(), end=Number(this.env.TEST_END);
+    const next=Date.now()+KEEPALIVE_MS;
     await this.ctx.storage.transaction(async tx=>{
-      const until=await tx.get("warmUntil")??0;
-      await tx.put("warmUntil",Math.min(end,Math.max(until,now+90000)));
       const due=await tx.getAlarm();
-      await tx.setAlarm(Math.min(end,now+10000,due??Infinity));
+      if(due===null || due===undefined || due>next) await tx.setAlarm(next);
     });
+  }
+  async recordHealth(status) {
+    const store=this.ctx.storage, previous=await store.get("realm-host-health");
+    if(previous?.status===status) return;
+    const time=Date.now(), next={status,time};
+    await store.put("realm-host-health",next);
+    if(status==="stopped" || status==="unhealthy" || status==="startup-failed") {
+      const incident={...next,previous:previous?.status??"unobserved"};
+      await store.put("realm-host-last-incident",incident);
+      console.error("ELDRYTH_HOST_INCIDENT",JSON.stringify(incident));
+    } else {
+      console.log("ELDRYTH_HOST_STATUS",JSON.stringify(next));
+    }
+  }
+  async maintain() {
+    if(!open(this.env)) return false;
+    // Schedule before attempting work, including failures. Never destroy an
+    // idle or unresponsive container; only restart a stopped instance.
+    await this.ctx.storage.setAlarm(Date.now()+KEEPALIVE_MS);
+    try {
+      const c=this.ctx.container;
+      if(!c.running) {
+        await this.recordHealth("stopped");
+        if(!await this.warm()) {
+          await this.recordHealth("startup-failed");
+          await this.publishOccupancy({ready:false,occupied:null});
+          return false;
+        }
+      } else {
+        await c.setInactivityTimeout(INACTIVITY_MS);
+      }
+      const status=await this.probe();
+      await this.recordHealth(status.ready?"ready":"unhealthy");
+      await this.publishOccupancy(status);
+      return status.ready;
+    } catch {
+      await this.recordHealth("startup-failed");
+      await this.publishOccupancy({ready:false,occupied:null});
+      return false;
+    }
   }
   async alarm() {
-    if(!open(this.env)) {
-      if(this.ctx.container.running) await this.ctx.container.destroy();
-      return;
-    }
-    const c=this.ctx.container, store=this.ctx.storage;
-    const until=await store.get("warmUntil")??0;
-    let playing=false;
-    if(c.running) {
-      const response=await c.getTcpPort(8080).fetch("http://container/ready").catch(()=>null);
-      playing=response?.ok && response.headers.get("X-Eldryth-Active")==="1";
-    } else if(until>Date.now()) {
-      // A failed recovery cannot extend its own lease. Only an actual player
-      // connection can renew it. Retain one timestamp, never identity data.
-      await store.put("lastRecovery",Date.now());
-      await this.warm();
-    }
-    await store.transaction(async tx=>{
-      // An upgrade may have completed while the health request was in flight.
-      const now=Date.now(), end=Number(this.env.TEST_END);
-      let next=await tx.get("warmUntil")??0;
-      if(playing && next<now+60000) {
-        next=Math.min(end,now+90000);
-        await tx.put("warmUntil",next);
-      }
-      await tx.setAlarm(next>now?Math.min(end,now+10000):end);
-    });
+    return this.maintain();
   }
-  // One bounded startup per rollout. No access to a player, game socket or
-  // world data is granted by this readiness check.
-  async launchCheck() {
-    if(!(Number(this.env.PROBE_END)>Date.now())) return this.ready();
-    const start=await this.ctx.storage.transaction(async tx=>{
-      if(await tx.get("probe")===this.env.PROBE_END) return false;
-      await tx.put("probe",this.env.PROBE_END);
-      return true;
-    });
-    if(!start) return this.ready();
-    await this.ctx.storage.put("warmUntil",Date.now()+600000);
-    const ready=await this.warm();
-    await this.ctx.storage.setAlarm(Math.min(Number(this.env.TEST_END),Date.now()+15000));
-    // Exercise the internal WebSocket path once without claiming a seat or
-    // sending a player identity. Keep details in the private staging bucket.
-    let switched=false,status=0,denied=0;
-    if(ready) {
-      try {
-        const request=token=>new Request("https://eldryth.internal/",{headers:{
-          Upgrade:"websocket",Authorization:"Bearer "+token}});
-        const env={ELDRYTH_GATE_HASHES:this.env.ELDRYTH_GATE_HASHES,ELDRYTH:{getByName:()=>this}};
-        denied=(await admit(request("0".repeat(64)),env)).status;
-        const login=JSON.parse(this.env.INSTALL_POOL)[0];
-        const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("Eldryth/Gateway/1/"+login));
-        const probe=await admit(request(Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("")),env);
-        status=probe.status;
-        if(probe.status===101 && probe.webSocket) {
-          probe.webSocket.accept();
-          probe.webSocket.close(1000,"Probe complete");
-          switched=true;
-        }
-      } catch { switched=false; }
+  async probe() {
+    if(!this.ctx.container.running) return {ready:false,occupied:null};
+    const response=await this.ctx.container.getTcpPort(8080).fetch("http://container/ready",{signal:AbortSignal.timeout(3000)}).catch(()=>null);
+    const ready=response?.ok===true;
+    // Missing/invalid header means UNKNOWN, never assume a realm is empty.
+    const active=response?.headers.get("X-Eldryth-Active");
+    const occupied=ready && (active==="0" || active==="1")?active==="1":null;
+    await response?.body?.cancel().catch(()=>{});
+    return {ready,occupied};
+  }
+  async publishOccupancy(status) {
+    // Operator-only coarse state; no identities, counts, IPs, or save data.
+    // A stale snapshot is not a maintenance lock or permission to stop.
+    // Failure to write an observation must not interrupt the realm.
+    const report={time:Date.now(),build:native.build,ready:status.ready,occupied:status.occupied};
+    try {
+      await this.env.BUILDS.put("private/ops/realm-occupancy.json",JSON.stringify(report),{httpMetadata:{contentType:"application/json"}});
+    } catch {
+      console.warn("ELDRYTH_OCCUPANCY_OBSERVATION_FAILED");
     }
-    const record=await this.ctx.storage.get("realm");
-    await this.env.BUILDS.put("bridge-check-"+this.env.PROBE_END+".json",
-      JSON.stringify({ready,switched,status,denied,checkpoint:record?.seq>=1,time:Date.now()}));
-    return ready;
   }
-  async ready() {
-    if(!this.ctx.container.running) return false;
-    const response=await this.ctx.container.getTcpPort(8080).fetch("http://container/ready").catch(()=>null);
-    return response?.ok===true;
-  }
+  async ready() {return (await this.probe()).ready;}
   async enroll(device) {
     if(!await this.warm()) throw Error("Realm unavailable");
     const key=await assign(this.ctx.storage,this.env,device);
@@ -201,17 +196,17 @@ export class Eldryth extends DurableObject {
     // Only serialize startup. A running container must be able to call the
     // restore and checkpoint methods while its first client waits for a port.
     await this.ctx.blockConcurrencyWhile(async()=>{
-      if(c.running) return;
+      if(c.running) {
+        await c.setInactivityTimeout(INACTIVITY_MS);
+        return;
+      }
+      await this.recordHealth("stopped");
       const generation=crypto.randomUUID();
-      const {TEST_END,LOCAL_CERT,LOCAL_KEY,INITIAL_POLICY}=this.env;
+      const {LOCAL_CERT,LOCAL_KEY}=this.env;
       await this.ctx.storage.transaction(async tx=>{
-        let record=await tx.get("realm");
-        if(!record) {
-          if(!INITIAL_POLICY || await tx.get("initialized")) throw Error("No seed");
-          record=seed(JSON.parse(INITIAL_POLICY));
-          await tx.put("initialized",true);
-          await tx.put("seats",[]);
-        }
+        const record=await tx.get("realm");
+        // Production must never silently create a new world if state is missing.
+        if(!record) throw Error("Existing realm missing");
         const next=boot(record,generation); // Validate before any change.
         const seats=await tx.get("seats");
         checkSeats(record,seats);
@@ -225,11 +220,11 @@ export class Eldryth extends DurableObject {
       // code. A failed archive never falls back to a new world or old backup.
       const checkpoint=await this.ctx.storage.get(checkpointKey);
       await archiveCheckpoint(this.env.BUILDS,checkpoint);
-      const warmUntil=await this.ctx.storage.get("warmUntil");
-      await this.ctx.storage.setAlarm(warmUntil>Date.now()?Math.min(Number(TEST_END),Date.now()+15000):Number(TEST_END));
+      await this.ctx.storage.setAlarm(Date.now()+KEEPALIVE_MS);
       await c.interceptOutboundHttp("vault.internal",this.ctx.exports.Vault({props:{generation}}));
       c.start({image:"cloudflare/debian-trixie",instance:"basic",enableInternet:false,
-        env:{TEST_END,LOCAL_CERT,LOCAL_KEY,GAME_PACK_SHA256:native.sha256,GAME_PACK_BYTES:String(native.bytes),NATIVE_SHA256:native.executableSha256},entrypoint:["node","--input-type=module","-e",source]});
+        env:{LOCAL_CERT,LOCAL_KEY,GAME_PACK_SHA256:native.sha256,GAME_PACK_BYTES:String(native.bytes),NATIVE_SHA256:native.executableSha256},entrypoint:["node","--input-type=module","-e",source]});
+      await c.setInactivityTimeout(INACTIVITY_MS);
     });
     for(let n=0;n<140;n++) {
       if(await this.ready()) return true;

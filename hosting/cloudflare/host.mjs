@@ -10,16 +10,13 @@ import {setTimeout as sleep} from "node:timers/promises";
 import {tmpdir} from "node:os";
 
 process.umask(0o077);
-const end = Number(process.env.TEST_END);
-const duration = end-Date.now();
-if (!(duration>0 && duration<=86400000)) throw Error("Expired test");
+// No timed shutdown: the persistent realm runs until an actual platform/process exit.
 const root=fs.mkdtempSync(tmpdir()+"/eldryth-");
 const home=root+"/godot/app_userdata/Radical Origins/";
 fs.mkdirSync(home,{recursive:true});
 let child;
 function stop() { child?.kill("SIGKILL"); process.exit(1); }
 process.on("SIGTERM",stop);
-setTimeout(stop,duration);
 async function vault(path,body) {
   const res=await fetch("http://vault.internal/"+path,{
     method:body?"POST":"GET",body,redirect:"error",signal:AbortSignal.timeout(body?1300:30000)

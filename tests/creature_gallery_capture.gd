@@ -29,7 +29,7 @@ func review(species:String,title:String,height:float,ring_size:float,file:String
 	else:
 		camera.position=at+Vector3(4.9,2.65,2.4)*zoom
 		camera.look_at(at+Vector3(0,height*.53,0))
-	g.EnemyArt.animate(n,1.16,"move")
+	g.EnemyArt.animate(n,1.16,"move",0.,true)
 	await create_timer(.28).timeout
 	await photo(file+"-Stride")
 	g.cam.make_current()
