@@ -1,3 +1,7 @@
+## 0.30.42 — field relic loadouts
+
+Open **I/B → Equipment**. Already owned relics can be stowed or equipped at no cost in safe open-world areas without returning to the forge. New crafting still needs a forge and the original requirements. The server rejects changes in combat, hostile proximity, locked/travel/downed states and instanced fights. Injured heroes retain their current HP (clamped to the new maximum); swapping is not healing. Toggle **Show earned decorations** in the bag to hide earned crest, insignia, compass and medallion models on your own hero and preview without removing rewards, stats or equipped weapon/relic; other clients still see decorations. The preference is saved locally. Older servers retain forge-only behavior. [Test and release evidence](../tests/evidence/3042-field-relics.md).
+
 # Radical Origins • Eldryth 0.30.39
 
 [Development roadmap and release gates](../ROADMAP.md)

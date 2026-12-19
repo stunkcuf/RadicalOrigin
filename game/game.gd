@@ -54,6 +54,8 @@ var hud: Control
 var overlay: Control
 var field_hud: Control
 const CAMERA_SETTINGS="user://eldryth_camera.json"
+const BADGE_SETTINGS="user://eldryth_badges.json"
+var show_earned_badges:=true
 var invert_horizontal:=false
 var invert_vertical:=false
 var camera_yaw:=0.0
@@ -162,6 +164,7 @@ func _ready():
 		call_deferred("authority_self_test")
 		return
 	load_camera_settings()
+	load_badge_settings()
 	var realm_args:PackedStringArray=[]
 	var realm_qa:PackedStringArray=[]
 	for arg in OS.get_cmdline_user_args():
@@ -1741,6 +1744,15 @@ func selected_target()->Dictionary:
 		for e in enemies:
 			if e.n==locked_target: return e
 	return {}
+
+func load_badge_settings():
+	var data:Variant=TrialRuntime.Store.read_json(BADGE_SETTINGS)
+	show_earned_badges=not (data is Dictionary and data.get("visible") is bool and not data.visible)
+
+func toggle_earned_badges():
+	show_earned_badges=not show_earned_badges
+	if not TrialRuntime.Store.atomic_json(BADGE_SETTINGS,{"visible":show_earned_badges}):
+		show_earned_badges=not show_earned_badges
 
 func load_camera_settings():
 	var data:Variant=TrialRuntime.Store.read_json(CAMERA_SETTINGS)
@@ -4845,12 +4857,31 @@ func realm_gear_qa():
 	assert(a.relic==G.BULWARK and a.aether==2 and a.max_hp==146)
 	forge.call(G.HEARTROOT,8)
 	assert(a.relic==G.HEARTROOT and a.aether==2)
-	# Revalidate physical position at execution, not only at receipt.
+	# Owned items can be changed away from forge, but not when in danger.
 	a.hub_cd=0
 	assert(world.action(2,9,G.action_code(G.PRISM)))
 	a.p=Vector3.ZERO
+	a.recall_combat=1.0
 	world.step()
 	assert(a.relic==G.HEARTROOT)
+	a.recall_combat=0
+	a.hp=42.0
+	forge.call(G.BULWARK,10)
+	assert(a.relic==G.BULWARK and a.hp==42 and a.aether==2)
+	forge.call(G.NONE,11)
+	assert(a.relic==G.NONE and a.hp==42 and a.relics==7 and a.aether==2)
+	forge.call(G.HEARTROOT,12)
+	assert(a.relic==G.HEARTROOT and a.hp==42 and a.aether==2)
+	a.recall_combat=TrialSim.Recall.COMBAT_LOCK
+	assert(not world.action(2,13,G.action_code(G.PRISM)))
+	a.recall_combat=0
+	assert(G.read_safety(G.safety_packet(hub.relic_safe(a)))==1 and G.read_safety(PackedInt32Array([G.SAFETY_FEATURE,2]))==-1)
+	hub.foes[999999]={"hp":1.0,"p":a.p+Vector3(10,0,0)}
+	assert(not hub.relic_safe(a) and not world.action(2,13,G.action_code(G.PRISM)))
+	hub.foes.erase(999999)
+	assert(hub.relic_safe(a))
+
+	a.hp=a.max_hp
 	# Insufficient currency and malformed ownership never mint equipment.
 	var empty:Dictionary=store.create("Empty",0,0)
 	assert(store.transact(empty.hash,"relic_1").is_empty() and store.profiles[empty.hash].aether==0)
@@ -4859,9 +4890,9 @@ func realm_gear_qa():
 	# Actual combat effect carries across locations, not just displayed.
 	a.p=TrialSim.Frontier.GATE
 	a.hub_cd=0
-	assert(world.action(2,10,5))
+	assert(world.action(2,13,5))
 	world.step()
-	assert(world.zone_of(2)==W.FRONTIER and a.relic==G.HEARTROOT and not world.action(2,11,G.action_code(G.PRISM)))
+	assert(world.zone_of(2)==W.FRONTIER and a.relic==G.HEARTROOT and not world.action(2,14,G.action_code(G.PRISM)))
 	var frontier:RefCounted=world.zones[W.FRONTIER]
 	a.hp=30
 	a.travel_lock=0
@@ -4870,14 +4901,14 @@ func realm_gear_qa():
 	assert(a.hp==30 and a.invuln>.8)
 	a.p=TrialSim.Frontier.CAMP
 	a.hub_cd=0
-	assert(world.action(2,11,5))
+	assert(world.action(2,14,5))
 	world.step()
 	assert(world.zone_of(2)==W.HUB and a.relic==G.HEARTROOT)
 	a.p=TrialSim.WORKSHOP
-	forge.call(G.PRISM,12)
+	forge.call(G.PRISM,15)
 	a.p=TrialSim.TRIAL_GATE
 	a.hub_cd=0
-	assert(world.action(2,13,5))
+	assert(world.action(2,16,5))
 	world.step()
 	assert(world.zone_of(2)==W.TRIAL and a.relic==G.PRISM and a.aether==2)
 	var arena:RefCounted=world.zones[W.TRIAL]
@@ -4907,7 +4938,7 @@ func realm_gear_qa():
 	world.close()
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(backup)
-	print("PASS: Aether armory (legacy credit and exact v5 backup, atomic rewards and purchases, duplicate and insufficient-funds rejection, weapon swapping and stowing, storage rollback, range and zone validation, actual health/damage/class-sustain effects, independent loadouts, restart, malformed wire fields and HUD bounds)")
+	print("PASS: Aether armory (legacy credit and exact v5 backup, atomic rewards and purchases, duplicate and insufficient-funds rejection, safe remote equipped-item swapping and stowing, no healing exploit, storage rollback, forge range and combat-zone validation, actual health/damage/class-sustain effects, independent loadouts, restart, malformed wire fields and HUD bounds)")
 
 func realm_social_qa():
 	var S=TrialRuntime.Social

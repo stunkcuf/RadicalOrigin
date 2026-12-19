@@ -21,6 +21,7 @@ func verify()->int:
  me.relic=0
  me.max_hp=110.
  if not Bag.relic_offer(me,book,1,true).enabled or Bag.relic_offer(me,book,3,true).enabled: return 9
+ if not Bag.relic_offer(me,book,1,false,true).enabled or Bag.relic_offer(me,book,1,false,false).enabled or Bag.relic_offer(me,book,3,false,true).enabled: return 16
  for size in [Vector2(800,450),Vector2(1024,576),Vector2(1280,720),Vector2(1920,1080)]:
   var z:=Bag.zoom(size)
   if z<=0 or Bag.SIZE.x*z>size.x or Bag.SIZE.y*z>size.y: return 10

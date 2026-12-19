@@ -15,6 +15,16 @@ const ITEMS=[
 ]
 const FIRST_ACTION=6
 const STOW_ACTION=9
+# Additive reliable capability packet; older clients ignore it, while
+# newer clients keep forge-only behavior on old realms.
+const BUILD=3042
+const SAFETY_FEATURE=370241
+
+static func safety_packet(safe:bool)->PackedInt32Array:
+	return PackedInt32Array([SAFETY_FEATURE,int(safe)])
+
+static func read_safety(packet:PackedInt32Array)->int:
+	return packet[1] if packet.size()==2 and packet[0]==SAFETY_FEATURE and packet[1] in [0,1] else -1
 
 static func owns(mask:int,item:int)->bool:
 	return item>=BULWARK and item<=HEARTROOT and (mask&(1<<(item-1)))!=0

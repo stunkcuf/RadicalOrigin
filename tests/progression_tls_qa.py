@@ -36,7 +36,7 @@ def run(old, candidate, pack, fallback=None, pictures=None, worker_vault=None):
             # Use the real pinned engine and exact original/candidate/recovery
             # native exports. Only the Cloudflare storage/network bindings are
             # modeled locally. The real host.mjs reconstructs and starts ELF.
-            manifest=json.loads((ROOT/"updates/candidates/3041.json").read_text())
+            manifest=json.loads((ROOT/"updates/candidates/3042.json").read_text())
             historical=json.loads((ROOT/"hosting/cloudflare/evidence/3019-deployment-only.json").read_text())["candidate"]
             old_pin=dict(build=3019,bytes=old.stat().st_size-75827976,
                          sha256=historical["tailSha256"],executableSha256=historical["executableSha256"],chunkBytes=720000)
@@ -136,7 +136,7 @@ def run(old, candidate, pack, fallback=None, pictures=None, worker_vault=None):
                             assert int(old_map[field])&int(new_map[field])==int(old_map[field])
             previous=files
             print("PASS: durable",phase,"schema",ledger["version"],"unchanged identities and independent advancement",flush=True)
-        print("PASS: actual 3019 -> 3041 -> 3041 cold TLS checkpoint upgrade; same two identities, supplies, quest completion and trained rank")
+        print("PASS: actual 3019 -> 3042 -> 3042 cold TLS checkpoint upgrade; same two identities, supplies, quest completion and trained rank")
         if fallback:
             print("PASS: actual v12 -> recovery 3019 -> v12 with two independent identities, recovery commission rewards, preserved XP/rank, resumed XP and cold restore")
 if __name__=="__main__":

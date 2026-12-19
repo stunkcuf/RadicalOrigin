@@ -1,8 +1,9 @@
-## Latest live milestone — 0.30.41 (December 19, 2026)
+## Latest live milestone — 0.30.42 (December 19, 2026)
 
-- Done: combined grounded hostile locomotion, four distinct class sustain/pursuit combat behavior, character-selection deletion capability, v12 multiplayer advancement, verified 3041 native authority and matching Windows automatic patch. Shared realm online 24/7 at the existing address. [Live evidence](tests/evidence/3041-live.md).
-- In progress: two-home native Windows gameplay/reconnect, combat feel and balance; continued roadmap below.
-- Next: safe owned equipment stow/equip away from forge, guidance refinements and further combat response.
+- Done: owned relics can now be stowed/re-equipped for free from the inventory in safe open-world areas; new relic crafting remains forge-only. The realm enforces safety and proximity on the authority, prevents injured HP resets, and preserves existing ownership and Aether. Optional local earned-decoration visibility leaves stats and other players' view unchanged. Existing 3041 combat, gait and deletion remain included.
+- Done: guarded idle-only production promotion, exact native 3042 ready and matching automatic Windows patch. Same shared realm, v12 state schema and continuous hosting. [Live evidence](tests/evidence/3042-field-relics.md).
+- In progress: two-home native Windows gameplay/reconnect and combat feel/balance.
+- Next: improve quest guidance and further combat response, then more equipment slots and ability choices.
 
 # Radical Origins development roadmap
 

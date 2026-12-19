@@ -799,13 +799,14 @@ func armory(me:Dictionary):
 	draw_rect(r,Color(BG,.99))
 	draw_rect(r,Color("#6d8d97"),false,1.5)
 	var near:bool=trial.can_use_armory()
+	var swap:bool=trial.can_swap_relics()
 	var x:=r.position.x+18
 	var y:=r.position.y
 	text(Vector2(x,y+30),"Relic forge" if near else "Relic satchel",23,GOLD)
 	text(Vector2(x,y+50),"Tab   Bag   •   Esc   Close   •   1–3 Relics   •   4 Soles   •   0 Stow",13,DIM)
 	var balance:="◆  %d Aether"%me.aether
 	text(Vector2(r.end.x-18-font.get_string_size(balance,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x,y+30),balance,18,CYAN)
-	text(Vector2(x,y+76),("Visit Renn or a trail forge (F)." if trial.camp_services else "Forge or swap at Renn's workshop (F).") if not near else "One active relic • forged items stay in your satchel",14,CYAN if near else DIM)
+	text(Vector2(x,y+76),("Owned relics can be swapped when safe." if swap else "Move away from danger; visit a forge to craft.") if not near else "One active relic • forged items stay in your satchel",14,CYAN if near else DIM)
 	for i in range(3):
 		var item:=i+1
 		var data:Dictionary=Gear.ITEMS[item]
@@ -822,7 +823,7 @@ func armory(me:Dictionary):
 		text(Vector2(tx,card.position.y+22),data.name,16,color)
 		text(Vector2(tx,card.position.y+42),data.effect,13,CYAN)
 		text(Vector2(tx,card.position.y+59),"3 Aether + chapter, Atlas or major clear" if locked else "Owned" if owned else "Cost: %d Aether"%data.cost,12,DIM)
-		var can:bool=near and not locked and not equipped and (owned or me.aether>=data.cost)
+		var can:bool=swap and not locked and not equipped and (owned or (near and me.aether>=data.cost))
 		var label:="Locked" if locked else "Equipped" if equipped else "Equip" if owned else "Forge & equip" if me.aether>=data.cost else "Need %d more"%(data.cost-me.aether)
 		armory_button(button,label,can,equipped)
 	var fitted:bool=(me.glass&Sim.Dial.BOOTS)!=0
@@ -835,7 +836,7 @@ func armory(me:Dictionary):
 	var notice:String=trial.gear_notice if trial.gear_notice_age>0 else ("Equipped: "+str(Gear.ITEMS[me.relic].name) if me.relic!=0 else "No relic equipped")
 	text(Vector2(x,r.end.y-48),notice,13,GOLD)
 	text(Vector2(x,r.end.y-20),"Earn Aether from hunts, commissions and realm victories.",12,DIM)
-	armory_button(boxes.stow,"Stow relic (0)",near and me.relic!=0)
+	armory_button(boxes.stow,"Stow relic (0)",swap and me.relic!=0)
 
 func _draw():
 	partner_rows.clear()

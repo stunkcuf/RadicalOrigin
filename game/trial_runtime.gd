@@ -161,6 +161,8 @@ var regional_center:=Vector3.ZERO
 const Regional=preload("res://regional_chart.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var sent_progress:Dictionary={}
+var sent_relic_safety:Dictionary={}
+var relic_safe:=false
 var advancement:Array=[]
 var skill_view:=false
 var progress_notice:=""
@@ -706,6 +708,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	loot_pick_until=0
 	sent_maps.clear()
 	sent_progress.clear()
+	sent_relic_safety.clear()
+	relic_safe=false
 	advancement.clear()
 	skill_view=false
 	progress_notice_age=0.0
@@ -846,6 +850,7 @@ func remove_member(id:int):
 	realm_members.erase(id)
 	sent_maps.erase(id)
 	sent_progress.erase(id)
+	sent_relic_safety.erase(id)
 	sent_field.erase(id)
 	sent_veins.erase(id)
 	sent_herbs.erase(id)
@@ -1563,6 +1568,10 @@ func return_to_town():
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
+	var safe:=Gear.read_safety(packet)
+	if safe>=0:
+		relic_safe=safe==1
+		return
 	var progress:=Sim.Progress.read(packet)
 	if not progress.is_empty():
 		if not advancement.is_empty() and progress[0]>=advancement[0]:
@@ -1668,6 +1677,8 @@ func receive_map(packet:PackedInt32Array):
 		gear_notice_age=5.
 
 func receive_local(data:Dictionary):
+	if hosting and dedicated and sim.players.has(local_id()):
+		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
 	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
 	hub_pages.discard_through(int(data.tick))
 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
@@ -1868,6 +1879,10 @@ func _process(dt:float):
 							if sent_veins.get(id)!=packet_:
 								receive_map.rpc_id(id,packet_)
 								sent_veins[id]=packet_
+					var safety_packet:=Gear.safety_packet(sim.zones[zone].relic_safe(sim.players[id]))
+					if sent_relic_safety.get(id)!=safety_packet:
+						receive_map.rpc_id(id,safety_packet)
+						sent_relic_safety[id]=safety_packet
 					var progress_packet:=Sim.Progress.packet(sim.players[id].advancement)
 					if sent_progress.get(id)!=progress_packet:
 						receive_map.rpc_id(id,progress_packet)
@@ -1918,6 +1933,12 @@ func can_use_armory()->bool:
 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
 	return not me.is_empty() and frame.get("realm",false) and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and me.travel_lock<=.05 and me.hp>0 and (me.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH or (camp_services and Sim.Camps.forge(me.p)>=0))
 
+func can_swap_relics()->bool:
+	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if me.is_empty() or not frame.get("realm",false) or frame.get("phase","")!="outpost" or frame.get("hub_fault",false) or me.travel_lock>.05 or me.hp<=0: return false
+	# Older authorities have no safety packet and keep forge-only UI.
+	return relic_safe if realm_build>=Gear.BUILD else can_use_armory()
+
 func can_fit_stride()->bool:
 	return can_use_armory() and frame.players[local_id()].p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH
 
@@ -1946,8 +1967,9 @@ func try_stride():
 	if can_fit_stride() and Sim.Dial.ready(frame.players[local_id()].glass): send_action(Sim.Dial.FORGE)
 
 func try_relic(item:int):
-	if not can_use_armory() or item<0 or item>Gear.HEARTROOT: return
+	if not can_swap_relics() or item<0 or item>Gear.HEARTROOT: return
 	var me:Dictionary=frame.players[local_id()]
+	if item!=Gear.NONE and not Gear.owns(me.relics,item) and not can_use_armory(): return
 	if item==Gear.PRISM and not Gear.owns(me.relics,item) and not Gear.prism_ready(me,frame.get("story",[])): return
 	if item==me.relic or (item!=0 and not Gear.owns(me.relics,item) and me.aether<Gear.cost(item)): return
 	send_action(Gear.action_code(item))
@@ -2493,6 +2515,9 @@ func render(dt:float):
 			FrontierArt.insignia(g,n)
 		if frame.get("realm",false) and p.tidal>0 and not n.has_node("TideglassMedallion"):
 			ReservoirArt.medallion(g,n)
+		if id==local_id():
+			for decoration in ["RealmCrest","PathfinderSigil","WayfinderCompass","HeartwoodInsignia","TideglassMedallion"]:
+				if n.has_node(decoration): n.get_node(decoration).visible=g.show_earned_badges
 		if p.action_id!=n.get_meta("action_id"):
 			var herb_pick:bool=zone_outpost and p.action==5 and p.p.distance_to(p.fx)<=Sim.Herbs.REACH and Sim.Herbs.at(p.fx)!=null
 			var loot_pick:bool=zone_outpost and id==local_id() and p.action==5 and Time.get_ticks_msec()<loot_pick_until and p.fx.distance_to(loot_pick_at)<.3
@@ -2754,6 +2779,8 @@ func leave(reason:="",retry:=false):
 	loot_pick_until=0
 	sent_maps.clear()
 	sent_progress.clear()
+	sent_relic_safety.clear()
+	relic_safe=false
 	advancement.clear()
 	skill_view=false
 	progress_notice_age=0.0

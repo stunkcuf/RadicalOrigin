@@ -464,17 +464,31 @@ func river_use(p:Dictionary,forge:bool)->bool:
 	p.action_id+=1
 	return true
 
+# Shared by the authoritative permission packet and the action validator.
+# Do not equip during an encounter, near a living hostile, or within the
+# same eight-second safety window as town return.
+func relic_safe(p:Dictionary)->bool:
+	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and p.recall_combat<=0 and not foes.values().any(func(e):return e.hp>0 and p.p.distance_to(e.p)<Recall.SAFE_DISTANCE)
+
+func can_change_relic(p:Dictionary,item:int)->bool:
+	if not relic_safe(p) or item<Gear.NONE or item>Gear.HEARTROOT: return false
+	return item==Gear.NONE or Gear.owns(p.relics,item) or can_forge(p)
+
 func forge_relic(p:Dictionary,item:int):
-	if not can_forge(p) or p.hub_cd>0 or not realm_transact.is_valid(): return
+	# Revalidate both safety and ownership/forge range at execution.
+	if not can_change_relic(p,item) or p.hub_cd>0 or not realm_transact.is_valid(): return
 	p.hub_cd=.30
 	var profile:Dictionary=realm_transact.call(p.id,"relic_"+str(item))
 	if profile.is_empty(): return
+	var old_hp:float=p.hp
+	var was_full:bool=old_hp>=p.max_hp
 	var camp:=Camps.forge(p.p)
-	var missing:float=p.max_hp-p.hp
 	apply_profile(p,profile)
-	if camp>=0: p.hp=clampf(p.max_hp-missing,1.,p.max_hp)
+	# Equipping at full health can increase the capacity. Injured players
+	# keep actual HP (clamped down when stowing); cycling cannot heal.
+	p.hp=p.max_hp if was_full else minf(old_hp,p.max_hp)
 	p.action=5
-	p.fx=Camps.POINTS[camp]+Camps.FORGE_OFFSET if camp>=0 else WORKSHOP
+	p.fx=Camps.POINTS[camp]+Camps.FORGE_OFFSET if camp>=0 else WORKSHOP if can_forge(p) else p.p
 	p.action_id+=1
 
 func return_outpost():
@@ -522,7 +536,7 @@ func action(id:int,seq:int,code:int)->bool:
 		rejected+=1;return false
 	if code==Dial.FORGE and (not can_forge(p) or not Dial.ready(p.glass)):
 		rejected+=1;return false
-	if Gear.is_action(code) and not can_forge(p):
+	if Gear.is_action(code) and not can_change_relic(p,Gear.action_item(code)):
 		rejected+=1;return false
 	p.last_action=seq
 	p.queued.append(code)

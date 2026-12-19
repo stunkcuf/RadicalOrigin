@@ -18,6 +18,7 @@ const BOOTS_SLOT=Rect2(18,235,65,65)
 const COMPASS_SLOT=Rect2(274,129,65,65)
 const PREVIEW=Rect2(80,88,202,260)
 const CLOSE=Rect2(936,11,48,32)
+const DECORATIONS=Rect2(22,535,314,28)
 const INK=Color("#0e1d2a")
 const EDGE=Color("#395461")
 var view:SubViewport
@@ -46,7 +47,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 	for i in range(1,4):
 		if Gear.owns(me.relics,i):
 			var item:Dictionary=Gear.ITEMS[i]
-			stack(items,"relic"+str(i),item.name,1,item.color,item.effect+(". Equipped." if me.relic==i else ". Stowed.")+" Swap for free at Renn’s workshop.","forge",i)
+			stack(items,"relic"+str(i),item.name,1,item.color,item.effect+(". Equipped." if me.relic==i else ". Stowed.")+" Re-equip for free when the realm permits.","forge",i)
 	if Sim.Supplies.valid(supplies):
 		var typed:=realm_build>=Sim.Loot.BUILD
 		var info:=["A wild healing herb. Gather or recover from dusk hunters; no commission needed." if typed else "A wild healing herb. Gather freely, even without a commission.",
@@ -58,7 +59,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 
 # Render the same race, class and relic as the world avatar, once per change.
 func prepare(h,me:Dictionary):
-	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0]
+	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges]
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
 	if is_instance_valid(view):
@@ -96,9 +97,9 @@ func _build_model(h,me:Dictionary,key:Array):
 	hero.rotation.y=2.68
 	h.trial.GearArt.equip(g,hero,me.relic)
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
-	if key[4]: h.trial.AtlasArt.compass(g,hero)
-	if key[5]: h.trial.FrontierArt.insignia(g,hero)
-	if key[6]: h.trial.ReservoirArt.medallion(g,hero)
+	if key[4] and key[7]: h.trial.AtlasArt.compass(g,hero)
+	if key[5] and key[7]: h.trial.FrontierArt.insignia(g,hero)
+	if key[6] and key[7]: h.trial.ReservoirArt.medallion(g,hero)
 	view.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 static func zoom(size:Vector2)->float:
@@ -144,15 +145,16 @@ static func sustain_label(style:int)->String:
 static func sustain_unit(style:int)->String:
 	return " HP" if style==3 else " ms"
 
-static func relic_offer(me:Dictionary,book:Array,item:int,near:bool)->Dictionary:
+static func relic_offer(me:Dictionary,book:Array,item:int,near:bool,field_safe:=false)->Dictionary:
 	if item<1 or item>3: return {}
-	if me.relic==item: return {"label":"Equipped","enabled":false,"detail":"This relic is active. Stow it at a forge; it stays yours." if not near else "Stow below to remove this relic without losing ownership."}
+	if me.relic==item: return {"label":"Equipped","enabled":false,"detail":"This relic stays yours when stowed. Move away from danger or visit a forge." if not near and not field_safe else "Stow below to remove this relic without losing ownership."}
 	var owned:=Gear.owns(me.relics,item)
 	if item==Gear.PRISM and not owned and not Gear.prism_ready(me,book):
 		return {"label":"Locked","enabled":false,"detail":"Complete a chapter, the Echo Atlas or a major encounter."}
 	var price:=0 if owned else Gear.cost(item)
 	if me.aether<price: return {"label":"Need %d more Aether"%(price-me.aether),"enabled":false,"detail":"Earn Aether from hunts, commissions and adventures."}
-	return {"label":"Equip relic" if owned else "Forge & equip  •  %d Aether"%price,"enabled":near,"detail":("No cost to swap an owned relic." if owned else "%d Aether will be spent."%price) if near else "Visit a known forge to equip or craft."}
+	var allowed:=near or (owned and field_safe)
+	return {"label":"Equip relic" if owned else "Forge & equip  •  %d Aether"%price,"enabled":allowed,"detail":("No cost to swap an owned relic." if owned else "%d Aether will be spent."%price) if allowed else ("Move away from danger; older realms require a forge." if owned else "Craft this at a known forge when safe.")}
 
 func pick(items:Array)->Dictionary:
 	for item in items:
@@ -177,7 +179,9 @@ func click(h,at:Vector2,me:Dictionary):
 	var book:Array=h.trial.frame.get("story",[])
 	var stock:Array=h.trial.supplies
 	var near:bool=h.trial.can_use_armory()
+	var swap:bool=h.trial.can_swap_relics()
 	if CLOSE.has_point(p): h.trial.armory_open=false;return
+	if DECORATIONS.has_point(p): h.trial.g.toggle_earned_badges(); prepare(h,me);return
 	for i in range(FILTERS.size()):
 		if filter_rect(i).has_point(p): category=i;selected="";return
 	if RELIC_SLOT.has_point(p): category=3;selected="relic"+str(maxi(1,me.relic));return
@@ -191,9 +195,9 @@ func click(h,at:Vector2,me:Dictionary):
 	if DRINK.has_point(p) and category!=3: h.trial.try_tonic()
 	if category==3:
 		if PRIMARY.has_point(p) and not focus.is_empty():
-			if focus.relic and relic_offer(me,book,focus.relic,near).enabled: h.trial.try_relic(focus.relic)
+			if focus.relic and relic_offer(me,book,focus.relic,near and swap,swap).enabled: h.trial.try_relic(focus.relic)
 			elif focus.id=="boots" and h.trial.can_fit_stride() and Sim.Dial.ready(me.glass): h.trial.try_stride()
-		if SECONDARY.has_point(p) and near and me.relic>0: h.trial.try_relic(0)
+		if SECONDARY.has_point(p) and swap and me.relic>0: h.trial.try_relic(0)
 		if TRACK.has_point(p) and not focus.get("route","").is_empty(): track(h,focus.route)
 	else:
 		if TRACK.has_point(p): track(h,focus.get("route","forge") if not focus.is_empty() and not focus.route.is_empty() else "forge")
@@ -292,6 +296,7 @@ func draw(h,me:Dictionary):
 	h.text(Vector2(256,499),str(current[2])+sustain_unit(me.style),17,h.CYAN)
 	h.text(Vector2(22,527),"Wilderness speed",15,h.DIM)
 	h.text(Vector2(256,527),"+35%" if fitted else "Base",17,h.CYAN)
+	h.armory_button(DECORATIONS,"Earned badges: visible" if h.trial.g.show_earned_badges else "Earned badges: hidden (local)",true)
 	h.center(Vector2(179,571),Release.status(h.trial.realm_build),12,h.CYAN if h.trial.realm_build==Release.BUILD else h.GOLD)
 	h.center(Vector2(179,592),Release.services(h.trial.field_mask>=0,is_instance_valid(h.trial.local_root)),11,h.DIM)
 	h.center(Vector2(179,619),"I / B  Bag     •     Esc  Close",12,h.DIM)
@@ -304,6 +309,7 @@ func draw(h,me:Dictionary):
 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	var focus:=pick(items)
 	var near:bool=h.trial.can_use_armory()
+	var swap:bool=h.trial.can_swap_relics()
 	for i in range(6 if category==3 else 18):
 		var r:=tile(i)
 		var on:bool=i<items.size() and items[i].id==focus.id
@@ -335,7 +341,7 @@ func draw(h,me:Dictionary):
 				var unit:String=[" HP","%",sustain_unit(me.style)][i]
 				h.text(Vector2(663,y+4),str(current[i])+unit,16,h.DIM)
 				h.text(Vector2(819,y+4),str(next[i])+unit,16,h.CYAN if next[i]>current[i] else h.RED if next[i]<current[i] else h.DIM)
-			var offer:=relic_offer(me,book,item,near)
+			var offer:=relic_offer(me,book,item,near and swap,swap)
 			h.passage(Vector2(left,497),offer.detail,580,h.DIM)
 			h.armory_button(PRIMARY,offer.label,offer.enabled)
 		elif focus.get("id","")=="boots":
@@ -345,7 +351,7 @@ func draw(h,me:Dictionary):
 			h.passage(Vector2(left,454),Sim.Dial.next(me.glass),580,h.DIM)
 			h.armory_button(PRIMARY,"Fitted" if fitted else "Fit Riverstride" if Sim.Dial.ready(me.glass) else "Find materials",h.trial.can_fit_stride() and Sim.Dial.ready(me.glass))
 		if not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
-		h.armory_button(SECONDARY,"Stow active relic" if near else "Stow at a forge",near and me.relic!=0)
+		h.armory_button(SECONDARY,"Stow active relic" if swap else "Stow when safe",swap and me.relic!=0)
 	else:
 		h.text(Vector2(386,378),focus.get("title","No items in this category"),20,focus.get("color",h.CYAN))
 		h.passage(Vector2(386,404),focus.get("info","Explore the world, gather materials and fight creatures to fill your bag."),580,h.DIM)

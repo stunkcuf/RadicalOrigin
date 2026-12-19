@@ -6,7 +6,7 @@ import {createHash} from "node:crypto";
 import {readFileSync,mkdirSync,writeFileSync,existsSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {validateNative} from "./release_identity.mjs";
-import * as candidate from "../hosting/cloudflare/candidates/3041.mjs";
+import * as candidate from "../hosting/cloudflare/candidates/3042.mjs";
 import * as recovery from "../hosting/cloudflare/fallback/v12-build.mjs";
 
 const root=new URL("../",import.meta.url);
@@ -17,7 +17,7 @@ assert([windowsPath,newTailPath,oldTailPath,outputPath].every(Boolean)&&process.
   "Usage: node scripts/prepare_progression_host.mjs WINDOWS_PCK CANDIDATE_TAIL RECOVERY_TAIL NEW_DIR");
 const output=resolve(outputPath);
 assert(!existsSync(output),"Refusing to overwrite staging directory");
-const m=JSON.parse(read("updates/candidates/3041.json"));
+const m=JSON.parse(read("updates/candidates/3042.json"));
 const windows=readFileSync(windowsPath);
 assert.equal(windows.length,m.windows.bytes);
 assert.equal(hash(windows),m.windows.sha256);
@@ -28,7 +28,7 @@ assert.deepEqual(recovery.pack,{build:3019,...m.recovery.historicalWindows,chunk
 assert.deepEqual(recovery.native,m.recovery.native);
 assert.equal(m.recovery.stateSchema,12);
 const specs=[
-  ["candidate",candidate,"candidates/3041.mjs",readFileSync(newTailPath)],
+  ["candidate",candidate,"candidates/3042.mjs",readFileSync(newTailPath)],
   ["recovery",recovery,"fallback/v12-build.mjs",readFileSync(oldTailPath)]
 ];
 const modules=["worker.mjs","admission.mjs","entry.mjs","state.mjs","checkpoint.mjs"];
@@ -69,4 +69,4 @@ for(const [label,spec,pin,tail] of specs) {
   }
 }
 writeFileSync(join(output,"receipt.json"),JSON.stringify(receipt,null,2)+"\n",{flag:"wx"});
-console.log("PASS: exact 3041 and v12 recovery parts staged/read back locally; both seven-module Worker sets use identical v12 state validation");
+console.log("PASS: exact 3042 and v12 recovery parts staged/read back locally; both seven-module Worker sets use identical v12 state validation");
