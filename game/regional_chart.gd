@@ -1,0 +1,117 @@
+extends RefCounted
+## Intermediate map scale. Survey packets remain the sole authority for
+## visibility. Never infer that an individual landmark was visited from a
+## coarse continent cell. Nearby landmarks are visual points of interest.
+const Sim=preload("res://trial_sim.gd")
+const Survey=preload("res://realm_survey.gd")
+const Relief=preload("res://reach_art.gd")
+const Sites=preload("res://wilderness_landmarks.gd")
+const HALF=Vector2(1200,900)
+const W=180
+const H=135
+const FOG=Color("#1c2a3c")
+const AMBER=Color("#efcb90")
+const MINT=Color("#81ded8")
+var previous:Dictionary={}
+var texture:ImageTexture
+
+static func centre(p:Vector3)->Vector3:
+	return Vector3(clampf(roundf(p.x/200.)*200.,Sim.Land.Wild.WEST+HALF.x,Sim.Land.Wild.EAST-HALF.x),0,clampf(roundf(p.z/200.)*200.,Sim.Land.Wild.NORTH+HALF.y,Sim.Land.Wild.SOUTH-HALF.y))
+
+static func within(p:Vector3)->bool:
+	return is_finite(p.x) and is_finite(p.z) and p.x>=Sim.Land.Wild.WEST+.6 and p.x<=Sim.Land.Wild.EAST-.6 and p.z>=Sim.Land.Wild.NORTH+.6 and p.z<=Sim.Land.Wild.SOUTH-.6
+
+static func known(s:Dictionary,p:Vector3)->bool:
+	if not within(p): return false
+	if Sim.Land.Wild.edge(p)<=0: return Survey.known(s.get("chart",PackedInt32Array()),p)
+	return Survey.seen(s.get("broad",PackedInt32Array()),Survey.outer_cell(p))
+
+static func point(rect:Rect2,focus:Vector3,at:Vector2)->Variant:
+	if not rect.has_point(at): return null
+	var uv:Vector2=(at-rect.position)/rect.size
+	var p:=focus+Vector3((uv.x-.5)*HALF.x*2.,0,(uv.y-.5)*HALF.y*2.)
+	return p if within(p) else null
+
+static func project(rect:Rect2,focus:Vector3,p:Vector3)->Vector2:
+	var delta:=p-focus
+	return rect.position+Vector2(.5+delta.x/(2.*HALF.x),.5+delta.z/(2.*HALF.y))*rect.size
+
+static func pin(s:Dictionary,rect:Rect2,focus:Vector3,at:Vector2)->Variant:
+	var p:Variant=point(rect,focus,at)
+	if p==null or not known(s,p): return null
+	return p
+
+static func terrain(p:Vector3)->Color:
+	var h:=Relief.height_at(p)
+	var world=Sim.Land.Wild
+	var col:=world.paint(p,h,world.province(p)) if world.edge(p)>0 else Color("#749563") if h>-.24 else Color("#347d9c")
+	var shade:=clampf(.86+(h-Relief.height_at(p+Vector3(-20,0,-20)))*.017,.55,1.12)
+	if h>0 and fposmod(h,12.)<1.6: shade*=.79
+	return col*shade
+
+func map_texture(focus:Vector3,s:Dictionary,observer:=Vector3.INF)->ImageTexture:
+	if observer==Vector3.INF: observer=focus
+	observer=Vector3(roundf(observer.x/40.)*40.,0,roundf(observer.z/40.)*40.)
+	var key:={"focus":focus,"observer":observer,"chart":s.get("chart",PackedInt32Array()),"broad":s.get("broad",PackedInt32Array())}
+	if texture and previous==key: return texture
+	var img:=Image.create_empty(W,H,false,Image.FORMAT_RGB8)
+	var noise:=FastNoiseLite.new()
+	noise.seed=1731
+	noise.frequency=.047
+	for y in range(H):
+		for x in range(W):
+			var p:=focus+Vector3(((x+.5)/W-.5)*HALF.x*2,0,((y+.5)/H-.5)*HALF.y*2)
+			var mist:=FOG.lightened(.08+.058*noise.get_noise_2d(x,y))
+			var col:=mist
+			if known(s,p):
+				col=terrain(p)
+				# Large continent cells grant a rough survey, not fine visibility.
+				if Sim.Land.Wild.edge(p)>0:
+					col=col.lerp(mist,.58*smoothstep(180.,410.,p.distance_to(observer)))
+			img.set_pixel(x,y,col)
+	texture=ImageTexture.create_from_image(img)
+	previous=key.duplicate(true)
+	return texture
+
+func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:Dictionary,buddy:int):
+	hud.draw_texture_rect(map_texture(focus,s,me.p),rect,false)
+	for i in range(Sim.Land.SITES.size()):
+		if not (s.get("towns",0)&(1<<i)): continue
+		var at:=project(rect,focus,Sim.Land.SITES[i])
+		if rect.grow(-8).has_point(at):
+			hud.draw_circle(at,5,AMBER)
+			caption(hud,rect,at,Sim.Land.NAMES[i],AMBER)
+	if known(s,Vector3.ZERO):
+		var home:=project(rect,focus,Vector3.ZERO)
+		if rect.grow(-8).has_point(home):
+			hud.draw_circle(home,4,AMBER)
+			caption(hud,rect,home,"Waystation",AMBER)
+	for i in range(Sites.POINTS.size()):
+		var p:Vector3=Sites.POINTS[i]
+		if not known(s,p) or me.p.distance_to(p)>Sites.RANGE: continue
+		var at:=project(rect,focus,p)
+		if rect.grow(-8).has_point(at):
+			hud.draw_arc(at,5,0,TAU,20,Sites.TINTS[i],2,true)
+			caption(hud,rect,at,Sites.NAMES[i],Sites.TINTS[i])
+	var goal:Variant=route.get("p")
+	if goal is Vector3:
+		var at:=project(rect,focus,goal)
+		if rect.grow(-8).has_point(at) and known(s,goal): hud.draw_arc(at,9,0,TAU,24,AMBER,2,true)
+	for actor in s.players.values():
+		if actor.id!=me.id and not known(s,actor.p): continue
+		var at:=project(rect,focus,actor.p)
+		if not rect.grow(-6).has_point(at): continue
+		hud.draw_circle(at,5 if actor.id==me.id else 4,Color.WHITE if actor.id==me.id else MINT)
+		if actor.id==buddy: hud.draw_arc(at,9,0,TAU,24,MINT,2,true)
+	# One scale mark, north at the top.
+	var left:=rect.position+Vector2(12,rect.size.y-17)
+	var right:=left+Vector2(rect.size.x*500./(2.*HALF.x),0)
+	hud.draw_line(left,right,Color.WHITE,2.)
+	hud.text(left-Vector2(0,7),"500 m",11,Color.WHITE)
+	hud.text(rect.position+Vector2(10,19),"N ↑",12,Color.WHITE)
+
+func caption(hud:Control,rect:Rect2,at:Vector2,words:String,color:Color):
+	var w:float=hud.font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x+8
+	var pos:=Vector2(clampf(at.x-w*.5,rect.position.x+2,rect.end.x-w-2),clampf(at.y-20,rect.position.y+2,rect.end.y-18))
+	hud.draw_rect(Rect2(pos,Vector2(w,16)),Color("#132331e8"))
+	hud.text(pos+Vector2(4,12),words,11,color)

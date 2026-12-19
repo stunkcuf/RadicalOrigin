@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.10
+# Radical Origins • Eldryth 0.30.11
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.9 can exit and reopen the launcher for the 0.30.10 patch. For a new installation use **RadicalOrigins-0.30.10-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.10 can exit and reopen the launcher for the 0.30.11 patch. For a new installation use **RadicalOrigins-0.30.11-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -25,6 +25,14 @@ If you were tracking the rescue nearby and still need boots, Neri leads you to t
 With just two of you in the same area, look for the mint Twin Star over your companion. As you separate, the mint arrow and distance guide you back. Gold still leads to your objective. Press **V** to turn the camera toward your companion. **G** cycles through allies and then turns tracking off. You can also click a name in the area roster. If your ally falls, the indicator turns red.
 
 This selection lasts for the current area and session. The compass gives a bearing, so you still choose how to get around obstacles. The map keeps your own fog of war. Press **H** to guide yourself back to the Waystation south plaza. Press **P** in the shared surface to mark your current location for nearby allies, and **F** within 45 seconds to accept an ally’s rally. Follow the map, compass and animated Star Lantern to the fixed location. Stay within four metres of the marker for four seconds to resume your previous task, or press H again to cancel. An accepted location survives an automatic reconnect to the same hero. If you enter different instances, use **Enter** for chat and **Tab** to switch to the realm channel to arrange a meeting. Finish the active trial before returning.
+
+## Explore beyond the story
+
+Press **M**, then **Tab** to switch between the starter basin, 48 × 36 km continent and 2.4 × 1.8 km regional charts. Outside the basin, M opens on your surrounding region. Follow the river, valleys and hills. Detailed nearby ground is brighter; the larger surveyed outer cells are dimmed and unknown terrain stays fogged. Nearby landmark names appear on the chart and minimap. The regional map uses the server’s own survey packets; it does not record individual landmark visits as completed.
+
+Click charted ground on the regional chart to set a voluntary walking destination. Follow the gold bearing and Star Lantern. Stay within four metres for four seconds or H to cancel. The previous route resumes. It is a bearing, so choose your own path around terrain or danger. No movement, combat intent, teleport, reward or save change is issued by the click.
+
+Skybreak Lens, Windharp Stones and Pilgrim’s Arch are three scenic, original open-air ruins between the starter settlements and northern wilderness. Approach to see their names and lore while keeping your main quest. They are exploratory scenery with no reward or quest requirement at this stage.
 
 ## Fight together
 
@@ -161,6 +169,15 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.11 • The uncharted way
+
+- Regional chart fills the large jump between the starter map and full continent. Samples the actual terrain and existing fine/broad personal fog, including a near-field detail treatment. Click a charted point to create a voluntary walking detour. Unknown cells reject the click; H cancels; arrival restores the previous route. No server protocol, terrain collision, storage, identity, reward or live hosting changes.
+- Three original animated wilderness ruins with individual silhouettes, nearby lore and regional/minimap markers. Their locations are not revealed as completed discoveries. Asset credits updated.
+- Final exported Windows data on Linux: `regional_chart_qa.gd` and `meeting_trail_qa.gd` passed coordinate/fog/cache/arrival and rally rules. `wilderness_chart_capture.gd` without an output path walked a new local hero from the Waystation to a selected map pin, restored the story, walked to Skybreak Lens via the hills, rejected a fog click, exited and rejoined with her personal survey intact. In graphical mode it used explicit test placements for distant screenshot legs, checked the same map interaction and resumed. Four 349,524-byte textures were reported leaked on software OpenGL shutdown. Native Windows needs inspection.
+- A two-client local TLS test used the previous 0.30.10 authority with final 0.30.11 clients. Both retained their individual character, story, checkpoint/camera and ore after the authority was forcibly stopped and restarted. The accepted rally point survived; Aelia walked back and resumed her commission.
+- Final pack also passed independent world survey, revive/overlapping attack warnings, bag/forge/story, all four class combat pacing and exact legacy save preservation regressions.
+- Windows x64 build 3011 ZIP SHA-256 `7a200502a15a6e55551b4bb6d206c3c7158d2d580d11cb68bec6a7b754a66a4e`. Extracted fallback equals the update pack. Embedded launcher data tested on Linux: same invitation/profile, 3010 upgrade, corrupt patch rejection, offline recovery and isolated HTTPS delivery. No native Windows or live external two-home test in this run.
 
 ### 0.30.10 • Meet again
 

@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.10.
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.11.
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -25,6 +25,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - Traversable shared surface, seven regional hearths with varied terrain, personal expanding survey/fog, compass/minimap, story and optional routes.
 - Shared Glassrun tether rescue; Neri leads players through a connected rescue and gathering/forge journey.
 - 0.30.10: optional Waystation meeting, fixed ally rally and walk-back after reconnect, with a visible Star Lantern and resumed personal route.
+- 0.30.11: regional terrain chart, optional click-to-pin walking detours, and Skybreak Lens, Windharp Stones, Pilgrim’s Arch landmarks. A new hero walked to a pin and a landmark and retained survey after rejoin. Existing authority and save formats unchanged.
 
 **Next**
 1. Build routes with multiple destinations, wilderness separating communities, natural barriers, visible danger and meaningful off-road discoveries.
@@ -48,11 +49,11 @@ Scope: a single persistent science-fantasy world in which players explore natura
 **Done**
 - Root-level executable and fallback pack ZIP. Integrity-checked update channel, offline recovery, rejection of bad updates and local HTTPS delivery tested.
 - Isolated Godot 4.8 tests of exported Windows game data on Linux. Actual gameplay captures.
-- Build 3010 details, regression coverage and controls: [game README](game/README.md).
+- Build 3011 details, regression coverage and controls: [game README](game/README.md).
 
 **Next**
 1. Native Windows install/upgrade/exit/resume, graphics and input on representative hardware. Test lower settings and measure frame time, memory and loading.
-2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Prior software-rendered captures reported texture leaks on shutdown; track on native graphics.
+2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.11 after exit/rejoin); investigate and track on native graphics.
 3. Package/validate launcher and game for Steam, integration testing, release checklist, licensing and store assets. A Windows ZIP alone does not establish Steam readiness.
 
 ## 5. Persistent authoritative multiplayer at scale — In progress

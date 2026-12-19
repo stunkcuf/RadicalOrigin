@@ -102,3 +102,5 @@ Original Radical Origins procedural chevron mesh, vertex colors and battle warni
 Original Radical Origins sky ray hatchling, face, glow markings, animated wings and jointed tail in river_guide.gd. Reuses this project’s Cutwater sail geometry. No external assets or additional license obligations.
 
 Star Lanterns (0.30.10) — Original procedural lantern posts, orbital rings, petals and meeting markers authored for Radical Origins. No new third-party assets.
+
+Wilderness landmarks (0.30.11) — Original procedural Skybreak Lens, Windharp Stones and Pilgrim’s Arch geometry, decoration, animated relics and regional terrain chart authored for Radical Origins. No new third-party assets.

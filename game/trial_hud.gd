@@ -6,6 +6,8 @@ const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Gear=preload("res://realm_gear.gd")
 const Atlas=preload("res://realm_atlas.gd")
+const Landmarks=preload("res://wilderness_landmarks.gd")
+var regional:=preload("res://regional_chart.gd").new()
 var bag:=preload("res://realm_inventory.gd").new()
 var trial:Node
 var font:Font=ThemeDB.fallback_font
@@ -47,6 +49,8 @@ func objective_card(me:Dictionary):
 	var route:Dictionary=trial.route()
 	var x:=size.x*.5
 	var location:String=Sim.Land.title(me.p) if me.p.length()>23 else "Eldryth Waystation"
+	var landmark:=Landmarks.nearby(me.p,48.)
+	if landmark>=0: location=Landmarks.NAMES[landmark]
 	var detail:="M   Choose a route"
 	var title:="EXPLORATION"
 	if mode=="story":
@@ -59,7 +63,7 @@ func objective_card(me:Dictionary):
 			elif Sim.Story.ready(book[i],i): detail="Reward ready   •   2 Aether"
 			else: detail="Fragments %d/3    •    Guardians %d/%d"%[Sim.Story.count(book[i]&7),Sim.Story.count((book[i]>>3)&127),Sim.Story.Lore.REGIONS[i].count]
 	elif mode in ["rescue","river","meeting"]:
-		title="MEET UP" if mode=="meeting" else "NERI’S CALL" if mode=="rescue" else "RIVERSTRIDE"
+		title=("EXPLORE" if trial.meeting.target.get("scout",false) else "MEET UP") if mode=="meeting" else "NERI’S CALL" if mode=="rescue" else "RIVERSTRIDE"
 		detail=route.get("detail","T   Main story")
 	elif mode=="commission":
 		title="LUMEN COMMISSION"
@@ -86,6 +90,8 @@ func objective_card(me:Dictionary):
 
 func exploration_hud(me:Dictionary):
 	var name_:=Sim.Land.title(me.p)
+	var landmark:=Landmarks.nearby(me.p,48.)
+	if landmark>=0: name_=Landmarks.NAMES[landmark]
 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
 	var x:=size.x*.5
 	if trial.current_route() in ["story","commission","rescue","river","meeting"]:
@@ -282,6 +288,8 @@ func hub_radar(s:Dictionary,who:int):
 		if not me.glass&Sim.Dial.MEMORY: points.append([Sim.Dial.DIAL,"◈",CYAN])
 		for i in range(Sim.Dial.SITES.size()):
 			if Sim.Dial.available(me.glass,i): points.append([Sim.Dial.SITES[i],"✦",GOLD])
+	for i in range(Landmarks.POINTS.size()):
+		if origin.distance_to(Landmarks.POINTS[i])<radius: points.append([Landmarks.POINTS[i],"◈",Landmarks.TINTS[i]])
 	var town:=Sim.Land.Sites.nearby(origin)
 	if town>=0:
 		var base:Vector3=Sim.Land.SITES[town]
@@ -969,6 +977,13 @@ func draw_continent(map:Rect2,s:Dictionary,me:Dictionary):
 	draw_arc(you,8,0,TAU,24,Color(BG,.9),4)
 	draw_circle(you,5,Color.WHITE)
 
+func chart_rect(wide:bool,aspect:=4./3.)->Rect2:
+	var m:Rect2=wayfinder_layout(size).map_area
+	var ratio:=4./3. if wide else aspect
+	var dims:=Vector2(minf(m.size.x-8,m.size.y*ratio),0.)
+	dims.y=dims.x/ratio
+	return Rect2(m.get_center()-dims*.5,dims)
+
 func wayfinder(s:Dictionary,me:Dictionary):
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.66))
 	var a:=wayfinder_layout(size)
@@ -997,18 +1012,21 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	var ext:=Wayfinder.extent(z)
 	var m:Rect2=a.map_area
 	var large:bool=z==0 and trial.continent_map
-	var aspect:=4./3. if large else ext.x/ext.y
-	var map_size:=Vector2(minf(m.size.x-8,m.size.y*aspect),0)
-	map_size.y=map_size.x/aspect
-	var map:=Rect2(m.get_center()-map_size*.5,map_size)
+	var district:bool=z==0 and trial.regional_map
+	var map:=chart_rect(large or district,ext.x/ext.y)
 	var anchor:=Vector2(m.get_center().x,r.position.y+73)
-	center(anchor,"ELDRYTH   •   48 × 36 km" if large else "SUNVALE   •   YOUR TRAIL" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
+	center(anchor,"ELDRYTH   •   48 × 36 km" if large else "REGIONAL CHART   •   2.4 × 1.8 km" if district else "SUNVALE   •   YOUR TRAIL" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
 	draw_rect(map,Color("#263c43"))
 	draw_rect(map.grow(3),Color("#5f8590"),false,1)
 	for i in range(1,6):
 		var offset:=float(i)/6
 		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
 		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
+	if district:
+		regional.draw(self,map,trial.regional_center,s,me,trial.route(),trial.partner.peer)
+		center(Vector2(m.get_center().x,m.end.y+17),"Click charted ground to pin a walking destination.",13,GOLD)
+		center(Vector2(m.get_center().x,m.end.y+37),"Dim: surveyed sector   •   Tab  Change scale   •   H  Cancel pin",12,DIM)
+		return
 	if large:
 		draw_continent(map,s,me)
 		center(Vector2(m.get_center().x,m.end.y+17),"White dot   •   You      Gold   •   Places you have seen",12,DIM)
@@ -1016,7 +1034,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		if mode=="meeting":
 			var point:Variant=trial.route().get("p")
 			if point is Vector3: bearing="Meet up  "+Sim.Land.bearing(me.p,point)
-		center(Vector2(m.get_center().x,m.end.y+39),bearing+"    •    Tab  Local     M  Close",13,GOLD)
+		center(Vector2(m.get_center().x,m.end.y+39),bearing+"    •    Tab  Regional     M  Close",13,GOLD)
 		return
 	if z==0:
 		var rows:PackedInt32Array=s.get("chart",PackedInt32Array())

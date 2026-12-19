@@ -31,6 +31,10 @@ func choose(home:bool,now:int)->bool:
 	pending={}
 	return true
 
+func scout(p:Vector3):
+	clear()
+	target={"p":p,"name":"Map pin","scout":true}
+
 func sync(surface:bool,me:Dictionary,now:int):
 	if not available(now) or not surface: pending={}
 	if target.is_empty(): return
@@ -45,10 +49,14 @@ func sync(surface:bool,me:Dictionary,now:int):
 
 func objective()->Dictionary:
 	var home:bool=target.name.is_empty()
+	var scouting:bool=target.get("scout",false)
 	var line:="Meet at the Waystation" if home else "Reach the rally point"
 	var note:="South plaza" if home else str(target.name).left(16)+"’s signal"
+	if scouting:
+		line="Reach your map pin"
+		note="Your chosen destination"
 	if arrived_at>=0:
-		line="At the Waystation" if home else "Rally point reached"
+		line="Map pin reached" if scouting else "At the Waystation" if home else "Rally point reached"
 		note="Resuming your previous route"
 	else: note+="   •   H   Cancel"
 	return {"p":target.p,"line":line,"detail":note}
@@ -74,7 +82,7 @@ func draw_lantern(g,point:Vector3,visible:bool):
 		for side in [-1.,1.]:
 			var orbit:Node3D=g.ring(crown,Vector3.ZERO,.94,MINT)
 			orbit.rotation.z=side*.57
-		g.floating(lantern,Vector3.UP*4.74,"Waystation   •   Meet here" if target.name.is_empty() else "Rally point",MINT)
+		g.floating(lantern,Vector3.UP*4.74,"Your map pin" if target.get("scout",false) else "Waystation   •   Meet here" if target.name.is_empty() else "Rally point",MINT)
 	lantern.show()
 	lantern.position=point
 	var art:Node3D=lantern.get_node("Crown")

@@ -148,6 +148,10 @@ var rally_markers:Dictionary={}
 var rally_art:Dictionary={}
 var map_open:=false
 var continent_map:=false
+var regional_map:=false
+var regional_center:=Vector3.ZERO
+const Regional=preload("res://regional_chart.gd")
+const Landmarks=preload("res://wilderness_landmarks.gd")
 var sent_maps:Dictionary={}
 var my_map:Dictionary={}
 var route_mode:="auto"
@@ -1578,7 +1582,9 @@ func input_event(event:InputEvent):
 				return
 			if event.physical_keycode==KEY_M:
 				map_open=not map_open
-				continent_map=frame.phase=="outpost" and frame.players.has(local_id()) and Sim.Land.Wild.edge(frame.players[local_id()].p)>0
+				regional_map=frame.phase=="outpost" and frame.players.has(local_id()) and Sim.Land.Wild.edge(frame.players[local_id()].p)>0
+				continent_map=false
+				if frame.players.has(local_id()): regional_center=Regional.centre(frame.players[local_id()].p)
 				journal_open=false
 				armory_open=false
 				release_drag()
@@ -1604,8 +1610,17 @@ func input_event(event:InputEvent):
 				if journal_open: send_move(Vector2.ZERO)
 				return
 		if map_open:
-			if event.physical_keycode==KEY_TAB and frame.phase=="outpost": continent_map=not continent_map
+			if event.physical_keycode==KEY_TAB and frame.phase=="outpost":
+				if regional_map:
+					regional_map=false
+					continent_map=false
+				elif continent_map:
+					continent_map=false
+					regional_map=true
+				else: continent_map=true
+				if regional_map and frame.players.has(local_id()): regional_center=Regional.centre(frame.players[local_id()].p)
 			if event.physical_keycode==KEY_ESCAPE: map_open=false
+			if event.physical_keycode==KEY_H and meeting.target.get("scout",false): meeting.clear()
 			return
 		if armory_open:
 			if event.physical_keycode==KEY_TAB:
@@ -1644,6 +1659,13 @@ func input_event(event:InputEvent):
 				return
 	if map_open:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+			if regional_map and frame.phase=="outpost" and frame.players.has(local_id()) and joined and not link_stalled and not departing and frame.players[local_id()].hp>0:
+				var point:Variant=Regional.pin(frame,hud.chart_rect(true),regional_center,event.position)
+				if point is Vector3:
+					meeting.scout(point)
+					map_open=false
+					g.tone(622,.14)
+					return
 			var picked:int=hud.wayfinder_hit(event.position)
 			if picked>=0:
 				if picked==Wayfinder.KEYS.size(): map_open=false
@@ -1783,6 +1805,8 @@ func prompt()->String:
 			for ally in frame.players.values():
 				if ally.id!=me.id and ally.hp<=0 and me.p.distance_to(ally.p)<=3.0:
 					return "E   Revive "+ally.name
+		var landmark:=Landmarks.nearby(me.p,22.)
+		if landmark>=0: return Landmarks.NOTES[landmark]
 		return ""
 	if frame.get("realm",false) and phase in Sim.RESULT_PHASES:
 		if frame.get("award_state",0)==2: return "Clear not saved • contact operator"
@@ -1923,6 +1947,7 @@ func render(dt:float):
 		if desired!=zone_outpost or desired_wild!=zone_wilds or desired_frontier!=zone_frontier or desired_reservoir!=zone_reservoir: switch_zone(desired,desired_wild,desired_frontier,desired_reservoir)
 		if desired:
 			Outpost.update(g,outpost_art,frame,local_id())
+			Landmarks.animate(outpost_art.get("landmarks",[]),g.clock)
 			if not own.is_empty() and frame.get("realm",false):
 				var tracking:=current_route() in ["rescue","river"]
 				Wayfinder.River.update(g,outpost_art,own,route() if tracking else {},tracking,Outpost.Reach.height_at,dt)
