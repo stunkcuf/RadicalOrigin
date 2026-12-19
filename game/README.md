@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.22
+# Radical Origins • Eldryth 0.30.23
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.22 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.22-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.23 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.23-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -18,7 +18,14 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No new login or additional launcher is required. The client update alone does not migrate server saves.
 
-## Field discoveries and varied creature salvage (matching 3022 authority; candidate)
+## Reading Eldryth's roads (3023 client)
+
+- Press **M** and select **Explore freely** to suppress the main-story pointer. **T** restores story tracking. From Waystation follow the signs north toward Lenswatch Camp: there are actual branching paths, not mandatory gates.
+- Approach a lit roadside sign to read its destinations, compass headings and approximate walking distances. Depart from the signed route whenever curiosity takes you elsewhere. The paths to Skybreak Lens, Windharp Stones and Pilgrim's Arch are optional.
+- The local and regional maps reveal the tan trail network only where you have personally explored. The radar clips road segments to its range; vegetation is cleared at marked intersections.
+- The navigation presentation works with the existing 3019 authority; the new typed salvage and landmark supplies still require 3022+ authority. No profile reset, forced quest or level gate. [Evidence](../tests/evidence/3023-waymarks.md).
+
+## Field discoveries and varied creature salvage (3022+ authority; candidate)
 
 - Forest creatures leave a personal Sunresin cache; Howlers leave Dawnleaf; elite stone guardians leave a Wayfarer tonic. Distinct 3D bundles/cases appear for living contributing heroes, who must approach and press E. Story bosses are excluded. Standard stone threats retain resin. Six unclaimed caches per hero, 90-second lifetime, no spectator theft, full/failed-write/range guards.
 - Skybreak Lens hides Sunresin, Windharp Stones Dawnleaf and Pilgrim's Arch a tonic. These are optional discoveries, not required quests. No exact supply waypoint; the visible object and local interaction appear nearby. Shared supplies disappear after collection and renew after 180 seconds of running realm time. Like ordinary plants, cooldowns reset on cold host restart; collected items are durable.

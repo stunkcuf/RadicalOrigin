@@ -7,6 +7,7 @@ const River=preload("res://glassrun.gd")
 const Camps=preload("res://frontier_camps.gd")
 const FieldJobs=preload("res://trail_commissions.gd")
 const Trails=preload("res://wilderness_paths.gd")
+const Waymarks=preload("res://trail_waymarks.gd")
 const Bridge=preload("res://bellstone_bridge.gd")
 const Sites=preload("res://settlement_sites.gd")
 const CENTER=Vector3(9600,0,-5400)
@@ -217,7 +218,7 @@ func grove(root:Node3D,id:Vector2i):
 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
 		var p:=at+root.position
 		at.y=height(p)
-		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Trails.nearest(p,9.)<Trails.WIDTH+1.5: continue
+		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p) or Trails.nearest(p,9.)<Trails.WIDTH+1.5: continue
 		var c:Color=CROWN[biome]
 		var scale_:=rng.randf_range(.65,1.52)
 		if river and River.reach(p)>.15:

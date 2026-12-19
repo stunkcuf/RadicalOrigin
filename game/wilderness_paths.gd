@@ -2,13 +2,20 @@ extends RefCounted
 ## Trade trails link settlements, camps and junctions, but never gate travel.
 ## These are original hand-authored routes, not a quest line.
 const ROUTES=[
-	[Vector2(188,-15),Vector2(65,-160),Vector2(55,-212),Vector2(-46,-390),Vector2(-96,-491),Vector2(-96,-575),Vector2(-190,-586),Vector2(-85,-780),Vector2(84,-1014),Vector2(30,-1260),Vector2(-96,-1510)],
+	[Vector2(188,24),Vector2(188,-15),Vector2(65,-160),Vector2(55,-212),Vector2(-46,-390),Vector2(-96,-491),Vector2(-96,-575),Vector2(-190,-586),Vector2(-85,-780),Vector2(84,-1014),Vector2(30,-1260),Vector2(-96,-1510)],
 	[Vector2(-96,-1510),Vector2(-425,-1510),Vector2(-724,-1534),Vector2(-1010,-1600),Vector2(-1180,-1854),Vector2(-1380,-2135),Vector2(-1580,-2320),Vector2(-2180,-2690),Vector2(-2700,-2900),Vector2(-3550,-3240),Vector2(-3980,-3280)],
 	[Vector2(-96,-1510),Vector2(315,-1820),Vector2(500,-2480),Vector2(770,-3040),Vector2(1000,-3800),Vector2(1290,-4680),Vector2(2100,-6190)],
 	[Vector2(-3980,-3280),Vector2(-4560,-2110),Vector2(-5500,-1030),Vector2(-6220,310),Vector2(-6930,1940)],
-	[Vector2(188,67),Vector2(370,580),Vector2(78,1380),Vector2(-670,2290),Vector2(-1210,3570),Vector2(-1100,4590)],
+	[Vector2(188,24),Vector2(188,67),Vector2(370,580),Vector2(78,1380),Vector2(-670,2290),Vector2(-1210,3570),Vector2(-1100,4590)],
 	[Vector2(-1100,4590),Vector2(1200,3910),Vector2(4110,2320),Vector2(6230,770),Vector2(8340,-370),Vector2(10500,-1610)],
-	[Vector2(2100,-6190),Vector2(4300,-5440),Vector2(6600,-4200),Vector2(8500,-3000),Vector2(10500,-1610)]
+	[Vector2(2100,-6190),Vector2(4300,-5440),Vector2(6600,-4200),Vector2(8500,-3000),Vector2(10500,-1610)],
+	# Local connectors and optional archaeological spurs. The old long
+	# routes stay in place; these join the plaza and actual destinations.
+	[Vector2(14,24),Vector2(26,24),Vector2(31,-31),Vector2(55,-92),Vector2(65,-160)],
+	[Vector2(26,24),Vector2(82,17),Vector2(134,24),Vector2(188,24)],
+	[Vector2(55,-212),Vector2(69,-224),Vector2(84,-238)],
+	[Vector2(-46,-390),Vector2(-147,-410),Vector2(-221,-437),Vector2(-285,-446)],
+	[Vector2(84,-1014),Vector2(111,-1039),Vector2(132,-1072)]
 ]
 const WIDTH=5.
 const TILE=128.
@@ -55,13 +62,16 @@ static func nearby(p:Vector3,radius:float)->Array:
 			var b:Vector2=route[j+1]
 			var v:=b-a
 			var unit:=v.normalized()
-			var along:=clampf((origin-a).dot(unit),0.,v.length())
+			var along:=(origin-a).dot(unit)
 			var projected:=a+unit*along
 			var remaining:=radius*radius-origin.distance_squared_to(projected)
 			if remaining<=0.: continue
 			# Sample just the visible segment, not the far endpoint.
 			var half:=sqrt(remaining)
-			var start:=a+unit*maxf(0.,along-half)
-			var end:=a+unit*minf(v.length(),along+half)
+			var from:=maxf(0.,along-half)
+			var to:=minf(v.length(),along+half)
+			if to<=from: continue
+			var start:=a+unit*from
+			var end:=a+unit*to
 			result.append([Vector3(start.x,0,start.y),Vector3(end.x,0,end.y)])
 	return result

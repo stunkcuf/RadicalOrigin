@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 19, 2026 (Pacific). Current candidate: Eldryth 0.30.22 — distinct creature salvage, optional landmark supplies, real pickups and a complete field alchemy route. Matching native cold recovery with 3019 preserves the v11 ledger. Hosted 3019 remains deployed at 100%; first container wake and private pre-upgrade checkpoint now observed (1:47 AM Pacific), subsequently stopped. Godot readiness and two-home native Windows reconnect remain unverified. No host promotion or live writes. [Candidate evidence](tests/evidence/3022-field-rewards.md); [host observation](hosting/cloudflare/evidence/3019-wake-observation.json).
+Updated December 19, 2026 (Pacific). Current candidate: Eldryth 0.30.23 — connected walking paths, eleven original roadside signs, optional ruin routes and roads revealed only by personal exploration. Client trail navigation works with older authority; matching 3023 native authority locally verified, not deployed. Hosted 3019 remains deployed at 100%, last observed stopped; first wake/checkpoint previously observed but game readiness and two-home native Windows reconnect remain unverified. No live writes or forced wake. [Candidate evidence](tests/evidence/3023-waymarks.md); [host observation](hosting/cloudflare/evidence/3019-wake-observation.json).
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -30,6 +30,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - 3021: actual supervised TLS compatibility and cold rollback/forward retained the same identity, resin, Aether and commission. The new client reads 3019 material stocks; salvage requires matching 3020+ authority. No cloud writes.
 
 - 3022: observed hosted 3019 named instance start at 2026-12-19 09:47:38.979 UTC, private pre-upgrade archive metadata at 09:47:38.780 UTC (2,531 bytes), and subsequent stop. This establishes container startup and archive ordering, not game readiness or player login. Exact local supervised 3022 → 3019 → 3022 retained identity, resin, Aether and commission with no schema change. [Observation](hosting/cloudflare/evidence/3019-wake-observation.json).
+
+- 3023: matching native supervised 3023 → 3019 → 3023 retained identity, resin, Aether and commission. No schema change. No live promotion; read-only host metadata still shows 3019 deployed and stopped.
 
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
@@ -67,6 +69,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - 0.30.19 (deployed, container wake observed; game readiness unverified): wild Dawnleaf and Sunresin give a reason to detour without accepting any mission. Original distinct 3D assets, no exact resource pins, nearby visibility, shared 45-second regeneration, terrain checks and pickup animation/sound. The starter patch is intentionally reachable on foot from Waystation; full continent density and route audits remain open.
 
 - 3022: three optional off-road landmarks now supply Sunresin, Dawnleaf or a tonic; discover nearby, approach and collect with E. Shared 180-second renewal prevents immediate repeated collection. No new compulsory quest, exact resource pin or automatic travel. Renewals reset on cold host restart, like plants; collected stacks persist. Actual Aster journey walked from starter area to a Howler and Skybreak Lens, then returned for alchemy. [Evidence](tests/evidence/3022-field-rewards.md).
+
+- 3023: five connector/spur routes, eleven dry roadside signs with directional arms and approximate walking distances, vegetation-free junctions, visible painted basin paths, surveyed local/regional chart roads and clipped radar segments. Three optional ruins connected without gates or exact resource pins. Actual new Orin walked the north road and Skybreak detour using ordinary controls with story guidance off. [Evidence](tests/evidence/3023-waymarks.md). Full-world walking/density audit remains open.
 
 **Next**
 1. Build routes with multiple destinations, wilderness separating communities, natural barriers, visible danger and meaningful off-road discoveries.
@@ -113,6 +117,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - 3022: exact Windows package and local HTTPS self-patching verified; exported data, native Linux authority and gameplay regressions passed. Native Windows execution and Steam verification remain open. [Evidence](tests/evidence/3022-field-rewards.md).
 
+- 3023: final x64 package, previous/current launcher patch checks, isolated HTTPS update and no redundant download, graphical journey and exported-pack regressions. Native Windows performance and Steam release are unverified. [Evidence](tests/evidence/3023-waymarks.md).
+
 **Next**
 1. Native Windows install/upgrade/exit/resume, graphics and input on representative hardware. Test lower settings and measure frame time, memory and loading.
 2. End-to-end session QA and accessibility/readability review, remappable controls, scalable fonts, contrast/colorblind settings, toggle/hold controls, movable HUD, loot filters, text-to-speech options, dynamic audio mix and distinct combat cues, localization key tables and translated layout tests, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.15 after exit/rejoin, also observed in 0.30.16 graphical QA); investigate and track on native graphics.
@@ -130,6 +136,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - 3020: existing v11 transactions preserve collected resin, no schema change. Exact native supervised cold forward/rollback/forward stored same identity and progression, personal contribution/range/full-stock/expiry/failed write, eight-hunt and combat regressions passed. This is not a new concurrency-scale measurement.
 
 - 3022: shared supply contention, personal typed loot, bounded legacy compatibility and v11 cold recovery verified locally. No new concurrency-scale test or live deployment.
+
+- 3023: presentation-only navigation and existing v11 durable economy preserved across actual supervised native rollback and forward recovery. No new scale test.
 
 **Next**
 1. Measure latency, tick time, bandwidth and memory under increasing concurrent movement/combat, then long-duration session and reconnect tests.

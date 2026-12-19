@@ -4,6 +4,7 @@ extends RefCounted
 const Sim=preload("res://trial_sim.gd")
 const Vista=preload("res://realm_vista.gd")
 const Coast=preload("res://starfall_coast.gd")
+const Waymarks=preload("res://trail_waymarks.gd")
 const BRASS=Color("#bb8645")
 const STONE=Color("#354758")
 const LIGHTS=[Color.WHITE,Color("#ffa265"),Color("#dbafff"),Color("#a7ff88"),Color("#73ecff")]
@@ -71,6 +72,11 @@ static func generate()->ArrayMesh:
 		var path:=minf(absf(p.x-4*sin(p.z*.12)),absf(p.z-4-4*cos(p.x*.11)))
 		if p.x<Sim.COAST_X: path=absf(p.z-8-2*sin(p.x*.14))
 		c=c.lerp(Color("#d0b68b"),.67*(1-smoothstep(0,18,edge))*(1-smoothstep(.65,2.8,path)))
+		# A continuous dirt trail links the central plaza with the
+		# authored trade paths outside the basin. Keep water unpainted.
+		if y>-.19:
+			var road:=Land.Wild.Trails.nearest(p,12.)
+			c=c.lerp(Color("#b4a07d"),.94*(1.-smoothstep(3.,8.,road)))
 		colors.append(c.darkened(.16))
 		vertices[i].y=y-.045
 	# Reuse the sampled mesh for normals instead of evaluating every hill
@@ -150,7 +156,7 @@ static func vegetation():
 			batch[3].append([p,Vector3(.21,.85,.21)*size,c.lightened(.33)])
 	for k in range(4):
 		# Clear only the immediate caravan stops; preserve the rest of the forest.
-		batch[k]=batch[k].filter(func(entry):return Sim.Camps.nearby(entry[0],22.)<0 and not Sim.FieldJobs.clear(entry[0],6.))
+		batch[k]=batch[k].filter(func(entry):return Sim.Camps.nearby(entry[0],22.)<0 and not Sim.FieldJobs.clear(entry[0],6.) and Land.Wild.Trails.nearest(entry[0],10.)>Land.Wild.Trails.WIDTH+1.5 and not Waymarks.clear(entry[0]))
 		var shape:=CylinderMesh.new()
 		shape.height=1
 		shape.top_radius=[.68,.66,.025,.02][k]
@@ -186,6 +192,7 @@ static func create(g:Node):
 	wild.name="Continent"
 	g.world.add_child(wild)
 	Land.Wild.Bridge.art(g,Land.Wild.raw_surface)
+	Waymarks.art(g,height_at)
 	scatter(g)
 	Vista.water(g,Vector3(-48,-.53,0),Vector3(720,.5,640),false,true)
 	Coast.create(g)

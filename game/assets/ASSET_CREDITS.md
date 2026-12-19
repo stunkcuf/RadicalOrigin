@@ -122,3 +122,5 @@ Personal forest salvage 0.30.20: original procedural fractured bark casing, ambe
 - 0.30.21 class weapon meshes (astral focus, dawn censer, crescent shortblade, vanguard greatblade) and inventory panel icons/layout: original procedural Godot art made for Radical Origins. No third-party asset or license added.
 
 - 0.30.22: original procedural leaf bundles, guardian tonic cases and landmark salvage displays, authored for Radical Origins; no external assets or license obligations.
+
+- **0.30.23 Trail waymarks:** original mesh primitives, material colors, physical direction arms, authored footpath connectors and cartographic trail rendering produced for Radical Origins. No external assets added.

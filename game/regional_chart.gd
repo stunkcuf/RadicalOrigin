@@ -6,6 +6,7 @@ const Sim=preload("res://trial_sim.gd")
 const Survey=preload("res://realm_survey.gd")
 const Relief=preload("res://reach_art.gd")
 const Sites=preload("res://wilderness_landmarks.gd")
+const Trails=preload("res://wilderness_paths.gd")
 const HALF=Vector2(1200,900)
 const W=180
 const H=135
@@ -49,6 +50,11 @@ static func terrain(p:Vector3)->Color:
 	if h>0 and fposmod(h,12.)<1.6: shade*=.79
 	return col*shade
 
+# Draw only surveyed pixels. This is a cartographic road width,
+# not an exact path to any resource, and may never color opaque fog.
+static func road_pixel(p:Vector3)->bool:
+	return Trails.nearest(p,21.)<11.
+
 func map_texture(focus:Vector3,s:Dictionary,observer:=Vector3.INF)->ImageTexture:
 	if observer==Vector3.INF: observer=focus
 	observer=Vector3(roundf(observer.x/40.)*40.,0,roundf(observer.z/40.)*40.)
@@ -65,6 +71,7 @@ func map_texture(focus:Vector3,s:Dictionary,observer:=Vector3.INF)->ImageTexture
 			var col:=mist
 			if known(s,p):
 				col=terrain(p)
+				if road_pixel(p): col=col.lerp(Color("#d2b68b"),.82)
 				# Large continent cells grant a rough survey, not fine visibility.
 				if Sim.Land.Wild.edge(p)>0:
 					col=col.lerp(mist,.58*smoothstep(180.,410.,p.distance_to(observer)))

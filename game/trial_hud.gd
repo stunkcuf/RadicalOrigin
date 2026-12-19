@@ -994,6 +994,8 @@ func draw_chart(map:Rect2,rows:PackedInt32Array):
 				var h:=Relief.height_at(p)
 				var col:Color=Sim.Land.COLORS[Sim.Land.nearest(p)]
 				if Sim.Land.apron(p)<0: col=Color("#418282") if p.x<Sim.COAST_X else Color("#799567")
+				if h>-.26 and Sim.Land.Wild.Trails.nearest(p,12.)<5.:
+					col=Color("#d2b68b")
 				var shade:=clampf(.68+.078*(h-Relief.height_at(p+Vector3(-3,0,-3))),.43,.94)
 				img.set_pixel(x,y,col*shade if h>-.26 else Color("#298faf"))
 		relief_map=ImageTexture.create_from_image(img)
@@ -1082,7 +1084,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	if district:
 		regional.draw(self,map,trial.regional_center,s,me,trial.route(),trial.partner.peer)
 		center(Vector2(m.get_center().x,m.end.y+17),"Click charted ground to pin a walking destination.",13,GOLD)
-		center(Vector2(m.get_center().x,m.end.y+37),"Dim: surveyed sector   •   Tab  Change scale   •   H  Cancel pin",12,DIM)
+		center(Vector2(m.get_center().x,m.end.y+37),"Tan: trails   •   Dim: surveyed sector   •   Tab  Scale   •   H  Cancel pin",12,DIM)
 		return
 	if large:
 		draw_continent(map,s,me)
@@ -1145,7 +1147,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		draw_arc(target,11,0,TAU,24,GOLD,2.0,true)
 		draw_circle(target,2.5,GOLD)
 	var legend_y:=m.end.y+17
-	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
+	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Tan trails" if z==0 else "● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
 	var label:String=route.get("line","Explore freely")
 	if route.get("p") is Vector3: label+="   •   "+Sim.Land.bearing(me.p,route.p)
 	center(Vector2(m.get_center().x,legend_y+22),label,13,GOLD)
