@@ -46,6 +46,23 @@ func run():
 	var reservoir_foe:=blocked.duplicate(true)
 	reservoir_foe.p=Vector3(-13,0,-9);reservoir_foe.home=reservoir_foe.p
 	if not check(not reservoir.foe_reachable(Vector3(-13,0,-15),reservoir_foe,10.2),"Reservoir column blocks targeted skill"): return
+	var enemy_sim:=Sim.new()
+	enemy_sim.add_player(1,"Cover QA",0,0)
+	enemy_sim.phase="wave";enemy_sim.wave=1
+	var cover_player:Dictionary=enemy_sim.players[1]
+	cover_player.p=Vector3(12,0,-11)
+	var ranged:=Sim.Combat.profile(2,0)
+	enemy_sim.foes[1]={"id":1,"p":Vector3(12,0,-5),"hp":100.,"max_hp":100.,"profile":ranged,"yaw":0.,"wind":0.,"cast":{},"cd":0.,"sequence":0}
+	enemy_sim.step()
+	if not check(enemy_sim.foes[1].cast.is_empty() and enemy_sim.foes[1].sequence==0 and enemy_sim.foes[1].p!=Vector3(12,0,-5),"Blocked enemy closes or flanks instead of casting"): return
+	var before_hp:float=cover_player.hp
+	enemy_sim.foes[1].cast=Sim.Combat.cast("beam",enemy_sim.foes[1].p,cover_player.p)
+	enemy_sim.foes[1].wind=.01
+	enemy_sim.step()
+	if not check(cover_player.hp==before_hp and enemy_sim.foes[1].cast.is_empty(),"Moving into cover defeats pending enemy cast"): return
+	cover_player.p=Vector3(15,0,-11);enemy_sim.foes[1].cd=0.
+	enemy_sim.step()
+	if not check(not enemy_sim.foes[1].cast.is_empty() and enemy_sim.foes[1].sequence==1,"Clear enemy line starts authoritative cast"): return
 	var action:=T.encode(1,2)
 	if not check(sim.action(1,1,action),"Queue valid selected attack"): return
 	sim.perform(p,p.queued.pop_front())

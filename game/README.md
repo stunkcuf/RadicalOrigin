@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.37
+# Radical Origins • Eldryth 0.30.38
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.37 client patch once the channel is published. The existing invited archive remains the installation baseline and automatically downloads the current verified game pack; no player needs a replacement ZIP for every patch. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.38 client patch once the channel is published. The existing invited archive remains the installation baseline and automatically downloads the current verified game pack; no player needs a replacement ZIP for every patch. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -23,6 +23,10 @@ Up to six close visible creatures now carry compact world nameplates with their 
 ## Fight around the world, not through it (0.30.37)
 
 Trees, trial pillars and reservoir columns now provide real cover from targeted skills on a matching 3037+ authority. The authority traces the attack segment through the same compact obstacle circles used to stop movement, rejects a blocked strike before damage or cooldown, and uses the correct collision set for each region. The target card says **Line blocked** when the selected creature is in nominal range but behind cover; it deliberately withholds that promise on the older hosted authority. This does not trust client physics, alter saves or add a packet field. [Tested evidence](../tests/evidence/3037-authoritative-cover.md).
+
+## Make enemies respect cover (0.30.38)
+
+Cover is now two-way on a matching 3038+ authority. A creature cannot begin a targeted cast through a trial pillar, frontier tree or reservoir column; it keeps moving and uses the existing collision-aware steering to close or flank instead. If a traveler reaches cover during the warning, the authority checks the line again when the cast resolves and the obstacle absorbs the hit. Clear sight still starts the normal telegraph and attack. No client decides a miss, no reward or save changed, and older hosted rules are reported honestly. [Tested evidence](../tests/evidence/3038-two-way-cover.md).
 
 ## Notice reasons to leave the road (0.30.35)
 

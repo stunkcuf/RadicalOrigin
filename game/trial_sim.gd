@@ -540,14 +540,15 @@ func attack_target(p:Vector3,reach:float,id:int)->Dictionary:
 	var e:Dictionary=foes.get(id,{})
 	return e if foe_reachable(p,e,reach) else {}
 
+func combat_line_clear(origin:Vector3,target:Vector3)->bool:
+	# Derived encounter authorities supply their own collision maps.
+	if phase in ["frontier","reservoir"]: return true
+	return Target.clear_line(origin,target,PILLARS,PILLAR_RADIUS)
+
 func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
 	if e.is_empty() or e.hp<=0 or p.distance_to(e.p)>reach: return false
 	if phase in ["outpost","wilds"] and p.distance_to(e.home)>hunt_leash(e): return false
-	# Frontier trees and reservoir columns have their own collision maps in the
-	# derived authorities. Do not accidentally test those casts against the
-	# trial arena's pillar coordinates as well.
-	if phase in ["frontier","reservoir"]: return true
-	return Target.clear_line(p,e.p,PILLARS,PILLAR_RADIUS)
+	return combat_line_clear(p,e.p)
 
 func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	var nearest:Dictionary={}
@@ -1103,7 +1104,7 @@ func step():
 			e.wind=maxf(0,float(e.wind)-TICK)
 			if e.wind<=0:
 				for p in players.values():
-					if Combat.contains(e.cast,p.p):
+					if Combat.contains(e.cast,p.p) and combat_line_clear(e.cast.origin,p.p):
 						if phase=="outpost" and managed and encounter_views.has(p.id) and not encounter_views[p.id].has(e.id): continue
 						# Cinder Crown guards the direct southern approach. A wide
 						# detour stays outside its leash, without a level check.
@@ -1122,12 +1123,13 @@ func step():
 		var distance:=diff.length()
 		if distance>.02: e.yaw=atan2(-diff.x,-diff.z)
 		var kind:=WildEncounters.patrol_attack(e,distance) if e.has("patrol") else Combat.attack_for(e,distance)
-		if distance<=float(Combat.ATTACKS[kind].range) and e.cd<=0:
+		var clear:=combat_line_clear(e.p,p.p)
+		if distance<=float(Combat.ATTACKS[kind].range) and e.cd<=0 and clear:
 			e.cast=Combat.cast(kind,e.p,p.p,(wave==3 or e.profile.id=="warden") and e.hp<=e.max_hp*.5)
 			e.wind=e.cast.duration
 			e.cd=float(e.cast.duration)+float(e.cast.recover)
 			e.sequence+=1
-		elif distance>float(Combat.ATTACKS[kind].range)*.75:
+		elif distance>float(Combat.ATTACKS[kind].range)*.75 or not clear:
 			walk_enemy(e,p.p,float(e.profile.speed))
 	if phase!="outpost" and living_count()==0:
 		finish("wilds_defeat" if phase=="wilds" else "defeat")

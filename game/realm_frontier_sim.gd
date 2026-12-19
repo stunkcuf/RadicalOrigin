@@ -35,8 +35,8 @@ func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	if Frontier.safe(p) or not Frontier.active(frontier_state): return {}
 	return super.nearest_foe(p,reach)
 
-func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
-	return super.foe_reachable(p,e,reach) and Target.clear_line(p,e.p,Frontier.OBSTACLES,Frontier.TREE_RADIUS)
+func combat_line_clear(origin:Vector3,target:Vector3)->bool:
+	return Target.clear_line(origin,target,Frontier.OBSTACLES,Frontier.TREE_RADIUS)
 
 func nearest_player(pos:Vector3)->Dictionary:
 	var nearest:Dictionary={}
@@ -167,19 +167,20 @@ func step():
 			e.wind=maxf(0,e.wind-TICK)
 			if e.wind<=0:
 				for member in players.values():
-					if Combat.contains(e.cast,member.p): hit_player(member,15.0*float(e.cast.damage))
+					if Combat.contains(e.cast,member.p) and combat_line_clear(e.cast.origin,member.p): hit_player(member,15.0*float(e.cast.damage))
 				e.cast={}
 			continue
 		var diff:Vector3=p.p-e.p
 		var dist:=diff.length()
 		if dist>.02: e.yaw=atan2(-diff.x,-diff.z)
 		var kind:=Combat.attack_for(e,dist)
-		if dist<=float(Combat.ATTACKS[kind].range) and e.cd<=0:
+		var clear:=combat_line_clear(e.p,p.p)
+		if dist<=float(Combat.ATTACKS[kind].range) and e.cd<=0 and clear:
 			e.cast=Combat.cast(kind,e.p,p.p,e.profile.id=="heartwood" and e.hp<=e.max_hp*.5)
 			e.wind=e.cast.duration
 			e.cd=float(e.cast.duration)+float(e.cast.recover)
 			e.sequence+=1
-		elif dist>float(Combat.ATTACKS[kind].range)*.8 and e.p.z<Frontier.SAFE_Z-2.0:
+		elif (dist>float(Combat.ATTACKS[kind].range)*.8 or not clear) and e.p.z<Frontier.SAFE_Z-2.0:
 			walk_enemy(e,p.p,float(e.profile.speed))
 	# Any resident can arrive or join mid-event; time, enemies and reward
 	# qualification belong to this independent public simulation.
