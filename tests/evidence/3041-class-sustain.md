@@ -17,13 +17,14 @@ December 19, 2026 (Pacific). This is a **local candidate milestone**, not a live
 4. `class_sustain_capture.gd` drove the exact Windows-format candidate data under Linux Godot using normal controls: created Warrior Rook, gathered two Dawnleaf and one Sunresin, brewed, approached a natural Rootguard, took real warned damage, consumed exactly one tonic, waited out its cooldown with deliberate dodges, timed Brace, killed the creature, earned Aether, regathered/brewed, exited and resumed the same Warrior with the second tonic and reward. The complete headless run passed; the final player journey is the recorded result.
 5. `supplies_live_qa.py` launched the exact exported native authority behind isolated loopback TLS and a disposable v10 checkpoint. Exact Windows-format game data created Mage Aster, gathered/brewed, exited, cold-restarted the authority with a new certificate, restored the same v12 identity and tonic, took natural combat damage and consumed exactly one tonic. Final ledger retained the same identity and zero stock. Local loopback only, not two homes.
 6. `release_announcement_qa.gd` on the exact PCK created Vesper, accepted/gathered a commission resource, exited/resumed and verified 3041 was cleared between sessions and re-advertised by the new local authority.
+7. After concurrent grounded-creature-gait work landed, this milestone was layered onto branch head `14464e5`, assets were freshly imported, and the combined source plus exact combined PCK repeated the complete self-test. `creature_locomotion_qa.gd` also passed grounded interpolation, planted contacts, swing, stop/snap, fixed roots and intentional hover species alongside class sustain.
 
 ## Exact artifacts
 
-- Windows-format game data: 7,283,296 bytes, SHA-256 `895b222828369fedca86951df213e1bb14a52e9744b50993099bb2dbbffa6b36`.
-- Native Linux authority tail: 7,283,304 bytes, SHA-256 `1bd9d13812994d89805d9824c18888d8f4894a71f7d7bddecb456490b74c1443`.
-- Reconstructed native executable: 83,111,280 bytes, SHA-256 `673fbbe7d784b27f0ef9d7f2a25cbb9c03d337e2d0a5d4066a043abff07bc07b`.
-- Candidate archive (Windows data, authority tail, pins, checksums and evidence; no replacement launcher): 14,297,748 bytes, SHA-256 `ef2bc602600f84dd745a409499217d0f2560dcfc4c9759904ffa06d870057715`.
+- Combined branch-head Windows-format game data: 7,288,572 bytes, SHA-256 `be5c89a383635488557c708a0b2a71dddaa7ed5ec23274e434f688ac12ee7f42`.
+- Combined branch-head native Linux authority tail: 7,288,576 bytes, SHA-256 `0c060c3dff06789ee2f61df9b0f2259c923719f73114e3fa9226a80fcb1f6e49`.
+- Combined branch-head native executable: 83,116,552 bytes, SHA-256 `9d6ee1158499c74c9e10d04911334aeb8db45103fe4d63b7021f306e102a3130`.
+- Candidate archive contains the combined Windows data, authority tail, pins, checksums and evidence; it is not a replacement launcher. Its checksum is recorded beside the Library copy rather than recursively inside itself.
 - Machine-readable candidate pins: [`updates/candidates/3041.json`](../../updates/candidates/3041.json).
 
 ## Honest blockers
