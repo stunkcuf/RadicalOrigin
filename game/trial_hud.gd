@@ -29,8 +29,107 @@ func panel(r:Rect2):
 func bar(r:Rect2,hp:float,maximum:float,c:Color):
 	draw_rect(r,Color("#25394a"))
 	draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(hp/maxf(1,maximum),0,1),r.size.y)),c)
-func slot_rect(i:int)->Rect2:
-	return Rect2(size.x*.5-(225 if is_instance_valid(trial) and trial.supplies.size()==3 else 180)+i*90,size.y-83,82,64)
+# One stable, visible bar in town, while wandering, and in combat.
+# Mouse hit regions share the exact rectangles used by drawing.
+static func action_rect(view:Vector2,i:int,count:int)->Rect2:
+	return Rect2(view.x*.5-count*45.+i*90.+4.,view.y-83,82,62)
+
+func action_count()->int: return 5 if trial.supplies.size()==3 else 4
+func slot_rect(i:int)->Rect2: return action_rect(size,i,action_count())
+
+static func ability_name(style:int,i:int)->String:
+	return [["Strike","Arc bolt","Stab","Light bolt"][style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][style],"Recovery","Dodge","Tonic"][i]
+
+static func ability_help(style:int,i:int)->String:
+	if i==0: return "Basic attack • %.1f m reach"%Sim.Target.reach(style,1)
+	if i==1: return "Class signature • %.1f m reach"%Sim.Target.reach(style,2) if style!=3 else "Class signature • heals nearby allies and damages foe"
+	if i==2: return "Recovery • Restore health"
+	if i==3: return "Dodge • Move out of enemy attack zones"
+	return "Wayfarer tonic • Restores up to 65 HP"
+
+# Context follows durable snapshot state rather than an artificial tutorial
+# quest. Real interaction prompts and urgent danger always take precedence.
+static func field_hint(me:Dictionary,stock:Array,foes:Dictionary,targeted:bool,can_target:bool,recall:bool,mode:String,book:Array)->String:
+	if me.get("hp",0)<=0: return ""
+	if can_target and not targeted and foes.values().any(func(e):return e.hp>0 and me.p.distance_to(e.p)<=Sim.Target.SELECT_RANGE):
+		return "Click an enemy or Tab to target • then use 1 / 2"
+	if me.hp<me.max_hp*.65 and stock.size()==3 and stock[2]>0: return "Injured? Press 5 to use a Wayfarer tonic"
+	if Sim.Supplies.can_brew(stock): return "Supplies ready • I to view recipe and find a forge"
+	if stock.size()==3 and stock[0]+stock[1]>0 and stock[2]==0:
+		return "Brew a tonic with 2 Dawnleaf + 1 Sunresin • I to inspect"
+	if mode=="story" and book==Sim.Story.EMPTY and me.p.length()<23.:
+		return "Follow the story, or M to choose your own adventure"
+	if recall and me.p.length()>150.: return "Far from town? Press U twice for safe return"
+	return ""
+
+func action_help(me:Dictionary)->String:
+	if not trial.joined or trial.link_stalled or trial.departing: return ""
+	var hover:=hot_slot(get_local_mouse_position())
+	if hover>0: return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
+	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
+
+func action_icon(at:Vector2,style:int,i:int,c:Color):
+	# Original simple glyphs: blades, star/focus, two strikes, healing
+	# and movement chevrons. No borrowed icon art or texture allocations.
+	match i:
+		0:
+			if style in [0,2]:
+				draw_line(at+Vector2(-8,8),at+Vector2(8,-10),c,4,true)
+				draw_line(at+Vector2(-9,0),at+Vector2(0,9),c,2,true)
+			else:
+				draw_circle(at,7,c,false,2,true)
+				draw_line(at+Vector2(-10,8),at+Vector2(10,-8),c,2,true)
+		1:
+			if style==0:
+				draw_line(at+Vector2(-10,5),at+Vector2(0,-8),c,4,true)
+				draw_polyline(PackedVector2Array([at+Vector2(-10,9),at+Vector2(-4,4),at+Vector2(1,9),at+Vector2(9,2)]),c,2,true)
+			elif style==1:
+				draw_colored_polygon(PackedVector2Array([at+Vector2(0,-12),at+Vector2(4,-3),at+Vector2(12,0),at+Vector2(4,3),at+Vector2(0,12),at+Vector2(-4,3),at+Vector2(-12,0),at+Vector2(-4,-3)]),c)
+			elif style==2:
+				for dx in [-5,5]: draw_line(at+Vector2(dx-5,10),at+Vector2(dx+5,-10),c,3,true)
+			else:
+				draw_arc(at,10,0,TAU,28,c,2,true)
+				draw_line(at+Vector2(-6,0),at+Vector2(6,0),c,3,true)
+				draw_line(at+Vector2(0,-6),at+Vector2(0,6),c,3,true)
+		2:
+			draw_line(at+Vector2(-8,0),at+Vector2(8,0),c,4,true)
+			draw_line(at+Vector2(0,-8),at+Vector2(0,8),c,4,true)
+		3:
+			for dx in [-6,4]: draw_polyline(PackedVector2Array([at+Vector2(dx-3,-8),at+Vector2(dx+4,0),at+Vector2(dx-3,8)]),c,3,true)
+		4: bag.icon(self,at,{"id":"tonic","color":c,"relic":0})
+
+func action_bar(me:Dictionary):
+	var cooldowns:Array=[me.basic,me.power,me.heal,me.dodge,me.heal]
+	for i in range(action_count()):
+		var r:=slot_rect(i)
+		var cooldown:float=cooldowns[i]
+		var usable:bool=trial.joined and not trial.link_stalled and not trial.departing and me.hp>0. and (i!=4 or trial.supplies[2]>0)
+		var tint:=Color(["#edb779","#bdc9ff","#8ee5b0","#a6d8f3","#75e5d4"][i]) if usable else DIM.darkened(.3)
+		if cooldown>.01: tint=tint.darkened(.35)
+		draw_rect(r,Color("#132431ee"))
+		draw_rect(r.grow(-1),Color(tint,.6),false,1.)
+		text(r.position+Vector2(6,14),["1","2","3","Shift","5"][i],11,GOLD)
+		action_icon(r.position+Vector2(41,27),me.style,i,tint)
+		center(r.position+Vector2(41,54),ability_name(me.style,i),11,CYAN if usable and cooldown<=.01 else DIM)
+		if i==4: text(r.position+Vector2(57,14),"×%d"%trial.supplies[2],11,DIM)
+		if cooldown>.01:
+			draw_rect(Rect2(r.position+Vector2(2,36),Vector2(78,12)),Color("#101c2aee"))
+			center(r.position+Vector2(41,46),"%.1fs"%cooldown,11,GOLD)
+
+func controls_footer():
+	var help:="WASD move  •  RMB orbit  •  E interact  •  M routes  •  I bag  •  L story"
+	if trial.targeting_available(): help+="  •  Tab target"
+	if trial.recall_available(): help+="  •  U return"
+	if not is_instance_valid(trial.local_root): help+="  •  Enter chat"
+	draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))
+	center(Vector2(size.x*.5,size.y-6),help,12,DIM)
+
+func action_prompt(note:String):
+	if note.is_empty(): return
+	var width:=minf(size.x-20,maxf(384.,font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+24.))
+	panel(Rect2(size.x*.5-width*.5,size.y-125,width,32))
+	center(Vector2(size.x*.5,size.y-104),note,12 if width<font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+22 else 14,GOLD)
+
 func exploring()->bool:
 	if not is_instance_valid(trial): return false
 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
@@ -115,24 +214,25 @@ func exploration_hud(me:Dictionary):
 		if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
 			panel(Rect2(x-181,54,362,29))
 			center(Vector2(x,74),trial.gear_notice,13,GOLD)
+	var top:=18. if size.x>=970 else 128.
+	var own:=Rect2(18,top,248,65)
+	panel(own)
+	text(own.position+Vector2(12,20),fit_name(me.name,""),15,GOLD)
+	text(own.position+Vector2(12,39),"%s  •  %d / %d HP"%[Sim.STYLES[me.style],me.hp,me.max_hp],12,CYAN)
+	bar(Rect2(own.position+Vector2(12,46),Vector2(224,7)),me.hp,me.max_hp,CYAN)
 	var note:String=trial.prompt()
-	if not note.is_empty():
-		panel(Rect2(x-192,size.y-90,384,34))
-		center(Vector2(x,size.y-68),note,14,GOLD)
-	var controls:="M  Map    I  Bag    L  Story    T  Track    Shift  Dodge"
-	if trial.recall_available(): controls+="    U  Return"
-	if me.dodge>.05: controls+="  %.1f"%me.dodge
-	var control_width:=font.get_string_size(controls,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+22.
-	draw_rect(Rect2(x-control_width*.5,size.y-38,control_width,26),Color(BG,.78))
-	center(Vector2(x,size.y-20),controls,13,Color.WHITE)
-	if trial.journal_open: journal(me)
-	elif trial.armory_open: armory(me)
+	if note.is_empty(): note=action_help(me)
+	action_prompt(note)
+	action_bar(me)
+	controls_footer()
 
 func hot_slot(p:Vector2)->int:
-	if exploring(): return 0
-	for i in range(5 if trial.supplies.size()==3 else 4):
+	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or not trial.joined or trial.link_stalled or trial.departing: return 0
+	if not trial.frame.get("players",{}).has(trial.local_id()): return 0
+	for i in range(action_count()):
 		if slot_rect(i).has_point(p): return Sim.Supplies.DRINK if i==4 else i+1
 	return 0
+
 static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false,quest:=false)->Dictionary:
 	var objective:=Rect2(view.x*.5-200,16,400,126 if quest else 104 if linking else 68)
 	var side_y:=18.0 if view.x>=970 else objective.end.y+8
@@ -217,14 +317,14 @@ func quiet_partner(roster:Dictionary,who:int):
 	if trial.link_stalled: return
 	if roster.size()<2:
 		if distant_company():
-			var notice:=Rect2(18,18 if size.x>=970 else 161,248,55)
+			var notice:=Rect2(18,91 if size.x>=970 else 201,248,55)
 			panel(notice)
 			text(notice.position+Vector2(12,21),"Allies in other areas",14,CYAN)
 			text(notice.position+Vector2(12,42),"H   Meet at Waystation   •   Enter chat",12,DIM)
 		return
 	var id:int=trial.partner.peer
 	var active:=roster.has(id)
-	var r:=Rect2(18,18 if size.x>=970 else 161,248,72 if active else 33)
+	var r:=Rect2(18,91 if size.x>=970 else 201,248,72 if active else 33)
 	panel(r)
 	if not active:
 		text(r.position+Vector2(12,22),"G   Locate ally   •   %d in area"%roster.size(),14,CYAN)
@@ -894,20 +994,7 @@ func draw_world_hud():
 		center(toast.get_center()+Vector2(0,5),trial.gear_notice,13,GOLD)
 	if roster.has(who):
 		var me:Dictionary=roster[who]
-		var names:Array=[["Strike","Arc bolt","Stab","Light bolt"][me.style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][me.style],"Recovery","Dodge"]
-		var cds:Array=[me.basic,me.power,me.heal,me.dodge]
-		for i in range(0 if hub and not roaming else 4):
-			var r:=slot_rect(i)
-			panel(r)
-			text(r.position+Vector2(8,16),["1","2","3","Shift"][i],12,GOLD)
-			center(r.position+Vector2(41,38),names[i],12,CYAN if cds[i]<=.01 else DIM)
-			if cds[i]>.01: center(r.position+Vector2(41,55),"%.1f"%cds[i],12,GOLD)
-		if trial.supplies.size()==3 and (not hub or roaming):
-			var r:=slot_rect(4)
-			panel(r)
-			text(r.position+Vector2(8,16),"5",12,GOLD)
-			bag.icon(self,r.position+Vector2(40,29),{"id":"tonic","color":Sim.Supplies.COLORS[2] if trial.supplies[2]>0 else DIM,"relic":0})
-			center(r.position+Vector2(41,55),"×%d"%trial.supplies[2],12,CYAN if me.heal<=.01 else DIM)
+		action_bar(me)
 		var prompt:String=trial.prompt()
 		if prompt.is_empty() and not trial.rally_markers.is_empty():
 			var closest:Dictionary={}
@@ -928,17 +1015,10 @@ func draw_world_hud():
 			draw_rect(Rect2(r.position.x,r.end.y-4,r.size.x*clampf(hit.fraction,0,1),4),Color("#ff805d"))
 			text(r.position+Vector2(11,20),"%s   %.1fs"%[hit.name,hit.seconds],14,Color("#ffcead"))
 			center(r.position+Vector2(331,20),hit.advice,15,Color("#80ffe4"))
-		elif not prompt.is_empty():
-			panel(areas.prompt)
-			center(Vector2(size.x*.5,size.y-104),prompt,12 if font.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>400 else 14,GOLD)
-		draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))
-		var help:="WASD move  •  RMB orbit  •  "
-		help+="E interact  •  M routes  •  I bag  •  L story" if hub and not roaming else "1/2 attack  •  3 heal  •  Shift dodge"
-		if realm and (not hub or roaming): help+="  •  E interact  •  M routes"
-		if trial.targeting_available() and (not hub or roaming): help="WASD move  •  RMB orbit  •  Click / Tab target  •  1/2 attack  •  3 heal  •  Shift dodge  •  E interact  •  M routes"
-		if not solo: help+="  •  Enter chat  •  P rally  •  H meet up"
-		if hub and trial.recall_available(): help+="  •  U return to town"
-		center(Vector2(size.x*.5,size.y-6),help,13,DIM)
+		else:
+			if prompt.is_empty(): prompt=action_help(me)
+			action_prompt(prompt)
+		controls_footer()
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera):
 		if trial.journal_open and roster.has(who): journal(roster[who])

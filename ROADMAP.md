@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 19, 2026 (Pacific). Current candidate: Eldryth 0.30.25 — natural terrain materials and bounded streamed original ground cover. Exact exported data and matching native authority locally verified; not deployed. Read-only hosting observation still reports 3019 deployed and stopped. No fresh readiness or two-home Windows reconnect evidence; no live writes, forced wake or spend. [Candidate evidence](tests/evidence/3025-ground-cover.md); [last host observation](hosting/cloudflare/evidence/3019-wake-observation.json).
+Updated December 19, 2026 (Pacific). Current candidate: Eldryth 0.30.26 — persistent action bar and contextual field guidance. Exact exported data and matching native authority locally verified; not deployed. Read-only hosting observation still reports 3019 deployed and stopped. No fresh readiness or two-home Windows reconnect evidence; no live writes, forced wake or spend. [Candidate evidence](tests/evidence/3026-action-bar.md); [last host observation](hosting/cloudflare/evidence/3019-wake-observation.json).
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -31,6 +31,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - 3022: observed hosted 3019 named instance start at 2026-12-19 09:47:38.979 UTC, private pre-upgrade archive metadata at 09:47:38.780 UTC (2,531 bytes), and subsequent stop. This establishes container startup and archive ordering, not game readiness or player login. Exact local supervised 3022 → 3019 → 3022 retained identity, resin, Aether and commission with no schema change. [Observation](hosting/cloudflare/evidence/3019-wake-observation.json).
 
+- 3026: exact supervised native 3026 → 3019 → 3026 rollback/forward retained identity, resin, Aether and commission, unchanged v11. Hosted 3019 still stopped per read-only metadata. No deployment or forced wake.
 - 3025: exact supervised native 3025 → 3019 → 3025 rollback/forward retained identity, resin, Aether and commission with unchanged v11. Read-only metadata confirms the same 3019 deployment remains stopped; no new cloud writes or forced wake.
 - 3024: supervised native 3024 → 3019 → 3024 cold recovery retained identity, stock, Aether and commission. No schema change or new live promotion.
 - 3023: matching native supervised 3023 → 3019 → 3023 retained identity, resin, Aether and commission. No schema change. No live promotion; read-only host metadata still shows 3019 deployed and stopped.
@@ -72,6 +73,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - 3022: three optional off-road landmarks now supply Sunresin, Dawnleaf or a tonic; discover nearby, approach and collect with E. Shared 180-second renewal prevents immediate repeated collection. No new compulsory quest, exact resource pin or automatic travel. Renewals reset on cold host restart, like plants; collected stacks persist. Actual Aster journey walked from starter area to a Howler and Skybreak Lens, then returned for alchemy. [Evidence](tests/evidence/3022-field-rewards.md).
 
+- 3026: contextual field hints for targeting, supplies/forge and safe return; optional story guidance respects free exploration and real interactions take priority. Actual Mitpal Mage Kaela accepted and completed a commission, gathered independently, fought, returned, brewed and resumed. [Evidence](tests/evidence/3026-action-bar.md).
 - 3025: continuous natural ground material, original grass/flower/pebble cover streamed in 24m cells, 25 patches and two new patches/frame. Terrain-tested 4,748 placements across ten biome categories, including the reported remote leg. Actual Soren walked the north spur beyond the basin, gathered independently, fought a Howler, returned, crafted a tonic and resumed. No gates, coordinate changes or new gatherables. [Evidence](tests/evidence/3025-ground-cover.md).
 - 3024: eight basin wildlife clearings and 20 new nonquest groves; 22 viable habitats along the previously sparse 954m leg versus nine in 3017, longest empty run three samples. Real input Liora walked to two groves, gathered, fought a naturally spawned Howler, returned and resumed. Full continental route test and visual/environment density not yet sufficient. [Evidence](tests/evidence/3024-wilderness-density.md).
 - 3023: five connector/spur routes, eleven dry roadside signs with directional arms and approximate walking distances, vegetation-free junctions, visible painted basin paths, surveyed local/regional chart roads and clipped radar segments. Three optional ruins connected without gates or exact resource pins. Actual new Orin walked the north road and Skybreak detour using ordinary controls with story guidance off. [Evidence](tests/evidence/3023-waymarks.md). Full-world walking/density audit remains open.
@@ -85,6 +87,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 ## 3. Combat, identity, story and economy — In progress
 
 **Done**
+- 3026: same visible clickable class action bar and health card during town, quiet travel and combat; original glyphs, key hints, real cooldowns/tonic stock and hover descriptions. Existing authority and gameplay mechanics unchanged.
 - 3024: correct ambient enemy name and threat class, original distinct flower/resin silhouettes, extra independent materials; confirmed fighting and persistent materials in actual graphical journey. Existing stock and economy preserved.
 - Five faction identities, four playable combat classes, personal story advancement, enemy tells, shared combat credit and revive interaction.
 - Item gathering, field bag, commissions, forge, relics and persistent equipment; class combat and story regression checks.
@@ -122,6 +125,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - 3022: exact Windows package and local HTTPS self-patching verified; exported data, native Linux authority and gameplay regressions passed. Native Windows execution and Steam verification remain open. [Evidence](tests/evidence/3022-field-rewards.md).
 
+- 3026: verified x64 archive, sixteen exported-data regressions, full self-test, real native rollback, local HTTPS launcher patch and unstaged graphical commission/combat/crafting/resume. Four existing software-rendered texture leaks persist; title-only cycles did not reproduce them. Native Windows/Steam evidence still pending.
 - 3025: verified x64 archive, fifteen exported-data regressions, full self-test, native cold recovery, actual graphical full field session and local HTTPS launcher patch. Four existing shutdown texture leaks remain; native Windows/Steam not verified.
 - 3024: x64 package, unchanged invite and patch recovery, actual graphical session, fourteen exported-pack regression scripts and native rollback. Native Windows execution still unverified; four existing texture shutdown leaks observed.
 - 3023: final x64 package, previous/current launcher patch checks, isolated HTTPS update and no redundant download, graphical journey and exported-pack regressions. Native Windows performance and Steam release are unverified. [Evidence](tests/evidence/3023-waymarks.md).
@@ -144,6 +148,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - 3022: shared supply contention, personal typed loot, bounded legacy compatibility and v11 cold recovery verified locally. No new concurrency-scale test or live deployment.
 
+- 3026: client HUD presentation only; no new network or ledger fields, no new concurrency-scale measurement. Native supervised rollback/recovery passed.
 - 3025: purely local ground-cover rendering with bounded patches, no network/ledger change, existing native cold recovery verified. No new scale or hardware performance measure.
 - 3024: opt-in expanded outpost view with up to six visible foes including duplicate species, older client keeps legacy three species. Eight-resident serialization fixture largest page 696 bytes; no new connection/load result.
 - 3023: presentation-only navigation and existing v11 durable economy preserved across actual supervised native rollback and forward recovery. No new scale test.

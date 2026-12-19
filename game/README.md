@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.25
+# Radical Origins • Eldryth 0.30.26
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.25 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.25-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.26 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.26-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -17,6 +17,12 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 3019 is deployed on the existing hosted authority at 100%; the named container woke at 1:47 AM Pacific on December 19, with private pre-upgrade checkpoint metadata timestamped before startup, and subsequently stopped. This is not evidence of game readiness. [Read-only observation](../hosting/cloudflare/evidence/3019-wake-observation.json). The last verified running hosted authority is 3016. It woke successfully December 18 at 11:07 PM Pacific, with a private pre-upgrade checkpoint, authorized WebSocket admission and invalid-ticket rejection. The exact 3016 client and native server also passed a fresh isolated two-client graphical test and cold restore; hosted readiness does not prove two-home Windows gameplay. See [hosting status and evidence](../hosting/cloudflare/README.md). The Windows package was exported for x64; the game data and preceding launcher update were exercised on Linux, not native Windows.
 
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No new login or additional launcher is required. The client update alone does not migrate server saves.
+
+## Persistent action bar (3026 client)
+
+- Town, quiet travel and combat now share the same clickable action positions. Press **1/2** or click the class attack icons, **3** to recover, **Shift** to dodge, and **5** to use a carried tonic (if supported by the realm). Hover each slot for a description and reach. Actual cooldowns and tonic stock are displayed; attacks and consumption remain authority-validated.
+- When relevant, the HUD suggests targeting, crafting, or safe return; real interactions and danger take priority. Choose your own route with **M**. Open **I** to inspect materials and the alchemy recipe. These client presentation changes work with the existing 3019 capabilities; no new server features or migration.
+- Actual fresh local session covered commission acceptance, gathering, forging, reward claim, independent gathering, click dodge/attack, combat reward, return, alchemy and exit/resume. [Evidence](../tests/evidence/3026-action-bar.md).
 
 ## Natural terrain and ground cover (3025 client)
 
