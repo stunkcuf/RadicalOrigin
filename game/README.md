@@ -14,6 +14,8 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 
 ## Check the running realm (0.30.15)
 
+The release now has a separately verified native Linux server export built from the original production runtime. The Windows ZIP and patch bytes did not change. Cloudflare hosting promotion and two-home Windows verification are separate steps; follow [hosting status and evidence](../hosting/cloudflare/README.md).
+
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. The earlier invited Cloudflare authority is 0.30.2 and cannot yet offer trail services. A client patch alone does not upgrade the hosted world. No save migration, new asset or new login is required.
 
 ## Follow Neri

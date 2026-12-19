@@ -22,6 +22,15 @@ export function validateAuthority(channel,pin) {
   for(const field of ["build","bytes","sha256"]) assert.equal(pin[field],channel[field],"Authority "+field+" differs from channel");
   assert.equal(pin.chunkBytes,720000,"Unexpected authority chunk size");
 }
+export function validateNative(channel,native,tail) {
+  assert.equal(native.build,channel.build,"Native authority build differs from channel");
+  assert.equal(native.chunkBytes,720000,"Unexpected native chunk size");
+  assert.equal(native.bytes,tail.length,"Native tail size differs");
+  assert.equal(native.sha256,createHash("sha256").update(tail).digest("hex"),"Native tail hash differs");
+  assert(/^[a-f0-9]{64}$/.test(native.executableSha256),"Invalid native executable hash");
+  assert(tail.length>16 && tail.length<=32000000 && tail.subarray(0,4).toString()==="GDPC" &&
+    tail.subarray(-4).toString()==="GDPC" && tail.readBigUInt64LE(tail.length-12)===BigInt(tail.length-12),"Malformed native pack");
+}
 export function validatedRelease() {
   const channel=JSON.parse(read("updates/windows/channel.json"));
   validateChannel(channel,readFileSync(file("updates/windows/game.pck")),read("game/release_info.gd"),read("launcher/boot.gd"));
@@ -30,8 +39,10 @@ export function validatedRelease() {
 function regenerate(channel,source) {
   for(const [field,value] of Object.entries({build:channel.build,bytes:channel.bytes,sha256:JSON.stringify(channel.sha256)})) {
     const pattern=new RegExp("^  "+field+":.*,$","gm");
-    assert.equal([...source.matchAll(pattern)].length,1,"Unexpected descriptor shape: "+field);
-    source=source.replace(pattern,"  "+field+":"+value+",");
+    const marker=source.indexOf("export const native");
+    const head=marker<0?source:source.slice(0,marker);
+    assert.equal([...head.matchAll(pattern)].length,1,"Unexpected descriptor shape: "+field);
+    source=head.replace(pattern,"  "+field+":"+value+",")+(marker<0?"":source.slice(marker));
   }
   return source;
 }
@@ -44,9 +55,10 @@ export async function main(write) {
     writeFileSync(temp,source,{flag:"wx"});
     try {renameSync(temp,fileURLToPath(target));} catch(e) {unlinkSync(temp);throw e;}
   }
-  const {pack}=await import(target.href);
+  const {pack,native}=await import(target.href);
   validateAuthority(channel,pack);
-  console.log("PASS: game announcement, Windows fallback, channel and authority agree on build",channel.build,channel.bytes,channel.sha256);
+  validateNative(channel,native,readFileSync(file("updates/linux/authority-tail.pck")));
+  console.log("PASS: game announcement, Windows fallback, channel and native authority agree on build",channel.build,channel.bytes,channel.sha256);
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   assert(process.argv.length===2 || (process.argv.length===3 && process.argv[2]==="--write"),"Usage: node scripts/release_identity.mjs [--write]");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {validateChannel,validateAuthority,validatedRelease} from "../scripts/release_identity.mjs";
-import {pack} from "../hosting/cloudflare/build.mjs";
+import {validateChannel,validateAuthority,validateNative,validatedRelease} from "../scripts/release_identity.mjs";
+import {pack,native} from "../hosting/cloudflare/build.mjs";
 const channel=validatedRelease();
 validateAuthority(channel,pack);
 const read=path=>readFileSync(new URL("../"+path,import.meta.url));
@@ -17,3 +17,9 @@ assert.throws(()=>validateChannel(channel,data,game,launcher.replace(/^const BAS
 const corrupt=Buffer.from(data);corrupt[100]^=1;
 assert.throws(()=>validateChannel(channel,corrupt,game,launcher),/Channel hash/);
 console.log("PASS: stale build label, byte count, hash, game and launcher disagreement and damaged pack all rejected");
+
+const tail=read("updates/linux/authority-tail.pck");
+validateNative(channel,native,tail);
+assert.throws(()=>validateNative(channel,{...native,build:3014},tail),/Native authority build/);
+assert.throws(()=>validateNative(channel,{...native,sha256:"0".repeat(64)},tail),/Native tail hash/);
+console.log("PASS: native tail and build pinned independently");

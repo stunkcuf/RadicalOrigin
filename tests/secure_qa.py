@@ -11,7 +11,7 @@ import runpy
 import time
 
 
-def run(pack, pictures, authority=None, exchange=None):
+def run(pack, pictures, authority=None, exchange=None, embedded_to_overlay=False, upgrade_native=None):
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         script = Path(__file__).resolve().with_suffix(".gd")
@@ -36,8 +36,16 @@ def run(pack, pictures, authority=None, exchange=None):
             flags = ["--disable-vsync","--audio-driver","Dummy","--resolution","1280x720","--position","0,0"] if gui else ["--headless"]
             log = base / (name+str(len(jobs))+".log")
             with log.open("w") as stream:
-                command = [authority, *flags, *args] if authority and "--eldryth-secure" in args else [
-                    "godot", *flags, "--main-pack", pack, *args]
+                if authority and "--eldryth-secure" in args:
+                    # Exercise the exact old production executable's embedded project,
+                    # then its real --main-pack overlay on a fresh restored disk.
+                    overlay = ["--main-pack", pack] if embedded_to_overlay and name=="fresh" else []
+                    executable = upgrade_native if upgrade_native and name=="fresh" else authority
+                    command = [executable, *flags, *overlay, *args]
+                else:
+                    command = ["godot", *flags, "--main-pack", pack, *args]
+                    if embedded_to_overlay or upgrade_native:
+                        env["ELDRYTH_EXPECT_BUILD"] = os.environ["ELDRYTH_OVERLAY_BUILD"] if "OtherPC" in name else "-1"
                 proc = subprocess.Popen(command, env=env,
                                         stdout=stream,stderr=subprocess.STDOUT)
             jobs.append((proc,log))
@@ -178,6 +186,10 @@ def run(pack, pictures, authority=None, exchange=None):
                 print("PASS: gateway denied invalid pass before the server, routed both heroes through selection and admission")
             assert ledger.read_bytes()==before
             print("PASS: fresh host disk, new TLS certificate and new clients recovered heroes, story, fog and commission")
+            if embedded_to_overlay:
+                print("PASS: embedded production project -> overlay on identical native executable; identities and ledger retained")
+            if upgrade_native:
+                print("PASS: native embedded production -> new native embedded export; identities and ledger retained")
         finally:
             for proc,log in jobs:
                 if proc.poll() is None:
@@ -194,6 +206,17 @@ if __name__=="__main__":
     parser.add_argument("--pictures",type=Path)
     parser.add_argument("--authority", type=Path, help="Native Linux server export")
     parser.add_argument("--exchange", type=Path, help="New directory for a manual private snapshot round trip")
+    parser.add_argument("--embedded-to-overlay", action="store_true", help="Cold upgrade an isolated world from the exact pinned embedded authority to the Windows pack overlay")
+    parser.add_argument("--upgrade-native", type=Path, help="Cold upgrade an isolated production world to a new self-contained native export")
     args=parser.parse_args()
+    if args.embedded_to_overlay and args.upgrade_native: parser.error("Choose one isolated upgrade mode")
+    if args.embedded_to_overlay or args.upgrade_native:
+        expected="e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+        if not args.authority or hashlib.sha256(args.authority.read_bytes()).hexdigest()!=expected:
+            parser.error("Embedded upgrade requires exact pinned production executable")
+        channel=json.loads((Path(__file__).resolve().parents[1]/"updates/windows/channel.json").read_text())
+        if hashlib.sha256(args.pack.read_bytes()).hexdigest()!=channel["sha256"]:
+            parser.error("Overlay must match release channel")
+        os.environ["ELDRYTH_OVERLAY_BUILD"]=str(channel["build"])
     if args.pictures: args.pictures.mkdir(parents=True,exist_ok=True)
-    run(args.pack.resolve(strict=True),args.pictures,args.authority.resolve(strict=True) if args.authority else None, args.exchange)
+    run(args.pack.resolve(strict=True),args.pictures,args.authority.resolve(strict=True) if args.authority else None, args.exchange, args.embedded_to_overlay, args.upgrade_native.resolve(strict=True) if args.upgrade_native else None)

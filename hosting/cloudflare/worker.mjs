@@ -3,7 +3,7 @@ import {admit} from "./admission.mjs";
 import {advance,boot,seed} from "./state.mjs";
 import {assign,join} from "./entry.mjs";
 import source from "./host.txt";
-import {pack,part,partCount,checkpointKey} from "./build.mjs";
+import {pack,native,part,partCount,checkpointKey} from "./build.mjs";
 import {archiveCheckpoint,checkSeats} from "./checkpoint.mjs";
 
 const closed = () => new Response(null,{status:503});
@@ -71,7 +71,7 @@ export class Vault extends WorkerEntrypoint {
           controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
           if(i===partCount) controller.close();
         }
-      }),{headers:{"Content-Length":String(pack.bytes)}});
+      }),{headers:{"Content-Length":String(native.bytes)}});
     }
     if(request.method==="GET" && url.pathname==="/state")
       return Response.json(await realm.restore(generation));
@@ -194,7 +194,7 @@ export class Eldryth extends DurableObject {
     return response;
   }
   async warm() {
-    if(!open(this.env)) return false;
+    if(!open(this.env) || native.build!==pack.build) return false;
     const c=this.ctx.container;
     // Only serialize startup. A running container must be able to call the
     // restore and checkpoint methods while its first client waits for a port.
@@ -227,7 +227,7 @@ export class Eldryth extends DurableObject {
       await this.ctx.storage.setAlarm(warmUntil>Date.now()?Math.min(Number(TEST_END),Date.now()+15000):Number(TEST_END));
       await c.interceptOutboundHttp("vault.internal",this.ctx.exports.Vault({props:{generation}}));
       c.start({image:"cloudflare/debian-trixie",instance:"basic",enableInternet:false,
-        env:{TEST_END,LOCAL_CERT,LOCAL_KEY,GAME_PACK_SHA256:pack.sha256,GAME_PACK_BYTES:String(pack.bytes)},entrypoint:["node","--input-type=module","-e",source]});
+        env:{TEST_END,LOCAL_CERT,LOCAL_KEY,GAME_PACK_SHA256:native.sha256,GAME_PACK_BYTES:String(native.bytes),NATIVE_SHA256:native.executableSha256},entrypoint:["node","--input-type=module","-e",source]});
     });
     for(let n=0;n<140;n++) {
       if(await this.ready()) return true;

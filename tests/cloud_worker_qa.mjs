@@ -4,18 +4,17 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {registerHooks} from "node:module";
 import {createHash} from "node:crypto";
-import {pack,part,partCount,checkpointKey} from "../hosting/cloudflare/build.mjs";
-import {validateAuthority,validatedRelease} from "../scripts/release_identity.mjs";
+import {pack,native,part,partCount,checkpointKey} from "../hosting/cloudflare/build.mjs";
+import {validateAuthority,validateNative,validatedRelease} from "../scripts/release_identity.mjs";
 import {ledger} from "../hosting/cloudflare/state.mjs";
 
 const fixture=process.argv[2]==="--fixture";
 const packed=fixture?Buffer.alloc(50*720000+461661,43):readFileSync(process.argv[2]);
-const game=readFileSync(new URL("../updates/windows/game.pck",import.meta.url));
+const game=readFileSync(new URL("../updates/linux/authority-tail.pck",import.meta.url));
 const sha=b=>createHash("sha256").update(b).digest("hex");
 if(!fixture) assert.equal(sha(packed),"3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744");
 validateAuthority(validatedRelease(),pack);
-assert.equal(sha(game),pack.sha256);
-assert.equal(game.length,pack.bytes);
+validateNative(validatedRelease(),native,game);
 const host=readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8");
 registerHooks({
   resolve(spec,ctx,next) {
@@ -52,11 +51,11 @@ const env={
       return new Blob([bytes]);
     }
     const i=Number(key.split("-").at(-1));
-    if(key.startsWith("pack-")) {
+    if(key.startsWith("linux-tail-")) {
       const item=part(i);
       assert.equal(key,item.key);
       if(i===missingPart) return null;
-      return new Blob([game.subarray(i*pack.chunkBytes,i*pack.chunkBytes+item.bytes)]);
+      return new Blob([game.subarray(i*native.chunkBytes,i*native.chunkBytes+item.bytes)]);
     }
     assert.equal(key,"boot-3b33a7a02f85d820-720000-"+i);
     return new Blob([packed.subarray(i*720000,(i+1)*720000)]);
@@ -83,8 +82,9 @@ const container={
     assert.equal(opts.enableInternet,false);
     assert.equal(opts.entrypoint.at(-1),host);
     assert.equal(opts.image,"cloudflare/debian-trixie");
-    assert.equal(opts.env.GAME_PACK_SHA256,pack.sha256);
-    assert.equal(opts.env.GAME_PACK_BYTES,String(pack.bytes));
+    assert.equal(opts.env.GAME_PACK_SHA256,native.sha256);
+    assert.equal(opts.env.GAME_PACK_BYTES,String(native.bytes));
+    assert.equal(opts.env.NATIVE_SHA256,native.executableSha256);
     starts++;
     this.running=true;
   },
@@ -148,8 +148,8 @@ const call=(v,path,msg)=>v.fetch(new Request("http://vault.internal/"+path,
   msg?{method:"POST",body:JSON.stringify(msg)}:{}));
 assert.equal(sha(await (await call(vault,"binary")).bytes()),sha(packed));
 const gameResponse=await call(vault,"game");
-assert.equal(gameResponse.headers.get("Content-Length"),String(pack.bytes));
-assert.equal(sha(await gameResponse.bytes()),pack.sha256);
+assert.equal(gameResponse.headers.get("Content-Length"),String(native.bytes));
+assert.equal(sha(await gameResponse.bytes()),native.sha256);
 assert.equal(partCount,9);
 missingPart=4;
 await assert.rejects((await call(vault,"game")).bytes());

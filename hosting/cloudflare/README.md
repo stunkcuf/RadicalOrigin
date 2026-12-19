@@ -2,7 +2,25 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The authority remains the protocol-compatible 0.30.2 headless Linux build. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
-## 0.30.15 authority upgrade candidate — prepared, not deployed
+## 0.30.15 native authority candidate — staged and locally verified
+
+The exact 0.30.2 production executable was retrieved from all 51 immutable private chunks, and both original gzip and executable SHA-256 pins matched. **The real release binary rejects --main-pack (compiled without path overrides)**, which explains why the earlier overlay-only candidate could not safely be deployed. The installed editor does support it, so previous editor-wrapper evidence could not detect this production limitation.
+
+The original embedded ELF was recovered to a local template (strict pinned-input, section and footer checks; no machine instruction changed). Godot 4.8 exported the current project as a self-contained Linux executable. The approved Windows build remains 3015, unchanged. The new native ELF SHA-256 is `78d01b96cf4f7772aa2b1db63cb03125bfb02e75df3155ff389ff61226a271c6`, and its exported Linux PCK+footer is 6,083,208 bytes, SHA-256 `22dbac2c9cefae8ee60dbe96595d6cbab2068703273f56cfb439ea183c84142e`. The private host verifies the original binary and native tail, reconstructs the exact official export by replacing the embedded data and updating only the PCK section size, verifies the complete executable digest before reading state, and starts without --main-pack. All nine native parts were staged under immutable linux-tail keys and individually retrieved and compared. Earlier Windows parts were staged separately but are not selected by the new Worker. No existing keys were replaced.
+
+Verified on Linux using actual Windows data and exact native authority: two automatic installations entered the old native authority, earned independent story/commission progression, and recovered their identities and unchanged ledger/fog on the new native authority after cold restore. A separate two-hero disposable old-authority snapshot was uploaded to the private existing R2 bucket, downloaded byte-for-byte, then deleted; actual restore consumed the returned bytes, before the old overlay approach's startup rejection. The new native cold-upgrade (separate isolated run) passed. The actual Node bridge started the exact reconstructed native executable; forced process loss, stalled input, busy-slot retry, automatic rejoin, fixed rally, retained story, hearth, camera and ore all passed. Worker fixture reconstructed the exact original gzip and Linux tail; malformed pack tests refused all five cases. No native Windows or externally networked reconnect was exercised.
+
+A new inactive Worker version `b1134529-c9d8-4804-b76c-fd453fbfee9f` was accepted. Its ten resource/credential bindings and the declared SQLite Eldryth container export matched the active version. Its metadata omits the old legacy containers list; the named existing container application is unchanged. The old deployment was retained as rollback. No new subscription or hosting plan, no new access paths, no expiry extension. Actual billing remains inaccessible (403). Existing-resource staging was within the authorized hosting arrangement; charged amounts have not been verified.
+
+### Reproduce a native authority release
+
+1. Obtain the exact pinned original production executable; do not deploy an unverified substitute.
+2. Run `python3 -B scripts/recover_linux_template.py OLD_ELF NEW_TEMPLATE`. Make an isolated copy of the game project, specify that template as the Linux Desktop release custom template, use embed_pck=true, export with Godot 4.8.
+3. Run `python3 -B scripts/prepare_native_authority.py OLD_ELF NEW_ELF NEW_DIRECTORY`. Verify the official export can be reconstructed byte-for-byte. Replace the tracked Linux authority tail and update **native** descriptor from native.json only after verifying the native runtime reports the correct build. Preserve the independently pinned Windows descriptor. `node scripts/release_identity.mjs --write` updates the Windows descriptor only; it fails if native does not match the new channel.
+4. Run `node scripts/release_identity.mjs`, `node tests/release_identity_qa.mjs`, `node tests/cloud_worker_qa.mjs ORIGINAL_GZIP` and all host rejection modes. Test native cold upgrade with `ELDRYTH_QA_GATE=1 ELDRYTH_INSTALL_QA=1 TEST_R2_CONTRACT=1 python3 -B tests/secure_qa.py updates/windows/game.pck --authority OLD_ELF --upgrade-native NEW_ELF`. Exercise the exact native bridge with `ELDRYTH_EXPECT_BUILD=3015 python3 -B tests/crash_qa.py updates/windows/game.pck --authority OLD_ELF --bridge`.
+5. Stage `node scripts/stage_authority_pack.mjs updates/linux/authority-tail.pck NEW_DIRECTORY`. Verify every private immutable chunk. Only promote at idle, retain exact resource bindings and old deployment, confirm the private checkpoint exists and the production authority starts on next authorized login. Do not auto-restore a pre-upgrade checkpoint or rotate installation identities.
+
+## Previous 0.30.15 overlay preparation — superseded, never deployed
 
 Build 3015: 6,083,204 bytes, nine immutable parts, SHA-256 `5b69b11d0d573bb087ef7d10aa355279cb7c0308ddd97abe740d9b9346795cee`. Both the approved local client fallback and authority overlay use those exact bytes. The prior descriptor accidentally labeled the 3014 bytes with build 3013. `node scripts/release_identity.mjs` now validates the version constant, Windows channel, launcher floor/seed, pack header and bytes, and authority descriptor before staging; `--write` synchronizes the descriptor from the verified channel. `node tests/release_identity_qa.mjs` checks rejection of mismatched metadata, and the local Worker fixture checks the complete staged pack. The new feature packet advertises the actual running build to compatible clients, independent of channel metadata.
 
@@ -28,12 +46,12 @@ On the first cold boot of this candidate, the SQLite storage transaction validat
 - `node tests/host_pack_qa.mjs MODE` for corrupt, truncated, oversize, wrong-header and missing: actual host code refuses all five before downloading state or executing the authority.
 - The real Node bridge and Godot 4.8 engine on Linux ran two clients using the exported 3012 game data. A 3011 pack hosted initial progress, then a forced isolated process death and cold upgrade to 3012 preserved each hero, personal story, ore, hearth, meeting target and camera. Both clients reconnected automatically, including stalled-input and busy-slot recovery. A cold rollback to 3011 reused the latest vault, both heroes signed in again and their profile records matched. The original production 0.30.2 Linux executable and Cloudflare runtime were not available for this drill; the fixture substitutes an explicit local Godot wrapper for the executable pin, not the game pack. No native Windows, live data, actual R2 archive or external network was exercised.
 
-### Prepare and promote safely
+### Historical overlay test commands (the native workflow above supersedes them)
 
 ```sh
 node scripts/release_identity.mjs
 node tests/release_identity_qa.mjs
-node scripts/stage_authority_pack.mjs updates/windows/game.pck "$NEW_DIRECTORY"
+node scripts/stage_authority_pack.mjs updates/linux/authority-tail.pck "$NEW_DIRECTORY"
 node tests/cloud_worker_qa.mjs --fixture
 for mode in corrupt truncated oversize wrong-header missing; do
   node tests/host_pack_qa.mjs "$mode" || exit 1

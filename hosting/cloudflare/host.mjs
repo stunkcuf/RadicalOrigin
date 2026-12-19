@@ -30,7 +30,7 @@ async function vault(path,body) {
 const bytes=gunzipSync(await (await vault("binary")).bytes(),{maxOutputLength:110000000});
 if (createHash("sha256").update(bytes).digest("hex")!=="e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728")
   throw Error("Wrong authority");
-fs.writeFileSync(root+"/authority",bytes,{mode:0o700});
+// Do not open player state until the replacement executable is verified.
 // This descriptor arrives only from the trusted Worker, never a player.
 const packHash=process.env.GAME_PACK_SHA256;
 const packSize=Number(process.env.GAME_PACK_BYTES);
@@ -59,6 +59,20 @@ try {
   fs.closeSync(fd);
 }
 if(size!==packSize || hash.digest("hex")!==packHash) throw Error("Wrong game pack");
+// The release Linux export does not support --main-pack. Reconstruct
+// exactly the official Godot Linux export from the original immutable ELF
+// prefix and its new exported PCK+footer. Only the pck section size changes.
+const tail=fs.readFileSync(root+"/game.pck");
+if(tail.subarray(0,4).toString()!=="GDPC" || tail.subarray(-4).toString()!=="GDPC" ||
+   tail.readBigUInt64LE(tail.length-12)!==BigInt(tail.length-12))
+  throw Error("Malformed embedded pack");
+const executable=Buffer.concat([bytes.subarray(0,75827976),tail]);
+executable.writeBigUInt64LE(BigInt(tail.length),75826792);
+if(!/^[a-f0-9]{64}$/.test(process.env.NATIVE_SHA256??"") ||
+   createHash("sha256").update(executable).digest("hex")!==process.env.NATIVE_SHA256)
+  throw Error("Wrong reconstructed authority");
+fs.writeFileSync(root+"/authority",executable,{mode:0o700});
+fs.unlinkSync(root+"/game.pck");
 const {files,policy}=await (await vault("state")).json();
 for (const [name,data] of Object.entries(files)) {
   if (!/^radical_realm_127_0_0_1_24781\.json(?:\.world(?:\.[a-f0-9]{64}\.fog)?)?$/.test(name))
@@ -71,7 +85,7 @@ fs.writeFileSync(home+"eldryth.key",process.env.LOCAL_KEY);
 fs.writeFileSync(home+"eldryth_host.server","127.0.0.1:24781\n");
 fs.writeFileSync(home+"eldryth_access.json",JSON.stringify(policy));
 fs.writeFileSync(home+"eldryth.live","");
-child=spawn(root+"/authority",["--headless","--main-pack",root+"/game.pck","--","--eldryth-secure","--live-checkpoints"],{
+child=spawn(root+"/authority",["--headless","--","--eldryth-secure","--live-checkpoints"],{
   env:{HOME:root,XDG_DATA_HOME:root,XDG_CONFIG_HOME:root,XDG_CACHE_HOME:root,LANG:"en_US.UTF-8"},
   stdio:["ignore","pipe","ignore"]
 });

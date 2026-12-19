@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.15 — verified client/realm release identity, safe capability reporting, and a matching staged authority candidate (not deployed).
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.15 — verified client/realm release identity, safe capability reporting, and a verified self-contained native authority, staged in the existing private bucket.
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -13,14 +13,16 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 - 0.30.15: actual game/authority build identity travels in a backwards-compatible map packet; inventory reports client build, realm build and trail service availability. Older authority reports an unknown build. Exact size/digest/build checks now prevent a mismatched release descriptor. Local 3015/3015 and 3015/3014 TLS two-client admission and cold restore passed. Matching test used two independent automatic installations, a fresh authority disk and new TLS certificate; individual heroes, story, fog and commission recovered. Invalid tickets and duplicate admission refused.
 
+- Exact production 0.30.2 executable recovered from all 51 private immutable chunks and both hashes matched. Its release engine rejects --main-pack; recovered its template and exported 3015 natively with Godot. Cold upgrade between the two native executables retained both heroes and ledger, story, fog and commission. Real local bridge with exact reconstructed native executable passed forced loss, automatic rejoin, stall and busy-slot recovery. A disposable two-hero snapshot round-tripped through the actual private R2 bucket; its original and returned bytes matched and the disposable object was removed. All nine native tail chunks read back byte-identically.
+
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
 2. Record the build numbers, real test conditions and retained progress without publishing secrets.
-3. Verify the exact production Linux executable, real private archive/restore and live readback. Promote the candidate only during approved idle maintenance after verifying costs and rollback. [Authority upgrade checklist](hosting/cloudflare/README.md).
+3. Verify the current native release on the hosted container, including startup checkpoint and two-home reconnect. Promote only with preserved bindings during idle maintenance; verify costs and rollback. [Authority upgrade checklist](hosting/cloudflare/README.md).
 
 **Blocked**
 - No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged. Read-only Cloudflare instance status on Dec 18 was stopped (last termination 9:18:12 PM Pacific); the live Worker is still the previous deployment, with the 0.30.2 authority. No live wake, session or save was tested this run.
-- Cloudflare billing usage, subscriptions and spend policy reads returned HTTP 403 (missing Billing Read); no staging uploads, hosting changes or additional spend. Production 0.30.2 binary was not available locally; the prior upgrade drills used the local 4.8 engine and exact game packs, not the production executable.
+- Cloudflare billing usage, subscriptions and spend policy reads returned HTTP 403 (missing Billing Read). Existing-resource read/write operations used the user's existing hosted playtest budget authorization; actual billing unverified. No new product, hosting plan, domain, policy or identity purchases. The original native executable is now verified and the incompatible overlay was replaced with a reconstructed self-contained Linux export.
 - Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
 
 ## 2. Discovery, geography and co-op adventures — In progress

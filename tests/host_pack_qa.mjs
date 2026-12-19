@@ -6,11 +6,11 @@ import os from "node:os";
 import path from "node:path";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
-import {pack} from "../hosting/cloudflare/build.mjs";
+import {native as pack} from "../hosting/cloudflare/build.mjs";
 
 const mode=process.argv[2];
 assert(["corrupt","truncated","oversize","wrong-header","missing"].includes(mode));
-const game=fs.readFileSync(new URL("../updates/windows/game.pck",import.meta.url));
+const game=fs.readFileSync(new URL("../updates/linux/authority-tail.pck",import.meta.url));
 const sha=b=>createHash("sha256").update(b).digest("hex");
 assert.equal(sha(game),pack.sha256);
 const root=fs.mkdtempSync(path.join(os.tmpdir(),"host-pack-qa-"));
