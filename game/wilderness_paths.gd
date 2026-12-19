@@ -25,6 +25,62 @@ const TILE=128.
 static var cells:Dictionary={}
 static var indexed:=false
 
+# Find the next useful turn on the connected trade-road graph. This is
+# deliberately not a full GPS polyline: the player receives one physical
+# trail decision at a time and can still leave the road to explore. Long
+# objectives therefore respect bridges and settlements instead of drawing a
+# straight compass line through rivers or empty country.
+static func next_waypoint(origin:Vector3,target:Vector3,modern:=true)->Vector3:
+	var start:=Vector2(origin.x,origin.z)
+	var finish:=Vector2(target.x,target.z)
+	if start.distance_to(finish)<180.: return target
+	var links:Dictionary={}
+	for route_index in range(ROUTES.size()):
+		if not modern and route_index==ROUTES.size()-1: continue
+		var route:Array=ROUTES[route_index]
+		for j in range(route.size()-1):
+			var a:Vector2=route[j]
+			var b:Vector2=route[j+1]
+			if not links.has(a): links[a]={}
+			if not links.has(b): links[b]={}
+			links[a][b]=a.distance_to(b)
+			links[b][a]=a.distance_to(b)
+	if links.is_empty(): return target
+	var first:Vector2=links.keys()[0]
+	var last:=first
+	for point:Vector2 in links:
+		if start.distance_squared_to(point)<start.distance_squared_to(first): first=point
+		if finish.distance_squared_to(point)<finish.distance_squared_to(last): last=point
+	# A destination far away from every authored trail should remain a free
+	# cross-country objective. A lost traveler can be farther from a road: the
+	# first breadcrumb then becomes the nearest safe return to the network.
+	if finish.distance_to(last)>150.: return target
+	var distance:Dictionary={first:0.}
+	var previous:Dictionary={}
+	var open:Array=[first]
+	while not open.is_empty():
+		var current:Vector2=open[0]
+		for point:Vector2 in open:
+			if float(distance.get(point,INF))<float(distance.get(current,INF)): current=point
+		open.erase(current)
+		if current==last: break
+		for neighbor:Vector2 in links[current]:
+			var score:float=float(distance[current])+float(links[current][neighbor])
+			if score>=float(distance.get(neighbor,INF)): continue
+			distance[neighbor]=score
+			previous[neighbor]=current
+			if not open.has(neighbor): open.append(neighbor)
+	if last!=first and not previous.has(last): return target
+	var path:Array=[last]
+	while path[0]!=first:
+		path.push_front(previous[path[0]])
+	# Skip a junction already underfoot so the compass always asks for forward
+	# motion. Farther turns remain unknown until the traveler reaches this one.
+	for point:Vector2 in path:
+		if start.distance_to(point)>24.:
+			return Vector3(point.x,0,point.y)
+	return target
+
 static func index():
 	if indexed: return
 	indexed=true

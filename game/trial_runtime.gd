@@ -2494,7 +2494,7 @@ func route()->Dictionary:
 		if frame.phase=="outpost" and me.get("hp",0)>0 and not frame.get("hub_fault",false):
 			return meeting.objective()
 		return Wayfinder.resolve("return",frame,me)
-	return Wayfinder.resolve(current_route(),frame,me)
+	return Wayfinder.trail_guide(Wayfinder.resolve(current_route(),frame,me),frame,me,modern_crossings())
 
 func update_wayfinder():
 	var guidance:=route()

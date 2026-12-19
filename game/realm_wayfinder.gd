@@ -7,6 +7,7 @@ const Frontier=preload("res://realm_frontier.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
 const River=preload("res://river_guide.gd")
 const Regional=preload("res://regional_chart.gd")
+const Trails=preload("res://wilderness_paths.gd")
 const KEYS=["story","commission","atlas","ashglass","convergence","heartwood","tideglass","return","sun","frost","cinder","free","rescue","river"]
 const NAMES=["Main story","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]+Sim.HUNT_NAMES+["Explore freely","Neri’s call","Riverstride boots"]
 const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]+Sim.HUNT_COLORS+[Color("#aac1cd"),River.ROSE,River.PEARL]
@@ -211,6 +212,23 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 				return dest(nearest(me.p,relays),"Stand on an unlinked relay" if not relays.is_empty() else "Hold your relay")
 			return dest(closest_enemy(s,me),"Defeat trial foes" if s.phase=="wave" else "Prepare for the next wave")
 	return dest(null,"Follow the realm objective")
+
+# Convert only long, non-hostile overland goals into a single trail turn.
+# The final objective stays in the snapshot-derived text and is never exposed
+# as a chain of GPS pins. Combat targets and local town objectives stay exact.
+static func trail_guide(goal:Dictionary,s:Dictionary,me:Dictionary,modern:=true)->Dictionary:
+	if goal.is_empty() or s.get("phase","")!="outpost" or me.is_empty(): return goal
+	var destination:Variant=goal.get("p")
+	if not destination is Vector3 or goal.get("hostile",false): return goal
+	if me.p.distance_to(destination)<180.: return goal
+	var turn:=Trails.next_waypoint(me.p,destination,modern)
+	if turn==destination: return goal
+	var guided:=goal.duplicate()
+	guided["destination"]=destination
+	guided["p"]=turn
+	guided["trail"]=true
+	guided["detail"]="Follow the tan trade trail  •  destination "+Sim.Land.bearing(me.p,destination)
+	return guided
 
 static func extent(z:int)->Vector2:
 	return Sim.REACH if z==0 else Frontier.EXTENT if z==3 else Reservoir.EXTENT if z==4 else Vector2(16,19)

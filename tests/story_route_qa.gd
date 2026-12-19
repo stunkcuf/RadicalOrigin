@@ -7,6 +7,9 @@ func choose(index:int):
 	t.input_event(click)
 	t.input_event(g.qa_mouse(MOUSE_BUTTON_LEFT,false))
 
+func final_destination(route:Dictionary)->Variant:
+	return route.get("destination",route.get("p"))
+
 func run():
 	var args:=OS.get_cmdline_user_args()
 	if not "--isolated-local-qa" in args or not OS.get_environment("XDG_DATA_HOME").contains("route-test-"):
@@ -27,7 +30,8 @@ func run():
 	t.distance=8.
 	var site:Vector3=t.Sim.Land.SITES[0]
 	var guide:Vector3=site+t.Sim.Story.GUIDE
-	if t.route().get("p")!=guide or t.journal_open or t.map_open: failed("Default goal");return
+	var arrival_route:Dictionary=t.route()
+	if final_destination(arrival_route)!=guide or not arrival_route.get("trail",false) or t.journal_open or t.map_open: failed("Default trail goal");return
 	await create_timer(.6).timeout
 	await photo("FirstSteps")
 	await g.send_key_qa(KEY_M)
@@ -37,13 +41,14 @@ func run():
 	if t.route().get("p")!=t.Sim.STEWARD: failed("Commission");return
 	await choose(t.Wayfinder.KEYS.find("free"))
 	if not t.route().is_empty(): failed("Free roam");return
+	var actions_before_track:int=t.action_seq
 	await g.send_key_qa(KEY_T)
-	if t.route().get("p")!=guide or t.action_seq!=0: failed("Track");return
+	if final_destination(t.route())!=guide or t.action_seq!=actions_before_track: failed("Track");return
 	await choose(0)
 	if t.map_open or t.route_mode!="story": failed("Pin");return
 	print("PASS: fresh arrival shows main story, commission, free roam and story tracking")
 	if not await walk_to(Vector3(38,0,20),3.): failed("Walk out");return
-	if t.route().get("p")!=guide: failed("Lost route");return
+	if final_destination(t.route())!=guide: failed("Lost route");return
 	await look_at_site(guide,"Outward")
 	if not await walk_to(guide+Vector3(0,0,6),3.): failed("Tidewatch");return
 	await look_at_site(guide,"Wayfarer")

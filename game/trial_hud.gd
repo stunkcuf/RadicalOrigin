@@ -172,6 +172,9 @@ func objective_card(me:Dictionary):
 	elif mode=="commission":
 		title="LUMEN COMMISSION"
 		detail="E   Interact when close    •    T   Main story"
+	if route.get("trail",false):
+		title="TRAIL JOURNEY" if mode!="story" else "MAIN STORY • ON THE ROAD"
+		detail=route.get("detail","Follow the tan trade trail")
 	var goal:String=route.get("line","Explore freely")
 	var target:Variant=route.get("p")
 	var ox:=x+31 if target is Vector3 else x
