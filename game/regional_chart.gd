@@ -100,6 +100,19 @@ func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:
 		if rect.grow(-8).has_point(at):
 			hud.draw_arc(at,5,0,TAU,20,Sites.TINTS[i],2,true)
 			caption(hud,rect,at,Sites.NAMES[i],Sites.TINTS[i])
+	# Crossing symbols summarize explored routes; they don't reveal a remote
+	# landmark or supply through personal fog.
+	var bridges=Sim.Land.Wild.Bridge
+	for i in range(bridges.NAMES.size()):
+		var p:Vector3=bridges.centre(i)
+		if not known(s,p) or me.p.distance_to(p)>220.:continue
+		var at:=project(rect,focus,p)
+		if rect.grow(-8).has_point(at):
+			hud.draw_line(at+Vector2(-5,-4),at+Vector2(5,-4),AMBER,2.,true)
+			hud.draw_line(at+Vector2(-5,4),at+Vector2(5,4),AMBER,2.,true)
+			hud.draw_line(at+Vector2(-3,-4),at+Vector2(-3,4),AMBER,2.,true)
+			hud.draw_line(at+Vector2(3,-4),at+Vector2(3,4),AMBER,2.,true)
+			caption(hud,rect,at,bridges.NAMES[i],AMBER)
 	if s.get("camp_services",false):
 		for i in range(Sim.Camps.POINTS.size()):
 			var p:Vector3=Sim.Camps.POINTS[i]

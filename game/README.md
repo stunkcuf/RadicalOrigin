@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.26
+# Radical Origins • Eldryth 0.30.27
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.26 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.26-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.27 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.27-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, container wake observed; game readiness unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -17,6 +17,12 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 3019 is deployed on the existing hosted authority at 100%; the named container woke at 1:47 AM Pacific on December 19, with private pre-upgrade checkpoint metadata timestamped before startup, and subsequently stopped. This is not evidence of game readiness. [Read-only observation](../hosting/cloudflare/evidence/3019-wake-observation.json). The last verified running hosted authority is 3016. It woke successfully December 18 at 11:07 PM Pacific, with a private pre-upgrade checkpoint, authorized WebSocket admission and invalid-ticket rejection. The exact 3016 client and native server also passed a fresh isolated two-client graphical test and cold restore; hosted readiness does not prove two-home Windows gameplay. See [hosting status and evidence](../hosting/cloudflare/README.md). The Windows package was exported for x64; the game data and preceding launcher update were exercised on Linux, not native Windows.
 
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No new login or additional launcher is required. The client update alone does not migrate server saves.
+
+## Connected wilderness crossings (3027 candidate)
+
+- North of the Waystation, the eastern fork at Skybreak Lens leads toward Reedlight Bridge and onward to Pilgrim’s Arch. Follow the roadside signs or explore the countryside independently. The roughly 1.1 km alternative trail has no gate, quest or teleport requirement.
+- Highreach Bridge crosses the river on the distant trade road. Original timber and stone spans have raised decks, lamps, dry ramps and named landings; Bellstone Bridge remains on the western route. Nearby survey reveals the bridge symbols; they do not expose undiscovered terrain.
+- **Matching authority required:** the client shows the new geography, but the hosted 3019 server still applies the old river current and ecology. Do not rely on the new bridge’s safety until the inventory announces realm build 3027 or newer. No live authority upgrade in this run. [Evidence](../tests/evidence/3027-bridge-routes.md).
 
 ## Persistent action bar (3026 client)
 

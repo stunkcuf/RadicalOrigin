@@ -19,6 +19,7 @@ static func point(c:Vector2i)->Vector3:
 
 static func valid(c:Vector2i)->bool:
 	var p:=point(c)
+	if Land.Wild.Bridge.crossing(p,2.)>=0:return false
 	if Land.Wild.edge(p)<55. or p.x<Land.Wild.WEST+5. or p.x>Land.Wild.EAST-5. or p.z<Land.Wild.NORTH+5. or p.z>Land.Wild.SOUTH-5.: return false
 	if Land.Sites.nearby(p,100.)>=0 or Camps.nearby(p,52.)>=0 or Fixed.clear(p,16.): return false
 	var h:=Land.Wild.height(p)

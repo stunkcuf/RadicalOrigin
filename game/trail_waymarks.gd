@@ -15,7 +15,11 @@ const SIGNS=[
 	[Vector2(84,-1014),[[Vector2(111,-1039),"Pilgrim’s Arch",75],[Vector2(30,-1260),"Mystic Forest",532],[Vector2(-85,-780),"Windward Camp",493]]],
 	[Vector2(-96,-1510),[[Vector2(-425,-1510),"Westwind Camp",1730],[Vector2(315,-1820),"Northroad Camp",1230],[Vector2(30,-1260),"Pilgrim’s Rest",532]]],
 	[Vector2(-1580,-2320),[[Vector2(-2180,-2690),"Embertrail Camp",1265],[Vector2(-1380,-2135),"Mystic Forest",1730]]],
-	[Vector2(500,-2480),[[Vector2(770,-3040),"Longwatch Camp",1450],[Vector2(315,-1820),"Mystic Forest",1230]]]
+	[Vector2(500,-2480),[[Vector2(770,-3040),"Longwatch Camp",1450],[Vector2(315,-1820),"Mystic Forest",1230]]],
+	[Vector2(84,-238),[[Vector2(190,-350),"Reedlight Bridge",756],[Vector2(69,-224),"Lenswatch Camp",40]]],
+	[Vector2(400,-740),[[Vector2(400,-847),"Reedlight Bridge",160],[Vector2(305,-545),"Skybreak Lens",595]]],
+	[Vector2(400,-951),[[Vector2(300,-1000),"Pilgrim’s Arch",294],[Vector2(400,-847),"Reedlight Bridge",104]]],
+	[Vector2(132,-1072),[[Vector2(300,-1000),"Reedlight Bridge",345],[Vector2(111,-1039),"Pilgrim’s Rest",75]]]
 ]
 const TINT=Color("#edc785")
 const RANGE=45.

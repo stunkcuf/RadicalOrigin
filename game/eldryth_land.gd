@@ -32,7 +32,8 @@ static func title(p:Vector3)->String:
 	var i:=Sites.nearby(p)
 	if i>=0: return NAMES[i]
 	if Wild.edge(p)>0:
-		var local:=Wild.River.name_at(p)
+		var local:=Wild.Bridge.name_at(p)
+		if local.is_empty():local=Wild.River.name_at(p)
 		return local if not local.is_empty() else Wild.NAMES[Wild.province(p)]
 	if apron(p)>12.: return "Sunvale Plains"
 	return "Starfall Coast" if p.x< -88 else "Windreach"

@@ -2,6 +2,10 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The 0.30.19 Worker is deployed at 100% after idle promotion on December 19 at 12:54 AM Pacific. The last verified running version is 0.30.16, woken at 11:07 PM Pacific on December 18. The original 0.30.2 deployment is retained as historical reference; do not use it to roll back a v11 ledger. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
+## 0.30.27 native authority — locally verified candidate, not deployed
+
+Two new named road crossings and an optional 1.1 km footpath use the same client/server terrain and current sampler. Matching authority required for dry crossing/current exclusion and bridge resource clearance. Existing Bellstone route, save IDs and schema are preserved. Exact supervised 3027 → 3019 → 3027 cold rollback retained identity, resin, Aether and commission, unchanged v11. Read-only metadata confirms same 3019 v15 deployment at 100%, named instance stopped after the earlier recorded wake. No new wake, staging, promotion, spending, archive read/write or policy changes. [Evidence](../../tests/evidence/3027-bridge-routes.md).
+
 ## 0.30.26 native authority — locally verified candidate, not deployed
 
 Exact native 3026 → 3019 → 3026 supervised cold rollback/forward passed with unchanged v11 identity, resin, Aether and commission. No new wire or save fields; HUD changes use capabilities already provided by 3019. Read-only metadata shows the same 3019 v15 deployment at 100% and stopped instance; no new readiness probe, wake, archive write, staging, promotion, policy change or spending. The original deadline and player identities remain intact. [Evidence](../../tests/evidence/3026-action-bar.md).

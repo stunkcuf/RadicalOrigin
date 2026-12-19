@@ -35,6 +35,7 @@ static func kind(c:Vector2i)->int: return posmod(c.x+c.y,2)
 static func valid(c:Vector2i)->bool:
 	if STARTERS.has(c) or c in BASIN_GROVES: return true
 	var p:=point(c)
+	if Land.Wild.Bridge.crossing(p,2.)>=0:return false
 	if Land.Wild.edge(p)<55. or p.x<Land.Wild.WEST+5 or p.x>Land.Wild.EAST-5 or p.z<Land.Wild.NORTH+5 or p.z>Land.Wild.SOUTH-5: return false
 	if Land.Sites.nearby(p,90.)>=0 or Camps.nearby(p,38.)>=0 or Fixed.clear(p,16.): return false
 	if p.distance_to(Veins.point(Veins.cell(p)))<10.: return false

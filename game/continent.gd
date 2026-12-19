@@ -218,7 +218,7 @@ func grove(root:Node3D,id:Vector2i):
 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
 		var p:=at+root.position
 		at.y=height(p)
-		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p) or Trails.nearest(p,9.)<Trails.WIDTH+1.5: continue
+		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p) or Bridge.crossing(p,3.)>=0 or Trails.nearest(p,9.)<Trails.WIDTH+1.5: continue
 		var c:Color=CROWN[biome]
 		var scale_:=rng.randf_range(.65,1.52)
 		if river and River.reach(p)>.15:
@@ -305,7 +305,8 @@ func grove(root:Node3D,id:Vector2i):
 # same triangle under the avatar even on steep alpine slopes.
 static func surface(p:Vector3)->float:
 	var ground:=raw_surface(p)
-	return maxf(ground,Bridge.deck(p.z,raw_surface)) if Bridge.within(p) else ground
+	var crossing:=Bridge.crossing(p)
+	return maxf(ground,Bridge.deck_at(crossing,p,raw_surface)) if crossing>=0 else ground
 
 static func raw_surface(p:Vector3)->float:
 	var base:=Vector3(floorf(p.x/4.)*4.,0,floorf(p.z/4.)*4.)

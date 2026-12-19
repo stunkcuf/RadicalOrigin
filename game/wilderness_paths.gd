@@ -15,7 +15,10 @@ const ROUTES=[
 	[Vector2(26,24),Vector2(82,17),Vector2(134,24),Vector2(188,24)],
 	[Vector2(55,-212),Vector2(69,-224),Vector2(84,-238)],
 	[Vector2(-46,-390),Vector2(-147,-410),Vector2(-221,-437),Vector2(-285,-446)],
-	[Vector2(84,-1014),Vector2(111,-1039),Vector2(132,-1072)]
+	[Vector2(84,-1014),Vector2(111,-1039),Vector2(132,-1072)],
+	# A second northbound route through open river country, joining the
+	# two existing optional ruins instead of forcing the Bellstone road.
+	[Vector2(84,-238),Vector2(190,-350),Vector2(305,-545),Vector2(400,-740),Vector2(400,-847),Vector2(400,-951),Vector2(300,-1000),Vector2(132,-1072)]
 ]
 const WIDTH=5.
 const TILE=128.

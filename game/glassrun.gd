@@ -42,7 +42,7 @@ static func name_at(p:Vector3)->String:
 	return "Glassrun Vale" if p.x<6300 else "Glassrun Heights"
 
 static func force(p:Vector3)->float:
-	if p.x< -170. or p.x>END-520.: return 0.
+	if p.x< -170. or p.x>END-520. or preload("res://bellstone_bridge.gd").within(p): return 0.
 	return (1.-ford(p.x))*(1.-smoothstep(-6.,0.,absf(p.z-bed(p.x))-width(p.x)))
 
 static func velocity(p:Vector3,intent:Vector3)->Vector3:
@@ -52,7 +52,8 @@ static func velocity(p:Vector3,intent:Vector3)->Vector3:
 	return intent*(1.-.77*flow)+downstream*flow*3.25
 
 static func hint(p:Vector3)->String:
-	if preload("res://bellstone_bridge.gd").within(p): return "Bellstone Bridge • Follow the trail"
+	var bridge:=preload("res://bellstone_bridge.gd").name_at(p)
+	if not bridge.is_empty(): return bridge+" • Follow the trail"
 	if reach(p)<.99 or absf(p.z-bed(p.x))>width(p.x)+18: return ""
 	if ford(p.x)>.8: return "Shallow ford  •  The stones are safe"
 	if force(p)>.2: return "Strong current  •  Shift to dodge across"
