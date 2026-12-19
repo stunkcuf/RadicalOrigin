@@ -58,7 +58,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 ## 5. Persistent authoritative multiplayer at scale — In progress
 
 **Done**
-- Private playtest authority with shared world state and separate progression; prior isolated admission test of eight clients and refusal of ninth.
+- Private playtest authority with shared world state and separate progression; 0.30.10 isolated eight-client test, ninth admission refused, three-zone travel and reunion verified.
 - Local TLS admission, authority restart, profile/fog recovery and local storage contract tests.
 
 **Next**
