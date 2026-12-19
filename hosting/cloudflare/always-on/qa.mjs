@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {registerHooks} from "node:module";
+import {createHash} from "node:crypto";
+import {seed,boot,advance,ledger} from "./after/state.mjs";
+import {checkpointKey} from "./after/build.mjs";
+const host=readFileSync("after/host.txt","utf8"),src=readFileSync("after/worker.mjs","utf8");
+assert(!/TEST_END|PROBE_END|warmUntil|container\.destroy\(/.test(src));
+assert(!/TEST_END|setTimeout\(stop,duration\)/.test(host));
+for(const name of ["state.mjs","entry.mjs","admission.mjs","checkpoint.mjs","build.mjs"]) assert.equal(readFileSync("after/"+name,"utf8"),readFileSync("before/"+name,"utf8"));
+registerHooks({
+ resolve(spec,ctx,next){if(spec==="cloudflare:workers"||spec==="./host.txt")return {shortCircuit:true,url:"fixture:"+spec};return next(spec,ctx)},
+ load(url,ctx,next){if(url.startsWith("fixture:"))return {shortCircuit:true,format:"module",source:url.endsWith("host.txt")?"export default "+JSON.stringify(host):"export class DurableObject{constructor(ctx,env){this.ctx=ctx;this.env=env}} export class WorkerEntrypoint extends DurableObject{}"}; return next(url,ctx)}
+});
+const {default:worker,Eldryth,Vault}=await import("./after/worker.mjs");
+const sha=s=>createHash("sha256").update(s).digest("hex");
+const heroID=sha("hero"),deviceID=sha("device");
+let profile={name:"Keep me",people:2,style:0,supplies:[9,4,1],ore:13};
+let record=boot(seed([heroID]),"old");
+record=advance(record,"old",{seq:1,file:"",data:""});
+record=advance(record,"old",{seq:2,file:ledger,data:JSON.stringify({version:11,profiles:{[heroID]:profile}})});
+const data=new Map([["realm",record],["seats",[deviceID]],["initialized",true]]), archives=new Map();
+let alarm=null,starts=0,timeout=0,healthy=true,realm,vault;
+const store={async get(k){return structuredClone(data.get(k))},async put(k,v){data.set(k,structuredClone(v))},async transaction(fn){const before=structuredClone(data);try{return await fn(store)}catch(e){data.clear();for(const [k,v] of before)data.set(k,v);throw e}},async getAlarm(){return alarm},async setAlarm(t){alarm=t},async sync(){}};
+let c={running:false,async setInactivityTimeout(ms){assert(this.running);timeout=ms},async interceptOutboundHttp(h,v){assert.equal(h,"vault.internal");vault=v},start(opts){assert.equal(opts.enableInternet,false);assert(!("TEST_END" in opts.env));assert.equal(opts.entrypoint.at(-1),host);this.running=true;starts++},getTcpPort(n){assert.equal(n,8080);return {fetch:async(req)=>{assert.equal(req,"http://container/ready");return new Response(null,{status:healthy?200:503})}}},destroy(){assert.fail("intentional shutdown attempted")}};
+const env={LOCAL_KEY:"fixture",LOCAL_CERT:"fixture",TEST_END:"0",PROBE_END:"0",ELDRYTH_GATE_HASHES:JSON.stringify([sha("b".repeat(64))]),ELDRYTH:{getByName(n){assert.equal(n,"eldryth");return realm}},BUILDS:{async get(k){return archives.has(k)?new Blob([archives.get(k)]):null},async put(k,bytes){assert(!archives.has(k));archives.set(k,new Uint8Array(bytes))}}};
+const ctx={storage:store,container:c,blockConcurrencyWhile:fn=>fn(),exports:{Vault:props=>new Vault(props,env)}};
+realm=new Eldryth(ctx,env);
+const health=()=>worker.fetch(new Request("https://example.test/health"),env);
+assert.equal((await health()).status,503);assert.equal(starts,0);
+await worker.scheduled({},env);
+assert.equal(starts,1);assert.equal(timeout,21600000);assert.equal(await (await health()).text(),"ready");
+assert.equal(data.get("realm-host-health").status,"ready");assert(alarm>Date.now() && alarm<=Date.now()+60000);
+assert.deepEqual(data.get("realm").files,record.files);assert.deepEqual(data.get("seats"),[deviceID]);
+const checkpoint=structuredClone(data.get(checkpointKey));assert.equal(archives.size,1);
+const generation=data.get("realm").generation;
+await realm.alarm();await realm.alarm();assert.equal(starts,1);assert.equal(data.get("realm").generation,generation);
+healthy=false;assert.equal(await realm.alarm(),false);assert.equal(starts,1);assert.equal(data.get("realm-host-last-incident").status,"unhealthy");
+healthy=true;assert.equal(await realm.alarm(),true);
+c.running=false;await realm.alarm();assert.equal(starts,2);assert.equal(data.get("realm-host-last-incident").status,"stopped");assert.equal(data.get("realm-host-health").status,"ready");
+assert.notEqual(data.get("realm").generation,generation);assert.deepEqual(data.get("realm").files,record.files);assert.deepEqual(data.get("seats"),[deviceID]);assert.deepEqual(data.get(checkpointKey),checkpoint);assert.equal(archives.size,1);
+c.running=false;data.delete("realm");assert.equal(await realm.alarm(),false);assert.equal(starts,2);assert(!data.has("realm"));assert.deepEqual(data.get("seats"),[deviceID]);assert.equal(data.get("realm-host-last-incident").status,"startup-failed");
+assert(alarm>Date.now());assert.equal((await health()).status,503);
+assert.equal((await worker.fetch(new Request("https://example.test/",{headers:{Authorization:"Bearer "+"c".repeat(64),Upgrade:"websocket"}}),env)).status,403);
+console.log("PASS: expired legacy timer ignored, idle scheduled boot, 6h inactivity timeout refreshed, heartbeat recurring, no shutdown, unhealthy recorded without killing, stopped recovery re-fences and preserves hero/seat/archive, missing realm fails closed, invalid login denied");
