@@ -14,9 +14,9 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 
 ## Check the running realm (0.30.15)
 
-The release now has a separately verified native Linux server export built from the original production runtime. The Windows ZIP and patch bytes did not change. Cloudflare hosting promotion and two-home Windows verification are separate steps; follow [hosting status and evidence](../hosting/cloudflare/README.md).
+The release now has a separately verified native Linux server export built from the original production runtime. The Windows ZIP and patch bytes did not change. The matching Cloudflare Worker was promoted December 18 at 10:23 PM Pacific, while the realm was idle. First hosted wake and two-home Windows verification remain separate steps; follow [hosting status and evidence](../hosting/cloudflare/README.md).
 
-Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. The earlier invited Cloudflare authority is 0.30.2 and cannot yet offer trail services. A client patch alone does not upgrade the hosted world. No save migration, new asset or new login is required.
+Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. The earlier 0.30.2 authority could not offer trail services. The newly deployed 3015 authority should advertise them after a successful authorized wake; verify rather than assume. A client patch alone does not upgrade the hosted world. No save migration, new asset or new login is required.
 
 ## Follow Neri
 
@@ -46,7 +46,7 @@ All seven trail keepers can now accept and receive the optional Lumen Commission
 
 Gather three, then press **E** by any field forge to shape a Conduit Seal. Inspect it with **I**. Deliver to any trail keeper or Steward Ilyra for one Aether and a six-HP Ward upgrade on the first three deliveries. The reward uses the existing personal commission record, not new currency or a second quest ledger. Each friend needs their own materials and delivery. The first three Ward upgrades are capped; Aether is repeatable subject to the existing wallet cap. The route returns to the main story after delivery. Press **T** any time to track the main story instead.
 
-Acceptance, gathering, craft and delivery can happen in entirely different camps without gates or fast travel. The new deposits and services appear only if the authority advertises support; the existing hosted 0.30.2 cannot supply them. Depletion is shared while an authority runs and resets on restart. It does not migrate or change the character save schema.
+Acceptance, gathering, craft and delivery can happen in entirely different camps without gates or fast travel. The new deposits and services appear only if the authority advertises support; the earlier 0.30.2 could not supply them; the newly deployed 3015 needs its first verified player login. Depletion is shared while an authority runs and resets on restart. It does not migrate or change the character save schema.
 
 ## Trail shelters (0.30.13 — matching authority required)
 
@@ -54,7 +54,7 @@ Seven original caravan camps are distributed across the shared land: Lenswatch C
 
 At the hearth ring press **E** to rest in place. At the field forge press **E**, then **1–3** to forge or equip a relic (usual costs and progression restrictions apply), or **0** to stow. Already owned relics cost nothing to swap. Riverstride still needs Renn’s workshop. Camp forges cannot heal damage just by equipment switching; hearths only heal living visitors standing at the station. Camps are not new respawn points and do not alter existing save positions.
 
-Two more optional hunts — Westwind Revenant and Northroad Colossus — extend the established eight-site wilderness network farther into Eldryth. The story remains available and detouring around danger is supported. Existing clients can still parse roster/map messages; older authorities do not advertise the new camp service, so the new client hides the camp models and service markers on those servers. The hosted 0.30.2 authority has **not** been upgraded and cannot offer these features yet.
+Two more optional hunts — Westwind Revenant and Northroad Colossus — extend the established eight-site wilderness network farther into Eldryth. The story remains available and detouring around danger is supported. Existing clients can still parse roster/map messages; older authorities do not advertise the new camp service, so the new client hides the camp models and service markers on those servers. The matching authority has been deployed, but its first hosted session and actual service advertisement remain to be verified.
 
 ## Wilderness trails (0.30.12)
 
@@ -62,7 +62,7 @@ The new authority adds six optional, geographically separated hunts between Ways
 
 Approach with **WASD** and engage with **1** or **2**. Move clear of the warning, use **Shift** to dodge and **3** to recover. Nearby living contributors each earn one Aether on victory. An uninvolved visitor earns nothing. Camps reform after two minutes while the same authority runs; absent travelers leave no active creature behind. These are shared, repeatable encounters, not a new inventory or story schema. Cooldowns do not survive an authority restart. The original three basin hunts keep their existing rules.
 
-The client now places overworld creatures, cast visuals and targeted effects on the same terrain surface as the players. The warning footprint and damage remain server-owned. The client accepts the previous protocol and existing characters. The six new hunts require the matching authority to run; the invited Cloudflare test is still on 0.30.2 and has not been upgraded. Camp remnants and visual alignment are client changes; extra hunts should not be expected on the current live authority. No hosted credentials, deadlines, access rules or saves were changed.
+The client now places overworld creatures, cast visuals and targeted effects on the same terrain surface as the players. The warning footprint and damage remain server-owned. The client accepts the previous protocol and existing characters. The six new hunts require the matching authority to run; the Cloudflare Worker has been updated to 3015, awaiting its first authorized wake. Camp remnants and visual alignment are client changes; extra hunts depend on the running authority advertising the matching services. No hosted credentials, deadlines, access rules or saves were changed.
 
 ## Fight together
 
@@ -87,7 +87,7 @@ Press **I** or **B**. Drag the hero to turn the model. Click a stack for its use
 
 For the optional Lumen Commission, speak to Ilyra, gather three Lumenstone with **E**, use **E** at Renn to make a Conduit Seal, then take it to Ilyra. Only confirmed pickups appear. The route returns to the story after a tracked delivery. The journal is optional for finding chapter guides, fragments, guardians and rewards.
 
-On 0.30.6 the first Stormglass Prism requires 3 Aether and one chapter reward, a finished Echo Atlas, or a Convergence, Heartwood or Tideglass victory. Players keep already forged relics. The 0.30.6 client and matching authority enforce this. The hosted 0.30.2 authority has not been upgraded and still permits older clients to buy it under the old rules.
+On 0.30.6 the first Stormglass Prism requires 3 Aether and one chapter reward, a finished Echo Atlas, or a Convergence, Heartwood or Tideglass victory. Players keep already forged relics. The 0.30.6 client and matching authority enforce this. The earlier 0.30.2 authority allowed the old rules. The 3015 matching Worker is deployed; hosted enforcement still needs a live test.
 
 ## Beyond the Waystation
 
