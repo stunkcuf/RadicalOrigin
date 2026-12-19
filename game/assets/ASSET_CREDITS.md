@@ -126,3 +126,5 @@ Personal forest salvage 0.30.20: original procedural fractured bark casing, ambe
 - **0.30.23 Trail waymarks:** original mesh primitives, material colors, physical direction arms, authored footpath connectors and cartographic trail rendering produced for Radical Origins. No external assets added.
 
 - 0.30.24: Original generated Dawnleaf flowering fronds and Sunresin woody branches and resin bulbs (game/wilderness_supplies.gd). No third-party assets added.
+
+- 0.30.25: Original procedural bent grass blades, tiny decorative flower sprays, pebbles and seam-stable terrain shaders (ground_cover.gd, ground_cover.gdshader, uplands.gdshader); no third-party assets.

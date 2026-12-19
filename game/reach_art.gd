@@ -5,6 +5,7 @@ const Sim=preload("res://trial_sim.gd")
 const Vista=preload("res://realm_vista.gd")
 const Coast=preload("res://starfall_coast.gd")
 const Waymarks=preload("res://trail_waymarks.gd")
+const GroundCover=preload("res://ground_cover.gd")
 const BRASS=Color("#bb8645")
 const STONE=Color("#354758")
 const LIGHTS=[Color.WHITE,Color("#ffa265"),Color("#dbafff"),Color("#a7ff88"),Color("#73ecff")]
@@ -25,6 +26,15 @@ static func height_at(p:Vector3)->float:
 		y=lerpf(12.,y,smoothstep(9.,20.,p.distance_to(Land.START)))
 	if border> -35.: return lerpf(y,3.,smoothstep(-35,0,border))
 	return y if edge>=24 else lerpf(interior(p),y,smoothstep(0,24,edge))
+
+static func cover_height(p:Vector3)->float:
+	if Land.Wild.edge(p)>=0:return Land.Wild.surface(p)
+	var base:=Vector3(floorf(p.x/2.)*2.,0,floorf(p.z/2.)*2.)
+	var uv_:=Vector2(p.x-base.x,p.z-base.z)*.5
+	var b:=height_at(base+Vector3(2,0,0))
+	var c:=height_at(base+Vector3(0,0,2))
+	if uv_.x+uv_.y<=1.:return height_at(base)*(1.-uv_.x-uv_.y)+b*uv_.x+c*uv_.y
+	return height_at(base+Vector3(2,0,2))*(uv_.x+uv_.y-1.)+b*(1.-uv_.y)+c*(1.-uv_.x)
 
 static func interior(p:Vector3)->float:
 	if p.x< -96: return Coast.elevation(p)
@@ -62,7 +72,10 @@ static func generate()->ArrayMesh:
 		var edge:=Land.apron(p)
 		if edge>0:
 			var region:=Land.nearest(p)
-			var tint:Color=Land.COLORS[region]
+			# Settlement wall colors are not an entire biome. Keep the
+			# original warm refuge apron, then blend into actual grass/soil.
+			var meadow:=Color("#8d9e63").lerp(Color("#a6a477"),.5+.5*sin(p.x*.019+p.z*.027))
+			var tint:Color=meadow.lerp(Land.COLORS[region],1.-smoothstep(52.,125.,p.distance_to(Land.SITES[region])))
 			var q:Vector3=p-Land.SITES[region]
 			if y<.6: tint=tint.lerp(Color("#dabd8b"),.23)
 			if absf(q.x)<14 and q.z>24 and q.z<55: tint=tint.lightened(.20)
@@ -99,8 +112,8 @@ static func ground(g:Node):
 	if not cached_ground: cached_ground=generate()
 	var land:=MeshInstance3D.new()
 	land.mesh=cached_ground
-	var mat:=StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo=true
+	var mat:=ShaderMaterial.new()
+	mat.shader=preload("res://uplands.gdshader")
 	land.material_override=mat
 	g.world.add_child(land)
 
@@ -194,6 +207,9 @@ static func create(g:Node):
 	Land.Wild.Bridge.art(g,Land.Wild.raw_surface)
 	Waymarks.art(g,height_at)
 	scatter(g)
+	var cover:=GroundCover.new()
+	cover.sampler=cover_height
+	g.world.add_child(cover)
 	Vista.water(g,Vector3(-48,-.53,0),Vector3(720,.5,640),false,true)
 	Coast.create(g)
 	horizons(g)

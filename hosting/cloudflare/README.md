@@ -2,6 +2,10 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The 0.30.19 Worker is deployed at 100% after idle promotion on December 19 at 12:54 AM Pacific. The last verified running version is 0.30.16, woken at 11:07 PM Pacific on December 18. The original 0.30.2 deployment is retained as historical reference; do not use it to roll back a v11 ledger. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
+## 0.30.25 native authority — locally verified candidate, not deployed
+
+Exact native 3025 → 3019 → 3025 supervised cold rollback/forward passed with unchanged v11 ledger, identity, resin, Aether and commission. No new network or save fields. Client-only terrain art works with 3019; ecology still needs 3024+. Read-only metadata confirms the same 3019 v15 deployment at 100%, named instance stopped after the recorded wake. No new wake, staging, promotion, spend or policy changes; readiness and two-home test pending. [Evidence](../../tests/evidence/3025-ground-cover.md).
+
 ## 0.30.24 native authority — locally verified candidate, not deployed
 
 New terrain-checked ecology and negotiated expanded view require matching 3024 authority. Windows pack and exact native export pinned separately; supervised TLS native 3024 → 3019 → 3024 recovery retained v11 identity, resin, Aether and commission. Older clients retain legacy three-species snapshots. No new live deployment, checkpoint write, forced wake or spend; last recorded hosted 3019 stopped. [Candidate evidence](../../tests/evidence/3024-wilderness-density.md). Preserve existing namespace, seats, bindings, access, deadline and identities.
