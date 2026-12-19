@@ -1,0 +1,105 @@
+{
+  "schema": "eldryth-host-deployment-only-v1",
+  "scope": "release promotion; no wake or live profile inspection",
+  "release": {
+    "build": 3018,
+    "tailSha256": "c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71",
+    "tailBytes": 6113536,
+    "executableSha256": "7068fa90e0b0d8587387ba215cf5cba9c2a5b210cbb755807fefecaa2d2735c4"
+  },
+  "previous": {
+    "deployment": "7e0dcdae-16ab-46b7-840b-9e4d446c1f91",
+    "version": "473d191d-b5db-4005-8fb5-f4b9af1e782c",
+    "percentage": 100,
+    "instanceState": "stopped",
+    "publicHealth": "idle"
+  },
+  "candidate": {
+    "version": "97429621-c611-48c3-b2c4-c48b04ecc30f",
+    "bindingsPreserved": true,
+    "runtimePreserved": true,
+    "deadline": 1797722535266,
+    "probeEnd": 1797664249171
+  },
+  "parts": [
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-0",
+      "bytes": 720000,
+      "sha256": "347377ff5618233aacae0a607a0ac3d9b7889a3787c421a81e5792cfa69d2541",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-1",
+      "bytes": 720000,
+      "sha256": "88b50fab145abe2f0dc13149182a1c66f0a4cde6900ece753542203fe29cbb37",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-2",
+      "bytes": 720000,
+      "sha256": "2ee90c05bd9c850a3d7576f1cf0250b2f308360df520fcbea3f11b5e8470602a",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-3",
+      "bytes": 720000,
+      "sha256": "02fbdf10c789eb26b577f07d8a5bf6a2de9019989333b199a9c0153f58f0a0ca",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-4",
+      "bytes": 720000,
+      "sha256": "6891f1bd076e3c5108a2c7baaa66515656a7fd9facb2ddfbe5821d7054ca51ad",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-5",
+      "bytes": 720000,
+      "sha256": "ba3eb1e4a8743cef780257e889bffbfd617c9e5cfd63c3d671c757201a4c4fa3",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-6",
+      "bytes": 720000,
+      "sha256": "e49abd7c46d7e9b7a3d5066936ff54b0b57299b026e66825da9c3b9e4491f2cd",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-7",
+      "bytes": 720000,
+      "sha256": "4a61d853ae7128ae3af4f9188c1f32b97827d6ac08e65c6e8d997ad2e185b7a8",
+      "readbackMatched": true,
+      "created": true
+    },
+    {
+      "key": "linux-tail-c61dee812f387eba75aab111f04d4a013ee88ad81779c5d06a1c798498c60e71-8",
+      "bytes": 353536,
+      "sha256": "44f5f6d973b3e33062fc95af51538ee78e8989eb1dea69de8b061d05055ff1f6",
+      "readbackMatched": true,
+      "created": true
+    }
+  ],
+  "promotion": {
+    "id": "41bbce34-512b-4eb0-9ab8-b13526e58252",
+    "version": "97429621-c611-48c3-b2c4-c48b04ecc30f",
+    "percentage": 100,
+    "deployedAt": 1797668372600
+  },
+  "readback": {
+    "allSevenModulesExact": true,
+    "workersDevEnabled": true,
+    "previewsEnabled": false,
+    "instanceState": "stopped",
+    "http": 200,
+    "health": "idle"
+  },
+  "firstWakeVerified": false,
+  "twoHomeWindowsVerified": false
+}
