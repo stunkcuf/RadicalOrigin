@@ -97,6 +97,7 @@ func click(h,at:Vector2,me:Dictionary):
 	if FORGE.has_point(p): h.trial.inventory_open=false
 	var route:String=pick(items).get("route","")
 	if TRACK.has_point(p) and not route.is_empty():
+		h.trial.meeting.clear()
 		h.trial.route_mode=route
 		h.trial.armory_open=false
 

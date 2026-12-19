@@ -141,6 +141,8 @@ var social_notice_sent:Dictionary={}
 const Sense=preload("res://battle_sense.gd")
 var danger:Dictionary={}
 var vane:MeshInstance3D
+var meeting:=preload("res://meeting_trail.gd").new()
+var retry_point:Dictionary={}
 var partner:=preload("res://travel_partner.gd").new()
 var rally_markers:Dictionary={}
 var rally_art:Dictionary={}
@@ -314,6 +316,7 @@ func stop_local():
 	local_server=null
 
 func clear_rejoin():
+	retry_point={}
 	reconnect_hero={}
 	reconnect_at=0
 	reconnect_index=0
@@ -332,6 +335,7 @@ func lost_link(reason:String):
 		reconnect_hero=identity.duplicate()
 		reconnect_camera=Vector3(yaw,pitch,distance)
 		reconnect_route=route_mode
+		retry_point=meeting.target.duplicate()
 	if reconnect_index>=REJOIN_DELAYS.size():
 		leave("Connection interrupted. Sign in to try again.")
 		return
@@ -1141,6 +1145,7 @@ func accept_join(packet:Array,issued_key:String):
 			pitch=reconnect_camera.y
 			distance=reconnect_camera.z
 			route_mode=reconnect_route
+			meeting.target=retry_point.duplicate()
 			gear_notice="Reconnected   •   "+identity.name
 			gear_notice_age=6.
 			clear_rejoin()
@@ -1222,6 +1227,7 @@ func receive_social_local(event:Dictionary):
 		chat_records.append(entry)
 		if chat_records.size()>Social.HISTORY: chat_records.pop_front()
 	else:
+		if wants_realm: meeting.offer(entry,local_id(),entry.received)
 		rally_markers[entry.id]=entry
 		if is_instance_valid(rally_art.get(entry.id)): rally_art[entry.id].queue_free()
 		rally_art.erase(entry.id)
@@ -1241,6 +1247,8 @@ func send_rally():
 func refresh_chat():
 	if not is_instance_valid(chat_panel): return
 	var note:=social_notice if Time.get_ticks_msec()<social_notice_until else ""
+	if note.is_empty() and not chat_open and not map_open and not link_stalled and meeting.available(Time.get_ticks_msec()):
+		note="F   Track %s’s rally   •   %d s"%[str(meeting.pending.name).left(16),ceili((meeting.pending.until-Time.get_ticks_msec())*.001)]
 	chat_panel.update_panel(hud.size,chat_records,chat_open,frame.get("realm",false),chat_channel,not journal_open and not armory_open and joined and not departing,note)
 
 func open_chat():
@@ -1273,6 +1281,8 @@ func chat_command_event(event:InputEvent)->bool:
 	return event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and (not is_instance_valid(chat_panel) or not chat_panel.field.has_focus())
 
 func reset_social():
+	meeting.clear()
+	meeting.pending={}
 	danger={}
 	if is_instance_valid(vane): vane.queue_free()
 	vane=null
@@ -1381,7 +1391,9 @@ func receive_local(data:Dictionary):
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
 	frame=data
-	if wants_realm and not hosting: partner.sync(data.players,local_id())
+	if wants_realm and not hosting:
+		partner.sync(data.players,local_id())
+		meeting.sync(data.phase=="outpost",data.players.get(local_id(),{}),Time.get_ticks_msec())
 	last_snapshot_age=0
 
 func send_move(dir:Vector2):
@@ -1558,6 +1570,7 @@ func input_event(event:InputEvent):
 	if event is InputEventKey and event.pressed and not event.echo:
 		if joined and frame.get("realm",false):
 			if event.physical_keycode==KEY_T and not armory_open and not (journal_open and story_page and can_decide()):
+				meeting.clear()
 				route_mode="story"
 				map_open=false
 				journal_open=false
@@ -1620,6 +1633,7 @@ func input_event(event:InputEvent):
 		if event.physical_keycode==KEY_R and joined and not link_stalled and frame.get("realm",false) and frame.phase=="outpost" and frame.players.has(local_id()):
 			var own:Dictionary=frame.players[local_id()]
 			if own.hp>0 and Wayfinder.River.nearby(own.p) and route_mode not in ["rescue","river"]:
+				meeting.clear()
 				route_mode="river" if (frame.get("ray",0)&7)==7 and not (own.glass&Sim.Dial.BOOTS) else "rescue"
 				g.tone(740,.2)
 			return
@@ -1633,7 +1647,10 @@ func input_event(event:InputEvent):
 			var picked:int=hud.wayfinder_hit(event.position)
 			if picked>=0:
 				if picked==Wayfinder.KEYS.size(): map_open=false
-				else: route_mode=Wayfinder.KEYS[picked];map_open=false
+				else:
+					meeting.clear()
+					route_mode=Wayfinder.KEYS[picked]
+					map_open=false
 		return
 	if armory_open:
 		if inventory_open and event is InputEventMouseMotion and is_instance_valid(hud):
@@ -1660,6 +1677,12 @@ func input_event(event:InputEvent):
 				if event.physical_keycode==KEY_G: partner.cycle(roster,who)
 				elif roster.has(partner.peer) and drag==0:
 					yaw=partner.facing(roster[who].p,roster[partner.peer].p,yaw)
+			KEY_H,KEY_F:
+				if link_stalled or not joined or departing or not frame.get("realm",false): return
+				if event.physical_keycode==KEY_H and not meeting.target.is_empty():
+					meeting.clear()
+				elif meeting.choose(event.physical_keycode==KEY_H,Time.get_ticks_msec()):
+					g.tone(622,.14)
 			KEY_P: send_rally()
 			KEY_1,KEY_SPACE: send_action(1)
 			KEY_2: send_action(2)
@@ -1901,7 +1924,7 @@ func render(dt:float):
 		if desired:
 			Outpost.update(g,outpost_art,frame,local_id())
 			if not own.is_empty() and frame.get("realm",false):
-				var tracking:=route_mode in ["rescue","river"]
+				var tracking:=current_route() in ["rescue","river"]
 				Wayfinder.River.update(g,outpost_art,own,route() if tracking else {},tracking,Outpost.Reach.height_at,dt)
 		if desired_wild: Wilds.update(g,wild_art,frame,local_id())
 		if desired_frontier: FrontierArt.update(g,frontier_art,frame)
@@ -2071,17 +2094,32 @@ static func camera_inside(target:Vector3,bounds:Vector2)->Vector3:
 	return target
 
 func current_route()->String:
+	if not meeting.target.is_empty(): return "meeting"
 	if route_mode!="auto" or frame.get("phase","")!="outpost": return route_mode
 	# A side job in the save must never displace the main journey on arrival.
 	return "story" if not frame.get("story",Sim.Story.EMPTY)[7] else "free"
 
 func route()->Dictionary:
 	if frame.is_empty(): return {}
-	return Wayfinder.resolve(current_route(),frame,frame.get("players",{}).get(local_id(),{}))
+	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if not meeting.target.is_empty():
+		if frame.phase=="outpost" and me.get("hp",0)>0 and not frame.get("hub_fault",false):
+			return meeting.objective()
+		return Wayfinder.resolve("return",frame,me)
+	return Wayfinder.resolve(current_route(),frame,me)
 
 func update_wayfinder():
 	var guidance:=route()
 	var target:Variant=guidance.get("p")
+	var meet_here:bool=zone_outpost and not meeting.target.is_empty() and target is Vector3
+	if meet_here:
+		var at:Vector3=target
+		at.y=Outpost.Reach.height_at(at)
+		var local:Dictionary=frame.players.get(local_id(),{})
+		meeting.draw_lantern(g,at,not link_stalled and not local.is_empty() and local.p.distance_to(target)<100.)
+		if is_instance_valid(route_art): route_art.hide()
+		return
+	meeting.draw_lantern(g,Vector3.ZERO,false)
 	# Foes move; guide to the current objective in the HUD but avoid creating
 	# a misleading gold goal ring under hostile units or a live relay.
 	var dynamic_target:bool=frame.get("foes",{}).values().any(func(e):return e.p==target)

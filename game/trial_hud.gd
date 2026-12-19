@@ -33,7 +33,7 @@ func exploring()->bool:
 	if not is_instance_valid(trial): return false
 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
 	var frame:Dictionary=trial.frame
-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river"]: return false
+	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting"]: return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
 	if not trial.danger.is_empty(): return false
@@ -58,8 +58,8 @@ func objective_card(me:Dictionary):
 			elif not book[i]: detail="Tidewatch Refuge" if i==0 else Sim.Land.NAMES[i]
 			elif Sim.Story.ready(book[i],i): detail="Reward ready   •   2 Aether"
 			else: detail="Fragments %d/3    •    Guardians %d/%d"%[Sim.Story.count(book[i]&7),Sim.Story.count((book[i]>>3)&127),Sim.Story.Lore.REGIONS[i].count]
-	elif mode in ["rescue","river"]:
-		title="NERI’S CALL" if mode=="rescue" else "RIVERSTRIDE"
+	elif mode in ["rescue","river","meeting"]:
+		title="MEET UP" if mode=="meeting" else "NERI’S CALL" if mode=="rescue" else "RIVERSTRIDE"
 		detail=route.get("detail","T   Main story")
 	elif mode=="commission":
 		title="LUMEN COMMISSION"
@@ -88,7 +88,7 @@ func exploration_hud(me:Dictionary):
 	var name_:=Sim.Land.title(me.p)
 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
 	var x:=size.x*.5
-	if trial.current_route() in ["story","commission","rescue","river"]:
+	if trial.current_route() in ["story","commission","rescue","river","meeting"]:
 		panel(Rect2(x-200,16,400,104))
 		objective_card(me)
 		if trial.gear_notice_age>0:
@@ -205,7 +205,7 @@ func quiet_partner(roster:Dictionary,who:int):
 			var notice:=Rect2(18,18 if size.x>=970 else 161,248,55)
 			panel(notice)
 			text(notice.position+Vector2(12,21),"Allies in other areas",14,CYAN)
-			text(notice.position+Vector2(12,42),"Enter   Chat   •   Tab   Switch channel",12,DIM)
+			text(notice.position+Vector2(12,42),"H   Meet at Waystation   •   Enter chat",12,DIM)
 		return
 	var id:int=trial.partner.peer
 	var active:=roster.has(id)
@@ -219,7 +219,7 @@ func quiet_partner(roster:Dictionary,who:int):
 	ally_badge(r.position+Vector2(24,27),delta,p.hp<=0)
 	text(r.position+Vector2(48,22),ally_name(p.name),15,Partner.MINT)
 	text(r.position+Vector2(48,41),Partner.metres(delta.length())+"   •   "+("Down" if p.hp<=0 else Sim.STYLES[p.style]),13,RED if p.hp<=0 else DIM)
-	text(r.position+Vector2(12,61),"G   Cycle ally      V   Face ally",12,DIM)
+	text(r.position+Vector2(12,61),"V   Face    P   Rally    H   Meet up",12,DIM)
 	partner_rows[id]=r
 
 func ally_name(value:String)->String:
@@ -647,7 +647,7 @@ func draw_world_hud():
 		quiet_partner(roster,who)
 		hub_radar(s,who)
 		return
-	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river"]
+	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting"]
 	var quest:bool=not tracked and realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)
@@ -753,7 +753,7 @@ func draw_world_hud():
 	if realm and roster.size()>1:
 		text(party.position+Vector2(94,21),"G   Cycle ally    V   Face ally",12,DIM)
 	elif realm and distant_company():
-		text(party.position+Vector2(89,21),"Other areas   •   Enter / Tab",12,DIM)
+		text(party.position+Vector2(89,21),"H   Meet at Waystation",12,DIM)
 	var y:=party.position.y+42
 	var compact_roster:=hub and roster.size()>Sim.MAX_PLAYERS
 	for id in roster:
@@ -872,7 +872,7 @@ func draw_world_hud():
 		var help:="WASD move  •  RMB orbit  •  "
 		help+="E interact  •  M routes  •  I bag  •  L story" if hub and not roaming else "1/2 attack  •  3 heal  •  Shift dodge"
 		if realm and (not hub or roaming): help+="  •  E interact  •  M routes"
-		if not solo: help+="  •  Enter chat  •  P rally"
+		if not solo: help+="  •  Enter chat  •  P rally  •  H meet up"
 		center(Vector2(size.x*.5,size.y-6),help,13,DIM)
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera):
@@ -962,6 +962,9 @@ func draw_continent(map:Rect2,s:Dictionary,me:Dictionary):
 		var pin:Vector2=map.position+world.uv(Sim.Land.SITES[i])*map.size
 		draw_circle(pin,5,BG)
 		draw_circle(pin,3,GOLD)
+	if trial.current_route()=="meeting":
+		var goal:Variant=trial.route().get("p")
+		if goal is Vector3: draw_arc(map.position+world.uv(goal)*map.size,12,0,TAU,32,GOLD,2.,true)
 	var you:Vector2=map.position+world.uv(me.p)*map.size
 	draw_arc(you,8,0,TAU,24,Color(BG,.9),4)
 	draw_circle(you,5,Color.WHITE)
@@ -1009,7 +1012,11 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	if large:
 		draw_continent(map,s,me)
 		center(Vector2(m.get_center().x,m.end.y+17),"White dot   •   You      Gold   •   Places you have seen",12,DIM)
-		center(Vector2(m.get_center().x,m.end.y+39),"Waystation  "+Sim.Land.bearing(me.p,Vector3.ZERO)+"    •    Tab  Local     M  Close",13,GOLD)
+		var bearing:="Waystation  "+Sim.Land.bearing(me.p,Vector3.ZERO)
+		if mode=="meeting":
+			var point:Variant=trial.route().get("p")
+			if point is Vector3: bearing="Meet up  "+Sim.Land.bearing(me.p,point)
+		center(Vector2(m.get_center().x,m.end.y+39),bearing+"    •    Tab  Local     M  Close",13,GOLD)
 		return
 	if z==0:
 		var rows:PackedInt32Array=s.get("chart",PackedInt32Array())

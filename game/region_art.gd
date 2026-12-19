@@ -217,7 +217,8 @@ static func settlement(g:Node3D,index:int):
 	name_plate.visibility_range_begin=6.0
 	name_plate.pixel_size=.00072
 
-static func fortification(g:Node3D,index:int):
+static func fortification(g:Node3D,index:int)->Array[Node3D]:
+	var lamps:Array[Node3D]=[]
 	var wall:=color(index,"wall")
 	var trim:=color(index,"trim")
 	var roof_col:=color(index,"roof")
@@ -257,11 +258,13 @@ static func fortification(g:Node3D,index:int):
 	for side in [-1,1]:
 		for z in [28,36,44,52]:
 			var lamp:Node3D=g.node(g.world,Vector3(side*5.9,0,z))
+			lamps.append(lamp)
 			g.cylinder(lamp,Vector3(0,.14,0),.27,.35,.28,trim)
 			g.cylinder(lamp,Vector3(0,1.20,0),.09,.13,2.25,trim)
 			g.box(lamp,Vector3(0,2.41,0),Vector3(.31,.42,.31),glow,true)
 			g.cylinder(lamp,Vector3(0,2.72,0),0,.42,.34,roof_col)
 			g.obstacles.append(Vector3(side*5.9,.25,z))
+	return lamps
 
 static func ridge(g:Node3D,seed_value:int,p:Vector3,scale_v:Vector3,col:Color):
 	# Irregular faceted mountain silhouette with multi-level rings.

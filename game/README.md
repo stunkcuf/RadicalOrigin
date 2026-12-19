@@ -1,10 +1,12 @@
-# Radical Origins • Eldryth 0.30.9
+# Radical Origins • Eldryth 0.30.10
+
+[Development roadmap and release gates](../ROADMAP.md)
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.8 can exit and reopen the launcher for the 0.30.9 patch. For a new installation use **RadicalOrigins-0.30.9-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.9 can exit and reopen the launcher for the 0.30.10 patch. For a new installation use **RadicalOrigins-0.30.10-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -22,7 +24,7 @@ If you were tracking the rescue nearby and still need boots, Neri leads you to t
 
 With just two of you in the same area, look for the mint Twin Star over your companion. As you separate, the mint arrow and distance guide you back. Gold still leads to your objective. Press **V** to turn the camera toward your companion. **G** cycles through allies and then turns tracking off. You can also click a name in the area roster. If your ally falls, the indicator turns red.
 
-This selection lasts for the current area and session. The compass gives a bearing, so you still choose how to get around obstacles. The map keeps your own fog of war. If you enter different instances, use **Enter** for chat and **Tab** to switch to the realm channel to arrange a meeting.
+This selection lasts for the current area and session. The compass gives a bearing, so you still choose how to get around obstacles. The map keeps your own fog of war. Press **H** to guide yourself back to the Waystation south plaza. Press **P** in the shared surface to mark your current location for nearby allies, and **F** within 45 seconds to accept an ally’s rally. Follow the map, compass and animated Star Lantern to the fixed location. Stay within four metres of the marker for four seconds to resume your previous task, or press H again to cancel. An accepted location survives an automatic reconnect to the same hero. If you enter different instances, use **Enter** for chat and **Tab** to switch to the realm channel to arrange a meeting. Finish the active trial before returning.
 
 ## Fight together
 
@@ -159,6 +161,16 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.10 • Meet again
+
+- H selects a voluntary Waystation detour. P sends a surface rally and F accepts it. Route guidance, world lanterns and the maps show the destination. Arrival returns to the previous story or commission. Same-hero automatic TLS reconnection retains the accepted position. No shared account, inventory or save changes.
+- The view now hides obstructing hearth and plaza road lamps locally while preserving town silhouettes and authoritative collision. The graphical test caught a second lamp after an initial fix, so both kinds were included and the walk/reconnect was repeated.
+- Final Windows pack tested on Linux: isolated rally/partner rules, revive interaction, overlapping attack warnings, three river routes, Sundial, inventory, all seven story chapters, independent exploration fog, four-class combat, save migration, title/interaction, harvest/forge/purchase/resume, story and camera tests. Two graphical clients used real movement and interaction input with a local authority. After SIGKILL, the new runtime restored their separate profiles, Aelia’s memory and checkpoint, Flint’s ore, Aelia’s camera and accepted rally. Aelia walked back and resumed her commission. This required no changes to the live server.
+- Before the final lamp-only change, the isolated TLS gateway and launcher enrollment suite also verified duplicate and untrusted rejection, two installs, distinct heroes and cold snapshot recovery into a fresh host. Local R2 contract tests rejected missing/corrupt/stale data. No remote R2 restore or native Windows run is claimed.
+- Windows x64 build 3010 ZIP SHA-256 `e4c71c4709b359fca78b3be223fdb7a3176d63a520e26b0a4a4559bc56849a50`. Final extracted pack matches the staged update. Embedded launcher data passed invitation handoff, 3009 upgrade, offline recovery, invalid/corrupt update preservation, and isolated HTTPS delivery. Original Star Lantern art is listed in the asset credits.
+
+Pending: externally separated Windows reconnect evidence, native Windows graphics/performance, invitation capacity, host continuity after the test window, deeper world/social content, and Steam qualification. See the roadmap.
 
 ### 0.30.9 • Neri’s call
 

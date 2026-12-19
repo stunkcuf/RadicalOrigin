@@ -225,7 +225,9 @@ static func create(g:Node):
 
 # All seven skylines stay anchored in the terrain. Both clients use the
 # same kits, including the settlement foundations and signature monuments.
-static func towns(g:Node):
+static func towns(g:Node)->Array[Node3D]:
+	var posts:Array[Node3D]=[]
+	var lamps:Array[Node3D]=[]
 	var parent:Node3D=g.world
 	var saved:Array[Vector3]=g.obstacles
 	for i in range(Land.SITES.size()):
@@ -234,10 +236,11 @@ static func towns(g:Node):
 		g.world=town
 		g.obstacles=[] as Array[Vector3]
 		g.RegionArt.settlement(g,i)
-		g.RegionArt.fortification(g,i)
+		lamps.append_array(g.RegionArt.fortification(g,i))
 		# Paired lanterns flank the shared rest point without blocking the road.
 		for side in [-1,1]:
 			var post:Node3D=g.node(town,Land.Sites.REST+Vector3(3*side,0,0))
+			posts.append(post)
 			g.cylinder(post,Vector3.UP*1.1,.18,.39,2.2,STONE)
 			for y in [.28,2.2]:
 				g.cylinder(post,Vector3.UP*y,.44,.51,.22,BRASS)
@@ -250,6 +253,7 @@ static func towns(g:Node):
 			if child.visibility_range_end==0: child.visibility_range_end=242.
 	g.obstacles=saved
 	g.world=parent
+	return posts+lamps
 
 # Ancient observatories leave distinct silhouettes above the watersheds.
 # They form sight lines across open country, away from the old north road.

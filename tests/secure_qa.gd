@@ -128,6 +128,11 @@ func run():
 					if not await walk_to(t.Sim.LUMEN_NODES[0]): failed("Ore walk");return
 					await g.send_key_qa(KEY_E)
 					if not await wait_for(func():return hero().ore==1): failed("Ore");return
+					# Wait until Aelia is safely out of the plaza before sending the server ping.
+					if not await wait_for(func():return t.frame.players.size()==2 and t.frame.players.values().any(func(p):return p.p.length()>160.)): failed("Separated");return
+					await g.send_key_qa(KEY_P)
+					if not await wait_for(func():return t.rally_markers.has(t.local_id())): failed("No echo");return
+					if not t.meeting.pending.is_empty(): failed("Self rally");return
 				else:
 					if duo and not await shared_hunt(role): failed("Flint hunt");return
 					if not await wait_for(func():return t.frame.players.size()==1): failed("Departure missing");return
@@ -159,6 +164,16 @@ func run():
 				if t.partner.peer!=other or t.action_seq!=before or t.route_mode!=mode_before: failed("Pin changed gameplay");return
 				print("PASS: partner compass, camera, unpin, reselect and preserve story")
 				await photo("SharedRealm")
+				if mode=="crash":
+					t.pitch=4.3
+					t.distance=8.
+					await g.send_key_qa(KEY_H)
+					if not await wait_for(func():return is_instance_valid(t.meeting.lantern)): failed("Lantern");return
+					t.yaw=t.partner.facing(hero().p,t.route().p,t.yaw)-.25
+					await create_timer(.65).timeout
+					await photo("Plaza")
+					await g.send_key_qa(KEY_H)
+					if t.route_mode!=mode_before or t.action_seq!=before or not t.meeting.target.is_empty(): failed("Home detour");return
 				if duo:
 					t.yaw=-1.46
 					await create_timer(.8).timeout
@@ -187,6 +202,13 @@ func run():
 				await g.send_key_qa(KEY_V)
 				await create_timer(.65).timeout
 				await photo("Bearings")
+				if mode=="crash":
+					if not await wait_for(func():return t.meeting.available(Time.get_ticks_msec())): failed("Offer");return
+					if t.current_route()=="meeting": failed("Unsolicited switch");return
+					await photo("Offer")
+					await g.send_key_qa(KEY_F)
+					if t.current_route()!="meeting" or t.route().p.distance_to(t.frame.players[other].p)>.3: failed("Wrong rally");return
+					await photo("Pinned")
 				t.pitch=2.65
 				t.distance=7.
 				t.yaw=-.69
@@ -251,10 +273,26 @@ func run():
 					await create_timer(.6).timeout
 					await g.send_key_qa(KEY_V)
 					await create_timer(.65).timeout
+					var posts:Array=t.outpost_art.hearth_posts
+					if posts.size()!=70 or posts[1].visible or posts.slice(14,22).all(func(post):return post.visible) or not posts[0].visible: failed("Hearth camera obstruction");return
 					await photo("TogetherAgain")
+					t.yaw=0.
+					await create_timer(.65).timeout
+					if not posts[1].visible or not posts[0].visible: failed("Hearth did not restore");return
+					if t.current_route()!="meeting" or t.route().p.distance_to(t.Sim.LUMEN_NODES[0])>3. or not t.meeting.pending.is_empty(): failed("Rally lost or stale offer");return
+					print("PASS: fixed meeting point survived server restart")
 					await g.send_key_qa(KEY_L)
 					await photo("RecoveredMemory")
 					await g.send_key_qa(KEY_ESCAPE)
+					var pin:Vector3=t.route().p
+					if not await walk_to(Vector3(38,0,20),3.) or not await walk_to(pin,2.6): failed("Return walk");return
+					if not await wait_for(func():return t.meeting.arrived_at>=0 and is_instance_valid(t.meeting.lantern)): failed("Arrival");return
+					t.yaw=t.partner.facing(hero().p,t.frame.players[t.partner.peer].p,t.yaw)-.36
+					t.pitch=4.
+					await create_timer(.5).timeout
+					await photo("Reunited")
+					if not await wait_for(func():return t.current_route()=="commission"): failed("Task did not return");return
+					print("PASS: walked back to the accepted rally and resumed commission")
 				elif hero().ore!=1 or t.frame.story!=t.Sim.Story.EMPTY or (t.frame.towns&1): failed("Lost ore or shared personal state");return
 				print("PASS: rejoined ",role)
 				if role=="Flint":

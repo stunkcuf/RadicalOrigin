@@ -148,7 +148,9 @@ def run(pack, binary, pictures, bridge=False):
             wait(flint, "RETRY: Flint")
             time.sleep(2.5)  # Ensure first retry sees an unavailable server.
             new, _ = server("second")
-            wait(aelia, "PASS: rejoined Aelia", 90)
+            wait(aelia, "PASS: fixed meeting point survived server restart", 90)
+            wait(aelia, "PASS: walked back to the accepted rally and resumed commission", 155)
+            wait(aelia, "PASS: rejoined Aelia", 15)
             wait(flint, "PASS: rejoined Flint", 90)
             for role, job in [("Aelia", aelia), ("Flint", flint)]:
                 wait(job, "PASS: crash "+role, done=True)

@@ -56,14 +56,12 @@ func _ready():
 	composer.add_child(field)
 	status=Label.new()
 	status.add_theme_font_size_override("font_size",12)
-	status.add_theme_color_override("font_color",Color("#aac1cd"))
+	status.add_theme_color_override("font_color",Color.WHITE)
 	column.add_child(status)
 	hide()
 
 func update_panel(view:Vector2,records:Array,editing:bool,realm:bool,channel:int,allowed:bool,note:String):
 	var area:=bounds(view,editing)
-	position=area.position
-	size=area.size
 	composer.visible=editing
 	status.visible=editing or not note.is_empty()
 	status.text=note if not note.is_empty() else "Tab channel  •  Enter send  •  Esc cancel" if realm else "Enter send  •  Esc cancel"
@@ -75,6 +73,16 @@ func update_panel(view:Vector2,records:Array,editing:bool,realm:bool,channel:int
 	for entry in records:
 		if editing or now-int(entry.received)<=int(Social.CHAT_LIFETIME*1000): shown.append(entry)
 	if not editing and shown.size()>3: shown=shown.slice(-3)
+	var note_only:=not editing and shown.is_empty() and not note.is_empty()
+	log.visible=not note_only
+	if note_only:
+		area.position.y+=area.size.y-36.
+		area.size.y=36.
+		area.size.x=minf(300.,area.size.x)
+		if view.x<1050: area.position.x=(view.x-area.size.x)*.5
+	status.modulate=Color("#b5ffea") if note_only else Color("#aac1cd")
+	position=area.position
+	size=area.size
 	if shown!=cached:
 		cached=shown.duplicate(true)
 		log.clear()

@@ -1,0 +1,72 @@
+# Radical Origins development roadmap
+
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.10.
+Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
+
+## 1. One shared world and reliable entry — In progress
+
+**Done**
+- Windows launcher with one Start Game flow, invited installation identity, automatic game-pack updates and realm hero creation/resume.
+- Authoritative private Eldryth, distinct personal inventories/story/fog, local TLS gateway admission, disconnect recovery and cold-backup recovery tested.
+- Creator reported playing with a friend on the hosted test.
+
+**Next**
+1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
+2. Record the build numbers, real test conditions and retained progress without publishing secrets.
+3. Verify host restart and recovery with independent persistent storage.
+
+**Blocked**
+- No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged.
+- Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
+
+## 2. Discovery, geography and co-op adventures — In progress
+
+**Done**
+- Traversable shared surface, seven regional hearths with varied terrain, personal expanding survey/fog, compass/minimap, story and optional routes.
+- Shared Glassrun tether rescue; Neri leads players through a connected rescue and gathering/forge journey.
+- 0.30.10: optional Waystation meeting, fixed ally rally and walk-back after reconnect, with a visible Star Lantern and resumed personal route.
+
+**Next**
+1. Build routes with multiple destinations, wilderness separating communities, natural barriers, visible danger and meaningful off-road discoveries.
+2. Add distinct encounters and destinations between settlements and more reasons to explore with a friend. Avoid repetitive gate-driven progression.
+3. Verify a full newcomer journey without external instructions, including finding and completing a quest, taking a detour, returning and planning the next expedition.
+
+## 3. Combat, identity, story and economy — In progress
+
+**Done**
+- Five faction identities, four playable combat classes, personal story advancement, enemy tells, shared combat credit and revive interaction.
+- Item gathering, field bag, commissions, forge, relics and persistent equipment; class combat and story regression checks.
+- Original procedural art and tracked commercially reusable assets.
+
+**Next**
+1. Expand distinct race/class silhouettes, enemy ecology and animation quality, and make combat roles complementary.
+2. Connect drops, gathering, crafting, equipment and economic sinks into coherent progression. Test repeatable rewards against early farming exploits.
+3. Give NPCs stronger reasons to exist and integrate deeper Eternal Order and faction arcs into exploration, with meaningful choices.
+
+## 4. Windows and Steam release readiness — In progress
+
+**Done**
+- Root-level executable and fallback pack ZIP. Integrity-checked update channel, offline recovery, rejection of bad updates and local HTTPS delivery tested.
+- Isolated Godot 4.8 tests of exported Windows game data on Linux. Actual gameplay captures.
+- Build 3010 details, regression coverage and controls: [game README](game/README.md).
+
+**Next**
+1. Native Windows install/upgrade/exit/resume, graphics and input on representative hardware. Test lower settings and measure frame time, memory and loading.
+2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Prior software-rendered captures reported texture leaks on shutdown; track on native graphics.
+3. Package/validate launcher and game for Steam, integration testing, release checklist, licensing and store assets. A Windows ZIP alone does not establish Steam readiness.
+
+## 5. Persistent authoritative multiplayer at scale — In progress
+
+**Done**
+- Private playtest authority with shared world state and separate progression; prior isolated admission test of eight clients and refusal of ninth.
+- Local TLS admission, authority restart, profile/fog recovery and local storage contract tests.
+
+**Next**
+1. Measure latency, tick time, bandwidth and memory under increasing concurrent movement/combat, then long-duration session and reconnect tests.
+2. Harden identity, abuse resistance, moderation, backup/restore and operational monitoring. Protect existing identities.
+3. Design geographical interest management and persistent world capacity based on profiling, integrating any distributed simulation without splitting the player's world.
+4. Validate independent hosting resilience, recovery and measured scale before calling this a full MMO.
+
+## Hourly development reports
+
+Each run should start from the latest development branch head, choose the highest-impact playable change, use isolated saves for tests, preserve main and unrelated work, and verify source changes on the remote branch. Report evidence, walkthrough, fresh in-game pictures when capture works, build links, what is done/in progress/next/blocked and the next major milestone. Distinguish local test evidence, hosted service evidence and real external Windows play. Do not invent release dates, scale measurements or test outcomes.
