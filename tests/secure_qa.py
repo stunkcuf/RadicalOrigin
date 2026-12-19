@@ -45,7 +45,7 @@ def run(pack, pictures, authority=None, exchange=None, embedded_to_overlay=False
                 else:
                     command = ["godot", *flags, "--main-pack", pack, *args]
                     if embedded_to_overlay or upgrade_native:
-                        env["ELDRYTH_EXPECT_BUILD"] = os.environ["ELDRYTH_OVERLAY_BUILD"] if "OtherPC" in name else "-1"
+                        env["ELDRYTH_EXPECT_BUILD"] = os.environ["ELDRYTH_OVERLAY_BUILD"] if "OtherPC" in name else os.environ["ELDRYTH_PREVIOUS_BUILD"]
                 proc = subprocess.Popen(command, env=env,
                                         stdout=stream,stderr=subprocess.STDOUT)
             jobs.append((proc,log))
@@ -208,15 +208,27 @@ if __name__=="__main__":
     parser.add_argument("--exchange", type=Path, help="New directory for a manual private snapshot round trip")
     parser.add_argument("--embedded-to-overlay", action="store_true", help="Cold upgrade an isolated world from the exact pinned embedded authority to the Windows pack overlay")
     parser.add_argument("--upgrade-native", type=Path, help="Cold upgrade an isolated production world to a new self-contained native export")
+    parser.add_argument("--previous-readiness", type=Path, help="Reviewed predecessor readiness observation with pinned native executable and reported build")
     args=parser.parse_args()
     if args.embedded_to_overlay and args.upgrade_native: parser.error("Choose one isolated upgrade mode")
+    if args.previous_readiness and not args.upgrade_native: parser.error("Previous readiness is for a native upgrade only")
     if args.embedded_to_overlay or args.upgrade_native:
         expected="e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+        previous=-1
+        channel=json.loads((Path(__file__).resolve().parents[1]/"updates/windows/channel.json").read_text())
+        if args.previous_readiness:
+            evidence=json.loads(args.previous_readiness.read_text())
+            if evidence.get("schema")!="eldryth-host-readiness-v1" or evidence.get("scope")!="host-readiness-only" or evidence.get("receipt",{}).get("ready") is not True:
+                parser.error("Invalid predecessor observation")
+            previous=evidence["release"]["build"]
+            expected=evidence["release"]["nativeSha256"]
+            if not isinstance(previous,int) or not 3000<=previous<channel["build"] or len(expected)!=64:
+                parser.error("Invalid predecessor release")
         if not args.authority or hashlib.sha256(args.authority.read_bytes()).hexdigest()!=expected:
             parser.error("Embedded upgrade requires exact pinned production executable")
-        channel=json.loads((Path(__file__).resolve().parents[1]/"updates/windows/channel.json").read_text())
         if hashlib.sha256(args.pack.read_bytes()).hexdigest()!=channel["sha256"]:
             parser.error("Overlay must match release channel")
         os.environ["ELDRYTH_OVERLAY_BUILD"]=str(channel["build"])
+        os.environ["ELDRYTH_PREVIOUS_BUILD"]=str(previous)
     if args.pictures: args.pictures.mkdir(parents=True,exist_ok=True)
     run(args.pack.resolve(strict=True),args.pictures,args.authority.resolve(strict=True) if args.authority else None, args.exchange, args.embedded_to_overlay, args.upgrade_native.resolve(strict=True) if args.upgrade_native else None)

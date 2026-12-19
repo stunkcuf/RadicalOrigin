@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.15 — matching native authority deployed and successfully woken on Cloudflare at 10:32 PM Pacific. Production checkpoint and gateway readiness verified; awaiting two-home Windows gameplay/reconnect evidence.
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.16 — six roaming wilderness patrols, tested Windows client pack and matching native Linux authority candidate. Last verified hosted build: 3015 (Cloudflare wake at 10:32 PM Pacific). 3016 native promotion, two-home Windows gameplay and reconnect remain pending.
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -29,6 +29,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - Cloudflare billing usage, subscriptions and spend policy reads returned HTTP 403 (missing Billing Read). Existing-resource read/write operations used the user's existing hosted playtest budget authorization; actual billing unverified. No new product, hosting plan, domain, policy or identity purchases. The original native executable is now verified and the incompatible overlay was replaced with a reconstructed self-contained Linux export.
 - Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
 
+- 3016: matching native 3016 cold upgrade from the exact native 3015 predecessor passed in isolated directories; both automatic installations, identities, story, survey, commission and private ledger recovered on new disk/certificate. Invalid and duplicate admission remained refused. A client-only update does not introduce new server-side threats.
+
 ## 2. Discovery, geography and co-op adventures — In progress
 
 **Done**
@@ -40,6 +42,8 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - 0.30.13: seven optional trail camps across the connected surface, heal/forge in place, named map/radar hints, original canopy and terrain clearing, two deeper hunt territories. Local newcomer walked to two hunts, crafted with earned Aether, exited and resumed the same hero, gear and fog. Old authority does not advertise camp services.
 
 - 0.30.14: accept, craft and deliver a commission at any trail camp; 21 shared Lumenstone deposits reform on a timer, and gold guidance spans the wilderness. Full isolated new hero journey and resume passed. Two-player resource contention and cross-camp delivery verified by authority simulation. Matching 3014 authority required.
+
+- 0.30.16: six roaming patrols supplement eight fixed wilderness hunts. Optional territorial threats patrol, react to nearby travelers, give readable attack tells, chase within a bounded territory, return, and reform after 90 seconds. Health and attack strength increase deeper in the wilderness. Two contributing heroes earned one Aether each, a spectator earned none; detour, retreat, cooldown, existing wire format and ledger reload verified. Graphical isolated playtest walked into an encounter, fought and earned Aether, checked the inventory, exited and resumed. The long travel leg was staged for those captures; a separate unstaged headless input journey walked from Waystation to the ridge, earned Aether and verified private fog and hero after resume. No new save keys, third-party assets or artificial travel gates.
 
 **Next**
 1. Build routes with multiple destinations, wilderness separating communities, natural barriers, visible danger and meaningful off-road discoveries.
@@ -63,11 +67,11 @@ Scope: a single persistent science-fantasy world in which players explore natura
 **Done**
 - Root-level executable and fallback pack ZIP. Integrity-checked update channel, offline recovery, rejection of bad updates and local HTTPS delivery tested.
 - Isolated Godot 4.8 tests of exported Windows game data on Linux. Actual gameplay captures.
-- Build 3015 details, regression coverage and controls: [game README](game/README.md).
+- Build 3016 Windows ZIP and integrity-checked previous launcher update tested on Linux; native Windows still pending. Details, regression coverage and controls: [game README](game/README.md).
 
 **Next**
 1. Native Windows install/upgrade/exit/resume, graphics and input on representative hardware. Test lower settings and measure frame time, memory and loading.
-2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.15 after exit/rejoin); investigate and track on native graphics.
+2. End-to-end session QA and accessibility/readability review, fix crashes, leaks and onboarding failures. Software-rendered captures still report texture leaks on shutdown (four 349,524-byte textures in 0.30.15 after exit/rejoin, also observed in 0.30.16 graphical QA); investigate and track on native graphics.
 3. Package/validate launcher and game for Steam, integration testing, release checklist, licensing and store assets. A Windows ZIP alone does not establish Steam readiness.
 
 ## 5. Persistent authoritative multiplayer at scale — In progress

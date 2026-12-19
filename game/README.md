@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.15
+# Radical Origins • Eldryth 0.30.16
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,17 +6,21 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.14 can exit and reopen the launcher for the 0.30.15 patch once the channel is published. For a new installation use **RadicalOrigins-0.30.15-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.15 can exit and reopen the launcher for the 0.30.16 patch once the channel is published. For a new installation use **RadicalOrigins-0.30.16-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
 
-## Check the running realm (0.30.15)
+## Check the running realm (0.30.16)
 
-The release now has a separately verified native Linux server export built from the original production runtime. The Windows ZIP and patch bytes did not change. The matching Cloudflare Worker was promoted December 18 at 10:23 PM Pacific, while the realm was idle. First hosted wake and two-home Windows verification remain separate steps; follow [hosting status and evidence](../hosting/cloudflare/README.md).
+The last verified hosted authority is 3015. It woke successfully December 18 at 10:32 PM Pacific, with a private pre-upgrade checkpoint, authorized WebSocket admission and invalid-ticket rejection. The 3016 client and native server have been verified in isolated local tests, not promoted to Cloudflare. See [hosting status and evidence](../hosting/cloudflare/README.md). The Windows package was exported for x64; the game data and preceding launcher update were exercised on Linux, not native Windows.
 
-Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. The earlier 0.30.2 authority could not offer trail services. The newly deployed 3015 authority should advertise them after a successful authorized wake; verify rather than assume. A client patch alone does not upgrade the hosted world. No save migration, new asset or new login is required.
+Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No save migration, new login or additional launcher is required.
+
+## Roaming wilderness (matching 3016 authority)
+
+Six territorial patrols now supplement eight fixed hunts. Dustwake Rootling wanders the wooded ridge northeast of Waystation around world coordinates (270, -410). Travel freely; a red radar contact warns of a threat. Approach for the name and fight-or-detour hint. Let the patrol pass or move away from its territory, or challenge it together. Watch the telegraphed attacks; press **1** or **2** to attack, **3** for recovery and **Shift** to dodge. Opponents farther into the wilderness have higher health and damage. Each living contributor in range earns one Aether, inspectable with **I** and usable at the forge. Non-contributors do not get a reward. A defeated patrol reforms after 90 seconds; leaving and returning does not bypass the cooldown. The world remains open even if you choose to ignore the patrols.
 
 ## Follow Neri
 
@@ -199,6 +203,13 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.16 • Roaming wilderness
+
+- Godot 4.8, isolated Linux data directories: `tests/trail_patrols_qa.gd` exercised six distant patrols in one shared simulation; production wire packets decoded, movement and territory bounded, contributor-only rewards, timed reform and durable ledger verified. Existing `wild_hunts_qa.gd`, `trail_commissions_qa.gd`, `world_survey_qa.gd`, `combat_pacing_qa.gd` (all four classes) and `story_qa.gd` (seven personal chapter rewards, v9 backup) passed.
+- `tests/trail_patrols_capture.gd` created Kestrel (Swathern Lights mage), observed an actual moving patrol, approached using movement inputs, fought with normal class actions, opened the rewarded Aether inventory and resumed the hero. The screenshot run staged the long walk in a disposable local simulation. A separate complete unstaged headless journey passed from Waystation through the ridge encounter, inventory, exit and resume with Aether and visited fog retained; the test follows live moving foes and waits for the reliable private map after reconnect. Four 349,524-byte texture shutdown leaks were reported by the software-rendered graphical run.
+- Windows x64 export and ZIP verified, including the embedded existing invitation, previous launcher update to 3016, patch digest, corrupted/partial package rejection, offline fallback, isolated HTTPS update and restart without a second download. ZIP SHA-256: `2249abd815841da63d06d12539804d84203b5666864d02d351d0a8cd6ea2dab1`. Windows game pack executed on Linux; Windows executable itself not exercised natively.
+- Real native 3015 → 3016 cold migration with two isolated automatic installations and fresh authority disk/certificate recovered both heroes, distinct story, fog, commission and ledger; gateway refused invalid and duplicate tickets. Real native bridge with local vault passed process loss, rejoin, stale input and busy socket recovery, fixed rally, camera and progression. Worker fixture used exact original compressed executable and matching 3016 native tail, including missing-part, private-archive and stale-writer rejection; five malformed/missing pack cases rejected before state access. No live upgrade or production save access this run.
 
 ### 0.30.15 • Matching realm and client release
 

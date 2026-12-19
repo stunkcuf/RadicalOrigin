@@ -1856,7 +1856,7 @@ func prompt()->String:
 		for e in frame.foes.values():
 			var nearby_name:=Sim.WildEncounters.foe_name(e)
 			if not nearby_name.is_empty() and me.p.distance_to(e.p)<24.:
-				return nearby_name+"  •  Optional hunt" + ("  •  Elite" if e.max_hp>=320. else "")
+				return nearby_name+("  •  Roaming threat • Fight or detour" if Sim.WildEncounters.roaming(e) else "  •  Optional hunt") + ("  •  Elite" if e.max_hp>=320. else "")
 		var landmark:=Landmarks.nearby(me.p,22.)
 		if landmark>=0: return Landmarks.NOTES[landmark]
 		return ""
@@ -2112,6 +2112,7 @@ func render(dt:float):
 				if not wild_name.is_empty():
 					plate.text=wild_name+("  •  Elite" if e.max_hp>=320. else "")
 					plate.modulate=Color("#ff9565") if e.max_hp>=320. else Color("#ee9b9c")
+					if Sim.WildEncounters.roaming(e): Sim.WildEncounters.adorn(g,n,e)
 				elif e.profile.id=="mitpal":
 					plate.text="Cinder Crown  •  Elite"
 					plate.modulate=Color("#ff9565")

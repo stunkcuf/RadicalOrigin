@@ -102,7 +102,7 @@ var managed:=false
 var realm_travel:Callable
 
 func _init():
-	hunt_return.resize(HUNTS.size()+WildEncounters.HOMES.size())
+	hunt_return.resize(HUNTS.size()+WildEncounters.HOMES.size()+WildEncounters.PATROL_HOMES.size())
 	hunt_return.fill(0)
 	field_return.resize(FieldJobs.COUNT)
 	field_return.fill(0)
@@ -425,7 +425,7 @@ func walking_across(p:Dictionary)->bool:
 func nearest_foe(p:Vector3,reach:float)->Dictionary:
 	var nearest:Dictionary={}
 	for e in foes.values():
-		if phase in ["outpost","wilds"] and p.distance_to(e.home)>WILD_LEASH: continue
+		if phase in ["outpost","wilds"] and p.distance_to(e.home)>hunt_leash(e): continue
 		var distance:=p.distance_to(e.p)
 		if distance<=reach and (nearest.is_empty() or distance<p.distance_to(nearest.p)): nearest=e
 	return nearest
@@ -518,41 +518,52 @@ func wild_use(p:Dictionary):
 
 func update_hunts():
 	story_spawns.populate(self)
-	var sites:=HUNTS+WildEncounters.HOMES
+	var sites:=HUNTS+WildEncounters.HOMES+WildEncounters.PATROL_HOMES
 	var active:Dictionary={}
 	# Idle creatures despawn if no traveler is remotely close. The cooldown
 	# never resets on a walk-away or a player reconnect.
 	for e in foes.values():
 		if e.has("chapter"): continue
-		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(e.home)<WildEncounters.DESPAWN):
+		var radius:=WildEncounters.PATROL_DESPAWN if e.has("patrol") else WildEncounters.DESPAWN
+		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(e.home)<radius):
 			foes.erase(e.id)
 			continue
 		active[e.site]=true
 	for i in range(sites.size()):
 		if tick<hunt_return[i] or active.has(i): continue
 		var home:Vector3=sites[i]
-		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<WildEncounters.SPAWN): continue
 		var remote:=i-HUNTS.size()
-		var region:int=[1,3,5][i] if remote<0 else WildEncounters.REGION[remote]
-		var profile:=Combat.profile(region,0 if region==1 else 1)
-		var maximum:float=[152.0,178.0,420.0][i] if remote<0 else WildEncounters.HEALTH[remote]
-		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":home,"home":home,"site":i,"alert":false,
+		var roaming:=WildEncounters.patrol_site(remote)
+		var radius:=WildEncounters.PATROL_SPAWN if roaming else WildEncounters.SPAWN
+		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(home)<radius): continue
+		var patrol:=remote-WildEncounters.HOMES.size()
+		var region:int=WildEncounters.PATROL_REGION[patrol] if roaming else [1,3,5][i] if remote<0 else WildEncounters.REGION[remote]
+		var variant:int=WildEncounters.PATROL_VARIANT[patrol] if roaming else 0 if region==1 else 1
+		var profile:=Combat.profile(region,variant)
+		var maximum:float=WildEncounters.PATROL_HEALTH[patrol] if roaming else [152.0,178.0,420.0][i] if remote<0 else WildEncounters.HEALTH[remote]
+		var pos:=WildEncounters.patrol_target(patrol,tick) if roaming else home
+		var foe:Dictionary={"id":next_enemy,"profile":profile,"p":pos,"home":home,"site":i,"alert":false,
 			"hp":maximum,"max_hp":maximum,"yaw":PI,"cast":{},"wind":0.0,"cd":.6,"sequence":0,"contributors":{}}
+		if roaming: foe.patrol=patrol
+		foes[next_enemy]=foe
 		next_enemy+=1
 
+func hunt_leash(e:Dictionary)->float:
+	return WildEncounters.PATROL_LEASH if e.has("patrol") else WILD_LEASH
+
 func resolve_hunt(e:Dictionary):
-	hunt_return[e.site]=tick+(HUNT_REST if e.site<HUNTS.size() else WildEncounters.REST)
+	hunt_return[e.site]=tick+(WildEncounters.PATROL_REST if e.has("patrol") else HUNT_REST if e.site<HUNTS.size() else WildEncounters.REST)
 	for id in e.contributors:
 		if hub_fault or not realm_transact.is_valid(): return
-		if not players.has(id) or players[id].hp<=0 or players[id].p.distance_to(e.home)>WILD_LEASH: continue
+		if not players.has(id) or players[id].hp<=0 or players[id].p.distance_to(e.home)>hunt_leash(e): continue
 		var profile:Dictionary=realm_transact.call(id,"hunt")
 		if not profile.is_empty(): players[id].aether=profile.aether
 
 func wild_target(e:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for p in players.values():
-		if p.hp<=0 or p.p.distance_to(e.home)>WILD_LEASH: continue
-		if not e.alert and p.p.distance_to(e.p)>WILD_AGGRO: continue
+		if p.hp<=0 or p.p.distance_to(e.home)>hunt_leash(e): continue
+		if not e.alert and p.p.distance_to(e.p)>(WildEncounters.PATROL_AGGRO if e.has("patrol") else WILD_AGGRO): continue
 		if result.is_empty() or p.p.distance_to(e.p)<result.p.distance_to(e.p): result=p
 	return result
 
@@ -577,6 +588,9 @@ func wild_idle(e:Dictionary):
 			if phase=="outpost": e.contributors.clear()
 			e.alert=false
 		return
+	if e.has("patrol"):
+		walk_enemy(e,WildEncounters.patrol_target(e.patrol,tick),1.9)
+		return
 	var angle:=tick*TICK*.4+float(e.site)*2.0
 	var patrol:Vector3=e.home+Vector3(cos(angle)*1.25,0,sin(angle)*1.25)
 	walk_enemy(e,patrol,1.15)
@@ -586,7 +600,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	if phase not in ["wave","wilds","outpost"]: return
 	if phase in ["wilds","outpost"]:
 		# Strike cannot exploit the return-to-home state from outside territory.
-		if p.p.distance_to(e.home)>WILD_LEASH: return
+		if p.p.distance_to(e.home)>hunt_leash(e): return
 		e.alert=true
 		if phase=="outpost": e.contributors[p.id]=true
 		else: p.field_contrib=true
@@ -878,7 +892,7 @@ func step():
 		e.cd=maxf(0,float(e.cd)-TICK)
 		var target:Dictionary={}
 		if phase in ["outpost","wilds"]:
-			if e.p.distance_to(e.home)<=WILD_LEASH: target=wild_target(e)
+			if e.p.distance_to(e.home)<=hunt_leash(e): target=wild_target(e)
 			if target.is_empty():
 				wild_idle(e)
 				continue
@@ -893,6 +907,7 @@ func step():
 						var power:=16. if wave<3 else 20.
 						if phase=="outpost" and not e.has("chapter"):
 							if e.site==2: power=58.
+							elif e.has("patrol"): power=WildEncounters.PATROL_POWER[e.patrol]
 							elif e.site>=HUNTS.size(): power=WildEncounters.POWER[e.site-HUNTS.size()]
 						hit_player(p,power*float(e.cast.damage))
 				e.cast={}
@@ -902,7 +917,7 @@ func step():
 		var diff:Vector3=p.p-e.p
 		var distance:=diff.length()
 		if distance>.02: e.yaw=atan2(-diff.x,-diff.z)
-		var kind:=Combat.attack_for(e,distance)
+		var kind:=WildEncounters.patrol_attack(e,distance) if e.has("patrol") else Combat.attack_for(e,distance)
 		if distance<=float(Combat.ATTACKS[kind].range) and e.cd<=0:
 			e.cast=Combat.cast(kind,e.p,p.p,(wave==3 or e.profile.id=="warden") and e.hp<=e.max_hp*.5)
 			e.wind=e.cast.duration

@@ -16,6 +16,50 @@ const SPAWN=28.
 const DESPAWN=44.
 const REST=2400 # 120 seconds at 20 ticks/sec; no extra currency for an elite.
 const TINT=[Color("#b7c779"),Color("#c9a5ea"),Color("#efaa70")]
+# Roaming sentries make the long stretches between camps places to explore,
+# not corridors. Their territories never cross a hearth or another hunt.
+const PATROL_HOMES=[
+	Vector3(270,0,-410),Vector3(-35,0,-785),Vector3(-435,0,-965),
+	Vector3(385,0,-1740),Vector3(-1070,0,-1680),Vector3(880,0,-3150)
+]
+const PATROL_NAMES=["Dustwake Rootling","Glasswind Stalker","Brassbound Scout",
+	"Moonvale Howler","Timberback Wanderer","Northreach Breaker"]
+# The previous client decoder permits three species/variants in the surface
+# realm. Reuse those rows so fallback clients never lose their entire snapshot.
+const PATROL_REGION=[1,3,5,3,1,5]
+const PATROL_VARIANT=[0,1,1,1,0,1]
+const PATROL_CASTS=[["root","spores"],["charge","howl"],["hammer","quake"],
+	["howl","charge"],["spores","root"],["quake","hammer"]]
+const PATROL_HEALTH=[112.,152.,192.,240.,305.,380.]
+const PATROL_POWER=[13.,18.,22.,26.,30.,37.]
+const PATROL_SPAN=[Vector2(16,5),Vector2(18,7),Vector2(12,15),
+	Vector2(16,12),Vector2(19,6),Vector2(8,19)]
+const PATROL_SPAWN=48.
+const PATROL_DESPAWN=72.
+const PATROL_LEASH=33.
+const PATROL_AGGRO=10.
+const PATROL_REST=1800 # 90 seconds; the existing one-Aether hunt reward.
+
+static func patrol_site(remote:int)->bool: return remote>=HOMES.size()
+static func patrol_index(p:Vector3,radius:=PATROL_LEASH+2.)->int:
+	p.y=0
+	for i in range(PATROL_HOMES.size()):
+		if p.distance_squared_to(PATROL_HOMES[i])<=radius*radius: return i
+	return -1
+
+static func patrol_target(i:int,tick:int)->Vector3:
+	# Wide elliptical patrol, shared by all players. Alternate directions
+	# and phases so the sentries do not move in mechanical unison.
+	var angle:=float(tick)*.0045*(1. if i%2==0 else -1.)+float(i)*1.31
+	var span:Vector2=PATROL_SPAN[i]
+	return PATROL_HOMES[i]+Vector3(cos(angle)*span.x,0,sin(angle)*span.y)
+
+static func patrol_attack(e:Dictionary,distance:float)->String:
+	var patterns:Array=PATROL_CASTS[e.patrol]
+	var first:String=patterns[posmod(int(e.sequence),2)]
+	var second:String=patterns[posmod(int(e.sequence)+1,2)]
+	var attacks:Dictionary=preload("res://enemy_combat.gd").ATTACKS
+	return second if distance>float(attacks[first].range) and distance<=float(attacks[second].range) else first
 
 static func index(p:Vector3,radius:=18.)->int:
 	p.y=0
@@ -25,9 +69,27 @@ static func index(p:Vector3,radius:=18.)->int:
 
 static func foe_name(e:Dictionary)->String:
 	if e.has("chapter"): return ""
+	var patrol:=patrol_index(e.p)
+	if patrol>=0: return PATROL_NAMES[patrol]
 	var i:=index(e.p)
 	if i<0: return ""
 	return NAMES[i]
+
+static func roaming(e:Dictionary)->bool:
+	return not e.has("chapter") and patrol_index(e.p)>=0
+
+static func adorn(g:Node,root:Node3D,e:Dictionary):
+	# Original narrow scout crests distinguish roaming adversaries from
+	# stationary guardians. They stay attached to the animated body.
+	var i:=patrol_index(e.p)
+	if i<0 or not root.has_node("EncounterRig"): return
+	var rig:Node3D=root.get_node("EncounterRig")
+	var tint:Color=[Color("#f5cc82"),Color("#e9867e"),Color("#83d9e6"),
+		Color("#bbb1fa"),Color("#b7db89"),Color("#f2a06b")][i]
+	var h:float=e.profile.plate-.52
+	for side in [-1.,1.]:
+		var blade:Node3D=g.RegionArt.gem(g,rig,Vector3(side*.38,h,.19),.14,.65,tint)
+		blade.rotation.z=-side*.32
 
 # Remnants of abandoned trail camps. Low outlying props provide environmental
 # clues, remain non-solid, and don't promise an active enemy on older hosts.

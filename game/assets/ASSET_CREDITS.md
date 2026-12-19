@@ -110,3 +110,5 @@ Wilderness trails (0.30.12) — Original Radical Origins procedural abandoned ca
 Trail shelters (0.30.13) — Original Radical Origins procedural brass and canvas canopies, seats, trail keeper stations, crystal hearths, field forges, pennants and map symbols in frontier_camps.gd. Existing original character/creature rigs and materials reused. No new external assets or licenses.
 
 Trail commissions (0.30.14) — Original Radical Origins procedural Lumenstone deposits, rock bases, crystal facets, rings and availability indicators in trail_commissions.gd. The existing camp models, inventory illustration and fonts are reused. No new third-party assets or license obligations.
+
+Roaming patrols 0.30.16: original procedural crystal scout crests attached to existing enemy rigs; original patrol routes, hit patterns and local threat names. No new third-party assets.
