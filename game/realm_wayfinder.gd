@@ -5,9 +5,9 @@ const Sim=preload("res://trial_sim.gd")
 const Atlas=preload("res://realm_atlas.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
-const KEYS=["auto","commission","atlas","ashglass","convergence","heartwood","tideglass","return","sun","frost","cinder"]
-const NAMES=["Current objective","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]+Sim.HUNT_NAMES
-const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]+Sim.HUNT_COLORS
+const KEYS=["story","commission","atlas","ashglass","convergence","heartwood","tideglass","return","sun","frost","cinder","free"]
+const NAMES=["Main story","Lumen Commission","Echo Atlas","Ashglass Verge","Convergence Trial","Heartwood Frontier","Tideglass Reservoir","Return to Waystation"]+Sim.HUNT_NAMES+["Explore freely"]
+const COLORS=[Color("#b4dfed"),Color("#efcb90"),Color("#9ae7dd"),Color("#ecaa76"),Color("#c0b0f7"),Frontier.COLOR,Reservoir.COLOR,Color("#b6d5e0")]+Sim.HUNT_COLORS+[Color("#aac1cd")]
 
 static func zone(phase:String)->int:
 	return Sim.zone_for_phase(phase)
@@ -38,12 +38,67 @@ static func return_route(s:Dictionary)->Dictionary:
 		4: return dest(null,"E to return now") if Reservoir.result(s.reservoir_state) else dest(Reservoir.CAMP,"Return camp • E to travel")
 	return dest(null,"Connecting")
 
+# Follow personal credit, never inferred kills or another player's progress.
+# Only guide to an unnamed signal beyond the currently discovered towns.
+static func chapter(s:Dictionary,pos:Vector3)->int:
+	var book:Array=s.get("story",Sim.Story.EMPTY)
+	if Sim.Story.finished(book): return 6
+	var here:=Sim.Land.Sites.nearby(pos) if s.phase=="outpost" else -1
+	if here>=0 and not (book[here]&Sim.Story.CLAIM): return here
+	var best:=-1
+	var score:=INF
+	for i in range(7):
+		var b:int=book[i]
+		if b&Sim.Story.CLAIM: continue
+		var rank:=0 if Sim.Story.ready(b,i) else 1 if b else 2 if i==0 or int(s.get("towns",0))&(1<<i) else 3
+		var cost:float=rank*100000.+pos.distance_to(Sim.Land.SITES[i])
+		if cost<score:
+			score=cost
+			best=i
+	return best
+
+static func unknown(s:Dictionary,i:int)->bool:
+	return i>0 and not s.get("story",Sim.Story.EMPTY)[i] and not (int(s.get("towns",0))&(1<<i))
+
+static func story_route(s:Dictionary,pos:Vector3)->Dictionary:
+	var story=Sim.Story
+	var book:Array=s.get("story",story.EMPTY)
+	if book[7]: return dest(null,"Story complete  •  M   Choose a new journey")
+	var i:=chapter(s,pos)
+	var b:int=book[i]
+	var site:Vector3=Sim.Land.SITES[i]
+	var guide:Vector3=site+story.GUIDE
+	var npc:String=story.Lore.REGIONS[i].npc
+	var close:=pos.distance_to(guide)<=Sim.Story.REACH
+	if story.finished(book): return dest(guide,"L   Choose the fate of the light" if close else "Return to the Echo at Sanctum Prime")
+	if unknown(s,i): return dest(site,"Follow the distant light")
+	if story.ready(b,i): return dest(guide,("E   Claim reward from " if close else "Return to ")+npc)
+	if not b: return dest(guide,("E   Speak to " if close else "Find the " if i==0 else "Find ")+npc)
+	var fragments:Array=[]
+	for j in range(3):
+		if not (b&(1<<j)): fragments.append(site+story.SHARDS[j])
+	if not fragments.is_empty():
+		var shard:Vector3=nearest(pos,fragments)
+		return dest(shard,"E   Recover memory fragment" if pos.distance_to(shard)<=story.REACH else "Collect a glowing fragment")
+	var guards:Array=[]
+	for j in range(story.Lore.REGIONS[i].count):
+		if not (b&(8<<j)): guards.append(story.home(i,j))
+	var target:Vector3=nearest(pos,guards)
+	var goal:=dest(target,"1 / 2   Attack the guardian" if pos.distance_to(target)<7 else "Hunt the remaining guardians")
+	goal.hostile=true
+	return goal
+
 static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 	if me.is_empty() or not s.get("realm",false): return {}
 	var z:=zone(s.phase)
 	if s.get("hub_fault",false): return dest(null,"Realm progression paused")
 	if s.get("award_state",0)==2: return dest(null,"Reward storage paused")
 	if me.hp<=0: return dest(null,"Downed • regroup or await revive")
+	if mode=="story":
+		if z!=0: return return_route(s)
+		if not s.has("story"): return dest(null,"Reading your progress…")
+		return story_route(s,me.p)
+	if mode=="free": return {}
 	if z==0 and mode=="return": return dest(Sim.WORKSHOP,"Waystation • Renn's forge")
 	if mode in ["sun","frost","cinder"]:
 		if z!=0: return return_route(s)
@@ -136,9 +191,11 @@ static func features(z:int)->Array:
 
 static func row_info(mode:String,s:Dictionary,me:Dictionary)->String:
 	match mode:
-		"auto": return "Follows local objectives"
+		"story": return "The Eternal Order"
+		"free": return "Hide route guidance"
 		"return": return "Safe hub"
-		"commission": return "Ward • +%d HP"%Sim.ward_bonus(me.commissions)
+		"commission": return "Optional  •  %d completed"%me.commissions
+		"ashglass": return "Optional  •  %d clears"%me.expeditions
 		"atlas": return "Compass earned" if me.atlas==Atlas.COMPLETE else "Echoes %d/3"%Atlas.count(me.atlas)
 	if mode in ["sun","frost","cinder"]: return "Hunt  •  1 Aether"
 	var z:int={"ashglass":1,"convergence":2,"heartwood":3,"tideglass":4}.get(mode,0)

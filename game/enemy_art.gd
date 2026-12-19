@@ -33,6 +33,7 @@ static func shore(g:Node3D,rig:Node3D,limbs:Array,ornaments:Array,variant:int):
 	var sea:=Color("#476d73")
 	var dark:=Color("#233f4a")
 	var light:=AMBER if variant==1 else RED
+	preload("res://field_craft.gd").new().fins(rig,light)
 	# Fragmented sea-worn armor drifts above a tapered tail rather than legs.
 	for j in range(4):
 		var center:=Vector3(0,.34+j*.24,.06+j*.06)

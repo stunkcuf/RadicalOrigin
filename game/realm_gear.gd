@@ -53,11 +53,20 @@ static func reward(field:String)->int:
 static func legacy_balance(p:Dictionary)->int:
 	return mini(MAX_AETHER,int(p.clears)*reward("clears")+int(p.commissions)*reward("commissions")+int(p.expeditions)*reward("expeditions")+int(p.heartwood)*reward("heartwood"))
 
+# A repeatable commission and Ashglass alone should not unlock the Prism.
+# Any chapter reward, survey or advanced combat clear counts. Ownership wins.
+static func prism_ready(p:Dictionary,book:Array)->bool:
+	if p.clears>0 or p.heartwood>0 or p.tidal>0 or p.atlas==preload("res://realm_atlas.gd").COMPLETE: return true
+	for i in range(mini(7,book.size())):
+		if int(book[i])&preload("res://realm_story.gd").CLAIM: return true
+	return false
+
 # The server derives this operation from a bounded action, never accepts
 # a price, owned item, currency, or equipment stat supplied by a client.
 static func change(p:Dictionary,item:int)->bool:
 	if item<0 or item>HEARTROOT or p.relic==item: return false
 	if item!=NONE and not owns(p.relics,item):
+		if item==PRISM and not prism_ready(p,p.get("story",[])): return false
 		var price:=cost(item)
 		if p.aether<price: return false
 		p.aether-=price

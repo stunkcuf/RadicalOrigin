@@ -6,6 +6,7 @@ const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const Gear=preload("res://realm_gear.gd")
 const Atlas=preload("res://realm_atlas.gd")
+var bag:=preload("res://realm_inventory.gd").new()
 var trial:Node
 var font:Font=ThemeDB.fallback_font
 const BG=Color("#132331")
@@ -32,37 +33,76 @@ func exploring()->bool:
 	if not is_instance_valid(trial): return false
 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
 	var frame:Dictionary=trial.frame
-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.route_mode!="auto": return false
+	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto"]: return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
 	if frame.foes.values().any(func(e):return e.p.distance_to(me.p)<19): return false
 	return Sim.HUNTS.all(func(site):return me.p.distance_to(site)>27)
 
+# A north arrow would point the wrong way after an orbit. Project the goal
+# into the same yaw-relative frame used by WASD, including behind the player.
+func objective_card(me:Dictionary):
+	var mode:String=trial.current_route()
+	var route:Dictionary=trial.route()
+	var x:=size.x*.5
+	var location:String=Sim.Land.title(me.p) if me.p.length()>23 else "Eldryth Waystation"
+	var detail:="M   Choose a route"
+	var title:="EXPLORATION"
+	if mode=="story":
+		title="MAIN STORY"
+		var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
+		var i:=Wayfinder.chapter(trial.frame,me.p)
+		if not book[7] and not Sim.Story.finished(book):
+			if Wayfinder.unknown(trial.frame,i): detail="An echo of the Eternal Order"
+			elif not book[i]: detail="Tidewatch Refuge" if i==0 else Sim.Land.NAMES[i]
+			elif Sim.Story.ready(book[i],i): detail="Reward ready   •   2 Aether"
+			else: detail="Fragments %d/3    •    Guardians %d/%d"%[Sim.Story.count(book[i]&7),Sim.Story.count((book[i]>>3)&127),Sim.Story.Lore.REGIONS[i].count]
+	elif mode=="commission":
+		title="LUMEN COMMISSION"
+		detail="E   Interact when close    •    T   Main story"
+	var goal:String=route.get("line","Explore freely")
+	var target:Variant=route.get("p")
+	var ox:=x+31 if target is Vector3 else x
+	if target is Vector3:
+		var d:Vector3=target-me.p
+		var metres:=Vector2(d.x,d.z).length()
+		var at:=Vector2(x-161,53)
+		draw_circle(at,20,Color("#0b1926"))
+		draw_arc(at,20,0,TAU,40,GOLD,1.4,true)
+		if metres<=2.5: draw_circle(at,6,CYAN)
+		else:
+			var local:=d.rotated(Vector3.UP,-trial.yaw)
+			var dir:=Vector2(local.x,local.z).normalized()
+			var side:=dir.orthogonal()
+			draw_colored_polygon(PackedVector2Array([at+dir*15,at-dir*10+side*10,at-dir*5,at-dir*10-side*10]),GOLD)
+		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
+	center(Vector2(ox,39),title+"   •   "+location,12,GOLD)
+	center(Vector2(ox,64),goal,17 if font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<316 else 14,Color.WHITE)
+	center(Vector2(ox,91),detail,13,CYAN)
+
 func exploration_hud(me:Dictionary):
 	var name_:=Sim.Land.title(me.p)
 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
 	var x:=size.x*.5
-	var base:=Rect2(x-110,16,220,33)
-	draw_rect(base,Color(BG,.78))
-	draw_line(base.position+Vector2(0,33),base.end,GOLD,1.)
-	center(Vector2(x,38),heading+"    •    "+name_,16,GOLD)
-	if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
-		panel(Rect2(x-181,54,362,29))
-		center(Vector2(x,74),trial.gear_notice,13,GOLD)
-	elif Sim.Land.Sites.nearby(me.p)>=0:
-		panel(Rect2(x-181,54,362,29))
-		center(Vector2(x,74),Sim.Story.objective(trial.frame.get("story",Sim.Story.EMPTY),Sim.Land.Sites.nearby(me.p),me.p),13,CYAN)
-	elif Sim.Dial.ready(me.glass):
-		panel(Rect2(x-119,54,238,28))
-		center(Vector2(x,73),"Renn’s forge   •   "+Sim.Land.bearing(me.p,Sim.WORKSHOP),13,CYAN)
-	elif me.p.length()>125. and Sim.Land.Sites.nearby(me.p)<0:
-		panel(Rect2(x-136,54,272,28))
-		center(Vector2(x,73),Sim.Land.trail_hint(me.p,trial.frame.get("towns",0)),13,CYAN)
+	if trial.current_route() in ["story","commission"]:
+		panel(Rect2(x-200,16,400,104))
+		objective_card(me)
+		if trial.gear_notice_age>0:
+			panel(Rect2(x-181,124,362,29))
+			center(Vector2(x,144),trial.gear_notice,13,GOLD)
+	else:
+		var base:=Rect2(x-110,16,220,33)
+		draw_rect(base,Color(BG,.78))
+		draw_line(base.position+Vector2(0,33),base.end,GOLD,1.)
+		center(Vector2(x,38),heading+"    •    "+name_,16,GOLD)
+		if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
+			panel(Rect2(x-181,54,362,29))
+			center(Vector2(x,74),trial.gear_notice,13,GOLD)
 	var note:String=trial.prompt()
 	if not note.is_empty():
 		panel(Rect2(x-192,size.y-90,384,34))
 		center(Vector2(x,size.y-68),note,14,GOLD)
-	var controls:="M  Map    I  Gear    J  Notes    L  Story    Shift  Dodge"
+	var controls:="M  Map    I  Bag    L  Story    T  Track    Shift  Dodge"
 	if me.dodge>.05: controls+="  %.1f"%me.dodge
 	draw_rect(Rect2(x-175,size.y-38,350,26),Color(BG,.78))
 	center(Vector2(x,size.y-20),controls,13,Color.WHITE)
@@ -109,37 +149,115 @@ func relay_radar(s:Dictionary,who:int,r:Rect2):
 	for e in s.foes.values(): draw_circle(radar_at(map,e.p),4.0,RED)
 	rally_radar(map,0)
 
-func hub_radar(s:Dictionary,who:int,r:Rect2):
-	panel(r)
-	text(r.position+Vector2(12,20),Sim.Land.title(s.players[who].p).to_upper() if s.players.has(who) else "ELDRYTH",13,GOLD)
-	var map:=Rect2(r.position+Vector2(37,29),Vector2(130,122))
-	draw_rect(map,Color("#243a4a"))
-	draw_rect(map,Color("#56747e"),false,1)
-	if s.players.has(who) and s.players[who].p.length()>23:
-		if s.get("towns",0)&1: draw_circle(radar_at(map,Sim.Land.SITES[0]),3,GOLD)
-		draw_circle(radar_at(map,Vector3.ZERO),6,GOLD)
-		for z in range(1,5): draw_circle(radar_at(map,Sim.PASSES[z]),4,CYAN)
-		for i in range(3): draw_circle(radar_at(map,Sim.HUNTS[i]),5,Sim.HUNT_COLORS[i])
-		for e in s.foes.values(): draw_circle(radar_at(map,e.p),3,RED)
-		for id in s.players: draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else COLOR_SAFE())
-		rally_radar(map,0)
-		return
-	for entry in [[trial.Sim.STEWARD,"!"],[trial.Sim.WORKSHOP,"F"],[trial.Sim.TRIAL_GATE,"G"],[trial.Sim.WILDS_GATE,"W"],[Frontier.GATE,"H"],[Reservoir.GATE,"D"]]:
-		var pos:=radar_at(map,entry[0])
-		draw_circle(pos,8,GOLD)
-		center(pos+Vector2(0,4),entry[1],11,BG)
-	var local:Dictionary=s.players.get(who,{})
-	if not local.is_empty():
-		var stage:int=local.atlas
-		var pos:=radar_at(map,Atlas.CARTOGRAPHER)
-		draw_circle(pos,7,GOLD if stage in [0,Atlas.READY] else DIM)
-		center(pos+Vector2(0,4),"A",10,BG)
-		atlas_radar(s,who,map)
-	for i in range(trial.Sim.LUMEN_NODES.size()):
-		draw_circle(radar_at(map,trial.Sim.LUMEN_NODES[i]),5,CYAN if s.node_cd[i]<=.01 else DIM.darkened(.5))
-	for id in s.players:
-		draw_circle(radar_at(map,s.players[id].p),4,Color.WHITE if id==who else Color("#9fe7aa"))
-	rally_radar(map,0)
+# North-up and player-centred. Only the selected destination and explicit
+# party pings can point outside the local view. No new survey data is sent.
+const RIM:=78.
+const AMBER=Color("#ffcf65")
+const ALLY=Color("#7df1ac")
+
+static func offset_on_map(origin:Vector3,pos:Vector3,radius:float)->Vector2:
+	return Vector2(pos.x-origin.x,pos.z-origin.z)*(RIM/radius)
+
+func mark(at:Vector2,symbol:String,colour:Color):
+	draw_circle(at,8.5,BG)
+	draw_circle(at,7.,colour)
+	center(at+Vector2(0,4),symbol,11,BG)
+
+func needle(at:Vector2,dir:Vector2,colour:Color):
+	var side:=dir.orthogonal()
+	var shape:=PackedVector2Array([at+dir*10,at-dir*7+side*7,at-dir*4,at-dir*7-side*7])
+	draw_colored_polygon(shape,colour)
+	shape.append(shape[0])
+	draw_polyline(shape,BG,1.6,true)
+
+func hub_radar(s:Dictionary,who:int):
+	if not s.players.has(who): return
+	var me:Dictionary=s.players[who]
+	var origin:Vector3=me.p
+	var radius:=26.+44.*smoothstep(20.,45.,origin.length())
+	var c:=Vector2(size.x-120,124 if size.x>=900 else 225)
+	draw_circle(c,100,Color("#0a1925ed"),true,-1,true)
+	draw_arc(c,99.,0,TAU,96,Color("#ba9963"),1.5,true)
+	var tint:Color=Color("#71a785") if Sim.Land.apron(origin)<=0 else Sim.Land.COLORS[Sim.Land.nearest(origin)]
+	draw_circle(c,RIM,tint.darkened(.68))
+	# Trace the paths modelled on the ground near the Waystation.
+	if Sim.Land.apron(origin)<radius:
+		for axis in range(2):
+			var path:=PackedVector2Array()
+			for n in range(-20,21):
+				var x:=origin.x+float(n)*radius/20.
+				var z:=origin.z+float(n)*radius/20.
+				var world:=Vector3(x,0,4.+4.*cos(x*.11) if x>=Sim.COAST_X else 8.+2.*sin(x*.14)) if axis==0 else Vector3(4.*sin(z*.12),0,z)
+				if absf(world.x)<=17 and absf(world.z)<=20:
+					if axis==0: world.z=11
+					else: world.x=0
+				var delta:=offset_on_map(origin,world,radius)
+				if delta.length()<RIM-4 and Sim.Land.apron(world)<10: path.append(c+delta)
+				else:
+					if path.size()>1: draw_polyline(path,Color("#c2ad805e"),4,true)
+					path.clear()
+			if path.size()>1: draw_polyline(path,Color("#c2ad805e"),4,true)
+	for ring in [.5,1.]: draw_arc(c,RIM*ring,0,TAU,80,Color("#e9efd248"),1.,true)
+	for j in range(24):
+		var dir:=Vector2.UP.rotated(j*TAU/24.)
+		if j%6==0:
+			center(c+dir*88+Vector2(0,4),["N","E","S","W"][j/6],12,AMBER if j==0 else DIM)
+		else: draw_line(c+dir*79,c+dir*(85 if j%3==0 else 82),DIM,1,true)
+	var forward:=Vector2.UP.rotated(-trial.yaw)
+	var cone:=PackedVector2Array([c])
+	for n in range(-8,9): cone.append(c+forward.rotated(.061*n)*RIM)
+	draw_colored_polygon(cone,Color("#c8fcfe21"))
+	var route:Dictionary=trial.route()
+	var target:Variant=route.get("p")
+	var delta_goal:=Vector2.ZERO
+	if target is Vector3:
+		delta_goal=offset_on_map(origin,target,radius)
+		var limit:=minf(RIM,delta_goal.length())
+		for d in range(14,int(limit)-6,7): draw_circle(c+delta_goal.normalized()*d,1.65,AMBER)
+	var points:Array=[[Sim.STEWARD,"!",CYAN],[Sim.WORKSHOP,"F",CYAN],[Atlas.CARTOGRAPHER,"!",CYAN]]
+	if me.commission_active and me.ore<3 and not me.seal and origin.length()<radius+10:
+		for j in range(Sim.LUMEN_NODES.size()):
+			if s.node_cd[j]<=.01: points.append([Sim.LUMEN_NODES[j],"◆",CYAN])
+	var town:=Sim.Land.Sites.nearby(origin)
+	if town>=0:
+		var base:Vector3=Sim.Land.SITES[town]
+		var bits:int=s.get("story",Sim.Story.EMPTY)[town]
+		if not (bits&Sim.Story.CLAIM):
+			points.append([base+Sim.Story.GUIDE,"?" if Sim.Story.ready(bits,town) else "!",GOLD])
+			for j in range(3):
+				if not (bits&(1<<j)): points.append([base+Sim.Story.SHARDS[j],"◆",CYAN])
+	for item in points:
+		var delta:=offset_on_map(origin,item[0],radius)
+		if delta.length()>RIM-7 or delta.length()<10 or item[0]==target: continue
+		mark(c+delta,item[1],item[2])
+	for foe in s.foes.values():
+		var delta:=offset_on_map(origin,foe.p,radius)
+		if delta.length()>RIM-4: continue
+		draw_circle(c+delta,5,BG)
+		draw_circle(c+delta,3.7,RED)
+	for other in s.players.values():
+		if other.id==who: continue
+		var delta:=offset_on_map(origin,other.p,radius)
+		if delta.length()>RIM-5.: continue
+		var at:=c+delta
+		draw_circle(at,6,BG)
+		draw_circle(at,4,ALLY if other.hp>0 else RED)
+	for ping in trial.rally_markers.values():
+		var at:=c+offset_on_map(origin,ping.p,radius).limit_length(RIM-6.)
+		draw_arc(at,8,0,TAU,22,ALLY,2,true)
+		draw_circle(at,2.,ALLY)
+	if delta_goal.length()>RIM-7:
+		needle(c+delta_goal.normalized()*(RIM-5),delta_goal.normalized(),AMBER)
+	elif target is Vector3:
+		var at:=c+delta_goal
+		draw_arc(at,12.,0,TAU,32,AMBER,2.2,true)
+		if delta_goal.length()>12: mark(at,"!" if not route.get("hostile",false) else "×",AMBER)
+	needle(c,forward,Color.WHITE)
+	var legend:=Rect2(c+Vector2(-97,104),Vector2(194,25))
+	draw_rect(legend,Color(BG,.94))
+	center(legend.position+Vector2(33,17),"◆ Goal",12,AMBER)
+	center(legend.position+Vector2(94,17),"● Ally",12,ALLY)
+	center(legend.position+Vector2(158,17),"● Foe",12,RED)
 
 func wild_radar(s:Dictionary,who:int,r:Rect2):
 	panel(r)
@@ -245,7 +363,7 @@ func memory(me:Dictionary,r:Rect2):
 	text(Vector2(x,y+349),"Bound to your boots. Your relic slot stays free." if fitted else ("Memory recovered" if known else "Missing memory")+"     •     Sunweave   %d / 2"%Sim.Dial.count(bits),14,DIM)
 	var task:=Sim.Dial.next(bits)
 	if Sim.Dial.ready(bits) and trial.frame.phase=="outpost":
-		task="Renn’s forge    •    "+Sim.Land.bearing(me.p,Sim.WORKSHOP)+"    •    I then 4 at the anvil"
+		task="Renn’s forge    •    "+Sim.Land.bearing(me.p,Sim.WORKSHOP)+"    •    E then 4 at the anvil"
 	text(Vector2(x,y+380),task,14,GOLD)
 	text(Vector2(x,y+411),"The soles hold firm in the Glassrun." if fitted else "The fitted soles improve wilderness speed and footing in rapids.",13,DIM)
 
@@ -278,7 +396,7 @@ func journal(me:Dictionary):
 	text(Vector2(x,y+169),sites,13,CYAN if stage>=Atlas.READY else GOLD if stage>=2 else DIM)
 	text(Vector2(x,y+191),("✓" if stage==Atlas.COMPLETE else "○")+"  Deliver atlas to Vey • Compass +8% movement",14,CYAN if stage==Atlas.COMPLETE else GOLD if stage==Atlas.READY else DIM)
 	draw_line(Vector2(x,y+203),Vector2(r.end.x-22,y+203),Color("#466775"))
-	text(Vector2(x,y+226),"Lumen Commission",17,GOLD)
+	text(Vector2(x,y+226),"Lumen Commission   •   Optional",17,GOLD)
 	var commission:="Speak to Ilyra (!)" if not me.commission_active else "Deliver seal to Ilyra (!)" if me.seal==1 else "Forge seal (F)" if me.ore==3 else "Gather Lumenstone (%d / 3)"%me.ore
 	text(Vector2(x,y+247),commission+"    •    Ward +%d HP"%trial.Sim.ward_bonus(me.commissions),14,DIM)
 	draw_line(Vector2(x,y+260),Vector2(r.end.x-22,y+260),Color("#466775"))
@@ -360,6 +478,9 @@ func armory_button(r:Rect2,label:String,enabled:bool,selected:=false):
 	center(r.get_center()+Vector2(0,5),label,13,GOLD if selected else CYAN if enabled else DIM)
 
 func armory(me:Dictionary):
+	if trial.inventory_open:
+		bag.draw(self,me)
+		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.52))
 	var boxes:=armory_layout(size)
 	var r:Rect2=boxes.panel
@@ -369,7 +490,7 @@ func armory(me:Dictionary):
 	var x:=r.position.x+18
 	var y:=r.position.y
 	text(Vector2(x,y+30),"Relic forge" if near else "Relic satchel",23,GOLD)
-	text(Vector2(x,y+50),"I / Esc close  •  1–3 relics  •  4 soles  •  0 stow",13,DIM)
+	text(Vector2(x,y+50),"Tab   Bag   •   Esc   Close   •   1–3 Relics   •   4 Soles   •   0 Stow",13,DIM)
 	var balance:="◆  %d Aether"%me.aether
 	text(Vector2(r.end.x-18-font.get_string_size(balance,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x,y+30),balance,18,CYAN)
 	text(Vector2(x,y+76),"Forge or swap at Renn's workshop (F)." if not near else "One active relic • forged items stay in your satchel",14,CYAN if near else DIM)
@@ -379,6 +500,7 @@ func armory(me:Dictionary):
 		var card:Rect2=boxes.rows[i]
 		var button:Rect2=boxes.buttons[i]
 		var owned:=Gear.owns(me.relics,item)
+		var locked:bool=item==Gear.PRISM and not owned and not Gear.prism_ready(me,trial.frame.get("story",[]))
 		var equipped:bool=me.relic==item
 		var color:Color=data.color
 		draw_rect(card,Color("#203443") if not equipped else Color("#304852"))
@@ -387,9 +509,9 @@ func armory(me:Dictionary):
 		var tx:=card.position.x+63
 		text(Vector2(tx,card.position.y+22),data.name,16,color)
 		text(Vector2(tx,card.position.y+42),data.effect,13,CYAN)
-		text(Vector2(tx,card.position.y+59),"Owned" if owned else "Cost: %d Aether"%data.cost,12,DIM)
-		var can:bool=near and not equipped and (owned or me.aether>=data.cost)
-		var label:="Equipped" if equipped else "Equip" if owned else "Forge & equip" if me.aether>=data.cost else "Need %d more"%(data.cost-me.aether)
+		text(Vector2(tx,card.position.y+59),"3 Aether + chapter, Atlas or major clear" if locked else "Owned" if owned else "Cost: %d Aether"%data.cost,12,DIM)
+		var can:bool=near and not locked and not equipped and (owned or me.aether>=data.cost)
+		var label:="Locked" if locked else "Equipped" if equipped else "Equip" if owned else "Forge & equip" if me.aether>=data.cost else "Need %d more"%(data.cost-me.aether)
 		armory_button(button,label,can,equipped)
 	var fitted:bool=(me.glass&Sim.Dial.BOOTS)!=0
 	var ready:=Sim.Dial.ready(me.glass)
@@ -447,39 +569,24 @@ func draw_world_hud():
 		return
 	if roaming and exploring():
 		exploration_hud(roster[who])
+		hub_radar(s,who)
 		return
-	var quest:bool=realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
+	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free"]
+	var quest:bool=not tracked and realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)
 	panel(areas.objective)
-	center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS VERGE" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
+	if tracked: objective_card(roster[who])
+	else: center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS   •   OPTIONAL EXPEDITION" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
 	var ready_count:=0
 	for p in roster.values():
 		if p.ready: ready_count+=1
 	var subtitle:="Ready check  •  %d / %d ready"%[ready_count,roster.size()] if phase=="lobby" else "Wave %d / 3  •  %d foes"%[s.get("wave",0),s.get("foes",{}).size()] if phase=="wave" else "Regroup • next wave in %.1fs"%s.get("countdown",0) if phase=="intermission" else "✓  TRIAL CLEARED" if phase=="victory" else "Party defeated • ready up to retry" if phase=="defeat" else "Sentinel shield • align relays" if phase=="shield" else "Stabilize the conduit • align relays" if phase=="alignment" else "Connecting to host…"
 	if phase=="victory" and realm:
 		subtitle="Clear saved • progression recorded" if s.get("award_state",0)==1 else "Clear not saved • contact operator"
-	if hub and roster.has(who):
-		var p:Dictionary=roster[who]
-		subtitle="Riverstride ready  •  Take sunweave to Renn" if Sim.Dial.ready(p.glass) and trial.route_mode=="auto" else "Speak to Steward Ilyra" if not p.commission_active and p.commissions==0 else "Commission, trial or Ashglass" if not p.commission_active else "Deliver seal to Steward Ilyra" if p.seal==1 else "Forge seal at Artificer Renn" if p.ore==3 else "Gather Lumenstone • %d / 3"%p.ore
-		if roaming:
-			subtitle=trial.route().get("line","")
-			if trial.route_mode=="auto":
-				var closest:Vector3=Wayfinder.nearest(p.p,Sim.HUNTS)
-				subtitle=Sim.HUNT_NAMES[Sim.HUNTS.find(closest)] if p.p.distance_to(closest)<26 else "M  •  Wayfinder"
-			var site:=Sim.Land.Sites.nearby(p.p)
-			var status:="Crossings found  •  %d / 4"%[1,2,3,4].filter(func(z):return Sim.discovered(p,z)).size()
-			if site>=0: status=Sim.Story.objective(s.get("story",Sim.Story.EMPTY),site,p.p)
-			center(Vector2(size.x*.5,83),status,13,DIM)
-		elif trial.route_mode in ["auto","commission"]:
-			var line:="Ward +%d HP  •  Pathfinder +%d%% damage"%[trial.Sim.ward_bonus(p.commissions),trial.Sim.sigil_bonus(p.expeditions)]
-			if s.get("story",Sim.Story.EMPTY)[0]==0: line="L   Awakening    •    "+Sim.Land.bearing(p.p,Sim.Land.SITES[0]+Sim.Story.GUIDE)
-			center(Vector2(size.x*.5,83),line,13,DIM)
-			bar(Rect2(size.x*.5-166,92,332,10),3 if p.seal else p.ore,3,GOLD)
-		else:
-			var guide:Dictionary=trial.route()
-			subtitle=guide.get("line","Choose an activity in M")
-			center(Vector2(size.x*.5,83),"Follow the gold waypoint • M to change route",13,DIM)
+	if not tracked and hub and roster.has(who):
+		subtitle=trial.route().get("line","Choose an activity in M")
+		center(Vector2(size.x*.5,83),"Follow the gold waypoint • M to change route",13,DIM)
 		if s.hub_fault: subtitle="Progression paused • contact operator"
 	if wild:
 		var restored:=0
@@ -547,7 +654,7 @@ func draw_world_hud():
 		if stage!=Reservoir.READY: bar(Rect2(size.x*.5-166,92,332,10),elapsed,limit,Reservoir.COLOR)
 		if hearing: center(Vector2(size.x*.5,124),trial.reservoir_art.cue,14,GOLD)
 	if s.get("hub_fault",false): subtitle="Realm progression paused • contact operator"
-	center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 or s.get("hub_fault",false) else CYAN)
+	if not tracked: center(Vector2(size.x*.5,61),subtitle,15,RED if phase in ["defeat","wilds_defeat"] or s.get("award_state",0)==2 or s.get("hub_fault",false) else CYAN)
 	if quest:
 		var me:Dictionary=roster[who]
 		var line:=Atlas.objective(me.atlas,phase)
@@ -587,22 +694,29 @@ func draw_world_hud():
 		bar(Rect2(30,y+22,224,7),p.hp,p.max_hp,RED if p.hp<=0 else CYAN)
 		y+=float(areas.row_h)
 	var link:Rect2=areas.connection
-	panel(link)
 	var solo:=is_instance_valid(trial.local_root)
-	text(link.position+Vector2(12,20),"LOCAL REALM" if solo else "ELDRYTH   %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
-	text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
-	text(link.position+Vector2(12,58),"M Map  •  I Gear  •  J Journal" if realm else "Esc  Leave session",13,DIM)
-	if realm and roster.has(who):
-		text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
-		text(link.position+Vector2(12,95),"Esc  •  Return to title",11,DIM)
-	elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
-	if areas.radar_visible:
-		if hub: hub_radar(s,who,areas.radar)
-		elif wild: wild_radar(s,who,areas.radar)
+	if realm and hub and roster.has(who):
+		hub_radar(s,who)
+		var c:=Vector2(size.x-120,124 if size.x>=900 else 225)
+		var status:=Rect2(c+Vector2(-97,131),Vector2(194,25))
+		draw_rect(status,Color(BG,.94))
+		var count:int=s.world_counts.reduce(func(a,b):return int(a)+int(b),0)
+		center(status.get_center()+Vector2(0,4),("LOCAL" if solo else "ELDRYTH  %d/%d"%[count,Sim.REALM_CAPACITY])+"    •    %d Aether"%roster[who].aether,12,DIM)
+	else:
+		panel(link)
+		text(link.position+Vector2(12,20),"LOCAL REALM" if solo else "ELDRYTH   %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
+		text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
+		text(link.position+Vector2(12,58),"M Map  •  I Bag  •  J Journal" if realm else "Esc  Leave session",13,DIM)
+		if realm and roster.has(who):
+			text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
+			text(link.position+Vector2(12,95),"Esc  •  Return to title",11,DIM)
+		elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
+	if not hub and areas.radar_visible:
+		if wild: wild_radar(s,who,areas.radar)
 		elif frontier: frontier_radar(s,who,areas.radar)
 		elif reservoir: reservoir_radar(s,who,areas.radar)
 		else: relay_radar(s,who,areas.radar)
-	if realm and areas.radar_visible and roster.has(who):
+	if realm and not hub and areas.radar_visible and roster.has(who):
 		var guide:Dictionary=trial.route()
 		if guide.get("p") is Vector3:
 			var rr:Rect2=areas.radar
@@ -630,7 +744,7 @@ func draw_world_hud():
 				if entry.id==who: continue
 				if closest.is_empty() or me.p.distance_to(entry.p)<me.p.distance_to(closest.p): closest=entry
 			if not closest.is_empty(): prompt="%s rally • %s %dm"%[closest.name,Atlas.arrow(me.p,closest.p,trial.yaw),roundi(me.p.distance_to(closest.p))]
-		if prompt.is_empty() and realm:
+		if prompt.is_empty() and realm and not tracked:
 			var guide:Dictionary=trial.route()
 			if guide.get("p") is Vector3:
 				prompt="%s %dm • %s"%[Atlas.arrow(me.p,guide.p,trial.yaw),roundi(me.p.distance_to(guide.p)),guide.line]
@@ -640,8 +754,8 @@ func draw_world_hud():
 			center(Vector2(size.x*.5,size.y-104),prompt,12 if font.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>400 else 14,GOLD)
 		draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))
 		var help:="WASD move  •  RMB orbit  •  "
-		help+="E interact  •  M map  •  I satchel  •  J journal" if hub and not roaming else "1/2 attack  •  3 heal  •  Shift dodge"
-		if realm and (not hub or roaming): help+="  •  E interact  •  M map"
+		help+="E interact  •  M routes  •  I bag  •  L story" if hub and not roaming else "1/2 attack  •  3 heal  •  Shift dodge"
+		if realm and (not hub or roaming): help+="  •  E interact  •  M routes"
 		if not solo: help+="  •  Enter chat  •  P rally"
 		center(Vector2(size.x*.5,size.y-6),help,13,DIM)
 	var camera:Camera3D=trial.g.cam
@@ -743,15 +857,16 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	text(r.position+Vector2(16,53),"Your travels lift the mist. Tab switches map scale.",14,DIM)
 	draw_rect(a.close,Color("#314655"))
 	center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
-	var mode:String=trial.route_mode
-	var compact:=r.size.y<615
+	var mode:String=trial.current_route()
+	var compact:bool=a.rows[0].size.y<41
 	for i in range(Wayfinder.KEYS.size()):
 		var row:Rect2=a.rows[i]
 		var selected:bool=Wayfinder.KEYS[i]==mode
 		draw_rect(row,Color("#344a55") if selected else Color("#1d303e"))
 		draw_rect(Rect2(row.position,Vector2(3,row.size.y)),Wayfinder.COLORS[i])
 		if selected: draw_rect(row,GOLD,false,1.2)
-		var hidden:bool=s.phase=="outpost" and ((i in [3,4,5,6] and not Sim.discovered(me,i-2)) or (i>=8 and not Survey.known(s.chart,Sim.HUNTS[i-8])))
+		var hunt:=i-8
+		var hidden:bool=s.phase=="outpost" and ((i in [3,4,5,6] and not Sim.discovered(me,i-2)) or (hunt>=0 and hunt<Sim.HUNTS.size() and not Survey.known(s.chart,Sim.HUNTS[hunt])))
 		if hidden:
 			text(row.position+Vector2(10,18),"Uncharted crossing" if i<8 else "Wild country",13,DIM)
 			continue
@@ -823,7 +938,9 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		draw_circle(target,2.5,GOLD)
 	var legend_y:=m.end.y+17
 	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
-	center(Vector2(m.get_center().x,legend_y+22),route.get("line","Choose an activity"),13,GOLD)
+	var label:String=route.get("line","Explore freely")
+	if route.get("p") is Vector3: label+="   •   "+Sim.Land.bearing(me.p,route.p)
+	center(Vector2(m.get_center().x,legend_y+22),label,13,GOLD)
 	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close",11,DIM)
 
 func passage(at:Vector2,words:String,width:float,col:Color):
@@ -831,19 +948,21 @@ func passage(at:Vector2,words:String,width:float,col:Color):
 
 func story(me:Dictionary,r:Rect2):
 	var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
-	var i:=Sim.Land.Sites.nearby(me.p) if trial.frame.phase=="outpost" else -1
+	var i:=Wayfinder.chapter(trial.frame,me.p)
 	var seals:=0
 	for j in range(7):
 		if book[j]&Sim.Story.CLAIM: seals+=1
-	if i<0:
-		i=0
-		for j in range(7):
-			if book[j] and not (book[j]&Sim.Story.CLAIM): i=j;break
 	var region:Dictionary=Sim.Story.Lore.REGIONS[i]
 	var left:=r.position+Vector2(23,0)
 	var width:=r.size.x-46
 	var choice:bool=trial.can_decide()
 	var finale:bool=choice or book[7]!=0
+	if not finale and Wayfinder.unknown(trial.frame,i):
+		text(left+Vector2(0,36),"The next memory",23,GOLD)
+		text(left+Vector2(0,67),"Eternal Order    •    %d / 7 memories restored"%seals,14,CYAN)
+		passage(left+Vector2(0,130),"A faint light stirs beyond the lands you know. Follow it, or look for signs of the Order on your own.",width,Color.WHITE)
+		text(left+Vector2(0,245),"T   Follow the light    •    L / Esc   Close",16,GOLD)
+		return
 	text(left+Vector2(0,36),"The fate of the light" if finale else region.name,23,GOLD)
 	text(left+Vector2(0,61),"Eternal Order    •    %d / 7 memories restored"%seals,14,CYAN)
 	draw_line(left+Vector2(0,76),left+Vector2(width,76),Color("#466775"))
@@ -866,8 +985,9 @@ func story(me:Dictionary,r:Rect2):
 		elif seals==7: clue="Seek the Echo at Sanctum Prime."
 		elif book[i]&Sim.Story.CLAIM: clue="Follow the distant signals to another settlement."
 		elif not Sim.Story.ready(book[i],i) and book[i]:
-			clue+="    •    "+Sim.Story.nearest(book,i,me.p)
+			var target:Variant=Wayfinder.story_route(trial.frame,me.p).get("p")
+			if target is Vector3: clue+="    •    "+Sim.Land.bearing(me.p,target)
 		text(left+Vector2(0,316),clue,15,GOLD)
 		text(left+Vector2(0,353),region.reward+("    •    Claimed" if book[i]&Sim.Story.CLAIM else "    •    2 Aether at the guide"),15,DIM)
 	draw_line(left+Vector2(0,399),left+Vector2(width,399),Color("#466775"))
-	text(left+Vector2(0,427),"L / Esc   Close       J   Journal       •   World stays live",14,DIM)
+	text(left+Vector2(0,427),"L / Esc   Close      T   Track story      World stays live" if not finale else "L / Esc   Close      World stays live",14,DIM)

@@ -2199,7 +2199,7 @@ func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse",760,during)
 	if not during and not legacy_saves:
-		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE    Interact       M    Map       I    Gear       J    Journal\nEnter    Chat       P    Rally       Esc    Close or leave Eldryth",18)
+		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE   Interact    M   Map    I   Bag    J   Notes    L   Story    T   Track\nEnter    Chat       P    Rally       Esc    Close or leave Eldryth",18)
 	else:
 		label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
 	label(v,"Mouse look",17)
@@ -5127,7 +5127,7 @@ func realm_wayfinder_qa():
 		var point:=TrialRuntime.camera_inside(Vector3(999,5,-999),bounds)
 		assert(is_equal_approx(point.x,bounds.x-.85) and is_equal_approx(point.z,-bounds.y+.85) and point.y==5)
 	world.close()
-	print("PASS: Wayfinder atlas (commission and Atlas paths, gate capacity, cross-zone return, dynamic reservoir valves, Ashglass signals, Heartwood and relays, downed guard, 11 clickable rows at four viewport sizes)")
+	print("PASS: Wayfinder atlas (commission and Atlas paths, gate capacity, cross-zone return, dynamic reservoir valves, Ashglass signals, Heartwood and relays, downed guard, 12 clickable rows at four viewport sizes)")
 
 func presentation_qa():
 	assert(Feedback.health_delta(Vector2.ZERO,Vector2(60,70))==0)

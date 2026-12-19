@@ -20,11 +20,17 @@ func build(g:Node):
 	plate.visibility_range_end=27.
 	var tint:=Color("#75f8f6")
 	for pos in Story.SHARDS:
+		var bed:Node3D=g.node(root,pos)
+		preload("res://field_craft.gd").new().grove(bed,1401+shards.size()+index*13,g.RegionArt.color(index,"light"),1.02)
+		g.cylinder(bed,Vector3.UP*.035,.74,.90,.16,Color("#344960"))
+		g.ring(bed,Vector3.UP*.125,.64,gold)
 		var shard:Node3D=g.node(root,pos)
 		g.ring(shard,Vector3.UP*.08,.91,tint)
 		g.RegionArt.gem(g,shard,Vector3.UP*1.4,.45,1.54,tint)
 		for side in [-1,1]:
 			g.RegionArt.gem(g,shard,Vector3(.64*side,1.15,0),.12,.52,gold)
+		var dial:Node3D=g.ring(shard,Vector3.UP*1.04,.69,gold)
+		dial.rotation=Vector3(1.16,0,.22)
 		shards.append(shard)
 
 func update(g:Node,frame:Dictionary,who:int):

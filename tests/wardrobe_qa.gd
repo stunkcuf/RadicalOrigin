@@ -1,0 +1,49 @@
+extends "open_reach_qa.gd"
+## Check every preview and the scaled pointer mapping against an admitted hero.
+func run():
+	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("route-test-"):
+		failed("Fresh wardrobe test home required");return
+	g=load("res://main.tscn").instantiate()
+	root.add_child(g)
+	t=g.trial
+	g.legacy_saves=true
+	g.main_menu()
+	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Enter Waystation"): failed("Enter");return
+	if not await wait_for(func():return t.joined and t.frame.has("story") and t.player_art.has(t.local_id())): failed("Spawn");return
+	await g.send_key_qa(KEY_I)
+	await create_timer(.35).timeout
+	var bag=t.hud.bag
+	var original_yaw:float=t.yaw
+	var start:float=bag.model.rotation.y
+	var motion:=InputEventMouseMotion.new()
+	motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+	motion.position=t.hud.size*.5+Vector2(-246,-20)*bag.zoom(t.hud.size)
+	motion.relative=Vector2(36,0)
+	t.input_event(motion)
+	if is_equal_approx(bag.model.rotation.y,start) or not is_equal_approx(t.yaw,original_yaw): failed("Model orbit");return
+	var sample:Dictionary=hero().duplicate(true)
+	sample.glass=t.Sim.Dial.BOOTS|t.Sim.Dial.MEMORY
+	sample.atlas=t.Sim.Atlas.COMPLETE
+	sample.aether=3
+	sample.ore=2
+	sample.relics=7
+	for people in range(5):
+		for style in range(4):
+			sample.people=people
+			sample.style=style
+			sample.relic=style
+			bag.prepare(t.hud,sample)
+			if not bag.model.has_node("Rig") or not bag.model.has_node("WayfinderCompass") or bag.model.has_node("EquippedRelic")!=(style>0): failed("Preview");return
+			if bag.model.has_node("Rig/VesperMantle")!=(people==4): failed("Wrong mantle");return
+			if t.hud.size.x<1: failed("HUD");return
+			bag.click(t.hud,t.hud.size*.5+(bag.tile(1).get_center()-bag.SIZE*.5)*bag.zoom(t.hud.size),sample)
+			if bag.selected!="aether": failed("Selection");return
+	if hero().ore!=0 or hero().aether!=0 or hero().relics!=0: failed("Preview mutation");return
+	print("PASS: turn model independently, click stack, five peoples by four classes with compass, boots and all relics. Ledger unchanged")
+	await g.send_key_qa(KEY_ESCAPE)
+	await g.send_key_qa(KEY_ESCAPE)
+	if not await wait_for(func():return not t.running): failed("Exit");return
+	await create_timer(.4).timeout
+	g.queue_free()
+	await create_timer(.4).timeout
+	quit()

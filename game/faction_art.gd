@@ -217,8 +217,16 @@ static func create(g:Node3D,p:Vector3,people:int,style:String,sub_faction:int=0,
 				segment(g,rig,b,c,.055,.019,trim)
 				segment(g,rig,b,Vector3(side*.60,head_y+.63,.03),.043,.012,trim)
 				segment(g,rig,c,Vector3(side*.48,head_y+.86,.035),.027,.006,trim)
-			g.box(rig,Vector3(0,1.17,.27),Vector3(.64,.98,.09),armor.darkened(.23))
-			g.box(rig,Vector3(0,1.41,.34),Vector3(.33,.09,.055),accent)
+			preload("res://field_craft.gd").new().mantle(rig,accent)
+			for side in [-1,1]:
+				var brow:Node3D=g.box(rig,Vector3(side*.112,head_y+.071,-.295),Vector3(.161,.043,.058),skin)
+				brow.rotation.z=side*.36
+				segment(g,rig,Vector3(side*.141,head_y-.013,-.275),Vector3(side*.144,head_y-.27,-.295),.046,.006,trim)
+				segment(g,rig,Vector3(side*.225,head_y+.28,0),Vector3(side*.29,head_y+.35,0),.079,.077,Color("#b1774b"))
+				var arm:Node3D=rig.get_node("ArmL" if side==-1 else "ArmR")
+				g.cylinder(arm,Vector3(0,-.34,0),.152,.147,.07,Color("#b1774b"))
+			g.cylinder(rig,Vector3(0,1.603,0),.26,.38,.133,Color("#803245"))
+			g.RegionArt.gem(g,rig,Vector3(0,1.52,-.36),.074,.206,accent)
 	if role<0 or role==2 or role==5:
 		weapon(g,rig.get_node("ArmR"),style,accent)
 	else:

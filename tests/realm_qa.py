@@ -93,7 +93,7 @@ def run(command, output, players, port, split=False, atlas=False, frontier=False
                     if reservoir:
                         check_log(logs / f"client-{i}.txt", ["Tideglass guardians, timed valves, floodgate and custodian; durable reward and medallion", "Tideglass auto-returned to waystation"])
                     elif frontier:
-                        check_log(logs / f"client-{i}.txt", ["frontier surge and colossus, personal reward and visible insignia" if i==0 else "frontier surge and colossus, safe witness not rewarded", "frontier reformed while resident remained in zone", "frontier returned individually to waystation", "separate realm I satchel and J journal", "real forge click spent two Aether" if i==0 else "insufficient-funds forge request rejected by server"] + (["owned relic swap and stow through UI"] if i==0 and previous==1 else []))
+                        check_log(logs / f"client-{i}.txt", ["frontier surge and colossus, personal reward and visible insignia" if i==0 else "frontier surge and colossus, safe witness not rewarded", "frontier reformed while resident remained in zone", "frontier returned individually to waystation", "separate realm I Inventory and J journal", "real forge click spent two Aether" if i==0 else "insufficient-funds forge request rejected by server"] + (["owned relic swap and stow through UI"] if i==0 and previous==1 else []))
                     elif split:
                         markers = ["PASS: realm profile loaded with 0 prior clears", "observed simultaneous isolated zone rosters and exact distinct role rewards"]
                         if STYLES[i] == 1:

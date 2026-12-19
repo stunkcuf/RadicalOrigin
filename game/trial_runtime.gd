@@ -153,6 +153,9 @@ var story_choice:=-1
 var memory_page:=false
 var glass_seen:= -1
 var armory_open:=false
+var inventory_open:=false
+var ore_seen:=-1
+var seal_seen:=-1
 var gear_notice:=""
 var gear_notice_age:=0.0
 var aether_seen:=-1
@@ -1338,7 +1341,7 @@ func receive_map(packet:PackedInt32Array):
 		elif delta&Sim.Story.TALK:
 			if not departing and not chat_open: open_story()
 			return
-		elif delta&7: gear_notice="Memory recovered   •   L   Story"
+		elif delta&7: gear_notice="+1 Memory fragment   •   I   Inventory"
 		else: gear_notice="Guardian defeated   •   L   Story"
 		if Sim.Story.ready(decoded.story[i],i) and not (delta&Sim.Story.CLAIM):
 			gear_notice="Ready   •   Return to "+Sim.Story.Lore.REGIONS[i].npc
@@ -1349,6 +1352,12 @@ func receive_local(data:Dictionary):
 	hub_pages.discard_through(int(data.tick))
 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
 	if wants_realm and not hosting:
+		var who:=local_id()
+		if data.phase=="outpost" and frame.has("phase"):
+			if route_mode=="ashglass" and frame.phase in Sim.WILD_PHASES:
+				route_mode="auto"
+			if route_mode=="commission" and frame.players.has(who) and data.players.has(who) and data.players[who].commissions>frame.players[who].commissions:
+				route_mode="auto"
 		if my_map.is_empty():
 			my_map={"chart":World.Survey.blank(),"broad":World.Survey.blank(),"provinces":0,"towns":0}
 		data.merge(my_map,true)
@@ -1481,7 +1490,8 @@ func can_use_armory()->bool:
 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
 	return not me.is_empty() and frame.get("realm",false) and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and me.travel_lock<=.05 and me.hp>0 and me.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH
 
-func open_armory():
+func open_armory(inventory:=false):
+	inventory_open=inventory
 	map_open=false
 	armory_open=true
 	journal_open=false
@@ -1494,6 +1504,7 @@ func try_stride():
 func try_relic(item:int):
 	if not can_use_armory() or item<0 or item>Gear.HEARTROOT: return
 	var me:Dictionary=frame.players[local_id()]
+	if item==Gear.PRISM and not Gear.owns(me.relics,item) and not Gear.prism_ready(me,frame.get("story",[])): return
 	if item==me.relic or (item!=0 and not Gear.owns(me.relics,item) and me.aether<Gear.cost(item)): return
 	send_action(Gear.action_code(item))
 
@@ -1529,6 +1540,12 @@ func input_event(event:InputEvent):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if joined and frame.get("realm",false):
+			if event.physical_keycode==KEY_T and not armory_open and not (journal_open and story_page and can_decide()):
+				route_mode="story"
+				map_open=false
+				journal_open=false
+				release_drag()
+				return
 			if event.physical_keycode==KEY_M:
 				map_open=not map_open
 				continent_map=frame.phase=="outpost" and frame.players.has(local_id()) and Sim.Land.Wild.edge(frame.players[local_id()].p)>0
@@ -1539,7 +1556,7 @@ func input_event(event:InputEvent):
 				return
 			if event.physical_keycode in [KEY_I,KEY_B]:
 				if armory_open: armory_open=false
-				else: open_armory()
+				else: open_armory(true)
 				return
 			if event.physical_keycode==KEY_L:
 				if journal_open and story_page: journal_open=false
@@ -1561,6 +1578,10 @@ func input_event(event:InputEvent):
 			if event.physical_keycode==KEY_ESCAPE: map_open=false
 			return
 		if armory_open:
+			if event.physical_keycode==KEY_TAB:
+				inventory_open=not inventory_open
+				return
+			if inventory_open and event.physical_keycode!=KEY_ESCAPE: return
 			match event.physical_keycode:
 				KEY_ESCAPE: armory_open=false
 				KEY_1: try_relic(Gear.BULWARK)
@@ -1592,7 +1613,12 @@ func input_event(event:InputEvent):
 				else: route_mode=Wayfinder.KEYS[picked];map_open=false
 		return
 	if armory_open:
+		if inventory_open and event is InputEventMouseMotion and is_instance_valid(hud):
+			hud.bag.rotate_model(hud.size,event)
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+			if inventory_open:
+				if frame.players.has(local_id()): hud.bag.click(hud,event.position,frame.players[local_id()])
+				return
 			var item:int=hud.armory_hit(event.position)
 			if item==4: try_stride()
 			elif item>=0: try_relic(item)
@@ -1662,7 +1688,7 @@ func prompt()->String:
 				if not Sim.discovered(me,z): return "Charting "+Sim.PASS_NAMES[z]
 				if me.p.distance_to(Sim.PASSES[z])>4.5: return "Shortcut unlocked  •  Approach "+Sim.PASS_NAMES[z]
 				if frame.world_counts[z]>=4: return Sim.PASS_NAMES[z]+" is full (4/4)"
-				if z==1: return "Walk north into Ashglass  •  E to enter"
+				if z==1: return "Optional Ashglass run  •  Walk north or press E"
 				if z==2: return "Trial underway" if frame.world_counts[z]>0 else "E   Cancel ready" if me.trial_opted else "E   Ready for Convergence"
 				if (z==1 and not frame.field_open) or (z==4 and not Reservoir.admitted(frame.reservoir_state)): return "Crossing closed during encounter"
 				return "E   Enter "+Sim.PASS_NAMES[z]+"  •  Shortcut unlocked"
@@ -1678,19 +1704,19 @@ func prompt()->String:
 				if me.atlas==Atlas.COMPLETE: return "Vey • The five peoples thank you"
 				return "Vey • Follow Maelin in Ashglass"
 			"steward":
-				if not me.commission_active: return "E   Accept Lumen Commission"
+				if not me.commission_active: return "E   Lumen Commission  •  Optional, repeatable"
 				if me.seal==1: return "E   Deliver seal • upgrade Ward"
 				return "Ilyra waits for the forged seal"
 			"workshop":
 				if me.commission_active and me.ore==3: return "E   Forge conduit seal (3 Lumenstone)"
-				return "E   Forge Riverstride with Renn" if Sim.Dial.ready(me.glass) else "E   Open relic forge  •  I satchel"
+				return "E   Forge Riverstride with Renn" if Sim.Dial.ready(me.glass) else "E   Open relic forge  •  I Inventory"
 			"ore":
-				if not me.commission_active: return "Speak to Steward Ilyra first"
+				if not me.commission_active: return "Optional commission  •  Speak to Ilyra"
 				if me.ore==3 or me.seal==1: return "Commission materials collected"
 				if frame.node_cd[context.index]>.01: return "Reforming • "+str(ceili(frame.node_cd[context.index]))+"s"
-				return "E   Gather Lumenstone"
+				return "E   Gather Lumenstone  •  Optional commission"
 			"wild_gate":
-				return "Ashglass is full (4/4) • wait for a hero to leave" if frame.world_counts[1]>=Sim.MAX_PLAYERS else "E   Travel to Ashglass Verge" if frame.field_open else "Ashglass is resolving its current expedition"
+				return "Ashglass is full (4/4) • wait for a hero to leave" if frame.world_counts[1]>=Sim.MAX_PLAYERS else "E   Ashglass Verge  •  Optional expedition" if frame.field_open else "Ashglass is resolving its current expedition"
 			"gate":
 				if frame.world_counts[2]>0: return "Convergence trial is already in progress"
 				var cohort:Array=frame.players.values().filter(func(p):return p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH)
@@ -1772,6 +1798,20 @@ func orbit_limit(pos:Vector3,bounds:Vector2)->Vector3:
 		return pos
 	return camera_inside(pos,bounds)
 
+# Only play after an accepted ore increase. The moving crystal is local to
+# the collector and follows the avatar even if they immediately start walking.
+func gather_crystal(own:Dictionary):
+	var hero:Node3D=player_art.get(local_id())
+	if not is_instance_valid(hero) or frame.phase!="outpost": return
+	var point:Vector3=Wayfinder.nearest(own.p,Sim.LUMEN_NODES)
+	if own.p.distance_to(point)>Sim.USE_REACH+2: return
+	var gem:Node3D=g.RegionArt.gem(g,hero,hero.to_local(point+Vector3.UP*.96),.2,.58,Color("#72ffed"))
+	var fly:=gem.create_tween()
+	fly.tween_property(gem,"position",Vector3(0,2.03,.4),.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fly.tween_property(gem,"position",Vector3(0,1,.2),.22)
+	fly.parallel().tween_property(gem,"scale",Vector3.ONE*.02,.22)
+	fly.tween_callback(gem.queue_free)
+
 func render(dt:float):
 	atlas_notice_age=maxf(0,atlas_notice_age-dt)
 	gear_notice_age=maxf(0,gear_notice_age-dt)
@@ -1782,12 +1822,22 @@ func render(dt:float):
 			atlas_notice="Vey: chart the Order’s fractured light" if stage==1 else "Maelin: survey instrument received" if stage==2 else "Atlas complete • return to Vey" if stage==Atlas.READY else "Wayfinder Compass earned • +8% speed" if stage==Atlas.COMPLETE else "Echo recorded • %d / 3"%Atlas.count(stage)
 			atlas_notice_age=3.8
 		atlas_stage_seen=stage
+		if armory_open and inventory_open and is_instance_valid(hud): hud.bag.prepare(hud,own)
+		if ore_seen>=0 and own.ore>ore_seen:
+			gather_crystal(own)
+			gear_notice="+%d Lumenstone   •   I   Inventory"%(own.ore-ore_seen)
+			gear_notice_age=4.
+		if seal_seen>=0 and own.seal>seal_seen:
+			gear_notice="+1 Conduit Seal   •   Return to Ilyra"
+			gear_notice_age=4.
+		ore_seen=own.ore
+		seal_seen=own.seal
 		if aether_seen>=0:
 			if relic_seen!=int(own.relic) or relic_mask_seen!=int(own.relics):
 				gear_notice="Relic stowed" if own.relic==0 else str(Gear.ITEMS[own.relic].name)+" equipped"
 				gear_notice_age=3.2
 			elif own.aether>aether_seen and gear_notice_age<4.:
-				gear_notice="+%d Aether shards • I satchel"%(own.aether-aether_seen)
+				gear_notice="+%d Aether shards • I Inventory"%(own.aether-aether_seen)
 				gear_notice_age=3.2
 		if glass_seen>=0 and glass_seen!=int(own.glass):
 			if own.glass&Sim.Dial.BOOTS:
@@ -1963,9 +2013,14 @@ static func camera_inside(target:Vector3,bounds:Vector2)->Vector3:
 	target.z=clampf(target.z,-bounds.y+.85,bounds.y-.85)
 	return target
 
+func current_route()->String:
+	if route_mode!="auto" or frame.get("phase","")!="outpost": return route_mode
+	# A side job in the save must never displace the main journey on arrival.
+	return "story" if not frame.get("story",Sim.Story.EMPTY)[7] else "free"
+
 func route()->Dictionary:
 	if frame.is_empty(): return {}
-	return Wayfinder.resolve(route_mode,frame,frame.get("players",{}).get(local_id(),{}))
+	return Wayfinder.resolve(current_route(),frame,frame.get("players",{}).get(local_id(),{}))
 
 func update_wayfinder():
 	var guidance:=route()
@@ -1973,7 +2028,7 @@ func update_wayfinder():
 	# Foes move; guide to the current objective in the HUD but avoid creating
 	# a misleading gold goal ring under hostile units or a live relay.
 	var dynamic_target:bool=frame.get("foes",{}).values().any(func(e):return e.p==target)
-	if not target is Vector3 or dynamic_target or not is_instance_valid(g.world):
+	if not target is Vector3 or guidance.get("hostile",false) or dynamic_target or not is_instance_valid(g.world):
 		if is_instance_valid(route_art): route_art.hide()
 		return
 	if not is_instance_valid(route_art):
@@ -2068,6 +2123,9 @@ func leave(reason:="",retry:=false):
 	story_choice=-1
 	gear_notice_age=0.0
 	glass_seen= -1
+	ore_seen= -1
+	seal_seen= -1
+	inventory_open=false
 	memory_page=false
 	aether_seen=-1
 	relic_seen=-1
@@ -2922,7 +2980,7 @@ func frontier_client_qa(phase_now:String,me:Dictionary,dt:float):
 		input_event(shortcut)
 		if armory_open or not joined or not running: test_fail("Escape did not close satchel");return
 		test_armory_checked=true
-		print("PASS: separate realm I satchel and J journal, Escape closes without leaving")
+		print("PASS: separate realm I Inventory and J journal, Escape closes without leaving")
 	if phase_now=="frontier":
 		if not zone_frontier or frontier_art.is_empty():
 			test_fail("Missing frontier scene");return

@@ -1,14 +1,14 @@
-# Radical Origins • Eldryth 0.30.5
+# Radical Origins • Eldryth 0.30.6
 
 **World first.** The target is one persistent Eldryth where a solo traveler and a party can meet on the same hillside. Build the geography and test journeys before placing new characters or settlements. A watershed, a harbor, a crossroads or a rare resource should explain where people chose to live. The original story can lead players through the world without controlling movement.
 
 ## Join the hosted playtest
 
-Existing 0.30.3 and 0.30.4 players can exit and reopen the launcher for the 0.30.5 patch. For a new installation use **RadicalOrigins-0.30.5-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.5 can exit and reopen the launcher for the 0.30.6 patch. For a new installation use **RadicalOrigins-0.30.6-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
-The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The service and launcher have separate tests. Two Windows households playing together and returning with the original progress still need verification.
+The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
 
 ## Automatic updates on Windows
 
@@ -16,10 +16,18 @@ The invite is in the 0.30.3 launcher. Older launchers cannot acquire that invite
 
 ## The Eternal Order in the shared world
 
-- Look for the **Awakening** bearing at the Waystation. Walk east and slightly south to Tidewatch. The Lost Wayfarer stands in a gold ring near the hearth. Approach and press **E**. Use **L** for your story, **J** for the journal, **I** for gear and **M** for the map. Hold the right mouse button to orbit. The world stays live behind these pages.
+- Follow the gold **Main Story** arrow at the Waystation. The arrow turns with the camera. The round map keeps north at the top. Walk east and slightly south to Tidewatch. The Lost Wayfarer stands in a gold ring near the hearth. Approach and press **E**. Use **L** for your story, **J** for the journal, **I** for inventory and **M** for the map. Hold the right mouse button to orbit. The world stays live behind these pages.
 - You can find fragments and fight before you speak to anyone. Take the three turquoise crystals with **E** and use **1** and **2** against the guardians. **3** recovers health and **Shift** dodges. Each living contributor still within 12 metres of the guardian's home earns personal credit. Inactive visitors earn none. A friend can still help after finishing their own chapter.
-- Read the nearest objective bearing with **L**. Once the site is clear the HUD names the guide and gives a bearing. **E** at the guide awards the memory and two Aether once, up to the wallet cap. Renn can forge a Lumen Bulwark with those two shards.
+- The HUD advances after each objective. **T** returns to the main story. **M** lets you pick a different activity or explore freely. Once the site is clear the HUD names the guide and gives a bearing. **E** at the guide awards the memory and two Aether once, up to the wallet cap. Renn can forge a Lumen Bulwark with those two shards.
 - Discover all seven sites in any order. You can leave, hunt, craft or explore between visits. After restoring all seven memories, visit the Echo at Sanctum Prime. Use **L**, select **1**, **2** or **3**, and press **Enter** to confirm a permanent personal ending. Esc closes the page without choosing. Your decision never ends someone else's adventure.
+
+## Inventory and equipment
+
+Press **I** or **B**. Drag the hero to turn the model. Click a stack for its use and choose **Track on map** where available. **Tab** switches between bag and forge. Press **Esc** to close. The world keeps moving while you inspect items. This bag shows existing personal items, with no new save format, capacity limit, free trading or item dropping.
+
+For the optional Lumen Commission, speak to Ilyra, gather three Lumenstone with **E**, use **E** at Renn to make a Conduit Seal, then take it to Ilyra. Only confirmed pickups appear. The route returns to the story after a tracked delivery. The journal is optional for finding chapter guides, fragments, guardians and rewards.
+
+On 0.30.6 the first Stormglass Prism requires 3 Aether and one chapter reward, a finished Echo Atlas, or a Convergence, Heartwood or Tideglass victory. Players keep already forged relics. The 0.30.6 client and matching authority enforce this. The hosted 0.30.2 authority has not been upgraded and still permits older clients to buy it under the old rules.
 
 ## Beyond the Waystation
 
@@ -68,7 +76,7 @@ Choose **Start Game**. This optional discovery is available to a fresh traveler 
 
 1. Head north from the Waystation toward the river. The broken brass Sundial stands on the far bank. Follow your curiosity. You can start by gathering sunweave, touching the crystal under the ring, or asking what Renn left in the journal with **J** and **Tab**.
 2. **E** gathers a bloom or touches the crystal within 3.6 metres. Two different blooms among the five on the banks are enough. Another player can gather the same plants. A picked bloom disappears for its owner. The memory changes with your people and stays available in the journal.
-3. Take the two strands and memory to Artificer Renn. Free exploration shows the direction and distance when ready. At the forge, press **I** then **4** or click **Forge soles**. The strands are consumed once. Riverstride remains fitted through logout, stacks with the compass, and leaves Aether, relics and the Lumen Commission untouched.
+3. Take the two strands and memory to Artificer Renn. Free exploration shows the direction and distance when ready. At the forge, press **E** then **4** or click **Forge soles**. The strands are consumed once. Riverstride remains fitted through logout, stacks with the compass, and leaves Aether, relics and the Lumen Commission untouched.
 4. Outside the original starter basin, Riverstride adds 35% walking speed and reduces the effect of the Glassrun current by 70%. It leaves town speed, dodge distance and side encounters unchanged. You can still get swept downstream.
 
 The server checks distance, life state, location, ownership and recipe eligibility. The client sends interact or forge intent. The server writes the result before notifying players. Ledger version 10 backs up the exact prior bytes before the first successful upgrade write. Keep the backup, keys, world and fog records together. Use matching versions for hosting and joining.
@@ -104,13 +112,13 @@ Terrain loads around the viewer in a maximum of 25 nearby 120 × 128 metre tiles
 
 ### What the next session should build
 
-Keep the single Start Game route. Harden admission, rate limits, session recovery and identity linking. An independently operated host, permission for live networking and trusted certificates are still needed. Before announcing internet play, test two native Windows clients on different external networks joining that host, meeting, progressing and reconnecting after a server restart. Neither player should have to host, enter an address, install network utilities or change their router. Staging storage is separate from the game listener. There is no live public game route.
+Preserve Start Game and the current install identity. Before the private test window ends, check the authority backup and rehearse a restore and rollback. Schedule a controlled upgrade to enforce the Prism rule for older clients. Confirm two independent Windows networks can meet, play and reconnect with separate story progress, equipment and inventory. Confirm continued hosting authorization before extending the trial. No network setup should be necessary on either PC.
 
 Build wilderness encounters and useful outposts along multiple paths between towns. Bring remaining side quests and settlement life to the authority. Keep settlement discovery independent of activity gates and give distant players nearby choices. Persist active rescue state across authority restarts and test interrupted payouts.
 
 Play alone in the same realm as other people. The main story, optional quests, hunting, gathering and wandering should remain viable independent ways to play. A hostile patrol can drive someone back. A quest might reveal a tunnel or a new ability might make a crossing possible. Avoid arbitrary level locks. Preserve each traveler's own fog of war, even when other players have already crossed the same ground.
 
-The private realm supports eight connected clients total and four per secondary encounter. These are local functional limits. Remaining work includes online authentication, old character migration, off-host durable writes, hardware profiling, native Windows tests, population testing and Steam integration.
+The private realm supports eight connected clients total and four per secondary encounter. These are local functional limits. Remaining work includes account recovery, long-term durability and load testing, hardware profiling, native Windows validation, signed distribution and Steam integration.
 
 ## Verification
 
@@ -131,6 +139,19 @@ python3 tests/trial_qa.py --output "$home/reg" --players 4 --port 25421 -- godot
 python3 tests/capacity_qa.py --output "$home/cap" --port 25422 -- godot --headless --main-pack "$EXE"
 python3 tests/realm_qa.py --output "$home/split" --players 4 --split --port 25423 -- godot --headless --main-pack "$EXE"
 ```
+
+### 0.30.6 • The journey and the bag
+
+The main story follows personal credit through seven regions. The radar shows the view direction, local roads, allies, nearby threats and a gold objective. The bag renders an isolated 3D preview on changes and rotation. Original folded meshes add the Actorian mantle, coastal guardian fins and clusters of flowers at collectible sites. See assets/ASSET_CREDITS.md.
+
+Godot 4.8 on Linux ran the exported Windows pack with isolated homes. For each new script below use a separate directory from `mktemp -d /tmp/route-test-XXXXXX` for XDG_DATA_HOME, XDG_CACHE_HOME and XDG_CONFIG_HOME. Run `godot --headless --main-pack "$EXE" --script "$PWD/tests/NAME.gd" -- --isolated-local-qa` using the absolute pack path and replacing NAME with the script name.
+
+- `story_route_qa` reached the guide and first fragment without opening L, switched between free roam and tracked routes, tested bag input isolation and tracked a fragment from the bag.
+- `field_bag_qa` picked up six crystals, crafted and returned two seals, equipped a Bulwark, harvested another crystal and resumed with equipment and ore. `wardrobe_qa` exercised rotation, slot selection and all 20 people/class combinations with equipped items.
+- `inventory_qa` checked seven routes, material consumption, Prism eligibility, free re-equipping and ledger isolation. Story, combat pacing, Sundial, legacy save, camera, interaction, personal survey and continent travel regressions passed. Camera QA requires a fresh orbit-test- directory.
+- Local TLS tests with two independent client homes and the 0.30.2 Linux authority exercised automatic enrollment, selection, recovery from stale input and a forced process kill. The isolated replacement authority restored Aelia’s fragment and Flint’s ore. Two Heartwood runs also preserved access keys, Aether and owned relics across a process restart, and stow and swap cost nothing. The eight-client loopback test rejected a ninth, exercised three zones and preserved campaign fixtures. Neither test establishes internet capacity.
+- Verified invite handoff, Windows ZIP contents, launcher resources, patch upgrade from 3003, 3004 and 3005, cache repair and HTTPS restart without a repeat download. Native Windows execution is pending. The software OpenGL renderer reported two 349524-byte texture leaks at shutdown on both the prior build and this build. Investigate before release.
+- Patch SHA-256 `387fd1043cbcb4715fcbfa44d7455d17a7b1b4169f01f94a26149fd89fde35ca`. Invite ZIP SHA-256 `a4fe555adf2265c2decc8fdfeb187a2d38953b8eb75ea1748008999c8852a7fc`. Keep the private invite archive out of Git.
 
 ### 0.30.5 connection recovery
 
@@ -277,7 +298,7 @@ Release follow-up should exercise a complete Windows play session on real hardwa
 
 ## Aether Armory (0.15.0) — earn, forge and equip
 - Realm activities now award a spendable personal material: **Aether shards**. Complete a Lumen Commission for 1, an Ashglass expedition or Heartwood defense for 2, or a Convergence Trial for 3. Successful authoritative reward transactions record the balance alongside existing lifetime clear counters; inactive field witnesses and early retreaters earn no Aether from that event. Failed writes never display an uncommitted reward.
-- Visit Artificer Renn's workshop (**F** on the Waystation radar) to see the new original relic rack. Approach and press **E** to open the forge, or **I/B** to open the dedicated relic satchel anywhere. If a commission seal is ready to forge, E makes the seal as before; I/B still opens the relic panel. J remains the separate realm quest journal; Esc closes the open panel without leaving. The realm continues while a panel is open, so use a safe spot.
+- Visit Artificer Renn's workshop (**F** on the Waystation radar) to see the new original relic rack. Approach and press **E** to open the forge, or **I/B** for the bag and **Tab** for the relic panel anywhere. If three Lumenstone are ready, E makes the seal first. J remains the separate realm quest journal; Esc closes the open panel without leaving. The realm continues while a panel is open, so use a safe spot.
 - Forge and equip one of three original tethered 3D relics. Each is a permanent owned item, not a consumable. The Lumen Bulwark (2 shards) adds **24 maximum HP**, the Stormglass Prism (3 shards) adds **12 percentage points to the damage bonus**, and the Heartroot Charm (2 shards) adds **12 HP to Recovery**. Only one relic can be active. Click the recipe or press 1–3 at Renn's forge; equip a previously forged relic for free or use Stow (0) to clear the active slot. The server validates range, zone, ownership, storage and currency before changing any effect. Art, balance and health update from the acknowledged snapshot. Equipment can be viewed anywhere but cannot be changed during combat or outside Renn's interaction ring.
 - Existing equipment effects stack with the persistent Ward, Pathfinder Sigil, Heartwood defenses and Wayfinder Compass; no existing reward is removed. Relics visibly follow the equipped hero across all four realm zones and persist across disconnect/restart. This is a separate realm inventory, not a change to the seven-region offline campaign.
 - Realm ledger **v6** adds only Aether balance, owned relic mask and active relic. Existing v1–5 profiles receive one-time retroactive Aether credit for their lifetime commission/trial/expedition/Heartwood counters at the same rates (up to 999,999 shards). The previous exact ledger bytes are backed up on first successful mutation. Existing keys, identity, counts and partial progress are preserved. Protocol **v11** requires matching clients/server; compact full four-player/three-cast snapshot measures 1,160 bytes.

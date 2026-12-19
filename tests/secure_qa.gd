@@ -112,6 +112,11 @@ func run():
 				if not await walk_to(shard,2.6): failed("Fragment");return
 				await g.send_key_qa(KEY_E)
 				if not await wait_for(func():return t.frame.story[0]==1025): failed("Fragment credit");return
+				await g.send_key_qa(KEY_I)
+				await create_timer(.4).timeout
+				if not t.armory_open or not t.inventory_open or t.hud.bag.stacks(hero(),t.frame.story)[0].id!="memory": failed("Fragment bag");return
+				await photo("Character")
+				await g.send_key_qa(KEY_ESCAPE)
 				print("PASS: TLS walk, story dialogue and memory")
 			if mode=="crash":
 				t.yaw=-.77

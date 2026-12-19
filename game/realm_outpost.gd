@@ -151,6 +151,7 @@ static func create(g:Node,story:=false)->Dictionary:
 		var n:Node3D=g.node(g.world,Sim.LUMEN_NODES[i])
 		g.cylinder(n,Vector3(0,.11,0),1.10,1.30,.22,Color("#526561"))
 		g.ring(n,Vector3(0,.11,0),1.29,Color("#91a890"))
+		preload("res://field_craft.gd").new().grove(n,873+i,LIGHT,1.25)
 		var crystals:Node3D=g.node(n,Vector3.ZERO)
 		for j in range(3):
 			var angle:=TAU*j/3+i*.5
