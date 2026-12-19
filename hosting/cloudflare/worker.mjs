@@ -3,6 +3,8 @@ import {admit} from "./admission.mjs";
 import {advance,boot,seed} from "./state.mjs";
 import {assign,join} from "./entry.mjs";
 import source from "./host.txt";
+import {pack,part,partCount,checkpointKey} from "./build.mjs";
+import {archiveCheckpoint,checkSeats} from "./checkpoint.mjs";
 
 const closed = () => new Response(null,{status:503});
 function open(env) {
@@ -56,6 +58,20 @@ export class Vault extends WorkerEntrypoint {
           if(i===51) controller.close();
         }
       }));
+    }
+    if(request.method==="GET" && url.pathname==="/game") {
+      // Only the immutable digest in build.mjs selects content.
+      let i=0;
+      const bucket=this.env.BUILDS;
+      return new Response(new ReadableStream({
+        async pull(controller) {
+          const {key,bytes}=part(i++);
+          const chunk=await bucket.get(key);
+          if(!chunk || chunk.size!==bytes) throw Error("Missing game pack");
+          controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
+          if(i===partCount) controller.close();
+        }
+      }),{headers:{"Content-Length":String(pack.bytes)}});
     }
     if(request.method==="GET" && url.pathname==="/state")
       return Response.json(await realm.restore(generation));
@@ -194,13 +210,24 @@ export class Eldryth extends DurableObject {
           await tx.put("initialized",true);
           await tx.put("seats",[]);
         }
-        await tx.put("realm",boot(record,generation));
+        const next=boot(record,generation); // Validate before any change.
+        const seats=await tx.get("seats");
+        checkSeats(record,seats);
+        // Store once, atomically with fencing the previous writer. Never
+        // restore automatically: later acknowledged progress must not rewind.
+        if(await tx.get(checkpointKey)===undefined)
+          await tx.put(checkpointKey,{record,seats,time:Date.now()});
+        await tx.put("realm",next);
       });
+      // A verified second storage copy is mandatory before starting upgraded
+      // code. A failed archive never falls back to a new world or old backup.
+      const checkpoint=await this.ctx.storage.get(checkpointKey);
+      await archiveCheckpoint(this.env.BUILDS,checkpoint);
       const warmUntil=await this.ctx.storage.get("warmUntil");
       await this.ctx.storage.setAlarm(warmUntil>Date.now()?Math.min(Number(TEST_END),Date.now()+15000):Number(TEST_END));
       await c.interceptOutboundHttp("vault.internal",this.ctx.exports.Vault({props:{generation}}));
       c.start({image:"cloudflare/debian-trixie",instance:"basic",enableInternet:false,
-        env:{TEST_END,LOCAL_CERT,LOCAL_KEY},entrypoint:["node","--input-type=module","-e",source]});
+        env:{TEST_END,LOCAL_CERT,LOCAL_KEY,GAME_PACK_SHA256:pack.sha256,GAME_PACK_BYTES:String(pack.bytes)},entrypoint:["node","--input-type=module","-e",source]});
     });
     for(let n=0;n<140;n++) {
       if(await this.ready()) return true;

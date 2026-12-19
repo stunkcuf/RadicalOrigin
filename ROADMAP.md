@@ -1,6 +1,6 @@
 # Radical Origins development roadmap
 
-Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.12.
+Updated December 18, 2026 (Pacific). Current milestone: Eldryth 0.30.12 client; prepared matching hosted authority upgrade (not deployed).
 Scope: a single persistent science-fantasy world in which players explore naturally and follow the original story together or independently. Build geography first, then settlements, people and adventures. Preserve existing heroes and campaign saves. Release gates below require demonstrated results; there is no estimated percentage of completion.
 
 ## 1. One shared world and reliable entry — In progress
@@ -9,14 +9,16 @@ Scope: a single persistent science-fantasy world in which players explore natura
 - Windows launcher with one Start Game flow, invited installation identity, automatic game-pack updates and realm hero creation/resume.
 - Authoritative private Eldryth, distinct personal inventories/story/fog, local TLS gateway admission, disconnect recovery and cold-backup recovery tested.
 - Creator reported playing with a friend on the hosted test.
+- Matching hosted authority candidate prepared: immutable game-pack overlay, atomic pre-upgrade hero and seat checkpoint, independent private-archive readback guard and fail-closed startup. Real local bridge passed 3011 → 3012 → 3011 with both saved heroes; no live changes.
 
 **Next**
 1. Confirm separately networked Windows clients can launch, select their heroes, meet, earn different rewards, exit and reconnect with the same identities/progression.
 2. Record the build numbers, real test conditions and retained progress without publishing secrets.
-3. Verify host restart and recovery with independent persistent storage. Stage the new authority and validate a stopped-world migration/rollback before updating the invited realm.
+3. Verify the exact production Linux executable, real private archive/restore and live readback. Promote the candidate only during approved idle maintenance after verifying costs and rollback. [Authority upgrade checklist](hosting/cloudflare/README.md).
 
 **Blocked**
 - No independently documented two-home Windows reconnect run yet. Existing hosted invite and service remain unchanged. Read-only Cloudflare instance status on Dec 18 was stopped; no live wake, session or save was tested this run.
+- Cloudflare billing usage and spend policy reads returned HTTP 403; no staging uploads, hosting changes or additional spend. Production 0.30.2 binary was not available locally; the upgrade drill used the local 4.8 engine with exact 3011/3012 game packs.
 - Initial hosted test window closes December 19, 2026, 3:22 PM Pacific. Continuing hosting beyond that window requires a sustainable approved arrangement. No unauthorized purchase or access changes.
 
 ## 2. Discovery, geography and co-op adventures — In progress
@@ -61,7 +63,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 **Done**
 - Private playtest authority with shared world state and separate progression; 0.30.12 isolated eight-client test, ninth admission refused, three-zone travel and reunion verified.
-- Local TLS admission, authority restart, profile/fog recovery and local storage contract tests. 0.30.12 passed a matching authority crash/rejoin and separate prior-authority (0.30.11) cold-restore compatibility tests.
+- Local TLS admission, authority restart, profile/fog recovery and local storage contract tests. New cold-upgrade candidate preserves separate save data while verifying immutable pack and checkpoint in local tests. 0.30.12 passed a matching authority crash/rejoin and separate prior-authority (0.30.11) cold-restore compatibility tests.
 
 **Next**
 1. Measure latency, tick time, bandwidth and memory under increasing concurrent movement/combat, then long-duration session and reconnect tests.

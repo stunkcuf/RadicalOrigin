@@ -31,6 +31,34 @@ const bytes=gunzipSync(await (await vault("binary")).bytes(),{maxOutputLength:11
 if (createHash("sha256").update(bytes).digest("hex")!=="e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728")
   throw Error("Wrong authority");
 fs.writeFileSync(root+"/authority",bytes,{mode:0o700});
+// This descriptor arrives only from the trusted Worker, never a player.
+const packHash=process.env.GAME_PACK_SHA256;
+const packSize=Number(process.env.GAME_PACK_BYTES);
+if(!/^[a-f0-9]{64}$/.test(packHash??"") || !Number.isSafeInteger(packSize) ||
+   packSize<=0 || packSize>32000000) throw Error("Invalid pack descriptor");
+const game=await vault("game");
+// A streamed Worker response may use chunked transport. The pin and
+// counted bytes are authoritative; reject a conflicting advertised length.
+const advertised=game.headers.get("Content-Length");
+if(advertised!==null && Number(advertised)!==packSize) throw Error("Wrong pack size");
+const reader=game.body.getReader();
+const hash=createHash("sha256");
+let size=0;
+const fd=fs.openSync(root+"/game.pck","wx",0o600);
+try {
+  while(true) {
+    const {value,done}=await reader.read();
+    if(done) break;
+    size+=value.byteLength;
+    if(size>packSize) throw Error("Oversized pack");
+    hash.update(value);
+    // writeFileSync uses a loop internally to handle partial writes.
+    fs.writeFileSync(fd,value);
+  }
+} finally {
+  fs.closeSync(fd);
+}
+if(size!==packSize || hash.digest("hex")!==packHash) throw Error("Wrong game pack");
 const {files,policy}=await (await vault("state")).json();
 for (const [name,data] of Object.entries(files)) {
   if (!/^radical_realm_127_0_0_1_24781\.json(?:\.world(?:\.[a-f0-9]{64}\.fog)?)?$/.test(name))
@@ -43,7 +71,7 @@ fs.writeFileSync(home+"eldryth.key",process.env.LOCAL_KEY);
 fs.writeFileSync(home+"eldryth_host.server","127.0.0.1:24781\n");
 fs.writeFileSync(home+"eldryth_access.json",JSON.stringify(policy));
 fs.writeFileSync(home+"eldryth.live","");
-child=spawn(root+"/authority",["--headless","--","--eldryth-secure","--live-checkpoints"],{
+child=spawn(root+"/authority",["--headless","--main-pack",root+"/game.pck","--","--eldryth-secure","--live-checkpoints"],{
   env:{HOME:root,XDG_DATA_HOME:root,XDG_CONFIG_HOME:root,XDG_CACHE_HOME:root,LANG:"en_US.UTF-8"},
   stdio:["ignore","pipe","ignore"]
 });

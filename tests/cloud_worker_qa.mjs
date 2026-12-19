@@ -4,10 +4,16 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {registerHooks} from "node:module";
 import {createHash} from "node:crypto";
+import {pack,part,partCount,checkpointKey} from "../hosting/cloudflare/build.mjs";
+import {ledger} from "../hosting/cloudflare/state.mjs";
 
-const packed=readFileSync(process.argv[2]);
+const fixture=process.argv[2]==="--fixture";
+const packed=fixture?Buffer.alloc(50*720000+461661,43):readFileSync(process.argv[2]);
+const game=readFileSync(new URL("../updates/windows/game.pck",import.meta.url));
 const sha=b=>createHash("sha256").update(b).digest("hex");
-assert.equal(sha(packed),"3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744");
+if(!fixture) assert.equal(sha(packed),"3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744");
+assert.equal(sha(game),pack.sha256);
+assert.equal(game.length,pack.bytes);
 const host=readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8");
 registerHooks({
   resolve(spec,ctx,next) {
@@ -23,14 +29,33 @@ registerHooks({
   }
 });
 const {default:worker,Eldryth,Vault}=await import("../hosting/cloudflare/worker.mjs");
-let vault,realm,alarm,starts=0,synced=false,playing=false,upgrade=false;
-const data=new Map();
+let vault,realm,alarm,starts=0,synced=false,playing=false,upgrade=false,missingPart=-1;
+const data=new Map(),archives=new Map();
+let blockArchive=false, corruptArchive=false;
 const env={
   TEST_END:String(Date.now()+100000),LOCAL_KEY:"fixture",LOCAL_CERT:"fixture",
   ELDRYTH_GATE_HASHES:JSON.stringify([sha("b".repeat(64))]),
   ELDRYTH:{getByName(name){assert.equal(name,"eldryth");return realm;}},
-  BUILDS:{async get(key){
+  BUILDS:{async put(key,bytes,options) {
+    assert(key.startsWith("private/checkpoint/"+pack.sha256+"/"));
+    assert.equal(options.onlyIf.get("If-None-Match"),"*");
+    if(blockArchive || archives.has(key)) return null;
+    archives.set(key,new Uint8Array(bytes));
+    return {etag:"created"};
+  },async get(key){
+    if(key.startsWith("private/checkpoint/")) {
+      if(blockArchive || !archives.has(key)) return null;
+      const bytes=archives.get(key).slice();
+      if(corruptArchive) bytes[80]^=1;
+      return new Blob([bytes]);
+    }
     const i=Number(key.split("-").at(-1));
+    if(key.startsWith("pack-")) {
+      const item=part(i);
+      assert.equal(key,item.key);
+      if(i===missingPart) return null;
+      return new Blob([game.subarray(i*pack.chunkBytes,i*pack.chunkBytes+item.bytes)]);
+    }
     assert.equal(key,"boot-3b33a7a02f85d820-720000-"+i);
     return new Blob([packed.subarray(i*720000,(i+1)*720000)]);
   }}
@@ -38,7 +63,13 @@ const env={
 const storage={
   async get(k){return structuredClone(data.get(k));},
   async put(k,v){data.set(k,structuredClone(v));},
-  async transaction(fn){return fn(storage);},
+  async transaction(fn){
+    const before=structuredClone(data),due=alarm;
+    try {return await fn(storage);} catch(e) {
+      data.clear(); for(const [k,v] of before) data.set(k,v);
+      alarm=due; throw e;
+    }
+  },
   async sync(){synced=true;},
   async getAlarm(){return alarm??null;},
   async setAlarm(t){alarm=t;}
@@ -50,6 +81,8 @@ const container={
     assert.equal(opts.enableInternet,false);
     assert.equal(opts.entrypoint.at(-1),host);
     assert.equal(opts.image,"cloudflare/debian-trixie");
+    assert.equal(opts.env.GAME_PACK_SHA256,pack.sha256);
+    assert.equal(opts.env.GAME_PACK_BYTES,String(pack.bytes));
     starts++;
     this.running=true;
   },
@@ -112,15 +145,39 @@ assert.equal(starts,1);
 const call=(v,path,msg)=>v.fetch(new Request("http://vault.internal/"+path,
   msg?{method:"POST",body:JSON.stringify(msg)}:{}));
 assert.equal(sha(await (await call(vault,"binary")).bytes()),sha(packed));
+const gameResponse=await call(vault,"game");
+assert.equal(gameResponse.headers.get("Content-Length"),String(pack.bytes));
+assert.equal(sha(await gameResponse.bytes()),pack.sha256);
+assert.equal(partCount,9);
+missingPart=4;
+await assert.rejects((await call(vault,"game")).bytes());
+missingPart=-1;
 const handshake={seq:1,file:"",data:""};
 assert.equal((await (await call(vault,"commit",handshake)).json()).seq,1);
 assert(synced);
+// Model progress made by the old Worker and a first upgrade: two
+// existing device assignments, one existing profile, unchanged policy.
+const id=data.get("realm").policy[0];
+const savedHero={name:"Existing",people:2,style:0,ore:4,story:[1025]};
+const payload=JSON.stringify({version:10,profiles:{[id]:savedHero}});
+assert.equal((await (await call(vault,"commit",{seq:2,file:ledger,data:payload})).json()).seq,2);
+data.delete(checkpointKey); // Earlier version had no checkpoint key.
+const prior=structuredClone(data.get("realm")), seats=structuredClone(data.get("seats"));
 const stale=vault;
 container.running=false;
 delete env.INITIAL_POLICY;
 await realm.alarm();
 assert.equal(starts,2);
 assert.equal(data.get("warmUntil"),grace);
+const backup=data.get(checkpointKey);
+assert.deepEqual(backup.record,prior);
+assert.deepEqual(backup.seats,seats);
+assert.deepEqual(data.get("realm").files,prior.files);
+const archived=Array.from(archives.values()).map(b=>JSON.parse(new TextDecoder().decode(b)));
+assert(archived.some(a=>a.record.generation===prior.generation && JSON.stringify(a.seats)===JSON.stringify(seats)));
+assert.deepEqual(data.get("seats"),seats);
+assert.equal(data.get("realm").seq,0);
+assert.notEqual(data.get("realm").generation,prior.generation);
 assert(data.get("lastRecovery")>0);
 assert.equal((await join()).status,200);
 assert.equal(starts,2);
@@ -132,6 +189,27 @@ assert.equal(alarm,Number(env.TEST_END));
 container.running=false;
 await realm.alarm();
 assert.equal(starts,2);
+// Restart with missing assignments must leave the ledger and backup intact.
+data.delete("seats");
+const fenced=structuredClone(data.get("realm"));
+assert.equal((await join()).status,503);
+assert.deepEqual(data.get("realm"),fenced);
+assert.deepEqual(data.get(checkpointKey),backup);
+data.set("seats",seats);
+blockArchive=true;
+assert.equal((await join()).status,503);
+assert.equal(starts,2);
+assert.deepEqual(data.get("realm").files,prior.files);
+assert.deepEqual(data.get("seats"),seats);
+blockArchive=false;
+corruptArchive=true;
+assert.equal((await join()).status,503);
+assert.equal(starts,2);
+corruptArchive=false;
+assert.equal((await join()).status,200);
+assert.equal(starts,3);
+assert.deepEqual(data.get(checkpointKey),backup);
+console.log("PASS: pinned pack reconstruction, missing part rejected, atomic pre-upgrade hero/seat backup, missing assignments fail closed, verified independent mock archive, missing/corrupt archive blocks boot, backup never overwritten");
 container.running=true;
 console.log("PASS: enrollment, upgrade, active socket renews, empty host drains, bounded recovery, idle stays asleep");
 const end=env.TEST_END;
@@ -142,7 +220,7 @@ assert(!container.running);
 data.delete("realm");
 env.INITIAL_POLICY=JSON.stringify(["d".repeat(64)]);
 assert.equal((await join()).status,503);
-assert.equal(starts,2);
+assert.equal(starts,3);
 env.TEST_END="0";
 assert.equal((await join()).status,503);
-console.log("PASS: local Worker contract, deny, one boot, 51 parts, sync, stale writer, alarm, missing realm and expiry");
+console.log("PASS: local Worker contract, deny, one boot, 51 runtime parts ("+(fixture?"synthetic bytes":"pinned gzip")+"), 9 exact game parts, sync, stale writer, alarm, missing realm and expiry");

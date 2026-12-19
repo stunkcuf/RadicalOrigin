@@ -2,6 +2,36 @@
 
 The dedicated Eldryth Worker is enabled on `radical-origins-eldryth.mychal-bert.workers.dev`. Previews are disabled. No customer domain is involved. The 0.30.3 invite launcher uses automatic HTTPS enrollment and WSS to the same service. The authority remains the protocol-compatible 0.30.2 headless Linux build. The timed playtest ends 2026-12-19 23:22 UTC. Preserve the existing namespace and secret bindings through future deployments. An expired grant fails closed. Do not reset the world to extend a test.
 
+## 0.30.12 authority upgrade candidate — prepared, not deployed
+
+The exact client game pack can now be staged separately from the existing pinned Linux runtime. The new Worker privately streams nine immutable, content-addressed parts (6,065,276 bytes total) and the host verifies length and SHA-256 before opening player state or spawning Godot with `--main-pack`. The Linux executable pin is unchanged. The existing live Worker and timed invitation are unchanged.
+
+On the first cold boot of this candidate, the SQLite storage transaction validates the v10 record and installation assignments, saves a one-time checkpoint of both, and fences the previous writer. Before starting Godot, the Worker must copy that checkpoint to the private builds bucket using conditional creation and verify the returned content hash and length. A missing or damaged archive prevents startup. No TLS private key, invite secret, or ordered login secret is written to the backup. The profile and assignment data remain confidential, not a public download. There is no automatic restore, new-world fallback, forced restart or new public route. Subsequent boots do not overwrite the original checkpoint. This is a pre-upgrade recovery point, not continuous independent backup of later progress.
+
+### Local verification (December 18, Pacific)
+
+- `node tests/cloud_worker_qa.mjs --fixture`: exact 3012 pack reconstruction, all nine parts; missing part, bad admission, missing assignments, stale writer, missing/corrupt private mock archive, retained profiles/assignments, and unchanged checkpoint after repeated cold boots. The old executable transfer uses synthetic bytes in fixture mode.
+- `node tests/host_pack_qa.mjs MODE` for corrupt, truncated, oversize, wrong-header and missing: actual host code refuses all five before downloading state or executing the authority.
+- The real Node bridge and Godot 4.8 engine on Linux ran two clients using the exported 3012 game data. A 3011 pack hosted initial progress, then a forced isolated process death and cold upgrade to 3012 preserved each hero, personal story, ore, hearth, meeting target and camera. Both clients reconnected automatically, including stalled-input and busy-slot recovery. A cold rollback to 3011 reused the latest vault, both heroes signed in again and their profile records matched. The original production 0.30.2 Linux executable and Cloudflare runtime were not available for this drill; the fixture substitutes an explicit local Godot wrapper for the executable pin, not the game pack. No native Windows, live data, actual R2 archive or external network was exercised.
+
+### Prepare and promote safely
+
+```sh
+node scripts/stage_authority_pack.mjs updates/windows/game.pck "$NEW_DIRECTORY"
+node tests/cloud_worker_qa.mjs --fixture
+for mode in corrupt truncated oversize wrong-header missing; do
+  node tests/host_pack_qa.mjs "$mode" || exit 1
+done
+# Local-only: wrapper must pass all arguments through to installed Godot 4.8.
+python3 -B tests/crash_qa.py updates/windows/game.pck --bridge --fixture-engine \
+  --authority "$LOCAL_ENGINE_WRAPPER" --upgrade-from "$PREVIOUS_PACK"
+```
+
+1. Independently verify the exact pinned production Linux executable accepts the proposed pack and can resume an authorized disposable v10 world. Test the real Cloudflare archive contract and recovery from an independent copy before rollout. Billing status and spend policy reads returned HTTP 403 this run; confirm permitted costs and remaining invite duration before any staging or deployment.
+2. Stage each manifest part into the existing private Eldryth builds bucket only with create-if-absent; never replace a part. Retrieve every part, verify its exact SHA-256, byte count and final reconstructed pack. Keep the previous runtime/Worker deployment and the old object keys intact.
+3. Save the current Worker version and binding metadata (no secret values). Only after the realm is idle and authorized for maintenance, deploy the new Worker code with build.mjs and checkpoint.mjs alongside its existing modules. Preserve the exact Durable Object namespace, installation pool, policy, TLS bindings, deadlines, existing network/access configuration and previous versions. Do not force a live restart or expand seats. A running older process should drain normally. Never reseed the named realm.
+4. Verify the private checkpoint archive before admitting the upgraded process; compare the existing production identities and progress privately. Test the new build with two independently networked native Windows clients and record progression after rejoin. If startup fails, roll back the Worker **code** while retaining the latest durable record and unchanged credentials. Use the checkpoint only for an explicitly reviewed recovery to a separate isolated copy, never an automatic rewind of live progress.
+
 ## December 18 connection interruptions
 
 Cloudflare recorded several stops beginning at 23:38:53 UTC, followed by fresh starts roughly 1.5 seconds later. The recorded termination times include 23:39:21, 23:39:55, 23:40:52, 23:41:20 and 23:41:48. The instance metadata did not report a cause. The original ten-minute rollout check had expired and there was no equivalent check for players.

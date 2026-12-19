@@ -17,7 +17,7 @@ import realm_snapshot as cold
 from issue_pass import issue, digest
 
 
-def run(pack, binary, pictures, bridge=False):
+def run(pack, binary, pictures, bridge=False, upgrade_from=None):
     jobs = []
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
@@ -70,7 +70,8 @@ def run(pack, binary, pictures, bridge=False):
 
         def server(name):
             if bridge:
-                job = launch(name, ["node", Path(__file__).with_name("cloud_host_qa.mjs"), binary, base, name])
+                data_pack = upgrade_from if upgrade_from and name in ("first", "rollback") else pack
+                job = launch(name, ["node", Path(__file__).with_name("cloud_host_qa.mjs"), binary, base, name, data_pack])
             else:
                 job = launch(name, [sys.executable, SCRIPTS/"realm_live.py", db, "serve", binary, secret])
             text = wait(job, "Eldryth TLS ready")
@@ -93,16 +94,16 @@ def run(pack, binary, pictures, bridge=False):
                 time.sleep(.1)
             raise AssertionError("Incorrect bridge activity")
 
-        def client(name, code, graphical):
+        def client(name, code, graphical, mode="crash"):
             path = base/name/"godot/app_userdata/Radical Origins"
-            path.mkdir(parents=True)
+            path.mkdir(parents=True, exist_ok=True)
             (path/"eldryth_test_ca.crt").write_bytes((secret/"eldryth.crt").read_bytes())
             (path/"test.pass").write_text(code)
             if not bridge: (path/"test.server").write_text("wss://localhost:24781")
             flags = ["--disable-vsync", "--audio-driver", "Dummy", "--resolution", "1280x720"] if graphical else ["--headless"]
             return launch(name, ["godot", *flags, "--main-pack", pack, "--script",
                                  Path(__file__).with_name("secure_qa.gd").resolve(),
-                                 "--", "--isolated-local-qa", name, "crash", *([pictures] if graphical else [])])
+                                 "--", "--isolated-local-qa", name, mode, *([pictures] if graphical else [])])
 
         try:
             old, pid = server("first")
@@ -164,6 +165,19 @@ def run(pack, binary, pictures, bridge=False):
                 assert len(profiles)==2
                 assert sorted(p["ore"] for p in profiles.values()) == [0,1]
                 assert sorted(p["story"][0] for p in profiles.values()) == [0,1025]
+            if upgrade_from:
+                # Cold rollback of the code, not the data. Both fresh login
+                # flows must still select the same heroes from the latest vault.
+                rollback, _ = server("rollback")
+                for role, code in [("Flint", passes[0]), ("Aelia", passes[1])]:
+                    job=client(role,code,False,"resume")
+                    wait(job,"PASS: resume "+role,done=True)
+                check_sessions(False)
+                rollback[0].terminate()
+                rollback[0].wait(timeout=8)
+                restored=json.loads((base/"test-vault.json").read_text())["files"]
+                assert json.loads(restored[cold.LEDGER])["profiles"]==profiles
+                print("PASS: prior pack -> pinned pack -> prior pack, retained hero profiles and fresh selection")
             print("PASS:", "managed host with local vault" if bridge else "single writer",
                   "SIGKILL, fresh runtime, auto rejoin, personal story, hearth, camera and ore")
         finally:
@@ -181,7 +195,14 @@ if __name__=="__main__":
     parser.add_argument("--authority", type=Path, required=True)
     parser.add_argument("--pictures", type=Path)
     parser.add_argument("--bridge", action="store_true")
+    parser.add_argument("--upgrade-from", type=Path, help="Previous pack (local fixture only)")
+    parser.add_argument("--fixture-engine", action="store_true", help="Use local Godot wrapper rather than pinned Linux executable")
     args = parser.parse_args()
+    if args.upgrade_from and not (args.bridge and args.fixture_engine):
+        parser.error("Upgrade drill requires the local bridge fixture")
+    if args.fixture_engine:
+        if not args.bridge: parser.error("Fixture requires bridge")
+        os.environ["ELDRYTH_HOST_FIXTURE"]="1"
     if args.bridge: os.environ["ELDRYTH_QA_GATE"]="1"
     if args.pictures: args.pictures.mkdir(parents=True, exist_ok=True)
-    run(args.pack.resolve(strict=True), args.authority.resolve(strict=True), args.pictures, args.bridge)
+    run(args.pack.resolve(strict=True), args.authority.resolve(strict=True), args.pictures, args.bridge, args.upgrade_from.resolve(strict=True) if args.upgrade_from else None)

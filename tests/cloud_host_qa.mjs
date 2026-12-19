@@ -3,9 +3,19 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {gzipSync} from "node:zlib";
+import {createHash} from "node:crypto";
+import {pack} from "../hosting/cloudflare/build.mjs";
 import {advance,boot,seed,ledger} from "../hosting/cloudflare/state.mjs";
 
-const [binary,dir,phase]=process.argv.slice(2);
+const [binary,dir,phase,packPath]=process.argv.slice(2);
+const sha=b=>createHash("sha256").update(b).digest("hex");
+const fixture=process.env.ELDRYTH_HOST_FIXTURE==="1";
+const game=fs.readFileSync(packPath??new URL("../updates/windows/game.pck",import.meta.url));
+// Explicitly allow a previous pack only in the local upgrade drill.
+const descriptor=fixture && (phase==="first" || phase==="rollback")
+  ? {sha256:sha(game),bytes:game.length}:pack;
+if(phase!=="reject") assert.equal(sha(game),descriptor.sha256);
+assert.equal(game.length,descriptor.bytes);
 const disk=dir+"/test-vault.json";
 const store=x=>{fs.writeFileSync(disk+".tmp",JSON.stringify(x));fs.renameSync(disk+".tmp",disk);};
 const load=()=>JSON.parse(fs.readFileSync(disk));
@@ -22,7 +32,7 @@ assert.throws(()=>advance(state,generation,{...first,seq:2}));
 const initial=advance(state,generation,first);
 assert.throws(()=>advance(initial,generation,first));
 assert.throws(()=>advance(initial,generation,{seq:2,file:"../outside",data:"bad"}));
-if(phase==="second") {
+if(phase==="second" || phase==="rollback") {
   const data=JSON.parse(state.files[ledger]);
   assert.equal(Object.keys(data.profiles).length,2);
   Object.values(data.profiles)[0].name="other";
@@ -32,6 +42,7 @@ if(phase==="second") {
 store(state);
 globalThis.fetch=async(url,{body})=>{
   if(url==="http://vault.internal/binary") return new Response(gzipSync(fs.readFileSync(binary),{level:1}));
+  if(url==="http://vault.internal/game") return new Response(game); // Model a streamed response without Content-Length.
   if(url==="http://vault.internal/state") return Response.json(load());
   assert.equal(url,"http://vault.internal/commit");
   const previous=load(), next=advance(previous,generation,JSON.parse(body));
@@ -42,7 +53,12 @@ process.env.TEST_END=String(Date.now()+600000);
 process.env.LOCAL_CERT=fs.readFileSync(dir+"/tls/eldryth.crt","utf8");
 process.env.LOCAL_KEY=fs.readFileSync(dir+"/tls/eldryth.key","utf8");
 process.env.TMPDIR=process.env.XDG_DATA_HOME;
-const host=fs.readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8")
+process.env.GAME_PACK_SHA256=descriptor.sha256;
+process.env.GAME_PACK_BYTES=String(descriptor.bytes);
+let host=fs.readFileSync(new URL("../hosting/cloudflare/host.mjs",import.meta.url),"utf8")
   .replace('proxy.listen(8080,"0.0.0.0");','proxy.listen(24880,"127.0.0.1",()=>console.log("Authority PID",child.pid,"\\nEldryth TLS ready"));');
+// Production never substitutes this pin. The test-only wrapper uses the
+// installed Godot 4.8 engine when the exact Linux export is unavailable.
+if(fixture) host=host.replace("e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",sha(fs.readFileSync(binary)));
 assert(host.includes("24880") && !host.includes("0.0.0.0"));
 await import("data:text/javascript;base64,"+Buffer.from(host).toString("base64"));
