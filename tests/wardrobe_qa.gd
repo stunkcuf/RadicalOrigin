@@ -37,7 +37,9 @@ func run():
 			if bag.model.has_node("Rig/VesperMantle")!=(people==4): failed("Wrong mantle");return
 			if t.hud.size.x<1: failed("HUD");return
 			bag.click(t.hud,t.hud.size*.5+(bag.tile(1).get_center()-bag.SIZE*.5)*bag.zoom(t.hud.size),sample)
-			if bag.selected!="aether": failed("Selection");return
+			var listed:Array=bag.listed(sample,t.frame.story,t.field_mask>=0,t.supplies,0)
+			if listed.size()<2 or bag.selected!=listed[1].id or listed.any(func(it):return it.id=="aether"): failed("Selection or wallet separation");return
+			if bag.model.get_node("Rig/ArmR/ClassWeapon").get_meta("style")!=t.Sim.STYLES[style]: failed("Class weapon");return
 	if hero().ore!=0 or hero().aether!=0 or hero().relics!=0: failed("Preview mutation");return
 	print("PASS: turn model independently, click stack, five peoples by four classes with compass, boots and all relics. Ledger unchanged")
 	await g.send_key_qa(KEY_ESCAPE)

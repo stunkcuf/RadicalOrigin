@@ -90,6 +90,20 @@ static func story_route(s:Dictionary,pos:Vector3)->Dictionary:
 	goal.hostile=true
 	return goal
 
+static func forge_route(s:Dictionary,pos:Vector3)->Dictionary:
+	var best:=Sim.WORKSHOP
+	var title_:="Waystation • Renn’s forge"
+	if s.get("camp_services",false):
+		for i in range(Sim.Camps.POINTS.size()):
+			var camp:Vector3=Sim.Camps.POINTS[i]
+			var at:Vector3=camp+Sim.Camps.FORGE_OFFSET
+			# Nearby or actually surveyed only; do not reveal camps in fog.
+			if pos.distance_to(camp)>65. and not Regional.known(s,camp): continue
+			if pos.distance_squared_to(at)<pos.distance_squared_to(best):
+				best=at
+				title_=Sim.Camps.NAMES[i]+" • Trail forge"
+	return dest(best,title_)
+
 static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 	if me.is_empty() or not s.get("realm",false): return {}
 	var z:=zone(s.phase)
@@ -105,6 +119,9 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 		if z!=0: return return_route(s)
 		if mode=="rescue": return River.rescue(s.get("ray",0),me.p)
 		return River.boots(me.glass,me.p,Sim.WORKSHOP,Sim.USE_REACH)
+	if mode=="forge":
+		if z!=0: return return_route(s)
+		return forge_route(s,me.p)
 	if z==0 and mode=="return": return dest(Sim.WORKSHOP,"Waystation • Renn's forge")
 	if mode in ["sun","frost","cinder"]:
 		if z!=0: return return_route(s)

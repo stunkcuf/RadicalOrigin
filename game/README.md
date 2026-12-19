@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.20
+# Radical Origins • Eldryth 0.30.21
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 ## Join the hosted playtest
 
-Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.20 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.20-Eldryth-Windows-x64.zip**. 3020 personal forest salvage requires matching server 3020; the hosted realm still has 3019 deployed, first wake unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with earlier invited launchers (0.30.3 onward) can exit and reopen the launcher for the 0.30.21 client patch through the published channel. For a new installation use **RadicalOrigins-0.30.21-Eldryth-Windows-x64.zip**. Personal forest salvage requires server 3020 or newer; the hosted realm still has 3019 deployed, first wake unverified. 3019 supports field alchemy but not personal salvage. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
@@ -14,9 +14,16 @@ The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. 
 
 ## Check the running realm
 
-3018 is deployed on the existing hosted authority at 100%; it has not yet been woken. The last verified running hosted authority is 3016. It woke successfully December 18 at 11:07 PM Pacific, with a private pre-upgrade checkpoint, authorized WebSocket admission and invalid-ticket rejection. The exact 3016 client and native server also passed a fresh isolated two-client graphical test and cold restore; hosted readiness does not prove two-home Windows gameplay. See [hosting status and evidence](../hosting/cloudflare/README.md). The Windows package was exported for x64; the game data and preceding launcher update were exercised on Linux, not native Windows.
+3019 is deployed on the existing hosted authority at 100%; it has not yet been woken. The last verified running hosted authority is 3016. It woke successfully December 18 at 11:07 PM Pacific, with a private pre-upgrade checkpoint, authorized WebSocket admission and invalid-ticket rejection. The exact 3016 client and native server also passed a fresh isolated two-client graphical test and cold restore; hosted readiness does not prove two-home Windows gameplay. See [hosting status and evidence](../hosting/cloudflare/README.md). The Windows package was exported for x64; the game data and preceding launcher update were exercised on Linux, not native Windows.
 
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No new login or additional launcher is required. The client update alone does not migrate server saves.
+
+## Inventory and equipment (3021 client)
+
+- Press I or B. The character side shows actual equipped relic, boots and compass; drag the model to rotate. The Aether wallet is separate from item stacks. Browse All items, Materials, Quest items or Equipment. Equipment is a catalog, not a bag of free items: Unowned, Owned and Equipped have different meanings.
+- Select a relic to compare maximum HP, damage bonus and recovery healing against the active relic. An unavailable craft explains its requirement. Track on map guides you to the nearest known or nearby forge without revealing undiscovered camps. Go to the forge to buy; existing owned relics can be equipped again at no additional cost when permitted by the authority. The inventory offers tonic brewing and use as well.
+- The four classes wear original distinct weapon models across all five peoples. The UI does not pretend to have armor slots or gear instances that the authority cannot yet store. Compatible with existing 3019 supplies; personal salvage requires 3020+.
+- [Local graphical and native cold recovery evidence](../tests/evidence/3021-equipment.md). This candidate has not been promoted to the hosted realm.
 
 ## Personal forest salvage (matching 3020 authority; candidate)
 

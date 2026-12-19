@@ -1,4 +1,4 @@
-"""Exact TLS 3020 -> 3019 -> 3020, isolated personal loot progression."""
+"""Exact TLS current candidate -> 3019 -> candidate, isolated personal loot progression."""
 import hashlib
 import json
 import os
@@ -69,7 +69,7 @@ def run(binary,pack,fallback):
                 assert hero["commissions"]==0 and hero["story"]==[0]*8 and hero["aether"]==1
                 assert hero["commission_active"]==(mode!="new") and hero["ore"]==0
                 print("PASS: durable",mode,"same identity, ledger v11, resin and Aether, commission",hero["commission_active"],flush=True)
-        print("PASS: 3020 -> 3019 -> 3020 supervised cold recovery; no schema migration beyond v11")
+        print("PASS: Candidate -> 3019 -> candidate supervised cold recovery; no schema migration beyond v11")
 if __name__=="__main__":
     paths=[Path(arg).resolve(strict=True) for arg in sys.argv[1:]]
     run(*paths)

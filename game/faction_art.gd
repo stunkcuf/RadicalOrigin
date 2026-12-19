@@ -29,25 +29,49 @@ static func segment(g:Node3D,parent:Node3D,a:Vector3,b:Vector3,r1:float,r2:float
 
 static func weapon(g:Node3D,hand:Node3D,style:String,accent:Color):
 	var handle:Node3D=g.node(hand,Vector3(0,-.58,-.13))
+	handle.name="ClassWeapon"
 	handle.rotation.x=.4
+	handle.set_meta("style",style)
 	var steel:=Color("#b9cad6")
 	var dark:=Color("#3c3c46")
-	if style in ["Mage","Cleric"]:
-		g.cylinder(handle,Vector3(0,.30,0),.065,.08,1.34,dark)
-		g.cylinder(handle,Vector3(0,.94,0),.13,.09,.25,steel)
-		g.cylinder(handle,Vector3(0,1.17,0),0,.19,.43,accent,true)
-		g.cylinder(handle,Vector3(0,1.02,0),.19,0,.30,accent,true)
+	var brass:=Color("#c4a372")
+	if style=="Mage":
+		# Astral focus: long alloy shaft, fractured cage and floating shard.
+		g.cylinder(handle,Vector3(0,.33,0),.062,.08,1.54,dark)
+		for h in [-.35,.16,.93]: g.cylinder(handle,Vector3(0,h,0),.093,.093,.11,brass)
+		for side in [-1,1]:
+			segment(g,handle,Vector3(0,1.01,0),Vector3(side*.27,1.29,0),.06,.046,steel)
+			segment(g,handle,Vector3(side*.27,1.29,0),Vector3(side*.15,1.63,0),.046,.015,steel)
+		g.RegionArt.gem(g,handle,Vector3(0,1.39,0),.15,.52,accent)
+		var orbit:Node3D=g.ring(handle,Vector3(0,1.4,0),.24,accent)
+		orbit.rotation.z=.4
+	elif style=="Cleric":
+		# Dawn censer: distinct halo, lantern and symmetrical gold fins.
+		g.cylinder(handle,Vector3(0,.28,0),.075,.088,1.32,brass)
+		for h in [-.31,.42,.91]: g.cylinder(handle,Vector3(0,h,0),.115,.115,.08,steel)
+		var halo:Node3D=g.ring(handle,Vector3(0,1.22,0),.30,brass)
+		halo.rotation.x=PI*.5
+		g.ball(handle,Vector3(0,1.22,0),.15,accent,true)
+		for side in [-1,1]:
+			segment(g,handle,Vector3(side*.06,.94,0),Vector3(side*.26,1.22,0),.074,.046,brass)
+			g.RegionArt.gem(g,handle,Vector3(side*.30,1.22,0),.065,.23,accent)
 	elif style=="Rogue":
-		g.cylinder(handle,Vector3(0,-.06,0),.075,.075,.28,dark)
-		g.box(handle,Vector3(0,.11,0),Vector3(.25,.08,.08),steel)
-		g.box(handle,Vector3(0,.38,0),Vector3(.13,.49,.055),steel)
-		g.cylinder(handle,Vector3(0,.69,0),0,.075,.14,accent,true)
+		# Crescent-tip shortblade with wrapped grip and hooked guard.
+		g.cylinder(handle,Vector3(0,-.06,0),.072,.072,.28,dark)
+		g.box(handle,Vector3(0,.11,0),Vector3(.31,.08,.08),brass)
+		g.box(handle,Vector3(0,.38,0),Vector3(.14,.49,.055),steel)
+		segment(g,handle,Vector3(-.04,.59,0),Vector3(.12,.78,0),.078,.006,steel)
+		g.box(handle,Vector3(0,.39,-.037),Vector3(.034,.39,.021),accent,true)
 	else:
+		# Vanguard greatblade with angular fuller and armoured crossguard.
 		g.cylinder(handle,Vector3(0,-.10,0),.08,.08,.34,dark)
-		g.box(handle,Vector3(0,.11,0),Vector3(.37,.09,.10),steel)
-		g.box(handle,Vector3(0,.52,0),Vector3(.16,.78,.07),steel)
-		g.box(handle,Vector3(0,.52,-.044),Vector3(.045,.74,.035),accent,true)
-		g.cylinder(handle,Vector3(0,.98,0),0,.08,.18,steel)
+		g.box(handle,Vector3(0,.11,0),Vector3(.42,.11,.10),brass)
+		for side in [-1,1]:
+			segment(g,handle,Vector3(side*.16,.11,0),Vector3(side*.26,.23,0),.053,.025,steel)
+		g.box(handle,Vector3(0,.57,0),Vector3(.21,.85,.08),steel)
+		g.box(handle,Vector3(0,.57,-.051),Vector3(.057,.79,.024),accent,true)
+		g.cylinder(handle,Vector3(0,1.10,0),0,.105,.21,steel)
+		g.RegionArt.gem(g,handle,Vector3(0,-.3,0),.11,.22,accent)
 
 static func create(g:Node3D,p:Vector3,people:int,style:String,sub_faction:int=0,role:=-1)->Node3D:
 	var n:Node3D=g.node(g.world,p)

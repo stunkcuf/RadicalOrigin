@@ -1,0 +1,19 @@
+# Inventory and equipment — 0.30.21 (December 19, 2026 Pacific)
+
+Starting remote eaa7dfbb883266105f297944bbcda571f79c47c4. Existing saves, identities, main and live state untouched. Active hosted 3019 v15 deployment 02889026-01cb-49d6-8a35-91aa52678281 at 100%, named instance stopped at read-only check; first wake of 3019 still unobserved. Last verified running release 3016. No cloud writes, forced wake, network/access change or new purchase.
+
+## Exact artifacts
+
+- Godot 4.8 import/export succeeded. Windows pack 6,141,180 bytes SHA-256 `42899a2b142bd9c2b91f848c8e1465f09d94cdb232be80bc2291cd990ecac8b8`; native Linux executable 81,969,176 bytes SHA-256 `1f80e93784468159a0e896a191a642445e518f39c8d657dc6ca8cc1cc4358a5c`; embedded tail 6,141,200 bytes SHA-256 `3bfb067db74150a08f731e1a80724bb33063691b1ec0c0c6cd27a2e7524c8008`. Pinned native prefix/tail and release identity passed.
+- Windows ZIP 43,939,963 bytes SHA-256 `199df50c702648e9edb687329e9b6e5983becabccd5a39f979b38b64e5a619e7`. Previous invite transferred and verified without committing secrets; archive and root launcher, current/previous patch integrity, corruption/partial rejection, offline recovery, isolated HTTPS update and no redundant download passed. Windows data executed on Linux, not native Windows.
+
+## Actual verification
+
+- `tests/equipment_screen_qa.gd`: exported data, item filters, separated currency, owned/equipped/unowned catalog states, lock and price, free owned equip, HP/damage/recovery preview, four viewport sizes and fog-aware forge routing passed.
+- `tests/wardrobe_qa.gd`: five peoples × four class weapon/rig variants, rotating preview, unchanged hero and selection passed. New assets original procedural, documented in asset credits.
+- `tests/equipment_capture.gd`: fresh local Actorian Mage Aster, actual movement, combat and mouse/key input at 1280×720 using exported Windows data on Linux with isolated local realm. Harvested two herbs, fought Rootguard, claimed personal resin, opened materials filter and selected resin, inspected locked Prism, attempted disabled purchase (no spend), tracked forge. Accepted commission, gathered three ore, made seal, brewed tonic by clicking, delivered and earned 2 Aether balance, compared Bulwark 116→140 maximum HP, crafted it, stowed and re-equipped free, exited and resumed same hero, 140 HP max, one tonic and commission. Equipped slot opened the correct catalog item. All those assertions passed in final graphical run. Headless reproduction failed on category mouse click (not a graphical environment); not counted as a pass. Actual screenshots inspected: Materials, Compare, ForgeTrail, Resume. Software OpenGL, unsupported VSync, dummy audio; same four 349,524-byte texture shutdown leaks as 3020 remain unresolved.
+- `tests/loot_live_qa.py <3021-native> <3021-pack> <3019-native>`: actual supervised native server with TLS, fresh isolated stores/certificates. 3021 → 3019 → 3021 retained same installation/hero, Aether, resin, commission, and actual new inventory material list correctly read 3019 stock. No schema change.
+- Exported-pack `loot_qa`, `supplies_qa`, `wild_hunts_qa`, `targeted_combat_qa`, `inventory_qa`, `--self-test` passed. Worker reconstruction (51 original chunks + nine native tail chunks), checkpoint state/v11 and SQLite checks passed. No new scale claim.
+- Existing inventory slots and item counts preserved. No armor GUIDs, randomized gear, trade, cosmetic wardrobe, or complete content expansion. New client UI works on 3019; personal salvage requires 3020+. Native matching host not staged/promoted. Two-home Windows reconnect, native Windows performance, sustained hosting, renderer cleanup and Steam release remain unverified.
+
+Next: extend useful exploration and gear/progression choices together, with real first-hour player sessions; verify 3019 authorized live wake, external Windows reconnect, and sustainable hosting before release.

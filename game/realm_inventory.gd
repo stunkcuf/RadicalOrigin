@@ -4,17 +4,27 @@ extends RefCounted
 const Sim=preload("res://trial_sim.gd")
 const Gear=Sim.Gear
 const Release=preload("res://release_info.gd")
-const SIZE=Vector2(800,600)
-const BREW=Rect2(320,498,220,36)
-const DRINK=Rect2(558,498,214,36)
-const TRACK=Rect2(320,548,208,34)
-const FORGE=Rect2(558,548,214,34)
+const SIZE=Vector2(1000,640)
+const FILTERS=["All items","Materials","Quest items","Equipment"]
+const MATERIALS=["dawnleaf","sunresin","tonic"]
+const QUEST=["ore","seal","memory","flower"]
+const BREW=Rect2(386,547,184,36)
+const DRINK=Rect2(580,547,184,36)
+const TRACK=Rect2(774,547,198,36)
+const PRIMARY=Rect2(386,598,284,30)
+const SECONDARY=Rect2(680,598,292,30)
+const RELIC_SLOT=Rect2(18,129,65,65)
+const BOOTS_SLOT=Rect2(18,235,65,65)
+const COMPASS_SLOT=Rect2(274,129,65,65)
+const PREVIEW=Rect2(80,88,202,260)
+const CLOSE=Rect2(936,11,48,32)
 const INK=Color("#0e1d2a")
 const EDGE=Color("#395461")
 var view:SubViewport
 var model:Node3D
 var appearance:=[]
 var selected:=""
+var category:=0
 
 static func stack(items:Array,id:String,title:String,n:int,color:Color,info:String,route:="",relic:=0):
 	if n>0: items.append({"id":id,"title":title,"n":n,"color":color,"info":info,"route":route,"relic":relic})
@@ -36,7 +46,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[])->Arr
 	for i in range(1,4):
 		if Gear.owns(me.relics,i):
 			var item:Dictionary=Gear.ITEMS[i]
-			stack(items,"relic"+str(i),item.name,1,item.color,item.effect+(". Equipped." if me.relic==i else ". Stowed.")+" Swap for free at Renn’s workshop.","return",i)
+			stack(items,"relic"+str(i),item.name,1,item.color,item.effect+(". Equipped." if me.relic==i else ". Stowed.")+" Swap for free at Renn’s workshop.","forge",i)
 	if Sim.Supplies.valid(supplies):
 		for i in range(3):
 			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],["A wild healing herb. Gather freely, even without a commission.","Harvest amber resin from wild plants or personal forest-creature salvage. Brew at a forge.","Restores up to 65 HP. Press 5 when injured; shares recovery cooldown."][i])
@@ -47,7 +57,11 @@ func prepare(h,me:Dictionary):
 	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE]
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
-	if is_instance_valid(view): view.queue_free()
+	if is_instance_valid(view):
+		# Keep the same render target; dispose only of the old model.
+		if is_instance_valid(model): model.free()
+		_build_model(h,me,key)
+		return
 	view=SubViewport.new()
 	view.size=Vector2i(480,500)
 	view.own_world_3d=true
@@ -68,6 +82,9 @@ func prepare(h,me:Dictionary):
 	view.add_child(sun)
 	sun.rotation_degrees=Vector3(-32,-30,0)
 	sun.light_energy=.89
+	_build_model(h,me,key)
+
+func _build_model(h,me:Dictionary,key:Array):
 	var g=h.trial.g
 	var hero:Node3D=g.FactionArt.create(g,Vector3.ZERO,me.people,Sim.STYLES[me.style])
 	hero.reparent(view,false)
@@ -76,12 +93,52 @@ func prepare(h,me:Dictionary):
 	h.trial.GearArt.equip(g,hero,me.relic)
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
 	if key[4]: h.trial.AtlasArt.compass(g,hero)
+	view.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 static func zoom(size:Vector2)->float:
 	return minf(1.,minf((size.x-16)/SIZE.x,(size.y-16)/SIZE.y))
 
 static func tile(i:int)->Rect2:
-	return Rect2(Vector2(320+76*(i%6),81+76*floori(i/6.)),Vector2(70,70))
+	return Rect2(Vector2(386+98*(i%6),126+75*floori(i/6.)),Vector2(91,69))
+
+static func filter_rect(i:int)->Rect2:
+	return Rect2(386+147*i,80,140,34)
+
+static func equipment(me:Dictionary)->Array:
+	# A catalog is not an ownership list. Only existing durable relics,
+	# fitted boots and the earned compass are projected here.
+	var items:=[]
+	for item in range(1,4):
+		var data:Dictionary=Gear.ITEMS[item]
+		var status:="Equipped" if me.relic==item else "Owned" if Gear.owns(me.relics,item) else "Unowned"
+		items.append({"id":"relic"+str(item),"title":data.name,"n":1,"color":data.color,"info":data.source,"route":"forge","relic":item,"status":status})
+	var fitted:bool=(me.glass&Sim.Dial.BOOTS)!=0
+	items.append({"id":"boots","title":"Riverstride","n":1,"color":Color("#9ae4cf"),"info":"+35% wilderness movement speed and less river drift.","route":"river","relic":0,"status":"Equipped" if fitted else "Unowned"})
+	if me.atlas==Sim.Atlas.COMPLETE:
+		items.append({"id":"compass","title":"Wayfinder Compass","n":1,"color":Color("#c3df99"),"info":"The cartographer’s reward for charting all three echoes. You carry it on your travels.","route":"","relic":0,"status":"Equipped"})
+	return items
+
+static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int)->Array:
+	if which==3: return equipment(me)
+	var items:=stacks(me,book,trail,supplies)
+	# Currency and worn gear have their own displays. Stowed relics
+	# remain in the bag and in the equipment catalog.
+	return items.filter(func(it):
+		if it.id=="aether" or it.id in ["boots","compass"] or (it.relic>0 and it.relic==me.relic): return false
+		return which==0 or (which==1 and it.id in MATERIALS) or (which==2 and it.id in QUEST))
+
+static func stats(me:Dictionary,relic:int)->Array:
+	return [int(me.max_hp)-Gear.health(me.relic)+Gear.health(relic),Sim.sigil_bonus(me.expeditions)+Gear.damage(relic),40+Sim.Frontier.recovery_bonus(me.heartwood)+Gear.recovery(relic)]
+
+static func relic_offer(me:Dictionary,book:Array,item:int,near:bool)->Dictionary:
+	if item<1 or item>3: return {}
+	if me.relic==item: return {"label":"Equipped","enabled":false,"detail":"This relic is active."}
+	var owned:=Gear.owns(me.relics,item)
+	if item==Gear.PRISM and not owned and not Gear.prism_ready(me,book):
+		return {"label":"Locked","enabled":false,"detail":"Complete a chapter, the Echo Atlas or a major encounter."}
+	var price:=0 if owned else Gear.cost(item)
+	if me.aether<price: return {"label":"Need %d more Aether"%(price-me.aether),"enabled":false,"detail":"Earn Aether from hunts, commissions and adventures."}
+	return {"label":"Equip relic" if owned else "Forge & equip  •  %d Aether"%price,"enabled":near,"detail":("No cost to swap an owned relic." if owned else "%d Aether will be spent."%price) if near else "Visit a known forge to equip or craft."}
 
 func pick(items:Array)->Dictionary:
 	for item in items:
@@ -91,23 +148,43 @@ func pick(items:Array)->Dictionary:
 func rotate_model(size:Vector2,event:InputEventMouseMotion):
 	if not is_instance_valid(model) or not (event.button_mask&MOUSE_BUTTON_MASK_LEFT): return
 	var p:Vector2=(event.position-size*.5)/zoom(size)+SIZE*.5
-	if Rect2(0,68,295,270).has_point(p):
+	if PREVIEW.has_point(p):
 		model.rotation.y+=event.relative.x*.018
 		view.render_target_update_mode=SubViewport.UPDATE_ONCE
 
+func track(h,route:String):
+	if route.is_empty(): return
+	h.trial.meeting.clear()
+	h.trial.route_mode=route
+	h.trial.armory_open=false
+
 func click(h,at:Vector2,me:Dictionary):
 	var p:Vector2=(at-h.size*.5)/zoom(h.size)+SIZE*.5
-	var items:=stacks(me,h.trial.frame.get("story",[]),h.trial.field_mask>=0,h.trial.supplies)
+	var book:Array=h.trial.frame.get("story",[])
+	var stock:Array=h.trial.supplies
+	var near:bool=h.trial.can_use_armory()
+	if CLOSE.has_point(p): h.trial.armory_open=false;return
+	for i in range(FILTERS.size()):
+		if filter_rect(i).has_point(p): category=i;selected="";return
+	if RELIC_SLOT.has_point(p): category=3;selected="relic"+str(maxi(1,me.relic));return
+	if BOOTS_SLOT.has_point(p): category=3;selected="boots";return
+	if COMPASS_SLOT.has_point(p) and me.atlas==Sim.Atlas.COMPLETE: category=3;selected="compass";return
+	var items:=listed(me,book,h.trial.field_mask>=0,stock,category)
 	for i in range(items.size()):
-		if tile(i).has_point(p): selected=items[i].id
-	if BREW.has_point(p): h.trial.try_brew()
-	if DRINK.has_point(p): h.trial.try_tonic()
-	if FORGE.has_point(p): h.trial.inventory_open=false
-	var route:String=pick(items).get("route","")
-	if TRACK.has_point(p) and not route.is_empty():
-		h.trial.meeting.clear()
-		h.trial.route_mode=route
-		h.trial.armory_open=false
+		if tile(i).has_point(p): selected=items[i].id;return
+	var focus:=pick(items)
+	if BREW.has_point(p) and category!=3 and near and Sim.Supplies.can_brew(stock): h.trial.try_brew()
+	if DRINK.has_point(p) and category!=3: h.trial.try_tonic()
+	if category==3:
+		if PRIMARY.has_point(p) and not focus.is_empty():
+			if focus.relic and relic_offer(me,book,focus.relic,near).enabled: h.trial.try_relic(focus.relic)
+			elif focus.id=="boots" and h.trial.can_fit_stride() and Sim.Dial.ready(me.glass): h.trial.try_stride()
+		if SECONDARY.has_point(p) and near and me.relic>0: h.trial.try_relic(0)
+		if TRACK.has_point(p) and not focus.get("route","").is_empty(): track(h,focus.route)
+	else:
+		if TRACK.has_point(p): track(h,focus.get("route","forge") if not focus.is_empty() and not focus.route.is_empty() else "forge")
+		if PRIMARY.has_point(p): category=3;selected=""
+		if SECONDARY.has_point(p): h.trial.inventory_open=false
 
 func icon(h,p:Vector2,it:Dictionary):
 	var c:Color=it.color
@@ -157,50 +234,111 @@ func icon(h,p:Vector2,it:Dictionary):
 				h.draw_colored_polygon([a,a+w,a+v],c.lightened(.55))
 			if it.id=="aether": h.draw_arc(p,19,-.9,2.1,24,c,2,true)
 
+func slot(h,r:Rect2,label:String,it:Dictionary,caption:String,active:bool):
+	h.draw_rect(r,Color("#263d4a") if active else INK)
+	h.draw_rect(r,it.get("color",EDGE) if active else EDGE,false,1.5)
+	if active: icon(h,r.get_center(),it)
+	else:
+		h.draw_arc(r.get_center(),19,0,TAU,24,EDGE,1.5,true)
+		h.draw_line(r.get_center()+Vector2(-8,0),r.get_center()+Vector2(8,0),EDGE,2,true)
+	h.center(Vector2(r.get_center().x,r.position.y-9),label,12,h.DIM)
+	h.center(Vector2(r.get_center().x,r.end.y+15),caption,11,it.get("color",h.DIM) if active else h.DIM)
+
 func draw(h,me:Dictionary):
 	var scale_:float=zoom(h.size)
-	h.draw_rect(Rect2(Vector2.ZERO,h.size),Color(0,0,0,.44))
+	h.draw_rect(Rect2(Vector2.ZERO,h.size),Color(0,0,0,.48))
 	h.draw_set_transform((h.size-SIZE*scale_)*.5,0,Vector2.ONE*scale_)
 	h.draw_rect(Rect2(Vector2.ZERO,SIZE),Color("#132635"))
 	h.draw_rect(Rect2(Vector2.ZERO,SIZE),EDGE,false,2)
-	h.draw_rect(Rect2(0,0,294,600),INK)
-	h.center(Vector2(147,42),me.name,23,h.GOLD)
-	h.center(Vector2(147,67),h.trial.g.FactionArt.NAMES[me.people]+"   •   "+Sim.STYLES[me.style],15,h.CYAN)
-	for r in [105,96]: h.draw_circle(Vector2(147,204),r,EDGE,false,1,true)
-	if is_instance_valid(view): h.draw_texture_rect(view.get_texture(),Rect2(27,78,240,250),false)
-	h.center(Vector2(147,349),"%d / %d HP    •    +%d%% damage"%[me.hp,me.max_hp,Sim.sigil_bonus(me.expeditions)+Gear.damage(me.relic)],14)
-	h.bar(Rect2(26,363,242,5),me.hp,me.max_hp,h.RED)
-	h.text(Vector2(26,404),"Relic",14,h.DIM)
-	h.text(Vector2(88,404),Gear.ITEMS[me.relic].name if me.relic else "None fitted",15,h.GOLD if me.relic else h.DIM)
-	h.text(Vector2(26,435),"Boots",14,h.DIM)
-	h.text(Vector2(88,435),"Riverstride" if me.glass&Sim.Dial.BOOTS else "No upgrade",15,h.CYAN if me.glass&Sim.Dial.BOOTS else h.DIM)
-	h.center(Vector2(147,459),Release.status(h.trial.realm_build),12,h.CYAN if h.trial.realm_build==Release.BUILD else h.GOLD)
-	h.center(Vector2(147,477),Release.services(h.trial.field_mask>=0,is_instance_valid(h.trial.local_root)),11,h.DIM)
-	h.text(Vector2(320,46),"Inventory",25,h.GOLD)
-	h.text(Vector2(638,44),"I  /  Esc    Close",15,h.DIM)
-	var items:=stacks(me,h.trial.frame.get("story",[]),h.trial.field_mask>=0,h.trial.supplies)
+	h.draw_rect(Rect2(0,0,358,SIZE.y),INK)
+	h.draw_line(Vector2(358,0),Vector2(358,640),EDGE,2)
+	h.center(Vector2(179,39),me.name,25,h.GOLD)
+	h.center(Vector2(179,64),h.trial.g.FactionArt.NAMES[me.people]+"   •   "+Sim.STYLES[me.style],15,h.CYAN)
+	for r in [103,94]: h.draw_circle(Vector2(180,218),r,EDGE,false,1,true)
+	if is_instance_valid(view): h.draw_texture_rect(view.get_texture(),PREVIEW,false)
+	var catalog:=equipment(me)
+	var fitted:bool=(me.glass&Sim.Dial.BOOTS)!=0
+	slot(h,RELIC_SLOT,"Relic",catalog[maxi(0,me.relic-1)],"Fitted" if me.relic else "Empty",me.relic>0)
+	slot(h,BOOTS_SLOT,"Boots",catalog[3],"Riverstride" if fitted else "Starter",fitted)
+	var has_compass:bool=me.atlas==Sim.Atlas.COMPLETE
+	slot(h,COMPASS_SLOT,"Compass",catalog[4] if has_compass else {},"Fitted" if has_compass else "Empty",has_compass)
+	h.center(Vector2(179,372),"Drag hero to rotate",12,h.DIM)
+	h.text(Vector2(22,401),"CHARACTER",13,h.GOLD)
+	var current:=stats(me,me.relic)
+	h.text(Vector2(22,428),"Health",15,h.DIM)
+	h.text(Vector2(214,428),"%d / %d"%[me.hp,me.max_hp],17)
+	h.bar(Rect2(22,438,314,7),me.hp,me.max_hp,h.RED)
+	h.text(Vector2(22,471),"Damage bonus",15,h.DIM)
+	h.text(Vector2(256,471),"+%d%%"%current[1],17,h.CYAN)
+	h.text(Vector2(22,499),"Recovery heal",15,h.DIM)
+	h.text(Vector2(256,499),"+%d HP"%current[2],17,h.CYAN)
+	h.text(Vector2(22,527),"Wilderness speed",15,h.DIM)
+	h.text(Vector2(256,527),"+35%" if fitted else "Base",17,h.CYAN)
+	h.center(Vector2(179,571),Release.status(h.trial.realm_build),12,h.CYAN if h.trial.realm_build==Release.BUILD else h.GOLD)
+	h.center(Vector2(179,592),Release.services(h.trial.field_mask>=0,is_instance_valid(h.trial.local_root)),11,h.DIM)
+	h.center(Vector2(179,619),"I / B  Bag     •     Esc  Close",12,h.DIM)
+	h.text(Vector2(386,43),"Inventory & equipment",25,h.GOLD)
+	h.text(Vector2(760,43),"◆  %d Aether"%me.aether,18,h.CYAN)
+	h.armory_button(CLOSE,"X",true)
+	for i in range(FILTERS.size()): h.armory_button(filter_rect(i),FILTERS[i],true,i==category)
+	var book:Array=h.trial.frame.get("story",[])
+	var stock:Array=h.trial.supplies
+	var items:=listed(me,book,h.trial.field_mask>=0,stock,category)
 	var focus:=pick(items)
-	for i in range(18):
+	var near:bool=h.trial.can_use_armory()
+	for i in range(6 if category==3 else 18):
 		var r:=tile(i)
 		var on:bool=i<items.size() and items[i].id==focus.id
 		h.draw_rect(r,Color("#2b4653") if on else INK)
 		h.draw_rect(r,h.GOLD if on else EDGE,false,2 if on else 1)
 		if i>=items.size(): continue
-		icon(h,r.get_center()-Vector2(0,5),items[i])
-		var count:=str(items[i].n)
-		h.text(r.end-Vector2(7+h.font.get_string_size(count,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,6),count,13)
-	h.text(Vector2(320,329),focus.get("title","Your bag is empty"),20,focus.get("color",h.CYAN))
-	h.passage(Vector2(320,357),focus.get("info","Look for glowing objects as you explore. Move close and press E to collect them."),448,h.DIM)
-	if Sim.Supplies.valid(h.trial.supplies):
-		var stock:Array=h.trial.supplies
-		h.text(Vector2(320,440),"Field alchemy",19,h.GOLD)
-		h.text(Vector2(320,465),"2 Dawnleaf + 1 Sunresin → Wayfarer tonic",14,h.CYAN)
-		h.text(Vector2(320,485),"Owned: %d / %d herbs    %d / %d resin    •    %d tonics"%[stock[0],2,stock[1],1,stock[2]],14,h.DIM)
-		h.armory_button(BREW,"Brew tonic" if h.trial.can_use_armory() else "Brew at a forge",h.trial.can_use_armory() and Sim.Supplies.can_brew(stock))
-		h.armory_button(DRINK,"Use tonic  [5]",stock[2]>0 and me.hp<me.max_hp and me.heal<=0)
+		var it:Dictionary=items[i]
+		icon(h,r.get_center()-Vector2(0,5),it)
+		if category==3:
+			var status:String=it.status
+			h.center(Vector2(r.get_center().x,r.end.y-4),status,11,h.CYAN if status=="Equipped" else h.DIM)
+		else:
+			var count:=str(it.n)
+			h.text(r.end-Vector2(7+h.font.get_string_size(count,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,6),count,13)
+	if category==3:
+		var left:=386.
+		h.text(Vector2(left,222),focus.get("title","Select equipment"),23,focus.get("color",h.CYAN))
+		h.passage(Vector2(left,250),focus.get("info",""),580,h.DIM)
+		if focus.get("relic",0)>0:
+			var item:int=focus.relic
+			var next:=stats(me,item)
+			h.text(Vector2(left,325),"STAT COMPARISON",14,h.GOLD)
+			h.text(Vector2(663,325),"Current",14,h.DIM)
+			h.text(Vector2(819,325),"With relic",14,h.DIM)
+			for i in range(3):
+				var y:=352+41*i
+				h.draw_rect(Rect2(left,y-19,586,35),INK)
+				h.text(Vector2(left+12,y+4),["Maximum health","Damage bonus","Recovery heal"][i],16)
+				var unit:String=[" HP","%"," HP"][i]
+				h.text(Vector2(663,y+4),str(current[i])+unit,16,h.DIM)
+				h.text(Vector2(819,y+4),str(next[i])+unit,16,h.CYAN if next[i]>current[i] else h.RED if next[i]<current[i] else h.DIM)
+			var offer:=relic_offer(me,book,item,near)
+			h.passage(Vector2(left,497),offer.detail,580,h.DIM)
+			h.armory_button(PRIMARY,offer.label,offer.enabled)
+		elif focus.get("id","")=="boots":
+			h.text(Vector2(left,328),"Riverstride crafting requirements",18,h.GOLD)
+			h.text(Vector2(left,367),"Sunweave  %d / 2"%Sim.Dial.count(me.glass),17,h.CYAN)
+			h.text(Vector2(left,401),"Sundial memory  "+("Recovered" if me.glass&Sim.Dial.MEMORY else "Not recovered"),17,h.CYAN)
+			h.passage(Vector2(left,454),Sim.Dial.next(me.glass),580,h.DIM)
+			h.armory_button(PRIMARY,"Fitted" if fitted else "Fit Riverstride" if Sim.Dial.ready(me.glass) else "Find materials",h.trial.can_fit_stride() and Sim.Dial.ready(me.glass))
+		if not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
+		h.armory_button(SECONDARY,"Stow active relic",near and me.relic!=0)
 	else:
-		h.text(Vector2(320,464),"Field alchemy requires compatible realm.",14,h.DIM)
-	if not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
-	h.armory_button(FORGE,"Tab    Relic forge",true)
-	h.text(Vector2(26,547),"Drag hero to rotate.",13,h.DIM)
+		h.text(Vector2(386,378),focus.get("title","No items in this category"),20,focus.get("color",h.CYAN))
+		h.passage(Vector2(386,404),focus.get("info","Explore the world, gather materials and fight creatures to fill your bag."),580,h.DIM)
+		if Sim.Supplies.valid(stock):
+			h.text(Vector2(386,478),"Field alchemy",19,h.GOLD)
+			h.text(Vector2(386,503),"2 Dawnleaf + 1 Sunresin → Wayfarer tonic",15,h.CYAN)
+			h.text(Vector2(386,525),"Owned: %d / 2 herbs    %d / 1 resin     •     %d / 20 tonics"%stock,14,h.DIM)
+			h.armory_button(BREW,"Brew tonic" if near else "Visit a forge",near and Sim.Supplies.can_brew(stock))
+			h.armory_button(DRINK,"Use tonic  [5]",stock[2]>0 and me.hp<me.max_hp and me.heal<=0 and me.hp>0)
+		else: h.text(Vector2(386,505),"Field alchemy requires a compatible realm.",14,h.DIM)
+		h.armory_button(TRACK,"Track item source" if not focus.get("route","").is_empty() else "Find nearest forge",true)
+		h.armory_button(PRIMARY,"Equipment catalog",true)
+		h.armory_button(SECONDARY,"Tab   Relic forge",true)
 	h.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)

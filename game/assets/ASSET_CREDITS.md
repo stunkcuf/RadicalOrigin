@@ -118,3 +118,5 @@ Wilderness journey 0.30.17: original Radical Origins terrain trail coloration, B
 Field Alchemy 0.30.19: original procedural Dawnleaf and Sunresin meshes, Wayfarer tonic, material stack icons and recipe panel authored for Radical Origins. Reuses existing gather pose and synthesized gather sound. No new third-party assets.
 
 Personal forest salvage 0.30.20: original procedural fractured bark casing, amber deposits, recovery marker, light and label authored in realm_loot.gd. Reuses existing resin inventory art, gather pose and synthesized pickup sound. No new third-party assets.
+
+- 0.30.21 class weapon meshes (astral focus, dawn censer, crescent shortblade, vanguard greatblade) and inventory panel icons/layout: original procedural Godot art made for Radical Origins. No third-party asset or license added.

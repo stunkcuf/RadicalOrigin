@@ -24,7 +24,7 @@ func run():
 		if not await wait_for(func():return not t.running and not t.selected_hero.is_empty()): failed("Select returning hero");return
 		if t.selected_hero.name!="Aster": failed("Identity");return
 	if not g.press_menu_button("Enter Eldryth"): failed("Enter");return
-	if not await wait_for(func():return t.joined and t.supplies.size()==3 and t.realm_build==(3019 if mode=="rollback" else 3020)): failed("Build or join");return
+	if not await wait_for(func():return t.joined and t.supplies.size()==3 and t.realm_build==(3019 if mode=="rollback" else preload("res://release_info.gd").BUILD)): failed("Build or join");return
 	if mode=="new":
 		var home:Vector3=t.Sim.HUNTS[0]
 		if not await walk_to(home,5.5): failed("Hunt approach");return
@@ -42,16 +42,22 @@ func run():
 		if not await walk_to(at,1.8): failed("Loot approach");return
 		await g.send_key_qa(KEY_E)
 		if not await wait_for(func():return t.supplies==[0,1,0] and t.near_loot.is_empty()): failed("Pickup");return
-		print("PASS: native 3020 real combat created personal drop; E committed resin, not auto-looted")
+		print("PASS: native candidate real combat created personal drop; E committed resin, not auto-looted")
 	else:
 		if t.supplies!=[0,1,0] or hero().name!="Aster" or hero().aether!=1 or not t.near_loot.is_empty(): failed("Rollback identity or loot");return
 		if mode=="rollback":
+			# The new client inventory is still useful on the deployed predecessor.
+			await g.send_key_qa(KEY_I)
+			var bag=t.hud.bag
+			var rows:Array=bag.listed(hero(),t.frame.story,t.field_mask>=0,t.supplies,1)
+			if rows.size()!=1 or rows[0].id!="sunresin" or not t.near_loot.is_empty(): failed("Backward-compatible material view");return
+			await g.send_key_qa(KEY_ESCAPE)
 			if not await walk_to(t.Sim.STEWARD,1.8): failed("Steward");return
 			await g.send_key_qa(KEY_E)
 			if not await wait_for(func():return hero().commission_active): failed("Legacy commission");return
 			print("PASS: unchanged 3019 native recovered salvaged resin and accepted a commission")
 		elif not hero().commission_active: failed("Forward retained commission");return
-		else: print("PASS: 3020 cold forward recovered same hero, resin, Aether and older-server commission")
+		else: print("PASS: Candidate cold forward recovered same hero, resin, Aether and older-server commission")
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running): failed("Exit");return
 	await create_timer(.5).timeout
