@@ -1,17 +1,16 @@
-// Windows channel identity and Linux exporter tail are independently pinned.
-// Reconstruct the exact self-contained native export from the original engine prefix.
+// Exact merged 3041 candidate.
 export const pack = Object.freeze({
-  build:3039,
-  bytes:7272876,
-  sha256:"68969f912b3449823be0c8355581496d7e92983e5d90c8517fa082b9865321a6",
-  chunkBytes:720000
+  "build": 3041,
+  "bytes": 7288572,
+  "sha256": "be5c89a383635488557c708a0b2a71dddaa7ed5ec23274e434f688ac12ee7f42",
+  "chunkBytes": 720000
 });
 export const native = Object.freeze({
-  build:3039,
-  bytes:7272880,
-  sha256:"b63619ca5089fd1634aa947f46ebc94bc24dc4cad5518b799269fc35e52bc4a2",
-  executableSha256:"010362717f05b397c308d02e3abf9ed3d58be579a77a551621e02d0bc22ec109",
-  chunkBytes:720000
+  "build": 3041,
+  "bytes": 7288576,
+  "sha256": "0c060c3dff06789ee2f61df9b0f2259c923719f73114e3fa9226a80fcb1f6e49",
+  "executableSha256": "9d6ee1158499c74c9e10d04911334aeb8db45103fe4d63b7021f306e102a3130",
+  "chunkBytes": 720000
 });
 export const partCount = Math.ceil(native.bytes/native.chunkBytes);
 export function part(n) {

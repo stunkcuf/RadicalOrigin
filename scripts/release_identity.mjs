@@ -38,7 +38,7 @@ export function validatedRelease() {
 }
 function regenerate(channel,source) {
   for(const [field,value] of Object.entries({build:channel.build,bytes:channel.bytes,sha256:JSON.stringify(channel.sha256)})) {
-    const pattern=new RegExp("^  "+field+":.*,$","gm");
+    const pattern=new RegExp('^  "?'+field+'"?:.*,$',"gm");
     const marker=source.indexOf("export const native");
     const head=marker<0?source:source.slice(0,marker);
     assert.equal([...head.matchAll(pattern)].length,1,"Unexpected descriptor shape: "+field);

@@ -40,7 +40,7 @@ const {default:worker,Eldryth,Vault}=await import(stage?stageFile("worker.mjs"):
 let vault,realm,alarm,starts=0,synced=false,playing=false,upgrade=false,missingPart=-1;
 const data=new Map(),archives=new Map();
 let blockArchive=false, corruptArchive=false;
-let timeout=0,occupancy=null,missingActivityHeader=false;
+let timeout=0,occupancy=null,missingActivityHeader=false, intent=null, oldRuntime=false, signals=0;
 const env={
   TEST_END:"0",PROBE_END:"0",LOCAL_KEY:"fixture",LOCAL_CERT:"fixture",
   ELDRYTH_GATE_HASHES:JSON.stringify([sha("b".repeat(64))]),
@@ -57,6 +57,7 @@ const env={
     archives.set(key,new Uint8Array(bytes));
     return {etag:"created"};
   },async get(key){
+    if(key==="private/ops/realm-promotion.json") return intent?new Response(JSON.stringify(intent)):null;
     if(key.startsWith("private/checkpoint/")) {
       if(blockArchive || !archives.has(key)) return null;
       const bytes=archives.get(key).slice();
@@ -101,17 +102,19 @@ const container={
     assert.equal(opts.env.GAME_PACK_BYTES,String(native.bytes));
     assert.equal(opts.env.NATIVE_SHA256,native.executableSha256);
     starts++;
+    oldRuntime=false;
     this.running=true;
   },
   getTcpPort(n){
     assert.equal(n,8080);
     return {async fetch(req){
-      if(req==="http://container/ready") return new Response(null,{headers:missingActivityHeader?{}:{"X-Eldryth-Active":playing?"1":"0"}});
+      if(req==="http://container/ready") return new Response(null,{headers:missingActivityHeader?{}:{"X-Eldryth-Active":playing?"1":"0",...(oldRuntime?{}:{"X-Eldryth-Native":native.executableSha256})}});
       assert.equal(req.headers.has("Authorization"),false);
       assert.equal(req.url,"http://container/");
       return upgrade?{status:101,webSocket:{}}:new Response("private port");
     }};
   },
+  signal(n){assert.equal(n,15);signals++;this.running=false;},
   destroy(){assert.fail("Intentional shutdown attempted");}
 };
 realm=new Eldryth({storage,container,blockConcurrencyWhile:fn=>fn(),exports:{Vault:ctx=>new Vault(ctx,env)}},env);
@@ -255,3 +258,17 @@ assert.equal(await realm.maintain(),false);
 assert.equal(data.get("realm-host-last-incident").status,"startup-failed");
 assert.deepEqual([occupancy.ready,occupancy.occupied],[false,null]);
 console.log("PASS: local Worker contract, deny, 51 runtime parts ("+(fixture?"synthetic bytes":"pinned gzip")+"), "+partCount+" exact game parts, sync, stale writer, alarm, no reset and no timed expiry");
+
+// Explicit operator intent, fresh idle proof and archive required; no repeat.
+data.set("realm",seed(pool.map(x=>sha(x)))); data.set("seats",[]);
+await realm.maintain(); oldRuntime=true;
+const countBefore=starts;
+intent={target:native.executableSha256,expires:Date.now()+120000};
+playing=true;await realm.maintain();assert.equal(signals,0);
+playing=false;missingActivityHeader=true;await realm.maintain();assert.equal(signals,0);
+missingActivityHeader=false;blockArchive=true;await realm.maintain();assert.equal(signals,0);
+blockArchive=false;intent.expires=Date.now()-1;await realm.maintain();assert.equal(signals,0);
+intent.expires=Date.now()+120000;await realm.maintain();assert.equal(signals,1);
+assert.equal(starts,countBefore+1);assert.equal(occupancy.build,native.build);
+await realm.maintain();assert.equal(signals,1);
+console.log("PASS: authorized idle promotion requires verified current checkpoint, refuses occupied/unknown/expired intent and never repeats");

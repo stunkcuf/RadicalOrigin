@@ -93,7 +93,7 @@ child.once("error",stop);
 const sockets=new Set();
 const proxy=http.createServer((req,res)=>{
   if(req.url!=="/ready") return res.writeHead(404).end();
-  res.writeHead(200,{"X-Eldryth-Active":sockets.size?"1":"0","Cache-Control":"no-store"}).end();
+  res.writeHead(200,{"X-Eldryth-Active":sockets.size?"1":"0","X-Eldryth-Native":process.env.NATIVE_SHA256,"Cache-Control":"no-store"}).end();
 });
 proxy.on("upgrade",(req,socket,head)=>{
   socket.on("error",()=>socket.destroy());

@@ -1,3 +1,9 @@
+## Latest live milestone — 0.30.41 (December 19, 2026)
+
+- Done: combined grounded hostile locomotion, four distinct class sustain/pursuit combat behavior, character-selection deletion capability, v12 multiplayer advancement, verified 3041 native authority and matching Windows automatic patch. Shared realm online 24/7 at the existing address. [Live evidence](tests/evidence/3041-live.md).
+- In progress: two-home native Windows gameplay/reconnect, combat feel and balance; continued roadmap below.
+- Next: safe owned equipment stow/equip away from forge, guidance refinements and further combat response.
+
 # Radical Origins development roadmap
 
 Updated December 19, 2026 (Pacific). Published client: Eldryth 0.30.39 — systemic creature joint-space repair across all ten runtime rig IDs, permanent auto-patching invited launcher and authenticated character deletion. Exact Windows-data and Linux authority-tail QA passed, including TLS candidate → actual 3019 → candidate cold recovery with the same identity and progression. The creator reports BamBam can connect and noticed better weapons; read-only metadata observed the existing 3019 named instance running at 1:51 PM Pacific. This is live player feedback plus host metadata, not yet documented two-home Windows reconnect/progression evidence. Existing corrected invited launcher remains the permanent installation baseline. [Evidence](tests/evidence/3039-dusk-delete-launch.md).

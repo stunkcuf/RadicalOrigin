@@ -99,6 +99,8 @@ export class Eldryth extends DurableObject {
   }
   constructor(ctx,env) {
     super(ctx,env);
+    this.admitting=0;
+    this.draining=false;
     // A DO restart loses its inactivity configuration, not its saved realm.
     if(ctx.container?.running) {
       void ctx.blockConcurrencyWhile(()=>ctx.container.setInactivityTimeout(INACTIVITY_MS));
@@ -124,6 +126,37 @@ export class Eldryth extends DurableObject {
       console.log("ELDRYTH_HOST_STATUS",JSON.stringify(next));
     }
   }
+  // An operator can stage a short-lived, target-specific authorization in the
+  // existing private bucket. Never stop simply because the realm is empty.
+  async promoteIfIdle() {
+    if(this.draining || this.admitting || !this.ctx.container.running) return;
+    const marker=await this.env.BUILDS.get("private/ops/realm-promotion.json");
+    if(!marker) return;
+    const intent=await marker.json();
+    if(intent.target!==native.executableSha256 || !Number.isSafeInteger(intent.expires) ||
+      intent.expires<=Date.now() || intent.expires>Date.now()+900000) return;
+    if(this.draining || this.admitting || !this.ctx.container.running) return;
+    this.draining=true; // Acquire synchronously before awaiting the probe.
+    try {
+      let status=await this.probe();
+      if(status.occupied!==false || status.native===native.executableSha256) return;
+      // Protect all acknowledged data before requesting the one-time restart.
+      const checkpoint=await this.ctx.storage.transaction(async tx=>{
+        const record=await tx.get("realm"),seats=await tx.get("seats");
+        if(!record) throw Error("Existing realm missing");
+        return {record,seats,time:Date.now()};
+      });
+      await archiveCheckpoint(this.env.BUILDS,checkpoint);
+      status=await this.probe();
+      if(status.occupied!==false || status.native===native.executableSha256 ||
+        intent.expires<=Date.now() || !this.ctx.container.running) return;
+      this.ctx.container.signal(15);
+      for(let i=0;i<100 && this.ctx.container.running;i++)
+        await new Promise(resolve=>setTimeout(resolve,200));
+      // No forced kill. If the signal did not stop the process, leave it running.
+      if(!this.ctx.container.running) await this.warm();
+    } finally {this.draining=false;}
+  }
   async maintain() {
     if(!open(this.env)) return false;
     // Schedule before attempting work, including failures. Never destroy an
@@ -131,6 +164,9 @@ export class Eldryth extends DurableObject {
     await this.ctx.storage.setAlarm(Date.now()+KEEPALIVE_MS);
     try {
       const c=this.ctx.container;
+      if(this.draining) return false;
+      if(c.running) await this.promoteIfIdle();
+      if(this.draining) return false;
       if(!c.running) {
         await this.recordHealth("stopped");
         if(!await this.warm()) {
@@ -155,20 +191,22 @@ export class Eldryth extends DurableObject {
     return this.maintain();
   }
   async probe() {
-    if(!this.ctx.container.running) return {ready:false,occupied:null};
+    if(!this.ctx.container.running) return {ready:false,occupied:null,native:null};
     const response=await this.ctx.container.getTcpPort(8080).fetch("http://container/ready",{signal:AbortSignal.timeout(3000)}).catch(()=>null);
     const ready=response?.ok===true;
     // Missing/invalid header means UNKNOWN, never assume a realm is empty.
     const active=response?.headers.get("X-Eldryth-Active");
     const occupied=ready && (active==="0" || active==="1")?active==="1":null;
+    const reported=response?.headers.get("X-Eldryth-Native");
+    const native=ready && /^[a-f0-9]{64}$/.test(reported??"")?reported:null;
     await response?.body?.cancel().catch(()=>{});
-    return {ready,occupied};
+    return {ready,occupied,native};
   }
   async publishOccupancy(status) {
     // Operator-only coarse state; no identities, counts, IPs, or save data.
     // A stale snapshot is not a maintenance lock or permission to stop.
     // Failure to write an observation must not interrupt the realm.
-    const report={time:Date.now(),build:native.build,ready:status.ready,occupied:status.occupied};
+    const report={time:Date.now(),build:status.native===native.executableSha256?native.build:null,ready:status.ready,occupied:status.occupied};
     try {
       await this.env.BUILDS.put("private/ops/realm-occupancy.json",JSON.stringify(report),{httpMetadata:{contentType:"application/json"}});
     } catch {
@@ -177,18 +215,26 @@ export class Eldryth extends DurableObject {
   }
   async ready() {return (await this.probe()).ready;}
   async enroll(device) {
-    if(!await this.warm()) throw Error("Realm unavailable");
-    const key=await assign(this.ctx.storage,this.env,device);
-    if(key) await this.watchSession();
-    return key;
+    if(this.draining) throw Error("Realm maintenance");
+    this.admitting++;
+    try {
+      if(!await this.warm()) throw Error("Realm unavailable");
+      const key=await assign(this.ctx.storage,this.env,device);
+      if(key) await this.watchSession();
+      return key;
+    } finally {this.admitting--;}
   }
   async fetch(request) {
-    if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket" || !await this.warm()) return closed();
+    if(this.draining || request.headers.get("Upgrade")?.toLowerCase()!=="websocket") return closed();
+    this.admitting++;
+    try {
+      if(!await this.warm()) return closed();
     // The runtime negotiates a fresh upgrade. A forwarded client handshake
     // key would no longer match the independently generated upstream key.
     const response=await this.ctx.container.getTcpPort(8080).fetch(new Request("http://container/",{headers:{Upgrade:"websocket"}}));
     if(response.status===101 && response.webSocket) await this.watchSession();
-    return response;
+      return response;
+    } finally {this.admitting--;}
   }
   async warm() {
     if(!open(this.env) || native.build!==pack.build) return false;
