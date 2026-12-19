@@ -84,9 +84,12 @@ static func pose(rig:Node3D,kind:String,phase:float):
 			left.rotation.x=.6*arc
 			right.rotation.x=.6*arc
 		"gather":
-			rig.rotation.x=.38*arc
-			rig.position.y-=.20*arc
-			right.rotation.x=-.65*arc
+			rig.rotation.x=.62*arc
+			rig.position.y-=.34*arc
+			leg_l.rotation.x=-.42*arc
+			leg_r.rotation.x=-.26*arc
+			right.rotation.x=-1.32*arc
+			left.rotation.x=-.56*arc
 		"interact":
 			left.rotation.x=-.95*arc
 

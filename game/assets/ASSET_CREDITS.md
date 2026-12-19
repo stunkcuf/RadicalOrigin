@@ -112,3 +112,5 @@ Trail shelters (0.30.13) — Original Radical Origins procedural brass and canva
 Trail commissions (0.30.14) — Original Radical Origins procedural Lumenstone deposits, rock bases, crystal facets, rings and availability indicators in trail_commissions.gd. The existing camp models, inventory illustration and fonts are reused. No new third-party assets or license obligations.
 
 Roaming patrols 0.30.16: original procedural crystal scout crests attached to existing enemy rigs; original patrol routes, hit patterns and local threat names. No new third-party assets.
+
+Wilderness journey 0.30.17: original Radical Origins terrain trail coloration, Bellstone timber bridge, stone supports, lamps, local Lumenstone veins, harvest gesture and synthesized metallic chime/PCM audio. Existing tracked terrain, enemy, character and pickup animation assets reused; no new external assets or license obligations.

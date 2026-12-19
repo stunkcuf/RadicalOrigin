@@ -1,4 +1,4 @@
-# Radical Origins • Eldryth 0.30.16
+# Radical Origins • Eldryth 0.30.17
 
 [Development roadmap and release gates](../ROADMAP.md)
 
@@ -6,17 +6,28 @@
 
 ## Join the hosted playtest
 
-Players with invited launchers from 0.30.3 through 0.30.15 can exit and reopen the launcher for the 0.30.16 patch through the published channel. For a new installation use **RadicalOrigins-0.30.16-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
+Players with invited launchers from 0.30.3 through 0.30.16 can exit and reopen the launcher for the 0.30.17 patch through the published channel. For a new installation use **RadicalOrigins-0.30.17-Eldryth-Windows-x64.zip**. Both players can use the same original archive. Extract all files, run **RadicalOrigins.exe** and press **Start Game**. Create a hero or choose your returning hero, then **Enter Eldryth**. Meet at Eldryth Waystation. The launcher handles sign-in. No player needs to host or configure networking.
 
 The invite admits up to eight installations. Share the original ZIP only with intended testers. Anyone with a copy can take a place. Keep the same Windows profile on the same computer for your hero. Protect and privately back up `%APPDATA%\Godot\app_userdata\Radical Origins` including `eldryth_install_v1.key`. Never share that directory. A different PC or Windows profile creates a separate identity. Legacy LAN and campaign characters are preserved and have no automatic transfer to this test.
 
 The initial Cloudflare test window closes December 19, 2026 at 3:22 PM Pacific. A sleeping server may need a moment to start. Retry after a short wait if necessary. The creator reported two people playing together. A documented test of two Windows installations on different external networks retaining their individual progress after reconnect is still pending.
 
-## Check the running realm (0.30.16)
+## Check the running realm
 
 The last verified hosted authority is 3016. It woke successfully December 18 at 11:07 PM Pacific, with a private pre-upgrade checkpoint, authorized WebSocket admission and invalid-ticket rejection. The exact 3016 client and native server also passed a fresh isolated two-client graphical test and cold restore; hosted readiness does not prove two-home Windows gameplay. See [hosting status and evidence](../hosting/cloudflare/README.md). The Windows package was exported for x64; the game data and preceding launcher update were exercised on Linux, not native Windows.
 
 Press **I** in the world. The bottom of the character panel shows the installed client build and the actual authority's advertised build. Older authorities say “unreported” rather than guessing their version. A separate line identifies a local or shared realm and whether the authority advertises trail services. Local is a developer/test simulation, not the hosted service. A client patch alone does not upgrade the hosted world. No save migration, new login or additional launcher is required.
+
+## Wilderness journey (0.30.17)
+
+**Client 3017 works with the preceding hosted 3016 authority.** New server-side habitats, vein replication and settlement recall require matching 3017 authority, not a new account. At the time of this candidate, the hosted realm remains 3016 pending safe idle maintenance. Press I to check the actual realm build.
+
+- U then U again confirms return to the nearest discovered settlement hearth. The server chooses the destination, rejects danger within 24 m, attacks/damage within eight seconds, downed/transfer states and failed save commits. No undiscovered town unlocked or progression removed; return is not a combat escape.
+- Connected trade trails offer terrain-visible paths, branching choices and local minimap lines. At Bellstone Ford, look for the original 84 m timber bridge; walk over the deck rather than directly through the river. This is only one improved crossing.
+- Wilderness encounters populate deterministic terrain-checked habitats around active travelers, including deep travel legs. Avoid or fight territory patrols. Shared rewards are granted to eligible contributors; defeated ambient threats reform after 120 seconds.
+- Accept a Lumen Commission before searching for ore. Look for nearby luminous crystal clusters instead of exact map pins. Only eligible travelers see mission-only deposits; they hide after enough ore or turn-in. E near a deposit gathers a piece, shows a reach/pickup gesture and +1 feedback with a short synthesized chime. Forge and keeper still have directions. These veins are mission materials, not a general stockpile or complete mining profession.
+
+The 3017 isolated game journey tests used an artificial travel-stage setup for long distances, then actual input/network/rendering/authority/save behavior for bridge crossing, gathering, confirmation and return. The preserved user profile was not used for tests. Independent harvesting, deeper itemization, click targeting and readable threat level are next release gates. See the [roadmap](../ROADMAP.md).
 
 ## Roaming wilderness (matching 3016 authority)
 
@@ -46,7 +57,7 @@ Skybreak Lens, Windharp Stones and Pilgrim’s Arch are three scenic, original o
 
 ## Trail commissions (0.30.14 — matching authority required)
 
-All seven trail keepers can now accept and receive the optional Lumen Commission. Look for teal F on the radar; Lenswatch is north of Waystation. Press **E** near the keeper, follow the gold bearing to one of 21 original Lumenstone deposits and press **E** within reach. A crystal is a real shared resource: after one traveler gathers it, it reforms after 60 seconds of authority time. Choose another deposit rather than waiting. The existing town crystals remain available.
+All seven trail keepers can now accept and receive the optional Lumen Commission. Look for teal F on the radar; Lenswatch is north of Waystation. Press **E** near the keeper, search for luminous outcrops near the trails (3017 removes the exact resource pin) and press **E** within reach. A crystal is a real shared resource: after one traveler gathers it, it reforms after 60 seconds of authority time. Choose another deposit rather than waiting. The existing town crystals remain available.
 
 Gather three, then press **E** by any field forge to shape a Conduit Seal. Inspect it with **I**. Deliver to any trail keeper or Steward Ilyra for one Aether and a six-HP Ward upgrade on the first three deliveries. The reward uses the existing personal commission record, not new currency or a second quest ledger. Each friend needs their own materials and delivery. The first three Ward upgrades are capped; Aether is repeatable subject to the existing wallet cap. The route returns to the main story after delivery. Press **T** any time to track the main story instead.
 

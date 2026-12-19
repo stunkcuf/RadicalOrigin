@@ -37,8 +37,7 @@ static func hint(p:Dictionary,mask:int)->String:
 	if craftable(p) and Camps.forge(p.p)>=0: return "E   Forge Conduit Seal • 3 Lumenstone"
 	var index:=at(p.p)
 	if index<0: return ""
-	if not p.commission_active: return "Lumenstone vein • Accept a commission at camp"
-	if not harvestable(p): return "Commission materials collected"
+	if not harvestable(p): return ""
 	return "Reforming • try another vein" if mask&(1<<index) else "E   Gather Lumenstone • %d/3"%p.ore
 
 static func clear(p:Vector3,radius:float)->bool:
@@ -47,28 +46,30 @@ static func clear(p:Vector3,radius:float)->bool:
 		if p.distance_squared_to(point(i))<radius*radius: return true
 	return false
 
+static func deposit(g:Node,point_:Vector3,sample:Callable,seed:int)->Dictionary:
+	var p:=point_
+	p.y=float(sample.call(p))
+	var root:Node3D=g.node(g.world,p)
+	root.hide()
+	var crystals:Node3D=g.node(root,Vector3.ZERO)
+	var stone:=Color("#4e6266")
+	for j in range(5):
+		var angle:=TAU*j/5.+seed*.63
+		var offset:=Vector3(cos(angle)*.7,0,sin(angle)*.7)
+		var rock:Node3D=g.box(root,offset+Vector3.UP*.15,Vector3(.88,.43,.72),stone.lightened(.05*(j%3)))
+		rock.rotation.y=angle
+		var gem:Node3D=g.RegionArt.gem(g,crystals,offset+Vector3.UP*(.35+.16*(j%3)),.30+.08*(j%2),.65+.24*(j%3),COLOR)
+		gem.rotation.z=.18*cos(angle)
+	g.ring(root,Vector3.UP*.06,REACH,COLOR.darkened(.2))
+	var label:Label3D=g.floating(root,Vector3.UP*1.8,"Lumenstone vein",COLOR)
+	label.visibility_range_end=18.
+	for child in root.find_children("*","GeometryInstance3D",true,false):
+		if child is not Label3D: child.visibility_range_end=100.
+	return {"root":root,"crystals":crystals,"label":label}
+
 static func art(g:Node,sample:Callable)->Array:
 	var deposits:Array=[]
-	for i in range(COUNT):
-		var p:=point(i)
-		p.y=float(sample.call(p))
-		var root:Node3D=g.node(g.world,p)
-		root.hide()
-		var crystals:Node3D=g.node(root,Vector3.ZERO)
-		var stone:=Color("#4e6266")
-		for j in range(5):
-			var angle:=TAU*j/5.+i*.63
-			var offset:=Vector3(cos(angle)*.7,0,sin(angle)*.7)
-			var rock:Node3D=g.box(root,offset+Vector3.UP*.15,Vector3(.88,.43,.72),stone.lightened(.05*(j%3)))
-			rock.rotation.y=angle
-			var gem:Node3D=g.RegionArt.gem(g,crystals,offset+Vector3.UP*(.35+.16*(j%3)),.30+.08*(j%2),.65+.24*(j%3),COLOR)
-			gem.rotation.z=.18*cos(angle)
-		g.ring(root,Vector3.UP*.06,REACH,COLOR.darkened(.2))
-		var label:Label3D=g.floating(root,Vector3.UP*1.8,"Lumenstone vein",COLOR)
-		label.visibility_range_end=22.
-		for child in root.find_children("*","GeometryInstance3D",true,false):
-			if child is not Label3D: child.visibility_range_end=100.
-		deposits.append({"root":root,"crystals":crystals,"label":label})
+	for i in range(COUNT): deposits.append(deposit(g,point(i),sample,i))
 	return deposits
 
 static func update(deposits:Array,mask:int):

@@ -52,6 +52,7 @@ static func velocity(p:Vector3,intent:Vector3)->Vector3:
 	return intent*(1.-.77*flow)+downstream*flow*3.25
 
 static func hint(p:Vector3)->String:
+	if preload("res://bellstone_bridge.gd").within(p): return "Bellstone Bridge • Follow the trail"
 	if reach(p)<.99 or absf(p.z-bed(p.x))>width(p.x)+18: return ""
 	if ford(p.x)>.8: return "Shallow ford  •  The stones are safe"
 	if force(p)>.2: return "Strong current  •  Shift to dodge across"

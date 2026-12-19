@@ -70,7 +70,8 @@ func run():
 	if sim.nearest_foe(hunter.p,12.).is_empty(): fail("No respawn");return
 	for id in [2,8,9]: realm.players[id].p=Vector3(500,0,500)
 	sim.update_hunts()
-	if sim.foes.size()!=5: fail("Idle despawn");return
+	if sim.foes.values().filter(func(e):return not e.has("wildlife")).size()!=5: fail("Named idle despawn");return
+	if sim.foes.values().filter(func(e):return e.has("wildlife")).size()>api.Sim.Ecology.CAP: fail("Wilderness cap");return
 	# No artificial gate or level check: pass the elite from beyond leash.
 	var pos:Vector3=W.HOMES[5]+Vector3(20,0,20)
 	var dest:Vector3=sim.walk(pos,Vector3(0,0,-40))

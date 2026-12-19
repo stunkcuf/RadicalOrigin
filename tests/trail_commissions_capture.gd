@@ -30,9 +30,9 @@ func run():
 	await g.send_key_qa(KEY_E)
 	if not await wait_for(func():return hero().commission_active and t.current_route()=="commission"): failed("Accept or tracking");return
 	for j in range(3):
-		var vein:Vector3=t.route().get("p",Vector3.ZERO)
-		var idx:int=t.Sim.FieldJobs.at(vein)
-		if idx<0: failed("No guided vein");return
+		if t.route().get("p") is Vector3 or not t.route().line.contains("crystal"): failed("Gathering should use environmental clues");return
+		var idx:=j
+		var vein:Vector3=t.Sim.FieldJobs.point(idx)
 		if not await journey(vein): failed("Vein approach");return
 		await look_at_site(vein,"Gather"+str(j))
 		if not t.prompt().contains("Gather Lumenstone"): failed("Gather prompt "+t.prompt());return

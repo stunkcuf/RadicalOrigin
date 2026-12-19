@@ -22,6 +22,7 @@ var invalid:=0
 var capacity_denied:=0
 var hub_fault:=false
 var result_award:Callable
+var recall_reply:Callable
 var realm_transact:Callable:
 	set(value):
 		realm_transact=value
@@ -41,6 +42,7 @@ func _init():
 		zone.capacity=Sim.REALM_CAPACITY if i==HUB else Sim.MAX_PLAYERS
 		zone.phase="frontier" if i==FRONTIER else "reservoir" if i==RESERVOIR else "outpost"
 		zone.realm_travel=request_travel
+		if i==HUB: zone.realm_recall=request_recall
 		zones.append(zone)
 
 func zone_of(id:int)->int:
@@ -86,6 +88,36 @@ func action(id:int,seq:int,code:int)->bool:
 	var zone:=zone_of(id)
 	if zone<0 or hub_fault: invalid+=1;return false
 	return zones[zone].action(id,seq,code)
+
+# Only the queued, validated action can reach this callback. Choose from
+# the personal discovery mask, never the shared survey or client coordinates.
+func request_recall(id:int):
+	var result:=Sim.Recall.UNAVAILABLE
+	if not hub_fault and zone_of(id)==HUB and players.has(id):
+		var p:Dictionary=players[id]
+		var zone:RefCounted=zones[HUB]
+		if p.hp>0 and p.travel_lock<=0:
+			var target:=Sim.Recall.destination(p.p,personal[id].towns)
+			var arrival:=Sim.Recall.hearth(target,p.slot)
+			if p.p.distance_to(arrival)<8.:
+				result=Sim.Recall.ALREADY
+			elif p.recall_combat>0 or zone.foes.values().any(func(e):return e.hp>0 and p.p.distance_to(e.p)<Sim.Recall.SAFE_DISTANCE):
+				result=Sim.Recall.DANGER
+			else:
+				var old:Vector3=p.p
+				p.p=arrival
+				# Commit the actual destination before telling the client.
+				if personal[id].observe({id:p},id,true):
+					p.move=Vector2.ZERO
+					p.fx=p.p
+					p.travel_lock=.5
+					p.trial_opted=false
+					pending_travel.erase(id)
+					result=target
+				else:
+					p.p=old
+					hub_fault=true
+	if recall_reply.is_valid(): recall_reply.call(id,result)
 
 func has_room(destination:int)->bool:
 	return destination>=0 and destination<zones.size() and zones[destination].players.size()<zones[destination].capacity
@@ -246,8 +278,10 @@ func close():
 	for id in players: save_trail(id)
 	for zone in zones:
 		zone.realm_travel=Callable()
+		zone.realm_recall=Callable()
 		zone.realm_transact=Callable()
 	result_award=Callable()
+	recall_reply=Callable()
 	realm_transact=Callable()
 	zones.clear()
 	players.clear()

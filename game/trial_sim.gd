@@ -10,6 +10,7 @@ const Gear=preload("res://realm_gear.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
 const Frontier=preload("res://realm_frontier.gd")
 const STYLES=["Warrior","Mage","Rogue","Cleric"]
+const Recall=preload("res://realm_recall.gd")
 const ACTIONS=[1,2,3,4,5] # strike, signature, recovery, dodge, interact
 const TICK=.05
 const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
@@ -52,10 +53,14 @@ const PASS_NAMES=["","Ashglass Verge","Convergence Trial","Heartwood Frontier","
 const WILD_HEALTH=[122.,148.,184.]
 const HUNT_REST=1200
 const WildEncounters=preload("res://wild_encounters.gd")
+const Ecology=preload("res://wilderness_ecology.gd")
 const Camps=preload("res://frontier_camps.gd")
 const FieldJobs=preload("res://trail_commissions.gd")
+const Veins=preload("res://wilderness_veins.gd")
 var field_return:Array[int]=[]
 var hunt_return:Array[int]=[]
+var wildlife_return:Dictionary={}
+var vein_return:Dictionary={}
 const STEWARD=Vector3(-8,0,11)
 const WORKSHOP=Vector3(8,0,11)
 const TRIAL_GATE=Vector3(0,0,-14)
@@ -100,6 +105,7 @@ var wild_attuned:=0
 # Set only by the dedicated world router. Listen-host mode keeps its existing flow.
 var managed:=false
 var realm_travel:Callable
+var realm_recall:Callable
 
 func _init():
 	hunt_return.resize(HUNTS.size()+WildEncounters.HOMES.size()+WildEncounters.PATROL_HOMES.size())
@@ -128,7 +134,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"recall_combat":0.0,"recall_request":0.0,"trial_opted":false,"field_contrib":false,
 		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -275,10 +281,17 @@ func hub_use(p:Dictionary):
 	var profile:Dictionary=realm_transact.call(p.id,operation)
 	if profile.is_empty(): return
 	apply_profile(p,profile)
-	if operation=="harvest": node_cd[context.index]=NODE_REGEN
+	if operation=="harvest":
+		node_cd[context.index]=NODE_REGEN
+		face_harvest(p,context.p)
 	p.action=5
 	p.fx=context.p
 	p.action_id+=1
+
+func face_harvest(p:Dictionary,at:Vector3):
+	var delta:Vector3=at-p.p
+	if delta.length_squared()>.05: p.yaw=atan2(-delta.x,-delta.z)
+	p.move=Vector2.ZERO
 
 func field_mask()->int:
 	var mask:=0
@@ -291,6 +304,7 @@ func field_use(p:Dictionary)->bool:
 	var keeper:=Camps.keeper(p.p)
 	var vein:=FieldJobs.at(p.p)
 	var forge:=Camps.forge(p.p)
+	var local_vein:Variant=null
 	var op:=""
 	var at:Vector3=p.p
 	if keeper>=0:
@@ -303,14 +317,21 @@ func field_use(p:Dictionary)->bool:
 	elif forge>=0 and FieldJobs.craftable(p):
 		at=Camps.POINTS[forge]+Camps.FORGE_OFFSET
 		op="craft"
-	else: return false
+	else:
+		local_vein=Veins.at(p.p)
+		if local_vein==null or not FieldJobs.harvestable(p): return false
+		at=Veins.point(local_vein)
+		if int(vein_return.get(local_vein,0))<=tick: op="harvest"
 	if op.is_empty() or p.hub_cd>0: return true
 	var result:Dictionary=realm_transact.call(p.id,op)
 	if result.is_empty(): return true
 	var missing:float=p.max_hp-p.hp
 	apply_profile(p,result)
 	p.hp=clampf(p.max_hp-missing,1.,p.max_hp)
-	if op=="harvest": field_return[vein]=tick+FieldJobs.COOLDOWN
+	if op=="harvest":
+		if local_vein!=null: vein_return[local_vein]=tick+Veins.REST
+		else: field_return[vein]=tick+FieldJobs.COOLDOWN
+		face_harvest(p,at)
 	p.hub_cd=.30
 	p.action=5
 	p.fx=at
@@ -384,8 +405,11 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13] and not Gear.is_action(code) and code!=Dial.FORGE) or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION] and not Gear.is_action(code) and code!=Dial.FORGE) or p.queued.size()>=4:
 		rejected+=1;return false
+	if code==Recall.ACTION and (not managed or phase!="outpost" or not realm_recall.is_valid() or p.recall_request>0):
+		rejected+=1;return false
+	if code==Recall.ACTION: p.recall_request=1.0
 	if code in [11,12,13] and (not managed or phase!="outpost" or p.hp<=0 or Story.use(p.story,p.p,code).is_empty()):
 		rejected+=1;return false
 	if code==Dial.FORGE and (not can_forge(p) or not Dial.ready(p.glass)):
@@ -524,11 +548,11 @@ func update_hunts():
 	# never resets on a walk-away or a player reconnect.
 	for e in foes.values():
 		if e.has("chapter"): continue
-		var radius:=WildEncounters.PATROL_DESPAWN if e.has("patrol") else WildEncounters.DESPAWN
+		var radius:=Ecology.DESPAWN if e.has("wildlife") else WildEncounters.PATROL_DESPAWN if e.has("patrol") else WildEncounters.DESPAWN
 		if not players.values().any(func(p):return p.hp>0 and p.p.distance_to(e.home)<radius):
 			foes.erase(e.id)
 			continue
-		active[e.site]=true
+		if not e.has("wildlife"): active[e.site]=true
 	for i in range(sites.size()):
 		if tick<hunt_return[i] or active.has(i): continue
 		var home:Vector3=sites[i]
@@ -548,11 +572,41 @@ func update_hunts():
 		foes[next_enemy]=foe
 		next_enemy+=1
 
+	# Re-evaluate at two Hz, not against the full continent each tick.
+	if tick%Ecology.REFRESH==0:
+		update_wildlife(sites)
+		for key in vein_return.keys():
+			if tick>=int(vein_return[key]): vein_return.erase(key)
+
+func update_wildlife(named:Array):
+	for key in wildlife_return.keys():
+		if tick>=int(wildlife_return[key]): wildlife_return.erase(key)
+	var active:Dictionary={}
+	for e in foes.values():
+		if e.has("wildlife"): active[e.wildlife]=true
+	var possible:Dictionary={}
+	for p in players.values():
+		if p.hp<=0: continue
+		possible.merge(Ecology.candidates(p.p,named))
+	for key in possible:
+		if active.size()>=Ecology.CAP: break
+		if active.has(key) or wildlife_return.has(key): continue
+		var home:Vector3=possible[key]
+		var region:=Ecology.region(key,home)
+		var maximum:=Ecology.health(home)
+		var profile:=Combat.profile(region,0 if region==1 else 1)
+		foes[next_enemy]={"id":next_enemy,"profile":profile,"p":Ecology.wander(key,tick),
+			"home":home,"site":-1,"wildlife":key,"alert":false,"hp":maximum,"max_hp":maximum,
+			"yaw":PI,"cast":{},"wind":0.,"cd":.6,"sequence":0,"contributors":{}}
+		active[key]=true
+		next_enemy+=1
+
 func hunt_leash(e:Dictionary)->float:
-	return WildEncounters.PATROL_LEASH if e.has("patrol") else WILD_LEASH
+	return Ecology.LEASH if e.has("wildlife") else WildEncounters.PATROL_LEASH if e.has("patrol") else WILD_LEASH
 
 func resolve_hunt(e:Dictionary):
-	hunt_return[e.site]=tick+(WildEncounters.PATROL_REST if e.has("patrol") else HUNT_REST if e.site<HUNTS.size() else WildEncounters.REST)
+	if e.has("wildlife"): wildlife_return[e.wildlife]=tick+Ecology.REST
+	else: hunt_return[e.site]=tick+(WildEncounters.PATROL_REST if e.has("patrol") else HUNT_REST if e.site<HUNTS.size() else WildEncounters.REST)
 	for id in e.contributors:
 		if hub_fault or not realm_transact.is_valid(): return
 		if not players.has(id) or players[id].hp<=0 or players[id].p.distance_to(e.home)>hunt_leash(e): continue
@@ -563,7 +617,7 @@ func wild_target(e:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for p in players.values():
 		if p.hp<=0 or p.p.distance_to(e.home)>hunt_leash(e): continue
-		if not e.alert and p.p.distance_to(e.p)>(WildEncounters.PATROL_AGGRO if e.has("patrol") else WILD_AGGRO): continue
+		if not e.alert and p.p.distance_to(e.p)>(Ecology.AGGRO if e.has("wildlife") else WildEncounters.PATROL_AGGRO if e.has("patrol") else WILD_AGGRO): continue
 		if result.is_empty() or p.p.distance_to(e.p)<result.p.distance_to(e.p): result=p
 	return result
 
@@ -588,6 +642,9 @@ func wild_idle(e:Dictionary):
 			if phase=="outpost": e.contributors.clear()
 			e.alert=false
 		return
+	if e.has("wildlife"):
+		walk_enemy(e,Ecology.wander(e.wildlife,tick),1.6)
+		return
 	if e.has("patrol"):
 		walk_enemy(e,WildEncounters.patrol_target(e.patrol,tick),1.9)
 		return
@@ -602,7 +659,9 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 		# Strike cannot exploit the return-to-home state from outside territory.
 		if p.p.distance_to(e.home)>hunt_leash(e): return
 		e.alert=true
-		if phase=="outpost": e.contributors[p.id]=true
+		if phase=="outpost":
+			e.contributors[p.id]=true
+			p.recall_combat=Recall.COMBAT_LOCK
 		else: p.field_contrib=true
 	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
 	e.hp=maxf(minimum,float(e.hp)-amount*(1.0+float(sigil_bonus(p.expeditions)+Gear.damage(p.relic))*.01))
@@ -618,6 +677,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 
 func hit_player(p:Dictionary,amount:float):
 	if p.hp>0 and p.invuln<=0:
+		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
 		p.hp=maxf(0,float(p.hp)-amount)
 		if p.hp==0: p.move=Vector2.ZERO
 
@@ -722,6 +782,9 @@ func contribution_active()->bool:
 func perform(p:Dictionary,code:int):
 	if managed and p.travel_lock>0: return
 	if phase=="outpost":
+		if code==Recall.ACTION and managed and realm_recall.is_valid():
+			realm_recall.call(p.id)
+			return
 		if p.hp<=0:
 			if code==5:
 				p.p=arrival_position(p.slot)
@@ -841,7 +904,7 @@ func step():
 	if managed and phase=="outpost": ray.step()
 	for i in range(node_cd.size()): node_cd[i]=maxf(0,node_cd[i]-TICK)
 	for p in players.values():
-		for key in ["basic","power","heal","dodge","invuln","hub_cd","travel_lock"]: p[key]=maxf(0,float(p[key])-TICK)
+		for key in ["basic","power","heal","dodge","invuln","hub_cd","travel_lock","recall_combat","recall_request"]: p[key]=maxf(0,float(p[key])-TICK)
 		if tick-int(p.last_input_tick)>12: p.move=Vector2.ZERO
 		if p.hp>0:
 			var direction:=Vector3(p.move.x,0,p.move.y)
@@ -906,7 +969,8 @@ func step():
 						# detour stays outside its leash, without a level check.
 						var power:=16. if wave<3 else 20.
 						if phase=="outpost" and not e.has("chapter"):
-							if e.site==2: power=58.
+							if e.has("wildlife"): power=Ecology.power(e.home)
+							elif e.site==2: power=58.
 							elif e.has("patrol"): power=WildEncounters.PATROL_POWER[e.patrol]
 							elif e.site>=HUNTS.size(): power=WildEncounters.POWER[e.site-HUNTS.size()]
 						hit_player(p,power*float(e.cast.damage))

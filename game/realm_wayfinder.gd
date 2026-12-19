@@ -154,15 +154,15 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 				var sources:Array=[]
 				for n in range(camp*3,camp*3+3):
 					if not (s.field_mask&(1<<n)): sources.append(Sim.FieldJobs.point(n))
-				if sources.is_empty(): return dest(point,"Veins reforming • Rest or explore")
-				return dest(nearest(me.p,sources),"Gather trail Lumenstone %d/3"%me.ore)
+				if sources.is_empty(): return dest(null,"Veins reforming • Explore off the trail")
+				return dest(null,"Find luminous crystal clusters • %d/3"%me.ore)
 			if not me.commission_active: return dest(Sim.STEWARD,"Ilyra • accept commission")
 			if me.seal==1: return dest(Sim.STEWARD,"Ilyra • deliver seal")
 			if me.ore==3: return dest(Sim.WORKSHOP,"Renn • forge the seal")
 			var available:Array=[]
 			for i in range(Sim.LUMEN_NODES.size()):
 				if s.node_cd[i]<=.01: available.append(Sim.LUMEN_NODES[i])
-			return dest(nearest(me.p,available if not available.is_empty() else Sim.LUMEN_NODES),"Gather Lumenstone %d/3"%me.ore if not available.is_empty() else "Lumenstone reforming • wait")
+			return dest(null,"Search for luminous crystal clusters • %d/3"%me.ore if not available.is_empty() else "Veins reforming • Explore away from town")
 		"ashglass":
 			if s.phase in Sim.RESULT_PHASES: return return_route(s)
 			var ready:Array=[]

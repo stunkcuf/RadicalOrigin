@@ -546,11 +546,16 @@ func licensed_actor(p:Vector3,model_name:String,scale_factor:=1.0)->Node3D:
 		play_actor(n,"Idle")
 	return n
 
-func play_actor(n:Node3D,animation:String):
+func play_actor(n:Node3D,animation:String,duration:=0.):
 	if not is_instance_valid(n): return
 	if n.has_meta("anim"):
 		var ap:AnimationPlayer=n.get_meta("anim")
-		if ap.has_animation(animation) and ap.current_animation!=animation: ap.play(animation,.12)
+		if ap.has_animation(animation):
+			if duration>0.:
+				ap.stop(true)
+				ap.play(animation,.06,ap.get_animation(animation).length/maxf(.1,duration))
+				ap.seek(0.,true)
+			elif ap.current_animation!=animation: ap.play(animation,.12)
 
 func actor(p:Vector3,c:Color,hostile:bool,boss:=false) -> Node3D:
 	var n:=node(world,p)
@@ -1138,6 +1143,27 @@ func tone(freq:float,duration:=.14):
 	var a:=AudioStreamWAV.new()
 	a.format=AudioStreamWAV.FORMAT_16_BITS
 	a.mix_rate=22050
+	a.data=data
+	sfx.stream=a
+	sfx.play()
+
+# Original short mineral strike and shimmering collection chime.
+# PCM generated here, no imported recording or external license.
+func gather_sound():
+	if volume<=0: return
+	var rate:=22050
+	var count:=int(rate*.82)
+	var data:=PackedByteArray()
+	data.resize(count*2)
+	for i in range(count):
+		var t:=float(i)/rate
+		var impact:=(sin(TAU*185.*t)+.5*sin(TAU*1183.*t))*exp(-t*36.)*.36
+		var delay:=maxf(0.,t-.18)
+		var chime:=(sin(TAU*660.*delay)+.65*sin(TAU*990.*delay)+.3*sin(TAU*1320.*delay))*exp(-delay*7.)*.28 if t>=.18 else 0.
+		data.encode_s16(i*2,int(clampf((impact+chime)*volume,-1.,1.)*28000.))
+	var a:=AudioStreamWAV.new()
+	a.format=AudioStreamWAV.FORMAT_16_BITS
+	a.mix_rate=rate
 	a.data=data
 	sfx.stream=a
 	sfx.play()
@@ -2199,7 +2225,7 @@ func settings():
 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
 	var v:=menu("Controls & settings","Keyboard and mouse",760,during)
 	if not during and not legacy_saves:
-		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE   Interact    M   Map    I   Bag    J   Notes    L   Story    T   Track\nG   Cycle ally    V   Face ally    P   Rally    Enter   Chat    Esc   Close",18)
+		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE   Interact    M   Map    I   Bag    J   Notes    L   Story    T   Track\nG   Cycle ally    V   Face ally    P   Rally    Enter   Chat    Esc   Close\nU   Return to nearest discovered town (press twice, away from danger)",18)
 	else:
 		label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
 	label(v,"Mouse look",17)
@@ -5068,12 +5094,12 @@ func realm_wayfinder_qa():
 	var snap:Dictionary=world.snapshot_for(2)
 	assert(Guide.resolve("auto",snap,me).p==S.STEWARD)
 	me.commission_active=true
-	assert(Guide.resolve("commission",snap,me).p in S.LUMEN_NODES)
-	var stone:Vector3=Guide.resolve("commission",snap,me).p
-	snap.node_cd[S.LUMEN_NODES.find(stone)]=4.0
-	assert(Guide.resolve("commission",snap,me).p!=stone)
+	var search:Dictionary=Guide.resolve("commission",snap,me)
+	assert(search.p==null and search.line.contains("crystal"))
+	snap.node_cd[0]=4.0
+	assert(Guide.resolve("commission",snap,me).p==null and Guide.resolve("commission",snap,me).line.contains("crystal"))
 	snap.node_cd=[1.0,2.0,3.0,4.0]
-	assert(Guide.resolve("commission",snap,me).line.contains("reforming"))
+	assert(Guide.resolve("commission",snap,me).p==null and Guide.resolve("commission",snap,me).line.to_lower().contains("reforming"))
 	me.ore=3
 	assert(Guide.resolve("auto",snap,me).p==S.WORKSHOP)
 	me.seal=1
@@ -5205,7 +5231,11 @@ func reach_qa():
 	assert(var_to_bytes(pages[0]).size()<1200 and var_to_bytes(pages[1]).size()<1200)
 	assert(join.push(pages[1],-1).is_empty())
 	var merged:=join.push(pages[0],-1)
-	assert(merged.players.size()==8 and merged.foes.size()==3 and merged.players[2].routes==15)
+	assert(merged.players.size()==8 and merged.foes.size()==1 and merged.players[2].routes==15)
+	assert(merged.foes.values()[0].p.distance_to(p.p)<65.)
+	for id in [3,4]:
+		var personal:Dictionary=world.snapshot_for(id)
+		assert(personal.foes.size()==1 and personal.foes.values()[0].p.distance_to(world.players[id].p)<65.)
 	var enemy:Dictionary=hub.foes.values().filter(func(e):return e.site==0)[0]
 	hub.enemy_damage(enemy,999,world.players[3])
 	assert(enemy.hp==enemy.max_hp)

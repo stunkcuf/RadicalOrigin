@@ -18,7 +18,9 @@ def run(pack, pictures, authority=None, exchange=None, embedded_to_overlay=False
         jobs = []
         gateway = os.environ.get("ELDRYTH_QA_GATE")=="1"
         auto = os.environ.get("ELDRYTH_INSTALL_QA")=="1"
+        patrol = os.environ.get("ELDRYTH_PATROL_QA")=="1"
         if auto: assert gateway
+        if patrol: assert auto and os.environ.get("ELDRYTH_DUO_QA")!="1"
         gateways = []
         def home(name):
             path = base / name / "godot/app_userdata/Radical Origins"
@@ -119,6 +121,11 @@ def run(pack, pictures, authority=None, exchange=None, embedded_to_overlay=False
             player = client("Aelia","Aelia","new",bool(pictures))
             wait(player,"PASS: new Aelia",True)
             wait(other,"PASS: new Flint",True)
+            if patrol:
+                for pair,name in [(player,"Aelia"),(other,"Flint")]:
+                    marker="PASS: shared patrol, real damage and one Aether each "+name
+                    assert marker in pair[1].read_text(),name+" patrol credit missing"
+                    print(marker,flush=True)
             tools = runpy.run_path(str(script.parents[1] / "scripts/realm_snapshot.py"))
             snapshot = base / "cold.snapshot"
             try:
@@ -135,6 +142,8 @@ def run(pack, pictures, authority=None, exchange=None, embedded_to_overlay=False
             host.wait(timeout=10)
             before=ledger.read_bytes()
             assert set(json.loads(before)["profiles"])==set(fingerprints)
+            if patrol:
+                assert all(p["aether"]==1 for p in json.loads(before)["profiles"].values())
             tools["backup"](home("host"), snapshot)
             if os.environ.get("TEST_R2_CONTRACT") == "1":
                 subprocess.run(["node", script.with_name("snapshot_qa.mjs"), snapshot], check=True)
@@ -176,7 +185,12 @@ def run(pack, pictures, authority=None, exchange=None, embedded_to_overlay=False
             ledger = fresh / ledger.name
             host=server("fresh")
             for who in passes:
-                wait(client(who+"OtherPC",who,"resume",bool(pictures) and who=="Aelia"),"PASS: resume "+who,True)
+                resumed=client(who+"OtherPC",who,"resume",bool(pictures) and who=="Aelia")
+                wait(resumed,"PASS: resume "+who,True)
+                if patrol:
+                    marker="PASS: patrol reward, wilderness position and personal fog recovered "+who
+                    assert marker in resumed[1].read_text(),who+" patrol resume missing"
+                    print(marker,flush=True)
             if gateway:
                 assert gateways[1][1].read_text().count("Admitted to single authority")==4
                 if auto:
@@ -185,7 +199,8 @@ def run(pack, pictures, authority=None, exchange=None, embedded_to_overlay=False
                     print("PASS: two distinct installs, automatic launch and same characters after restart")
                 print("PASS: gateway denied invalid pass before the server, routed both heroes through selection and admission")
             assert ledger.read_bytes()==before
-            print("PASS: fresh host disk, new TLS certificate and new clients recovered heroes, story, fog and commission")
+            print("PASS: fresh host disk, new TLS certificate and new clients recovered heroes, "+
+                  ("patrol rewards, wilderness position and fog" if patrol else "story, fog and commission"))
             if embedded_to_overlay:
                 print("PASS: embedded production project -> overlay on identical native executable; identities and ledger retained")
             if upgrade_native:

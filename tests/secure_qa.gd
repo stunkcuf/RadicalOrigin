@@ -62,6 +62,67 @@ func shared_hunt(role:String)->bool:
 	print("Hunt timeout ",role," saw=",saw," struck=",struck," hp=",hero().hp," at ",hero().p)
 	return false
 
+# Two real TLS clients travel from the starter plaza to the same optional
+# roaming encounter. Neither client can edit the authority's position,
+# damage, rewards or cooldowns. The warrior lands the first hit, the rogue
+# joins, and the server's observable hit counters prove both participated.
+func roaming_foe()->Dictionary:
+	for e in t.frame.foes.values():
+		if t.Sim.WildEncounters.foe_name(e)=="Dustwake Rootling": return e
+	return {}
+
+func shared_patrol(role:String)->bool:
+	var home:Vector3=t.Sim.WildEncounters.PATROL_HOMES[0]
+	var stage:=home+Vector3(0,0,38)
+	var other:int=t.partner.peer
+	if other==0 or hero().aether!=0 or hero().hits!=0: return false
+	if not await walk_to(Vector3(260,0,-130),3.) or not await walk_to(stage,3.): return false
+	if not await wait_for(func():return t.frame.players.has(other) and t.frame.players[other].p.distance_to(stage)<5. and not roaming_foe().is_empty()): return false
+	var initial:Vector3=roaming_foe().p
+	if not await wait_for(func():return not roaming_foe().is_empty() and roaming_foe().p.distance_to(initial)>1.5): return false
+	var end:=Time.get_ticks_msec()+50000
+	var captured:=false
+	while Time.get_ticks_msec()<end:
+		if hero().hp<=0 or not t.frame.players.has(other): return false
+		var ally:Dictionary=t.frame.players[other]
+		if hero().aether==1 and ally.aether==1:
+			if hero().hits==0 or ally.hits==0 or not roaming_foe().is_empty(): return false
+			await g.send_key_qa(KEY_I)
+			if not t.inventory_open or not t.hud.bag.stacks(hero(),t.frame.story).any(func(item):return item.id=="aether" and item.n==1): return false
+			await photo("PatrolReward")
+			await g.send_key_qa(KEY_ESCAPE)
+			print("PASS: shared patrol, real damage and one Aether each ",role)
+			return true
+		var foe:=roaming_foe()
+		if foe.is_empty():
+			await create_timer(.15).timeout
+			continue
+		if hero().hp<65: t.input_event(g.qa_key(KEY_3))
+		var diff:Vector3=foe.p-hero().p
+		if diff.length()>2.7:
+			t.yaw=atan2(-diff.x,-diff.z)
+			key(KEY_W,true)
+			await create_timer(.14).timeout
+			key(KEY_W,false)
+			await create_timer(.18).timeout
+			continue
+		if role=="Aelia":
+			# Wait for Flint's authoritative first hit; do not kill alone.
+			if ally.hits>0:
+				if not captured and not shots.is_empty():
+					t.yaw=atan2(-diff.x,-diff.z)-.12
+					t.pitch=3.5
+					t.distance=8.
+					await photo("PairPatrol")
+					captured=true
+				t.input_event(g.qa_key(KEY_2))
+				t.input_event(g.qa_key(KEY_1))
+		elif hero().hits==0 or ally.hits>0:
+			t.input_event(g.qa_key(KEY_1))
+		await create_timer(.19).timeout
+	print("Patrol timeout ",role," hits=",hero().hits," hp=",hero().hp," reward=",hero().aether)
+	return false
+
 func run():
 	var args:=OS.get_cmdline_user_args()
 	if args.size()<3 or args[0]!="--isolated-local-qa": failed("Isolated home required");return
@@ -69,7 +130,9 @@ func run():
 	var mode:=args[2]
 	if args.size()==4: shots=args[3]
 	var duo:=OS.get_environment("ELDRYTH_DUO_QA")=="1" and mode in ["new","resume"]
+	var patrol:=OS.get_environment("ELDRYTH_PATROL_QA")=="1" and mode in ["new","resume"]
 	var auto_login:=OS.get_environment("ELDRYTH_INSTALL_QA")=="1" and mode in ["new","resume"]
+	if patrol and (not auto_login or duo): failed("Patrol QA requires isolated automatic installations, without story-duo mode");return
 	if auto_login: Engine.set_meta("eldryth_invite","c".repeat(64))
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
@@ -129,7 +192,18 @@ func run():
 				await g.send_key_qa(KEY_ESCAPE)
 			print("PASS: observed realm build ",t.realm_build," ",role)
 
-		if mode in ["new","crash"]:
+		if patrol and mode=="new":
+			if not await wait_for(func():return t.frame.players.size()==2 and t.partner.peer!=0 and t.frame.has("story")): failed("Patrol pair missing");return
+			if not await shared_patrol(role): failed("Shared patrol "+role);return
+			if role=="Flint" and not await wait_for(func():return t.frame.players.size()==1): failed("Patrol partner did not exit");return
+		elif patrol and mode=="resume":
+			if not await wait_for(func():return t.frame.has("story") and hero().aether==1 and t.Regional.known(t.frame,hero().p)): failed("Patrol reward or private survey lost");return
+			if hero().p.distance_to(t.Sim.WildEncounters.PATROL_HOMES[0])>t.Sim.WildEncounters.PATROL_LEASH+3. or t.frame.story!=t.Sim.Story.EMPTY: failed("Patrol location or story changed");return
+			await g.send_key_qa(KEY_I)
+			await photo("PatrolResumed")
+			await g.send_key_qa(KEY_ESCAPE)
+			print("PASS: patrol reward, wilderness position and personal fog recovered ",role)
+		elif mode in ["new","crash"]:
 			if not await wait_for(func():return t.frame.players.size()==2): failed("Peer missing");return
 			if role=="Flint":
 				if mode=="crash":

@@ -180,8 +180,8 @@ static func create(g:Node,story:=false)->Dictionary:
 			g.RegionArt.gem(g,crystals,Vector3(cos(angle)*.47,.60+(j%2)*.18,sin(angle)*.47),.28,.93+(j%2)*.32,LIGHT)
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
-		deposits.append({"crystals":crystals,"label":label})
-	return {"field_deposits":field_deposits,"camps":camps,"landmarks":landmarks,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+		deposits.append({"root":n,"crystals":crystals,"label":label})
+	return {"local_veins":{},"field_deposits":field_deposits,"camps":camps,"landmarks":landmarks,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	if art.is_empty() or frame.get("phase","")!="outpost": return
@@ -211,8 +211,22 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 				labels[i].text=Sim.PASS_NAMES[z].get_slice(" ",0)+" • explore "+Sim.DIRECTIONS[z]
 				labels[i].modulate=GOLD
 	var field_mask:int=frame.get("field_mask",-1)
-	Sim.FieldJobs.update(art.get("field_deposits",[]),field_mask)
 	var owner:Dictionary=frame.players.get(who,{})
+	var needs_ore:=not owner.is_empty() and Sim.FieldJobs.harvestable(owner)
+	Sim.FieldJobs.update(art.get("field_deposits",[]),field_mask if needs_ore else -1)
+	var local:Dictionary=art.get("local_veins",{})
+	var nearby:Dictionary=frame.get("near_veins",{}) if needs_ore else {}
+	for cell in local.keys():
+		if not nearby.has(cell):
+			local[cell].root.queue_free()
+			local.erase(cell)
+	for cell in nearby:
+		if not local.has(cell): local[cell]=Sim.FieldJobs.deposit(g,Sim.Veins.point(cell),Reach.height_at,cell.x+cell.y)
+		var entry:Dictionary=local[cell]
+		entry.root.show()
+		entry.crystals.visible=not nearby[cell]
+		entry.label.text="Vein reforming" if nearby[cell] else "Lumenstone vein"
+
 	if field_mask>=0 and not owner.is_empty():
 		for i in range(art.camps.size()):
 			var label=art.camps[i].find_child("TrailKeeperLabel",true,false)
@@ -220,8 +234,9 @@ static func update(g:Node,art:Dictionary,frame:Dictionary,who:int):
 	var timers:Array=frame.node_cd
 	for i in range(art.deposits.size()):
 		var entry:Dictionary=art.deposits[i]
-		entry.crystals.visible=timers[i]<=.01
-		entry.label.visible=frame.players.has(who) and frame.players[who].p.distance_to(Sim.LUMEN_NODES[i])<6.5
+		entry.root.visible=needs_ore
+		entry.crystals.visible=needs_ore and timers[i]<=.01
+		entry.label.visible=needs_ore and owner.p.distance_to(Sim.LUMEN_NODES[i])<6.5
 		entry.label.text="Lumenstone "+str(i+1) if timers[i]<=.01 else "Reforming • "+str(ceili(timers[i]))+"s"
 		entry.label.modulate=LIGHT if timers[i]<=.01 else Color("#a3aeb4")
 	var me:Dictionary=frame.players.get(who,{})

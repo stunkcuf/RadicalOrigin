@@ -185,6 +185,7 @@ static func create(g:Node):
 	var wild:=Land.Wild.new()
 	wild.name="Continent"
 	g.world.add_child(wild)
+	Land.Wild.Bridge.art(g,Land.Wild.raw_surface)
 	scatter(g)
 	Vista.water(g,Vector3(-48,-.53,0),Vector3(720,.5,640),false,true)
 	Coast.create(g)

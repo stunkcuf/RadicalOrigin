@@ -155,9 +155,13 @@ const Regional=preload("res://regional_chart.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var sent_maps:Dictionary={}
 var realm_build:=-1
+var recall_confirm_until:=0
+var recall_wait_until:=0
 var camp_services:=false
 var field_mask:=-1
 var sent_field:Dictionary={}
+var sent_veins:Dictionary={}
+var near_veins:Dictionary={}
 var my_map:Dictionary={}
 var route_mode:="auto"
 var route_art:Node3D
@@ -618,8 +622,13 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	my_map={}
 	camp_services=false
 	field_mask=-1
+	near_veins.clear()
 	realm_build=-1
+	recall_confirm_until=0
+	recall_wait_until=0
 	sent_field.clear()
+	sent_veins.clear()
+	near_veins.clear()
 	sent_maps.clear()
 	secure_lookup=tls and chosen.name==""
 	if tls:
@@ -745,6 +754,7 @@ func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
 	sim.zones[World.HUB].ray.award=save_rescue
 	sim.realm_transact=realm_transaction
 	sim.result_award=save_realm_clear
+	sim.recall_reply=send_recall_result
 	multiplayer.server_relay=false
 	multiplayer.multiplayer_peer=peer
 	receive_local(sim.snapshot())
@@ -757,6 +767,7 @@ func remove_member(id:int):
 	realm_members.erase(id)
 	sent_maps.erase(id)
 	sent_field.erase(id)
+	sent_veins.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
@@ -1357,9 +1368,46 @@ func receive_hub_page(page:Array):
 		var decoded:=hub_pages.push(page,int(frame.get("tick",-1)))
 		if not decoded.is_empty() and decoded.players.has(local_id()): receive_local(decoded)
 
+func send_recall_result(id:int,code:int):
+	if hosting and running and sim.players.has(id): receive_map.rpc_id(id,Sim.Recall.packet(code))
+
+func recall_available()->bool:
+	return joined and wants_realm and frame.get("phase","")=="outpost" and realm_build>=Sim.Recall.BUILD
+
+func return_to_town():
+	if not recall_available() or link_stalled or departing or not frame.players.has(local_id()): return
+	var me:Dictionary=frame.players[local_id()]
+	map_open=false
+	release_drag()
+	var now:=Time.get_ticks_msec()
+	if recall_wait_until>now: return
+	if me.hp<=0:
+		gear_notice="Return unavailable while downed"
+		gear_notice_age=4.
+		return
+	if recall_confirm_until<now:
+		var target:=Sim.Recall.destination(me.p,frame.get("towns",0))
+		gear_notice="U again • Return to "+Sim.Recall.label(target)
+		gear_notice_age=4.
+		recall_confirm_until=now+4000
+		return
+	recall_confirm_until=0
+	recall_wait_until=now+6000
+	gear_notice="Requesting safe return…"
+	gear_notice_age=5.
+	send_move(Vector2.ZERO)
+	send_action(Sim.Recall.ACTION)
+
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
+	if Sim.Recall.read(packet):
+		if realm_build<Sim.Recall.BUILD: return
+		recall_wait_until=0
+		var result:=int(packet[1])
+		gear_notice="Returned to "+Sim.Recall.label(result) if result>=0 else "Move away from danger, wait 8s, then try U" if result==Sim.Recall.DANGER else "You are already at the closest hearth" if result==Sim.Recall.ALREADY else "Safe return unavailable"
+		gear_notice_age=5.
+		return
 	var remote_build:=Release.read(packet)
 	if remote_build>=0:
 		realm_build=remote_build
@@ -1368,6 +1416,11 @@ func receive_map(packet:PackedInt32Array):
 		camp_services=true
 		if not my_map.is_empty(): my_map["camp_services"]=true
 		frame["camp_services"]=true
+		return
+	var local_veins:Variant=Sim.Veins.read(packet)
+	if local_veins is Dictionary:
+		near_veins=local_veins
+		frame["near_veins"]=near_veins
 		return
 	var mask:=Sim.FieldJobs.read(packet)
 	if mask>=0:
@@ -1423,6 +1476,7 @@ func receive_local(data:Dictionary):
 		data.merge(my_map,true)
 		data["camp_services"]=camp_services
 		data["field_mask"]=field_mask
+		data["near_veins"]=near_veins
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
@@ -1532,6 +1586,11 @@ func _process(dt:float):
 						if sent_field.get(id,-1)!=mask:
 							receive_map.rpc_id(id,Sim.FieldJobs.packet(mask))
 							sent_field[id]=mask
+						if not sent_veins.has(id) or sim.tick%10<2:
+							var packet_:=Sim.Veins.packet(sim.players[id],sim.zones[World.HUB].vein_return,sim.zones[World.HUB].tick)
+							if sent_veins.get(id)!=packet_:
+								receive_map.rpc_id(id,packet_)
+								sent_veins[id]=packet_
 					# Each traveler receives the three closest threats when
 					# different groups are active at distant towns.
 					if zone==World.HUB:
@@ -1651,6 +1710,9 @@ func input_event(event:InputEvent):
 				release_drag()
 				if journal_open: send_move(Vector2.ZERO)
 				return
+		if event.physical_keycode==KEY_U and not armory_open and not journal_open:
+			return_to_town()
+			return
 		if map_open:
 			if event.physical_keycode==KEY_TAB and frame.phase=="outpost":
 				if regional_map:
@@ -1791,6 +1853,8 @@ func prompt()->String:
 		if field_mask>=0:
 			var job_hint:=Sim.FieldJobs.hint(me,field_mask)
 			if not job_hint.is_empty(): return job_hint
+			var vein_hint:=Sim.Veins.hint(me,near_veins)
+			if not vein_hint.is_empty(): return vein_hint
 		if camp_services:
 			if Sim.Camps.rest(me.p)>=0: return "E   Rest at trail hearth" if me.hp<me.max_hp else "Trail hearth   •   Fully rested"
 			if Sim.Camps.forge(me.p)>=0: return "E   Field forge   •   Craft or swap relics"
@@ -1837,8 +1901,7 @@ func prompt()->String:
 				if me.commission_active and me.ore==3: return "E   Forge conduit seal (3 Lumenstone)"
 				return "E   Forge Riverstride with Renn" if Sim.Dial.ready(me.glass) else "E   Open relic forge  •  I Inventory"
 			"ore":
-				if not me.commission_active: return "Optional commission  •  Speak to Ilyra"
-				if me.ore==3 or me.seal==1: return "Commission materials collected"
+				if not Sim.FieldJobs.harvestable(me): return ""
 				if frame.node_cd[context.index]>.01: return "Reforming • "+str(ceili(frame.node_cd[context.index]))+"s"
 				return "E   Gather Lumenstone  •  Optional commission"
 			"wild_gate":
@@ -1944,6 +2007,9 @@ func gather_crystal(own:Dictionary):
 	if field_mask>=0:
 		var vein:=Sim.FieldJobs.at(own.p)
 		if vein>=0: point=Sim.FieldJobs.point(vein)
+		else:
+			var c:Variant=Sim.Veins.at(own.p)
+			if c!=null: point=Sim.Veins.point(c)
 	if own.p.distance_to(point)>Sim.USE_REACH+2: return
 	point.y=Outpost.Reach.height_at(point)
 	var gem:Node3D=g.RegionArt.gem(g,hero,hero.to_local(point+Vector3.UP*.96),.2,.58,Color("#72ffed"))
@@ -1954,6 +2020,10 @@ func gather_crystal(own:Dictionary):
 	fly.tween_callback(gem.queue_free)
 
 func render(dt:float):
+	if recall_wait_until>0 and Time.get_ticks_msec()>=recall_wait_until:
+		recall_wait_until=0
+		gear_notice="Return not confirmed • try U again"
+		gear_notice_age=4.
 	atlas_notice_age=maxf(0,atlas_notice_age-dt)
 	gear_notice_age=maxf(0,gear_notice_age-dt)
 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
@@ -2038,6 +2108,9 @@ func render(dt:float):
 			plate.visible=id!=local_id()
 			plate.visibility_range_end=26
 			n.set_meta("action_id",p.action_id)
+			n.set_meta("ore",p.ore)
+			n.set_meta("pose_kind","interact")
+			n.set_meta("pose_duration",.50)
 			n.set_meta("until",0.0)
 			player_art[id]=n
 		var n:Node3D=player_art[id]
@@ -2080,17 +2153,26 @@ func render(dt:float):
 		if frame.get("realm",false) and p.tidal>0 and not n.has_node("TideglassMedallion"):
 			ReservoirArt.medallion(g,n)
 		if p.action_id!=n.get_meta("action_id"):
+			var harvesting:bool=zone_outpost and p.ore>int(n.get_meta("ore",p.ore))
 			n.set_meta("action_id",p.action_id)
-			n.set_meta("until",g.clock+.50)
-			var kind:=pose_name(p)
-			if n.has_meta("anim"): g.play_actor(n,g.PlayerActions.clip(kind))
-			play_fx(p,n)
-			if id==local_id(): g.tone(460 if p.action<=2 else 640,.12)
+			var kind:="gather" if harvesting else pose_name(p)
+			var duration:=.95 if harvesting else .50
+			n.set_meta("pose_kind",kind)
+			n.set_meta("pose_duration",duration)
+			n.set_meta("until",g.clock+duration)
+			if n.has_meta("anim"): g.play_actor(n,g.PlayerActions.clip(kind),duration if harvesting else 0.)
+			if harvesting:
+				# A dedicated sound and crystal flight, not sword/healing FX.
+				if id==local_id(): g.gather_sound()
+			else:
+				play_fx(p,n)
+				if id==local_id(): g.tone(460 if p.action<=2 else 640,.12)
+		n.set_meta("ore",p.ore)
 		if p.hp>0:
 			var acting:bool=g.clock<float(n.get_meta("until"))
 			if not acting or not n.has_meta("anim"):
 				g.animate_actor(n,moving,false)
-				if acting and n.has_node("Rig"): g.PlayerActions.pose(n.get_node("Rig"),pose_name(p),clampf(1.0-(float(n.get_meta("until"))-g.clock)/.50,0,1))
+				if acting and n.has_node("Rig"): g.PlayerActions.pose(n.get_node("Rig"),String(n.get_meta("pose_kind")),clampf(1.0-(float(n.get_meta("until"))-g.clock)/float(n.get_meta("pose_duration")),0,1))
 		else: g.play_actor(n,"Idle")
 	for id in foe_art.keys():
 		if not enemies.has(id):
@@ -2298,8 +2380,13 @@ func leave(reason:="",retry:=false):
 	my_map={}
 	camp_services=false
 	field_mask=-1
+	near_veins.clear()
 	realm_build=-1
+	recall_confirm_until=0
+	recall_wait_until=0
 	sent_field.clear()
+	sent_veins.clear()
+	near_veins.clear()
 	sent_maps.clear()
 	atlas_stage_seen=-1
 	atlas_notice=""
@@ -2881,9 +2968,11 @@ func network_test_update(dt:float):
 			if me.commissions>test_realm_previous: test_saw_delivery=true
 			if outpost_art.is_empty() or outpost_art.deposits.size()!=Sim.LUMEN_NODES.size():
 				test_fail("Missing dedicated waystation world art");return
+			var can_harvest:=Sim.FieldJobs.harvestable(me)
 			for i in range(outpost_art.deposits.size()):
-				if outpost_art.deposits[i].crystals.visible!=(frame.node_cd[i]<=.01):
-					test_fail("Shared deposit art differs from server state");return
+				var deposit:Dictionary=outpost_art.deposits[i]
+				if deposit.root.visible!=can_harvest or deposit.crystals.visible!=(can_harvest and frame.node_cd[i]<=.01):
+					test_fail("Shared deposit art differs from eligibility and server state");return
 	var phase:String=frame.get("phase","connecting")
 	if phase in Sim.WILD_PHASES:
 		if not zone_wilds or wild_art.is_empty() or wild_art.signals.size()!=3:

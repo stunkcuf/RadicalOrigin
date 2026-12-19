@@ -117,8 +117,10 @@ func exploration_hud(me:Dictionary):
 		panel(Rect2(x-192,size.y-90,384,34))
 		center(Vector2(x,size.y-68),note,14,GOLD)
 	var controls:="M  Map    I  Bag    L  Story    T  Track    Shift  Dodge"
+	if trial.recall_available(): controls+="    U  Return"
 	if me.dodge>.05: controls+="  %.1f"%me.dodge
-	draw_rect(Rect2(x-175,size.y-38,350,26),Color(BG,.78))
+	var control_width:=font.get_string_size(controls,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+22.
+	draw_rect(Rect2(x-control_width*.5,size.y-38,control_width,26),Color(BG,.78))
 	center(Vector2(x,size.y-20),controls,13,Color.WHITE)
 	if trial.journal_open: journal(me)
 	elif trial.armory_open: armory(me)
@@ -264,6 +266,10 @@ func hub_radar(s:Dictionary,who:int):
 					if path.size()>1: draw_polyline(path,Color("#c2ad805e"),4,true)
 					path.clear()
 			if path.size()>1: draw_polyline(path,Color("#c2ad805e"),4,true)
+	for segment in Sim.Land.Wild.Trails.nearby(origin,radius*.92):
+		var a:=offset_on_map(origin,segment[0],radius)
+		var b:=offset_on_map(origin,segment[1],radius)
+		if a.length()<RIM and b.length()<RIM: draw_line(c+a,c+b,Color("#cfb58c"),3.,true)
 	for ring in [.5,1.]: draw_arc(c,RIM*ring,0,TAU,80,Color("#e9efd248"),1.,true)
 	for j in range(24):
 		var dir:=Vector2.UP.rotated(j*TAU/24.)
@@ -282,9 +288,7 @@ func hub_radar(s:Dictionary,who:int):
 		var limit:=minf(RIM,delta_goal.length())
 		for d in range(14,int(limit)-6,7): draw_circle(c+delta_goal.normalized()*d,1.65,AMBER)
 	var points:Array=[[Sim.STEWARD,"!",CYAN],[Sim.WORKSHOP,"F",CYAN],[Atlas.CARTOGRAPHER,"!",CYAN]]
-	if me.commission_active and me.ore<3 and not me.seal and origin.length()<radius+10:
-		for j in range(Sim.LUMEN_NODES.size()):
-			if s.node_cd[j]<=.01: points.append([Sim.LUMEN_NODES[j],"◆",CYAN])
+
 	if origin.z< -355.:
 		var bend:int=(s.get("ray",0)>>3)&3
 		for i in range(3):
@@ -294,10 +298,7 @@ func hub_radar(s:Dictionary,who:int):
 			if Sim.Dial.available(me.glass,i): points.append([Sim.Dial.SITES[i],"✦",GOLD])
 	for i in range(Landmarks.POINTS.size()):
 		if origin.distance_to(Landmarks.POINTS[i])<radius: points.append([Landmarks.POINTS[i],"◈",Landmarks.TINTS[i]])
-	if trial.field_mask>=0:
-		for i in range(Sim.FieldJobs.COUNT):
-			var point:=Sim.FieldJobs.point(i)
-			if origin.distance_to(point)<radius and not (trial.field_mask&(1<<i)): points.append([point,"◆",Sim.FieldJobs.COLOR])
+
 	if trial.camp_services:
 		for i in range(Sim.Camps.POINTS.size()):
 			if origin.distance_to(Sim.Camps.POINTS[i])<radius: points.append([Sim.Camps.POINTS[i],"F",Sim.Camps.COLOR])
@@ -892,6 +893,7 @@ func draw_world_hud():
 		help+="E interact  •  M routes  •  I bag  •  L story" if hub and not roaming else "1/2 attack  •  3 heal  •  Shift dodge"
 		if realm and (not hub or roaming): help+="  •  E interact  •  M routes"
 		if not solo: help+="  •  Enter chat  •  P rally  •  H meet up"
+		if hub and trial.recall_available(): help+="  •  U return to town"
 		center(Vector2(size.x*.5,size.y-6),help,13,DIM)
 	var camera:Camera3D=trial.g.cam
 	if not is_instance_valid(camera):
@@ -1045,7 +1047,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		if mode=="meeting":
 			var point:Variant=trial.route().get("p")
 			if point is Vector3: bearing="Meet up  "+Sim.Land.bearing(me.p,point)
-		center(Vector2(m.get_center().x,m.end.y+39),bearing+"    •    Tab  Regional     M  Close",13,GOLD)
+		center(Vector2(m.get_center().x,m.end.y+39),bearing+"    •    Tab  Regional     M  Close"+("    •    U  Return" if trial.recall_available() else ""),13,GOLD)
 		return
 	if z==0:
 		var rows:PackedInt32Array=s.get("chart",PackedInt32Array())
@@ -1103,7 +1105,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
 	var label:String=route.get("line","Explore freely")
 	if route.get("p") is Vector3: label+="   •   "+Sim.Land.bearing(me.p,route.p)
 	center(Vector2(m.get_center().x,legend_y+22),label,13,GOLD)
-	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close",11,DIM)
+	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close"+("   •   U  Return to town" if trial.recall_available() else ""),11,DIM)
 
 func passage(at:Vector2,words:String,width:float,col:Color):
 	draw_multiline_string(font,at,words,HORIZONTAL_ALIGNMENT_LEFT,width,16,-1,col)
