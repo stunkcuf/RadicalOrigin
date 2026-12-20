@@ -1,0 +1,54 @@
+{
+  "before": {
+    "time": 1797728991965,
+    "build": 3046,
+    "ready": true,
+    "occupied": false,
+    "observedAt": "2026-12-20T01:09:51.965Z"
+  },
+  "deployment": "b2e2ee7c-f145-42d5-ac31-402f87f22fbe",
+  "version": "1a0c40ce-8037-406b-b00f-b368e19ad185",
+  "versionNumber": 28,
+  "recoveryVersion": "f56fa25a-275f-460c-83f8-bdc55cbd6b47",
+  "recoveryNumber": 27,
+  "archives": [
+    {
+      "bytes": 2687,
+      "createdAt": "2026-12-20T01:10:51.831Z"
+    },
+    {
+      "bytes": 2687,
+      "createdAt": "2026-12-20T01:10:52.610Z"
+    }
+  ],
+  "runtime": {
+    "time": 1797729057210,
+    "build": 3048,
+    "ready": true,
+    "occupied": false,
+    "observedAt": "2026-12-20T01:10:57.210Z"
+  },
+  "container": {
+    "id": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "name": "eldryth",
+    "started_at": "2026-12-20T01:10:52.812Z",
+    "state": "running",
+    "configuration": {
+      "vcpu": 0.25,
+      "memory": 1024,
+      "disk": 4000
+    },
+    "last_termination": {
+      "placement_id": "9211c1e6-e220-49be-bd70-def7b98a5269",
+      "stopped_at": "2026-12-20T01:10:52.254Z",
+      "exit_code": 1
+    }
+  },
+  "publicHealth": {
+    "status": 200,
+    "body": "ready"
+  },
+  "intentClosedAt": "2026-12-20T01:11:33.204Z",
+  "cron": "*/5 * * * *",
+  "stateSchema": 13
+}

@@ -1,12 +1,12 @@
-## Current candidate — 0.30.48 (December 19, 2026)
+## Latest live milestone — 0.30.48 (December 19, 2026)
 
-1. **In progress — persistent shared world:** live 3046 last verified; 3048 staged with matching v13 recovery build 3047, exact two-identity local native TLS cold/recovery/forward passed. Guarded idle promotion next. Real two-home native Windows evidence remains blocked.
+1. **Done locally / live ready — persistent shared world:** 3048 on the same always-on hosted realm; matching existing launcher patch. Exact two-identity native TLS cold/recovery/forward with v13-compatible recovery 3047 passed. **Blocked:** real two-home native Windows reconnect with independent progression still unverified.
 2. **In progress — exploration & co-op:** stable story guidance, trails and encounters remain; next improve first-hour co-op route density and feedback.
-3. **Done (verified candidate) — combat, loot, craft:** independently owned Sunward Vest / Stormthread Mantle, different combat effects, forge purchase and safe free field swaps, personal ownership, actual world/preview materials. Existing class weapons, relics, quests and advancement preserved. Next manual weapon choices, equipment slot expansion and ability options. [Evidence](tests/evidence/3048-chest-equipment.md).
-4. **In progress — Windows release:** exact exported data tested on Linux and existing launcher patch verified; actual Windows native launch/performance and fresh graphical captures blocked (no Windows export template/display).
-5. **Blocked — scalable MMO proof:** existing eight-seat realm regression and isolated TLS recovery, not measured large-scale service or Steam readiness. Continue load and soak tests after live update.
+3. **Done — combat, loot, craft:** separately owned/craftable Sunward Vest and Stormthread Mantle chest gear, different real combat effects, safe field stow/equip, permanent ownership, actual world/preview palette. Existing relics, quest and class weapon tiers retained. **Next:** manual weapon choices, additional real armor items/slots and skill options. [Evidence](tests/evidence/3048-chest-equipment.md).
+4. **In progress — Windows release:** exact exported game data tested on Linux and existing launcher patch verified. Actual Windows native launch, performance, fresh graphical screenshots and Steam readiness still blocked (no Windows export template or graphical display in QA environment).
+5. **Blocked — MMO-scale proof:** eight-seat realm regression and isolated TLS persistence not large-scale evidence. Next measured load/soak and latency work; preserve live realm and identities.
 
-Earlier live milestone below remains current until actual 3048 native readiness and matching feed publication.
+Historical milestones follow.
 
 ## Latest live milestone — 0.30.46 (December 19, 2026)
 
