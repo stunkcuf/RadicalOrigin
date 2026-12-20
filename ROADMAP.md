@@ -1,3 +1,12 @@
+## Latest live milestone — 0.30.46 (December 19, 2026)
+
+- **Done:** independent main-hand slot with Starter, Wayfarer (+6% basics after two commissions), Resonant (+12% basics after an additional major encounter). Applies to all four class weapons and all five playable peoples, visible material tiers, real damage, trackable upgrade goal. Existing eligible progress qualifies; no schema migration.
+- **Done:** exact full regression passes (fixed old stale Mage/gear assertion); real commission and inventory/relic journey, damage preview/receipts, original launcher patch, two independent identity cold recovery and forward. Same 24/7 realm 3046 ready, private checkpoints and matching Windows launcher channel. [Evidence](tests/evidence/3046-main-hand.md).
+- **In progress:** true loot-based/manual equipment selection and armor slots, class ability choices, mob/player animation and responsive feedback, first-hour co-op journey density.
+- **Blocked external proof:** two-home native Windows play/reconnect, Windows performance and fresh graphical screenshots. MMO scale and Steam release still unverified.
+
+Earlier release entries below are historical.
+
 ## Latest live milestone — 0.30.45 (December 19, 2026)
 
 - **Done:** Mage tuning (Arc Bolt 22 → 26, Astral Surge 38 → 52 per uncovered target); hover estimates reflect class, mastery and gear; Warrior/Mage splash cannot cross modeled solid cover. Four-class standard encounter test, old launcher patch, exact exported client and native authority regression/recovery passed.

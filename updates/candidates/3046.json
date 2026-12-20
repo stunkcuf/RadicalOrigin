@@ -1,8 +1,8 @@
 {
-  "status": "candidate-testing",
+  "status": "live-published",
   "build": 3046,
-  "publishedWindowsBuild": 3045,
-  "lastKnownHostedAuthorityBuild": 3045,
+  "publishedWindowsBuild": 3046,
+  "lastKnownHostedAuthorityBuild": 3046,
   "windows": {
     "bytes": 7308280,
     "sha256": "bc3aabf391fe5137b2b6345931a04e18536fd377f7e79326612a12013cc1b0e5"
@@ -15,7 +15,15 @@
     "chunkBytes": 720000
   },
   "stateSchema": 12,
-  "verified": [],
+  "verified": [
+    "source and exact Windows-format pack: earned thresholds, old realm compatibility, 20 race/class mesh tier changes",
+    "four-class actual/preview damage fresh, mastery, Wayfarer, Resonant; real Mage hunt/receipt/reward/resume and four viewport action bar",
+    "exact exported full self-test passed (corrected inherited stale damage assertion)",
+    "actual local commission completion, independent main-hand slot, animated hand and rotating preview, relic stow/equip and same hero resume",
+    "previous 3045 launcher exact patch including corrupt/offline/feed guards",
+    "exact native two-identity 3045 / 3046 cold / 3019-v12 recovery / 3046 cold, no profile loss",
+    "11 candidate and nine recovery parts verified byte-for-byte, seven exact staged modules, runtime/bindings preserved; checkpointed guarded idle promotion, real 3046 heartbeat and public health ready"
+  ],
   "recovery": {
     "mode": "3019 gameplay, v12 immutable advancement",
     "historicalWindows": {
@@ -33,5 +41,12 @@
     "sourcePatch": "hosting/cloudflare/fallback/3019-v12.patch",
     "stateSchema": 12,
     "localReceipt": "tests/evidence/3040-recovery-artifacts.json"
+  },
+  "deployment": {
+    "version": "fd4e6a1c-8f8d-4bb3-9dc5-ea9933bb7f07",
+    "deployment": "434ed7ea-6f09-41d3-a0d5-073e47a8629a",
+    "recoveryVersion": "8926766f-87b0-4c71-b283-f0173a2df21c",
+    "observedReadyAt": "2026-12-20T00:48:53.194Z",
+    "stateSchema": 12
   }
 }

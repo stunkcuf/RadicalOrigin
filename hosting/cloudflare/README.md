@@ -1,3 +1,7 @@
+## 0.30.46 — live main-hand equipment
+
+Worker version 26 `fd4e6a1c-8f8d-4bb3-9dc5-ea9933bb7f07`, deployment `434ed7ea-6f09-41d3-a0d5-073e47a8629a`. Version 25 was staged but never deployed (inherited diagnostic expectation corrected, exports rebuilt). Exact 3046 candidate/recovery readbacks and two-identity TLS cold upgrade/recovery proved v12 persistence. Same instance after fresh empty-socket gated checkpointed restart; actual native 3046 ready at 2026-12-20T00:48:53.194Z, public /health ready. The matching Windows channel is published after readiness. Existing container resources, eight bindings, persistent state, access policy, one-minute alarm, five-minute Cron backstop and six-hour refreshed lease unchanged. Version 19 recovery remains v12-compatible. [Evidence](../../tests/evidence/3046-main-hand.md).
+
 ## 0.30.45 — live realm combat balance
 
 Worker version 24 `1eb18c50-36d4-41f2-ae97-50b0bfa94d20`, deployment `82ffb4aa-efbb-46f0-81c0-57ce34257a08`. Exact matching game patch; fresh private heartbeat 3045 ready at 2026-12-20T00:25:51.662Z and public /health ready. Same named running instance after a guarded idle checkpointed restart. Runtime, eight bindings, seats, persistent v12 storage and 24/7 lifecycle unchanged; version 19 recovery remains valid. [Verification](../../tests/evidence/3045-realm-combat-balance.md).
