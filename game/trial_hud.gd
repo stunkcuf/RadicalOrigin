@@ -513,6 +513,9 @@ func hub_radar(s:Dictionary,who:int):
 		if origin.distance_to(Sim.Relays.POINTS[i])<radius:
 			points.append([Sim.Relays.POINTS[i],"◇",Sim.Relays.TINTS[i] if trial.near_relays[i].mask!=Sim.Relays.RESTING else DIM])
 
+	for i in range(Sim.Dispatch.ROUTES.size()):
+		if trial.dispatch_view.get("near",0)&(1<<i): points.append([Sim.Dispatch.ROUTES[i][0],"D",Sim.Dispatch.COLORS[i]])
+
 	if trial.camp_services:
 		for i in range(Sim.Camps.POINTS.size()):
 			if origin.distance_to(Sim.Camps.POINTS[i])<radius: points.append([Sim.Camps.POINTS[i],"F",Sim.Camps.COLOR])

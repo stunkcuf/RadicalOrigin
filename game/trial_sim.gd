@@ -79,6 +79,7 @@ const Loot=preload("res://realm_loot.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var landmark_return:Dictionary={}
 const Relays=preload("res://trail_relays.gd")
+const Dispatch=preload("res://trail_dispatches.gd")
 var relay_states:Dictionary={}
 var personal_loot:Dictionary={}
 var herb_return:Dictionary={}
@@ -168,6 +169,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 # A transfer keeps the exact same authoritative player dictionary (including
 # input sequences, progression and identity), but never its old transforms.
 func receive_player(p:Dictionary):
+	Dispatch.cancel(p)
 	var used:Array=[]
 	for member in players.values(): used.append(member.slot)
 	var slot:=0
@@ -448,6 +450,29 @@ func relay_use(p:Dictionary)->bool:
 	p.action=5
 	p.fx=at
 	p.action_id+=1
+	return true
+
+func dispatch_use(p:Dictionary)->bool:
+	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or not p.get("dispatch_view",false) or p.hp<=0 or p.travel_lock>0:return false
+	var hit:=Dispatch.interaction(p.p)
+	if hit.x<0:return false
+	# Invisible endpoints must not steal a normal E interaction.
+	var state:=Dispatch.current(p,tick)
+	if hit.y!=Dispatch.START and (state.is_empty() or state.route!=hit.x):return false
+	if p.hub_cd>0:return true
+	if hit.y==Dispatch.START:
+		if not Dispatch.accept(p,hit.x,tick):return true
+	elif hit.y==Dispatch.CHECKPOINT:
+		if not Dispatch.checkpoint(p,hit.x,tick):return true
+	else:
+		if not Dispatch.ready(p,hit.x,tick) or p.aether>=Gear.MAX_AETHER:return true
+		var awarded:Dictionary=realm_transact.call(p.id,"hunt")
+		if awarded.is_empty():return true
+		p.aether=awarded.aether
+		p.advancement=awarded.advancement.duplicate()
+		Dispatch.complete(p,hit.x,tick)
+	face_harvest(p,Dispatch.ROUTES[hit.x][hit.y])
+	p.hub_cd=.6;p.action=5;p.fx=p.p;p.action_id+=1
 	return true
 
 func herb_use(p:Dictionary)->bool:
@@ -1042,7 +1067,7 @@ func hit_player(p:Dictionary,amount:float):
 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
 		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p)))
 		Counter.clear(p)
-		if p.hp==0: p.move=Vector2.ZERO
+		if p.hp==0: p.move=Vector2.ZERO;Dispatch.cancel(p)
 
 func hit_player_from_foe(p:Dictionary,amount:float,foe:Dictionary):
 	var before:float=p.hp
@@ -1210,6 +1235,7 @@ func perform(p:Dictionary,code:int):
 			if loot_use(p): return
 			if landmark_use(p): return
 			if relay_use(p): return
+			if dispatch_use(p): return
 			if field_use(p): return
 			if herb_use(p): return
 			if not hub_fault and ray.cut(p,players): return
@@ -1366,6 +1392,7 @@ func step():
 			if not entrance(p,TRIAL_ZONE): p.trial_opted=false
 		if walking_across(p) and realm_travel.is_valid():
 			realm_travel.call(p.id,FIELD_ZONE if phase=="outpost" else HUB_ZONE)
+		if p.hp<=0 or p.travel_lock>0 or hub_fault or phase!="outpost": Dispatch.cancel(p)
 		if p.hp<=0 or p.travel_lock>0 or hub_fault or phase not in ["wave","wilds","outpost","frontier","reservoir"]:
 			Counter.clear(p)
 		elif int(p.get("counter_dodge_until",0))<=tick:

@@ -1,3 +1,11 @@
+## Candidate milestone — 0.30.61 trail dispatches (December 19, 2026)
+
+- Sunvale and Bellroad roadside courier routes: explore, accept, stamp and deliver via physical travel, private guidance, independent optional progression, one Aether and up to 25 XP.
+- Both routes verified in authority tests; actual mixed-client Sunvale travel and reward, full regressions, prior launcher, exact private binary and Worker 44 staging verified.
+- **Candidate only:** native 3060 remains live until guarded idle promotion.
+
+[Evidence](tests/evidence/3061-trail-dispatches.md) · [Candidate pins](updates/candidates/3061.json)
+
 ## Latest live milestone — 0.30.60 matched equipment (December 19, 2026)
 
 - Four matched crafted combinations, set catalog with current/projected stats and missing pieces, actual world/preview crest.
