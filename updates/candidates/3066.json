@@ -1,0 +1,59 @@
+{
+  "build": 3066,
+  "windows": {
+    "bytes": 7418824,
+    "sha256": "7d8663a62469b945217f31efd7692b87a382ada21facc59463b61341387f41ab"
+  },
+  "native": {
+    "build": 3066,
+    "bytes": 7418832,
+    "sha256": "3092b8a61c73c6e842d421324bbf9daaf439355c91009f67f3eac5fb643ba35a",
+    "executableSha256": "e50771a80fa1699525cee3b915e7a7ad4fd3ed5ce8566c178926d069e3b19c5a",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "verified-staged",
+  "publishedWindowsBuild": 3064,
+  "lastKnownHostedAuthorityBuild": 3064,
+  "recovery": {
+    "mode": "Exact live 3064; unchanged v14 schema and lifecycle, direct combined update includes verified 3065 champion links",
+    "windows": {
+      "bytes": 7407864,
+      "sha256": "e2b7433f47b57fd52cd790e8ddfd2490cbbedef21b60f289e548cc6ec3cab5f4"
+    },
+    "native": {
+      "build": 3064,
+      "bytes": 7407872,
+      "sha256": "2dbc2a6c8ee0fb189bc5c9e7f19155a815fee09119ea3004bace7b9c74c0a27b",
+      "executableSha256": "d7abdf171ab36aa1f5b6a5b4f32de87dfa92d43873c38efc0fbd0a0c4e0c3867",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "172d98cb-fcd8-4aec-9661-6ed78efc61f2"
+  },
+  "stagedVersion": {
+    "id": "8a3a885a-baea-41f0-85ae-1008a0081d36",
+    "number": 48,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  },
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3066/authority-tail.pck",
+      "sha": "1899d555216e9d511810d02da5a60a3b7155c5c8"
+    },
+    {
+      "path": "updates/candidates/artifacts/3066/game.pck",
+      "sha": "3cd53792c2d456f9850d992b4b77ba90af9cffd0"
+    }
+  ],
+  "verified": [
+    "Actual fresh local hero J, explicit mouse/keyboard track, old notes, actual two commissions/forge/XP/train/bag/expedition/resume and four layouts, storage/old-authority guards.",
+    "Exact full campaign and realm self-test, champion link, resonance and dispatch tests. Exact eight actual loopback clients, ninth denied, four-player zone cap and full three-zone return/24 chats; all campaign fixtures unchanged.",
+    "Both exact 3064 and 3065 prior -> 3066 -> cold -> exact prior recovery -> 3066 forward; two simultaneous mixed-version clients, explicit mastery training and new resin retained, two complete v14 profiles, no map rewind.",
+    "Prior published 3064 launcher integrity test; candidate and recovery Worker fixtures, 22 private part readbacks and Worker 48 verified exact modules/runtime/bindings/handlers. Direct combined release includes verified 3065 champion link, not previously live.",
+    "Exact combined native 3064 -> 3066 -> cold 3066 -> 3064 -> 3066 replay: two updated clients walked to Amberwake, used real linked dodge counters, saw enrage/status, earned 3 Aether, 75 XP, collected personal resin; exact profiles/recovery material retained. One nonfatal two-object exit warning, also observed in 3065."
+  ]
+}

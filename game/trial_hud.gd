@@ -1,5 +1,6 @@
 extends Control
 const Sim=preload("res://trial_sim.gd")
+const Journey=preload("res://realm_journey.gd")
 const Wayfinder=preload("res://realm_wayfinder.gd")
 const Social=preload("res://realm_social.gd")
 const Reservoir=preload("res://realm_reservoir.gd")
@@ -671,7 +672,7 @@ func memory(me:Dictionary,r:Rect2):
 	var x:=r.position.x+22
 	var y:=r.position.y
 	text(Vector2(x,y+30),"A promise in brass" if known else "The river north of home",23,GOLD)
-	text(Vector2(x,y+51),"Tab   Realm journal      J / Esc   Close",13,DIM)
+	text(Vector2(x,y+51),"Tab   Next adventure      J / Esc   Close",13,DIM)
 	draw_line(Vector2(x,y+65),Vector2(r.end.x-22,y+65),Color("#466775"))
 	var seal:=Vector2(r.get_center().x,y+122)
 	draw_arc(seal,37,.28,TAU-.36,42,GOLD,2.3,true)
@@ -697,8 +698,39 @@ func memory(me:Dictionary,r:Rect2):
 	text(Vector2(x,y+380),task,14,GOLD)
 	text(Vector2(x,y+411),"The soles hold firm in the Glassrun." if fitted else "The fitted soles improve wilderness speed and footing in rapids.",13,DIM)
 
+func journey_board():
+	var boxes:=Journey.layout(size)
+	var r:Rect2=boxes.panel
+	panel(r)
+	var x:=r.position.x+16.
+	var y:=r.position.y
+	text(Vector2(x,y+29),"Your next adventure",23,GOLD)
+	text(Vector2(x,y+49),"Tab  Realm journal / river notes    L  Story    J / Esc  Close",13,DIM)
+	draw_line(Vector2(x,y+62),Vector2(r.end.x-16,y+62),Color("#466775"))
+	var cards:Array=trial.journey_cards()
+	if cards.is_empty():
+		center(r.get_center(),"Waiting for your current realm state…",15,DIM)
+		return
+	for i in range(cards.size()):
+		var card:Rect2=boxes.rows[i]
+		var button:Rect2=boxes.buttons[i]
+		var item:Dictionary=cards[i]
+		draw_rect(card,Color("#1c3544"))
+		if item.action==trial.current_route():draw_rect(card,CYAN,false,1.)
+		var available:=button.position.x-card.position.x-20.
+		var pos:=Vector2(card.position.x+10.,card.get_center().y)
+		draw_string(font,pos+Vector2(0,-5),item.title,HORIZONTAL_ALIGNMENT_LEFT,available,16,GOLD)
+		var detail_px:=13
+		while detail_px>11 and font.get_string_size(item.detail,HORIZONTAL_ALIGNMENT_LEFT,-1,detail_px).x>available:detail_px-=1
+		draw_string(font,pos+Vector2(0,14),item.detail,HORIZONTAL_ALIGNMENT_LEFT,available,detail_px,DIM)
+		armory_button(button,"%d  %s"%[i+1,item.button],true)
+	text(Vector2(x,r.end.y-13),"Optional suggestions • no automatic tracking or rewards",12,DIM)
+
 func journal(me:Dictionary):
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.48))
+	if trial.journey_page and not trial.story_page:
+		journey_board()
+		return
 	var r:=journal_rect(size)
 	draw_rect(r,Color(BG,.99))
 	draw_rect(r,Color("#6d8d97"),false,1.5)

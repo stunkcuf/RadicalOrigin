@@ -213,6 +213,8 @@ var journal_open:=false
 var story_page:=false
 var story_choice:=-1
 var memory_page:=false
+var journey_page:=false
+const Journey=preload("res://realm_journey.gd")
 var glass_seen:= -1
 var armory_open:=false
 var inventory_open:=false
@@ -2286,11 +2288,43 @@ func can_decide()->bool:
 	var me:Dictionary=frame.players[local_id()]
 	return me.hp>0 and not Sim.Story.use(frame.get("story",Sim.Story.EMPTY),me.p,Sim.Story.CHOICE).is_empty()
 
+func journey_cards()->Array:
+	if not joined or link_stalled or departing:return []
+	return Journey.cards(frame,frame.get("players",{}).get(local_id(),{}),supplies,advancement,realm_build)
+
+func select_journey(index:int):
+	if not journal_open or story_page or not journey_page:return
+	var cards:=journey_cards()
+	if index<0 or index>=cards.size():return
+	var action:String=cards[index].action
+	match action:
+		"skills":
+			open_armory(false)
+			skill_view=true
+		"bag":open_armory(true)
+		"map":
+			journal_open=false
+			map_open=true
+			regional_map=false
+			continent_map=false
+			release_drag()
+		_:
+			# Preserve explicit story clue if already selected. A suggestion
+			# never changes another player's quest or sends a gameplay action.
+			if action=="story" and current_route()!="story":
+				story_chapter=-1
+				story_clue=null
+			meeting.clear()
+			route_mode=action
+			journal_open=false
+			release_drag()
+
 func open_story():
 	map_open=false
 	armory_open=false
 	journal_open=true
 	story_page=true
+	journey_page=false
 	story_choice=-1
 	release_drag()
 	send_move(Vector2.ZERO)
@@ -2355,6 +2389,7 @@ func input_event(event:InputEvent):
 				if journal_open:
 					var own:Dictionary=frame.players.get(local_id(),{})
 					memory_page=own.get("glass",0)>0 and frame.phase=="outpost" and Sim.Land.Wild.edge(own.p)>0
+					journey_page=not memory_page
 				map_open=false
 				armory_open=false
 				release_drag()
@@ -2401,7 +2436,17 @@ func input_event(event:InputEvent):
 				elif event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and story_choice>=0:
 					send_action(Sim.Story.CHOICE+story_choice)
 					story_choice=-1
-			elif not story_page and event.physical_keycode==KEY_TAB: memory_page=not memory_page
+			elif not story_page:
+				if event.physical_keycode==KEY_TAB:
+					if journey_page:
+						journey_page=false
+						memory_page=false
+					elif memory_page:
+						memory_page=false
+						journey_page=true
+					else:memory_page=true
+				elif journey_page and event.physical_keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
+					select_journey(event.physical_keycode-KEY_1)
 			return
 		if event.physical_keycode==KEY_R and joined and not link_stalled and frame.get("realm",false) and frame.phase=="outpost" and frame.players.has(local_id()):
 			var own:Dictionary=frame.players[local_id()]
@@ -2450,7 +2495,14 @@ func input_event(event:InputEvent):
 			if item==4: try_stride()
 			elif item>=0: try_relic(item)
 		return
-	if journal_open: return
+	if journal_open:
+		if journey_page and not story_page and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+			var boxes:=Journey.layout(hud.size)
+			for i in range(boxes.buttons.size()):
+				if boxes.buttons[i].has_point(event.position):
+					select_journey(i)
+					break
+		return
 	if event is InputEventMouseButton and not event.pressed and event.button_index==drag: release_drag()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
@@ -3186,6 +3238,7 @@ func leave(reason:="",retry:=false):
 	seal_seen= -1
 	inventory_open=false
 	memory_page=false
+	journey_page=false
 	aether_seen=-1
 	relic_seen=-1
 	relic_mask_seen=-1

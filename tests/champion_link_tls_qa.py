@@ -13,7 +13,7 @@ import realm_snapshot as cold
 from issue_pass import issue
 from supplies_live_qa import wait
 
-def main(old,candidate,recovery,pack,oldpack):
+def main(old,candidate,recovery,pack,oldpack,candidate_build=3065):
     with tempfile.TemporaryDirectory(prefix="champion-link-tls-") as temp:
         base=Path(temp);seed=base/"seed";seed.mkdir();flags=base/"flags";flags.mkdir()
         names=("Rook","Aster")
@@ -30,7 +30,7 @@ def main(old,candidate,recovery,pack,oldpack):
         (seed/cold.BINDING).write_text("127.0.0.1:24781\n")
         cold.backup(seed,base/"snapshot")
         db=base/"checkpoint.db";live.seed(base/"snapshot",db)
-        phases=[("prior",old,3064),("upgrade",candidate,3065),("restart",candidate,3065),("recovery",recovery,3064),("forward",candidate,3065)]
+        phases=[("prior",old,3064),("upgrade",candidate,candidate_build),("restart",candidate,candidate_build),("recovery",recovery,3064),("forward",candidate,candidate_build)]
         previous=None
         for phase,binary,build in phases:
             cert=base/("cert-"+phase);cert.mkdir()
@@ -74,5 +74,5 @@ def main(old,candidate,recovery,pack,oldpack):
                     for field in ("towns","provinces"):assert int(oldmap[field])&int(newmap[field])==int(oldmap[field])
             previous=files
             print("PASS: exact durable",phase,"two identities, v14 stock/gear and no map rewind",flush=True)
-        print("PASS: 3064 -> 3065 -> cold 3065 -> 3064 recovery -> 3065 forward; two simultaneous updated clients, actual coordinated champion encounter, personal reward and salvage; exact v14 counters, new resin and no map rewind")
-if __name__=="__main__":main(*(Path(p).resolve(strict=True) for p in sys.argv[1:]))
+        print(f"PASS: 3064 -> {candidate_build} -> cold {candidate_build} -> 3064 recovery -> {candidate_build} forward; two simultaneous updated clients, actual coordinated champion encounter, personal reward and salvage; exact v14 counters, new resin and no map rewind")
+if __name__=="__main__":main(*(Path(p).resolve(strict=True) for p in sys.argv[1:6]),candidate_build=int(sys.argv[6]) if len(sys.argv)>6 else 3065)

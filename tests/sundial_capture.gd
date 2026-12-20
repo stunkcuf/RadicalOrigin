@@ -7,6 +7,9 @@ func arrive(p:Vector3,angle:=0.)->bool:
 	t.pitch=3.
 	t.distance=6.3
 	if not await wait_for(func():return hero().p.distance_to(p)<.05): return false
+	# Placement skips travel, so explicitly allow the real interaction
+	# cooldown to expire instead of assuming 12 rendered frames are enough.
+	await create_timer(.45).timeout
 	for i in range(12): await process_frame
 	return true
 
