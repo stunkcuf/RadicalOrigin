@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Isolated loopback TLS client and authority PACK tests (Linux editor engine).
+Neither production credentials nor an embedded native authority are involved.
+Pass the exact prior 3066 and candidate pack. Test upgrade, denial, cold
+recovery, and forward using a disposable supervised v14 DB.
+"""
+import hashlib,json,os,shlex,subprocess,sys,tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+import realm_live as live
+import realm_snapshot as cold
+from issue_pass import issue
+from supplies_live_qa import wait
+from trial_qa import isolated_env,digest
+
+def main(oldpack,pack,output):
+    oldpack,pack=oldpack.resolve(strict=True),pack.resolve(strict=True)
+    assert hashlib.sha256(oldpack.read_bytes()).hexdigest()=="7d8663a62469b945217f31efd7692b87a382ada21facc59463b61341387f41ab"
+    output.mkdir(parents=True,exist_ok=False)
+    with tempfile.TemporaryDirectory(prefix="beacon-tls-") as temp:
+        base=Path(temp);seed=base/"seed";seed.mkdir()
+        names=("Rook","Aster")
+        passes=dict(zip(names,issue(seed/cold.POLICY,2)))
+        ids={n:hashlib.sha256(hashlib.sha256(("Eldryth/1/"+v).encode()).hexdigest().encode()).hexdigest() for n,v in passes.items()}
+        heroes={}
+        for i,name in enumerate(names):
+            heroes[ids[name]]=dict(name=name,people=i,style=i,clears=0,ore=0,seal=0,commission_active=False,commissions=2,expeditions=1,atlas=0,heartwood=0,aether=0,relics=0,relic=0,tidal=0,routes=0,glass=0,story=[0]*8,supplies=[0,0,0],weapon_choice=[1,1],armor=[3,2],advancement=[130,0,1,0])
+            (seed/(cold.WORLD+"."+ids[name]+".fog")).write_bytes(live.EMPTY_MAP)
+        (seed/cold.LEDGER).write_text(json.dumps(dict(version=14,profiles=heroes)))
+        (seed/cold.WORLD).write_bytes(live.EMPTY_MAP)
+        (seed/cold.BINDING).write_text("127.0.0.1:24781\n")
+        cold.backup(seed,base/"snapshot")
+        db=base/"checkpoint.db";live.seed(base/"snapshot",db)
+        cert=base/"cert";cert.mkdir()
+        subprocess.run(["openssl","req","-x509","-newkey","rsa:2048","-nodes","-days","1","-keyout",cert/"eldryth.key","-out",cert/"eldryth.crt","-subj","/CN=localhost","-addext","subjectAltName=DNS:localhost"],check=True,capture_output=True)
+        # Deliberate Linux editor+pack execution, not an exported native ELF.
+        binaries={}
+        for build,data in [(3066,oldpack),(3067,pack)]:
+            wrapper=base/("authority-"+str(build))
+            wrapper.write_text("#!/bin/sh\nexec godot --main-pack "+shlex.quote(str(data))+' "$@"\n')
+            wrapper.chmod(0o700);binaries[build]=wrapper
+        clients={n:isolated_env(base,"beacon-tls-"+n) for n in names}
+        for n,(env,_,_) in clients.items():
+            env["XDG_CACHE_HOME"]=str(Path(env["XDG_DATA_HOME"])/"cache")
+            home=Path(env["XDG_DATA_HOME"])/"godot/app_userdata/Radical Origins"
+            (home/"test.pass").write_text(passes[n]);(home/"eldryth_test_ca.crt").write_bytes((cert/"eldryth.crt").read_bytes())
+        previous=None
+        for phase,build in [("prior",3066),("deny",3067),("upgrade",3067),("recovery",3066),("forward",3067)]:
+            logfile=output/(phase+"-authority.log")
+            with logfile.open("w") as stream:
+                proc=subprocess.Popen([sys.executable,"-Bu",ROOT/"scripts/realm_live.py",db,"serve",binaries[build],cert],stdout=stream,stderr=subprocess.STDOUT)
+            try:
+                wait(proc,logfile,"Eldryth TLS ready")
+                def client(n):
+                    env,_,_=clients[n]
+                    data=oldpack if phase in ("prior","deny") else pack
+                    args=["godot","--headless","--main-pack",data,"--script",ROOT/"tests/beacon_gate_tls_qa.gd","--","--isolated-local-qa",phase,n,str(build),str(int(phase=="forward"))]
+                    res=subprocess.run(args,env=env,capture_output=True,text=True,timeout=90)
+                    text=res.stdout+res.stderr
+                    (output/(phase+"-"+n+".log")).write_text(text)
+                    print(text,flush=True)
+                    assert res.returncode==0 and "SCRIPT ERROR" not in text and "PASS:" in text,(phase,n)
+                if phase=="deny":client("Rook")
+                elif phase=="upgrade":
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        for f in [pool.submit(client,n) for n in names]:f.result()
+                else:
+                    for n in names:client(n)
+            finally:
+                proc.terminate();proc.wait(timeout=12)
+            assert "SCRIPT ERROR" not in logfile.read_text()
+            with live.writer(db) as conn:files=live.read_state(conn)
+            ledger=json.loads(files[cold.LEDGER]);assert ledger["version"]==14 and set(ledger["profiles"])==set(ids.values())
+            for n in names:
+                expected=dict(heroes[ids[n]])
+                if n=="Rook" and phase in ("recovery","forward"):expected["supplies"]=[0,1,0]
+                assert ledger["profiles"][ids[n]]==expected,(phase,n)
+            for env,fixture,original in clients.values():assert digest(fixture)==original
+            if previous:
+                for path in [cold.WORLD]+[cold.WORLD+"."+value+".fog" for value in ids.values()]:
+                    before,after=json.loads(previous[path]),json.loads(files[path])
+                    for field in ("rows","broad"):assert all(a&b==a for a,b in zip(before[field],after[field]))
+                    for field in ("towns","provinces"):assert before[field]&after[field]==before[field]
+            previous=files
+            print("PASS durable phase",phase,flush=True)
+        print("PASS: exact prior/client gate, matching scene, recovery/forward, both v14 identities and new herb retained",flush=True)
+
+if __name__=="__main__":main(*(Path(p) for p in sys.argv[1:]))

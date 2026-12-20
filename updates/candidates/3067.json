@@ -1,0 +1,27 @@
+{
+  "build": 3067,
+  "status": "isolated-windows-format-candidate; not live, no native binary",
+  "baseCommit": "27e7cf4dc52b7957597752b6b97d731fa7b6761c",
+  "windows": {
+    "bytes": 8024512,
+    "sha256": "dfa3c2c2379fa7f6a51795d507994728c3e966b40ef87871def1c190fe3df919"
+  },
+  "stateSchema": 14,
+  "publishedWindowsBuild": 3066,
+  "lastKnownHostedAuthorityBuild": 3066,
+  "sourcePatch": "updates/candidates/source/3067-beacon-gate.patch",
+  "approvedAsset": {
+    "path": "updates/candidates/artifacts/3067/capital-beacon-v1.glb",
+    "sha256": "a31934a8f35cb145cf98e703f29cfe1bce05ca16d50b79c715ddd2aba3184154",
+    "parentModelRevision": 1,
+    "approvedPlacementRevision": 2,
+    "author": "Original Radical Origins asset"
+  },
+  "windowsReviewArchive": {
+    "filename": "RadicalOrigins-3067-BeaconGate-Review-Windows.zip",
+    "bytes": 45450733,
+    "sha256": "f6182de0060856358d0981399694838f0c7aea29ad9d5fb4ab37f84cbadb5e31"
+  },
+  "recovery": "Exact current live 3066, Worker 48. No new schema. Actual native candidate/recovery test outstanding.",
+  "blocked": ["Exact embedded native Linux authority reconstruction/export", "Native candidate/recovery/forward verification", "Immutable native staging and readback", "Idle guarded promotion", "Native Windows graphical and two-home validation"]
+}

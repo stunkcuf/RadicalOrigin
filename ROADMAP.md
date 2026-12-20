@@ -1,3 +1,13 @@
+## 0.30.67 candidate — approved Capital Beacon, geometry compatibility (December 20, 2026)
+
+1. **In progress / live 3066:** same persistent named realm, native ready and private fresh empty heartbeat; no restart. Candidate rejects stale clients before admission with existing-launcher patch guidance; exact prior client/authority fallback and forward tested on local Linux data packs. Two-home native Windows remains blocked.
+2. **Done locally / next:** approved Beacon world placement integrated into isolated candidate with same stairs, surface and authoritative collision. Existing J story/commission/adventure journal and champion links remain live. Next exact native proof and safe idle release.
+3. **In progress:** all six concepts approved. Beacon placement v2 and U-X13 motion preview v2 approved; Mitpal v1 rejected, v2 pending. No unapproved assets installed. Combat/craft/progression full candidate regression passed. Next U-X13 production integration and remaining individual models.
+4. **Done locally / blocked:** Windows-format 3067 exact pack, offline review archive, old launcher isolated HTTPS update/second launch passed. Native Windows and graphical display unavailable; exact native export template not present locally. Steam not verified.
+5. **Done locally / next:** 18 placement checks, full exact pack self-test, 8 actual loopback ENet clients and ninth denied, 5 supervised loopback TLS phases with version-gated world, two concurrent heroes, cold recovery/forward and new herb retained. No official candidate native ELF or scale/WAN proof; exact native build/staging/guarded idle release remains next.
+
+[Candidate evidence](tests/evidence/3067-beacon-gate.md) · [Candidate pins](updates/candidates/3067.json) · [Design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.66 — U-X13 playable design review and capacity recheck (December 19, 2026)
 
 1. **In progress:** same persistent native 3066, fresh private ready/empty and public HTTP 200 health, container continuously running; external two-home native Windows reconnect remains unverified.

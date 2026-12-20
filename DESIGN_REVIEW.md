@@ -19,3 +19,7 @@ All six original concepts (world and five peoples) were explicitly approved. The
 ### Subsequent owner decision and review (portal version 5)
 
 The owner explicitly approved U-X13 model revision 2. The approved exact model is now presented in a separate playable inspection entry, parent model revision 2, in-game revision 1, pending. The Beacon preview remains pending. The U-X13 revision 1 rejection and all earlier records are retained. No game assets have been installed; the standalone scene is a static-mesh capsule inspection, not a rigged animation or final performance-approved asset. Further rigging/optimization and visual revisions require their own reviews. The portal remains owner-only. See [evidence](tests/evidence/3066-ux13-preview.md).
+
+## December 20 — approvals and integration gate
+
+The Capital Beacon's model v1, standalone preview v1 and world placement preview v2 are explicitly approved. The U-X13 revised model v2 and both static and animated in-game previews v1/v2 are also approved; future production rig fitting or changed visual revisions must stay separately reviewable. Mitpal model v1 disapproved and revised model v2 submitted to the same owner-only portal (pending). All six concepts approved. The approved Beacon model is included in the isolated 3067 source candidate; no new art is installed live. Exact native build and guarded promotion remain outstanding. See [candidate evidence](tests/evidence/3067-beacon-gate.md).

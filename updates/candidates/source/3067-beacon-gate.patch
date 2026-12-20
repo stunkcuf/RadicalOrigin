@@ -1,0 +1,641 @@
+--- a/game/continent.gd
++++ b/game/continent.gd
+@@ -10,6 +10,7 @@
+ const Waymarks=preload("res://trail_waymarks.gd")
+ const Bridge=preload("res://bellstone_bridge.gd")
+ const Sites=preload("res://settlement_sites.gd")
++const Capital=preload("res://capital_beacon_site.gd")
+ const CENTER=Vector3(9600,0,-5400)
+ const EXTENT=Vector2(24000,18000)
+ const WEST= -14400.
+@@ -84,7 +85,7 @@
+ 	var h:=lerpf(maxf(.12,height_),-.64,water)
+ 	# Feather into the existing two-metre mesh at the edge of the basin.
+ 	h=River.carve(p,h,rolls,detail)
+-	return lerpf(3.,h,smoothstep(0,74,edge(p)))*(1.-Sites.clearing(p))
++	return Capital.terrain_height(p,lerpf(3.,h,smoothstep(0,74,edge(p)))*(1.-Sites.clearing(p)))
+ 
+ static func paint(p:Vector3,h:float,i:int,modern:=true)->Color:
+ 	if h<-.24: return Color("#32789b")
+@@ -110,7 +111,7 @@
+ 	if trail<Trails.WIDTH+3.:
+ 		var worn:=Color("#b4a07d").lerp(Color("#88765e"),smoothstep(25.,100.,h))
+ 		base=base.lerp(worn,1.-smoothstep(Trails.WIDTH-2.,Trails.WIDTH+3.,trail))
+-	return base
++	return base.lerp(Color("#8d9184"),Capital.weight(p)*.84)
+ 
+ static func overview(modern:=true)->Texture2D:
+ 	if modern and atlas: return atlas
+@@ -234,7 +235,7 @@
+ 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
+ 		var p:=at+root.position
+ 		at.y=height(p)
+-		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p,16.,modern_crossings) or (Bridge.crossing(p,3.)>=0 if modern_crossings else Bridge.crossing(p,3.)==0) or Trails.nearest(p,9.,modern_crossings)<Trails.WIDTH+1.5: continue
++		if at.y<.5 or Capital.clearing(p) or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p,16.,modern_crossings) or (Bridge.crossing(p,3.)>=0 if modern_crossings else Bridge.crossing(p,3.)==0) or Trails.nearest(p,9.,modern_crossings)<Trails.WIDTH+1.5: continue
+ 		var c:Color=CROWN[biome]
+ 		var scale_:=rng.randf_range(.65,1.52)
+ 		if river and River.reach(p)>.15:
+@@ -320,7 +321,7 @@
+ # PlaneMesh splits each four-metre quad along its anti-diagonal. Sample the
+ # same triangle under the avatar even on steep alpine slopes.
+ static func surface(p:Vector3,modern:=true)->float:
+-	var ground:=raw_surface(p)
++	var ground:=raw_surface(p)+Capital.floor_offset(p)
+ 	var crossing:=Bridge.crossing(p)
+ 	return maxf(ground,Bridge.deck_at(crossing,p,raw_surface)) if crossing>=0 and (modern or crossing==0) else ground
+ 
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -1416,6 +1416,10 @@
+ 		var base:Vector3=Land.SITES[int(state.region)]
+ 		var bounded:=Land.bound(p+base)
+ 		if bounded!=p+base: p=bounded-base
++		if Land.Wild.Capital.enabled:
++			var target_world:=p+base
++			var permitted:=Land.Wild.Capital.walk(old+base,target_world,.28)
++			if permitted!=target_world:p=permitted-base
+ 	for ob in obstacles:
+ 		if Vector2(p.x-ob.x,p.z-ob.z).length()<ob.y+.28:
+ 			return old
+--- a/game/ground_cover.gd
++++ b/game/ground_cover.gd
+@@ -30,6 +30,7 @@
+ 	return Vector2i(floori(p.x/CELL),floori(p.z/CELL))
+ 
+ static func protected(p:Vector3,modern:=true)->bool:
++	if Land.Wild.Capital.clearing(p):return true
+ 	if p.x<Land.Wild.WEST+1. or p.x>Land.Wild.EAST-1. or p.z<Land.Wild.NORTH+1. or p.z>Land.Wild.SOUTH-1.:return true
+ 	if p.length_squared()<31.*31. or Land.Sites.nearby(p,78.)>=0 or Sim.Camps.nearby(p,21.)>=0:return true
+ 	if Land.Wild.Trails.nearest(p,9.,modern)<Land.Wild.Trails.WIDTH+1. or Waymarks.clear(p,16.,modern) or Sim.FieldJobs.clear(p,5.):return true
+--- a/game/reach_art.gd
++++ b/game/reach_art.gd
+@@ -6,6 +6,7 @@
+ const Coast=preload("res://starfall_coast.gd")
+ const Waymarks=preload("res://trail_waymarks.gd")
+ const GroundCover=preload("res://ground_cover.gd")
++const CapitalArt=preload("res://capital_beacon_art.gd")
+ const BRASS=Color("#bb8645")
+ const STONE=Color("#354758")
+ const LIGHTS=[Color.WHITE,Color("#ffa265"),Color("#dbafff"),Color("#a7ff88"),Color("#73ecff")]
+@@ -213,6 +214,7 @@
+ 	wild.name="Continent"
+ 	wild.modern_crossings=modern
+ 	g.world.add_child(wild)
++	CapitalArt.mount(g.world)
+ 	Land.Wild.Bridge.art(g,Land.Wild.raw_surface)
+ 	Waymarks.art(g,height_at)
+ 	scatter(g)
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -662,6 +662,7 @@
+ 	dest.x=clampf(dest.x,cx-bounds.x+radius,cx+bounds.x-radius)
+ 	dest.z=clampf(dest.z,cz-bounds.y+radius,cz+bounds.y-radius)
+ 	if phase=="outpost":
++		dest=Land.Wild.Capital.walk(p,dest,radius)
+ 		# The basalt walls wrap three sides of the Verge. The opening
+ 		# itself is reserved for the router, even during a dodge.
+ 		var local:=dest-VERGE
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -180,6 +180,8 @@
+ var progress_notice_age:=0.0
+ var sent_maps:Dictionary={}
+ var realm_build:=-1
++var join_wait_until:=0
++var join_dispatched:=false
+ var recall_confirm_until:=0
+ var recall_wait_until:=0
+ var camp_services:=false
+@@ -817,6 +819,11 @@
+ 		peer=null
+ 		if test_role.is_empty(): entry_error("Network start failed: "+error_string(err))
+ 		return false
++	join_wait_until=0
++	join_dispatched=false
++	# Shared local mirror uses the same geometry in-process. A remote
++	# authority must advertise the new site before we enable it.
++	Sim.Land.Wild.Capital.enabled=not realm_client or is_instance_valid(local_server)
+ 	running=true
+ 	hosting=as_host
+ 	joined=as_host
+@@ -1215,6 +1222,7 @@
+ 			peer.disconnect_peer(id)
+ 			return
+ 		pending[id]=0.0
++		if dedicated: receive_map.rpc_id(id,Release.packet())
+ 
+ func on_peer_disconnected(id:int):
+ 	if running and hosting:
+@@ -1224,10 +1232,20 @@
+ 		remove_member(id)
+ 
+ func on_connected():
+-	if not running or hosting: return
++	if not running or hosting or join_dispatched: return
++	if wants_realm:
++		# Previous builds don't announce before admission. Fall back to
++		# their original join after a bounded wait, with old geometry.
++		join_wait_until=Time.get_ticks_msec()+2500
++	else: dispatch_join(VERSION)
++
++func dispatch_join(version:int):
++	if not running or hosting or joined or join_dispatched: return
++	join_dispatched=true
++	join_wait_until=0
+ 	var preview:=secure_lookup and selected_hero.is_empty() and reconnect_hero.is_empty()
+ 	var requested_people:int=DELETE_REQUEST if delete_requested else PREVIEW_REQUEST if preview else int(identity.people)
+-	request_join.rpc_id(1,VERSION,identity.name,requested_people,HERO_CARD_CAPABILITY if requested_people==PREVIEW_REQUEST else identity.style,wants_realm,realm_key)
++	request_join.rpc_id(1,version,identity.name,requested_people,HERO_CARD_CAPABILITY if requested_people==PREVIEW_REQUEST else identity.style,wants_realm,realm_key)
+ 
+ @rpc("any_peer","call_remote","reliable",0)
+ func request_join(version:int,name_:String,people:int,style:int,realm_client:bool,key:String):
+@@ -1245,7 +1263,14 @@
+ 	# Authenticate only a pending connection. No ledger changes when full,
+ 	# mismatched protocol, or malformed creation parameters. A dedicated realm
+ 	# admits to the overworld and restores wilderness progress there.
+-	if version!=VERSION or realm_client!=dedicated or realm_fault or (sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) and not account_request) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
++	# Reject earlier clients before any pass lookup, creation, deletion,
++	# slot reservation or map access. The launcher can patch on restart.
++	if dedicated and version!=Sim.Land.Wild.Capital.JOIN_VERSION:
++		pending.erase(id)
++		disconnect_pending[id]=0.
++		deny_join.rpc_id(id,"Eldryth needs the latest game update. Close the game and reopen your launcher to patch.")
++		return
++	if (not dedicated and version!=VERSION) or realm_client!=dedicated or realm_fault or (sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) and not account_request) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
+ 		deny_join.rpc_id(id,"Realm mode, version, capacity, or encounter state prevents joining.")
+ 		return
+ 	if name_.length()>24 or key.length()>64:
+@@ -1690,7 +1715,14 @@
+ 
+ @rpc("authority","call_remote","reliable",0)
+ func receive_map(packet:PackedInt32Array):
+-	if not running or not wants_realm or hosting or not joined: return
++	if not running or not wants_realm or hosting: return
++	if not joined:
++		# Older clients ignore this existing reliable RPC before admission.
++		# Do not interpret any other map/feature data or make mutations here.
++		if not join_dispatched and Release.read(packet)>=Sim.Land.Wild.Capital.BUILD:
++			Sim.Land.Wild.Capital.enabled=true
++			dispatch_join(Sim.Land.Wild.Capital.JOIN_VERSION)
++		return
+ 	if not packet.is_empty() and packet[0]==Sim.Choices.FEATURE:
+ 		if realm_build>=Sim.Choices.BUILD:
+ 			var accepted:=Sim.Choices.read(packet,local_id())
+@@ -2051,6 +2083,9 @@
+ 		return
+ 	var delta:=minf(dt,.15)
+ 	connect_age+=dt
++	if join_wait_until>0 and Time.get_ticks_msec()>=join_wait_until and not join_dispatched:
++		Sim.Land.Wild.Capital.enabled=false
++		dispatch_join(VERSION)
+ 	last_snapshot_age+=dt
+ 	if departing:
+ 		depart_age+=dt
+@@ -3148,6 +3183,9 @@
+ 		sim=null
+ 		return
+ 	running=false
++	join_wait_until=0
++	join_dispatched=false
++	Sim.Land.Wild.Capital.enabled=true
+ 	release_drag()
+ 	link_stalled=false
+ 	link_restored_until=0
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3066
+-const VERSION="0.30.66"
++const BUILD=3067
++const VERSION="0.30.67"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.30.66.0"
+-application/product_version="0.30.66.0"
++application/file_version="0.30.67.0"
++application/product_version="0.30.67.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+--- /dev/null
++++ b/game/capital_beacon_art.gd
+@@ -0,0 +1,36 @@
++extends RefCounted
++const Site=preload("res://capital_beacon_site.gd")
++const ApprovedMesh=preload("res://assets/world/capital-beacon-v1.glb")
++## Approved GLB unchanged; the separately approved light beam is replicated
++## using the same dimensions from the private playable preview.
++static func mount(parent:Node3D)->Node3D:
++	if not Site.enabled:return null
++	var root:=Node3D.new()
++	root.name="CapitalBeaconApprovedV1"
++	parent.add_child(root)
++	root.position=Site.CENTER+Vector3.UP*Site.BASE_Y
++	var model:=ApprovedMesh.instantiate() as Node3D
++	model.name="ApprovedBeaconV1"
++	root.add_child(model)
++	for part in model.find_children("*","MeshInstance3D",true,false):
++		part.visibility_range_end=810.
++	var beam:=MeshInstance3D.new()
++	var geometry:=CylinderMesh.new()
++	geometry.top_radius=.145
++	geometry.bottom_radius=.145
++	geometry.height=30.
++	geometry.radial_segments=12
++	beam.mesh=geometry
++	beam.name="ApprovedPreviewBeam"
++	beam.position.y=65.2
++	var material:=StandardMaterial3D.new()
++	material.albedo_color=Color(1.,.74,.26)
++	material.emission_enabled=true
++	material.emission=material.albedo_color
++	material.emission_energy_multiplier=4.
++	material.roughness=.35
++	beam.material_override=material
++	beam.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	beam.visibility_range_end=810.
++	root.add_child(beam)
++	return root
+--- /dev/null
++++ b/game/capital_beacon_art.gd.uid
+@@ -0,0 +1 @@
++uid://blb3dtups52lg
+--- /dev/null
++++ b/game/capital_beacon_site.gd
+@@ -0,0 +1,92 @@
++extends RefCounted
++## Exact approved Beacon site. In the potential 3067 release, realm clients
++## enable this only after receiving the pre-admission geometry announcement.
++## All coordinates are world-space metres; authoritative positions remain X/Z.
++const CENTER:=Vector3(12500.,0.,-3500.)
++const BASE_Y:=24.25
++const LEVEL_RADIUS:=26.
++const FEATHER_RADIUS:=52.
++const PLAZA_RADIUS:=24.
++const PROMENADE_Y:=3.10
++const PODIUM_RADIUS:=13.2
++const RAMP_HALF_WIDTH:=2.4
++const CORE_RADIUS:=6.9
++const BUILD=3067
++const JOIN_VERSION=26
++static var enabled:bool=true
++
++static func distance(p:Vector3)->float:
++	return Vector2(p.x-CENTER.x,p.z-CENTER.z).length()
++
++static func weight(p:Vector3)->float:
++	if not enabled or absf(p.x-CENTER.x)>FEATHER_RADIUS or absf(p.z-CENTER.z)>FEATHER_RADIUS:return 0.
++	return 1.-smoothstep(LEVEL_RADIUS,FEATHER_RADIUS,distance(p))
++
++static func clearing(p:Vector3)->bool:
++	return enabled and absf(p.x-CENTER.x)<PLAZA_RADIUS and absf(p.z-CENTER.z)<PLAZA_RADIUS and distance(p)<PLAZA_RADIUS
++
++static func terrain_height(p:Vector3,raw:float)->float:
++	return lerpf(raw,BASE_Y,weight(p))
++
++static func ramp(p:Vector2,radius:float)->bool:
++	var major:=maxf(absf(p.x),absf(p.y))
++	var minor:=minf(absf(p.x),absf(p.y))
++	return major>=9.8 and major<=15.1+radius and minor<=RAMP_HALF_WIDTH-radius
++
++static func floor_offset(p:Vector3)->float:
++	if not enabled:return 0.
++	var q:=Vector2(p.x-CENTER.x,p.z-CENTER.z)
++	var r:=q.length()
++	if r>15.5:return 0.
++	if r<=10.8:return PROMENADE_Y
++	if ramp(q,0.):
++		var major:=maxf(absf(q.x),absf(q.y))
++		var offset:=clampf((14.85-major)/4.05,0.,1.)*PROMENADE_Y
++		# The approved model has seven actual stair treads, .435 m each.
++		# Follow their upper surfaces instead of allowing feet through a tread.
++		for k in range(7):
++			if absf(major-(14.3-k*.44))<=.55:offset=maxf(offset,(k+1)*.435)
++		if r<=11.25:offset=maxf(offset,2.75)
++		return offset
++	if r<=11.25:return 2.75
++	if r<=12.2:return 2.50
++	if r<=PODIUM_RADIUS:return 1.0
++	return 0.
++
++static func permitted(p:Vector3,radius:float)->bool:
++	if not enabled:return true
++	var q:=Vector2(p.x-CENTER.x,p.z-CENTER.z)
++	var r:=q.length()
++	if r>17.:return true
++	var major:=maxf(absf(q.x),absf(q.y))
++	var minor:=minf(absf(q.x),absf(q.y))
++	# The concrete stair cheek walls and the outer balustrade are solid.
++	if major>=9.55-radius and major<=14.85+radius and absf(minor-2.62)<=.30+radius:return false
++	if r>=PODIUM_RADIUS+radius:return true
++	if r>=10.65-radius and not ramp(q,radius):return false
++	if r<CORE_RADIUS+radius:return false
++	# Eight swept structural buttresses and eight promenade lamps.
++	for k in range(8):
++		var th:float=(k+.5)*PI/4.
++		var axis:=Vector2(cos(th),sin(th))
++		var across:=Vector2(-axis.y,axis.x)
++		if absf(q.dot(axis)-7.7)<1.05+radius and absf(q.dot(across))<.90+radius:return false
++		if q.distance_to(axis*9.6)<.55+radius:return false
++	return true
++
++static func walk(p:Vector3,dest:Vector3,radius:float)->Vector3:
++	if not enabled:return dest
++	if minf(p.x,dest.x)>CENTER.x+24. or maxf(p.x,dest.x)<CENTER.x-24.:return dest
++	if minf(p.z,dest.z)>CENTER.z+24. or maxf(p.z,dest.z)<CENTER.z-24.:return dest
++	var steps:=maxi(1,ceili(Vector2(dest.x-p.x,dest.z-p.z).length()/.22))
++	var old:=p
++	var escaped:=permitted(p,radius)
++	for i in range(1,steps+1):
++		var at:=p.lerp(dest,float(i)/steps)
++		if permitted(at,radius):
++			escaped=true
++		elif escaped or distance(at)<=distance(old):
++			return old
++		# Old saves inside newly occupied space may walk out, never deeper in.
++		old=at
++	return dest
+--- /dev/null
++++ b/game/capital_beacon_site.gd.uid
+@@ -0,0 +1 @@
++uid://m2brkp57132c
+--- /dev/null
++++ b/game/capital_beacon_review.gd
+@@ -0,0 +1,196 @@
++extends Node3D
++## Read-only world-placement review. This uses the main game's actual
++## continent streaming, height model, approved asset and authoritative walk
++## implementation; no realm connection, campaign save, or progression.
++const Site=preload("res://capital_beacon_site.gd")
++const Art=preload("res://capital_beacon_art.gd")
++const Wild=preload("res://continent.gd")
++const Reach=preload("res://reach_art.gd")
++const Sim=preload("res://trial_sim.gd")
++const START:=Vector3(0.,0.,46.)
++var sim:=Sim.new()
++var pos:=Site.CENTER+START
++var land:Node3D
++var cam:Camera3D
++var yaw:=0.
++var pitch:=.18
++var label:Label
++var test_failures:=0
++
++func _ready():
++	if not Site.enabled:
++		push_error("Launch with --capital-beacon-candidate. No game data changed.")
++		get_tree().quit(2)
++		return
++	sim.phase="outpost"
++	var env:=WorldEnvironment.new()
++	env.environment=Environment.new()
++	var sky:=Sky.new()
++	var mat:=ProceduralSkyMaterial.new()
++	mat.sky_top_color=Color("#426f9b")
++	mat.sky_horizon_color=Color("#c6dce5")
++	mat.ground_horizon_color=Color("#b3bbaa")
++	mat.ground_bottom_color=Color("#414c3f")
++	sky.sky_material=mat
++	env.environment.sky=sky
++	env.environment.background_mode=Environment.BG_SKY
++	env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
++	env.environment.ambient_light_color=Color("#c3d4e8")
++	env.environment.ambient_light_energy=.75
++	add_child(env)
++	var sun:=DirectionalLight3D.new()
++	sun.rotation_degrees=Vector3(-48,-42,0)
++	sun.light_color=Color("#fff0d5")
++	sun.light_energy=1.25
++	sun.shadow_enabled=true
++	sun.directional_shadow_max_distance=115.
++	add_child(sun)
++	land=Wild.new()
++	land.name="ActualContinent"
++	add_child(land)
++	var asset:=Art.mount(self)
++	cam=Camera3D.new()
++	cam.current=true
++	cam.fov=75.
++	cam.near=.08
++	cam.far=810.
++	add_child(cam)
++	reset()
++	if DisplayServer.get_name()!="headless":
++		land.follow(pos,true)
++	var canvas:=CanvasLayer.new()
++	add_child(canvas)
++	var panel:=PanelContainer.new()
++	panel.position=Vector2(14,14)
++	canvas.add_child(panel)
++	var margin:=MarginContainer.new()
++	for k in ["margin_top","margin_bottom","margin_left","margin_right"]:margin.add_theme_constant_override(k,12)
++	panel.add_child(margin)
++	var box:=VBoxContainer.new()
++	margin.add_child(box)
++	var title:=Label.new()
++	title.text="ELDRYTH CORE  |  CAPITAL BEACON"
++	title.add_theme_font_size_override("font_size",23)
++	box.add_child(title)
++	var controls:=Label.new()
++	controls.text="WASD move · Right mouse look · R reset · 1–4 approach views · Esc quit"
++	box.add_child(controls)
++	label=Label.new()
++	box.add_child(label)
++	if "--test" in OS.get_cmdline_user_args():call_deferred("check",asset)
++
++func reset(side:=0):
++	var t:=side*PI/2.
++	pos=Site.CENTER+START.rotated(Vector3.UP,t)
++	yaw=t
++	pitch=.14
++	update_camera()
++
++func update_camera():
++	cam.position=Vector3(pos.x,Reach.height_at(pos)+1.68,pos.z)
++	cam.rotation=Vector3(pitch,yaw,0.)
++	if is_instance_valid(label):
++		label.text="World coordinates %.0f, %.0f | Elevation %.2f m | %.1f m to Beacon"%[pos.x,pos.z,Reach.height_at(pos),Site.distance(pos)]
++
++func _physics_process(dt):
++	if not is_instance_valid(cam) or "--test" in OS.get_cmdline_user_args():return
++	var v:=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0.,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
++	if v.length_squared()>0.:
++		pos=sim.walk(pos,v.normalized().rotated(Vector3.UP,yaw)*5.2*minf(dt,.05),.55)
++	update_camera()
++
++func _unhandled_input(event):
++	if "--test" in OS.get_cmdline_user_args():return
++	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
++		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if event.pressed else Input.MOUSE_MODE_VISIBLE
++	if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
++		yaw-=event.relative.x*.003
++		pitch=clampf(pitch-event.relative.y*.003,-1.4,1.4)
++	if event is InputEventKey and event.pressed and not event.echo:
++		if event.keycode==KEY_R:reset()
++		elif event.keycode>=KEY_1 and event.keycode<=KEY_4:reset(event.keycode-KEY_1)
++		elif event.keycode==KEY_ESCAPE:get_tree().quit()
++
++func verify(condition:bool,description:String):
++	print(("PASS " if condition else "FAIL ")+description)
++	if not condition:test_failures+=1
++
++func check(asset:Node3D):
++	# Validate exact imported geometry, location, relative elevation and both
++	# candidate and default feature behavior in a blank-save test process.
++	var model:=asset.get_node("ApprovedBeaconV1")
++	var meshes:=model.find_children("*","MeshInstance3D",true,false)
++	var tris:=0
++	var surfaces:=0
++	var bounds:=AABB()
++	var first:=true
++	for n in meshes:
++		var m:=n as MeshInstance3D
++		var local:=asset.global_transform.affine_inverse()*m.global_transform
++		var b:=local*m.mesh.get_aabb()
++		bounds=b if first else bounds.merge(b)
++		first=false
++		for i in range(m.mesh.get_surface_count()):
++			var arrays:=m.mesh.surface_get_arrays(i)
++			tris+=arrays[Mesh.ARRAY_INDEX].size()/3
++			surfaces+=1
++	verify(meshes.size()==1 and tris==18416 and surfaces==8 and absf(bounds.size.y-50.2)<.05,"exact approved mesh geometry (1 mesh, 8 surfaces, 18,416 triangles, 50.2 m)")
++	verify(asset.position.is_equal_approx(Site.CENTER+Vector3.UP*Site.BASE_Y) and Wild.province(Site.CENTER)==8,"stable dry Eldryth Core world position and full scale")
++	verify(absf(Wild.height(Site.CENTER)-Site.BASE_Y)<.01 and absf(Wild.raw_surface(Site.CENTER+Vector3(23,0,0))-Site.BASE_Y)<.01,"flat foundation and walkable apron")
++	verify(Wild.Capital.clearing(Site.CENTER+Vector3(20,0,0)) and not Wild.Capital.clearing(Site.CENTER+Vector3(50,0,0)),"bounded vegetation exclusion")
++	verify(is_equal_approx(asset.get_node("ApprovedPreviewBeam").position.y,65.2),"approved beam placement")
++	var grid:=Vector2i((Vector2(Site.CENTER.x-Wild.BASIN.x,Site.CENTER.z-Wild.BASIN.z)/Wild.TILE).floor())
++	var tile:Node3D=land.patch(grid)
++	var ground:=tile.get_child(0) as MeshInstance3D
++	var ground_mesh:=ground.mesh.surface_get_arrays(0)
++	var close_vertices:=0
++	var flat_vertices:=0
++	for v in ground_mesh[Mesh.ARRAY_VERTEX]:
++		if Site.distance(tile.position+v)<18.:
++			close_vertices+=1
++			if absf(v.y-(Site.BASE_Y-.055))<.01:flat_vertices+=1
++	verify(close_vertices>0 and close_vertices==flat_vertices,"actual streamed terrain tile matches level foundation")
++	tile.queue_free()
++	for i in range(4):
++		var heading:=Vector3(0,0,1).rotated(Vector3.UP,PI/2*i)
++		var pos_test:=Site.CENTER+heading*18
++		var top:=false
++		for tick in range(90):
++			pos_test=sim.walk(pos_test,-heading*.17,.55)
++			top=top or Reach.height_at(pos_test)>Site.BASE_Y+3.
++		verify(top and Site.distance(pos_test)>=7.40 and Site.distance(pos_test)<8.0,"approach %d: climb to promenade and stop at sanctuary (r=%.2f, y=%.2f)"%[i+1,Site.distance(pos_test),Reach.height_at(pos_test)])
++		var back:=pos_test
++		for tick in range(90):back=sim.walk(back,heading*.17,.55)
++		verify(Site.distance(back)>18. and absf(Reach.height_at(back)-Site.BASE_Y)<.01,"approach %d: return down stairs"%[i+1])
++	var diagonal:=Vector3(1,0,1).normalized()
++	var outside:=Site.CENTER+diagonal*18.
++	for k in range(80):outside=sim.walk(outside,-diagonal*.19,.55)
++	verify(Site.distance(outside)>=13.74,"side wall prevents cross-plinth shortcuts")
++	var stuck:=Site.CENTER
++	for k in range(110):stuck=sim.walk(stuck,Vector3(0,0,.17),.55)
++	verify(Site.distance(stuck)>17.,"old save inside footprint has outward escape path")
++	# A dodge-sized segment may not tunnel through the outer wall.
++	var jump:=sim.walk(Site.CENTER+diagonal*19.,-diagonal*12.,.55)
++	verify(Site.distance(jump)>=13.74,"swept collision rejects tunnelling")
++	var far:=Site.CENTER+Vector3(80,0,80)
++	var enabled_y:=Wild.height(far)
++	Site.enabled=false
++	verify(is_equal_approx(enabled_y,Wild.height(far)) and sim.walk(Site.CENTER+Vector3(0,0,7),Vector3(0,0,-1)).is_equal_approx(Site.CENTER+Vector3(0,0,6)),"default live behavior and distant terrain unchanged when flag disabled")
++	Site.enabled=true
++	# Save a cartographic height/footprint image for the review, not a screenshot.
++	var image:=Image.create_empty(400,400,false,Image.FORMAT_RGB8)
++	for y in range(400):
++		for x in range(400):
++			var p:=Site.CENTER+Vector3((x-199.5)*.35,0,(y-199.5)*.35)
++			var height:=Wild.height(p)
++			var c:=Wild.paint(p,height,Wild.province(p))
++			c*=clampf(.92+(height-Wild.height(p+Vector3(-1,0,-1)))*.13,.60,1.15)
++			var r:=Site.distance(p)
++			if r<=13.2:c=Color("#b3a998") if r>6.9 else Color("#e7d6a8")
++			if r<=10.8 and r>6.9:c=Color("#c8beb1")
++			if Site.ramp(Vector2(p.x-Site.CENTER.x,p.z-Site.CENTER.z),0.):c=Color("#e7bc70")
++			if r<1.:c=Color("#ffe9a1")
++			image.set_pixel(x,y,c)
++	if "--map" in OS.get_cmdline_user_args():image.save_png("user://capital-beacon-placement-map.png")
++	print("CAPITAL_BEACON_WORLD_RESULT failures=",test_failures)
++	get_tree().quit(0 if test_failures==0 else 1)
+--- /dev/null
++++ b/game/capital_beacon_review.gd.uid
+@@ -0,0 +1 @@
++uid://calbmi2u5u4sb
+--- /dev/null
++++ b/game/capital_beacon_review.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://capital_beacon_review.gd" id="1"]
++
++[node name="CapitalBeaconWorldReview" type="Node3D"]
++script = ExtResource("1")
+--- /dev/null
++++ b/game/assets/world/capital-beacon-v1.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://trfsb11vgxq"
++path="res://.godot/imported/capital-beacon-v1.glb-26dfb1ac9bbcffee9b2670a30fb376da.scn"
++
++[deps]
++
++source_file="res://assets/world/capital-beacon-v1.glb"
++dest_files=["res://.godot/imported/capital-beacon-v1.glb-26dfb1ac9bbcffee9b2670a30fb376da.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+--- a/game/assets/ASSET_CREDITS.md
++++ b/game/assets/ASSET_CREDITS.md
+@@ -149,3 +149,6 @@
+ Radical Origins procedural work in `realm_armguard.gd` and
+ `realm_inventory.gd`, authored for this repository. No external model,
+ texture, audio or additional asset license is introduced.
++
++### Capital Beacon (original Radical Origins asset)
++`assets/world/capital-beacon-v1.glb` is the owner's approved original Blender-generated architecture; no third-party model or texture dependency. Exact SHA-256 a31934a8f35cb145cf98e703f29cfe1bce05ca16d50b79c715ddd2aba3184154. The private review preserves editable Blender source, prior approval, and isolated preview. Candidate world integration is opt-in and not a production release.
