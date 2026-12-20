@@ -47,3 +47,15 @@ headless geometry tests do not establish visual quality. Only game-data
 patch exported (no Windows template for standalone launcher); no native Windows
 execution, two-home Windows evidence, Steam verification, or MMO-scale soak.
 No changes to live data/access policy or new purchase.
+
+## Live promotion
+- Remote exact candidate a839d03ce802d98d3c81e992f830d0284ecdfc5f verified.
+- Fresh 3057 ready and no active sockets 2026-12-20T03:12:51.834Z.
+- Worker 40 4de2f913-6dd6-400e-8484-88d2b12259c4, deployment 290dd7c3-4140-4318-8bfc-dc9ca845baf0 at 2026-12-20T03:13:19.498221Z.
+- Same named instance restarted 2026-12-20T03:13:53.158Z; actual native 3058 ready 2026-12-20T03:13:57.939Z.
+  Two private checkpoint archives confirmed by metadata; public /health HTTP 200 ready.
+- Target-specific intent closed 2026-12-20T03:14:22.509Z. Exact 3057 Worker 38
+  370a5b6f-8539-4285-82b9-3461726256a0 is compatible v14 recovery, preserving current acknowledged state.
+- Matching Windows patch, fallback and native pin prepared after actual readiness;
+  existing one-minute alarm, five-minute Cron, six-hour refreshed lease,
+  access/invitation policies, instance configuration and persistent namespace unchanged.

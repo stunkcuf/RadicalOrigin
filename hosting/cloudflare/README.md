@@ -1,4 +1,13 @@
 
+## 0.30.58 — live earned armguards
+
+Worker 40 4de2f913-6dd6-400e-8484-88d2b12259c4, deployment 290dd7c3-4140-4318-8bfc-dc9ca845baf0. Same Eldryth
+instance restarted 2026-12-20T03:13:53.158Z; actual native 3058 ready 2026-12-20T03:13:57.939Z.
+Two private checkpoint archives, public HTTP 200 ready, intent closed. Previous
+exact 3057 Worker 38 370a5b6f-8539-4285-82b9-3461726256a0 is compatible v14 recovery.
+No service/namespace/policy or lease changes; never rewind progression.
+Matching Windows feed prepared after readiness. [Evidence](../../tests/evidence/3058-earned-armguards.md).
+
 ## 0.30.57 — live roadside signal shelters
 
 Worker 38 370a5b6f-8539-4285-82b9-3461726256a0, deployment 43a949c9-7271-4223-ba5a-18e4dc397070. Same named

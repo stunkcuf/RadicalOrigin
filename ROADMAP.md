@@ -1,8 +1,8 @@
-## 0.30.58 — earned armguard candidate (December 19, 2026)
+## Latest live milestone — 0.30.58 earned armguards (December 19, 2026)
 
 - **Done locally:** independent Ashglass/Concord armguard slot, original left-arm gear across all peoples/classes and authoritative 0.95 / 1.05 second dodge windows; existing victories derive rank with no schema change.
 - **Verified:** exact Windows-format data, full regression, actual commission/crafting/XP/resume, both meshes on 20 combinations, actual mixed-client Shift dodge and exact native cold/recovery/forward with v14 and new resin retained, prior launcher and private staging.
-- **In progress:** guarded idle promotion; 3057 stays live unless fresh occupancy and exact staged runtime are verified. **Next:** selectable earned/crafted gear, richer combat response and routes; **blocked:** fresh screenshots, native Windows two-home reconnect, Steam and scale verification.
+- **Done / live:** fresh empty 3057, guarded idle checkpoint and same named native 3058 ready, two private checkpoint archives; public health ready, matching Windows patch after readiness. **Next:** selectable earned/crafted gear, richer combat response and routes; **blocked:** fresh screenshots, native Windows two-home reconnect, Steam and scale verification.
 
 [Evidence](tests/evidence/3058-earned-armguards.md) · [Candidate pins](updates/candidates/3058.json)
 
