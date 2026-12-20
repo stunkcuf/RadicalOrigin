@@ -51,3 +51,15 @@ a new protocol row, but use their prior generic labels/art.
   only and normal exact native supervised TLS pass. No native Windows
   runtime, graphical screenshot or two-external-home test is available.
   Second champion has model/ledger testing, not a second end-to-end TLS fight.
+
+## Live release
+
+Worker 46 0242d710-e98e-4a54-9cc1-b230007c5b0e, deployment
+5c83dc0e-d929-4f68-a964-fbe922110a90, published 2026-12-20
+04:24:08.374971Z after fresh empty-ready prior build 3062 at
+04:23:51.990Z. Same named instance restarted at 04:24:52.919Z per
+instance listing (detail endpoint temporarily stale); new native ready
+04:24:57.865Z. Two private checkpoint archives confirmed, target-specific
+maintenance marker closed at 04:25:27.476Z, public health HTTP 200 ready.
+Windows feed, native tail and launcher identity match exact 3063.
+Prior Worker version 45 and v14 schema retained for code-only recovery.

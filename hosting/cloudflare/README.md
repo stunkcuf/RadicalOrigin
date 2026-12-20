@@ -421,3 +421,15 @@ A shutdown backup cannot protect writes made after that backup. Before container
 ## Recorded storage drill
 
 The native Linux export SHA-256 was `032078c62ac4fc8c7d966f76f3f6390842fda2a9f3a19817342bf5d3e2ae0d7f`. Two Linux Godot clients loaded the Windows embedded pack. The 2,133-byte disposable snapshot went through the real R2 object API and back with SHA-256 `d4ec563c0b3a066e149565cefb5bf636d7fecdd3aa220d5c26d9cd486cfb168c` in both directions. The authority restarted from the returned bytes. Both clients signed in from new data directories. The game processes used one Linux computer. Only the storage transfer used Cloudflare. No player pass or TLS private key went into the object. No automated backup, live write or container wake-up has been demonstrated.
+
+### 0.30.63 regional champions (December 19, 2026)
+
+Exact build 3063 candidate and v14 recovery 3062 staged and verified.
+Same existing authority, no new hosting resources or state schema.
+Verified contributor rewards, phase changes, mixed 3062/3063 actual
+TLS fight, cold/recovery/forward, matching launcher update, 22 private
+parts and Worker 46 seven-module runtime/bindings/handlers. Guarded
+empty-realm upgrade deployed at 04:24:08Z December 20 UTC; same
+instance restarted 04:24:52Z, native ready 04:24:57Z, two private
+checkpoints and HTTP 200 ready. Prior 3062 recovery preserved. See
+[release evidence](../../tests/evidence/3063-regional-champions.md).

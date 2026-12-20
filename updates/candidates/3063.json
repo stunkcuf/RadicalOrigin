@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "staged-candidate",
-  "publishedWindowsBuild": 3062,
-  "lastKnownHostedAuthorityBuild": 3062,
+  "status": "live-published",
+  "publishedWindowsBuild": 3063,
+  "lastKnownHostedAuthorityBuild": 3063,
   "recovery": {
     "mode": "Exact live 3062; unchanged v14 schema and lifecycle",
     "windows": {
@@ -54,5 +54,18 @@
     "Final exact 3062 -> 3063 -> cold 3063 -> exact 3062 recovery -> 3063 forward supervised TLS: actual mixed-client Amberwake fight, both personal rewards and E-collected Sunresin, exact independent v14 profiles, recovery earned additional resin and monotonic fog.",
     "Full exact campaign and realm self-test; F8 report; named patrols, ecology, counters and gear sets; original 3062 launcher updates and repairs exact candidate; both Worker fixtures, 22 immutable private parts, staged v46 exact seven modules and unchanged runtime/bindings/handlers.",
     "Native release-binary diagnostic --authority-self-test exits 139 in both original 3062 and 3063, as documented in 3044; debug authority-only and actual native TLS exercise pass. No native Windows or graphical testing."
-  ]
+  ],
+  "livePromotion": {
+    "version": "0242d710-e98e-4a54-9cc1-b230007c5b0e",
+    "deployment": "5c83dc0e-d929-4f68-a964-fbe922110a90",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T04:24:08.374971Z",
+    "startedAt": "2026-12-20T04:24:52.919Z",
+    "nativeReadyAt": "2026-12-20T04:24:57.865Z",
+    "archives": 2,
+    "intentClosedAt": "2026-12-20T04:25:27.476Z",
+    "priorEmptyObservedAt": "2026-12-20T04:23:51.990Z",
+    "recovery": "44bf29aa-5ba6-4018-b776-d93480ce3a45",
+    "publicHealth": "HTTP 200 ready"
+  }
 }

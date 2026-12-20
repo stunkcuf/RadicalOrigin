@@ -1,4 +1,4 @@
-## 0.30.63 — regional champions (candidate)
+## 0.30.63 — regional champions
 
 Two optional elite hunts: **Amberwake Colossus** (east of Waystation,
 160, -130) and **Veilthorn Ravager** (northwest, -218, -354).
