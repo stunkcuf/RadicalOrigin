@@ -42,7 +42,7 @@ func run():
 		sim.apply_profile(heroes[id],entry.profile)
 		heroes[id].p=home+Vector3(41,0,0)
 	sim.update_hunts()
-	if sim.foes.values().filter(func(f):return f.has("patrol")).size()!=6: fail("Six named patrols spawned");return
+	if sim.foes.values().filter(func(f):return f.has("patrol")).size()!=W.PATROL_HOMES.size(): fail("All named patrols spawned");return
 	var encounter:Dictionary={}
 	for i in range(W.PATROL_HOMES.size()):
 		var pos:Vector3=heroes[i+2].p
@@ -95,5 +95,5 @@ func run():
 	if not recovered.open("user://patrol-test.json") or recovered.resume(keys[2]).profile.aether!=1 or recovered.resume(keys[3]).profile.aether!=1 or recovered.resume(keys[4]).profile.aether!=0:
 		fail("Durable personal reward");return
 	realm.close()
-	print("PASS: six distant roaming enemies, bounded territory, wire identities, detour, contributor-only Aether, cooldown and ledger reload")
+	print("PASS: eight distant roaming enemies, bounded territory, wire identities, detour, contributor-only Aether, cooldown and ledger reload")
 	quit()

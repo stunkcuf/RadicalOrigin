@@ -20,20 +20,24 @@ const TINT=[Color("#b7c779"),Color("#c9a5ea"),Color("#efaa70")]
 # not corridors. Their territories never cross a hearth or another hunt.
 const PATROL_HOMES=[
 	Vector3(270,0,-410),Vector3(-35,0,-785),Vector3(-435,0,-965),
-	Vector3(385,0,-1740),Vector3(-1070,0,-1680),Vector3(880,0,-3150)
+	Vector3(385,0,-1740),Vector3(-1070,0,-1680),Vector3(880,0,-3150),
+	# Append-only IDs: protect established encounters and recovery behavior.
+	Vector3(-50,0,-310),Vector3(360,0,-780)
 ]
 const PATROL_NAMES=["Dustwake Rootling","Glasswind Stalker","Brassbound Scout",
-	"Moonvale Howler","Timberback Wanderer","Northreach Breaker"]
+	"Moonvale Howler","Timberback Wanderer","Northreach Breaker",
+	"Bellroad Forager","Reedlight Watcher"]
 # The previous client decoder permits three species/variants in the surface
 # realm. Reuse those rows so fallback clients never lose their entire snapshot.
-const PATROL_REGION=[1,3,5,3,1,5]
-const PATROL_VARIANT=[0,1,1,1,0,1]
+const PATROL_REGION=[1,3,5,3,1,5,1,3]
+const PATROL_VARIANT=[0,1,1,1,0,1,0,1]
 const PATROL_CASTS=[["root","spores"],["charge","howl"],["hammer","quake"],
-	["howl","charge"],["spores","root"],["quake","hammer"]]
-const PATROL_HEALTH=[112.,152.,192.,240.,305.,380.]
-const PATROL_POWER=[13.,18.,22.,26.,30.,37.]
+	["howl","charge"],["spores","root"],["quake","hammer"],["spores","root"],["charge","howl"]]
+const PATROL_HEALTH=[112.,152.,192.,240.,305.,380.,126.,208.]
+const PATROL_POWER=[13.,18.,22.,26.,30.,37.,14.,20.]
 const PATROL_SPAN=[Vector2(16,5),Vector2(18,7),Vector2(12,15),
-	Vector2(16,12),Vector2(19,6),Vector2(8,19)]
+	Vector2(16,12),Vector2(19,6),Vector2(8,19),Vector2(9,6),Vector2(9,6)]
+const ROADSIDE_FIRST=6 # the first six original IDs never move
 const PATROL_SPAWN=48.
 const PATROL_DESPAWN=72.
 const PATROL_LEASH=33.
@@ -85,7 +89,7 @@ static func adorn(g:Node,root:Node3D,e:Dictionary):
 	if i<0 or not root.has_node("EncounterRig"): return
 	var rig:Node3D=root.get_node("EncounterRig")
 	var tint:Color=[Color("#f5cc82"),Color("#e9867e"),Color("#83d9e6"),
-		Color("#bbb1fa"),Color("#b7db89"),Color("#f2a06b")][i]
+		Color("#bbb1fa"),Color("#b7db89"),Color("#f2a06b"),Color("#e4ce7a"),Color("#8fd9f2")][i]
 	var h:float=e.profile.plate-.52
 	for side in [-1.,1.]:
 		var blade:Node3D=g.RegionArt.gem(g,rig,Vector3(side*.38,h,.19),.14,.65,tint)
@@ -125,5 +129,31 @@ static func art(g:Node,sample:Callable)->Array[Node3D]:
 		cloth.rotation.z=.48
 		for child in n.find_children("*","GeometryInstance3D",true,false):
 			child.visibility_range_end=125.
+		nodes.append(n)
+	# Two broken travel shelters tell a small environmental story near the
+	# new patrols. No loot chest or quest marker: the patrol is the optional
+	# activity; the road remains outside its entire combat territory.
+	for i in range(ROADSIDE_FIRST,PATROL_HOMES.size()):
+		var p:Vector3=PATROL_HOMES[i]+Vector3(-7,0,4)
+		var n:Node3D=g.node(g.world,p+Vector3.UP*float(sample.call(p)))
+		n.name="RoadsideShelter"+str(i)
+		var timber:=Color("#75634c")
+		var metal:=Color("#8c9ea1")
+		var cloth:=Color("#d4c17b") if i==ROADSIDE_FIRST else Color("#6cbccf")
+		for side in [-1.,1.]:
+			var post:Node3D=g.cylinder(n,Vector3(side*2.2,1.15,0),.12,.19,2.3,timber)
+			post.rotation.z=side*.13
+			g.box(n,Vector3(side*2.2,.18,0),Vector3(.62,.36,.68),Color("#4c5351"))
+		var bar:Node3D=g.box(n,Vector3(0,2.15,0),Vector3(4.6,.16,.19),metal)
+		bar.rotation.z=.09
+		var sail:Node3D=g.box(n,Vector3(-.7,1.95,.15),Vector3(2.35,.08,1.75),cloth)
+		sail.rotation.x=.29
+		sail.rotation.z=.12
+		for j in range(3):
+			var crate:Node3D=g.box(n,Vector3(-1.55+j*.8,.35,1.25),Vector3(.68,.70,.65),timber.darkened(.12*j))
+			crate.rotation.y=.3*j
+		g.box(n,Vector3(1.9,.22,1.20),Vector3(.70,.16,1.3),metal).rotation.y=.55
+		for child in n.find_children("*","GeometryInstance3D",true,false):
+			child.visibility_range_end=110.
 		nodes.append(n)
 	return nodes

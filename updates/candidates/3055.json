@@ -1,0 +1,60 @@
+{
+  "build": 3055,
+  "windows": {
+    "bytes": 7338772,
+    "sha256": "fd3c58cfa048235d08d901d202be724ba1ba9b107827f08cd340c4456a06e8c4"
+  },
+  "native": {
+    "build": 3055,
+    "bytes": 7338776,
+    "sha256": "0f0f09f744d9bb730f3df058c457071aafbeaba75b73ef40b104c5c895b8ea4e",
+    "executableSha256": "aa05c312cefdf354c224c054bae7cc4997351655d5d8d4f44e6cb075936152a7",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "staged-verified-candidate",
+  "publishedWindowsBuild": 3054,
+  "lastKnownHostedAuthorityBuild": 3054,
+  "recovery": {
+    "mode": "Exact live 3054; full v14, co-op support, identical lifecycle",
+    "windows": {
+      "bytes": 7337460,
+      "sha256": "987cb0679e7d693ab1adde53202f670cb1b1669d12f7547de1bf5814602d2db0"
+    },
+    "native": {
+      "build": 3054,
+      "bytes": 7337464,
+      "sha256": "08a38e2e878e18ada579936f3bc03468ee61bf107e06be86b05759d1949ab1d6",
+      "executableSha256": "0b7e530ef6b940a8ef7e13137d21cbe1b4507b005b8a60d2f7a636ce8e3b6600",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "9ac047fd-99d0-497d-9eb1-c5f95147636b"
+  },
+  "verified": [
+    "Both new terrain-aware roadside patrols: dry orbit, existing roads outside 33m combat leashes, actual damage and Cleric support, no passerby splash, private loot, shared cooldown, exact cold ledger.",
+    "Eight distant named patrols, existing wilderness density (22 habitats on prior sparse corridor), targeting, original hunt support and full exact exported game self-test passed.",
+    "Actual fresh client walked all six trail waypoints to Bellroad, observed original shelter meshes and moving patrol, selected the exact foe, fought, picked up personal salvage, opened inventory and exited/resumed with the same hero/Aether/resin/fog.",
+    "Exact native 3054 -> 3055 -> 3055 cold -> 3054 recovery -> 3055. Simultaneous previous/current clients performed the genuine existing Rootguard co-op hunt, both earned rewards; exact v14 profiles and fog retained with new recovery resin.",
+    "Existing 3054 launcher installed exact 3055 patch, cache repair, bad/partial/corrupt/publisher/offline fallback; both candidate/recovery Worker fixture suites passed.",
+    "11 candidate and 11 exact live 3054 recovery immutable R2 chunks read back byte-for-byte; same seven exact Worker modules, runtime/handlers/eight binding identities matched; staged only."
+  ],
+  "stagedVersion": {
+    "id": "31c54275-9c10-4f4f-9d36-e867a2e9ee99",
+    "number": 36,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  },
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3055/game.pck",
+      "sha": "48b43e25925b29948ff6713706a510e3ec2b0fea"
+    },
+    {
+      "path": "updates/candidates/artifacts/3055/authority-tail.pck",
+      "sha": "d66fddc99cc3d4ebc4126374a21937929e615286"
+    }
+  ]
+}

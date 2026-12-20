@@ -1339,6 +1339,10 @@ func step():
 				var landed:=false
 				for p in players.values():
 					if Combat.contains(e.cast,p.p) and combat_line_clear(e.cast.origin,p.p):
+						# New roadside patrols are optional even while another
+						# party fights them. A warned charge must not splash
+						# a passer-by outside the patrol's combat territory.
+						if phase=="outpost" and e.get("patrol",-1)>=WildEncounters.ROADSIDE_FIRST and p.p.distance_to(e.home)>WildEncounters.PATROL_LEASH: continue
 						if phase=="outpost" and managed and encounter_views.has(p.id) and not encounter_views[p.id].has(e.id): continue
 						# Cinder Crown guards the direct southern approach. A wide
 						# detour stays outside its leash, without a level check.
