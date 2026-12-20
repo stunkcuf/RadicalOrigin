@@ -1,0 +1,104 @@
+{
+  "build": 3052,
+  "windows": {
+    "bytes": 7332116,
+    "sha256": "e2242463015175c1923b393448b6d8fd9a7e18678d452a2978750b218bd54cb3"
+  },
+  "native": {
+    "build": 3052,
+    "bytes": 7332120,
+    "sha256": "c280809f2d96cab4b77db14df625ffaf7e6a1cc0555706ec38e08c8e742e7d79",
+    "executableSha256": "46e58337f723c883e5d07147313e7615ebcdbbec7fc0fc498bc7de63b84d2876",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "verified-staged-not-deployed",
+  "publishedWindowsBuild": 3051,
+  "lastKnownHostedAuthorityBuild": 3051,
+  "recovery": {
+    "mode": "exact previous live 3051, full v14 armor/weapon/progression compatibility",
+    "windows": {
+      "bytes": 7328548,
+      "sha256": "32740df5f855bcb2da1a404324af4b35bef1fcaf125e27dc5b65967cc183bfd3"
+    },
+    "native": {
+      "build": 3051,
+      "bytes": 7328552,
+      "sha256": "475a3223d8009da37e2b6d5f9d4fb53b47ff094a443b908672f101ed830631c3",
+      "executableSha256": "0da81de86765bbdc61323281864549365f308e295db041af4c0ebaf5579ee842",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "ef02cdcb-4ce6-4246-b57e-ca7c5791c215"
+  },
+  "verified": [
+    "72 actual alternate casts: all four classes, three arenas and three weapon variations; strict targeted action, protected town/camps, cover, range, downed/travel, no wrong-target fallback, cooldown sharing, no health or damage exploit, named private receipts and six-slot HUD bounds",
+    "exact exported self-test, corrected legacy target test (both 3051 and 3052), combat balance, 72 old weapon comparisons and actual mesh variants",
+    "exact native 3051 -> 3052 -> 3052 cold -> 3051 recovery with real new reward -> 3052, two existing v14 identities retained all fields, no fog rewind; actual TLS key and clicked targeted 82.3 damage, shared cooldown response; older 3051 client on new 3052 server",
+    "existing 3051 launcher exact update and offline/corrupt/partial/cache/publisher guards",
+    "both complete Worker fixtures, all 11 native candidate chunks and 11 previous recovery chunks exact R2 readback; unchanged eight bindings/runtime/handlers"
+  ],
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3052/game.pck",
+      "sha": "7d2f0d4f8c8d1b47feee3a2915264cfe25db0dd6"
+    },
+    {
+      "path": "updates/candidates/artifacts/3052/authority-tail.pck",
+      "sha": "b7d62f6e338b99f358d33c62f97873afe4a320ce"
+    }
+  ],
+  "stagedVersion": {
+    "id": "d80558d3-2862-4a3b-a1c1-1f1c038b5a39",
+    "number": 33,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modules": [
+      {
+        "file": "worker.mjs",
+        "exact": true
+      },
+      {
+        "file": "admission.mjs",
+        "exact": true
+      },
+      {
+        "file": "entry.mjs",
+        "exact": true
+      },
+      {
+        "file": "state.mjs",
+        "exact": true
+      },
+      {
+        "file": "checkpoint.mjs",
+        "exact": true
+      },
+      {
+        "file": "host.txt",
+        "exact": true
+      },
+      {
+        "file": "build.mjs",
+        "exact": true
+      }
+    ],
+    "liveUnchanged": true
+  },
+  "action": {
+    "keyboard": 6,
+    "rpc": 370272,
+    "damage": [
+      32,
+      68,
+      34,
+      0
+    ],
+    "rogueOpener": 58,
+    "clericHeal": 62,
+    "sharedSignatureCooldown": true,
+    "legacyAnimation": 2,
+    "storageChanged": false
+  }
+}

@@ -20,7 +20,7 @@ static func packet(zone:int,sequence:int,skill:int,result:int,damage:float,hits:
 	return PackedInt32Array([FEATURE,zone,sequence,skill,result,clampi(roundi(damage*10.),0,MAX_DAMAGE_TENTHS),clampi(hits,0,MAX_HITS),clampi(kills,0,MAX_HITS)])
 
 static func read(p:PackedInt32Array)->Dictionary:
-	if p.size()!=8 or p[0]!=FEATURE or p[1]<0 or p[1]>4 or p[2]<1 or p[2]>MAX_SEQUENCE or p[3] not in [1,2] or p[4]<DAMAGE or p[4]>DOWNED or p[5]<0 or p[5]>MAX_DAMAGE_TENTHS or p[6]<0 or p[6]>MAX_HITS or p[7]<0 or p[7]>p[6]: return {}
+	if p.size()!=8 or p[0]!=FEATURE or p[1]<0 or p[1]>4 or p[2]<1 or p[2]>MAX_SEQUENCE or p[3] not in [1,2,preload("res://realm_combat_kit.gd").ALTERNATE] or p[4]<DAMAGE or p[4]>DOWNED or p[5]<0 or p[5]>MAX_DAMAGE_TENTHS or p[6]<0 or p[6]>MAX_HITS or p[7]<0 or p[7]>p[6]: return {}
 	if p[4]==DAMAGE:
 		if p[5]<=0 or p[6]<=0: return {}
 	elif p[5]!=0 or p[6]!=0 or p[7]!=0: return {}

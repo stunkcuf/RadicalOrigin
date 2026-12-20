@@ -35,11 +35,17 @@ func bar(r:Rect2,hp:float,maximum:float,c:Color):
 static func action_rect(view:Vector2,i:int,count:int)->Rect2:
 	return Rect2(view.x*.5-count*45.+i*90.+4.,view.y-83,82,62)
 
-func action_count()->int: return 5 if trial.supplies.size()==3 else 4
+func action_indices()->Array:
+	var indices:=[0,1,2,3]
+	if trial.supplies.size()==3: indices.append(4)
+	if trial.alternate_available(): indices.append(5)
+	return indices
+
+func action_count()->int: return action_indices().size()
 func slot_rect(i:int)->Rect2: return action_rect(size,i,action_count())
 
 static func ability_name(style:int,i:int)->String:
-	return [["Strike","Arc bolt","Stab","Light bolt"][style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][style],Sim.sustain_name(style),"Dodge","Tonic"][i]
+	return [["Strike","Arc bolt","Stab","Light bolt"][style],["Earthshatter","Astral surge","Nightfall","Sanctuary"][style],Sim.sustain_name(style),"Dodge","Tonic",Sim.Kit.ALTERNATE_NAMES[style]][i]
 
 static func ability_help(style:int,i:int)->String:
 	if i==0: return "Basic attack • %.1f m reach"%Sim.Target.reach(style,1)
@@ -47,6 +53,7 @@ static func ability_help(style:int,i:int)->String:
 	if i==2:
 		return "Restoring Light • Healer self-recovery" if style==3 else ["Brace • Time a guard against one attack","Phase Ward • Brief magical immunity","Feint • Brief evasion and faster dodge"," "][style]
 	if i==3: return "Dodge • Move out of enemy attack zones"
+	if i==5: return alternate_help({"style":style,"expeditions":0,"relic":0},Sim.Kit.ALTERNATE_BUILD)
 	return "Wayfarer tonic • Restores up to 65 HP"
 
 # Context follows durable snapshot state rather than an artificial tutorial
@@ -83,10 +90,24 @@ static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:
 		3: return "%s foe damage • heals nearby allies up to %d HP"%[base,Sim.Kit.SANCTUARY_HEAL]
 	return ""
 
+static func alternate_help(me:Dictionary,realm_build:int)->String:
+	var style:int=me.style
+	var bonus:int=Sim.sigil_bonus(me.expeditions)+Gear.damage(me.relic)
+	if realm_build>=Sim.Armor.BUILD: bonus+=Sim.Armor.damage(me)
+	var scale:float=Sim.Kit.damage_multiplier(bonus)*Sim.Choices.factor(me,2)
+	var amount:=Sim.Kit.amount(Sim.Kit.alternate_damage(style)*scale)
+	var reach:float=Sim.Target.reach(style,Sim.Kit.ALTERNATE)
+	match style:
+		0: return "%s damage • %.1f m • %.1fs guard • Shares 2 cooldown"%[amount,reach,Sim.Kit.BULWARK_GUARD]
+		1: return "%s single-target damage • %.1f m • Shares 2 cooldown"%[amount,reach]
+		2: return "%s above 60%% HP, %s otherwise • %.1f m • Shares 2 cooldown"%[Sim.Kit.amount(Sim.Kit.OPENER_DAMAGE*scale),amount,reach]
+		_: return "Heal up to %d HP • %.1f m allies • No damage • Shares 2 cooldown"%[Sim.Kit.PULSE_HEAL,reach]
+
 func action_help(me:Dictionary)->String:
 	if not trial.joined or trial.link_stalled or trial.departing: return ""
 	var hover:=hot_slot(get_local_mouse_position())
 	if hover>0:
+		if hover==Sim.Kit.ALTERNATE: return alternate_help(me,trial.realm_build)
 		if hover in [1,2] and trial.realm_build>=Sim.Kit.BUILD: return damage_help(me,trial.advancement,hover,trial.realm_build)
 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
 	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
@@ -125,18 +146,35 @@ func action_icon(at:Vector2,style:int,i:int,c:Color):
 		3:
 			for dx in [-6,4]: draw_polyline(PackedVector2Array([at+Vector2(dx-3,-8),at+Vector2(dx+4,0),at+Vector2(dx-3,8)]),c,3,true)
 		4: bag.icon(self,at,{"id":"tonic","color":c,"relic":0})
+		5:
+			if style==0:
+				draw_polyline(PackedVector2Array([at+Vector2(-9,-9),at+Vector2(9,-9),at+Vector2(7,4),at+Vector2(0,12),at+Vector2(-7,4),at+Vector2(-9,-9)]),c,2,true)
+				draw_line(at+Vector2(0,-5),at+Vector2(0,5),c,3,true)
+			elif style==1:
+				draw_line(at+Vector2(-10,10),at+Vector2(8,-8),c,4,true)
+				draw_polyline(PackedVector2Array([at+Vector2(-1,-8),at+Vector2(9,-9),at+Vector2(8,1)]),c,2,true)
+			elif style==2:
+				draw_line(at+Vector2(-10,8),at+Vector2(9,-9),c,3,true)
+				draw_line(at+Vector2(-8,-4),at+Vector2(3,7),c,2,true)
+				draw_arc(at,12,-PI*.95,-PI*.2,16,c,1.5,true)
+			else:
+				draw_arc(at,11,0,TAU,32,c,2,true)
+				draw_line(at+Vector2(-6,0),at+Vector2(6,0),c,3,true)
+				draw_line(at+Vector2(0,-6),at+Vector2(0,6),c,3,true)
 
 func action_bar(me:Dictionary):
-	var cooldowns:Array=[me.basic,me.power,me.heal,me.dodge,me.heal]
-	for i in range(action_count()):
-		var r:=slot_rect(i)
+	var cooldowns:Array=[me.basic,me.power,me.heal,me.dodge,me.heal,me.power]
+	var indices:=action_indices()
+	for slot in range(indices.size()):
+		var i:int=indices[slot]
+		var r:=slot_rect(slot)
 		var cooldown:float=cooldowns[i]
 		var usable:bool=trial.joined and not trial.link_stalled and not trial.departing and me.hp>0. and (i!=4 or trial.supplies[2]>0)
-		var tint:=Color(["#edb779","#bdc9ff","#8ee5b0","#a6d8f3","#75e5d4"][i]) if usable else DIM.darkened(.3)
+		var tint:=Color(["#edb779","#bdc9ff","#8ee5b0","#a6d8f3","#75e5d4","#dac2ff"][i]) if usable else DIM.darkened(.3)
 		if cooldown>.01: tint=tint.darkened(.35)
 		draw_rect(r,Color("#132431ee"))
 		draw_rect(r.grow(-1),Color(tint,.6),false,1.)
-		text(r.position+Vector2(6,14),["1","2","3","Shift","5"][i],11,GOLD)
+		text(r.position+Vector2(6,14),["1","2","3","Shift","5","6"][i],11,GOLD)
 		action_icon(r.position+Vector2(41,27),me.style,i,tint)
 		center(r.position+Vector2(41,54),ability_name(me.style,i),11,CYAN if usable and cooldown<=.01 else DIM)
 		if i==4: text(r.position+Vector2(57,14),"×%d"%trial.supplies[2],11,DIM)
@@ -280,8 +318,10 @@ func trail_sign_card(me:Dictionary,top:float):
 func hot_slot(p:Vector2)->int:
 	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or not trial.joined or trial.link_stalled or trial.departing: return 0
 	if not trial.frame.get("players",{}).has(trial.local_id()): return 0
-	for i in range(action_count()):
-		if slot_rect(i).has_point(p): return Sim.Supplies.DRINK if i==4 else i+1
+	var indices:=action_indices()
+	for slot in range(indices.size()):
+		var i:int=indices[slot]
+		if slot_rect(slot).has_point(p): return Sim.Supplies.DRINK if i==4 else Sim.Kit.ALTERNATE if i==5 else i+1
 	return 0
 
 static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false,quest:=false)->Dictionary:
@@ -787,6 +827,7 @@ func skill_sheet(me:Dictionary):
 	var lvl:=Sim.Progress.level(stock[0])
 	var remaining:=Sim.Progress.points(stock)
 	text(origin+Vector2(0,82),"Level %d     •     %d skill points available"%[lvl,remaining],17,CYAN)
+	if trial.alternate_available(): text(origin+Vector2(0,103),"6  "+Sim.Kit.ALTERNATE_NAMES[me.style]+"  •  Shared cooldown with 2 (hover hotbar for details)",12,DIM)
 	for i in range(3):
 		var row:Rect2=boxes.rows[i]
 		var rank_:int=stock[i+1]

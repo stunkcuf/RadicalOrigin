@@ -18,7 +18,7 @@ const Kit=preload("res://realm_combat_kit.gd")
 const Armor=preload("res://realm_armor.gd")
 const Choices=preload("res://realm_weapon_choice.gd")
 const Weapon=preload("res://realm_weapon.gd")
-const ACTIONS=[1,2,3,4,5] # strike, signature, class sustain, dodge, interact
+const ACTIONS=[1,2,3,4,5,Kit.ALTERNATE] # strike, signature, class sustain, dodge, interact
 const TICK=.05
 const PURSUIT_MISS=.75
 const PURSUIT_HIT=.30
@@ -869,8 +869,10 @@ func combat_denial(p:Dictionary,code:int)->int:
 	if p.hp<=0.: return Report.DOWNED
 	if hub_fault or p.travel_lock>0.: return Report.UNAVAILABLE
 	if (phase=="outpost" and p.p.length()<23.) or (phase=="frontier" and Frontier.safe(p.p)) or (phase=="reservoir" and Reservoir.safe(p.p)): return Report.SAFE
-	if phase not in ["wave","wilds","frontier","reservoir","outpost"] and not (p.style==3 and skill==2 and phase in ["intermission","alignment","shield"]): return Report.UNAVAILABLE
+	if phase not in ["wave","wilds","frontier","reservoir","outpost"] and not (p.style==3 and skill in [2,Kit.ALTERNATE] and phase in ["intermission","alignment","shield"]): return Report.UNAVAILABLE
 	if (p.basic if skill==1 else p.power)>0.: return Report.COOLDOWN
+	if skill==Kit.ALTERNATE and p.style==3:
+		return Report.NO_TARGET if chosen==0 else Report.UNAVAILABLE
 	var reach:=Target.reach(p.style,skill)
 	if not attack_target(p.p,reach,chosen).is_empty(): return Report.UNAVAILABLE
 	if p.style==3 and skill==2 and chosen==0: return Report.UNAVAILABLE
@@ -885,7 +887,7 @@ func combat_denial(p:Dictionary,code:int)->int:
 
 func perform_reported(p:Dictionary,code:int):
 	var skill:=Target.skill(code)
-	if skill not in [1,2]:
+	if skill not in [1,2,Kit.ALTERNATE]:
 		perform(p,code)
 		return
 	var reason:=combat_denial(p,code)
@@ -1173,6 +1175,29 @@ func perform(p:Dictionary,code:int):
 					if enemy.hp>0 and center.distance_to(enemy.p)<Kit.AREA_RADIUS and combat_line_clear(center,enemy.p):
 						enemy_damage(enemy,Kit.base_damage(style,2)*Choices.factor(p,2),p)
 			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)
+		Kit.ALTERNATE:
+			# One alternative per class, always sharing the signature cooldown.
+			# Keep the existing animation/snapshot action for older clients.
+			if hub_fault or p.travel_lock>0 or p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
+			if style==3:
+				# Pure ally healing is untargeted; never damage or revive a foe.
+				if intent.y>0: return
+				var injured:=false
+				for other in players.values():
+					if other.hp>0 and other.hp<other.max_hp and p.p.distance_to(other.p)<Kit.SANCTUARY_RADIUS:
+						injured=true
+						if other.id!=p.id and contribution_active() and (phase!="frontier" or not Frontier.safe(other.p)) and (phase!="reservoir" or not Reservoir.safe(other.p)): p.field_contrib=true
+						other.hp=minf(float(other.max_hp),float(other.hp)+Kit.PULSE_HEAL)
+				if not injured: return
+			else:
+				var target:=attack_target(p.p,Target.reach(style,Kit.ALTERNATE),intent.y)
+				if target.is_empty(): return
+				var diff:Vector3=target.p-p.p
+				p.yaw=atan2(-diff.x,-diff.z)
+				fx_at=target.p
+				enemy_damage(target,Kit.alternate_damage(style,target.hp>target.max_hp*Kit.OPENER_FRACTION)*Choices.factor(p,2),p)
+				if style==0: p.invuln=maxf(float(p.invuln),Kit.BULWARK_GUARD)
+			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)
 		3:
 			if p.heal>0 or (style==3 and p.hp>=p.max_hp): return
 			if style==3:
@@ -1192,7 +1217,7 @@ func perform(p:Dictionary,code:int):
 			p.invuln=.85
 			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)
 		_: return
-	p.action=code
+	p.action=2 if code==Kit.ALTERNATE else code
 	p.fx=fx_at
 	p.action_id+=1
 

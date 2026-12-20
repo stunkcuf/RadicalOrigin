@@ -5,14 +5,20 @@ const BUILD=3018
 const COVER_BUILD=3037
 const BASE=1000000000
 const MAX_ID=500000000
+# Negative range is disjoint from the legacy two-skill positive encoding.
+# The same signed RPC field can transport it without a wire-layout change.
+const ALT_BASE=-1000000000
+const ALT_SKILL=preload("res://realm_combat_kit.gd").ALTERNATE
 const SELECT_RANGE=32.0
 const NAMEPLATE_RANGE=24.0
 const NAMEPLATE_LIMIT=6
 
 static func encode(skill:int,id:int)->int:
+	if skill==ALT_SKILL and id>0 and id<=MAX_ID: return ALT_BASE-id
 	return BASE+id*2+skill-1 if skill in [1,2] and id>0 and id<=MAX_ID else 0
 
 static func decode(code:int)->Vector2i:
+	if code<ALT_BASE and code>=ALT_BASE-MAX_ID: return Vector2i(ALT_SKILL,ALT_BASE-code)
 	if code<BASE+2 or code>BASE+MAX_ID*2+1: return Vector2i.ZERO
 	return Vector2i(1+(code-BASE)%2,(code-BASE)>>1)
 
@@ -22,6 +28,8 @@ static func skill(code:int)->int:
 
 static func reach(style:int,ability:int)->float:
 	if ability==1: return 3.4 if style in [0,2] else 10.2
+	if ability==ALT_SKILL:
+		return 4.8 if style==0 else 13.2 if style==1 else 3.8 if style==2 else 7.5
 	return 4.8 if style==0 else 3.8 if style==2 else 10.2
 
 static func ordered(foes:Dictionary,origin:Vector3)->Array:

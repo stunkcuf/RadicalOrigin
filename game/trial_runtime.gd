@@ -1578,7 +1578,9 @@ func receive_combat_report(packet:PackedInt32Array):
 	last_combat_report=report
 	var now:=Time.get_ticks_msec()
 	if report.result>=Report.COOLDOWN and now<combat_success_until: return
-	combat_notice=Report.text_for(report,HUD.ability_name(me.style,report.skill-1))
+	combat_notice=Report.text_for(report,HUD.ability_name(me.style,5 if report.skill==Sim.Kit.ALTERNATE else report.skill-1))
+	if report.skill==Sim.Kit.ALTERNATE and me.style==3 and report.result==Report.NO_TARGET:
+		combat_notice="Radiant Pulse • No injured ally nearby"
 	combat_notice_until=now+1900
 	if report.result==Report.DAMAGE:
 		combat_success_until=now+660
@@ -1864,10 +1866,15 @@ func click_target(at:Vector2)->int:
 	target_id=picked
 	return picked
 
+func alternate_available()->bool:
+	return joined and (realm_build>=Sim.Kit.ALTERNATE_BUILD or (hosting and not wants_realm))
+
 func send_action(code:int):
 	if link_stalled: return
 	if not joined or departing or dedicated: return
-	if code in [1,2] and target_id>0 and targeting_available():
+	if code==Sim.Kit.ALTERNATE and not alternate_available(): return
+	var cleric_pulse:bool=code==Sim.Kit.ALTERNATE and frame.get("players",{}).get(local_id(),{}).get("style",-1)==3
+	if code in [1,2,Sim.Kit.ALTERNATE] and not cleric_pulse and target_id>0 and targeting_available():
 		if selected_target().is_empty():
 			target_id=0
 			combat_notice="Target lost • choose another foe"
@@ -2288,6 +2295,7 @@ func input_event(event:InputEvent):
 			KEY_2: send_action(2)
 			KEY_3: send_action(3)
 			KEY_5: try_tonic()
+			KEY_6: send_action(Sim.Kit.ALTERNATE)
 			KEY_SHIFT: send_action(4)
 			KEY_E: send_action(5)
 	elif event is InputEventMouseMotion and drag!=0:

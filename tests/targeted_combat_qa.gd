@@ -60,8 +60,12 @@ func run():
 	enemy_sim.foes[1].wind=.01
 	enemy_sim.step()
 	if not check(cover_player.hp==before_hp and enemy_sim.foes[1].cast.is_empty(),"Moving into cover defeats pending enemy cast"): return
-	cover_player.p=Vector3(15,0,-11);enemy_sim.foes[1].cd=0.
-	enemy_sim.step()
+	# A missed cast now has an intentional pursuit interval. Move both test
+	# actors into a guaranteed clear lane and allow pursuit to finish.
+	cover_player.p=Vector3.ZERO;enemy_sim.foes[1].p=Vector3(0,0,-5);enemy_sim.foes[1].cd=0.
+	for i in range(60):
+		enemy_sim.step()
+		if not enemy_sim.foes[1].cast.is_empty(): break
 	if not check(not enemy_sim.foes[1].cast.is_empty() and enemy_sim.foes[1].sequence==1,"Clear enemy line starts authoritative cast"): return
 	var action:=T.encode(1,2)
 	if not check(sim.action(1,1,action),"Queue valid selected attack"): return

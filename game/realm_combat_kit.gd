@@ -11,6 +11,18 @@ const EXECUTE_FRACTION=.4
 const AREA_RADIUS=5.
 const SANCTUARY_HEAL=38.
 const SANCTUARY_RADIUS=7.5
+const ALTERNATE_BUILD=3052
+const ALTERNATE=370272 # Reserved action; legacy relic operations own the raw 6–9 IDs.
+const ALTERNATE_NAMES=["Bulwark","Astral Lance","Opening Cut","Radiant Pulse"]
+const ALTERNATE_DAMAGE=[32.,68.,34.,0.]
+const OPENER_DAMAGE=58.
+const OPENER_FRACTION=.6
+const BULWARK_GUARD=1.2
+const PULSE_HEAL=62.
+
+static func alternate_damage(style:int,healthy:=false)->float:
+	if style<0 or style>=ALTERNATE_DAMAGE.size(): return 0.
+	return OPENER_DAMAGE if style==2 and healthy else ALTERNATE_DAMAGE[style]
 
 static func base_damage(style:int,ability:int,execute:=false)->float:
 	if style<0 or style>=BASIC.size() or ability not in [1,2]: return 0.
