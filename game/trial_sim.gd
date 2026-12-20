@@ -21,6 +21,7 @@ const Weapon=preload("res://realm_weapon.gd")
 const ACTIONS=[1,2,3,4,5,Kit.ALTERNATE] # strike, signature, class sustain, dodge, interact
 const Armguard=preload("res://realm_armguard.gd")
 const Counter=preload("res://realm_counter.gd")
+const Loadouts=preload("res://realm_loadout_sets.gd")
 const TICK=.05
 const PURSUIT_MISS=.75
 const PURSUIT_HIT=.30
@@ -1039,7 +1040,7 @@ func counter_packet(p:Dictionary)->PackedInt32Array:
 func hit_player(p:Dictionary,amount:float):
 	if p.hp>0 and p.invuln<=0:
 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
-		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p))
+		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p)))
 		Counter.clear(p)
 		if p.hp==0: p.move=Vector2.ZERO
 
@@ -1288,7 +1289,7 @@ func perform(p:Dictionary,code:int):
 				for enemy in foes.values():
 					if enemy.hp>0 and center.distance_to(enemy.p)<Kit.AREA_RADIUS and combat_line_clear(center,enemy.p):
 						enemy_damage(enemy,Kit.base_damage(style,2)*Choices.factor(p,2),p)
-			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)
+			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
 		Kit.ALTERNATE:
 			# One alternative per class, always sharing the signature cooldown.
 			# Keep the existing animation/snapshot action for older clients.
@@ -1311,7 +1312,7 @@ func perform(p:Dictionary,code:int):
 				fx_at=target.p
 				enemy_damage(target,Kit.alternate_damage(style,target.hp>target.max_hp*Kit.OPENER_FRACTION)*Choices.factor(p,2),p)
 				if style==0: p.invuln=maxf(float(p.invuln),Kit.BULWARK_GUARD)
-			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)
+			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
 		3:
 			if p.heal>0 or (style==3 and p.hp>=p.max_hp): return
 			if style==3:
@@ -1322,7 +1323,7 @@ func perform(p:Dictionary,code:int):
 				# pressing it is a choice rather than free health regeneration.
 				p.invuln=maxf(float(p.invuln),sustain_window(style,p.heartwood,p.relic))
 				if style==2: p.dodge=maxf(0.0,float(p.dodge)-.65)
-			p.heal=[8.0,7.0,6.0,10.0][style]
+			p.heal=[8.0,7.0,6.0,10.0][style]*Loadouts.sustain_factor(Loadouts.active(p))
 		4:
 			if p.dodge>0: return
 			counter_arm(p)
@@ -1330,7 +1331,7 @@ func perform(p:Dictionary,code:int):
 			if d.length_squared()<.01: d=Vector3(0,0,-1).rotated(Vector3.UP,p.yaw)
 			for i in range(10): p.p=walk(p.p,d*.38)
 			p.invuln=Armguard.guard(p)
-			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)
+			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)*Loadouts.dodge_factor(Loadouts.active(p))
 		_: return
 	p.action=2 if code==Kit.ALTERNATE else code
 	p.fx=fx_at

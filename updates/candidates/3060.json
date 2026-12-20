@@ -1,0 +1,59 @@
+{
+  "build": 3060,
+  "windows": {
+    "bytes": 7380524,
+    "sha256": "7d53fe73d36ab79000b7059d94ad775a44dfcfac48f344a66ef5435d0a1f19c6"
+  },
+  "native": {
+    "build": 3060,
+    "bytes": 7380528,
+    "sha256": "bc0036ab0131dd4ca7e0c0aabd4bbb6b8ba962faaf630498efdf942598e18811",
+    "executableSha256": "4d4b8256c9abef9f6745f575ccdd7c9b197ba54dd6935387788adba5e6cb574e",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "candidate",
+  "publishedWindowsBuild": 3059,
+  "lastKnownHostedAuthorityBuild": 3059,
+  "recovery": {
+    "mode": "Exact live 3059; unchanged v14 state and lifecycle",
+    "windows": {
+      "bytes": 7370456,
+      "sha256": "c50ab27ace462863156938ec7a4afa5b8f020ef7e49add0e2d19c00114c87c87"
+    },
+    "native": {
+      "build": 3059,
+      "bytes": 7370464,
+      "sha256": "0cdca9c012a76eb88132c1b74f49047d2c2de3a0d59459c0b859b1321c7a5aa2",
+      "executableSha256": "fa02109413f230d858ae1c833c60085f0206779cc9a0093aad9b14c7fa275bf4",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "6dc6dbaa-757a-4081-9933-917c07359ad2"
+  },
+  "verified": [
+    "Source and exact exported data: all four sets and classes, actual incoming damage, all cooldowns, tonic recovery unchanged, strict roster, material planner and 20 crest variants.",
+    "Exact mixed native 3059 -> 3060 -> cold 3060 -> 3059 -> forward 3060; actual inventory crafting 6 Aether/5 Sunresin, world and preview crest, Shift 1.62s modern vs 1.80s prior; exact v14 profiles and new recovery resin retained.",
+    "Full gameplay self-test, weapon choice, armor, armguard, dodge counter, sustain and inventory regressions passed.",
+    "Prior launcher installed exact data, rejected corrupt/partial/unauthorized update, worked offline; candidate and recovery Worker fixtures passed.",
+    "11+11 binary chunks byte verified; Worker 43 modules, runtime, handlers and binding identities verified."
+  ],
+  "stagedVersion": {
+    "id": "f89a1559-9fe5-466a-9310-8002adddf4e5",
+    "number": 43,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  },
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3060/authority-tail.pck",
+      "sha": "610d871c332d8f1a93066fe5d69c443edd372f7c"
+    },
+    {
+      "path": "updates/candidates/artifacts/3060/game.pck",
+      "sha": "d67962492d2d7f4039998e17434c584edd9739f9"
+    }
+  ]
+}

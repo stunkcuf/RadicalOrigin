@@ -7,6 +7,7 @@ const Weapon=Sim.Weapon
 const Armor=Sim.Armor
 const Armguard=Sim.Armguard
 const Choices=Sim.Choices
+const Sets=Sim.Loadouts
 const Release=preload("res://release_info.gd")
 const SIZE=Vector2(1000,640)
 const FILTERS=["All items","Materials","Quest items","Equipment"]
@@ -24,6 +25,7 @@ const WEAPON_SLOT=Rect2(274,235,65,65)
 const CHEST_SLOT=Rect2(18,339,48,40)
 const ARMGUARD_SLOT=Rect2(291,339,48,40)
 const PREVIEW=Rect2(80,88,202,260)
+const SET_TAB=Rect2(848,54,124,23)
 const CLOSE=Rect2(936,11,48,32)
 const DECORATIONS=Rect2(22,535,314,28)
 const INK=Color("#0e1d2a")
@@ -33,6 +35,7 @@ var model:Node3D
 var appearance:=[]
 var selected:=""
 var category:=0
+var set_choice:=1
 
 static func stack(items:Array,id:String,title:String,n:int,color:Color,info:String,route:="",relic:=0):
 	if n>0: items.append({"id":id,"title":title,"n":n,"color":color,"info":info,"route":route,"relic":relic})
@@ -67,6 +70,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 # Render the same race, class and relic as the world avatar, once per change.
 func prepare(h,me:Dictionary):
 	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0,Armor.current(me) if h.trial.realm_build>=Armor.BUILD else 0,Choices.current(me) if h.trial.realm_build>=Choices.BUILD else 0,Armguard.tier(me) if h.trial.realm_build>=Armguard.BUILD else 0]
+	if h.trial.realm_build>=Sets.BUILD: key.append(int(me.get("gear_set",0)))
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
 	if is_instance_valid(view):
@@ -106,6 +110,7 @@ func _build_model(h,me:Dictionary,key:Array):
 	Weapon.equip(hero,key[8],key[10])
 	Armor.equip(hero,key[9])
 	Armguard.equip(g,hero,key[11])
+	if key.size()>12: Sets.equip(g,hero,key[12])
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
 	if key[4] and key[7]: h.trial.AtlasArt.compass(g,hero)
 	if key[5] and key[7]: h.trial.FrontierArt.insignia(g,hero)
@@ -231,6 +236,75 @@ func track(h,route:String):
 	h.trial.route_mode=route
 	h.trial.armory_open=false
 
+static func set_rect(rank_:int)->Rect2:
+	return Rect2(386+294*((rank_-1)%2),126+105*floori((rank_-1)/2.),284,96)
+
+static func set_ready(me:Dictionary)->bool:
+	return me.has("gear_set") and Armor.valid(me.get("armor")) and Choices.valid(me.get("weapon_choice"))
+
+static func set_status(me:Dictionary,rank_:int)->String:
+	if not set_ready(me): return "Syncing"
+	if me.gear_set==rank_: return "Active"
+	var owned:=int(Armor.owns(me.armor[0],Sets.chest(rank_)))+int(Choices.owns(me.weapon_choice[0],Sets.weapon(rank_)))
+	return "%d / 2 owned"%owned
+
+static func set_need(me:Dictionary,rank_:int)->Array:
+	if not set_ready(me): return []
+	var chest:=Sets.chest(rank_)
+	var weapon:=Sets.weapon(rank_)
+	var a:int=0 if Armor.owns(me.armor[0],chest) else Armor.ITEMS[chest].cost
+	var r:int=0 if Armor.owns(me.armor[0],chest) else Armor.ITEMS[chest].resin
+	if not Choices.owns(me.weapon_choice[0],weapon):
+		a+=Choices.COST[weapon]
+		r+=Choices.RESIN[weapon]
+	return [a,r]
+
+static func set_comparison(me:Dictionary,rank_:int,advance:Array)->String:
+	var active:=int(me.get("gear_set",0))
+	var style:=int(me.style)
+	match rank_:
+		Sets.VANGUARD:
+			return "Incoming damage reduction: %.1f%% → 20.1%%"%((1.-Armor.incoming(me)*Sets.incoming_factor(active))*100.)
+		Sets.RENEWAL:
+			var base:float=[8.,7.,6.,10.][style]
+			return "Class sustain [3]: %.2fs → %.2fs"%[base*Sets.sustain_factor(active),base*.88]
+		Sets.PURSUIT:
+			var base:float=(1.8-Sim.Reservoir.dodge_bonus(me.get("tidal",0)))*(Sim.Progress.factor(advance,2) if Sim.Progress.valid(advance) else 1.)
+			return "Dodge [4 / Shift]: %.2fs → %.2fs"%[base*Sets.dodge_factor(active),base*.90]
+		Sets.CONDUIT:
+			var base:float=Sim.Kit.cd(style,2)*(Sim.Progress.factor(advance,1) if Sim.Progress.valid(advance) else 1.)
+			return "Shared signature [2 / 6]: %.2fs → %.2fs"%[base*Sets.signature_factor(active),base*.90]
+	return ""
+
+func draw_sets(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+	for rank_ in range(1,5):
+		var r:=set_rect(rank_)
+		var c:Color=Sets.COLORS[rank_]
+		h.draw_rect(r,Color("#2b4653") if rank_==set_choice else INK)
+		h.draw_rect(r,c if rank_==set_choice else EDGE,false,2 if rank_==set_choice else 1)
+		h.text(r.position+Vector2(10,22),Sets.NAMES[rank_],18,c)
+		h.text(r.position+Vector2(10,42),Sets.EFFECTS[rank_],13,h.DIM)
+		h.text(r.position+Vector2(10,62),Armor.ITEMS[Sets.chest(rank_)].name+" + "+Choices.NAMES[Sets.weapon(rank_)],13)
+		h.text(r.position+Vector2(10,83),set_status(me,rank_),13,h.CYAN if me.get("gear_set",0)==rank_ else h.DIM)
+	var rank_:=set_choice
+	var chest:=Sets.chest(rank_)
+	var weapon:=Sets.weapon(rank_)
+	h.text(Vector2(386,362),Sets.NAMES[rank_],23,Sets.COLORS[rank_])
+	if not set_ready(me):
+		h.text(Vector2(386,402),"Waiting for accepted equipment and set status.",16,h.DIM)
+		return
+	h.text(Vector2(386,396),set_comparison(me,rank_,h.trial.advancement),18,h.CYAN)
+	h.text(Vector2(386,423),["","Stacks with the vest’s protection; no change to the dodge window.","Skill 3 only; tonic recovery duration is unchanged.","Protection and distance unchanged; stacks with evasion mastery.","Both signatures share the same cooldown; damage unchanged."][rank_],14,h.DIM)
+	var needed:=set_need(me,rank_)
+	h.text(Vector2(386,456),"Remaining crafting cost: %d Aether + %d Sunresin"%needed,17,h.GOLD)
+	h.text(Vector2(386,480),"Available: %d Aether + %d Sunresin"%[me.aether,stock[1] if stock.size()==3 else 0],15,h.DIM)
+	h.text(Vector2(386,513),"Earn Wayfarer first (two commissions)." if Weapon.tier(me)<1 else "Owned pieces swap free when safe; forge missing pieces separately.",14,h.DIM)
+	var co:=armor_offer(me,stock,chest,near,swap)
+	var wo:=choice_offer(me,stock,weapon,near,swap)
+	h.armory_button(PRIMARY,"Chest: "+co.label,co.enabled)
+	h.armory_button(SECONDARY,"Weapon: "+wo.label,wo.enabled)
+	h.armory_button(TRACK,"Find nearest forge",true)
+
 func click(h,at:Vector2,me:Dictionary):
 	var p:Vector2=(at-h.size*.5)/zoom(h.size)+SIZE*.5
 	var book:Array=h.trial.frame.get("story",[])
@@ -238,6 +312,11 @@ func click(h,at:Vector2,me:Dictionary):
 	var near:bool=h.trial.can_use_armory()
 	var swap:bool=h.trial.can_swap_relics()
 	if CLOSE.has_point(p): h.trial.armory_open=false;return
+	if h.trial.realm_build< Sets.BUILD and category==4: category=3
+	if h.trial.realm_build>=Sets.BUILD and SET_TAB.has_point(p):
+		category=4
+		set_choice=maxi(1,int(me.get("gear_set",0)))
+		return
 	if DECORATIONS.has_point(p): h.trial.g.toggle_earned_badges(); prepare(h,me);return
 	for i in range(FILTERS.size()):
 		if filter_rect(i).has_point(p): category=i;selected="";return
@@ -247,6 +326,16 @@ func click(h,at:Vector2,me:Dictionary):
 	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon"+(str(Choices.current(me)) if h.trial.realm_build>=Choices.BUILD and Choices.current(me)>0 else "");return
 	if CHEST_SLOT.has_point(p) and h.trial.realm_build>=Armor.BUILD: category=3;selected="armor"+str(maxi(1,Armor.current(me)));return
 	if ARMGUARD_SLOT.has_point(p) and h.trial.realm_build>=Armguard.BUILD: category=3;selected="armguard";return
+	if category==4:
+		for rank_ in range(1,5):
+			if set_rect(rank_).has_point(p): set_choice=rank_;return
+		if not set_ready(me): return
+		var chest:=Sets.chest(set_choice)
+		var weapon:=Sets.weapon(set_choice)
+		if PRIMARY.has_point(p) and armor_offer(me,stock,chest,near,swap).enabled: h.trial.try_armor(chest)
+		if SECONDARY.has_point(p) and choice_offer(me,stock,weapon,near,swap).enabled: h.trial.try_weapon(weapon)
+		if TRACK.has_point(p): track(h,"forge")
+		return
 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	for i in range(items.size()):
 		if tile(i,category).has_point(p): selected=items[i].id;return
@@ -354,6 +443,7 @@ func slot(h,r:Rect2,label:String,it:Dictionary,caption:String,active:bool):
 	h.center(Vector2(r.get_center().x,r.end.y+15),caption,11,it.get("color",h.DIM) if active else h.DIM)
 
 func draw(h,me:Dictionary):
+	if h.trial.realm_build<Sets.BUILD and category==4: category=3
 	var scale_:float=zoom(h.size)
 	h.draw_rect(Rect2(Vector2.ZERO,h.size),Color(0,0,0,.48))
 	h.draw_set_transform((h.size-SIZE*scale_)*.5,0,Vector2.ONE*scale_)
@@ -402,9 +492,17 @@ func draw(h,me:Dictionary):
 	h.text(Vector2(386,43),"Inventory & equipment",25,h.GOLD)
 	h.text(Vector2(760,43),"◆  %d Aether"%me.aether,18,h.CYAN)
 	h.armory_button(CLOSE,"X",true)
+	if h.trial.realm_build>=Sets.BUILD:
+		var rank_:int=me.get("gear_set",0)
+		h.text(Vector2(386,69),"Matched set: "+Sets.NAMES[rank_] if rank_ else "Match crafted chest and weapon",15,Sets.COLORS[rank_])
+		h.armory_button(SET_TAB,"Loadout sets",true,category==4)
 	for i in range(FILTERS.size()): h.armory_button(filter_rect(i),FILTERS[i],true,i==category)
 	var book:Array=h.trial.frame.get("story",[])
 	var stock:Array=h.trial.supplies
+	if category==4:
+		draw_sets(h,me,stock,h.trial.can_use_armory(),h.trial.can_swap_relics())
+		h.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+		return
 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	var focus:=pick(items)
 	var near:bool=h.trial.can_use_armory()
@@ -447,7 +545,11 @@ func draw(h,me:Dictionary):
 			var item:int=focus.chest
 			var offer:=armor_offer(me,stock,item,near,swap)
 			h.text(Vector2(left,325),"Chest comparison",18,h.GOLD)
-			h.text(Vector2(left,365),"Incoming damage: %s  →  %s"%["−15%" if Armor.current(me)==1 else "Base","−15%" if item==1 else "Base"],17,h.CYAN)
+			if set_ready(me) and h.trial.realm_build>=Sets.BUILD:
+				var next_rank:=Sets.pair(item,Choices.current(me))
+				h.text(Vector2(left,365),"Incoming damage reduction: %.1f%% → %.1f%%"%[(1.-Armor.incoming(me)*Sets.incoming_factor(me.gear_set))*100.,(1.-(.85 if item==1 else 1.)*Sets.incoming_factor(next_rank))*100.],17,h.CYAN)
+				h.text(Vector2(left,520),"Set after equip: "+Sets.NAMES[next_rank],15,Sets.COLORS[next_rank])
+			else: h.text(Vector2(left,365),"Incoming damage: %s  →  %s"%["−15%" if Armor.current(me)==1 else "Base","−15%" if item==1 else "Base"],17,h.CYAN)
 			h.text(Vector2(left,405),"All damage bonus: +%d%%  →  +%d%%"%[current[1],current[1]-Armor.damage(me)+(8 if item==2 else 0)],17,h.CYAN)
 			h.passage(Vector2(left,454),offer.detail,580,h.DIM)
 			h.armory_button(PRIMARY,offer.label,offer.enabled)
@@ -466,6 +568,9 @@ func draw(h,me:Dictionary):
 			h.text(Vector2(left,365),"Basic: %d%%  →  %d%% of base"%[roundi(100*tier_factor*Choices.BASIC[present]),roundi(100*tier_factor*Choices.BASIC[item])],17,h.CYAN)
 			h.text(Vector2(left,405),"Signature damage: %d%%  →  %d%%"%[roundi(100*Choices.SIGNATURE[present]),roundi(100*Choices.SIGNATURE[item])],17,h.CYAN)
 			h.passage(Vector2(left,438),offer.detail,580,h.DIM)
+			if set_ready(me) and h.trial.realm_build>=Sets.BUILD:
+				var next_rank:=Sets.pair(Armor.current(me),item)
+				h.text(Vector2(left,520),"Set after equip: "+Sets.NAMES[next_rank],15,Sets.COLORS[next_rank])
 			h.armory_button(PRIMARY,offer.label,offer.enabled)
 		elif focus.get("id","")=="armguard":
 			var rank_:=Armguard.tier(me)
