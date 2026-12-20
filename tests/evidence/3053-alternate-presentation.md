@@ -13,3 +13,7 @@
 - Compatible recovery exact 3052 Worker 33 d80558d3-2862-4a3b-a1c1-1f1c038b5a39. No v14 downgrade, no rewind.
 - Limits: headless actual scene nodes/animations tested, but no graphical capture available; local Xorg virtual display attempt could not open local listeners. No native two-home Windows external test or MMO-scale soak. Existing licensed PAX clips and original authored effects used; distinct presentation timed by snapshot reception, not new physics.
 
+
+## Live promotion
+- Same instance 1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1, started 2026-12-20T01:52:53.448Z, Worker 34 784e346d-8877-4adb-bc63-a7431e96b4fc, deployment cf90cf55-05d9-4a04-9bcf-65634c9a3a28. Native 3053 ready 2026-12-20T01:52:58.179Z, private checkpoint archive count 2, public /health ready. Prior 3052 empty observed, verified guarded idle restart, promotion closed 2026-12-20T01:53:33.139Z; no live character profile read or changed, no forced stop or idle shutdown.
+- Exact Windows feed, launcher fallback and Linux build descriptor pinned after native readiness; compatible 3052 Worker 33 retained. No new state or service.

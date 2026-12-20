@@ -1,3 +1,12 @@
+## Latest live milestone — 0.30.53 (December 19, 2026)
+
+1. **Done — shared realm:** same 24/7 instance, guarded idle checkpoint promotion, exact native 3053 and matching launcher feed. Previous 3052 v14 recovery verified, no reset or idle shutdown.
+2. **Done — combat presentation:** four distinct alternate-signature poses, effects and cues for all five peoples, authoritative acknowledged action. Actual simultaneous old and new TLS clients saw compatible animation variants for the same real cast, without increasing snapshot packet size.
+3. **Done — gameplay retained:** earlier mob/player gait, 3051 selectable class weapon, armor, 3052 alternate key 6 and shared 2 cooldown remain. **Next:** new equipment slots and meaningful loot, first-hour co-op activity density, combat reaction polish and player feedback.
+4. **Still blocked:** in-game capture (virtual display unable to open listener), native two-home Windows reconnect, sustained external load/soak and Steam publishing. Continue verified increments, keep occupied/unknown realm running.
+
+[Evidence](tests/evidence/3053-alternate-presentation.md)
+
 ## Latest live milestone — 0.30.52 (December 19, 2026)
 
 1. **Done — persistent shared world:** native 3052 ready, same 24/7 named realm; guarded idle upgrade; two verified private checkpoint archives and exact two-identity v14 cold/recovery/forward exercise. Matching Windows launcher channel.

@@ -1,3 +1,7 @@
+## 0.30.53 — distinctive combat animation and effects
+
+Use key **6** for the alternate class signature. Warrior: moving gold shield and braced impact. Mage: narrow directed Astral Lance rather than a round blast. Rogue: fast crossed target marks and twisting cut. Cleric: expanding green/gold healing rings. Each has its own pose/effect and local cue. Key 2 continues to use its original presentation; damage, armor and weapon bonuses, cooldown and character data unchanged. Older clients remain compatible. [Evidence](../tests/evidence/3053-alternate-presentation.md).
+
 ## 0.30.52 — class alternate signature
 
 Press **6** or click the sixth combat slot. It shares key 2's signature cooldown: Warrior Bulwark: 32 base single-target damage plus a 1.2s guard; Mage Astral Lance: 68 base single-target damage and 13.2m reach; Rogue Opening Cut: 58 base damage above 60% enemy HP, otherwise 34; Cleric Radiant Pulse: heal up to 62 HP to injured living allies within 7.5m, no damage. Gear and existing masteries continue to apply. No new level requirement, costs, talent storage, or character reset. Hover hotbar for exact estimates; K explains the shared cooldown. Older supported clients retain prior gameplay. [Evidence](../tests/evidence/3052-alternate-signatures.md).

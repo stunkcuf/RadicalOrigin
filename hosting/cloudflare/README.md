@@ -1,3 +1,7 @@
+## 0.30.53 — live negotiated alternate combat presentation
+
+Worker 34 784e346d-8877-4adb-bc63-a7431e96b4fc, deployment cf90cf55-05d9-4a04-9bcf-65634c9a3a28. Native 3053 ready 2026-12-20T01:52:58.179Z, same named instance start 2026-12-20T01:52:53.448Z, 2 private archives confirmed by metadata; native/public health ready and target promotion closed. Matching Windows channel after readiness. Exact 3052 Worker 33 d80558d3-2862-4a3b-a1c1-1f1c038b5a39 preferred compatible recovery, including 3052 key-6 mechanics and v14 storage. No new paid service, binding, route, lease or state change. [Evidence](../../tests/evidence/3053-alternate-presentation.md).
+
 ## 0.30.52 — live alternative signatures, unchanged v14 storage
 
 Worker 33 d80558d3-2862-4a3b-a1c1-1f1c038b5a39, deployment 561a5da6-1d55-4753-af49-73a5ef705bd0. Native 3052 ready 2026-12-20T01:44:59.000Z; same named instance, guarded once-only idle checkpoint and restart; 2 private pre-upgrade archives confirmed by metadata, native and public /health ready, occupancy empty when observed. Promotion intent closed. Matching Windows launcher channel after readiness. Exact 3051 Worker 32 ef02cdcb-4ce6-4246-b57e-ca7c5791c215 is fully compatible recovery; retain v14 and current durable state, never rewind or use older v13-only recovery. No new namespace, service, billing subscription, route, binding, runtime, or idle-shutdown policy. [Evidence](../../tests/evidence/3052-alternate-signatures.md).
