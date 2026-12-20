@@ -15,3 +15,7 @@ Gameplay stability, performance, authoritative networking, regression testing an
 ## December 19 status
 
 All six original concepts (world and five peoples) were explicitly approved. The Capital Beacon model was approved; its isolated walkable Godot preview is awaiting separate review. U-X13 model revision 1 was rejected; a separate revision 2 has now been published in the existing private site (version 4, pending individual approval). The other four approved people are eligible for model review, not live replacement. An additional curved-armor U-X13 mesh study passed isolated Godot import, but is not a registered decision and must not be installed or substituted for the separately prepared revision. None of this new art is part of release 0.30.66.
+
+### Subsequent owner decision and review (portal version 5)
+
+The owner explicitly approved U-X13 model revision 2. The approved exact model is now presented in a separate playable inspection entry, parent model revision 2, in-game revision 1, pending. The Beacon preview remains pending. The U-X13 revision 1 rejection and all earlier records are retained. No game assets have been installed; the standalone scene is a static-mesh capsule inspection, not a rigged animation or final performance-approved asset. Further rigging/optimization and visual revisions require their own reviews. The portal remains owner-only. See [evidence](tests/evidence/3066-ux13-preview.md).

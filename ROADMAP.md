@@ -1,3 +1,13 @@
+## 0.30.66 — U-X13 playable design review and capacity recheck (December 19, 2026)
+
+1. **In progress:** same persistent native 3066, fresh private ready/empty and public HTTP 200 health, container continuously running; external two-home native Windows reconnect remains unverified.
+2. **Done / live:** 3066 next-adventure journal and coordinated champion hunts; no new live gameplay change this run. Continue first-hour co-op and navigation tuning.
+3. **Done / in progress:** owner approved U-X13 model revision 2; a separate isolated playable inspection is now available for approval, alongside the pending Beacon preview. All six concepts approved; no new assets shipped. Next: model reviews for remaining peoples, and rig/LOD review after preview feedback.
+4. **Done locally / blocked:** full exact 3066 exported game self-test passed; isolated Windows-format U-X13 preview pack passed seven checks. Native Windows, actual graphical capture and Steam remain unverified.
+5. **Done locally / next:** repeated eight-client loopback capacity test passed (ninth denied, three-zone split, 24 chats, exact campaign fixtures); prior four-client TLS restart soak remains valid. Next longer and impaired-network tests and external Windows playtest. Not MMO-scale evidence.
+
+[Evidence](tests/evidence/3066-ux13-preview.md) · [Isolated preview source](tests/design-review/ux13-preview-v1/) · [Design gate](DESIGN_REVIEW.md) · [Private review portal](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.66 — session reliability and design gate (December 19, 2026)
 
 1. **In progress:** same existing 24/7 realm native 3066, public health 200, fresh private ready/empty heartbeat and unchanged running container. Two-home native Windows reconnect still unverified.
