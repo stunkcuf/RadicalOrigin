@@ -8,6 +8,7 @@ const Armor=Sim.Armor
 const Armguard=Sim.Armguard
 const Choices=Sim.Choices
 const Sets=Sim.Loadouts
+const Resonance=Sim.Resonance
 const Release=preload("res://release_info.gd")
 const SIZE=Vector2(1000,640)
 const FILTERS=["All items","Materials","Quest items","Equipment"]
@@ -26,6 +27,7 @@ const CHEST_SLOT=Rect2(18,339,48,40)
 const ARMGUARD_SLOT=Rect2(291,339,48,40)
 const PREVIEW=Rect2(80,88,202,260)
 const SET_TAB=Rect2(848,54,124,23)
+const RESONANCE_RELIC=Rect2(386,547,378,36)
 const CLOSE=Rect2(936,11,48,32)
 const DECORATIONS=Rect2(22,535,314,28)
 const INK=Color("#0e1d2a")
@@ -71,6 +73,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 func prepare(h,me:Dictionary):
 	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0,Armor.current(me) if h.trial.realm_build>=Armor.BUILD else 0,Choices.current(me) if h.trial.realm_build>=Choices.BUILD else 0,Armguard.tier(me) if h.trial.realm_build>=Armguard.BUILD else 0]
 	if h.trial.realm_build>=Sets.BUILD: key.append(int(me.get("gear_set",0)))
+	if h.trial.realm_build>=Resonance.BUILD: key.append(int(me.get("resonance",0)))
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
 	if is_instance_valid(view):
@@ -111,6 +114,7 @@ func _build_model(h,me:Dictionary,key:Array):
 	Armor.equip(hero,key[9])
 	Armguard.equip(g,hero,key[11])
 	if key.size()>12: Sets.equip(g,hero,key[12])
+	if key.size()>13: Resonance.equip(g,hero,key[13])
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
 	if key[4] and key[7]: h.trial.AtlasArt.compass(g,hero)
 	if key[5] and key[7]: h.trial.FrontierArt.insignia(g,hero)
@@ -244,6 +248,7 @@ static func set_ready(me:Dictionary)->bool:
 
 static func set_status(me:Dictionary,rank_:int)->String:
 	if not set_ready(me): return "Syncing"
+	if me.get("resonance",0)==rank_: return "Active • Resonant"
 	if me.gear_set==rank_: return "Active"
 	var owned:=int(Armor.owns(me.armor[0],Sets.chest(rank_)))+int(Choices.owns(me.weapon_choice[0],Sets.weapon(rank_)))
 	return "%d / 2 owned"%owned
@@ -258,6 +263,26 @@ static func set_need(me:Dictionary,rank_:int)->Array:
 		a+=Choices.COST[weapon]
 		r+=Choices.RESIN[weapon]
 	return [a,r]
+
+static func resonance_need(me:Dictionary,rank_:int)->Array:
+	var base:=set_need(me,rank_)
+	if base.is_empty() or rank_ not in [1,2,3,4]: return []
+	if not Gear.owns(me.relics,Resonance.RELICS[rank_]): base[0]+=Gear.cost(Resonance.RELICS[rank_])
+	return base
+
+static func resonance_requirement(rank_:int,advance:Array)->String:
+	if rank_ not in [1,2,3,4]: return ""
+	var index:int=Resonance.RANK_INDEX[rank_]
+	var trained:int=advance[index] if Sim.Progress.valid(advance) else 0
+	return "%s + %s %d/%d"%[Gear.ITEMS[Resonance.RELICS[rank_]].name,Sim.Progress.NAMES[index-1],trained,Resonance.RANK_REQUIRED]
+
+static func resonance_status(me:Dictionary,rank_:int,advance:Array)->String:
+	if not me.has("resonance"): return "Syncing realm"
+	if me.resonance==rank_: return "Resonance active"
+	if not Sim.Progress.valid(advance) or advance[Resonance.RANK_INDEX[rank_]]<Resonance.RANK_REQUIRED: return "Train the required mastery (minimum level 3)"
+	if not Gear.owns(me.relics,Resonance.RELICS[rank_]): return "Forge the required relic"
+	if me.relic!=Resonance.RELICS[rank_] or me.get("gear_set",0)!=rank_: return "Equip the matched pieces and relic"
+	return "Waiting for attunement"
 
 static func set_comparison(me:Dictionary,rank_:int,advance:Array)->String:
 	var active:=int(me.get("gear_set",0))
@@ -293,12 +318,29 @@ func draw_sets(h,me:Dictionary,stock:Array,near:bool,swap:bool):
 	if not set_ready(me):
 		h.text(Vector2(386,402),"Waiting for accepted equipment and set status.",16,h.DIM)
 		return
-	h.text(Vector2(386,396),set_comparison(me,rank_,h.trial.advancement),18,h.CYAN)
-	h.text(Vector2(386,423),["","Stacks with the vest’s protection; no change to the dodge window.","Skill 3 only; tonic recovery duration is unchanged.","Protection and distance unchanged; stacks with evasion mastery.","Both signatures share the same cooldown; damage unchanged."][rank_],14,h.DIM)
-	var needed:=set_need(me,rank_)
-	h.text(Vector2(386,456),"Remaining crafting cost: %d Aether + %d Sunresin"%needed,17,h.GOLD)
-	h.text(Vector2(386,480),"Available: %d Aether + %d Sunresin"%[me.aether,stock[1] if stock.size()==3 else 0],15,h.DIM)
-	h.text(Vector2(386,513),"Earn Wayfarer first (two commissions)." if Weapon.tier(me)<1 else "Owned pieces swap free when safe; forge missing pieces separately.",14,h.DIM)
+	var advanced:bool=h.trial.realm_build>=Resonance.BUILD
+	if advanced:
+		h.text(Vector2(386,384),set_comparison(me,rank_,h.trial.advancement),15,h.CYAN)
+		h.text(Vector2(386,407),Resonance.NAMES[rank_]+" • "+Resonance.EFFECTS[rank_],15,Resonance.COLORS[rank_])
+		h.text(Vector2(386,430),resonance_requirement(rank_,h.trial.advancement),14,h.DIM)
+		h.text(Vector2(386,451),resonance_status(me,rank_,h.trial.advancement),14,h.CYAN if me.get("resonance",0)==rank_ else h.DIM)
+		var costs:=resonance_need(me,rank_)
+		h.text(Vector2(386,475),"Remaining set + relic: %d Aether + %d Sunresin"%costs,16,h.GOLD)
+		h.text(Vector2(386,497),"Available: %d Aether + %d Sunresin"%[me.aether,stock[1] if stock.size()==3 else 0],14,h.DIM)
+		var item:int=Resonance.RELICS[rank_]
+		var book:Array=h.trial.frame.get("story",[])
+		var ro:=relic_offer(me,book,item,near and swap,swap)
+		var guide:="Earn Wayfarer first (two commissions)." if Weapon.tier(me)<1 else "Champion hunts fund Aether, XP and salvage; train mastery with K."
+		if item==Gear.PRISM and not Gear.owns(me.relics,item) and not Gear.prism_ready(me,book): guide="Prism unlock: finish a chapter, Atlas or major encounter."
+		h.text(Vector2(386,519),guide,13,h.DIM)
+		h.armory_button(RESONANCE_RELIC,"Relic: "+ro.label,ro.enabled)
+	else:
+		h.text(Vector2(386,396),set_comparison(me,rank_,h.trial.advancement),18,h.CYAN)
+		h.text(Vector2(386,423),["","Stacks with the vest’s protection; no change to the dodge window.","Skill 3 only; tonic recovery duration is unchanged.","Protection and distance unchanged; stacks with evasion mastery.","Both signatures share the same cooldown; damage unchanged."][rank_],14,h.DIM)
+		var needed:=set_need(me,rank_)
+		h.text(Vector2(386,456),"Remaining crafting cost: %d Aether + %d Sunresin"%needed,17,h.GOLD)
+		h.text(Vector2(386,480),"Available: %d Aether + %d Sunresin"%[me.aether,stock[1] if stock.size()==3 else 0],15,h.DIM)
+		h.text(Vector2(386,513),"Earn Wayfarer first (two commissions)." if Weapon.tier(me)<1 else "Owned pieces swap free when safe; forge missing pieces separately.",14,h.DIM)
 	var co:=armor_offer(me,stock,chest,near,swap)
 	var wo:=choice_offer(me,stock,weapon,near,swap)
 	h.armory_button(PRIMARY,"Chest: "+co.label,co.enabled)
@@ -332,6 +374,10 @@ func click(h,at:Vector2,me:Dictionary):
 		if not set_ready(me): return
 		var chest:=Sets.chest(set_choice)
 		var weapon:=Sets.weapon(set_choice)
+		if h.trial.realm_build>=Resonance.BUILD and RESONANCE_RELIC.has_point(p):
+			var item:int=Resonance.RELICS[set_choice]
+			if relic_offer(me,book,item,near and swap,swap).enabled: h.trial.try_relic(item)
+			return
 		if PRIMARY.has_point(p) and armor_offer(me,stock,chest,near,swap).enabled: h.trial.try_armor(chest)
 		if SECONDARY.has_point(p) and choice_offer(me,stock,weapon,near,swap).enabled: h.trial.try_weapon(weapon)
 		if TRACK.has_point(p): track(h,"forge")

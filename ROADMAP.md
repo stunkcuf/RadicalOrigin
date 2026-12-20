@@ -1,3 +1,12 @@
+## 0.30.64 — advanced equipment resonances (December 19, 2026)
+
+1. **Staged, not yet live:** four advanced counter techniques derive from matched chest, weapon, relic and trained mastery. Existing champions fund Aether, XP and salvage; no new saved fields.
+2. **Verified locally:** all classes and techniques on exact pack; real mixed-client mastery training, forge, clasp and +30% vs +20% counters; exact cold/recovery/forward and original campaign/realm regression.
+3. **Release gate:** guarded fresh empty observation, verified native readiness and matching launcher feed; exact prior 3063 recovery.
+4. **Next:** region-specific cooperative events and progression guidance, more external playtest, graphical/native Windows, Steam and sustained load.
+
+[Evidence](tests/evidence/3064-equipment-resonance.md) · [Candidate pins](updates/candidates/3064.json)
+
 ## 0.30.63 — regional champions (December 19, 2026)
 
 1. **Live:** two optional regional champions with personal Aether, XP and crafting salvage; phase changes, explicit warnings, safe detours and shared cooldown.

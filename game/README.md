@@ -1,3 +1,15 @@
+## 0.30.64 — equipment resonances (candidate)
+
+Open **I / B → Loadout sets** to see four advanced combinations of an
+equipped chest, weapon, relic and trained mastery rank two. Train with
+**K**. Shift through an actual warning and land the next basic attack
+on that foe to trigger your chosen technique once. Options restore HP,
+refund sustain or dodge cooldown, or strengthen the counter to +30%.
+The planner totals all unowned component costs and gives a separate
+relic button. Champion hunts are an optional repeatable way to fund
+these existing gear/mastery upgrades. No new durable field.
+[Evidence](../tests/evidence/3064-equipment-resonance.md).
+
 ## 0.30.63 — regional champions
 
 Two optional elite hunts: **Amberwake Colossus** (east of Waystation,

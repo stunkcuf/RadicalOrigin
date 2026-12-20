@@ -27,6 +27,8 @@ static func assemble(t)->Dictionary:
 		"mastery":t.advancement.duplicate(),"supplies":t.supplies.duplicate(),"chest":me.get("armor",[]).duplicate(),
 		"weapon":me.get("weapon_choice",[]).duplicate(),"cooldowns_s":[snappedf(me.basic,.05),snappedf(me.power,.05),snappedf(me.heal,.05),snappedf(me.dodge,.05)],
 		"nearby_heroes":maxi(0,frame.get("players",{}).size()-1),"nearby_foes":frame.get("foes",{}).size()}
+	if t.realm_build>=Sim.Resonance.BUILD and me.get("resonance",-1) in [0,1,2,3,4]:
+		result["resonance"]=Sim.Resonance.NAMES[int(me.resonance)]
 	if phase=="outpost":
 		result["area"]=Sim.Land.title(p,t.modern_crossings())
 		var dispatch:Dictionary=t.dispatch_view

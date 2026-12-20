@@ -974,7 +974,9 @@ func counter_receipt():
 	if status.is_empty(): return
 	var r:=counter_rect(size)
 	var ready:bool=status.state==Sim.Counter.READY
-	var line:="Counter • %s  +20%% basic  %.1fs"%[status.name,status.seconds] if ready else "Counterstrike landed"
+	var rank_:int=trial.frame.get("players",{}).get(trial.local_id(),{}).get("resonance",0)
+	var bonus:=int(roundf((Sim.Resonance.counter_factor(rank_)-1.)*100.))
+	var line:String="Counter • %s  +%d%% basic  %.1fs"%[status.name,bonus,status.seconds] if ready else ("Counterstrike • "+Sim.Resonance.NAMES[rank_] if rank_>0 else "Counterstrike landed")
 	draw_rect(r,Color("#133330"))
 	draw_rect(r,Color("#83f8d1"),false,1.)
 	target_text(r.get_center()+Vector2(0,4),line,r.size.x-12,13,Color("#a8f9dd"))

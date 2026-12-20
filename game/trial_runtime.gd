@@ -169,6 +169,8 @@ var sent_armor:Dictionary={}
 var armor_view:Dictionary={}
 var loadout_view:Dictionary={}
 var sent_loadouts:Dictionary={}
+var resonance_view:Dictionary={}
+var sent_resonance:Dictionary={}
 var relic_safe:=false
 var advancement:Array=[]
 var skill_view:=false
@@ -765,6 +767,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	armor_view.clear()
 	sent_loadouts.clear()
 	loadout_view.clear()
+	sent_resonance.clear()
+	resonance_view.clear()
 	sent_weapon.clear()
 	weapon_view.clear()
 	relic_safe=false
@@ -914,6 +918,7 @@ func remove_member(id:int):
 	sent_relic_safety.erase(id)
 	sent_armor.erase(id)
 	sent_loadouts.erase(id)
+	sent_resonance.erase(id)
 	sent_weapon.erase(id)
 	sent_field.erase(id)
 	sent_veins.erase(id)
@@ -1435,7 +1440,7 @@ func action_intent(seq:int,code:int):
 		if dedicated and realm_fault: return
 		var id:=multiplayer.get_remote_sender_id()
 		# Capability is per admitted connection, never stored as progression.
-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY]:
+		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY]:
 			if not sim.players.has(id): return
 			var owner:Dictionary=sim.players[id]
 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
@@ -1445,6 +1450,7 @@ func action_intent(seq:int,code:int):
 			elif code==Sim.Relays.CAPABILITY: owner.relay_view=true
 			elif code==Sim.Counter.CAPABILITY: owner.counter_view=true
 			elif code==Sim.Loadouts.CAPABILITY: owner.loadout_view=true
+			elif code==Sim.Resonance.CAPABILITY: owner.resonance_view=true
 			else: owner.dispatch_view=true
 			return
 		sim.action(id,seq,code)
@@ -1698,6 +1704,13 @@ func receive_map(packet:PackedInt32Array):
 				loadout_view=accepted
 				attach_loadout_view(frame)
 		return
+	if not packet.is_empty() and packet[0]==Sim.Resonance.FEATURE:
+		if realm_build>=Sim.Resonance.BUILD:
+			var accepted:=Sim.Resonance.read(packet,local_id())
+			if not accepted.is_empty():
+				resonance_view=accepted
+				attach_resonance_view(frame)
+		return
 	if not packet.is_empty() and packet[0]==Sim.Counter.FEATURE:
 		if realm_build>=Sim.Counter.BUILD:
 			var view:=Sim.Counter.read(packet)
@@ -1744,6 +1757,7 @@ func receive_map(packet:PackedInt32Array):
 		if remote_build>=Sim.Relays.BUILD: send_action(Sim.Relays.CAPABILITY)
 		if remote_build>=Sim.Counter.BUILD: send_action(Sim.Counter.CAPABILITY)
 		if remote_build>=Sim.Loadouts.BUILD: send_action(Sim.Loadouts.CAPABILITY)
+		if remote_build>=Sim.Resonance.BUILD: send_action(Sim.Resonance.CAPABILITY)
 		if remote_build>=Sim.Dispatch.BUILD: send_action(Sim.Dispatch.CAPABILITY)
 		return
 	if Sim.Camps.feature(packet):
@@ -1858,6 +1872,11 @@ func attach_loadout_view(data:Dictionary):
 	for id in data.get("players",{}):
 		if loadout_view.roster.has(id): data.players[id].gear_set=loadout_view.roster[id]
 
+func attach_resonance_view(data:Dictionary):
+	if realm_build<Sim.Resonance.BUILD or resonance_view.is_empty() or not data.has("phase") or Sim.zone_for_phase(data.phase)!=resonance_view.zone: return
+	for id in data.get("players",{}):
+		if resonance_view.roster.has(id): data.players[id].resonance=resonance_view.roster[id]
+
 func receive_local(data:Dictionary):
 	if hosting and dedicated and sim.players.has(local_id()):
 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
@@ -1869,6 +1888,7 @@ func receive_local(data:Dictionary):
 			dispatch_view.clear()
 			if route_mode=="dispatch":route_mode="auto"
 		if counter_view.get("zone",-1)!=Sim.zone_for_phase(data.phase): counter_view.clear()
+		if resonance_view.get("zone",-1)!=Sim.zone_for_phase(data.phase): resonance_view.clear()
 		social_zone_changed()
 	if wants_realm and not hosting:
 		var who:=local_id()
@@ -1915,6 +1935,7 @@ func receive_local(data:Dictionary):
 	attach_armor_view(data)
 	attach_weapon_view(data)
 	attach_loadout_view(data)
+	attach_resonance_view(data)
 	frame=data
 	if selected_target().is_empty(): target_id=0
 	if wants_realm and not hosting:
@@ -2112,6 +2133,11 @@ func _process(dt:float):
 						if sent_loadouts.get(id)!=sets_packet:
 							receive_map.rpc_id(id,sets_packet)
 							sent_loadouts[id]=sets_packet
+					if sim.players[id].get("resonance_view",false):
+						var resonance_packet:=Sim.Resonance.packet(zone,sim.zones[zone].players)
+						if sent_resonance.get(id)!=resonance_packet:
+							receive_map.rpc_id(id,resonance_packet)
+							sent_resonance[id]=resonance_packet
 					var progress_packet:=Sim.Progress.packet(sim.players[id].advancement)
 					if sent_progress.get(id)!=progress_packet:
 						receive_map.rpc_id(id,progress_packet)
@@ -2794,6 +2820,7 @@ func render(dt:float):
 			Sim.Armor.equip(n,Sim.Armor.current(p) if realm_build>=Sim.Armor.BUILD else 0)
 			Sim.Armguard.equip(g,n,Sim.Armguard.tier(p) if realm_build>=Sim.Armguard.BUILD else 0)
 			Sim.Loadouts.equip(g,n,int(p.get("gear_set",0)) if realm_build>=Sim.Loadouts.BUILD else 0)
+			Sim.Resonance.equip(g,n,int(p.get("resonance",0)) if realm_build>=Sim.Resonance.BUILD else 0)
 			if p.glass&Sim.Dial.BOOTS: Outpost.DialArt.stride(g,n,g.clock,moving)
 			if p.relic!=Gear.BULWARK and n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):
@@ -3104,6 +3131,8 @@ func leave(reason:="",retry:=false):
 	armor_view.clear()
 	sent_loadouts.clear()
 	loadout_view.clear()
+	sent_resonance.clear()
+	resonance_view.clear()
 	sent_weapon.clear()
 	weapon_view.clear()
 	relic_safe=false

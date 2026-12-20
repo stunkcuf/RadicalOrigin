@@ -22,6 +22,7 @@ const ACTIONS=[1,2,3,4,5,Kit.ALTERNATE] # strike, signature, class sustain, dodg
 const Armguard=preload("res://realm_armguard.gd")
 const Counter=preload("res://realm_counter.gd")
 const Loadouts=preload("res://realm_loadout_sets.gd")
+const Resonance=preload("res://realm_resonance.gd")
 const TICK=.05
 const PURSUIT_MISS=.75
 const PURSUIT_HIT=.30
@@ -1293,9 +1294,12 @@ func perform(p:Dictionary,code:int):
 			p.yaw=atan2(-diff.x,-diff.z)
 			fx_at=target.p
 			var counter:bool=Counter.ready(p,target,tick) and counter_eligible(p,target)
+			var rank_:=Resonance.active(p) if counter else 0
 			var before:float=target.hp
-			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*(Counter.BONUS if counter else 1.),p)
-			if counter and target.hp<before: Counter.spend(p,target,tick)
+			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*(Resonance.counter_factor(rank_) if counter else 1.),p)
+			if counter and target.hp<before:
+				Counter.spend(p,target,tick)
+				Resonance.on_hit(p,rank_)
 			p.basic=Kit.cd(style,1)
 		2:
 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
