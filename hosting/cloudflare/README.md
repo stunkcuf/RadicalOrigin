@@ -1,3 +1,7 @@
+## 0.30.45 — live realm combat balance
+
+Worker version 24 `1eb18c50-36d4-41f2-ae97-50b0bfa94d20`, deployment `82ffb4aa-efbb-46f0-81c0-57ce34257a08`. Exact matching game patch; fresh private heartbeat 3045 ready at 2026-12-20T00:25:51.662Z and public /health ready. Same named running instance after a guarded idle checkpointed restart. Runtime, eight bindings, seats, persistent v12 storage and 24/7 lifecycle unchanged; version 19 recovery remains valid. [Verification](../../tests/evidence/3045-realm-combat-balance.md).
+
 ## 0.30.44 — live story guidance
 
 Verified exact client/native and two-identity v12 cold recovery from 3043, then private 11-part candidate and nine-part recovery readback. Worker version 23 `dcaeef14-a398-45d4-b54b-ec2ac6632f5b`, deployment `b3e18589-aaeb-4093-ac24-4d4265818789`. Same namespace, bindings, native readiness and public health verified; fresh empty socket check and checkpoint precede controlled restart. 24/7 lifecycle and version 19 recovery unchanged. [Evidence](../../tests/evidence/3044-story-guidance.md).

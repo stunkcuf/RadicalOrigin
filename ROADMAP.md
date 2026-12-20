@@ -1,3 +1,12 @@
+## Latest live milestone — 0.30.45 (December 19, 2026)
+
+- **Done:** Mage tuning (Arc Bolt 22 → 26, Astral Surge 38 → 52 per uncovered target); hover estimates reflect class, mastery and gear; Warrior/Mage splash cannot cross modeled solid cover. Four-class standard encounter test, old launcher patch, exact exported client and native authority regression/recovery passed.
+- **Done:** 3044 and 3045 live; stable selected story tracking and discovery clues from 3044 remain. Same always-on realm, identities and progression. Guarded idle upgrade with private checkpoints; actual native 3045 running and public health ready. [Verification](tests/evidence/3045-realm-combat-balance.md).
+- **In progress:** gameplay and combat feel; further equipment slots, distinct ability choices and responsive attacks. Preserve old profile state.
+- **Blocked external proof:** real native Windows two-home reconnect/progression, native Windows performance and fresh graphical screenshots. MMO scale and Steam release still unverified.
+
+Earlier release entries below are historical.
+
 ## Latest live milestone — 0.30.44 (December 19, 2026)
 
 - **Done (verified isolated):** player-chosen story chapter and unfinished clue remain stable across travel and automatic reconnect; credit moves the clue only when the authority confirms collection. Distant signals and trail turns show a broad bearing; memory pins appear only after accepting the chapter and within 12 m. The map reports the final destination rather than the next turn. Existing quests, physical resources, race/class identities and rewards are unchanged.
