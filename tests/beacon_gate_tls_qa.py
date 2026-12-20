@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Isolated loopback TLS client and authority PACK tests (Linux editor engine).
-Neither production credentials nor an embedded native authority are involved.
+"""Isolated loopback TLS client and authority tests.
+Optional exact embedded Linux native executables; never production credentials.
 Pass the exact prior 3066 and candidate pack. Test upgrade, denial, cold
 recovery, and forward using a disposable supervised v14 DB.
 """
@@ -15,9 +15,11 @@ from issue_pass import issue
 from supplies_live_qa import wait
 from trial_qa import isolated_env,digest
 
-def main(oldpack,pack,output):
+def main(oldpack,pack,output,oldnative=None,newnative=None):
     oldpack,pack=oldpack.resolve(strict=True),pack.resolve(strict=True)
     assert hashlib.sha256(oldpack.read_bytes()).hexdigest()=="7d8663a62469b945217f31efd7692b87a382ada21facc59463b61341387f41ab"
+    assert hashlib.sha256(pack.read_bytes()).hexdigest()=="dfa3c2c2379fa7f6a51795d507994728c3e966b40ef87871def1c190fe3df919"
+    assert (oldnative is None)==(newnative is None)
     output.mkdir(parents=True,exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="beacon-tls-") as temp:
         base=Path(temp);seed=base/"seed";seed.mkdir()
@@ -35,12 +37,20 @@ def main(oldpack,pack,output):
         db=base/"checkpoint.db";live.seed(base/"snapshot",db)
         cert=base/"cert";cert.mkdir()
         subprocess.run(["openssl","req","-x509","-newkey","rsa:2048","-nodes","-days","1","-keyout",cert/"eldryth.key","-out",cert/"eldryth.crt","-subj","/CN=localhost","-addext","subjectAltName=DNS:localhost"],check=True,capture_output=True)
-        # Deliberate Linux editor+pack execution, not an exported native ELF.
+        # Both the previous and candidate native authority must match the pins.
         binaries={}
         for build,data in [(3066,oldpack),(3067,pack)]:
             wrapper=base/("authority-"+str(build))
             wrapper.write_text("#!/bin/sh\nexec godot --main-pack "+shlex.quote(str(data))+' "$@"\n')
             wrapper.chmod(0o700);binaries[build]=wrapper
+        if oldnative is not None:
+            for build,path,want in [(3066,oldnative,"e50771a80fa1699525cee3b915e7a7ad4fd3ed5ce8566c178926d069e3b19c5a"),
+                                    (3067,newnative,"77312a48e54f8372cca6556ceaeaa766252a7ea1ff997b0f9d7f714b1752fd63")]:
+                path=path.resolve(strict=True)
+                data=path.read_bytes()
+                assert data[:4]==b"\x7fELF" and hashlib.sha256(data).hexdigest()==want
+                binaries[build]=path
+            print("Exact pinned embedded native authority mode",flush=True)
         clients={n:isolated_env(base,"beacon-tls-"+n) for n in names}
         for n,(env,_,_) in clients.items():
             env["XDG_CACHE_HOME"]=str(Path(env["XDG_DATA_HOME"])/"cache")

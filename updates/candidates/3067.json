@@ -1,14 +1,14 @@
 {
   "build": 3067,
-  "status": "isolated-windows-format-candidate; not live, no native binary",
+  "status": "live-published",
   "baseCommit": "27e7cf4dc52b7957597752b6b97d731fa7b6761c",
   "windows": {
     "bytes": 8024512,
     "sha256": "dfa3c2c2379fa7f6a51795d507994728c3e966b40ef87871def1c190fe3df919"
   },
   "stateSchema": 14,
-  "publishedWindowsBuild": 3066,
-  "lastKnownHostedAuthorityBuild": 3066,
+  "publishedWindowsBuild": 3067,
+  "lastKnownHostedAuthorityBuild": 3067,
   "sourcePatch": "updates/candidates/source/3067-beacon-gate.patch",
   "approvedAsset": {
     "path": "updates/candidates/artifacts/3067/capital-beacon-v1.glb",
@@ -22,6 +22,70 @@
     "bytes": 45450733,
     "sha256": "f6182de0060856358d0981399694838f0c7aea29ad9d5fb4ab37f84cbadb5e31"
   },
-  "recovery": "Exact current live 3066, Worker 48. No new schema. Actual native candidate/recovery test outstanding.",
-  "blocked": ["Exact embedded native Linux authority reconstruction/export", "Native candidate/recovery/forward verification", "Immutable native staging and readback", "Idle guarded promotion", "Native Windows graphical and two-home validation"]
+  "recovery": {
+    "mode": "Exact live 3066; unchanged v14 and lifecycle",
+    "windows": {
+      "bytes": 7418824,
+      "sha256": "7d8663a62469b945217f31efd7692b87a382ada21facc59463b61341387f41ab"
+    },
+    "native": {
+      "build": 3066,
+      "bytes": 7418832,
+      "sha256": "3092b8a61c73c6e842d421324bbf9daaf439355c91009f67f3eac5fb643ba35a",
+      "executableSha256": "e50771a80fa1699525cee3b915e7a7ad4fd3ed5ce8566c178926d069e3b19c5a",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "8a3a885a-baea-41f0-85ae-1008a0081d36"
+  },
+  "blocked": [
+    "Native Windows graphical capture and two-home reconnect proof",
+    "Steam verification and sustained measured-scale proof"
+  ],
+  "native": {
+    "build": 3067,
+    "bytes": 8024520,
+    "sha256": "0957d3cc436dcc0a151cf05f8ddca1fb4543288003806272d25df8a58c3a7518",
+    "executableSha256": "77312a48e54f8372cca6556ceaeaa766252a7ea1ff997b0f9d7f714b1752fd63",
+    "chunkBytes": 720000
+  },
+  "stagedVersion": {
+    "id": "a7d3d4a1-46f1-404c-a1e3-6ba90e530a17",
+    "number": 49,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  },
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3067/game.pck",
+      "sha": "9d5d3c63d7262e007e8e2628bec50481da3ea708"
+    },
+    {
+      "path": "updates/candidates/artifacts/3067/authority-tail.pck",
+      "sha": "1af6d78d88dd8cbf0918c0afd645fb5d69384da6"
+    }
+  ],
+  "verified": [
+    "Full exact Windows-format pack regression; 18 physical Beacon placement checks; eight local ENet clients, ninth denied; existing launcher HTTPS update and second launch (Linux engine).",
+    "Original pinned runtime retrieved as 51 parts, compressed and original ELF SHA-256 matched; official Linux Desktop embedded export reconstructed byte-for-byte. Exact two-identity five-phase native TLS prior/deny/upgrade/recovery/forward preserved all v14 fields, monotonic fog and new recovery Sunresin.",
+    "Candidate and recovery Worker fixture suites using exact original gzip passed; all 23 immutable candidate/recovery private chunks matched readback, all seven Worker modules and inherited runtime/bindings/handlers matched.",
+    "Release identity + mutation rejection checks passed; exact prior gameplay compatibility and recovery retained; public health plus private native build and same realm container verified."
+  ],
+  "livePromotion": {
+    "version": "a7d3d4a1-46f1-404c-a1e3-6ba90e530a17",
+    "number": 49,
+    "deployment": "f1810dc2-ffce-498a-a46f-18fbe2d97c0c",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T09:08:13.310658Z",
+    "startedAt": "2026-12-20T09:08:53.127Z",
+    "nativeReadyAt": "2026-12-20T09:08:59.922Z",
+    "priorEmptyObservedAt": "2026-12-20T09:07:51.728Z",
+    "archives": 2,
+    "intentClosedAt": "2026-12-20T09:09:39.651Z",
+    "recovery": "8a3a885a-baea-41f0-85ae-1008a0081d36",
+    "publicHealth": "HTTP 200 ready"
+  },
+  "privateArtifactReceipt": "hosting/cloudflare/evidence/3067-staging.json"
 }

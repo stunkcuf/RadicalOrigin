@@ -1,3 +1,13 @@
+## 0.30.67 — approved Capital Beacon live (December 20, 2026)
+
+1. **Done / live, in progress:** 3067 actual native ready, matching Windows channel, compatible version-gated join, existing identities preserved; exact native loopback TLS cold recovery/forward passed. Two separate external Windows networks and reconnect still unverified.
+2. **Done / live:** approved Capital Beacon physical world placement, consistent stairs/sanctuary collision, version-gated geometry, original quest/commission/adventure guidance and champion links retained. Next: more first-hour co-op adventures.
+3. **Done / locally verified:** full exact combat, race, loot/craft/story/progression regression passed. Six concept approvals, Beacon final and U-X13 movement approved. Mitpal revisions 1–3 rejected; hold pending revised design. Next U-X13 production fitting and remaining individual model review.
+4. **Done locally / blocked:** existing launcher update verified with exact 3067 data on Linux; native Windows execution, screenshots and Steam verification outstanding. No new launcher needed for current invited installations.
+5. **Done / local, next:** actual native loopback 2-identity five-phase test, eight ENet clients (ninth denied), exact candidate/recovery Worker test and immutable staging. Live host readiness proven; next sustained load and WAN Windows proof, no MMO-scale claim.
+
+[Release evidence](tests/evidence/3067-beacon-gate.md) · [Exact pins](updates/candidates/3067.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.67 candidate — approved Capital Beacon, geometry compatibility (December 20, 2026)
 
 1. **In progress / live 3066:** same persistent named realm, native ready and private fresh empty heartbeat; no restart. Candidate rejects stale clients before admission with existing-launcher patch guidance; exact prior client/authority fallback and forward tested on local Linux data packs. Two-home native Windows remains blocked.

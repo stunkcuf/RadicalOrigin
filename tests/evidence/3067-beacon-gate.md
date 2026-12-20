@@ -1,3 +1,24 @@
+# 0.30.67 — approved Capital Beacon (live native promotion)
+December 20, 2026 Pacific
+
+The preceding candidate record below remains historical. This follow-up recovered the original 51 immutable runtime chunks. Gzip SHA-256 `3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744`; original ELF SHA-256 `e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728`; recovered export template SHA-256 `b82e14a8372e07ac58abf333459175bbe2c156e2c66258390dcc7adb4900a535`. The Godot 4.8 official Linux Desktop export matched pinned engine layout byte-for-byte; exact native 3067 SHA-256 `77312a48e54f8372cca6556ceaeaa766252a7ea1ff997b0f9d7f714b1752fd63`, embedded tail 8024520 bytes SHA-256 `0957d3cc436dcc0a151cf05f8ddca1fb4543288003806272d25df8a58c3a7518`. Exact Windows-format PCK unchanged from candidate. The source patch is now applied to the development source. No new durable schema.
+
+## Isolated verified native test
+Actual exported native Linux 3066 and 3067 authorities, exact client Windows data running on Linux, two disposable identities, supervised local WSS and isolated saves. Five phases passed: prior, legacy deny, concurrent upgrade, cold compatible recovery, forward. Complete v14 profiles, new Sunresin, monotonic fog and unchanged campaign fixtures asserted. Both verified native binaries pinned in test driver. Candidate and recovery Worker contract suites passed using exact original gzip; all 23 private immutable chunks matched remote bytes (12 candidate, 11 recovery). Both seven-module sets read back; runtime, handlers, bindings and named container preserved. Release pin validation and rejection tests passed. A fresh graphical launch failed because X11/Wayland displays were unavailable; not a screenshot, and not a native Windows execution.
+
+## Guarded release
+- Last fresh 3066 empty observation: 2026-12-20T09:07:51.728Z.
+- Worker 49 `a7d3d4a1-46f1-404c-a1e3-6ba90e530a17`, deployment `f1810dc2-ffce-498a-a46f-18fbe2d97c0c` at 2026-12-20T09:08:13.310658Z. Target-pinned intent, admission drain and double-check within existing code. No forced stop or policy change.
+- Same named realm/container `1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1` restarted at 2026-12-20T09:08:53.127Z; actual native build 3067 ready at 2026-12-20T09:08:59.922Z; public health HTTP 200 ready. Two private archive metadata entries verified before restart; no profile contents retrieved. Intent closed at 2026-12-20T09:09:39.651Z.
+- Compatible recovery is exact Worker 48 3066 with the same v14 schema and keepalive; never rewind. No network/access, spending, invitation, identity or storage changes. No external two-home Windows test claimed.
+- Design decisions: all six concepts approved; Beacon final placement and U-X13 animation approved. Mitpal model revisions 1–3 rejected; no new Mitpal asset released; further revision requires explicit owner approval. No other models shipped.
+
+Existing players: close any open old game, reopen your existing launcher to install 3067, choose Start Game and resume the same hero. No new launcher, addresses or network setup. Visit the Capital Beacon plaza in the original world. Native Windows and real cross-home reconnect evidence still outstanding.
+
+---
+
+## Historical candidate record
+
 # 0.30.67 — approved Capital Beacon geometry compatibility candidate
 December 20, 2026 Pacific
 

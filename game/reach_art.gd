@@ -6,6 +6,7 @@ const Vista=preload("res://realm_vista.gd")
 const Coast=preload("res://starfall_coast.gd")
 const Waymarks=preload("res://trail_waymarks.gd")
 const GroundCover=preload("res://ground_cover.gd")
+const CapitalArt=preload("res://capital_beacon_art.gd")
 const BRASS=Color("#bb8645")
 const STONE=Color("#354758")
 const LIGHTS=[Color.WHITE,Color("#ffa265"),Color("#dbafff"),Color("#a7ff88"),Color("#73ecff")]
@@ -213,6 +214,7 @@ static func create(g:Node,modern:=true):
 	wild.name="Continent"
 	wild.modern_crossings=modern
 	g.world.add_child(wild)
+	CapitalArt.mount(g.world)
 	Land.Wild.Bridge.art(g,Land.Wild.raw_surface)
 	Waymarks.art(g,height_at)
 	scatter(g)

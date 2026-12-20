@@ -180,6 +180,8 @@ var progress_notice:=""
 var progress_notice_age:=0.0
 var sent_maps:Dictionary={}
 var realm_build:=-1
+var join_wait_until:=0
+var join_dispatched:=false
 var recall_confirm_until:=0
 var recall_wait_until:=0
 var camp_services:=false
@@ -817,6 +819,11 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 		peer=null
 		if test_role.is_empty(): entry_error("Network start failed: "+error_string(err))
 		return false
+	join_wait_until=0
+	join_dispatched=false
+	# Shared local mirror uses the same geometry in-process. A remote
+	# authority must advertise the new site before we enable it.
+	Sim.Land.Wild.Capital.enabled=not realm_client or is_instance_valid(local_server)
 	running=true
 	hosting=as_host
 	joined=as_host
@@ -1215,6 +1222,7 @@ func on_peer_connected(id:int):
 			peer.disconnect_peer(id)
 			return
 		pending[id]=0.0
+		if dedicated: receive_map.rpc_id(id,Release.packet())
 
 func on_peer_disconnected(id:int):
 	if running and hosting:
@@ -1224,10 +1232,20 @@ func on_peer_disconnected(id:int):
 		remove_member(id)
 
 func on_connected():
-	if not running or hosting: return
+	if not running or hosting or join_dispatched: return
+	if wants_realm:
+		# Previous builds don't announce before admission. Fall back to
+		# their original join after a bounded wait, with old geometry.
+		join_wait_until=Time.get_ticks_msec()+2500
+	else: dispatch_join(VERSION)
+
+func dispatch_join(version:int):
+	if not running or hosting or joined or join_dispatched: return
+	join_dispatched=true
+	join_wait_until=0
 	var preview:=secure_lookup and selected_hero.is_empty() and reconnect_hero.is_empty()
 	var requested_people:int=DELETE_REQUEST if delete_requested else PREVIEW_REQUEST if preview else int(identity.people)
-	request_join.rpc_id(1,VERSION,identity.name,requested_people,HERO_CARD_CAPABILITY if requested_people==PREVIEW_REQUEST else identity.style,wants_realm,realm_key)
+	request_join.rpc_id(1,version,identity.name,requested_people,HERO_CARD_CAPABILITY if requested_people==PREVIEW_REQUEST else identity.style,wants_realm,realm_key)
 
 @rpc("any_peer","call_remote","reliable",0)
 func request_join(version:int,name_:String,people:int,style:int,realm_client:bool,key:String):
@@ -1245,7 +1263,14 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 	# Authenticate only a pending connection. No ledger changes when full,
 	# mismatched protocol, or malformed creation parameters. A dedicated realm
 	# admits to the overworld and restores wilderness progress there.
-	if version!=VERSION or realm_client!=dedicated or realm_fault or (sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) and not account_request) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
+	# Reject earlier clients before any pass lookup, creation, deletion,
+	# slot reservation or map access. The launcher can patch on restart.
+	if dedicated and version!=Sim.Land.Wild.Capital.JOIN_VERSION:
+		pending.erase(id)
+		disconnect_pending[id]=0.
+		deny_join.rpc_id(id,"Eldryth needs the latest game update. Close the game and reopen your launcher to patch.")
+		return
+	if (not dedicated and version!=VERSION) or realm_client!=dedicated or realm_fault or (sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) and not account_request) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
 		deny_join.rpc_id(id,"Realm mode, version, capacity, or encounter state prevents joining.")
 		return
 	if name_.length()>24 or key.length()>64:
@@ -1690,7 +1715,14 @@ func return_to_town():
 
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
-	if not running or not wants_realm or hosting or not joined: return
+	if not running or not wants_realm or hosting: return
+	if not joined:
+		# Older clients ignore this existing reliable RPC before admission.
+		# Do not interpret any other map/feature data or make mutations here.
+		if not join_dispatched and Release.read(packet)>=Sim.Land.Wild.Capital.BUILD:
+			Sim.Land.Wild.Capital.enabled=true
+			dispatch_join(Sim.Land.Wild.Capital.JOIN_VERSION)
+		return
 	if not packet.is_empty() and packet[0]==Sim.Choices.FEATURE:
 		if realm_build>=Sim.Choices.BUILD:
 			var accepted:=Sim.Choices.read(packet,local_id())
@@ -2051,6 +2083,9 @@ func _process(dt:float):
 		return
 	var delta:=minf(dt,.15)
 	connect_age+=dt
+	if join_wait_until>0 and Time.get_ticks_msec()>=join_wait_until and not join_dispatched:
+		Sim.Land.Wild.Capital.enabled=false
+		dispatch_join(VERSION)
 	last_snapshot_age+=dt
 	if departing:
 		depart_age+=dt
@@ -3148,6 +3183,9 @@ func leave(reason:="",retry:=false):
 		sim=null
 		return
 	running=false
+	join_wait_until=0
+	join_dispatched=false
+	Sim.Land.Wild.Capital.enabled=true
 	release_drag()
 	link_stalled=false
 	link_restored_until=0

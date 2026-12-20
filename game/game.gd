@@ -1416,6 +1416,10 @@ func safe_position(p:Vector3,old:Vector3)->Vector3:
 		var base:Vector3=Land.SITES[int(state.region)]
 		var bounded:=Land.bound(p+base)
 		if bounded!=p+base: p=bounded-base
+		if Land.Wild.Capital.enabled:
+			var target_world:=p+base
+			var permitted:=Land.Wild.Capital.walk(old+base,target_world,.28)
+			if permitted!=target_world:p=permitted-base
 	for ob in obstacles:
 		if Vector2(p.x-ob.x,p.z-ob.z).length()<ob.y+.28:
 			return old

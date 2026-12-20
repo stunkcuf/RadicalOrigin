@@ -10,6 +10,7 @@ const Trails=preload("res://wilderness_paths.gd")
 const Waymarks=preload("res://trail_waymarks.gd")
 const Bridge=preload("res://bellstone_bridge.gd")
 const Sites=preload("res://settlement_sites.gd")
+const Capital=preload("res://capital_beacon_site.gd")
 const CENTER=Vector3(9600,0,-5400)
 const EXTENT=Vector2(24000,18000)
 const WEST= -14400.
@@ -84,7 +85,7 @@ static func height(p:Vector3)->float:
 	var h:=lerpf(maxf(.12,height_),-.64,water)
 	# Feather into the existing two-metre mesh at the edge of the basin.
 	h=River.carve(p,h,rolls,detail)
-	return lerpf(3.,h,smoothstep(0,74,edge(p)))*(1.-Sites.clearing(p))
+	return Capital.terrain_height(p,lerpf(3.,h,smoothstep(0,74,edge(p)))*(1.-Sites.clearing(p)))
 
 static func paint(p:Vector3,h:float,i:int,modern:=true)->Color:
 	if h<-.24: return Color("#32789b")
@@ -110,7 +111,7 @@ static func paint(p:Vector3,h:float,i:int,modern:=true)->Color:
 	if trail<Trails.WIDTH+3.:
 		var worn:=Color("#b4a07d").lerp(Color("#88765e"),smoothstep(25.,100.,h))
 		base=base.lerp(worn,1.-smoothstep(Trails.WIDTH-2.,Trails.WIDTH+3.,trail))
-	return base
+	return base.lerp(Color("#8d9184"),Capital.weight(p)*.84)
 
 static func overview(modern:=true)->Texture2D:
 	if modern and atlas: return atlas
@@ -234,7 +235,7 @@ func grove(root:Node3D,id:Vector2i):
 		var at:=Vector3(rng.randf_range(-59,59),0,rng.randf_range(-63,63))
 		var p:=at+root.position
 		at.y=height(p)
-		if at.y<.5 or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p,16.,modern_crossings) or (Bridge.crossing(p,3.)>=0 if modern_crossings else Bridge.crossing(p,3.)==0) or Trails.nearest(p,9.,modern_crossings)<Trails.WIDTH+1.5: continue
+		if at.y<.5 or Capital.clearing(p) or Sites.clearing(p)>.68 or Camps.nearby(p,24.)>=0 or FieldJobs.clear(p,7.) or Waymarks.clear(p,16.,modern_crossings) or (Bridge.crossing(p,3.)>=0 if modern_crossings else Bridge.crossing(p,3.)==0) or Trails.nearest(p,9.,modern_crossings)<Trails.WIDTH+1.5: continue
 		var c:Color=CROWN[biome]
 		var scale_:=rng.randf_range(.65,1.52)
 		if river and River.reach(p)>.15:
@@ -320,7 +321,7 @@ func grove(root:Node3D,id:Vector2i):
 # PlaneMesh splits each four-metre quad along its anti-diagonal. Sample the
 # same triangle under the avatar even on steep alpine slopes.
 static func surface(p:Vector3,modern:=true)->float:
-	var ground:=raw_surface(p)
+	var ground:=raw_surface(p)+Capital.floor_offset(p)
 	var crossing:=Bridge.crossing(p)
 	return maxf(ground,Bridge.deck_at(crossing,p,raw_surface)) if crossing>=0 and (modern or crossing==0) else ground
 
