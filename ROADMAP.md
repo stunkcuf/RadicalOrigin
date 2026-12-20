@@ -1,3 +1,13 @@
+## 0.30.79 — reconnect-safe co-op story guardians (December 20, 2026)
+
+1. **Done locally / live; blocked:** same invited single-world launch and return. Actual mixed-client encrypted socket test, healthy partner stays in guardian fight, living Cleric returns at exact position. Native Windows two separate homes still require direct evidence.
+2. **Done locally / next:** original Shattered Shores story guardians retain authenticated direct/support credit while the same fight remains active; no offline/reset rewards. Both personal guide claims, full first-session path tested. Next more first-hour shared routes and purposeful activity.
+3. **Done locally / in progress:** 19 broad gameplay groups, eight targeted groups, unchanged v14 schema, no new art or content design. Latest owner-only portal v39: 41 approved, 29 pending (13 additional terrain concepts), three disapproved creature models. Revisions remain gated.
+4. **Done locally / blocked:** exact Windows-format pack and matching Linux authority, isolated launcher HTTPS update/recheck. Fresh graphical screenshot unavailable (X11/Wayland); native Windows graphics/performance and Steam verification outstanding.
+5. **Done locally / live; next:** exact native TLS mixed-version return, two identity rewards, cold/recovery/forward without rewind; eight actual ENet clients, ninth refused. Next sustained load and real external WAN.
+
+[Release evidence](tests/evidence/3079-story-return.md) · [Exact pins](updates/candidates/3079.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.78 — cooperative story guardian support (December 20, 2026)
 
 1. **Done / live; blocked:** single-world Start Game and resume on the same hosted realm, exact prior/current update and isolated return verified. Native Windows two-home reconnect still needs direct evidence.

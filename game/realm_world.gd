@@ -80,18 +80,21 @@ func remember_local_return(id:int):
 	var owner:String=str(p.get("commission_owner",""))
 	if owner.is_empty(): return
 	local_returns.erase(owner)
-	# Outer wilderness and Tidewatch keep their existing durable checkpoint.
-	# Never reinsert a downed hero or rejoin an encounter beyond the hub.
-	if zone_of(id)!=HUB or p.hp<=0 or Sim.Land.Wild.edge(p.p)>.02 or Sim.Land.Sites.nearby(p.p)==0: return
+	# Outer wilderness keeps its existing durable checkpoint, including
+	# Tidewatch's safe hearth on a cold/expired return. For a short live
+	# reconnect, the entire original basin (including Tidewatch) uses the
+	# same exact position and cooldown continuity. Never reinsert downed heroes.
+	if zone_of(id)!=HUB or p.hp<=0 or Sim.Land.Wild.edge(p.p)>.02: return
 	var clocks:Dictionary={}
 	for key in RETURN_CLOCKS: clocks[key]=p[key]
-	# Ordinary hunt participation is server evidence, not an input replay.
+	# Ordinary hunts and story guardian participation are server evidence,
+	# not an input replay.
 	# Leave no ghost contributor on the live foe; rebind only if the
 	# authenticated hero returns before that very encounter resolves/resets.
 	var hunts:Dictionary={}
 	var hub:RefCounted=zones[HUB]
 	for e in hub.foes.values():
-		if e.has("chapter") or e.has("champion") or not e.alert or e.hp<=0 or not e.contributors.has(id) or p.p.distance_to(e.home)>hub.hunt_leash(e): continue
+		if e.has("champion") or not e.alert or e.hp<=0 or not e.contributors.has(id) or p.p.distance_to(e.home)>hub.hunt_leash(e): continue
 		hunts[e.id]={"reset":int(e.get("reset_tick",-1)),"direct":bool(e.contributors[id])}
 	local_returns[owner]={"tick":tick,"p":p.p,"yaw":p.yaw,"hp":p.hp,"clocks":clocks,"hunts":hunts}
 
@@ -117,9 +120,9 @@ func resume_local_return(id:int)->bool:
 		if not hub.foes.has(foe_id): continue
 		var e:Dictionary=hub.foes[foe_id]
 		var mark:Dictionary=saved.hunts[foe_id]
-		# A dead/despawned/reset foe is a different fight, and champion
-		# counters and story credit must always be earned on the live peer.
-		if e.has("chapter") or e.has("champion") or not e.alert or e.hp<=0 or int(e.get("reset_tick",-1))!=mark.reset or p.p.distance_to(e.home)>hub.hunt_leash(e): continue
+		# A dead/despawned/reset foe is a different fight. Champion
+		# counters must always be earned again on the live peer.
+		if e.has("champion") or not e.alert or e.hp<=0 or int(e.get("reset_tick",-1))!=mark.reset or p.p.distance_to(e.home)>hub.hunt_leash(e): continue
 		e.contributors[id]=mark.direct
 	return true
 

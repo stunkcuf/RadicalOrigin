@@ -1,0 +1,49 @@
+{
+  "build": 3079,
+  "status": "verified live; exact matching Windows channel published with this commit",
+  "baseCommit": "2062a9bcaf901c565e4471cdefcbe4881a0e728c",
+  "windows": {
+    "bytes": 8035800,
+    "sha256": "9f3937619b5242971ef6b2432d191bac89f91e1ba2e98b6437e42e5615d08598"
+  },
+  "native": {
+    "build": 3079,
+    "bytes": 8035808,
+    "sha256": "945d61d5baaaa580690cb0b5445009cce101579e3d12c68d4361e5c07ffda303",
+    "executableSha256": "d702fc12657a6899ce2649588afd8e4001320931c5c610756b91c86959a8eafc",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "publishedWindowsBuild": 3079,
+  "lastKnownHostedAuthorityBuild": 3079,
+  "recovery": {
+    "mode": "Exact live 3078; unchanged v14 and lifecycle",
+    "windows": {
+      "bytes": 8035864,
+      "sha256": "0cc884189ea4fdabc4cd9b3114709d27e68227a353f20fd26d52590b8955d5d4"
+    },
+    "native": {
+      "build": 3078,
+      "bytes": 8035872,
+      "sha256": "87bcd8413fdb090d1ad02d718f2e0a4bf7b8689e227811d6722d4a2cf6cddb85",
+      "executableSha256": "156f07f2932be78a1770e70f0604ef4ff6f9489989340ddc939960f32aea24fd",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "7b8dd938-f58e-4d35-b1e1-3c8627658cfa"
+  },
+  "blocked": [
+    "Native Windows graphical and two-home verification",
+    "Steam verification",
+    "Sustained scale and WAN performance"
+  ],
+  "live": {
+    "workerVersion": 63,
+    "workerVersionId": "e9f3f0d6-079e-4c0f-a550-65442110e286",
+    "deployment": "53d2f2f9-88fd-420c-9a84-a950a65ab582",
+    "nativeReady": "2026-12-20T21:16:57.680Z",
+    "publicHealth": "HTTP 200 ready",
+    "privateArchiveCount": 2,
+    "intentClosed": true
+  }
+}
