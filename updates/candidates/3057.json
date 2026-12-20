@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "verified-local-candidate",
-  "publishedWindowsBuild": 3056,
-  "lastKnownHostedAuthorityBuild": 3056,
+  "status": "live-published",
+  "publishedWindowsBuild": 3057,
+  "lastKnownHostedAuthorityBuild": 3057,
   "recovery": {
     "mode": "Exact live 3056; v14 state and identical lifecycle",
     "windows": {
@@ -56,5 +56,18 @@
       "path": "updates/candidates/artifacts/3057/game.pck",
       "sha": "ec5496e154676b19dbf61a2762a1a6660bfd639c"
     }
-  ]
+  ],
+  "livePromotion": {
+    "version": "370a5b6f-8539-4285-82b9-3461726256a0",
+    "deployment": "43a949c9-7271-4223-ba5a-18e4dc397070",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T02:46:10.155451Z",
+    "startedAt": "2026-12-20T02:46:52.544Z",
+    "nativeReadyAt": "2026-12-20T02:46:56.935Z",
+    "archives": 2,
+    "intentClosedAt": "2026-12-20T02:47:18.546Z",
+    "priorEmptyObservedAt": "2026-12-20T02:45:51.522Z",
+    "recovery": "6932837f-89e7-4e59-9023-d2026efb05ec",
+    "publicHealth": "not independently checked this run; actual native readiness confirmed"
+  }
 }

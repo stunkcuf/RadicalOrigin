@@ -1,3 +1,14 @@
+
+## 0.30.57 — roadside signal shelters
+
+Discover Bellstone, Eastbank and Northroad signal shelters on the existing
+outdoor trails. Approach either post and press **E**; light the other within
+24 seconds, then approach the unlocked central cache and press **E** within 24
+seconds. A friend can activate the other post. The cache grants one normal
+supply to the first eligible collector and replenishes after three minutes;
+Bellstone grants a Wayfarer tonic, Eastbank Dawnleaf and Northroad Sunresin.
+No mandatory gate, new quest or save migration. Unclaimed puzzle state resets
+on restart; collected items persist. [Evidence](../tests/evidence/3057-signal-shelters.md).
 ## 0.30.56 — enemy cast countdown
 
 Tab or click a foe to target it. During an actual enemy wind-up, its target card shows the skill name, remaining seconds and a draining countdown. The hint indicates whether you are inside its marked footprint and how to leave a lane or circle. Other nearby enemies receive a thin active-cast strip. The marker does not guarantee safety from other threats; the server still decides damage. Target clearing/disconnect removes stale information. No new skill, reward or save changes. [Evidence](../tests/evidence/3056-enemy-cast-readout.md).

@@ -1,3 +1,14 @@
+
+## 0.30.57 — live roadside signal shelters
+
+Worker 38 370a5b6f-8539-4285-82b9-3461726256a0, deployment 43a949c9-7271-4223-ba5a-18e4dc397070. Same named
+24/7 instance restarted 2026-12-20T02:46:52.544Z; native 3057 ready
+2026-12-20T02:46:56.935Z; two private recovery archives confirmed, idle promotion
+authorization closed. Matching Windows feed after readiness. Exact prior 3056
+Worker 6932837f-89e7-4e59-9023-d2026efb05ec is compatible v14 recovery. No new resource, binding,
+billing policy or idle-shutdown behavior. No independent public health or
+external Windows test during this run. [Evidence](../../tests/evidence/3057-signal-shelters.md).
+
 ## 0.30.56 — live enemy cast countdown
 
 Worker 37 6932837f-89e7-4e59-9023-d2026efb05ec, deployment 940e905f-d6b7-498e-820e-9ef45b0a5b16. Actual native 3056 ready 2026-12-20T02:33:57.444Z, same named instance restarted 2026-12-20T02:33:52.835Z, two private checkpoint archives confirmed by metadata; intent closed. Matching launcher feed after readiness. Prior exact 3055 Worker 36 31c54275-9c10-4f4f-9d36-e867a2e9ee99 compatible recovery; unchanged hosting, bindings and policy. Public HTTP health not independently queried this run. [Evidence](../../tests/evidence/3056-enemy-cast-readout.md).

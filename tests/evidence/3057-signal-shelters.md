@@ -37,5 +37,18 @@ earned supplies do not. Existing wildlife remains outside the shelter footprint.
   Worker version 38 (not deployed at this point).
 
 ## Outstanding verification
-Guarded production promotion remains pending. No desktop display was available for genuine screenshots.
+Guarded production promotion completed as documented below. No desktop display was available for genuine screenshots.
 Native Windows external network and capacity/soak testing remain outstanding.
+
+## Live promotion
+- GitHub verified candidate committed before promotion.
+- Fresh prior empty observation 2026-12-20T02:45:51.522Z; Worker 38
+  370a5b6f-8539-4285-82b9-3461726256a0, deployment 43a949c9-7271-4223-ba5a-18e4dc397070 at 2026-12-20T02:46:10.155451Z.
+- Same named instance restarted 2026-12-20T02:46:52.544Z, actual native 3057 ready
+  2026-12-20T02:46:56.935Z, two private checkpoint archive keys confirmed by
+  metadata, target-specific authorization closed 2026-12-20T02:47:18.546Z.
+- Published matching Windows and native artifact references only after readiness;
+  release identity test passed. Exact 3056 Worker 6932837f-89e7-4e59-9023-d2026efb05ec remains
+  compatible recovery. No state rewind, player-data inspection, new resource,
+  permission, binding, lifecycle or billing policy.
+- Public /health not independently checked this run; no external Windows proof.

@@ -1,11 +1,13 @@
-## Candidate milestone — 0.30.57 (December 19, 2026)
+## Latest live milestone — 0.30.57 (December 19, 2026)
 
 - Three optional roadside signal shelters with cooperative or solo timed activation, one durable supply reward, and shared cooldown; no new quest gates or schema.
-- Source and exported pack gameplay, combat/wilderness regressions, previous launcher integrity and Worker recovery fixtures passed. Three simultaneous mixed-version clients and exact cold/rollback/forward recovery passed; 22 immutable private chunks and Worker version 38 staged. Guarded promotion pending.
+- Source and exported pack gameplay, combat/wilderness regressions, previous launcher integrity and Worker recovery fixtures passed. Three simultaneous mixed-version clients and exact cold/rollback/forward recovery passed; 22 immutable private chunks and Worker version 38 staged. Same realm actual native 3057 ready after guarded idle checkpoint and restart; two private recovery archives, release intent closed, matching Windows feed published after readiness.
+
+- **Next:** varied authored regional encounters and equipment progression; native Windows external testing, graphical verification and measured capacity.
 
 [Evidence](tests/evidence/3057-signal-shelters.md) · [Candidate pins](updates/candidates/3057.json)
 
-## Latest live milestone — 0.30.56 (December 19, 2026)
+## Prior live milestone — 0.30.56 (December 19, 2026)
 
 - **Done / live:** selected enemy cast countdown and movement hints with marked-area status; subtle unselected foe cast strips, stale/disconnect suppression, unchanged authority and save schema.
 - **Verified:** all 18 casts over the unchanged protocol, actual Rootguard live input, mixed old/current TLS co-op, exact cold restart and 3055 recovery/forward, previous launcher and private candidate/recovery staging. Same named 24/7 realm actual 3056 ready, two checkpoint archives confirmed, matching Windows feed after readiness.
