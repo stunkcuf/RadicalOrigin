@@ -13,6 +13,7 @@ const STYLES=["Warrior","Mage","Rogue","Cleric"]
 const Recall=preload("res://realm_recall.gd")
 const Progress=preload("res://realm_progression.gd")
 const Target=preload("res://realm_target.gd")
+const Revive=preload("res://realm_revive.gd")
 const Report=preload("res://realm_combat_report.gd")
 const Kit=preload("res://realm_combat_kit.gd")
 const Armor=preload("res://realm_armor.gd")
@@ -633,7 +634,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK] and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Progress.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK] and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Progress.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0) or p.queued.size()>=4:
 		rejected+=1;return false
 	if Progress.is_action(code) and not can_train(p,code-Progress.FIRST_ACTION):
 		rejected+=1;return false
@@ -1193,7 +1194,25 @@ func contribution_active()->bool:
 func can_train(p:Dictionary,index:int)->bool:
 	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and p.recall_combat<=0 and Progress.can_train(p.advancement,index)
 
+func rescue_ally(p:Dictionary,ally_id:int)->bool:
+	if not managed or not realm or hub_fault or phase not in Revive.PHASES: return false
+	var other:Dictionary=players.get(ally_id,{})
+	if not Revive.eligible(p,other,combat_line_clear): return false
+	other.hp=float(other.max_hp)*.4
+	Counter.clear(other)
+	other.invuln=2.5
+	p.revives+=1
+	if contribution_active() and (phase!="reservoir" or not Reservoir.safe(p.p)): p.field_contrib=true
+	p.action=5
+	p.fx=other.p
+	p.action_id+=1
+	return true
+
 func perform(p:Dictionary,code:int):
+	var rescue_id:=Revive.decode(code)
+	if rescue_id>0:
+		rescue_ally(p,rescue_id)
+		return
 	var intent:=Target.decode(code)
 	if intent.x: code=intent.x
 	if managed and p.travel_lock>0: return
@@ -1279,17 +1298,21 @@ func perform(p:Dictionary,code:int):
 		if p.hp<=0:
 			if managed and phase=="wilds": realm_travel.call(p.id,HUB_ZONE)
 			return
-		for other in players.values():
-			if other.id!=p.id and other.hp<=0 and p.p.distance_to(other.p)<=3.0:
-				other.hp=float(other.max_hp)*.4
-				Counter.clear(other)
-				other.invuln=2.5
-				p.revives+=1
-				if phase=="wilds": p.field_contrib=true
-				p.action=5
-				p.fx=other.p
-				p.action_id+=1
-				return
+		if managed:
+			var ally:=Revive.nearest(p,players,combat_line_clear)
+			if not ally.is_empty() and rescue_ally(p,ally.id): return
+		else:
+			for other in players.values():
+				if other.id!=p.id and other.hp<=0 and p.p.distance_to(other.p)<=3.0:
+					other.hp=float(other.max_hp)*.4
+					Counter.clear(other)
+					other.invuln=2.5
+					p.revives+=1
+					if phase=="wilds": p.field_contrib=true
+					p.action=5
+					p.fx=other.p
+					p.action_id+=1
+					return
 		if phase=="wilds": wild_use(p)
 		return
 	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield","wilds","frontier","reservoir","outpost"]: return

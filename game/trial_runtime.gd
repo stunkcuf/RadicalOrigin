@@ -2112,10 +2112,24 @@ func click_target(at:Vector2)->int:
 func alternate_available()->bool:
 	return joined and (realm_build>=Sim.Kit.ALTERNATE_BUILD or (hosting and not wants_realm))
 
+func explicit_rescue_available()->bool:
+	return frame.get("realm",false) and realm_build>=Sim.Revive.BUILD
+
+func nearby_rescue()->Dictionary:
+	if not explicit_rescue_available() or frame.get("hub_fault",false) or frame.get("phase","") not in Sim.Revive.PHASES: return {}
+	if frame.phase=="reservoir" and Reservoir.result(frame.reservoir_state): return {}
+	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	var clear:=func(origin:Vector3,target:Vector3)->bool:
+		return target_line_clear({"p":origin},{"p":target})
+	return Sim.Revive.nearest(me,frame.get("players",{}),clear)
+
 func send_action(code:int):
 	if link_stalled: return
 	if not joined or departing or dedicated: return
 	if code==Sim.Kit.ALTERNATE and not alternate_available(): return
+	if code==5:
+		var ally:=nearby_rescue()
+		if not ally.is_empty(): code=Sim.Revive.encode(ally.id)
 	var cleric_pulse:bool=code==Sim.Kit.ALTERNATE and frame.get("players",{}).get(local_id(),{}).get("style",-1)==3
 	if code in [1,2,Sim.Kit.ALTERNATE] and not cleric_pulse and target_id>0 and targeting_available():
 		if selected_target().is_empty():
@@ -2664,6 +2678,8 @@ func prompt()->String:
 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
 	if frame.get("hub_fault",false): return "Realm storage paused • contact operator"
 	if me.get("travel_lock",0.0)>.05: return "Arriving…"
+	var rescue_ally:=nearby_rescue()
+	if not rescue_ally.is_empty(): return "E   Revive "+rescue_ally.name
 	if phase=="outpost":
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
@@ -2747,7 +2763,7 @@ func prompt()->String:
 				if cohort.size()>Sim.MAX_PLAYERS: return "Convergence groups hold up to four • step out of ring"
 				return "E   Cancel ready • waiting for gate cohort" if me.trial_opted else "E   Ready • all heroes in ring must ready"
 		# The host resolves quest interactions before revives in the overworld.
-		if me.p.length()>=23:
+		if not explicit_rescue_available() and me.p.length()>=23:
 			for ally in frame.players.values():
 				if ally.id!=me.id and ally.hp<=0 and me.p.distance_to(ally.p)<=3.0:
 					return "E   Revive "+ally.name
@@ -2779,7 +2795,7 @@ func prompt()->String:
 		if Reservoir.result(frame.reservoir_state): return "Reward storage paused" if frame.award_state==2 else "E   Return now • automatically in %ds"%ceili(frame.countdown)
 		if me.hp<=0: return "Downed • E regroup at camp or await revive"
 		for p in frame.players.values():
-			if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<=3.0: return "E   Revive "+p.name
+			if not explicit_rescue_available() and p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<=3.0: return "E   Revive "+p.name
 		if me.p.distance_to(Reservoir.CAMP)<=Reservoir.CAMP_REACH: return "E   Return to waystation"
 		if frame.reservoir_state==Reservoir.READY and me.p.distance_to(Reservoir.ENGINEER)<=Reservoir.USE_REACH: return "E   Help Engineer Sola restore the pumps"
 		var valve:=Reservoir.valve_index(me.p)
@@ -2792,7 +2808,7 @@ func prompt()->String:
 	if phase=="frontier":
 		if me.hp<=0: return "Downed • E regroup at camp or await revive"
 		for p in frame.players.values():
-			if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
+			if not explicit_rescue_available() and p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
 		if me.p.distance_to(Frontier.CAMP)<=Frontier.CAMP_REACH: return "E   Return to waystation"
 		if me.p.distance_to(Frontier.WARDEN)<=Frontier.USE_REACH:
 			return "E   Help Warden Elowen awaken the ward" if frame.frontier_state==Frontier.READY else "Defend the grove" if Frontier.active(frame.frontier_state) else "The ward is reforming"
@@ -2800,7 +2816,7 @@ func prompt()->String:
 		return ""
 	if me.hp<=0: return "Downed • E return or await ally revive" if phase=="wilds" else "Downed • a nearby ally can revive you"
 	for p in frame.players.values():
-		if p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
+		if not explicit_rescue_available() and p.hp<=0 and p.id!=me.id and p.p.distance_to(me.p)<3.0: return "E   Revive "+p.name
 	if phase=="wilds":
 		if me.p.distance_to(Atlas.SCOUT)<=Atlas.REACH:
 			if me.atlas==1: return "E   Receive Maelin’s survey instrument"

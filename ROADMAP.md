@@ -1,3 +1,13 @@
+## 0.30.70 — reliable teammate rescue (December 20, 2026)
+
+1. **Done / live, in progress:** exact 3070 native ready with matching Windows feed; 3069 half-open socket recovery retained. Two external Windows homes and same-character reconnect still unverified.
+2. **Done locally / next:** real mixed-client joint encounter at Cinder Crown, explicit named E rescue, safe retreat, gather and resume; first-session commission/craft/train/journey regression passed. Next deeper co-op route density and party objectives.
+3. **Done locally / in progress:** full combat, race, loot and progression regression passed. Six original concepts approved; PAX, Swathern, Mitpal and U-X13 have approved preview revisions; Actorian concept only at start. No new art installed; production integration and review gate remain.
+4. **Done locally / blocked:** exact prior launcher HTTPS patch and no-redownload second start; Windows-format data, exact native Linux artifact and release checks. Native Windows graphical capture, performance and Steam verification still blocked.
+5. **Done locally / next:** five exact native TLS phases, ten completed client sessions including old-client observer on actual rescue, eight ENet peers and ninth denied; exact v14 ledger, new recovery rewards and monotonic fog. Same named live realm, checked idle promotion and recoverable old build; WAN and sustained scale not proven.
+
+[Release evidence](tests/evidence/3070-exact-rescue.md) · [Exact pins](updates/candidates/3070.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.69 — half-open socket recovery (December 20, 2026)
 
 1. **Done / live, in progress:** 3069 actual native ready and matching Windows feed. Stale admitted TLS sockets release after 20 seconds without valid inputs; healthy idle characters stay connected. Actual forced half-open loopback rejoin preserves identity, gear, reward and guidance. Native Windows two-home reconnect still unverified.

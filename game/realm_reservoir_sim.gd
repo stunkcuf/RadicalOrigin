@@ -132,17 +132,8 @@ func perform(p:Dictionary,code:int):
 		p.invuln=2.0
 		p.action=0
 		return
-	for other in players.values():
-		if other.id!=p.id and other.hp<=0 and p.p.distance_to(other.p)<=3.0:
-			other.hp=other.max_hp*.4
-			Counter.clear(other)
-			other.invuln=2.5
-			p.revives+=1
-			if Reservoir.active(reservoir_state) and not Reservoir.safe(p.p): p.field_contrib=true
-			p.action=5
-			p.action_id+=1
-			p.fx=other.p
-			return
+	var ally:=Revive.nearest(p,players,combat_line_clear)
+	if not ally.is_empty() and rescue_ally(p,ally.id): return
 	if p.p.distance_to(Reservoir.CAMP)<=Reservoir.CAMP_REACH:
 		realm_travel.call(p.id,HUB_ZONE)
 		return
