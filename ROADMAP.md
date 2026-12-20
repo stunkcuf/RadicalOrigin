@@ -1,3 +1,13 @@
+## 0.30.75 — short authenticated field return (December 20, 2026)
+
+1. **Done / live; in progress:** standard single-world launch and matching patch; quick same-runtime Waystation reconnect now restores authenticated field position, wounds and remaining clocks. Native Windows two-home same-character reconnect remains **blocked** for direct evidence.
+2. **Done locally / next:** two actual mixed-version TLS heroes independently observed return at a real forest hunt; same original salvage claimed once, prior three-zone routes and first-session journey pass. Next richer first-hour shared activities and voluntary co-op progression.
+3. **Done locally / in progress:** 19 broad groups plus local-return, salvage, departure and loot tests; no new art/save fields. 41 latest design approvals; Forest, Mitpal and Shore model revision 2 disapproved, revised models remain gated. No new asset admitted.
+4. **Done locally / blocked:** exact 3074 launcher HTTPS patch and no-redownload recheck, Windows-format data under Linux Godot and matching native Linux authority. Native Windows graphics/performance, fresh in-game screenshots and Steam verification remain blocked.
+5. **Done locally / next:** 10 exact native TLS phase sessions plus return; exact v14 counters and new recovery earnings, monotonic fog, eight ENet peers and ninth denied. Same realm checkpointed during fresh-empty guarded promotion; next WAN and sustained scale proof.
+
+[Release evidence](tests/evidence/3075-local-return.md) · [Exact pins](updates/candidates/3075.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.74 — reconnect-safe personal salvage (December 20, 2026)
 
 1. **Done / live; in progress:** existing single-world launcher flow, peer-independent private loot on reconnect and exact v14 recovery/forward tested. Native Windows reconnect from two separate external homes remains **blocked** pending direct evidence.

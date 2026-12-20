@@ -1340,6 +1340,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 				return
 			if FileAccess.file_exists(tomb): DirAccess.remove_absolute(tomb)
 			sim.zones[World.HUB].forget_loot(entry.hash)
+			sim.forget_local_return(entry.hash)
 			pending.erase(id)
 			disconnect_pending[id]=0.
 			needs_hero.rpc_id(id)
@@ -1367,6 +1368,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 		if peer is WebSocketMultiplayerPeer: realm_input_seen[id]=Time.get_ticks_msec()
 		sim.apply_profile(sim.players[id],profile)
 		sim.personal[id].resume(sim.players[id])
+		sim.resume_local_return(id)
 		issued=entry.key
 	else:
 		if not key.is_empty() or not sim.add_player(id,name_,people,style):

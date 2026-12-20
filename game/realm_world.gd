@@ -10,6 +10,11 @@ const FRONTIER=Sim.FRONTIER_ZONE
 const RESERVOIR=Sim.RESERVOIR_ZONE
 const TRIAL_READY_TICKS=160 # eight seconds at the authoritative 20 Hz
 var trial_depart_at:=-1
+# Bounded same-process field return. Old authorities still understand every
+# durable wilderness record; this transient cache never enters a save or RPC.
+const LOCAL_RETURN_TICKS=2400 # 120 seconds of authoritative simulation
+const RETURN_CLOCKS=["basic","power","heal","dodge","invuln","hub_cd","recall_combat","recall_request","travel_lock"]
+var local_returns:Dictionary={}
 const ReservoirSim=preload("res://realm_reservoir_sim.gd")
 const FrontierSim=preload("res://realm_frontier_sim.gd")
 const Survey=preload("res://realm_survey.gd")
@@ -70,9 +75,44 @@ func save_trail(id:int):
 		hub_fault=true
 		push_error("Wilderness checkpoint failed. Previous complete record retained.")
 
+func remember_local_return(id:int):
+	var p:Dictionary=players[id]
+	var owner:String=str(p.get("commission_owner",""))
+	if owner.is_empty(): return
+	local_returns.erase(owner)
+	# Outer wilderness and Tidewatch keep their existing durable checkpoint.
+	# Never reinsert a downed hero or rejoin an encounter beyond the hub.
+	if zone_of(id)!=HUB or p.hp<=0 or Sim.Land.Wild.edge(p.p)>.02 or Sim.Land.Sites.nearby(p.p)==0: return
+	var clocks:Dictionary={}
+	for key in RETURN_CLOCKS: clocks[key]=p[key]
+	local_returns[owner]={"tick":tick,"p":p.p,"yaw":p.yaw,"hp":p.hp,"clocks":clocks}
+
+func resume_local_return(id:int)->bool:
+	if zone_of(id)!=HUB or not players.has(id): return false
+	var p:Dictionary=players[id]
+	var owner:String=str(p.get("commission_owner",""))
+	if owner.is_empty() or not local_returns.has(owner): return false
+	var saved:Dictionary=local_returns[owner]
+	local_returns.erase(owner) # One authenticated admission consumes it.
+	var elapsed:=tick-int(saved.tick)
+	if elapsed<0 or elapsed>=LOCAL_RETURN_TICKS: return false
+	p.p=saved.p
+	p.fx=p.p
+	p.yaw=saved.yaw
+	p.hp=minf(p.max_hp,float(saved.hp))
+	# Only time actually elapsed on the authority may run down cooldowns.
+	# Fresh input sequence, movement, targeting, contribution and casts remain
+	# fresh: a socket cannot replay an old attack or held movement.
+	for key in RETURN_CLOCKS: p[key]=maxf(0.,float(saved.clocks[key])-elapsed*Sim.TICK)
+	return true
+
+func forget_local_return(owner:String):
+	local_returns.erase(owner)
+
 func remove_player(id:int):
 	var zone:=zone_of(id)
 	if zone<0: return
+	remember_local_return(id)
 	save_trail(id)
 	residents.erase(id)
 	personal.erase(id)
@@ -204,6 +244,9 @@ func transfer(id:int,destination:int)->bool:
 
 func step():
 	tick+=1
+	if tick%20==0:
+		for owner in local_returns.keys():
+			if tick-int(local_returns[owner].tick)>=LOCAL_RETURN_TICKS: local_returns.erase(owner)
 	for i in range(5):
 		# A failed durable write anywhere freezes every simulation before
 		# another zone can award or advance a result.
@@ -317,4 +360,5 @@ func close():
 	players.clear()
 	residents.clear()
 	personal.clear()
+	local_returns.clear()
 	pending_travel.clear()
