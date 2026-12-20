@@ -6,6 +6,10 @@ const HUB_HEADER=28
 const EXPANDED_VIEW_BUILD=3024
 const EXPANDED_VIEW_ACTION=370183
 const EXPANDED_FOES=6
+# Optional negotiated snapshot presentation, no new row fields or state.
+const ALTERNATE_POSE_BUILD=3053
+const ALTERNATE_POSE_ACTION=370273
+const ALTERNATE_VISUAL=6
 const EXPANDED_PAGE_BASE=100
 const Sim=preload("res://trial_sim.gd")
 const Combat=preload("res://enemy_combat.gd")
@@ -13,7 +17,11 @@ const PHASES=["lobby","wave","intermission","victory","defeat","alignment","shie
 const SPECIES=["relay","astral","vault","forest","dusk","mitpal","heartwood","shore","tideglass","warden"]
 const CASTS=["beam","shock","pulse","lance","vault_crush","vault_lance","vault_pulse","root","spores","charge","howl","hammer","quake","swipe","mire","warden_slam","warden_ray","warden_nova"]
 
-static func encode(frame:Dictionary)->Array:
+static func visual_action(p:Dictionary,alternate:=false)->int:
+	if int(p.action)==ALTERNATE_VISUAL: return ALTERNATE_VISUAL if alternate else 2
+	return ALTERNATE_VISUAL if alternate and int(p.action)==2 and p.get("alternate_pose",false) else int(p.action)
+
+static func encode(frame:Dictionary,alternate:=false)->Array:
 	var header:=PackedInt32Array([int(frame.tick),PHASES.find(frame.phase),int(frame.wave),roundi(float(frame.countdown)*1000),frame.link_required,frame.link_mask,roundi(float(frame.link_progress)*1000),frame.alignments,frame.leader_id,int(frame.realm),frame.award_state,int(frame.hub_fault)])
 	# The open world never uses the arena countdown. Keep both hub pages
 	# within the datagram budget by using its slot for the current rescue.
@@ -30,7 +38,7 @@ static func encode(frame:Dictionary)->Array:
 	header.append(roundi(float(frame.valve_time)*1000))
 	var roster:Array=[]
 	for p in frame.players.values():
-		roster.append([PackedInt32Array([p.id,p.people,p.style,p.action,p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted)|(p.routes<<1)|(p.glass<<5),int(p.field_contrib),p.atlas,p.heartwood,p.aether,p.relics,p.relic,p.tidal]),
+		roster.append([PackedInt32Array([p.id,p.people,p.style,visual_action(p,alternate),p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted)|(p.routes<<1)|(p.glass<<5),int(p.field_contrib),p.atlas,p.heartwood,p.aether,p.relics,p.relic,p.tidal]),
 			PackedFloat32Array([p.p.x,p.p.z,p.yaw,p.hp,p.max_hp,p.basic,p.power,p.heal,p.dodge,p.invuln,p.fx.x,p.fx.z,p.travel_lock]),p.name])
 	var foes:Array=[]
 	for e in frame.foes.values():
@@ -61,7 +69,7 @@ static func finite(values:PackedFloat32Array)->bool:
 		if not is_finite(value): return false
 	return true
 
-static func decode(packet:Array,expanded:=false)->Dictionary:
+static func decode(packet:Array,expanded:=false,alternate:=false)->Dictionary:
 	if packet.size()!=3 or not packet[0] is PackedInt32Array or not packet[1] is Array or not packet[2] is Array: return {}
 	var header:PackedInt32Array=packet[0]
 	if header.size()!=HUB_HEADER or header[0]<0 or header[1]<0 or header[1]>=PHASES.size() or header[2]<0 or header[2]>3 or header[3]<0: return {}
@@ -124,7 +132,7 @@ static func decode(packet:Array,expanded:=false)->Dictionary:
 		var f:PackedFloat32Array=row[1]
 		var name_:String=row[2]
 		if i.size()!=22 or f.size()!=13 or not finite(f) or name_!=Sim.clean_name(name_): return {}
-		if i[0]<=0 or roster.has(i[0]) or i[1]<0 or i[1]>4 or i[2]<0 or i[2]>=Sim.STYLES.size() or i[3]<0 or i[3]>5 or i[4]<0 or i[5]<0 or i[6]<0 or i[7]<0 or i[7]>1 or i[8]<0 or i[8]>999999: return {}
+		if i[0]<=0 or roster.has(i[0]) or i[1]<0 or i[1]>4 or i[2]<0 or i[2]>=Sim.STYLES.size() or i[3]<0 or i[3]>(ALTERNATE_VISUAL if alternate else 5) or i[4]<0 or i[5]<0 or i[6]<0 or i[7]<0 or i[7]>1 or i[8]<0 or i[8]>999999: return {}
 		if i[9]<0 or i[9]>3 or i[10]<0 or i[10]>1 or i[11]<0 or i[11]>1 or i[12]<0 or i[12]>Sim.MAX_COMMISSIONS or (i[11]==0 and (i[9]!=0 or i[10]!=0)) or (i[10]==1 and i[9]!=0): return {}
 		if i[13]<0 or i[13]>Sim.MAX_EXPEDITIONS or (header[9]==0 and i[13]!=0): return {}
 		if i[17]<0 or i[17]>Sim.Frontier.MAX_CLEARS or (header[9]==0 and i[17]!=0): return {}

@@ -1220,6 +1220,7 @@ func perform(p:Dictionary,code:int):
 	p.action=2 if code==Kit.ALTERNATE else code
 	p.fx=fx_at
 	p.action_id+=1
+	if code==Kit.ALTERNATE: p.alternate_action_id=p.action_id
 
 func step():
 	tick+=1
@@ -1356,6 +1357,7 @@ func snapshot()->Dictionary:
 		var p:Dictionary=players[id]
 		var entry:Dictionary={}
 		for field in ["id","name","people","style","ready","clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic","trial_opted","field_contrib","travel_lock","p","yaw","hp","max_hp","basic","power","heal","dodge","invuln","action","action_id","hits","revives","fx"]: entry[field]=p[field]
+		entry["alternate_pose"]=p.action==2 and int(p.get("alternate_action_id",-1))==p.action_id
 		roster[id]=entry
 	var counts:Array[int]=[0,0,0,0,0]
 	if realm: counts[zone_for_phase(phase)]=players.size()

@@ -190,3 +190,47 @@ static func dawn_pulse(g:Node3D,p:Vector3,radius:float):
 	pulse(g,root,radius,Color("#d7ffe1"),.50)
 	var beacon:Node3D=g.cylinder(root,Vector3(0,1.15,0),.12,.38,2.3,Color("#f3ffe1"),true)
 	beacon.create_tween().tween_property(beacon,"scale",Vector3(.08,1,.08),.50)
+
+# Realm alternate signature indicators. These are bounded visual effects,
+# selected by the acknowledged snapshot action, never by speculative input.
+static func bulwark_strike(g:Node3D,actor:Node3D,target:Vector3,yaw:float):
+	var root:=effect(g,actor.position,"bulwark_strike",1.2)
+	root.reparent(actor,true)
+	var gold:=Color("#ffd18b")
+	for i in range(5):
+		var a:=TAU*float(i)/5.
+		var pane:Node3D=g.box(root,Vector3(sin(a)*.88,1.2,cos(a)*.88),Vector3(.24,.72,.07),gold,true)
+		pane.rotation.y=a
+		pane.create_tween().tween_property(pane,"scale",Vector3(.1,.1,.1),1.1)
+	var impact:=effect(g,target,"bulwark_impact",.32)
+	impact.rotation.y=yaw
+	pulse(g,impact,.7,gold,.24)
+
+static func astral_lance(g:Node3D,from:Vector3,to:Vector3):
+	var root:=effect(g,from,"astral_lance",.34)
+	var span:=to-from
+	if span.length()>.02:
+		var beam:Node3D=g.box(root,span*.5,Vector3(.12,.12,span.length()),Color("#b6edff"),true)
+		beam.basis=Basis.looking_at(span.normalized(),Vector3.UP if absf(span.normalized().y)<.98 else Vector3.RIGHT)
+		beam.create_tween().tween_property(beam,"scale",Vector3(.06,.06,1),.29)
+	var tip:Node3D=g.ball(root,Vector3.ZERO,.21,Color("#e4fcff"),true)
+	tip.create_tween().tween_property(tip,"position",span,.15)
+	var hit:Node3D=g.ball(root,span,.16,Color("#c6a4ff"),true)
+	hit.create_tween().tween_property(hit,"scale",Vector3.ONE*2.4,.2).set_delay(.12)
+
+static func opening_cut(g:Node3D,target:Vector3,yaw:float):
+	var root:=effect(g,target,"opening_cut",.36)
+	root.rotation.y=yaw
+	for i in range(2):
+		var mark:Node3D=g.box(root,Vector3(0,1.1,0),Vector3(.075,1.45,.09),Color("#e5b6ff") if i==0 else Color("#af78ed"),true)
+		mark.rotation.z=.88 if i==0 else -.88
+		mark.create_tween().tween_property(mark,"scale",Vector3(.08,.12,.08),.30)
+
+static func radiant_pulse(g:Node3D,from:Vector3):
+	var root:=effect(g,from,"radiant_pulse",.86)
+	pulse(g,root,7.5,Color("#8ceeb0"),.58,0.,.15)
+	pulse(g,root,1.8,Color("#fff2b0"),.38,.05,.42)
+	for i in range(8):
+		var a:=TAU*float(i)/8.
+		var mote:Node3D=g.ball(root,Vector3(cos(a)*.6,.4,sin(a)*.6),.10,Color("#dcffd7"),true)
+		mote.create_tween().tween_property(mote,"position",Vector3(cos(a)*3.,1.5,sin(a)*3.),.68)

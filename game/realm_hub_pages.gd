@@ -20,7 +20,7 @@ func clear():
 func discard_through(tick:int):
 	if pending_tick<=tick: clear()
 
-func push(page:Array,latest_tick:int)->Dictionary:
+func push(page:Array,latest_tick:int,alternate:=false)->Dictionary:
 	if page.size()!=4 or not page[3] is Array or not page[0] is PackedInt32Array or not page[1] is Array or not page[2] is int: return {}
 	var incoming:PackedInt32Array=page[0]
 	if incoming.size()!=Protocol.HUB_HEADER or incoming[0]<=latest_tick or incoming[1]!=Protocol.PHASES.find("outpost") or incoming[9]!=1: return {}
@@ -61,7 +61,7 @@ func push(page:Array,latest_tick:int)->Dictionary:
 		clear()
 		return {}
 	var packet:Array=[header,players,foes]
-	var decoded:=Protocol.decode(packet,expanded)
+	var decoded:=Protocol.decode(packet,expanded,alternate)
 	clear()
 	if not decoded.is_empty(): completed+=1
 	return decoded

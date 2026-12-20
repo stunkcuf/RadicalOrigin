@@ -22,7 +22,11 @@ const CLIPS={
 	"venom":"1H_Melee_Attack_Slice_Diagonal",
 	"nightfall":"1H_Melee_Attack_Chop",
 	"judgment":"Spellcast_Shoot",
-	"dawnfield":"Spellcast_Raise"
+	"dawnfield":"Spellcast_Raise",
+	"bulwark_strike":"Block",
+	"astral_lance":"Spellcast_Shoot",
+	"opening_cut":"1H_Melee_Attack_Slice_Diagonal",
+	"radiant_pulse":"Spellcast_Raise"
 }
 
 static func clip(kind:String)->String:
@@ -35,6 +39,24 @@ static func pose(rig:Node3D,kind:String,phase:float):
 	var leg_r:=rig.get_node("LegR") as Node3D
 	var arc:=sin(phase*PI)
 	match kind:
+		"bulwark_strike":
+			left.rotation=Vector3(-1.8*arc,0,-.32*arc)
+			right.rotation=Vector3(-1.08*arc,0,.38*arc)
+			rig.rotation.x=.18*arc
+			leg_l.rotation.x=.32*arc
+		"astral_lance":
+			right.rotation=Vector3(-1.78*arc,0,-.14*arc)
+			left.rotation=Vector3(-.65*arc,0,-.28*arc)
+			rig.rotation.x=.12*arc
+		"opening_cut":
+			right.rotation=Vector3(-1.55*arc,0,lerpf(1.2,-.9,phase)*arc)
+			left.rotation=Vector3(-.35*arc,0,-.42*arc)
+			rig.rotation=Vector3(.21*arc,lerpf(.65,-.48,phase)*arc,0)
+			rig.position.y-=.11*arc
+		"radiant_pulse":
+			left.rotation=Vector3(-2.12*arc,0,-.72*arc)
+			right.rotation=Vector3(-2.12*arc,0,.72*arc)
+			rig.rotation.x=-.08*arc
 		"strike_a":
 			right.rotation=Vector3(-1.35*arc,0,lerpf(-.95,.85,phase)*arc)
 			rig.rotation.y=lerpf(-.4,.45,phase)*arc

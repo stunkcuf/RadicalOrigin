@@ -1,0 +1,97 @@
+{
+  "build": 3053,
+  "windows": {
+    "bytes": 7335940,
+    "sha256": "410ee79194366cb90e265b25880d24f346e16df61b37e87f647b64d984df9380"
+  },
+  "native": {
+    "build": 3053,
+    "bytes": 7335944,
+    "sha256": "8bf6d9ea19fe80e04c9385dd935139120a6c7b1b4cc9b073e5a80b8f86fdf78c",
+    "executableSha256": "5886a3eb702e738db66c4faffaa325ce88731b49101f759dbe16362b9b2d8aef",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "verified-staged-not-deployed",
+  "publishedWindowsBuild": 3052,
+  "lastKnownHostedAuthorityBuild": 3052,
+  "recovery": {
+    "mode": "exact previous live 3052, full v14 armor/weapon/progression compatibility and key-6 alternate gameplay",
+    "windows": {
+      "bytes": 7332116,
+      "sha256": "e2242463015175c1923b393448b6d8fd9a7e18678d452a2978750b218bd54cb3"
+    },
+    "native": {
+      "build": 3052,
+      "bytes": 7332120,
+      "sha256": "c280809f2d96cab4b77db14df625ffaf7e6a1cc0555706ec38e08c8e742e7d79",
+      "executableSha256": "46e58337f723c883e5d07147313e7615ebcdbbec7fc0fc498bc7de63b84d2876",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "d80558d3-2862-4a3b-a1c1-1f1c038b5a39"
+  },
+  "verified": [
+    "20 actual actor combinations (five peoples, four classes), original procedural poses/licensed clip presence and four distinct bounded effects, old/new compact and reversed paged snapshots, same packet bytes, old default pose and stale marker protection",
+    "exact exported full self-test, legacy targeting, alternate signature and standard combat balance, weapon loadouts",
+    "two simultaneous isolated supervised native TLS clients: previous 3052 observer and new 3053 caster, same actual selected-target attack and respective standard versus alternate presentation, 82.3 damage and cooldown retained; exact 3052 -> 3053 -> 3053 cold -> 3052 recovery with new herb reward -> 3053 forward, v14 all fields and fog preserved",
+    "previous 3052 existing launcher exact patch and offline/corrupt/partial/cache/publisher guards",
+    "both Worker fixtures, 11 candidate + 11 prior recovery parts privately byte verified; exact seven staged modules, same eight bindings/runtime/handlers"
+  ],
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3053/game.pck",
+      "sha": "63b0ebb36851b1808d93189523996c9ab3464af2"
+    },
+    {
+      "path": "updates/candidates/artifacts/3053/authority-tail.pck",
+      "sha": "8110e4dbf6c96f84793ac8b7b80d2fb80a07bae9"
+    }
+  ],
+  "stagedVersion": {
+    "id": "784e346d-8877-4adb-bc63-a7431e96b4fc",
+    "number": 34,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modules": [
+      {
+        "file": "worker.mjs",
+        "exact": true
+      },
+      {
+        "file": "admission.mjs",
+        "exact": true
+      },
+      {
+        "file": "entry.mjs",
+        "exact": true
+      },
+      {
+        "file": "state.mjs",
+        "exact": true
+      },
+      {
+        "file": "checkpoint.mjs",
+        "exact": true
+      },
+      {
+        "file": "host.txt",
+        "exact": true
+      },
+      {
+        "file": "build.mjs",
+        "exact": true
+      }
+    ],
+    "liveUnchanged": true
+  },
+  "presentation": {
+    "build": 3053,
+    "capabilityAction": 370273,
+    "visualAction": 6,
+    "legacyVisual": 2,
+    "simulationChanged": false,
+    "storageChanged": false
+  }
+}

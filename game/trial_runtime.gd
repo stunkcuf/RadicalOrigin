@@ -1389,12 +1389,13 @@ func action_intent(seq:int,code:int):
 		if dedicated and realm_fault: return
 		var id:=multiplayer.get_remote_sender_id()
 		# Capability is per admitted connection, never stored as progression.
-		if dedicated and code==Protocol.EXPANDED_VIEW_ACTION:
+		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION]:
 			if not sim.players.has(id): return
 			var owner:Dictionary=sim.players[id]
 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
 			owner.last_action=seq
-			owner.expanded_view=true
+			if code==Protocol.EXPANDED_VIEW_ACTION: owner.expanded_view=true
+			else: owner.alternate_pose_view=true
 			return
 		sim.action(id,seq,code)
 
@@ -1552,13 +1553,13 @@ func update_rallies():
 @rpc("authority","call_remote","unreliable_ordered",2)
 func receive_frame(packet:Array):
 	if running and joined and not hosting:
-		var data:=Protocol.decode(packet)
+		var data:=Protocol.decode(packet,false,realm_build>=Protocol.ALTERNATE_POSE_BUILD)
 		if not data.is_empty(): receive_local(data)
 
 @rpc("authority","call_remote","unreliable",2)
 func receive_hub_page(page:Array):
 	if running and joined and not hosting and wants_realm:
-		var decoded:=hub_pages.push(page,int(frame.get("tick",-1)))
+		var decoded:=hub_pages.push(page,int(frame.get("tick",-1)),realm_build>=Protocol.ALTERNATE_POSE_BUILD)
 		if not decoded.is_empty() and decoded.players.has(local_id()): receive_local(decoded)
 
 func send_recall_result(id:int,code:int):
@@ -1663,6 +1664,8 @@ func receive_map(packet:PackedInt32Array):
 		if before!=modern_crossings(): apply_crossing_view()
 		if remote_build>=Protocol.EXPANDED_VIEW_BUILD:
 			send_action(Protocol.EXPANDED_VIEW_ACTION)
+		if remote_build>=Protocol.ALTERNATE_POSE_BUILD:
+			send_action(Protocol.ALTERNATE_POSE_ACTION)
 		return
 	if Sim.Camps.feature(packet):
 		camp_services=true
@@ -2016,19 +2019,21 @@ func _process(dt:float):
 						sent_landmarks[id]=landmark_packet
 					# Each traveler receives a bounded nearby view. Older clients
 					# retain their original three-species frames.
+					var alternate:bool=sim.players[id].get("alternate_pose_view",false)
+					var cache_key:int=zone*2+int(alternate)
 					if zone==World.HUB:
-						packets.erase(zone)
+						packets.erase(cache_key)
 						var view:=data.duplicate(false)
 						var expanded:bool=sim.players[id].get("expanded_view",false)
 						view.foes=Sim.Story.visible(data.foes,sim.players[id].p,expanded)
-						packets[zone]=Protocol.encode(view)
-						paged[zone]=Protocol.hub_pages(packets[zone],expanded)
-					if not packets.has(zone):
-						packets[zone]=Protocol.encode(data if zone==World.HUB else sim.snapshot_for(id))
-						paged[zone]=Protocol.hub_pages(packets[zone]) if zone==World.HUB else []
-					if paged[zone].is_empty(): receive_frame.rpc_id(id,packets[zone])
+						packets[cache_key]=Protocol.encode(view,alternate)
+						paged[cache_key]=Protocol.hub_pages(packets[cache_key],expanded)
+					if not packets.has(cache_key):
+						packets[cache_key]=Protocol.encode(sim.snapshot_for(id),alternate)
+						paged[cache_key]=[]
+					if paged[cache_key].is_empty(): receive_frame.rpc_id(id,packets[cache_key])
 					else:
-						for page in paged[zone]: receive_hub_page.rpc_id(id,page)
+						for page in paged[cache_key]: receive_hub_page.rpc_id(id,page)
 	if dedicated:
 		if realm_qa_expected>0: realm_server_qa(dt)
 		return
@@ -2660,17 +2665,18 @@ func render(dt:float):
 			var harvesting:bool=zone_outpost and (p.ore>int(n.get_meta("ore",p.ore)) or herb_pick or loot_pick)
 			n.set_meta("action_id",p.action_id)
 			var kind:="gather" if harvesting else pose_name(p)
-			var duration:=.95 if harvesting else .50
+			var alternate:bool=Protocol.visual_action(p,true)==Protocol.ALTERNATE_VISUAL
+			var duration:=.95 if harvesting else .62 if alternate else .50
 			n.set_meta("pose_kind",kind)
 			n.set_meta("pose_duration",duration)
 			n.set_meta("until",g.clock+duration)
-			if n.has_meta("anim"): g.play_actor(n,g.PlayerActions.clip(kind),duration if harvesting else 0.)
+			if n.has_meta("anim"): g.play_actor(n,g.PlayerActions.clip(kind),duration if harvesting or alternate else 0.)
 			if harvesting:
 				# A dedicated sound and crystal flight, not sword/healing FX.
 				if id==local_id(): g.gather_sound()
 			else:
 				play_fx(p,n)
-				if id==local_id(): g.tone(460 if p.action<=2 else 640,.12)
+				if id==local_id(): g.tone([330,670,510,780][p.style] if alternate else 460 if p.action<=2 else 640,.16 if alternate else .12)
 		n.set_meta("ore",p.ore)
 		if p.hp>0:
 			var acting:bool=g.clock<float(n.get_meta("until"))
@@ -2826,7 +2832,8 @@ func update_wayfinder():
 	gem.rotation.y=g.clock*.8
 
 func pose_name(p:Dictionary)->String:
-	match int(p.action):
+	match Protocol.visual_action(p,true):
+		Protocol.ALTERNATE_VISUAL: return ["bulwark_strike","astral_lance","opening_cut","radiant_pulse"][p.style]
 		1: return "bolt" if int(p.style) in [1,3] else "strike_a"
 		2: return ["earthshatter","astral","nightfall","sanctuary"][p.style]
 		3: return ["iron_guard","resonance","shadowstep","recovery"][p.style]
@@ -2837,7 +2844,13 @@ func play_fx(p:Dictionary,n:Node3D):
 	var from:Vector3=n.position
 	var target:Vector3=p.fx
 	if zone_outpost: target.y=realm_height(target)
-	match int(p.action):
+	match Protocol.visual_action(p,true):
+		Protocol.ALTERNATE_VISUAL:
+			match int(p.style):
+				0: g.SkillFX.bulwark_strike(g,n,target,float(p.yaw))
+				1: g.SkillFX.astral_lance(g,from+Vector3.UP*1.35,target+Vector3.UP*1.2)
+				2: g.SkillFX.opening_cut(g,target,float(p.yaw))
+				3: g.SkillFX.radiant_pulse(g,from)
 		1:
 			if p.style in [1,3]: g.SkillFX.bolt(g,from+Vector3(0,1.4,0),target+Vector3(0,1.2,0),Color("#b4dcff") if p.style==1 else Color("#f2e5a1"))
 			else: g.SkillFX.slash(g,from,float(p.yaw),Color("#f0ba78") if p.style==0 else Color("#c6a8f1"))
