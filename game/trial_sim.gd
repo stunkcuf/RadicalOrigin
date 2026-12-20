@@ -16,6 +16,7 @@ const Target=preload("res://realm_target.gd")
 const Report=preload("res://realm_combat_report.gd")
 const Kit=preload("res://realm_combat_kit.gd")
 const Armor=preload("res://realm_armor.gd")
+const Choices=preload("res://realm_weapon_choice.gd")
 const Weapon=preload("res://realm_weapon.gd")
 const ACTIONS=[1,2,3,4,5] # strike, signature, class sustain, dodge, interact
 const TICK=.05
@@ -150,7 +151,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
 	while slot in used: slot+=1
 	var max_hp:=base_hp(style)
 	if leader_id==0: leader_id=id
-	players[id]={"armor":Armor.EMPTY.duplicate(),"advancement":Progress.EMPTY.duplicate(),"supplies":Supplies.EMPTY.duplicate(),"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"recall_combat":0.0,"recall_request":0.0,"trial_opted":false,"field_contrib":false,
+	players[id]={"weapon_choice":Choices.EMPTY.duplicate(),"armor":Armor.EMPTY.duplicate(),"advancement":Progress.EMPTY.duplicate(),"supplies":Supplies.EMPTY.duplicate(),"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"recall_combat":0.0,"recall_request":0.0,"trial_opted":false,"field_contrib":false,
 		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
 		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
@@ -270,6 +271,7 @@ func story_commit(p:Dictionary,op:String):
 	p.aether=next.aether
 
 func apply_profile(p:Dictionary,profile:Dictionary):
+	p.weapon_choice=profile.get("weapon_choice",Choices.EMPTY).duplicate()
 	p.armor=profile.get("armor",Armor.EMPTY).duplicate()
 	p.advancement=profile.get("advancement",Progress.EMPTY).duplicate()
 	p.story=profile.get("story",Story.EMPTY).duplicate()
@@ -498,6 +500,22 @@ func forge_relic(p:Dictionary,item:int):
 	p.fx=Camps.POINTS[camp]+Camps.FORGE_OFFSET if camp>=0 else WORKSHOP if can_forge(p) else p.p
 	p.action_id+=1
 
+func can_change_weapon(p:Dictionary,item:int)->bool:
+	if not Choices.enabled() or not relic_safe(p) or item not in [0,1,2] or item==Choices.current(p): return false
+	return Choices.owns(p.weapon_choice[0],item) or (can_forge(p) and Choices.can_craft(p,p.supplies,item))
+
+func fit_weapon(p:Dictionary,item:int):
+	if not can_change_weapon(p,item) or p.hub_cd>0 or not realm_transact.is_valid(): return
+	p.hub_cd=.30
+	var profile:Dictionary=realm_transact.call(p.id,"weapon_"+str(item))
+	if profile.is_empty(): return
+	p.weapon_choice=profile.weapon_choice.duplicate()
+	p.aether=profile.aether
+	p.supplies=profile.supplies.duplicate()
+	p.action=5
+	p.fx=p.p
+	p.action_id+=1
+
 func can_change_armor(p:Dictionary,item:int)->bool:
 	if not Armor.enabled() or not relic_safe(p) or item not in [0,1,2] or item==Armor.current(p): return false
 	return item==0 or Armor.owns(p.armor[0],item) or (can_forge(p) and Armor.affordable(p,p.supplies,item))
@@ -549,7 +567,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
 func action(id:int,seq:int,code:int)->bool:
 	if not players.has(id): rejected+=1;return false
 	var p:Dictionary=players[id]
-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK] and not Gear.is_action(code) and not Armor.is_action(code) and not Progress.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK] and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Progress.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
 		rejected+=1;return false
 	if Progress.is_action(code) and not can_train(p,code-Progress.FIRST_ACTION):
 		rejected+=1;return false
@@ -559,6 +577,8 @@ func action(id:int,seq:int,code:int)->bool:
 	if code in [11,12,13] and (not managed or phase!="outpost" or p.hp<=0 or Story.use(p.story,p.p,code).is_empty()):
 		rejected+=1;return false
 	if code==Dial.FORGE and (not can_forge(p) or not Dial.ready(p.glass)):
+		rejected+=1;return false
+	if Choices.is_action(code) and not can_change_weapon(p,code-Choices.FIRST_ACTION):
 		rejected+=1;return false
 	if Armor.is_action(code) and not can_change_armor(p,code-Armor.FIRST_ACTION):
 		rejected+=1;return false
@@ -1062,6 +1082,9 @@ func perform(p:Dictionary,code:int):
 		if code==Dial.FORGE:
 			river_use(p,true)
 			return
+		if Choices.is_action(code):
+			fit_weapon(p,code-Choices.FIRST_ACTION)
+			return
 		if Armor.is_action(code):
 			fit_armor(p,code-Armor.FIRST_ACTION)
 			return
@@ -1126,7 +1149,7 @@ func perform(p:Dictionary,code:int):
 			var diff:Vector3=target.p-p.p
 			p.yaw=atan2(-diff.x,-diff.z)
 			fx_at=target.p
-			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p),p)
+			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1),p)
 			p.basic=Kit.cd(style,1)
 		2:
 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
@@ -1141,14 +1164,14 @@ func perform(p:Dictionary,code:int):
 					if other.hp>0 and p.p.distance_to(other.p)<Kit.SANCTUARY_RADIUS:
 						if other.id!=p.id and other.hp<other.max_hp and contribution_active() and (phase!="frontier" or not Frontier.safe(other.p)) and (phase!="reservoir" or not Reservoir.safe(other.p)): p.field_contrib=true
 						other.hp=minf(float(other.max_hp),float(other.hp)+Kit.SANCTUARY_HEAL)
-				if not target.is_empty(): enemy_damage(target,Kit.base_damage(style,2),p)
+				if not target.is_empty(): enemy_damage(target,Kit.base_damage(style,2)*Choices.factor(p,2),p)
 			elif style==2:
-				enemy_damage(target,Kit.base_damage(style,2,target.hp<target.max_hp*Kit.EXECUTE_FRACTION),p)
+				enemy_damage(target,Kit.base_damage(style,2,target.hp<target.max_hp*Kit.EXECUTE_FRACTION)*Choices.factor(p,2),p)
 			else:
 				var center:Vector3=p.p if style==0 else target.p
 				for enemy in foes.values():
 					if enemy.hp>0 and center.distance_to(enemy.p)<Kit.AREA_RADIUS and combat_line_clear(center,enemy.p):
-						enemy_damage(enemy,Kit.base_damage(style,2),p)
+						enemy_damage(enemy,Kit.base_damage(style,2)*Choices.factor(p,2),p)
 			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)
 		3:
 			if p.heal>0 or (style==3 and p.hp>=p.max_hp): return

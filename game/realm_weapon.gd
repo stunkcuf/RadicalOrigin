@@ -32,10 +32,11 @@ static func route(p:Dictionary)->String:
 		1: return "convergence"
 	return ""
 
-static func equip(actor:Node3D,rank_:int):
+static func equip(actor:Node3D,rank_:int,choice:=0):
 	var handle:=actor.get_node_or_null(PATH) as Node3D
-	if handle==null or int(handle.get_meta("weapon_tier",-1))==rank_: return
+	if handle==null or (int(handle.get_meta("weapon_tier",-1))==rank_ and int(handle.get_meta("weapon_choice",-1))==choice): return
 	handle.set_meta("weapon_tier",rank_)
+	handle.set_meta("weapon_choice",choice)
 	var asset:=handle.get_node_or_null("Asset")
 	if asset==null: return
 	var meshes:=asset.find_children("*","MeshInstance3D",true,false)
@@ -46,8 +47,10 @@ static func equip(actor:Node3D,rank_:int):
 		for i in range(m.mesh.get_surface_count()):
 			# Reversion (including old realm) must restore the original asset.
 			m.set_surface_override_material(i,null)
-		if rank_<=0: continue
+		if rank_<=0 and choice==0: continue
 		var colors:Dictionary={"Old sun bronze":COLORS[rank_].darkened(.17),"Polished moon alloy":COLORS[rank_].lightened(.2)}
-		if rank_==2:
-			for gem in GEMS: colors[gem]=COLORS[rank_]
+		if rank_==2 or choice!=0:
+			var accent:Color=[COLORS[rank_],Color("#f3a45a"),Color("#bda5ff")][clampi(choice,0,2)]
+			for gem in GEMS: colors[gem]=accent
+			if choice!=0: colors["Polished moon alloy"]=accent.lightened(.23)
 		FactionArt.dye(m,colors)

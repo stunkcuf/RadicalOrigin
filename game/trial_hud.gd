@@ -72,13 +72,14 @@ static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:
 	if realm_build>=Sim.Armor.BUILD: bonus+=Sim.Armor.damage(me)
 	var trained:float=Sim.Progress.factor(advancement,0) if Sim.Progress.valid(advancement) else 1.
 	if realm_build>=Sim.Weapon.BUILD: trained*=Sim.Weapon.factor(me)
-	var base:=Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained))
+	var choice:=Sim.Choices.factor(me,ability) if realm_build>=Sim.Choices.BUILD else 1.
+	var base:=Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained)*choice)
 	var reach:float=Sim.Target.reach(style,ability)
 	if ability==1: return "%s damage • %.1f m reach"%[base,reach]
 	match style:
 		0: return "%s damage per foe • %.1f m reach • ground strike"%[base,reach]
 		1: return "%s damage per foe • %.1f m reach • blast"%[base,reach]
-		2: return "%s damage • %s below 40%% HP • %.1f m reach"%[base,Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained,true)),reach]
+		2: return "%s damage • %s below 40%% HP • %.1f m reach"%[base,Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained,true)*choice),reach]
 		3: return "%s foe damage • heals nearby allies up to %d HP"%[base,Sim.Kit.SANCTUARY_HEAL]
 	return ""
 

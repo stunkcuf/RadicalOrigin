@@ -82,6 +82,11 @@ def commit(db, files, name, data):
         for key, hero in existing.items():
             if any(hero[field] != proposed[key][field] for field in ("name", "people", "style")):
                 raise ValueError("Identity changed")
+            if previous["version"] >= 14:
+                a = proposed[key].get("weapon_choice")
+                if (not isinstance(a, list) or len(a) != 2 or type(a[0]) is not int
+                        or a[0] & hero["weapon_choice"][0] != hero["weapon_choice"][0]):
+                    raise ValueError("Weapon ownership decreased")
             if previous["version"] >= 13:
                 a = proposed[key].get("armor")
                 if (not isinstance(a, list) or len(a) != 2 or type(a[0]) is not int

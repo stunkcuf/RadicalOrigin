@@ -5,6 +5,7 @@ const Sim=preload("res://trial_sim.gd")
 const Gear=Sim.Gear
 const Weapon=Sim.Weapon
 const Armor=Sim.Armor
+const Choices=Sim.Choices
 const Release=preload("res://release_info.gd")
 const SIZE=Vector2(1000,640)
 const FILTERS=["All items","Materials","Quest items","Equipment"]
@@ -63,7 +64,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 
 # Render the same race, class and relic as the world avatar, once per change.
 func prepare(h,me:Dictionary):
-	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0,Armor.current(me) if h.trial.realm_build>=Armor.BUILD else 0]
+	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0,Armor.current(me) if h.trial.realm_build>=Armor.BUILD else 0,Choices.current(me) if h.trial.realm_build>=Choices.BUILD else 0]
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
 	if is_instance_valid(view):
@@ -100,7 +101,7 @@ func _build_model(h,me:Dictionary,key:Array):
 	model=hero
 	hero.rotation.y=2.68
 	h.trial.GearArt.equip(g,hero,me.relic)
-	Weapon.equip(hero,key[8])
+	Weapon.equip(hero,key[8],key[10])
 	Armor.equip(hero,key[9])
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
 	if key[4] and key[7]: h.trial.AtlasArt.compass(g,hero)
@@ -112,7 +113,7 @@ static func zoom(size:Vector2)->float:
 	return minf(1.,minf((size.x-16)/SIZE.x,(size.y-16)/SIZE.y))
 
 static func tile(i:int,which:=0)->Rect2:
-	if which==3: return Rect2(386+73*i,126,68,69)
+	if which==3: return Rect2(386+53.4*i,126,50,69)
 	return Rect2(Vector2(386+98*(i%6),126+75*floori(i/6.)),Vector2(91,69))
 
 static func filter_rect(i:int)->Rect2:
@@ -121,6 +122,20 @@ static func filter_rect(i:int)->Rect2:
 static func weapon_item(me:Dictionary)->Dictionary:
 	var rank_:=Weapon.tier(me)
 	return {"id":"weapon","title":Weapon.title(me.style,rank_),"n":1,"color":Weapon.COLORS[rank_],"info":"Main hand • Automatically fitted when earned. Increases basic attack damage independently of relics and weapon mastery.","route":Weapon.route(me),"relic":0,"status":"Equipped","style":me.style,"tier":rank_}
+
+static func choice_item(me:Dictionary,item:int)->Dictionary:
+	var rank_:=Weapon.tier(me)
+	var data:Array=me.get("weapon_choice",Choices.EMPTY)
+	var title:String=Weapon.title(me.style,rank_) if item==0 else Choices.NAMES[item]+" "+Weapon.title(me.style,rank_)
+	var desc:="Balanced class weapon. No additional damage trade-off." if item==0 else "+12% basic damage, −12% damaging signature." if item==1 else "−12% basic damage, +12% damaging signature."
+	return {"id":"weapon" if item==0 else "weapon"+str(item),"title":title,"n":1,"color":Weapon.COLORS[rank_] if item==0 else Choices.COLORS[item],"info":desc+" Retains the earned tier, reach, cooldowns and healing.","route":Weapon.route(me) if item==0 else "forge","relic":0,"choice":item,"style":me.style,"tier":rank_,"status":"Equipped" if data[1]==item else "Owned" if Choices.owns(data[0],item) else "Unowned"}
+
+static func choice_offer(me:Dictionary,stock:Array,item:int,near:bool,swap:bool)->Dictionary:
+	if not me.has("weapon_choice"): return {"label":"Waiting for realm","enabled":false,"detail":"Syncing your main hand."}
+	if Choices.current(me)==item: return {"label":"Equipped","enabled":false,"detail":"Your selected class weapon."}
+	if Choices.owns(me.weapon_choice[0],item): return {"label":"Equip weapon","enabled":swap,"detail":"Owned permanently. No materials spent when safe."}
+	if Weapon.tier(me)<1: return {"label":"Earn Wayfarer first","enabled":false,"detail":"Complete two commissions before forging weapon variations."}
+	return {"label":"Forge & equip" if near else "Visit a forge","enabled":near and swap and Choices.can_craft(me,stock,item),"detail":"Requires %d Aether + %d Sunresin; owned weapons can be swapped for free."%[Choices.COST[item],Choices.RESIN[item]]}
 
 static func armor_item(me:Dictionary,item:int)->Dictionary:
 	var a:Array=me.get("armor",Armor.EMPTY)
@@ -146,7 +161,9 @@ static func equipment(me:Dictionary,realm_build:=0)->Array:
 	items.append({"id":"boots","title":"Riverstride","n":1,"color":Color("#9ae4cf"),"info":"+35% wilderness movement speed and less river drift.","route":"river","relic":0,"status":"Equipped" if fitted else "Unowned"})
 	if me.atlas==Sim.Atlas.COMPLETE:
 		items.append({"id":"compass","title":"Wayfinder Compass","n":1,"color":Color("#c3df99"),"info":"The cartographer’s reward for charting all three echoes. You carry it on your travels.","route":"","relic":0,"status":"Equipped"})
-	if realm_build>=Weapon.BUILD: items.append(weapon_item(me))
+	if realm_build>=Choices.BUILD:
+		for item in [0,1,2]: items.append(choice_item(me,item))
+	elif realm_build>=Weapon.BUILD: items.append(weapon_item(me))
 	if realm_build>=Armor.BUILD:
 		for item in [1,2]: items.append(armor_item(me,item))
 	return items
@@ -154,6 +171,9 @@ static func equipment(me:Dictionary,realm_build:=0)->Array:
 static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
 	if which==3: return equipment(me,realm_build)
 	var items:=stacks(me,book,trail,supplies,realm_build)
+	if realm_build>=Choices.BUILD and me.has("weapon_choice"):
+		for item in [0,1,2]:
+			if Choices.owns(me.weapon_choice[0],item) and Choices.current(me)!=item: items.append(choice_item(me,item))
 	if realm_build>=Armor.BUILD and me.has("armor"):
 		for item in [1,2]:
 			if Armor.owns(me.armor[0],item) and me.armor[1]!=item: items.append(armor_item(me,item))
@@ -216,7 +236,7 @@ func click(h,at:Vector2,me:Dictionary):
 	if RELIC_SLOT.has_point(p): category=3;selected="relic"+str(maxi(1,me.relic));return
 	if BOOTS_SLOT.has_point(p): category=3;selected="boots";return
 	if COMPASS_SLOT.has_point(p) and me.atlas==Sim.Atlas.COMPLETE: category=3;selected="compass";return
-	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon";return
+	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon"+(str(Choices.current(me)) if h.trial.realm_build>=Choices.BUILD and Choices.current(me)>0 else "");return
 	if CHEST_SLOT.has_point(p) and h.trial.realm_build>=Armor.BUILD: category=3;selected="armor"+str(maxi(1,Armor.current(me)));return
 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	for i in range(items.size()):
@@ -227,6 +247,7 @@ func click(h,at:Vector2,me:Dictionary):
 	if category==3:
 		if PRIMARY.has_point(p) and not focus.is_empty():
 			if focus.relic and relic_offer(me,book,focus.relic,near and swap,swap).enabled: h.trial.try_relic(focus.relic)
+			elif focus.has("choice") and choice_offer(me,stock,focus.choice,near,swap).enabled: h.trial.try_weapon(focus.choice)
 			elif focus.get("chest",0) and armor_offer(me,stock,focus.chest,near,swap).enabled: h.trial.try_armor(focus.chest)
 			elif focus.id=="boots" and h.trial.can_fit_stride() and Sim.Dial.ready(me.glass): h.trial.try_stride()
 		if SECONDARY.has_point(p) and swap:
@@ -276,7 +297,7 @@ func icon(h,p:Vector2,it:Dictionary):
 				var v:=Vector2.UP.rotated(i*PI/3.)
 				h.draw_colored_polygon([p,p+v.rotated(.5)*12,p+v*22,p+v.rotated(-.5)*12],c if i%2 else c.lightened(.4))
 			h.draw_circle(p,6,c.darkened(.42))
-		"weapon":
+		"weapon","weapon1","weapon2":
 			match int(it.style):
 				0: # Vanguard blade
 					h.draw_colored_polygon([p+Vector2(-12,10),p+Vector2(8,-21),p+Vector2(17,-17),p+Vector2(-3,13)],c)
@@ -336,7 +357,8 @@ func draw(h,me:Dictionary):
 	slot(h,BOOTS_SLOT,"Boots",catalog[3],"Riverstride" if fitted else "Starter",fitted)
 	var has_compass:bool=me.atlas==Sim.Atlas.COMPLETE
 	slot(h,COMPASS_SLOT,"Compass",catalog[4] if has_compass else {},"Fitted" if has_compass else "Empty",has_compass)
-	if h.trial.realm_build>=Weapon.BUILD: slot(h,WEAPON_SLOT,"Main hand",weapon_item(me),Weapon.PREFIX[Weapon.tier(me)],true)
+	if h.trial.realm_build>=Choices.BUILD: slot(h,WEAPON_SLOT,"Main hand",choice_item(me,Choices.current(me)),Choices.NAMES[Choices.current(me)],true)
+	elif h.trial.realm_build>=Weapon.BUILD: slot(h,WEAPON_SLOT,"Main hand",weapon_item(me),Weapon.PREFIX[Weapon.tier(me)],true)
 	if h.trial.realm_build>=Armor.BUILD:
 		var chest:=Armor.current(me)
 		slot(h,CHEST_SLOT,"Chest",armor_item(me,maxi(1,chest)),"Fitted" if chest else "Empty",chest>0)
@@ -370,7 +392,7 @@ func draw(h,me:Dictionary):
 	var focus:=pick(items)
 	var near:bool=h.trial.can_use_armory()
 	var swap:bool=h.trial.can_swap_relics()
-	for i in range(8 if category==3 else 18):
+	for i in range(11 if category==3 else 18):
 		var r:=tile(i,category)
 		var on:bool=i<items.size() and items[i].id==focus.id
 		h.draw_rect(r,Color("#2b4653") if on else INK)
@@ -418,6 +440,16 @@ func draw(h,me:Dictionary):
 			h.text(Vector2(left,401),"Sundial memory  "+("Recovered" if me.glass&Sim.Dial.MEMORY else "Not recovered"),17,h.CYAN)
 			h.passage(Vector2(left,454),Sim.Dial.next(me.glass),580,h.DIM)
 			h.armory_button(PRIMARY,"Fitted" if fitted else "Fit Riverstride" if Sim.Dial.ready(me.glass) else "Find materials",h.trial.can_fit_stride() and Sim.Dial.ready(me.glass))
+		elif focus.has("choice"):
+			var item:int=focus.choice
+			var offer:=choice_offer(me,stock,item,near,swap)
+			var present:=Choices.current(me)
+			var tier_factor:=Weapon.factor(me)
+			h.text(Vector2(left,325),"Weapon damage comparison",18,h.GOLD)
+			h.text(Vector2(left,365),"Basic: %d%%  →  %d%% of base"%[roundi(100*tier_factor*Choices.BASIC[present]),roundi(100*tier_factor*Choices.BASIC[item])],17,h.CYAN)
+			h.text(Vector2(left,405),"Signature damage: %d%%  →  %d%%"%[roundi(100*Choices.SIGNATURE[present]),roundi(100*Choices.SIGNATURE[item])],17,h.CYAN)
+			h.passage(Vector2(left,438),offer.detail,580,h.DIM)
+			h.armory_button(PRIMARY,offer.label,offer.enabled)
 		elif focus.get("id","")=="weapon":
 			var rank_:=Weapon.tier(me)
 			h.text(Vector2(left,325),"Basic attack bonus",18,h.GOLD)

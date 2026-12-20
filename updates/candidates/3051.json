@@ -1,0 +1,60 @@
+{
+  "status": "candidate-not-live",
+  "build": 3051,
+  "publishedWindowsBuild": 3049,
+  "lastKnownHostedAuthorityBuild": 3049,
+  "windows": {
+    "bytes": 7328548,
+    "sha256": "32740df5f855bcb2da1a404324af4b35bef1fcaf125e27dc5b65967cc183bfd3"
+  },
+  "native": {
+    "build": 3051,
+    "bytes": 7328552,
+    "sha256": "475a3223d8009da37e2b6d5f9d4fb53b47ff094a443b908672f101ed830631c3",
+    "executableSha256": "0da81de86765bbdc61323281864549365f308e295db041af4c0ebaf5579ee842",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "recovery": {
+    "mode": "3049 gameplay with v14-preserving store; weapon choices and effects disabled; existing chest gear remains functional",
+    "windows": {
+      "bytes": 7328548,
+      "sha256": "c183b19227d9ead15edae55a7504e1f15ce03758a56f66bc84c1993ccb0aad5d"
+    },
+    "native": {
+      "build": 3050,
+      "bytes": 7328552,
+      "sha256": "4cea63cfb3f1988be43310e7f0251380edc44c08c4099cd8d5766efef16e02d1",
+      "executableSha256": "5307ac7ab2ae4d9a3fc48d37e94632c579c57946988840d93b56f66568811a0e",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "source": "same candidate source, release_info.gd/export_presets.cfg 0.30.50"
+  },
+  "verified": [
+    "exact exported full game self-test, source and exact pack 72 real combat comparisons incl all four classes, three zones, all three weapon choices, 20 mesh material variations, durable ownership, no heal/cooldown or cost exploit",
+    "exact armor, main-hand tier, inventory regression",
+    "hosted v14 validator rejects malformed masks and ownership/schema downgrade",
+    "exact native two-existing-identity TLS 3049 -> 3051 craft -> 3051 cold -> 3050 recovery with new reward -> 3051 -> 3051 cold; existing armor, XP, materials, independent weapon ownership and selected variation, maps retained",
+    "exact 3049 existing launcher installation and offline/corrupt/partial/publisher/cache guard",
+    "both Worker fixtures and 22 immutable candidate and recovery chunks exact readback"
+  ],
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3051/game.pck",
+      "sha": "57662dc0bd899d4eea409a272f527674a7088a3b"
+    },
+    {
+      "path": "updates/candidates/artifacts/3051/authority-tail.pck",
+      "sha": "95628079c695d546c30e9c0c9c19b78cabe1afd4"
+    },
+    {
+      "path": "updates/candidates/artifacts/3050/game.pck",
+      "sha": "446e235ecf0794617a9671e41fe173269242acb5"
+    },
+    {
+      "path": "updates/candidates/artifacts/3050/authority-tail.pck",
+      "sha": "419b29973a362538d8e11a00b194b9cba5f253d8"
+    }
+  ]
+}

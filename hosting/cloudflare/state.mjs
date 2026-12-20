@@ -10,7 +10,7 @@ function validate(state) {
   check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
     new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
   const {version,profiles} = JSON.parse(files[ledger]);
-  check([10,11,12,13].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
+  check([10,11,12,13,14].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
   const ids = Object.keys(profiles);
   if (version>=11) for (const hero of Object.values(profiles))
     check(Array.isArray(hero.supplies) && hero.supplies.length===3 &&
@@ -24,6 +24,10 @@ function validate(state) {
   }
   if (version>=13) for (const hero of Object.values(profiles)) {
     const a=hero.armor;
+    check(Array.isArray(a) && a.length===2 && a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=[3,2][i]) && (a[1]===0 || (a[0]&(1<<(a[1]-1)))!==0));
+  }
+  if (version>=14) for (const hero of Object.values(profiles)) {
+    const a=hero.weapon_choice;
     check(Array.isArray(a) && a.length===2 && a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=[3,2][i]) && (a[1]===0 || (a[0]&(1<<(a[1]-1)))!==0));
   }
   check(ids.every(id=>policy.includes(id)) && Object.keys(files).length===ids.length+2);
@@ -66,6 +70,10 @@ export function advance(previous,generation,{seq,file,data}) {
     for (const [id,hero] of Object.entries(old))
       if(Object.hasOwn(profiles,id)) {
         check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
+        if (Array.isArray(hero.weapon_choice)) {
+          const a=profiles[id].weapon_choice;
+          check(Array.isArray(a) && a.length===2 && (a[0]&hero.weapon_choice[0])===hero.weapon_choice[0]);
+        }
         if (Array.isArray(hero.armor)) {
           const a=profiles[id].armor;
           check(Array.isArray(a) && a.length===2 && (a[0]&hero.armor[0])===hero.armor[0]);
