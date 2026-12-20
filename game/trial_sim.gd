@@ -1066,9 +1066,10 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary,counter_hit:=false):
 		if phase=="wilds": wild_defeated|=1<<int(e.site)
 		foes.erase(e.id)
 
-# A healer earns the SAME personal hunt reward as a damage contributor, not
-# an additional reward. The wound is server-only, single-use, and identifies
-# the actual foe whose attack landed. No reward for topping off bystanders.
+# Actual support qualifies for the same personal encounter credit as direct
+# damage, including story guardians. Story rewards still require personal
+# fragments and the guide; this never grants a separate hunt reward.
+# The server-only wound identifies the attack and is single-use.
 func heal_player(other:Dictionary,amount:float,healer:Dictionary):
 	var restored:=minf(amount,float(other.max_hp)-float(other.hp))
 	if restored<=0.: return
@@ -1078,7 +1079,7 @@ func heal_player(other:Dictionary,amount:float,healer:Dictionary):
 	if phase!="outpost" or other.id==healer.id or wound.is_empty() or restored<HUNT_SUPPORT_MIN or wound.loss<HUNT_SUPPORT_MIN: return
 	if tick-int(wound.tick)>HUNT_SUPPORT_TICKS or not foes.has(wound.foe): return
 	var e:Dictionary=foes[wound.foe]
-	if e.has("chapter") or not e.alert or e.hp<=0. or int(wound.tick)<=int(e.get("reset_tick",-1)): return
+	if not e.alert or e.hp<=0. or int(wound.tick)<=int(e.get("reset_tick",-1)): return
 	# Only a direct attacker qualifies as the recipient. Support cannot
 	# generate a chain of other support-only contributors.
 	if not e.contributors.get(other.id,false): return
@@ -1136,7 +1137,7 @@ func hit_player_from_foe(p:Dictionary,amount:float,foe:Dictionary):
 	hit_player(p,amount)
 	if p.hp>=before: return
 	p.erase("hunt_wound")
-	if phase=="outpost" and p.hp>0. and not foe.has("chapter"):
+	if phase=="outpost" and p.hp>0.:
 		p.hunt_wound={"foe":foe.id,"tick":tick,"loss":before-p.hp}
 
 func party_ready(gate:Vector3=TRIAL_GATE)->bool:

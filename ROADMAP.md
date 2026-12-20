@@ -1,3 +1,13 @@
+## 0.30.78 — cooperative story guardian support (December 20, 2026)
+
+1. **Done / live; blocked:** single-world Start Game and resume on the same hosted realm, exact prior/current update and isolated return verified. Native Windows two-home reconnect still needs direct evidence.
+2. **Done locally / next:** actual cooperative story guardian and personal guide claims, including damage-free Cleric support; earlier personal signal-shelter rewards retained. Next broader cooperative route density and purposeful shared activity.
+3. **Done locally / in progress:** exact 19 broad groups, 34 guardians, seven chapter rewards, first-session gather/forge/train/resume, guard and anti-leech regressions. No new art or schema. Design portal 41 approved, 16 pending, three rejected creature models pending revisions; no release asset added.
+4. **Done locally / blocked:** exact Windows-format data tested on Linux, prior 3077 isolated HTTPS launcher patch/no redownload, matching Linux native authority. Native Windows graphics/performance, fresh in-game screenshots and Steam verification outstanding.
+5. **Done locally / live; next:** same persistent realm promoted after fresh-empty check and checkpoint; ten exact TLS sessions, mixed clients, two independent v14 story/reward ledgers and new recovery earnings without fog rewind. Eight ENet clients, ninth denied. Next measured sustained scale and external WAN proof.
+
+[Release evidence](tests/evidence/3078-story-guardian-support.md) · [Exact pins](updates/candidates/3078.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.77 — personal co-op signal shelter rewards (December 20, 2026)
 
 1. **Done / live; blocked:** normal single-world Start Game/resume and exact mixed-version return verified locally. Two-home native Windows same-character reconnect still needs direct external evidence.
