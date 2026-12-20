@@ -5,10 +5,10 @@ const FEED="https://raw.githubusercontent.com/stunkcuf/RadicalOrigin/playable-el
 const OWNER="https://api.github.com/repos/stunkcuf/RadicalOrigin"
 const REPO_ID=993001160
 const CACHE="user://windows-patches"
-const FLOOR=3053
+const FLOOR=3054
 # Filled in a temporary export only. Never publish an invite in a game patch.
 const INVITE=""
-const BASE="410ee79194366cb90e265b25880d24f346e16df61b37e87f647b64d984df9380"
+const BASE="987cb0679e7d693ab1adde53202f670cb1b1669d12f7547de1bf5814602d2db0"
 const MAX_BYTES=67108864
 var status:Label
 var request:HTTPRequest

@@ -1,8 +1,8 @@
-## Current candidate — 0.30.54 (December 19, 2026)
+## Latest live milestone — 0.30.54 (December 19, 2026)
 
-1. **In progress / blocked external proof — shared realm:** 3053 is last confirmed live. Same 24/7 realm and launcher. 3054 exact v14 candidate staged; recovery/forward verification passed; publish only after fresh idle admission check. Two-home native Windows reconnect with earned progression still needs documented external evidence.
-2. **Done locally — first-hour co-op:** helping as a Cleric now earns a normal hunt reward without requiring a damage tag. Heal a genuinely injured direct attacker within the same active hunt; both receive personal Aether, XP and salvage. No shared quest spoilers or new world gates. **Next:** more engaging optional roadside adventures and co-op route density.
-3. **Done locally / In progress — progression:** same durable v14 ownership and class loadouts. No new schema; heals do not multiply rewards. Next more crafted/earned armor slots, nature/loot variety and natural combat reactions.
+1. **In progress / blocked external proof — shared realm:** 3054 actual native ready, same 24/7 realm and matching launcher feed. Guarded idle promotion, exact 3053-compatible recovery and two identities verified. Two-home native Windows reconnect with earned progression still needs documented external evidence.
+2. **Done / live — first-hour co-op:** helping as a Cleric now earns a normal hunt reward without requiring a damage tag. Heal a genuinely injured direct attacker within the same active hunt; both receive personal Aether, XP and salvage. No shared quest spoilers or new world gates. **Next:** more engaging optional roadside adventures and co-op route density.
+3. **Done / In progress — progression:** same durable v14 ownership and class loadouts. No new schema; heals do not multiply rewards. Next more crafted/earned armor slots, nature/loot variety and natural combat reactions.
 4. **In progress / Blocked — Windows & release:** exact Windows-format game data and previous launcher auto-patch tested on Linux; no native Windows template/desktop for new installer or graphical screenshots. Steam readiness still unverified.
 5. **In progress — authoritative MMO foundation:** real two-client local TLS and isolated cold store; eight-seat design is not high concurrency. Next measured multi-client latency and soak, then scale.
 

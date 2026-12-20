@@ -1,3 +1,7 @@
+## 0.30.54 — live co-op healer hunt reward
+
+Worker 35 9ac047fd-99d0-497d-9eb1-c5f95147636b, deployment 1d4c518c-a781-4995-a0e3-c2aac693d92d. Exact 3054 native ready 2026-12-20T02:07:57.092Z, same named instance restart 2026-12-20T02:07:53Z, two private archive objects, public health ready and promotion intent closed. Matching Windows feed after readiness. Preferred exact 3053 Worker 34 784e346d-8877-4adb-bc63-a7431e96b4fc compatible recovery; no storage, lease, policy or service change. [Evidence](../../tests/evidence/3054-coop-hunt-support.md).
+
 ## 0.30.53 — live negotiated alternate combat presentation
 
 Worker 34 784e346d-8877-4adb-bc63-a7431e96b4fc, deployment cf90cf55-05d9-4a04-9bcf-65634c9a3a28. Native 3053 ready 2026-12-20T01:52:58.179Z, same named instance start 2026-12-20T01:52:53.448Z, 2 private archives confirmed by metadata; native/public health ready and target promotion closed. Matching Windows channel after readiness. Exact 3052 Worker 33 d80558d3-2862-4a3b-a1c1-1f1c038b5a39 preferred compatible recovery, including 3052 key-6 mechanics and v14 storage. No new paid service, binding, route, lease or state change. [Evidence](../../tests/evidence/3053-alternate-presentation.md).

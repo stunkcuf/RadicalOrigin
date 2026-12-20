@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "verified-private-staged",
-  "publishedWindowsBuild": 3053,
-  "lastKnownHostedAuthorityBuild": 3053,
+  "status": "live-published",
+  "publishedWindowsBuild": 3054,
+  "lastKnownHostedAuthorityBuild": 3054,
   "recovery": {
     "mode": "exact previous live 3053, full v14, all current gameplay and 24/7 lifecycle",
     "windows": {
@@ -55,5 +55,18 @@
     "bindingsEqual": true,
     "handlersEqual": true,
     "modulesEqual": true
+  },
+  "livePromotion": {
+    "version": "9ac047fd-99d0-497d-9eb1-c5f95147636b",
+    "deployment": "1d4c518c-a781-4995-a0e3-c2aac693d92d",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T02:07:43.300732Z",
+    "startedAt": "2026-12-20T02:07:53Z",
+    "nativeReadyAt": "2026-12-20T02:07:57.092Z",
+    "archives": 2,
+    "publicHealth": "ready HTTP 200",
+    "intentClosedAt": "2026-12-20T02:08:25.987Z",
+    "priorEmptyObservedAt": "2026-12-20T02:06:52.055Z",
+    "recovery": "784e346d-8877-4adb-bc63-a7431e96b4fc"
   }
 }
