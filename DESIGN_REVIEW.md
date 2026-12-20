@@ -19,3 +19,7 @@ All six original concepts (world and five peoples) were explicitly approved. The
 ### Subsequent owner decision and review (portal version 5)
 
 The owner explicitly approved U-X13 model revision 2. The approved exact model is now presented in a separate playable inspection entry, parent model revision 2, in-game revision 1, pending. The Beacon preview remains pending. The U-X13 revision 1 rejection and all earlier records are retained. No game assets have been installed; the standalone scene is a static-mesh capsule inspection, not a rigged animation or final performance-approved asset. Further rigging/optimization and visual revisions require their own reviews. The portal remains owner-only. See [evidence](tests/evidence/3066-ux13-preview.md).
+
+### Capital Beacon in-world placement candidate
+
+The owner explicitly approved the Beacon standalone preview v1. The exact approved mesh is now integrated as a separate, disabled-by-default candidate in the actual Eldryth Core terrain with shared collision/height logic. Proposed site and placement-specific review are separate from the approved model and standalone scene. U-X13 in-game v1 remains pending. No live deployment or save changes. Do not enable the candidate in a release until placement approval and compatible authority/client gates and test evidence have been obtained. See [candidate test and release gates](tests/design-review/capital-beacon-world-v2/README.md).

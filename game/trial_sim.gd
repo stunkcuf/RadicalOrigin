@@ -662,6 +662,7 @@ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
 	dest.x=clampf(dest.x,cx-bounds.x+radius,cx+bounds.x-radius)
 	dest.z=clampf(dest.z,cz-bounds.y+radius,cz+bounds.y-radius)
 	if phase=="outpost":
+		dest=Land.Wild.Capital.walk(p,dest,radius)
 		# The basalt walls wrap three sides of the Verge. The opening
 		# itself is reserved for the router, even during a dodge.
 		var local:=dest-VERGE

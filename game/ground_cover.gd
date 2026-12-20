@@ -30,6 +30,7 @@ static func key_at(p:Vector3)->Vector2i:
 	return Vector2i(floori(p.x/CELL),floori(p.z/CELL))
 
 static func protected(p:Vector3,modern:=true)->bool:
+	if Land.Wild.Capital.clearing(p):return true
 	if p.x<Land.Wild.WEST+1. or p.x>Land.Wild.EAST-1. or p.z<Land.Wild.NORTH+1. or p.z>Land.Wild.SOUTH-1.:return true
 	if p.length_squared()<31.*31. or Land.Sites.nearby(p,78.)>=0 or Sim.Camps.nearby(p,21.)>=0:return true
 	if Land.Wild.Trails.nearest(p,9.,modern)<Land.Wild.Trails.WIDTH+1. or Waymarks.clear(p,16.,modern) or Sim.FieldJobs.clear(p,5.):return true

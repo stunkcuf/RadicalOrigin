@@ -149,3 +149,6 @@ Ashglass and Concord Bracer geometry, materials and inventory glyph are original
 Radical Origins procedural work in `realm_armguard.gd` and
 `realm_inventory.gd`, authored for this repository. No external model,
 texture, audio or additional asset license is introduced.
+
+### Capital Beacon (original Radical Origins asset)
+`assets/world/capital-beacon-v1.glb` is the owner's approved original Blender-generated architecture; no third-party model or texture dependency. Exact SHA-256 a31934a8f35cb145cf98e703f29cfe1bce05ca16d50b79c715ddd2aba3184154. The private review preserves editable Blender source, prior approval, and isolated preview. Candidate world integration is opt-in and not a production release.
