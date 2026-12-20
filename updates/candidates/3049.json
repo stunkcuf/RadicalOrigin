@@ -117,6 +117,31 @@
       "archiveCount": 0
     },
     "clientCandidatePath": "updates/candidates/artifacts/3049/game.pck",
-    "authorityCandidatePath": "updates/candidates/artifacts/3049/authority-tail.pck"
+    "authorityCandidatePath": "updates/candidates/artifacts/3049/authority-tail.pck",
+    "retryAfterEmpty": {
+      "status": {
+        "time": 1797729411449,
+        "build": null,
+        "ready": true,
+        "occupied": false
+      },
+      "marker": {
+        "target": "2d7f76417153246b47d054e2da080be50497e757ec7bcdedfbb282b927519070",
+        "expires": 1797729874526,
+        "reason": "3049 verified idle locomotion upgrade after active socket disconnected"
+      },
+      "verified": true
+    },
+    "latestDeferred": {
+      "closed": true,
+      "status": {
+        "time": 1797729471457,
+        "build": null,
+        "ready": true,
+        "occupied": true
+      },
+      "now": 1797729490880,
+      "archiveCount": 0
+    }
   }
 }
