@@ -1,8 +1,8 @@
 {
-  "status": "candidate",
+  "status": "live-published",
   "build": 3043,
-  "publishedWindowsBuild": 3042,
-  "lastKnownHostedAuthorityBuild": 3042,
+  "publishedWindowsBuild": 3043,
+  "lastKnownHostedAuthorityBuild": 3043,
   "windows": {
     "bytes": 7298400,
     "sha256": "e4a71b3dd1564304c48de1ab9ddfb21ae6974faa81e49645f6a6c13b1df335ce"
@@ -16,15 +16,14 @@
   },
   "stateSchema": 12,
   "verified": [
-    "exact native reconstruction and immutable stage",
-    "exact Windows-format full self-tests",
-    "real local authority create range, damage, cooldown, lethal reward and durable resume",
-    "strict combat receipt tests and existing 3042 launch patch regression",
-    "11 candidate part readbacks verified"
-  ],
-  "requires": [
-    "native two-identity v12 recovery/forward drill completion",
-    "fresh idle deployment and matching Windows feed"
+    "exact Windows pack and native authority reconstruction",
+    "private per-attacker damage/rejection/cooldown/support receipt contract",
+    "actual exported client walk/target/range/damage/cooldown/defeat/reconnect",
+    "field relic regression",
+    "exact prior launcher patch + offline and corruption guards",
+    "two-identity TLS candidate/cold recovery/3019-v12/return",
+    "all staged candidate and recovery readbacks",
+    "guarded idle promotion and public ready"
   ],
   "recovery": {
     "mode": "3019 gameplay, v12 immutable advancement",
@@ -43,5 +42,12 @@
     "sourcePatch": "hosting/cloudflare/fallback/3019-v12.patch",
     "stateSchema": 12,
     "localReceipt": "tests/evidence/3040-recovery-artifacts.json"
+  },
+  "deployment": {
+    "version": "5491afba-6693-4896-8b6b-3e216e01978d",
+    "deployment": "de231f2e-4d12-48ae-a2c6-dc9d99c8c0b8",
+    "recoveryVersion": "8926766f-87b0-4c71-b283-f0173a2df21c",
+    "observedReadyAt": "2026-12-20T00:11:52.958Z",
+    "stateSchema": 12
   }
 }

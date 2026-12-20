@@ -1,3 +1,11 @@
+## Latest live milestone — 0.30.43 (December 19, 2026)
+
+- Done: private server-authoritative combat results report actual HP loss, hits/defeats, range, cooldown, obstruction, protection, and support completion. The target card independently reports basic/signature reach and cooldown. No damage-number rebalance or automatic movement.
+- Done: exact native 3043 running, guarded idle promotion from 3042, same persistent realm/v12 state, public health ready. Matching Windows 3043 patch. [Evidence](tests/evidence/3043-combat-reports.md).
+- Next: clearer quest guidance and navigation, a broader equipment progression, then combat animation and balance through actual Windows playtesting.
+
+The following earlier milestone records are historical; their prior live/candidate status is superseded by this release.
+
 ## Latest live milestone — 0.30.42 (December 19, 2026)
 
 - Done: owned relics can now be stowed/re-equipped for free from the inventory in safe open-world areas; new relic crafting remains forge-only. The realm enforces safety and proximity on the authority, prevents injured HP resets, and preserves existing ownership and Aether. Optional local earned-decoration visibility leaves stats and other players' view unchanged. Existing 3041 combat, gait and deletion remain included.

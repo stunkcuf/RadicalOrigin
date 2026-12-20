@@ -1,3 +1,9 @@
+## 0.30.43 — live, verified ready
+
+The same continuously hosted Eldryth authority is running native build 3043 (Worker version 22 `5491afba-6693-4896-8b6b-3e216e01978d`, deployment `de231f2e-4d12-48ae-a2c6-dc9d99c8c0b8`). At 4:11 PM Pacific on December 19, the fresh private occupancy heartbeat reported ready and the public /health returned ready. Existing admission/seats, namespace, v12 checkpoint schema, and always-on behavior were preserved. The replacement happened only after a fresh empty-realm observation and checkpoint. Exact recovery version 19 remains v12-compatible. Matching Windows 3043 is auto-patched by the original launcher. [Verification](../../tests/evidence/3043-combat-reports.md).
+
+Earlier sections below are historical, not current deployment instructions.
+
 ## Current production release — December 19, 2026, 3:54 PM Pacific
 
 Live authority and Windows channel: **0.30.42 (3042)**. The same named Eldryth realm, eight binding identities, SQLite-backed namespace and v12 durable state remain unchanged. Old timed playtest descriptions below are historical. The minute alarm, five-minute Cron and six-hour refreshed inactivity lease remain. Upgrades require isolated recovery drill, private immutable parts and checksum readback, short-lived target-specific promotion intent, double idle check, admission drain and verified pre-stop checkpoint. Runtime readiness confirms the exact pinned native executable. Recovery Worker version 19 is 3019 gameplay with v12-preserving state and no expiry; never use ordinary 3019 to roll back. [Live evidence](../../tests/evidence/3042-field-relics.md).

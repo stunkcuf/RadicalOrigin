@@ -1,3 +1,7 @@
+## 0.30.43 — authoritative combat feedback
+
+Click or Tab to select a foe. The target card shows the basic and signature distance requirements independently, plus each cooldown and cover. Press **1** or **2** as usual; a private result above the action bar reports actual damage, multi-target hits, real defeats, unavailable targets, range, cooldown, cover, protected areas or downed state. A Cleric support cast can complete without claiming damage. The authority alone applies health, rewards, movement and cooldowns. This does not rebalance class damage or automatically move the player. Older servers still use the existing snapshot and ability behavior without new receipts. [Tests and release evidence](../tests/evidence/3043-combat-reports.md).
+
 ## 0.30.42 — field relic loadouts
 
 Open **I/B → Equipment**. Already owned relics can be stowed or equipped at no cost in safe open-world areas without returning to the forge. New crafting still needs a forge and the original requirements. The server rejects changes in combat, hostile proximity, locked/travel/downed states and instanced fights. Injured heroes retain their current HP (clamped to the new maximum); swapping is not healing. Toggle **Show earned decorations** in the bag to hide earned crest, insignia, compass and medallion models on your own hero and preview without removing rewards, stats or equipped weapon/relic; other clients still see decorations. The preference is saved locally. Older servers retain forge-only behavior. [Test and release evidence](../tests/evidence/3042-field-relics.md).
