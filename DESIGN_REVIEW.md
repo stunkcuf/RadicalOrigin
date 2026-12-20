@@ -1,0 +1,17 @@
+# Radical Origins — art review and production gate
+
+The owner-only [Design Review portal](https://radical-origins-design-review.basicchess8.chatgpt.site) is the durable home for designs and individual revision decisions. Owner decisions and comments are private; do not mirror reviewer identifiers or raw comments into GitHub.
+
+## Release rules
+
+1. Create original concept work for a named asset and register a separate review entry. Keep old revisions and their images. A new or revised concept is pending until explicitly approved.
+2. After approval, produce an actual model/turnaround as a new stage with a parent pointing to the approved concept revision. Track original geometry/materials, source and license; import into an isolated project, measure geometry and check attachment/scale. No live game installation.
+3. After approval of that model, prepare a separate in-game preview entry linked to that exact model. Distinguish actual game captures from Blender renders and concept images, and provide the preview's controls and testing limitations.
+4. Only after explicit approval of the current preview is a new visual asset eligible for normal verified game release. Pending, disapproved, or missing review information is not approval. A changed visual design requires its own review revision.
+5. Do not alter the Site's owner-only access, existing records, catalog keys or review history. If another editing session is already preparing the same revision, don't overwrite it or publish different art under the same key. Keep alternative studies isolated until the revision can be registered uniquely.
+
+Gameplay stability, performance, authoritative networking, regression testing and existing-system bug fixes may continue without a new visual review; no new content or asset may bypass the gate. Existing live assets and player progression are unaffected.
+
+## December 19 status
+
+All six original concepts (world and five peoples) were explicitly approved. The Capital Beacon model was approved; its isolated walkable Godot preview is awaiting separate review. U-X13 model revision 1 was rejected; a separate revision 2 has now been published in the existing private site (version 4, pending individual approval). The other four approved people are eligible for model review, not live replacement. An additional curved-armor U-X13 mesh study passed isolated Godot import, but is not a registered decision and must not be installed or substituted for the separately prepared revision. None of this new art is part of release 0.30.66.

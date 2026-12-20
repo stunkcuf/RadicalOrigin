@@ -1,3 +1,13 @@
+## 0.30.66 — session reliability and design gate (December 19, 2026)
+
+1. **In progress:** same existing 24/7 realm native 3066, public health 200, fresh private ready/empty heartbeat and unchanged running container. Two-home native Windows reconnect still unverified.
+2. **Done / live:** next-adventure journal and coordinated champion hunts from prior release; approved Beacon model has an isolated walkable preview for private review, not placed live.
+3. **In progress:** six approved concepts; approved Beacon model, U-X13 model v1 rejected, revised U-X13 model published for separate approval; other people await models. Existing class/gear/loot progression remains deployed unchanged. Next: complete model/in-game approvals and improve existing system behavior.
+4. **Blocked:** native Windows execution and fresh game screenshots unavailable; Steam verification outstanding. Release identity validated; exact 3066 patch remains unchanged.
+5. **Done locally / next:** three exact native TLS rounds, four simultaneous clients, 12 sessions, two cold restarts, complete v14 characters/campaign fixture integrity, new herbs and monotonic fog, measured short authority CPU/RSS. Next: longer soak, network impairments, external Windows playtest; no MMO-scale claim.
+
+[Session soak evidence](tests/evidence/3066-session-soak.md) · [Design gate](DESIGN_REVIEW.md) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.66 — next-adventure journal (December 19, 2026)
 
 1. **In progress:** same persistent 24/7 Eldryth native 3066 ready; guarded idle maintenance, two checkpoints and matched Windows feed. Actual live recovery 3064; both 3064 and 3065 tested in isolation. Two-home native Windows reconnect proof remains blocked.

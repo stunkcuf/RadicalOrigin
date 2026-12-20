@@ -1,0 +1,31 @@
+{
+  "scope": "isolated-loopback-Linux-TLS",
+  "build": 3066,
+  "pack_sha256": "7d8663a62469b945217f31efd7692b87a382ada21facc59463b61341387f41ab",
+  "native_sha256": "e50771a80fa1699525cee3b915e7a7ad4fd3ed5ce8566c178926d069e3b19c5a",
+  "rounds": [
+    {
+      "round": 0,
+      "clients": 4,
+      "elapsed_seconds": 56.34,
+      "peak_authority_rss_kib": 223048,
+      "authority_cpu_seconds": 4.22
+    },
+    {
+      "round": 1,
+      "clients": 4,
+      "elapsed_seconds": 58.02,
+      "peak_authority_rss_kib": 222576,
+      "authority_cpu_seconds": 4.6
+    },
+    {
+      "round": 2,
+      "clients": 4,
+      "elapsed_seconds": 52.16,
+      "peak_authority_rss_kib": 222940,
+      "authority_cpu_seconds": 3.68
+    }
+  ],
+  "successful_sessions": 12,
+  "wall_seconds": 173.98
+}
