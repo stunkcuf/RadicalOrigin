@@ -78,7 +78,7 @@ func finish_event(success:bool):
 	countdown=Frontier.REFORM
 	# Do not heal, teleport or reset the roster: this is an open public area.
 
-func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
+func enemy_damage(e:Dictionary,amount:float,p:Dictionary,_counter_hit:=false):
 	if not Frontier.active(frontier_state) or Frontier.safe(p.p) or not foes.has(e.id): return
 	p.field_contrib=true
 	var before:float=e.hp

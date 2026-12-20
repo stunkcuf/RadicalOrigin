@@ -1,3 +1,12 @@
+## 0.30.65 — coordinated champion hunts (December 19, 2026)
+
+1. **Verified candidate (not yet live):** two updated heroes dodge-counter the same regional champion within twelve seconds, remain alive in its territory and finish together for a personal 3 Aether / 75 XP reward rather than 2 Aether / 50 XP.
+2. **Local verification:** both actual authority encounters; solo, legacy, spectator, expiry, lethal counter, departure and cold profile checks. Existing champion and resonance tests pass; exact exported pack and full regression pass. Actual two-client TLS linked victory, exact cold/recovery/forward, durable personal rewards. Remote staging and guarded promotion pending.
+3. **Release gate:** supervised external-process TLS proof, exact release pins, previous recovery, guarded idle promotion and matching launcher. Current live version remains 0.30.64 until verified.
+4. **Next:** more regional co-op events and visible world progression, external Windows playtest, Steam/scale.
+
+[Evidence](tests/evidence/3065-champion-links.md) · [Candidate pins](updates/candidates/3065.json)
+
 ## 0.30.64 — advanced equipment resonances (December 19, 2026)
 
 1. **Live:** four advanced counter techniques derive from matched chest, weapon, relic and trained mastery. Existing champions fund Aether, XP and salvage; no new saved fields.

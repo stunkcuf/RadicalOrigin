@@ -1,3 +1,15 @@
+## 0.30.65 — coordinated champion hunts (candidate)
+
+Updated players may work together at Amberwake or Veilthorn. Shift through
+the champion's real warning and land a basic counter. Another updated
+hero must land a counter on that same champion within twelve seconds.
+The nearby prompt shows the window and acknowledges a linked pair.
+Finish alive within the champion territory together to each earn
+3 Aether and 75 XP (instead of the ordinary 2 Aether and 50 XP).
+Personal salvage remains unchanged. Solo, older clients and ordinary
+contributors retain normal rewards. No new durable field.
+[Evidence](../tests/evidence/3065-champion-links.md).
+
 ## 0.30.64 — equipment resonances
 
 Open **I / B → Loadout sets** to see four advanced combinations of an

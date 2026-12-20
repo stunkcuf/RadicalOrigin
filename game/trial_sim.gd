@@ -71,6 +71,7 @@ const WILD_HEALTH=[122.,148.,184.]
 const HUNT_REST=1200
 const WildEncounters=preload("res://wild_encounters.gd")
 const Champions=preload("res://realm_champions.gd")
+const ChampionLink=preload("res://realm_champion_link.gd")
 const Ecology=preload("res://wilderness_ecology.gd")
 const Camps=preload("res://frontier_camps.gd")
 const FieldJobs=preload("res://trail_commissions.gd")
@@ -187,6 +188,7 @@ func receive_player(p:Dictionary):
 	p.yaw=0.0
 	p.hp=p.max_hp
 	p.erase("hunt_wound")
+	p.erase("champion_link_receipt")
 	p.move=Vector2.ZERO
 	p.queued=[]
 	p.combat_receipts=[]
@@ -208,7 +210,9 @@ func remove_player(id:int):
 	players.erase(id)
 	ray.helpers.erase(id)
 	if phase=="outpost":
-		for e in foes.values(): e.contributors.erase(id)
+		for e in foes.values():
+			e.contributors.erase(id)
+			ChampionLink.depart(e,id)
 	if id==leader_id:
 		leader_id=0
 		if not players.is_empty():
@@ -865,12 +869,15 @@ func hunt_leash(e:Dictionary)->float:
 func resolve_hunt(e:Dictionary):
 	if e.has("wildlife"): wildlife_return[e.wildlife]=tick+Ecology.REST
 	else: hunt_return[e.site]=tick+(Champions.REST if e.has("champion") else WildEncounters.PATROL_REST if e.has("patrol") else HUNT_REST if e.site<HUNTS.size() else WildEncounters.REST)
+	var linked:=ChampionLink.participants(e,players) if e.has("champion") else []
 	for id in e.contributors:
 		if hub_fault or not realm_transact.is_valid(): return
 		if not players.has(id) or players[id].hp<=0 or players[id].p.distance_to(e.home)>hunt_leash(e): continue
-		var profile:Dictionary=realm_transact.call(id,"champion" if e.has("champion") else "hunt")
+		var bonus:bool=linked.size()>=2 and id in linked
+		var profile:Dictionary=realm_transact.call(id,"champion_link" if bonus else "champion" if e.has("champion") else "hunt")
 		if not profile.is_empty():
 			players[id].aether=profile.aether
+			if bonus: players[id].champion_link_receipt={"champion":e.champion,"until":tick+ChampionLink.RECEIPT}
 			players[id].advancement=profile.get("advancement",players[id].advancement).duplicate()
 			if Loot.eligible(e):
 				if not personal_loot.has(id): personal_loot[id]={}
@@ -909,6 +916,7 @@ func wild_idle(e:Dictionary):
 			e.hp=e.max_hp
 			if phase=="outpost":
 				e.contributors.clear()
+				ChampionLink.reset(e)
 				e.reset_tick=tick
 			e.alert=false
 		return
@@ -983,7 +991,7 @@ func perform_reported(p:Dictionary,code:int):
 	if events.size()<4: events.append(Report.packet(zone_for_phase(phase),sequence,skill,result,damage,hits,kills))
 	p.combat_receipts=events
 
-func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
+func enemy_damage(e:Dictionary,amount:float,p:Dictionary,counter_hit:=false):
 	# The Sentinel cannot be burst past its cooperative shield mechanic.
 	if phase not in ["wave","wilds","outpost"]: return
 	if phase in ["wilds","outpost"]:
@@ -997,6 +1005,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
 	var before:float=e.hp
 	e.hp=maxf(minimum,float(e.hp)-amount*Kit.damage_multiplier(sigil_bonus(p.expeditions)+Gear.damage(p.relic)+Armor.damage(p)))
+	if counter_hit and e.hp<before and managed and realm and phase=="outpost" and not hub_fault: ChampionLink.mark(e,p,players,tick)
 	record_damage(p,before,e.hp)
 	p.hits+=1
 	if minimum>0 and e.hp<=minimum:
@@ -1296,7 +1305,7 @@ func perform(p:Dictionary,code:int):
 			var counter:bool=Counter.ready(p,target,tick) and counter_eligible(p,target)
 			var rank_:=Resonance.active(p) if counter else 0
 			var before:float=target.hp
-			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*(Resonance.counter_factor(rank_) if counter else 1.),p)
+			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*(Resonance.counter_factor(rank_) if counter else 1.),p,counter)
 			if counter and target.hp<before:
 				Counter.spend(p,target,tick)
 				Resonance.on_hit(p,rank_)

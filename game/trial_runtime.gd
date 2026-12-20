@@ -171,6 +171,8 @@ var loadout_view:Dictionary={}
 var sent_loadouts:Dictionary={}
 var resonance_view:Dictionary={}
 var sent_resonance:Dictionary={}
+var sent_champion_link:Dictionary={}
+var champion_link_view:Dictionary={}
 var relic_safe:=false
 var advancement:Array=[]
 var skill_view:=false
@@ -768,6 +770,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	sent_loadouts.clear()
 	loadout_view.clear()
 	sent_resonance.clear()
+	sent_champion_link.clear()
+	champion_link_view.clear()
 	resonance_view.clear()
 	sent_weapon.clear()
 	weapon_view.clear()
@@ -919,6 +923,7 @@ func remove_member(id:int):
 	sent_armor.erase(id)
 	sent_loadouts.erase(id)
 	sent_resonance.erase(id)
+	sent_champion_link.erase(id)
 	sent_weapon.erase(id)
 	sent_field.erase(id)
 	sent_veins.erase(id)
@@ -1440,7 +1445,7 @@ func action_intent(seq:int,code:int):
 		if dedicated and realm_fault: return
 		var id:=multiplayer.get_remote_sender_id()
 		# Capability is per admitted connection, never stored as progression.
-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY]:
+		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY]:
 			if not sim.players.has(id): return
 			var owner:Dictionary=sim.players[id]
 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
@@ -1451,6 +1456,7 @@ func action_intent(seq:int,code:int):
 			elif code==Sim.Counter.CAPABILITY: owner.counter_view=true
 			elif code==Sim.Loadouts.CAPABILITY: owner.loadout_view=true
 			elif code==Sim.Resonance.CAPABILITY: owner.resonance_view=true
+			elif code==Sim.ChampionLink.CAPABILITY: owner.champion_link_view=true
 			else: owner.dispatch_view=true
 			return
 		sim.action(id,seq,code)
@@ -1704,6 +1710,12 @@ func receive_map(packet:PackedInt32Array):
 				loadout_view=accepted
 				attach_loadout_view(frame)
 		return
+	if not packet.is_empty() and packet[0]==Sim.ChampionLink.FEATURE:
+		if realm_build>=Sim.ChampionLink.BUILD:
+			var accepted:=Sim.ChampionLink.read(packet)
+			if not accepted.is_empty():
+				champion_link_view=accepted
+		return
 	if not packet.is_empty() and packet[0]==Sim.Resonance.FEATURE:
 		if realm_build>=Sim.Resonance.BUILD:
 			var accepted:=Sim.Resonance.read(packet,local_id())
@@ -1758,6 +1770,7 @@ func receive_map(packet:PackedInt32Array):
 		if remote_build>=Sim.Counter.BUILD: send_action(Sim.Counter.CAPABILITY)
 		if remote_build>=Sim.Loadouts.BUILD: send_action(Sim.Loadouts.CAPABILITY)
 		if remote_build>=Sim.Resonance.BUILD: send_action(Sim.Resonance.CAPABILITY)
+		if remote_build>=Sim.ChampionLink.BUILD: send_action(Sim.ChampionLink.CAPABILITY)
 		if remote_build>=Sim.Dispatch.BUILD: send_action(Sim.Dispatch.CAPABILITY)
 		return
 	if Sim.Camps.feature(packet):
@@ -1889,6 +1902,7 @@ func receive_local(data:Dictionary):
 			if route_mode=="dispatch":route_mode="auto"
 		if counter_view.get("zone",-1)!=Sim.zone_for_phase(data.phase): counter_view.clear()
 		if resonance_view.get("zone",-1)!=Sim.zone_for_phase(data.phase): resonance_view.clear()
+		if data.phase!="outpost": champion_link_view.clear()
 		social_zone_changed()
 	if wants_realm and not hosting:
 		var who:=local_id()
@@ -2138,6 +2152,11 @@ func _process(dt:float):
 						if sent_resonance.get(id)!=resonance_packet:
 							receive_map.rpc_id(id,resonance_packet)
 							sent_resonance[id]=resonance_packet
+					if sim.players[id].get("champion_link_view",false):
+						var link_packet:=Sim.ChampionLink.packet(sim.players[id],sim.zones[World.HUB].foes,sim.zones[World.HUB].players,sim.zones[World.HUB].tick,zone==World.HUB)
+						if sent_champion_link.get(id)!=link_packet:
+							receive_map.rpc_id(id,link_packet)
+							sent_champion_link[id]=link_packet
 					var progress_packet:=Sim.Progress.packet(sim.players[id].advancement)
 					if sent_progress.get(id)!=progress_packet:
 						receive_map.rpc_id(id,progress_packet)
@@ -2500,6 +2519,7 @@ func prompt()->String:
 		if me.is_empty(): return ""
 		if frame.hub_fault: return "Realm storage paused • contact operator"
 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
+		if champion_link_view.get("stage",0)==Sim.ChampionLink.EARNED and realm_build>=Sim.ChampionLink.BUILD: return Sim.ChampionLink.hint(champion_link_view)
 		var hint:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),me.p)
 		if not hint.is_empty(): return hint
 		if Sim.Land.Sites.hearth(me.p): return "E   Rest at the hearth" if me.hp<me.max_hp else "Hearth   •   Fully rested"
@@ -2584,7 +2604,9 @@ func prompt()->String:
 					return "E   Revive "+ally.name
 		for e in frame.foes.values():
 			var champion:=Sim.Champions.index(e)
-			if champion>=0: return Sim.Champions.NAMES[champion]+("  •  Enraged • Dodge the warning" if Sim.Champions.enraged(e) else "  •  Champion • Enrages at half health")+"  •  2 Aether"
+			if champion>=0:
+				var link:=Sim.ChampionLink.hint(champion_link_view) if champion_link_view.get("champion",-1)==champion else ""
+				return Sim.Champions.NAMES[champion]+(" • Enraged" if Sim.Champions.enraged(e) else "")+" • "+(link if not link.is_empty() else "Champion • Dodge the warning • 2 Aether")
 			var nearby_name:=Sim.WildEncounters.foe_name(e)
 			if not nearby_name.is_empty() and me.p.distance_to(e.p)<24.:
 				return nearby_name+("  •  Roaming threat • Fight or detour" if Sim.WildEncounters.roaming(e) else "  •  Optional hunt") + ("  •  Elite" if e.max_hp>=320. else "")
@@ -3132,6 +3154,8 @@ func leave(reason:="",retry:=false):
 	sent_loadouts.clear()
 	loadout_view.clear()
 	sent_resonance.clear()
+	sent_champion_link.clear()
+	champion_link_view.clear()
 	resonance_view.clear()
 	sent_weapon.clear()
 	weapon_view.clear()

@@ -1,0 +1,49 @@
+{
+  "build": 3065,
+  "windows": {
+    "bytes": 7412396,
+    "sha256": "817b6b05cf85166e96fec310549aba14cc07501bee247c983162132a6446408f"
+  },
+  "native": {
+    "build": 3065,
+    "bytes": 7412400,
+    "sha256": "f19bebd50ad058c15a8286b3171cf510e7ded7123537e0a14c5102fa7a61434a",
+    "executableSha256": "1d6ed5be589d255060ca97edd5f322d9cb65bd360b12556977047eb56275a0ef",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "verified-candidate",
+  "publishedWindowsBuild": 3064,
+  "lastKnownHostedAuthorityBuild": 3064,
+  "recovery": {
+    "mode": "Exact live 3064; unchanged v14 schema and lifecycle",
+    "windows": {
+      "bytes": 7407864,
+      "sha256": "e2b7433f47b57fd52cd790e8ddfd2490cbbedef21b60f289e548cc6ec3cab5f4"
+    },
+    "native": {
+      "build": 3064,
+      "bytes": 7407872,
+      "sha256": "2dbc2a6c8ee0fb189bc5c9e7f19155a815fee09119ea3004bace7b9c74c0a27b",
+      "executableSha256": "d7abdf171ab36aa1f5b6a5b4f32de87dfa92d43873c38efc0fbd0a0c4e0c3867",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "172d98cb-fcd8-4aec-9661-6ed78efc61f2"
+  },
+  "verified": [
+    "Exact Windows-format pack: both champion arenas, actual Shift/counter actions, independent two-person timer, solo replay and old peer refusal, expiry, lethal second counter, abandoned link eligibility, typed status and cold v14 ledger.",
+    "Full exact campaign and realm self-test; exact prior champions, resonance, counters and dispatch regressions, both local Worker fixtures. ",
+    "Exact 3064 -> 3065 -> cold 3065 -> exact 3064 recovery -> 3065 forward supervised native TLS: two updated clients actually walked to Amberwake, dodged and countered, received linked status in gameplay prompt, each earned 3 Aether / 75 XP and E-collected personal Sunresin. Exact independent v14 profiles and monotonic fog; recovery earned additional resin. Headless Linux only. Live 3064 unchanged; remote staging and promotion pending."
+  ],
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3065/authority-tail.pck",
+      "sha": "bf2bc515b2952ed82ac618aa3f528f41a7cb4827"
+    },
+    {
+      "path": "updates/candidates/artifacts/3065/game.pck",
+      "sha": "6ad2100260d2835dee93f9fc63058434158889e7"
+    }
+  ]
+}

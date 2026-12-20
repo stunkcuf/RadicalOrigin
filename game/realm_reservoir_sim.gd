@@ -92,7 +92,7 @@ func finish_event(success:bool):
 	valve_time=0
 	countdown=Reservoir.RESULT_TIME
 
-func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
+func enemy_damage(e:Dictionary,amount:float,p:Dictionary,_counter_hit:=false):
 	if not Reservoir.active(reservoir_state) or Reservoir.safe(p.p) or not foes.has(e.id) or (reservoir_state==Reservoir.BOSS and p.p.z>Reservoir.FLOOD_Z): return
 	p.field_contrib=true
 	var before:float=e.hp
