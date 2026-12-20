@@ -22,6 +22,9 @@ const ACTIONS=[1,2,3,4,5,Kit.ALTERNATE] # strike, signature, class sustain, dodg
 const TICK=.05
 const PURSUIT_MISS=.75
 const PURSUIT_HIT=.30
+const HUNT_SUPPORT_BUILD=3054
+const HUNT_SUPPORT_TICKS=160 # Eight seconds from a real enemy hit.
+const HUNT_SUPPORT_MIN=5. # Actual wound HP restored, not nominal spell power.
 const PILLARS=[Vector3(-12,0,-8),Vector3(12,0,-8),Vector3(-12,0,8),Vector3(12,0,8)]
 const PILLAR_RADIUS=1.04
 const BEACON=Vector3(0,0,13)
@@ -174,6 +177,7 @@ func receive_player(p:Dictionary):
 	p.p=arrival_position(slot)
 	p.yaw=0.0
 	p.hp=p.max_hp
+	p.erase("hunt_wound")
 	p.move=Vector2.ZERO
 	p.queued=[]
 	p.combat_receipts=[]
@@ -278,7 +282,9 @@ func apply_profile(p:Dictionary,profile:Dictionary):
 	p.supplies=profile.get("supplies",Supplies.EMPTY).duplicate()
 	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
-	if phase=="outpost": p.hp=p.max_hp
+	if phase=="outpost":
+		p.hp=p.max_hp
+		p.erase("hunt_wound")
 
 func hub_use(p:Dictionary):
 	if not realm or hub_fault or p.hub_cd>0: return
@@ -447,7 +453,7 @@ func drink(p:Dictionary):
 	var result:Dictionary=realm_transact.call(p.id,"drink_tonic")
 	if result.is_empty(): return
 	p.supplies=result.supplies.duplicate()
-	p.hp=minf(p.max_hp,p.hp+Supplies.HEAL)
+	heal_player(p,Supplies.HEAL,p)
 	p.heal=Supplies.RECOVERY
 	p.action=3
 	p.fx=p.p
@@ -842,7 +848,9 @@ func wild_idle(e:Dictionary):
 		walk_enemy(e,e.home,float(e.profile.speed)*1.35)
 		if e.p.distance_to(e.home)<.15:
 			e.hp=e.max_hp
-			if phase=="outpost": e.contributors.clear()
+			if phase=="outpost":
+				e.contributors.clear()
+				e.reset_tick=tick
 			e.alert=false
 		return
 	if e.has("wildlife"):
@@ -941,11 +949,41 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 		if phase=="wilds": wild_defeated|=1<<int(e.site)
 		foes.erase(e.id)
 
+# A healer earns the SAME personal hunt reward as a damage contributor, not
+# an additional reward. The wound is server-only, single-use, and identifies
+# the actual foe whose attack landed. No reward for topping off bystanders.
+func heal_player(other:Dictionary,amount:float,healer:Dictionary):
+	var restored:=minf(amount,float(other.max_hp)-float(other.hp))
+	if restored<=0.: return
+	other.hp+=restored
+	var wound:Dictionary=other.get("hunt_wound",{})
+	other.erase("hunt_wound")
+	if phase!="outpost" or other.id==healer.id or wound.is_empty() or restored<HUNT_SUPPORT_MIN or wound.loss<HUNT_SUPPORT_MIN: return
+	if tick-int(wound.tick)>HUNT_SUPPORT_TICKS or not foes.has(wound.foe): return
+	var e:Dictionary=foes[wound.foe]
+	if e.has("chapter") or not e.alert or e.hp<=0. or int(wound.tick)<=int(e.get("reset_tick",-1)): return
+	# Only a direct attacker qualifies as the recipient. Support cannot
+	# generate a chain of other support-only contributors.
+	if not e.contributors.get(other.id,false): return
+	if other.p.distance_to(e.home)>hunt_leash(e) or healer.p.distance_to(e.home)>hunt_leash(e): return
+	if not combat_line_clear(healer.p,other.p): return
+	if managed and encounter_views.has(healer.id) and not encounter_views[healer.id].has(e.id): return
+	if not e.contributors.has(healer.id): e.contributors[healer.id]=false
+	healer.recall_combat=Recall.COMBAT_LOCK
+
 func hit_player(p:Dictionary,amount:float):
 	if p.hp>0 and p.invuln<=0:
 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
 		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p))
 		if p.hp==0: p.move=Vector2.ZERO
+
+func hit_player_from_foe(p:Dictionary,amount:float,foe:Dictionary):
+	var before:float=p.hp
+	hit_player(p,amount)
+	if p.hp>=before: return
+	p.erase("hunt_wound")
+	if phase=="outpost" and p.hp>0. and not foe.has("chapter"):
+		p.hunt_wound={"foe":foe.id,"tick":tick,"loss":before-p.hp}
 
 func party_ready(gate:Vector3=TRIAL_GATE)->bool:
 	return not players.is_empty() and players.values().all(func(p): return p.ready and (phase!="outpost" or p.p.distance_to(gate)<=GATE_REACH))
@@ -1072,6 +1110,7 @@ func perform(p:Dictionary,code:int):
 			if code==5:
 				p.p=arrival_position(p.slot)
 				p.hp=p.max_hp
+				p.erase("hunt_wound")
 				p.move=Vector2.ZERO
 				p.invuln=2.0
 			return
@@ -1096,6 +1135,7 @@ func perform(p:Dictionary,code:int):
 		if code==5 and managed:
 			if not hub_fault and (Land.Sites.hearth(p.p) or Camps.rest(p.p)>=0):
 				p.hp=p.max_hp
+				p.erase("hunt_wound")
 				return
 			if loot_use(p): return
 			if landmark_use(p): return
@@ -1165,7 +1205,7 @@ func perform(p:Dictionary,code:int):
 				for other in players.values():
 					if other.hp>0 and p.p.distance_to(other.p)<Kit.SANCTUARY_RADIUS:
 						if other.id!=p.id and other.hp<other.max_hp and contribution_active() and (phase!="frontier" or not Frontier.safe(other.p)) and (phase!="reservoir" or not Reservoir.safe(other.p)): p.field_contrib=true
-						other.hp=minf(float(other.max_hp),float(other.hp)+Kit.SANCTUARY_HEAL)
+						heal_player(other,Kit.SANCTUARY_HEAL,p)
 				if not target.is_empty(): enemy_damage(target,Kit.base_damage(style,2)*Choices.factor(p,2),p)
 			elif style==2:
 				enemy_damage(target,Kit.base_damage(style,2,target.hp<target.max_hp*Kit.EXECUTE_FRACTION)*Choices.factor(p,2),p)
@@ -1187,7 +1227,7 @@ func perform(p:Dictionary,code:int):
 					if other.hp>0 and other.hp<other.max_hp and p.p.distance_to(other.p)<Kit.SANCTUARY_RADIUS:
 						injured=true
 						if other.id!=p.id and contribution_active() and (phase!="frontier" or not Frontier.safe(other.p)) and (phase!="reservoir" or not Reservoir.safe(other.p)): p.field_contrib=true
-						other.hp=minf(float(other.max_hp),float(other.hp)+Kit.PULSE_HEAL)
+						heal_player(other,Kit.PULSE_HEAL,p)
 				if not injured: return
 			else:
 				var target:=attack_target(p.p,Target.reach(style,Kit.ALTERNATE),intent.y)
@@ -1201,7 +1241,7 @@ func perform(p:Dictionary,code:int):
 		3:
 			if p.heal>0 or (style==3 and p.hp>=p.max_hp): return
 			if style==3:
-				p.hp=minf(float(p.max_hp),float(p.hp)+sustain_heal(style,p.heartwood,p.relic))
+				heal_player(p,sustain_heal(style,p.heartwood,p.relic),p)
 			else:
 				# Non-healers gain a short, deliberate defensive window. It is
 				# server-owned and shares the sustain cooldown with a tonic, so
@@ -1308,7 +1348,7 @@ func step():
 							elif e.site==2: power=58.
 							elif e.has("patrol"): power=WildEncounters.PATROL_POWER[e.patrol]
 							elif e.site>=HUNTS.size(): power=WildEncounters.POWER[e.site-HUNTS.size()]
-						hit_player(p,power*float(e.cast.damage))
+						hit_player_from_foe(p,power*float(e.cast.damage),e)
 						landed=true
 				e.cast={}
 				e.pursuit=PURSUIT_HIT if landed else PURSUIT_MISS

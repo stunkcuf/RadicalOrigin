@@ -87,7 +87,7 @@ static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:
 		0: return "%s damage per foe • %.1f m reach • ground strike"%[base,reach]
 		1: return "%s damage per foe • %.1f m reach • blast"%[base,reach]
 		2: return "%s damage • %s below 40%% HP • %.1f m reach"%[base,Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained,true)*choice),reach]
-		3: return "%s foe damage • heals nearby allies up to %d HP"%[base,Sim.Kit.SANCTUARY_HEAL]
+		3: return "%s damage • %d HP ally heal"%[base,Sim.Kit.SANCTUARY_HEAL]+(" • Hunt assist" if realm_build>=Sim.HUNT_SUPPORT_BUILD else "")
 	return ""
 
 static func alternate_help(me:Dictionary,realm_build:int)->String:
@@ -101,7 +101,7 @@ static func alternate_help(me:Dictionary,realm_build:int)->String:
 		0: return "%s damage • %.1f m • %.1fs guard • Shares 2 cooldown"%[amount,reach,Sim.Kit.BULWARK_GUARD]
 		1: return "%s single-target damage • %.1f m • Shares 2 cooldown"%[amount,reach]
 		2: return "%s above 60%% HP, %s otherwise • %.1f m • Shares 2 cooldown"%[Sim.Kit.amount(Sim.Kit.OPENER_DAMAGE*scale),amount,reach]
-		_: return "Heal up to %d HP • %.1f m allies • No damage • Shares 2 cooldown"%[Sim.Kit.PULSE_HEAL,reach]
+		_: return "Heal %d HP • %.1f m • Shares 2 cooldown"%[Sim.Kit.PULSE_HEAL,reach]+(" • Hunt assist" if realm_build>=Sim.HUNT_SUPPORT_BUILD else " • No damage")
 
 func action_help(me:Dictionary)->String:
 	if not trial.joined or trial.link_stalled or trial.departing: return ""

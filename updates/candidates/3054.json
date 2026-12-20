@@ -1,0 +1,59 @@
+{
+  "build": 3054,
+  "windows": {
+    "bytes": 7337460,
+    "sha256": "987cb0679e7d693ab1adde53202f670cb1b1669d12f7547de1bf5814602d2db0"
+  },
+  "native": {
+    "build": 3054,
+    "bytes": 7337464,
+    "sha256": "08a38e2e878e18ada579936f3bc03468ee61bf107e06be86b05759d1949ab1d6",
+    "executableSha256": "0b7e530ef6b940a8ef7e13137d21cbe1b4507b005b8a60d2f7a636ce8e3b6600",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "verified-private-staged",
+  "publishedWindowsBuild": 3053,
+  "lastKnownHostedAuthorityBuild": 3053,
+  "recovery": {
+    "mode": "exact previous live 3053, full v14, all current gameplay and 24/7 lifecycle",
+    "windows": {
+      "bytes": 7335940,
+      "sha256": "410ee79194366cb90e265b25880d24f346e16df61b37e87f647b64d984df9380"
+    },
+    "native": {
+      "build": 3053,
+      "bytes": 7335944,
+      "sha256": "8bf6d9ea19fe80e04c9385dd935139120a6c7b1b4cc9b073e5a80b8f86fdf78c",
+      "executableSha256": "5886a3eb702e738db66c4faffaa325ce88731b49101f759dbe16362b9b2d8aef",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "784e346d-8877-4adb-bc63-a7431e96b4fc"
+  },
+  "verified": [
+    "exact Windows-format pack ran full self-test and targeted hunt reward/loot, co-op encounter, class sustain, balance, alternate abilities and presentation QA; no script errors",
+    "real guardian hit, pure heal only, 1 Aether/25 XP/one personally collectible resin each; stale/overheal/guard/self-healed/non-attacker/out-of-leash/reset/chain/duplicate credit rejected",
+    "real concurrent old 3053 warrior/new 3054 Cleric on native TLS, real inputs and successful healing-only hunt participation, both earned rewards and looted; exact native 3053 -> 3054 -> 3054 cold -> 3053 recovery with a new resin each -> 3054 retained exact v14 identities/fields and fog without rewind",
+    "previous 3053 launcher patch passed exact digest and failure guards",
+    "both Worker fixtures passed; 11 candidate + 11 exact prior recovery parts verified immutable; seven candidate/recovery modules read back, runtime and 8 bindings equal"
+  ],
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3054/game.pck",
+      "sha": "8bc2a7d489702f8be350c3bb27b11db5387bab6f"
+    },
+    {
+      "path": "updates/candidates/artifacts/3054/authority-tail.pck",
+      "sha": "feacc13986ae7ad1f63b308bd6e029e5113920af"
+    }
+  ],
+  "stagedVersion": {
+    "id": "9ac047fd-99d0-497d-9eb1-c5f95147636b",
+    "number": 35,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  }
+}

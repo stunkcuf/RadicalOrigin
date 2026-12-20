@@ -2372,6 +2372,7 @@ func prompt()->String:
 			if me.p.distance_to(site)>12: continue
 			if not frame.foes.values().any(func(e):return e.p.distance_to(site)<14):
 				return "Hunt clear  •  %d Aether  •  M to choose another route"%me.aether
+			if realm_build>=Sim.HUNT_SUPPORT_BUILD and me.style==3: return "Hunt together • Heal wounded attackers to earn personal salvage"
 			return "Defeat the guardian  •  Aether and personal salvage" if realm_build>=3022 or (realm_build>=3020 and site==Sim.HUNTS[0]) else "Defeat the guardian  •  1 Aether"
 		for z in range(1,5):
 			if me.p.distance_to(Sim.PASSES[z])<=6.0:

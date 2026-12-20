@@ -1,3 +1,7 @@
+## 0.30.54 — candidate: meaningful co-op hunt support
+
+Clerics who restore at least 5 HP of a recent real enemy wound on a friend who has damaged the same active ordinary hunt can earn the same Aether, XP and personal salvage as damage contributors. Stay within the foe's territory, heal within eight seconds, survive and remain nearby through victory, then press E near your own salvage. Key 6 Radiant Pulse is a damage-free option; key 2 also heals. Spectators, self-heals, fully restored/expired wounds, chapter foes, reset fights and support chains cannot earn this credit. No extra reward per player or new save fields. [Evidence](../tests/evidence/3054-coop-hunt-support.md).
+
 ## 0.30.53 — distinctive combat animation and effects
 
 Use key **6** for the alternate class signature. Warrior: moving gold shield and braced impact. Mage: narrow directed Astral Lance rather than a round blast. Rogue: fast crossed target marks and twisting cut. Cleric: expanding green/gold healing rings. Each has its own pose/effect and local cue. Key 2 continues to use its original presentation; damage, armor and weapon bonuses, cooldown and character data unchanged. Older clients remain compatible. [Evidence](../tests/evidence/3053-alternate-presentation.md).
