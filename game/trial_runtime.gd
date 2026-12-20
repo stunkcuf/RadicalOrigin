@@ -2567,6 +2567,7 @@ func render(dt:float):
 					g.RegionArt.gem(g,emblem,Vector3((j-float(sigil-1)*.5)*.24,0,0),.095,.25,Color("#e3a16e"))
 		if frame.get("realm",false):
 			GearArt.equip(g,n,p.relic)
+			Sim.Weapon.equip(n,Sim.Weapon.tier(p) if realm_build>=Sim.Weapon.BUILD else 0)
 			if p.glass&Sim.Dial.BOOTS: Outpost.DialArt.stride(g,n,g.clock,moving)
 			if p.relic!=Gear.BULWARK and n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):

@@ -1,0 +1,43 @@
+{
+  "status": "candidate-testing",
+  "build": 3046,
+  "publishedWindowsBuild": 3045,
+  "lastKnownHostedAuthorityBuild": 3045,
+  "windows": {
+    "bytes": 7308296,
+    "sha256": "db044d459c032c7378e48ff5d81bd337f9d93650964dd2e85fc8d8137639d968"
+  },
+  "native": {
+    "build": 3046,
+    "bytes": 7308304,
+    "sha256": "34942a5d7f8e2f84a2922259da4468b503aaf1001f599b1a3a4f79275f72a854",
+    "executableSha256": "f49f4aa92a7cb87273fe4e19bc34e784863bb1c36d9473506e6b654c60fbddce",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 12,
+  "verified": [
+    "source and exact PCK 20 race/class weapon mesh tiers, progression thresholds, compatible equipment projection",
+    "exact PCK full self-test and four-class damage/preview balance",
+    "real local commissions, independent inventory slot, world and inventory weapon tier, relic stow/equip, same hero resume",
+    "3045 launcher exact update and corruption/offline guards",
+    "11 candidate and nine recovery chunk readbacks, both Worker fixture tests, corrupt stage rejection"
+  ],
+  "recovery": {
+    "mode": "3019 gameplay, v12 immutable advancement",
+    "historicalWindows": {
+      "bytes": 6126328,
+      "sha256": "e94b2e4414e1bc0939027a537dbb56acc8be8d5dea592795c7e8c190ea571136"
+    },
+    "native": {
+      "build": 3019,
+      "bytes": 6129264,
+      "sha256": "a9843a1de90ba078e8eef39ca7d0c133f074d03dccc81101aa4ed81e54f1bdf7",
+      "executableSha256": "89d1d0a9323ed646cce4e2fd62a65092c211585283b5ab30ceee5156f6d80ee1",
+      "chunkBytes": 720000
+    },
+    "sourceTree": "56a0ac5398b2aa5430aa997c2892265a667b5d20",
+    "sourcePatch": "hosting/cloudflare/fallback/3019-v12.patch",
+    "stateSchema": 12,
+    "localReceipt": "tests/evidence/3040-recovery-artifacts.json"
+  }
+}

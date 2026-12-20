@@ -15,6 +15,7 @@ const Progress=preload("res://realm_progression.gd")
 const Target=preload("res://realm_target.gd")
 const Report=preload("res://realm_combat_report.gd")
 const Kit=preload("res://realm_combat_kit.gd")
+const Weapon=preload("res://realm_weapon.gd")
 const ACTIONS=[1,2,3,4,5] # strike, signature, class sustain, dodge, interact
 const TICK=.05
 const PURSUIT_MISS=.75
@@ -1101,7 +1102,7 @@ func perform(p:Dictionary,code:int):
 			var diff:Vector3=target.p-p.p
 			p.yaw=atan2(-diff.x,-diff.z)
 			fx_at=target.p
-			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0),p)
+			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p),p)
 			p.basic=Kit.cd(style,1)
 		2:
 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return

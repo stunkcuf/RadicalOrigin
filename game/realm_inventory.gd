@@ -3,6 +3,7 @@ extends RefCounted
 ## to the ledger. The forge and all pickup interactions still go through E.
 const Sim=preload("res://trial_sim.gd")
 const Gear=Sim.Gear
+const Weapon=Sim.Weapon
 const Release=preload("res://release_info.gd")
 const SIZE=Vector2(1000,640)
 const FILTERS=["All items","Materials","Quest items","Equipment"]
@@ -16,6 +17,7 @@ const SECONDARY=Rect2(680,598,292,30)
 const RELIC_SLOT=Rect2(18,129,65,65)
 const BOOTS_SLOT=Rect2(18,235,65,65)
 const COMPASS_SLOT=Rect2(274,129,65,65)
+const WEAPON_SLOT=Rect2(274,235,65,65)
 const PREVIEW=Rect2(80,88,202,260)
 const CLOSE=Rect2(936,11,48,32)
 const DECORATIONS=Rect2(22,535,314,28)
@@ -59,7 +61,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 
 # Render the same race, class and relic as the world avatar, once per change.
 func prepare(h,me:Dictionary):
-	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges]
+	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0]
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
 	if is_instance_valid(view):
@@ -96,6 +98,7 @@ func _build_model(h,me:Dictionary,key:Array):
 	model=hero
 	hero.rotation.y=2.68
 	h.trial.GearArt.equip(g,hero,me.relic)
+	Weapon.equip(hero,key[8])
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
 	if key[4] and key[7]: h.trial.AtlasArt.compass(g,hero)
 	if key[5] and key[7]: h.trial.FrontierArt.insignia(g,hero)
@@ -111,7 +114,11 @@ static func tile(i:int)->Rect2:
 static func filter_rect(i:int)->Rect2:
 	return Rect2(386+147*i,80,140,34)
 
-static func equipment(me:Dictionary)->Array:
+static func weapon_item(me:Dictionary)->Dictionary:
+	var rank_:=Weapon.tier(me)
+	return {"id":"weapon","title":Weapon.title(me.style,rank_),"n":1,"color":Weapon.COLORS[rank_],"info":"Main hand • Automatically fitted when earned. Increases basic attack damage independently of relics and weapon mastery.","route":Weapon.route(me),"relic":0,"status":"Equipped","style":me.style,"tier":rank_}
+
+static func equipment(me:Dictionary,realm_build:=0)->Array:
 	# A catalog is not an ownership list. Only existing durable relics,
 	# fitted boots and the earned compass are projected here.
 	var items:=[]
@@ -123,10 +130,11 @@ static func equipment(me:Dictionary)->Array:
 	items.append({"id":"boots","title":"Riverstride","n":1,"color":Color("#9ae4cf"),"info":"+35% wilderness movement speed and less river drift.","route":"river","relic":0,"status":"Equipped" if fitted else "Unowned"})
 	if me.atlas==Sim.Atlas.COMPLETE:
 		items.append({"id":"compass","title":"Wayfinder Compass","n":1,"color":Color("#c3df99"),"info":"The cartographer’s reward for charting all three echoes. You carry it on your travels.","route":"","relic":0,"status":"Equipped"})
+	if realm_build>=Weapon.BUILD: items.append(weapon_item(me))
 	return items
 
 static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
-	if which==3: return equipment(me)
+	if which==3: return equipment(me,realm_build)
 	var items:=stacks(me,book,trail,supplies,realm_build)
 	# Currency and worn gear have their own displays. Stowed relics
 	# remain in the bag and in the equipment catalog.
@@ -187,6 +195,7 @@ func click(h,at:Vector2,me:Dictionary):
 	if RELIC_SLOT.has_point(p): category=3;selected="relic"+str(maxi(1,me.relic));return
 	if BOOTS_SLOT.has_point(p): category=3;selected="boots";return
 	if COMPASS_SLOT.has_point(p) and me.atlas==Sim.Atlas.COMPLETE: category=3;selected="compass";return
+	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon";return
 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	for i in range(items.size()):
 		if tile(i).has_point(p): selected=items[i].id;return
@@ -238,6 +247,24 @@ func icon(h,p:Vector2,it:Dictionary):
 				var v:=Vector2.UP.rotated(i*PI/3.)
 				h.draw_colored_polygon([p,p+v.rotated(.5)*12,p+v*22,p+v.rotated(-.5)*12],c if i%2 else c.lightened(.4))
 			h.draw_circle(p,6,c.darkened(.42))
+		"weapon":
+			match int(it.style):
+				0: # Vanguard blade
+					h.draw_colored_polygon([p+Vector2(-12,10),p+Vector2(8,-21),p+Vector2(17,-17),p+Vector2(-3,13)],c)
+					h.draw_line(p+Vector2(-17,5),p+Vector2(0,16),c.lightened(.35),4,true)
+					h.draw_line(p+Vector2(-9,11),p+Vector2(-15,20),c.darkened(.2),4,true)
+				1: # Focus crystal
+					h.draw_circle(p+Vector2(2,-7),15,c,false,3,true)
+					h.draw_colored_polygon([p+Vector2(2,-20),p+Vector2(11,-7),p+Vector2(2,6),p+Vector2(-7,-7)],c)
+					h.draw_line(p+Vector2(2,8),p+Vector2(-7,20),c,4,true)
+				2: # Veilblade
+					h.draw_colored_polygon([p+Vector2(-14,12),p+Vector2(3,-18),p+Vector2(18,-14),p+Vector2(9,0),p+Vector2(-5,9)],c)
+					h.draw_line(p+Vector2(-17,8),p+Vector2(0,15),c.lightened(.4),3,true)
+					h.draw_line(p+Vector2(-10,12),p+Vector2(-16,21),c,4,true)
+				3: # Dawn censer
+					h.draw_arc(p+Vector2(0,-10),9,PI,TAU,18,c,3,true)
+					h.draw_colored_polygon([p+Vector2(-14,-8),p+Vector2(14,-8),p+Vector2(10,10),p+Vector2(-10,10)],c)
+					h.draw_line(p+Vector2(0,11),p+Vector2(0,22),c,4,true)
 		"boots":
 			h.draw_colored_polygon([p+Vector2(-12,-17),p+Vector2(4,-17),p+Vector2(4,3),p+Vector2(17,10),p+Vector2(17,14),p+Vector2(-12,14)],c)
 			h.draw_line(p+Vector2(-12,-9),p+Vector2(4,-9),INK,3)
@@ -274,12 +301,13 @@ func draw(h,me:Dictionary):
 	h.center(Vector2(179,64),h.trial.g.FactionArt.NAMES[me.people]+"   •   "+Sim.STYLES[me.style],15,h.CYAN)
 	for r in [103,94]: h.draw_circle(Vector2(180,218),r,EDGE,false,1,true)
 	if is_instance_valid(view): h.draw_texture_rect(view.get_texture(),PREVIEW,false)
-	var catalog:=equipment(me)
+	var catalog:=equipment(me,h.trial.realm_build)
 	var fitted:bool=(me.glass&Sim.Dial.BOOTS)!=0
 	slot(h,RELIC_SLOT,"Relic",catalog[maxi(0,me.relic-1)],"Fitted" if me.relic else "Empty",me.relic>0)
 	slot(h,BOOTS_SLOT,"Boots",catalog[3],"Riverstride" if fitted else "Starter",fitted)
 	var has_compass:bool=me.atlas==Sim.Atlas.COMPLETE
 	slot(h,COMPASS_SLOT,"Compass",catalog[4] if has_compass else {},"Fitted" if has_compass else "Empty",has_compass)
+	if h.trial.realm_build>=Weapon.BUILD: slot(h,WEAPON_SLOT,"Main hand",weapon_item(me),Weapon.PREFIX[Weapon.tier(me)],true)
 	h.center(Vector2(179,362),"Drag hero to rotate",12,h.DIM)
 	var badges:=PackedStringArray()
 	if me.get("heartwood",0)>0: badges.append("Heartwood Insignia")
@@ -290,7 +318,7 @@ func draw(h,me:Dictionary):
 	h.text(Vector2(22,428),"Health",15,h.DIM)
 	h.text(Vector2(214,428),"%d / %d"%[me.hp,me.max_hp],17)
 	h.bar(Rect2(22,438,314,7),me.hp,me.max_hp,h.RED)
-	h.text(Vector2(22,471),"Damage bonus",15,h.DIM)
+	h.text(Vector2(22,471),"All damage bonus",15,h.DIM)
 	h.text(Vector2(256,471),"+%d%%"%current[1],17,h.CYAN)
 	h.text(Vector2(22,499),sustain_label(me.style),15,h.DIM)
 	h.text(Vector2(256,499),str(current[2])+sustain_unit(me.style),17,h.CYAN)
@@ -350,6 +378,13 @@ func draw(h,me:Dictionary):
 			h.text(Vector2(left,401),"Sundial memory  "+("Recovered" if me.glass&Sim.Dial.MEMORY else "Not recovered"),17,h.CYAN)
 			h.passage(Vector2(left,454),Sim.Dial.next(me.glass),580,h.DIM)
 			h.armory_button(PRIMARY,"Fitted" if fitted else "Fit Riverstride" if Sim.Dial.ready(me.glass) else "Find materials",h.trial.can_fit_stride() and Sim.Dial.ready(me.glass))
+		elif focus.get("id","")=="weapon":
+			var rank_:=Weapon.tier(me)
+			h.text(Vector2(left,325),"Basic attack bonus",18,h.GOLD)
+			h.text(Vector2(left,363),"+%d%%"%Weapon.BONUS[rank_],28,h.CYAN)
+			h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+			h.passage(Vector2(left,438),Weapon.requirement(me),580,h.DIM)
+			h.armory_button(PRIMARY,"Automatically equipped",false)
 		if not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
 		h.armory_button(SECONDARY,"Stow active relic" if swap else "Stow when safe",swap and me.relic!=0)
 	else:

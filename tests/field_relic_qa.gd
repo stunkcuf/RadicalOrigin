@@ -27,6 +27,13 @@ func run():
 	if not await wait_for(func():return t.joined and t.realm_build==t.Release.BUILD and t.can_swap_relics()): failed("Safety capability");return
 	for i in range(2):
 		if not await commission(i+1,(i+1)*65): return
+	if t.Sim.Weapon.tier(hero())!=1 or t.Sim.Weapon.factor(hero())!=1.06: failed("Wayfarer commission tier");return
+	await g.send_key_qa(KEY_I)
+	await click(t.hud.bag.WEAPON_SLOT)
+	if t.hud.bag.selected!="weapon" or t.hud.bag.category!=3 or t.hud.bag.weapon_item(hero()).title!="Wayfarer Vanguard" or hero().relic!=0: failed("Independent main-hand slot");return
+	if t.hud.bag.model.get_node(t.Sim.Weapon.PATH).get_meta("weapon_tier")!=1 or t.player_art[t.local_id()].get_node(t.Sim.Weapon.PATH).get_meta("weapon_tier")!=1: failed("World / preview weapon tier");return
+	await photo("WayfarerWeapon")
+	await g.send_key_qa(KEY_ESCAPE)
 	if not await walk_to(t.Sim.WORKSHOP,1.8) or not t.can_use_armory(): failed("Forge approach");return
 	await g.send_key_qa(KEY_I)
 	await click(t.hud.bag.filter_rect(3))
@@ -69,10 +76,10 @@ func run():
 	await create_timer(.65).timeout # Allow the old local authority to finish queue_free before reconnecting.
 	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"): failed("Resume");return
 	if not await wait_for(func():return t.joined and hero().name=="Rook" and hero().relic==1 and hero().relics==1 and hero().commissions==2): failed("Resume gear");return
-	if g.show_earned_badges or hero().aether!=0: failed("Resume settings or currency");return
+	if t.Sim.Weapon.tier(hero())!=1 or g.show_earned_badges or hero().aether!=0: failed("Resume settings or currency");return
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running): failed("Leave");return
-	print("PASS: real remote stow and free equip, shield/stat replication, hostile-area action rejection, cosmetic preference persisted, two commission rewards and same hero resumed")
+	print("PASS: real remote stow and free equip, shield/stat replication, hostile-area action rejection, cosmetic preference persisted, two commission rewards, independent Wayfarer slot and rendered tier restored on same hero")
 	g.queue_free()
 	await process_frame
 	quit()

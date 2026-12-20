@@ -119,6 +119,13 @@ func run():
 	else:
 		if t.advancement!=([130,1,0,0] if name_=="Aster" else [0,0,0,0]) or t.supplies[0]!=1 or hero().commissions!=(2 if name_=="Aster" else 0): failed("Cold restoration/isolation");return
 		print("PASS: restored ",name_," private advancement and old supplies after supervised cold restart")
+	if candidate>=3046:
+		var expected_tier:int=1 if hero().commissions>=2 else 0
+		var equipment:Array=t.hud.bag.equipment(hero(),t.realm_build)
+		var weapons:Array=equipment.filter(func(item):return item.id=="weapon")
+		if t.realm_build>=3046:
+			if weapons.size()!=1 or weapons[0].tier!=expected_tier or weapons[0].status!="Equipped": failed("Main-hand restored from canonical progress");return
+		elif not weapons.is_empty(): failed("Older/recovery realm showed unavailable weapon");return
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running): failed("Exit");return
 	await create_timer(.5).timeout

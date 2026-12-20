@@ -66,10 +66,11 @@ static func field_hint(me:Dictionary,stock:Array,foes:Dictionary,targeted:bool,c
 
 # These estimates use only acknowledged gear and mastery and are shown for
 # matching authorities. Actual HP loss is reported separately by receipts.
-static func damage_help(me:Dictionary,advancement:Array,ability:int)->String:
+static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:=Sim.Weapon.BUILD)->String:
 	var style:int=me.style
 	var bonus:int=Sim.sigil_bonus(me.expeditions)+Gear.damage(me.relic)
 	var trained:float=Sim.Progress.factor(advancement,0) if Sim.Progress.valid(advancement) else 1.
+	if realm_build>=Sim.Weapon.BUILD: trained*=Sim.Weapon.factor(me)
 	var base:=Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained))
 	var reach:float=Sim.Target.reach(style,ability)
 	if ability==1: return "%s damage • %.1f m reach"%[base,reach]
@@ -84,7 +85,7 @@ func action_help(me:Dictionary)->String:
 	if not trial.joined or trial.link_stalled or trial.departing: return ""
 	var hover:=hot_slot(get_local_mouse_position())
 	if hover>0:
-		if hover in [1,2] and trial.realm_build>=Sim.Kit.BUILD: return damage_help(me,trial.advancement,hover)
+		if hover in [1,2] and trial.realm_build>=Sim.Kit.BUILD: return damage_help(me,trial.advancement,hover,trial.realm_build)
 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
 	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
 
