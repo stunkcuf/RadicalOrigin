@@ -1,3 +1,13 @@
+## 0.30.80 — personal co-op resource claims (December 20, 2026)
+
+1. **Done locally / live; blocked:** existing invited single-world launch, sign in/resume, tested exact mixed Windows-pack/native TLS and authenticated hero claims after a peer change. Actual two-home native Windows reconnect remains unverified.
+2. **Done / next:** both friends now harvest the same existing tonic plants and eligible outer commission veins independently; depletion is private and duplicate harvests prevented. Next first-hour co-op route density and resilience without unapproved visuals.
+3. **Done locally / in progress:** 19 broad gameplay groups and eight focused tests; each hero crafts and saves a tonic and recipe XP. No new v14 fields or art. Portal v40: 41 approved, 30 pending, 3 rejected creature models; revisions remain gated.
+4. **Done locally / blocked:** exact Windows content, matching native Linux authority, prior launcher HTTPS patch/recheck; no fresh screenshot as X11 and Wayland fail. Native Windows graphics/performance and Steam verification outstanding.
+5. **Done locally / live; next:** guarded same-realm promotion, ten exact TLS sessions across upgrade/cold/recovery/forward, two independent identities and new recovery rewards with monotonic fog. Eight actual ENet clients and ninth refused. Next sustained scale and external WAN evidence.
+
+[Release evidence](tests/evidence/3080-personal-gather.md) · [Exact pins](updates/candidates/3080.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.79 — reconnect-safe co-op story guardians (December 20, 2026)
 
 1. **Done locally / live; blocked:** same invited single-world launch and return. Actual mixed-client encrypted socket test, healthy partner stays in guardian fight, living Cleric returns at exact position. Native Windows two separate homes still require direct evidence.

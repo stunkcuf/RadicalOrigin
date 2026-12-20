@@ -86,10 +86,11 @@ const Relays=preload("res://trail_relays.gd")
 const Dispatch=preload("res://trail_dispatches.gd")
 var relay_states:Dictionary={}
 var personal_loot:Dictionary={}
+# Expiring private node claims, scoped to the authenticated hero, not peer.
 var herb_return:Dictionary={}
 # Expiring, server-only commission claims. Scope is the authenticated
 # hero digest (not peer ID) on real managed realms, so reconnects cannot
-# reset a five/sixty-second claim. Ordinary wilderness veins stay shared.
+# reset a node claim. Outer commission deposits and herbs use the same scope.
 var commission_return:Dictionary={}
 const CAMP_COMMISSION_BASE=4
 var hunt_return:Array[int]=[]
@@ -312,20 +313,34 @@ func apply_profile(p:Dictionary,profile:Dictionary,restore_hp:=true):
 func commission_scope(p:Dictionary)->String:
 	return str(p.get("commission_owner","peer:"+str(p.id)))
 
+func node_claims(p:Dictionary,claims:Dictionary)->Dictionary:
+	return claims.get(commission_scope(p),{})
+
+func node_wait(p:Dictionary,claims:Dictionary,index:Variant)->int:
+	return maxi(0,int(node_claims(p,claims).get(index,0))-tick)
+
+func reserve_node(p:Dictionary,claims:Dictionary,index:Variant,duration:int):
+	var key:=commission_scope(p)
+	if not claims.has(key): claims[key]={}
+	claims[key][index]=tick+duration
+
+func trim_node_claims(claims:Dictionary):
+	for key in claims.keys():
+		var owned:Dictionary=claims[key]
+		for index in owned.keys():
+			if int(owned[index])<=tick: owned.erase(index)
+		if owned.is_empty(): claims.erase(key)
+
 func commission_wait(p:Dictionary,index:int)->int:
-	return maxi(0,int(commission_return.get(commission_scope(p),{}).get(index,0))-tick)
+	return node_wait(p,commission_return,index)
 
 func reserve_commission(p:Dictionary,index:int,duration:int):
-	var key:=commission_scope(p)
-	if not commission_return.has(key): commission_return[key]={}
-	commission_return[key][index]=tick+duration
+	reserve_node(p,commission_return,index,duration)
 
 func trim_commissions():
-	for key in commission_return.keys():
-		var claims:Dictionary=commission_return[key]
-		for index in claims.keys():
-			if int(claims[index])<=tick: claims.erase(index)
-		if claims.is_empty(): commission_return.erase(key)
+	trim_node_claims(commission_return)
+	trim_node_claims(herb_return)
+	trim_node_claims(vein_return)
 
 func node_timers(p:Dictionary)->Array[float]:
 	if not managed: return node_cd.duplicate()
@@ -412,13 +427,13 @@ func field_use(p:Dictionary)->bool:
 		local_vein=Veins.at(p.p)
 		if local_vein==null or not FieldJobs.harvestable(p): return false
 		at=Veins.point(local_vein)
-		if int(vein_return.get(local_vein,0))<=tick: op="harvest"
+		if node_wait(p,vein_return,local_vein)==0: op="harvest"
 	if op.is_empty() or p.hub_cd>0: return true
 	var result:Dictionary=realm_transact.call(p.id,op)
 	if result.is_empty(): return true
 	apply_profile(p,result,false)
 	if op=="harvest":
-		if local_vein!=null: vein_return[local_vein]=tick+Veins.REST
+		if local_vein!=null: reserve_node(p,vein_return,local_vein,Veins.REST)
 		else: reserve_commission(p,CAMP_COMMISSION_BASE+vein,FieldJobs.COOLDOWN)
 		face_harvest(p,at)
 	p.hub_cd=.30
@@ -532,11 +547,11 @@ func herb_use(p:Dictionary)->bool:
 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0: return false
 	var c:Variant=Herbs.at(p.p)
 	if c==null: return false
-	if p.hub_cd>0 or int(herb_return.get(c,0))>tick: return true
+	if p.hub_cd>0 or p.travel_lock>0 or node_wait(p,herb_return,c)>0 or p.supplies[Herbs.kind(c)]>=Supplies.LIMITS[Herbs.kind(c)]: return true
 	var result:Dictionary=realm_transact.call(p.id,"gather_dawnleaf" if Herbs.kind(c)==0 else "gather_sunresin")
 	if result.is_empty(): return true
 	p.supplies=result.supplies.duplicate()
-	herb_return[c]=tick+Herbs.REST
+	reserve_node(p,herb_return,c,Herbs.REST)
 	face_harvest(p,Herbs.point(c))
 	p.hub_cd=.6
 	p.action=5
@@ -875,10 +890,6 @@ func update_hunts():
 	# Re-evaluate at two Hz, not against the full continent each tick.
 	if tick%Ecology.REFRESH==0:
 		update_wildlife(sites)
-		for key in herb_return.keys():
-			if tick>=int(herb_return[key]): herb_return.erase(key)
-		for key in vein_return.keys():
-			if tick>=int(vein_return[key]): vein_return.erase(key)
 
 func update_wildlife(named:Array):
 	for key in wildlife_return.keys():

@@ -2252,7 +2252,7 @@ func _process(dt:float):
 							receive_map.rpc_id(id,Sim.FieldJobs.packet(mask))
 							sent_field[id]=mask
 						if not sent_veins.has(id) or sim.tick%10<2:
-							var packet_:=Sim.Veins.packet(sim.players[id],sim.zones[World.HUB].vein_return,sim.zones[World.HUB].tick)
+							var packet_:=Sim.Veins.packet(sim.players[id],sim.zones[World.HUB].node_claims(sim.players[id],sim.zones[World.HUB].vein_return),sim.zones[World.HUB].tick)
 							if sent_veins.get(id)!=packet_:
 								receive_map.rpc_id(id,packet_)
 								sent_veins[id]=packet_
@@ -2292,7 +2292,7 @@ func _process(dt:float):
 						receive_map.rpc_id(id,progress_packet)
 						sent_progress[id]=progress_packet
 					if not sent_herbs.has(id) or sim.tick%10<2:
-						var herb_packet:=Sim.Herbs.packet(sim.players[id],sim.zones[World.HUB].herb_return,sim.zones[World.HUB].tick,zone==World.HUB)
+						var herb_packet:=Sim.Herbs.packet(sim.players[id],sim.zones[World.HUB].node_claims(sim.players[id],sim.zones[World.HUB].herb_return),sim.zones[World.HUB].tick,zone==World.HUB)
 						if sent_herbs.get(id)!=herb_packet:
 							receive_map.rpc_id(id,herb_packet)
 							sent_herbs[id]=herb_packet

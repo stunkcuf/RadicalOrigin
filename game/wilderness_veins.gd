@@ -1,6 +1,6 @@
 extends RefCounted
-## Local, shared commission deposits. Locations are deterministic; the
-## authority alone grants materials/sets depletion. Only nearby eligible
+## Local commission deposits with private harvest claims. Locations are deterministic; the
+## authority alone grants materials/sets personal depletion. Only nearby eligible
 ## heroes get art updates, with no global resource pins.
 const Land=preload("res://eldryth_land.gd")
 const Camps=preload("res://frontier_camps.gd")

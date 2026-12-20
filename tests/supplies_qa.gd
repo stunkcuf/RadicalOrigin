@@ -34,9 +34,10 @@ func run():
 	q.p=p.p
 	p.hp=50.
 	sim.perform(p,5)
+	if H.read(H.packet(q,sim.node_claims(q,sim.herb_return),sim.tick,true)).nodes[c]: fail("Other player lost node");return
 	sim.perform(q,5)
-	if p.supplies!=[1,0,0] or q.supplies!=Supply.EMPTY or p.hp!=50. or p.commission_active: fail("Independent shared gather");return
-	var raw:=H.packet(p,sim.herb_return,sim.tick,true)
+	if p.supplies!=[1,0,0] or q.supplies!=[1,0,0] or p.hp!=50. or p.commission_active: fail("Independent shared gather");return
+	var raw:=H.packet(p,sim.node_claims(p,sim.herb_return),sim.tick,true)
 	var received:=H.read(raw)
 	if received.stock!=[1,0,0] or not received.nodes[c] or not H.read(PackedInt32Array([Supply.FEATURE,100,0,0])).is_empty(): fail("Replication");return
 	if not H.read(PackedInt32Array([Supply.FEATURE,0,0,0,0,0,0,0,0,0])).is_empty(): fail("Duplicate node");return
@@ -73,10 +74,10 @@ func run():
 	sim.tick+=H.REST
 	q.hub_cd=0.
 	sim.perform(q,5)
-	if q.supplies!=[1,0,0]: fail("Shared regen");return
+	if q.supplies!=[2,0,0]: fail("Personal regen");return
 	var backup:=FILE+".v10-"+original.get_string_from_utf8().sha256_text().left(12)+".bak"
 	if FileAccess.get_file_as_bytes(backup)!=original: fail("Legacy bytes");return
-	if not db.open(FILE) or Store.read_json(FILE).version!=12 or db.resume(a.key).profile.supplies!=[0,0,0] or db.resume(b.key).profile.supplies!=[1,0,0]: fail("v12 persistence");return
+	if not db.open(FILE) or Store.read_json(FILE).version!=12 or db.resume(a.key).profile.supplies!=[0,0,0] or db.resume(b.key).profile.supplies!=[2,0,0]: fail("v12 persistence");return
 	if db.resume(a.key).profile.name!="Aster" or db.resume(b.key).profile.name!="Briar": fail("Identity");return
 	var full:=[99,99,20]
 	if Supply.change(full,"gather_dawnleaf") or Supply.change(full,"brew_tonic") or full!=[99,99,20]: fail("Caps");return

@@ -1,5 +1,5 @@
 extends RefCounted
-## Independent wild plants and pitch. Only nearby nodes are replicated.
+## Independent wild plants and pitch. Nearby nodes carry personal depletion.
 const S=preload("res://realm_supplies.gd")
 const Land=preload("res://eldryth_land.gd")
 const Camps=preload("res://frontier_camps.gd")

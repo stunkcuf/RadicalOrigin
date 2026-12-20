@@ -56,14 +56,15 @@ func run():
 	q.p=at
 	if sim.field_use(p) or p.ore!=0: fail("Quest-only material not gated");return
 	for hero in [p,q]: sim.apply_profile(hero,transact(hero.id,"accept"))
-	var view:Dictionary=S.Veins.read(S.Veins.packet(p,sim.vein_return,sim.tick))
+	var view:Dictionary=S.Veins.read(S.Veins.packet(p,sim.node_claims(p,sim.vein_return),sim.tick))
 	if not view.has(chosen) or view[chosen]: fail("Nearby vein not advertised");return
-	if not sim.field_use(p) or p.ore!=1 or not sim.field_use(q) or q.ore!=0: fail("Shared vein contention");return
-	if not S.Veins.read(S.Veins.packet(q,sim.vein_return,sim.tick))[chosen]: fail("Depletion private view");return
+	if not sim.field_use(p) or p.ore!=1 or S.Veins.read(S.Veins.packet(q,sim.node_claims(q,sim.vein_return),sim.tick))[chosen]: fail("Personal vein claim");return
+	if not sim.field_use(q) or q.ore!=1: fail("Companion cannot gather");return
+	if not S.Veins.read(S.Veins.packet(q,sim.node_claims(q,sim.vein_return),sim.tick))[chosen]: fail("Depletion private view");return
 	sim.tick+=S.Veins.REST
 	q.hub_cd=0.
 	sim.field_use(q)
-	if q.ore!=1: fail("Timed regeneration");return
+	if q.ore!=2: fail("Timed regeneration");return
 	var route:=Wayfinder.resolve("commission",realm.snapshot_for(2),p)
 	if route.get("p") is Vector3 or not route.line.contains("crystal"): fail("No exact gathering waypoint");return
 	# Stable habitat, bounded active set, compatible snapshot, shared damage.
@@ -112,5 +113,5 @@ func run():
 	var recovered:=Store.new()
 	if not recovered.open("user://journey.json") or recovered.resume(keys[2]).profile.aether!=1 or recovered.resume(keys[2]).profile.ore!=1: fail("Ledger restore");return
 	realm.close()
-	print("PASS: shared ambient rewards, local vein contention/reform, broad resource guidance, combat-safe recall, durable private map and unchanged progression, bridge deck matches trail")
+	print("PASS: shared ambient rewards, personal vein claims/reform, broad resource guidance, combat-safe recall, durable private map and unchanged progression, bridge deck matches trail")
 	quit()
