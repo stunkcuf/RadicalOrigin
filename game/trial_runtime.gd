@@ -182,6 +182,12 @@ var sent_maps:Dictionary={}
 var realm_build:=-1
 var join_wait_until:=0
 var join_dispatched:=false
+var join_version_sent:=0
+var join_legacy_retry:=false
+var join_announced_current:=false
+var join_probe_early:=false
+const LEGACY_VERSION_DENIAL="Realm mode, version, capacity, or encounter state prevents joining."
+const CURRENT_VERSION_DENIAL="Eldryth needs the latest game update. Close the game and reopen your launcher to patch."
 var recall_confirm_until:=0
 var recall_wait_until:=0
 var camp_services:=false
@@ -682,7 +688,7 @@ func create_traveler(address:Dictionary):
 	Title.primary(g,v,"Enter Eldryth",func():join_eldryth(address,selected_identity()))
 	g.button(v,"Back",g.main_menu)
 
-func join_eldryth(address:Dictionary,chosen:Dictionary):
+func join_eldryth(address:Dictionary,chosen:Dictionary,legacy_retry:=false):
 	if running or starting: return
 	starting=true
 	var v:=Title.column(g)
@@ -690,7 +696,7 @@ func join_eldryth(address:Dictionary,chosen:Dictionary):
 	if not reconnect_hero.is_empty():
 		Title.line(g,v,"%s   •   Attempt %d of %d"%[reconnect_hero.name,reconnect_index,REJOIN_DELAYS.size()],18,Title.STAR)
 	Title.line(g,v,"Esc   Cancel",16,Title.STAR)
-	begin(false,address.host,address.port,chosen,false,true,address.get("secure",false))
+	begin(false,address.host,address.port,chosen,false,true,address.get("secure",false),legacy_retry)
 
 func identity_fields(v:VBoxContainer):
 	var row:=HBoxContainer.new()
@@ -717,7 +723,7 @@ func identity_fields(v:VBoxContainer):
 func selected_identity()->Dictionary:
 	return {"name":Sim.clean_name(name_entry.text),"people":race_entry.selected,"style":style_entry.selected}
 
-func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false,realm_client:=false,tls:=false)->bool:
+func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false,realm_client:=false,tls:=false,legacy_retry:=false)->bool:
 	if running: return false
 	identity=chosen.duplicate(true)
 	if tls and (as_host or not realm_client or signed_in.is_empty() or signed_origin!="wss://"+address+":"+str(port)):
@@ -821,6 +827,10 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 		return false
 	join_wait_until=0
 	join_dispatched=false
+	join_version_sent=0
+	join_legacy_retry=legacy_retry
+	join_announced_current=false
+	join_probe_early=false
 	# Shared local mirror uses the same geometry in-process. A remote
 	# authority must advertise the new site before we enable it.
 	Sim.Land.Wild.Capital.enabled=not realm_client or is_instance_valid(local_server)
@@ -1234,15 +1244,25 @@ func on_peer_disconnected(id:int):
 func on_connected():
 	if not running or hosting or join_dispatched: return
 	if wants_realm:
-		# Previous builds don't announce before admission. Fall back to
-		# their original join after a bounded wait, with old geometry.
-		join_wait_until=Time.get_ticks_msec()+2500
+		# Current TLS clients must not mistake a delayed release packet for
+		# an old authority. Probe the current protocol on the authenticated
+		# socket immediately. A specific pre-admission rejection is the
+		# only reason to make one legacy attempt at the same origin.
+		if peer is WebSocketMultiplayerPeer and not join_legacy_retry:
+			dispatch_join(Sim.Land.Wild.Capital.JOIN_VERSION)
+		else: join_wait_until=Time.get_ticks_msec()+2500
 	else: dispatch_join(VERSION)
 
 func dispatch_join(version:int):
 	if not running or hosting or joined or join_dispatched: return
 	join_dispatched=true
 	join_wait_until=0
+	join_version_sent=version
+	join_probe_early=version==Sim.Land.Wild.Capital.JOIN_VERSION and not join_announced_current
+	# Do not render the world until acceptance. Version 26 is the
+	# authority's geometry contract, even if its announcement was late.
+	if wants_realm and not is_instance_valid(local_server):
+		Sim.Land.Wild.Capital.enabled=version==Sim.Land.Wild.Capital.JOIN_VERSION
 	var preview:=secure_lookup and selected_hero.is_empty() and reconnect_hero.is_empty()
 	var requested_people:int=DELETE_REQUEST if delete_requested else PREVIEW_REQUEST if preview else int(identity.people)
 	request_join.rpc_id(1,version,identity.name,requested_people,HERO_CARD_CAPABILITY if requested_people==PREVIEW_REQUEST else identity.style,wants_realm,realm_key)
@@ -1268,10 +1288,10 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 	if dedicated and version!=Sim.Land.Wild.Capital.JOIN_VERSION:
 		pending.erase(id)
 		disconnect_pending[id]=0.
-		deny_join.rpc_id(id,"Eldryth needs the latest game update. Close the game and reopen your launcher to patch.")
+		deny_join.rpc_id(id,CURRENT_VERSION_DENIAL)
 		return
 	if (not dedicated and version!=VERSION) or realm_client!=dedicated or realm_fault or (sim.players.size()>=(Sim.REALM_CAPACITY if dedicated else Sim.MAX_PLAYERS) and not account_request) or (not dedicated and sim.phase not in ["lobby","victory","defeat"]):
-		deny_join.rpc_id(id,"Realm mode, version, capacity, or encounter state prevents joining.")
+		deny_join.rpc_id(id,LEGACY_VERSION_DENIAL)
 		return
 	if name_.length()>24 or key.length()>64:
 		deny_join.rpc_id(id,"Invalid trial identity.")
@@ -1357,6 +1377,9 @@ func needs_hero():
 		leave()
 		create_traveler(address)
 
+func can_retry_legacy(reason:String)->bool:
+	return not joined and running and not departing and not hosting and wants_realm and peer is WebSocketMultiplayerPeer and not join_legacy_retry and not join_announced_current and join_version_sent==Sim.Land.Wild.Capital.JOIN_VERSION and reason==LEGACY_VERSION_DENIAL and not signed_in.is_empty() and not Secure.parse(signed_origin).is_empty()
+
 @rpc("authority","call_remote","reliable",0)
 func deny_join(reason:String):
 	if running and not hosting:
@@ -1369,6 +1392,17 @@ func deny_join(reason:String):
 				test_finish()
 			else: test_fail("Probe rejected for unexpected reason: "+reason)
 		elif not test_role.is_empty(): test_fail("Join denied: "+reason)
+		elif can_retry_legacy(reason):
+			# The known legacy guard refuses before lookup, creation, deletion,
+			# slot reservation or any durable write. Never retry an ambiguous
+			# timeout or disconnected mutation. Keep exactly the original
+			# chosen identity, selected hero, credentials and reconnect budget.
+			var origin:=Secure.parse(signed_origin)
+			var chosen:=identity.duplicate(true)
+			leave("",true)
+			join_eldryth(origin,chosen,true)
+		elif not joined and join_legacy_retry and reason==CURRENT_VERSION_DENIAL:
+			leave("Eldryth changed during sign-in. Retry to return to your hero.")
 		# A previous socket can outlive the client when only one direction
 		# drops. Retry the existing lookup within its original attempt budget.
 		elif not joined and not reconnect_hero.is_empty() and reason in [
@@ -1719,9 +1753,9 @@ func receive_map(packet:PackedInt32Array):
 	if not joined:
 		# Older clients ignore this existing reliable RPC before admission.
 		# Do not interpret any other map/feature data or make mutations here.
-		if not join_dispatched and Release.read(packet)>=Sim.Land.Wild.Capital.BUILD:
-			Sim.Land.Wild.Capital.enabled=true
-			dispatch_join(Sim.Land.Wild.Capital.JOIN_VERSION)
+		if Release.read(packet)>=Sim.Land.Wild.Capital.BUILD:
+			join_announced_current=true
+			if not join_dispatched: dispatch_join(Sim.Land.Wild.Capital.JOIN_VERSION)
 		return
 	if not packet.is_empty() and packet[0]==Sim.Choices.FEATURE:
 		if realm_build>=Sim.Choices.BUILD:
@@ -2084,7 +2118,6 @@ func _process(dt:float):
 	var delta:=minf(dt,.15)
 	connect_age+=dt
 	if join_wait_until>0 and Time.get_ticks_msec()>=join_wait_until and not join_dispatched:
-		Sim.Land.Wild.Capital.enabled=false
 		dispatch_join(VERSION)
 	last_snapshot_age+=dt
 	if departing:
@@ -3185,6 +3218,10 @@ func leave(reason:="",retry:=false):
 	running=false
 	join_wait_until=0
 	join_dispatched=false
+	join_version_sent=0
+	join_legacy_retry=false
+	join_announced_current=false
+	join_probe_early=false
 	Sim.Land.Wild.Capital.enabled=true
 	release_drag()
 	link_stalled=false

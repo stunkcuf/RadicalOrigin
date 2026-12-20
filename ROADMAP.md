@@ -1,3 +1,13 @@
+## 0.30.68 — resilient shared-realm sign-in (December 20, 2026)
+
+1. **Done / live, in progress:** exact native 3068 ready and paired Windows feed; immediate current TLS protocol, controlled single legacy recovery; two isolated identities reconnect and preserve progression. Two external Windows homes remain unverified.
+2. **Done locally / next:** first-session quest tracking, commissions, gathering, forge, expedition and resume actual QA passed. Existing approved Beacon and co-op adventures unchanged. Next improve first-hour route density.
+3. **Done locally / in progress:** full exact combat, class, quest, loot and progression regression passed; U-X13 and revised Mitpal previews approved, PAX model v1 disapproved. Production socket, class-pose and LOD fitting required before direct mesh swaps or changed in-game designs. No unapproved art installed.
+4. **Done locally / blocked:** exact previous launcher HTTPS patch and recheck; matching Windows-format pack and native pins. Native Windows and fresh graphical screenshots (no display), Steam review still blocked.
+5. **Done locally / next:** 10 exact native TLS sessions over five phases, old/current mixed clients, no v14 or fog rewind, eight ENet clients and ninth refused, 24 chats; guarded live promotion, two archives, same realm. Next external Windows and sustained load/impairment checks; not MMO scale.
+
+[Release evidence](tests/evidence/3068-version-probe.md) · [Exact pins](updates/candidates/3068.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.67 — approved Capital Beacon live (December 20, 2026)
 
 1. **Done / live, in progress:** 3067 actual native ready, matching Windows channel, compatible version-gated join, existing identities preserved; exact native loopback TLS cold recovery/forward passed. Two separate external Windows networks and reconnect still unverified.

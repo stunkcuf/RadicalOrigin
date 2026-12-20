@@ -23,3 +23,7 @@ The owner explicitly approved U-X13 model revision 2. The approved exact model i
 ## December 20 — approvals and integration gate
 
 The Capital Beacon's model v1, standalone preview v1 and world placement preview v2 are explicitly approved. The U-X13 revised model v2 and both static and animated in-game previews v1/v2 are also approved; future production rig fitting or changed visual revisions must stay separately reviewable. Mitpal model v1 disapproved and revised model v2 submitted to the same owner-only portal (pending). All six concepts approved. The approved Beacon model is included in the isolated 3067 source candidate; no new art is installed live. Exact native build and guarded promotion remain outstanding. See [candidate evidence](tests/evidence/3067-beacon-gate.md).
+
+### December 20 — latest production audit
+
+The approved Capital Beacon placement is live since 3067. All six concepts remain approved. U-X13 model v2 and both previews approved; Mitpal model v4 and in-game revisions 1–3 approved, earlier model revisions disapproved; PAX model v1 disapproved. Current decisions remain in the private portal, not mirrored as raw comments. Production integration is not an automatic mesh replacement: test attachment sockets, class motion and LOD on both approved rigs, with separately reviewable changed appearances. No art added in 3068. See [technical audit](tests/evidence/3068-version-probe.md).
