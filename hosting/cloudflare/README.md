@@ -1,3 +1,13 @@
+## 0.30.62 — live field reports
+
+Worker 45 44bf29aa-5ba6-4018-b776-d93480ce3a45, deployment
+c758d4dc-3e32-4689-a2a6-3a377f81fcdb. Same named 24/7 instance restarted
+2026-12-20T04:08:53.292Z; native 3062 ready 2026-12-20T04:08:57.402Z.
+Two private recovery archives, public HTTP 200 ready, target intent closed,
+matching Windows patch after readiness. Exact 3061 Worker 44 remains v14-compatible
+recovery. No new resources, billing, policy, bindings or lifecycle changes.
+[Evidence](../../tests/evidence/3062-field-report.md).
+
 
 ## 0.30.61 — live trail dispatches
 

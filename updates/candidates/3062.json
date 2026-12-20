@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "verified-staged",
-  "publishedWindowsBuild": 3061,
-  "lastKnownHostedAuthorityBuild": 3061,
+  "status": "live-published",
+  "publishedWindowsBuild": 3062,
+  "lastKnownHostedAuthorityBuild": 3062,
   "recovery": {
     "mode": "Exact live 3061; unchanged v14 schema and lifecycle",
     "windows": {
@@ -54,5 +54,18 @@
     "Actual mixed-client TLS hub: both identities visible; 3062 F8 reports one nearby hero without names, no action or progression mutation. Exact v14 cold, prior recovery earned resin, and forward with no map rewind.",
     "Full exact self-test, matched sets, courier dispatches, two commission loops/XP/trained rank/resume and previous launcher update passed. Candidate and recovery Worker fixtures and 22 private immutable parts verified.",
     "Exact 3060 and 3062 eight separate loopback ENet clients, ninth rejected before profile, three zone split, fifth dungeon entrant rejected, paged return, 24 chats, campaign fixtures unchanged. Not WAN or MMO scale."
-  ]
+  ],
+  "livePromotion": {
+    "version": "44bf29aa-5ba6-4018-b776-d93480ce3a45",
+    "deployment": "c758d4dc-3e32-4689-a2a6-3a377f81fcdb",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T04:08:43.364128Z",
+    "startedAt": "2026-12-20T04:08:53.292Z",
+    "nativeReadyAt": "2026-12-20T04:08:57.402Z",
+    "archives": 2,
+    "intentClosedAt": "2026-12-20T04:09:14.626Z",
+    "priorEmptyObservedAt": "2026-12-20T04:07:52.293Z",
+    "recovery": "3b20c11a-613b-4ab5-9a07-d1ff955a7137",
+    "publicHealth": "HTTP 200 ready"
+  }
 }

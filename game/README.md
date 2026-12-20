@@ -1,3 +1,12 @@
+## 0.30.62 — field reports
+
+Press **F8** in the world or inventory to save a local diagnostic JSON
+and, when running with a display, copy its text and save a viewport PNG.
+No automatic uploads. Review the PNG before sharing (names may appear).
+Includes build, zone and coordinates, quest/dispatch state, target, gear,
+cooldowns, and supplies; no account key, name, chat or remote address.
+[Evidence](../tests/evidence/3062-field-report.md).
+
 
 ## 0.30.61 — trail dispatches
 

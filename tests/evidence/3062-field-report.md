@@ -45,3 +45,13 @@ equipment guide's old dodge key to Shift.
   system here. Actual graphical launch failed: X11 unavailable, Wayland
   unavailable. Native clipboard and PNG capture are unverified; no screenshot
   substituted. Two-home Windows reconnect, Steam and MMO-scale soak pending.
+
+## Live release
+
+Worker 45 44bf29aa-5ba6-4018-b776-d93480ce3a45, deployment c758d4dc-3e32-4689-a2a6-3a377f81fcdb, at
+2026-12-20T04:08:43.364128Z after explicitly fresh ready/empty 3061 observation
+2026-12-20T04:07:52.293Z. The same named instance restarted
+2026-12-20T04:08:53.292Z; native 3062 ready 2026-12-20T04:08:57.402Z. Two private
+checkpoint archives confirmed; public health HTTP 200 ready; matching
+target-only intent closed 2026-12-20T04:09:14.626Z. Windows feed updated
+only after readiness. Recovery is exact 3061 Worker 44.

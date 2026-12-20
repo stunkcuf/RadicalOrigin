@@ -1,6 +1,6 @@
 ## 0.30.62 — field reports and measured local capacity (December 19, 2026)
 
-1. **In progress:** same persistent realm and matching 3061 Windows feed confirmed. 3062 staged with exact 3061 recovery; two-home native Windows reconnect proof remains blocked.
+1. **In progress:** same persistent 24/7 realm native 3062 ready; guarded empty maintenance, two checkpoints and matching Windows feed; exact 3061 recovery. two-home native Windows reconnect proof remains blocked.
 2. **Done locally / next:** optional courier routes remain intact; F8 enables precise location and quest-state feedback. Next: richer encounters and co-op activities.
 3. **Done locally / in progress:** full campaign/realm, actual commissions, crafting/progression, matched gear and dispatch regressions passed. No new save schema; continue earned gear and natural combat feedback.
 4. **In progress / blocked:** prior launcher exact candidate patch test passed; graphical client, native Windows, Steam and visual verification still required.
