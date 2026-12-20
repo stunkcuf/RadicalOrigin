@@ -1,5 +1,5 @@
 {
-  "status": "candidate-not-live",
+  "status": "verified-staged-awaiting-idle-native",
   "build": 3049,
   "publishedWindowsBuild": 3048,
   "lastKnownHostedAuthorityBuild": 3048,
@@ -42,5 +42,81 @@
     "exact native two-identity TLS 3048 -> 3049 -> 3049 cold -> 3047 recovery with new rewards -> 3049 -> 3049 cold; preserves armor, XP, materials, fog and progression",
     "existing 3048 launcher exact install and failure/cache/offline guards",
     "both Worker fixtures and all 22 immutable native candidate/recovery parts byte-readback verified"
-  ]
+  ],
+  "stage": {
+    "version": "73ecb253-6df3-4ff4-8226-d9e2cc5da32d",
+    "number": 30,
+    "obsoleteInactiveVersion29": "b1f86829-d8f2-43d2-868c-969bab071813",
+    "deployment": "ea46a371-bdda-4ca0-a83e-c2a611760224",
+    "recovery": {
+      "version": "f56fa25a-275f-460c-83f8-bdc55cbd6b47",
+      "number": 27
+    },
+    "moduleReadbacks": [
+      {
+        "file": "worker.mjs",
+        "exact": true,
+        "len": 12740
+      },
+      {
+        "file": "admission.mjs",
+        "exact": true,
+        "len": 1590
+      },
+      {
+        "file": "entry.mjs",
+        "exact": true,
+        "len": 2315
+      },
+      {
+        "file": "state.mjs",
+        "exact": true,
+        "len": 3919
+      },
+      {
+        "file": "checkpoint.mjs",
+        "exact": true,
+        "len": 1638
+      },
+      {
+        "file": "host.txt",
+        "exact": true,
+        "len": 6823
+      },
+      {
+        "file": "build.mjs",
+        "exact": true,
+        "len": 827
+      }
+    ],
+    "gitArtifactBlobs": [
+      {
+        "path": "updates/windows/game.pck",
+        "sha": "598ae847f08900a208a3809e32117c8651f5533c"
+      },
+      {
+        "path": "updates/linux/authority-tail.pck",
+        "sha": "d2fd29488a4f2bb62b8a968cf9ee77ee662888fd"
+      }
+    ],
+    "before": {
+      "time": 1797729173048,
+      "build": 3048,
+      "ready": true,
+      "occupied": false
+    },
+    "deferred": {
+      "closed": true,
+      "status": {
+        "time": 1797729351305,
+        "build": null,
+        "ready": true,
+        "occupied": true
+      },
+      "now": 1797729381635,
+      "archiveCount": 0
+    },
+    "clientCandidatePath": "updates/candidates/artifacts/3049/game.pck",
+    "authorityCandidatePath": "updates/candidates/artifacts/3049/authority-tail.pck"
+  }
 }

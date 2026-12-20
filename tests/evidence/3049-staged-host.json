@@ -1,0 +1,169 @@
+{
+  "scope": "local artifact assembly only, not deployed",
+  "variants": {
+    "candidate": {
+      "pack": {
+        "build": 3049,
+        "bytes": 7321008,
+        "sha256": "9d2662a82783cf13f5613673d7d04dea240ea1b48b29509b42de6d188f2955f4",
+        "chunkBytes": 720000
+      },
+      "native": {
+        "build": 3049,
+        "bytes": 7321016,
+        "sha256": "570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7",
+        "executableSha256": "2d7f76417153246b47d054e2da080be50497e757ec7bcdedfbb282b927519070",
+        "chunkBytes": 720000
+      },
+      "checkpointKey": "before-pack-9d2662a82783cf13f5613673d7d04dea240ea1b48b29509b42de6d188f2955f4",
+      "modules": {
+        "worker.mjs": "ef8274d55ca87400642cd2b8c725cede56ac8eb3344d267ad5b9ba129d86587b",
+        "admission.mjs": "abbc6ad9de4de83ac1a80a338725aabb7129fd61ba17dd9d3b0ec9ca365c57c5",
+        "entry.mjs": "8d0555cb5c0814c20ecf7adbce9e940c3b702777c854f86bf77ee46f0fe59a8c",
+        "state.mjs": "5a3f4861089dc2803f2480be686fa96ced6ddcc72c221491dc110dbde5f42866",
+        "checkpoint.mjs": "cdb788eb48f97881a89b6416d8ec961251de6ccbd38d9e9408e6253ae310a8ba",
+        "host.txt": "0a6b9eac6eff1013186d6c74a3d247fe07065669c9976ee8f2700afbe599c475",
+        "build.mjs": "4a476d5c58d90b2fe65e530354b0bdd495c2e4f929b80a69dbc27f93d500a0a7"
+      },
+      "parts": [
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-0",
+          "bytes": 720000,
+          "sha256": "fd855f1c734ad87d7fa1ef28034cc0bcef2243277005bbfb589b019aa412e575"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-1",
+          "bytes": 720000,
+          "sha256": "35b8e4fd6818e3fb5c297661deaf9064ae3caed63ec6afe967d16a48c217f529"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-2",
+          "bytes": 720000,
+          "sha256": "c5db203cfe62afb690d399485c297be63c99b5b65ffb48acf1449c3dd206b965"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-3",
+          "bytes": 720000,
+          "sha256": "de77527089c29111806c0760b8e9be010a827836be9f01c4ad651fb44a498aec"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-4",
+          "bytes": 720000,
+          "sha256": "17808066d37ef729e4465bb8fc3e06d0bb7f3c24b315bcb6790499e0d2b29f5f"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-5",
+          "bytes": 720000,
+          "sha256": "83ca26447f7974c684b7ab6d5fcf9021dee1e74715cf530f00d488a04520140e"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-6",
+          "bytes": 720000,
+          "sha256": "fdba49cd7441d73a0ec8dd45e1455a25e429adc3da3c4b5e92cf569dbeb60713"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-7",
+          "bytes": 720000,
+          "sha256": "f23e8bfe66bb2844802a761c0571739dc1b270ac02dec39c53e9494d8c8974d9"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-8",
+          "bytes": 720000,
+          "sha256": "98697311fde2fc326f700f7551b78ff4f215df6e0456aee609818a121083914e"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-9",
+          "bytes": 720000,
+          "sha256": "6626a95e961195eeda61899bd2ffdde02091853118f5d94fc16236be6dade01d"
+        },
+        {
+          "key": "linux-tail-570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7-10",
+          "bytes": 121016,
+          "sha256": "8503b0d9251e00c9ffdff40e296e3df4cf3add4dc43e9937172955994b7e38ca"
+        }
+      ]
+    },
+    "recovery": {
+      "pack": {
+        "build": 3047,
+        "bytes": 7317516,
+        "sha256": "1ba1625d53a7ac50257d6504a53861f140eac59817f60ad434adc91fe74e0479",
+        "chunkBytes": 720000
+      },
+      "native": {
+        "build": 3047,
+        "bytes": 7317520,
+        "sha256": "d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb",
+        "executableSha256": "0fdbac0ebc02b62ca477238c24f73580c23198495f395e687b4c2c2ddb77d0ca",
+        "chunkBytes": 720000
+      },
+      "checkpointKey": "before-pack-1ba1625d53a7ac50257d6504a53861f140eac59817f60ad434adc91fe74e0479",
+      "modules": {
+        "worker.mjs": "ef8274d55ca87400642cd2b8c725cede56ac8eb3344d267ad5b9ba129d86587b",
+        "admission.mjs": "abbc6ad9de4de83ac1a80a338725aabb7129fd61ba17dd9d3b0ec9ca365c57c5",
+        "entry.mjs": "8d0555cb5c0814c20ecf7adbce9e940c3b702777c854f86bf77ee46f0fe59a8c",
+        "state.mjs": "5a3f4861089dc2803f2480be686fa96ced6ddcc72c221491dc110dbde5f42866",
+        "checkpoint.mjs": "cdb788eb48f97881a89b6416d8ec961251de6ccbd38d9e9408e6253ae310a8ba",
+        "host.txt": "0a6b9eac6eff1013186d6c74a3d247fe07065669c9976ee8f2700afbe599c475",
+        "build.mjs": "864d086386bb9302ae311211e8ceec6136a7009a68ae7a9bf8377a48c0f0d58c"
+      },
+      "parts": [
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-0",
+          "bytes": 720000,
+          "sha256": "c16cf2c71962673a190795efdb4bef45aa0b8704f07f308dd5d04e75ae6ca2f2"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-1",
+          "bytes": 720000,
+          "sha256": "78d8539c7faae7dad0ea7ff3e57fe73b00f616a4820afa50a4131e086eeef4e5"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-2",
+          "bytes": 720000,
+          "sha256": "b690821e75f3974a5ff74db6cbcaa6e052bf45c1b30b32c1990fab3a53991089"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-3",
+          "bytes": 720000,
+          "sha256": "c23936e47fcbc07b1c5a6eb3914ae88b2a8c74c7aff460a92cb4fc0399744886"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-4",
+          "bytes": 720000,
+          "sha256": "90f985607a4ea84208261dcd8a167d081c459360f392b8dff1aabf7daf989ad8"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-5",
+          "bytes": 720000,
+          "sha256": "e12617ea5115b939c52bda3e3ae650b2c58167788fd0ba8d8a75df46f2bea0e5"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-6",
+          "bytes": 720000,
+          "sha256": "71b4dd21b47d1ed3efe23184a27d5f8002f3b20ae7fbad978cf0662dfabc5f78"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-7",
+          "bytes": 720000,
+          "sha256": "ab48ada5beeba69846ed89407d09d0677815960a12081d6f5e75ad143afeed4f"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-8",
+          "bytes": 720000,
+          "sha256": "2e65349c00c36bf022cb2814671389e3167429b598e4887d39a0ee8c047b18c3"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-9",
+          "bytes": 720000,
+          "sha256": "a064979a4c07a15a26e177d0d160bba90aa25a3593dc8fc07968062a2e643327"
+        },
+        {
+          "key": "linux-tail-d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb-10",
+          "bytes": 117520,
+          "sha256": "80381280153007d79c49da4e598e7d063406ad39f1224571d97f6ca450026846"
+        }
+      ]
+    }
+  }
+}
