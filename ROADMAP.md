@@ -1,12 +1,12 @@
-## Current candidate — 0.30.55 (December 19, 2026)
+## Latest live milestone — 0.30.55 (December 19, 2026)
 
-- **Done locally / staged:** Bellroad Forager and Reedlight Watcher add two optional roaming activities on distinct early trade roads. Dry terrain and trail clearance, actual combat/heal support/salvage and spectator safety, original shelter meshes and unstaged journey with resume verified. Eight named roaming patrols plus existing hunts/ecology; no gates, packet or schema change.
-- **Verified:** exact Windows-format pack and native recovery 3054 -> 3055 -> 3054 -> 3055 with v14 persistence, previous launcher upgrade, private immutable candidate/recovery parts and exact Worker configuration. Published realm remains 3054 until guarded idle promotion.
+- **Done / live:** Bellroad Forager and Reedlight Watcher add two optional roaming activities on distinct early trade roads. Dry terrain and trail clearance, actual combat/heal support/salvage and spectator safety, original shelter meshes and unstaged journey with resume verified. Eight named roaming patrols plus existing hunts/ecology; no gates, packet or schema change.
+- **Verified:** exact Windows-format pack and native recovery 3054 -> 3055 -> 3054 -> 3055 with v14 persistence, previous launcher upgrade, private immutable candidate/recovery parts and exact Worker configuration. Same 24/7 realm now reports actual 3055 ready; two private recovery checkpoints confirmed, matching launcher update published after readiness.
 - **Next:** build more varied optional regional activities and authored encounter progression, improve combat feedback, external Windows test, continue measured multiplayer capacity work. No graphical capture in the headless runner.
 
 [Evidence](tests/evidence/3055-roadside-patrols.md) · [Candidate pins](updates/candidates/3055.json)
 
-## Latest live milestone — 0.30.54 (December 19, 2026)
+## Prior live milestone — 0.30.54 (December 19, 2026)
 
 1. **In progress / blocked external proof — shared realm:** 3054 actual native ready, same 24/7 realm and matching launcher feed. Guarded idle promotion, exact 3053-compatible recovery and two identities verified. Two-home native Windows reconnect with earned progression still needs documented external evidence.
 2. **Done / live — first-hour co-op:** helping as a Cleric now earns a normal hunt reward without requiring a damage tag. Heal a genuinely injured direct attacker within the same active hunt; both receive personal Aether, XP and salvage. No shared quest spoilers or new world gates. **Next:** more engaging optional roadside adventures and co-op route density.

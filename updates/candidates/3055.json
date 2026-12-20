@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "staged-verified-candidate",
-  "publishedWindowsBuild": 3054,
-  "lastKnownHostedAuthorityBuild": 3054,
+  "status": "live-published",
+  "publishedWindowsBuild": 3055,
+  "lastKnownHostedAuthorityBuild": 3055,
   "recovery": {
     "mode": "Exact live 3054; full v14, co-op support, identical lifecycle",
     "windows": {
@@ -56,5 +56,18 @@
       "path": "updates/candidates/artifacts/3055/authority-tail.pck",
       "sha": "d66fddc99cc3d4ebc4126374a21937929e615286"
     }
-  ]
+  ],
+  "livePromotion": {
+    "version": "31c54275-9c10-4f4f-9d36-e867a2e9ee99",
+    "deployment": "a04b962e-d686-4e5d-bf9a-feae4bfce1ab",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T02:21:55.105586Z",
+    "startedAt": "2026-12-20T02:22:52.708Z",
+    "nativeReadyAt": "2026-12-20T02:22:58.057Z",
+    "archives": 2,
+    "intentClosedAt": "2026-12-20T02:23:08.968Z",
+    "priorEmptyObservedAt": "2026-12-20T02:21:51.641Z",
+    "recovery": "9ac047fd-99d0-497d-9eb1-c5f95147636b",
+    "publicHealth": "not independently checked this run; native occupancy ready confirmed"
+  }
 }

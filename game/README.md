@@ -1,3 +1,7 @@
+## 0.30.55 — optional roadside patrols
+
+Bellroad Forager (126 HP, resin) and Reedlight Watcher (208 HP, leaf) roam by abandoned trade-road shelters. Both are optional hunts; road shoulders sit outside their combat territory, and passersby outside that territory cannot be hit by their charge. Fight with normal attacks, share eligible healer hunt credit, then collect your personal salvage with E. Existing characters, equipment and exploration are retained. [Evidence](../tests/evidence/3055-roadside-patrols.md).
+
 ## 0.30.54 — meaningful co-op hunt support
 
 Clerics who restore at least 5 HP of a recent real enemy wound on a friend who has damaged the same active ordinary hunt can earn the same Aether, XP and personal salvage as damage contributors. Stay within the foe's territory, heal within eight seconds, survive and remain nearby through victory, then press E near your own salvage. Key 6 Radiant Pulse is a damage-free option; key 2 also heals. Spectators, self-heals, fully restored/expired wounds, chapter foes, reset fights and support chains cannot earn this credit. No extra reward per player or new save fields. [Evidence](../tests/evidence/3054-coop-hunt-support.md).

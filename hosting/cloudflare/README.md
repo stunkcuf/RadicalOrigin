@@ -1,3 +1,7 @@
+## 0.30.55 — live optional roadside patrols
+
+Worker 36 31c54275-9c10-4f4f-9d36-e867a2e9ee99, deployment a04b962e-d686-4e5d-bf9a-feae4bfce1ab. Actual native 3055 ready 2026-12-20T02:22:58.057Z, same named instance restarted 2026-12-20T02:22:52.708Z, two private checkpoint objects confirmed by metadata, intent closed. Matching Windows feed after readiness. Exact prior 3054 Worker 35 9ac047fd-99d0-497d-9eb1-c5f95147636b is compatible recovery; no new hosting resources or policy changes. Public health not independently queried this run. [Evidence](../../tests/evidence/3055-roadside-patrols.md).
+
 ## 0.30.54 — live co-op healer hunt reward
 
 Worker 35 9ac047fd-99d0-497d-9eb1-c5f95147636b, deployment 1d4c518c-a781-4995-a0e3-c2aac693d92d. Exact 3054 native ready 2026-12-20T02:07:57.092Z, same named instance restart 2026-12-20T02:07:53Z, two private archive objects, public health ready and promotion intent closed. Matching Windows feed after readiness. Preferred exact 3053 Worker 34 784e346d-8877-4adb-bc63-a7431e96b4fc compatible recovery; no storage, lease, policy or service change. [Evidence](../../tests/evidence/3054-coop-hunt-support.md).
