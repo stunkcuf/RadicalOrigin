@@ -1,12 +1,12 @@
-## Current candidate — 0.30.56 (December 19, 2026)
+## Latest live milestone — 0.30.56 (December 19, 2026)
 
-- **Done locally / staged:** selected enemy cast countdown and movement hints with marked-area status; subtle unselected foe cast strips, stale/disconnect suppression, unchanged authority and save schema.
-- **Verified:** all 18 casts over the unchanged protocol, actual Rootguard live input, mixed old/current TLS co-op, exact cold restart and 3055 recovery/forward, previous launcher and private candidate/recovery staging. Live feed remains 3055 until guarded native readiness.
+- **Done / live:** selected enemy cast countdown and movement hints with marked-area status; subtle unselected foe cast strips, stale/disconnect suppression, unchanged authority and save schema.
+- **Verified:** all 18 casts over the unchanged protocol, actual Rootguard live input, mixed old/current TLS co-op, exact cold restart and 3055 recovery/forward, previous launcher and private candidate/recovery staging. Same named 24/7 realm actual 3056 ready, two checkpoint archives confirmed, matching Windows feed after readiness.
 - **Next:** more original encounter variation and regional activities, richer equipment progression, external Windows and graphical verification and measured multi-client capacity.
 
 [Evidence](tests/evidence/3056-enemy-cast-readout.md) · [Candidate pins](updates/candidates/3056.json)
 
-## Latest live milestone — 0.30.55 (December 19, 2026)
+## Prior live milestone — 0.30.55 (December 19, 2026)
 
 - **Done / live:** Bellroad Forager and Reedlight Watcher add two optional roaming activities on distinct early trade roads. Dry terrain and trail clearance, actual combat/heal support/salvage and spectator safety, original shelter meshes and unstaged journey with resume verified. Eight named roaming patrols plus existing hunts/ecology; no gates, packet or schema change.
 - **Verified:** exact Windows-format pack and native recovery 3054 -> 3055 -> 3054 -> 3055 with v14 persistence, previous launcher upgrade, private immutable candidate/recovery parts and exact Worker configuration. Same 24/7 realm now reports actual 3055 ready; two private recovery checkpoints confirmed, matching launcher update published after readiness.

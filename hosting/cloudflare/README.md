@@ -1,3 +1,7 @@
+## 0.30.56 — live enemy cast countdown
+
+Worker 37 6932837f-89e7-4e59-9023-d2026efb05ec, deployment 940e905f-d6b7-498e-820e-9ef45b0a5b16. Actual native 3056 ready 2026-12-20T02:33:57.444Z, same named instance restarted 2026-12-20T02:33:52.835Z, two private checkpoint archives confirmed by metadata; intent closed. Matching launcher feed after readiness. Prior exact 3055 Worker 36 31c54275-9c10-4f4f-9d36-e867a2e9ee99 compatible recovery; unchanged hosting, bindings and policy. Public HTTP health not independently queried this run. [Evidence](../../tests/evidence/3056-enemy-cast-readout.md).
+
 ## 0.30.55 — live optional roadside patrols
 
 Worker 36 31c54275-9c10-4f4f-9d36-e867a2e9ee99, deployment a04b962e-d686-4e5d-bf9a-feae4bfce1ab. Actual native 3055 ready 2026-12-20T02:22:58.057Z, same named instance restarted 2026-12-20T02:22:52.708Z, two private checkpoint objects confirmed by metadata, intent closed. Matching Windows feed after readiness. Exact prior 3054 Worker 35 9ac047fd-99d0-497d-9eb1-c5f95147636b is compatible recovery; no new hosting resources or policy changes. Public health not independently queried this run. [Evidence](../../tests/evidence/3055-roadside-patrols.md).

@@ -1,3 +1,7 @@
+## 0.30.56 — enemy cast countdown
+
+Tab or click a foe to target it. During an actual enemy wind-up, its target card shows the skill name, remaining seconds and a draining countdown. The hint indicates whether you are inside its marked footprint and how to leave a lane or circle. Other nearby enemies receive a thin active-cast strip. The marker does not guarantee safety from other threats; the server still decides damage. Target clearing/disconnect removes stale information. No new skill, reward or save changes. [Evidence](../tests/evidence/3056-enemy-cast-readout.md).
+
 ## 0.30.55 — optional roadside patrols
 
 Bellroad Forager (126 HP, resin) and Reedlight Watcher (208 HP, leaf) roam by abandoned trade-road shelters. Both are optional hunts; road shoulders sit outside their combat territory, and passersby outside that territory cannot be hit by their charge. Fight with normal attacks, share eligible healer hunt credit, then collect your personal salvage with E. Existing characters, equipment and exploration are retained. [Evidence](../tests/evidence/3055-roadside-patrols.md).
