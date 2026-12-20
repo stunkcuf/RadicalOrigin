@@ -1339,6 +1339,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 				deny_join.rpc_id(id,"Character deletion could not be saved.")
 				return
 			if FileAccess.file_exists(tomb): DirAccess.remove_absolute(tomb)
+			sim.zones[World.HUB].forget_loot(entry.hash)
 			pending.erase(id)
 			disconnect_pending[id]=0.
 			needs_hero.rpc_id(id)
@@ -2293,7 +2294,7 @@ func _process(dt:float):
 						if sent_herbs.get(id)!=herb_packet:
 							receive_map.rpc_id(id,herb_packet)
 							sent_herbs[id]=herb_packet
-					var stash:Dictionary=sim.zones[World.HUB].personal_loot.get(id,{})
+					var stash:Dictionary=sim.zones[World.HUB].loot_cache(sim.players[id])
 					var loot_packet:=Sim.Loot.typed_packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB)
 					if sent_loot.get(id)!=loot_packet:
 						receive_map.rpc_id(id,Sim.Loot.packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB))

@@ -1,3 +1,13 @@
+## 0.30.74 — reconnect-safe personal salvage (December 20, 2026)
+
+1. **Done / live; in progress:** existing single-world launcher flow, peer-independent private loot on reconnect and exact v14 recovery/forward tested. Native Windows reconnect from two separate external homes remains **blocked** pending direct evidence.
+2. **Done locally / next:** hunt, return to personal salvage, zone departure/return, mixed clients and spectator isolation; 3073 voluntary co-op trial and first-session journey still pass. Next: richer shared open-world activities.
+3. **Done locally / in progress:** 19 broad regressions and seven targeted groups passed; no new save fields or art. Latest design decisions: approved combat telegraph concept revision 2 and three creature models; Forest, Mitpal and Shore models disapproved, held for revisions. No final-stage approval assumed for new creatures or gear.
+4. **Done locally / blocked:** prior launcher patched exact Windows-format 3074, subsequent check no redownload; exact data tested with Linux Godot and matching native Linux authority. Native Windows graphics, performance, Steam and external networks remain unverified.
+5. **Done locally / next:** two concurrent mixed-version TLS clients, ten phase sessions plus reconnect, no duplicate or stolen loot, exact v14 and fog continuity, eight ENet peers/ninth rejected. Next sustained scale and WAN soak.
+
+[Release evidence](tests/evidence/3074-personal-salvage-resume.md) · [Exact pins](updates/candidates/3074.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.73 — voluntary Convergence departures (December 20, 2026)
 
 1. **Done / live; in progress:** standard single-world launch and matching update channel retained; three local TLS identities retained through exact update/cold/recovery/forward. Two separate external Windows homes still **blocked** for verified same-character reconnect.

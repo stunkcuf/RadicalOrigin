@@ -209,6 +209,8 @@ static func zone_for_phase(value:String)->int:
 	return HUB_ZONE if value=="outpost" else FIELD_ZONE if value in WILD_PHASES else FRONTIER_ZONE if value=="frontier" else RESERVOIR_ZONE if value=="reservoir" else TRIAL_ZONE
 
 func remove_player(id:int):
+	# Unauthenticated local callers keep the original peer-bound cleanup.
+	# Authenticated heroes retain unclaimed salvage until its original expiry.
 	personal_loot.erase(id)
 	players.erase(id)
 	ray.helpers.erase(id)
@@ -425,9 +427,22 @@ func field_use(p:Dictionary)->bool:
 	p.action_id+=1
 	return true
 
+# Only admission installs commission_owner, a server-side ledger hash.
+# No client-supplied name, peer number, or packet can select another stash.
+func loot_owner(p:Dictionary)->Variant:
+	return p.get("commission_owner",p.id)
+
+func loot_cache(p:Dictionary)->Dictionary:
+	return personal_loot.get(loot_owner(p),{})
+
+func forget_loot(owner:String):
+	# Successful permanent character deletion must revoke the old hero's
+	# transient rewards even when the same invitation creates a new hero.
+	personal_loot.erase(owner)
+
 func loot_use(p:Dictionary)->bool:
 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
-	var cache:Dictionary=personal_loot.get(p.id,{})
+	var cache:Dictionary=loot_cache(p)
 	Loot.prune(cache,tick)
 	var drop:=Loot.nearest(p.p,cache)
 	if drop==0: return false
@@ -912,8 +927,9 @@ func resolve_hunt(e:Dictionary):
 			if bonus: players[id].champion_link_receipt={"champion":e.champion,"until":tick+ChampionLink.RECEIPT}
 			players[id].advancement=profile.get("advancement",players[id].advancement).duplicate()
 			if Loot.eligible(e):
-				if not personal_loot.has(id): personal_loot[id]={}
-				Loot.award(personal_loot[id],e,tick)
+				var owner:Variant=loot_owner(players[id])
+				if not personal_loot.has(owner): personal_loot[owner]={}
+				Loot.award(personal_loot[owner],e,tick)
 
 var encounter_views:Dictionary={}
 
