@@ -35,6 +35,7 @@ static func earn(data:Array,amount:int):
 static func reward(op:String)->int:
 	match op:
 		"hunt": return 25
+		"champion": return 50
 		"deliver": return 50
 		"craft": return 15
 		"brew_tonic": return 10

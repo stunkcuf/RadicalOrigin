@@ -2,6 +2,7 @@ extends RefCounted
 ## Optional open-world encounters. No level gate or interaction is needed.
 ## Reuses the three existing wire species and the existing durable hunt reward.
 ## Sites are deliberately separated so each local view sees at most one hunt.
+const Champions=preload("res://realm_champions.gd")
 const HOMES=[
 	Vector3(130,0,-264),Vector3(-330,0,-475),Vector3(173,0,-1100),
 	Vector3(-230,0,-730),Vector3(250,0,-1424),Vector3(-755,0,-1390),
@@ -73,6 +74,8 @@ static func index(p:Vector3,radius:=18.)->int:
 
 static func foe_name(e:Dictionary)->String:
 	if e.has("chapter"): return ""
+	var champion:=Champions.index(e)
+	if champion>=0: return Champions.NAMES[champion]
 	var patrol:=patrol_index(e.p)
 	if patrol>=0: return PATROL_NAMES[patrol]
 	var i:=index(e.p)

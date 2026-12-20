@@ -1032,7 +1032,9 @@ func target_card():
 	target_text(r.position+Vector2(w*.5,18),Sim.Target.name_for(e,trial.frame.phase),w-16,15,accent)
 	bar(Rect2(r.position+Vector2(9,26),Vector2(w-18,12)),e.hp,e.max_hp,RED)
 	center(r.position+Vector2(w*.5,36),"%d / %d"%( [ceili(e.hp),ceili(e.max_hp)] ),11,Color.WHITE)
-	center(r.position+Vector2(w*.5,51),"%s  •  %.1f m"%[Sim.Target.threat(e.max_hp),dist],12,CYAN)
+	var rank:=Sim.Target.threat(e.max_hp)
+	if trial.frame.phase=="outpost" and Sim.Champions.index(e)>=0: rank="Enraged" if Sim.Champions.enraged(e) else "Champion"
+	center(r.position+Vector2(w*.5,51),"%s  •  %.1f m"%[rank,dist],12,CYAN)
 	target_text(r.position+Vector2(w*.5,66),"1: "+basic+"   •   2: "+signature,w-14,12,GOLD)
 	if not readout.is_empty(): target_cast(r,readout)
 	else: target_text(r.position+Vector2(w*.5,80),"Double-click basic  •  Tab target  •  X clear" if w>=285. else "Tab target  •  X clear",w-14,11,DIM)

@@ -270,6 +270,7 @@ func transact(hash_:String,operation:String)->Dictionary:
 			if value<0: return {}
 			p.glass=value
 		"hunt": p.aether=mini(Gear.MAX_AETHER,int(p.aether)+1)
+		"champion": p.aether=mini(Gear.MAX_AETHER,int(p.aether)+2)
 		"accept":
 			if p.commission_active: return {}
 			p.commission_active=true

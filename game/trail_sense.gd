@@ -48,7 +48,8 @@ static func find(origin:Vector3,frame:Dictionary,herbs:Dictionary,veins:Dictiona
 		if float(enemy.get("hp",0))<=0: continue
 		var name:=Encounters.foe_name(enemy)
 		if name.is_empty(): name=str(enemy.get("profile",{}).get("role","Wild creature"))
-		offer(found,origin,enemy.p,name,"Movement in the wilds • fight or detour","×",Color("#df777d"),12.)
+		var champion:=Encounters.Champions.index(enemy)
+		offer(found,origin,enemy.p,name,"Optional champion • enrages at half health" if champion>=0 else "Movement in the wilds • fight or detour","×",Color("#f4c376") if champion>=0 else Color("#df777d"),12.)
 	if found.is_empty(): return {}
 	found.sort_custom(func(a,b):return a.score<b.score if not is_equal_approx(a.score,b.score) else a.title<b.title)
 	var result:Dictionary=found[0].duplicate()

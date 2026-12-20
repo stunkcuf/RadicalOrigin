@@ -1,3 +1,13 @@
+## 0.30.63 — regional champions (candidate)
+
+Two optional elite hunts: **Amberwake Colossus** (east of Waystation,
+160, -130) and **Veilthorn Ravager** (northwest, -218, -354).
+Their new attack rotations enrage at half health. Read the warning and
+dodge using Shift; use Tab to target. Contributing attackers and healers
+earn 2 Aether and 50 XP, plus personal Sunresin or tonic salvage (E).
+They reset when disengaged and return after three minutes. No new quest
+gate or saved fields. [Evidence](../tests/evidence/3063-regional-champions.md).
+
 ## 0.30.62 — field reports
 
 Press **F8** in the world or inventory to save a local diagnostic JSON

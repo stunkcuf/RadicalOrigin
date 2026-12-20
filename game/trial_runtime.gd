@@ -2557,6 +2557,8 @@ func prompt()->String:
 				if ally.id!=me.id and ally.hp<=0 and me.p.distance_to(ally.p)<=3.0:
 					return "E   Revive "+ally.name
 		for e in frame.foes.values():
+			var champion:=Sim.Champions.index(e)
+			if champion>=0: return Sim.Champions.NAMES[champion]+("  •  Enraged • Dodge the warning" if Sim.Champions.enraged(e) else "  •  Champion • Enrages at half health")+"  •  2 Aether"
 			var nearby_name:=Sim.WildEncounters.foe_name(e)
 			if not nearby_name.is_empty() and me.p.distance_to(e.p)<24.:
 				return nearby_name+("  •  Roaming threat • Fight or detour" if Sim.WildEncounters.roaming(e) else "  •  Optional hunt") + ("  •  Elite" if e.max_hp>=320. else "")
@@ -2717,6 +2719,7 @@ func render(dt:float):
 			Landmarks.animate(outpost_art.get("landmarks",[]),g.clock)
 			Sim.Relays.update(outpost_art.get("relays",[]),near_relays)
 			Sim.Dispatch.update(outpost_art.get("dispatches",[]),dispatch_view)
+			for ring in outpost_art.get("champions",[]): ring.visible=realm_build>=Sim.Champions.BUILD
 			for camp in outpost_art.get("camps",[]): camp.visible=camp_services
 			if not own.is_empty() and frame.get("realm",false):
 				var tracking:=current_route() in ["rescue","river"]
@@ -2847,8 +2850,11 @@ func render(dt:float):
 			elif zone_outpost:
 				plate.text=Sim.Target.name_for(e,"outpost")+"  •  "+Sim.Target.threat(e.max_hp)
 				plate.modulate=Color("#ff9565") if e.max_hp>=320. else Color("#ee9b9c")
-				if Sim.WildEncounters.roaming(e): Sim.WildEncounters.adorn(g,n,e)
-				elif e.profile.id=="mitpal":
+				if Sim.Champions.index(e)>=0:
+					plate.name="ChampionPlate"
+					Sim.Champions.adorn(g,n,e)
+				elif Sim.WildEncounters.roaming(e): Sim.WildEncounters.adorn(g,n,e)
+				elif e.profile.id=="mitpal" and e.p.distance_to(Sim.HUNTS[2])<Sim.WILD_LEASH+3.:
 					plate.text="Cinder Crown  •  Elite"
 					plate.modulate=Color("#ff9565")
 					n.scale*=1.28
@@ -2863,6 +2869,13 @@ func render(dt:float):
 				shield.hide()
 			foe_art[id]=n
 		var n:Node3D=foe_art[id]
+		if n.has_node("ChampionPlate"):
+			var plate:Label3D=n.get_node("ChampionPlate")
+			var enraged:=Sim.Champions.enraged(e)
+			plate.text=Sim.Target.name_for(e,"outpost")+("  •  Enraged" if enraged else "  •  Champion")
+			plate.modulate=Color("#ff7147") if enraged else Color("#ffd18a")
+			var fury:=n.get_node_or_null("EncounterRig/ChampionCrest/ChampionFury")
+			if fury: fury.visible=enraged
 		Feedback.sample(g,n,Vector2(e.hp,e.max_hp),true)
 		if n.has_node("RelayShield"):
 			n.get_node("RelayShield").visible=frame.phase=="shield"

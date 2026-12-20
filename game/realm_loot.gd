@@ -4,6 +4,7 @@ extends RefCounted
 const FEATURE=370201 # retained for 3020/3021 clients
 const TYPED=370222
 const BUILD=3022
+const Champions=preload("res://realm_champions.gd")
 const S=preload("res://realm_supplies.gd")
 const Land=preload("res://eldryth_land.gd")
 const LIMIT=6
@@ -20,6 +21,7 @@ static func kind_for(foe:Dictionary)->int:
 	# Wild forest creatures bear resin, dusk hunters carry preserved
 	# medicinal leaves, and formidable stone guardians leave tonic supplies.
 	if foe.has("chapter"): return -1
+	if foe.has("champion"): return Champions.SALVAGE[foe.champion]
 	match foe.profile.id:
 		"forest": return RESIN
 		"dusk": return LEAF

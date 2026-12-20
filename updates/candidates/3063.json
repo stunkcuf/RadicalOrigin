@@ -1,0 +1,58 @@
+{
+  "build": 3063,
+  "windows": {
+    "bytes": 7399724,
+    "sha256": "1d871b483479cf8b04a50a016b0f6c745b99c47d5dec114844e1bd613a3869e2"
+  },
+  "native": {
+    "build": 3063,
+    "bytes": 7399728,
+    "sha256": "003a563265ee0027537a46d5eba9c1f7e2f033daf4f846626e1e749e4e0f5e08",
+    "executableSha256": "d3c8f35537567431b6b0bda39047340cb4be83028d390e7d33f51e4434108d54",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "staged-candidate",
+  "publishedWindowsBuild": 3062,
+  "lastKnownHostedAuthorityBuild": 3062,
+  "recovery": {
+    "mode": "Exact live 3062; unchanged v14 schema and lifecycle",
+    "windows": {
+      "bytes": 7394560,
+      "sha256": "b21676ba740f686ec139f29346264e16a192b3598302239d3df23cbf5753abaa"
+    },
+    "native": {
+      "build": 3062,
+      "bytes": 7394568,
+      "sha256": "d96c22d1fea823545dd261edb78c12f8cca36bfe6b953d5752e172351b491cef",
+      "executableSha256": "a8b201f6779c081a578988c36ed98c815d9d3998444093003a77ed9b162b6267",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "44bf29aa-5ba6-4018-b776-d93480ce3a45"
+  },
+  "stagedVersion": {
+    "id": "0242d710-e98e-4a54-9cc1-b230007c5b0e",
+    "number": 46,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  },
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3063/authority-tail.pck",
+      "sha": "d7b4d3d4f992e592a3f11c98749e5f13d990255a"
+    },
+    {
+      "path": "updates/candidates/artifacts/3063/game.pck",
+      "sha": "4786a794977de22536805d35fce3af97292cb433"
+    }
+  ],
+  "verified": [
+    "Both optional champions on the actual Windows-format pack: terrain and separation, damage and support contribution, phase rotation/immutable warning, outside-leash safety, typed personal salvage, cooldown, disengage reset and cold v14 ledger.",
+    "Final exact 3062 -> 3063 -> cold 3063 -> exact 3062 recovery -> 3063 forward supervised TLS: actual mixed-client Amberwake fight, both personal rewards and E-collected Sunresin, exact independent v14 profiles, recovery earned additional resin and monotonic fog.",
+    "Full exact campaign and realm self-test; F8 report; named patrols, ecology, counters and gear sets; original 3062 launcher updates and repairs exact candidate; both Worker fixtures, 22 immutable private parts, staged v46 exact seven modules and unchanged runtime/bindings/handlers.",
+    "Native release-binary diagnostic --authority-self-test exits 139 in both original 3062 and 3063, as documented in 3044; debug authority-only and actual native TLS exercise pass. No native Windows or graphical testing."
+  ]
+}

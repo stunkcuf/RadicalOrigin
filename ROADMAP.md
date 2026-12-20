@@ -1,3 +1,12 @@
+## 0.30.63 — regional champions (December 19, 2026)
+
+1. **Staged, not yet live:** two optional regional champions with personal Aether, XP and crafting salvage; phase changes, explicit warnings, safe detours and shared cooldown.
+2. **Verified locally:** both encounters in model/ledger tests and actual two-player mixed-client Amberwake fight; old clients remain compatible. Exact previous 3062 recovery.
+3. **Release gate:** final exact TLS cold/recovery/forward passed; fresh idle observation and matching automatic Windows channel. No save schema change.
+4. **Next:** deepen regional progression and cooperative encounters, accessible visual guidance and external Windows playtest; measured soak/scale and Steam still outstanding.
+
+[Evidence](tests/evidence/3063-regional-champions.md) · [Candidate pins](updates/candidates/3063.json)
+
 ## 0.30.62 — field reports and measured local capacity (December 19, 2026)
 
 1. **In progress:** same persistent 24/7 realm native 3062 ready; guarded empty maintenance, two checkpoints and matching Windows feed; exact 3061 recovery. two-home native Windows reconnect proof remains blocked.
