@@ -1,3 +1,7 @@
+## 0.30.51 — choose a class weapon
+
+Complete two commissions to earn Wayfarer; visit Renn or a trail forge, then **I / B → Equipment → Main hand**. Forge Duelist or Channeler for 3 Aether and 2 Sunresin each. Duelist multiplies basic attack damage by 1.12 and damaging signature by 0.88; Channeler reverses this. Balanced retains the existing class weapon. All variations retain earned tier, relic, armor and mastery bonuses; no healing, reach or cooldown change. Owned choices can be equipped for free when safe, and each has its own weapon material accent on your actual world avatar and inventory preview. Existing character ownership is preserved through v14 migration and compatible 3050 recovery. [Evidence](../tests/evidence/3051-weapon-choice.md).
+
 ## 0.30.49 — grounded player movement
 
 The four grounded peoples walk using actual displayed travel rather than a global animation clock; legs lift, step and plant, and the gait settles when the avatar stops or is blocked. This applies to the authored local and remote player rigs, including backward and sideways motion. Swathern Lights intentionally float. Collision, movement rules, damage and character progress do not change. [Evidence](../tests/evidence/3049-player-gait.md).

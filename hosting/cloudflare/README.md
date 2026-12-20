@@ -1,3 +1,7 @@
+## 0.30.51 — live class weapon choices and v14 recovery
+
+Worker 32 ef02cdcb-4ce6-4246-b57e-ca7c5791c215, deployment 78858027-9c22-4db0-8ef6-14ce8aaa12aa. Exact native 3051 ready 2026-12-20T01:28:57.038Z; same instance, guarded idle checkpointed restart, two archives, public /health ready. Matching Windows launcher feed. Recovery Worker 31 52380012-5a9d-424b-bf9a-1b54387dfbfa (native 3050) preserves v14 weapon ownership/selection and v13 armor while disabling only new weapon choices/effects. Never deploy schema-v13-only fallback after v14 state writes. No rewind. Same eight bindings, runtime/exports, one-minute alarm, five-minute Cron, refreshed six-hour lease, no new hosting resources. [Evidence](../../tests/evidence/3051-weapon-choice.md).
+
 ## 0.30.49 — live grounded player walking
 
 Worker 30 73ecb253-6df3-4ff4-8226-d9e2cc5da32d, deployment ea46a371-bdda-4ca0-a83e-c2a611760224, same native instance verified ready 2026-12-20T01:22:57.434Z after empty-socket guarded checkpoint and restart. Two private archives verified, public /health ready; matching 3049 launcher feed after readiness. v13 recovery Worker 27 f56fa25a-275f-460c-83f8-bdc55cbd6b47 remains compatible; never roll back schema or restore old progression. Existing alarm, Cron, lease and eight bindings unchanged. [Evidence](../../tests/evidence/3049-player-gait.md).

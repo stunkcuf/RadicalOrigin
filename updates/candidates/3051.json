@@ -1,8 +1,8 @@
 {
-  "status": "candidate-not-live",
+  "status": "live-published",
   "build": 3051,
-  "publishedWindowsBuild": 3049,
-  "lastKnownHostedAuthorityBuild": 3049,
+  "publishedWindowsBuild": 3051,
+  "lastKnownHostedAuthorityBuild": 3051,
   "windows": {
     "bytes": 7328548,
     "sha256": "32740df5f855bcb2da1a404324af4b35bef1fcaf125e27dc5b65967cc183bfd3"
@@ -56,5 +56,126 @@
       "path": "updates/candidates/artifacts/3050/authority-tail.pck",
       "sha": "419b29973a362538d8e11a00b194b9cba5f253d8"
     }
-  ]
+  ],
+  "stagedVersions": {
+    "recovery": {
+      "id": "52380012-5a9d-424b-bf9a-1b54387dfbfa",
+      "number": 31,
+      "runtimeEqual": true,
+      "bindingsEqual": true,
+      "handlersEqual": true,
+      "modules": [
+        {
+          "file": "worker.mjs",
+          "exact": true
+        },
+        {
+          "file": "admission.mjs",
+          "exact": true
+        },
+        {
+          "file": "entry.mjs",
+          "exact": true
+        },
+        {
+          "file": "state.mjs",
+          "exact": true
+        },
+        {
+          "file": "checkpoint.mjs",
+          "exact": true
+        },
+        {
+          "file": "host.txt",
+          "exact": true
+        },
+        {
+          "file": "build.mjs",
+          "exact": true
+        }
+      ]
+    },
+    "candidate": {
+      "id": "ef02cdcb-4ce6-4246-b57e-ca7c5791c215",
+      "number": 32,
+      "runtimeEqual": true,
+      "bindingsEqual": true,
+      "handlersEqual": true,
+      "modules": [
+        {
+          "file": "worker.mjs",
+          "exact": true
+        },
+        {
+          "file": "admission.mjs",
+          "exact": true
+        },
+        {
+          "file": "entry.mjs",
+          "exact": true
+        },
+        {
+          "file": "state.mjs",
+          "exact": true
+        },
+        {
+          "file": "checkpoint.mjs",
+          "exact": true
+        },
+        {
+          "file": "host.txt",
+          "exact": true
+        },
+        {
+          "file": "build.mjs",
+          "exact": true
+        }
+      ]
+    }
+  },
+  "live": {
+    "before": {
+      "time": 1797730071902,
+      "build": 3049,
+      "ready": true,
+      "occupied": false
+    },
+    "authority": {
+      "time": 1797730137038,
+      "build": 3051,
+      "ready": true,
+      "occupied": false
+    },
+    "instance": {
+      "id": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+      "name": "eldryth",
+      "started_at": "2026-12-20T01:28:53.028Z",
+      "status": {
+        "state": "running",
+        "updated_at": "2026-12-20T01:28:53.135Z"
+      },
+      "last_termination": {
+        "placement_id": "b99922ac-2ed3-44bf-a473-a026cd37687b",
+        "stopped_at": "2026-12-20T01:28:52.466Z",
+        "exit_code": 1
+      }
+    },
+    "archives": [
+      {
+        "bytes": 2618,
+        "createdAt": "2026-12-20T01:28:52.752Z"
+      },
+      {
+        "bytes": 2618,
+        "createdAt": "2026-12-20T01:28:52.232Z"
+      }
+    ],
+    "worker": "ef02cdcb-4ce6-4246-b57e-ca7c5791c215",
+    "number": 32,
+    "recoveryWorker": "52380012-5a9d-424b-bf9a-1b54387dfbfa",
+    "recoveryNumber": 31,
+    "deployment": "78858027-9c22-4db0-8ef6-14ce8aaa12aa",
+    "publicHealth": "ready",
+    "closedAt": "2026-12-20T01:29:14.845Z"
+  }
 }

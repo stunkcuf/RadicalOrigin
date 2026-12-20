@@ -1,3 +1,13 @@
+## Latest live milestone — 0.30.51 (December 19, 2026)
+
+1. **Done locally / live ready — persistent shared world:** same named 24/7 realm; matching Windows launcher patch; guarded idle checkpoint, actual native readiness and exact two-identity v14 recovery/forward drill. **Blocked:** physical two-home Windows reconnect proof.
+2. **Done — movement:** grounded player step/contact/stop from 3049 and prior creature gait retained. **Next:** first-hour co-op route density, encounter feedback and animation polish.
+3. **Done — combat and equipment:** crafted selectable Duelist/Channeler class weapons with actual basic/signature trade-off, free safe swaps, owned v14 ledger; 3048 chest alternatives and earned tiers retained. **Next:** additional skill choices, armor slots and loot progression.
+4. **In progress — Windows:** exact game data and existing launcher verified with full regression. Physical Windows/Steam release and fresh screenshots remain unverified (no graphical display/Windows template).
+5. **Blocked — MMO scale:** eight-seat regression and isolated native TLS evidence are not MMO-scale. Next measured load, soak and latency.
+
+[Evidence](tests/evidence/3051-weapon-choice.md)
+
 ## Latest live milestone — 0.30.49 (December 19, 2026)
 
 1. **Done locally / live ready — persistent shared world:** same always-on realm; 3049 matched Windows launcher patch; checkpointed idle upgrade and exact two-identity v13 recovery/forward drill. **Blocked:** external two-home Windows reconnect and independent progression proof.
