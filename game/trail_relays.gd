@@ -1,6 +1,7 @@
 extends RefCounted
 ## Three original, optional roadside signal shelters. Shared transient puzzle
-## state; the only durable transaction is the normal material/tonic award.
+## state; each authenticated signal contributor can claim once. The only
+## durable transaction is the normal material/tonic award.
 const S=preload("res://realm_supplies.gd")
 const BUILD=3057
 const FEATURE=370281
@@ -38,27 +39,62 @@ static func interaction(p:Vector3)->Vector2i:
 
 static func current(states:Dictionary,site:int,tick:int)->Dictionary:
 	var old:Dictionary=states.get(site,{})
-	return old if int(old.get("until",0))>tick else {"mask":0,"until":0}
+	if int(old.get("until",0))>tick:return old
+	# Once any reward is committed, expiry of the remaining claims cannot
+	# reopen the puzzle before the first winner's normal rest interval.
+	if int(old.get("rest_until",0))>tick:return {"mask":RESTING,"until":old.rest_until}
+	return {"mask":0,"until":0}
 
-static func light(states:Dictionary,site:int,part:int,tick:int)->bool:
+static func light(states:Dictionary,site:int,part:int,tick:int,owner:Variant)->bool:
 	var state:=current(states,site,tick)
 	var mask:int=state.mask
 	if part not in [WEST,EAST] or mask>=READY or mask&(1<<part): return false
 	var next:=mask|(1<<part)
-	states[site]={"mask":next,"until":tick+OPEN if next==READY else int(state.until) if mask else tick+WINDOW}
+	var eligible:Dictionary=state.get("eligible",{}).duplicate()
+	eligible[owner]=true
+	# Two switches bound eligibility to at most two actual actors. A solo
+	# player activating both switches receives only one personal claim.
+	states[site]={"mask":next,"until":tick+OPEN if next==READY else int(state.until) if mask else tick+WINDOW,"eligible":eligible,"claimed":{}}
 	return true
 
-static func recovered(states:Dictionary,site:int,tick:int):
-	states[site]={"mask":RESTING,"until":tick+REST}
+static func can_recover(state:Dictionary,owner:Variant)->bool:
+	return state.mask==READY and state.get("eligible",{}).has(owner) and not state.get("claimed",{}).has(owner)
 
-static func packet(p:Vector3,states:Dictionary,tick:int,outdoors:bool)->PackedInt32Array:
+static func recovered(states:Dictionary,site:int,tick:int,owner:Variant):
+	var state:=current(states,site,tick)
+	if not can_recover(state,owner):return
+	state.claimed[owner]=true
+	if not state.has("rest_until"):state.rest_until=tick+REST
+	if state.claimed.size()==state.eligible.size():
+		states[site]={"mask":RESTING,"until":state.rest_until}
+
+static func revoke(states:Dictionary,owner:Variant,tick:int):
+	# Character deletion revokes the old hero's pending claim even if the
+	# invitation is reused. Keep any already-committed rest interval.
+	for site in states.keys():
+		var state:=current(states,site,tick)
+		if state.mask in [1,2,READY] and state.get("eligible",{}).has(owner):
+			if state.get("claimed",{}).has(owner):continue
+			state.eligible.erase(owner)
+			if state.mask==READY and state.claimed.size()==state.eligible.size():
+				states[site]={"mask":RESTING,"until":state.get("rest_until",state.until)}
+
+static func packet(p:Vector3,states:Dictionary,tick:int,outdoors:bool,owner:Variant=null)->PackedInt32Array:
 	var result:=PackedInt32Array([FEATURE])
 	if not outdoors: return result
 	for i in range(POINTS.size()):
 		if p.distance_squared_to(POINTS[i])>RANGE*RANGE: continue
 		var state:=current(states,i,tick)
-		var seconds:=ceili(float(maxi(0,int(state.until)-tick))/TICKS_PER_SECOND)
-		result.append_array(PackedInt32Array([i,state.mask,seconds]))
+		var mask:int=state.mask
+		var until:int=state.until
+		# Preserve the existing wire shape and state codes, including 3057+
+		# clients. A closed/resting cache for spectators or prior claimants
+		# is personal presentation, not depletion of the other hero's cache.
+		if owner!=null and mask==READY and not can_recover(state,owner):
+			mask=RESTING
+			until=int(state.get("rest_until",state.until))
+		var seconds:=ceili(float(maxi(0,until-tick))/TICKS_PER_SECOND)
+		result.append_array(PackedInt32Array([i,mask,seconds]))
 	return result
 
 static func read(p:PackedInt32Array)->Variant:
@@ -84,12 +120,12 @@ static func hint(p:Vector3,view:Dictionary,stock:Array)->String:
 	var state:Dictionary=view[site]
 	var mask:int=state.mask
 	var secs:int=state.seconds
-	if mask==RESTING: return "Signal shelter • replenishes in %ds"%secs
+	if mask==RESTING: return "Signal shelter • no cache available • check in %ds"%secs
 	if mask==READY:
 		if hit.y==CACHE:
 			if not S.valid(stock): return ""
-			return S.NAMES[KINDS[site]]+" pouch full" if stock[KINDS[site]]>=S.LIMITS[KINDS[site]] else "E   Recover "+S.NAMES[KINDS[site]]+" • %ds"%secs
-		return "Cache unlocked • recover supplies in %ds"%secs
+			return S.NAMES[KINDS[site]]+" pouch full" if stock[KINDS[site]]>=S.LIMITS[KINDS[site]] else "E   Recover your "+S.NAMES[KINDS[site]]+" • %ds"%secs
+		return "Your cache unlocked • recover supplies in %ds"%secs
 	if hit.y in [WEST,EAST] and not mask&(1<<hit.y):
 		return "E   Light "+("west" if hit.y==WEST else "east")+" signal"+(" • %ds"%secs if mask else "")
 	if mask==0: return "Signal shelter • light both signal posts"

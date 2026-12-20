@@ -17,7 +17,7 @@ func run():
 	if not await walk_to(R.point(0,R.EAST),1.4) or not t.prompt().contains("Light east"):failed("East approach and prompt");return
 	await g.send_key_qa(KEY_E)
 	if not await wait_for(func():return mask()==3 and t.outpost_art.relays[0].unlocked.visible):failed("Open cache");return
-	if not await walk_to(R.point(0,R.CACHE),1.4) or not t.prompt().contains("Recover Wayfarer tonic"):failed("Cache prompt");return
+	if not await walk_to(R.point(0,R.CACHE),1.4) or not t.prompt().contains("Recover your Wayfarer tonic"):failed("Cache prompt");return
 	await g.send_key_qa(KEY_E)
 	if not await wait_for(func():return mask()==4 and t.supplies==[0,0,1] and not t.outpost_art.relays[0].unlocked.visible):failed("Real durable salvage");return
 	await g.send_key_qa(KEY_E)

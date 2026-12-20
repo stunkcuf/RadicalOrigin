@@ -439,6 +439,7 @@ func forget_loot(owner:String):
 	# Successful permanent character deletion must revoke the old hero's
 	# transient rewards even when the same invitation creates a new hero.
 	personal_loot.erase(owner)
+	Relays.revoke(relay_states,owner,tick)
 
 func loot_use(p:Dictionary)->bool:
 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
@@ -489,13 +490,13 @@ func relay_use(p:Dictionary)->bool:
 	if p.hub_cd>0 or state.mask==Relays.RESTING: return true
 	if hit.y==Relays.CACHE:
 		var kind:int=Relays.KINDS[hit.x]
-		if state.mask!=Relays.READY or p.supplies[kind]>=Supplies.LIMITS[kind]: return true
-		# The shared cache is consumed only after the existing durable award.
+		if not Relays.can_recover(state,loot_owner(p)) or p.supplies[kind]>=Supplies.LIMITS[kind]: return true
+		# Only this contributor’s personal claim is consumed after durable award.
 		var result:Dictionary=realm_transact.call(p.id,Loot.OPERATIONS[kind])
 		if result.is_empty(): return true
 		p.supplies=result.supplies.duplicate()
-		Relays.recovered(relay_states,hit.x,tick)
-	elif not Relays.light(relay_states,hit.x,hit.y,tick): return true
+		Relays.recovered(relay_states,hit.x,tick,loot_owner(p))
+	elif not Relays.light(relay_states,hit.x,hit.y,tick,loot_owner(p)): return true
 	var at:=Relays.point(hit.x,hit.y)
 	face_harvest(p,at)
 	p.hub_cd=.6

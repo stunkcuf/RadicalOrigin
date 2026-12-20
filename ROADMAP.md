@@ -1,3 +1,13 @@
+## 0.30.77 — personal co-op signal shelter rewards (December 20, 2026)
+
+1. **Done / live; blocked:** normal single-world Start Game/resume and exact mixed-version return verified locally. Two-home native Windows same-character reconnect still needs direct external evidence.
+2. **Done locally / next:** existing Bellstone, Eastbank and Northroad signal shelters now reward both actual contributors independently; solo still one, spectators/repeats denied. Actual mixed-version co-op journey and new solo hero resume passed. Next shared exploration and purposeful story objectives.
+3. **Done locally / in progress:** 19 broad groups, first-session quest/gather/forge/level/training/resume, targeted co-op and hunt tests. No durable schema or new art. Portal v37: 41 latest approved, 16 pending, three rejected creature models. Source checkout recovered; revise Forest, Mitpal and Shore for distinct review.
+4. **Done locally / blocked:** exact 3077 Windows-format data tested on Linux, previous 3076 launcher HTTPS patch/no redownload, matching Linux native authority. Native Windows graphics/performance, screenshots and Steam still unverified.
+5. **Done locally / live; next:** same named realm promoted after fresh-empty check and checkpoint. 15 exact native TLS sessions, three independent v14 identities, monotonic fog/recovery earnings; eight ENet clients, ninth refused. Next sustained measured scale and external WAN.
+
+[Release evidence](tests/evidence/3077-personal-relay-claims.md) · [Exact pins](updates/candidates/3077.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.76 — cooperative hunt contribution return (December 20, 2026)
 
 1. **Done / live; in progress:** ordinary hunt contribution now survives an authenticated short Waystation return when the exact encounter is still active. Existing launcher patch and identity continuity verified. Native Windows two-home reconnect remains **blocked** pending direct evidence.

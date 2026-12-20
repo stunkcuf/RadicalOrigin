@@ -2307,7 +2307,7 @@ func _process(dt:float):
 						receive_map.rpc_id(id,landmark_packet)
 						sent_landmarks[id]=landmark_packet
 					if sim.players[id].get("relay_view",false):
-						var relay_packet:=Sim.Relays.packet(sim.players[id].p,sim.zones[World.HUB].relay_states,sim.zones[World.HUB].tick,zone==World.HUB)
+						var relay_packet:=Sim.Relays.packet(sim.players[id].p,sim.zones[World.HUB].relay_states,sim.zones[World.HUB].tick,zone==World.HUB,sim.zones[World.HUB].loot_owner(sim.players[id]))
 						if sent_relays.get(id)!=relay_packet:
 							receive_map.rpc_id(id,relay_packet)
 							sent_relays[id]=relay_packet
