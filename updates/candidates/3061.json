@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "candidate",
-  "publishedWindowsBuild": 3060,
-  "lastKnownHostedAuthorityBuild": 3060,
+  "status": "live-published",
+  "publishedWindowsBuild": 3061,
+  "lastKnownHostedAuthorityBuild": 3061,
   "recovery": {
     "mode": "Exact live 3060; unchanged v14 schema and lifecycle",
     "windows": {
@@ -35,7 +35,8 @@
     "Source and exact Windows-format pack: both courier routes and six walkable posts, original markers, actual E actions, order, expiry, private isolation, duplicate/legacy/death/travel rejection, exact durable one Aether and 25 XP.",
     "Actual TLS mixed prior/current players: prior peer invisible task rejected, modern Sunvale route pickup/stamp/receiver with normal keyboard travel and live route direction, exactly one Aether and 25 XP; exact v14 profiles and exploration.",
     "Full game self-test, loadout set, equipment, counter, signal shelter, trail waymarks and previous launcher integrity checks passed.",
-    "Private 11+11 immutable binary chunks read back; Worker 44 runtime, bindings, handlers and seven modules verified; candidate and recovery Worker fixtures passed."
+    "Private 11+11 immutable binary chunks read back; Worker 44 runtime, bindings, handlers and seven modules verified; candidate and recovery Worker fixtures passed.",
+    "Exact native 3060 -> 3061 -> cold 3061 -> 3060 recovery -> 3061 forward; both v14 records, new courier reward and new recovery resin preserved. Nonfatal previous 3060 client two-object exit warning."
   ],
   "stagedVersion": {
     "id": "3b20c11a-613b-4ab5-9a07-d1ff955a7137",
@@ -54,5 +55,18 @@
       "path": "updates/candidates/artifacts/3061/game.pck",
       "sha": "42888f4c4bcb3ffd9852ae9177c5a05d21d509b5"
     }
-  ]
+  ],
+  "livePromotion": {
+    "version": "3b20c11a-613b-4ab5-9a07-d1ff955a7137",
+    "deployment": "8fd1f3ca-1ef5-4a41-ad05-8ef85d0fa9fc",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T04:03:49.766344Z",
+    "startedAt": "2026-12-20T04:03:53.51Z",
+    "nativeReadyAt": "2026-12-20T04:04:00.003Z",
+    "archives": 2,
+    "intentClosedAt": "2026-12-20T04:04:14.719Z",
+    "priorEmptyObservedAt": "2026-12-20T04:02:52.336Z",
+    "recovery": "f89a1559-9fe5-466a-9310-8002adddf4e5",
+    "publicHealth": "HTTP 200 ready"
+  }
 }

@@ -1,4 +1,15 @@
 
+## 0.30.61 — trail dispatches
+
+Explore the trade road north of the central plaza and the Bellroad to discover
+two optional courier boards (D on the radar). Press **E** to accept, follow
+the indicated relay, stamp the dispatch, and deliver within three minutes.
+Earn one Aether and up to 25 XP. Each route replenishes for you after three
+minutes; unfinished cargo is lost on death, recall, travel or logout.
+The already-completed rewards are preserved and there is no new inventory
+item or saved field. [Evidence](../tests/evidence/3061-trail-dispatches.md).
+
+
 ## 0.30.60 — matched loadouts
 
 Open **I / B → Loadout sets**. Choose one of four combinations of existing

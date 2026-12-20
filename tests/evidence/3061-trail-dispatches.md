@@ -28,7 +28,7 @@ only for nearby courier boards and the player's accepted next checkpoint.
   Exactly one Aether and 25 XP earned and no duplicate delivery reward.
 - Exact old-to-new native client/store transition, cold restart and rollback/
   forward tests verify retained gear, profile balances, exploration and new
-  material earned during recovery. Bellroad used the local actual simulation
+  material earned during recovery. Prior 3060 recovery client had a nonfatal two-object exit warning. Bellroad used the local actual simulation
   and terrain checks rather than a second live-walking session.
 - Full exact game self-test, matched loadouts, existing signal shelters, dodge
   counterplay, equipment screen, trail waymarks, prior launcher update integrity
@@ -42,4 +42,11 @@ only for nearby courier boards and the player's accepted next checkpoint.
 
 ## Publication
 
-Candidate only; guarded live promotion pending.
+Worker 44 3b20c11a-613b-4ab5-9a07-d1ff955a7137 deployed at
+2026-12-20T04:03:49.766344Z after fresh ready/empty 3060 observation at
+04:02:52.336. Existing named instance restarted 04:03:53.510, reported
+native 3061 ready 04:04:00.003; public health HTTP 200 ready. Two private
+checkpoint archives confirmed. Target-only promotion authorization closed
+04:04:14.719. Matching Windows feed after native readiness. Exact prior
+3060 Worker 43 remains compatible recovery. No new infrastructure, billing,
+binding, secrets or lifecycle changes.

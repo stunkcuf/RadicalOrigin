@@ -1,4 +1,16 @@
 
+## 0.30.61 — live trail dispatches
+
+Worker 44 3b20c11a-613b-4ab5-9a07-d1ff955a7137, deployment
+8fd1f3ca-1ef5-4a41-ad05-8ef85d0fa9fc. Same named 24/7 instance restarted
+2026-12-20T04:03:53.510Z; native 3061 ready 2026-12-20T04:04:00.003Z.
+Two private recovery archives, public health HTTP 200 ready, idle promotion
+closed, matching Windows feed after readiness. Exact prior Worker 43
+f89a1559-9fe5-466a-9310-8002adddf4e5 is v14-compatible recovery.
+No new resource, binding, billing or idle lifecycle changes.
+[Evidence](../../tests/evidence/3061-trail-dispatches.md).
+
+
 ## 0.30.60 — live matched equipment
 
 Worker 43 f89a1559-9fe5-466a-9310-8002adddf4e5, deployment e4b23733-0f18-4120-aff6-69060eccd9df.
