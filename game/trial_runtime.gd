@@ -2678,6 +2678,7 @@ func render(dt:float):
 			GearArt.equip(g,n,p.relic)
 			Sim.Weapon.equip(n,Sim.Weapon.tier(p) if realm_build>=Sim.Weapon.BUILD else 0,Sim.Choices.current(p) if realm_build>=Sim.Choices.BUILD else 0)
 			Sim.Armor.equip(n,Sim.Armor.current(p) if realm_build>=Sim.Armor.BUILD else 0)
+			Sim.Armguard.equip(g,n,Sim.Armguard.tier(p) if realm_build>=Sim.Armguard.BUILD else 0)
 			if p.glass&Sim.Dial.BOOTS: Outpost.DialArt.stride(g,n,g.clock,moving)
 			if p.relic!=Gear.BULWARK and n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):

@@ -5,6 +5,7 @@ const Sim=preload("res://trial_sim.gd")
 const Gear=Sim.Gear
 const Weapon=Sim.Weapon
 const Armor=Sim.Armor
+const Armguard=Sim.Armguard
 const Choices=Sim.Choices
 const Release=preload("res://release_info.gd")
 const SIZE=Vector2(1000,640)
@@ -21,6 +22,7 @@ const BOOTS_SLOT=Rect2(18,235,65,65)
 const COMPASS_SLOT=Rect2(274,129,65,65)
 const WEAPON_SLOT=Rect2(274,235,65,65)
 const CHEST_SLOT=Rect2(18,339,48,40)
+const ARMGUARD_SLOT=Rect2(291,339,48,40)
 const PREVIEW=Rect2(80,88,202,260)
 const CLOSE=Rect2(936,11,48,32)
 const DECORATIONS=Rect2(22,535,314,28)
@@ -64,7 +66,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
 
 # Render the same race, class and relic as the world avatar, once per change.
 func prepare(h,me:Dictionary):
-	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0,Armor.current(me) if h.trial.realm_build>=Armor.BUILD else 0,Choices.current(me) if h.trial.realm_build>=Choices.BUILD else 0]
+	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0,Armor.current(me) if h.trial.realm_build>=Armor.BUILD else 0,Choices.current(me) if h.trial.realm_build>=Choices.BUILD else 0,Armguard.tier(me) if h.trial.realm_build>=Armguard.BUILD else 0]
 	if key==appearance and is_instance_valid(view): return
 	appearance=key
 	if is_instance_valid(view):
@@ -103,6 +105,7 @@ func _build_model(h,me:Dictionary,key:Array):
 	h.trial.GearArt.equip(g,hero,me.relic)
 	Weapon.equip(hero,key[8],key[10])
 	Armor.equip(hero,key[9])
+	Armguard.equip(g,hero,key[11])
 	if key[3]: h.trial.Outpost.DialArt.stride(g,hero,0.,false)
 	if key[4] and key[7]: h.trial.AtlasArt.compass(g,hero)
 	if key[5] and key[7]: h.trial.FrontierArt.insignia(g,hero)
@@ -149,6 +152,10 @@ static func armor_offer(me:Dictionary,stock:Array,item:int,near:bool,swap:bool)-
 	var data:Dictionary=Armor.ITEMS[item]
 	return {"label":"Forge & equip" if near else "Visit a forge","enabled":near and swap and Armor.affordable(me,stock,item),"detail":"Requires %d Aether + %d Sunresin. Gather amber resin in the wild or from personal loot."%[data.cost,data.resin]}
 
+static func armguard_item(me:Dictionary)->Dictionary:
+	var rank_:=Armguard.tier(me)
+	return {"id":"armguard","title":Armguard.NAMES[rank_] if rank_>0 else "Ashglass Bracer","n":1,"color":Armguard.COLORS[rank_],"info":"Armguard • Earned through expedition victories; automatically fitted. Extends key 4 dodge protection, not travel distance or cooldown.","route":Armguard.route(me),"relic":0,"status":"Equipped" if rank_>0 else "Unowned"}
+
 static func equipment(me:Dictionary,realm_build:=0)->Array:
 	# A catalog is not an ownership list. Only existing durable relics,
 	# fitted boots and the earned compass are projected here.
@@ -166,6 +173,7 @@ static func equipment(me:Dictionary,realm_build:=0)->Array:
 	elif realm_build>=Weapon.BUILD: items.append(weapon_item(me))
 	if realm_build>=Armor.BUILD:
 		for item in [1,2]: items.append(armor_item(me,item))
+	if realm_build>=Armguard.BUILD: items.append(armguard_item(me))
 	return items
 
 static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
@@ -238,6 +246,7 @@ func click(h,at:Vector2,me:Dictionary):
 	if COMPASS_SLOT.has_point(p) and me.atlas==Sim.Atlas.COMPLETE: category=3;selected="compass";return
 	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon"+(str(Choices.current(me)) if h.trial.realm_build>=Choices.BUILD and Choices.current(me)>0 else "");return
 	if CHEST_SLOT.has_point(p) and h.trial.realm_build>=Armor.BUILD: category=3;selected="armor"+str(maxi(1,Armor.current(me)));return
+	if ARMGUARD_SLOT.has_point(p) and h.trial.realm_build>=Armguard.BUILD: category=3;selected="armguard";return
 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
 	for i in range(items.size()):
 		if tile(i,category).has_point(p): selected=items[i].id;return
@@ -265,6 +274,11 @@ func icon(h,p:Vector2,it:Dictionary):
 		h.relic_icon(p,it.relic,c)
 		return
 	match it.id:
+		"armguard":
+			h.draw_colored_polygon([p+Vector2(-13,-17),p+Vector2(13,-17),p+Vector2(10,17),p+Vector2(-10,17)],c.darkened(.34))
+			h.draw_line(p+Vector2(-13,-15),p+Vector2(13,-15),c,4,true)
+			h.draw_line(p+Vector2(-10,15),p+Vector2(10,15),c,4,true)
+			h.draw_colored_polygon([p+Vector2(0,-9),p+Vector2(7,0),p+Vector2(0,9),p+Vector2(-7,0)],c.lightened(.32))
 		"armor1","armor2":
 			h.draw_colored_polygon([p+Vector2(-18,-11),p+Vector2(-8,-18),p+Vector2(0,-12),p+Vector2(8,-18),p+Vector2(18,-11),p+Vector2(12,1),p+Vector2(10,17),p+Vector2(-10,17),p+Vector2(-12,1)],c.darkened(.22))
 			h.draw_colored_polygon([p+Vector2(-9,-7),p+Vector2(0,-12),p+Vector2(9,-7),p+Vector2(8,10),p+Vector2(0,15),p+Vector2(-8,10)],c)
@@ -362,6 +376,9 @@ func draw(h,me:Dictionary):
 	if h.trial.realm_build>=Armor.BUILD:
 		var chest:=Armor.current(me)
 		slot(h,CHEST_SLOT,"Chest",armor_item(me,maxi(1,chest)),"Fitted" if chest else "Empty",chest>0)
+	if h.trial.realm_build>=Armguard.BUILD:
+		var fitted_guard:=Armguard.tier(me)>0
+		slot(h,ARMGUARD_SLOT,"Armguard",armguard_item(me),"Fitted" if fitted_guard else "Earn",fitted_guard)
 	h.center(Vector2(179,362),"Drag hero to rotate",12,h.DIM)
 	var badges:=PackedStringArray()
 	if me.get("heartwood",0)>0: badges.append("Heartwood Insignia")
@@ -450,6 +467,13 @@ func draw(h,me:Dictionary):
 			h.text(Vector2(left,405),"Signature damage: %d%%  →  %d%%"%[roundi(100*Choices.SIGNATURE[present]),roundi(100*Choices.SIGNATURE[item])],17,h.CYAN)
 			h.passage(Vector2(left,438),offer.detail,580,h.DIM)
 			h.armory_button(PRIMARY,offer.label,offer.enabled)
+		elif focus.get("id","")=="armguard":
+			var rank_:=Armguard.tier(me)
+			h.text(Vector2(left,325),"Dodge protection window",18,h.GOLD)
+			h.text(Vector2(left,365),"%.2fs   •   +%.2fs over base"%[Armguard.guard(me),Armguard.guard(me)-Armguard.GUARD[0]],20,h.CYAN)
+			h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+			h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
 		elif focus.get("id","")=="weapon":
 			var rank_:=Weapon.tier(me)
 			h.text(Vector2(left,325),"Basic attack bonus",18,h.GOLD)

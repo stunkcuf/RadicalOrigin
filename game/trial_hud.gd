@@ -109,6 +109,7 @@ func action_help(me:Dictionary)->String:
 	var hover:=hot_slot(get_local_mouse_position())
 	if hover>0:
 		if hover==Sim.Kit.ALTERNATE: return alternate_help(me,trial.realm_build)
+		if hover==4 and trial.realm_build>=Sim.Armguard.BUILD: return "Dodge • %.2fs protection • %s"%[Sim.Armguard.guard(me),Sim.Armguard.NAMES[Sim.Armguard.tier(me)]]
 		if hover in [1,2] and trial.realm_build>=Sim.Kit.BUILD: return damage_help(me,trial.advancement,hover,trial.realm_build)
 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
 	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))

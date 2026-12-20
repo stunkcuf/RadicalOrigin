@@ -143,3 +143,9 @@ Creature combat feedback (0.30.33): 18 original procedural PCM cues (hit, warnin
 0.30.39 anatomy repair — all six original creature GLBs regenerated with world-space-to-joint-local transforms and identity object transforms (the unchanged Astral GLB is byte-identical); the Howler/Dusk Revenant uses an original connected procedural hound rig and original materials. No external art or license change.
 
 0.30.48 chest equipment: original in-project Sunward Vest and Stormthread Mantle icons and authored material palettes on the existing original Torso meshes for all five playable peoples. No external asset, downloaded texture or new license requirement.
+
+### 0.30.58 — earned armguards
+Ashglass and Concord Bracer geometry, materials and inventory glyph are original
+Radical Origins procedural work in `realm_armguard.gd` and
+`realm_inventory.gd`, authored for this repository. No external model,
+texture, audio or additional asset license is introduced.

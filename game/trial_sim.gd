@@ -19,6 +19,7 @@ const Armor=preload("res://realm_armor.gd")
 const Choices=preload("res://realm_weapon_choice.gd")
 const Weapon=preload("res://realm_weapon.gd")
 const ACTIONS=[1,2,3,4,5,Kit.ALTERNATE] # strike, signature, class sustain, dodge, interact
+const Armguard=preload("res://realm_armguard.gd")
 const TICK=.05
 const PURSUIT_MISS=.75
 const PURSUIT_HIT=.30
@@ -1280,7 +1281,7 @@ func perform(p:Dictionary,code:int):
 			var d:=Vector3(p.move.x,0,p.move.y).normalized()
 			if d.length_squared()<.01: d=Vector3(0,0,-1).rotated(Vector3.UP,p.yaw)
 			for i in range(10): p.p=walk(p.p,d*.38)
-			p.invuln=.85
+			p.invuln=Armguard.guard(p)
 			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)
 		_: return
 	p.action=2 if code==Kit.ALTERNATE else code
