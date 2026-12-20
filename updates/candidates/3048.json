@@ -1,0 +1,53 @@
+{
+  "status": "verified-privately-staged-not-live",
+  "build": 3048,
+  "publishedWindowsBuild": 3046,
+  "lastKnownHostedAuthorityBuild": 3046,
+  "windows": {
+    "bytes": 7317516,
+    "sha256": "9feeeb90275aae170fa4f3cac1d0dc535e55a50f0b09aa8cfb454f27e7511520"
+  },
+  "native": {
+    "build": 3048,
+    "bytes": 7317520,
+    "sha256": "b28db306079c72a18c208374af4554163651c608e61fb0050922593ce72233f5",
+    "executableSha256": "da4a33f9e6748ecc1ca84d9f48cef5c84eab52263f7a876e9dc8a7900feb1860",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 13,
+  "recovery": {
+    "mode": "3046 gameplay plus v13-preserving store; chest actions and effects disabled",
+    "windows": {
+      "bytes": 7317516,
+      "sha256": "1ba1625d53a7ac50257d6504a53861f140eac59817f60ad434adc91fe74e0479"
+    },
+    "native": {
+      "build": 3047,
+      "bytes": 7317520,
+      "sha256": "d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb",
+      "executableSha256": "0fdbac0ebc02b62ca477238c24f73580c23198495f395e687b4c2c2ddb77d0ca",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 13,
+    "source": "same candidate source, release_info.gd/export_presets.cfg version 0.30.47"
+  },
+  "verified": [
+    "exact exported game data full self-test and real local two-commission relic/main-hand journey",
+    "server-authoritative craft, damage in and out, ownership/stow/invalid request/failure tests and all 20 torso material variants",
+    "two existing fixture identities exact native TLS 3046 -> 3048 -> 3048 cold -> 3047 recovery (new gathering reward) -> 3048; no ledger/fog rewind",
+    "previous 3046 launcher install and offline/corrupt/publisher/cache guards",
+    "both staged Worker fixtures, 22 immutable private objects and all fourteen module readbacks matched; strict original binding/runtime inheritance"
+  ],
+  "stagedVersions": {
+    "recovery": {
+      "id": "f56fa25a-275f-460c-83f8-bdc55cbd6b47",
+      "number": 27,
+      "build": 3047
+    },
+    "candidate": {
+      "id": "1a0c40ce-8037-406b-b00f-b368e19ad185",
+      "number": 28,
+      "build": 3048
+    }
+  }
+}

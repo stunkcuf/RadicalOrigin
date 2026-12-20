@@ -87,7 +87,7 @@ func run():
 					tinted=bust.get_surface_override_material(k)!=null
 			if not tinted: failed("Culture dye");return
 			if t.hud.size.x<1: failed("HUD");return
-			bag.click(t.hud,t.hud.size*.5+(bag.tile(1).get_center()-bag.SIZE*.5)*bag.zoom(t.hud.size),sample)
+			bag.click(t.hud,t.hud.size*.5+(bag.tile(1,3).get_center()-bag.SIZE*.5)*bag.zoom(t.hud.size),sample)
 			var listed:Array=bag.listed(sample,t.frame.story,t.field_mask>=0,t.supplies,0)
 			if listed.size()<2 or bag.selected!=listed[1].id or listed.any(func(it):return it.id=="aether"): failed("Selection or wallet separation");return
 			if bag.model.get_node("Rig/ArmR/ClassWeapon").get_meta("style")!=t.Sim.STYLES[style]: failed("Class weapon");return

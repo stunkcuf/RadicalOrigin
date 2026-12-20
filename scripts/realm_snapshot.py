@@ -34,7 +34,7 @@ def validate(files):
     state = json.loads(files[LEDGER])
     profiles = state["profiles"]
     policy = json.loads(files[POLICY])
-    if (state["version"] not in (10, 11, 12) or not isinstance(profiles, dict)
+    if (state["version"] not in (10, 11, 12, 13) or not isinstance(profiles, dict)
             or not isinstance(policy, list) or not policy or len(set(policy)) != len(policy)
             or any(not re.fullmatch("[0-9a-f]{64}", h) for h in policy)
             or not set(profiles) <= set(policy)):
@@ -57,6 +57,13 @@ def validate(files):
                         if a[0] >= 50 * lvl * (lvl - 1))
             if sum(a[1:]) > level - 1:
                 raise ValueError("Unfunded mastery ranks")
+    if state["version"] >= 13:
+        for hero in profiles.values():
+            a = hero.get("armor")
+            if (not isinstance(a, list) or len(a) != 2
+                    or any(type(n) is not int or not 0 <= n <= limit for n, limit in zip(a, (3, 2)))
+                    or (a[1] and not a[0] & (1 << (a[1]-1)))):
+                raise ValueError("Invalid chest equipment")
     maps = {match[1] for n in files if (match := PLAYER.fullmatch(n))}
     if maps != set(profiles):
         raise ValueError("Incomplete personal maps")

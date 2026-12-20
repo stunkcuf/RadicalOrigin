@@ -69,6 +69,7 @@ static func field_hint(me:Dictionary,stock:Array,foes:Dictionary,targeted:bool,c
 static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:=Sim.Weapon.BUILD)->String:
 	var style:int=me.style
 	var bonus:int=Sim.sigil_bonus(me.expeditions)+Gear.damage(me.relic)
+	if realm_build>=Sim.Armor.BUILD: bonus+=Sim.Armor.damage(me)
 	var trained:float=Sim.Progress.factor(advancement,0) if Sim.Progress.valid(advancement) else 1.
 	if realm_build>=Sim.Weapon.BUILD: trained*=Sim.Weapon.factor(me)
 	var base:=Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained))

@@ -5,7 +5,9 @@ extends RefCounted
 const Sim=preload("res://trial_sim.gd")
 const Checkpoint=preload("res://realm_checkpoint.gd")
 const KEY_VERSION=1
-const LEDGER_VERSION=12
+const LEDGER_VERSION=13
+const ADVANCEMENT_VERSION=12
+const Armor=Sim.Armor
 const SUPPLY_VERSION=11
 const Progress=preload("res://realm_progression.gd")
 const BASE_VERSION=10
@@ -34,6 +36,7 @@ static func integer(value:Variant,small:int,big:int)->bool:
 static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
 	if version==1: return true
+	if version>=13 and not Armor.valid(p.get("armor")): return false
 	if version>=12 and not Progress.valid(p.get("advancement")): return false
 	if version>=11 and not Supplies.valid(p.get("supplies")): return false
 	if version>=10 and not Sim.Story.valid(p.get("story")): return false
@@ -104,6 +107,7 @@ func open(file:String)->bool:
 		var p:Dictionary=data.profiles[hash_]
 		profiles[hash_]={"name":p.name,"people":int(p.people),"style":int(p.style),"clears":int(p.clears),
 			"ore":0 if legacy else int(p.ore),"seal":0 if legacy else int(p.seal),"commission_active":false if legacy else p.commission_active,"commissions":0 if legacy else int(p.commissions),"expeditions":0 if version<3 else int(p.expeditions),"atlas":0 if version<4 else int(p.atlas),"heartwood":0 if version<5 else int(p.heartwood),"aether":0,"relics":0,"relic":0,"tidal":0}
+		profiles[hash_].armor=Armor.EMPTY.duplicate() if version<13 else p.armor.map(func(n):return int(n))
 		profiles[hash_].advancement=Progress.EMPTY.duplicate() if version<12 else p.advancement.map(func(n):return int(n))
 		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
 		profiles[hash_].story=Sim.Story.EMPTY.duplicate() if version<10 else p.story.map(func(n):return int(n))
@@ -122,9 +126,22 @@ func open(file:String)->bool:
 
 func persist(next:Dictionary)->bool:
 	last_write_failed=false
+	# Ownership is permanent, even under a compatibility recovery authority.
+	for key in next:
+		var profile:Dictionary=next[key]
+		if not Armor.valid(profile.get("armor")):
+			last_write_failed=true
+			return false
+		if profiles.has(key):
+			var old:Array=profiles[key].armor
+			if (int(profile.armor[0])&int(old[0]))!=int(old[0]) or (not Armor.enabled() and profile.armor!=old):
+				last_write_failed=true
+				return false
 	var target:=disk_version
-	if next.values().any(func(p):return p.advancement!=Progress.EMPTY):
+	if next.values().any(func(p):return p.armor!=Armor.EMPTY):
 		target=maxi(target,LEDGER_VERSION)
+	elif next.values().any(func(p):return p.advancement!=Progress.EMPTY):
+		target=maxi(target,ADVANCEMENT_VERSION)
 	elif next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
 		target=maxi(target,SUPPLY_VERSION)
 	if target>disk_version:
@@ -144,6 +161,8 @@ func persist(next:Dictionary)->bool:
 			return false
 	var saved:=next.duplicate(true)
 	if target<LEDGER_VERSION:
+		for p in saved.values(): p.erase("armor")
+	if target<ADVANCEMENT_VERSION:
 		for p in saved.values(): p.erase("advancement")
 	if target<SUPPLY_VERSION:
 		for p in saved.values(): p.erase("supplies")
@@ -162,7 +181,7 @@ func create(name_:String,people:int,style:int,assigned_key:String="")->Dictionar
 	if not is_key(key): return {}
 	var hash_:=key.sha256_text()
 	if profiles.has(hash_): return {}
-	var profile:Dictionary={"advancement":Progress.EMPTY.duplicate(),"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
+	var profile:Dictionary={"armor":Armor.EMPTY.duplicate(),"advancement":Progress.EMPTY.duplicate(),"supplies":Supplies.EMPTY.duplicate(),"story":Sim.Story.EMPTY.duplicate(),"name":Sim.clean_name(name_),"people":people,"style":style,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"aether":0,"relics":0,"relic":0,"tidal":0,"routes":0,"glass":0}
 	var next:=profiles.duplicate(true)
 	next[hash_]=profile
 	if not persist(next): return {}
@@ -255,6 +274,8 @@ func transact(hash_:String,operation:String)->Dictionary:
 			p.commission_active=false
 			p.commissions=mini(Sim.MAX_COMMISSIONS,int(p.commissions)+1)
 			p.aether=mini(Gear.MAX_AETHER,int(p.aether)+Gear.reward("commissions"))
+		"armor_0","armor_1","armor_2":
+			if not Armor.change(p,int(operation.right(1))): return {}
 		"relic_0","relic_1","relic_2","relic_3":
 			if not Gear.change(p,int(operation.get_slice("_",1))): return {}
 		_ when operation.begins_with("story_"):

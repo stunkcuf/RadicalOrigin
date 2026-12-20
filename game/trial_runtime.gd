@@ -163,6 +163,8 @@ const Regional=preload("res://regional_chart.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var sent_progress:Dictionary={}
 var sent_relic_safety:Dictionary={}
+var sent_armor:Dictionary={}
+var armor_view:Dictionary={}
 var relic_safe:=false
 var advancement:Array=[]
 var skill_view:=false
@@ -723,6 +725,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	sent_maps.clear()
 	sent_progress.clear()
 	sent_relic_safety.clear()
+	sent_armor.clear()
+	armor_view.clear()
 	relic_safe=false
 	advancement.clear()
 	skill_view=false
@@ -865,6 +869,7 @@ func remove_member(id:int):
 	sent_maps.erase(id)
 	sent_progress.erase(id)
 	sent_relic_safety.erase(id)
+	sent_armor.erase(id)
 	sent_field.erase(id)
 	sent_veins.erase(id)
 	sent_herbs.erase(id)
@@ -1603,6 +1608,13 @@ func return_to_town():
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
+	if not packet.is_empty() and packet[0]==Sim.Armor.FEATURE:
+		if realm_build>=Sim.Armor.BUILD:
+			var accepted:=Sim.Armor.read(packet,local_id())
+			if not accepted.is_empty():
+				armor_view=accepted
+				attach_armor_view(frame)
+		return
 	if not packet.is_empty() and packet[0]==Report.FEATURE:
 		if realm_build>=Report.BUILD: receive_combat_report(packet)
 		return
@@ -1714,6 +1726,13 @@ func receive_map(packet:PackedInt32Array):
 			gear_notice="Ready   •   Return to "+Sim.Story.Lore.REGIONS[i].npc
 		gear_notice_age=5.
 
+func attach_armor_view(data:Dictionary):
+	if realm_build<Sim.Armor.BUILD or armor_view.is_empty() or not data.has("phase") or Sim.zone_for_phase(data.phase)!=armor_view.zone: return
+	for id in data.get("players",{}):
+		var item:int=armor_view.roster.get(id,-1)
+		if item<0: continue
+		data.players[id].armor=[armor_view.mask if id==local_id() else (1<<(item-1) if item>0 else 0),item]
+
 func receive_local(data:Dictionary):
 	if hosting and dedicated and sim.players.has(local_id()):
 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
@@ -1761,6 +1780,7 @@ func receive_local(data:Dictionary):
 		target_id=0
 		combat_notice_until=0
 		combat_success_until=0
+	attach_armor_view(data)
 	frame=data
 	if selected_target().is_empty(): target_id=0
 	if wants_realm and not hosting:
@@ -1938,6 +1958,11 @@ func _process(dt:float):
 					if sent_relic_safety.get(id)!=safety_packet:
 						receive_map.rpc_id(id,safety_packet)
 						sent_relic_safety[id]=safety_packet
+					if Sim.Armor.enabled():
+						var armor_packet:=Sim.Armor.packet(zone,sim.zones[zone].players,id)
+						if sent_armor.get(id)!=armor_packet:
+							receive_map.rpc_id(id,armor_packet)
+							sent_armor[id]=armor_packet
 					var progress_packet:=Sim.Progress.packet(sim.players[id].advancement)
 					if sent_progress.get(id)!=progress_packet:
 						receive_map.rpc_id(id,progress_packet)
@@ -2020,6 +2045,14 @@ func try_tonic():
 
 func try_stride():
 	if can_fit_stride() and Sim.Dial.ready(frame.players[local_id()].glass): send_action(Sim.Dial.FORGE)
+
+func try_armor(item:int):
+	if realm_build<Sim.Armor.BUILD or not can_swap_relics() or item not in [0,1,2]: return
+	var me:Dictionary=frame.players[local_id()]
+	if not me.has("armor") or item==Sim.Armor.current(me): return
+	if item!=0 and not Sim.Armor.owns(me.armor[0],item):
+		if not can_use_armory() or not Sim.Armor.affordable(me,supplies,item): return
+	send_action(Sim.Armor.FIRST_ACTION+item)
 
 func try_relic(item:int):
 	if not can_swap_relics() or item<0 or item>Gear.HEARTROOT: return
@@ -2568,6 +2601,7 @@ func render(dt:float):
 		if frame.get("realm",false):
 			GearArt.equip(g,n,p.relic)
 			Sim.Weapon.equip(n,Sim.Weapon.tier(p) if realm_build>=Sim.Weapon.BUILD else 0)
+			Sim.Armor.equip(n,Sim.Armor.current(p) if realm_build>=Sim.Armor.BUILD else 0)
 			if p.glass&Sim.Dial.BOOTS: Outpost.DialArt.stride(g,n,g.clock,moving)
 			if p.relic!=Gear.BULWARK and n.has_node("EquippedRelic"): n.get_node("EquippedRelic").position.y=1.48+sin(g.clock*2.0)*.065
 		if frame.get("realm",false) and p.atlas==Atlas.COMPLETE and not n.has_node("WayfinderCompass"):
@@ -2847,6 +2881,8 @@ func leave(reason:="",retry:=false):
 	sent_maps.clear()
 	sent_progress.clear()
 	sent_relic_safety.clear()
+	sent_armor.clear()
+	armor_view.clear()
 	relic_safe=false
 	advancement.clear()
 	skill_view=false

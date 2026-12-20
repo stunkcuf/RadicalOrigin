@@ -96,7 +96,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	if not Reservoir.active(reservoir_state) or Reservoir.safe(p.p) or not foes.has(e.id) or (reservoir_state==Reservoir.BOSS and p.p.z>Reservoir.FLOOD_Z): return
 	p.field_contrib=true
 	var before:float=e.hp
-	e.hp=maxf(0,e.hp-amount*Kit.damage_multiplier(sigil_bonus(p.expeditions)+Gear.damage(p.relic)))
+	e.hp=maxf(0,e.hp-amount*Kit.damage_multiplier(sigil_bonus(p.expeditions)+Gear.damage(p.relic)+Armor.damage(p)))
 	record_damage(p,before,e.hp)
 	p.hits+=1
 	if e.hp<=0:

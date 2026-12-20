@@ -37,7 +37,7 @@ func run():
 	if not await walk_to(t.Sim.WORKSHOP,1.8) or not t.can_use_armory(): failed("Forge approach");return
 	await g.send_key_qa(KEY_I)
 	await click(t.hud.bag.filter_rect(3))
-	await click(t.hud.bag.tile(0))
+	await click(t.hud.bag.tile(0,3))
 	await click(t.hud.bag.PRIMARY)
 	if not await wait_for(func():return hero().relic==t.Gear.BULWARK and hero().aether==0 and t.player_art[t.local_id()].has_node("Rig/ArmL/EquippedShield")): failed("Forge purchase");return
 	var maximum:float=hero().max_hp

@@ -1,3 +1,13 @@
+## Current candidate — 0.30.48 (December 19, 2026)
+
+1. **In progress — persistent shared world:** live 3046 last verified; 3048 staged with matching v13 recovery build 3047, exact two-identity local native TLS cold/recovery/forward passed. Guarded idle promotion next. Real two-home native Windows evidence remains blocked.
+2. **In progress — exploration & co-op:** stable story guidance, trails and encounters remain; next improve first-hour co-op route density and feedback.
+3. **Done (verified candidate) — combat, loot, craft:** independently owned Sunward Vest / Stormthread Mantle, different combat effects, forge purchase and safe free field swaps, personal ownership, actual world/preview materials. Existing class weapons, relics, quests and advancement preserved. Next manual weapon choices, equipment slot expansion and ability options. [Evidence](tests/evidence/3048-chest-equipment.md).
+4. **In progress — Windows release:** exact exported data tested on Linux and existing launcher patch verified; actual Windows native launch/performance and fresh graphical captures blocked (no Windows export template/display).
+5. **Blocked — scalable MMO proof:** existing eight-seat realm regression and isolated TLS recovery, not measured large-scale service or Steam readiness. Continue load and soak tests after live update.
+
+Earlier live milestone below remains current until actual 3048 native readiness and matching feed publication.
+
 ## Latest live milestone — 0.30.46 (December 19, 2026)
 
 - **Done:** independent main-hand slot with Starter, Wayfarer (+6% basics after two commissions), Resonant (+12% basics after an additional major encounter). Applies to all four class weapons and all five playable peoples, visible material tiers, real damage, trackable upgrade goal. Existing eligible progress qualifies; no schema migration.
