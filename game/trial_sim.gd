@@ -92,6 +92,9 @@ var herb_return:Dictionary={}
 # hero digest (not peer ID) on real managed realms, so reconnects cannot
 # reset a node claim. Outer commission deposits and herbs use the same scope.
 var commission_return:Dictionary={}
+# Completed courier claims survive authenticated socket changes, including
+# departure from the basin. Like other node claims they are runtime-only.
+var dispatch_return:Dictionary={}
 const CAMP_COMMISSION_BASE=4
 var hunt_return:Array[int]=[]
 var wildlife_return:Dictionary={}
@@ -341,6 +344,7 @@ func trim_commissions():
 	trim_node_claims(commission_return)
 	trim_node_claims(herb_return)
 	trim_node_claims(vein_return)
+	trim_node_claims(dispatch_return)
 
 func node_timers(p:Dictionary)->Array[float]:
 	if not managed: return node_cd.duplicate()
@@ -520,6 +524,17 @@ func relay_use(p:Dictionary)->bool:
 	p.action_id+=1
 	return true
 
+func restore_dispatch_rest(p:Dictionary):
+	# A fresh peer gets only the authenticated hero's unexpired receipts.
+	# The packet continues using its existing per-player dictionary.
+	var owned:Dictionary=node_claims(p,dispatch_return)
+	p.dispatch_rest={}
+	for route_ in owned:
+		if int(owned[route_])>tick: p.dispatch_rest[route_]=owned[route_]
+
+func forget_dispatch(owner:String):
+	dispatch_return.erase(owner)
+
 func dispatch_use(p:Dictionary)->bool:
 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or not p.get("dispatch_view",false) or p.hp<=0 or p.travel_lock>0:return false
 	var hit:=Dispatch.interaction(p.p)
@@ -529,7 +544,7 @@ func dispatch_use(p:Dictionary)->bool:
 	if hit.y!=Dispatch.START and (state.is_empty() or state.route!=hit.x):return false
 	if p.hub_cd>0:return true
 	if hit.y==Dispatch.START:
-		if not Dispatch.accept(p,hit.x,tick):return true
+		if node_wait(p,dispatch_return,hit.x)>0 or not Dispatch.accept(p,hit.x,tick):return true
 	elif hit.y==Dispatch.CHECKPOINT:
 		if not Dispatch.checkpoint(p,hit.x,tick):return true
 	else:
@@ -539,6 +554,7 @@ func dispatch_use(p:Dictionary)->bool:
 		p.aether=awarded.aether
 		p.advancement=awarded.advancement.duplicate()
 		Dispatch.complete(p,hit.x,tick)
+		reserve_node(p,dispatch_return,hit.x,Dispatch.REST)
 	face_harvest(p,Dispatch.ROUTES[hit.x][hit.y])
 	p.hub_cd=.6;p.action=5;p.fx=p.p;p.action_id+=1
 	return true

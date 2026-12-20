@@ -1,3 +1,13 @@
+## 0.30.81 — authenticated co-op courier continuation (December 20, 2026)
+
+1. **Done locally / live; blocked:** invited single-world launch, sign in/resume, mixed-version encrypted native Linux sessions, same hero and field location after a brief departure. Native Windows two-home reconnect still lacks direct evidence.
+2. **Done locally / next:** existing two courier routes keep each hero's stamp, destination and remaining clock across eligible short reconnects, and preserve their reward cooldown on the same authority. Both friends earned separately. Next broader first-hour shared adventures.
+3. **Done locally / in progress:** 19 broad groups plus eight focused regressions, complete first-session journey; no new art or v14 fields. Portal v41: 67 latest approvals, one pending relay creature in-game review, seven rejected revisions held; stage-specific owner approval still required.
+4. **Done locally / blocked:** exact Windows content, prior launcher HTTPS patch/no redownload and exact native Linux authority. X11/Wayland unable to initialize; native Windows graphics/performance and Steam release verification outstanding.
+5. **Done locally / live; next:** guarded same-realm promotion, mixed-version TLS upgrade/cold/recovery/forward, two independent identities and new recovery rewards without rewind. Eight actual ENet peers and ninth denied; next sustained scale and external WAN evidence.
+
+[Release evidence](tests/evidence/3081-dispatch-return.md) · [Exact pins](updates/candidates/3081.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.80 — personal co-op resource claims (December 20, 2026)
 
 1. **Done locally / live; blocked:** existing invited single-world launch, sign in/resume, tested exact mixed Windows-pack/native TLS and authenticated hero claims after a peer change. Actual two-home native Windows reconnect remains unverified.

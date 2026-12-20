@@ -1,0 +1,42 @@
+{
+  "build": 3081,
+  "status": "live: exact isolated verification and guarded same-realm promotion",
+  "baseCommit": "beced0f9ecd9d6946f90e3bba4718b1739a20773",
+  "windows": {
+    "bytes": 8037016,
+    "sha256": "d803d2d02704496dffb7a9175aca1fa55e45a21e187f42de6269258c6a6d3783"
+  },
+  "native": {
+    "build": 3081,
+    "bytes": 8037024,
+    "sha256": "6c3b26f2f67bc5d62e80c4ca5c2be3bcfb5c297449562c1ab30a7c5e8b0c6a45",
+    "executableSha256": "e29838f86200a030b75aca53367a3ffaa6d0f632b7e79faa1ba3f2db8a2d8308",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "publishedWindowsBuild": 3081,
+  "lastKnownHostedAuthorityBuild": 3081,
+  "recovery": {
+    "mode": "Exact live 3080; unchanged v14 and lifecycle",
+    "windows": {
+      "bytes": 8035992,
+      "sha256": "5235d1f26fe5ac698ede91ccbaf1db15fd2b5f4dcfd52c8ee3515b7d33703b09"
+    },
+    "native": {
+      "build": 3080,
+      "bytes": 8036000,
+      "sha256": "ae0bcb038595df0c7143cc160de65110ed68fbf2ff3a6faf49e280ecdcfbf735",
+      "executableSha256": "b7647fc0aae123b4b000fe7d844525056b8e7171d56ac7ef3b6aa9b10e761e25",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "5af28a0c-3596-4da4-83ea-38de72f31e92"
+  },
+  "blocked": [
+    "Native Windows graphical and two-home verification",
+    "Steam verification",
+    "Sustained scale and WAN performance"
+  ],
+  "workerVersion": "d096a8b8-f5b6-4a19-8408-dbcbfa237f05",
+  "deployment": "5674c8a4-69b7-48d8-8d0d-236ffce33c94"
+}

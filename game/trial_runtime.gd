@@ -1340,6 +1340,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 				return
 			if FileAccess.file_exists(tomb): DirAccess.remove_absolute(tomb)
 			sim.zones[World.HUB].forget_loot(entry.hash)
+			sim.zones[World.HUB].forget_dispatch(entry.hash)
 			sim.forget_local_return(entry.hash)
 			pending.erase(id)
 			disconnect_pending[id]=0.
@@ -1895,7 +1896,7 @@ func receive_map(packet:PackedInt32Array):
 		if realm_build>=Sim.Dispatch.BUILD:
 			var accepted:Variant=Sim.Dispatch.read(packet)
 			if accepted is Dictionary:
-				if accepted.stage==Sim.Dispatch.CHECKPOINT and dispatch_view.get("stage",0)!=Sim.Dispatch.CHECKPOINT:
+				if accepted.stage in [Sim.Dispatch.CHECKPOINT,Sim.Dispatch.DELIVERY] and dispatch_view.get("stage",0) not in [Sim.Dispatch.CHECKPOINT,Sim.Dispatch.DELIVERY]:
 					meeting.clear()
 					route_mode="dispatch"
 				elif accepted.stage not in [Sim.Dispatch.CHECKPOINT,Sim.Dispatch.DELIVERY] and route_mode=="dispatch":route_mode="auto"

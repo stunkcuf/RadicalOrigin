@@ -96,13 +96,21 @@ func remember_local_return(id:int):
 	for e in hub.foes.values():
 		if e.has("champion") or not e.alert or e.hp<=0 or not e.contributors.has(id) or p.p.distance_to(e.home)>hub.hunt_leash(e): continue
 		hunts[e.id]={"reset":int(e.get("reset_tick",-1)),"direct":bool(e.contributors[id])}
-	local_returns[owner]={"tick":tick,"p":p.p,"yaw":p.yaw,"hp":p.hp,"clocks":clocks,"hunts":hunts}
+	# Courier stage and its original absolute deadline may return only with
+	# this same safe field position. Never restart or extend a timer.
+	var dispatch:Dictionary=Sim.Dispatch.current(p,hub.tick).duplicate()
+	local_returns[owner]={"tick":tick,"p":p.p,"yaw":p.yaw,"hp":p.hp,"clocks":clocks,"hunts":hunts,"dispatch":dispatch}
 
 func resume_local_return(id:int)->bool:
 	if zone_of(id)!=HUB or not players.has(id): return false
 	var p:Dictionary=players[id]
 	var owner:String=str(p.get("commission_owner",""))
-	if owner.is_empty() or not local_returns.has(owner): return false
+	if owner.is_empty(): return false
+	var hub:RefCounted=zones[HUB]
+	# Completed claims are independent of positional return eligibility.
+	# Even a downed, outer-world or long-absent hero cannot reset a receipt.
+	hub.restore_dispatch_rest(p)
+	if not local_returns.has(owner): return false
 	var saved:Dictionary=local_returns[owner]
 	local_returns.erase(owner) # One authenticated admission consumes it.
 	var elapsed:=tick-int(saved.tick)
@@ -115,7 +123,9 @@ func resume_local_return(id:int)->bool:
 	# Fresh input sequence, movement, targeting and casts remain fresh:
 	# a socket cannot replay an old attack or held movement.
 	for key in RETURN_CLOCKS: p[key]=maxf(0.,float(saved.clocks[key])-elapsed*Sim.TICK)
-	var hub:RefCounted=zones[HUB]
+	var dispatch:Dictionary=saved.get("dispatch",{})
+	if int(dispatch.get("until",0))>hub.tick:
+		p.dispatch=dispatch.duplicate()
 	for foe_id in saved.hunts:
 		if not hub.foes.has(foe_id): continue
 		var e:Dictionary=hub.foes[foe_id]
