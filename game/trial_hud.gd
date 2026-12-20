@@ -8,6 +8,7 @@ const Gear=preload("res://realm_gear.gd")
 const Atlas=preload("res://realm_atlas.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 const TrailSense=preload("res://trail_sense.gd")
+const CastReadout=preload("res://enemy_cast_readout.gd")
 var regional:=preload("res://regional_chart.gd").new()
 var bag:=preload("res://realm_inventory.gd").new()
 var trial:Node
@@ -916,7 +917,7 @@ func _draw():
 	draw_world_hud()
 	if not trial.map_open and not trial.journal_open and not trial.armory_open and not trial.chat_open:
 		progress_strip()
-		target_card()
+		if not trial.link_stalled and not trial.departing: target_card()
 		combat_receipt()
 	if not trial.joined or trial.departing: return
 	var stalled:bool=trial.link_stalled
@@ -953,6 +954,30 @@ func combat_receipt():
 	panel(r)
 	center(r.get_center()+Vector2(0,5),line,13,GOLD)
 
+# Keep the selected-foe panel between the objective and action strips.
+# The taller casting panel replaces the usual footer instead of stacking
+# another modal. Narrow viewports keep the card clear of both side columns.
+static func target_rect(view:Vector2,casting:bool,toast:bool=false)->Rect2:
+	var w:=minf(306.,minf(view.x*.46,maxf(210.,view.x-554.)))
+	return Rect2(view.x*.5-w*.5,184. if toast else 158.,w,120. if casting else 85.)
+
+func target_text(at:Vector2,line:String,width:float,px:int,color:Color):
+	while px>10 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:
+		px-=1
+	center(at,line,px,color)
+
+func target_cast(r:Rect2,readout:Dictionary):
+	var w:=r.size.x
+	var accent:=Color("#ffab86") if readout.inside else Color("#efcb90")
+	var row:=Rect2(r.position+Vector2(7,72),Vector2(w-14,43))
+	draw_rect(row,Color("#3b2832") if readout.inside else Color("#263a43"))
+	draw_rect(row,Color(accent,.65),false,1.)
+	target_text(row.position+Vector2(row.size.x*.5,13),"%s  •  %.1fs"%[readout.name,readout.seconds],row.size.x-12,13,accent)
+	# Every glyph and countdown is driven by the acknowledged cast, not a
+	# local attack timer. Horizontal fill drains toward authoritative impact.
+	bar(Rect2(row.position+Vector2(6,17),Vector2(row.size.x-12,5)),readout.fraction,1.,accent)
+	target_text(row.position+Vector2(row.size.x*.5,36),readout.hint,row.size.x-10,11,Color.WHITE)
+
 func target_card():
 	var e:Dictionary=trial.selected_target()
 	if e.is_empty(): return
@@ -962,16 +987,19 @@ func target_card():
 	var basic:=reach_label(dist,Sim.Target.reach(me.style,1),clear,me.basic)
 	var signature:=reach_label(dist,Sim.Target.reach(me.style,2),clear,me.power)
 	var accent:=Color("#ffd18a") if e.max_hp>=320 else Color("#e9a0ac")
-	var w:=minf(306.,size.x*.46)
-	var r:=Rect2(size.x*.5-w*.5,158,w,85)
+	var readout:=CastReadout.describe(e,me.p,trial.link_stalled or trial.departing)
+	var toast:bool=trial.gear_notice_age>0 and size.x>=970
+	var r:=target_rect(size,not readout.is_empty(),toast)
+	var w:=r.size.x
 	panel(r)
 	draw_rect(Rect2(r.position,Vector2(3,r.size.y)),accent)
-	center(r.position+Vector2(w*.5,18),Sim.Target.name_for(e,trial.frame.phase),15,accent)
+	target_text(r.position+Vector2(w*.5,18),Sim.Target.name_for(e,trial.frame.phase),w-16,15,accent)
 	bar(Rect2(r.position+Vector2(9,26),Vector2(w-18,12)),e.hp,e.max_hp,RED)
 	center(r.position+Vector2(w*.5,36),"%d / %d"%( [ceili(e.hp),ceili(e.max_hp)] ),11,Color.WHITE)
 	center(r.position+Vector2(w*.5,51),"%s  •  %.1f m"%[Sim.Target.threat(e.max_hp),dist],12,CYAN)
-	center(r.position+Vector2(w*.5,66),"1: "+basic+"   •   2: "+signature,12,GOLD)
-	center(r.position+Vector2(w*.5,80),"Double-click basic  •  Tab target  •  X clear",11,DIM)
+	target_text(r.position+Vector2(w*.5,66),"1: "+basic+"   •   2: "+signature,w-14,12,GOLD)
+	if not readout.is_empty(): target_cast(r,readout)
+	else: target_text(r.position+Vector2(w*.5,80),"Double-click basic  •  Tab target  •  X clear" if w>=285. else "Tab target  •  X clear",w-14,11,DIM)
 	var camera:Camera3D=trial.g.cam
 	var n:Node3D=trial.foe_art.get(e.id)
 	if not is_instance_valid(camera) or not is_instance_valid(n): return
@@ -1258,6 +1286,11 @@ func draw_world_hud():
 		center(at+Vector2(0,-17),creature,13,accent)
 		bar(Rect2(at-Vector2(width*.5-5,10),Vector2(width-10,6)),e.hp,e.max_hp,RED)
 		center(at+Vector2(0,4),detail,11,Color.WHITE if selected else DIM)
+		if not selected and not trial.link_stalled and not trial.departing:
+			var readout:=CastReadout.describe(e,me.p)
+			if not readout.is_empty():
+				var strip:=Rect2(plate.position+Vector2(3,plate.size.y+1),Vector2(plate.size.x-6,4))
+				bar(strip,readout.fraction,1.,Color("#ffab86") if readout.inside else GOLD)
 	if trial.journal_open and roster.has(who): journal(roster[who])
 	elif trial.armory_open and roster.has(who): armory(roster[who])
 func COLOR_SAFE()->Color: return Color("#a5ebad")
