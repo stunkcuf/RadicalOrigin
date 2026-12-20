@@ -1,8 +1,8 @@
 ## 0.30.66 — next-adventure journal (December 19, 2026)
 
-1. **In progress:** 24/7 persistent Eldryth; exact 3064 and 3065 recovery/forward proven in isolated TLS. Two-home native Windows reconnect proof remains blocked.
-2. **Done locally:** J makes story, commissions, gear, healing supplies and co-op tracking explicit without automatically changing the main journey. Includes 3065 coordinated champion hunts.
-3. **Done locally / next:** actual first-session quest/craft/XP/train/resume, cooperative champion and existing combat regressions; next improve loot variety and animation response.
+1. **In progress:** same persistent 24/7 Eldryth native 3066 ready; guarded idle maintenance, two checkpoints and matched Windows feed. Actual live recovery 3064; both 3064 and 3065 tested in isolation. Two-home native Windows reconnect proof remains blocked.
+2. **Done / live:** J makes story, commissions, gear, healing supplies and co-op tracking explicit without automatically changing the main journey. Includes 3065 coordinated champion hunts.
+3. **Done locally / live / next:** actual first-session quest/craft/XP/train/resume, cooperative champion and existing combat regressions; next improve loot variety and animation response.
 4. **In progress / blocked:** 3064 launcher exact patch verification; graphical display, native Windows installer/execution and Steam review remain outstanding.
 5. **Done locally / next:** 8 real separate loopback clients, ninth denied, split/return and chat; two actual mixed-client TLS persistence tests. Next sustained load and two external networks; not MMO-scale proof.
 

@@ -62,3 +62,15 @@ are retained. No external assets or licenses added.
   existing configuration. 3065 was verified source/candidate but no live
   native or Windows-channel publication at preparation; 3066 includes it
   and uses the actual live 3064 compatible recovery, not an unpromoted target.
+
+## Live release
+
+Worker 48 8a3a885a-baea-41f0-85ae-1008a0081d36, deployment 373d6921-390d-446c-a263-901fb1e8d9b2, at
+2026-12-20T05:06:17.402207Z after explicitly fresh ready/empty 3064 observation
+2026-12-20T05:05:51.475Z. Same named instance restarted
+2026-12-20T05:06:52.484Z; native 3066 ready 2026-12-20T05:06:57.226Z.
+Two private checkpoint archives confirmed; public health HTTP 200 ready;
+target-specific intent closed 2026-12-20T05:07:31.589Z. Matching Windows feed
+after actual readiness. Exact live 3064 Worker 47 remains compatible recovery.
+The 3065 candidate was not separately deployed and its exact original bytes
+remain pinned; it is superseded by the fully tested combined 3066 release.

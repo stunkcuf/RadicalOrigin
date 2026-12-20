@@ -37,3 +37,10 @@ Windows or graphical verification. A pre-existing engine ObjectDB exit
 warning occurred on clients but no script errors or exit failures.
 Remote hosted parts, Worker staging, live promotion, and launcher publication
 are still pending.
+
+## Supersession
+
+The verified 3065 candidate was not separately deployed. Its exact artifacts
+remain preserved. Champion links were integrated and re-tested with actual
+two-person TLS combat, personal reward, salvage and cold/recovery/forward
+in the live combined [3066 milestone](3066-journey-board.md).

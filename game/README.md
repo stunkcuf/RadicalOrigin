@@ -1,3 +1,13 @@
+## 0.30.66 — your next adventure
+
+Open **J** for four optional personalized suggestions: story, progression,
+supplies and expeditions. Click or press 1–4 to track a goal or open the
+appropriate panel; no automatic spending or quest acceptance. Tab cycles
+the old journal/river notes. L opens the story. The journal follows actual
+commission and mastery progress. Includes the coordinated champion feature
+from the verified 3065 candidate, published together in this release.
+[Evidence](../tests/evidence/3066-journey-board.md).
+
 ## 0.30.65 — coordinated champion hunts (candidate)
 
 Updated players may work together at Amberwake or Veilthorn. Shift through

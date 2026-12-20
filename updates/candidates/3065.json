@@ -12,7 +12,7 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "verified-candidate",
+  "status": "superseded-by-3066",
   "publishedWindowsBuild": 3064,
   "lastKnownHostedAuthorityBuild": 3064,
   "recovery": {
@@ -45,5 +45,7 @@
       "path": "updates/candidates/artifacts/3065/game.pck",
       "sha": "6ad2100260d2835dee93f9fc63058434158889e7"
     }
-  ]
+  ],
+  "supersededBy": 3066,
+  "supersessionNote": "Verified candidate retained; not promoted. Included in exact tested 3066 combined live release from 3064."
 }

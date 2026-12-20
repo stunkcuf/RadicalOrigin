@@ -1,3 +1,14 @@
+## 0.30.66 — live combined journey and champions
+
+Worker 48 8a3a885a-baea-41f0-85ae-1008a0081d36, deployment 373d6921-390d-446c-a263-901fb1e8d9b2.
+Same named instance restarted 2026-12-20T05:06:52.484Z; actual native 3066 ready
+2026-12-20T05:06:57.226Z. Two private pre-upgrade archives, HTTP 200 ready,
+target intent closed, matching Windows patch after readiness.
+Exact live 3064 Worker 47 remains v14-compatible recovery. The verified
+3065 champion candidate was not separately deployed; its changes are
+included and re-tested in 3066. No resource, access, billing or lifecycle
+changes. [Evidence](../../tests/evidence/3066-journey-board.md).
+
 ## 0.30.64 — live equipment resonances
 
 Worker 47 172d98cb-fcd8-4aec-9661-6ed78efc61f2, deployment

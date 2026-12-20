@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "verified-staged",
-  "publishedWindowsBuild": 3064,
-  "lastKnownHostedAuthorityBuild": 3064,
+  "status": "live-published",
+  "publishedWindowsBuild": 3066,
+  "lastKnownHostedAuthorityBuild": 3066,
   "recovery": {
     "mode": "Exact live 3064; unchanged v14 schema and lifecycle, direct combined update includes verified 3065 champion links",
     "windows": {
@@ -55,5 +55,18 @@
     "Both exact 3064 and 3065 prior -> 3066 -> cold -> exact prior recovery -> 3066 forward; two simultaneous mixed-version clients, explicit mastery training and new resin retained, two complete v14 profiles, no map rewind.",
     "Prior published 3064 launcher integrity test; candidate and recovery Worker fixtures, 22 private part readbacks and Worker 48 verified exact modules/runtime/bindings/handlers. Direct combined release includes verified 3065 champion link, not previously live.",
     "Exact combined native 3064 -> 3066 -> cold 3066 -> 3064 -> 3066 replay: two updated clients walked to Amberwake, used real linked dodge counters, saw enrage/status, earned 3 Aether, 75 XP, collected personal resin; exact profiles/recovery material retained. One nonfatal two-object exit warning, also observed in 3065."
-  ]
+  ],
+  "livePromotion": {
+    "version": "8a3a885a-baea-41f0-85ae-1008a0081d36",
+    "deployment": "373d6921-390d-446c-a263-901fb1e8d9b2",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "deployedAt": "2026-12-20T05:06:17.402207Z",
+    "startedAt": "2026-12-20T05:06:52.484Z",
+    "nativeReadyAt": "2026-12-20T05:06:57.226Z",
+    "archives": 2,
+    "intentClosedAt": "2026-12-20T05:07:31.589Z",
+    "priorEmptyObservedAt": "2026-12-20T05:05:51.475Z",
+    "recovery": "172d98cb-fcd8-4aec-9661-6ed78efc61f2",
+    "publicHealth": "HTTP 200 ready"
+  }
 }
