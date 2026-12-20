@@ -111,6 +111,7 @@ func request_recall(id:int):
 					p.move=Vector2.ZERO
 					p.fx=p.p
 					p.travel_lock=.5
+					Sim.Counter.clear(p)
 					p.trial_opted=false
 					pending_travel.erase(id)
 					result=target

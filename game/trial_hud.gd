@@ -109,7 +109,9 @@ func action_help(me:Dictionary)->String:
 	var hover:=hot_slot(get_local_mouse_position())
 	if hover>0:
 		if hover==Sim.Kit.ALTERNATE: return alternate_help(me,trial.realm_build)
-		if hover==4 and trial.realm_build>=Sim.Armguard.BUILD: return "Dodge • %.2fs protection • %s"%[Sim.Armguard.guard(me),Sim.Armguard.NAMES[Sim.Armguard.tier(me)]]
+		if hover==4 and trial.realm_build>=Sim.Armguard.BUILD:
+			if trial.realm_build>=Sim.Counter.BUILD: return "Dodge • %.2fs protection • evade a warned attack for a counter"%Sim.Armguard.guard(me)
+			return "Dodge • %.2fs protection • %s"%[Sim.Armguard.guard(me),Sim.Armguard.NAMES[Sim.Armguard.tier(me)]]
 		if hover in [1,2] and trial.realm_build>=Sim.Kit.BUILD: return damage_help(me,trial.advancement,hover,trial.realm_build)
 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
 	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
@@ -167,6 +169,7 @@ func action_icon(at:Vector2,style:int,i:int,c:Color):
 func action_bar(me:Dictionary):
 	var cooldowns:Array=[me.basic,me.power,me.heal,me.dodge,me.heal,me.power]
 	var indices:=action_indices()
+	var counter:Dictionary=trial.counter_status()
 	for slot in range(indices.size()):
 		var i:int=indices[slot]
 		var r:=slot_rect(slot)
@@ -176,6 +179,9 @@ func action_bar(me:Dictionary):
 		if cooldown>.01: tint=tint.darkened(.35)
 		draw_rect(r,Color("#132431ee"))
 		draw_rect(r.grow(-1),Color(tint,.6),false,1.)
+		if i==0 and counter.get("state")==Sim.Counter.READY:
+			draw_rect(r.grow(-1),Color("#83f8d1"),false,2.)
+			draw_rect(Rect2(r.position+Vector2(3,3),Vector2(76*clampf(counter.seconds/3.,0.,1.),3)),Color("#83f8d1"))
 		text(r.position+Vector2(6,14),["1","2","3","Shift","5","6"][i],11,GOLD)
 		action_icon(r.position+Vector2(41,27),me.style,i,tint)
 		center(r.position+Vector2(41,54),ability_name(me.style,i),11,CYAN if usable and cooldown<=.01 else DIM)
@@ -950,7 +956,24 @@ static func reach_label(distance:float,reach:float,clear:bool,cooldown:float)->S
 	if not clear: return "Cover"
 	return "In reach"
 
+static func counter_rect(view:Vector2)->Rect2:
+	var w:=minf(376.,view.x-24.)
+	return Rect2(view.x*.5-w*.5,view.y-195.,w,27.)
+
+func counter_receipt():
+	var status:Dictionary=trial.counter_status()
+	if status.is_empty(): return
+	var r:=counter_rect(size)
+	var ready:bool=status.state==Sim.Counter.READY
+	var line:="Counter • %s  +20%% basic  %.1fs"%[status.name,status.seconds] if ready else "Counterstrike landed"
+	draw_rect(r,Color("#133330"))
+	draw_rect(r,Color("#83f8d1"),false,1.)
+	target_text(r.get_center()+Vector2(0,4),line,r.size.x-12,13,Color("#a8f9dd"))
+	if ready:
+		draw_rect(Rect2(r.position+Vector2(2,r.size.y-3),Vector2((r.size.x-4)*clampf(status.seconds/3.,0.,1.),2)),Color("#83f8d1"))
+
 func combat_receipt():
+	counter_receipt()
 	if trial.link_stalled or trial.combat_notice_until<=Time.get_ticks_msec() or trial.combat_notice.is_empty(): return
 	var line:String=trial.combat_notice
 	var width:=minf(size.x-24.,maxf(266.,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+24.))

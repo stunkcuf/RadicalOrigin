@@ -20,6 +20,7 @@ const Choices=preload("res://realm_weapon_choice.gd")
 const Weapon=preload("res://realm_weapon.gd")
 const ACTIONS=[1,2,3,4,5,Kit.ALTERNATE] # strike, signature, class sustain, dodge, interact
 const Armguard=preload("res://realm_armguard.gd")
+const Counter=preload("res://realm_counter.gd")
 const TICK=.05
 const PURSUIT_MISS=.75
 const PURSUIT_HIT=.30
@@ -184,6 +185,7 @@ func receive_player(p:Dictionary):
 	p.move=Vector2.ZERO
 	p.queued=[]
 	p.combat_receipts=[]
+	Counter.clear(p)
 	p.combat_rejected={}
 	p.last_input_tick=tick
 	p.action=0
@@ -689,6 +691,7 @@ func start_wilds():
 	foes.clear()
 	for p in players.values():
 		p.hp=p.max_hp
+		Counter.clear(p)
 		p.p=arrival_position(int(p.slot))
 		p.move=Vector2.ZERO
 		p.queued=[]
@@ -997,10 +1000,47 @@ func heal_player(other:Dictionary,amount:float,healer:Dictionary):
 	if not e.contributors.has(healer.id): e.contributors[healer.id]=false
 	healer.recall_combat=Recall.COMBAT_LOCK
 
+# Counterplay uses exactly the cast geometry that is already authoritative.
+# A dodge from inside an active warning qualifies even when it lands outside.
+# No credit for spectators, safe camps, cover, or a generic immunity window.
+func counter_eligible(p:Dictionary,e:Dictionary)->bool:
+	if not managed or not realm or hub_fault or p.hp<=0 or p.travel_lock>0 or not p.get("counter_view",false): return false
+	if phase=="outpost":
+		if p.p.length()<23. or not e.get("alert",false) or p.p.distance_to(e.home)>hunt_leash(e): return false
+		if encounter_views.has(p.id) and not encounter_views[p.id].has(e.id): return false
+	elif phase=="wilds":
+		if not e.get("alert",false) or p.p.distance_to(e.home)>hunt_leash(e): return false
+	elif phase=="frontier":
+		if Frontier.safe(p.p): return false
+	elif phase=="reservoir":
+		if Reservoir.safe(p.p): return false
+	elif phase!="wave": return false
+	return e.hp>0
+
+func counter_arm(p:Dictionary):
+	if not p.get("counter_view",false): return
+	var active:Dictionary={}
+	for e in foes.values():
+		if not e.cast.is_empty() and e.wind>0. and counter_eligible(p,e) and Combat.contains(e.cast,p.p) and combat_line_clear(e.cast.origin,p.p):
+			active[e.id]=e.sequence
+	Counter.arm(p,active,tick,Armguard.guard(p))
+
+func counter_resolve(p:Dictionary,e:Dictionary):
+	if counter_eligible(p,e):
+		Counter.resolve(p,e,tick)
+
+func counter_packet(p:Dictionary)->PackedInt32Array:
+	var c:Dictionary=p.get("counter",{})
+	var e:Dictionary=foes.get(c.get("foe",0),{})
+	var eligible:bool=not hub_fault and p.get("counter_view",false) and phase in ["wave","wilds","outpost","frontier","reservoir"]
+	if c.get("state")==Counter.READY: eligible=eligible and not e.is_empty() and counter_eligible(p,e)
+	return Counter.packet(p,foes,zone_for_phase(phase),tick,eligible)
+
 func hit_player(p:Dictionary,amount:float):
 	if p.hp>0 and p.invuln<=0:
 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
 		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p))
+		Counter.clear(p)
 		if p.hp==0: p.move=Vector2.ZERO
 
 func hit_player_from_foe(p:Dictionary,amount:float,foe:Dictionary):
@@ -1084,6 +1124,7 @@ func reset_trial():
 	alignments=0
 	for p in players.values():
 		p.hp=p.max_hp
+		Counter.clear(p)
 		p.p=arrival_position(int(p.slot))
 		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
 		p.queued=[]
@@ -1136,6 +1177,7 @@ func perform(p:Dictionary,code:int):
 			if code==5:
 				p.p=arrival_position(p.slot)
 				p.hp=p.max_hp
+				Counter.clear(p)
 				p.erase("hunt_wound")
 				p.move=Vector2.ZERO
 				p.invuln=2.0
@@ -1161,6 +1203,7 @@ func perform(p:Dictionary,code:int):
 		if code==5 and managed:
 			if not hub_fault and (Land.Sites.hearth(p.p) or Camps.rest(p.p)>=0):
 				p.hp=p.max_hp
+				Counter.clear(p)
 				p.erase("hunt_wound")
 				return
 			if loot_use(p): return
@@ -1198,6 +1241,7 @@ func perform(p:Dictionary,code:int):
 		for other in players.values():
 			if other.id!=p.id and other.hp<=0 and p.p.distance_to(other.p)<=3.0:
 				other.hp=float(other.max_hp)*.4
+				Counter.clear(other)
 				other.invuln=2.5
 				p.revives+=1
 				if phase=="wilds": p.field_contrib=true
@@ -1218,7 +1262,10 @@ func perform(p:Dictionary,code:int):
 			var diff:Vector3=target.p-p.p
 			p.yaw=atan2(-diff.x,-diff.z)
 			fx_at=target.p
-			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1),p)
+			var counter:bool=Counter.ready(p,target,tick) and counter_eligible(p,target)
+			var before:float=target.hp
+			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*(Counter.BONUS if counter else 1.),p)
+			if counter and target.hp<before: Counter.spend(p,target,tick)
 			p.basic=Kit.cd(style,1)
 		2:
 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
@@ -1278,6 +1325,7 @@ func perform(p:Dictionary,code:int):
 			p.heal=[8.0,7.0,6.0,10.0][style]
 		4:
 			if p.dodge>0: return
+			counter_arm(p)
 			var d:=Vector3(p.move.x,0,p.move.y).normalized()
 			if d.length_squared()<.01: d=Vector3(0,0,-1).rotated(Vector3.UP,p.yaw)
 			for i in range(10): p.p=walk(p.p,d*.38)
@@ -1317,6 +1365,11 @@ func step():
 			if not entrance(p,TRIAL_ZONE): p.trial_opted=false
 		if walking_across(p) and realm_travel.is_valid():
 			realm_travel.call(p.id,FIELD_ZONE if phase=="outpost" else HUB_ZONE)
+		if p.hp<=0 or p.travel_lock>0 or hub_fault or phase not in ["wave","wilds","outpost","frontier","reservoir"]:
+			Counter.clear(p)
+		elif int(p.get("counter_dodge_until",0))<=tick:
+			p.erase("counter_casts")
+			p.erase("counter_dodge_until")
 		p.combat_receipts=[]
 		var queued:Array=p.queued.duplicate()
 		p.queued=[]
@@ -1365,6 +1418,7 @@ func step():
 			if e.wind<=0:
 				var landed:=false
 				for p in players.values():
+					counter_resolve(p,e)
 					if Combat.contains(e.cast,p.p) and combat_line_clear(e.cast.origin,p.p):
 						# New roadside patrols are optional even while another
 						# party fights them. A warned charge must not splash

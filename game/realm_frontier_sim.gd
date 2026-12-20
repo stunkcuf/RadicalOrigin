@@ -105,6 +105,7 @@ func perform(p:Dictionary,code:int):
 		# A downed hero can recover at the camp; must contribute again.
 		p.p=Frontier.CAMP+Vector3(-4.5+float(p.slot)*3.0,0,1.0)
 		p.hp=p.max_hp
+		Counter.clear(p)
 		p.move=Vector2.ZERO
 		p.queued=[]
 		p.field_contrib=false
@@ -115,6 +116,7 @@ func perform(p:Dictionary,code:int):
 	for other in players.values():
 		if other.id!=p.id and other.hp<=0 and p.p.distance_to(other.p)<=3.0:
 			other.hp=other.max_hp*.4
+			Counter.clear(other)
 			other.invuln=2.5
 			p.revives+=1
 			if Frontier.active(frontier_state): p.field_contrib=true
@@ -170,6 +172,7 @@ func step():
 			if e.wind<=0:
 				var landed:=false
 				for member in players.values():
+					counter_resolve(member,e)
 					if Combat.contains(e.cast,member.p) and combat_line_clear(e.cast.origin,member.p):
 						hit_player(member,15.0*float(e.cast.damage))
 						landed=true

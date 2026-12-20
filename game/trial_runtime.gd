@@ -190,6 +190,9 @@ var sent_landmarks:Dictionary={}
 var near_landmarks:Dictionary={}
 var near_relays:Dictionary={}
 var sent_relays:Dictionary={}
+var sent_counter:Dictionary={}
+var counter_view:Dictionary={}
+var counter_received_at:=0
 var loot_pick_at:=Vector3.INF
 var loot_pick_until:=0
 var my_map:Dictionary={}
@@ -721,6 +724,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	sent_loot.clear()
 	sent_landmarks.clear()
 	sent_relays.clear()
+	sent_counter.clear()
+	counter_view.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
@@ -886,6 +891,7 @@ func remove_member(id:int):
 	sent_loot.erase(id)
 	sent_landmarks.erase(id)
 	sent_relays.erase(id)
+	sent_counter.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
@@ -1397,14 +1403,15 @@ func action_intent(seq:int,code:int):
 		if dedicated and realm_fault: return
 		var id:=multiplayer.get_remote_sender_id()
 		# Capability is per admitted connection, never stored as progression.
-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY]:
+		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY]:
 			if not sim.players.has(id): return
 			var owner:Dictionary=sim.players[id]
 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
 			owner.last_action=seq
 			if code==Protocol.EXPANDED_VIEW_ACTION: owner.expanded_view=true
 			elif code==Protocol.ALTERNATE_POSE_ACTION: owner.alternate_pose_view=true
-			else: owner.relay_view=true
+			elif code==Sim.Relays.CAPABILITY: owner.relay_view=true
+			else: owner.counter_view=true
 			return
 		sim.action(id,seq,code)
 
@@ -1574,7 +1581,18 @@ func receive_hub_page(page:Array):
 func send_recall_result(id:int,code:int):
 	if hosting and running and sim.players.has(id): receive_map.rpc_id(id,Sim.Recall.packet(code))
 
+func counter_status()->Dictionary:
+	if not joined or departing or link_stalled or realm_build<Sim.Counter.BUILD or counter_view.get("zone",-1)!=current_zone() or counter_view.get("state",0)==0: return {}
+	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if me.is_empty() or me.hp<=0 or me.travel_lock>0 or frame.get("hub_fault",false) or frame.get("phase","") not in ["wave","wilds","outpost","frontier","reservoir"]: return {}
+	var left:float=maxf(0.,float(counter_view.seconds)-float(Time.get_ticks_msec()-counter_received_at)/1000.)
+	if left<=0.: return {}
+	var foe:Dictionary=frame.get("foes",{}).get(counter_view.foe,{})
+	if counter_view.state==Sim.Counter.READY and (foe.is_empty() or foe.hp<=0.): return {}
+	return {"state":counter_view.state,"foe":counter_view.foe,"seconds":left,"name":Sim.Target.name_for(foe,frame.phase) if not foe.is_empty() else ""}
+
 func reset_combat_report():
+	counter_view.clear()
 	combat_notice=""
 	combat_notice_until=0
 	combat_success_until=0
@@ -1639,6 +1657,13 @@ func receive_map(packet:PackedInt32Array):
 				armor_view=accepted
 				attach_armor_view(frame)
 		return
+	if not packet.is_empty() and packet[0]==Sim.Counter.FEATURE:
+		if realm_build>=Sim.Counter.BUILD:
+			var view:=Sim.Counter.read(packet)
+			if not view.is_empty():
+				counter_view=view
+				counter_received_at=Time.get_ticks_msec()
+		return
 	if not packet.is_empty() and packet[0]==Report.FEATURE:
 		if realm_build>=Report.BUILD: receive_combat_report(packet)
 		return
@@ -1676,6 +1701,7 @@ func receive_map(packet:PackedInt32Array):
 		if remote_build>=Protocol.ALTERNATE_POSE_BUILD:
 			send_action(Protocol.ALTERNATE_POSE_ACTION)
 		if remote_build>=Sim.Relays.BUILD: send_action(Sim.Relays.CAPABILITY)
+		if remote_build>=Sim.Counter.BUILD: send_action(Sim.Counter.CAPABILITY)
 		return
 	if Sim.Camps.feature(packet):
 		camp_services=true
@@ -1781,6 +1807,7 @@ func receive_local(data:Dictionary):
 	hub_pages.discard_through(int(data.tick))
 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone():
 		if data.phase!="outpost": near_relays.clear()
+		if counter_view.get("zone",-1)!=Sim.zone_for_phase(data.phase): counter_view.clear()
 		social_zone_changed()
 	if wants_realm and not hosting:
 		var who:=local_id()
@@ -2042,6 +2069,11 @@ func _process(dt:float):
 						if sent_relays.get(id)!=relay_packet:
 							receive_map.rpc_id(id,relay_packet)
 							sent_relays[id]=relay_packet
+					if sim.players[id].get("counter_view",false):
+						var counter_packet:PackedInt32Array=sim.zones[zone].counter_packet(sim.players[id])
+						if sent_counter.get(id)!=counter_packet:
+							receive_map.rpc_id(id,counter_packet)
+							sent_counter[id]=counter_packet
 					# Each traveler receives a bounded nearby view. Older clients
 					# retain their original three-species frames.
 					var alternate:bool=sim.players[id].get("alternate_pose_view",false)
@@ -2958,6 +2990,8 @@ func leave(reason:="",retry:=false):
 	sent_loot.clear()
 	sent_landmarks.clear()
 	sent_relays.clear()
+	sent_counter.clear()
+	counter_view.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()

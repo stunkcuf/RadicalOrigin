@@ -1,3 +1,10 @@
+## Candidate milestone — 0.30.59 dodge counterplay (December 19, 2026)
+
+- Shift through a live warning to earn a single +20% basic counterattack against the same enemy within three seconds. Clear private feedback, no new schema, costs or rewards, prior clients retain normal behavior.
+- Source and exact exported pack validated all 18 geometries, actual Rootguard dodge and hits (31.2, then 26.0), compatible previous authority, full gameplay/gear regressions and launcher/Worker fixtures. Two simultaneous mixed-version clients, exact cold/rollback/forward recovery, 22 immutable private chunk readbacks and Worker 41 staging passed. Guarded promotion pending.
+
+[Evidence](tests/evidence/3059-dodge-counterplay.md) · [Candidate pins](updates/candidates/3059.json)
+
 ## Latest live milestone — 0.30.58 earned armguards (December 19, 2026)
 
 - **Done locally:** independent Ashglass/Concord armguard slot, original left-arm gear across all peoples/classes and authoritative 0.95 / 1.05 second dodge windows; existing victories derive rank with no schema change.
