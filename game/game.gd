@@ -645,15 +645,18 @@ func animate_actor(n:Node3D,moving:bool,swinging:bool):
 		return
 	var rig:=n.get_node_or_null("Rig") as Node3D
 	if not is_instance_valid(rig): return
-	var step:=sin(clock*9)*.55 if moving else 0.0
-	rig.position.y=abs(sin(clock*9))*.045 if moving else sin(clock*2)*.018
-	(rig.get_node("LegL") as Node3D).rotation.x=step
-	(rig.get_node("LegR") as Node3D).rotation.x=-step
-	var left:=rig.get_node("ArmL") as Node3D
 	var right:=rig.get_node("ArmR") as Node3D
-	left.rotation=Vector3(-step*.65,0,0)
-	right.rotation=Vector3(step*.65,0,0)
-	rig.rotation=Vector3.ZERO
+	if n.has_meta("authored_people"):
+		preload("res://player_gait.gd").pose(n,rig,clock)
+	else:
+		var step:=sin(clock*9)*.55 if moving else 0.0
+		rig.position.y=abs(sin(clock*9))*.045 if moving else sin(clock*2)*.018
+		(rig.get_node("LegL") as Node3D).rotation.x=step
+		(rig.get_node("LegR") as Node3D).rotation.x=-step
+		var left:=rig.get_node("ArmL") as Node3D
+		left.rotation=Vector3(-step*.65,0,0)
+		right.rotation=Vector3(step*.65,0,0)
+		rig.rotation=Vector3.ZERO
 	if swinging:
 		if n==hero:
 			var phase:=clampf(1.0-attacking/maxf(.1,attack_anim_duration),0.0,1.0)

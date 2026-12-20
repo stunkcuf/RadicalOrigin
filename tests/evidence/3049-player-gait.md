@@ -1,0 +1,11 @@
+# 0.30.49 — distance-driven player locomotion
+
+December 19, 2026 (Pacific). Candidate following chest equipment 3048.
+- Authored grounded player rigs now step according to the distance actually rendered, including remote interpolation, rather than a global clock. Planted feet hold contact, swing legs lift, the body bobs and arms counter-swing. Stops blend to idle; blocked input does not continue stepping; major corrections reset the phase. Swathern Lights intentionally float. Weapon/action mounts, torso armor, collision, authority movement speed and combat rules are unchanged.
+- Source and exact exported PCK: 0 failures across 7,722 stance contact samples, maximum measured horizontal slip 0.0003 m/frame on straight, controlled trajectories, 4 grounded peoples × 4 classes × 3 speeds, plus backwards/sideways, blocked movement, correction, float, and action mount checks. This is a numerical test of the rendered rig, not a claim of perfect visuals in all terrain or network conditions.
+- Actual isolated realm: real movement input forward and sideways, interpolated actor movement, gait phase, halt, inventory, and same-character resume. Independent exact PCK armor transactions, 20 appearance variants, and complete game self-test passed.
+- Exact native TLS 3048 → 3049 → 3049 cold → 3047 v13 recovery (two new independent rewards) → 3049 → 3049 cold: both existing fixture identities retain armor ownership, equipped slots, XP/rank, materials, earlier progression and fog. No schema change.
+- Existing 3048 exported launcher installed and hash-checked exact 3049 client, rejected malformed channel, corrupted/partial payload, wrong owner, and offline update; repaired damaged cache and launched offline afterward.
+- Candidate and recovery Worker fixtures passed; all eleven candidate and eleven existing compatible recovery chunks read back and compared byte-for-byte.
+- Exact Windows PCK 7,321,008 bytes SHA-256 9d2662a82783cf13f5613673d7d04dea240ea1b48b29509b42de6d188f2955f4; native tail 7,321,016 bytes SHA-256 570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7; native ELF SHA-256 2d7f76417153246b47d054e2da080be50497e757ec7bcdedfbb282b927519070.
+- Graphical screenshot unavailable: both X11 and Wayland display creation failed. Windows physical gameplay on separate home networks and MMO-scale load testing remain external.

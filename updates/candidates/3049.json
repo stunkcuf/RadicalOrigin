@@ -1,0 +1,46 @@
+{
+  "status": "candidate-not-live",
+  "build": 3049,
+  "publishedWindowsBuild": 3048,
+  "lastKnownHostedAuthorityBuild": 3048,
+  "windows": {
+    "bytes": 7321008,
+    "sha256": "9d2662a82783cf13f5613673d7d04dea240ea1b48b29509b42de6d188f2955f4"
+  },
+  "native": {
+    "build": 3049,
+    "bytes": 7321016,
+    "sha256": "570355d92c8c6a50e185ec24acc8e547b6f7a82eac6402f986d895156ea174c7",
+    "executableSha256": "2d7f76417153246b47d054e2da080be50497e757ec7bcdedfbb282b927519070",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 13,
+  "recovery": {
+    "mode": "3046 gameplay plus v13-preserving store; chest actions and effects disabled",
+    "windows": {
+      "bytes": 7317516,
+      "sha256": "1ba1625d53a7ac50257d6504a53861f140eac59817f60ad434adc91fe74e0479"
+    },
+    "native": {
+      "build": 3047,
+      "bytes": 7317520,
+      "sha256": "d3a8de63092f4d82cc6e28091b06efee1072f856e08d73d4e07677ab7bb0e4eb",
+      "executableSha256": "0fdbac0ebc02b62ca477238c24f73580c23198495f395e687b4c2c2ddb77d0ca",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 13,
+    "source": "same candidate source, release_info.gd/export_presets.cfg version 0.30.47",
+    "stagedVersion": {
+      "id": "f56fa25a-275f-460c-83f8-bdc55cbd6b47",
+      "number": 27
+    }
+  },
+  "verified": [
+    "exact PCK locomotion: 7722 stance-contact pairs, 0.0003 m/frame max linear-test slip; 4 peoples/4 classes/3 speeds, backwards/sideways, stops, corrections, Ethereal floating",
+    "real local input, network interpolation, stop, inventory and same identity resume",
+    "independent armor transactions and 20 mesh material variants; exact full self-test",
+    "exact native two-identity TLS 3048 -> 3049 -> 3049 cold -> 3047 recovery with new rewards -> 3049 -> 3049 cold; preserves armor, XP, materials, fog and progression",
+    "existing 3048 launcher exact install and failure/cache/offline guards",
+    "both Worker fixtures and all 22 immutable native candidate/recovery parts byte-readback verified"
+  ]
+}
