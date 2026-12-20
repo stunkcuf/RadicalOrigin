@@ -43,9 +43,13 @@ static func return_route(s:Dictionary)->Dictionary:
 
 # Follow personal credit, never inferred kills or another player's progress.
 # Only guide to an unnamed signal beyond the currently discovered towns.
-static func chapter(s:Dictionary,pos:Vector3)->int:
+static func chapter(s:Dictionary,pos:Vector3,preferred:=-1)->int:
 	var book:Array=s.get("story",Sim.Story.EMPTY)
 	if Sim.Story.finished(book): return 6
+	# A chosen chapter stays chosen until claimed or the player explicitly
+	# retracks. Crossing another town or a nearest-distance boundary is not
+	# a new quest selection.
+	if preferred>=0 and preferred<7 and not (int(book[preferred])&Sim.Story.CLAIM): return preferred
 	var here:=Sim.Land.Sites.nearby(pos) if s.phase=="outpost" else -1
 	if here>=0 and not (book[here]&Sim.Story.CLAIM): return here
 	var best:=-1
@@ -63,33 +67,56 @@ static func chapter(s:Dictionary,pos:Vector3)->int:
 static func unknown(s:Dictionary,i:int)->bool:
 	return i>0 and not s.get("story",Sim.Story.EMPTY)[i] and not (int(s.get("towns",0))&(1<<i))
 
-static func story_route(s:Dictionary,pos:Vector3)->Dictionary:
+static func story_route(s:Dictionary,pos:Vector3,preferred:=-1,previous:Variant=null)->Dictionary:
+	var i:=chapter(s,pos,preferred)
+	var goal:=story_step(s,pos,i,previous if i==preferred else null)
+	goal["chapter"]=i
+	return goal
+
+static func story_step(s:Dictionary,pos:Vector3,i:int,previous:Variant)->Dictionary:
 	var story=Sim.Story
 	var book:Array=s.get("story",story.EMPTY)
 	if book[7]: return dest(null,"Story complete  •  M   Choose a new journey")
-	var i:=chapter(s,pos)
 	var b:int=book[i]
 	var site:Vector3=Sim.Land.SITES[i]
 	var guide:Vector3=site+story.GUIDE
 	var npc:String=story.Lore.REGIONS[i].npc
 	var close:=pos.distance_to(guide)<=Sim.Story.REACH
 	if story.finished(book): return dest(guide,"L   Choose the fate of the light" if close else "Return to the Echo at Sanctum Prime")
-	if unknown(s,i): return dest(site,"Follow the distant light")
+	if unknown(s,i):
+		var clue:=dest(site,"Seek an echo of the Order")
+		clue.approximate=true
+		return clue
 	if story.ready(b,i): return dest(guide,("E   Claim reward from " if close else "Return to ")+npc)
-	if not b: return dest(guide,("E   Speak to " if close else "Find the " if i==0 else "Find ")+npc)
+	if not (b&story.TALK): return dest(guide,("E   Speak to " if close else "Find the " if i==0 else "Find ")+npc)
 	var fragments:Array=[]
 	for j in range(3):
 		if not (b&(1<<j)): fragments.append(site+story.SHARDS[j])
 	if not fragments.is_empty():
-		var shard:Vector3=nearest(pos,fragments)
-		return dest(shard,"E   Recover memory fragment" if pos.distance_to(shard)<=story.REACH else "Collect a glowing fragment")
+		var shard:Vector3=previous if previous in fragments else nearest(pos,fragments)
+		var clue:=dest(shard,"E   Recover memory fragment" if pos.distance_to(shard)<=story.REACH else "Search for a glowing fragment")
+		clue.approximate=true
+		return clue
 	var guards:Array=[]
 	for j in range(story.Lore.REGIONS[i].count):
 		if not (b&(8<<j)): guards.append(story.home(i,j))
-	var target:Vector3=nearest(pos,guards)
+	var target:Vector3=previous if previous in guards else nearest(pos,guards)
 	var goal:=dest(target,"1 / 2   Attack the guardian" if pos.distance_to(target)<7 else "Hunt the remaining guardians")
 	goal.hostile=true
+	goal.approximate=true
 	return goal
+
+# A clue is direction, not a precision map pin. At close range the tangible
+# landmark/fragment becomes the interaction target. Roads also use only
+# broad bearings; their actual destination is reported separately.
+static func precision(goal:Dictionary,pos:Vector3)->bool:
+	var p:Variant=goal.get("p")
+	return p is Vector3 and not goal.get("trail",false) and (not goal.get("approximate",false) or Vector2(p.x-pos.x,p.z-pos.z).length()<=12.)
+
+static func bearing_hint(origin:Vector3,target:Vector3)->String:
+	var gap:=Vector2(target.x-origin.x,target.z-origin.z).length()
+	var heading:String=["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(atan2(target.x-origin.x,origin.z-target.z)/(PI*.25)),8)]
+	return "%s • %s"%[heading,"%d m"%roundi(gap) if gap<1000. else "%.1f km"%(gap*.001)]
 
 static func forge_route(s:Dictionary,pos:Vector3)->Dictionary:
 	var best:=Sim.WORKSHOP
@@ -105,7 +132,7 @@ static func forge_route(s:Dictionary,pos:Vector3)->Dictionary:
 				title_=Sim.Camps.NAMES[i]+" • Trail forge"
 	return dest(best,title_)
 
-static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
+static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previous:Variant=null)->Dictionary:
 	if me.is_empty() or not s.get("realm",false): return {}
 	var z:=zone(s.phase)
 	if s.get("hub_fault",false): return dest(null,"Realm progression paused")
@@ -114,7 +141,7 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary)->Dictionary:
 	if mode=="story":
 		if z!=0: return return_route(s)
 		if not s.has("story"): return dest(null,"Reading your progress…")
-		return story_route(s,me.p)
+		return story_route(s,me.p,preferred,previous)
 	if mode=="free": return {}
 	if mode in ["rescue","river"]:
 		if z!=0: return return_route(s)
@@ -227,7 +254,7 @@ static func trail_guide(goal:Dictionary,s:Dictionary,me:Dictionary,modern:=true)
 	guided["destination"]=destination
 	guided["p"]=turn
 	guided["trail"]=true
-	guided["detail"]="Follow the tan trade trail  •  destination "+Sim.Land.bearing(me.p,destination)
+	guided["detail"]="Follow the trade trail • destination "+bearing_hint(me.p,destination)
 	return guided
 
 static func extent(z:int)->Vector2:

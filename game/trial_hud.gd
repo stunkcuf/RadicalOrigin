@@ -165,7 +165,7 @@ func objective_card(me:Dictionary):
 	if mode=="story":
 		title="MAIN STORY"
 		var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
-		var i:=Wayfinder.chapter(trial.frame,me.p)
+		var i:int=route.get("chapter",Wayfinder.chapter(trial.frame,me.p))
 		if not book[7] and not Sim.Story.finished(book):
 			if Wayfinder.unknown(trial.frame,i): detail="An echo of the Eternal Order"
 			elif not book[i]: detail="Tidewatch Refuge" if i==0 else Sim.Land.NAMES[i]
@@ -192,7 +192,9 @@ func objective_card(me:Dictionary):
 		var at:=Vector2(x-161,53)
 		draw_circle(at,20,Color("#0b1926"))
 		draw_arc(at,20,0,TAU,40,GOLD,1.4,true)
-		if metres<=2.5: draw_circle(at,6,CYAN)
+		if not Wayfinder.precision(route,me.p):
+			center(at+Vector2(0,5),Wayfinder.bearing_hint(me.p,target).split(" • ")[0],14,GOLD)
+		elif metres<=2.5: draw_circle(at,6,CYAN)
 		else:
 			var local:=d.rotated(Vector3.UP,-trial.yaw)
 			var dir:=Vector2(local.x,local.z).normalized()
@@ -424,8 +426,9 @@ func hub_radar(s:Dictionary,who:int):
 	var delta_goal:=Vector2.ZERO
 	if target is Vector3:
 		delta_goal=offset_on_map(origin,target,radius)
-		var limit:=minf(RIM,delta_goal.length())
-		for d in range(14,int(limit)-6,7): draw_circle(c+delta_goal.normalized()*d,1.65,AMBER)
+		if Wayfinder.precision(route,origin):
+			var limit:=minf(RIM,delta_goal.length())
+			for d in range(14,int(limit)-6,7): draw_circle(c+delta_goal.normalized()*d,1.65,AMBER)
 	var points:Array=[[Sim.STEWARD,"!",CYAN],[Sim.WORKSHOP,"F",CYAN],[Atlas.CARTOGRAPHER,"!",CYAN]]
 
 	if origin.z< -355.:
@@ -447,8 +450,12 @@ func hub_radar(s:Dictionary,who:int):
 		var bits:int=s.get("story",Sim.Story.EMPTY)[town]
 		if not (bits&Sim.Story.CLAIM):
 			points.append([base+Sim.Story.GUIDE,"?" if Sim.Story.ready(bits,town) else "!",GOLD])
-			for j in range(3):
-				if not (bits&(1<<j)): points.append([base+Sim.Story.SHARDS[j],"◆",CYAN])
+			# Memories remain physical discoveries, not pre-acceptance GPS
+			# targets or a list of every unclaimed fragment on the radar.
+			if bits&Sim.Story.TALK:
+				for j in range(3):
+					var shard:Vector3=base+Sim.Story.SHARDS[j]
+					if not (bits&(1<<j)) and origin.distance_to(shard)<=12.: points.append([shard,"◆",CYAN])
 	for item in points:
 		var delta:=offset_on_map(origin,item[0],radius)
 		if delta.length()>RIM-7 or delta.length()<10 or item[0]==target: continue
@@ -469,7 +476,10 @@ func hub_radar(s:Dictionary,who:int):
 		var at:=c+offset_on_map(origin,ping.p,radius).limit_length(RIM-6.)
 		draw_arc(at,8,0,TAU,22,ALLY,2,true)
 		draw_circle(at,2.,ALLY)
-	if delta_goal.length()>RIM-7:
+	if target is Vector3 and not Wayfinder.precision(route,origin):
+		var angle:=delta_goal.angle()
+		draw_arc(c,RIM-1.,angle-.24,angle+.24,18,AMBER,4.,true)
+	elif delta_goal.length()>RIM-7:
 		needle(c+delta_goal.normalized()*(RIM-5),delta_goal.normalized(),AMBER)
 	elif target is Vector3:
 		var at:=c+delta_goal
@@ -1378,14 +1388,15 @@ func wayfinder(s:Dictionary,me:Dictionary):
 		draw_circle(pos,5 if id==me.id else 4,Color.WHITE if id==me.id else COLOR_SAFE())
 		if id==trial.partner.peer: draw_arc(pos,9,0,TAU,24,Partner.MINT,2,true)
 	var route:Dictionary=trial.route()
-	if route.get("p") is Vector3 and (z!=0 or Survey.known(s.chart,route.p)):
+	if Wayfinder.precision(route,me.p) and (z!=0 or Survey.known(s.chart,route.p)):
 		var target:=waypoint_at(map,ext,route.p)
 		draw_arc(target,11,0,TAU,24,GOLD,2.0,true)
 		draw_circle(target,2.5,GOLD)
 	var legend_y:=m.end.y+17
 	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Tan trails" if z==0 else "● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
 	var label:String=route.get("line","Explore freely")
-	if route.get("p") is Vector3: label+="   •   "+Sim.Land.bearing(me.p,route.p)
+	var destination:Variant=route.get("destination",route.get("p"))
+	if destination is Vector3: label+="   •   "+Wayfinder.bearing_hint(me.p,destination)
 	center(Vector2(m.get_center().x,legend_y+22),label,13,GOLD)
 	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close"+("   •   U  Return to town" if trial.recall_available() else ""),11,DIM)
 
@@ -1394,7 +1405,8 @@ func passage(at:Vector2,words:String,width:float,col:Color):
 
 func story(me:Dictionary,r:Rect2):
 	var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
-	var i:=Wayfinder.chapter(trial.frame,me.p)
+	var local_chapter:=Sim.Land.Sites.nearby(me.p) if trial.frame.phase=="outpost" else -1
+	var i:=Wayfinder.chapter(trial.frame,me.p,local_chapter if local_chapter>=0 else trial.story_chapter)
 	var seals:=0
 	for j in range(7):
 		if book[j]&Sim.Story.CLAIM: seals+=1
@@ -1431,8 +1443,8 @@ func story(me:Dictionary,r:Rect2):
 		elif seals==7: clue="Seek the Echo at Sanctum Prime."
 		elif book[i]&Sim.Story.CLAIM: clue="Follow the distant signals to another settlement."
 		elif not Sim.Story.ready(book[i],i) and book[i]:
-			var target:Variant=Wayfinder.story_route(trial.frame,me.p).get("p")
-			if target is Vector3: clue+="    •    "+Sim.Land.bearing(me.p,target)
+			var target:Variant=Wayfinder.story_route(trial.frame,me.p,i,trial.story_clue if i==trial.story_chapter else null).get("p")
+			if target is Vector3: clue+="    •    "+Wayfinder.bearing_hint(me.p,target)
 		text(left+Vector2(0,316),clue,15,GOLD)
 		text(left+Vector2(0,353),region.reward+("    •    Claimed" if book[i]&Sim.Story.CLAIM else "    •    2 Aether at the guide"),15,DIM)
 	draw_line(left+Vector2(0,399),left+Vector2(width,399),Color("#466775"))

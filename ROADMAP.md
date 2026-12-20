@@ -1,3 +1,18 @@
+## Latest live milestone — 0.30.44 (December 19, 2026)
+
+- **Done (verified isolated):** player-chosen story chapter and unfinished clue remain stable across travel and automatic reconnect; credit moves the clue only when the authority confirms collection. Distant signals and trail turns show a broad bearing; memory pins appear only after accepting the chapter and within 12 m. The map reports the final destination rather than the next turn. Existing quests, physical resources, race/class identities and rewards are unchanged.
+- **Done (verified isolated):** combined 3043 combat receipts and 3044 guidance. Fresh Aelia story acceptance, walk, memory, bag and resume; Rook gathering, tonic, combat, class guard, reward and resume; Ember range/cooldown/damage/defeat feedback; field relic swaps and resume.
+- **Done:** final exact 3043-to-3044 migration, cold restart and compatible 3019-v12 recovery/forward passed with two identities. Same shared realm promoted only when idle; private actual build 3044 ready, public health ready; matching Windows auto-patch. Historic status below is superseded.
+
+### Current five milestone gates
+1. **In progress / Blocked external proof:** same one-world launcher/automatic patch and authoritative persistence. Local two-identity TLS upgrade/recovery proved with real exports; two-home native Windows reconnect and earned progression still need real players.
+2. **Done this slice / In progress:** stable story guidance, discovery-scale minimap, trails and clue advance tested; next first-hour co-op route, encounter/resource density and natural traversal.
+3. **In progress:** class sustain, crafting, XP/mastery, combat feedback, inventory and safe field relic swaps tested; next additional equipment slots and meaningful skill choices, visible character equipment and combat animation.
+4. **In progress / Blocked native Windows proof:** exact Windows-format data and matching Linux authority passed tests. Existing Windows launcher auto-update logic tested on Linux; native Windows performance, stability, installer and Steam release gates outstanding.
+5. **In progress:** authoritative WSS, persistent v12 storage and compatible recovery; next multi-client load/latency, transactional persistence failure drills, AOI and long-session telemetry before any MMO-scale claim.
+
+[Evidence](tests/evidence/3044-story-guidance.md) · [Candidate pins](updates/candidates/3044.json)
+
 ## Latest live milestone — 0.30.43 (December 19, 2026)
 
 - Done: private server-authoritative combat results report actual HP loss, hits/defeats, range, cooldown, obstruction, protection, and support completion. The target card independently reports basic/signature reach and cooldown. No damage-number rebalance or automatic movement.
@@ -22,7 +37,7 @@ Scope: a single persistent science-fantasy world in which players explore natura
 
 
 
-### Current milestone gates — December 19, 2026
+### Historical 3041 milestone snapshot — December 19, 2026
 | Milestone | Status | Next verified result required |
 |---|---|---|
 | 1. One realm, launch, return and reconnect | **In progress** — local migration and rollback **Done** | Privately read back both host versions; promote only if idle and within approved playtest window. Existing root launcher automatically patches. Two-home native Windows reconnect with original progression remains **Blocked** until real external sessions. |

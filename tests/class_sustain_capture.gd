@@ -32,7 +32,7 @@ func run():
 	t.race_entry.select(1)
 	t.style_entry.select(0)
 	if not g.press_menu_button("Enter Waystation"): failed("Create");return
-	if not await wait_for(func():return t.joined and t.realm_build==3041 and t.supplies==[0,0,0] and hero().style==0): failed("Join");return
+	if not await wait_for(func():return t.joined and t.realm_build==t.Release.BUILD and t.supplies==[0,0,0] and hero().style==0): failed("Join");return
 	await create_timer(.65).timeout
 	await photo("Warrior-Arrival")
 	# The reachable starter plants teach the real recipe through play.

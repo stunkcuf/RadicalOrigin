@@ -188,6 +188,8 @@ var loot_pick_at:=Vector3.INF
 var loot_pick_until:=0
 var my_map:Dictionary={}
 var route_mode:="auto"
+var story_chapter:=-1
+var story_clue:Variant=null
 var route_art:Node3D
 var route_target:=Vector3.INF
 var journal_open:=false
@@ -270,6 +272,8 @@ var reconnect_at:=0
 var reconnect_label:Label
 var reconnect_camera:=Vector3.ZERO
 var reconnect_route:="auto"
+var reconnect_chapter:=-1
+var reconnect_clue:Variant=null
 var departing:=false
 var depart_age:=0.0
 
@@ -359,6 +363,8 @@ func stop_local():
 func clear_rejoin():
 	retry_point={}
 	reconnect_hero={}
+	reconnect_chapter=-1
+	reconnect_clue=null
 	reconnect_at=0
 	reconnect_index=0
 	reconnect_label=null
@@ -376,6 +382,8 @@ func lost_link(reason:String):
 		reconnect_hero=identity.duplicate()
 		reconnect_camera=Vector3(yaw,pitch,distance)
 		reconnect_route=route_mode
+		reconnect_chapter=story_chapter
+		reconnect_clue=story_clue
 		retry_point=meeting.target.duplicate()
 	if reconnect_index>=REJOIN_DELAYS.size():
 		leave("Connection interrupted. Sign in to try again.")
@@ -1333,6 +1341,8 @@ func accept_join(packet:Array,issued_key:String):
 			pitch=reconnect_camera.y
 			distance=reconnect_camera.z
 			route_mode=reconnect_route
+			story_chapter=reconnect_chapter
+			story_clue=reconnect_clue
 			meeting.target=retry_point.duplicate()
 			gear_notice="Reconnected   •   "+identity.name
 			gear_notice_age=6.
@@ -1715,6 +1725,12 @@ func receive_local(data:Dictionary):
 		if data.phase=="outpost" and frame.has("phase"):
 			if frame.phase=="outpost" and data.players.has(who):
 				var owner:Dictionary=data.players[who]
+				var before_story:Array=frame.get("story",Sim.Story.EMPTY)
+				var after_story:Array=data.get("story",Sim.Story.EMPTY)
+				var here:=Sim.Land.Sites.nearby(owner.p)
+				if here>=0 and current_route()=="story" and (int(after_story[here])&Sim.Story.TALK) and not (int(before_story[here])&Sim.Story.TALK):
+					story_chapter=here
+					story_clue=null
 				if route_mode=="rescue" and (data.get("ray",0)&7)==7 and (frame.get("ray",0)&7)!=7:
 					var center:=Sim.RayEvent.center((data.ray>>3)&3)
 					if owner.p.distance_to(center)<=Sim.RayEvent.BANK_RADIUS:
@@ -2048,6 +2064,8 @@ func input_event(event:InputEvent):
 			if event.physical_keycode==KEY_T and not armory_open and not (journal_open and story_page and can_decide()):
 				meeting.clear()
 				route_mode="story"
+				story_chapter=-1
+				story_clue=null
 				map_open=false
 				journal_open=false
 				release_drag()
@@ -2157,6 +2175,9 @@ func input_event(event:InputEvent):
 				else:
 					meeting.clear()
 					route_mode=Wayfinder.KEYS[picked]
+					if route_mode=="story":
+						story_chapter=-1
+						story_clue=null
 					map_open=false
 		return
 	if armory_open:
@@ -2687,7 +2708,12 @@ func route()->Dictionary:
 		if frame.phase=="outpost" and me.get("hp",0)>0 and not frame.get("hub_fault",false):
 			return meeting.objective()
 		return Wayfinder.resolve("return",frame,me)
-	return Wayfinder.trail_guide(Wayfinder.resolve(current_route(),frame,me),frame,me,modern_crossings())
+	var mode:=current_route()
+	var goal:=Wayfinder.resolve(mode,frame,me,story_chapter,story_clue)
+	if mode=="story" and goal.has("chapter"):
+		story_chapter=goal.chapter
+		story_clue=goal.get("p")
+	return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
 
 func update_wayfinder():
 	var guidance:=route()
@@ -2704,7 +2730,7 @@ func update_wayfinder():
 	# Foes move; guide to the current objective in the HUD but avoid creating
 	# a misleading gold goal ring under hostile units or a live relay.
 	var dynamic_target:bool=frame.get("foes",{}).values().any(func(e):return e.p==target)
-	if not target is Vector3 or guidance.get("hostile",false) or dynamic_target or not is_instance_valid(g.world):
+	if not Wayfinder.precision(guidance,frame.get("players",{}).get(local_id(),{}).get("p",Vector3.ZERO)) or guidance.get("hostile",false) or dynamic_target or not is_instance_valid(g.world):
 		if is_instance_valid(route_art): route_art.hide()
 		return
 	if not is_instance_valid(route_art):
@@ -2831,6 +2857,8 @@ func leave(reason:="",retry:=false):
 	armory_open=false
 	map_open=false
 	route_mode="auto"
+	story_chapter=-1
+	story_clue=null
 	route_art=null
 	route_target=Vector3.INF
 	gear_notice=""

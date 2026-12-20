@@ -24,7 +24,7 @@ func run():
 	t.race_entry.select(2)
 	t.style_entry.select(0)
 	if not g.press_menu_button("Enter Waystation"): failed("Create");return
-	if not await wait_for(func():return t.joined and t.realm_build==3043 and t.can_swap_relics()): failed("Safety capability");return
+	if not await wait_for(func():return t.joined and t.realm_build==t.Release.BUILD and t.can_swap_relics()): failed("Safety capability");return
 	for i in range(2):
 		if not await commission(i+1,(i+1)*65): return
 	if not await walk_to(t.Sim.WORKSHOP,1.8) or not t.can_use_armory(): failed("Forge approach");return

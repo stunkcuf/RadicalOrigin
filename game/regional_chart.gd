@@ -137,7 +137,7 @@ func draw(hud:Control,rect:Rect2,focus:Vector3,s:Dictionary,me:Dictionary,route:
 		if rect.grow(-8).has_point(at):
 			hud.draw_circle(at,4,Color("#e77d74"))
 	var goal:Variant=route.get("p")
-	if goal is Vector3:
+	if goal is Vector3 and (not route.get("trail",false)) and (not route.get("approximate",false) or me.p.distance_to(goal)<=12.):
 		var at:=project(rect,focus,goal)
 		if rect.grow(-8).has_point(at) and known(s,goal): hud.draw_arc(at,9,0,TAU,24,AMBER,2,true)
 	for actor in s.players.values():

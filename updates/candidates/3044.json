@@ -1,0 +1,57 @@
+{
+  "status": "live",
+  "build": 3044,
+  "publishedWindowsBuild": 3044,
+  "lastKnownHostedAuthorityBuild": 3044,
+  "windows": {
+    "bytes": 7300928,
+    "sha256": "4c3b1b51ae4472825af4fda9f72c750ccb17fc7d96dabdd673e201a5336d6ac3"
+  },
+  "native": {
+    "build": 3044,
+    "bytes": 7300936,
+    "sha256": "664d6b2bac261cbe21a89f7f870ffe797198d1aef8d9cd7cfdff9bbf75226683",
+    "executableSha256": "1966ab51841d039826b8ac4ea9a67ed87bb917e7a898b36c5ae8667cb42345b2",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 12,
+  "verified": [
+    "full exact Windows-data self-test, isolated actual route and resume, Rook full gather/brew/combat/resume, Ember actual combat report and durable reward, field relic regression",
+    "exact 3042 and 3043 launcher-data patch and offline/corruption guard tests",
+    "exact native 3042 and 3043 to 3044 cold TLS upgrade, v12-compatible 3019 recovery and forward, two independent identities",
+    "11 candidate and 9 recovery private part readbacks verified, both Worker fixtures and all seven served modules verified",
+    "fresh idle promotion, same named container, private native readiness and public health"
+  ],
+  "requires": [
+    "native Windows two-home reconnect/progression evidence",
+    "native Windows performance/stability/Steam release verification",
+    "repair pre-existing release-only authority diagnostic and fresh visual capture"
+  ],
+  "recovery": {
+    "mode": "3019 gameplay, v12 immutable advancement",
+    "historicalWindows": {
+      "bytes": 6126328,
+      "sha256": "e94b2e4414e1bc0939027a537dbb56acc8be8d5dea592795c7e8c190ea571136"
+    },
+    "native": {
+      "build": 3019,
+      "bytes": 6129264,
+      "sha256": "a9843a1de90ba078e8eef39ca7d0c133f074d03dccc81101aa4ed81e54f1bdf7",
+      "executableSha256": "89d1d0a9323ed646cce4e2fd62a65092c211585283b5ab30ceee5156f6d80ee1",
+      "chunkBytes": 720000
+    },
+    "sourceTree": "56a0ac5398b2aa5430aa997c2892265a667b5d20",
+    "sourcePatch": "hosting/cloudflare/fallback/3019-v12.patch",
+    "stateSchema": 12,
+    "localReceipt": "tests/evidence/3040-recovery-artifacts.json"
+  },
+  "deployment": {
+    "version": 23,
+    "versionId": "dcaeef14-a398-45d4-b54b-ec2ac6632f5b",
+    "deploymentId": "b3e18589-aaeb-4093-ac24-4d4265818789",
+    "readyAt": "2026-12-20T00:17:57.195000+00:00",
+    "recoveryVersionId": "8926766f-87b0-4c71-b283-f0173a2df21c",
+    "bindingsPreserved": true,
+    "runtimePreserved": true
+  }
+}

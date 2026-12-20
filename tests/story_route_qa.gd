@@ -32,6 +32,7 @@ func run():
 	var guide:Vector3=site+t.Sim.Story.GUIDE
 	var arrival_route:Dictionary=t.route()
 	if final_destination(arrival_route)!=guide or not arrival_route.get("trail",false) or t.journal_open or t.map_open: failed("Default trail goal");return
+	if t.story_chapter!=0 or t.Wayfinder.precision(arrival_route,t.frame.players[t.local_id()].p): failed("Road clue is not a broad stable chapter");return
 	await create_timer(.6).timeout
 	await photo("FirstSteps")
 	await g.send_key_qa(KEY_M)
@@ -58,8 +59,10 @@ func run():
 	await g.send_key_qa(KEY_ESCAPE)
 	var shard:Vector3=t.route().p
 	if shard!=site+t.Sim.Story.SHARDS[0]: failed("First shard");return
+	if t.Wayfinder.precision(t.route(),t.frame.players[t.local_id()].p): failed("Distant fragment pin");return
 	await look_at_site(shard,"NextMemory")
 	if not await walk_to(shard,2.5): failed("Walk to shard");return
+	if not t.Wayfinder.precision(t.route(),t.frame.players[t.local_id()].p): failed("Close fragment clue");return
 	await g.send_key_qa(KEY_E)
 	if not await wait_for(func():return t.frame.story[0]==1025): failed("Credit");return
 	if t.route().p==shard: failed("Old destination");return
@@ -82,8 +85,14 @@ func run():
 	print("PASS: bag tracks fragment and blocks hotbar, forge tab")
 	print("PASS: retained beyond hub, spoke to guide, collected first fragment and advanced")
 	await g.send_key_qa(KEY_ESCAPE)
-	if not await wait_for(func():return not t.running): failed("Exit");return
+	if not await wait_for(func():return not t.running and not is_instance_valid(t.local_root)): failed("Exit");return
 	await create_timer(.5).timeout
+	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"): failed("Resume");return
+	if not await wait_for(func():return t.joined and t.frame.has("story") and hero().name=="Aelia"): failed("Resume identity");return
+	if t.frame.story[0]!=1025 or final_destination(t.route())==shard: failed("Resume clue or durable credit");return
+	print("PASS: Aelia resumed with the same collected memory and a remaining clue")
+	await g.send_key_qa(KEY_ESCAPE)
+	if not await wait_for(func():return not t.running): failed("Final exit");return
 	g.queue_free()
 	await create_timer(.5).timeout
 	quit()

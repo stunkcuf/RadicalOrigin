@@ -20,7 +20,7 @@ func run():
 	t.name_entry.text="Ember"
 	t.race_entry.select(0);t.style_entry.select(1)
 	if not g.press_menu_button("Enter Waystation"): failed("Create");return
-	if not await wait_for(func():return t.joined and t.realm_build==3043 and hero().style==1): failed("Build");return
+	if not await wait_for(func():return t.joined and t.realm_build==t.Release.BUILD and hero().style==1): failed("Build");return
 	await create_timer(1.3).timeout
 	await g.send_key_qa(KEY_1)
 	if not await receipt_after(0,SAFE): failed("Protected-area receipt");return

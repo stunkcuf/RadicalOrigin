@@ -1,3 +1,7 @@
+## 0.30.44 — live story guidance
+
+Verified exact client/native and two-identity v12 cold recovery from 3043, then private 11-part candidate and nine-part recovery readback. Worker version 23 `dcaeef14-a398-45d4-b54b-ec2ac6632f5b`, deployment `b3e18589-aaeb-4093-ac24-4d4265818789`. Same namespace, bindings, native readiness and public health verified; fresh empty socket check and checkpoint precede controlled restart. 24/7 lifecycle and version 19 recovery unchanged. [Evidence](../../tests/evidence/3044-story-guidance.md).
+
 ## 0.30.43 — live, verified ready
 
 The same continuously hosted Eldryth authority is running native build 3043 (Worker version 22 `5491afba-6693-4896-8b6b-3e216e01978d`, deployment `de231f2e-4d12-48ae-a2c6-dc9d99c8c0b8`). At 4:11 PM Pacific on December 19, the fresh private occupancy heartbeat reported ready and the public /health returned ready. Existing admission/seats, namespace, v12 checkpoint schema, and always-on behavior were preserved. The replacement happened only after a fresh empty-realm observation and checkpoint. Exact recovery version 19 remains v12-compatible. Matching Windows 3043 is auto-patched by the original launcher. [Verification](../../tests/evidence/3043-combat-reports.md).
