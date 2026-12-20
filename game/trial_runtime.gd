@@ -41,6 +41,12 @@ var realm_endpoint:=""
 var realm_key:=""
 var realm_store:RefCounted
 var realm_members:Dictionary={}
+# A healthy client sends fresh movement intents even when standing still,
+# reading menus or chatting. Expire only a silent admitted TLS connection
+# (not an idle player or realm), using wall time, independent of zone ticks.
+const TLS_INPUT_LEASE_MS=20000
+var realm_input_seen:Dictionary={}
+var realm_lease_check_at:=0
 var realm_awarded_runs:Dictionary={}
 var realm_fault:=false
 var realm_qa_expected:=0
@@ -932,6 +938,7 @@ func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
 	return ""
 
 func remove_member(id:int):
+	realm_input_seen.erase(id)
 	social.remove(id)
 	social_notice_sent.erase(id)
 	sim.remove_player(id)
@@ -1354,6 +1361,7 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 			deny_join.rpc_id(id,"Personal map unreadable. Restore your exploration record.")
 			return
 		realm_members[id]=entry.hash
+		if peer is WebSocketMultiplayerPeer: realm_input_seen[id]=Time.get_ticks_msec()
 		sim.apply_profile(sim.players[id],profile)
 		sim.personal[id].resume(sim.players[id])
 		issued=entry.key
@@ -1498,7 +1506,10 @@ func request_exit():
 
 @rpc("any_peer","call_remote","unreliable_ordered",1)
 func move_intent(seq:int,dir:Vector2):
-	if hosting and running: sim.movement(multiplayer.get_remote_sender_id(),seq,dir)
+	if hosting and running:
+		var id:=multiplayer.get_remote_sender_id()
+		if sim.movement(id,seq,dir) and realm_input_seen.has(id):
+			realm_input_seen[id]=Time.get_ticks_msec()
 
 @rpc("any_peer","call_remote","reliable",0)
 func action_intent(seq:int,code:int):
@@ -1556,6 +1567,23 @@ func receive_social_notice(ping:bool):
 func show_social_notice(ping:bool):
 	social_notice="Rally unavailable • wait or finish arriving" if ping else "Message not sent • slow down or check text"
 	social_notice_until=Time.get_ticks_msec()+3000
+
+func expire_silent_tls_members(now:int):
+	if not dedicated or not peer is WebSocketMultiplayerPeer or now<realm_lease_check_at: return
+	realm_lease_check_at=now+1000
+	for id in realm_input_seen.keys():
+		if now-int(realm_input_seen[id])<TLS_INPUT_LEASE_MS: continue
+		if not realm_members.has(id):
+			realm_input_seen.erase(id)
+			continue
+		# Same orderly removal/checkpoint as departure. Do not assign a new
+		# identity, transfer possession, or accept a duplicate live socket.
+		remove_member(id)
+		pending.erase(id)
+		disconnect_pending.erase(id)
+		departed[id]=true
+		if id in multiplayer.get_peers(): peer.disconnect_peer(id,true)
+		print("Eldryth: silent admitted TLS connection released")
 
 func current_zone()->int:
 	return Sim.zone_for_phase(frame.get("phase","lobby"))
@@ -2138,6 +2166,7 @@ func _process(dt:float):
 		else: lost_link("Connection timed out.")
 		return
 	if hosting:
+		expire_silent_tls_members(Time.get_ticks_msec())
 		for id in disconnect_pending.keys():
 			disconnect_pending[id]+=dt
 			if disconnect_pending[id]>.35:
@@ -3210,6 +3239,8 @@ func leave(reason:="",retry:=false):
 		multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
 		peer=null
 		realm_members.clear()
+		realm_input_seen.clear()
+		realm_lease_check_at=0
 		pass_list.clear()
 		if sim!=null: sim.close()
 		if world_guard: world_guard.close()

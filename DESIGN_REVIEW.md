@@ -27,3 +27,7 @@ The Capital Beacon's model v1, standalone preview v1 and world placement preview
 ### December 20 — latest production audit
 
 The approved Capital Beacon placement is live since 3067. All six concepts remain approved. U-X13 model v2 and both previews approved; Mitpal model v4 and in-game revisions 1–3 approved, earlier model revisions disapproved; PAX model v1 disapproved. Current decisions remain in the private portal, not mirrored as raw comments. Production integration is not an automatic mesh replacement: test attachment sockets, class motion and LOD on both approved rigs, with separately reviewable changed appearances. No art added in 3068. See [technical audit](tests/evidence/3068-version-probe.md).
+
+### December 20 — PAX model approval
+
+At the start of the 3069 engineering milestone the owner review database explicitly showed PAX model revision 4 approved (revisions 1–3 disapproved); no PAX in-game approval was present. All six concepts remain approved. U-X13 and Mitpal prior approved preview decisions retained. Keep PAX's distinct in-game review separate and preserve old revisions. No new art installed by the TLS recovery milestone. Continue production fitting and actual game preview/approval before release of changed character designs.

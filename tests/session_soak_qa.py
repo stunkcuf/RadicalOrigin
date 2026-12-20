@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated native 3066 TLS session churn/soak; no production credentials or saves.
+"""Isolated pinned native TLS session churn/soak; no production credentials or saves.
 Four concurrent clients, three rounds, exact profile and per-hero map checks.
 RSS and CPU sampled from the native authority only; local Linux, not WAN.
 """
@@ -22,16 +22,16 @@ from supplies_live_qa import wait
 from trial_qa import isolated_env, digest
 
 
-def run(binary,pack,output,rounds=3,seconds=30,count=4):
+def run(binary,pack,output,rounds=3,seconds=30,count=4,build=3066):
     # The release pin is deliberately explicit to prevent testing a stale
     # artifact and attributing the result to the currently published build.
-    pin=json.loads((ROOT/"updates/candidates/3066.json").read_text())
+    pin=json.loads((ROOT/f"updates/candidates/{build}.json").read_text())
     pack_sha=hashlib.sha256(pack.read_bytes()).hexdigest()
     native_sha=hashlib.sha256(binary.read_bytes()).hexdigest()
-    if (pin["build"]!=3066 or pin["windows"]["sha256"]!=pack_sha
+    if (pin["build"]!=build or pin["windows"]["sha256"]!=pack_sha
             or pin["windows"]["bytes"]!=pack.stat().st_size
             or pin["native"]["executableSha256"]!=native_sha):
-        raise ValueError("Exact 3066 client/native pins required")
+        raise ValueError(f"Exact {build} client/native pins required")
     output.mkdir(parents=True,exist_ok=False)
     started=time.monotonic()
     with tempfile.TemporaryDirectory(prefix="session-soak-") as tmp:
@@ -69,7 +69,7 @@ def run(binary,pack,output,rounds=3,seconds=30,count=4):
                 for i,(env,_,_) in enumerate(clients):
                     f=output/f"client-{r}-{i}.log"
                     with f.open("w") as stream:
-                        p=subprocess.Popen(["godot","--headless","--main-pack",pack,"--script",ROOT/"tests/session_soak_qa.gd","--","--isolated-local-qa",names[i],str(r),str(seconds),str(count)],env=env,stdout=stream,stderr=subprocess.STDOUT)
+                        p=subprocess.Popen(["godot","--headless","--main-pack",pack,"--script",ROOT/"tests/session_soak_qa.gd","--","--isolated-local-qa",names[i],str(r),str(seconds),str(count),str(build)],env=env,stdout=stream,stderr=subprocess.STDOUT)
                     jobs.append((p,f))
                 deadline=time.monotonic()+150+seconds
                 while any(p.poll() is None for p,_ in jobs):
@@ -108,14 +108,14 @@ def run(binary,pack,output,rounds=3,seconds=30,count=4):
                     for field in ("towns","provinces"):assert before[field]&after[field]==before[field]
             previous=files
             print("PASS: round",r+1,count,"unchanged identities, exactly one new personal herb each, no fog rewind",stats[-1],flush=True)
-        result=dict(scope="isolated-loopback-Linux-TLS",build=3066,pack_sha256=pack_sha,native_sha256=native_sha,rounds=stats,successful_sessions=count*rounds,wall_seconds=round(time.monotonic()-started,2))
+        result=dict(scope="isolated-loopback-Linux-TLS",build=build,pack_sha256=pack_sha,native_sha256=native_sha,rounds=stats,successful_sessions=count*rounds,wall_seconds=round(time.monotonic()-started,2))
         (output/"summary.json").write_text(json.dumps(result,indent=2)+"\n")
         print("PASS:",json.dumps(result),flush=True)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("binary",type=Path);p.add_argument("pack",type=Path);p.add_argument("output",type=Path)
-    p.add_argument("--rounds",type=int,default=3);p.add_argument("--seconds",type=int,default=30)
+    p.add_argument("--build",type=int,default=3066);p.add_argument("--rounds",type=int,default=3);p.add_argument("--seconds",type=int,default=30)
     a=p.parse_args()
     if not 1<=a.rounds<=5 or not 10<=a.seconds<=60 or a.seconds%5:p.error("Bounded rounds 1-5 and seconds 10-60 divisible by five")
-    run(a.binary.resolve(strict=True),a.pack.resolve(strict=True),a.output.resolve(),a.rounds,a.seconds)
+    run(a.binary.resolve(strict=True),a.pack.resolve(strict=True),a.output.resolve(),a.rounds,a.seconds,build=a.build)

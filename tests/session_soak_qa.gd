@@ -3,12 +3,13 @@ extends "open_reach_qa.gd"
 ## active movement/chat, personal gathering, clean exit and cold re-entry.
 func run():
 	var args:=OS.get_cmdline_user_args()
-	if args.size()!=5 or args[0]!="--isolated-local-qa" or not OS.get_environment("XDG_DATA_HOME").contains("session-soak-"):
+	if args.size()!=6 or args[0]!="--isolated-local-qa" or not OS.get_environment("XDG_DATA_HOME").contains("session-soak-"):
 		failed("Isolated soak only");return
 	var name_:String=args[1]
 	var round_:int=int(args[2])
 	var seconds:int=int(args[3])
 	var count:int=int(args[4])
+	var build:int=int(args[5])
 	var index:int=int(name_.get_slice(" ",2))
 	var cell:Vector2i=[Vector2i(-1,0),Vector2i(0,-1),Vector2i(0,0),Vector2i(-1,-1)][index]
 	var kind:int=posmod(cell.x+cell.y,2)
@@ -21,7 +22,7 @@ func run():
 	if not g.press_menu_button("Sign in"):failed("Admission");return
 	if not await wait_for(func():return not t.running and not t.selected_hero.is_empty()) or t.selected_hero.name!=name_:failed("Same hero");return
 	if not g.press_menu_button("Enter Eldryth"):failed("Enter");return
-	if not await wait_for(func():return t.joined and t.realm_build==3066 and t.supplies.size()==3 and t.player_art.size()==count):failed("Full shared roster");return
+	if not await wait_for(func():return t.joined and t.realm_build==build and t.supplies.size()==3 and t.player_art.size()==count):failed("Full shared roster");return
 	if t.supplies!=prior or t.advancement!=[130,0,1,0] or hero().commissions!=2 or hero().armor!=[3,2] or hero().weapon_choice!=[1,1]:
 		failed("Prior progression differs");return
 	print("PASS: joined full roster ",name_," round ",round_)

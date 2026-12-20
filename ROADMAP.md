@@ -1,3 +1,13 @@
+## 0.30.69 — half-open socket recovery (December 20, 2026)
+
+1. **Done / live, in progress:** 3069 actual native ready and matching Windows feed. Stale admitted TLS sockets release after 20 seconds without valid inputs; healthy idle characters stay connected. Actual forced half-open loopback rejoin preserves identity, gear, reward and guidance. Native Windows two-home reconnect still unverified.
+2. **Done locally / next:** first-session new hero, commissions, gathering, forge, quests, expedition and resume regression passed; approved Beacon and existing co-op adventures unchanged. Next additional meaningful first-hour co-op routes.
+3. **Done locally / in progress:** exact combat, races/classes and progression test groups passed. PAX model v4 approved, its distinct in-game approval still outstanding at start; U-X13 and Mitpal preview approvals retained. Next production sockets, class poses and LOD. No unapproved art installed.
+4. **Done locally / blocked:** exact 3068 launcher HTTPS patch/recheck, pinned Windows-format pack and native artifact. Graphical capture, native Windows and Steam verification outstanding.
+5. **Done locally / next:** eight completed exact native TLS phase sessions plus automatic rejoin, four concurrent clients in two local soak rounds (8 sessions; peak authority 225,568 KiB), eight ENet clients and ninth denied; no fog/ledger rewind; same live realm guarded checkpointed promotion. Next WAN proof and more sustained measured load; no MMO-scale claim.
+
+[Release evidence](tests/evidence/3069-silent-socket.md) · [Exact pins](updates/candidates/3069.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.68 — resilient shared-realm sign-in (December 20, 2026)
 
 1. **Done / live, in progress:** exact native 3068 ready and paired Windows feed; immediate current TLS protocol, controlled single legacy recovery; two isolated identities reconnect and preserve progression. Two external Windows homes remain unverified.
