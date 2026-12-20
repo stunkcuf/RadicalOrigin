@@ -4917,7 +4917,7 @@ func realm_gear_qa():
 	a.travel_lock=0
 	a.p=foe.p+Vector3(0,0,2)
 	arena.perform(a,1)
-	assert(is_equal_approx(hp-foe.hp,22.0*1.16))
+	assert(is_equal_approx(hp-foe.hp,26.0*1.16*1.12)) # Mage, Sigil + Prism, Resonant main hand.
 	var packet:=TrialRuntime.Protocol.encode(world.snapshot_for(2))
 	var decoded:=TrialRuntime.Protocol.decode(packet)
 	assert(decoded.players[2].aether==2 and decoded.players[2].relics==7 and decoded.players[2].relic==G.PRISM)
