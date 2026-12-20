@@ -60,11 +60,12 @@ func _ready():
 	column.add_child(status)
 	hide()
 
-func update_panel(view:Vector2,records:Array,editing:bool,realm:bool,channel:int,allowed:bool,note:String):
+func update_panel(view:Vector2,records:Array,editing:bool,realm:bool,channel:int,allowed:bool,note:String,meet_supported:=false):
 	var area:=bounds(view,editing)
 	composer.visible=editing
 	status.visible=editing or not note.is_empty()
 	status.text=note if not note.is_empty() else "Tab channel  •  Enter send  •  Esc cancel" if realm else "Enter send  •  Esc cancel"
+	field.placeholder_text="Message or /meet • Enter to send" if meet_supported else "Message • Enter to send"
 	mode.text="REALM" if channel==Social.REALM else "ZONE" if realm else "PARTY"
 	log.mouse_filter=Control.MOUSE_FILTER_STOP if editing else Control.MOUSE_FILTER_IGNORE
 	mouse_filter=Control.MOUSE_FILTER_STOP if editing else Control.MOUSE_FILTER_IGNORE

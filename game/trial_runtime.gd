@@ -1543,18 +1543,20 @@ func rally_intent():
 
 func route_social(id:int,channel:int,message:String,ping:bool):
 	var now:=Time.get_ticks_msec()
-	var routed:Dictionary=social.route_ping(sim,id,now,dedicated) if ping else social.route_chat(sim,id,channel,message,now,dedicated)
+	var is_meet:=not ping and channel==Social.MEET_CHANNEL
+	var routed:Dictionary=social.route_ping(sim,id,now,dedicated) if ping else social.route_meet(sim,id,message,now,dedicated) if is_meet else social.route_chat(sim,id,channel,message,now,dedicated)
 	if routed.is_empty():
 		# Never amplify invalid traffic into broadcasts. At most one brief
 		# private rejection per two seconds, and only for admitted peers.
 		if sim.players.has(id) and now-int(social_notice_sent.get(id,-2000))>=2000:
 			social_notice_sent[id]=now
-			if id==1 and not dedicated: show_social_notice(ping)
-			elif id in multiplayer.get_peers(): receive_social_notice.rpc_id(id,ping)
+			if id==1 and not dedicated: show_social_notice(ping or is_meet)
+			elif id in multiplayer.get_peers(): receive_social_notice.rpc_id(id,ping or is_meet)
 		return
 	for recipient in routed.recipients:
-		if recipient==1 and not dedicated: receive_social_local(routed.event)
-		elif recipient in multiplayer.get_peers(): receive_social.rpc_id(recipient,routed.event)
+		for event in [routed.fallback,routed.event] if routed.has("fallback") else [routed.event]:
+			if recipient==1 and not dedicated: receive_social_local(event)
+			elif recipient in multiplayer.get_peers(): receive_social.rpc_id(recipient,event)
 
 @rpc("authority","call_remote","reliable",0)
 func receive_social(event:Dictionary):
@@ -1596,6 +1598,10 @@ func receive_social_local(event:Dictionary):
 	if entry.kind==Social.CHAT:
 		chat_records.append(entry)
 		if chat_records.size()>Social.HISTORY: chat_records.pop_front()
+	elif entry.kind==Social.MEET:
+		if not wants_realm or realm_build<Social.MEET_BUILD: return
+		if entry.id==local_id(): meeting.choose(true,entry.received)
+		else: meeting.offer_home(entry,local_id(),entry.received)
 	else:
 		if wants_realm: meeting.offer(entry,local_id(),entry.received)
 		rally_markers[entry.id]=entry
@@ -1618,8 +1624,9 @@ func refresh_chat():
 	if not is_instance_valid(chat_panel): return
 	var note:=social_notice if Time.get_ticks_msec()<social_notice_until else ""
 	if note.is_empty() and not chat_open and not map_open and not link_stalled and meeting.available(Time.get_ticks_msec()):
-		note="F   Track %s’s rally   •   %d s"%[str(meeting.pending.name).left(16),ceili((meeting.pending.until-Time.get_ticks_msec())*.001)]
-	chat_panel.update_panel(hud.size,chat_records,chat_open,frame.get("realm",false),chat_channel,not journal_open and not armory_open and joined and not departing,note)
+		var seconds:=ceili((meeting.pending.until-Time.get_ticks_msec())*.001)
+		note="F   Meet %s • %ds"%[str(meeting.pending.name).left(12),seconds] if meeting.pending.get("home",false) else "F   Track %s’s rally   •   %d s"%[str(meeting.pending.name).left(16),seconds]
+	chat_panel.update_panel(hud.size,chat_records,chat_open,frame.get("realm",false),chat_channel,not journal_open and not armory_open and joined and not departing,note,wants_realm and realm_build>=Social.MEET_BUILD)
 
 func open_chat():
 	if link_stalled: return
@@ -1643,7 +1650,12 @@ func submit_chat():
 	if not chat_open or not is_instance_valid(chat_panel): return
 	var message:String=chat_panel.field.text
 	close_chat()
-	if not message.strip_edges().is_empty(): send_chat(chat_channel,message)
+	if message.strip_edges().to_lower()=="/meet" and wants_realm:
+		if realm_build>=Social.MEET_BUILD: send_chat(Social.MEET_CHANNEL,"")
+		else:
+			social_notice="Use H to track the Waystation on this realm"
+			social_notice_until=Time.get_ticks_msec()+4000
+	elif not message.strip_edges().is_empty(): send_chat(chat_channel,message)
 
 func chat_command_event(event:InputEvent)->bool:
 	if not (event is InputEventKey and event.pressed and not event.echo): return false
@@ -3158,7 +3170,7 @@ func route()->Dictionary:
 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
 	if not meeting.target.is_empty():
 		if frame.phase=="outpost" and me.get("hp",0)>0 and not frame.get("hub_fault",false):
-			return meeting.objective()
+			return Wayfinder.trail_guide(meeting.objective(),frame,me,modern_crossings()) if meeting.target.name.is_empty() else meeting.objective()
 		return Wayfinder.resolve("return",frame,me)
 	var mode:=current_route()
 	var goal:=Sim.Dispatch.objective(dispatch_view) if mode=="dispatch" and frame.phase=="outpost" else Wayfinder.resolve(mode,frame,me,story_chapter,story_clue)
@@ -3171,7 +3183,7 @@ func route()->Dictionary:
 func update_wayfinder():
 	var guidance:=route()
 	var target:Variant=guidance.get("p")
-	var meet_here:bool=zone_outpost and not meeting.target.is_empty() and target is Vector3
+	var meet_here:bool=zone_outpost and not meeting.target.is_empty() and target is Vector3 and not guidance.get("trail",false)
 	if meet_here:
 		var at:Vector3=target
 		at.y=realm_height(at)

@@ -1,3 +1,13 @@
+## 0.30.71 — friends' cross-region rendezvous (December 20, 2026)
+
+1. **Done / live, in progress:** exact 3071 native readiness and matching launcher feed; no new launcher. Previous half-open socket recovery retained. Two-home native Windows same-character reconnect evidence still blocked.
+2. **Done locally / next:** real mixed-client cross-zone /meet invitation, opt-in F, return gate, same-roster reunion, previous route restored; first-session quest/gather/craft/level/resume regression. Next: fuller first-hour co-op route and shared objectives.
+3. **Done locally / in progress:** 19 exact full combat/class/loot/crafting/story/progression groups passed; all six concepts, all five peoples' current model and in-game previews and roster preview approved. Production fitting/LOD and exact approval gate continue separately; no new art installed.
+4. **Done locally / blocked:** old 3070 launcher installed exact 3071 in isolated HTTPS, recheck avoided redownload; Windows-format data tested on Linux, exact Linux authority. Native Windows graphical, performance and Steam proof blocked.
+5. **Done locally / next:** three independent v14 identities, 15 exact native TLS phase sessions, mixed 3070/3071 client compatibility, cold/recovery/forward new earnings and monotonic fog; eight ENet peers and ninth refused. Live same realm guarded checkpointed promotion succeeded. WAN and sustained scale still unverified.
+
+[Release evidence](tests/evidence/3071-waystation-rendezvous.md) · [Exact pins](updates/candidates/3071.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.70 — reliable teammate rescue (December 20, 2026)
 
 1. **Done / live, in progress:** exact 3070 native ready with matching Windows feed; 3069 half-open socket recovery retained. Two external Windows homes and same-character reconnect still unverified.

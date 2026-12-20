@@ -15,6 +15,10 @@ func offer(entry:Dictionary,who:int,now:int):
 	if entry.id==who or entry.zone!=0: return
 	pending={"p":entry.p,"name":entry.name,"until":now+OFFER_MS}
 
+func offer_home(entry:Dictionary,who:int,now:int):
+	if entry.id==who: return
+	pending={"p":HOME,"name":entry.name,"until":now+OFFER_MS,"home":true}
+
 func available(now:int)->bool:
 	return not pending.is_empty() and now<pending.until
 
@@ -26,6 +30,7 @@ func clear():
 
 func choose(home:bool,now:int)->bool:
 	if not home and not available(now): return false
+	home=home or pending.get("home",false)
 	clear()
 	target={"p":HOME,"name":""} if home else {"p":pending.p,"name":pending.name}
 	pending={}
@@ -36,7 +41,7 @@ func scout(p:Vector3):
 	target={"p":p,"name":"Map pin","scout":true}
 
 func sync(surface:bool,me:Dictionary,now:int):
-	if not available(now) or not surface: pending={}
+	if not available(now) or (not surface and not pending.get("home",false)): pending={}
 	if target.is_empty(): return
 	if not surface:
 		arrived_at=-1

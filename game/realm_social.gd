@@ -3,10 +3,15 @@ extends RefCounted
 ## and unreliable combat snapshots. Sender, zone, position and recipients
 ## are resolved from authenticated simulation membership, never client data.
 const Sim=preload("res://trial_sim.gd")
+const Meeting=preload("res://meeting_trail.gd")
+const MEET_BUILD=3071
+const MEET_CHANNEL=2
+const MEET_TEXT="Meet at the Waystation • H to track"
 const ZONE=0
 const REALM=1
 const CHAT=0
 const RALLY=1
+const MEET=2
 const MAX_TEXT=160
 const HISTORY=24
 const CHAT_LIFETIME=14.0
@@ -65,16 +70,32 @@ func route_ping(sim:RefCounted,id:int,now:int,realm:bool)->Dictionary:
 	pings_sent+=1
 	return {"recipients":sim.zones[zone].players.keys() if realm else sim.players.keys(),"event":{"kind":RALLY,"channel":ZONE,"zone":zone,"id":id,"name":p.name,"p":pos}}
 
+# One fixed public destination, not a cross-zone location disclosure.
+# An existing chat event lets unpatched clients understand the invitation.
+func route_meet(sim:RefCounted,id:int,raw:String,now:int,realm:bool)->Dictionary:
+	if not realm or not raw.is_empty() or sim==null or not sim.players.has(id): return reject()
+	var p:Dictionary=sim.players[id]
+	if p.hp<=0 or p.travel_lock>.05 or (pings.has(id) and now-int(pings[id])<PING_INTERVAL): return reject()
+	pings[id]=now
+	var base:={"channel":REALM,"zone":Sim.HUB_ZONE,"id":id,"name":p.name}
+	var event:=base.duplicate()
+	event.merge({"kind":MEET,"p":Meeting.HOME})
+	var fallback:=base.duplicate()
+	fallback.merge({"kind":CHAT,"text":MEET_TEXT})
+	return {"recipients":sim.players.keys(),"event":event,"fallback":fallback}
+
 func remove(id:int):
 	messages.erase(id)
 	pings.erase(id)
 
 static func valid_event(event:Dictionary,realm:bool)->bool:
 	if not event.get("kind") is int or not event.get("channel") is int or not event.get("zone") is int or not event.get("id") is int or not event.get("name") is String: return false
-	if event.kind not in [CHAT,RALLY] or event.channel not in [ZONE,REALM] or event.zone<0 or event.zone>=ZONE_NAMES.size() or event.id<=0 or event.name!=Sim.clean_name(event.name): return false
+	if event.kind not in [CHAT,RALLY,MEET] or event.channel not in [ZONE,REALM] or event.zone<0 or event.zone>=ZONE_NAMES.size() or event.id<=0 or event.name!=Sim.clean_name(event.name): return false
 	if not realm and (event.channel!=ZONE or event.zone!=Sim.TRIAL_ZONE): return false
 	if event.kind==CHAT:
 		return event.get("text") is String and not clean(event.text).is_empty() and clean(event.text)==event.text
+	if event.kind==MEET:
+		return realm and event.channel==REALM and event.zone==Sim.HUB_ZONE and event.get("p") is Vector3 and event.p==Meeting.HOME
 	if event.channel!=ZONE or not event.get("p") is Vector3: return false
 	var pos:Vector3=event.p
 	var bounds:=Sim.Land.Wild.EXTENT if event.zone==Sim.HUB_ZONE else Vector2(32,36)
