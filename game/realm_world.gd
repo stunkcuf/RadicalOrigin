@@ -85,7 +85,15 @@ func remember_local_return(id:int):
 	if zone_of(id)!=HUB or p.hp<=0 or Sim.Land.Wild.edge(p.p)>.02 or Sim.Land.Sites.nearby(p.p)==0: return
 	var clocks:Dictionary={}
 	for key in RETURN_CLOCKS: clocks[key]=p[key]
-	local_returns[owner]={"tick":tick,"p":p.p,"yaw":p.yaw,"hp":p.hp,"clocks":clocks}
+	# Ordinary hunt participation is server evidence, not an input replay.
+	# Leave no ghost contributor on the live foe; rebind only if the
+	# authenticated hero returns before that very encounter resolves/resets.
+	var hunts:Dictionary={}
+	var hub:RefCounted=zones[HUB]
+	for e in hub.foes.values():
+		if e.has("chapter") or e.has("champion") or not e.alert or e.hp<=0 or not e.contributors.has(id) or p.p.distance_to(e.home)>hub.hunt_leash(e): continue
+		hunts[e.id]={"reset":int(e.get("reset_tick",-1)),"direct":bool(e.contributors[id])}
+	local_returns[owner]={"tick":tick,"p":p.p,"yaw":p.yaw,"hp":p.hp,"clocks":clocks,"hunts":hunts}
 
 func resume_local_return(id:int)->bool:
 	if zone_of(id)!=HUB or not players.has(id): return false
@@ -101,9 +109,18 @@ func resume_local_return(id:int)->bool:
 	p.yaw=saved.yaw
 	p.hp=minf(p.max_hp,float(saved.hp))
 	# Only time actually elapsed on the authority may run down cooldowns.
-	# Fresh input sequence, movement, targeting, contribution and casts remain
-	# fresh: a socket cannot replay an old attack or held movement.
+	# Fresh input sequence, movement, targeting and casts remain fresh:
+	# a socket cannot replay an old attack or held movement.
 	for key in RETURN_CLOCKS: p[key]=maxf(0.,float(saved.clocks[key])-elapsed*Sim.TICK)
+	var hub:RefCounted=zones[HUB]
+	for foe_id in saved.hunts:
+		if not hub.foes.has(foe_id): continue
+		var e:Dictionary=hub.foes[foe_id]
+		var mark:Dictionary=saved.hunts[foe_id]
+		# A dead/despawned/reset foe is a different fight, and champion
+		# counters and story credit must always be earned on the live peer.
+		if e.has("chapter") or e.has("champion") or not e.alert or e.hp<=0 or int(e.get("reset_tick",-1))!=mark.reset or p.p.distance_to(e.home)>hub.hunt_leash(e): continue
+		e.contributors[id]=mark.direct
 	return true
 
 func forget_local_return(owner:String):

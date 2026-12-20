@@ -1,3 +1,13 @@
+## 0.30.76 — cooperative hunt contribution return (December 20, 2026)
+
+1. **Done / live; in progress:** ordinary hunt contribution now survives an authenticated short Waystation return when the exact encounter is still active. Existing launcher patch and identity continuity verified. Native Windows two-home reconnect remains **blocked** pending direct evidence.
+2. **Done locally / next:** real Mage and Cleric hunt, witness brief departure and return, partner finishes; both independent rewards and salvage. No offline or reset credit. Full first-session journey passed. Next meaningful co-op quests and shared exploration.
+3. **Done locally / in progress:** 19 broad groups plus exact new and five targeted regressions; no new saved fields or art. Design portal 41 approved latest decisions, three model revision 2 refusals (Forest, Mitpal, Shore); source checkout certificate error blocked revisions. Review history and current art retained.
+4. **Done locally / blocked:** exact prior 3075 launcher HTTPS patch and no-redownload recheck, Windows-format data tested under Linux Godot, exact native Linux authority. Native Windows graphical/performance and Steam verification outstanding; X11/Wayland unavailable for screenshots.
+5. **Done locally / next:** ten native TLS sessions across same-schema upgrade/cold/recovery/forward plus short return, two independent v14 reward ledgers, recovery ore and monotonic fog. Eight ENet peers and ninth denied. Same hosted realm updated only after guarded fresh-empty check. Next sustained WAN and scale testing.
+
+[Release evidence](tests/evidence/3076-hunt-return.md) · [Exact pins](updates/candidates/3076.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.75 — short authenticated field return (December 20, 2026)
 
 1. **Done / live; in progress:** standard single-world launch and matching patch; quick same-runtime Waystation reconnect now restores authenticated field position, wounds and remaining clocks. Native Windows two-home same-character reconnect remains **blocked** for direct evidence.
