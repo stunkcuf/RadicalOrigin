@@ -87,7 +87,11 @@ const Dispatch=preload("res://trail_dispatches.gd")
 var relay_states:Dictionary={}
 var personal_loot:Dictionary={}
 var herb_return:Dictionary={}
-var field_return:Array[int]=[]
+# Expiring, server-only commission claims. Scope is the authenticated
+# hero digest (not peer ID) on real managed realms, so reconnects cannot
+# reset a five/sixty-second claim. Ordinary wilderness veins stay shared.
+var commission_return:Dictionary={}
+const CAMP_COMMISSION_BASE=4
 var hunt_return:Array[int]=[]
 var wildlife_return:Dictionary={}
 var vein_return:Dictionary={}
@@ -140,8 +144,6 @@ var realm_recall:Callable
 func _init():
 	hunt_return.resize(HUNTS.size()+WildEncounters.HOMES.size()+WildEncounters.PATROL_HOMES.size()+Champions.HOMES.size())
 	hunt_return.fill(0)
-	field_return.resize(FieldJobs.COUNT)
-	field_return.fill(0)
 
 static func clean_name(value:String)->String:
 	var result:=""
@@ -289,7 +291,8 @@ func story_commit(p:Dictionary,op:String):
 	p.advancement=next.get("advancement",p.advancement).duplicate()
 	p.aether=next.aether
 
-func apply_profile(p:Dictionary,profile:Dictionary):
+func apply_profile(p:Dictionary,profile:Dictionary,restore_hp:=true):
+	var missing:float=maxf(0.,p.max_hp-p.hp)
 	p.weapon_choice=profile.get("weapon_choice",Choices.EMPTY).duplicate()
 	p.armor=profile.get("armor",Armor.EMPTY).duplicate()
 	p.advancement=profile.get("advancement",Progress.EMPTY).duplicate()
@@ -298,11 +301,38 @@ func apply_profile(p:Dictionary,profile:Dictionary):
 	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic"]: p[key]=profile[key]
 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
 	if phase=="outpost":
-		p.hp=p.max_hp
-		p.erase("hunt_wound")
+		if restore_hp:
+			p.hp=p.max_hp
+			p.erase("hunt_wound")
+		else:
+			p.hp=clampf(p.max_hp-missing,1.,p.max_hp)
+
+func commission_scope(p:Dictionary)->String:
+	return str(p.get("commission_owner","peer:"+str(p.id)))
+
+func commission_wait(p:Dictionary,index:int)->int:
+	return maxi(0,int(commission_return.get(commission_scope(p),{}).get(index,0))-tick)
+
+func reserve_commission(p:Dictionary,index:int,duration:int):
+	var key:=commission_scope(p)
+	if not commission_return.has(key): commission_return[key]={}
+	commission_return[key][index]=tick+duration
+
+func trim_commissions():
+	for key in commission_return.keys():
+		var claims:Dictionary=commission_return[key]
+		for index in claims.keys():
+			if int(claims[index])<=tick: claims.erase(index)
+		if claims.is_empty(): commission_return.erase(key)
+
+func node_timers(p:Dictionary)->Array[float]:
+	if not managed: return node_cd.duplicate()
+	var timers:Array[float]=[]
+	for i in range(LUMEN_NODES.size()): timers.append(commission_wait(p,i)*TICK)
+	return timers
 
 func hub_use(p:Dictionary):
-	if not realm or hub_fault or p.hub_cd>0: return
+	if not realm or hub_fault or p.hub_cd>0 or p.hp<=0: return
 	var context:=hub_context(p.p)
 	if context.is_empty(): return
 	p.hub_cd=.30
@@ -331,15 +361,16 @@ func hub_use(p:Dictionary):
 		"workshop":
 			if p.commission_active and p.ore==3 and p.seal==0: operation="craft"
 		"ore":
-			if p.commission_active and p.ore<3 and p.seal==0 and node_cd[context.index]<=0: operation="harvest"
+			if p.commission_active and p.ore<3 and p.seal==0 and (commission_wait(p,context.index)==0 if managed else node_cd[context.index]<=0): operation="harvest"
 	if operation.is_empty() or not realm_transact.is_valid(): return
 	# Only the server chooses the operation and writes the profile. Commit
-	# before updating the visible inventory or depleting a shared node.
+	# before updating visible inventory or recording a personal claim.
 	var profile:Dictionary=realm_transact.call(p.id,operation)
 	if profile.is_empty(): return
-	apply_profile(p,profile)
+	apply_profile(p,profile,false)
 	if operation=="harvest":
-		node_cd[context.index]=NODE_REGEN
+		if managed: reserve_commission(p,context.index,roundi(NODE_REGEN/TICK))
+		else: node_cd[context.index]=NODE_REGEN
 		face_harvest(p,context.p)
 	p.action=5
 	p.fx=context.p
@@ -350,10 +381,11 @@ func face_harvest(p:Dictionary,at:Vector3):
 	if delta.length_squared()>.05: p.yaw=atan2(-delta.x,-delta.z)
 	p.move=Vector2.ZERO
 
-func field_mask()->int:
+func field_mask(p:Dictionary={})->int:
 	var mask:=0
-	for i in range(field_return.size()):
-		if field_return[i]>tick: mask|=1<<i
+	if p.is_empty(): return mask
+	for i in range(FieldJobs.COUNT):
+		if commission_wait(p,CAMP_COMMISSION_BASE+i)>0: mask|=1<<i
 	return mask
 
 func field_use(p:Dictionary)->bool:
@@ -370,7 +402,7 @@ func field_use(p:Dictionary)->bool:
 		elif p.seal==1: op="deliver"
 	elif vein>=0:
 		at=FieldJobs.point(vein)
-		if FieldJobs.harvestable(p) and field_return[vein]<=tick: op="harvest"
+		if FieldJobs.harvestable(p) and commission_wait(p,CAMP_COMMISSION_BASE+vein)==0: op="harvest"
 	elif forge>=0 and FieldJobs.craftable(p):
 		at=Camps.POINTS[forge]+Camps.FORGE_OFFSET
 		op="craft"
@@ -382,12 +414,10 @@ func field_use(p:Dictionary)->bool:
 	if op.is_empty() or p.hub_cd>0: return true
 	var result:Dictionary=realm_transact.call(p.id,op)
 	if result.is_empty(): return true
-	var missing:float=p.max_hp-p.hp
-	apply_profile(p,result)
-	p.hp=clampf(p.max_hp-missing,1.,p.max_hp)
+	apply_profile(p,result,false)
 	if op=="harvest":
 		if local_vein!=null: vein_return[local_vein]=tick+Veins.REST
-		else: field_return[vein]=tick+FieldJobs.COOLDOWN
+		else: reserve_commission(p,CAMP_COMMISSION_BASE+vein,FieldJobs.COOLDOWN)
 		face_harvest(p,at)
 	p.hub_cd=.30
 	p.action=5
@@ -559,7 +589,7 @@ func forge_relic(p:Dictionary,item:int):
 	var old_hp:float=p.hp
 	var was_full:bool=old_hp>=p.max_hp
 	var camp:=Camps.forge(p.p)
-	apply_profile(p,profile)
+	apply_profile(p,profile,false)
 	# Equipping at full health can increase the capacity. Injured players
 	# keep actual HP (clamped down when stowing); cycling cannot heal.
 	p.hp=p.max_hp if was_full else minf(old_hp,p.max_hp)
@@ -1408,6 +1438,7 @@ func step():
 	tick+=1
 	if managed and phase=="outpost":
 		ray.step()
+		if tick%20==0: trim_commissions()
 		if tick%10==0:
 			for id in personal_loot.keys():
 				Loot.prune(personal_loot[id],tick)

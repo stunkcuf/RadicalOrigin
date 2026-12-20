@@ -1,3 +1,13 @@
+## 0.30.72 — cooperative commission deposits (December 20, 2026)
+
+1. **Done / live; in progress:** same-realm normal launcher flow retained; exact release and previous-version rejoin validated locally. Two-home native Windows same-character reconnect remains blocked.
+2. **Done locally / next:** both heroes may gather the same commission deposits individually (four Waystation, 21 camp), earn separate rewards, and retain cooldown on same-runtime reconnect. First-session journey passed. Next: additional first-hour co-op encounters and purposeful party objectives.
+3. **Done locally / in progress:** no free heal or wound removal from commission actions; 19 exact full gameplay test groups passed. Six concepts, five peoples' model and in-game previews, roster previews 1–3 approved. Five gear concepts and models approved, final previews pending. No unapproved art installed.
+4. **Done locally / blocked:** prior launcher installed exact 3072 in isolated HTTPS; exact Windows-format data and Linux native authority tests. Native Windows graphical/performance and Steam verification outstanding.
+5. **Done locally / next:** ten exact native TLS sessions across upgrade/cold/recovery/forward; two identities, independent durable earnings and no fog rewind. Eight local ENet peers, ninth denied. WAN and sustained scale unverified; same realm and guarded lifecycle retained.
+
+[Release evidence](tests/evidence/3072-cooperative-commissions.md) · [Exact pins](updates/candidates/3072.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.71 — friends' cross-region rendezvous (December 20, 2026)
 
 1. **Done / live, in progress:** exact 3071 native readiness and matching launcher feed; no new launcher. Previous half-open socket recovery retained. Two-home native Windows same-character reconnect evidence still blocked.

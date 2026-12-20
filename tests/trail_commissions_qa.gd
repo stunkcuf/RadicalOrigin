@@ -36,16 +36,17 @@ func run():
 	p.p=F.point(0)
 	q.p=p.p
 	sim.perform(p,5)
+	if p.ore!=1 or q.ore!=0 or sim.field_mask(p)!=1 or sim.field_mask(q)!=0 or p.hp!=65.: fail("Separate claim masks");return
 	sim.perform(q,5)
-	if p.ore!=1 or q.ore!=0 or sim.field_mask()!=1 or p.hp!=65.: fail("Shared deposit contention");return
+	if p.ore!=1 or q.ore!=1 or sim.field_mask(q)!=1 or p.hp!=65.: fail("Each hero gathers their own share");return
 	var old:int=sim.tick
 	sim.tick+=F.COOLDOWN-1
 	q.hub_cd=0.
 	sim.perform(q,5)
-	if q.ore!=0: fail("Early regeneration");return
+	if q.ore!=1: fail("Early regeneration");return
 	sim.tick=old+F.COOLDOWN
 	sim.perform(q,5)
-	if q.ore!=1: fail("Regeneration");return
+	if q.ore!=2: fail("Regeneration");return
 	# Every deposit is uniquely placed and can be harvested using bounded E.
 	for i in range(F.COUNT):
 		var point:Vector3=F.point(i)
@@ -69,7 +70,7 @@ func run():
 	p.p=C.POINTS[2]+C.KEEPER_OFFSET
 	p.hub_cd=0.
 	sim.perform(p,5)
-	if p.commission_active or p.seal!=0 or p.commissions!=1 or p.aether!=1 or p.max_hp!=116. or p.hp!=71. or q.ore!=1 or q.aether!=0: fail("Delivery or private progression");return
+	if p.commission_active or p.seal!=0 or p.commissions!=1 or p.aether!=1 or p.max_hp!=116. or p.hp!=71. or q.ore!=2 or q.aether!=0: fail("Delivery or private progression");return
 	# Repeated E accepts the next optional job but cannot claim another reward.
 	p.hub_cd=0.
 	sim.perform(p,5)
@@ -77,7 +78,7 @@ func run():
 	sim.perform(p,5)
 	if p.aether!=1 or p.commissions!=1: fail("Duplicate reward");return
 	if not db.open(FILE): fail("Reload");return
-	if db.resume(a.key).profile.commissions!=1 or db.resume(a.key).profile.aether!=1 or db.resume(b.key).profile.ore!=1: fail("Persist separate profiles");return
+	if db.resume(a.key).profile.commissions!=1 or db.resume(a.key).profile.aether!=1 or db.resume(b.key).profile.ore!=2: fail("Persist separate profiles");return
 	realm.close()
-	print("PASS: 21 unique deposits, old map decoder, shared depletion and timed regeneration, remote gather blocked, cross-camp commission, duplicate reward blocked, HP and identities retained")
+	print("PASS: 21 unique deposits, old map decoder, personal depletion and timed regeneration, remote gather blocked, cross-camp commission, duplicate reward blocked, HP and identities retained")
 	quit()

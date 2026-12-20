@@ -1,6 +1,6 @@
 extends RefCounted
 ## The same Waystation commission ledger can be used on the continuous trail.
-## Separate capability packet carries only a shared depletion mask. No schema,
+## Separate capability packet carries only the receiving hero’s depletion mask on 3072+ (legacy shared mask otherwise). No schema,
 ## existing map/roster layout, identity or item changes.
 const Camps=preload("res://frontier_camps.gd")
 const OFFSETS=[Vector3(-36,0,-21),Vector3(5,0,40),Vector3(-10,0,-48)]

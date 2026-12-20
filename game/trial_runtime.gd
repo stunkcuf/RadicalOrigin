@@ -1361,6 +1361,8 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 			deny_join.rpc_id(id,"Personal map unreadable. Restore your exploration record.")
 			return
 		realm_members[id]=entry.hash
+		# Server-side only, never included in a replicated roster.
+		sim.players[id].commission_owner=entry.hash
 		if peer is WebSocketMultiplayerPeer: realm_input_seen[id]=Time.get_ticks_msec()
 		sim.apply_profile(sim.players[id],profile)
 		sim.personal[id].resume(sim.players[id])
@@ -2242,7 +2244,7 @@ func _process(dt:float):
 								receive_map.rpc_id(id,Release.packet())
 							receive_map.rpc_id(id,own)
 							sent_maps[id]=own
-						var mask:int=data.get("field_mask",0)
+						var mask:int=sim.zones[World.HUB].field_mask(sim.players[id])
 						if sent_field.get(id,-1)!=mask:
 							receive_map.rpc_id(id,Sim.FieldJobs.packet(mask))
 							sent_field[id]=mask
@@ -2323,6 +2325,7 @@ func _process(dt:float):
 					if zone==World.HUB:
 						packets.erase(cache_key)
 						var view:=data.duplicate(false)
+						view.node_cd=sim.zones[World.HUB].node_timers(sim.players[id])
 						var expanded:bool=sim.players[id].get("expanded_view",false)
 						view.foes=Sim.Story.visible(data.foes,sim.players[id].p,expanded)
 						packets[cache_key]=Protocol.encode(view,alternate)
@@ -2766,7 +2769,7 @@ func prompt()->String:
 			"ore":
 				if not Sim.FieldJobs.harvestable(me): return ""
 				if frame.node_cd[context.index]>.01: return "Reforming • "+str(ceili(frame.node_cd[context.index]))+"s"
-				return "E   Gather Lumenstone  •  Optional commission"
+				return "E   Gather Lumenstone  •  Your share" if realm_build>=3072 else "E   Gather Lumenstone  •  Optional commission"
 			"wild_gate":
 				return "Ashglass is full (4/4) • wait for a hero to leave" if frame.world_counts[1]>=Sim.MAX_PLAYERS else "E   Ashglass Verge  •  Optional expedition" if frame.field_open else "Ashglass is resolving its current expedition"
 			"gate":
@@ -3939,7 +3942,7 @@ func network_test_update(dt:float):
 			for i in range(outpost_art.deposits.size()):
 				var deposit:Dictionary=outpost_art.deposits[i]
 				if deposit.root.visible!=can_harvest or deposit.crystals.visible!=(can_harvest and frame.node_cd[i]<=.01):
-					test_fail("Shared deposit art differs from eligibility and server state");return
+					test_fail("Personal deposit art differs from eligibility and server state");return
 	var phase:String=frame.get("phase","connecting")
 	if phase in Sim.WILD_PHASES:
 		if not zone_wilds or wild_art.is_empty() or wild_art.signals.size()!=3:

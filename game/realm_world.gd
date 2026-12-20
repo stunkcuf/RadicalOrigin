@@ -254,7 +254,10 @@ func snapshot_for(id:int)->Dictionary:
 	var result:Dictionary=zones[zone].snapshot()
 	result.tick=tick
 	result.world_counts=counts()
-	if zone==HUB: result.foes=Sim.Story.visible(result.foes,players[id].p)
+	if zone==HUB:
+		result.foes=Sim.Story.visible(result.foes,players[id].p)
+		result.node_cd=zones[HUB].node_timers(players[id])
+		result.field_mask=zones[HUB].field_mask(players[id])
 	result.chart=personal[id].rows.duplicate()
 	result.broad=personal[id].broad.duplicate()
 	result.provinces=personal[id].provinces

@@ -1,15 +1,15 @@
-// Exact build 3071.
+// Exact build 3072.
 export const pack = Object.freeze({
-  "build": 3071,
-  "bytes": 8030248,
-  "sha256": "9ded62f05efccfeb7a5171de7bf6fc188dabfa7dc3440af84b2ca9012b3d339e",
+  "build": 3072,
+  "bytes": 8031272,
+  "sha256": "16d83ae9fb0566b5e65c164623c55b3f80705ac4247c407751dcfdbf2570666f",
   "chunkBytes": 720000
 });
 export const native = Object.freeze({
-  "build": 3071,
-  "bytes": 8030256,
-  "sha256": "ab6a100b997c332b8d9c693a6e64295df369e69a4ceddd754c448b1e5c28d59b",
-  "executableSha256": "a3654f594a92353d3fcd818ca82cf4fced8ca39de949f10c6816509661163a33",
+  "build": 3072,
+  "bytes": 8031280,
+  "sha256": "f0cdebd77b652bbcc52869c40e1188b3cd42309d550cd9b4bd63333e8b51b4d0",
+  "executableSha256": "5f3526f7e7a0a8e404a6a36a613146d1e670c09a0afa27002159cf73675a7f1b",
   "chunkBytes": 720000
 });
 export const partCount = Math.ceil(native.bytes/native.chunkBytes);
