@@ -1,0 +1,42 @@
+{
+  "before": {
+    "time": 1797729711666,
+    "build": null,
+    "ready": true,
+    "occupied": false
+  },
+  "authority": {
+    "time": 1797729777434,
+    "build": 3049,
+    "ready": true,
+    "occupied": false
+  },
+  "instance": {
+    "id": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "name": "eldryth",
+    "started_at": "2026-12-20T01:22:52.793Z",
+    "status": {
+      "state": "running",
+      "updated_at": "2026-12-20T01:22:52.899Z"
+    },
+    "last_termination": {
+      "placement_id": "017991f7-e1e3-49ce-96d0-f3a708e74503",
+      "stopped_at": "2026-12-20T01:22:52.121Z",
+      "exit_code": 1
+    }
+  },
+  "archives": [
+    {
+      "bytes": 2619,
+      "createdAt": "2026-12-20T01:22:52.490Z"
+    },
+    {
+      "bytes": 2619,
+      "createdAt": "2026-12-20T01:22:51.878Z"
+    }
+  ],
+  "worker": "73ecb253-6df3-4ff4-8226-d9e2cc5da32d",
+  "deployment": "ea46a371-bdda-4ca0-a83e-c2a611760224",
+  "publicHealth": "ready",
+  "closedAt": "2026-12-20T01:23:29.677Z"
+}

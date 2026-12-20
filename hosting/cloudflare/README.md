@@ -1,3 +1,7 @@
+## 0.30.49 — live grounded player walking
+
+Worker 30 73ecb253-6df3-4ff4-8226-d9e2cc5da32d, deployment ea46a371-bdda-4ca0-a83e-c2a611760224, same native instance verified ready 2026-12-20T01:22:57.434Z after empty-socket guarded checkpoint and restart. Two private archives verified, public /health ready; matching 3049 launcher feed after readiness. v13 recovery Worker 27 f56fa25a-275f-460c-83f8-bdc55cbd6b47 remains compatible; never roll back schema or restore old progression. Existing alarm, Cron, lease and eight bindings unchanged. [Evidence](../../tests/evidence/3049-player-gait.md).
+
 ## 0.30.48 — live chest equipment and v13 recovery
 
 Worker version 28 `1a0c40ce-8037-406b-b00f-b368e19ad185`, deployment `b2e2ee7c-f145-42d5-ac31-402f87f22fbe`. Verified actual native 3048 ready 2026-12-20T01:10:57.210Z, same named instance after target-pinned idle checkpoint and restart, public /health ready. Existing Windows launcher feed matches. Recovery version 27 `f56fa25a-275f-460c-83f8-bdc55cbd6b47` (native 3047: current pre-chest gameplay, v13 ownership preserved but chest benefits/actions paused) replaces version 19 as the compatible fallback. **Never use a v12-only code rollback after v13 ownership exists.** No checkpoint rewind. Both exact builds and module/part readbacks verified with strict original bindings/runtime inheritance; same one-minute alarm, five-minute Cron, refreshed six-hour lease, no paid resource expansion or access changes. [Evidence](../../tests/evidence/3048-chest-equipment.md).

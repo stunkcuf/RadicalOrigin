@@ -1,3 +1,11 @@
+## 0.30.49 — grounded player movement
+
+The four grounded peoples walk using actual displayed travel rather than a global animation clock; legs lift, step and plant, and the gait settles when the avatar stops or is blocked. This applies to the authored local and remote player rigs, including backward and sideways motion. Swathern Lights intentionally float. Collision, movement rules, damage and character progress do not change. [Evidence](../tests/evidence/3049-player-gait.md).
+
+## 0.30.48 — selectable chest gear
+
+Open **I / B** and choose the Chest slot. Craft the Sunward Vest for 2 Aether and 2 Sunresin (15% less incoming damage), or Stormthread Mantle for 3 Aether and 3 Sunresin (+8% outgoing damage). Swap or stow already owned armor safely outside combat without crafting it again. Ownership survives being stowed and changing characters or reconnecting; equipping does not restore health. The actual chest model and inventory preview reflect the equipped armor. [Evidence](../tests/evidence/3048-chest-equipment.md).
+
 ## 0.30.46 — earned independent main-hand equipment
 
 Press **I / B**, then select the **Main hand** slot or Equipment tab. Every class has an automatically fitted Starter weapon. Complete two commissions to earn a Wayfarer weapon (**+6% basic attack damage**); complete a realm trial, Heartwood or Tideglass victory as well to earn Resonant (**+12% basic attack damage**). The bonus combines multiplicatively with existing basic mastery and the separate sigil/relic modifier. Signature damage, cooldowns and other equipment are unchanged. The rotating inventory preview and the animated world weapon use the earned material tier; the slot shows the next upgrade and can track its source. Past achievements count, so eligible existing characters receive the upgrade automatically. No new wallet, save schema or inventory grant; no manual loadout/loot/crafting choices yet. [Evidence](../tests/evidence/3046-main-hand.md).

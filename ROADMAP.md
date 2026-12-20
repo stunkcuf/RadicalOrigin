@@ -1,3 +1,13 @@
+## Latest live milestone — 0.30.49 (December 19, 2026)
+
+1. **Done locally / live ready — persistent shared world:** same always-on realm; 3049 matched Windows launcher patch; checkpointed idle upgrade and exact two-identity v13 recovery/forward drill. **Blocked:** external two-home Windows reconnect and independent progression proof.
+2. **Done — player movement:** grounded authored heroes now step from actual rendered movement, with planted feet and stops; intentional ethereal float retained. **Next:** graphical feedback, first-hour co-op route density and encounter movement.
+3. **Done — combat, loot, craft:** 3048 chest equipment and 3046 main-hand progression retained; **Next:** selectable weapons, additional equipment/ability choices, actual encounter tuning.
+4. **In progress — Windows:** exact data pack and existing launcher verified under Godot Linux. Native Windows/Steam, screenshots and performance remain external.
+5. **Blocked — MMO-scale proof:** measured eight-seat/isolated native test is not MMO-scale; next controlled load, soak and latency work.
+
+[Player gait evidence](tests/evidence/3049-player-gait.md) · [Chest gear evidence](tests/evidence/3048-chest-equipment.md)
+
 ## Latest live milestone — 0.30.48 (December 19, 2026)
 
 1. **Done locally / live ready — persistent shared world:** 3048 on the same always-on hosted realm; matching existing launcher patch. Exact two-identity native TLS cold/recovery/forward with v13-compatible recovery 3047 passed. **Blocked:** real two-home native Windows reconnect with independent progression still unverified.
