@@ -65,3 +65,16 @@ for updated clients; old clients keep the +20% counter.
   screenshots, native Windows runtime, and two external networks remain
   unverified. Three refund/heal variants have model tests, not separate
   full TLS fights; Stormglass Verdict has the actual mixed-client fight.
+
+## Hosted release verification
+
+- Fresh empty build 3063 observation: 2026-12-20T04:38:51.973Z.
+- Exact Worker 47 172d98cb-fcd8-4aec-9661-6ed78efc61f2 activated 100% under deployment
+  37760a55-f99d-4023-9d76-e6aa4526f7c3 at 2026-12-20T04:39:01.496635Z.
+- Same instance restarted 2026-12-20T04:39:53.031Z and actual native build 3064
+  reported ready 2026-12-20T04:39:57.145Z. Two private pre-upgrade archives,
+  public health HTTP 200 ready; target-bound promotion intent closed
+  2026-12-20T04:40:43.736Z. No new resource or billing/lifecycle change.
+- Release files advanced only after native readiness; exact 3063
+  recovery pins and immutable artifacts preserved. Debug authority-only
+  self-test passed alongside the native supervised TLS test.

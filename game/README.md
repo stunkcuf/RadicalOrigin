@@ -1,4 +1,4 @@
-## 0.30.64 — equipment resonances (candidate)
+## 0.30.64 — equipment resonances
 
 Open **I / B → Loadout sets** to see four advanced combinations of an
 equipped chest, weapon, relic and trained mastery rank two. Train with

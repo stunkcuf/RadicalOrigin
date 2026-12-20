@@ -1,3 +1,14 @@
+## 0.30.64 — live equipment resonances
+
+Worker 47 172d98cb-fcd8-4aec-9661-6ed78efc61f2, deployment
+37760a55-f99d-4023-9d76-e6aa4526f7c3. Same named 24/7 instance restarted
+2026-12-20T04:39:53.031Z; native 3064 ready 2026-12-20T04:39:57.145Z.
+Two private recovery archives, public HTTP 200 ready, target intent closed
+2026-12-20T04:40:43.736Z. Matching Windows feed after readiness. Exact
+prior 3063 Worker 46 0242d710-e98e-4a54-9cc1-b230007c5b0e is v14-compatible recovery.
+No new resources, billing, policy, bindings or lifecycle changes.
+[Evidence](../../tests/evidence/3064-equipment-resonance.md).
+
 ## 0.30.62 — live field reports
 
 Worker 45 44bf29aa-5ba6-4018-b776-d93480ce3a45, deployment
