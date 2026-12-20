@@ -1,11 +1,13 @@
-## Candidate milestone — 0.30.59 dodge counterplay (December 19, 2026)
+## Latest live milestone — 0.30.59 dodge counterplay (December 19, 2026)
 
 - Shift through a live warning to earn a single +20% basic counterattack against the same enemy within three seconds. Clear private feedback, no new schema, costs or rewards, prior clients retain normal behavior.
-- Source and exact exported pack validated all 18 geometries, actual Rootguard dodge and hits (31.2, then 26.0), compatible previous authority, full gameplay/gear regressions and launcher/Worker fixtures. Two simultaneous mixed-version clients, exact cold/rollback/forward recovery, 22 immutable private chunk readbacks and Worker 41 staging passed. Guarded promotion pending.
+- Source and exact exported pack validated all 18 geometries, actual Rootguard dodge and hits (31.2, then 26.0), compatible previous authority, full gameplay/gear regressions and launcher/Worker fixtures. Two simultaneous mixed-version clients, exact cold/rollback/forward recovery, 22 immutable private chunk readbacks and Worker 41 staging passed. Same realm native 3059 ready after guarded idle checkpoint and restart; two private recovery archives, public health HTTP 200 ready, matching Windows feed after readiness.
+
+- **Next:** varied regional activities and selectable gear progression; native Windows external testing, graphical verification, Steam and measured capacity.
 
 [Evidence](tests/evidence/3059-dodge-counterplay.md) · [Candidate pins](updates/candidates/3059.json)
 
-## Latest live milestone — 0.30.58 earned armguards (December 19, 2026)
+## Prior live milestone — 0.30.58 earned armguards (December 19, 2026)
 
 - **Done locally:** independent Ashglass/Concord armguard slot, original left-arm gear across all peoples/classes and authoritative 0.95 / 1.05 second dodge windows; existing victories derive rank with no schema change.
 - **Verified:** exact Windows-format data, full regression, actual commission/crafting/XP/resume, both meshes on 20 combinations, actual mixed-client Shift dodge and exact native cold/recovery/forward with v14 and new resin retained, prior launcher and private staging.

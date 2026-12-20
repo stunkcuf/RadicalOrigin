@@ -50,5 +50,17 @@ The state is never saved and clears on travel, death, restart or link expiry.
   staged candidate seven modules, runtime, handlers, bindings matched.
   Candidate version 41 is staged, not yet deployed.
 
-## Pending
-Guarded live promotion and matching launcher feed.
+## Live promotion
+
+- GitHub verified candidate committed before promotion. Fresh prior empty
+  observation 2026-12-20T03:30:51.439Z; Worker 41 6dc6dbaa-757a-4081-9933-917c07359ad2,
+  deployment 9697e6c2-8100-4bd8-8c93-84fbc7dd6e01 at 2026-12-20T03:31:25.483141Z.
+- Same named instance restarted 2026-12-20T03:31:52.382Z; actual native 3059 ready
+  2026-12-20T03:31:57.090Z; two private checkpoint archive keys confirmed by
+  metadata. Target authorization closed 2026-12-20T03:32:18.988Z. Independent
+  public health request returned HTTP 200 and body ready.
+- Matching Windows and native artifact references published after readiness;
+  exact 3058 Worker 4de2f913-6dd6-400e-8484-88d2b12259c4 remains compatible recovery.
+  No state rewind, player-data inspection or new hosting resource, binding,
+  permission, lifecycle or billing policy. External Windows and graphics
+  remain unverified.

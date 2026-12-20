@@ -1,4 +1,15 @@
 
+## 0.30.59 — live dodge counterplay
+
+Worker 41 6dc6dbaa-757a-4081-9933-917c07359ad2, deployment 9697e6c2-8100-4bd8-8c93-84fbc7dd6e01. Same named
+24/7 instance restarted 2026-12-20T03:31:52.382Z; native 3059 ready
+2026-12-20T03:31:57.090Z; two private recovery archives confirmed, public health
+HTTP 200 ready, idle promotion authorization closed. Matching Windows feed
+after readiness. Exact prior Worker 4de2f913-6dd6-400e-8484-88d2b12259c4 is compatible v14
+recovery. No new resource, binding, billing policy or idle-shutdown behavior.
+No external Windows or graphical test this run. [Evidence](../../tests/evidence/3059-dodge-counterplay.md).
+
+
 ## 0.30.58 — live earned armguards
 
 Worker 40 4de2f913-6dd6-400e-8484-88d2b12259c4, deployment 290dd7c3-4140-4318-8bfc-dc9ca845baf0. Same Eldryth

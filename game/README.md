@@ -1,4 +1,16 @@
 
+## 0.30.59 — dodge counterplay
+
+Time **Shift** while standing inside a live enemy warning. If that same
+attack resolves during the dodge protection window, you earn a three-second
+counter opportunity whether you dodge out of its footprint or evade inside
+it. Press **1** to land a basic attack against that same enemy for +20%
+damage once. The basic slot highlights and the HUD shows the foe and time.
+A real incoming hit cancels the opening; expired, wrong-target and rejected
+attacks do not receive the bonus. Gear guard windows and skill cooldowns
+remain unchanged. The transient opening never enters character saves.
+[Evidence](../tests/evidence/3059-dodge-counterplay.md).
+
 ## 0.30.57 — roadside signal shelters
 
 Discover Bellstone, Eastbank and Northroad signal shelters on the existing
