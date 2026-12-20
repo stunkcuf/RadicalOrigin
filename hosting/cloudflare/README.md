@@ -1,4 +1,15 @@
 
+## 0.30.60 — live matched equipment
+
+Worker 43 f89a1559-9fe5-466a-9310-8002adddf4e5, deployment e4b23733-0f18-4120-aff6-69060eccd9df.
+Same named 24/7 instance restarted 2026-12-20T03:47:52.933Z; native 3060 ready
+2026-12-20T03:47:58.443Z. Two private recovery archives, public health HTTP 200
+ready, idle promotion closed, matching Windows feed after readiness. Exact
+prior Worker 41 6dc6dbaa-757a-4081-9933-917c07359ad2 is v14-compatible recovery.
+No new resource, binding, billing or idle lifecycle change.
+[Evidence](../../tests/evidence/3060-matched-loadouts.md).
+
+
 ## 0.30.59 — live dodge counterplay
 
 Worker 41 6dc6dbaa-757a-4081-9933-917c07359ad2, deployment 9697e6c2-8100-4bd8-8c93-84fbc7dd6e01. Same named

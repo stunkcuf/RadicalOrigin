@@ -53,5 +53,11 @@ avatars. It is distinct from optional earned-cosmetic badges.
 
 ## Publication
 
-Candidate staged. Live remains 3059 until fresh empty occupancy, verified
-checkpoint, native 3060 startup and matching patch publication.
+Worker 43, f89a1559-9fe5-466a-9310-8002adddf4e5, deployed 2026-12-20
+03:47:34.494163 UTC after fresh ready/empty 3059 observation at
+03:46:51.669. The existing named instance restarted at 03:47:52.933, reported
+native 3060 ready at 03:47:58.443, and public health returned HTTP 200 ready.
+Two private checkpoint archives were confirmed. Target-specific promotion
+intent closed at 03:48:16.768. Matching Windows launcher feed published after
+native readiness; the exact prior 3059 Worker 41 remains available for recovery.
+No new infrastructure, secret, billing or idle lifecycle changes.

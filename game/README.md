@@ -1,4 +1,17 @@
 
+## 0.30.60 — matched loadouts
+
+Open **I / B → Loadout sets**. Choose one of four combinations of existing
+crafted chest and weapon variants. Sunward Vanguard reduces incoming damage
+by a further 6%; Sunward Renewal shortens class sustain cooldown by 12%;
+Stormthread Pursuit shortens dodge cooldown by 10%; Stormthread Conduit
+shortens the shared signature cooldown by 10%. Owned gear can be swapped
+safely for free; the catalog shows remaining crafting costs and comparisons.
+The current authority acknowledges the active set and its torso emblem.
+No new save schema or separate collection; older hosts/clients keep prior gear
+behavior. [Evidence](../tests/evidence/3060-matched-loadouts.md).
+
+
 ## 0.30.59 — dodge counterplay
 
 Time **Shift** while standing inside a live enemy warning. If that same

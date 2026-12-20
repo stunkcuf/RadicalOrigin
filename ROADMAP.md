@@ -1,12 +1,13 @@
-## Candidate milestone — 0.30.60 matched equipment (December 19, 2026)
+## Latest live milestone — 0.30.60 matched equipment (December 19, 2026)
 
 - Four matched crafted combinations, set catalog with current/projected stats and missing pieces, actual world/preview crest.
 - Exact headless combat and two-person TLS, real forging, 1.62s vs 1.80s dodge cooldown, cold/recovery/forward, intact v14 gear and resources, full regressions, prior launcher, private binary and staged Worker 43 verification.
-- **Candidate only:** 3059 remains live until safe empty-realm promotion and verified native readiness.
+- **Live:** guarded empty-realm restart, same named instance, native 3060 ready, two private checkpoint archives, HTTP 200 health, and matching Windows patch. Exact 3059 recovery preserved.
+- **Next:** expanded regional adventures, further meaningful gear progression, external Windows, graphical, Steam and scale verification.
 
 [Evidence](tests/evidence/3060-matched-loadouts.md) · [Candidate pins](updates/candidates/3060.json)
 
-## Latest live milestone — 0.30.59 dodge counterplay (December 19, 2026)
+## Prior live milestone — 0.30.59 dodge counterplay (December 19, 2026)
 
 - Shift through a live warning to earn a single +20% basic counterattack against the same enemy within three seconds. Clear private feedback, no new schema, costs or rewards, prior clients retain normal behavior.
 - Source and exact exported pack validated all 18 geometries, actual Rootguard dodge and hits (31.2, then 26.0), compatible previous authority, full gameplay/gear regressions and launcher/Worker fixtures. Two simultaneous mixed-version clients, exact cold/rollback/forward recovery, 22 immutable private chunk readbacks and Worker 41 staging passed. Same realm native 3059 ready after guarded idle checkpoint and restart; two private recovery archives, public health HTTP 200 ready, matching Windows feed after readiness.
