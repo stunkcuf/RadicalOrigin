@@ -14,6 +14,7 @@ const Recall=preload("res://realm_recall.gd")
 const Progress=preload("res://realm_progression.gd")
 const Target=preload("res://realm_target.gd")
 const Report=preload("res://realm_combat_report.gd")
+const Kit=preload("res://realm_combat_kit.gd")
 const ACTIONS=[1,2,3,4,5] # strike, signature, class sustain, dodge, interact
 const TICK=.05
 const PURSUIT_MISS=.75
@@ -884,7 +885,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 		else: p.field_contrib=true
 	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
 	var before:float=e.hp
-	e.hp=maxf(minimum,float(e.hp)-amount*(1.0+float(sigil_bonus(p.expeditions)+Gear.damage(p.relic))*.01))
+	e.hp=maxf(minimum,float(e.hp)-amount*Kit.damage_multiplier(sigil_bonus(p.expeditions)+Gear.damage(p.relic)))
 	record_damage(p,before,e.hp)
 	p.hits+=1
 	if minimum>0 and e.hp<=minimum:
@@ -1100,8 +1101,8 @@ func perform(p:Dictionary,code:int):
 			var diff:Vector3=target.p-p.p
 			p.yaw=atan2(-diff.x,-diff.z)
 			fx_at=target.p
-			enemy_damage(target,[28.0,22.0,25.0,20.0][style]*Progress.factor(p.advancement,0),p)
-			p.basic=[.75,.78,.55,.81][style]
+			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0),p)
+			p.basic=Kit.cd(style,1)
 		2:
 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
 			var target:=attack_target(p.p,Target.reach(style,2),intent.y)
@@ -1112,17 +1113,18 @@ func perform(p:Dictionary,code:int):
 				fx_at=target.p if style!=0 else p.p
 			if style==3:
 				for other in players.values():
-					if other.hp>0 and p.p.distance_to(other.p)<7.5:
+					if other.hp>0 and p.p.distance_to(other.p)<Kit.SANCTUARY_RADIUS:
 						if other.id!=p.id and other.hp<other.max_hp and contribution_active() and (phase!="frontier" or not Frontier.safe(other.p)) and (phase!="reservoir" or not Reservoir.safe(other.p)): p.field_contrib=true
-						other.hp=minf(float(other.max_hp),float(other.hp)+38)
-				if not target.is_empty(): enemy_damage(target,26,p)
+						other.hp=minf(float(other.max_hp),float(other.hp)+Kit.SANCTUARY_HEAL)
+				if not target.is_empty(): enemy_damage(target,Kit.base_damage(style,2),p)
 			elif style==2:
-				enemy_damage(target,62 if target.hp<target.max_hp*.4 else 46,p)
+				enemy_damage(target,Kit.base_damage(style,2,target.hp<target.max_hp*Kit.EXECUTE_FRACTION),p)
 			else:
 				var center:Vector3=p.p if style==0 else target.p
 				for enemy in foes.values():
-					if center.distance_to(enemy.p)<5.0: enemy_damage(enemy,42 if style==0 else 38,p)
-			p.power=(5.5 if style!=3 else 7.0)*Progress.factor(p.advancement,1)
+					if enemy.hp>0 and center.distance_to(enemy.p)<Kit.AREA_RADIUS and combat_line_clear(center,enemy.p):
+						enemy_damage(enemy,Kit.base_damage(style,2),p)
+			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)
 		3:
 			if p.heal>0 or (style==3 and p.hp>=p.max_hp): return
 			if style==3:

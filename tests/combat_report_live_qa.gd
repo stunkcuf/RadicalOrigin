@@ -45,7 +45,7 @@ func run():
 	var before:float=t.selected_target().hp
 	await g.send_key_qa(KEY_1)
 	if not await receipt_after(seq,DAMAGE): failed("Damage receipt");return
-	if not is_equal_approx(t.last_combat_report.damage,22.) or t.last_combat_report.hits!=1 or t.last_combat_report.kills!=0: failed("Exact 22 Mage basic");return
+	if not is_equal_approx(t.last_combat_report.damage,26.) or t.last_combat_report.hits!=1 or t.last_combat_report.kills!=0: failed("Exact 26 Mage basic");return
 	seq=t.last_combat_report.sequence
 	if not await wait_for(func():return not t.selected_target().is_empty() and t.selected_target().hp<before): failed("Real target lost health");return
 	await photo("ArcBoltHit")
@@ -70,7 +70,7 @@ func run():
 	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"): failed("Resume");return
 	if not await wait_for(func():return t.joined and hero().name=="Ember" and hero().aether==earned): failed("Durable reward");return
 	if not t.last_combat_report.is_empty() or not t.combat_notice.is_empty(): failed("Stale receipt after reconnect");return
-	print("PASS: actual local authority, protected and out-of-range receipts, exact Mage 22 damage, cooldown, confirmed lethal damage and durable Aether, cleared feedback across resume")
+	print("PASS: actual local authority, protected and out-of-range receipts, exact Mage 26 damage, cooldown, confirmed lethal damage and durable Aether, cleared feedback across resume")
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running): failed("Leave");return
 	g.queue_free()
