@@ -159,7 +159,7 @@ static func armor_offer(me:Dictionary,stock:Array,item:int,near:bool,swap:bool)-
 
 static func armguard_item(me:Dictionary)->Dictionary:
 	var rank_:=Armguard.tier(me)
-	return {"id":"armguard","title":Armguard.NAMES[rank_] if rank_>0 else "Ashglass Bracer","n":1,"color":Armguard.COLORS[rank_],"info":"Armguard • Earned through expedition victories; automatically fitted. Extends key 4 dodge protection, not travel distance or cooldown.","route":Armguard.route(me),"relic":0,"status":"Equipped" if rank_>0 else "Unowned"}
+	return {"id":"armguard","title":Armguard.NAMES[rank_] if rank_>0 else "Ashglass Bracer","n":1,"color":Armguard.COLORS[rank_],"info":"Armguard • Earned through expedition victories; automatically fitted. Extends Shift dodge protection, not travel distance or cooldown.","route":Armguard.route(me),"relic":0,"status":"Equipped" if rank_>0 else "Unowned"}
 
 static func equipment(me:Dictionary,realm_build:=0)->Array:
 	# A catalog is not an ownership list. Only existing durable relics,
@@ -270,7 +270,7 @@ static func set_comparison(me:Dictionary,rank_:int,advance:Array)->String:
 			return "Class sustain [3]: %.2fs → %.2fs"%[base*Sets.sustain_factor(active),base*.88]
 		Sets.PURSUIT:
 			var base:float=(1.8-Sim.Reservoir.dodge_bonus(me.get("tidal",0)))*(Sim.Progress.factor(advance,2) if Sim.Progress.valid(advance) else 1.)
-			return "Dodge [4 / Shift]: %.2fs → %.2fs"%[base*Sets.dodge_factor(active),base*.90]
+			return "Dodge [Shift]: %.2fs → %.2fs"%[base*Sets.dodge_factor(active),base*.90]
 		Sets.CONDUIT:
 			var base:float=Sim.Kit.cd(style,2)*(Sim.Progress.factor(advance,1) if Sim.Progress.valid(advance) else 1.)
 			return "Shared signature [2 / 6]: %.2fs → %.2fs"%[base*Sets.signature_factor(active),base*.90]

@@ -1,0 +1,58 @@
+{
+  "build": 3062,
+  "windows": {
+    "bytes": 7394560,
+    "sha256": "b21676ba740f686ec139f29346264e16a192b3598302239d3df23cbf5753abaa"
+  },
+  "native": {
+    "build": 3062,
+    "bytes": 7394568,
+    "sha256": "d96c22d1fea823545dd261edb78c12f8cca36bfe6b953d5752e172351b491cef",
+    "executableSha256": "a8b201f6779c081a578988c36ed98c815d9d3998444093003a77ed9b162b6267",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "verified-staged",
+  "publishedWindowsBuild": 3061,
+  "lastKnownHostedAuthorityBuild": 3061,
+  "recovery": {
+    "mode": "Exact live 3061; unchanged v14 schema and lifecycle",
+    "windows": {
+      "bytes": 7388764,
+      "sha256": "9d41fdd75b831858fcf6a9f89e0d50f2f95a7e636ca1b5b44468cbc79ecdaf50"
+    },
+    "native": {
+      "build": 3061,
+      "bytes": 7388768,
+      "sha256": "f5496f369dc9ae240839ed3b6f8d50ff7f15210be16672de8af4a3cb79d52cf2",
+      "executableSha256": "2fe8c4a9c69d2c05c4854b25b390d729e36e09e869d31707b409b54b9fb29f64",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "3b20c11a-613b-4ab5-9a07-d1ff955a7137"
+  },
+  "stagedVersion": {
+    "id": "44bf29aa-5ba6-4018-b776-d93480ce3a45",
+    "number": 45,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  },
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3062/authority-tail.pck",
+      "sha": "8c3a279a78789b8afbd900b838b440bc1699f2c9"
+    },
+    {
+      "path": "updates/candidates/artifacts/3062/game.pck",
+      "sha": "cb70e1a2f4bb11e5e7c9c3dacb97adbd3c2ed0b1"
+    }
+  ],
+  "verified": [
+    "Actual exported game data: F8 in-world and inventory, accurate coordinates and quest state, privacy whitelist and no action request, repeated F8 throttled, safe failed write and identical hero on resume.",
+    "Actual mixed-client TLS hub: both identities visible; 3062 F8 reports one nearby hero without names, no action or progression mutation. Exact v14 cold, prior recovery earned resin, and forward with no map rewind.",
+    "Full exact self-test, matched sets, courier dispatches, two commission loops/XP/trained rank/resume and previous launcher update passed. Candidate and recovery Worker fixtures and 22 private immutable parts verified.",
+    "Exact 3060 and 3062 eight separate loopback ENet clients, ninth rejected before profile, three zone split, fifth dungeon entrant rejected, paged return, 24 chats, campaign fixtures unchanged. Not WAN or MMO scale."
+  ]
+}

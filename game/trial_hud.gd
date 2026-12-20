@@ -933,6 +933,12 @@ func _draw():
 		if not trial.link_stalled and not trial.departing: target_card()
 		combat_receipt()
 	if not trial.joined or trial.departing: return
+	if not trial.field_report_notice.is_empty() and Time.get_ticks_msec()<trial.field_report_until:
+		var report_width:=minf(490.,size.x-24.)
+		var report_card:=Rect2(size.x*.5-report_width*.5,size.y*.55,report_width,54.)
+		panel(report_card)
+		target_text(report_card.get_center()+Vector2(0,-7),trial.field_report_notice,report_width-16.,14,GOLD)
+		target_text(report_card.get_center()+Vector2(0,14),"Local bug_reports folder • share only if you choose",report_width-16.,12,DIM)
 	var stalled:bool=trial.link_stalled
 	if not stalled and Time.get_ticks_msec()>=trial.link_restored_until: return
 	var accent:=GOLD if stalled else CYAN

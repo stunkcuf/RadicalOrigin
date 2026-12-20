@@ -220,6 +220,23 @@ var combat_notice:=""
 var combat_notice_until:=0
 var combat_success_until:=0
 var last_combat_report:Dictionary={}
+const FieldReport=preload("res://realm_field_report.gd")
+var field_report_until:=0
+var field_report_notice:=""
+var field_report_last_path:=""
+
+func save_field_report():
+	if not joined or departing or dedicated or not frame.get("realm",false):return
+	var now:=Time.get_ticks_msec()
+	if now<field_report_until:return
+	field_report_until=now+FieldReport.COOLDOWN_MS
+	var saved:=FieldReport.save(self)
+	if not saved.ok:
+		field_report_notice="Report not saved • try again"
+		return
+	field_report_last_path=saved.file
+	field_report_notice="Report text copied • screenshot saved locally" if saved.copied and not saved.screenshot.is_empty() else "Report copied • screenshot unavailable" if saved.copied else "Local field report saved • screenshot unavailable"
+
 var aether_seen:=-1
 var relic_seen:=-1
 var relic_mask_seen:=-1
@@ -754,6 +771,9 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	advancement.clear()
 	skill_view=false
 	progress_notice_age=0.0
+	field_report_until=0
+	field_report_notice=""
+	field_report_last_path=""
 	secure_lookup=tls and chosen.name==""
 	if tls:
 		realm_key=signed_in
@@ -2247,6 +2267,9 @@ func input_event(event:InputEvent):
 						chat_panel.field.grab_focus()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode==KEY_F8:
+			save_field_report()
+			return
 		if joined and frame.get("realm",false):
 			if event.physical_keycode==KEY_T and not armory_open and not (journal_open and story_page and can_decide()):
 				meeting.clear()
@@ -3074,6 +3097,9 @@ func leave(reason:="",retry:=false):
 	advancement.clear()
 	skill_view=false
 	progress_notice_age=0.0
+	field_report_until=0
+	field_report_notice=""
+	field_report_last_path=""
 	atlas_stage_seen=-1
 	atlas_notice=""
 	atlas_notice_age=0

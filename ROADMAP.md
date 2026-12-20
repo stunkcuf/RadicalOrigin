@@ -1,3 +1,13 @@
+## 0.30.62 — field reports and measured local capacity (December 19, 2026)
+
+1. **In progress:** same persistent realm and matching 3061 Windows feed confirmed. 3062 staged with exact 3061 recovery; two-home native Windows reconnect proof remains blocked.
+2. **Done locally / next:** optional courier routes remain intact; F8 enables precise location and quest-state feedback. Next: richer encounters and co-op activities.
+3. **Done locally / in progress:** full campaign/realm, actual commissions, crafting/progression, matched gear and dispatch regressions passed. No new save schema; continue earned gear and natural combat feedback.
+4. **In progress / blocked:** prior launcher exact candidate patch test passed; graphical client, native Windows, Steam and visual verification still required.
+5. **Done locally / next:** eight real loopback clients, ninth denied, zone split/return and chat; mixed two-client TLS cold/recovery/forward passed. Next: sustained measurements and two separate external Windows networks; not MMO-scale evidence.
+
+[Evidence](tests/evidence/3062-field-report.md) · [Candidate pins](updates/candidates/3062.json)
+
 ## Latest live milestone — 0.30.61 trail dispatches (December 19, 2026)
 
 - Sunvale and Bellroad roadside courier routes: explore, accept, stamp and deliver via physical travel, private guidance, independent optional progression, one Aether and up to 25 XP.
