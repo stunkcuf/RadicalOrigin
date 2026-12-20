@@ -12,9 +12,9 @@
     "chunkBytes": 720000
   },
   "stateSchema": 14,
-  "status": "verified-staged-not-deployed",
-  "publishedWindowsBuild": 3051,
-  "lastKnownHostedAuthorityBuild": 3051,
+  "status": "live-published",
+  "publishedWindowsBuild": 3052,
+  "lastKnownHostedAuthorityBuild": 3052,
   "recovery": {
     "mode": "exact previous live 3051, full v14 armor/weapon/progression compatibility",
     "windows": {
@@ -100,5 +100,21 @@
     "sharedSignatureCooldown": true,
     "legacyAnimation": 2,
     "storageChanged": false
+  },
+  "live": {
+    "workerVersion": "d80558d3-2862-4a3b-a1c1-1f1c038b5a39",
+    "workerNumber": 33,
+    "deployment": "561a5da6-1d55-4753-af49-73a5ef705bd0",
+    "sourceCandidateCommit": "6a787fb2e5264a7869fb312aceef6a0cef9a6add",
+    "observed": "2026-12-20T01:45:43.862Z",
+    "nativeReadyAt": "2026-12-20T01:44:59.000Z",
+    "occupied": false,
+    "ready": true,
+    "publicHealth": "ready",
+    "instance": "1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1",
+    "app": "04889b7514a6486aae78e1398cdb853c",
+    "started": "2026-12-20T01:44:53.559Z",
+    "checkpointArchiveCount": 2,
+    "promotionClosedAt": "2026-12-20T01:45:43.862Z"
   }
 }

@@ -1,3 +1,7 @@
+## 0.30.52 — class alternate signature
+
+Press **6** or click the sixth combat slot. It shares key 2's signature cooldown: Warrior Bulwark: 32 base single-target damage plus a 1.2s guard; Mage Astral Lance: 68 base single-target damage and 13.2m reach; Rogue Opening Cut: 58 base damage above 60% enemy HP, otherwise 34; Cleric Radiant Pulse: heal up to 62 HP to injured living allies within 7.5m, no damage. Gear and existing masteries continue to apply. No new level requirement, costs, talent storage, or character reset. Hover hotbar for exact estimates; K explains the shared cooldown. Older supported clients retain prior gameplay. [Evidence](../tests/evidence/3052-alternate-signatures.md).
+
 ## 0.30.51 — choose a class weapon
 
 Complete two commissions to earn Wayfarer; visit Renn or a trail forge, then **I / B → Equipment → Main hand**. Forge Duelist or Channeler for 3 Aether and 2 Sunresin each. Duelist multiplies basic attack damage by 1.12 and damaging signature by 0.88; Channeler reverses this. Balanced retains the existing class weapon. All variations retain earned tier, relic, armor and mastery bonuses; no healing, reach or cooldown change. Owned choices can be equipped for free when safe, and each has its own weapon material accent on your actual world avatar and inventory preview. Existing character ownership is preserved through v14 migration and compatible 3050 recovery. [Evidence](../tests/evidence/3051-weapon-choice.md).

@@ -1,3 +1,12 @@
+## Latest live milestone — 0.30.52 (December 19, 2026)
+
+1. **Done — persistent shared world:** native 3052 ready, same 24/7 named realm; guarded idle upgrade; two verified private checkpoint archives and exact two-identity v14 cold/recovery/forward exercise. Matching Windows launcher channel.
+2. **Done — class combat:** four alternate signatures on 6 with shared 2 cooldown, actual single-target damage/guard/range/opener/ally heal, private named receipts, hover estimates and K discovery; no new save fields or changes to existing gear.
+3. **Done — movement and equipment:** 3041 mob gait / 3049 player gait, 3048 chest options and 3051 selectable weapon ownership retained. **Next:** distinctive alternate-skill presentation, first-hour encounter pacing and additional equipment/loot progression.
+4. **Still unverified:** native Windows two-home external join/reconnect, fresh graphical capture, sustained MMO-scale soak/load and Steam publishing. Continue in tested increments; leave occupied or uncertain realm untouched.
+
+[Evidence](tests/evidence/3052-alternate-signatures.md)
+
 ## Latest live milestone — 0.30.51 (December 19, 2026)
 
 1. **Done locally / live ready — persistent shared world:** same named 24/7 realm; matching Windows launcher patch; guarded idle checkpoint, actual native readiness and exact two-identity v14 recovery/forward drill. **Blocked:** physical two-home Windows reconnect proof.

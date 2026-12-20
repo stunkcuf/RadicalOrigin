@@ -15,3 +15,8 @@ A new key 6 / clickable slot is gated on native build 3052. Key 2 and 6 share on
 - Compatible recovery: **exact existing 3051 Worker 32 ef02cdcb-4ce6-4246-b57e-ca7c5791c215**. No v13 downgrade or snapshot rewind.
 - Limit: no simultaneous two-home native Windows test, no graphical screenshots in this headless environment, and the alternate uses existing signature animation. This is playable-development evidence, not Steam certification or MMO-scale proof.
 
+
+## Live promotion
+- Native 3052 ready 2026-12-20T01:44:59.000Z; same named instance 1a2ed7318d4b9cb6bbbf2ac6544f2092063be29c4e7bbf0165559185078a5ea1, deployment 561a5da6-1d55-4753-af49-73a5ef705bd0, Worker 33 d80558d3-2862-4a3b-a1c1-1f1c038b5a39.
+- Confirmed fresh prior occupancy empty before short-lived target-specific guard; two independent archive metadata entries under the corrected pack hash, same instance start 2026-12-20T01:44:53.559Z, native/public readiness, closed marker 2026-12-20T01:45:43.862Z. No player profiles inspected; no forced stop or inactivity scale-down.
+- Exact channel, launcher fallback and native pin verified together after readiness. Existing 3051 Worker 32 remains v14-compatible recovery.

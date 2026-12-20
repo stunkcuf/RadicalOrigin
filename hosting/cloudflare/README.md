@@ -1,3 +1,7 @@
+## 0.30.52 — live alternative signatures, unchanged v14 storage
+
+Worker 33 d80558d3-2862-4a3b-a1c1-1f1c038b5a39, deployment 561a5da6-1d55-4753-af49-73a5ef705bd0. Native 3052 ready 2026-12-20T01:44:59.000Z; same named instance, guarded once-only idle checkpoint and restart; 2 private pre-upgrade archives confirmed by metadata, native and public /health ready, occupancy empty when observed. Promotion intent closed. Matching Windows launcher channel after readiness. Exact 3051 Worker 32 ef02cdcb-4ce6-4246-b57e-ca7c5791c215 is fully compatible recovery; retain v14 and current durable state, never rewind or use older v13-only recovery. No new namespace, service, billing subscription, route, binding, runtime, or idle-shutdown policy. [Evidence](../../tests/evidence/3052-alternate-signatures.md).
+
 ## 0.30.51 — live class weapon choices and v14 recovery
 
 Worker 32 ef02cdcb-4ce6-4246-b57e-ca7c5791c215, deployment 78858027-9c22-4db0-8ef6-14ce8aaa12aa. Exact native 3051 ready 2026-12-20T01:28:57.038Z; same instance, guarded idle checkpointed restart, two archives, public /health ready. Matching Windows launcher feed. Recovery Worker 31 52380012-5a9d-424b-bf9a-1b54387dfbfa (native 3050) preserves v14 weapon ownership/selection and v13 armor while disabling only new weapon choices/effects. Never deploy schema-v13-only fallback after v14 state writes. No rewind. Same eight bindings, runtime/exports, one-minute alarm, five-minute Cron, refreshed six-hour lease, no new hosting resources. [Evidence](../../tests/evidence/3051-weapon-choice.md).
