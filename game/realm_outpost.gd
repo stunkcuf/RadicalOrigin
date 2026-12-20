@@ -54,6 +54,7 @@ static func create(g:Node,story:=false,modern:=true)->Dictionary:
 	Reach.create(g,modern)
 	var posts:=Reach.towns(g)
 	var landmarks:=preload("res://wilderness_landmarks.gd").art(g,Reach.height_at)
+	var relays:=Sim.Relays.art(g,Reach.height_at)
 	Sim.WildEncounters.art(g,Reach.height_at)
 	var camps:Array=[] if story else Sim.Camps.art(g,Reach.height_at)
 	var field_deposits:Array=[] if story else Sim.FieldJobs.art(g,Reach.height_at)
@@ -181,7 +182,7 @@ static func create(g:Node,story:=false,modern:=true)->Dictionary:
 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
 		label.pixel_size=.005
 		deposits.append({"root":n,"crystals":crystals,"label":label})
-	return {"loot":{},"provisions":{},"herbs":{},"local_veins":{},"field_deposits":field_deposits,"camps":camps,"landmarks":landmarks,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+	return {"loot":{},"provisions":{},"herbs":{},"local_veins":{},"field_deposits":field_deposits,"camps":camps,"landmarks":landmarks,"relays":relays,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
 
 static func update(g:Node,art:Dictionary,frame:Dictionary,who:int,sampler:=Callable()):
 	if not sampler.is_valid(): sampler=Reach.height_at

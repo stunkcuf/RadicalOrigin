@@ -1,3 +1,10 @@
+## Candidate milestone — 0.30.57 (December 19, 2026)
+
+- Three optional roadside signal shelters with cooperative or solo timed activation, one durable supply reward, and shared cooldown; no new quest gates or schema.
+- Source and exported pack gameplay, combat/wilderness regressions, previous launcher integrity and Worker recovery fixtures passed. Three simultaneous mixed-version clients and exact cold/rollback/forward recovery passed; 22 immutable private chunks and Worker version 38 staged. Guarded promotion pending.
+
+[Evidence](tests/evidence/3057-signal-shelters.md) · [Candidate pins](updates/candidates/3057.json)
+
 ## Latest live milestone — 0.30.56 (December 19, 2026)
 
 - **Done / live:** selected enemy cast countdown and movement hints with marked-area status; subtle unselected foe cast strips, stale/disconnect suppression, unchanged authority and save schema.

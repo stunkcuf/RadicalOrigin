@@ -5,6 +5,7 @@ const Land=preload("res://eldryth_land.gd")
 const Named=preload("res://wild_encounters.gd")
 const Camps=preload("res://frontier_camps.gd")
 const Ray=preload("res://sky_ray.gd")
+const Relays=preload("res://trail_relays.gd")
 const GRID=80.
 const SPAWN=90.
 const DESPAWN=112.
@@ -35,6 +36,7 @@ static func starter(k:Vector2i)->Vector3:
 	return Vector3.INF
 
 static func safe_shoulder(p:Vector3)->bool:
+	if Relays.clear(p): return false
 	if Land.Wild.Trails.nearest(p,28.)<28. or Land.Sites.nearby(p,140.)>=0 or Camps.nearby(p,62.)>=0: return false
 	# Rescue event is an optional noncombat journey; leave the tether banks
 	# and the safe crossing corridor free of roaming attack territories.

@@ -75,6 +75,8 @@ const Herbs=preload("res://wilderness_supplies.gd")
 const Loot=preload("res://realm_loot.gd")
 const Landmarks=preload("res://wilderness_landmarks.gd")
 var landmark_return:Dictionary={}
+const Relays=preload("res://trail_relays.gd")
+var relay_states:Dictionary={}
 var personal_loot:Dictionary={}
 var herb_return:Dictionary={}
 var field_return:Array[int]=[]
@@ -418,6 +420,29 @@ func landmark_use(p:Dictionary)->bool:
 	p.hub_cd=.6
 	p.action=5
 	p.fx=Landmarks.POINTS[site]
+	p.action_id+=1
+	return true
+
+func relay_use(p:Dictionary)->bool:
+	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or not p.get("relay_view",false) or p.hp<=0 or p.travel_lock>0: return false
+	var hit:=Relays.interaction(p.p)
+	if hit.x<0: return false
+	var state:=Relays.current(relay_states,hit.x,tick)
+	if p.hub_cd>0 or state.mask==Relays.RESTING: return true
+	if hit.y==Relays.CACHE:
+		var kind:int=Relays.KINDS[hit.x]
+		if state.mask!=Relays.READY or p.supplies[kind]>=Supplies.LIMITS[kind]: return true
+		# The shared cache is consumed only after the existing durable award.
+		var result:Dictionary=realm_transact.call(p.id,Loot.OPERATIONS[kind])
+		if result.is_empty(): return true
+		p.supplies=result.supplies.duplicate()
+		Relays.recovered(relay_states,hit.x,tick)
+	elif not Relays.light(relay_states,hit.x,hit.y,tick): return true
+	var at:=Relays.point(hit.x,hit.y)
+	face_harvest(p,at)
+	p.hub_cd=.6
+	p.action=5
+	p.fx=at
 	p.action_id+=1
 	return true
 
@@ -1139,6 +1164,7 @@ func perform(p:Dictionary,code:int):
 				return
 			if loot_use(p): return
 			if landmark_use(p): return
+			if relay_use(p): return
 			if field_use(p): return
 			if herb_use(p): return
 			if not hub_fault and ray.cut(p,players): return

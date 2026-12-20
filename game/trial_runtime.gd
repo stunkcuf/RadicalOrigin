@@ -188,6 +188,8 @@ var near_loot:Dictionary={}
 var sent_loot:Dictionary={}
 var sent_landmarks:Dictionary={}
 var near_landmarks:Dictionary={}
+var near_relays:Dictionary={}
+var sent_relays:Dictionary={}
 var loot_pick_at:=Vector3.INF
 var loot_pick_until:=0
 var my_map:Dictionary={}
@@ -705,6 +707,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	near_herbs.clear()
 	near_loot.clear()
 	near_landmarks.clear()
+	near_relays.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	realm_build=-1
@@ -717,11 +720,13 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	sent_herbs.clear()
 	sent_loot.clear()
 	sent_landmarks.clear()
+	sent_relays.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
 	near_loot.clear()
 	near_landmarks.clear()
+	near_relays.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	sent_maps.clear()
@@ -880,6 +885,7 @@ func remove_member(id:int):
 	sent_herbs.erase(id)
 	sent_loot.erase(id)
 	sent_landmarks.erase(id)
+	sent_relays.erase(id)
 
 func realm_transaction(id:int,operation:String)->Dictionary:
 	if not dedicated or realm_fault or not realm_members.has(id): return {}
@@ -971,6 +977,8 @@ func change_shore(to_wilds:bool):
 	if to_wilds:
 		near_loot.clear()
 		near_landmarks.clear()
+		near_relays.clear()
+		Sim.Relays.update(outpost_art.get("relays",[]),near_relays)
 		for entry in outpost_art.get("provisions",{}).values(): entry.root.queue_free()
 		if outpost_art.has("provisions"): outpost_art.provisions.clear()
 		for entry in outpost_art.get("loot",{}).values(): entry.root.queue_free()
@@ -1389,13 +1397,14 @@ func action_intent(seq:int,code:int):
 		if dedicated and realm_fault: return
 		var id:=multiplayer.get_remote_sender_id()
 		# Capability is per admitted connection, never stored as progression.
-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION]:
+		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY]:
 			if not sim.players.has(id): return
 			var owner:Dictionary=sim.players[id]
 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
 			owner.last_action=seq
 			if code==Protocol.EXPANDED_VIEW_ACTION: owner.expanded_view=true
-			else: owner.alternate_pose_view=true
+			elif code==Protocol.ALTERNATE_POSE_ACTION: owner.alternate_pose_view=true
+			else: owner.relay_view=true
 			return
 		sim.action(id,seq,code)
 
@@ -1666,11 +1675,19 @@ func receive_map(packet:PackedInt32Array):
 			send_action(Protocol.EXPANDED_VIEW_ACTION)
 		if remote_build>=Protocol.ALTERNATE_POSE_BUILD:
 			send_action(Protocol.ALTERNATE_POSE_ACTION)
+		if remote_build>=Sim.Relays.BUILD: send_action(Sim.Relays.CAPABILITY)
 		return
 	if Sim.Camps.feature(packet):
 		camp_services=true
 		if not my_map.is_empty(): my_map["camp_services"]=true
 		frame["camp_services"]=true
+		return
+	if not packet.is_empty() and packet[0]==Sim.Relays.FEATURE:
+		if realm_build>=Sim.Relays.BUILD:
+			var relay_view:Variant=Sim.Relays.read(packet)
+			if relay_view is Dictionary:
+				near_relays=relay_view
+				frame["near_relays"]=near_relays
 		return
 	var landmark_view:Variant=Landmarks.read(packet)
 	if landmark_view is Dictionary:
@@ -1762,7 +1779,9 @@ func receive_local(data:Dictionary):
 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
 	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
 	hub_pages.discard_through(int(data.tick))
-	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone(): social_zone_changed()
+	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone():
+		if data.phase!="outpost": near_relays.clear()
+		social_zone_changed()
 	if wants_realm and not hosting:
 		var who:=local_id()
 		if data.phase=="outpost" and frame.has("phase"):
@@ -1797,6 +1816,7 @@ func receive_local(data:Dictionary):
 		data["near_herbs"]=near_herbs
 		data["near_loot"]=near_loot
 		data["near_landmarks"]=near_landmarks
+		data["near_relays"]=near_relays
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
@@ -2017,6 +2037,11 @@ func _process(dt:float):
 					if sent_landmarks.get(id)!=landmark_packet:
 						receive_map.rpc_id(id,landmark_packet)
 						sent_landmarks[id]=landmark_packet
+					if sim.players[id].get("relay_view",false):
+						var relay_packet:=Sim.Relays.packet(sim.players[id].p,sim.zones[World.HUB].relay_states,sim.zones[World.HUB].tick,zone==World.HUB)
+						if sent_relays.get(id)!=relay_packet:
+							receive_map.rpc_id(id,relay_packet)
+							sent_relays[id]=relay_packet
 					# Each traveler receives a bounded nearby view. Older clients
 					# retain their original three-species frames.
 					var alternate:bool=sim.players[id].get("alternate_pose_view",false)
@@ -2349,6 +2374,8 @@ func prompt()->String:
 		if not loot_hint.is_empty(): return loot_hint
 		var landmark_hint:=Landmarks.hint(me.p,near_landmarks,supplies)
 		if not landmark_hint.is_empty(): return landmark_hint
+		var relay_hint:=Sim.Relays.hint(me.p,near_relays,supplies)
+		if not relay_hint.is_empty() and Sim.Relays.interaction(me.p).x>=0: return relay_hint
 		if field_mask>=0:
 			var job_hint:=Sim.FieldJobs.hint(me,field_mask)
 			if not job_hint.is_empty(): return job_hint
@@ -2365,6 +2392,7 @@ func prompt()->String:
 		if not rescue.is_empty(): return rescue
 		var water:=Sim.Land.Wild.River.hint(me.p,modern_crossings())
 		if not water.is_empty(): return water
+		if not relay_hint.is_empty(): return relay_hint
 		var threat:float=me.p.distance_to(Sim.HUNTS[2])
 		if threat<24 and frame.foes.values().any(func(e):return e.profile.id=="mitpal"):
 			return "Cinder Crown  •  Elite territory" if threat<12 else "A roar carries from the red spires"
@@ -2577,6 +2605,7 @@ func render(dt:float):
 		if desired:
 			Outpost.update(g,outpost_art,frame,local_id(),realm_height)
 			Landmarks.animate(outpost_art.get("landmarks",[]),g.clock)
+			Sim.Relays.update(outpost_art.get("relays",[]),near_relays)
 			for camp in outpost_art.get("camps",[]): camp.visible=camp_services
 			if not own.is_empty() and frame.get("realm",false):
 				var tracking:=current_route() in ["rescue","river"]
@@ -2914,6 +2943,7 @@ func leave(reason:="",retry:=false):
 	near_herbs.clear()
 	near_loot.clear()
 	near_landmarks.clear()
+	near_relays.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	realm_build=-1
@@ -2926,11 +2956,13 @@ func leave(reason:="",retry:=false):
 	sent_herbs.clear()
 	sent_loot.clear()
 	sent_landmarks.clear()
+	sent_relays.clear()
 	near_veins.clear()
 	supplies.clear()
 	near_herbs.clear()
 	near_loot.clear()
 	near_landmarks.clear()
+	near_relays.clear()
 	loot_pick_at=Vector3.INF
 	loot_pick_until=0
 	sent_maps.clear()

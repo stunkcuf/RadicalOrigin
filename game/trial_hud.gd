@@ -502,6 +502,9 @@ func hub_radar(s:Dictionary,who:int):
 			if Sim.Dial.available(me.glass,i): points.append([Sim.Dial.SITES[i],"✦",GOLD])
 	for i in range(Landmarks.POINTS.size()):
 		if origin.distance_to(Landmarks.POINTS[i])<radius: points.append([Landmarks.POINTS[i],"◈",Landmarks.TINTS[i]])
+	for i in trial.near_relays:
+		if origin.distance_to(Sim.Relays.POINTS[i])<radius:
+			points.append([Sim.Relays.POINTS[i],"◇",Sim.Relays.TINTS[i] if trial.near_relays[i].mask!=Sim.Relays.RESTING else DIM])
 
 	if trial.camp_services:
 		for i in range(Sim.Camps.POINTS.size()):

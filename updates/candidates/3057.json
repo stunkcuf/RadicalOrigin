@@ -1,0 +1,60 @@
+{
+  "build": 3057,
+  "windows": {
+    "bytes": 7350672,
+    "sha256": "78de40a277b836c44dc1c91d329e4eff71263ed143574467ce2eed4f1f7ef0c4"
+  },
+  "native": {
+    "build": 3057,
+    "bytes": 7350680,
+    "sha256": "f3ca799477c0da1a233308dc39ea68330c1bcc4175d0fb897f80ea294560b859",
+    "executableSha256": "e2c77ba463b756593d9e065ad23fd200f58a4a05c4db09d03f46522ca19ecad9",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "status": "verified-local-candidate",
+  "publishedWindowsBuild": 3056,
+  "lastKnownHostedAuthorityBuild": 3056,
+  "recovery": {
+    "mode": "Exact live 3056; v14 state and identical lifecycle",
+    "windows": {
+      "bytes": 7341384,
+      "sha256": "d51c3c4afbc62045148404cda43f0cfdec1b4e3f0e5d8dfd82ba17ce48b075be"
+    },
+    "native": {
+      "build": 3056,
+      "bytes": 7341392,
+      "sha256": "613cc9b822e4e14f5f3806e9b850f72c1093bc06fca33b07a27afa8c6dbbcf6e",
+      "executableSha256": "38bb646bd029ab8c616938e7ad641531367cf8e72f4d4c090aa157f61cb8928f",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "6932837f-89e7-4e59-9023-d2026efb05ec"
+  },
+  "verified": [
+    "All three terrain-checked optional shelter puzzles; shared timers, expiry, failed durable commit, full pouch, stale and incompatible client rejection, bounded protocol, cold supply ownership.",
+    "Actual fresh client walked to Bellstone, activated both signals, saw cache and prompt, claimed one tonic and resumed with it; source and exact Windows-format pack passed.",
+    "Exact self-test, field rewards, wilderness density, roadside patrols and enemy-cast regressions passed.",
+    "Previous launcher installed exact pack, verified hash and rejected invalid publisher/partial/corrupt content, repaired cache and launched offline; both candidate and recovery Worker fixtures passed.",
+    "11 candidate and 11 recovery immutable private R2 chunks read back byte-for-byte; seven Worker modules and original runtime, handlers and binding identities matched.",
+    "Exact native 3056 -> 3057 -> cold 3057 -> 3056 recovery -> 3057 forward; three simultaneous mixed-version clients, two cooperative activations, only one durable tonic, prior client rejected; exact v14 profiles, gear, progression and exploration persisted, new resin earned during recovery retained. One legacy recovery client emitted a nonfatal ObjectDB shutdown warning."
+  ],
+  "stagedVersion": {
+    "id": "370a5b6f-8539-4285-82b9-3461726256a0",
+    "number": 38,
+    "runtimeEqual": true,
+    "bindingsEqual": true,
+    "handlersEqual": true,
+    "modulesEqual": true
+  },
+  "artifacts": [
+    {
+      "path": "updates/candidates/artifacts/3057/authority-tail.pck",
+      "sha": "13ccb381661a0d0d883a24f3769082dc7a2d0c0b"
+    },
+    {
+      "path": "updates/candidates/artifacts/3057/game.pck",
+      "sha": "ec5496e154676b19dbf61a2762a1a6660bfd639c"
+    }
+  ]
+}
