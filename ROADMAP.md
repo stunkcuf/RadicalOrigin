@@ -1,3 +1,13 @@
+## 0.30.73 — voluntary Convergence departures (December 20, 2026)
+
+1. **Done / live; in progress:** standard single-world launch and matching update channel retained; three local TLS identities retained through exact update/cold/recovery/forward. Two separate external Windows homes still **blocked** for verified same-character reconnect.
+2. **Done locally / next:** eight-second voluntary departure; 2 actual heroes fought all three Convergence waves and claimed separate durable rewards while a third standing at the gate remained in Waystation. First-session quest/craft/train/resume passed. Next: more purposeful shared open-world routes.
+3. **Done locally / in progress:** 19 exact full gameplay regression groups; six creature concepts approved, model/in-game stages still gated. Five peoples' model/in-game approvals retained; approved combat presentation, gear-fit and world previews recorded, combat telegraph concept disapproved. No new art installed.
+4. **Done locally / blocked:** prior launcher installed exact 3073 and rechecked without redownload; exact Windows-format data tested with Linux Godot, matching Linux authority. Native Windows graphical/performance and Steam verification remain outstanding.
+5. **Done locally / next:** 15 TLS sessions across five phases, 3 concurrent mixed-version clients, two clear rewards, no spectator credit, new recovery ore and monotonic fog; 8 local ENet peers, ninth rejected. Next sustained scale and independent native Windows WAN proof.
+
+[Release evidence](tests/evidence/3073-convergence-departure.md) · [Exact pins](updates/candidates/3073.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.72 — cooperative commission deposits (December 20, 2026)
 
 1. **Done / live; in progress:** same-realm normal launcher flow retained; exact release and previous-version rejoin validated locally. Two-home native Windows same-character reconnect remains blocked.

@@ -4378,6 +4378,8 @@ func realm_zones_qa():
 	b.p=TrialSim.TRIAL_GATE
 	assert(world.action(3,1,5))
 	world.step()
+	assert(b.trial_opted and world.zone_of(3)==World.HUB)
+	for i in range(World.TRIAL_READY_TICKS): world.step()
 	assert(world.zone_of(3)==World.TRIAL and world.counts()==[1,1,1,0,0] and arena.foes.size()==2)
 	assert(world.add_player(5,"D",3,3))
 	for resident in world.players.values(): resident.routes=15 # returning travelers
@@ -4446,7 +4448,7 @@ func realm_zones_qa():
 	c.p=TrialSim.TRIAL_GATE
 	world.request_travel(4,World.TRIAL)
 	world.request_travel(2,World.TRIAL)
-	world.step()
+	for i in range(World.TRIAL_READY_TICKS): world.step()
 	assert(world.zone_of(2)==World.TRIAL and world.zone_of(4)==World.TRIAL and world.zone_of(3)==World.HUB and world.zone_of(5)==World.FIELD)
 	# A disconnect removes only its original zone; a field result is
 	# independent from whatever occurs in the arena.
@@ -4616,6 +4618,7 @@ func realm_frontier_qa():
 	use.call(2,F.GATE,1)
 	use.call(4,TrialSim.WILDS_GATE,1)
 	use.call(5,TrialSim.TRIAL_GATE,1)
+	for i in range(W.TRIAL_READY_TICKS): world.step()
 	assert(world.counts()==[1,1,1,1,0] and F.safe(a.p))
 	for id in [2,3,4,5]:
 		var snap:Dictionary=world.snapshot_for(id)
@@ -4917,6 +4920,7 @@ func realm_gear_qa():
 	a.hub_cd=0
 	assert(world.action(2,16,5))
 	world.step()
+	for i in range(W.TRIAL_READY_TICKS): world.step()
 	assert(world.zone_of(2)==W.TRIAL and a.relic==G.PRISM and a.aether==2)
 	var arena:RefCounted=world.zones[W.TRIAL]
 	var foe:Dictionary=arena.foes.values()[0]
@@ -5091,16 +5095,15 @@ func realm_capacity_qa():
 		world.request_travel(id,W.HUB)
 	world.step()
 	assert(world.counts()==[8,0,0,0,0])
-	# A five-hero Convergence cohort stays in the hub. Remove one from
-	# the ring and its four ready peers can start without oversubscription.
+	# First four explicit ready requests form a departure, fifth remains
+	# an unready spectator. No one is transferred until the grace expires.
 	for id in range(2,7):
 		world.players[id].p=S.TRIAL_GATE
 		world.players[id].travel_lock=0.0
 		world.request_travel(id,W.TRIAL)
 	world.step()
-	assert(world.counts()==[8,0,0,0,0] and world.players[6].trial_opted)
-	world.players[6].p=Vector3.ZERO
-	world.step()
+	assert(world.counts()==[8,0,0,0,0] and not world.players[6].trial_opted)
+	for i in range(W.TRIAL_READY_TICKS-1): world.step()
 	assert(world.counts()==[4,0,4,0,0] and not world.players[6].trial_opted)
 	var arena:RefCounted=world.zones[W.TRIAL]
 	arena.finish("defeat")

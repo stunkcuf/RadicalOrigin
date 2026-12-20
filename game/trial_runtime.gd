@@ -2687,6 +2687,19 @@ func release_drag(restore:=true):
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if restore and DisplayServer.get_name()!="headless": get_viewport().warp_mouse(cursor)
 
+# Derive ready count from existing acknowledged roster flags. No timer is
+# inferred from network latency; the server owns the 8-second window.
+func trial_gate_prompt(me:Dictionary)->String:
+	if frame.world_counts[2]>0: return "Convergence trial is already in progress"
+	if realm_build<3073:
+		var cohort:Array=frame.players.values().filter(func(p):return p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH)
+		if cohort.size()>Sim.MAX_PLAYERS: return "Convergence groups hold up to four • step out of ring"
+		return "E   Cancel ready • waiting for gate cohort" if me.trial_opted else "E   Ready • all heroes in ring must ready"
+	var ready:int=frame.players.values().filter(func(p):return p.trial_opted).size()
+	if me.trial_opted: return "E   Cancel ready • departing shortly (%d/4)"%ready
+	if ready>=Sim.MAX_PLAYERS: return "Departure full (4/4) • next run"
+	return "E   Join departure (%d/4)"%ready if ready>0 else "E   Ready • 8s for friends to join"
+
 func prompt()->String:
 	var phase:String=frame.get("phase","connecting")
 	if departing: return "Leaving session…"
@@ -2744,7 +2757,7 @@ func prompt()->String:
 				if me.p.distance_to(Sim.PASSES[z])>4.5: return "Shortcut unlocked  •  Approach "+Sim.PASS_NAMES[z]
 				if frame.world_counts[z]>=4: return Sim.PASS_NAMES[z]+" is full (4/4)"
 				if z==1: return "Optional Ashglass run  •  Walk north or press E"
-				if z==2: return "Trial underway" if frame.world_counts[z]>0 else "E   Cancel ready" if me.trial_opted else "E   Ready for Convergence"
+				if z==2: return trial_gate_prompt(me) if realm_build>=3073 else "Trial underway" if frame.world_counts[z]>0 else "E   Cancel ready" if me.trial_opted else "E   Ready for Convergence"
 				if (z==1 and not frame.field_open) or (z==4 and not Reservoir.admitted(frame.reservoir_state)): return "Crossing closed during encounter"
 				return "E   Enter "+Sim.PASS_NAMES[z]+"  •  Shortcut unlocked"
 			if me.p.distance_to(Sim.PORTALS[z])<=4.5 and not Sim.discovered(me,z):
@@ -2773,10 +2786,7 @@ func prompt()->String:
 			"wild_gate":
 				return "Ashglass is full (4/4) • wait for a hero to leave" if frame.world_counts[1]>=Sim.MAX_PLAYERS else "E   Ashglass Verge  •  Optional expedition" if frame.field_open else "Ashglass is resolving its current expedition"
 			"gate":
-				if frame.world_counts[2]>0: return "Convergence trial is already in progress"
-				var cohort:Array=frame.players.values().filter(func(p):return p.p.distance_to(Sim.TRIAL_GATE)<=Sim.GATE_REACH)
-				if cohort.size()>Sim.MAX_PLAYERS: return "Convergence groups hold up to four • step out of ring"
-				return "E   Cancel ready • waiting for gate cohort" if me.trial_opted else "E   Ready • all heroes in ring must ready"
+				return trial_gate_prompt(me)
 		# The host resolves quest interactions before revives in the overworld.
 		if not explicit_rescue_available() and me.p.length()>=23:
 			for ally in frame.players.values():

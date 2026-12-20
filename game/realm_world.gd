@@ -8,6 +8,8 @@ const FIELD=Sim.FIELD_ZONE
 const TRIAL=Sim.TRIAL_ZONE
 const FRONTIER=Sim.FRONTIER_ZONE
 const RESERVOIR=Sim.RESERVOIR_ZONE
+const TRIAL_READY_TICKS=160 # eight seconds at the authoritative 20 Hz
+var trial_depart_at:=-1
 const ReservoirSim=preload("res://realm_reservoir_sim.gd")
 const FrontierSim=preload("res://realm_frontier_sim.gd")
 const Survey=preload("res://realm_survey.gd")
@@ -143,8 +145,14 @@ func request_travel(id:int,destination:int):
 		elif destination==FIELD:
 			if zones[FIELD].phase not in Sim.RESULT_PHASES: pending_travel[id]=FIELD
 		elif destination==TRIAL and zones[TRIAL].players.is_empty():
-			# Gate cohort, not realm-wide party: every hero in the ring opts in.
-			p.trial_opted=not p.trial_opted
+			# A voluntary, bounded departure window. Nearby spectators are
+			# not members and cannot hold the cohort hostage.
+			if p.trial_opted:
+				p.trial_opted=false
+				if ready_trial().is_empty(): trial_depart_at=-1
+			elif ready_trial().size()<Sim.MAX_PLAYERS:
+				if ready_trial().is_empty(): trial_depart_at=tick+TRIAL_READY_TICKS
+				p.trial_opted=true
 	elif destination==HUB:
 		var zone:RefCounted=zones[source]
 		if zone.phase in Sim.RESULT_PHASES and zone.award_state!=2:
@@ -237,16 +245,33 @@ func step():
 			if (zone.phase in Sim.RESULT_PHASES and zone.award_state!=2) or (current==FIELD and zone.phase=="wilds" and (p.hp<=0 or p.p.distance_to(Sim.WILD_CAMP)<=Sim.WILD_RETREAT_REACH)) or (current==FRONTIER and p.hp>0 and p.p.distance_to(Sim.Frontier.CAMP)<=Sim.Frontier.CAMP_REACH) or (current==RESERVOIR and zone.award_state!=2 and (Sim.Reservoir.result(zone.reservoir_state) or (p.hp>0 and p.p.distance_to(Sim.Reservoir.CAMP)<=Sim.Reservoir.CAMP_REACH))):
 				transfer(id,HUB)
 	pending_travel.clear()
-	# Only the physically present opted-in cohort transfers. Other waystation
-	# residents and Ashglass adventurers continue on their own clocks.
-	if zones[TRIAL].players.is_empty():
-		var cohort:Array=[]
-		for p in zones[HUB].players.values():
-			if Sim.entrance(p,TRIAL): cohort.append(p)
-		if not cohort.is_empty() and cohort.size()<=Sim.MAX_PLAYERS and cohort.all(func(p):return p.trial_opted and p.travel_lock<=0):
-			for p in cohort: transfer(p.id,TRIAL)
-			zones[TRIAL].reset_trial()
-			for p in zones[TRIAL].players.values(): p.ready=true
+	depart_trial()
+
+func ready_trial()->Array:
+	return zones[HUB].players.values().filter(func(p):return p.trial_opted and p.travel_lock<=0 and Sim.entrance(p,TRIAL))
+
+func depart_trial():
+	# No durable queue, timer or implicit admission. Eligibility is checked
+	# again on the actual departure tick, after movement and other transfers.
+	if not zones[TRIAL].players.is_empty():
+		trial_depart_at=-1
+		for p in zones[HUB].players.values(): p.trial_opted=false
+		return
+	var cohort:=ready_trial()
+	if cohort.is_empty():
+		trial_depart_at=-1
+		return
+	if trial_depart_at<0: trial_depart_at=tick+TRIAL_READY_TICKS
+	if tick<trial_depart_at: return
+	trial_depart_at=-1
+	# Admission never exceeds capacity even if a caller bypasses the ready
+	# toggle (e.g. a stale internal flag); fail closed and clear those flags.
+	if cohort.size()>Sim.MAX_PLAYERS:
+		for p in cohort: p.trial_opted=false
+		return
+	for p in cohort: transfer(p.id,TRIAL)
+	zones[TRIAL].reset_trial()
+	for p in zones[TRIAL].players.values(): p.ready=true
 
 func snapshot_for(id:int)->Dictionary:
 	var zone:=zone_of(id)
