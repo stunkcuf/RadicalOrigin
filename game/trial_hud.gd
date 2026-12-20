@@ -845,6 +845,7 @@ func _draw():
 	if not trial.map_open and not trial.journal_open and not trial.armory_open and not trial.chat_open:
 		progress_strip()
 		target_card()
+		combat_receipt()
 	if not trial.joined or trial.departing: return
 	var stalled:bool=trial.link_stalled
 	if not stalled and Time.get_ticks_msec()>=trial.link_restored_until: return
@@ -864,23 +865,41 @@ func _draw():
 		center(Vector2(x,y+46),"Actions paused   •   Auto-reconnect in %d s"%ceili(left),13,Color.WHITE)
 		draw_rect(Rect2(card.position.x,card.end.y-3,w*left/(trial.SNAPSHOT_TIMEOUT-trial.STALL_SECONDS),3),accent)
 
+# Different classes have different basic/signature reach. Show both even
+# while the signature has a shorter or longer useful distance.
+static func reach_label(distance:float,reach:float,clear:bool,cooldown:float)->String:
+	if cooldown>.01: return "%.1fs"%cooldown
+	if distance>reach: return "%.1fm needed"%(distance-reach)
+	if not clear: return "Cover"
+	return "In reach"
+
+func combat_receipt():
+	if trial.link_stalled or trial.combat_notice_until<=Time.get_ticks_msec() or trial.combat_notice.is_empty(): return
+	var line:String=trial.combat_notice
+	var width:=minf(size.x-24.,maxf(266.,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+24.))
+	var r:=Rect2(size.x*.5-width*.5,size.y-163,width,29)
+	panel(r)
+	center(r.get_center()+Vector2(0,5),line,13,GOLD)
+
 func target_card():
 	var e:Dictionary=trial.selected_target()
 	if e.is_empty(): return
 	var me:Dictionary=trial.frame.players[trial.local_id()]
 	var dist:float=me.p.distance_to(e.p)
-	var reach:float=Sim.Target.reach(me.style,1)
-	var state:String="Move closer" if dist>reach else "Line blocked" if not trial.target_line_clear(me,e) else "In range"
+	var clear:bool=trial.target_line_clear(me,e)
+	var basic:=reach_label(dist,Sim.Target.reach(me.style,1),clear,me.basic)
+	var signature:=reach_label(dist,Sim.Target.reach(me.style,2),clear,me.power)
 	var accent:=Color("#ffd18a") if e.max_hp>=320 else Color("#e9a0ac")
 	var w:=minf(306.,size.x*.46)
-	var r:=Rect2(size.x*.5-w*.5,158,w,72)
+	var r:=Rect2(size.x*.5-w*.5,158,w,85)
 	panel(r)
 	draw_rect(Rect2(r.position,Vector2(3,r.size.y)),accent)
 	center(r.position+Vector2(w*.5,18),Sim.Target.name_for(e,trial.frame.phase),15,accent)
 	bar(Rect2(r.position+Vector2(9,26),Vector2(w-18,12)),e.hp,e.max_hp,RED)
 	center(r.position+Vector2(w*.5,36),"%d / %d"%( [ceili(e.hp),ceili(e.max_hp)] ),11,Color.WHITE)
-	center(r.position+Vector2(w*.5,52),"%s   •   %.1f m   •   %s"%[Sim.Target.threat(e.max_hp),dist,state],12,CYAN if state=="In range" else RED)
-	center(r.position+Vector2(w*.5,65),"1 / 2 attack   •   double-click basic   •   X clear",11,DIM)
+	center(r.position+Vector2(w*.5,51),"%s  •  %.1f m"%[Sim.Target.threat(e.max_hp),dist],12,CYAN)
+	center(r.position+Vector2(w*.5,66),"1: "+basic+"   •   2: "+signature,12,GOLD)
+	center(r.position+Vector2(w*.5,80),"Double-click basic  •  Tab target  •  X clear",11,DIM)
 	var camera:Camera3D=trial.g.cam
 	var n:Node3D=trial.foe_art.get(e.id)
 	if not is_instance_valid(camera) or not is_instance_valid(n): return

@@ -56,7 +56,7 @@ func run():
 			failed("Select");return
 		if t.selected_hero.name!=name_: failed("Identity");return
 	if not g.press_menu_button("Enter Eldryth"): failed("Enter");return
-	if not await wait_for(func():return t.joined and t.realm_build==(3019 if paused else 3042) and t.supplies.size()==3 and (paused or t.advancement.size()==4)): failed("Realm feature");return
+	if not await wait_for(func():return t.joined and t.realm_build==(3019 if paused else 3043) and t.supplies.size()==3 and (paused or t.advancement.size()==4)): failed("Realm feature");return
 	await create_timer(.65).timeout
 	if creating:
 		if not t.advancement.is_empty(): failed("Old host fabricated progression");return
@@ -71,7 +71,7 @@ func run():
 		var k:int=t.Sim.Herbs.kind(c)
 		await g.send_key_qa(KEY_E)
 		if not await wait_for(func():return t.supplies[k]==1): failed("Legacy supply");return
-		print("PASS: 3042 client on actual 3019 TLS host, no fabricated XP, existing supply gameplay for ",name_)
+		print("PASS: 3043 client on actual 3019 TLS host, no fabricated XP, existing supply gameplay for ",name_)
 	elif mode=="earn":
 		if t.advancement!=[0,0,0,0] or t.supplies[0]!=1: failed("Migration baseline");return
 		for i in range(2):
@@ -110,7 +110,7 @@ func run():
 			await photo("Recovery-Restored-"+name_)
 			await g.send_key_qa(KEY_ESCAPE)
 			await photo("Recovery-World-"+name_)
-		print("PASS: returned to 3042 for ",name_," with recovery rewards and preserved rank; XP ",t.advancement)
+		print("PASS: returned to 3043 for ",name_," with recovery rewards and preserved rank; XP ",t.advancement)
 	else:
 		if t.advancement!=([130,1,0,0] if name_=="Aster" else [0,0,0,0]) or t.supplies[0]!=1 or hero().commissions!=(2 if name_=="Aster" else 0): failed("Cold restoration/isolation");return
 		print("PASS: restored ",name_," private advancement and old supplies after supervised cold restart")

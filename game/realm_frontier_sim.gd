@@ -81,7 +81,9 @@ func finish_event(success:bool):
 func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	if not Frontier.active(frontier_state) or Frontier.safe(p.p) or not foes.has(e.id): return
 	p.field_contrib=true
+	var before:float=e.hp
 	e.hp=maxf(0,e.hp-amount*(1.0+float(sigil_bonus(p.expeditions)+Gear.damage(p.relic))*.01))
+	record_damage(p,before,e.hp)
 	p.hits+=1
 	if e.hp<=0: foes.erase(e.id)
 

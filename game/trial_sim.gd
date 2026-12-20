@@ -13,6 +13,7 @@ const STYLES=["Warrior","Mage","Rogue","Cleric"]
 const Recall=preload("res://realm_recall.gd")
 const Progress=preload("res://realm_progression.gd")
 const Target=preload("res://realm_target.gd")
+const Report=preload("res://realm_combat_report.gd")
 const ACTIONS=[1,2,3,4,5] # strike, signature, class sustain, dodge, interact
 const TICK=.05
 const PURSUIT_MISS=.75
@@ -171,6 +172,8 @@ func receive_player(p:Dictionary):
 	p.hp=p.max_hp
 	p.move=Vector2.ZERO
 	p.queued=[]
+	p.combat_receipts=[]
+	p.combat_rejected={}
 	p.last_input_tick=tick
 	p.action=0
 	p.fx=p.p
@@ -809,6 +812,65 @@ func wild_idle(e:Dictionary):
 	var patrol:Vector3=e.home+Vector3(cos(angle)*1.25,0,sin(angle)*1.25)
 	walk_enemy(e,patrol,1.15)
 
+# Collect actual HP deltas while executing one accepted attack. The receipt
+# is private and ephemeral; profile/checkpoint/snapshot data never contains it.
+func record_damage(p:Dictionary,before:float,after:float):
+	if not p.get("combat_recording",false) or before<=after or before<=0.: return
+	p.combat_damage=float(p.combat_damage)+before-after
+	p.combat_hits=int(p.combat_hits)+1
+	if after<=0.: p.combat_kills=int(p.combat_kills)+1
+
+func combat_denial(p:Dictionary,code:int)->int:
+	var skill:=Target.skill(code)
+	var chosen:=Target.decode(code).y
+	if p.hp<=0.: return Report.DOWNED
+	if hub_fault or p.travel_lock>0.: return Report.UNAVAILABLE
+	if (phase=="outpost" and p.p.length()<23.) or (phase=="frontier" and Frontier.safe(p.p)) or (phase=="reservoir" and Reservoir.safe(p.p)): return Report.SAFE
+	if phase not in ["wave","wilds","frontier","reservoir","outpost"] and not (p.style==3 and skill==2 and phase in ["intermission","alignment","shield"]): return Report.UNAVAILABLE
+	if (p.basic if skill==1 else p.power)>0.: return Report.COOLDOWN
+	var reach:=Target.reach(p.style,skill)
+	if not attack_target(p.p,reach,chosen).is_empty(): return Report.UNAVAILABLE
+	if p.style==3 and skill==2 and chosen==0: return Report.UNAVAILABLE
+	var targets:=Target.ordered(foes,p.p) if chosen==0 else [foes[chosen]] if foes.has(chosen) and foes[chosen].hp>0. and p.p.distance_to(foes[chosen].p)<=Target.SELECT_RANGE else []
+	if targets.is_empty(): return Report.NO_TARGET
+	# An exact selected target never silently falls back to a different foe.
+	for e in targets:
+		if p.p.distance_to(e.p)<=reach:
+			if not combat_line_clear(p.p,e.p): return Report.COVER
+			return Report.UNAVAILABLE
+	return Report.RANGE
+
+func perform_reported(p:Dictionary,code:int):
+	var skill:=Target.skill(code)
+	if skill not in [1,2]:
+		perform(p,code)
+		return
+	var reason:=combat_denial(p,code)
+	var before:int=p.action_id
+	p.combat_recording=true
+	p.combat_damage=0.
+	p.combat_hits=0
+	p.combat_kills=0
+	perform(p,code)
+	p.combat_recording=false
+	var result:=Report.DAMAGE if float(p.combat_damage)>=.05 else Report.CAST if int(p.action_id)!=before else reason
+	# A single tiny positive delta rounds to zero; never claim damage that
+	# cannot be represented by the bounded receipt.
+	var damage:float=p.combat_damage if result==Report.DAMAGE else 0.
+	var hits:int=p.combat_hits if result==Report.DAMAGE else 0
+	var kills:int=p.combat_kills if result==Report.DAMAGE else 0
+	if result>=Report.COOLDOWN:
+		var recent:Dictionary=p.get("combat_rejected",{})
+		if tick-int(recent.get(result,-100))<8: return
+		recent[result]=tick
+		p.combat_rejected=recent
+	var sequence:int=int(p.get("combat_sequence",0))+1
+	if sequence>Report.MAX_SEQUENCE: return
+	p.combat_sequence=sequence
+	var events:Array=p.get("combat_receipts",[])
+	if events.size()<4: events.append(Report.packet(zone_for_phase(phase),sequence,skill,result,damage,hits,kills))
+	p.combat_receipts=events
+
 func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	# The Sentinel cannot be burst past its cooperative shield mechanic.
 	if phase not in ["wave","wilds","outpost"]: return
@@ -821,7 +883,9 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 			p.recall_combat=Recall.COMBAT_LOCK
 		else: p.field_contrib=true
 	var minimum:=float(e.max_hp)*.5 if wave==3 and alignments<2 else 0.0
+	var before:float=e.hp
 	e.hp=maxf(minimum,float(e.hp)-amount*(1.0+float(sigil_bonus(p.expeditions)+Gear.damage(p.relic))*.01))
+	record_damage(p,before,e.hp)
 	p.hits+=1
 	if minimum>0 and e.hp<=minimum:
 		begin_links("shield")
@@ -1110,11 +1174,12 @@ func step():
 			if not entrance(p,TRIAL_ZONE): p.trial_opted=false
 		if walking_across(p) and realm_travel.is_valid():
 			realm_travel.call(p.id,FIELD_ZONE if phase=="outpost" else HUB_ZONE)
+		p.combat_receipts=[]
 		var queued:Array=p.queued.duplicate()
 		p.queued=[]
 		for code in queued:
 			var before:=phase
-			perform(p,int(code))
+			perform_reported(p,int(code))
 			# Never replay queued input across a zone boundary or successful expedition.
 			if (before=="outpost" and phase!="outpost") or (before in RESULT_PHASES+WILD_PHASES and phase=="outpost") or phase=="wilds_victory" and before!="wilds_victory": return
 	if realm and phase in RESULT_PHASES:

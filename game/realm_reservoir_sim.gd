@@ -95,7 +95,9 @@ func finish_event(success:bool):
 func enemy_damage(e:Dictionary,amount:float,p:Dictionary):
 	if not Reservoir.active(reservoir_state) or Reservoir.safe(p.p) or not foes.has(e.id) or (reservoir_state==Reservoir.BOSS and p.p.z>Reservoir.FLOOD_Z): return
 	p.field_contrib=true
+	var before:float=e.hp
 	e.hp=maxf(0,e.hp-amount*(1.0+float(sigil_bonus(p.expeditions)+Gear.damage(p.relic))*.01))
+	record_damage(p,before,e.hp)
 	p.hits+=1
 	if e.hp<=0:
 		if reservoir_state==Reservoir.PUMPS: guard_mask|=1<<int(e.site)

@@ -17,6 +17,7 @@ const HubPages=preload("res://realm_hub_pages.gd")
 const Social=preload("res://realm_social.gd")
 const SocialPanel=preload("res://realm_social_panel.gd")
 const Gear=Sim.Gear
+const Report=Sim.Report
 const GearArt=preload("res://realm_gear_art.gd")
 const Reservoir=Sim.Reservoir
 const ReservoirArt=preload("res://realm_reservoir_art.gd")
@@ -200,6 +201,10 @@ var ore_seen:=-1
 var seal_seen:=-1
 var gear_notice:=""
 var gear_notice_age:=0.0
+var combat_notice:=""
+var combat_notice_until:=0
+var combat_success_until:=0
+var last_combat_report:Dictionary={}
 var aether_seen:=-1
 var relic_seen:=-1
 var relic_mask_seen:=-1
@@ -692,6 +697,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
 	loot_pick_until=0
 	realm_build=-1
 	target_id=0
+	reset_combat_report()
 	recall_confirm_until=0
 	recall_wait_until=0
 	sent_field.clear()
@@ -1538,6 +1544,25 @@ func receive_hub_page(page:Array):
 func send_recall_result(id:int,code:int):
 	if hosting and running and sim.players.has(id): receive_map.rpc_id(id,Sim.Recall.packet(code))
 
+func reset_combat_report():
+	combat_notice=""
+	combat_notice_until=0
+	combat_success_until=0
+	last_combat_report={}
+
+func receive_combat_report(packet:PackedInt32Array):
+	var report:=Report.read(packet)
+	if report.is_empty() or report.zone!=current_zone() or report.sequence<=int(last_combat_report.get("sequence",0)): return
+	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+	if me.is_empty() or not is_instance_valid(hud): return
+	last_combat_report=report
+	var now:=Time.get_ticks_msec()
+	if report.result>=Report.COOLDOWN and now<combat_success_until: return
+	combat_notice=Report.text_for(report,HUD.ability_name(me.style,report.skill-1))
+	combat_notice_until=now+1900
+	if report.result==Report.DAMAGE:
+		combat_success_until=now+660
+
 func recall_available()->bool:
 	return joined and wants_realm and frame.get("phase","")=="outpost" and realm_build>=Sim.Recall.BUILD
 
@@ -1568,6 +1593,9 @@ func return_to_town():
 @rpc("authority","call_remote","reliable",0)
 func receive_map(packet:PackedInt32Array):
 	if not running or not wants_realm or hosting or not joined: return
+	if not packet.is_empty() and packet[0]==Report.FEATURE:
+		if realm_build>=Report.BUILD: receive_combat_report(packet)
+		return
 	var safe:=Gear.read_safety(packet)
 	if safe>=0:
 		relic_safe=safe==1
@@ -1713,7 +1741,10 @@ func receive_local(data:Dictionary):
 	if link_stalled:
 		link_stalled=false
 		link_restored_until=Time.get_ticks_msec()+2200
-	if not frame.is_empty() and frame.phase!=data.phase: target_id=0
+	if not frame.is_empty() and frame.phase!=data.phase:
+		target_id=0
+		combat_notice_until=0
+		combat_success_until=0
 	frame=data
 	if selected_target().is_empty(): target_id=0
 	if wants_realm and not hosting:
@@ -1781,7 +1812,11 @@ func send_action(code:int):
 	if link_stalled: return
 	if not joined or departing or dedicated: return
 	if code in [1,2] and target_id>0 and targeting_available():
-		if selected_target().is_empty(): target_id=0;return
+		if selected_target().is_empty():
+			target_id=0
+			combat_notice="Target lost • choose another foe"
+			combat_notice_until=Time.get_ticks_msec()+1900
+			return
 		code=Sim.Target.encode(code,target_id)
 		if code==0: return
 	action_seq+=1
@@ -1850,6 +1885,8 @@ func _process(dt:float):
 				var paged:Dictionary={}
 				var private_packet:=Protocol.encode(data) if not dedicated else []
 				for id in sim.players.keys():
+					var receipts:Array=sim.players[id].get("combat_receipts",[])
+					sim.players[id].combat_receipts=[]
 					if id==1 or id not in multiplayer.get_peers(): continue
 					if peer is ENetMultiplayerPeer:
 						var endpoint:ENetPacketPeer=peer.get_peer(id)
@@ -1879,6 +1916,8 @@ func _process(dt:float):
 							if sent_veins.get(id)!=packet_:
 								receive_map.rpc_id(id,packet_)
 								sent_veins[id]=packet_
+					for receipt in receipts:
+						receive_map.rpc_id(id,receipt)
 					var safety_packet:=Gear.safety_packet(sim.zones[zone].relic_safe(sim.players[id]))
 					if sent_relic_safety.get(id)!=safety_packet:
 						receive_map.rpc_id(id,safety_packet)
@@ -2763,6 +2802,7 @@ func leave(reason:="",retry:=false):
 	loot_pick_until=0
 	realm_build=-1
 	target_id=0
+	reset_combat_report()
 	recall_confirm_until=0
 	recall_wait_until=0
 	sent_field.clear()
