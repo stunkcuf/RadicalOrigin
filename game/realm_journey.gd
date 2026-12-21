@@ -2,6 +2,7 @@ extends RefCounted
 ## Read-only first-session planner. These are optional suggestions derived
 ## from acknowledged personal state; no extra quest, reward, RPC or save field.
 const Sim=preload("res://trial_sim.gd")
+const Wayfinder=preload("res://realm_wayfinder.gd")
 
 static func row(title:String,detail:String,action:String,button:String)->Dictionary:
 	return {"title":title,"detail":detail,"action":action,"button":button}
@@ -41,8 +42,13 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
 			result.append(row("Gather healing supplies","Dawnleaf %d / 2 • Sunresin %d / 1"%[mini(2,stock[0]),mini(1,stock[1])],"tonic","Track"))
 	else:
 		result.append(row("Check your supplies","Open your bag for the supplies supported by this realm.","bag","Bag"))
+	var shelter:=Wayfinder.shelter_site(frame,me,stock) if build>=Sim.Relays.BUILD else -1
 	if frame.phase!="outpost":
 		result.append(row("Current adventure","Finish the current encounter or return safely.","return","Track return"))
+	elif shelter>=0:
+		var state:Dictionary=frame.near_relays[shelter]
+		var detail:String=Sim.Relays.NAMES[shelter]+" • split the two posts" if state.mask==0 else "Your cache unlocked • %ds"%state.seconds if state.mask==Sim.Relays.READY else "Light the other signal • %ds"%state.seconds
+		result.append(row("Adventure together",detail,"signal_shelter","Track"))
 	elif int(me.expeditions)==0:
 		result.append(row("Adventure together","Ashglass Verge • first expedition, take a friend.","ashglass","Track"))
 	elif int(me.heartwood)==0:

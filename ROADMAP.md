@@ -1,3 +1,13 @@
+## 0.30.85 — guided cooperative signal shelter (December 20, 2026)
+
+1. **Done locally / live; blocked:** invited single-world launch and resume, exact mixed-client encrypted sessions across cold/recovery/forward. Native Windows reconnect from two separate homes still needs direct evidence.
+2. **Done locally / next:** Journey suggests a nearby existing cooperative shelter, tracks the remaining signal and personally eligible cache, and clears after claim. Each of two contributors earned their own tonic. Next more purposeful first-hour co-op route density.
+3. **Done locally / in progress:** 19 broad groups and 12 focused regressions; new hero, commissions, training, exploration, combat, crafting, rewards and resume. Owner-only review portal v46: 83 latest stage approvals, zero pending, four disapproved; four new concept approvals and Luminara R2 model approval are not release approvals. No new visual assets.
+4. **Done locally / blocked:** exact Windows-format pack and matching native Linux authority, prior launcher isolated HTTPS update/recheck. Native Windows performance/graphics, fresh screenshots and Steam verification outstanding.
+5. **Done locally / live; next:** guarded same-realm promotion, ten encrypted local sessions, two independent v14 heroes and new recovery reward without fog rewind. Eight actual ENet clients, ninth denied. Next longer measured load and external WAN proof, not a full MMO.
+
+[Release evidence](tests/evidence/3085-shelter-route.md) · [Exact pins](updates/candidates/3085.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.84 — first earned equipment route (December 20, 2026)
 
 1. **Done locally / live; blocked:** one invited single-world launch and resume, exact mixed-client TLS sessions across cold/recovery/forward. Native Windows two-home reconnect still needs direct evidence.

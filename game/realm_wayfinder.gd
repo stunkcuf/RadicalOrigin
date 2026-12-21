@@ -222,6 +222,40 @@ static func equipment_route(mode:String,s:Dictionary,me:Dictionary,stock:Array)-
 	goal.detail=count
 	return goal
 
+# Select only an actionable shelter advertised to this hero. A ready
+# packet is personal eligibility; resting includes spectators and claimants.
+# No fog disclosure, input, reward prediction or persisted route state.
+static func shelter_site(s:Dictionary,me:Dictionary,stock:Array)->int:
+	if s.get("phase","")!="outpost" or not Sim.Supplies.valid(stock):return -1
+	var best:=-1
+	var gap:=INF
+	for i in s.get("near_relays",{}):
+		var mask:int=s.near_relays[i].mask
+		if mask==Sim.Relays.RESTING or stock[Sim.Relays.KINDS[i]]>=Sim.Supplies.LIMITS[Sim.Relays.KINDS[i]]:continue
+		var distance:float=me.p.distance_squared_to(Sim.Relays.POINTS[i])
+		if distance>Sim.Relays.RANGE*Sim.Relays.RANGE:continue
+		if distance<gap or (distance==gap and i<best):
+			best=i
+			gap=distance
+	return best
+
+static func shelter_route(s:Dictionary,me:Dictionary,stock:Array)->Dictionary:
+	var site:=shelter_site(s,me,stock)
+	if site<0:return dest(null,"No eligible nearby shelter • J to choose another route")
+	var state:Dictionary=s.near_relays[site]
+	var mask:int=state.mask
+	var part:int=Sim.Relays.CACHE
+	if mask!=Sim.Relays.READY:
+		if mask==0:
+			part=Sim.Relays.WEST if me.p.distance_squared_to(Sim.Relays.point(site,Sim.Relays.WEST))<=me.p.distance_squared_to(Sim.Relays.point(site,Sim.Relays.EAST)) else Sim.Relays.EAST
+		else:part=Sim.Relays.EAST if mask==1 else Sim.Relays.WEST
+	var at:=Sim.Relays.point(site,part)
+	var close:bool=me.p.distance_to(at)<=Sim.Relays.REACH
+	var line:String=("E   Recover " if close else "Recover your ")+Sim.Supplies.NAMES[Sim.Relays.KINDS[site]] if part==Sim.Relays.CACHE else ("E   Light " if close else "Find ")+("west signal" if part==Sim.Relays.WEST else "east signal")
+	var goal:=dest(at,line)
+	goal.detail="Each friend lights one post" if mask==0 else "%ds • claim your own cache"%state.seconds if mask==Sim.Relays.READY else "%ds • light the remaining post"%state.seconds
+	return goal
+
 static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previous:Variant=null,stock:Array=[])->Dictionary:
 	if me.is_empty() or not s.get("realm",false): return {}
 	var z:=zone(s.phase)
@@ -237,6 +271,9 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previou
 		if z!=0: return return_route(s)
 		if mode=="rescue": return River.rescue(s.get("ray",0),me.p)
 		return River.boots(me.glass,me.p,Sim.WORKSHOP,Sim.USE_REACH)
+	if mode=="signal_shelter":
+		if z!=0:return return_route(s)
+		return shelter_route(s,me,stock)
 	if mode=="tonic":
 		if z!=0:return return_route(s)
 		return tonic_route(s,me,stock)
