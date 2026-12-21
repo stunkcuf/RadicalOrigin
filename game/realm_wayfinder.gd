@@ -132,7 +132,55 @@ static func forge_route(s:Dictionary,pos:Vector3)->Dictionary:
 				title_=Sim.Camps.NAMES[i]+" • Trail forge"
 	return dest(best,title_)
 
-static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previous:Variant=null)->Dictionary:
+# Existing healing recipe, using only the receiving hero's acknowledged
+# supply packet and locally advertised plant/salvage visibility. No predicted
+# spawn or partner's inventory can become a guide target; no action is sent.
+static func tonic_route(s:Dictionary,me:Dictionary,stock:Array)->Dictionary:
+	if not Sim.Supplies.valid(stock):return dest(null,"Reading your supplies…")
+	if stock[2]>0:
+		return dest(null,"Tonic ready • 5 when injured")
+	var need:Array=[maxi(0,Sim.Supplies.COST[0]-int(stock[0])),maxi(0,Sim.Supplies.COST[1]-int(stock[1]))]
+	var count:="Dawnleaf %d/2 • Sunresin %d/1"%[mini(stock[0],2),mini(stock[1],1)]
+	if Sim.Supplies.can_brew(stock):
+		var goal:=forge_route(s,me.p)
+		if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I   Inventory • Brew tonic"
+		goal.detail=count
+		return goal
+	var candidates:Array=[]
+	for cell in s.get("near_herbs",{}):
+		if not cell is Vector2i or s.near_herbs[cell]:continue
+		var kind:=Sim.Herbs.kind(cell)
+		var at:=Sim.Herbs.point(cell)
+		if need[kind]>0 and me.p.distance_squared_to(at)<=Sim.Herbs.RANGE*Sim.Herbs.RANGE:
+			candidates.append({"p":at,"kind":kind,"reach":Sim.Herbs.REACH,"gather":true})
+	for drop in s.get("near_loot",{}).values():
+		var kind:int=drop.get("kind",Sim.Loot.RESIN)
+		if kind not in [Sim.Loot.LEAF,Sim.Loot.RESIN] or need[kind]<=0:continue
+		if me.p.distance_squared_to(drop.p)<=Sim.Loot.RANGE*Sim.Loot.RANGE:
+			candidates.append({"p":drop.p,"kind":kind,"reach":Sim.Loot.REACH,"gather":false})
+	# Deterministic tie break: choose the same closest target regardless of
+	# packet arrival order. The original journey card and marker are reused.
+	var best:Dictionary={}
+	for candidate in candidates:
+		if best.is_empty():
+			best=candidate
+			continue
+		var a:float=me.p.distance_squared_to(candidate.p)
+		var b:float=me.p.distance_squared_to(best.p)
+		if a<b or (a==b and (candidate.p.x<best.p.x or (candidate.p.x==best.p.x and candidate.p.z<best.p.z))):best=candidate
+	if best.is_empty():
+		var missing:String="Dawnleaf or Sunresin" if need[0]>0 and need[1]>0 else Sim.Supplies.NAMES[0 if need[0]>0 else 1]
+		var empty:=dest(null,"Explore nearby for "+missing)
+		empty.detail=count
+		return empty
+	var close:bool=me.p.distance_to(best.p)<=best.reach
+	var line:="E   Gather " if close and best.gather else "E   Recover " if close else "Find "
+	var goal:=dest(best.p,line+Sim.Supplies.NAMES[best.kind])
+	goal.approximate=true
+	goal.detail=count
+	return goal
+
+static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previous:Variant=null,stock:Array=[])->Dictionary:
 	if me.is_empty() or not s.get("realm",false): return {}
 	var z:=zone(s.phase)
 	if s.get("hub_fault",false): return dest(null,"Realm progression paused")
@@ -147,6 +195,9 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previou
 		if z!=0: return return_route(s)
 		if mode=="rescue": return River.rescue(s.get("ray",0),me.p)
 		return River.boots(me.glass,me.p,Sim.WORKSHOP,Sim.USE_REACH)
+	if mode=="tonic":
+		if z!=0:return return_route(s)
+		return tonic_route(s,me,stock)
 	if mode=="forge":
 		if z!=0: return return_route(s)
 		return forge_route(s,me.p)

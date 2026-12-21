@@ -210,7 +210,7 @@ func exploring()->bool:
 	if not is_instance_valid(trial): return false
 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
 	var frame:Dictionary=trial.frame
-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge"]: return false
+	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic"]: return false
 	var me:Dictionary=frame.players.get(trial.local_id(),{})
 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
 	if not trial.danger.is_empty() or not trial.selected_target().is_empty(): return false
@@ -239,9 +239,9 @@ func objective_card(me:Dictionary):
 			elif not book[i]: detail="Tidewatch Refuge" if i==0 else Sim.Land.NAMES[i]
 			elif Sim.Story.ready(book[i],i): detail="Reward ready   •   2 Aether"
 			else: detail="Fragments %d/3    •    Guardians %d/%d"%[Sim.Story.count(book[i]&7),Sim.Story.count((book[i]>>3)&127),Sim.Story.Lore.REGIONS[i].count]
-	elif mode=="forge":
+	elif mode in ["forge","tonic"]:
 		title="CRAFTING"
-		detail="I   Inventory   •   T   Main story"
+		detail=route.get("detail","I   Inventory   •   T   Main story")
 	elif mode in ["rescue","river","meeting"]:
 		title=("EXPLORE" if trial.meeting.target.get("scout",false) else "MEET UP") if mode=="meeting" else "NERI’S CALL" if mode=="rescue" else "RIVERSTRIDE"
 		detail=route.get("detail","T   Main story")
@@ -281,7 +281,7 @@ func exploration_hud(me:Dictionary):
 	if camp>=0: name_=Sim.Camps.NAMES[camp]
 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
 	var x:=size.x*.5
-	if trial.current_route() in ["story","commission","rescue","river","meeting","forge"]:
+	if trial.current_route() in ["story","commission","rescue","river","meeting","forge","tonic"]:
 		panel(Rect2(x-200,16,400,104))
 		objective_card(me)
 		if trial.gear_notice_age>0:
@@ -1115,7 +1115,7 @@ func draw_world_hud():
 		quiet_partner(roster,who)
 		hub_radar(s,who)
 		return
-	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting","forge"]
+	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting","forge","tonic"]
 	var quest:bool=not tracked and realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir,trial.hosting or realm,realm,quest or hearing)

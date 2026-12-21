@@ -3198,7 +3198,7 @@ func route()->Dictionary:
 			return Wayfinder.trail_guide(meeting.objective(),frame,me,modern_crossings()) if meeting.target.name.is_empty() else meeting.objective()
 		return Wayfinder.resolve("return",frame,me)
 	var mode:=current_route()
-	var goal:=Sim.Dispatch.objective(dispatch_view) if mode=="dispatch" and frame.phase=="outpost" else Wayfinder.resolve(mode,frame,me,story_chapter,story_clue)
+	var goal:=Sim.Dispatch.objective(dispatch_view) if mode=="dispatch" and frame.phase=="outpost" else Wayfinder.resolve(mode,frame,me,story_chapter,story_clue,supplies)
 	if goal.is_empty() and mode=="dispatch": goal=Wayfinder.resolve("auto",frame,me,story_chapter,story_clue)
 	if mode=="story" and goal.has("chapter"):
 		story_chapter=goal.chapter

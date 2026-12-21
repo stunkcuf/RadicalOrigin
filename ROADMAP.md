@@ -1,3 +1,13 @@
+## 0.30.83 — personal healing recipe guidance (December 20, 2026)
+
+1. **Done locally / live; blocked:** one invited single-world launch and resume, exact mixed-client TLS sessions across cold/recovery/forward. Native Windows two-home reconnect still needs direct evidence.
+2. **Done locally / next:** Journey now tracks personally missing tonic ingredients, directs players to the forge and stops when a tonic is earned. Two independent heroes verified gathering/reward progression. Next broader first-hour co-op activities using existing approved systems.
+3. **Done locally / in progress:** 19 broad groups plus nine focused regressions, actual new-hero journey, inventory, crafted tonic and escape/resume. Portal v44 source verified: 78 latest stage-specific approvals, one pending Luminara model, four disapproved latest model/telegraph revisions. No unapproved release visuals; five NPC concept approvals await next-stage reviews.
+4. **Done locally / blocked:** exact Windows-format data, matching native Linux authority, isolated HTTPS updater; native Windows graphical/performance, fresh screenshots and Steam verification outstanding.
+5. **Done locally / live; next:** same persistent realm safely promoted; ten encrypted local sessions, independent v14 identities/gear/XP and new recovery earnings without fog rewind. Eight actual ENet clients, ninth denied. Next sustained measured load and two external networks; not a full MMO.
+
+[Release evidence](tests/evidence/3083-tonic-route.md) · [Exact pins](updates/candidates/3083.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.82 — shared snapshot encoding and sustained co-op verification (December 20, 2026)
 
 1. **Done locally / live; blocked:** same invited one-world Start Game, sign-in and resume; exact mixed-version local encrypted clients retain identities. Native Windows two-home reconnect still needs direct evidence.

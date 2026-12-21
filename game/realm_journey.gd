@@ -38,9 +38,9 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
 		if int(stock[2])>0:
 			result.append(row("Carry healing into the wilds","%d Wayfarer tonic(s) • press 5 when injured."%stock[2],"bag","Bag"))
 		elif Sim.Supplies.can_brew(stock):
-			result.append(row("Brew a Wayfarer tonic","Recipe ready: 2 Dawnleaf + 1 Sunresin.","forge","Track forge"))
+			result.append(row("Brew a Wayfarer tonic","Recipe ready: 2 Dawnleaf + 1 Sunresin.","tonic","Track"))
 		else:
-			result.append(row("Gather healing supplies","Dawnleaf %d / 2 • Sunresin %d / 1 • gather or salvage."%[stock[0],stock[1]],"bag","Bag"))
+			result.append(row("Gather healing supplies","Dawnleaf %d / 2 • Sunresin %d / 1"%[mini(2,stock[0]),mini(1,stock[1])],"tonic","Track"))
 	else:
 		result.append(row("Check your supplies","Open your bag for the supplies supported by this realm.","bag","Bag"))
 	if frame.phase!="outpost":
