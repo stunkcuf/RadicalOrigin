@@ -1,3 +1,13 @@
+## 0.30.84 — first earned equipment route (December 20, 2026)
+
+1. **Done locally / live; blocked:** one invited single-world launch and resume, exact mixed-client TLS sessions across cold/recovery/forward. Native Windows two-home reconnect still needs direct evidence.
+2. **Done locally / next:** Journey tracks the first chest and weapon recipes, missing personal Aether/Sunresin, starter hunt and forge. Co-op warrior/cleric both earned ingredients together and independently crafted the missing gear. Next broader first-hour co-op route density.
+3. **Done locally / in progress:** 19 broad groups plus 10 focused regressions, actual new-hero journey, commissions, training, exploration, co-op combat, inventory, craft and resume. Portal v45 source verified: 78 latest stage-specific approvals, four pending new landmark concepts, five disapproved latest model/telegraph revisions (Luminara model newly disapproved). No unapproved release visuals.
+4. **Done locally / blocked:** exact Windows-format data, native Linux authority and isolated HTTPS updater. Native Windows graphics/performance, fresh screenshots and Steam verification outstanding.
+5. **Done locally / live; next:** same persistent realm safely promoted; ten encrypted local sessions, two independent v14 identities/gear/XP and new recovery earnings; eight actual ENet clients, ninth denied. Next sustained measured load and external network proof, not a full MMO.
+
+[Release evidence](tests/evidence/3084-equipment-route.md) · [Exact pins](updates/candidates/3084.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.83 — personal healing recipe guidance (December 20, 2026)
 
 1. **Done locally / live; blocked:** one invited single-world launch and resume, exact mixed-client TLS sessions across cold/recovery/forward. Native Windows two-home reconnect still needs direct evidence.

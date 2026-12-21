@@ -24,9 +24,9 @@ func run():
 			if not layout.panel.encloses(layout.rows[i]) or not layout.rows[i].encloses(layout.buttons[i]) or (i>0 and layout.rows[i-1].intersects(layout.rows[i])):failed("Row bounds");return
 	var f:Dictionary={"realm":true,"phase":"outpost","story":Sim.Story.EMPTY.duplicate()}
 	var sample:Dictionary={"hp":100.,"commissions":2,"armor":[0,0],"weapon_choice":[0,0],"aether":2,"expeditions":1,"heartwood":0,"tidal":0}
-	if Journey.cards(f,sample,[2,2,0],[130,1,0,0],3064)[1].action!="forge" or Journey.cards(f,sample,[2,1,0],[130,1,0,0],3064)[1].action!="bag" or Journey.cards(f,sample,[2,2,0],[130,1,0,0],3047)[1].action!="bag":failed("Armor affordability / old authority");return
+	if Journey.cards(f,sample,[2,2,0],[130,1,0,0],3064)[1].action!="armor_recipe" or Journey.cards(f,sample,[2,1,0],[130,1,0,0],3064)[1].action!="armor_recipe" or Journey.cards(f,sample,[2,2,0],[130,1,0,0],3047)[1].action!="bag":failed("Armor affordability / old authority");return
 	sample.armor=[1,1];sample.aether=3
-	if Journey.cards(f,sample,[2,2,0],[130,1,0,0],3064)[1].action!="forge" or Journey.cards(f,sample,[0,0,1],[130,1,0,0],3064)[1].action!="bag":failed("Weapon plan");return
+	if Journey.cards(f,sample,[2,2,0],[130,1,0,0],3064)[1].action!="weapon_recipe" or Journey.cards(f,sample,[0,0,1],[130,1,0,0],3064)[1].action!="weapon_recipe":failed("Weapon plan");return
 	f.hub_fault=true
 	if not Journey.cards(f,sample,[2,2,0],[130,1,0,0],3064).is_empty():failed("Storage fault");return
 	f.hub_fault=false;f.phase="frontier"
@@ -79,8 +79,11 @@ func run():
 	if not t.armory_open or not t.skill_view or t.action_seq!=seq:failed("Open mastery without spending");return
 	await g.send_key_qa(KEY_1)
 	if not await wait_for(func():return t.advancement==[130,1,0,0]):failed("Training");return
-	if not await board() or t.journey_cards()[1].action!="bag" or not t.journey_cards()[1].title.contains("chest"):failed("Gear after training");return
+	if not await board() or t.journey_cards()[1].action!="armor_recipe" or not t.journey_cards()[1].title.contains("chest"):failed("Gear after training");return
+	seq=t.action_seq
 	await g.send_key_qa(KEY_2)
+	if t.journal_open or t.current_route()!="armor_recipe" or t.action_seq!=seq:failed("Track gear without action");return
+	await g.send_key_qa(KEY_I)
 	if not t.armory_open or not t.inventory_open or t.skill_view:failed("Open bag");return
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await board():failed("Open board");return

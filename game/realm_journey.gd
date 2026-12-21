@@ -27,11 +27,9 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
 		var detail:="%s • %d / 2 commissions"%[step,me.commissions]
 		result.append(row("Earn Waystation upgrades",detail,"commission","Track"))
 	elif build>=Sim.Armor.BUILD and Sim.Armor.valid(me.get("armor")) and int(me.armor[0])==0:
-		var ready:=Sim.Armor.affordable(me,stock,1)
-		result.append(row("Forge your first chest piece","Sunward Vest • %d / 2 Aether, %d / 2 Sunresin"%[me.aether,int(stock[1]) if stock.size()==3 else 0],"forge" if ready else "bag","Track forge" if ready else "Bag"))
+		result.append(row("Forge your first chest piece","Sunward Vest • %d / 2 Aether, %d / 2 Sunresin"%[mini(me.aether,2),mini(int(stock[1]),2) if stock.size()==3 else 0],"armor_recipe","Track"))
 	elif build>=Sim.Choices.BUILD and Sim.Choices.valid(me.get("weapon_choice")) and int(me.weapon_choice[0])==0:
-		var ready:=Sim.Choices.can_craft(me,stock,1)
-		result.append(row("Choose a weapon style","Duelist or Channeler • %d / 3 Aether, %d / 2 Sunresin"%[me.aether,int(stock[1]) if stock.size()==3 else 0],"forge" if ready else "bag","Track forge" if ready else "Bag"))
+		result.append(row("Choose a weapon style","Duelist or Channeler • %d / 3 Aether, %d / 2 Sunresin"%[mini(me.aether,3),mini(int(stock[1]),2) if stock.size()==3 else 0],"weapon_recipe","Track"))
 	else:
 		result.append(row("Plan your equipment","Compare owned gear and matched loadouts in your bag.","bag","Bag"))
 	if Sim.Supplies.valid(stock):
