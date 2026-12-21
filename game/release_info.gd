@@ -1,8 +1,8 @@
 extends RefCounted
 ## A reliable, optional compatibility announcement, not a new save or RPC.
 ## A legacy authority never sends this packet; never guess its build number.
-const BUILD=3085
-const VERSION="0.30.85"
+const BUILD=3087
+const VERSION="0.30.87"
 const FEATURE=370151
 
 static func packet()->PackedInt32Array:

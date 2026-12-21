@@ -84,7 +84,23 @@ func remember_local_return(id:int):
 	# Tidewatch's safe hearth on a cold/expired return. For a short live
 	# reconnect, the entire original basin (including Tidewatch) uses the
 	# same exact position and cooldown continuity. Never reinsert downed heroes.
-	if zone_of(id)!=HUB or p.hp<=0 or Sim.Land.Wild.edge(p.p)>.02: return
+	if p.hp<=0 or hub_fault: return
+	var location:=zone_of(id)
+	if location==FIELD:
+		# Ashglass only: a living authenticated companion must be present
+		# in this run. No seat reservation or offline result participation.
+		var field:RefCounted=zones[FIELD]
+		if field.phase!="wilds" or field.award_state!=0 or pending_travel.get(id,-1)==HUB: return
+		var witnesses:Dictionary={}
+		for other in field.players.values():
+			var witness:String=str(other.get("commission_owner",""))
+			if other.id!=id and other.hp>0 and not witness.is_empty():witnesses[other.id]=witness
+		if witnesses.is_empty():return
+		var field_clocks:Dictionary={}
+		for key in RETURN_CLOCKS:field_clocks[key]=p[key]
+		local_returns[owner]={"zone":FIELD,"run":field.run_number,"witnesses":witnesses,"tick":tick,"p":p.p,"yaw":p.yaw,"hp":p.hp,"clocks":field_clocks,"field_contrib":p.field_contrib}
+		return
+	if location!=HUB or Sim.Land.Wild.edge(p.p)>.02: return
 	var clocks:Dictionary={}
 	for key in RETURN_CLOCKS: clocks[key]=p[key]
 	# Ordinary hunts and story guardian participation are server evidence,
@@ -114,7 +130,21 @@ func resume_local_return(id:int)->bool:
 	var saved:Dictionary=local_returns[owner]
 	local_returns.erase(owner) # One authenticated admission consumes it.
 	var elapsed:=tick-int(saved.tick)
-	if elapsed<0 or elapsed>=LOCAL_RETURN_TICKS: return false
+	if elapsed<0 or elapsed>=LOCAL_RETURN_TICKS or hub_fault: return false
+	if int(saved.get("zone",HUB))==FIELD:
+		var field:RefCounted=zones[FIELD]
+		if field.phase!="wilds" or field.award_state!=0 or field.run_number!=saved.run or not has_room(FIELD):return false
+		# Require a still-connected original companion, not merely a peer
+		# number recycled by a different account. A new run or finished
+		# fight cannot inherit contribution, even with the same roster.
+		var witnessed:=false
+		for peer_id in saved.witnesses:
+			var other:Dictionary=field.players.get(peer_id,{})
+			if not other.is_empty() and other.hp>0 and other.get("commission_owner","")==saved.witnesses[peer_id]:
+				witnessed=true
+				break
+		if not witnessed or not transfer(id,FIELD):return false
+		p.field_contrib=bool(saved.field_contrib)
 	p.p=saved.p
 	p.fx=p.p
 	p.yaw=saved.yaw
@@ -123,6 +153,9 @@ func resume_local_return(id:int)->bool:
 	# Fresh input sequence, movement, targeting and casts remain fresh:
 	# a socket cannot replay an old attack or held movement.
 	for key in RETURN_CLOCKS: p[key]=maxf(0.,float(saved.clocks[key])-elapsed*Sim.TICK)
+	# Expedition returns restore exactly the earned contribution flag
+	# but not queued inputs, casts, transient effects, or an award.
+	if int(saved.get("zone",HUB))==FIELD:return true
 	var dispatch:Dictionary=saved.get("dispatch",{})
 	if int(dispatch.get("until",0))>hub.tick:
 		p.dispatch=dispatch.duplicate()
@@ -138,11 +171,22 @@ func resume_local_return(id:int)->bool:
 
 func forget_local_return(owner:String):
 	local_returns.erase(owner)
+	# A deleted hero cannot be used as a continuous expedition witness.
+	for saved in local_returns.values():
+		for peer_id in saved.get("witnesses",{}).keys():
+			if saved.witnesses[peer_id]==owner:saved.witnesses.erase(peer_id)
+
+func drop_field_witness(id:int):
+	# A real departure invalidates this peer as witness, even if the
+	# same account later re-enters the still-running expedition.
+	for saved in local_returns.values():
+		if saved.has("witnesses"):saved.witnesses.erase(id)
 
 func remove_player(id:int):
 	var zone:=zone_of(id)
 	if zone<0: return
 	remember_local_return(id)
+	if zone==FIELD:drop_field_witness(id)
 	save_trail(id)
 	residents.erase(id)
 	personal.erase(id)
@@ -263,6 +307,7 @@ func transfer(id:int,destination:int)->bool:
 	var p:Dictionary=players[id]
 	var target:RefCounted=zones[destination]
 	var empty:bool=target.players.is_empty()
+	if source==FIELD:drop_field_witness(id)
 	zones[source].remove_player(id)
 	target.receive_player(p)
 	residents[id]=destination

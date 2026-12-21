@@ -1377,6 +1377,13 @@ func request_join(version:int,name_:String,people:int,style:int,realm_client:boo
 			return
 	pending.erase(id)
 	accept_join.rpc_id(id,Protocol.encode(sim.snapshot_for(id) if dedicated else sim.snapshot()),issued)
+	# The accepted snapshot and build announcement share the reliable
+	# channel. A direct expedition return may never enter HUB, so sending
+	# the post-admission identity only alongside the first hub map would
+	# leave the resumed client unaware of negotiated features.
+	if dedicated:
+		receive_map.rpc_id(id,Release.packet())
+		receive_map.rpc_id(id,PackedInt32Array([Sim.Camps.FEATURE,1]))
 
 @rpc("authority","call_remote","reliable",0)
 func needs_hero():
@@ -2246,9 +2253,6 @@ func _process(dt:float):
 					if zone==World.HUB:
 						var own:=Protocol.encode_map(sim.personal[id],sim.players[id].story)
 						if sent_maps.get(id)!=own:
-							if not sent_maps.has(id):
-								receive_map.rpc_id(id,PackedInt32Array([Sim.Camps.FEATURE,1]))
-								receive_map.rpc_id(id,Release.packet())
 							receive_map.rpc_id(id,own)
 							sent_maps[id]=own
 						var mask:int=sim.zones[World.HUB].field_mask(sim.players[id])

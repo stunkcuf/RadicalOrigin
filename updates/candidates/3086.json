@@ -1,0 +1,40 @@
+{
+  "build": 3086,
+  "status": "abandoned: direct field reentry missed post-admission release announcement; immutable bytes never activated or published",
+  "baseCommit": "738c0aec4731382c6aaa57d78449d29e7acc7293",
+  "windows": {
+    "bytes": 8044376,
+    "sha256": "2b5a2a6b5bef63350ad9ebd9d4f28eafa8d18613eaa7cadc54f7bcdbe136039e"
+  },
+  "native": {
+    "build": 3086,
+    "bytes": 8044384,
+    "sha256": "f8509f485426f65171592da0e6f298e472dc9423a0b9ff8debf2a144abb87b98",
+    "executableSha256": "8b1037d2a3b6837aa6447f73aaa56864220657faf7bf34ea5dcc6411e055ca1e",
+    "chunkBytes": 720000
+  },
+  "stateSchema": 14,
+  "publishedWindowsBuild": 3085,
+  "lastKnownHostedAuthorityBuild": 3085,
+  "recovery": {
+    "mode": "Exact live 3085; unchanged v14 and lifecycle",
+    "windows": {
+      "bytes": 8043224,
+      "sha256": "72b18caa95840c58e682098c6320d7a051bf3df10414974756d3148de525c963"
+    },
+    "native": {
+      "build": 3085,
+      "bytes": 8043232,
+      "sha256": "3892c7ab4fce7aa27c1e6a74d41a3179e0e4bf8d0b201874ac49454c1282d547",
+      "executableSha256": "6b1f7ba029aa4223ac8e115c9abebb10294feebd309954319514a18ded8e9405",
+      "chunkBytes": 720000
+    },
+    "stateSchema": 14,
+    "workerVersion": "a61a89bc-fa1a-4659-a418-993012974f7e"
+  },
+  "blocked": [
+    "Native Windows graphical and two-home verification",
+    "Steam verification",
+    "Sustained WAN scale"
+  ]
+}

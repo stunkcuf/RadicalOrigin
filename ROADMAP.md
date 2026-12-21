@@ -1,3 +1,13 @@
+## 0.30.87 — same-run Ashglass expedition return (December 20, 2026)
+
+1. **Done locally / live; blocked:** existing invited single-world launch and resume; exact encrypted mixed-client session, same live Ashglass position and earned contribution after orderly reconnect, both individual rewards, cold/recovery/forward. Native Windows two separate homes still needs direct evidence.
+2. **Done locally / next:** stay in the same active expedition with a friend through short eligible reconnects. No ghost, reserved slot, or offline credit. Next extend resilient co-op activity across Heartwood and Tideglass and broader first-hour route density.
+3. **Done locally / in progress:** 19 broad groups and 14 focused exported-pack regressions, actual first-session creation, commissions, crafting, combat, training and resume. Portal v47: 87 latest stage-specific approvals, five pending concepts, four disapproved. Four newly approved creature concepts require model-stage review; no new visual assets.
+4. **Done locally / blocked:** exact Windows-format data and matching native Linux build, prior launcher HTTPS patch and recheck; abandoned 3086 due to missed post-admission build announcement, fixed in monotonic 3087. Native Windows graphics/performance, fresh screenshots and Steam verification outstanding.
+5. **Done locally / live; next:** eight actual isolated ENet clients, ninth refused; eleven encrypted full-play admissions, two independent v14 heroes, new recovery earnings and no fog rewind. Next sustained external network/load verification, not a full MMO.
+
+[Release evidence](tests/evidence/3087-ashglass-return.md) · [Exact pins](updates/candidates/3087.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.85 — guided cooperative signal shelter (December 20, 2026)
 
 1. **Done locally / live; blocked:** invited single-world launch and resume, exact mixed-client encrypted sessions across cold/recovery/forward. Native Windows reconnect from two separate homes still needs direct evidence.
