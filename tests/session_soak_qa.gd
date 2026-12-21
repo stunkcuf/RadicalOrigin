@@ -1,6 +1,18 @@
 extends "open_reach_qa.gd"
-## Four independent clients exercise real native TLS and repeat sign-in,
+## Up to eight independent clients exercise real native TLS and repeat sign-in,
 ## active movement/chat, personal gathering, clean exit and cold re-entry.
+func all_chat(message:String,count:int,timeout_ms:=90000)->bool:
+	# All independently authenticated senders must be seen; identical messages
+	# from one peer cannot satisfy a roster-wide barrier.
+	var limit:=Time.get_ticks_msec()+timeout_ms
+	while Time.get_ticks_msec()<limit:
+		var senders:Dictionary={}
+		for e in t.chat_records:
+			if e.channel==t.Social.REALM and e.text==message:senders[e.name]=true
+		if senders.size()==count:return true
+		await process_frame
+	return false
+
 func run():
 	var args:=OS.get_cmdline_user_args()
 	if args.size()!=6 or args[0]!="--isolated-local-qa" or not OS.get_environment("XDG_DATA_HOME").contains("session-soak-"):
@@ -11,7 +23,8 @@ func run():
 	var count:int=int(args[4])
 	var build:int=int(args[5])
 	var index:int=int(name_.get_slice(" ",2))
-	var cell:Vector2i=[Vector2i(-1,0),Vector2i(0,-1),Vector2i(0,0),Vector2i(-1,-1)][index]
+	if count<1 or count>8 or index<0 or index>=count: failed("Bounded test count");return
+	var cell:Vector2i=[Vector2i(-1,0),Vector2i(0,0)][int(index%4>=2)]
 	var kind:int=posmod(cell.x+cell.y,2)
 	var prior:Array=[0,0,0];prior[kind]=round_
 	var next:Array=prior.duplicate();next[kind]+=1
@@ -27,7 +40,7 @@ func run():
 		failed("Prior progression differs");return
 	print("PASS: joined full roster ",name_," round ",round_)
 	var spot:Vector3=t.Sim.Herbs.point(cell)
-	if not await walk_to(spot,1.6):failed("Gather travel");return
+	if not await walk_to(Vector3(hero().p.x,0,23),1.6) or not await walk_to(spot,1.6):failed("Gather travel");return
 	await g.send_key_qa(KEY_E)
 	if not await wait_for(func():return t.supplies==next):failed("Personal reward");return
 	# Back to the hub from gathering via actual movement; stay close to other
@@ -36,7 +49,7 @@ func run():
 	for n in range(seconds/5):
 		var msg:="Soak %d %d"%[round_,n]
 		t.send_chat(t.Social.REALM,msg)
-		if not await wait_for(func():return t.chat_records.filter(func(e):return e.channel==t.Social.REALM and e.text==msg).size()==count):failed("Missing realm chat "+msg);return
+		if not await all_chat(msg,count):failed("Missing realm chat "+msg);return
 		if not await walk_to(anchor+Vector3(3 if n%2==0 else -3,0,0),1.6):failed("Movement under load");return
 		await create_timer(5.).timeout
 		if not t.joined or t.link_stalled or t.frame.players.size()!=count or hero().hp<=0 or t.supplies!=next:
@@ -46,7 +59,7 @@ func run():
 	# a faster client's clean departure from being mistaken for lost peers.
 	var done:="Soak done %d"%round_
 	t.send_chat(t.Social.REALM,done)
-	if not await wait_for(func():return t.chat_records.filter(func(e):return e.channel==t.Social.REALM and e.text==done).size()==count):failed("Completion barrier");return
+	if not await all_chat(done,count):failed("Completion barrier");return
 	await create_timer(.7).timeout
 	await g.send_key_qa(KEY_ESCAPE)
 	if not await wait_for(func():return not t.running):failed("Clean exit");return

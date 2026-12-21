@@ -2224,6 +2224,9 @@ func _process(dt:float):
 				receive_local(data)
 				var packets:Dictionary={}
 				var paged:Dictionary={}
+				var hub_rosters:Dictionary={}
+				var zone_loadouts:Dictionary={}
+				var zone_resonance:Dictionary={}
 				var private_packet:=Protocol.encode(data) if not dedicated else []
 				for id in sim.players.keys():
 					var receipts:Array=sim.players[id].get("combat_receipts",[])
@@ -2274,12 +2277,14 @@ func _process(dt:float):
 							receive_map.rpc_id(id,armor_packet)
 							sent_armor[id]=armor_packet
 					if sim.players[id].get("loadout_view",false):
-						var sets_packet:=Sim.Loadouts.packet(zone,sim.zones[zone].players)
+						if not zone_loadouts.has(zone): zone_loadouts[zone]=Sim.Loadouts.packet(zone,sim.zones[zone].players)
+						var sets_packet:PackedInt32Array=zone_loadouts[zone]
 						if sent_loadouts.get(id)!=sets_packet:
 							receive_map.rpc_id(id,sets_packet)
 							sent_loadouts[id]=sets_packet
 					if sim.players[id].get("resonance_view",false):
-						var resonance_packet:=Sim.Resonance.packet(zone,sim.zones[zone].players)
+						if not zone_resonance.has(zone): zone_resonance[zone]=Sim.Resonance.packet(zone,sim.zones[zone].players)
+						var resonance_packet:PackedInt32Array=zone_resonance[zone]
 						if sent_resonance.get(id)!=resonance_packet:
 							receive_map.rpc_id(id,resonance_packet)
 							sent_resonance[id]=resonance_packet
@@ -2332,7 +2337,10 @@ func _process(dt:float):
 						view.node_cd=sim.zones[World.HUB].node_timers(sim.players[id])
 						var expanded:bool=sim.players[id].get("expanded_view",false)
 						view.foes=Sim.Story.visible(data.foes,sim.players[id].p,expanded)
-						packets[cache_key]=Protocol.encode(view,alternate)
+						# Only immutable per-tick public roster rows are shared. The
+						# recipient-specific node timers and foe selection are not.
+						if not hub_rosters.has(alternate): hub_rosters[alternate]=Protocol.roster_rows(data,alternate)
+						packets[cache_key]=Protocol.encode_shared(view,hub_rosters[alternate])
 						paged[cache_key]=Protocol.hub_pages(packets[cache_key],expanded)
 					if not packets.has(cache_key):
 						packets[cache_key]=Protocol.encode(sim.snapshot_for(id),alternate)

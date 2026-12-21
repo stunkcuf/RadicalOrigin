@@ -1,3 +1,13 @@
+## 0.30.82 — shared snapshot encoding and sustained co-op verification (December 20, 2026)
+
+1. **Done locally / live; blocked:** same invited one-world Start Game, sign-in and resume; exact mixed-version local encrypted clients retain identities. Native Windows two-home reconnect still needs direct evidence.
+2. **Done locally / next:** first-hour route regression through character creation, quest tracking, gathering, forging, delivery, training, expedition and resume. Personal resource claims and reconnect-safe courier loops retained. Next denser purposeful co-op adventure routes.
+3. **Done locally / in progress:** 19 broad groups plus focused combat, equipment, crafting, courier and world regressions. Last source-verified portal v43: 73 latest stage-specific approvals, one pending Luminara model, four rejected models/telegraph; v44 review rows unchanged, catalog checkout failed TLS validation; no new release visuals. Exact approved Relay R1 source preserved as separately applicable gated patch; no user review overwritten or inferred.
+4. **Done locally / blocked:** exact Windows game data, matching Linux authority and isolated HTTPS updater; X11/Wayland cannot initialize. Windows native graphics, Relay GPU profile and Steam verification outstanding.
+5. **Done locally / live; next:** byte-identical optimized per-tick roster encoding and eight-peer capacity; see measured session recovery evidence. Next sustained WAN scale and native external network testing, not a full MMO.
+
+[Release evidence](tests/evidence/3082-shared-snapshot.md) · [Exact pins](updates/candidates/3082.json) · [Gated Relay source](design/previews/relay-r1/README.md) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.81 — authenticated co-op courier continuation (December 20, 2026)
 
 1. **Done locally / live; blocked:** invited single-world launch, sign in/resume, mixed-version encrypted native Linux sessions, same hero and field location after a brief departure. Native Windows two-home reconnect still lacks direct evidence.

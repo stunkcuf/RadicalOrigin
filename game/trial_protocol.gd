@@ -21,7 +21,20 @@ static func visual_action(p:Dictionary,alternate:=false)->int:
 	if int(p.action)==ALTERNATE_VISUAL: return ALTERNATE_VISUAL if alternate else 2
 	return ALTERNATE_VISUAL if alternate and int(p.action)==2 and p.get("alternate_pose",false) else int(p.action)
 
+# Player rows are identical for recipients in the same simulation frame and
+# presentation capability. Only the hub header timers and visible foes differ.
+# Never retain these across simulation ticks or share the personal header.
+static func roster_rows(frame:Dictionary,alternate:=false)->Array:
+	var roster:Array=[]
+	for p in frame.players.values():
+		roster.append([PackedInt32Array([p.id,p.people,p.style,visual_action(p,alternate),p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted)|(p.routes<<1)|(p.glass<<5),int(p.field_contrib),p.atlas,p.heartwood,p.aether,p.relics,p.relic,p.tidal]),
+			PackedFloat32Array([p.p.x,p.p.z,p.yaw,p.hp,p.max_hp,p.basic,p.power,p.heal,p.dodge,p.invuln,p.fx.x,p.fx.z,p.travel_lock]),p.name])
+	return roster
+
 static func encode(frame:Dictionary,alternate:=false)->Array:
+	return encode_shared(frame,roster_rows(frame,alternate))
+
+static func encode_shared(frame:Dictionary,roster:Array)->Array:
 	var header:=PackedInt32Array([int(frame.tick),PHASES.find(frame.phase),int(frame.wave),roundi(float(frame.countdown)*1000),frame.link_required,frame.link_mask,roundi(float(frame.link_progress)*1000),frame.alignments,frame.leader_id,int(frame.realm),frame.award_state,int(frame.hub_fault)])
 	# The open world never uses the arena countdown. Keep both hub pages
 	# within the datagram budget by using its slot for the current rescue.
@@ -36,10 +49,6 @@ static func encode(frame:Dictionary,alternate:=false)->Array:
 	header.append(int(frame.reservoir_state))
 	header.append(int(frame.valve_mask)|(int(frame.guard_mask)<<2))
 	header.append(roundi(float(frame.valve_time)*1000))
-	var roster:Array=[]
-	for p in frame.players.values():
-		roster.append([PackedInt32Array([p.id,p.people,p.style,visual_action(p,alternate),p.action_id,p.hits,p.revives,int(p.ready),p.clears,p.ore,p.seal,int(p.commission_active),p.commissions,p.expeditions,int(p.trial_opted)|(p.routes<<1)|(p.glass<<5),int(p.field_contrib),p.atlas,p.heartwood,p.aether,p.relics,p.relic,p.tidal]),
-			PackedFloat32Array([p.p.x,p.p.z,p.yaw,p.hp,p.max_hp,p.basic,p.power,p.heal,p.dodge,p.invuln,p.fx.x,p.fx.z,p.travel_lock]),p.name])
 	var foes:Array=[]
 	for e in frame.foes.values():
 		var cast:Dictionary=e.cast
