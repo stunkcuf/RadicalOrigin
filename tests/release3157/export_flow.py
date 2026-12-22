@@ -1,0 +1,48 @@
+"""Build the cumulative post-3142 trusted gameplay overlay."""
+from pathlib import Path
+import subprocess, sys
+
+root = Path(sys.argv[1]).resolve()
+target = Path(sys.argv[2]).resolve()
+release = int(sys.argv[3])
+files = [
+    "combat_input.gd",
+    "realm_combat_kit.gd",
+    "party_panel.gd",
+    "party_quest_plan.gd",
+    "realm_charms.gd",
+    "realm_inventory.gd",
+    "realm_journey.gd",
+    "realm_store.gd",
+    "realm_story.gd",
+    "realm_story_pact.gd",
+    "realm_wayfinder.gd",
+    "realm_world.gd",
+    "release_info.gd",
+    "trial_hud.gd",
+    "trial_runtime.gd",
+    "trial_sim.gd",
+]
+if release >= 3151:
+    files += ["party_expedition_panel.gd", "realm_party_expedition.gd"]
+if release >= 3152:
+    files += ["wilderness_paths.gd"]
+assert all((root / name).is_file() for name in files)
+presets = root / "export_presets.cfg"
+original = presets.read_text()
+a, b = original.split('name="Windows Desktop"', 1)
+b = b.replace(
+    'export_filter="all_resources"',
+    'export_filter="resources"\nexport_files=PackedStringArray('
+    + ", ".join('"res://' + name + '"' for name in sorted(files))
+    + ")",
+    1,
+)
+try:
+    presets.write_text(a + 'name="Windows Desktop"' + b)
+    subprocess.run(
+        ["godot", "--headless", "--path", str(root), "--export-pack", "Windows Desktop", str(target)],
+        check=True,
+    )
+finally:
+    presets.write_text(original)

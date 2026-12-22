@@ -1,0 +1,81 @@
+{
+  "build": 3157,
+  "status": "LIVE",
+  "version": "0.31.57",
+  "realmBuild": 3157,
+  "ledgerVersion": 17,
+  "sourceParent": "8577b9757e54ed7627f7583f70ee8ec804d8ef60",
+  "sourcePatch": "updates/candidates/3157-cooperative-interrupts.patch",
+  "sourcePatchSha256": "57b425aa0ebbd6902f66fd1b23d30d0a6c4442c35097c0224425098e10a0fb44",
+  "pack": {
+    "bytes": 4764520,
+    "sha256": "7261c8d172650b1b9debfb388c29bc4812b44ee451b0ecceacdb3e03b577c411",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "build": 3157,
+    "bytes": 4764532,
+    "sha256": "72acd53135913a4312092afa61fd9b1a24527494e8e2843d82af3f4ed033dcc6",
+    "executableSha256": "22c1e90706cc71606a91bafff048ccf01cb5bbc5638269c816684f4637e978df",
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 619708,
+    "sha256": "c9e9a270163d9f5ff4a67967df0be9e609e19e65e673c5af70bc84c721388226",
+    "blob": "3335abd21b2411568603aa0183b7d782f3f72beb"
+  },
+  "flow": {
+    "bytes": 611020,
+    "sha256": "15637d519c366994f4888d8c3089fd5a78a691a8bc07d12ff6f534d16fc7bfe7",
+    "blob": "e2380f60964f6f34486c4a93aaf937cc56afd16b"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3157,
+    "bytes": 619708,
+    "sha256": "c9e9a270163d9f5ff4a67967df0be9e609e19e65e673c5af70bc84c721388226"
+  },
+  "workerVersion": "e4db5db7-23d7-4435-a64c-5003fbbd538c",
+  "workerDeployment": "707ce51a-4048-4c7b-a28a-ec812caa0f17",
+  "evidence": "tests/evidence/3157-cooperative-interrupts.md",
+  "delivery": "Mage Spellbreak and Rogue Disrupt with exact target/cast sequence and a shared signature cooldown; ordinary odd-sequence appropriate casts only, bosses/elite/event casts immune. Chapter Trail 3156 retained.",
+  "sourceRecovery": "Restore published 3156 Stage Chapter Trail exact source; apply this patch. Rebuild dedicated and cumulative flow via tests/release3157 exporters. All 408 authority resource paths and six graphical pins retained.",
+  "tests": {
+    "interruptSource": 70,
+    "interruptExactAuthority": 70,
+    "interruptExactEmbeddedBridge": 70,
+    "chapterTrailAuthority": 108,
+    "chapterTrailBridge": 108,
+    "focusedPartyAid": 44,
+    "combatFocus": 50,
+    "storyJourney": 95,
+    "firstJourney": 30,
+    "trailDirections": 84,
+    "forgeBound": "pass",
+    "nativeTls": "pass",
+    "twoRealHeadlessClients": "pass",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "frameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797981772035,
+      "build": 3156,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797981841519,
+      "build": 3157,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "not independently probed; private dedicated readiness confirmed"
+  }
+}

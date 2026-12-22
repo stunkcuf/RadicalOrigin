@@ -1,0 +1,334 @@
+diff --git a/game/realm_combat_kit.gd b/game/realm_combat_kit.gd
+index fd234c1..53ce6dc 100644
+--- a/game/realm_combat_kit.gd
++++ b/game/realm_combat_kit.gd
+@@ -69,3 +69,42 @@ static func focus_eligible(caster:Dictionary,ally:Dictionary,clear:Callable)->bo
+ 	if style==0 and ally.get("invuln",0.)>0.:return false
+ 	var reach:=FOCUS_GUARD_REACH if style==0 else FOCUS_HEAL_REACH
+ 	return caster.p.is_finite() and ally.p.is_finite() and caster.p.distance_to(ally.p)<=reach and bool(clear.call(caster.p,ally.p))
++
++# Cast interruption targets the exact acknowledged foe AND cast sequence.
++# No extra RPC or save field. Odd cast sequences are interruptible windows;
++# even ones require ordinary movement, guard or dodge, preventing chain lock.
++const INTERRUPT_BUILD=3157
++const INTERRUPT_BASE=1152921504606846976 # 1 << 60; disjoint from legacy action ranges
++const INTERRUPT_BITS=30
++const INTERRUPT_MASK=1073741823
++const INTERRUPT_MAGE=["mire","spores","beam","shock","howl","pulse","lance","quake"]
++const INTERRUPT_ROGUE=["swipe","root","charge","hammer"]
++const INTERRUPT_PHASES=["wave","wilds","outpost","frontier","reservoir"]
++
++static func interrupt_name(style:int)->String:
++	return "Spellbreak" if style==1 else "Disrupt" if style==2 else ""
++
++static func interrupt_reach(style:int)->float:
++	return 10.2 if style==1 else 3.8 if style==2 else 0.
++
++static func interrupt_encode(id:int,sequence:int)->int:
++	if id<=0 or id>INTERRUPT_MASK or sequence<=0 or sequence>INTERRUPT_MASK:return 0
++	return INTERRUPT_BASE+(id<<INTERRUPT_BITS)+sequence
++
++static func interrupt_decode(code:int)->Vector2i:
++	if code<=INTERRUPT_BASE or code>=INTERRUPT_BASE+(1<<60):return Vector2i.ZERO
++	var payload:=code-INTERRUPT_BASE
++	var id:=payload>>INTERRUPT_BITS
++	var sequence:=payload&INTERRUPT_MASK
++	return Vector2i(id,sequence) if id>0 and sequence>0 else Vector2i.ZERO
++
++static func interrupt_window(style:int,e:Dictionary)->bool:
++	if style not in [1,2] or e.get("hp",0.)<=0. or e.get("max_hp",0.)>=320. or int(e.get("sequence",0))%2!=1:return false
++	if e.get("profile",{}).get("id","") in ["vault","tideglass","warden","heartwood"] or e.has("champion") or e.has("regional_event"):return false
++	if float(e.get("wind",0.))<=0.:return false
++	return e.get("cast",{}).get("kind","") in (INTERRUPT_MAGE if style==1 else INTERRUPT_ROGUE)
++
++static func interrupt_eligible(caster:Dictionary,e:Dictionary,clear:Callable)->bool:
++	if caster.is_empty() or e.is_empty() or caster.get("hp",0.)<=0. or caster.get("travel_lock",0.)>0. or caster.get("power",0.)>0. or not interrupt_window(int(caster.style),e):return false
++	if interrupt_encode(int(e.id),int(e.sequence))==0:return false
++	return caster.p.is_finite() and e.p.is_finite() and caster.p.distance_to(e.p)<=interrupt_reach(caster.style) and bool(clear.call(caster.p,e.p))
+diff --git a/game/release_info.gd b/game/release_info.gd
+index f9392e5..98bcfa8 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3156
+-const VERSION="0.31.56"
++const BUILD=3157
++const VERSION="0.31.57"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/cast_interrupt_qa.gd b/game/tests/cast_interrupt_qa.gd
+new file mode 100644
+index 0000000..d7eb9bc
+--- /dev/null
++++ b/game/tests/cast_interrupt_qa.gd
+@@ -0,0 +1,152 @@
++extends SceneTree
++## Controlled validation + real spawned cooperative wave, no production saves.
++const S=preload("res://trial_sim.gd")
++const K=S.Kit
++const P=preload("res://trial_protocol.gd")
++const Runtime=preload("res://trial_runtime.gd")
++var failures:=0
++var checks:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String):
++	checks+=1
++	if not ok:failures+=1;push_error(reason)
++func make_sim()->RefCounted:
++	var s:=S.new()
++	for i in range(4):s.add_player(i+1,S.STYLES[i],0,i)
++	s.managed=true;s.realm=true;s.phase="wave";s.wave=1
++	s.focus_party_allowed=func(caster:int,ally:int):return caster!=ally and s.players.has(caster) and s.players.has(ally)
++	return s
++func fixture(id:int,kind:String,at:Vector3,target:Vector3,serial:=1)->Dictionary:
++	var profile:=S.Combat.profile(2,0) if kind in K.INTERRUPT_MAGE else S.Combat.profile(3,0)
++	return {"id":id,"profile":profile,"p":at,"home":at,"hp":200.,"max_hp":200.,"yaw":0.,"cast":S.Combat.cast(kind,at,target),"wind":.30,"cd":2.,"sequence":serial,"alert":true}
++func act(s:RefCounted,id:int,code:int)->bool:
++	return s.action(id,int(s.players[id].last_action)+1,code)
++func try_cast(s:RefCounted,id:int,e:Dictionary)->bool:
++	return act(s,id,K.interrupt_encode(e.id,e.sequence))
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("interrupt-qa-"):quit(3);return
++	var s=make_sim();var mage:Dictionary=s.players[2];var rogue:Dictionary=s.players[3];var warrior:Dictionary=s.players[1];var cleric:Dictionary=s.players[4]
++	for p in s.players.values():p.p=Vector3(0,0,2)
++	check(K.interrupt_decode(K.interrupt_encode(1073741823,1073741823))==Vector2i(1073741823,1073741823),"Exact bounded 64-bit round trip")
++	for code in [0,-1,K.FOCUS_BASE+1,S.Target.encode(2,7),K.INTERRUPT_BASE,K.INTERRUPT_BASE+1,K.INTERRUPT_BASE+(1<<60)]:
++		check(K.interrupt_decode(code)==Vector2i.ZERO,"Disjoint invalid action "+str(code))
++	check(K.interrupt_encode(1,0)==0 and K.interrupt_encode(0,1)==0 and K.interrupt_encode(1073741824,1)==0,"Reject invalid IDs")
++	var e:=fixture(701,"beam",Vector3(0,0,-2),warrior.p)
++	var r:=fixture(702,"root",Vector3(0,0,0),rogue.p)
++	s.foes={e.id:e,r.id:r}
++	check(K.interrupt_window(1,e) and not K.interrupt_window(2,e),"Mage magical cast")
++	check(K.interrupt_window(2,r) and not K.interrupt_window(1,r),"Rogue melee cast")
++	check(not try_cast(s,1,e) and not try_cast(s,4,e),"Warrior and Cleric retain aid only")
++	check(not try_cast(s,3,e) and not try_cast(s,2,r),"Reject wrong class window")
++	var old:Vector3=mage.p;mage.p=Vector3(20,0,2)
++	check(not try_cast(s,2,e),"Range checked at queue")
++	mage.p=old;mage.hp=0.
++	check(not try_cast(s,2,e),"Downed hero")
++	mage.hp=mage.max_hp;mage.travel_lock=1.
++	check(not try_cast(s,2,e),"Travel lock")
++	mage.travel_lock=0.;mage.power=.3
++	check(not try_cast(s,2,e),"Shared cooldown")
++	mage.power=0.;e.sequence=2
++	check(not try_cast(s,2,e),"Even window protected")
++	e.sequence=3;e.max_hp=320.
++	check(not try_cast(s,2,e),"Elite protected")
++	e.max_hp=200.;e["regional_event"]=true
++	check(not try_cast(s,2,e),"Event protected")
++	e.erase("regional_event");e["champion"]=true
++	check(not try_cast(s,2,e),"Champion protected")
++	e.erase("champion")
++	var original_profile:Dictionary=e.profile;e.profile={"id":"vault"}
++	check(not try_cast(s,2,e),"Boss protected");e.profile=original_profile
++	check(not act(s,2,K.interrupt_encode(e.id,1)),"Stale cast sequence")
++	check(not act(s,2,K.interrupt_encode(999,3)),"Unknown enemy")
++	# Actual protocol already carries every exact sequence; no new row layout.
++	s.foes={e.id:e}
++	var view:=P.decode(P.encode(s.snapshot()))
++	s.foes={e.id:e,r.id:r}
++	check(not view.is_empty() and view.foes[e.id].sequence==3 and K.interrupt_window(1,view.foes[e.id]),"Existing wire preserves exact window")
++	var hp:float=warrior.hp;var foe_hp:float=e.hp;var action_id:int=mage.action_id
++	check(try_cast(s,2,e),"Queue spellbreak")
++	check(not e.cast.is_empty() and mage.action_id==action_id,"No optimistic mutation")
++	# Rogue cast's timed impact is independent; interrupt must never cancel it.
++	check(try_cast(s,3,r),"Queue melee disruption")
++	s.step()
++	check(e.cast.is_empty() and e.wind==0. and r.cast.is_empty(),"Both authoritative casts canceled")
++	check(warrior.hp==hp and e.hp==foe_hp and not mage.field_contrib,"No fictitious damage/loot credit")
++	check(mage.action_id==action_id+1 and mage.power>0. and rogue.power>0.,"One real action and signature clock per success")
++	check(not try_cast(s,2,e),"Duplicate cast rejected")
++	for i in range(12):s.step()
++	check(warrior.hp==hp,"Canceled casts do not damage ally on original impact")
++	# Revalidate after queuing: a later sequence or movement behind cover/range
++	# cannot be substituted, and does not burn cooldown.
++	mage.power=0.;e=fixture(703,"beam",Vector3(0,0,-2),warrior.p);s.foes={e.id:e}
++	check(try_cast(s,2,e),"Queue before next sequence")
++	e.sequence=3;s.step()
++	check(not e.cast.is_empty() and mage.power==0.,"No later cast substitution")
++	e.wind=.3;e.sequence=5
++	check(try_cast(s,2,e),"Queue before range change")
++	mage.p=Vector3(30,0,2);s.step()
++	check(not e.cast.is_empty() and mage.power==0.,"Movement revalidated")
++	mage.p=old;e=fixture(704,"beam",Vector3(16,0,8),Vector3(8,0,8));s.foes={e.id:e};mage.p=Vector3(8,0,8)
++	check(not try_cast(s,2,e),"Pillar line of sight")
++	# Real wave: four actual heroes, normal spawns and queued actions.
++	var fight=make_sim();fight.spawn_wave()
++	var protected:=0;var canceled:=0;var steps:=0;var even_seen:=false;var cleared_first:=false;var boss_window:=false;var dodges:=0;var guards:=0;var heals:=0
++	var m:Dictionary=fight.players[2];var w:Dictionary=fight.players[1];var h:Dictionary=fight.players[4]
++	for p in fight.players.values():p.p=Vector3(float(p.id-2)*1.1,0,0.)
++	for tick in range(2600):
++		steps+=1
++		if fight.phase in ["victory","defeat"]:break
++		if fight.phase in ["alignment","shield"]:
++			cleared_first=true
++			for p in fight.players.values():
++				var slot:int=p.id-1
++				var station:Vector3=S.RELAYS[slot] if slot<3 else Vector3.ZERO
++				var delta:Vector3=station-p.p
++				fight.movement(p.id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>1. else Vector2.ZERO)
++			fight.step();continue
++		if fight.phase=="intermission":
++			fight.step();continue
++		if fight.phase!="wave":break
++		for foe in fight.foes.values():
++			if foe.cast.is_empty():continue
++			if int(foe.sequence)%2==0:even_seen=true
++			if foe.profile.id=="vault":
++				boss_window=true
++				check(not fight.interrupt_eligible(m,Vector2i(foe.id,foe.sequence)),"Live boss cast immune")
++			if fight.interrupt_eligible(m,Vector2i(foe.id,foe.sequence)) and S.Combat.contains(foe.cast,w.p):
++				var serial:int=m.action_id
++				if try_cast(fight,2,foe):
++					fight.step();canceled+=int(m.action_id==serial+1 and foe.cast.is_empty());protected+=1
++				break
++		for p in fight.players.values():
++			if p.hp<=0:continue
++			var nearest:Dictionary=fight.nearest_foe(p.p,30.)
++			if nearest.is_empty():continue
++			var distance:float=p.p.distance_to(nearest.p)
++			var dx:Vector3=nearest.p-p.p
++			var desired:=2.5 if p.style in [0,2] else 6.0
++			fight.movement(p.id,int(p.last_input)+1,Vector2(dx.x,dx.z).normalized() if distance>desired else Vector2.ZERO)
++			if p.style==3 and p.power<=0. and w.hp<w.max_hp-15. and p.p.distance_to(w.p)<=K.FOCUS_HEAL_REACH:
++				heals+=int(act(fight,p.id,K.focus_encode(w.id)))
++			elif p.style==0 and p.power<=0. and h.hp>0 and p.p.distance_to(h.p)<=K.FOCUS_GUARD_REACH and h.invuln<=0. and fight.foes.values().any(func(f):return not f.cast.is_empty() and S.Combat.contains(f.cast,h.p)):
++				guards+=int(act(fight,p.id,K.focus_encode(h.id)))
++			elif p.style==2 and p.power<=0. and distance<=S.Target.reach(p.style,2):act(fight,p.id,S.Target.encode(2,nearest.id))
++			# Dodge during an actual imminent footprint, not against a local timer.
++			for danger in fight.foes.values():
++				if danger.cast.is_empty() or danger.wind>.30 or p.dodge>0. or p.invuln>0. or not S.Combat.contains(danger.cast,p.p):continue
++				var escape:Vector3=p.p-danger.cast.center
++				if danger.cast.shape=="lane":escape=Vector3(danger.cast.dir.z,0,-danger.cast.dir.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				fight.movement(p.id,int(p.last_input)+1,Vector2(escape.x,escape.z).normalized())
++				dodges+=int(act(fight,p.id,4))
++				break
++			if p.basic<=0. and distance<=S.Target.reach(p.style,1):act(fight,p.id,S.Target.encode(1,nearest.id))
++		fight.step()
++	check(canceled>0 and protected>0,"Actual spawned wave interrupts an ally-threatening cast")
++	check(cleared_first and fight.wave>=2,"Real first wave and cooperative alignment completed")
++	check(fight.living_count()>=2,"Cooperative wave survived")
++	check(fight.phase=="victory" and boss_window,"Real three-wave trial completed; boss remained protected")
++	check(dodges>0,"Actual warning-triggered dodge")
++	print("Real trial steps ",steps," canceled ",canceled," ally threats ",protected," even window ",even_seen," dodges ",dodges," guard/heal intents ",guards,"/",heals," survivors ",fight.living_count()," phase ",fight.phase)
++	print("CAST INTERRUPT ",checks-failures,"/",checks," passed")
++	quit(2 if failures else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index daea8b0..05ad8ba 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -129,6 +129,8 @@ func action_help(me:Dictionary)->String:
+ 			var base:=alternate_help(me,trial.realm_build,trial.frame.get("story",[])) if hover==Sim.Kit.ALTERNATE else damage_help(me,trial.advancement,hover,trial.realm_build,trial.frame.get("story",[]))
+ 			if hover==Sim.Kit.ALTERNATE and trial.realm_build>=Sim.Kit.FOCUS_BUILD and me.style in [0,3]:
+ 				base+=" • F2 focus, F7: "+("0.85s ally guard (6m)" if me.style==0 else "82 HP single-target mend (12m)")+" • Shares 2 cooldown"
++			if trial.realm_build>=Sim.Kit.INTERRUPT_BUILD and me.style in [1,2] and hover==2:
++				base+=" • F7 "+Sim.Kit.interrupt_name(me.style)+" on an open selected cast • Shares cooldown"
+ 			if hover==Sim.Kit.ALTERNATE and trial.realm_build>=Sim.Disciplines.BUILD:
+ 				var spec:=Sim.Disciplines.describe(me,trial.advancement,trial.realm_build)
+ 				if not spec.is_empty(): return base+" • "+spec
+@@ -1422,8 +1424,12 @@ func target_card():
+ 	center(r.position+Vector2(w*.5,51),"%s  •  %.1f m"%[rank,dist],12,CYAN)
+ 	var status:String="1: "+compact_reach(choice.basic)+"  •  2: "+compact_reach(choice.signature)
+ 	if trial.alternate_available():status+="  •  6: "+compact_reach(choice.alternate)
++	var interrupt:Dictionary=trial.selected_interrupt()
++	# Keep the urgent danger footer unchanged; F7 refers only to selected foe.
++	if not interrupt.is_empty() and interrupt.id==e.id:
++		status="F7 "+Sim.Kit.interrupt_name(me.style)+" • shares 2 / 6 cooldown"
+ 	target_text(r.position+Vector2(w*.5,66),status,w-14,12,GOLD)
+-	if not readout.is_empty(): target_cast(r,readout)
++	if not readout.is_empty():target_cast(r,readout)
+ 	else:
+ 		var hint:String=choice.hint if not choice.hint.is_empty() else "Hold 1 / Space • X clear"
+ 		if trial.combat_input.queued_skill!=0: hint="Attack buffered"
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 54ffeb4..e165071 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3010,8 +3010,27 @@ func selected_party_aid()->Dictionary:
+ 	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
+ 	return ally if Sim.Kit.focus_eligible(me,ally,clear) else {}
+ 
++func selected_interrupt()->Dictionary:
++	if realm_build<Sim.Kit.INTERRUPT_BUILD or not frame.get("realm",false) or not combat_input_allowed() or last_snapshot_age>.45 or frame.get("award_state",0)==2:return {}
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var e:=selected_target()
++	if me.is_empty() or e.is_empty() or frame.phase not in Sim.Kit.INTERRUPT_PHASES:return {}
++	if frame.phase=="outpost" and (me.p.length()<23. or Sim.Champions.index(e)>=0):return {}
++	if frame.phase=="frontier" and (Sim.Frontier.safe(me.p) or not Sim.Frontier.active(frame.frontier_state)):return {}
++	if frame.phase=="reservoir" and (Sim.Reservoir.safe(me.p) or not Reservoir.active(frame.reservoir_state) or (frame.reservoir_state==Reservoir.BOSS and me.p.z>Reservoir.FLOOD_Z)):return {}
++	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
++	return e if Sim.Kit.interrupt_eligible(me,e,clear) else {}
++
+ func aid_party_focus():
+ 	combat_input.cancel()
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if realm_build>=Sim.Kit.INTERRUPT_BUILD and me.get("style",-1) in [1,2]:
++		var e:=selected_interrupt()
++		if not e.is_empty():send_action(Sim.Kit.interrupt_encode(int(e.id),int(e.sequence)))
++		else:
++			combat_notice="Interrupt unavailable • select an open cast in range"
++			combat_notice_until=Time.get_ticks_msec()+1800
++		return
+ 	var ally:=selected_party_aid()
+ 	if not ally.is_empty():
+ 		send_action(Sim.Kit.focus_encode(ally.id))
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index df4f272..f61f1b2 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1043,7 +1043,10 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++		rejected+=1;return false
++	var interrupt:=Kit.interrupt_decode(code)
++	if interrupt!=Vector2i.ZERO and not interrupt_eligible(p,interrupt):
+ 		rejected+=1;return false
+ 	if Kit.focus_decode(code)>0 and not focus_aid_eligible(p,Kit.focus_decode(code)):
+ 		rejected+=1;return false
+@@ -1857,7 +1860,38 @@ func focus_aid(p:Dictionary,ally_id:int):
+ 	p.fx=ally.p
+ 	p.action_id+=1
+ 
++# Validate again after movement and other queued actions. Even a delayed or
++# duplicate intent cannot cancel a different cast, deal damage or claim loot.
++func interrupt_eligible(p:Dictionary,exact:Vector2i)->bool:
++	if preload("res://release_info.gd").BUILD<Kit.INTERRUPT_BUILD or not managed or not realm or hub_fault or award_state==2 or phase not in Kit.INTERRUPT_PHASES or not foes.has(exact.x):return false
++	var e:Dictionary=foes[exact.x]
++	if int(e.sequence)!=exact.y:return false
++	if phase=="outpost":
++		if p.p.length()<23. or not e.get("alert",false) or not Story.visible(foes,p.p,p.get("expanded_view",false),RegionalEvents.access(p)).has(e.id):return false
++	elif phase=="wilds" and not e.get("alert",false):return false
++	if phase=="frontier" and (Frontier.safe(p.p) or not Frontier.active(int(get("frontier_state")))):return false
++	if phase=="reservoir" and (Reservoir.safe(p.p) or not Reservoir.active(int(get("reservoir_state"))) or (int(get("reservoir_state"))==Reservoir.BOSS and p.p.z>Reservoir.FLOOD_Z)):return false
++	if not foe_reachable(p.p,e,Kit.interrupt_reach(int(p.style))):return false
++	return Kit.interrupt_eligible(p,e,combat_line_clear)
++
++func interrupt_cast(p:Dictionary,exact:Vector2i):
++	if not interrupt_eligible(p,exact):return
++	var e:Dictionary=foes[exact.x]
++	# Cancel the frozen geometry before resolution; do not start a recovery
++	# attack animation or grant artificial damage/kill/quest contribution.
++	e.cast={}
++	e.wind=0.
++	e.cd=maxf(2.,float(e.cd))
++	p.power=Kit.cd(p.style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
++	p.action=2;p.fx=e.p;p.action_id+=1
++	var diff:Vector3=e.p-p.p
++	p.yaw=atan2(-diff.x,-diff.z)
++
+ func perform(p:Dictionary,code:int):
++	var interrupt:=Kit.interrupt_decode(code)
++	if interrupt!=Vector2i.ZERO:
++		interrupt_cast(p,interrupt)
++		return
+ 	var focused_id:=Kit.focus_decode(code)
+ 	if focused_id>0:
+ 		focus_aid(p,focused_id)

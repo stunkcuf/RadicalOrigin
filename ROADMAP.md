@@ -1,7 +1,7 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.31.56 (3156) · Dedicated realm: 0.31.56 (3156)** · December 22, 2026  
-[Latest release evidence](tests/evidence/3156-chapter-trail.md) · [Release record](updates/candidates/3156.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.57 (3157) · Dedicated realm: 0.31.57 (3157)** · December 22, 2026  
+[Latest release evidence](tests/evidence/3157-cooperative-interrupts.md) · [Release record](updates/candidates/3157.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Keep approved art production in Design Review; integrate exact game-ready handoffs when available and verified. A feature is not done just because it has been designed, coded, or tested in isolation.
 
@@ -11,7 +11,7 @@ This is the active development checklist, not a release log. Work down the prior
 |---|---|---|
 | Shared world | Existing launcher, secure dedicated realm, v17 persistence, isolated multiplayer and cold recovery | Independent Windows connections; reliability and measured population scale |
 | Exploration | First Journey guides a fresh hero through Tidewatch, first earned equipment and a second settlement; fog, seven regional stories, local collision-aware objective turns and repaired trade-trail graph | Physical newcomer play; more seamless landmark-led travel and exploration |
-| Combat | Class kits, held strikes, cooldown buffering, telegraphed encounters, earned mastery; 3154 combat readouts and danger/cover guidance; 3155 targeted Warrior ally guard and Cleric mend | More differentiated roles, balanced encounters, latency and accessibility |
+| Combat | Class kits, held strikes, cooldown buffering, telegraphed encounters, earned mastery; 3154 combat readouts and danger/cover guidance; 3155 targeted Warrior ally guard and Cleric mend; 3157 Mage Spellbreak and Rogue Disrupt | More differentiated roles, balanced encounters, latency and accessibility |
 | Equipment | Crafted chest/weapon pairing, relics, full-kit tracking, charms with personal chapter attunement; 3156 story-linked personal recipe goals and earned materials | Deeper item architecture and horizontal progression |
 | Co-op | Parties, plans, selective rescue, story pacts, mentoring, ForgeBound equipment expeditions and leader-planned cross-region Story Journeys (3153), focused ally support (3155), Chapter Trail kit advancement (3156) | Broader multi-region adventure variety, full campaign and physical multiplayer validation |
 | World assets | 42 available approved handoffs published and retested | Approved Lumenstone R3 staged; exact incoming handoffs need implementation and QA |
@@ -23,7 +23,7 @@ This is the active development checklist, not a release log. Work down the prior
 |---|---|---|---|
 | R01 | **Shipped / headless gate passed (3156)** | Connected regional story and cooperative equipment advancement | ForgeBound (3151), Party Story Journeys (3153), focused ally aid (3155) and Chapter Trail (3156) shipped. Two actual regional chapters with guardian combat, mixed-progress reconnect/mentor eligibility, personal material receipts, commission prerequisites and crafted matched sets passed on the exact compiled authority. Two independently connected local clients confirmed goals and claimed/ tracked recipes. Physical Windows/WAN and full-campaign coverage remain in R09/R11. |
 | R02 | **Shipped / headless gate passed (3152)** | First-hour adventure | Fresh test hero completed Tidewatch, forged a relic and walked to a second settlement using personal guidance; source and exact packaged checks passed. Physical Windows newcomer play remains open. |
-| R03 | **IN PROGRESS — combat readability (3154), ally utility (3155) shipped** | Combat and class depth | Class-specific readouts and exact-party ally Interpose/Mend shipped; two isolated authenticated clients shielded and healed through the authority. Next exercise those roles and dodge/cast timing in actual cooperative encounter progression; measure balance, not just HUD state. |
+| R03 | **IN PROGRESS — full cooperative trial gate passed (3157)** | Combat and class depth | All four class utilities: Interpose, Mend, Spellbreak and Disrupt. Real three-wave simulated party completed alignment, boss shield, two interruptions and eleven dodges with four survivors; real local TLS clients verified exact cast cancellation. Next measure broader encounter balance and all classes through regional/dungeon combat, including physical Windows and latency. |
 | R04 | Open | Item and economy architecture | Validated templates and item ownership, slots and comparisons; atomic crafting/trade, full-bag/replay/reconnect tests; no data loss or duplication. |
 | R05 | Open | Living world and traversal | Natural routes across settlements and wilderness, travel landmarks, meaningful detours, resources, events and friend-compatible phases. |
 | R06 | Open | Group progression and social systems | Connected cooperative encounters, role utility, personal credit/loot; expand party and guild/social capabilities with secure permissions. |
@@ -49,6 +49,7 @@ The queue does not assert a release date or completion percentage. R01 and R02 h
 
 | Build | Player-facing improvement |
 |---|---|
+| [3157](tests/evidence/3157-cooperative-interrupts.md) | Mage Spellbreak and Rogue Disrupt; deliberate exact-cast interruption, full cooperative trial victory, boss protection and shared cooldowns. |
 | [3156](tests/evidence/3156-chapter-trail.md) | Chapter Trail: personal matched-kit goals, bounded recipe material receipts, next-chapter continuity, mixed-progress reconnect, real kit crafting. |
 | [3155](tests/evidence/3155-focused-party-aid.md) | F2 Focus + F7: Warrior protects a selected ally; Cleric heals that ally through the shared authoritative cooldown. |
 | [3154](tests/evidence/3154-combat-focus.md) | Class combat choices, danger from unselected enemies, settlement cover matching. |
