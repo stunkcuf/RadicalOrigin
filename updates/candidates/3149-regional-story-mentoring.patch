@@ -1,0 +1,394 @@
+diff --git a/game/party_panel.gd b/game/party_panel.gd
+index 0d5b181..f323b40 100644
+--- a/game/party_panel.gd
++++ b/game/party_panel.gd
+@@ -146,9 +146,9 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 	if p.status==Pact.IDLE:
+ 		if painting:
+ 			hud.text(Vector2(x,y),"Regional Story Pact",16,hud.GOLD)
+-			hud.text(Vector2(x,y+26),"Meet at the same unfinished regional story guide (2–4 heroes).",13,Color.WHITE)
+-			hud.text(Vector2(x,y+48),"Everyone confirms, earns their own story evidence and guardian credit,",12,hud.DIM)
+-			hud.text(Vector2(x,y+67),"and returns together for +1 Aether and +50 XP on each personal claim.",12,hud.DIM)
++			hud.text(Vector2(x,y+26),"Meet at one regional guide (2–4 heroes; at least one unfinished)." if trial.realm_build>=Pact.MENTOR_BUILD else "Meet at the same unfinished regional story guide (2–4 heroes).",13,Color.WHITE)
++			hud.text(Vector2(x,y+48),"Learners earn their own story credit; mentors fight alongside them," if trial.realm_build>=Pact.MENTOR_BUILD else "Everyone confirms, earns their own story evidence and guardian credit,",12,hud.DIM)
++			hud.text(Vector2(x,y+67),"then all return together. Mentor: +1 Aether / +75 XP on final claim." if trial.realm_build>=Pact.MENTOR_BUILD else "and returns together for +1 Aether and +50 XP on each personal claim.",12,hud.DIM)
+ 			if p.can_plan>0:hud.text(Vector2(x,y+99),Pact.Story.Regional.TITLES[p.can_plan-1],15,hud.CYAN)
+ 			else:hud.text(Vector2(x,y+99),"Waiting for the party to assemble." if leader else "The party leader starts the pact.",13,hud.DIM)
+ 		if p.can_plan>0:button(hud,Rect2(x,y+118,152,30),"Propose pact","pact_plan:%d:%d"%[p.gid,p.can_plan],ready)
+@@ -165,7 +165,11 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 		var mask:int=p.members[id]
+ 		var status:="Waiting for confirmation" if p.status==Pact.CHECK else ("Objectives ready" if mask&2 else "Collect evidence / defeat guardians")
+ 		if p.status==Pact.CHECK and mask&1:status="Confirmed"
+-		if mask&8:status="Claimed + pact bonus" if mask&16 else "Personal claim saved"
++		if mask&Pact.MENTOR:
++			if p.status==Pact.CHECK:status="Mentor • "+("Confirmed" if mask&1 else "Confirm")
++			elif mask&8:status="Mentor reward saved" if mask&16 else "Mentor • no bonus"
++			else:status="Mentor • shared guardian credited" if mask&Pact.ASSISTED else "Mentor • fight with learner"
++		elif mask&8:status="Claimed + pact bonus" if mask&16 else "Personal claim saved"
+ 		elif mask&4 and p.status==Pact.ACTIVE:status+=" • at guide"
+ 		if painting:
+ 			hud.target_text(Vector2(x,line_y),person(trial,id),w*.40,13,Color.WHITE)
+@@ -175,7 +179,7 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 	if p.status==Pact.CHECK:
+ 		button(hud,Rect2(x,by,145,29),"Withdraw ready" if p.members.get(trial.local_id(),0)&1 else "Confirm pact","pact_ready:%d:%d"%[p.gid,p.token],ready)
+ 	elif p.status==Pact.ACTIVE:
+-		button(hud,Rect2(x,by,145,29),"Track story","pact_track",ready and not p.members.get(trial.local_id(),0)&8)
++		button(hud,Rect2(x,by,145,29),"Follow learner" if p.members.get(trial.local_id(),0)&Pact.MENTOR else "Track story","pact_track",ready and not p.members.get(trial.local_id(),0)&8)
+ 	if p.status in [Pact.CHECK,Pact.ACTIVE]:
+ 		button(hud,Rect2(x+155,by,120,29),"End pact","pact_cancel:%d:%d"%[p.gid,p.token],ready)
+ 	elif p.can_plan>0:
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 7256f82..4de3e6a 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -359,12 +359,21 @@ func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_c
+ 		if cache_choices.has(hash_) and not Sim.Oaths.reward(next[hash_],cache_choices[hash_]):return false
+ 	return persist(next)
+ 
+-func transact(hash_:String,operation:String,pact_bonus:=false)->Dictionary:
++func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=[])->Dictionary:
+ 	last_write_failed=false
+ 	if not profiles.has(hash_): return {}
+ 	var next:=profiles.duplicate(true)
+ 	var p:Dictionary=next[hash_]
+-	if pact_bonus and (StoryPact.claim_region(operation)<0 or int(p.aether)+Sim.Story.GIFT+StoryPact.BONUS_AETHER>999999):return {}
++	var region:=StoryPact.claim_region(operation)
++	if pact_bonus and (region<0 or int(p.aether)+Sim.Story.GIFT+StoryPact.BONUS_AETHER>999999):return {}
++	if not mentor_keys.is_empty():
++		if not pact_bonus or region<0 or mentor_keys.size()>3 or p.story[region]&Sim.Story.CLAIM:return {}
++		var unique:Dictionary={}
++		for key in mentor_keys:
++			if key==hash_ or unique.has(key) or not next.has(key):return {}
++			var mentor:Dictionary=next[key]
++			if not valid_profile(mentor) or not mentor.story[region]&Sim.Story.CLAIM or mentor.aether+StoryPact.MENTOR_AETHER>999999:return {}
++			unique[key]=true
+ 	match operation:
+ 		_ when operation.begins_with("threefold_accord_"):
+ 			if not Sim.ThreefoldAccord.apply(p,operation):return {}
+@@ -463,6 +472,10 @@ func transact(hash_:String,operation:String,pact_bonus:=false)->Dictionary:
+ 	if pact_bonus:
+ 		p.aether+=StoryPact.BONUS_AETHER
+ 		Progress.earn(p.advancement,StoryPact.BONUS_XP)
++	for key in mentor_keys:
++		next[key].aether+=StoryPact.MENTOR_AETHER
++		Progress.earn(next[key].advancement,StoryPact.MENTOR_XP)
++		if not valid_profile(next[key]):return {}
+ 	if not valid_profile(p) or not persist(next): return {}
+ 	return profiles[hash_].duplicate(true)
+ 
+diff --git a/game/realm_story.gd b/game/realm_story.gd
+index 30b648d..99d0c73 100644
+--- a/game/realm_story.gd
++++ b/game/realm_story.gd
+@@ -158,6 +158,7 @@ func populate(sim:RefCounted):
+ 		sim.next_enemy+=1
+ 
+ func defeat(sim:RefCounted,e:Dictionary):
++	if sim.story_guardian_defeat.is_valid():sim.story_guardian_defeat.call(e,sim.WILD_LEASH)
+ 	cooldown[e.story_id]=sim.tick+200
+ 	for id in e.contributors:
+ 		if sim.hub_fault or not sim.players.has(id): continue
+diff --git a/game/realm_story_pact.gd b/game/realm_story_pact.gd
+index ae74f52..ee494d5 100644
+--- a/game/realm_story_pact.gd
++++ b/game/realm_story_pact.gd
+@@ -6,6 +6,12 @@ const BUILD=3147
+ const FEATURE=370620
+ const CAPABILITY=370621
+ const CHANNEL=370622
++const MENTOR_BUILD=3149
++const MENTOR_CAPABILITY=370623
++const MENTOR=32
++const ASSISTED=64
++const MENTOR_AETHER=1
++const MENTOR_XP=75
+ const IDLE=0
+ const CHECK=1
+ const ACTIVE=2
+@@ -30,6 +36,9 @@ func remove(id:int):
+ static func capable(world,id:int)->bool:
+ 	return world.players.has(id) and world.players[id].get("story_pact_view",false)
+ 
++static func mentor_capable(world,id:int)->bool:
++	return capable(world,id) and world.players[id].get("story_mentor_view",false)
++
+ static func at_guide(world,id:int,region:int)->bool:
+ 	if not capable(world,id) or region not in range(6) or world.zone_of(id)!=0 or world.pending_travel.has(id):return false
+ 	var p:Dictionary=world.players[id]
+@@ -57,10 +66,14 @@ func available(world,party,id:int)->int:
+ 	if plans.has(gid) and plans[gid].status in [CHECK,ACTIVE]:return -1
+ 	for r in range(6):
+ 		var ok:=true
++		var learners:=0
++		var mentors:=0
+ 		for member in g.members:
+-			if not at_guide(world,member,r) or bits(world,member,r)&Story.CLAIM:
++			if not at_guide(world,member,r):
+ 				ok=false;break
+-		if ok:return r
++			if bits(world,member,r)&Story.CLAIM:mentors+=1
++			else:learners+=1
++		if ok and learners>0 and (mentors==0 or g.members.all(func(member):return mentor_capable(world,member))):return r
+ 	return -1
+ 
+ func same_roster(world,party,gid:int,pact:Dictionary)->bool:
+@@ -68,7 +81,7 @@ func same_roster(world,party,gid:int,pact:Dictionary)->bool:
+ 	var members:Array=party.groups[gid].members
+ 	if members.size()!=pact.members.size():return false
+ 	for id in pact.members:
+-		if id not in members or not capable(world,id):return false
++		if id not in members or not capable(world,id) or (not pact.get("mentors",[]).is_empty() and not mentor_capable(world,id)):return false
+ 	return true
+ 
+ func step(world,party,now:int):
+@@ -82,7 +95,9 @@ func step(world,party,now:int):
+ 		if world.hub_fault or now>=pact.until:
+ 			pact.status=FAILED;continue
+ 		for id in pact.members:
+-			if pact.claims.has(id):continue
++			if id in pact.get("mentors",[]) or pact.claims.has(id):
++				if pact.status==CHECK and not at_guide(world,id,pact.region):pact.status=FAILED;break
++				continue
+ 			if bits(world,id,pact.region)&Story.CLAIM or (pact.status==CHECK and not at_guide(world,id,pact.region)):
+ 				pact.status=FAILED;break
+ 
+@@ -96,7 +111,9 @@ func command(world,party,id:int,message:String,now:int)->bool:
+ 	step(world,party,now)
+ 	if words[0]=="plan":
+ 		if available(world,party,id)!=arg-1 or next_token>Party.MAX_TOKEN:return false
+-		plans[gid]={"token":next_token,"region":arg-1,"members":party.groups[gid].members.duplicate(),"confirmed":{},"claims":{},"status":CHECK,"until":now+WAIT_MS}
++		var members:Array=party.groups[gid].members.duplicate()
++		var mentors:Array=members.filter(func(member):return bits(world,member,arg-1)&Story.CLAIM)
++		plans[gid]={"token":next_token,"region":arg-1,"members":members,"mentors":mentors,"assists":{},"mentor_paid":{},"confirmed":{},"claims":{},"status":CHECK,"until":now+WAIT_MS}
+ 		next_token+=1
+ 		return true
+ 	if not plans.has(gid):return false
+@@ -116,7 +133,7 @@ func command(world,party,id:int,message:String,now:int)->bool:
+ func together_ready(world,pact:Dictionary)->bool:
+ 	for id in pact.members:
+ 		if not at_guide(world,id,pact.region):return false
+-		if not pact.claims.has(id) and (not objectives(world,id,pact.region) or bits(world,id,pact.region)&Story.CLAIM):return false
++		if id not in pact.get("mentors",[]) and not pact.claims.has(id) and (not objectives(world,id,pact.region) or bits(world,id,pact.region)&Story.CLAIM):return false
+ 	return true
+ 
+ func eligible(world,party,id:int,region:int,now:int)->bool:
+@@ -124,21 +141,53 @@ func eligible(world,party,id:int,region:int,now:int)->bool:
+ 	var gid:int=party.group(id)
+ 	if not plans.has(gid):return false
+ 	var pact:Dictionary=plans[gid]
+-	return pact.status==ACTIVE and pact.region==region and not pact.claims.has(id) and together_ready(world,pact) and int(world.players[id].aether)+Story.GIFT+BONUS_AETHER<=999999
++	return pact.status==ACTIVE and pact.region==region and id not in pact.get("mentors",[]) and not pact.claims.has(id) and together_ready(world,pact) and int(world.players[id].aether)+Story.GIFT+BONUS_AETHER<=999999
+ 
+-func claimed(world,party,id:int,region:int,paid:bool,now:int):
++# Server-only proof from a real shared guardian defeat, before personal
++# quest credit is committed. A veteran must participate with an unfinished
++# learner who actually contributes, within the normal encounter leash.
++func guardian(world,party,e:Dictionary,leash:float,now:int):
++	step(world,party,now)
++	if world.hub_fault or not e.has("chapter") or e.chapter not in range(6):return
++	var region:int=e.chapter
++	var flag:=8<<int(e.site)
++	for gid in plans:
++		var pact:Dictionary=plans[gid]
++		if pact.status!=ACTIVE or pact.region!=region or pact.get("mentors",[]).is_empty():continue
++		var present:=func(id):return world.players.has(id) and world.zone_of(id)==0 and not world.pending_travel.has(id) and world.players[id].hp>0 and world.players[id].p.distance_to(e.home)<=leash and e.contributors.has(id)
++		var learner:=false
++		for id in pact.members:
++			if id not in pact.mentors and not pact.claims.has(id) and present.call(id) and not (bits(world,id,region)&flag):
++				learner=true;break
++		if not learner:continue
++		for id in pact.mentors:
++			if present.call(id):pact.assists[id]=true
++
++# The final learner claim is the replay-proof, durable transaction anchor.
++# Nothing is paid on defeat or merely for joining/standing nearby.
++func mentor_awards(world,party,id:int,region:int,now:int)->Array:
++	if not eligible(world,party,id,region,now):return []
++	var pact:Dictionary=plans[party.group(id)]
++	var mentors:Array=pact.get("mentors",[])
++	if pact.claims.size()!=pact.members.size()-mentors.size()-1:return []
++	return mentors.filter(func(m):return pact.assists.has(m) and int(world.players[m].aether)+MENTOR_AETHER<=999999)
++
++func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[]):
+ 	var gid:int=party.group(id)
+ 	if not plans.has(gid):return
+ 	var pact:Dictionary=plans[gid]
+-	if pact.status not in [CHECK,ACTIVE] or pact.region!=region or pact.claims.has(id):return
++	if pact.status not in [CHECK,ACTIVE] or pact.region!=region or id in pact.get("mentors",[]) or pact.claims.has(id):return
+ 	if pact.status!=ACTIVE or now>=pact.until or not same_roster(world,party,gid,pact) or not together_ready(world,pact):
+ 		pact.status=FAILED;return
+ 	pact.claims[id]=paid
+-	if pact.claims.size()==pact.members.size():pact.status=COMPLETE
++	if pact.claims.size()==pact.members.size()-pact.get("mentors",[]).size():
++		pact.status=COMPLETE
++		for m in mentor_paid:pact.mentor_paid[m]=true
+ 
+ func packet(world,party,id:int,now:int)->PackedInt32Array:
+ 	var gid:int=party.group(id)
+ 	var p:Dictionary=plans.get(gid,{})
++	if not p.get("mentors",[]).is_empty() and not mentor_capable(world,id):p={}
+ 	var raw:=PackedInt32Array([FEATURE,gid,int(p.get("token",0)),int(p.get("status",IDLE)),int(p.get("region",-1)),clampi(ceili((int(p.get("until",now))-now)/1000.),0,RUN_MS/1000),available(world,party,id)+1,0])
+ 	if p.is_empty():return raw
+ 	raw[7]=p.members.size()
+@@ -150,10 +199,16 @@ func packet(world,party,id:int,now:int)->PackedInt32Array:
+ 		if p.claims.has(m):
+ 			mask|=8
+ 			if p.claims[m]:mask|=16
++		if m in p.get("mentors",[]):
++			mask|=MENTOR
++			if p.assists.has(m):mask|=ASSISTED
++			if p.status==COMPLETE:
++				mask|=8
++				if p.mentor_paid.has(m):mask|=16
+ 		raw.append(m);raw.append(mask)
+ 	return raw
+ 
+-static func read(raw:PackedInt32Array,local_id:int)->Dictionary:
++static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false)->Dictionary:
+ 	if raw.size()<8 or raw[0]!=FEATURE or raw[1]<0 or raw[2]<0 or raw[3] not in range(5) or raw[5]<0 or raw[5]>RUN_MS/1000 or raw[6] not in range(7) or raw[7] not in range(5) or raw.size()!=8+raw[7]*2:return {}
+ 	if raw[3]==IDLE:
+ 		if raw[2]!=0 or raw[4]!=-1 or raw[5]!=0 or raw[7]!=0 or (raw[1]==0 and raw[6]!=0):return {}
+@@ -161,7 +216,7 @@ static func read(raw:PackedInt32Array,local_id:int)->Dictionary:
+ 	var members:Dictionary={}
+ 	for i in range(raw[7]):
+ 		var id:=raw[8+i*2];var mask:=raw[9+i*2]
+-		if id<=0 or members.has(id) or mask<0 or mask>31 or (mask&16 and not mask&8):return {}
++		if id<=0 or members.has(id) or mask<0 or mask>(127 if mentor_view else 31) or (mask&16 and not mask&8) or (mask&ASSISTED and not mask&MENTOR) or (mask&MENTOR and mask&16 and not mask&ASSISTED):return {}
+ 		members[id]=mask
+-	if raw[3]!=IDLE and not members.has(local_id):return {}
++	if raw[3]!=IDLE and (not members.has(local_id) or members.values().all(func(mask):return bool(mask&MENTOR))):return {}
+ 	return {"gid":raw[1],"token":raw[2],"status":raw[3],"region":raw[4],"seconds":raw[5],"can_plan":raw[6],"members":members}
+diff --git a/game/realm_world.gd b/game/realm_world.gd
+index 8cfb38d..ac5a086 100644
+--- a/game/realm_world.gd
++++ b/game/realm_world.gd
+@@ -435,6 +435,7 @@ func close():
+ 	if not zones.is_empty(): zones[HUB].ray.award=Callable()
+ 	for id in players: save_trail(id)
+ 	for zone in zones:
++		zone.story_guardian_defeat=Callable()
+ 		zone.realm_travel=Callable()
+ 		zone.realm_recall=Callable()
+ 		zone.realm_transact=Callable()
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 908c3b0..2c350f2 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3148
+-const VERSION="0.31.48"
++const BUILD=3149
++const VERSION="0.31.49"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index e412d34..dc45fde 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1091,6 +1091,7 @@ func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
+ 		sim.zones[zone_id].linked_assault_hit=observe_linked_hit.bind(zone_id)
+ 		sim.zones[zone_id].relief_combat=observe_relief_combat.bind(zone_id)
+ 	sim.zones[World.HUB].ray.award=save_rescue
++	sim.zones[World.HUB].story_guardian_defeat=observe_story_guardian
+ 	sim.realm_transact=realm_transaction
+ 	sim.result_award=save_realm_clear
+ 	sim.recall_reply=send_recall_result
+@@ -1144,6 +1145,9 @@ func remove_member(id:int):
+ 	sent_regional_event.erase(id)
+ 	sent_counter.erase(id)
+ 
++func observe_story_guardian(e:Dictionary,leash:float):
++	if dedicated and not realm_fault:story_pact_service.guardian(sim,party_service,e,leash,Time.get_ticks_msec())
++
+ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	if not dedicated or realm_fault or not realm_members.has(id): return {}
+ 	var zone:int=sim.zone_of(id)
+@@ -1154,8 +1158,18 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	var region:=StoryPact.claim_region(operation)
+ 	var now:=Time.get_ticks_msec()
+ 	var bonus:=region>=0 and story_pact_service.eligible(sim,party_service,id,region,now)
+-	var updated:Dictionary=realm_store.transact(realm_members[id],operation,bonus)
+-	if region>=0 and not updated.is_empty():story_pact_service.claimed(sim,party_service,id,region,bonus,now)
++	var mentors:Array=story_pact_service.mentor_awards(sim,party_service,id,region,now) if bonus else []
++	var keys:Array=[]
++	for m in mentors:
++		if not realm_members.has(m):return {}
++		keys.append(realm_members[m])
++	var updated:Dictionary=realm_store.transact(realm_members[id],operation,bonus,keys)
++	if region>=0 and not updated.is_empty():
++		story_pact_service.claimed(sim,party_service,id,region,bonus,now,mentors)
++		for m in mentors:
++			var profile:Dictionary=realm_store.profiles[realm_members[m]]
++			sim.players[m].aether=profile.aether
++			sim.players[m].advancement=profile.advancement.duplicate()
+ 	if not updated.is_empty(): sim.players[id].advancement=updated.advancement.duplicate()
+ 	if realm_store.last_write_failed:
+ 		realm_fault=true
+@@ -1181,7 +1195,16 @@ func story_pact_request(command:String):
+ func track_story_pact():
+ 	if story_pact_view.get("gid",0)!=party_view.get("gid",0) or story_pact_view.get("status",0)!=StoryPact.ACTIVE:return
+ 	var region:int=story_pact_view.region
+-	if story_pact_view.members.get(local_id(),0)&8:return
++	var own:int=story_pact_view.members.get(local_id(),0)
++	if own&8:return
++	if own&StoryPact.MENTOR:
++		for member in story_pact_view.members:
++			if story_pact_view.members[member]&(StoryPact.MENTOR|8):continue
++			if not Wayfinder.party_member(party_view,local_id(),party_view.gid,member).is_empty():
++				select_party_focus(member)
++				story_pact_open=false
++				return
++		return
+ 	for tab in adventure_log_rows():
+ 		for item in tab:
+ 			if item.get("mode","")=="story" and int(item.get("index",-1))==region and item.get("button","")!="":
+@@ -1918,7 +1941,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1954,6 +1977,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+ 			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
+ 			elif code==StoryPact.CAPABILITY:owner.story_pact_view=Release.BUILD>=StoryPact.BUILD
++			elif code==StoryPact.MENTOR_CAPABILITY:owner.story_mentor_view=Release.BUILD>=StoryPact.MENTOR_BUILD
+ 			elif code==Sim.ThreefoldAccord.CAPABILITY:owner.accord_view=Release.BUILD>=Sim.ThreefoldAccord.BUILD
+ 			elif code==Sim.PartyExpedition.RELIEF_CAPABILITY:owner.relief_pact_view=Release.BUILD>=Sim.PartyExpedition.RELIEF_BUILD
+ 			elif code==Sim.PartyExpedition.TEAM_CAPABILITY:owner.linked_assault_view=Release.BUILD>=Sim.PartyExpedition.TEAM_BUILD
+@@ -2276,7 +2300,7 @@ func receive_map(packet:PackedInt32Array):
+ 		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==StoryPact.FEATURE:
+ 		if realm_build>=StoryPact.BUILD:
+-			var accepted:=StoryPact.read(packet,local_id())
++			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD)
+ 			if not accepted.is_empty():story_pact_view=accepted
+ 		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.RELIEF_FEATURE:
+@@ -2443,6 +2467,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Party.BUILD:send_action(Sim.Party.CAPABILITY)
+ 		if remote_build>=Sim.BuildWorkshop.BUILD:send_action(Sim.BuildWorkshop.CAPABILITY)
+ 		if remote_build>=StoryPact.BUILD:send_action(StoryPact.CAPABILITY)
++		if remote_build>=StoryPact.MENTOR_BUILD:send_action(StoryPact.MENTOR_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.BUILD:send_action(Sim.PartyExpedition.CAPABILITY)
+ 		if remote_build>=AdventureLog.BUILD:send_action(AdventureLog.CAPABILITY)
+ 		if remote_build>=Sim.WitnessTrail.BUILD:send_action(Sim.WitnessTrail.CAPABILITY)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 3d0b68d..f858cf1 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1473,6 +1473,7 @@ func combat_denial(p:Dictionary,code:int)->int:
+ 	return Report.RANGE
+ 
+ var relief_combat:Callable
++var story_guardian_defeat:Callable
+ var linked_assault_hit:Callable
+ var linked_attack_kind:=0
+ 

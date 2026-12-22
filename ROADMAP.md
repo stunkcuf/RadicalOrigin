@@ -1,3 +1,16 @@
+## December 22 Pacific — 3149 Regional Story Mentoring
+
+**0.31.49 / 3149 client and shared native, v17.** [Release record](updates/candidates/3149.json) · [Test evidence](tests/evidence/3149-regional-story-mentoring.md).
+
+1. **In progress / blocked external proof:** existing shared realm and launcher; three actual isolated LAN clients and exact native secure cold resume/checkpoints passed. Windows two-home testing remains unverified.
+2. **Done:** F2 → invite and accept → meet at same regional guide → Regional Story Pact → all confirm. Veterans who already claimed the chapter can mentor learners, follow a learner, and participate in the guardian encounter. All learners progress individually and claim their own reward.
+3. **Done / next:** eligible mentor +1 Aether/+75 XP only on final learner claim, ordinary learner bonus +1/+50 unchanged. No duplicated story/salvage or save schema. Actual three-player final reward, each observed receipt, normal exit, 3148 compatible recovery and 3149 forward verified. Next major gameplay: connected regional story and co-op encounters with earned equipment progression.
+4. **Blocked:** Lumenstone R3 remains staged pending rendered Westwind #17 / Lenswatch #1 contact and crowd timing; all 42 previously published approved art handoffs unchanged. Native Windows/Steam and graphical capture unverified. No new art or new spending.
+5. **In progress:** exact 3149 native empty-safe promotion and launcher match; keep same persistent realm/invitations/checkpoints. Continue measuring outside isolated LAN; do not claim MMO scale.
+
+### Recovery and verification
+Restore verified 3142 source via existing recovery recipe, apply exact 3143–3148 patches then [3149 code-only patch](updates/candidates/3149-regional-story-mentoring.patch) in sequence. Do not apply unpublished Lumenstone R3. Six graphical packs unchanged; code overlay and dedicated native pinned separately. 91 focused checks each source/pack, 14,099 journal, 269 regional, 72 party, 75 expedition, 3,920 party layout, zero failures. Full test sources in tests/release3149/.
+
 ## December 22 Pacific — 3148 Regional Charm Attunement
 
 **0.31.48 / 3148 client and shared native, v17.** [Release record](updates/candidates/3148.json) · [Test evidence](tests/evidence/3148-regional-charm-attunement.md).

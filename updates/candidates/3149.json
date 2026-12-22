@@ -1,0 +1,104 @@
+{
+  "build": 3149,
+  "version": "0.31.49",
+  "sourceParent": "4aa34b4f4fb95c045703113f131274481beb1273",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3149,
+    "bytes": 561356,
+    "sha256": "dfc2229298946eb5c46f1ba509cdf0c7f9f4c9b4ff0d2a93b40aa7ab74120030"
+  },
+  "game": {
+    "build": 3149,
+    "bytes": 4732072,
+    "sha256": "a4dee34a535bdc5a1a37c8e57dfd4c7afa5d575ac0ff11817937b7afdf8da80a",
+    "chunkBytes": 720000,
+    "classification": "Dedicated-only pack; never mounted as a graphical client."
+  },
+  "native": {
+    "build": 3149,
+    "bytes": 4732084,
+    "sha256": "0851deba6c5bc2a8596522a4ba4705c0c2a65028825a1e92392c8df301940ef4",
+    "executableSha256": "fd59f586bbfb6990a87ff23955a40f8a58523fc1a18d01dea42faefb79ee3bba",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "014c5fb3-7f38-43ea-ad48-2390d37dd521",
+  "workerDeployment": "fc0de57a-4bc2-4d4a-abdd-9f37f7530e89",
+  "delivery": "Regional Story Mentoring. Mixed completed and unfinished regional chapter pacts; real contribution and final learner claim support atomic mentor reward. Exact cumulative code overlay, existing six graphical packs unchanged.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3149-regional-story-mentoring.patch",
+  "artSource": "No new artwork. All 42 published approved handoffs and six graphical client packs unchanged. Lumenstone R3 staged, not shipped.",
+  "verification": "tests/evidence/3149-regional-story-mentoring.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "encounterPatch": {
+    "build": 3141,
+    "bytes": 144970692,
+    "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "chunkBytes": 720000
+  },
+  "courtPatch": {
+    "build": 3142,
+    "bytes": 24722152,
+    "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "chunkBytes": 720000
+  },
+  "sourcePatchSha256": "58ca7015ee4f369706b9e14280a63512121ffc00fc6ca66ee2fed28945d0ec21",
+  "sourceRecovery": "Restore documented 3142 source, then exact 3143 Combat Flow, 3144 Full Kit, 3145 Party Support, 3146 Party Quest Plans, 3147 Regional Story Pact, 3148 Regional Charm Attunement and 3149 Regional Story Mentoring in order. Do NOT apply unpublished Lumenstone R3 staging patch.",
+  "combatFlow": {
+    "bytes": 552660,
+    "sha256": "1e6b0293038bf19f7407d34eeb28a09c2f32007673463704a7e15987631025f7",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 combat flow",
+      "3144 full kit",
+      "3145 party support focus",
+      "3146 party quest plans",
+      "3147 regional story pact",
+      "3148 regional charm attunement",
+      "3149 regional story mentoring"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 543483552,
+    "sha256": "653ae9fe48eecf3876f53c194aa390b1bfca0ecf12be21d9cb3d3f8f3fb8fd16",
+    "classification": "Reconstructed cumulative 3148 QA pack, not the byte-identical released six-pack download."
+  },
+  "nativePackVerification": {
+    "readbackParts": 7,
+    "verifiedParts": 7,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "nativeTLS": "Actual isolated secure native cold resume with checkpoint acknowledgment",
+    "actualRealmReady": true,
+    "actualRealmHeartbeat": {
+      "time": 1797967078194,
+      "build": 3149,
+      "ready": true,
+      "occupied": false
+    },
+    "backupArchives": 2
+  }
+}
