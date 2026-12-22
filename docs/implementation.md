@@ -1,4 +1,4 @@
-# Game implementation · build 3140
+# Game implementation · build 3141
 
 December 22, 2026. Design review v103 supplied 206 decisions. The 173 approvals include 89 concept, 43 model and 41 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
 
@@ -8,9 +8,9 @@ Start with the latest approved handoff, preserve earlier working integrations an
 
 | Status | Distinct entries |
 |---|---:|
-| Added in builds 3136, 3137, 3138 and 3140 | 24 |
+| Added in builds 3136, 3137, 3138, 3140 and 3141 | 32 |
 | Earlier integrations retested | 8 |
-| Remaining encounter and settlement handoffs | 10 |
+| Remaining settlement handoffs | 2 |
 | Awaiting playable sources | 49 |
 | Withdrawn | 1 |
 
@@ -46,14 +46,14 @@ Start with the latest approved handoff, preserve earlier working integrations an
 | architecture-threshold | in-game R1 | 3 | Place in the existing region and test terrain, travel, sight lines and return. |
 | architecture-tidewatch | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | creature-astral | in-game R2 | 3 | [3138 · six clips and two attack patterns](../tests/evidence/3138-trails.md) |
-| creature-brassbound-scout | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-brassbound-scout | in-game R1 | 3 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
 | creature-dusk | in-game R1 | 3 | [Earlier release · GLB match and motion test passed](../tests/evidence/3138-trails.md) |
-| creature-mitpal | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
-| creature-pilgrims-breaker | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-mitpal | in-game R1 | 3 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
+| creature-pilgrims-breaker | in-game R1 | 3 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
 | creature-relay | in-game R1 | 3 | [Earlier release · motion and compatibility tests passed](../tests/evidence/3138-trails.md) |
-| creature-tideglass | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
-| creature-vault | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
-| creature-warden | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-tideglass | in-game R1 | 3 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
+| creature-vault | in-game R1 | 3 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
+| creature-warden | in-game R1 | 3 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
 | landmark-pilgrims-arch | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
 | landmark-skybreak-lens | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
 | landmark-windharp-stones | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
@@ -67,8 +67,8 @@ Start with the latest approved handoff, preserve earlier working integrations an
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
 | combat-telegraph | model R2 | 2 | [3140 · thin outlines for all 18 attacks](../tests/evidence/3140-field.md) |
-| creature-forest | model R3 | 2 | Check model handoff and in-game use against the design record. |
-| creature-shore | model R3 | 2 | Check model handoff and in-game use against the design record. |
+| creature-forest | model R3 | 2 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
+| creature-shore | model R3 | 2 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
 | terrain-frontier-lumenstone-veins | model R2 | 2 | [3140 · active and reforming ore](../tests/evidence/3140-field.md) |
 
 ## Concepts awaiting playable sources (49)

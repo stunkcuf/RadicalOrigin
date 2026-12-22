@@ -1,3 +1,11 @@
+## Encounter models · Client 3141 · December 22, 2026
+
+[Implementation by approved item](docs/implementation.md) · [Eight captures and test results](tests/evidence/3141-encounters.md)
+
+- **Shipped** — Eight approved enemies follow movement, attacks, interruptions and recovery. This brings the rollout to 32 additions plus eight earlier integrations verified again.
+- **Next** — Place Ashen Court and Order’s Threshold in their existing settlements. Keep the main roads, gate openings, rest points, quest paths and save data intact. Test long sight lines and close-up model switching.
+- **Separate design work** — 49 entries still have concept approval only. The retired Heartwood R1 model stays out.
+
 ## Field quests and combat readability · Client 3140 · December 22, 2026
 
 [Playable scope and remaining work](docs/implementation.md) · [Nine game captures and checks](tests/evidence/3140-field.md)
