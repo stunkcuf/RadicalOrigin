@@ -1,0 +1,243 @@
+--- a/game/field_object.gd
++++ b/game/field_object.gd
+@@ -20,7 +20,13 @@
+ 	parent.add_child(slot)
+ 	return slot
+ 
+-static func veins(parent:Node3D,seed_:int)->Dictionary:
++static func veins(parent:Node3D,seed_:int,frontier:=false)->Dictionary:
++	if frontier:
++		var r3:Node3D=load("res://lumenstone_vein_r3.gd").new()
++		r3.name="LumenstoneR3"
++		parent.add_child(r3)
++		r3.setup(seed_)
++		return {"vein_r3":r3}
+ 	var fresh:=place(parent,"lumenstone-active-r2")
+ 	var spent:=place(parent,"lumenstone-reforming-r2")
+ 	fresh.rotation.y=float(posmod(seed_,19))*.63
+@@ -29,6 +35,9 @@
+ 	return {"crystals":fresh,"spent":spent}
+ 
+ static func state(entry:Dictionary,active:bool):
++	if entry.has("vein_r3"):
++		entry.vein_r3.set_available(active)
++		return
+ 	entry.crystals.visible=active
+ 	entry.spent.visible=not active
+ 
+--- a/game/trail_commissions.gd
++++ b/game/trail_commissions.gd
+@@ -52,13 +52,12 @@
+ 	p.y=float(sample.call(p))
+ 	var root:Node3D=g.node(g.world,p)
+ 	root.hide()
+-	var vein:=Props.veins(root,seed)
++	var vein:=Props.veins(root,seed,true)
++	vein.vein_r3.fit_to_ground(sample)
+ 	g.ring(root,Vector3.UP*.06,REACH,COLOR.darkened(.2))
+ 	var label:Label3D=g.floating(root,Vector3.UP*2.21,"Lumenstone vein",COLOR)
+ 	label.visibility_range_end=18.
+-	for child in root.find_children("*","GeometryInstance3D",true,false):
+-		if child is not Label3D: child.visibility_range_end=100.
+-	return {"root":root,"crystals":vein.crystals,"spent":vein.spent,"label":label}
++	return {"root":root,"vein_r3":vein.vein_r3,"label":label}
+ 
+ static func art(g:Node,sample:Callable)->Array:
+ 	var deposits:Array=[]
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3145
+-const VERSION="0.31.45"
++const BUILD=3146
++const VERSION="0.31.46"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+--- /dev/null
++++ b/game/lumenstone_vein_r3.gd
+@@ -0,0 +1,177 @@
++extends Node3D
++## Exact approved frontier Lumenstone R3. Native imported index LODs keep
++## the source surface/material/UVs. Only the accepted personal mask toggles
++## crystal growth; the rock host and terrain anchor never move.
++const ASSET="res://assets/lumenstone_r3/lumenstone-active-r3.glb"
++const LOAD_M=74.0
++const DETACH_M=90.0
++const DRAW_M=70.0
++const DRAW_MARGIN=4.0
++static var hosts:Array[ArrayMesh]=[]
++static var growths:Array[ArrayMesh]=[]
++static var host_transform:=Transform3D.IDENTITY
++static var growth_transform:=Transform3D.IDENTITY
++var host:MeshInstance3D
++var growth:MeshInstance3D
++var active:=true
++var loaded:=false
++var tier:=0
++var terrain_fit:=Transform3D.IDENTITY
++var terrain_slope:=0.
++var terrain_residual:=0.
++
++static func relative(root:Node3D,part:Node3D)->Transform3D:
++	var at:Node3D=part
++	var t:=Transform3D.IDENTITY
++	while at!=root:
++		t=at.transform*t
++		at=at.get_parent() as Node3D
++		if at==null:return Transform3D.IDENTITY
++	return t
++
++static func lod_from(src:ArrayMesh,level:int)->ArrayMesh:
++	if level==0:return src
++	var low:=ArrayMesh.new()
++	for j in src.get_surface_count():
++		var surf:Dictionary=RenderingServer.mesh_get_surface(src.get_rid(),j)
++		var list:Array=surf.get("lods",[])
++		if list.size()<level or surf.index_count<=0:return null
++		var data:PackedByteArray=list[level-1].index_data
++		var stride:int=surf.index_data.size()/surf.index_count
++		if stride not in [2,4] or data.is_empty() or data.size()%stride!=0:return null
++		var arr:Array=src.surface_get_arrays(j)
++		var v:PackedVector3Array=arr[Mesh.ARRAY_VERTEX]
++		var n:PackedVector3Array=arr[Mesh.ARRAY_NORMAL]
++		var uv:PackedVector2Array=arr[Mesh.ARRAY_TEX_UV]
++		var color:PackedColorArray=arr[Mesh.ARRAY_COLOR]
++		var tangent:PackedFloat32Array=arr[Mesh.ARRAY_TANGENT]
++		if n.size()!=v.size() or uv.size()!=v.size() or color.size()!=v.size():return null
++		var nv:=PackedVector3Array()
++		var nn:=PackedVector3Array()
++		var nu:=PackedVector2Array()
++		var nc:=PackedColorArray()
++		var nt:=PackedFloat32Array()
++		var ni:=PackedInt32Array()
++		var remap:={}
++		for k in range(0,data.size(),stride):
++			var index:int=data.decode_u16(k) if stride==2 else data.decode_u32(k)
++			if index<0 or index>=v.size():return null
++			if not remap.has(index):
++				remap[index]=nv.size()
++				nv.append(v[index]);nn.append(n[index]);nu.append(uv[index]);nc.append(color[index])
++				if tangent.size()==4*v.size():
++					for l in 4:nt.append(tangent[index*4+l])
++			ni.append(remap[index])
++		if ni.size()%3!=0 or ni.size()>=arr[Mesh.ARRAY_INDEX].size():return null
++		var arrays:Array=[]
++		arrays.resize(Mesh.ARRAY_MAX)
++		arrays[Mesh.ARRAY_VERTEX]=nv;arrays[Mesh.ARRAY_NORMAL]=nn
++		arrays[Mesh.ARRAY_COLOR]=nc;arrays[Mesh.ARRAY_TEX_UV]=nu;arrays[Mesh.ARRAY_INDEX]=ni
++		if not nt.is_empty():arrays[Mesh.ARRAY_TANGENT]=nt
++		low.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
++		low.surface_set_material(j,src.surface_get_material(j))
++		low.surface_set_name(j,src.surface_get_name(j))
++	return low
++
++static func build_cache()->bool:
++	if hosts.size()==4 and growths.size()==4:return true
++	var scene:=load(ASSET) as PackedScene
++	if scene==null:
++		push_error("Missing reviewed Lumenstone R3")
++		return false
++	var source:=scene.instantiate() as Node3D
++	var a:MeshInstance3D
++	var b:MeshInstance3D
++	for m:MeshInstance3D in source.find_children("*","MeshInstance3D",true,false):
++		if str(m.name).to_lower().begins_with("host"):a=m
++		elif str(m.name).to_lower().begins_with("active crystal"):b=m
++	if a==null or b==null or not a.mesh is ArrayMesh or not b.mesh is ArrayMesh:
++		source.free();push_error("Lumenstone R3 groups invalid");return false
++	host_transform=relative(source,a)
++	growth_transform=relative(source,b)
++	var h:Array[ArrayMesh]=[]
++	var g:Array[ArrayMesh]=[]
++	for i in 4:
++		var hm:=lod_from(a.mesh,i)
++		var gm:=lod_from(b.mesh,i)
++		if hm==null or gm==null:
++			source.free();push_error("Lumenstone R3 native LOD invalid");return false
++		h.append(hm);g.append(gm)
++	source.free()
++	hosts=h;growths=g
++	return true
++
++static func target_tier(distance:float,old:int)->int:
++	if distance>56. or (old==3 and distance>52.):return 3
++	if distance>36. or (old>=2 and distance>32.):return 2
++	if distance>14. or (old>=1 and distance>12.):return 1
++	return 0
++
++func setup(seed_:int):
++	rotation.y=float(posmod(seed_,19))*.63
++	host=MeshInstance3D.new()
++	host.name="PersistentHost"
++	growth=MeshInstance3D.new()
++	growth.name="CrystalGrowth"
++	for mesh in [host,growth]:
++		add_child(mesh)
++		mesh.visibility_range_end=DRAW_M
++		mesh.visibility_range_end_margin=DRAW_MARGIN
++		mesh.hide()
++
++# Keep the authoritative root/heading and both approved modules identical.
++# Fit their common presentation pivot to the existing sampled terrain. No
++# terrain edits, collider, harvest radius, or world-coordinate change.
++func fit_to_ground(sample:Callable):
++	var p:=global_position
++	var radius:=1.1
++	var sx:=0.
++	var sz:=0.
++	for k in 32:
++		var dx:=cos(k*TAU/32.)*radius
++		var dz:=sin(k*TAU/32.)*radius
++		var dy:=float(sample.call(p+Vector3(dx,0,dz)))-p.y
++		sx+=dx*dy/(16.*radius*radius)
++		sz+=dz*dy/(16.*radius*radius)
++	var normal:=Vector3(-sx,1.,-sz).normalized()
++	terrain_slope=rad_to_deg(acos(clampf(normal.y,-1.,1.)))
++	var low:=0.
++	var high:=0.
++	for k in 32:
++		var dx:=cos(k*TAU/32.)*radius
++		var dz:=sin(k*TAU/32.)*radius
++		var delta:=float(sample.call(p+Vector3(dx,0,dz)))-p.y-dx*sx-dz*sz
++		low=minf(low,delta);high=maxf(high,delta)
++	terrain_residual=high-low
++	var local_normal:Vector3=global_basis.inverse()*normal
++	# Bury the common base a little on curved ground, not the crystal alone.
++	terrain_fit=Transform3D(Basis(Quaternion(Vector3.UP,local_normal)),Vector3.UP*(clampf(low*.5,-.22,0.)-.035))
++
++func set_available(value:bool):
++	active=value
++	if is_instance_valid(growth):growth.visible=active and loaded
++
++func detach():
++	host.mesh=null;growth.mesh=null
++	host.hide();growth.hide()
++	loaded=false
++
++func evaluate(eye:Vector3):
++	var distance:=global_position.distance_to(eye)
++	var should:=is_visible_in_tree() and (distance<=DETACH_M if loaded else distance<=LOAD_M)
++	if not should:
++		if loaded:detach()
++		return
++	if not build_cache():return
++	var next:=target_tier(distance,tier)
++	if not loaded or next!=tier:
++		host.mesh=hosts[next];growth.mesh=growths[next]
++		host.transform=terrain_fit*host_transform;growth.transform=terrain_fit*growth_transform
++		tier=next
++	loaded=true
++	host.show()
++	growth.visible=active
++
++func _process(_delta:float):
++	var cam:=get_viewport().get_camera_3d()
++	if cam:evaluate(cam.global_position)
+--- /dev/null
++++ b/game/lumenstone_vein_r3.gd.uid
+@@ -0,0 +1 @@
++uid://cxkxmsuu2wsl2

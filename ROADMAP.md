@@ -1,3 +1,13 @@
+## December 22 Pacific — approved Lumenstone R3 integration checkpoint (NOT live)
+
+**Current Windows launcher 3145 / native 3142 v17 unchanged.** Owner's final frontier Lumenstone R1 in-game approval and Model R3 verified. [Integration evidence and recovery instructions](tests/evidence/frontier-lumenstone-r3-integration.md). All 42 previously published handoffs remain live. The 43rd is approved and staged in source only, not published.
+
+1. **Done / blocked external proof:** two independently mounted candidate clients exercised actual E input and personal depletion receipts against a separate reconstructed authority. Existing realm ready. Two-home native Windows still unverified.
+2. **In progress — world/approved assets:** exact R3 model integrated at 21 fixed sites plus generated veins. Shared persistent host, crystal-only depletion, native compact LOD and terrain-aligned visual mount. Source and mounted export 1072/1072 checks each.
+3. **Done / next:** existing commission gather, forge, deliver, independent personal state and cold canonical store passed; no progression or gear changes. Continue substantial cooperative progression independently while final art QA is blocked.
+4. **Blocked — art promotion:** Westwind index 17 unusually steep/curved terrain and Lenswatch index 1 need rendered contact review, crowded game-world graphics/frame time, native Windows. Dummy display cannot start (socket error). No new screenshots or live visual claims.
+5. **In progress:** preserve native v17 authority and exact 3145 client; no restart or measured MMO-scale claim. Existing branch only; no new release/build number reserved.
+
 ## Current live client milestone — Party Support Focus (December 22 Pacific)
 
 **Windows launcher 0.31.45 / 3145; same live native authority 3142.** F2 accepted party member → Focus; follow local player direction or existing gate/return route. F6 explicitly rescues the selected eligible downed member, never a different nearby traveler. Leave/removal/reconnect clears the selection. Combat Flow and Full Kit retained. [Evidence and walkthrough](tests/evidence/3145-party-support.md).
