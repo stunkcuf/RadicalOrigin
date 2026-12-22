@@ -14,25 +14,29 @@ function open(env) {
 }
 // Stream one immutable game revision to existing invited installations.
 // Never expose object names or invite material in the URL.
-function contentStream(bucket,authority=false) {
+const previousPack=Object.freeze({build:3128,bytes:124928424,sha256:"0410a1920400f3436cbb0e69692ba0593b96bad4664688bb0548ab58347b55a7",chunkBytes:720000});
+function contentStream(bucket,authority=false,source=pack) {
+  const count=Math.ceil(source.bytes/source.chunkBytes);
   let i=0;
   return new ReadableStream({
     async pull(controller) {
-      if(i===partCount) {
+      if(i===count) {
         if(authority) {
           const footer=new Uint8Array(12);
-          new DataView(footer.buffer).setBigUint64(0,BigInt(pack.bytes),true);
+          new DataView(footer.buffer).setBigUint64(0,BigInt(source.bytes),true);
           footer.set([71,68,80,67],8);
           controller.enqueue(footer);
         }
         controller.close();
         return;
       }
-      const {key,bytes}=part(i++);
+      const n=i++;
+      const key="client-pack-"+source.sha256+"-"+n;
+      const bytes=Math.min(source.chunkBytes,source.bytes-n*source.chunkBytes);
       const chunk=await bucket.get(key);
       if(!chunk || chunk.size!==bytes) throw Error("Missing immutable game part");
       controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
-      if(i===partCount && !authority) controller.close();
+      if(i===count && !authority) controller.close();
     }
   });
 }
@@ -55,15 +59,16 @@ function patchStream(bucket) {
 async function client(request,env) {
   const url=new URL(request.url);
   const wantsBase=url.pathname==="/test-client/"+pack.sha256;
+  const wantsPrevious=url.pathname==="/test-client/"+previousPack.sha256;
   const wantsPatch=url.pathname==="/test-client/"+audioPatch.sha256;
   if(request.method!=="GET" || url.protocol!=="https:" || url.search ||
-    (!wantsBase && !wantsPatch) || request.headers.has("Origin"))
+    (!wantsBase && !wantsPrevious && !wantsPatch) || request.headers.has("Origin"))
     return new Response(null,{status:404});
   const invite=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("Authorization")??"")?.[1];
   if(!invite) return new Response(null,{status:403});
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invite))),n=>n.toString(16).padStart(2,"0")).join("");
   if(digest!==env.LAUNCH_HASH) return new Response(null,{status:403});
-  return new Response(wantsBase?contentStream(env.BUILDS):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(wantsBase?contentStream(env.BUILDS):wantsPrevious?contentStream(env.BUILDS,false,previousPack):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:wantsPrevious?previousPack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }
 export default {
   async fetch(request,env) {

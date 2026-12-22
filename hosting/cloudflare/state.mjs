@@ -10,11 +10,20 @@ function validate(state) {
   check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
     new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
   const {version,profiles} = JSON.parse(files[ledger]);
-  check([10,11,12,13,14,15].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
+  check([10,11,12,13,14,15,16].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
   const ids = Object.keys(profiles);
   for (const hero of Object.values(profiles)) {
     check(hero && typeof hero==="object" && (!Object.hasOwn(hero,"awakening") ||
       (version>=15 && Number.isInteger(hero.awakening) && hero.awakening>=0 && hero.awakening<=2)));
+    if (Object.hasOwn(hero,"witness_trail")) {
+      const stage = hero.witness_trail;
+      check(version>=16 && Number.isInteger(stage) && stage>=1 && stage<=8 &&
+        Array.isArray(hero.story) && hero.story.length===8);
+      for (let region=0;region<3;region++) {
+        if (stage>2+region*2)
+          check(Number.isInteger(hero.story[region]) && (hero.story[region]&1051)===1051);
+      }
+    }
   }
   if (version>=11) for (const hero of Object.values(profiles))
     check(Array.isArray(hero.supplies) && hero.supplies.length===3 &&
@@ -76,8 +85,12 @@ export function advance(previous,generation,{seq,file,data}) {
         check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
         if (Object.hasOwn(hero,"awakening")) {
           check(Object.hasOwn(profiles[id],"awakening") &&
-            (hero.awakening!==2 || profiles[id].awakening===2));
+            (hero.awakening!==1 || profiles[id].awakening===1) &&
+            (hero.awakening!==2 || [1,2].includes(profiles[id].awakening)));
         }
+        // Witness reports are permanent and advance exactly one stage.
+        const oldStage=hero.witness_trail??0, newStage=profiles[id].witness_trail??0;
+        check(Number.isInteger(newStage) && newStage>=oldStage && newStage<=oldStage+1);
         if (Array.isArray(hero.weapon_choice)) {
           const a=profiles[id].weapon_choice;
           check(Array.isArray(a) && a.length===2 && (a[0]&hero.weapon_choice[0])===hero.weapon_choice[0]);
@@ -87,8 +100,9 @@ export function advance(previous,generation,{seq,file,data}) {
           check(Array.isArray(a) && a.length===2 && (a[0]&hero.armor[0])===hero.armor[0]);
         }
         if (Array.isArray(hero.advancement)) {
+          // XP cannot rewind; spent mastery is deliberately reassignable within the level budget.
           const a=profiles[id].advancement;
-          check(Array.isArray(a) && a.length===4 && hero.advancement.every((n,i)=>a[i]>=n));
+          check(Array.isArray(a) && a.length===4 && a[0]>=hero.advancement[0]);
         }
       }
     for (const id of Object.keys(profiles))

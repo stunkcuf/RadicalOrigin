@@ -1,0 +1,911 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index bff5d53..93656af 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -78,6 +78,23 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		else:history.append(row("story",7,"Fate of the light",Sim.Story.Lore.ENDINGS[book[7]-1],"Story decision saved","Saved",""))
+ 	elif unknown>=0:
+ 		available.append(row("story",unknown,"Follow an undiscovered signal","Explore beyond known settlements; undiscovered names stay hidden","Regional memory","Explore"))
++	# A separate persistent, opt-in chain. Only authoritative personal stage
++	# and existing acknowledged story bits can create an active or saved row.
++	var trail:int=views.get("witness_trail",-1)
++	var wt=Sim.WitnessTrail
++	if build>=wt.BUILD and trail>=0 and trail<=wt.COMPLETE:
++		if trail==0:
++			available.append(row("witness_trail",0,wt.COMMISSION,"Speak to Ilyra at Waystation (F4). "+wt.BRIEFS[0],"Across three regional stories • 6 Aether + 450 XP","Available"))
++		elif trail<wt.COMPLETE:
++			var i:int=wt.region(trail)
++			var name_:String=wt.COMMISSION+" • "+(wt.TITLES[i] if i>=0 else "Return to Ilyra")
++			var state_:String="Ready" if (trail==7 or wt.proving(trail) and wt.proven(book,i)) and wt.enough(me,trail) else "Blocked" if not wt.enough(me,trail) else "In progress"
++			active.append(row("witness_trail",trail,name_,wt.detail(trail,book),wt.reward(trail),state_))
++		for j in range(3):
++			if trail>2+j*2:
++				history.append(row("witness_trail",2+j*2,wt.COMMISSION+" • "+wt.TITLES[j],wt.REPORTS[j],wt.reward(2+j*2),"Saved",""))
++		if trail==wt.COMPLETE:
++			history.append(row("witness_trail",wt.COMPLETE,wt.COMMISSION,"Delivered all three testimonies to Ilyra.",wt.reward(7),"Saved",""))
+ 	if me.get("commission_active",false):
+ 		var detail:="Deliver conduit seal to Ilyra or camp keeper" if me.seal==1 else "Forge conduit seal at Renn's forge" if me.ore==3 else "Gather Lumenstone • %d/3"%me.ore
+ 		active.append(row("commission",0,"Lumen Commission",detail,"Ward progress + 1 Aether + 50 XP (15 XP at forge)","Ready" if me.seal==1 else "In progress"))
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 10d944f..b7dd4ae 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.27.0"
+-application/product_version="0.31.27.0"
++application/file_version="0.31.30.0"
++application/product_version="0.31.30.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 2b44440..dd7dfaf 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -5,7 +5,8 @@ extends RefCounted
+ const Sim=preload("res://trial_sim.gd")
+ const Checkpoint=preload("res://realm_checkpoint.gd")
+ const KEY_VERSION=1
+-const LEDGER_VERSION=15
++const LEDGER_VERSION=16
++const AWAKENING_VERSION=15
+ const GEAR_VERSION=14
+ const AWAKENING_PENDING=0
+ const AWAKENING_VIEWED=1
+@@ -44,7 +45,8 @@ static func integer(value:Variant,small:int,big:int)->bool:
+ 
+ static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
+ 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
+-	if p.has("awakening") and (version<LEDGER_VERSION or not integer(p.awakening,0,2)):return false
++	if p.has("awakening") and (version<AWAKENING_VERSION or not integer(p.awakening,0,2)):return false
++	if p.has("witness_trail") and (version<LEDGER_VERSION or not Sim.WitnessTrail.valid(p)):return false
+ 	if version==1: return true
+ 	if version>=14 and (not Choices.valid(p.get("weapon_choice")) or not Charms.valid(p) or not Marks.valid(p) or not Disciplines.valid(p)): return false
+ 	if version<14 and (p.has("charm") or p.has("boss_mark") or p.has("discipline_choice")):return false
+@@ -123,11 +125,12 @@ func open(file:String)->bool:
+ 		if version>=14 and int(p.get("charm",0))>0:profiles[hash_].charm=int(p.charm)
+ 		if version>=14 and int(p.get("boss_mark",0))>0:profiles[hash_].boss_mark=int(p.boss_mark)
+ 		if version>=14 and int(p.get("discipline_choice",0))>0:profiles[hash_].discipline_choice=int(p.discipline_choice)
+-		if version>=LEDGER_VERSION and p.has("awakening"):profiles[hash_].awakening=int(p.awakening)
++		if version>=AWAKENING_VERSION and p.has("awakening"):profiles[hash_].awakening=int(p.awakening)
+ 		profiles[hash_].armor=Armor.EMPTY.duplicate() if version<13 else p.armor.map(func(n):return int(n))
+ 		profiles[hash_].advancement=Progress.EMPTY.duplicate() if version<12 else p.advancement.map(func(n):return int(n))
+ 		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
+ 		profiles[hash_].story=Sim.Story.EMPTY.duplicate() if version<10 else p.story.map(func(n):return int(n))
++		if version>=LEDGER_VERSION and p.has("witness_trail"):profiles[hash_].witness_trail=int(p.witness_trail)
+ 		profiles[hash_].glass=0 if version<9 else int(p.glass)
+ 		profiles[hash_].routes=15 if version<8 else int(p.routes)
+ 		if version>=7: profiles[hash_].tidal=int(p.tidal)
+@@ -149,11 +152,17 @@ func persist(next:Dictionary)->bool:
+ 		if not Choices.valid(profile.get("weapon_choice")) or not Armor.valid(profile.get("armor")) or not Charms.valid(profile) or not Marks.valid(profile) or not Disciplines.valid(profile):
+ 			last_write_failed=true
+ 			return false
++		if not Sim.WitnessTrail.valid(profile):
++			last_write_failed=true
++			return false
+ 		if profile.has("awakening") and not integer(profile.awakening,0,2):
+ 			last_write_failed=true
+ 			return false
+ 		if profiles.has(key):
+ 			var previous:Dictionary=profiles[key]
++			if Sim.WitnessTrail.stage(profile)<Sim.WitnessTrail.stage(previous) or Sim.WitnessTrail.stage(profile)>Sim.WitnessTrail.stage(previous)+1:
++				last_write_failed=true
++				return false
+ 			if previous.has("awakening") and (not profile.has("awakening") or (previous.awakening==AWAKENING_VIEWED and profile.awakening!=AWAKENING_VIEWED)):
+ 				last_write_failed=true
+ 				return false
+@@ -174,7 +183,8 @@ func persist(next:Dictionary)->bool:
+ 		target=maxi(target,ADVANCEMENT_VERSION)
+ 	elif next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
+ 		target=maxi(target,SUPPLY_VERSION)
+-	if next.values().any(func(p):return p.has("awakening")):target=maxi(target,LEDGER_VERSION)
++	if next.values().any(func(p):return p.has("awakening")):target=maxi(target,AWAKENING_VERSION)
++	if next.values().any(func(p):return p.has("witness_trail")):target=maxi(target,LEDGER_VERSION)
+ 	if target>disk_version:
+ 		# The hosted checkpoint already preserves its previous generation.
+ 		# Local ledgers retain the exact pre-migration bytes.
+@@ -341,6 +351,8 @@ func transact(hash_:String,operation:String)->Dictionary:
+ 	var next:=profiles.duplicate(true)
+ 	var p:Dictionary=next[hash_]
+ 	match operation:
++		_ when operation.begins_with("witness_trail_"):
++			if not Sim.WitnessTrail.apply(p,operation):return {}
+ 		"build_mastery_0","build_mastery_1","build_mastery_2","build_mastery_3","build_mastery_4":
+ 			if not Sim.BuildWorkshop.reallocate(p,int(operation.right(1))):return {}
+ 		"build_pair_1","build_pair_2","build_pair_3","build_pair_4":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index b9a08f0..456f804 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3128
+-const VERSION="0.31.28"
++const BUILD=3130
++const VERSION="0.31.30"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 0582e4a..40118de 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -236,6 +236,8 @@ var craft_order_view:Dictionary={}
+ var sent_craft_orders:Dictionary={}
+ var craft_choice:=0
+ var settlement_view:Dictionary={}
++var witness_trail_view:=-1
++var sent_witness_trail:Dictionary={}
+ var armor_tech_view:Dictionary={}
+ var sent_armor_tech:Dictionary={}
+ var sent_settlements:Dictionary={}
+@@ -832,6 +834,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	craft_order_view.clear()
+ 	craft_choice=0
+ 	settlement_view.clear()
++	witness_trail_view=-1
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -862,6 +865,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	sent_orders.clear()
+ 	sent_craft_orders.clear()
+ 	sent_settlements.clear()
++	sent_witness_trail.clear()
+ 	sent_armor_tech.clear()
+ 	sent_covenants.clear()
+ 	sent_expedition_trial.clear()
+@@ -888,6 +892,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	craft_order_view.clear()
+ 	craft_choice=0
+ 	settlement_view.clear()
++	witness_trail_view=-1
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -1106,6 +1111,7 @@ func remove_member(id:int):
+ 	sent_orders.erase(id)
+ 	sent_craft_orders.erase(id)
+ 	sent_settlements.erase(id)
++	sent_witness_trail.erase(id)
+ 	sent_armor_tech.erase(id)
+ 	sent_covenants.erase(id)
+ 	sent_expedition_trial.erase(id)
+@@ -1873,7 +1879,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1906,6 +1912,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Covenants.CAPABILITY:owner.covenant_view=Release.BUILD>=Sim.Covenants.BUILD
+ 			elif code==Sim.BuildWorkshop.CAPABILITY:owner.build_workshop_view=Release.BUILD>=Sim.BuildWorkshop.BUILD
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
++			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
+ 			elif code==Sim.PartyExpedition.RELIEF_CAPABILITY:owner.relief_pact_view=Release.BUILD>=Sim.PartyExpedition.RELIEF_BUILD
+ 			elif code==Sim.PartyExpedition.TEAM_CAPABILITY:owner.linked_assault_view=Release.BUILD>=Sim.PartyExpedition.TEAM_BUILD
+ 			elif code==Sim.PartyExpedition.CAPABILITY:owner.party_expedition_view=Release.BUILD>=Sim.PartyExpedition.BUILD
+@@ -2192,6 +2199,19 @@ func return_to_town():
+ 
+ @rpc("authority","call_remote","reliable",0)
+ func receive_map(packet:PackedInt32Array):
++	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.WitnessTrail.FEATURE:
++		if realm_build>=Sim.WitnessTrail.BUILD:
++			var state:=Sim.WitnessTrail.read(packet)
++			if state>=0 and state>=witness_trail_view:
++				if witness_trail_view>=0 and state>witness_trail_view:
++					if state==Sim.WitnessTrail.COMPLETE:
++						gear_notice="Witness Trail complete • testimony delivered"
++						if route_mode=="witness_trail":route_mode="auto"
++					elif state in [3,5,7]:gear_notice="Witness report saved • "+Sim.WitnessTrail.reward(state-1)
++					else:gear_notice="Witness Trail updated • J to read the journal"
++					gear_notice_age=5.
++				witness_trail_view=state
++		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.RELIEF_FEATURE:
+ 		if realm_build>=Sim.PartyExpedition.RELIEF_BUILD:
+ 			var accepted:=Sim.PartyExpedition.read_relief(packet,local_id())
+@@ -2355,6 +2375,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.BuildWorkshop.BUILD:send_action(Sim.BuildWorkshop.CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.BUILD:send_action(Sim.PartyExpedition.CAPABILITY)
+ 		if remote_build>=AdventureLog.BUILD:send_action(AdventureLog.CAPABILITY)
++		if remote_build>=Sim.WitnessTrail.BUILD:send_action(Sim.WitnessTrail.CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.TEAM_BUILD:send_action(Sim.PartyExpedition.TEAM_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.RELIEF_BUILD:send_action(Sim.PartyExpedition.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.Oaths.BUILD:send_action(Sim.Oaths.CAPABILITY)
+@@ -3075,6 +3096,11 @@ func _process(dt:float):
+ 						if sent_armor_tech.get(id)!=tech_packet:
+ 							receive_map.rpc_id(id,tech_packet)
+ 							sent_armor_tech[id]=tech_packet
++					if sim.players[id].get("witness_trail_view",false):
++						var trail_packet:=Sim.WitnessTrail.packet(sim.players[id])
++						if sent_witness_trail.get(id)!=trail_packet:
++							receive_map.rpc_id(id,trail_packet)
++							sent_witness_trail[id]=trail_packet
+ 					if sim.players[id].get("settlement_view",false):
+ 						var settlement_packet:PackedInt32Array=sim.zones[World.HUB].settlement_packet(sim.players[id],AdventureLog.keep_jobs(zone==World.HUB,sim.players[id]))
+ 						if sent_settlements.get(id)!=settlement_packet:
+@@ -3252,7 +3278,7 @@ func adventure_log_rows()->Array:
+ 		"contract":contract_view,"camp_journey":camp_journey_view,"restoration_order":order_view,
+ 		"witness_covenant":covenant_view,"craft_order":craft_order_view,"settlement_commission":settlement_view,
+ 		"dispatch":dispatch_view,"regional_event":regional_event_view,"party":party_mission_view,
+-		"operation":operation_view,"tactic":tactic_view,"veteran":expedition_trial_view,"oath":oath_view
++		"operation":operation_view,"tactic":tactic_view,"veteran":expedition_trial_view,"oath":oath_view,"witness_trail":witness_trail_view
+ 	},party_view)
+ 
+ func adventure_log_switch(tab:int):
+@@ -3629,6 +3655,13 @@ func input_event(event:InputEvent):
+ 			KEY_5: try_tonic()
+ 			KEY_6: send_action(Sim.Kit.ALTERNATE)
+ 			KEY_8: send_action(Sim.ArmorTech.ACTION)
++			KEY_F4:
++				if realm_build>=Sim.WitnessTrail.BUILD and frame.get("phase","")=="outpost" and witness_trail_view>=0 and witness_trail_view<Sim.WitnessTrail.COMPLETE and frame.players.has(local_id()):
++					var hero:Dictionary=frame.players[local_id()].duplicate(false)
++					hero.story=frame.get("story",Sim.Story.EMPTY)
++					if hero.hp>0 and hero.p.distance_to(Sim.WitnessTrail.point(witness_trail_view))<=Sim.WitnessTrail.REACH:
++						meeting.clear();adventure_log_pick.clear();route_mode="witness_trail"
++						if Sim.WitnessTrail.ready(hero,witness_trail_view):send_action(Sim.WitnessTrail.ACTION)
+ 			KEY_SHIFT: send_action(4)
+ 			KEY_Z:
+ 				if salvage_selectable():send_action(Sim.Salvage.ACTION)
+@@ -3738,6 +3771,17 @@ func trial_gate_prompt(me:Dictionary)->String:
+ 	return "E   Join departure (%d/4)"%ready if ready>0 else "E   Ready • 8s for friends to join"
+ 
+ func prompt()->String:
++	var normal:=settlement_prompt()
++	if frame.get("phase","")!="outpost" or witness_trail_view<0 or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{}).duplicate(false)
++	if me.is_empty() or me.hp<=0:return normal
++	me.story=frame.get("story",Sim.Story.EMPTY)
++	var extra:=Sim.WitnessTrail.hint(witness_trail_view,me)
++	if extra.is_empty():return normal
++	if normal.is_empty():return extra
++	return extra+" • "+normal if current_route()=="witness_trail" else normal+" • F4 Witness Trail"
++
++func settlement_prompt()->String:
+ 	var normal:=base_prompt()
+ 	if frame.get("phase","")!="outpost" or realm_build<Sim.SettlementCommissions.BUILD or settlement_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+@@ -4330,6 +4374,10 @@ func route()->Dictionary:
+ 			return Wayfinder.trail_guide(meeting.objective(),frame,me,modern_crossings()) if meeting.target.name.is_empty() else meeting.objective()
+ 		return Wayfinder.resolve("return",frame,me)
+ 	var mode:=current_route()
++	if mode=="witness_trail":
++		if frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false):return Wayfinder.resolve("return",frame,me)
++		var goal:=Sim.WitnessTrail.goal(witness_trail_view,frame.get("story",Sim.Story.EMPTY),me,frame.get("towns",0))
++		return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+ 	if mode=="signal_shelter" and adventure_log_pick.get("mode","")==mode:
+ 		if frame.phase!="outpost":return Wayfinder.resolve("return",frame,me)
+ 		var chosen:int=adventure_log_pick.get("index",-1)
+@@ -4599,6 +4647,7 @@ func leave(reason:="",retry:=false):
+ 	craft_order_view.clear()
+ 	craft_choice=0
+ 	settlement_view.clear()
++	witness_trail_view=-1
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -4629,6 +4678,7 @@ func leave(reason:="",retry:=false):
+ 	sent_orders.clear()
+ 	sent_craft_orders.clear()
+ 	sent_settlements.clear()
++	sent_witness_trail.clear()
+ 	sent_armor_tech.clear()
+ 	sent_covenants.clear()
+ 	sent_expedition_trial.clear()
+@@ -4655,6 +4705,7 @@ func leave(reason:="",retry:=false):
+ 	craft_order_view.clear()
+ 	craft_choice=0
+ 	settlement_view.clear()
++	witness_trail_view=-1
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 99dc61e..86869cb 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -65,6 +65,7 @@ const RELAY_PHASES=["alignment","shield"]
+ # Windreach uses world coordinates, Ashglass keeps local battle coordinates.
+ # One shared datum places its open south rim in the coastal terrain.
+ const Story=preload("res://realm_story.gd")
++const WitnessTrail=preload("res://witness_trail.gd")
+ var story_spawns:=Story.new()
+ const Land=preload("res://eldryth_land.gd")
+ const REACH=Land.EXTENT
+@@ -373,6 +374,7 @@ func apply_profile(p:Dictionary,profile:Dictionary,restore_hp:=true):
+ 	p.armor=profile.get("armor",Armor.EMPTY).duplicate()
+ 	p.advancement=profile.get("advancement",Progress.EMPTY).duplicate()
+ 	p.story=profile.get("story",Story.EMPTY).duplicate()
++	p.witness_trail=WitnessTrail.stage(profile)
+ 	p.supplies=profile.get("supplies",Supplies.EMPTY).duplicate()
+ 	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic"]: p[key]=profile[key]
+ 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
+@@ -1038,7 +1040,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	if code==Tactics.ACTION and (not managed or hub_fault or tactic_zone()==0 or not tactics.can_use(p,tactic_zone(),tactic_stage())):
+ 		rejected+=1;return false
+@@ -1046,6 +1048,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if CraftOrders.is_action(code) and (not craft_order_access(p) or (code!=CraftOrders.CANCEL and not CraftOrders.at(p.p))):
+ 		rejected+=1;return false
++	if code==WitnessTrail.ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not WitnessTrail.can_use(p)):
++		rejected+=1;return false
+ 	if code==ArmorTech.ACTION and not armor_tech_available(p):
+ 		rejected+=1;return false
+ 	if code in [SettlementCommissions.ACTION,SettlementCommissions.CANCEL] and not settlement_access(p):
+@@ -1772,6 +1776,15 @@ func perform(p:Dictionary,code:int):
+ 	if BuildWorkshop.is_action(code):
+ 		build_workshop_action(p,code)
+ 		return
++	if code==WitnessTrail.ACTION:
++		if managed and realm and phase=="outpost" and not hub_fault and WitnessTrail.can_use(p) and realm_transact.is_valid():
++			var updated:Dictionary=realm_transact.call(p.id,"witness_trail_"+str(WitnessTrail.stage(p)))
++			if not updated.is_empty():
++				p.witness_trail=WitnessTrail.stage(updated)
++				p.aether=updated.aether
++				p.advancement=updated.advancement.duplicate()
++				p.hub_cd=.45
++		return
+ 	if code==ArmorTech.ACTION:
+ 		armor_tech_use(p)
+ 		return
+diff --git a/game/witness_trail.gd b/game/witness_trail.gd
+new file mode 100644
+index 0000000..efa1d01
+--- /dev/null
++++ b/game/witness_trail.gd
+@@ -0,0 +1,148 @@
++extends RefCounted
++## The Witness Trail: six actual testimony/guardian objectives across three
++## existing regional stories, with physical handoffs. No new art, no teleport,
++## no invented kill or automatic story completion. The ledger owns the stage.
++const BUILD=3130
++const FEATURE=370590
++const CAPABILITY=370591
++const ACTION=370592
++const COMPLETE=8
++const Story=preload("res://realm_story.gd")
++const Land=preload("res://eldryth_land.gd")
++const Gear=preload("res://realm_gear.gd")
++const Progress=preload("res://realm_progression.gd")
++const ILYRA=Vector3(-8,0,11)
++const REACH=3.5
++const REQUIRED=Story.TALK|1|2|8|16
++const NAMES=["Tidewatch Refuge","Gaia's Crown","Relayhaven"]
++const TITLES=["The Fallen Beacon","The Living Testimony","The Silenced Record"]
++const COMMISSION="The Witness Trail"
++const BRIEFS=[
++	"Ilyra asks you to find out why the beacon fell. Carry the Waystation's question to the Lost Wayfarer at Tidewatch.",
++	"The Wayfarer remembers the first awakening. Hear Orin and Mara, then defeat two Shorebound Shades to recover their testimony.",
++	"The beacon was opened from within. Carry the coastal testimony to the Warden of Gaia.",
++	"The Wardens remember the Order's command. Hear Talan and Elowen, then defeat two Corrupted Sentries to recover their testimony.",
++	"The forest testimony contradicts the official history. Carry it north to the Cybernetic Archivist.",
++	"The Archivist can corroborate the witnesses. Hear Vex and Kira-9, then defeat two Relay Guardians to recover their testimony.",
++	"Three witnesses agree the disaster was deliberate. Return to Ilyra with the coastal, forest and relay testimony."
++]
++const REPORTS=["Recovered the account of the opened beacon.","Recovered the Wardens' account of the severed covenant.","Recovered the contradictory relay records."]
++const REWARDS=[[1,75],[1,100],[2,125],[2,150]]
++const REPORT_STAGES=[2,4,6,7]
++
++static func stage(p:Dictionary)->int:
++	return int(p.get("witness_trail",0))
++
++static func valid(p:Dictionary)->bool:
++	# Absent means unaccepted (including every older hero). Stages never regress.
++	if not p.has("witness_trail"):return true
++	var v:Variant=p.witness_trail
++	if not (v is int or v is float) or not is_finite(float(v)) or v!=int(v) or v<1 or v>COMPLETE:return false
++	var s:=int(v)
++	if not Story.valid(p.get("story")):return false
++	for region in range(3):
++		if s>2+region*2 and not proven(p.story,region):return false
++	return true
++
++static func region(s:int)->int:
++	return (s-1)/2 if s in [1,2,3,4,5,6] else -1
++
++static func proving(s:int)->bool:
++	return s in [2,4,6]
++
++static func proven(book:Array,i:int)->bool:
++	return i>=0 and i<3 and (int(book[i])&REQUIRED)==REQUIRED
++
++static func point(s:int)->Vector3:
++	var i:=region(s)
++	return ILYRA if i<0 else Land.SITES[i]+Story.GUIDE
++
++static func contact(s:int)->String:
++	var i:=region(s)
++	return "Ilyra" if i<0 else Story.Lore.REGIONS[i].npc
++
++static func reward_index(s:int)->int:
++	return REPORT_STAGES.find(s)
++
++static func reward(s:int)->String:
++	var i:=reward_index(s)
++	return "%d Aether + %d XP"%[REWARDS[i][0],REWARDS[i][1]] if i>=0 else "Opens the next witness journey"
++
++static func enough(p:Dictionary,s:int)->bool:
++	var i:=reward_index(s)
++	# A reward cannot vanish silently at the Aether limit.
++	return i<0 or int(p.get("aether",0))+int(REWARDS[i][0])<=Gear.MAX_AETHER
++
++static func ready(p:Dictionary,s:int)->bool:
++	return s>=0 and s<COMPLETE and (not proving(s) or proven(p.get("story",Story.EMPTY),region(s))) and enough(p,s)
++
++static func can_use(p:Dictionary)->bool:
++	var s:=stage(p)
++	return p.get("witness_trail_view",false) and p.get("hp",0)>0 and p.get("travel_lock",0.)<=0. and p.get("hub_cd",0.)<=0. and ready(p,s) and p.p.distance_to(point(s))<=REACH
++
++static func apply(p:Dictionary,operation:String)->bool:
++	var s:=stage(p)
++	# Operation chosen by the authority at the correct present location.
++	# The ledger independently rejects stale stage, missing proof, capped reward.
++	if operation!="witness_trail_"+str(s) or not ready(p,s) or not valid(p):return false
++	var i:=reward_index(s)
++	if i>=0:
++		p.aether+=REWARDS[i][0]
++		Progress.earn(p.advancement,REWARDS[i][1])
++	p.witness_trail=s+1
++	return valid(p)
++
++static func packet(p:Dictionary)->PackedInt32Array:
++	return PackedInt32Array([FEATURE,stage(p)])
++
++static func read(raw:PackedInt32Array)->int:
++	return raw[1] if raw.size()==2 and raw[0]==FEATURE and raw[1]>=0 and raw[1]<=COMPLETE else -1
++
++static func counts(book:Array,i:int)->String:
++	var b:int=book[i]
++	return "%d/2 witnesses • %d/2 guardians"%[Story.count(b&3),Story.count((b>>3)&3)]
++
++static func next_step(book:Array,i:int)->Dictionary:
++	var b:int=book[i]
++	if not (b&Story.TALK):return {"p":point(1+i*2),"line":"Speak to "+Story.Lore.REGIONS[i].npc+" (E)"}
++	for j in range(2):
++		if not (b&(1<<j)):
++			var c:Array=Story.Regional.CONTACTS[i][j]
++			return {"p":Land.SITES[i]+Story.SHARDS[j],"line":c[1]+" (E)"}
++		if not (b&(8<<j)):
++			return {"p":Story.home(i,j),"line":"Defeat "+Story.Lore.REGIONS[i].enemy,"hostile":true}
++	return {}
++
++static func goal(s:int,book:Array,me:Dictionary,towns:int)->Dictionary:
++	if s<0:return {"p":null,"line":"Reading witness trail"}
++	if s==COMPLETE:return {"p":null,"line":"Witness Trail complete"}
++	var i:=region(s)
++	var at:=point(s)
++	var phrase:="Accept the Witness Trail" if s==0 else "Deliver the collected testimony" if s==7 else "Speak to "+contact(s)
++	if i>=0 and not (towns&(1<<i)) and book[i]==0 and Land.Sites.nearby(me.p)!=i:
++		# An explicitly named destination, never reveal unseen interiors or fog.
++		return {"p":Land.SITES[i],"line":"Follow the road to "+NAMES[i],"detail":BRIEFS[s-1],"approximate":true}
++	if proving(s):
++		if not proven(book,i):
++			var next:=next_step(book,i)
++			next.detail=TITLES[i]+" • "+counts(book,i)
++			return next
++		phrase="Report to "+contact(s)
++	if me.p.distance_to(at)<=REACH:
++		phrase=("F4   "+phrase) if enough(me,s) else "Spend Aether before claiming"
++	return {"p":at,"line":phrase,"detail":(counts(book,i)+" • " if proving(s) else "")+reward(s)}
++
++static func hint(s:int,p:Dictionary)->String:
++	if s<0 or s>=COMPLETE or p.p.distance_to(point(s))>REACH:return ""
++	if proving(s) and not proven(p.get("story",Story.EMPTY),region(s)):return ""
++	if not enough(p,s):return "Witness report • spend Aether first"
++	return "F4   Accept Witness Trail" if s==0 else "F4   Deliver testimony" if s==7 else "F4   Report witness proof" if proving(s) else "F4   Speak about the testimony"
++
++static func detail(s:int,book:Array)->String:
++	if s==0:return BRIEFS[0]
++	if s==7:return BRIEFS[6]
++	if s==COMPLETE:return "All three testimonies delivered to Ilyra."
++	var i:=region(s)
++	if not proving(s):return "Find "+contact(s)+" in "+NAMES[i]+". "+BRIEFS[s-1]
++	if proven(book,i):return "Return to "+contact(s)+" • "+counts(book,i)
++	return BRIEFS[s-1]+" • "+counts(book,i)
+diff --git a/hosting/cloudflare/state-witness-qa.mjs b/hosting/cloudflare/state-witness-qa.mjs
+new file mode 100644
+index 0000000..5741210
+--- /dev/null
++++ b/hosting/cloudflare/state-witness-qa.mjs
+@@ -0,0 +1,43 @@
++import assert from "node:assert/strict";
++import {seed,boot,advance,ledger} from "./state.mjs";
++const id="a".repeat(64), b="b".repeat(64);
++let h={name:"Test",people:0,style:0,supplies:[0,0,0],advancement:[600,2,0,0],armor:[0,0],weapon_choice:[0,0],story:[0,0,0,0,0,0,0,0],awakening:0};
++let other={...h,name:"Observer"};
++let state=boot(seed([id,b]),"qa");
++let checks=0;
++const data=(version, hero, second=other)=>JSON.stringify({version,profiles:{[id]:hero,[b]:second}});
++const next=(version,hero,second=other)=>({seq:state.seq+1,file:ledger,data:data(version,hero,second)});
++const accept=(version,hero,second=other)=>{state=advance(state,"qa",next(version,hero,second));h=hero;other=second;checks++};
++const reject=(version,hero,second=other)=>{assert.throws(()=>advance(state,"qa",next(version,hero,second)));checks++};
++state=advance(state,"qa",{seq:1,file:"",data:""});
++accept(15,h);
++accept(15,{...h,awakening:2}); // playback failure
++reject(15,{...h,awakening:0});
++accept(15,{...h,awakening:1}); // recovered on retry
++reject(15,{...h,awakening:2});
++reject(15,{...h,awakening:0});
++const {awakening,...without}=h;reject(15,without);
++accept(15,{...h,advancement:[600,0,2,0]}); // ordinary workshop redistribution
++reject(15,{...h,advancement:[599,0,2,0]});
++reject(15,{...h,advancement:[600,7,7,7]});
++reject(15,{...h,witness_trail:1});
++reject(16,{...h,witness_trail:2});
++accept(16,{...h,witness_trail:1});
++reject(15,h);
++reject(16,{...h,witness_trail:0});
++accept(16,{...h,witness_trail:2});
++reject(16,{...h,witness_trail:3});
++for (let i=0;i<3;i++){
++  const story=h.story.slice();story[i]=1051;
++  reject(16,{...h,witness_trail:3+i*2,story:story.map((x,j)=>j===i?1027:x)});
++  accept(16,{...h,story,witness_trail:3+i*2});
++  reject(16,h,{...other,witness_trail:8});
++  if (i<2) accept(16,{...h,witness_trail:4+i*2});
++}
++accept(16,{...h,witness_trail:8});
++reject(16,{...h,witness_trail:7});
++reject(16,{...h,witness_trail:9});
++reject(16,{...h,story:[0,...h.story.slice(1)]});
++const {witness_trail,...withoutTrail}=h;reject(16,withoutTrail);
++assert.equal(boot(state,"new").generation,"new");checks++;
++console.log("PASS",checks,"host checkpoint checks; v16 proof and one-step migration, no rewind, successful cinematic retry, legitimate mastery respec");
+diff --git a/hosting/cloudflare/state.mjs b/hosting/cloudflare/state.mjs
+new file mode 100644
+index 0000000..0b26313
+--- /dev/null
++++ b/hosting/cloudflare/state.mjs
+@@ -0,0 +1,116 @@
++// The invite test keeps one small atomic record. No automatic reset on error.
++export const ledger = "radical_realm_127_0_0_1_24781.json";
++export const world = ledger + ".world";
++const empty = JSON.stringify({version:1,rows:Array(20).fill(0),broad:Array(20).fill(0),provinces:0,towns:0});
++const fog = id => world+"."+id+".fog";
++const check = valid => { if (!valid) throw Error("Invalid realm checkpoint"); };
++
++function validate(state) {
++  const {files,policy} = state;
++  check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
++    new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
++  const {version,profiles} = JSON.parse(files[ledger]);
++  check([10,11,12,13,14,15,16].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
++  const ids = Object.keys(profiles);
++  for (const hero of Object.values(profiles)) {
++    check(hero && typeof hero==="object" && (!Object.hasOwn(hero,"awakening") ||
++      (version>=15 && Number.isInteger(hero.awakening) && hero.awakening>=0 && hero.awakening<=2)));
++    if (Object.hasOwn(hero,"witness_trail")) {
++      const stage = hero.witness_trail;
++      check(version>=16 && Number.isInteger(stage) && stage>=1 && stage<=8 &&
++        Array.isArray(hero.story) && hero.story.length===8);
++      for (let region=0;region<3;region++) {
++        if (stage>2+region*2)
++          check(Number.isInteger(hero.story[region]) && (hero.story[region]&1051)===1051);
++      }
++    }
++  }
++  if (version>=11) for (const hero of Object.values(profiles))
++    check(Array.isArray(hero.supplies) && hero.supplies.length===3 &&
++      hero.supplies.every((n,i)=>Number.isInteger(n) && n>=0 && n<=[99,99,20][i]));
++  if (version>=12) for (const hero of Object.values(profiles)) {
++    const a = hero.advancement;
++    check(Array.isArray(a) && a.length===4 && a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=(i===0?19000:7)));
++    let level=1;
++    while (level<20 && a[0]>=50*level*(level+1)) level++;
++    check(a.slice(1).reduce((sum,n)=>sum+n,0)<=level-1);
++  }
++  if (version>=13) for (const hero of Object.values(profiles)) {
++    const a=hero.armor;
++    check(Array.isArray(a) && a.length===2 && a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=[3,2][i]) && (a[1]===0 || (a[0]&(1<<(a[1]-1)))!==0));
++  }
++  if (version>=14) for (const hero of Object.values(profiles)) {
++    const a=hero.weapon_choice;
++    check(Array.isArray(a) && a.length===2 && a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=[3,2][i]) && (a[1]===0 || (a[0]&(1<<(a[1]-1)))!==0));
++  }
++  check(ids.every(id=>policy.includes(id)) && Object.keys(files).length===ids.length+2);
++  for (const name of [world,...ids.map(fog)]) {
++    const map = JSON.parse(files[name]);
++    check(Array.isArray(map.rows) && Array.isArray(map.broad));
++  }
++  check(new TextEncoder().encode(JSON.stringify(state)).length < 96000);
++  return profiles;
++}
++
++export function seed(policy) {
++  const state = {policy,files:{[ledger]:JSON.stringify({version:10,profiles:{}}),[world]:empty}};
++  validate(state);
++  return state;
++}
++
++export function boot(previous, generation) {
++  validate(previous);
++  return {...previous,generation,seq:0};
++}
++
++export function advance(previous,generation,{seq,file,data}) {
++  const old = validate(previous);
++  check(generation === previous.generation && seq === previous.seq+1);
++  if (seq===1) {
++    check(file==="" && data==="");
++    return {...previous,seq};
++  }
++  check(typeof file==="string" && Object.hasOwn(previous.files,file) && typeof data==="string");
++  const files = {...previous.files,[file]:data};
++  if (file===ledger) {
++    const {version,profiles} = JSON.parse(data);
++    check(version>=JSON.parse(previous.files[ledger]).version);
++    const removed=Object.keys(old).filter(id=>!Object.hasOwn(profiles,id));
++    // One explicit, authenticated character deletion may commit at a time.
++    // This makes a bulk ledger wipe invalid while keeping the profile and its
++    // private fog record in the same durable transition.
++    check(removed.length<=1);
++    for (const [id,hero] of Object.entries(old))
++      if(Object.hasOwn(profiles,id)) {
++        check(["name","people","style"].every(k=>hero[k]===profiles[id]?.[k]));
++        if (Object.hasOwn(hero,"awakening")) {
++          check(Object.hasOwn(profiles[id],"awakening") &&
++            (hero.awakening!==1 || profiles[id].awakening===1) &&
++            (hero.awakening!==2 || [1,2].includes(profiles[id].awakening)));
++        }
++        // Witness reports are permanent and advance exactly one stage.
++        const oldStage=hero.witness_trail??0, newStage=profiles[id].witness_trail??0;
++        check(Number.isInteger(newStage) && newStage>=oldStage && newStage<=oldStage+1);
++        if (Array.isArray(hero.weapon_choice)) {
++          const a=profiles[id].weapon_choice;
++          check(Array.isArray(a) && a.length===2 && (a[0]&hero.weapon_choice[0])===hero.weapon_choice[0]);
++        }
++        if (Array.isArray(hero.armor)) {
++          const a=profiles[id].armor;
++          check(Array.isArray(a) && a.length===2 && (a[0]&hero.armor[0])===hero.armor[0]);
++        }
++        if (Array.isArray(hero.advancement)) {
++          // XP cannot rewind; spent mastery is deliberately reassignable within the level budget.
++          const a=profiles[id].advancement;
++          check(Array.isArray(a) && a.length===4 && a[0]>=hero.advancement[0]);
++        }
++      }
++    for (const id of Object.keys(profiles))
++      if (!Object.hasOwn(old,id)) files[fog(id)]=empty;
++    for (const id of removed) delete files[fog(id)];
++  }
++  const next = {...previous,seq,files};
++  validate(next);
++  return next;
++}
++
+diff --git a/tests/witness_trail_continue_qa.gd b/tests/witness_trail_continue_qa.gd
+new file mode 100644
+index 0000000..8e6562a
+--- /dev/null
++++ b/tests/witness_trail_continue_qa.gd
+@@ -0,0 +1,28 @@
++extends "open_reach_qa.gd"
++const T=preload("res://witness_trail.gd")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("witness-play-") or not FileAccess.file_exists("user://radical_origin_realm_keys.json"):failed("Existing isolated witness QA only");return
++	root.size=Vector2i(960,540)
++	g=load("res://main.tscn").instantiate();root.add_child(g);g.legacy_saves=true;g.main_menu();t=g.trial
++	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"):failed("Continue");return
++	if not await wait_for(func():return t.joined and t.witness_trail_view==1):failed("Saved stage");return
++	print("PASS: first cold Continue restored actual F4 acceptance without replay")
++	var guide:=T.point(1)
++	# Tidewatch's approved building footprints block a direct southwest line.
++	# Approach along the central street from the west outside the house rows.
++	print("Resume position ",hero().p," guide ",guide)
++	var waypoints:Array=[guide] if hero().p.distance_to(guide)<20. else [Vector3(150,0,31),Vector3(184,0,31),Vector3(184,0,41),guide] if hero().p.x>140. else [Vector3(22,0,11),Vector3(65,0,20),Vector3(130,0,28),Vector3(174,0,31),Vector3(184,0,41),guide]
++	for pt in waypoints:
++		if not await walk_to(pt):failed("Tidewatch street "+str(pt));return
++	await g.send_key_qa(KEY_F4)
++	if not await wait_for(func():return t.witness_trail_view==2):failed("Coastal F4 handoff");return
++	await g.send_key_qa(KEY_F4)
++	await create_timer(.7).timeout
++	if t.witness_trail_view!=2:failed("Premature report");return
++	print("PASS: physically walked via central street to Lost Wayfarer, actual F4 arrival, premature report denied")
++	t.leave();await process_frame;await process_frame
++	if not await wait_for(func():return not t.running and not is_instance_valid(t.local_root)):failed("Exit");return
++	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"):failed("Resume");return
++	if not await wait_for(func():return t.joined and t.witness_trail_view==2):failed("Cold resume");return
++	print("PASS: second cold Continue restores quest stage 2 without cinematic replay")
++	t.leave();g.queue_free();await process_frame;quit()
+diff --git a/tests/witness_trail_play_qa.gd b/tests/witness_trail_play_qa.gd
+new file mode 100644
+index 0000000..4b20726
+--- /dev/null
++++ b/tests/witness_trail_play_qa.gd
+@@ -0,0 +1,46 @@
++extends "open_reach_qa.gd"
++const T=preload("res://witness_trail.gd")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("witness-play-") or FileAccess.file_exists("user://radical_origin_realm_keys.json"):failed("Fresh isolated QA required");return
++	root.size=Vector2i(960,540)
++	g=load("res://main.tscn").instantiate();root.add_child(g);g.legacy_saves=true;g.main_menu();t=g.trial
++	if not g.press_menu_button("Play local realm"):failed("Local entry");return
++	t.name_entry.text="Witness Aster";t.race_entry.select(0);t.style_entry.select(1)
++	if not g.press_menu_button("Enter Waystation"):failed("Create");return
++	var deadline:=Time.get_ticks_msec()+110000
++	while not t.joined and Time.get_ticks_msec()<deadline:
++		await process_frame
++	if not t.joined or not await wait_for(func():return t.witness_trail_view==0):failed("Cinematic or capability");return
++	print("PASS: real create, mandatory audio cinematic, actual 3130 admission and personal trail offer")
++	await g.send_key_qa(KEY_J)
++	if not t.journal_open or not t.adventure_log_page:failed("Adventure Log");return
++	t.adventure_log_switch(1)
++	var offers:Array=t.adventure_log_rows()[1].filter(func(r):return r.mode=="witness_trail")
++	if offers.size()!=1:failed("Witness offer");return
++	t.adventure_log_track(offers[0].id)
++	if t.current_route()!="witness_trail" or t.route().p!=T.ILYRA:failed("Track Ilyra");return
++	if not await walk_to(T.ILYRA):failed("Ilyra walk");return
++	if not t.prompt().contains("Witness"):failed("F4 prompt "+t.prompt());return
++	await g.send_key_qa(KEY_F4)
++	if not await wait_for(func():return t.witness_trail_view==1):failed("F4 accept");return
++	print("PASS: J offer selection, live navigation, actual walking to Ilyra, F4 acceptance and authority stage")
++	await g.send_key_qa(KEY_J)
++	t.adventure_log_switch(0)
++	var active:Array=t.adventure_log_rows()[0].filter(func(r):return r.mode=="witness_trail")
++	if active.size()!=1 or active[0].index!=1:failed("Active story");return
++	await g.send_key_qa(KEY_ESCAPE)
++	var guide:=T.point(1)
++	for pt in [Vector3(22,0,11),Vector3(65,0,20),Vector3(130,0,44),guide]:
++		if not await walk_to(pt):failed("Coast route");return
++	await g.send_key_qa(KEY_F4)
++	if not await wait_for(func():return t.witness_trail_view==2):failed("Coastal F4 handoff");return
++	await g.send_key_qa(KEY_F4)
++	await create_timer(.7).timeout
++	if t.witness_trail_view!=2:failed("Premature report");return
++	print("PASS: physically travelled to Lost Wayfarer, F4 handoff, premature report denied")
++	t.leave();await process_frame;await process_frame
++	if not await wait_for(func():return not t.running and not is_instance_valid(t.local_root)):failed("Exit");return
++	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"):failed("Resume");return
++	if not await wait_for(func():return t.joined and t.witness_trail_view==2):failed("Cold resume");return
++	print("PASS: actual cold Continue restores quest stage 2 without cinematic replay")
++	t.leave();g.queue_free();await process_frame;quit()
+diff --git a/tests/witness_trail_qa.gd b/tests/witness_trail_qa.gd
+new file mode 100644
+index 0000000..94b8fb8
+--- /dev/null
++++ b/tests/witness_trail_qa.gd
+@@ -0,0 +1,129 @@
++extends SceneTree
++const W=preload("res://realm_world.gd")
++const S=W.Sim
++const T=S.WitnessTrail
++const Store=preload("res://realm_store.gd")
++const Journal=preload("res://adventure_log.gd")
++var db:=Store.new()
++var keys:Dictionary={}
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func transact(id:int,op:String)->Dictionary:return db.transact(keys[id].hash,op)
++func add(world,id:int,name_:String,capable:bool,awaken:bool=false):
++	keys[id]=db.create(name_,0,1,"",awaken)
++	check(not keys[id].is_empty() and world.add_player(id,name_,0,1),"new hero")
++	if awaken:
++		check(db.finish_awakening(keys[id].hash,false),"complete first cinematic")
++		keys[id].profile=db.resume(keys[id].key).profile
++	world.apply_profile(world.players[id],keys[id].profile)
++	world.players[id].witness_trail_view=capable
++	world.players[id].regional_quests=capable
++func interact(sim,p:Dictionary,at:Vector3,code:=T.ACTION):
++	p.p=at;p.hub_cd=0.;p.travel_lock=0.;p.recall_combat=0.
++	sim.perform(p,code)
++func rows(p:Dictionary,stage_:int,build:int)->Array:
++	return Journal.rows({"realm":true,"phase":"outpost","story":p.story,"towns":127},p,p.supplies,build,{"witness_trail":stage_})
++func matching(items:Array,mode:String)->Array:
++	return items.filter(func(r):return r.mode==mode)
++func check_journal(p:Dictionary,stage_:int):
++	var rr:=rows(p,stage_,T.BUILD)
++	var active:=matching(rr[Journal.ACTIVE],"witness_trail")
++	var offers:=matching(rr[Journal.AVAILABLE],"witness_trail")
++	var saved:=matching(rr[Journal.HISTORY],"witness_trail")
++	check(active.size()==(1 if stage_>0 and stage_<T.COMPLETE else 0),"active only actual accepted stage %d"%stage_)
++	check(offers.size()==(1 if stage_==0 else 0),"offer only unaccepted")
++	check(saved.size()==(mini(3,int((stage_-1)/2))+(1 if stage_==T.COMPLETE else 0) if stage_>1 else 0),"earned receipts only")
++	for list_ in rows(p,stage_,T.BUILD-1):check(matching(list_,"witness_trail").is_empty(),"legacy hides new rows")
++func guard(sim,p:Dictionary,b:Dictionary,i:int,j:int):
++	var loc:=S.Story.home(i,j)
++	sim.foes.clear()
++	p.p=loc+Vector3(0,0,2);p.hp=p.max_hp
++	b.p=p.p;b.hp=b.max_hp
++	sim.update_hunts()
++	var target:Dictionary={}
++	for e in sim.foes.values():
++		if e.get("chapter",-1)==i and e.site==j:target=e;break
++	check(not target.is_empty(),"actual guardian spawn %d:%d"%[i,j])
++	if target.is_empty():return
++	sim.enemy_damage(target,1000.,p)
++	check(bool(p.story[i]&(8<<j)) and not bool(b.story[i]&(8<<j)),"actual individual kill, no bystander credit")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("witness-trail-qa-") or FileAccess.file_exists("user://witness-trail.json"):quit(3);return
++	var path:="user://witness-trail.json"
++	check(db.open(path),"isolated ledger")
++	var world:=W.new();world.realm_transact=transact
++	var sim=world.zones[W.HUB]
++	add(world,2,"Witness",true,true);add(world,3,"Observer",true);add(world,4,"Old Client",false)
++	var a:Dictionary=world.players[2];var b:Dictionary=world.players[3];var old:Dictionary=world.players[4]
++	check(Store.read_json(path).version==15,"existing v15 ledger")
++	var pre:=FileAccess.get_file_as_bytes(path)
++	check_journal(a,0)
++	check(T.packet(a)==PackedInt32Array([T.FEATURE,0]) and T.read(T.packet(a))==0 and T.read(PackedInt32Array([T.FEATURE,9]))==-1,"packet bounds")
++	a.p=Vector3(80,0,80);check(not sim.action(a.id,1,T.ACTION),"remote accept denied")
++	old.p=T.ILYRA;check(not sim.action(old.id,1,T.ACTION),"old client denied")
++	a.p=T.ILYRA;a.hp=0;check(not sim.action(a.id,1,T.ACTION),"dead player denied");a.hp=a.max_hp
++	a.p=T.ILYRA;a.travel_lock=1.;check(not sim.action(a.id,1,T.ACTION),"moving between zones denied");a.travel_lock=0.
++	sim.hub_fault=true;check(not sim.action(a.id,1,T.ACTION),"storage fault denied");sim.hub_fault=false
++	interact(sim,a,T.ILYRA)
++	check(T.stage(a)==1 and T.stage(b)==0 and T.stage(old)==0,"personal accept")
++	check(Store.read_json(path).version==16,"stage accept migrates v15 only once")
++	var backup:=path+".v15-"+pre.get_string_from_utf8().sha256_text().left(12)+".bak"
++	check(FileAccess.get_file_as_bytes(backup)==pre,"exact v15 pre-migration backup")
++	check_journal(a,1)
++	var initial_aether:int=a.aether
++	var initial_xp:int=a.advancement[0]
++	for i in range(3):
++		var arrival:=i*2+1
++		var guide:=T.point(arrival)
++		var site:Vector3=S.Land.SITES[i]
++		check(T.stage(a)==arrival,"expected arrival stage")
++		var objective:=T.goal(arrival,a.story,a,0)
++		check(objective.p==site and objective.get("approximate",false),"undiscovered destination not exact interior")
++		interact(sim,a,T.ILYRA)
++		check(T.stage(a)==arrival,"cannot hand off remotely")
++		interact(sim,a,guide)
++		check(T.stage(a)==arrival+1,"arrived at regional witness")
++		check_journal(a,arrival+1)
++		check(T.goal(arrival+1,a.story,a,127).p==guide,"normal E introduction needed")
++		interact(sim,a,guide)
++		check(T.stage(a)==arrival+1,"cannot report without testimony")
++		interact(sim,a,guide,5)
++		check(bool(a.story[i]&S.Story.TALK),"existing guide testimony")
++		for j in range(2):
++			var at:Vector3=site+S.Story.SHARDS[j]
++			check(T.goal(arrival+1,a.story,a,127).p==at,"ordinary witness location")
++			interact(sim,a,at,5)
++			check(bool(a.story[i]&(1<<j)),"actual E witness")
++			check(T.goal(arrival+1,a.story,a,127).p==S.Story.home(i,j),"guardian guidance")
++			guard(sim,a,b,i,j)
++		check(T.proven(a.story,i) and not T.proven(b.story,i),"two testimony and guardian requirements")
++		var before:int=a.aether
++		var xp:int=a.advancement[0]
++		interact(sim,a,guide)
++		check(T.stage(a)==arrival+2 and a.aether==before+T.REWARDS[i][0] and a.advancement[0]==xp+T.REWARDS[i][1],"atomic regional report reward")
++		check_journal(a,arrival+2)
++		check(db.transact(keys[2].hash,"witness_trail_"+str(arrival+1)).is_empty(),"stale report cannot repeat")
++		var cold:=Store.new()
++		check(cold.open(path) and T.stage(cold.resume(keys[2].key).profile)==arrival+2 and cold.resume(keys[2].key).profile.awakening==Store.AWAKENING_VIEWED,"cold saved personal stage incl cinematic")
++		check(T.stage(cold.resume(keys[3].key).profile)==0,"observer no trail progress")
++	var before:int=a.aether
++	var xp:int=a.advancement[0]
++	interact(sim,a,T.ILYRA)
++	check(T.stage(a)==T.COMPLETE and a.aether==before+2 and a.advancement[0]==xp+150,"atomic final reward")
++	check(a.aether==initial_aether+6 and a.advancement[0]==initial_xp+450,"full chain exact 6 Aether and 450 XP")
++	check_journal(a,T.COMPLETE)
++	interact(sim,a,T.ILYRA)
++	check(T.stage(a)==T.COMPLETE and a.aether==initial_aether+6,"no repeat")
++	var invalid:=db.profiles.duplicate(true);invalid[keys[2].hash].erase("witness_trail")
++	check(not db.persist(invalid),"cannot erase stage")
++	invalid=db.profiles.duplicate(true);invalid[keys[2].hash].story[0]=0
++	check(not db.persist(invalid),"cannot remove historical proof")
++	invalid=db.profiles.duplicate(true);invalid[keys[3].hash].witness_trail=8
++	check(not db.persist(invalid),"cannot invent complete trail")
++	print("Witness Trail checks ",checks," errors ",errors)
++	world.close()
++	quit(0 if errors==0 else 2)
