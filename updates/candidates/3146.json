@@ -1,0 +1,85 @@
+{
+  "build": 3146,
+  "version": "0.31.46",
+  "sourceParent": "739fa0d88ac3be77aafe56ece3c3bc52d6ba9160",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3146,
+    "bytes": 407500,
+    "sha256": "717e2a3197b3eaf33f3f2f32ec4f51c22f8b1353a0cd913b54d1fd2cf0eeace1"
+  },
+  "game": {
+    "build": 3142,
+    "bytes": 144024364,
+    "sha256": "611ca5f04d3a6dd6fd5396a706f471f70d60ecf79946674ca4a52f72d8f732d4",
+    "chunkBytes": 720000
+  },
+  "native": {
+    "build": 3142,
+    "bytes": 144024376,
+    "sha256": "bf7f7b09e06d5d556d8cd2fa50c1e5af3e01e4a37f6d0d653f124b05938cf816",
+    "executableSha256": "44abd9c1d4ec672001a0f60f53d46f707fee58d6b706248d98cbf53c0108c2d3",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "f833dcd6-98aa-45a0-86f7-bfcb9c13f144",
+  "workerDeployment": "ebe36ba5-65e9-4271-8845-cbef57808577",
+  "delivery": "Client-only cumulative overlay: Party Quest Plans adds explicit private advisory share/follow from personal Adventure Log. Retains 3143-3145 and all six immutable assets and native 3142/v17 Worker unchanged; no schema or RPC changes.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3146-party-quest-plans.patch",
+  "artSource": "No new artwork. All 3142 assets unchanged.",
+  "verification": "tests/evidence/3146-party-quest-plans.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "encounterPatch": {
+    "build": 3141,
+    "bytes": 144970692,
+    "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "chunkBytes": 720000
+  },
+  "courtPatch": {
+    "build": 3142,
+    "bytes": 24722152,
+    "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "chunkBytes": 720000
+  },
+  "sourcePatchSha256": "ca1afc9f714b65853c64b01b50392760a83915a1378a61228750a48897047029",
+  "sourceRecovery": "Restore documented 3142 source, apply exact 3143 Combat Flow, 3144 Full Kit, 3145 Party Support and 3146 Party Quest Plans patches in order. Do NOT apply unpublished Lumenstone R3 staging patch.",
+  "combatFlow": {
+    "bytes": 398832,
+    "sha256": "c19c73769c1b28df196cd02626a486f93e2e6b9315e18421a0e15938bdf9e228",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 combat flow",
+      "3144 full kit",
+      "3145 party support focus",
+      "3146 party quest plans"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 543451704,
+    "sha256": "96c4f8640f59c577d509a5e78669d1cf265e1d63e99b2039988f6b569fd8e12e",
+    "classification": "Reconstructed cumulative 3142 QA pack, not the byte-identical released six-pack download."
+  }
+}

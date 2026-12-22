@@ -1,6 +1,16 @@
+## December 22 Pacific — 3146 Party Quest Plans
+
+**Client 0.31.46 / 3146; shared native 3142/v17 unchanged.** [Release record](updates/candidates/3146.json) · [Test evidence](tests/evidence/3146-party-quest-plans.md).
+
+1. **Done / blocked external proof:** independent mounted clients share an actual party, follow a revealed story and Lumen Commission, individually accept and harvest, then cold resume with the same personal state. Native Windows two-home proof is still outstanding.
+2. **Done / next:** J → Track, F2 → Quest plans → Share, companion F2 → Follow. No automatic acceptance, forced travel or copied rewards. Next: connected co-op story objectives and richer earned advancement.
+3. **Done:** retained Combat Flow, Full Kit, Party Support Focus, existing quests/earned gear and 42 published approved handoffs. No new art in this client-only update.
+4. **Blocked:** new Lumenstone R3 art remains staged pending specific terrain/rendered contact and crowded graphics/frame-time QA; fresh screenshots and native Windows/Steam verification unavailable.
+5. **In progress:** existing persistent single realm and safe update channel preserved; external two-home play and measured population scale remain unverified.
+
 ## December 22 Pacific — approved Lumenstone R3 integration checkpoint (NOT live)
 
-**Current Windows launcher 3145 / native 3142 v17 unchanged.** Owner's final frontier Lumenstone R1 in-game approval and Model R3 verified. [Integration evidence and recovery instructions](tests/evidence/frontier-lumenstone-r3-integration.md). All 42 previously published handoffs remain live. The 43rd is approved and staged in source only, not published.
+**At that checkpoint: Windows launcher 3145 / native 3142 v17.** Owner's final frontier Lumenstone R1 in-game approval and Model R3 verified. [Integration evidence and recovery instructions](tests/evidence/frontier-lumenstone-r3-integration.md). All 42 previously published handoffs remain live. The 43rd is approved and staged in source only, not published.
 
 1. **Done / blocked external proof:** two independently mounted candidate clients exercised actual E input and personal depletion receipts against a separate reconstructed authority. Existing realm ready. Two-home native Windows still unverified.
 2. **In progress — world/approved assets:** exact R3 model integrated at 21 fixed sites plus generated veins. Shared persistent host, crystal-only depletion, native compact LOD and terrain-aligned visual mount. Source and mounted export 1072/1072 checks each.

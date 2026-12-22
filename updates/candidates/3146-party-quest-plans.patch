@@ -1,0 +1,303 @@
+--- a/game/party_panel.gd
++++ b/game/party_panel.gd
+@@ -44,6 +44,10 @@
+ 	var leader:bool=v.leader==trial.local_id()
+ 	var line_y:=y+56
+ 	if gid>0:
++		button(hud,Rect2(card.end.x-150,y-15,134,28),"Back to party" if trial.party_quest_open else "Quest plans","quest_page",ready)
++		if trial.party_quest_open:
++			draw_quest_plans(hud,trial,card,ready)
++			return
+ 		if painting:hud.text(Vector2(x,line_y),"Members %d / %d"%[members.size(),Party.LIMIT],15,hud.CYAN)
+ 		line_y+=23
+ 		for id in members:
+@@ -86,6 +90,29 @@
+ 		var r:=Rect2(x+(i%2)*(w*.5+4),line_y+(i/2)*button_step,w*.5-4,button_step-4)
+ 		button(hud,r,person(trial,id),"invite:"+str(id),ready)
+ 
++func draw_quest_plans(hud,trial,card:Rect2,ready:bool):
++	var x:=card.position.x+16.
++	var y:=card.position.y+77.
++	var w:=card.size.x-32.
++	var outgoing:Dictionary=trial.outgoing_party_quest()
++	var offer:Dictionary=trial.active_party_quest()
++	var incoming:Dictionary=trial.incoming_party_quest()
++	if painting:
++		hud.text(Vector2(x,y),"Share your tracked quest",15,hud.GOLD)
++		hud.target_text(Vector2(x,y+24),outgoing.get("title","Choose a quest in J first."),w-146,14,Color.WHITE)
++		hud.text(Vector2(x,y+46),"Each friend must accept and earn their own rewards.",12,hud.DIM)
++	button(hud,Rect2(x+w-132,y+8,132,30),"Share quest","quest_share",ready and trial.can_share_party_quest())
++	y+=79.
++	if painting:
++		hud.text(Vector2(x,y),"Received quest plan",15,hud.GOLD)
++		if offer.is_empty():hud.text(Vector2(x,y+26),"No current party plan.",13,hud.DIM)
++		else:
++			hud.target_text(Vector2(x,y+23),str(offer.name)+" • "+incoming.get("title","Not available in your journal"),w,14,Color.WHITE)
++			hud.text(Vector2(x,y+45),"Follow changes guidance only." if not incoming.is_empty() else "Finish your current job or discover the route first.",12,hud.DIM)
++	if not offer.is_empty():
++		button(hud,Rect2(x,y+58,135,29),"Follow quest","quest_follow",ready and not incoming.is_empty())
++		button(hud,Rect2(x+145,y+58,100,29),"Dismiss","quest_dismiss",ready)
++
+ func click(at:Vector2,trial):
+ 	draw(trial.hud,trial,false)
+ 	for b in buttons:
+@@ -93,6 +120,10 @@
+ 		if b.action=="close":trial.party_open=false
+ 		elif b.action=="chat":trial.party_open=false;trial.chat_channel=Party.PARTY_CHAT;trial.open_chat()
+ 		elif b.action=="expedition":trial.toggle_party_mission()
++		elif b.action=="quest_page":trial.party_quest_open=not trial.party_quest_open
++		elif b.action=="quest_share":trial.share_party_quest()
++		elif b.action=="quest_follow":trial.follow_party_quest()
++		elif b.action=="quest_dismiss":trial.party_quest_offer.clear()
+ 		elif b.action.begins_with("focus:"):trial.select_party_focus(int(b.action.get_slice(":",1)))
+ 		else:trial.party_request(b.action)
+ 		return
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -18,6 +18,7 @@
+ const Wayfinder=preload("res://realm_wayfinder.gd")
+ const HubPages=preload("res://realm_hub_pages.gd")
+ const Social=preload("res://realm_social.gd")
++const QuestPlan=preload("res://party_quest_plan.gd")
+ const SocialPanel=preload("res://realm_social_panel.gd")
+ const Gear=Sim.Gear
+ const Report=Sim.Report
+@@ -261,6 +262,9 @@
+ var party_mission_controls:=preload("res://party_expedition_panel.gd").new()
+ var party_service:=Sim.Party.new()
+ var party_view:Dictionary={}
++var party_quest_open:=false
++var party_quest_offer:Dictionary={}
++var party_quest_last_sent:=-10000
+ var party_focus_id:=0
+ var party_focus_gid:=0
+ var sent_party:Dictionary={}
+@@ -851,7 +855,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false;clear_party_focus()
++	party_view.clear();party_open=false;clear_party_focus();party_quest_open=false;party_quest_offer.clear()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+@@ -911,7 +915,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false;clear_party_focus()
++	party_view.clear();party_open=false;clear_party_focus();party_quest_open=false;party_quest_offer.clear()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+@@ -1187,7 +1191,7 @@
+ 	if not joined or departing or link_stalled or realm_build<Sim.Party.BUILD or party_view.is_empty():return
+ 	if party_open:party_open=false;return
+ 	armory_open=false;journal_open=false;map_open=false;close_chat()
+-	party_open=true
++	party_open=true;party_quest_open=false
+ 	release_drag();send_move(Vector2.ZERO)
+ 
+ func trade_request(op:String,offer:Array=[]):
+@@ -2018,6 +2022,8 @@
+ 	entry.received=Time.get_ticks_msec()
+ 	if entry.kind==Social.CHAT:
+ 		chat_records.append(entry)
++		var plan:=QuestPlan.offer(entry,party_view,local_id(),entry.received)
++		if not plan.is_empty():party_quest_offer=plan
+ 		if chat_records.size()>Social.HISTORY: chat_records.pop_front()
+ 	elif entry.kind==Social.MEET:
+ 		if not wants_realm or realm_build<Social.MEET_BUILD: return
+@@ -2049,6 +2055,8 @@
+ 		note="F   Meet %s • %ds"%[str(meeting.pending.name).left(12),seconds] if meeting.pending.get("home",false) else "F   Track %s’s rally   •   %d s"%[str(meeting.pending.name).left(16),seconds]
+ 	if note.is_empty() and not chat_open and party_view.get("mode",0)==1:
+ 		note="F2   Party invitation from "+party_controls.person(self,party_view.other)
++	if note.is_empty() and not chat_open and not party_open and not active_party_quest().is_empty():
++		note="F2   Quest plan from "+str(party_quest_offer.name).left(18)
+ 	chat_panel.update_panel(hud.size,chat_records,chat_open,frame.get("realm",false),chat_channel,not journal_open and not armory_open and not party_open and not party_mission_open and not trade_open and joined and not departing,note,wants_realm and realm_build>=Social.MEET_BUILD)
+ 
+ func open_chat():
+@@ -2086,6 +2094,7 @@
+ 	return event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and (not is_instance_valid(chat_panel) or not chat_panel.field.has_focus())
+ 
+ func reset_social():
++	party_quest_open=false;party_quest_offer.clear();party_quest_last_sent=-10000
+ 	meeting.clear()
+ 	meeting.pending={}
+ 	danger={}
+@@ -2259,6 +2268,7 @@
+ 				if accepted.gid!=party_view.get("gid",0):
+ 					if chat_channel==Social.PARTY:close_chat();chat_channel=Social.ZONE
+ 					chat_records=chat_records.filter(func(e):return e.channel!=Social.PARTY)
++				if not QuestPlan.same_members(party_view,accepted):party_quest_offer.clear();party_quest_open=false
+ 				party_view=accepted
+ 				if party_focus_member().is_empty():clear_party_focus()
+ 		return
+@@ -3423,6 +3433,9 @@
+ 		if candidate.id==id and candidate.button!="":
+ 			item=candidate;break
+ 	if item.is_empty():return
++	track_adventure_item(item)
++
++func track_adventure_item(item:Dictionary):
+ 	var mode:String=item.mode
+ 	var i:int=item.index
+ 	if mode=="party":
+@@ -3440,6 +3453,41 @@
+ 	journal_open=false
+ 	map_open=false
+ 	release_drag()
++
++func party_quest_ready()->bool:
++	return running and joined and not departing and not link_stalled and realm_build>=AdventureLog.BUILD and party_view.get("gid",0)>0 and party_view.get("members",{}).size()>1
++
++func outgoing_party_quest()->Dictionary:
++	if not party_quest_ready() or route_mode=="auto":return {}
++	for tab in [AdventureLog.ACTIVE,AdventureLog.AVAILABLE]:
++		for row in adventure_log_rows()[tab]:
++			if QuestPlan.actionable(row) and adventure_log_tracked(row):return row
++	return {}
++
++func active_party_quest()->Dictionary:
++	if not party_quest_ready() or not QuestPlan.valid(party_quest_offer,party_view,local_id(),Time.get_ticks_msec()):return {}
++	return party_quest_offer
++
++func incoming_party_quest()->Dictionary:
++	return QuestPlan.match_row(adventure_log_rows(),active_party_quest())
++
++func can_share_party_quest()->bool:
++	return Time.get_ticks_msec()-party_quest_last_sent>=1000 and not outgoing_party_quest().is_empty()
++
++func share_party_quest():
++	if not party_open or not party_quest_open or not can_share_party_quest():return
++	var row:=outgoing_party_quest()
++	party_quest_last_sent=Time.get_ticks_msec()
++	send_chat(Social.PARTY,QuestPlan.message(row.mode,row.index))
++
++func follow_party_quest():
++	if not party_open or not party_quest_open:return
++	var row:=incoming_party_quest()
++	if row.is_empty():return
++	party_quest_offer.clear()
++	clear_party_focus()
++	track_adventure_item(row)
++	party_open=false;party_quest_open=false
+ 
+ func adventure_log_tracked(item:Dictionary)->bool:
+ 	if item.button=="":return false
+@@ -4835,7 +4883,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false;clear_party_focus()
++	party_view.clear();party_open=false;clear_party_focus();party_quest_open=false;party_quest_offer.clear()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+@@ -4895,7 +4943,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false;clear_party_focus()
++	party_view.clear();party_open=false;clear_party_focus();party_quest_open=false;party_quest_offer.clear()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3145
+-const VERSION="0.31.45"
++const BUILD=3146
++const VERSION="0.31.46"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+--- /dev/null
++++ b/game/party_quest_plan.gd
+@@ -0,0 +1,50 @@
++extends RefCounted
++## Advisory party chat only. No coordinate, quest mutation, reward, or server RPC.
++const Social=preload("res://realm_social.gd")
++const Log=preload("res://adventure_log.gd")
++const LIFETIME=300000
++# Generic labels do not disclose undiscovered landmarks. Exact IDs are matched
++# only against each recipient's own authoritative actionable rows.
++const KINDS={"story":["Story chapter",6],"commission":["Lumen Commission",1],"atlas":["Echo Atlas",1],"contract":["Field contract",2],"camp_journey":["Camp journey",3],"restoration_order":["Restoration order",6],"witness_covenant":["Witness covenant",3],"craft_order":["Craft order",3],"settlement_commission":["Settlement commission",3],"dispatch":["Dispatch",2],"witness_trail":["Witness Trail step",8],"threefold_accord":["Threefold Accord step",5],"river":["Riverstride",1],"rescue":["Neri's call",1]}
++static func message(mode:String,index:int)->String:
++	if not KINDS.has(mode) or index<0 or index>=int(KINDS[mode][1]):return ""
++	return "Quest plan: %s / %d"%[KINDS[mode][0],index+1]
++
++static func parse(body:String)->Dictionary:
++	if not body.begins_with("Quest plan: ") or body.get_slice_count(" / ")!=2:return {}
++	var index_text:=body.get_slice(" / ",1)
++	if not index_text.is_valid_int() or index_text.length()>2:return {}
++	var i:=int(index_text)-1
++	for mode in KINDS:
++		if body==message(mode,i):return {"mode":mode,"index":i}
++	return {}
++
++static func actionable(row:Dictionary)->bool:
++	return row.get("button","")!="" and row.get("status","")!="Explore" and not message(row.get("mode",""),row.get("index",-1)).is_empty()
++
++static func match_row(rows:Array,plan:Dictionary)->Dictionary:
++	for tab in [Log.ACTIVE,Log.AVAILABLE]:
++		for row in rows[tab]:
++			if actionable(row) and row.mode==plan.get("mode","") and row.index==plan.get("index",-1):return row
++	return {}
++
++static func same_members(old:Dictionary,new:Dictionary)->bool:
++	var a:Array=old.get("members",{}).keys()
++	var b:Array=new.get("members",{}).keys()
++	if old.get("gid",0)!=new.get("gid",0) or a.size()!=b.size():return false
++	for id in a:
++		if not b.has(id):return false
++	return true
++
++static func valid(offer:Dictionary,party:Dictionary,me:int,now:int)->bool:
++	if offer.is_empty():return false
++	var gid:int=party.get("gid",0)
++	var members:Dictionary=party.get("members",{})
++	var age:int=now-int(offer.get("received",0))
++	return gid>0 and offer.get("party",0)==gid and offer.get("id",0)!=me and members.has(me) and members.has(offer.get("id",0)) and age>=0 and age<LIFETIME and not parse(offer.get("text","")).is_empty()
++
++static func offer(event:Dictionary,party:Dictionary,me:int,now:int)->Dictionary:
++	if event.get("kind",-1)!=Social.CHAT or event.get("channel",-1)!=Social.PARTY or not valid(event,party,me,now):return {}
++	var result:=event.duplicate(true)
++	result.merge(parse(event.text),true)
++	return result
+--- /dev/null
++++ b/game/party_quest_plan.gd.uid
+@@ -0,0 +1 @@
++uid://8mujahxk7gf0
+--- a/tests/party_panel_layout_qa.gd
++++ b/tests/party_panel_layout_qa.gd
+@@ -3,6 +3,11 @@
+ class Demo:
+ 	extends RefCounted
+ 	var party_view:Dictionary={}
++	var party_quest_open:=false
++	func outgoing_party_quest()->Dictionary:return {"title":"Lumen Commission"}
++	func active_party_quest()->Dictionary:return {"name":"Traveler"}
++	func incoming_party_quest()->Dictionary:return {"title":"Lumen Commission"}
++	func can_share_party_quest()->bool:return true
+ 	var party_focus_id:=0
+ 	var party_focus_gid:=0
+ 	func current_route()->String:return "party_support"
+@@ -46,5 +51,13 @@
+ 					var r:Rect2=panel.buttons[i].rect
+ 					check(Controls.bounds(size).encloses(r),"panel hitbox contained "+str(size)+" "+str(panel.buttons[i].action))
+ 					for j in range(i):check(not r.intersects(panel.buttons[j].rect),"hitbox overlap "+str(size)+" "+str(panel.buttons[i].action)+" / "+str(panel.buttons[j].action))
++	for size in [Vector2(640,360),Vector2(800,480),Vector2(960,540),Vector2(1280,720),Vector2(1600,900)]:
++		demo.party_view=samples.back();demo.party_quest_open=true;demo.link_stalled=false
++		panel.draw({"size":size},demo,false)
++		check(panel.buttons.size()==5,"quest controls")
++		for i in range(panel.buttons.size()):
++			var r:Rect2=panel.buttons[i].rect
++			check(Controls.bounds(size).encloses(r),"quest hitbox contained")
++			for j in range(i):check(not r.intersects(panel.buttons[j].rect),"quest hitboxes disjoint")
+ 	print("Party panel layout checks: ",checks," failures: ",errors)
+ 	quit(0 if errors==0 else 2)
