@@ -1,0 +1,85 @@
+{
+  "build": 3158,
+  "status": "LIVE",
+  "version": "0.31.58",
+  "realmBuild": 3158,
+  "ledgerVersion": 17,
+  "sourceParent": "1eb46c6a7a3b492e428965f5bb5317c688b4a6e6",
+  "sourcePatch": "updates/candidates/3158-dungeon-class-roles.patch",
+  "sourcePatchSha256": "727f244b8813e8533b68193b6244f7f49a9732a374048bd51c3bc664d5ebf202",
+  "pack": {
+    "bytes": 4767192,
+    "sha256": "fe731be2ae831756419ea2ad142a702e9f7e94547bb9b587b111ac5c14f79af4",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "build": 3158,
+    "bytes": 4767204,
+    "sha256": "321d00d8a0c7a7aba726b0bfa665ff28044ca35f23953a2e875d3b112bbfa61a",
+    "executableSha256": "b8b8c0cbf0f77732f37313f3fe915316c4aa24b76052e434124bd7ddac5c07ea",
+    "chunkBytes": 65536,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 664924,
+    "sha256": "a5ffbda13af5d207bc483a623ddaaf7de0f3cf8cfa192561098d0eae5b431e9c",
+    "blob": "d0fa793486d0209e1809256004df7431b199fa09"
+  },
+  "flow": {
+    "bytes": 656244,
+    "sha256": "9e30e5f315926d368fcdb374ad505b5c31041bb031a6ac472cf7dabfbe75c089",
+    "blob": "9691f854f94b6a115cd9a6da902b42f5f9fab940"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3158,
+    "bytes": 664924,
+    "sha256": "a5ffbda13af5d207bc483a623ddaaf7de0f3cf8cfa192561098d0eae5b431e9c"
+  },
+  "workerVersion": "f063c286-a919-42ee-b768-7f82a798749e",
+  "workerDeployment": "67fa5bbc-ab52-4f6b-ab8b-27aa62f46b5c",
+  "evidence": "tests/evidence/3158-dungeon-class-roles.md",
+  "delivery": "Class trial participation from Interpose and Spellbreak/Disrupt only when real eligible same-party direct participants are protected, Focused Mend combat wound proof, boss phase key-6 guidance and ally impact timing. Current 3157 gameplay retained.",
+  "sourceRecovery": "Restore exact published 3157 source and apply sourcePatch. Use tests/release3158 exporters; all 408 authority paths and six graphical pins retained.",
+  "tests": {
+    "dungeonSource": 146,
+    "dungeonExactAuthority": 146,
+    "dungeonExactBridge": 146,
+    "heartwoodTicks": 162,
+    "tideglassTicks": 212,
+    "heartwoodSurvivors": 4,
+    "tideglassSurvivors": 4,
+    "earnedActualTrials": 3,
+    "interruptExactAuthority": 70,
+    "chapterTrailAuthority": 108,
+    "focusedPartyAid": 44,
+    "combatFocus": 50,
+    "storyJourney": 95,
+    "firstJourney": 30,
+    "trailDirections": 84,
+    "forgeBound": "pass",
+    "nativeTls": "pass",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "frameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797982611609,
+      "build": 3157,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797982750994,
+      "build": 3158,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "HTTP 200 ready"
+  }
+}

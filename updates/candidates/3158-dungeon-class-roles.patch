@@ -1,0 +1,525 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 8ceb56f..35ae5c4 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -260,7 +260,7 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		var i:int=v.get("zone",0)
+ 		if i in [3,4] and v.get("enrolled",false):
+ 			var target:Array=history if v.get("awarded",false) else active
+-			if v.stage not in [3,4] or v.awarded:target.append(row("class_trial",i,Sim.Tactics.NAMES[v.style],Sim.Tactics.status(v,i,v.stage),"+1 Aether + "+Sim.Tactics.STOCK_TEXT[v.style]+" + %d XP"%(60 if i==3 else 75),"Session receipt" if v.awarded else "In progress","" if v.awarded else "Track"))
++			if v.stage not in [3,4] or v.awarded:target.append(row("class_trial",i,Sim.Tactics.NAMES[v.style],Sim.Tactics.status(v,i,v.stage,build),"+1 Aether + "+Sim.Tactics.STOCK_TEXT[v.style]+" + %d XP"%(60 if i==3 else 75),"Session receipt" if v.awarded else "In progress","" if v.awarded else "Track"))
+ 		elif i in [3,4] and v.get("stage",-1)==0:
+ 			available.append(row("class_trial",i,Sim.Tactics.NAMES[v.style],"Q enroll at expedition guide","+1 Aether + "+Sim.Tactics.STOCK_TEXT[v.style]+" + %d XP"%(60 if i==3 else 75),"Available"))
+ 	var veteran:Dictionary=views.get("veteran",{})
+diff --git a/game/expedition_tactics.gd b/game/expedition_tactics.gd
+index c2fb0bd..6f1e7ff 100644
+--- a/game/expedition_tactics.gd
++++ b/game/expedition_tactics.gd
+@@ -3,6 +3,7 @@ extends RefCounted
+ ## Enrollment and combat proof are run-scoped; the clear's existing transaction
+ ## persists only earned materials and XP. No new profile/snapshot row fields.
+ const BUILD=3117
++const SUPPORT_BUILD=3158
+ const CAPABILITY=370420
+ const FEATURE=370421
+ const ACTION=370422
+@@ -119,7 +120,11 @@ static func read(raw:PackedInt32Array)->Dictionary:
+ 	if raw[6]==1 and (raw[2]!=3 or raw[5]!=3):return {}
+ 	return {"zone":raw[1],"stage":raw[2],"style":raw[3],"enrolled":bool(raw[4]),"proof":raw[5],"awarded":bool(raw[6])}
+ 
+-static func status(v:Dictionary,zone:int,stage:int)->String:
++static func goal(style:int,build:int=0,stage:int=0)->String:
++	if build<SUPPORT_BUILD or (stage==2 and style in [1,2]):return GOALS[style]
++	return ["6 Bulwark + block, or F7 guard fighting ally","6 Lance at 7m+, or F7 interrupt for ally","6 Opening Cut above 60%, or F7 interrupt for ally","6 Pulse or F7 Mend: restore 10+ combat HP"][style]
++
++static func status(v:Dictionary,zone:int,stage:int,build:int=0)->String:
+ 	if v.get("zone",0)!=zone or v.get("stage",-1)!=stage:return ""
+ 	if stage==0:return ("Q cancel " if v.enrolled else "Q enroll ")+NAMES[v.style]+" • +1 Aether / "+STOCK_TEXT[v.style]+" / +%d XP"%(60 if zone==3 else 75)
+ 	if not v.enrolled:return ""
+@@ -127,4 +132,4 @@ static func status(v:Dictionary,zone:int,stage:int)->String:
+ 	if stage==3 or stage==4:return NAMES[v.style]+" incomplete • normal loot"
+ 	if stage==2 and (v.proof&1)==0:return NAMES[v.style]+" • first phase missed; normal loot available"
+ 	var phase_complete:bool=(v.proof&(1<<(stage-1)))!=0
+-	return "%s %d/2 • %s"%[NAMES[v.style],int((v.proof&1)!=0)+int((v.proof&2)!=0),"phase complete" if phase_complete else GOALS[v.style]]
++	return "%s %d/2 • %s"%[NAMES[v.style],int((v.proof&1)!=0)+int((v.proof&2)!=0),"phase complete" if phase_complete else goal(v.style,build,stage)]
+diff --git a/game/realm_frontier_sim.gd b/game/realm_frontier_sim.gd
+index b74b80a..0ff89b9 100644
+--- a/game/realm_frontier_sim.gd
++++ b/game/realm_frontier_sim.gd
+@@ -79,6 +79,7 @@ func begin_event(challenge:=false):
+ 	countdown=ExpeditionTrials.HEART_TIME if veteran else Frontier.EVENT_TIME
+ 	for p in players.values():
+ 		p.field_contrib=false
++		p.erase("interpose_guard")
+ 		p.hits=0
+ 		p.revives=0
+ 	for i in range(Frontier.HOMES.size()):
+@@ -216,6 +217,7 @@ func step():
+ 				for member in players.values():
+ 					counter_resolve(member,e)
+ 					if Combat.contains(e.cast,member.p) and combat_line_clear(e.cast.origin,member.p):
++						resolve_interpose(member,e)
+ 						hit_player(member,15.0*float(e.cast.damage))
+ 						landed=true
+ 				e.cast={}
+diff --git a/game/realm_reservoir_sim.gd b/game/realm_reservoir_sim.gd
+index 218f718..478a0f3 100644
+--- a/game/realm_reservoir_sim.gd
++++ b/game/realm_reservoir_sim.gd
+@@ -92,6 +92,7 @@ func begin_event(challenge:=false):
+ 	valve_time=0
+ 	for p in players.values():
+ 		p.field_contrib=false
++		p.erase("interpose_guard")
+ 		p.valve_operator=false
+ 		p.hits=0
+ 		p.revives=0
+@@ -248,6 +249,7 @@ func step():
+ 				for member in players.values():
+ 					counter_resolve(member,e)
+ 					if Combat.contains(e.cast,member.p) and combat_line_clear(e.cast.origin,member.p):
++						resolve_interpose(member,e)
+ 						hit_player(member,15.0*float(e.cast.damage))
+ 						landed=true
+ 				e.cast={}
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 98bcfa8..1d18511 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3157
+-const VERSION="0.31.57"
++const BUILD=3158
++const VERSION="0.31.58"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/cooperative_dungeons_qa.gd b/game/tests/cooperative_dungeons_qa.gd
+new file mode 100644
+index 0000000..bdc01dc
+--- /dev/null
++++ b/game/tests/cooperative_dungeons_qa.gd
+@@ -0,0 +1,198 @@
++extends SceneTree
++# Controlled proof boundaries plus real two-phase dungeon clears. Isolated.
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const K=S.Kit
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++var contexts:Dictionary={}
++const T=S.Tactics
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String):
++	checks+=1
++	if not ok:failures+=1;push_error(reason)
++func act(s:RefCounted,id:int,code:int)->bool:
++	return s.action(id,int(s.players[id].last_action)+1,code)
++func make_sim(zone:int)->RefCounted:
++	var world=W.new()
++	var sim:RefCounted=world.zones[zone]
++	var root_node:=Node3D.new()
++	var host:=R.new(root_node)
++	host.dedicated=true;host.sim=world
++	var store:=Store.new()
++	var path:="user://dungeon-%d-%d.json"%[zone,Time.get_ticks_usec()]
++	check(store.open(path),"Open isolated durable realm")
++	host.realm_store=store
++	world.result_award=host.save_realm_clear
++	contexts[sim]={"world":world,"host":host,"store":store,"path":path,"root":root_node}
++	for i in range(4):
++		var entry:Dictionary=store.create("Dungeon "+S.STYLES[i],0,i,str(i+1).repeat(64))
++		host.realm_members[i+1]=entry.hash
++		world.add_player(i+1,entry.profile.name,0,i)
++		world.apply_profile(world.players[i+1],entry.profile)
++		world.transfer(i+1,zone)
++		var p:Dictionary=sim.players[i+1]
++		p.travel_lock=0.;p.tactic_view=true;p.party_view=true
++		p.p=S.Ops.npc(zone)+Vector3(float(i)*.4,0,0)
++		check(act(sim,i+1,T.ACTION),"Enroll %d / %d"%[zone,i])
++	var clock:=1000
++	for id in [2,3,4]:
++		check(host.party_service.command(world,1,"invite:%d"%id,clock),"Actual party invite")
++		check(host.party_service.command(world,id,"accept:%d"%host.party_service.pending[id].token,clock+400),"Actual party consent")
++		clock+=4000
++	sim.focus_party_allowed=host.focus_party_allowed
++	sim.step()
++	for i in range(9):sim.step()
++	check(act(sim,1,5),"Start through guide")
++	sim.step()
++	check(sim.tactic_stage()==1 and sim.tactics.enrolled.size()==4,"Actual start and enrollment")
++	return sim
++func fixture(s:RefCounted,kind:String,target:Vector3,wind:=.05)->Dictionary:
++	var pos:=target+Vector3(0,0,-2)
++	var profile:=S.Combat.profile(2,0) if kind in K.INTERRUPT_MAGE else S.Combat.profile(3,0)
++	return {"id":701,"profile":profile,"p":pos,"home":pos,"hp":200.,"max_hp":200.,"base_hp":200.,"yaw":0.,"cast":S.Combat.cast(kind,pos,target),"wind":wind,"cd":4.,"sequence":1,"alert":true,"site":0}
++func controlled(zone:int):
++	var s=make_sim(zone)
++	var w:Dictionary=s.players[1];var m:Dictionary=s.players[2];var r:Dictionary=s.players[3];var h:Dictionary=s.players[4]
++	for p in s.players.values():p.p=Vector3(0,0,-7)
++	var e:=fixture(s,"beam",r.p)
++	s.foes={e.id:e}
++	r.hits=1
++	var hp:float=r.hp
++	check(act(s,1,K.focus_encode(3)),"Queue Interpose")
++	check(not s.tactics.proof.has(1),"No credit before actual impact")
++	s.step()
++	check(r.hp==hp and s.tactics.proof.get(1,0)==1 and w.field_contrib,"Interpose blocks real cast and earns one phase")
++	check(not r.has("interpose_guard"),"Consumed one-time proof")
++	# Independent negative cases: spectator, immunity, party removal, stale run.
++	for scenario in ["spectator","dodge","party","run","miss","expiry"]:
++		s.tactics.proof.erase(1);w.field_contrib=false;w.power=0.;r.invuln=0.;r.dodge=0.;r.hits=0 if scenario=="spectator" else 1
++		var old_party:Callable=s.focus_party_allowed
++		e=fixture(s,"beam",r.p,.40);s.foes={e.id:e}
++		check(act(s,1,K.focus_encode(3)),"Queue guard for "+scenario)
++		s.step()
++		check(not s.tactics.proof.has(1),"No credit on cast alone "+scenario)
++		match scenario:
++			"dodge":act(s,3,4)
++			"party":s.focus_party_allowed=func(_a:int,_b:int):return false
++			"run":s.run_number+=1
++			"miss":r.p=Vector3(5,0,-7)
++			"expiry":e.wind=1.05
++		for i in range(23):s.step()
++		check(not s.tactics.proof.has(1) and not w.field_contrib,"No false credit "+scenario)
++		s.focus_party_allowed=old_party
++		# Restore fixture only; never used in actual dungeon runs.
++		for p in s.players.values():p.hp=p.max_hp;p.p=Vector3(0,0,-7);p.move=Vector2.ZERO;p.invuln=0.
++		r.erase("interpose_guard")
++	r.hits=1;m.hits=0;w.hits=0;h.hits=0;m.power=0.
++	e=fixture(s,"beam",r.p,.3);s.foes={e.id:e}
++	check(act(s,2,K.interrupt_encode(e.id,e.sequence)),"Queue protective Spellbreak")
++	s.step()
++	check(e.cast.is_empty() and s.tactics.proof.get(2,0)==1 and m.field_contrib,"Spellbreak earns phase from ally's real danger")
++	r.hits=0;m.power=0.;s.tactics.proof.erase(2);m.field_contrib=false
++	e=fixture(s,"beam",r.p,.3);s.foes={e.id:e}
++	check(act(s,2,K.interrupt_encode(e.id,e.sequence)),"Queue normal Spellbreak without participant")
++	s.step()
++	check(e.cast.is_empty() and not s.tactics.proof.has(2) and not m.field_contrib,"No solo/spectator interrupt credit")
++	w.hits=1;r.power=0.
++	e=fixture(s,"root",w.p,.3);s.foes={e.id:e}
++	check(act(s,3,K.interrupt_encode(e.id,e.sequence)),"Queue protective Disrupt")
++	s.step()
++	check(e.cast.is_empty() and s.tactics.proof.get(3,0)==1 and r.field_contrib,"Disrupt earns phase from ally's real danger")
++	h.power=0.;w.invuln=0.;s.hit_player(w,25.)
++	check(act(s,4,K.focus_encode(1)),"Focused Mend for actual combat wound")
++	var before:float=w.hp;s.step()
++	check(w.hp>before and s.tactics.proof.get(4,0)==1,"Mend earns phase from actual restored HP")
++	check(not s.tactics.qualifies(h),"One phase cannot earn full trial")
++	check(T.goal(0,3157)==T.GOALS[0] and T.goal(0,3158).contains("F7"),"Legacy and current guidance")
++	# Verify phase-two exclusion of flooded area and ready camp.
++	if zone==4:
++		s.reservoir_state=2;w.p=Vector3(0,0,0);r.p=w.p;w.power=0.;r.invuln=0.
++		check(not act(s,1,K.focus_encode(3)),"No guard in flooded area")
++	s.foes.clear()
++	cleanup(s)
++func cleanup(s:RefCounted):
++	var c:Dictionary=contexts[s];s.focus_party_allowed=Callable();c.world.result_award=Callable();c.host.free();c.root.free();contexts.erase(s)
++func move(s:RefCounted,p:Dictionary,delta:Vector3):
++	s.movement(p.id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.75 else Vector2.ZERO)
++func fight(zone:int):
++	var s=make_sim(zone)
++	var dodges:=0;var interrupts:=0;var guards:=0;var heals:=0;var boss_seen:=false;var steps:=0
++	for tick in range(2700):
++		steps+=1
++		var stage:int=s.tactic_stage()
++		if stage>=3:break
++		if stage==2:boss_seen=true
++		if zone==4 and stage==1 and s.guard_mask==3:
++			for p in s.players.values():
++				var idx:int=0 if p.id<=2 else 1
++				var delta:Vector3=S.Reservoir.VALVES[idx]-p.p
++				move(s,p,delta)
++				if delta.length()<2.2 and (s.valve_mask&(1<<idx))==0:act(s,p.id,5)
++			s.step();continue
++		for p in s.players.values():
++			if p.hp<=0:continue
++			var nearest:Dictionary=s.nearest_foe(p.p,60.)
++			if nearest.is_empty():
++				if zone==4 and stage==2:move(s,p,Vector3(0,0,-10)-p.p)
++				continue
++			var distance:float=p.p.distance_to(nearest.p)
++			var desired:=2.3 if p.style in [0,2] else (7.5 if p.style==1 else 5.5)
++			var dx:Vector3=nearest.p-p.p
++			move(s,p,dx if distance>desired else Vector3.ZERO)
++			if p.power<=0.:
++				if p.style in [1,2]:
++					for e in s.foes.values():
++						if s.interrupt_eligible(p,Vector2i(e.id,e.sequence)) and s.interrupt_protected_ally(p,e):
++							interrupts+=int(act(s,p.id,K.interrupt_encode(e.id,e.sequence)));break
++				if p.style==0:
++					for a in s.players.values():
++						if not s.focus_aid_eligible(p,a.id):continue
++						if s.foes.values().any(func(e):return not e.cast.is_empty() and e.wind<.55 and S.Combat.contains(e.cast,a.p) and s.combat_line_clear(e.cast.origin,a.p)):
++							guards+=int(act(s,p.id,K.focus_encode(a.id)));break
++				if p.style==3:
++					for a in s.players.values():
++						if a.hp<a.max_hp-14. and s.focus_aid_eligible(p,a.id):heals+=int(act(s,p.id,K.focus_encode(a.id)));break
++				if p.queued.is_empty():
++					if p.style==3:
++						if s.players.values().any(func(a):return a.hp>0 and a.hp<a.max_hp-14. and a.p.distance_to(p.p)<8.):act(s,p.id,K.ALTERNATE)
++					elif distance<=S.Target.reach(p.style,K.ALTERNATE):act(s,p.id,S.Target.encode(K.ALTERNATE,nearest.id))
++			for e in s.foes.values():
++				if e.cast.is_empty() or e.wind>.28 or p.dodge>0. or p.invuln>0. or not S.Combat.contains(e.cast,p.p):continue
++				var escape:Vector3=p.p-e.cast.center
++				if e.cast.shape=="lane":escape=Vector3(e.cast.dir.z,0,-e.cast.dir.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				move(s,p,escape);dodges+=int(act(s,p.id,4));break
++			if p.basic<=0. and distance<=S.Target.reach(p.style,1):act(s,p.id,S.Target.encode(1,nearest.id))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:act(s,p.id,3)
++		s.step()
++	var survivors:int=s.living_count()
++	print("DUNGEON ",zone," stage ",s.tactic_stage()," steps ",steps," survivors ",survivors," dodges ",dodges," interrupt/guard/heal intents ",interrupts,"/",guards,"/",heals," phase proof ",s.tactics.proof)
++	check(boss_seen and s.tactic_stage()==3,"Actual dungeon clear "+str(zone))
++	check(survivors>=2 and dodges>0,"Cooperative survival and real telegraph dodges")
++	if zone==4:check(s.valve_mask==3,"Both physical valves activated")
++	var c:Dictionary=contexts[s]
++	var earned:Array=[]
++	for p in s.players.values():
++		if s.tactics.qualifies(p):earned.append(p.id)
++	check(not earned.is_empty(),"At least one full two-phase class trial")
++	c.host.save_realm_clear(zone,s)
++	check(s.award_state==1 and not c.host.realm_fault,"Actual durable reward transaction")
++	var reopened:=Store.new()
++	check(reopened.open(c.path),"Reopen committed ledger")
++	var field:="heartwood" if zone==3 else "tidal"
++	for p in s.players.values():
++		var profile:Dictionary=reopened.profiles[c.host.realm_members[p.id]]
++		check(profile[field]==1 and profile.aether==S.Gear.reward(field)+int(p.id in earned),"Exact clear and optional bonus persisted")
++		check(s.tactics.awarded.has(p.id)==(p.id in earned),"Exact personal trial receipt")
++	c.host.save_realm_clear(zone,s)
++	check(c.store.profiles==reopened.profiles,"Duplicate result does not pay again")
++	print("DURABLE DUNGEON ",zone," earned ",earned)
++	cleanup(s)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("dungeon-qa-"):quit(3);return
++	for zone in [3,4]:controlled(zone);fight(zone)
++	print("COOPERATIVE DUNGEONS ",checks-failures,"/",checks," passed")
++	quit(2 if failures else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 05ad8ba..ec24c5c 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -1489,7 +1489,7 @@ func draw_world_hud():
+ 	var role_stage:=-1
+ 	if frontier or reservoir:
+ 		role_stage=int(s.frontier_state if frontier else s.reservoir_state)
+-		role_status=Sim.Tactics.status(trial.tactic_view,3 if frontier else 4,role_stage)
++		role_status=Sim.Tactics.status(trial.tactic_view,3 if frontier else 4,role_stage,trial.realm_build)
+ 	var role_lines:=0 if role_status.is_empty() else 2 if role_stage==0 else 1
+ 	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir or oath_details,trial.hosting or realm,realm,quest or hearing or oath_choice or (oath_locked and phase=="victory"),role_lines)
+ 	panel(areas.objective)
+@@ -1563,10 +1563,10 @@ func draw_world_hud():
+ 			if Sim.Ops.enrolled_here(trial.operation_view,3,stage) and trial.operation_view.awarded:reward=Sim.Ops.add_reward(reward,3)
+ 			if trial.tactic_view.get("zone",0)==3 and trial.tactic_view.get("awarded",false):reward=Sim.Tactics.add_reward(reward,3,me.style)
+ 			detail="Loot: "+Sim.Salvage.describe(reward)+" • caps apply"
+-		var tactic_status:=Sim.Tactics.status(trial.tactic_view,3,stage)
++		var tactic_status:=Sim.Tactics.status(trial.tactic_view,3,stage,trial.realm_build)
+ 		if not tactic_status.is_empty():
+ 			center(Vector2(size.x*.5,164),tactic_status,13,GOLD)
+-			if stage==0:center(Vector2(size.x*.5,182),Sim.Tactics.GOALS[trial.tactic_view.style]+" in both phases",12,DIM)
++			if stage==0:center(Vector2(size.x*.5,182),Sim.Tactics.goal(trial.tactic_view.style,trial.realm_build)+" in both phases",12,DIM)
+ 		var op_status:=Sim.Ops.status(trial.operation_view,3,stage)
+ 		if not op_status.is_empty():center(Vector2(size.x*.5,144),op_status,13,CYAN)
+ 		center(Vector2(size.x*.5,83),detail,13,DIM)
+@@ -1612,10 +1612,10 @@ func draw_world_hud():
+ 			if Sim.Ops.enrolled_here(trial.operation_view,4,stage) and trial.operation_view.awarded:reward=Sim.Ops.add_reward(reward,4)
+ 			if trial.tactic_view.get("zone",0)==4 and trial.tactic_view.get("awarded",false):reward=Sim.Tactics.add_reward(reward,4,me.style)
+ 			detail="Loot: "+Sim.Salvage.describe(reward)+" • caps apply"
+-		var tactic_status:=Sim.Tactics.status(trial.tactic_view,4,stage)
++		var tactic_status:=Sim.Tactics.status(trial.tactic_view,4,stage,trial.realm_build)
+ 		if not tactic_status.is_empty():
+ 			center(Vector2(size.x*.5,164),tactic_status,13,GOLD)
+-			if stage==0:center(Vector2(size.x*.5,182),Sim.Tactics.GOALS[trial.tactic_view.style]+" in both phases",12,DIM)
++			if stage==0:center(Vector2(size.x*.5,182),Sim.Tactics.goal(trial.tactic_view.style,trial.realm_build)+" in both phases",12,DIM)
+ 		var op_status:=Sim.Ops.status(trial.operation_view,4,stage)
+ 		if not op_status.is_empty():center(Vector2(size.x*.5,144),op_status,13,CYAN)
+ 		center(Vector2(size.x*.5,83),detail,13,DIM)
+@@ -1752,7 +1752,15 @@ func draw_world_hud():
+ 		action_bar(me)
+ 		var prompt:String=trial.prompt()
+ 		if not trial.selected_party_rescue().is_empty():prompt="F6 • Rescue selected party member"
+-		elif not trial.selected_party_aid().is_empty():prompt="F7 • "+Sim.Kit.focus_name(me.style)+" "+trial.selected_party_aid().name
++		elif not trial.selected_party_aid().is_empty():
++			var ally:Dictionary=trial.selected_party_aid()
++			prompt="F7 • "+Sim.Kit.focus_name(me.style)+" "+ally.name
++			if me.style==0 and trial.realm_build>=Sim.Tactics.SUPPORT_BUILD:
++				var soon:=INF
++				for e in s.get("foes",{}).values():
++					var warning:=CastReadout.describe(e,ally.p)
++					if not warning.is_empty() and warning.inside and trial.target_line_clear({"p":e.cast.origin},{"p":ally.p}):soon=minf(soon,warning.seconds)
++				if soon<INF:prompt+=" • impact %.1fs"%soon
+ 		elif not hub and me.hp>0 and trial.current_route()=="party_support":
+ 			var support:Dictionary=trial.route()
+ 			prompt=("%s %dm • "%[Atlas.arrow(me.p,support.p,trial.yaw),roundi(me.p.distance_to(support.p))] if support.get("p") is Vector3 else "")+support.get("line","Regroup with party")
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index e165071..bbacbbc 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3005,8 +3005,14 @@ func selected_party_aid()->Dictionary:
+ 	var ally:Dictionary=frame.get("players",{}).get(party_focus_id,{})
+ 	if me.is_empty() or ally.get("id",0)!=party_focus_id:return {}
+ 	if frame.phase=="outpost" and (me.p.length()<23. or ally.p.length()<23.):return {}
+-	if frame.phase=="frontier" and (Sim.Frontier.safe(me.p) or Sim.Frontier.safe(ally.p) or frame.frontier_state in [Sim.Frontier.VICTORY,Sim.Frontier.FAILED]):return {}
+-	if frame.phase=="reservoir" and (Sim.Reservoir.safe(me.p) or Sim.Reservoir.safe(ally.p) or Reservoir.result(frame.reservoir_state)):return {}
++	if frame.phase=="frontier":
++		if realm_build>=Sim.Tactics.SUPPORT_BUILD:
++			if not Sim.Tactics.inside(3,frame.frontier_state,me) or not Sim.Tactics.inside(3,frame.frontier_state,ally):return {}
++		elif Sim.Frontier.safe(me.p) or Sim.Frontier.safe(ally.p) or frame.frontier_state in [Sim.Frontier.VICTORY,Sim.Frontier.FAILED]:return {}
++	if frame.phase=="reservoir":
++		if realm_build>=Sim.Tactics.SUPPORT_BUILD:
++			if not Sim.Tactics.inside(4,frame.reservoir_state,me) or not Sim.Tactics.inside(4,frame.reservoir_state,ally):return {}
++		elif Sim.Reservoir.safe(me.p) or Sim.Reservoir.safe(ally.p) or Reservoir.result(frame.reservoir_state):return {}
+ 	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
+ 	return ally if Sim.Kit.focus_eligible(me,ally,clear) else {}
+ 
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index f61f1b2..92fb236 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -244,6 +244,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
+ # A transfer keeps the exact same authoritative player dictionary (including
+ # input sequences, progression and identity), but never its old transforms.
+ func receive_player(p:Dictionary):
++	p.erase("interpose_guard")
+ 	ArmorTech.clear(p)
+ 	Dispatch.cancel(p)
+ 	p.erase("salvage_choice");p.erase("salvage_generation")
+@@ -1792,7 +1793,9 @@ func accord_technique(p:Dictionary,allies:Array):
+ 	if not AccordTech.active(p):return
+ 	var stance:=AccordTech.stance(p)
+ 	match int(p.style)*3+stance:
+-		0:p.invuln=maxf(float(p.invuln),2.25)
++		0:
++			p.erase("interpose_guard")
++			p.invuln=maxf(float(p.invuln),2.25)
+ 		1:
+ 			var hits:=0
+ 			for e in Target.ordered(foes,p.p):
+@@ -1802,7 +1805,9 @@ func accord_technique(p:Dictionary,allies:Array):
+ 		2:
+ 			heal_player(p,24.,p)
+ 			p.heal=maxf(0.,float(p.heal)-2.)
+-		3:p.invuln=maxf(float(p.invuln),1.75)
++		3:
++			p.erase("interpose_guard")
++			p.invuln=maxf(float(p.invuln),1.75)
+ 		4:
+ 			var first:=nearest_foe(p.p,ArmorTech.COMBAT_REACH,RegionalEvents.access(p))
+ 			if not first.is_empty():
+@@ -1815,6 +1820,7 @@ func accord_technique(p:Dictionary,allies:Array):
+ 			p.heal=maxf(0.,float(p.heal)-2.5)
+ 		6:
+ 			p.dodge=maxf(0.,float(p.dodge)-1.25)
++			p.erase("interpose_guard")
+ 			p.invuln=maxf(float(p.invuln),.55)
+ 		7:
+ 			var e:=nearest_foe(p.p,6.,RegionalEvents.access(p))
+@@ -1842,15 +1848,45 @@ func focus_aid_eligible(p:Dictionary,ally_id:int)->bool:
+ 	var ally:Dictionary=players[ally_id]
+ 	if not focus_party_allowed.call(p.id,ally_id):return false
+ 	if phase=="outpost" and (p.p.length()<23. or ally.p.length()<23.):return false
+-	if phase=="frontier" and (Frontier.safe(p.p) or Frontier.safe(ally.p) or int(get("frontier_state")) in [Frontier.VICTORY,Frontier.FAILED]):return false
+-	if phase=="reservoir" and (Reservoir.safe(p.p) or Reservoir.safe(ally.p) or Reservoir.result(int(get("reservoir_state")))):return false
++	if phase=="frontier" and (not Tactics.inside(3,tactic_stage(),p) or not Tactics.inside(3,tactic_stage(),ally)):return false
++	if phase=="reservoir" and (not Tactics.inside(4,tactic_stage(),p) or not Tactics.inside(4,tactic_stage(),ally)):return false
+ 	return Kit.focus_eligible(p,ally,combat_line_clear)
+ 
++# Trial proof requires real protection of a direct combat participant,
++# not a spectator, a different party, an old run, or a safe-zone target.
++func tactical_party_ally(caster:Dictionary,ally:Dictionary)->bool:
++	var zone:=tactic_zone()
++	var stage:=tactic_stage()
++	return managed and realm and not hub_fault and award_state!=2 and zone in [3,4] and int(ally.get("hits",0))>0 and Tactics.inside(zone,stage,caster) and Tactics.inside(zone,stage,ally) and focus_party_allowed.is_valid() and focus_party_allowed.call(caster.id,ally.id) and caster.id!=ally.id
++
++func prove_tactical_support(p:Dictionary):
++	p.field_contrib=true
++	if tactics.active(p,tactic_zone(),tactic_stage()):tactics.mark(p,tactic_stage())
++
++func resolve_interpose(ally:Dictionary,e:Dictionary):
++	var guard:Dictionary=ally.get("interpose_guard",{})
++	if guard.is_empty():return
++	ally.erase("interpose_guard")
++	if ally.invuln<=0. or tick>int(guard.until) or int(guard.run)!=run_number or int(guard.stage)!=tactic_stage() or not players.has(guard.caster):return
++	var caster:Dictionary=players[guard.caster]
++	if caster.style!=0 or not tactical_party_ally(caster,ally):return
++	if e.cast.is_empty() or float(e.cast.damage)<=0. or not Combat.contains(e.cast,ally.p) or not combat_line_clear(e.cast.origin,ally.p):return
++	prove_tactical_support(caster)
++
++func interrupt_protected_ally(p:Dictionary,e:Dictionary)->bool:
++	for ally in players.values():
++		if ally.invuln<=0. and tactical_party_ally(p,ally) and float(e.cast.damage)>0. and Combat.contains(e.cast,ally.p) and combat_line_clear(e.cast.origin,ally.p):
++			return true
++	return false
++
+ func focus_aid(p:Dictionary,ally_id:int):
+ 	if not focus_aid_eligible(p,ally_id):return
+ 	var ally:Dictionary=players[ally_id]
+ 	if p.style==0:
+ 		ally.invuln=Kit.FOCUS_GUARD
++		ally.erase("interpose_guard")
++		if tactical_party_ally(p,ally):
++			ally.interpose_guard={"caster":p.id,"run":run_number,"stage":tactic_stage(),"until":tick+ceili(Kit.FOCUS_GUARD/TICK)}
+ 	else:
+ 		if contribution_active():p.field_contrib=true
+ 		heal_player(ally,Kit.FOCUS_HEAL,p,true)
+@@ -1879,9 +1915,11 @@ func interrupt_cast(p:Dictionary,exact:Vector2i):
+ 	var e:Dictionary=foes[exact.x]
+ 	# Cancel the frozen geometry before resolution; do not start a recovery
+ 	# attack animation or grant artificial damage/kill/quest contribution.
++	var protected:=interrupt_protected_ally(p,e)
+ 	e.cast={}
+ 	e.wind=0.
+ 	e.cd=maxf(2.,float(e.cd))
++	if protected:prove_tactical_support(p)
+ 	p.power=Kit.cd(p.style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
+ 	p.action=2;p.fx=e.p;p.action_id+=1
+ 	var diff:Vector3=e.p-p.p
+@@ -2156,7 +2194,9 @@ func perform(p:Dictionary,code:int):
+ 				var scale:=Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4)
+ 				enemy_damage(target,base*scale,p)
+ 				effective=target.hp<prior
+-				if style==0: p.invuln=maxf(float(p.invuln),Kit.BULWARK_GUARD+(discipline if stance==0 and effective else 0.))
++				if style==0:
++					p.erase("interpose_guard")
++					p.invuln=maxf(float(p.invuln),Kit.BULWARK_GUARD+(discipline if stance==0 and effective else 0.))
+ 				if tactic_zone()!=0 and not hub_fault:tactics.strike(p,tactic_zone(),tactic_stage(),target,prior,tick)
+ 				if effective and discipline>0.:
+ 					if style in [0,1] and stance==1:
+@@ -2171,6 +2211,7 @@ func perform(p:Dictionary,code:int):
+ 					elif stance==2 and style in [0,2]:
+ 						heal_player(p,discipline,p)
+ 					elif style==1 and stance==0:
++						p.erase("interpose_guard")
+ 						p.invuln=maxf(float(p.invuln),discipline)
+ 					elif style==1 and stance==2:
+ 						p.heal=maxf(0.,float(p.heal)-discipline)
+@@ -2187,6 +2228,7 @@ func perform(p:Dictionary,code:int):
+ 				# Non-healers gain a short, deliberate defensive window. It is
+ 				# server-owned and shares the sustain cooldown with a tonic, so
+ 				# pressing it is a choice rather than free health regeneration.
++				p.erase("interpose_guard")
+ 				p.invuln=maxf(float(p.invuln),sustain_window(style,p.heartwood,p.relic))
+ 				if style==2: p.dodge=maxf(0.0,float(p.dodge)-.65)
+ 			p.heal=[8.0,7.0,6.0,10.0][style]*Loadouts.sustain_factor(Loadouts.active(p))*Gear.sustain_factor(p)*Marks.factor(p,3)
+@@ -2197,6 +2239,7 @@ func perform(p:Dictionary,code:int):
+ 			var d:=Vector3(p.move.x,0,p.move.y).normalized()
+ 			if d.length_squared()<.01: d=Vector3(0,0,-1).rotated(Vector3.UP,p.yaw)
+ 			for i in range(10): p.p=walk(p.p,d*.38)
++			p.erase("interpose_guard")
+ 			p.invuln=Progress.guard(p.advancement,Armguard.guard(p))
+ 			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)*Loadouts.dodge_factor(Loadouts.active(p))*Marks.factor(p,1)
+ 		_: return
+@@ -2217,6 +2260,7 @@ func step():
+ 	for i in range(node_cd.size()): node_cd[i]=maxf(0,node_cd[i]-TICK)
+ 	for p in players.values():
+ 		for key in ["basic","power","heal","dodge","invuln","hub_cd","travel_lock","recall_combat","recall_request"]: p[key]=maxf(0,float(p[key])-TICK)
++		if p.has("interpose_guard") and (p.invuln<=0. or p.hp<=0 or not Tactics.inside(tactic_zone(),tactic_stage(),p)):p.erase("interpose_guard")
+ 		if p.has("discipline_cd"):p.discipline_cd=maxf(0.,float(p.discipline_cd)-TICK)
+ 		if tick-int(p.last_input_tick)>12: p.move=Vector2.ZERO
+ 		if p.hp>0:
