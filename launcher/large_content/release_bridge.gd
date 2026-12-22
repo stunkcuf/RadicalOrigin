@@ -18,8 +18,8 @@ const ENCOUNTERS_HASH="0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30
 const ENCOUNTERS_BYTES=144970692
 const SETTLEMENTS_HASH="4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98"
 const SETTLEMENTS_BYTES=24722152
-const FLOW_HASH="1e6b0293038bf19f7407d34eeb28a09c2f32007673463704a7e15987631025f7"
-const FLOW_BYTES=552660
+const FLOW_HASH="8649448e4783ddcc78aca18792227afb4a1e5b6f1db557c2f77b1d156ed13f8b"
+const FLOW_BYTES=557044
 const CACHE="user://eldryth-content"
 var status:Label
 var transfer:HTTPRequest
@@ -41,7 +41,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.49"
+	status.text="Preparing Eldryth 0.31.50"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -108,7 +108,7 @@ func start():
 
 
 func install_flow()->String:
-	var target:=CACHE.path_join("3149-%s.pck"%FLOW_HASH)
+	var target:=CACHE.path_join("3150-%s.pck"%FLOW_HASH)
 	if check(target,FLOW_HASH,FLOW_BYTES):return target
 	var bytes:=FileAccess.get_file_as_bytes("res://flow.bin")
 	if bytes.size()!=FLOW_BYTES:

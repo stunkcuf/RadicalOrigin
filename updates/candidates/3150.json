@@ -1,0 +1,105 @@
+{
+  "build": 3150,
+  "version": "0.31.50",
+  "sourceParent": "6db11c92d2e63a0f96081346db1b6482c95bf9ea",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3150,
+    "bytes": 565724,
+    "sha256": "998de3882d855ef7cbb0f9d2dda84b836017eedb8fe0a234addd518632af3b8e"
+  },
+  "game": {
+    "build": 3150,
+    "bytes": 4736456,
+    "sha256": "fefe5e26f28b31380586360d02a77ffcfe705fbc473cadce9de0f18e67d562da",
+    "chunkBytes": 720000,
+    "classification": "Dedicated-only pack; never mounted as a graphical client."
+  },
+  "native": {
+    "build": 3150,
+    "bytes": 4736468,
+    "sha256": "e06c3f40535326e60a436c0f8fbdb1c687f8a972ca5c4e441e909c4612594a70",
+    "executableSha256": "53093dcd1de0aaad18e8aafd00337833f81afc9daef6137b065fab9e753af265",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "76f95277-f469-4391-8368-335addbcd21f",
+  "workerDeployment": "aa291080-2c3c-44e0-9c28-f76dd3ede4b0",
+  "delivery": "Collision-aware local objective guidance around existing authoritative geometry; shared movement math, cached local turn, no auto movement, preserves original objective and fog.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3150-local-route-guidance.patch",
+  "artSource": "No new artwork. All 42 published approved handoffs and six graphical client packs unchanged. Lumenstone R3 staged, not shipped.",
+  "verification": "tests/evidence/3150-local-route-guidance.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "encounterPatch": {
+    "build": 3141,
+    "bytes": 144970692,
+    "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "chunkBytes": 720000
+  },
+  "courtPatch": {
+    "build": 3142,
+    "bytes": 24722152,
+    "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "chunkBytes": 720000
+  },
+  "sourcePatchSha256": "b76e7ce1a04c6321e64753719a7e803df73cfe0f099ff8c37a593d2f3bc9eb39",
+  "sourceRecovery": "Restore documented 3142 source, then exact 3143 Combat Flow, 3144 Full Kit, 3145 Party Support, 3146 Party Quest Plans, 3147 Regional Story Pact, 3148 Regional Charm Attunement and 3149 Regional Story Mentoring then 3150 Local Route Guidance in order. Do NOT apply unpublished Lumenstone R3 staging patch.",
+  "combatFlow": {
+    "bytes": 557044,
+    "sha256": "8649448e4783ddcc78aca18792227afb4a1e5b6f1db557c2f77b1d156ed13f8b",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 combat flow",
+      "3144 full kit",
+      "3145 party support focus",
+      "3146 party quest plans",
+      "3147 regional story pact",
+      "3148 regional charm attunement",
+      "3149 regional story mentoring",
+      "3150 local collision-aware objective guidance"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 543483552,
+    "sha256": "653ae9fe48eecf3876f53c194aa390b1bfca0ecf12be21d9cb3d3f8f3fb8fd16",
+    "classification": "Reconstructed cumulative 3148 QA pack, not the byte-identical released six-pack download."
+  },
+  "nativePackVerification": {
+    "readbackParts": 7,
+    "verifiedParts": 7,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "nativeTLS": "Actual isolated secure native cold resume with checkpoint acknowledgment",
+    "actualRealmReady": true,
+    "actualRealmHeartbeat": {
+      "time": 1797969539274,
+      "build": 3150,
+      "ready": true,
+      "occupied": false
+    },
+    "backupArchives": 2
+  }
+}

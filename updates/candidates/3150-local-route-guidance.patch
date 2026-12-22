@@ -1,0 +1,180 @@
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 0edfb23..6231697 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -126,7 +126,7 @@ static func story_step(s:Dictionary,pos:Vector3,i:int,previous:Variant)->Diction
+ # broad bearings; their actual destination is reported separately.
+ static func precision(goal:Dictionary,pos:Vector3)->bool:
+ 	var p:Variant=goal.get("p")
+-	return p is Vector3 and not goal.get("trail",false) and (not goal.get("approximate",false) or Vector2(p.x-pos.x,p.z-pos.z).length()<=12.)
++	return p is Vector3 and (not goal.get("trail",false) or (goal.get("detour",false) and not goal.get("approximate",false) and pos.distance_to(p)<=12.)) and (not goal.get("approximate",false) or Vector2(p.x-pos.x,p.z-pos.z).length()<=12.)
+ 
+ static func bearing_hint(origin:Vector3,target:Vector3)->String:
+ 	var gap:=Vector2(target.x-origin.x,target.z-origin.z).length()
+@@ -594,6 +594,119 @@ static func trail_guide(goal:Dictionary,s:Dictionary,me:Dictionary,modern:=true)
+ 	guided["detail"]="Follow the trade trail • destination "+bearing_hint(me.p,destination)
+ 	return guided
+ 
++# Local turn guidance uses the same collision code as authoritative motion.
++# A bounded, lazily expanded grid is only searched when the straight local
++# segment is blocked; no hidden destinations, auto-motion or new traversal.
++const GUIDE_RADIUS:=.68
++const GUIDE_STEP:=2.
++const GUIDE_LOOK:=96.
++const GUIDE_LIMIT:=1400
++static var guide_origin:=Vector3.INF
++static var guide_target:=Vector3.INF
++static var guide_turn:=Vector3.INF
++static var guide_at:=0
++static var guide_expanded:=0
++
++static func walkable_segment(a:Vector3,b:Vector3)->bool:
++	var gap:=Vector2(b.x-a.x,b.z-a.z).length()
++	# Settlement and landmark tests are swept geometry. The Verge and
++	# four legacy pillars use endpoint rules, so subdivide their vicinity.
++	var mid:=(a+b)*.5
++	var legacy:=mid.distance_to(Sim.VERGE)<gap*.5+38. or mid.length()<gap*.5+20.
++	var count:=maxi(1,ceili(gap/(.65 if legacy else 4.)))
++	var old:=Vector3(a.x,0,a.z)
++	for i in range(1,count+1):
++		var next:=Vector3(a.x,0,a.z).lerp(Vector3(b.x,0,b.z),float(i)/count)
++		var actual:=Sim.static_walk(old,next-old,"outpost",GUIDE_RADIUS)
++		if actual.distance_squared_to(next)>.0001:return false
++		old=next
++	return true
++
++static func grid_point(origin:Vector3,cell:Vector2i)->Vector3:
++	return origin+Vector3(cell.x*GUIDE_STEP,0,cell.y*GUIDE_STEP)
++
++static func local_turn(origin:Vector3,target:Vector3)->Vector3:
++	origin.y=0
++	target.y=0
++	guide_expanded=0
++	var gap:=origin.distance_to(target)
++	if gap<=Sim.USE_REACH:return Vector3.INF
++	var end:=origin.lerp(target,minf(1.,GUIDE_LOOK/gap))
++	if walkable_segment(origin,end):return Vector3.INF
++	var end_cell:=Vector2((end.x-origin.x)/GUIDE_STEP,(end.z-origin.z)/GUIDE_STEP)
++	var limits:=Rect2(Vector2(minf(0.,end_cell.x)-17.,minf(0.,end_cell.y)-17.),Vector2(absf(end_cell.x)+34.,absf(end_cell.y)+34.))
++	var start:=Vector2i.ZERO
++	var open:Array[Vector2i]=[start]
++	var costs:Dictionary={start:0.}
++	var parent:Dictionary={}
++	var closed:Dictionary={}
++	var steps:=[Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1),Vector2i(1,1),Vector2i(-1,1),Vector2i(-1,-1),Vector2i(1,-1)]
++	while not open.is_empty() and guide_expanded<GUIDE_LIMIT:
++		var best:=0
++		var score:=INF
++		for i in open.size():
++			var candidate:float=costs[open[i]]+Vector2(open[i]).distance_to(end_cell)*GUIDE_STEP*1.25
++			if candidate<score:score=candidate;best=i
++		var cell:=open[best]
++		open.remove_at(best)
++		closed[cell]=true
++		guide_expanded+=1
++		var at:=grid_point(origin,cell)
++		# A valid final approach should reach the real destination or a
++		# nearby interaction position, not send the player into its mesh.
++		if cell!=start and (at.distance_to(end)<=(4.5 if gap>GUIDE_LOOK else 1.5) or (at.distance_to(end)<=10. and walkable_segment(at,end))):
++			var path:Array[Vector3]=[at]
++			while cell!=start:
++				cell=parent[cell]
++				if cell!=start:path.push_front(grid_point(origin,cell))
++			# Smooth only along collision-checked segments. The chosen
++			# waypoint is in the local world, never an interaction grant.
++			for j in range(path.size()-1,-1,-1):
++				if origin.distance_to(path[j])<=22. and walkable_segment(origin,path[j]):return path[j]
++			return path[0]
++		for step:Vector2i in steps:
++			var neighbor:=cell+step
++			if closed.has(neighbor) or not limits.has_point(Vector2(neighbor)):continue
++			var next:=grid_point(origin,neighbor)
++			var cost:float=costs[cell]+at.distance_to(next)
++			if cost>=float(costs.get(neighbor,INF)) or not walkable_segment(at,next):continue
++			costs[neighbor]=cost
++			parent[neighbor]=cell
++			if not open.has(neighbor):open.append(neighbor)
++	return Vector3.INF
++
++static func collision_guide(goal:Dictionary,s:Dictionary,me:Dictionary)->Dictionary:
++	if goal.is_empty() or s.get("phase","")!="outpost" or me.get("hp",0)<=0 or goal.get("hostile",false) or goal.get("dynamic",false):return goal
++	var target:Variant=goal.get("p")
++	if not target is Vector3 or not me.get("p") is Vector3:return goal
++	var origin:Vector3=me.p
++	origin.y=0
++	var flat:Vector3=target
++	flat.y=0
++	if origin.distance_to(flat)<=Sim.USE_REACH:return goal
++	# Static snapshot positions are read repeatedly by HUD and map. Cache
++	# one turn so normal render frames never repeatedly search the graph.
++	var now:=Time.get_ticks_msec()
++	var drift:=origin.distance_squared_to(guide_origin)>16.
++	if guide_turn.is_finite() and guide_origin.is_finite():
++		var near:=Geometry2D.get_closest_point_to_segment(Vector2(origin.x,origin.z),Vector2(guide_origin.x,guide_origin.z),Vector2(guide_turn.x,guide_turn.z))
++		drift=Vector2(origin.x,origin.z).distance_squared_to(near)>2.25 or origin.distance_to(guide_turn)<=1.6
++	if flat.distance_squared_to(guide_target)>.25 or drift or (not guide_turn.is_finite() and now-guide_at>2000):
++		guide_origin=origin
++		guide_target=flat
++		guide_turn=local_turn(origin,flat)
++		guide_at=now
++	if not guide_turn.is_finite() or origin.distance_to(guide_turn)<=.8:return goal
++	var guided:=goal.duplicate()
++	guided["destination"]=goal.get("destination",target)
++	guided["p"]=guide_turn
++	guided["trail"]=true
++	guided["detour"]=true
++	guided["line"]="Around obstacles • "+str(goal.get("line","Continue"))
++	var detail:String=str(goal.get("detail",""))
++	guided["detail"]=("Next turn • "+bearing_hint(origin,guide_turn)) + (" • "+detail if not detail.is_empty() else "")
++	return guided
++
+ static func extent(z:int)->Vector2:
+ 	return Sim.REACH if z==0 else Frontier.EXTENT if z==3 else Reservoir.EXTENT if z==4 else Vector2(16,19)
+ 
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 2c350f2..f96efb1 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3149
+-const VERSION="0.31.49"
++const BUILD=3150
++const VERSION="0.31.50"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index dc45fde..87e9b78 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4640,6 +4640,12 @@ func current_route()->String:
+ 	return "story" if not frame.get("story",Sim.Story.EMPTY)[7] else "free"
+ 
+ func route()->Dictionary:
++	var goal:=raw_route()
++	if realm_build<3150 or frame.is_empty() or link_stalled:return goal
++	if not meeting.target.is_empty() and not meeting.target.name.is_empty():return goal
++	return Wayfinder.collision_guide(goal,frame,frame.get("players",{}).get(local_id(),{}))
++
++func raw_route()->Dictionary:
+ 	if frame.is_empty(): return {}
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if not meeting.target.is_empty():
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index f858cf1..d9072ad 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1103,6 +1103,10 @@ func action(id:int,seq:int,code:int)->bool:
+ 	return true
+ 
+ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
++	return static_walk(p,delta,phase,radius)
++
++# Shared geometry for authoritative locomotion and client-only guidance.
++static func static_walk(p:Vector3,delta:Vector3,phase:String,radius:=.55)->Vector3:
+ 	var dest:=p+delta
+ 	var bounds:=Land.Wild.EXTENT if phase=="outpost" else Vector2(16,19)
+ 	var cx:=Land.Wild.CENTER.x if phase=="outpost" else 0.0

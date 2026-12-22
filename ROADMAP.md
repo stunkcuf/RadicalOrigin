@@ -1,3 +1,16 @@
+## December 22 Pacific — 3150 Collision-aware objective guidance
+
+**0.31.50 / 3150 LIVE, v17.** [Release record](updates/candidates/3150.json) · [Test evidence](tests/evidence/3150-local-route-guidance.md).
+
+1. **In progress / blocked external proof:** existing automatic launcher and persistent shared realm; exact secure native cold resume passed, two-home native Windows proof still unverified.
+2. **Done:** use the same physical movement collision rules to guide nearby tracked destinations around obstructions. Four turns actually led an isolated mounted client to the Tidewatch guide and E recorded personal conversation. Seven settlement layouts, both directions; Waystation pillars, Ashglass exterior and Capital approach checked.
+3. **Done / next:** preserve regional charm attunement, party quest plans and regional story mentoring. No movement grant or save schema changes. Next substantial milestone: connected story progression and co-op equipment advancement.
+4. **Blocked:** rendered screenshots, Windows GPU/crowd measurements, two-home/Steam proof. All 42 prior approved handoffs unchanged; Lumenstone R3 staged pending rendered Westwind #17 / Lenswatch #1 contact and crowd QA.
+5. **In progress:** exact native/launcher release promoted with same v17 ledger, existing realm and invitations; measured MMO-scale proof remains pending.
+
+### Recovery
+Restore the 3142 source then apply exact 3143–3149 patches and [3150 local guidance patch](updates/candidates/3150-local-route-guidance.patch) in order. Do not use unpublished Lumenstone R3 staging patch.
+
 ## December 22 Pacific — 3149 Regional Story Mentoring
 
 **0.31.49 / 3149 client and shared native, v17.** [Release record](updates/candidates/3149.json) · [Test evidence](tests/evidence/3149-regional-story-mentoring.md).
