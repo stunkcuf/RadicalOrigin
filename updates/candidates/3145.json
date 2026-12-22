@@ -1,0 +1,84 @@
+{
+  "build": 3145,
+  "version": "0.31.45",
+  "sourceParent": "5006eec43d9f614f7d4e517a81c48e22c8763911",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3145,
+    "bytes": 401852,
+    "sha256": "0e4da345fa4c7a00964d9585b38fe7e92bd125f24551f7d237c557334d4e4b03"
+  },
+  "game": {
+    "build": 3142,
+    "bytes": 144024364,
+    "sha256": "611ca5f04d3a6dd6fd5396a706f471f70d60ecf79946674ca4a52f72d8f732d4",
+    "chunkBytes": 720000
+  },
+  "native": {
+    "build": 3142,
+    "bytes": 144024376,
+    "sha256": "bf7f7b09e06d5d556d8cd2fa50c1e5af3e01e4a37f6d0d653f124b05938cf816",
+    "executableSha256": "44abd9c1d4ec672001a0f60f53d46f707fee58d6b706248d98cbf53c0108c2d3",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "f833dcd6-98aa-45a0-86f7-bfcb9c13f144",
+  "workerDeployment": "ebe36ba5-65e9-4271-8845-cbef57808577",
+  "delivery": "Client-only cumulative code overlay retains Combat Flow and Full Kit and adds Party Support Focus and explicit selected rescue. Existing six asset packs and native 3142/v17 Worker unchanged. No new RPC, persistence, art, deployment, or access change.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3145-party-support.patch",
+  "artSource": "No new artwork. All 3142 assets unchanged.",
+  "verification": "tests/evidence/3145-party-support.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "encounterPatch": {
+    "build": 3141,
+    "bytes": 144970692,
+    "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "chunkBytes": 720000
+  },
+  "courtPatch": {
+    "build": 3142,
+    "bytes": 24722152,
+    "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "chunkBytes": 720000
+  },
+  "sourcePatchSha256": "085dd6e130f646090b8f6cb390c7d963fc11f58d2a103d6ecb9c7026b25b0107",
+  "sourceRecovery": "Restore documented 3142 source, then apply exact 3143 Combat Flow, 3144 Full Kit and 3145 Party Support patches. Final client overlay contains all three.",
+  "combatFlow": {
+    "bytes": 393168,
+    "sha256": "3e3969a2d5e27b7cf0c7e21d275289510ed5578d04c33320f19f4734b31e188c",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 combat flow",
+      "3144 full kit",
+      "3145 party support focus"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 543451704,
+    "sha256": "96c4f8640f59c577d509a5e78669d1cf265e1d63e99b2039988f6b569fd8e12e",
+    "classification": "Reconstructed cumulative 3142 QA pack, not the byte-identical released six-pack download."
+  }
+}

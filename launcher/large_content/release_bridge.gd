@@ -18,8 +18,8 @@ const ENCOUNTERS_HASH="0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30
 const ENCOUNTERS_BYTES=144970692
 const SETTLEMENTS_HASH="4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98"
 const SETTLEMENTS_BYTES=24722152
-const FLOW_HASH="121e6f486ae37a7e48c0ccd40d4cfa618e96f475c18ad26c236e12f04d323b50"
-const FLOW_BYTES=384092
+const FLOW_HASH="3e3969a2d5e27b7cf0c7e21d275289510ed5578d04c33320f19f4734b31e188c"
+const FLOW_BYTES=393168
 const CACHE="user://eldryth-content"
 var status:Label
 var transfer:HTTPRequest
@@ -41,7 +41,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.43"
+	status.text="Preparing Eldryth 0.31.45"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -89,7 +89,7 @@ func start():
 	if encounters.is_empty():return
 	var settlements:String=await obtain(3142,SETTLEMENTS_HASH,SETTLEMENTS_BYTES,invite)
 	if settlements.is_empty():return
-	# The small code-only combat update is contained in this trusted bridge;
+	# The small code-only gameplay update is contained in this trusted bridge;
 	# no additional server deployment or art downloads are necessary.
 	var flow:String=install_flow()
 	if flow.is_empty():return
@@ -102,34 +102,34 @@ func start():
 	if next==null:
 		stop("Game scene failed to load.")
 		return
-	print("Eldryth content verified • build ",3144)
+	print("Eldryth content verified • build ",3145)
 	if get_tree().change_scene_to_packed(next)!=OK:
 		stop("Unable to start Eldryth.")
 
 
 func install_flow()->String:
-	var target:=CACHE.path_join("3144-%s.pck"%FLOW_HASH)
+	var target:=CACHE.path_join("3145-%s.pck"%FLOW_HASH)
 	if check(target,FLOW_HASH,FLOW_BYTES):return target
 	var bytes:=FileAccess.get_file_as_bytes("res://flow.bin")
 	if bytes.size()!=FLOW_BYTES:
-		stop("Combat update missing. Reopen Eldryth to retry.")
+		stop("Gameplay update missing. Reopen Eldryth to retry.")
 		return ""
 	var temp:=target+".%d.tmp"%OS.get_process_id()
 	DirAccess.remove_absolute(temp)
 	var file:=FileAccess.open(temp,FileAccess.WRITE)
 	if file==null:
-		stop("Unable to install combat update.")
+		stop("Unable to install gameplay update.")
 		return ""
 	file.store_buffer(bytes)
 	file.close()
 	if not check(temp,FLOW_HASH,FLOW_BYTES):
 		DirAccess.remove_absolute(temp)
-		stop("Combat update failed verification.")
+		stop("Gameplay update failed verification.")
 		return ""
 	if FileAccess.file_exists(target):DirAccess.remove_absolute(target)
 	if DirAccess.rename_absolute(temp,target)!=OK:
 		DirAccess.remove_absolute(temp)
-		stop("Unable to install combat update.")
+		stop("Unable to install gameplay update.")
 		return ""
 	return target
 

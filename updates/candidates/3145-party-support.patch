@@ -1,0 +1,304 @@
+--- a/game/party_panel.gd
++++ b/game/party_panel.gd
+@@ -50,10 +50,12 @@
+ 			var p:Dictionary=members[id]
+ 			var name_:String=p.name+(" (you)" if id==trial.local_id() else "")+(" • Leader" if id==v.leader else "")
+ 			if painting:
+-				hud.target_text(Vector2(x+w*.24,line_y),name_,w*.48,13,hud.GOLD if id==v.leader else Color.WHITE)
++				hud.target_text(Vector2(x+w*.155,line_y),name_,w*.31,13,hud.GOLD if id==v.leader else Color.WHITE)
+ 				hud.text(Vector2(x,line_y+16),Party.ROLES[p.role]+" • "+Party.ZONES[p.zone],11,hud.DIM)
+ 				hud.bar(Rect2(x+w*.52,line_y-9,w*.20,10),p.hp,20,hud.CYAN if p.hp>0 else hud.RED)
+ 				hud.text(Vector2(x+w*.52,line_y+14),("Down" if p.hp==0 else str(p.hp*5)+"% HP (approx.)"),11,hud.RED if p.hp==0 else hud.DIM)
++			if id!=trial.local_id():
++				button(hud,Rect2(x+w*.33,line_y-13,w*.16,26),"Stop" if trial.party_focus_id==id and trial.party_focus_gid==gid and trial.current_route()=="party_support" else "Focus","focus:"+str(id),ready)
+ 			if leader and id!=trial.local_id():
+ 				button(hud,Rect2(x+w*.74,line_y-13,w*.12-2,26),"Lead","lead:"+str(gid)+":"+str(id),ready)
+ 				button(hud,Rect2(x+w*.87,line_y-13,w*.13,26),"Remove","kick:"+str(gid)+":"+str(id),ready)
+@@ -91,5 +93,6 @@
+ 		if b.action=="close":trial.party_open=false
+ 		elif b.action=="chat":trial.party_open=false;trial.chat_channel=Party.PARTY_CHAT;trial.open_chat()
+ 		elif b.action=="expedition":trial.toggle_party_mission()
++		elif b.action.begins_with("focus:"):trial.select_party_focus(int(b.action.get_slice(":",1)))
+ 		else:trial.party_request(b.action)
+ 		return
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -261,6 +261,8 @@
+ var party_mission_controls:=preload("res://party_expedition_panel.gd").new()
+ var party_service:=Sim.Party.new()
+ var party_view:Dictionary={}
++var party_focus_id:=0
++var party_focus_gid:=0
+ var sent_party:Dictionary={}
+ var party_open:=false
+ var party_controls:=preload("res://party_panel.gd").new()
+@@ -849,7 +851,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false
++	party_view.clear();party_open=false;clear_party_focus()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+@@ -909,7 +911,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false
++	party_view.clear();party_open=false;clear_party_focus()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+@@ -2258,6 +2260,7 @@
+ 					if chat_channel==Social.PARTY:close_chat();chat_channel=Social.ZONE
+ 					chat_records=chat_records.filter(func(e):return e.channel!=Social.PARTY)
+ 				party_view=accepted
++				if party_focus_member().is_empty():clear_party_focus()
+ 		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.Trade.FEATURE:
+ 		if realm_build>=Sim.Trade.BUILD:
+@@ -2840,6 +2843,50 @@
+ 
+ func alternate_available()->bool:
+ 	return joined and (realm_build>=Sim.Kit.ALTERNATE_BUILD or (hosting and not wants_realm))
++
++# Focus is a local, session-scoped selection. Never use a stale peer ID
++# from a former party, or the coordinates of a remote-zone traveler.
++func party_focus_member()->Dictionary:
++	return Wayfinder.party_member(party_view,local_id(),party_focus_gid,party_focus_id)
++
++func clear_party_focus():
++	party_focus_id=0
++	party_focus_gid=0
++	if route_mode=="party_support":route_mode="auto"
++
++func select_party_focus(id:int):
++	if not running or not joined or departing or link_stalled:return
++	if route_mode=="party_support" and meeting.target.is_empty() and party_focus_id==id and party_focus_gid==party_view.get("gid",0):
++		clear_party_focus();party_open=false;return
++	var gid:int=party_view.get("gid",0)
++	if Wayfinder.party_member(party_view,local_id(),gid,id).is_empty():return
++	party_focus_id=id
++	party_focus_gid=gid
++	meeting.clear()
++	adventure_log_pick.clear()
++	route_mode="party_support"
++	party_open=false
++
++func selected_party_rescue()->Dictionary:
++	if current_route()!="party_support" or dedicated or not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS or not explicit_rescue_available():return {}
++	if frame.get("hub_fault",false) or frame.get("award_state",0)==2 or frame.get("phase","") not in Sim.Revive.PHASES:return {}
++	if frame.phase=="reservoir" and Reservoir.result(frame.reservoir_state):return {}
++	var member:=party_focus_member()
++	if member.is_empty() or member.zone!=Sim.zone_for_phase(frame.phase) or party_view.members[local_id()].zone!=member.zone:return {}
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var ally:Dictionary=frame.get("players",{}).get(party_focus_id,{})
++	if ally.get("id",0)!=party_focus_id:return {}
++	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
++	return ally if Sim.Revive.eligible(me,ally,clear) else {}
++
++func rescue_party_focus():
++	combat_input.cancel()
++	var ally:=selected_party_rescue()
++	if not ally.is_empty():
++		send_action(Sim.Revive.encode(ally.id))
++	else:
++		gear_notice="Selected ally not ready for rescue • F2 focus"
++		gear_notice_age=3.
+ 
+ func explicit_rescue_available()->bool:
+ 	return frame.get("realm",false) and realm_build>=Sim.Revive.BUILD
+@@ -3726,6 +3773,7 @@
+ 			KEY_TAB: cycle_target()
+ 			KEY_X: target_id=0
+ 			KEY_P: send_rally()
++			KEY_F6: rescue_party_focus()
+ 			KEY_1,KEY_SPACE: manual_combat(1,event.physical_keycode)
+ 			KEY_2: manual_combat(2)
+ 			KEY_3: send_action(3)
+@@ -4474,6 +4522,7 @@
+ 
+ func current_route()->String:
+ 	if not meeting.target.is_empty(): return "meeting"
++	if route_mode=="party_support" and party_focus_member().is_empty():return "auto"
+ 	if route_mode!="auto" or frame.get("phase","")!="outpost": return route_mode
+ 	# A side job in the save must never displace the main journey on arrival.
+ 	return "story" if not frame.get("story",Sim.Story.EMPTY)[7] else "free"
+@@ -4486,6 +4535,15 @@
+ 			return Wayfinder.trail_guide(meeting.objective(),frame,me,modern_crossings()) if meeting.target.name.is_empty() else meeting.objective()
+ 		return Wayfinder.resolve("return",frame,me)
+ 	var mode:=current_route()
++	if mode=="party_support":
++		if link_stalled or last_snapshot_age>=STALL_SECONDS:return Wayfinder.dest(null,"Waiting for realm update")
++		var support:=Wayfinder.party_support(frame,me,party_view,local_id(),party_focus_gid,party_focus_id,not selected_party_rescue().is_empty())
++		if support.get("dynamic",false):return support
++		var guided:=Wayfinder.trail_guide(support,frame,me,modern_crossings())
++		if guided.get("trail",false):
++			guided.line="Follow trail • "+str(support.get("line","Regroup"))
++			guided.detail=support.get("detail","")
++		return guided
+ 	if mode=="threefold_accord":
+ 		if frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false) or accord_view.is_empty():return Wayfinder.resolve("return",frame,me)
+ 		var goal:=Sim.ThreefoldAccord.goal(int(accord_view.stage),accord_view.get("ready",false))
+@@ -4647,7 +4705,7 @@
+ 	# Foes move; guide to the current objective in the HUD but avoid creating
+ 	# a misleading gold goal ring under hostile units or a live relay.
+ 	var dynamic_target:bool=frame.get("foes",{}).values().any(func(e):return e.p==target)
+-	if not Wayfinder.precision(guidance,frame.get("players",{}).get(local_id(),{}).get("p",Vector3.ZERO)) or guidance.get("hostile",false) or dynamic_target or not is_instance_valid(g.world):
++	if not Wayfinder.precision(guidance,frame.get("players",{}).get(local_id(),{}).get("p",Vector3.ZERO)) or guidance.get("hostile",false) or dynamic_target or guidance.get("dynamic",false) or not is_instance_valid(g.world):
+ 		if is_instance_valid(route_art): route_art.hide()
+ 		return
+ 	if not is_instance_valid(route_art):
+@@ -4777,7 +4835,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false
++	party_view.clear();party_open=false;clear_party_focus()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+@@ -4837,7 +4895,7 @@
+ 	operation_view.clear()
+ 	tactic_view.clear()
+ 	party_mission_view.clear();party_mission_open=false
+-	party_view.clear();party_open=false
++	party_view.clear();party_open=false;clear_party_focus()
+ 	trade_view.clear();trade_open=false;trade_notice_until=0
+ 	salvage_view.clear()
+ 	oath_view.clear()
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -254,7 +254,7 @@
+ 	if not is_instance_valid(trial): return false
+ 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
+ 	var frame:Dictionary=trial.frame
+-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch","witness_trail","threefold_accord"]: return false
++	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch","witness_trail","threefold_accord"]: return false
+ 	var me:Dictionary=frame.players.get(trial.local_id(),{})
+ 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
+ 	if not trial.danger.is_empty() or not trial.selected_target().is_empty(): return false
+@@ -310,6 +310,9 @@
+ 	elif mode=="signal_shelter":
+ 		title="SIGNAL SHELTER"
+ 		detail=route.get("detail","J   Choose another route")
++	elif mode=="party_support":
++		title="PARTY SUPPORT"
++		detail=route.get("detail","F2 • Choose a member")
+ 	elif Wayfinder.kit_rank(mode)>0:
+ 		title=Sim.Loadouts.NAMES[Wayfinder.kit_rank(mode)].to_upper()
+ 		detail=route.get("detail","I • Sets")
+@@ -322,7 +325,7 @@
+ 	elif mode=="commission":
+ 		title="LUMEN COMMISSION"
+ 		detail="E   Interact when close    •    T   Main story"
+-	if route.get("trail",false):
++	if route.get("trail",false) and mode!="party_support":
+ 		title="COMMISSION • ON THE ROAD" if mode=="settlement_commission" else "COVENANT • ON THE ROAD" if mode=="witness_covenant" else "TRAIL JOURNEY" if mode!="story" else "MAIN STORY • ON THE ROAD"
+ 		detail=route.get("detail","Follow the tan trade trail")
+ 	var goal:String=route.get("line","Explore freely")
+@@ -345,7 +348,8 @@
+ 		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
+ 	center(Vector2(ox,39),title+"   •   "+location,12,GOLD)
+ 	center(Vector2(ox,64),goal,17 if font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<316 else 14,Color.WHITE)
+-	center(Vector2(ox,91),detail,13,CYAN)
++	if mode=="party_support":target_text(Vector2(ox,91),detail,310 if target is Vector3 else 380,13,CYAN)
++	else:center(Vector2(ox,91),detail,13,CYAN)
+ 
+ func exploration_hud(me:Dictionary):
+ 	var name_:=Sim.Land.title(me.p,trial.modern_crossings())
+@@ -355,7 +359,7 @@
+ 	if camp>=0: name_=Sim.Camps.NAMES[camp]
+ 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
+ 	var x:=size.x*.5
+-	if trial.current_route() in ["story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
++	if trial.current_route() in ["story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
+ 		panel(Rect2(x-200,16,400,104))
+ 		objective_card(me)
+ 		if trial.gear_notice_age>0:
+@@ -1370,7 +1374,7 @@
+ 		quiet_partner(roster,who)
+ 		hub_radar(s,who)
+ 		return
+-	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]
++	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]
+ 	var quest:bool=not tracked and realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
+ 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
+ 	var oath:Dictionary=trial.oath_view if trial.realm_build>=Sim.Oaths.BUILD and trial.oath_view.get("zone",0)==Sim.TRIAL_ZONE and not hub and not wild and not reservoir and not frontier else {}
+@@ -1643,6 +1647,10 @@
+ 		var me:Dictionary=roster[who]
+ 		action_bar(me)
+ 		var prompt:String=trial.prompt()
++		if not trial.selected_party_rescue().is_empty():prompt="F6 • Rescue selected party member"
++		elif not hub and me.hp>0 and trial.current_route()=="party_support":
++			var support:Dictionary=trial.route()
++			prompt=("%s %dm • "%[Atlas.arrow(me.p,support.p,trial.yaw),roundi(me.p.distance_to(support.p))] if support.get("p") is Vector3 else "")+support.get("line","Regroup with party")
+ 		if prompt.is_empty() and not trial.rally_markers.is_empty():
+ 			var closest:Dictionary={}
+ 			for entry in trial.rally_markers.values():
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -420,6 +420,37 @@
+ 		detail=Sim.Gear.ATTUNE_REQUIRE[plan.relic_id]
+ 	else:
+ 		goal=dest(null,"Waiting for realm resonance")
++	goal.detail=detail
++	return goal
++
++static func party_member(view:Dictionary,who:int,gid:int,id:int)->Dictionary:
++	if gid<=0 or gid!=view.get("gid",0) or id<=0 or id==who:return {}
++	var members:Dictionary=view.get("members",{})
++	if not members.has(who) or not members.has(id):return {}
++	return members[id]
++
++static func party_support(s:Dictionary,me:Dictionary,view:Dictionary,who:int,gid:int,id:int,rescue_ready:bool)->Dictionary:
++	var member:=party_member(view,who,gid,id)
++	if member.is_empty():return {}
++	if me.is_empty() or not s.get("realm",false):return dest(null,"Waiting for realm update")
++	if s.get("hub_fault",false) or s.get("award_state",0)==2:return dest(null,"Realm progression paused")
++	if me.hp<=0:return dest(null,"Downed • await rescue")
++	var z:=zone(s.phase)
++	var wanted:int=member.zone
++	var detail:String=member.name+" • "+Sim.Party.ZONES[wanted]+" • "+("Down" if member.hp==0 else "~%d%% HP"%(member.hp*5))
++	var goal:Dictionary
++	if view.members[who].zone!=z:
++		goal=dest(null,"Waiting for updated party zone")
++	elif z!=wanted:
++		goal=return_route(s) if z!=0 else resolve(["return","ashglass","convergence","heartwood","tideglass"][wanted],s,me)
++	else:
++		var ally:Dictionary=s.get("players",{}).get(id,{})
++		if ally.get("id",0)!=id or not (ally.get("p") is Vector3) or not ally.p.is_finite() or not me.p.is_finite():
++			goal=dest(null,"Waiting for member position")
++		else:
++			var line:String="F6 • Rescue selected ally" if rescue_ready else "Reach downed ally" if ally.hp<=0 else "Regroup with "+member.name
++			goal=dest(ally.p,line)
++			goal.dynamic=true
+ 	goal.detail=detail
+ 	return goal
+ 
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3144
+-const VERSION="0.31.44"
++const BUILD=3145
++const VERSION="0.31.45"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+--- a/tests/party_panel_layout_qa.gd
++++ b/tests/party_panel_layout_qa.gd
+@@ -3,6 +3,9 @@
+ class Demo:
+ 	extends RefCounted
+ 	var party_view:Dictionary={}
++	var party_focus_id:=0
++	var party_focus_gid:=0
++	func current_route()->String:return "party_support"
+ 	var party_mission_view:Dictionary={"gid":5}
+ 	var frame:Dictionary={"players":{}}
+ 	var link_stalled:=false

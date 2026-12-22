@@ -1,3 +1,13 @@
+## Current live client milestone — Party Support Focus (December 22 Pacific)
+
+**Windows launcher 0.31.45 / 3145; same live native authority 3142.** F2 accepted party member → Focus; follow local player direction or existing gate/return route. F6 explicitly rescues the selected eligible downed member, never a different nearby traveler. Leave/removal/reconnect clears the selection. Combat Flow and Full Kit retained. [Evidence and walkthrough](../tests/evidence/3145-party-support.md).
+
+1. **Done / blocked external proof:** three independent mounted loopback clients, real F2 invitation and selective rescue, cross-zone roster, departure cleanup; two-home native Windows still not independently demonstrated.
+2. **Done / next:** all 42 existing available asset handoffs retained; Lumenstone veins model R3 is not a final in-game review. Next connected co-op adventures and approved production delivery.
+3. **Done:** mounted 25 focused route checks, 2,585 source layout checks, 64 retained kit checks, 19 broad regression groups. Next earned equipment choices and cooperative progression.
+4. **Blocked:** graphical/headless native Windows hardware, Steam; no new graphical capture. Existing launcher and title version retained.
+5. **In progress:** same persistent 3142/v17 authority, no restart or measured MMO-scale claim.
+
 ## Current live client milestone — Full Kit journey (December 22 Pacific)
 
 **Windows launcher 0.31.44 / 3144; same live authority 3142.** Bag → Sets → Track full kit. Follows your acknowledged chest, weapon, relic, mastery, remaining crafting costs and quest attunement, with completion on acknowledged resonance. No automatic spending or equips. [Evidence and walkthrough](../tests/evidence/3144-full-kit.md).
