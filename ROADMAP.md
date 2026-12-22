@@ -1,3 +1,13 @@
+## 0.31.30 — live Witness Trail and preserved Awakening audio (December 21, 2026)
+
+1. **Done live / Blocked external proof:** the existing launcher now updates to build 3130 and the same realm runs the matching v16 authority. A fresh private occupancy record reports build 3130 ready and empty; public health is ready and the target-specific promotion intent is closed. Native Windows audio hardware and two separate-home reconnect still need direct player evidence.
+2. **Done live / Next:** J offers an optional eight-stage Witness Trail; F4 accepts at Ilyra and hands testimony among the Lost Wayfarer, Warden of Gaia and Cybernetic Archivist. Six guardian kills, six existing witness interactions and three regional reports lead to 6 Aether / 450 XP total without teleporting, passive credit or replay rewards. Next extend the connected regional story using exact approved production handoffs.
+3. **Done live / In progress:** exact 3129 PCM Awakening soundtrack and title replay are retained. Exact 3130 pack passed 141 Witness Trail, 34 hosted state, 14,099 Adventure Log, 87 Relief Pact and 19 broad groups. Actual fresh client completed the cinematic, accepted at Ilyra, physically reached Tidewatch/Lost Wayfarer and cold-resumed stage 2; the complete three-region chain is authority-simulated, not yet walked end to end by a real client.
+4. **Done live / Blocked:** v16 checkpoint validation prevents skipped/regressed testimony and viewed-intro regression, allows legitimate media-failure retry and mastery redistribution while keeping XP monotonic. Exact native secure startup/checkpoint, bridge full-pack mount and immutable-part readback passed. Fresh graphical capture, native Windows GPU/audio, Steam and crowd testing remain outstanding.
+5. **In progress / Blocked scale:** same persistent invite-only TEST realm, identities, bindings and access policy preserved; no wipe, new service or spending. External two-home Windows play and measured MMO-scale soak remain unverified. Never roll a progressed v16 ledger back to the older v15 3128 authority.
+
+[Release evidence](tests/evidence/3130-witness-trail.md) · [Exact pins](updates/candidates/3130.json) · [Launcher channel](updates/windows/channel.json) · [Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site)
+
 ## 0.30.87 — same-run Ashglass expedition return (December 20, 2026)
 
 1. **Done locally / live; blocked:** existing invited single-world launch and resume; exact encrypted mixed-client session, same live Ashglass position and earned contribution after orderly reconnect, both individual rewards, cold/recovery/forward. Native Windows two separate homes still needs direct evidence.
