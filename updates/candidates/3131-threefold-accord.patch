@@ -1,0 +1,685 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 93656af..8ceb56f 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -95,6 +95,18 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 				history.append(row("witness_trail",2+j*2,wt.COMMISSION+" • "+wt.TITLES[j],wt.REPORTS[j],wt.reward(2+j*2),"Saved",""))
+ 		if trail==wt.COMPLETE:
+ 			history.append(row("witness_trail",wt.COMPLETE,wt.COMMISSION,"Delivered all three testimonies to Ilyra.",wt.reward(7),"Saved",""))
++	var accord:Dictionary=views.get("threefold_accord",{})
++	var ta=Sim.ThreefoldAccord
++	if build>=ta.BUILD and not accord.is_empty() and int(accord.get("stage",-1))>=0:
++		var as_:int=accord.stage
++		var ar:bool=accord.get("ready",false)
++		if as_==0:
++			available.append(row("threefold_accord",0,ta.COMMISSION,ta.detail(0,true),"5 Aether + 375 XP across the accord","Available"))
++		elif as_<ta.COMPLETE:
++			active.append(row("threefold_accord",as_,ta.COMMISSION,ta.detail(as_,ar),ta.reward(as_),"Ready" if ar else "In progress"))
++		for j in range(3):
++			if as_>=j+2:history.append(row("threefold_accord",j+1,ta.COMMISSION+" • "+ta.NAMES[j],ta.REPORTS[j],ta.reward(j+1),"Saved",""))
++		if as_==ta.COMPLETE:history.append(row("threefold_accord",ta.COMPLETE,ta.COMMISSION,"Ilyra sealed the three regional ratifications.",ta.reward(4),"Saved",""))
+ 	if me.get("commission_active",false):
+ 		var detail:="Deliver conduit seal to Ilyra or camp keeper" if me.seal==1 else "Forge conduit seal at Renn's forge" if me.ore==3 else "Gather Lumenstone • %d/3"%me.ore
+ 		active.append(row("commission",0,"Lumen Commission",detail,"Ward progress + 1 Aether + 50 XP (15 XP at forge)","Ready" if me.seal==1 else "In progress"))
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index b7dd4ae..4b56db6 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.30.0"
+-application/product_version="0.31.30.0"
++application/file_version="0.31.31.0"
++application/product_version="0.31.31.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index dd7dfaf..1aae377 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -5,7 +5,8 @@ extends RefCounted
+ const Sim=preload("res://trial_sim.gd")
+ const Checkpoint=preload("res://realm_checkpoint.gd")
+ const KEY_VERSION=1
+-const LEDGER_VERSION=16
++const LEDGER_VERSION=17
++const WITNESS_VERSION=16
+ const AWAKENING_VERSION=15
+ const GEAR_VERSION=14
+ const AWAKENING_PENDING=0
+@@ -46,7 +47,8 @@ static func integer(value:Variant,small:int,big:int)->bool:
+ static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
+ 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
+ 	if p.has("awakening") and (version<AWAKENING_VERSION or not integer(p.awakening,0,2)):return false
+-	if p.has("witness_trail") and (version<LEDGER_VERSION or not Sim.WitnessTrail.valid(p)):return false
++	if p.has("witness_trail") and (version<WITNESS_VERSION or not Sim.WitnessTrail.valid(p)):return false
++	if p.has("accord") and (version<LEDGER_VERSION or not Sim.ThreefoldAccord.valid(p)):return false
+ 	if version==1: return true
+ 	if version>=14 and (not Choices.valid(p.get("weapon_choice")) or not Charms.valid(p) or not Marks.valid(p) or not Disciplines.valid(p)): return false
+ 	if version<14 and (p.has("charm") or p.has("boss_mark") or p.has("discipline_choice")):return false
+@@ -130,7 +132,8 @@ func open(file:String)->bool:
+ 		profiles[hash_].advancement=Progress.EMPTY.duplicate() if version<12 else p.advancement.map(func(n):return int(n))
+ 		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
+ 		profiles[hash_].story=Sim.Story.EMPTY.duplicate() if version<10 else p.story.map(func(n):return int(n))
+-		if version>=LEDGER_VERSION and p.has("witness_trail"):profiles[hash_].witness_trail=int(p.witness_trail)
++		if version>=WITNESS_VERSION and p.has("witness_trail"):profiles[hash_].witness_trail=int(p.witness_trail)
++		if version>=LEDGER_VERSION and p.has("accord"):profiles[hash_].accord=p.accord.map(func(n):return int(n))
+ 		profiles[hash_].glass=0 if version<9 else int(p.glass)
+ 		profiles[hash_].routes=15 if version<8 else int(p.routes)
+ 		if version>=7: profiles[hash_].tidal=int(p.tidal)
+@@ -155,6 +158,9 @@ func persist(next:Dictionary)->bool:
+ 		if not Sim.WitnessTrail.valid(profile):
+ 			last_write_failed=true
+ 			return false
++		if not Sim.ThreefoldAccord.valid(profile):
++			last_write_failed=true
++			return false
+ 		if profile.has("awakening") and not integer(profile.awakening,0,2):
+ 			last_write_failed=true
+ 			return false
+@@ -163,6 +169,12 @@ func persist(next:Dictionary)->bool:
+ 			if Sim.WitnessTrail.stage(profile)<Sim.WitnessTrail.stage(previous) or Sim.WitnessTrail.stage(profile)>Sim.WitnessTrail.stage(previous)+1:
+ 				last_write_failed=true
+ 				return false
++			if Sim.ThreefoldAccord.stage(previous)>=0 and (Sim.ThreefoldAccord.stage(profile)<Sim.ThreefoldAccord.stage(previous) or Sim.ThreefoldAccord.stage(profile)>Sim.ThreefoldAccord.stage(previous)+1):
++				last_write_failed=true
++				return false
++			if previous.has("accord") and (not profile.has("accord") or profile.accord.slice(1)!=previous.accord.slice(1)):
++				last_write_failed=true
++				return false
+ 			if previous.has("awakening") and (not profile.has("awakening") or (previous.awakening==AWAKENING_VIEWED and profile.awakening!=AWAKENING_VIEWED)):
+ 				last_write_failed=true
+ 				return false
+@@ -184,7 +196,8 @@ func persist(next:Dictionary)->bool:
+ 	elif next.values().any(func(p):return p.supplies!=Supplies.EMPTY):
+ 		target=maxi(target,SUPPLY_VERSION)
+ 	if next.values().any(func(p):return p.has("awakening")):target=maxi(target,AWAKENING_VERSION)
+-	if next.values().any(func(p):return p.has("witness_trail")):target=maxi(target,LEDGER_VERSION)
++	if next.values().any(func(p):return p.has("witness_trail")):target=maxi(target,WITNESS_VERSION)
++	if next.values().any(func(p):return p.has("accord")):target=maxi(target,LEDGER_VERSION)
+ 	if target>disk_version:
+ 		# The hosted checkpoint already preserves its previous generation.
+ 		# Local ledgers retain the exact pre-migration bytes.
+@@ -351,6 +364,8 @@ func transact(hash_:String,operation:String)->Dictionary:
+ 	var next:=profiles.duplicate(true)
+ 	var p:Dictionary=next[hash_]
+ 	match operation:
++		_ when operation.begins_with("threefold_accord_"):
++			if not Sim.ThreefoldAccord.apply(p,operation):return {}
+ 		_ when operation.begins_with("witness_trail_"):
+ 			if not Sim.WitnessTrail.apply(p,operation):return {}
+ 		"build_mastery_0","build_mastery_1","build_mastery_2","build_mastery_3","build_mastery_4":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 456f804..2a1fdf9 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3130
+-const VERSION="0.31.30"
++const BUILD=3131
++const VERSION="0.31.31"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index e3ae6c8..6032de9 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -250,7 +250,7 @@ func exploring()->bool:
+ 	if not is_instance_valid(trial): return false
+ 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
+ 	var frame:Dictionary=trial.frame
+-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]: return false
++	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch","witness_trail","threefold_accord"]: return false
+ 	var me:Dictionary=frame.players.get(trial.local_id(),{})
+ 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
+ 	if not trial.danger.is_empty() or not trial.selected_target().is_empty(): return false
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 40118de..0ca30da 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -238,6 +238,8 @@ var craft_choice:=0
+ var settlement_view:Dictionary={}
+ var witness_trail_view:=-1
+ var sent_witness_trail:Dictionary={}
++var accord_view:Dictionary={}
++var sent_accord:Dictionary={}
+ var armor_tech_view:Dictionary={}
+ var sent_armor_tech:Dictionary={}
+ var sent_settlements:Dictionary={}
+@@ -835,6 +837,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	craft_choice=0
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
++	accord_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -866,6 +869,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	sent_craft_orders.clear()
+ 	sent_settlements.clear()
+ 	sent_witness_trail.clear()
++	sent_accord.clear()
+ 	sent_armor_tech.clear()
+ 	sent_covenants.clear()
+ 	sent_expedition_trial.clear()
+@@ -893,6 +897,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	craft_choice=0
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
++	accord_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -1112,6 +1117,7 @@ func remove_member(id:int):
+ 	sent_craft_orders.erase(id)
+ 	sent_settlements.erase(id)
+ 	sent_witness_trail.erase(id)
++	sent_accord.erase(id)
+ 	sent_armor_tech.erase(id)
+ 	sent_covenants.erase(id)
+ 	sent_expedition_trial.erase(id)
+@@ -1879,7 +1885,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1913,6 +1919,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.BuildWorkshop.CAPABILITY:owner.build_workshop_view=Release.BUILD>=Sim.BuildWorkshop.BUILD
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+ 			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
++			elif code==Sim.ThreefoldAccord.CAPABILITY:owner.accord_view=Release.BUILD>=Sim.ThreefoldAccord.BUILD
+ 			elif code==Sim.PartyExpedition.RELIEF_CAPABILITY:owner.relief_pact_view=Release.BUILD>=Sim.PartyExpedition.RELIEF_BUILD
+ 			elif code==Sim.PartyExpedition.TEAM_CAPABILITY:owner.linked_assault_view=Release.BUILD>=Sim.PartyExpedition.TEAM_BUILD
+ 			elif code==Sim.PartyExpedition.CAPABILITY:owner.party_expedition_view=Release.BUILD>=Sim.PartyExpedition.BUILD
+@@ -2199,6 +2206,16 @@ func return_to_town():
+ 
+ @rpc("authority","call_remote","reliable",0)
+ func receive_map(packet:PackedInt32Array):
++	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.ThreefoldAccord.FEATURE:
++		if realm_build>=Sim.ThreefoldAccord.BUILD:
++			var state:Dictionary=Sim.ThreefoldAccord.read(packet)
++			if not state.is_empty() and (accord_view.is_empty() or int(state.stage)>=int(accord_view.stage)):
++				if not accord_view.is_empty() and int(state.stage)>int(accord_view.stage):
++					gear_notice="Threefold Accord complete • regions united" if int(state.stage)==Sim.ThreefoldAccord.COMPLETE else "Accord advanced • J to read the journal"
++					if int(state.stage)==Sim.ThreefoldAccord.COMPLETE and route_mode=="threefold_accord":route_mode="auto"
++					gear_notice_age=5.
++				accord_view=state
++		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.WitnessTrail.FEATURE:
+ 		if realm_build>=Sim.WitnessTrail.BUILD:
+ 			var state:=Sim.WitnessTrail.read(packet)
+@@ -2376,6 +2393,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.PartyExpedition.BUILD:send_action(Sim.PartyExpedition.CAPABILITY)
+ 		if remote_build>=AdventureLog.BUILD:send_action(AdventureLog.CAPABILITY)
+ 		if remote_build>=Sim.WitnessTrail.BUILD:send_action(Sim.WitnessTrail.CAPABILITY)
++		if remote_build>=Sim.ThreefoldAccord.BUILD:send_action(Sim.ThreefoldAccord.CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.TEAM_BUILD:send_action(Sim.PartyExpedition.TEAM_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.RELIEF_BUILD:send_action(Sim.PartyExpedition.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.Oaths.BUILD:send_action(Sim.Oaths.CAPABILITY)
+@@ -3101,6 +3119,11 @@ func _process(dt:float):
+ 						if sent_witness_trail.get(id)!=trail_packet:
+ 							receive_map.rpc_id(id,trail_packet)
+ 							sent_witness_trail[id]=trail_packet
++					if sim.players[id].get("accord_view",false):
++						var accord_packet:=Sim.ThreefoldAccord.packet(sim.players[id])
++						if sent_accord.get(id)!=accord_packet:
++							receive_map.rpc_id(id,accord_packet)
++							sent_accord[id]=accord_packet
+ 					if sim.players[id].get("settlement_view",false):
+ 						var settlement_packet:PackedInt32Array=sim.zones[World.HUB].settlement_packet(sim.players[id],AdventureLog.keep_jobs(zone==World.HUB,sim.players[id]))
+ 						if sent_settlements.get(id)!=settlement_packet:
+@@ -3278,7 +3301,7 @@ func adventure_log_rows()->Array:
+ 		"contract":contract_view,"camp_journey":camp_journey_view,"restoration_order":order_view,
+ 		"witness_covenant":covenant_view,"craft_order":craft_order_view,"settlement_commission":settlement_view,
+ 		"dispatch":dispatch_view,"regional_event":regional_event_view,"party":party_mission_view,
+-		"operation":operation_view,"tactic":tactic_view,"veteran":expedition_trial_view,"oath":oath_view,"witness_trail":witness_trail_view
++		"operation":operation_view,"tactic":tactic_view,"veteran":expedition_trial_view,"oath":oath_view,"witness_trail":witness_trail_view,"threefold_accord":accord_view
+ 	},party_view)
+ 
+ func adventure_log_switch(tab:int):
+@@ -3662,6 +3685,12 @@ func input_event(event:InputEvent):
+ 					if hero.hp>0 and hero.p.distance_to(Sim.WitnessTrail.point(witness_trail_view))<=Sim.WitnessTrail.REACH:
+ 						meeting.clear();adventure_log_pick.clear();route_mode="witness_trail"
+ 						if Sim.WitnessTrail.ready(hero,witness_trail_view):send_action(Sim.WitnessTrail.ACTION)
++			KEY_F5:
++				if realm_build>=Sim.ThreefoldAccord.BUILD and frame.get("phase","")=="outpost" and not accord_view.is_empty() and int(accord_view.stage)>=0 and int(accord_view.stage)<Sim.ThreefoldAccord.COMPLETE and frame.players.has(local_id()):
++					var hero:Dictionary=frame.players[local_id()]
++					if hero.hp>0 and accord_view.get("ready",false) and hero.p.distance_to(Sim.ThreefoldAccord.point(int(accord_view.stage)))<=Sim.ThreefoldAccord.REACH:
++						meeting.clear();adventure_log_pick.clear();route_mode="threefold_accord"
++						send_action(Sim.ThreefoldAccord.ACTION)
+ 			KEY_SHIFT: send_action(4)
+ 			KEY_Z:
+ 				if salvage_selectable():send_action(Sim.Salvage.ACTION)
+@@ -3771,6 +3800,16 @@ func trial_gate_prompt(me:Dictionary)->String:
+ 	return "E   Join departure (%d/4)"%ready if ready>0 else "E   Ready • 8s for friends to join"
+ 
+ func prompt()->String:
++	var normal:=witness_prompt()
++	if frame.get("phase","")!="outpost" or accord_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if me.is_empty() or me.hp<=0:return normal
++	var extra:=Sim.ThreefoldAccord.hint(int(accord_view.get("stage",-1)),accord_view.get("ready",false),me)
++	if extra.is_empty():return normal
++	if normal.is_empty():return extra
++	return extra+" • "+normal if current_route()=="threefold_accord" else normal+" • F5 Accord"
++
++func witness_prompt()->String:
+ 	var normal:=settlement_prompt()
+ 	if frame.get("phase","")!="outpost" or witness_trail_view<0 or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{}).duplicate(false)
+@@ -4374,6 +4413,10 @@ func route()->Dictionary:
+ 			return Wayfinder.trail_guide(meeting.objective(),frame,me,modern_crossings()) if meeting.target.name.is_empty() else meeting.objective()
+ 		return Wayfinder.resolve("return",frame,me)
+ 	var mode:=current_route()
++	if mode=="threefold_accord":
++		if frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false) or accord_view.is_empty():return Wayfinder.resolve("return",frame,me)
++		var goal:=Sim.ThreefoldAccord.goal(int(accord_view.stage),accord_view.get("ready",false))
++		return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+ 	if mode=="witness_trail":
+ 		if frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false):return Wayfinder.resolve("return",frame,me)
+ 		var goal:=Sim.WitnessTrail.goal(witness_trail_view,frame.get("story",Sim.Story.EMPTY),me,frame.get("towns",0))
+@@ -4648,6 +4691,7 @@ func leave(reason:="",retry:=false):
+ 	craft_choice=0
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
++	accord_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -4679,6 +4723,7 @@ func leave(reason:="",retry:=false):
+ 	sent_craft_orders.clear()
+ 	sent_settlements.clear()
+ 	sent_witness_trail.clear()
++	sent_accord.clear()
+ 	sent_armor_tech.clear()
+ 	sent_covenants.clear()
+ 	sent_expedition_trial.clear()
+@@ -4706,6 +4751,7 @@ func leave(reason:="",retry:=false):
+ 	craft_choice=0
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
++	accord_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 86869cb..cfe91ca 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -66,6 +66,7 @@ const RELAY_PHASES=["alignment","shield"]
+ # One shared datum places its open south rim in the coastal terrain.
+ const Story=preload("res://realm_story.gd")
+ const WitnessTrail=preload("res://witness_trail.gd")
++const ThreefoldAccord=preload("res://threefold_accord.gd")
+ var story_spawns:=Story.new()
+ const Land=preload("res://eldryth_land.gd")
+ const REACH=Land.EXTENT
+@@ -375,6 +376,7 @@ func apply_profile(p:Dictionary,profile:Dictionary,restore_hp:=true):
+ 	p.advancement=profile.get("advancement",Progress.EMPTY).duplicate()
+ 	p.story=profile.get("story",Story.EMPTY).duplicate()
+ 	p.witness_trail=WitnessTrail.stage(profile)
++	p.accord=profile.get("accord",[]).duplicate()
+ 	p.supplies=profile.get("supplies",Supplies.EMPTY).duplicate()
+ 	for key in ["clears","ore","seal","commission_active","commissions","expeditions","atlas","heartwood","tidal","routes","glass","aether","relics","relic"]: p[key]=profile[key]
+ 	p.max_hp=base_hp(p.style)+ward_bonus(p.commissions)+Gear.health(p.relic)
+@@ -1040,7 +1042,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	if code==Tactics.ACTION and (not managed or hub_fault or tactic_zone()==0 or not tactics.can_use(p,tactic_zone(),tactic_stage())):
+ 		rejected+=1;return false
+@@ -1050,6 +1052,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if code==WitnessTrail.ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not WitnessTrail.can_use(p)):
+ 		rejected+=1;return false
++	if code==ThreefoldAccord.ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not ThreefoldAccord.can_use(p)):
++		rejected+=1;return false
+ 	if code==ArmorTech.ACTION and not armor_tech_available(p):
+ 		rejected+=1;return false
+ 	if code in [SettlementCommissions.ACTION,SettlementCommissions.CANCEL] and not settlement_access(p):
+@@ -1785,6 +1789,15 @@ func perform(p:Dictionary,code:int):
+ 				p.advancement=updated.advancement.duplicate()
+ 				p.hub_cd=.45
+ 		return
++	if code==ThreefoldAccord.ACTION:
++		if managed and realm and phase=="outpost" and not hub_fault and ThreefoldAccord.can_use(p) and realm_transact.is_valid():
++			var updated:Dictionary=realm_transact.call(p.id,"threefold_accord_"+str(ThreefoldAccord.stage(p)))
++			if not updated.is_empty():
++				p.accord=updated.get("accord",[]).duplicate()
++				p.aether=updated.aether
++				p.advancement=updated.advancement.duplicate()
++				p.hub_cd=.45
++		return
+ 	if code==ArmorTech.ACTION:
+ 		armor_tech_use(p)
+ 		return
+diff --git a/hosting/cloudflare/state-witness-qa.mjs b/hosting/cloudflare/state-witness-qa.mjs
+index 5741210..84801f8 100644
+--- a/hosting/cloudflare/state-witness-qa.mjs
++++ b/hosting/cloudflare/state-witness-qa.mjs
+@@ -1,7 +1,7 @@
+ import assert from "node:assert/strict";
+ import {seed,boot,advance,ledger} from "./state.mjs";
+ const id="a".repeat(64), b="b".repeat(64);
+-let h={name:"Test",people:0,style:0,supplies:[0,0,0],advancement:[600,2,0,0],armor:[0,0],weapon_choice:[0,0],story:[0,0,0,0,0,0,0,0],awakening:0};
++let h={name:"Test",people:0,style:0,clears:0,heartwood:0,tidal:0,supplies:[0,0,0],advancement:[600,2,0,0],armor:[0,0],weapon_choice:[0,0],story:[0,0,0,0,0,0,0,0],awakening:0};
+ let other={...h,name:"Observer"};
+ let state=boot(seed([id,b]),"qa");
+ let checks=0;
+@@ -39,5 +39,16 @@ reject(16,{...h,witness_trail:7});
+ reject(16,{...h,witness_trail:9});
+ reject(16,{...h,story:[0,...h.story.slice(1)]});
+ const {witness_trail,...withoutTrail}=h;reject(16,withoutTrail);
++reject(16,{...h,accord:[1,0,0,0]});
++accept(17,{...h,accord:[1,0,0,0]});
++reject(17,{...h,accord:[2,0,0,0]});
++accept(17,{...h,heartwood:1,accord:[2,0,0,0]});
++reject(17,{...h,tidal:1,accord:[4,0,0,0]});
++accept(17,{...h,tidal:1,accord:[3,0,0,0]});
++reject(17,{...h,clears:1,accord:[4,1,0,0]});
++accept(17,{...h,clears:1,accord:[4,0,0,0]});
++accept(17,{...h,accord:[5,0,0,0]});
++reject(17,{...h,accord:[4,0,0,0]});
++const {accord,...withoutAccord}=h;reject(17,withoutAccord);
+ assert.equal(boot(state,"new").generation,"new");checks++;
+-console.log("PASS",checks,"host checkpoint checks; v16 proof and one-step migration, no rewind, successful cinematic retry, legitimate mastery respec");
++console.log("PASS",checks,"host checkpoint checks; v17 accord proof, immutable baselines, no rewind, cinematic retry and mastery respec");
+diff --git a/hosting/cloudflare/state.mjs b/hosting/cloudflare/state.mjs
+index 0b26313..23368f3 100644
+--- a/hosting/cloudflare/state.mjs
++++ b/hosting/cloudflare/state.mjs
+@@ -10,7 +10,7 @@ function validate(state) {
+   check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
+     new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
+   const {version,profiles} = JSON.parse(files[ledger]);
+-  check([10,11,12,13,14,15,16].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
++  check([10,11,12,13,14,15,16,17].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
+   const ids = Object.keys(profiles);
+   for (const hero of Object.values(profiles)) {
+     check(hero && typeof hero==="object" && (!Object.hasOwn(hero,"awakening") ||
+@@ -24,6 +24,13 @@ function validate(state) {
+           check(Number.isInteger(hero.story[region]) && (hero.story[region]&1051)===1051);
+       }
+     }
++    if (Object.hasOwn(hero,"accord")) {
++      const a=hero.accord;
++      check(version>=17 && Array.isArray(a) && a.length===4 && a.every(Number.isInteger) &&
++        a[0]>=1 && a[0]<=5 && a.slice(1).every(n=>n>=0 && n<=999999) && hero.witness_trail===8);
++      const counters=[hero.heartwood,hero.tidal,hero.clears];
++      for (let i=0;i<3;i++) if (a[0]>=i+2) check(Number.isInteger(counters[i]) && counters[i]>a[i+1]);
++    }
+   }
+   if (version>=11) for (const hero of Object.values(profiles))
+     check(Array.isArray(hero.supplies) && hero.supplies.length===3 &&
+@@ -91,6 +98,9 @@ export function advance(previous,generation,{seq,file,data}) {
+         // Witness reports are permanent and advance exactly one stage.
+         const oldStage=hero.witness_trail??0, newStage=profiles[id].witness_trail??0;
+         check(Number.isInteger(newStage) && newStage>=oldStage && newStage<=oldStage+1);
++        const oldAccord=hero.accord?.[0]??0, newAccord=profiles[id].accord?.[0]??0;
++        check(Number.isInteger(newAccord) && newAccord>=oldAccord && newAccord<=oldAccord+1);
++		if (Array.isArray(hero.accord)) check(Array.isArray(profiles[id].accord) && hero.accord.slice(1).every((n,i)=>profiles[id].accord[i+1]===n));
+         if (Array.isArray(hero.weapon_choice)) {
+           const a=profiles[id].weapon_choice;
+           check(Array.isArray(a) && a.length===2 && (a[0]&hero.weapon_choice[0])===hero.weapon_choice[0]);
+diff --git a/game/threefold_accord.gd b/game/threefold_accord.gd
+new file mode 100644
+index 0000000..7250991
+--- /dev/null
++++ b/game/threefold_accord.gd
+@@ -0,0 +1,113 @@
++extends RefCounted
++## The Threefold Accord turns the completed testimony into three fresh,
++## credited regional victories. It reuses the live guides and encounters; no
++## teleport, passive credit, new art, or client-authored progression.
++const BUILD=3131
++const FEATURE=370593
++const CAPABILITY=370594
++const ACTION=370595
++const COMPLETE=5
++const Witness=preload("res://witness_trail.gd")
++const Story=preload("res://realm_story.gd")
++const Gear=preload("res://realm_gear.gd")
++const Progress=preload("res://realm_progression.gd")
++const ILYRA=Vector3(-8,0,11)
++const REACH=3.5
++const COMMISSION="The Threefold Accord"
++const REGIONS=[1,0,2]
++const COUNTERS=["heartwood","tidal","clears"]
++const NAMES=["Gaia's Crown","Tidewatch Refuge","Relayhaven"]
++const ADVENTURES=["Heartwood Frontier","Tideglass Reservoir","Convergence Trial"]
++const REPORTS=[
++	"Gaia's Wardens ratified the testimony after a fresh Heartwood defense.",
++	"Tidewatch ratified the testimony after a fresh Reservoir victory.",
++	"Relayhaven ratified the testimony after a fresh Convergence victory."
++]
++const REWARDS=[[1,75],[1,75],[1,75],[2,150]]
++
++static func unlocked(p:Dictionary)->bool:
++	return Witness.stage(p)==Witness.COMPLETE
++
++static func stage(p:Dictionary)->int:
++	if p.has("accord") and p.accord is Array and not p.accord.is_empty():return int(p.accord[0])
++	return 0 if unlocked(p) else -1
++
++static func valid(p:Dictionary)->bool:
++	if not p.has("accord"):return true
++	var a:Variant=p.accord
++	if not a is Array or a.size()!=4:return false
++	for i in range(4):
++		if not (a[i] is int or a[i] is float) or not is_finite(float(a[i])) or a[i]!=int(a[i]):return false
++	if int(a[0])<1 or int(a[0])>COMPLETE or not unlocked(p):return false
++	for i in range(3):
++		if int(a[i+1])<0 or int(a[i+1])>999999:return false
++		if int(a[0])>=i+2 and int(p.get(COUNTERS[i],0))<=int(a[i+1]):return false
++	return true
++
++static func baseline(p:Dictionary,i:int)->int:
++	return int(p.accord[i+1]) if p.has("accord") and p.accord is Array and p.accord.size()==4 else int(p.get(COUNTERS[i],0))
++
++static func earned(p:Dictionary,s:int)->bool:
++	if s==0:return unlocked(p)
++	if s in [1,2,3]:return int(p.get(COUNTERS[s-1],0))>baseline(p,s-1)
++	return s==4
++
++static func point(s:int)->Vector3:
++	return ILYRA if s in [0,4] else Story.Land.SITES[REGIONS[s-1]]+Story.GUIDE if s in [1,2,3] else ILYRA
++
++static func contact(s:int)->String:
++	return "Ilyra" if s in [0,4] else Story.Lore.REGIONS[REGIONS[s-1]].npc
++
++static func enough(p:Dictionary,s:int)->bool:
++	var i:=s-1 if s in [1,2,3] else 3 if s==4 else -1
++	return i<0 or int(p.get("aether",0))+int(REWARDS[i][0])<=Gear.MAX_AETHER
++
++static func ready(p:Dictionary,s:int)->bool:
++	return s>=0 and s<COMPLETE and earned(p,s) and enough(p,s)
++
++static func can_use(p:Dictionary)->bool:
++	var s:=stage(p)
++	return p.get("accord_view",false) and p.get("hp",0)>0 and p.get("travel_lock",0.)<=0. and p.get("hub_cd",0.)<=0. and ready(p,s) and p.p.distance_to(point(s))<=REACH
++
++static func apply(p:Dictionary,operation:String)->bool:
++	var s:=stage(p)
++	if operation!="threefold_accord_"+str(s) or not ready(p,s) or not valid(p):return false
++	if s==0:
++		p.accord=[1,int(p.get("heartwood",0)),int(p.get("tidal",0)),int(p.get("clears",0))]
++	else:
++		var i:=s-1 if s in [1,2,3] else 3
++		p.aether+=REWARDS[i][0]
++		Progress.earn(p.advancement,REWARDS[i][1])
++		p.accord[0]=s+1
++	return valid(p)
++
++static func packet(p:Dictionary)->PackedInt32Array:
++	var s:=stage(p)
++	return PackedInt32Array([FEATURE,s,1 if ready(p,s) else 0])
++
++static func read(raw:PackedInt32Array)->Dictionary:
++	if raw.size()!=3 or raw[0]!=FEATURE or raw[1]<-1 or raw[1]>COMPLETE or raw[2] not in [0,1]:return {}
++	return {"stage":raw[1],"ready":raw[2]==1}
++
++static func reward(s:int)->String:
++	var i:=s-1 if s in [1,2,3] else 3 if s==4 else -1
++	return "%d Aether + %d XP"%[REWARDS[i][0],REWARDS[i][1]] if i>=0 else "Opens the regional accord"
++
++static func detail(s:int,ready_:bool)->String:
++	if s==0:return "Ilyra asks the three regions to turn the recovered testimony into a shared defense pact."
++	if s in [1,2,3]:
++		return ("Report the fresh credited victory to "+contact(s)) if ready_ else "Win a fresh credited "+ADVENTURES[s-1]+" after accepting the accord, then report to "+contact(s)+"."
++	if s==4:return "All three regions have ratified the testimony. Return to Ilyra to seal the accord."
++	return "The three regions stand under one witnessed accord."
++
++static func goal(s:int,ready_:bool)->Dictionary:
++	if s<0:return {"p":null,"line":"Complete the Witness Trail first"}
++	if s==COMPLETE:return {"p":null,"line":"Threefold Accord complete"}
++	if s in [1,2,3] and not ready_:
++		return {"p":Story.Land.SITES[REGIONS[s-1]],"line":"Win a fresh "+ADVENTURES[s-1],"detail":detail(s,false),"approximate":true}
++	return {"p":point(s),"line":("F5   " if ready_ else "")+("Accept the Threefold Accord" if s==0 else "Seal the Threefold Accord" if s==4 else "Report victory to "+contact(s)),"detail":detail(s,ready_)+" • "+reward(s)}
++
++static func hint(s:int,ready_:bool,p:Dictionary)->String:
++	if s<0 or s>=COMPLETE or not ready_ or p.p.distance_to(point(s))>REACH:return ""
++	if not enough(p,s):return "Accord report • spend Aether first"
++	return "F5   Accept Threefold Accord" if s==0 else "F5   Seal Threefold Accord" if s==4 else "F5   Report accord victory"
+diff --git a/game/threefold_accord.gd.uid b/game/threefold_accord.gd.uid
+new file mode 100644
+index 0000000..106ea19
+--- /dev/null
++++ b/game/threefold_accord.gd.uid
+@@ -0,0 +1 @@
++uid://bkwyega8k824r
+diff --git a/tests/threefold_accord_qa.gd b/tests/threefold_accord_qa.gd
+new file mode 100644
+index 0000000..8327d0c
+--- /dev/null
++++ b/tests/threefold_accord_qa.gd
+@@ -0,0 +1,68 @@
++extends SceneTree
++const W=preload("res://realm_world.gd")
++const S=W.Sim
++const A=S.ThreefoldAccord
++const Store=preload("res://realm_store.gd")
++const Journal=preload("res://adventure_log.gd")
++var db:=Store.new()
++var key:Dictionary={}
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func transact(_id:int,op:String)->Dictionary:return db.transact(key.hash,op)
++func use(sim,p:Dictionary,at:Vector3):
++	p.p=at;p.hp=p.max_hp;p.hub_cd=0.;p.travel_lock=0.;sim.perform(p,A.ACTION)
++func journal(p:Dictionary,view:Dictionary)->Array:
++	return Journal.rows({"realm":true,"phase":"outpost","story":p.story,"towns":127},p,p.supplies,A.BUILD,{"witness_trail":8,"threefold_accord":view})
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("threefold-accord-qa-"):quit(3);return
++	var path:="user://accord.json"
++	check(db.open(path),"isolated ledger")
++	key=db.create("Accord Hero",0,1)
++	var seeded:=db.profiles.duplicate(true)
++	seeded[key.hash].story=[1051,1051,1051,0,0,0,0,0]
++	seeded[key.hash].witness_trail=8
++	var fixture:=FileAccess.open(path,FileAccess.WRITE)
++	fixture.store_string(JSON.stringify({"version":16,"profiles":seeded}));fixture.close()
++	check(db.open(path),"seed exact completed testimony")
++	var world:=W.new();world.realm_transact=transact
++	check(world.add_player(2,"Accord Hero",0,1),"world hero")
++	var p:Dictionary=world.players[2]
++	world.apply_profile(p,db.resume(key.key).profile)
++	p.accord_view=true
++	check(A.stage(p)==0 and A.packet(p)==PackedInt32Array([A.FEATURE,0,1]),"offer unlocks only after testimony")
++	p.p=Vector3(90,0,90);check(not world.zones[W.HUB].action(2,1,A.ACTION),"remote accept denied")
++	use(world.zones[W.HUB],p,A.ILYRA)
++	check(A.stage(p)==1 and p.accord==[1,0,0,0],"accept snapshots all victory counters")
++	check(Store.read_json(path).version==17,"first accord write migrates v16 to v17")
++	var start_aether:int=p.aether;var start_xp:int=p.advancement[0]
++	for i in range(3):
++		var s:=i+1
++		use(world.zones[W.HUB],p,A.point(s))
++		check(A.stage(p)==s,"cannot report without fresh credited victory")
++		var earned:=db.profiles.duplicate(true)
++		earned[key.hash][A.COUNTERS[i]]+=1
++		check(db.persist(earned),"persist existing authoritative victory counter")
++		world.zones[W.HUB].apply_profile(p,db.resume(key.key).profile,false)
++		check(A.packet(p)[2]==1,"fresh victory makes regional report ready")
++		use(world.zones[W.HUB],p,A.point(s))
++		check(A.stage(p)==s+1 and p.aether==start_aether+i+1 and p.advancement[0]==start_xp+(i+1)*75,"atomic regional ratification reward")
++		check(db.transact(key.hash,"threefold_accord_"+str(s)).is_empty(),"stale report cannot replay")
++		var cold:=Store.new();check(cold.open(path) and A.stage(cold.resume(key.key).profile)==s+1,"cold resume each ratification")
++	var rr:=journal(p,A.read(A.packet(p)))
++	check(rr[Journal.ACTIVE].any(func(r):return r.mode=="threefold_accord" and r.status=="Ready"),"journal shows final seal ready")
++	use(world.zones[W.HUB],p,A.ILYRA)
++	check(A.stage(p)==A.COMPLETE and p.aether==start_aether+5 and p.advancement[0]==start_xp+375,"final exact 5 Aether and 375 XP")
++	rr=journal(p,A.read(A.packet(p)))
++	check(rr[Journal.HISTORY].filter(func(r):return r.mode=="threefold_accord").size()==4,"three regional receipts and final receipt")
++	var invalid:=db.profiles.duplicate(true);invalid[key.hash].accord[0]=4
++	check(not db.persist(invalid),"accord cannot rewind")
++	invalid=db.profiles.duplicate(true);invalid[key.hash].accord[0]=6
++	check(not db.persist(invalid),"accord cannot skip or exceed complete")
++	invalid=db.profiles.duplicate(true);invalid[key.hash].erase("accord")
++	check(not db.persist(invalid),"completed accord cannot disappear")
++	print("Threefold Accord checks ",checks," errors ",errors)
++	world.close();quit(0 if errors==0 else 2)
+diff --git a/tests/threefold_accord_play_qa.gd b/tests/threefold_accord_play_qa.gd
+new file mode 100644
+index 0000000..b54a62d
+--- /dev/null
++++ b/tests/threefold_accord_play_qa.gd
+@@ -0,0 +1,42 @@
++extends "open_reach_qa.gd"
++const Store=preload("res://realm_store.gd")
++const A=preload("res://threefold_accord.gd")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("threefold-accord-play-") or FileAccess.file_exists(Store.CLIENT_KEYS):failed("Fresh isolated client QA required");return
++	var ledger:="user://radical_realm_127_0_0_1_24680.json"
++	var db:=Store.new()
++	if not db.open(ledger):failed("Fixture ledger");return
++	var identity:=db.create("Accord Aster",0,1)
++	var profiles:=db.profiles.duplicate(true)
++	profiles[identity.hash].story=[1051,1051,1051,0,0,0,0,0]
++	profiles[identity.hash].witness_trail=8
++	var f:=FileAccess.open(ledger,FileAccess.WRITE)
++	f.store_string(JSON.stringify({"version":16,"profiles":profiles}));f.close()
++	if not Store.save_key("127.0.0.1:24680",identity.key):failed("Fixture key");return
++	root.size=Vector2i(960,540)
++	g=load("res://main.tscn").instantiate();root.add_child(g);g.legacy_saves=true;g.main_menu();t=g.trial
++	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"):failed("Continue fixture hero");return
++	if not await wait_for(func():return t.joined and not t.accord_view.is_empty() and int(t.accord_view.stage)==0):failed("Accord offer admission");return
++	await g.send_key_qa(KEY_J)
++	if not t.journal_open:failed("Adventure Log");return
++	t.adventure_log_switch(1)
++	var offers:Array=t.adventure_log_rows()[1].filter(func(r):return r.mode=="threefold_accord")
++	if offers.size()!=1:failed("Accord offer row");return
++	t.adventure_log_track(offers[0].id)
++	if t.current_route()!="threefold_accord" or t.route().p!=A.ILYRA:failed("Track Ilyra");return
++	if not await walk_to(A.ILYRA):failed("Walk to Ilyra");return
++	if not t.prompt().contains("F5"):failed("F5 prompt "+t.prompt());return
++	await g.send_key_qa(KEY_F5)
++	if not await wait_for(func():return int(t.accord_view.get("stage",-1))==1):failed("F5 authority acceptance");return
++	print("PASS: actual J offer, Track, physical Ilyra walk and F5 accepted Threefold Accord")
++	await g.send_key_qa(KEY_J);t.adventure_log_switch(0)
++	var active:Array=t.adventure_log_rows()[0].filter(func(r):return r.mode=="threefold_accord")
++	if active.size()!=1 or active[0].index!=1 or active[0].status!="In progress":failed("Fresh Heartwood objective");return
++	await g.send_key_qa(KEY_ESCAPE)
++	t.leave();await process_frame;await process_frame
++	if not await wait_for(func():return not t.running and not is_instance_valid(t.local_root)):failed("Exit");return
++	if not g.press_menu_button("Play local realm") or not g.press_menu_button("Continue local hero"):failed("Cold Continue");return
++	if not await wait_for(func():return t.joined and int(t.accord_view.get("stage",-1))==1):failed("Cold accord resume");return
++	if t.adventure_log_rows()[0].filter(func(r):return r.mode=="threefold_accord").size()!=1:failed("Cold journal objective");return
++	print("PASS: actual cold Continue restored durable stage 1 and fresh Heartwood objective")
++	t.leave();g.queue_free();await process_frame;quit()

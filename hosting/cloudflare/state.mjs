@@ -10,7 +10,7 @@ function validate(state) {
   check(Array.isArray(policy) && policy.length > 0 && policy.length <= 8 &&
     new Set(policy).size === policy.length && policy.every(x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x)));
   const {version,profiles} = JSON.parse(files[ledger]);
-  check([10,11,12,13,14,15,16].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
+  check([10,11,12,13,14,15,16,17].includes(version) && profiles && typeof profiles==="object" && !Array.isArray(profiles));
   const ids = Object.keys(profiles);
   for (const hero of Object.values(profiles)) {
     check(hero && typeof hero==="object" && (!Object.hasOwn(hero,"awakening") ||
@@ -23,6 +23,13 @@ function validate(state) {
         if (stage>2+region*2)
           check(Number.isInteger(hero.story[region]) && (hero.story[region]&1051)===1051);
       }
+    }
+    if (Object.hasOwn(hero,"accord")) {
+      const a=hero.accord;
+      check(version>=17 && Array.isArray(a) && a.length===4 && a.every(Number.isInteger) &&
+        a[0]>=1 && a[0]<=5 && a.slice(1).every(n=>n>=0 && n<=999999) && hero.witness_trail===8);
+      const counters=[hero.heartwood,hero.tidal,hero.clears];
+      for (let i=0;i<3;i++) if (a[0]>=i+2) check(Number.isInteger(counters[i]) && counters[i]>a[i+1]);
     }
   }
   if (version>=11) for (const hero of Object.values(profiles))
@@ -91,6 +98,9 @@ export function advance(previous,generation,{seq,file,data}) {
         // Witness reports are permanent and advance exactly one stage.
         const oldStage=hero.witness_trail??0, newStage=profiles[id].witness_trail??0;
         check(Number.isInteger(newStage) && newStage>=oldStage && newStage<=oldStage+1);
+        const oldAccord=hero.accord?.[0]??0, newAccord=profiles[id].accord?.[0]??0;
+        check(Number.isInteger(newAccord) && newAccord>=oldAccord && newAccord<=oldAccord+1);
+		if (Array.isArray(hero.accord)) check(Array.isArray(profiles[id].accord) && hero.accord.slice(1).every((n,i)=>profiles[id].accord[i+1]===n));
         if (Array.isArray(hero.weapon_choice)) {
           const a=profiles[id].weapon_choice;
           check(Array.isArray(a) && a.length===2 && (a[0]&hero.weapon_choice[0])===hero.weapon_choice[0]);

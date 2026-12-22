@@ -1,9 +1,9 @@
 extends Control
 # This signed-by-content patch is read by the existing installed launcher.
 # It pins one full game revision at the existing authenticated test realm.
-const GAME_HASH="b21478ddadc2ef2fbe72f16c62caf5640c62ac1545cdb15371be2b875b61f26f"
-const GAME_BYTES=137789684
-const GAME_BUILD=3130
+const GAME_HASH="f25454d123f862bde99d8109829792ac7347a93f1de21192a0e2b95b5af75f41"
+const GAME_BYTES=137798564
+const GAME_BUILD=3131
 const ORIGIN="https://radical-origins-eldryth.mychal-bert.workers.dev"
 const CACHE="user://eldryth-content"
 var status:Label
@@ -26,7 +26,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.30"
+	status.text="Preparing Eldryth 0.31.31"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -102,3 +102,4 @@ func start():
 	print("Eldryth content verified • build ",GAME_BUILD)
 	if get_tree().change_scene_to_packed(next)!=OK:
 		stop("Unable to start Eldryth.")
+
