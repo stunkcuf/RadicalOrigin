@@ -21,7 +21,7 @@ This is the active development checklist, not a release log. Work down the prior
 
 | ID | Status | Roadmap item | Acceptance gate |
 |---|---|---|---|
-| R01 | **IN PROGRESS** | Connected regional story and cooperative equipment advancement | ForgeBound shipped the first personal equipment-goal expedition slice; next connect it across regions and verify mixed-progress party reconnect without duplicated rewards. |
+| R01 | **IN PROGRESS** | Connected regional story and cooperative equipment advancement | ForgeBound shipped the first personal equipment-goal expedition slice; Party Story Journeys rendezvous and individual confirmation passed focused source and compiled checks; [reconcile the tested patch](tests/evidence/party-story-journeys-reconcile.md) with concurrent First Journey 3152, then verify actual native/client progression and safely publish the next free cumulative build. |
 | R02 | **Shipped / headless gate passed (3152)** | First-hour adventure | Fresh test hero completed Tidewatch, forged a relic and walked to a second settlement using personal guidance; source and exact packaged checks passed. Physical Windows newcomer play remains open. |
 | R03 | **NEXT independent slice** | Combat and class depth | Distinct class utility, target/readability, fair dodge/cast timing, measured damage and progression; authority validates all combat. |
 | R04 | Open | Item and economy architecture | Validated templates and item ownership, slots and comparisons; atomic crafting/trade, full-bag/replay/reconnect tests; no data loss or duplication. |
