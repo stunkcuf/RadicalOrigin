@@ -1,7 +1,7 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher and dedicated realm: 0.31.53 (3153)** · December 22, 2026  
-[Latest release evidence](tests/evidence/3153-party-story-journeys.md) · [Release record](updates/candidates/3153.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.54 (3154) · Dedicated realm: 0.31.53 (3153)** · December 22, 2026  
+[Latest release evidence](tests/evidence/3154-combat-focus.md) · [Release record](updates/candidates/3154.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Keep approved art production in Design Review; integrate exact game-ready handoffs when available and verified. A feature is not done just because it has been designed, coded, or tested in isolation.
 
@@ -11,7 +11,7 @@ This is the active development checklist, not a release log. Work down the prior
 |---|---|---|
 | Shared world | Existing launcher, secure dedicated realm, v17 persistence, isolated multiplayer and cold recovery | Independent Windows connections; reliability and measured population scale |
 | Exploration | First Journey guides a fresh hero through Tidewatch, first earned equipment and a second settlement; fog, seven regional stories, local collision-aware objective turns and repaired trade-trail graph | Physical newcomer play; more seamless landmark-led travel and exploration |
-| Combat | Class kits, held strikes, cooldown buffering, telegraphed encounters, earned mastery | More differentiated roles, balanced encounters, latency and accessibility |
+| Combat | Class kits, held strikes, cooldown buffering, telegraphed encounters, earned mastery; 3154 class-specific combat readouts, shared cooldown choice, incoming danger across targets and corrected cover guidance | More differentiated roles, balanced encounters, latency and accessibility |
 | Equipment | Crafted chest/weapon pairing, relics, full-kit tracking, charms with personal chapter attunement | Deeper item architecture and horizontal progression |
 | Co-op | Parties, plans, selective rescue, story pacts, mentoring, ForgeBound equipment expeditions and leader-planned cross-region Story Journeys (3153) | Connected multi-region group adventures and broader earned advancement |
 | World assets | 42 available approved handoffs published and retested | Approved Lumenstone R3 staged; exact incoming handoffs need implementation and QA |
@@ -23,7 +23,7 @@ This is the active development checklist, not a release log. Work down the prior
 |---|---|---|---|
 | R01 | **IN PROGRESS** | Connected regional story and cooperative equipment advancement | ForgeBound (3151) and Party Story Journeys (3153) shipped; two isolated actual clients independently reached a regional guide and confirmed their pact. Next extend group story/loot across multiple actual chapters, including mixed-progress reconnect and class utility. |
 | R02 | **Shipped / headless gate passed (3152)** | First-hour adventure | Fresh test hero completed Tidewatch, forged a relic and walked to a second settlement using personal guidance; source and exact packaged checks passed. Physical Windows newcomer play remains open. |
-| R03 | **NEXT independent slice** | Combat and class depth | Distinct class utility, target/readability, fair dodge/cast timing, measured damage and progression; authority validates all combat. |
+| R03 | **IN PROGRESS — combat readability shipped (3154)** | Combat and class depth | Class-specific reach, opener/execute, healer and nonselected cast danger readouts shipped and tested. Next improve measured role utility and dodge/cast timing through actual cooperative fights; do not assume balance from HUD tests. |
 | R04 | Open | Item and economy architecture | Validated templates and item ownership, slots and comparisons; atomic crafting/trade, full-bag/replay/reconnect tests; no data loss or duplication. |
 | R05 | Open | Living world and traversal | Natural routes across settlements and wilderness, travel landmarks, meaningful detours, resources, events and friend-compatible phases. |
 | R06 | Open | Group progression and social systems | Connected cooperative encounters, role utility, personal credit/loot; expand party and guild/social capabilities with secure permissions. |
@@ -49,6 +49,8 @@ The queue does not assert a release date or completion percentage. R01 remains t
 
 | Build | Player-facing improvement |
 |---|---|
+| [3154](tests/evidence/3154-combat-focus.md) | Class combat choices, danger from unselected enemies, settlement cover matching. |
+| [3153](tests/evidence/3153-party-story-journeys.md) | Party Story Journeys and independently confirmed regional rendezvous. |
 | [3152](tests/evidence/3152-first-journey.md) | Fresh hero quest, earned equipment and second-settlement guidance; trade-trail reversals fixed. |
 | [3151](tests/evidence/3151-forgebound-expeditions.md) | Parties pursue personal matched-kit goals through linked two-phase expeditions. |
 | [3150](tests/evidence/3150-local-route-guidance.md) | Nearby objective guidance follows collision-aware local turns. |

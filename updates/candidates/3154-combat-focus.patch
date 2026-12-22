@@ -1,0 +1,270 @@
+diff --git a/game/release_info.gd b/game/release_info.gd
+index a045375..ee3b931 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3153
+-const VERSION="0.31.53"
++const BUILD=3154
++const VERSION="0.31.54"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/combat_focus_qa.gd b/game/tests/combat_focus_qa.gd
+new file mode 100644
+index 0000000..fda61bf
+--- /dev/null
++++ b/game/tests/combat_focus_qa.gd
+@@ -0,0 +1,97 @@
++extends SceneTree
++const H=preload("res://trial_hud.gd")
++const S=H.Sim
++const R=preload("res://trial_runtime.gd")
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String):
++	checks+=1
++	if not ok:failures+=1;push_error(reason)
++func hero(style:int)->Dictionary:
++	return {"style":style,"p":Vector3.ZERO,"hp":100.,"max_hp":100.,"basic":0.,"power":0.}
++func foe(id:int,at:Vector3,hp:=100.)->Dictionary:
++	return {"id":id,"p":at,"home":at,"hp":hp,"max_hp":100.,"profile":S.Combat.profile(2,0),"yaw":0.,"wind":0.,"cast":{},"cd":90.,"sequence":0}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("combatfocus-qa-"):quit(3);return
++	check(H.compact_reach("23.5m needed")=="+23.5m","Compact remaining distance")
++	check(H.compact_reach("In reach")=="Ready","Compact ready")
++	for screen in [Vector2(800,600),Vector2(960,540),Vector2(1920,1080)]:
++		var r:=H.target_rect(screen,true,true)
++		var line:="1: +28.6m  •  2: +27.2m  •  6: +28.2m"
++		check(ThemeDB.fallback_font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,10).x<=r.size.x-14,"Compact range at "+str(screen))
++	var p:=hero(0)
++	var e:=foe(7,Vector3(4,0,0))
++	var c:=H.combat_choice(p,e,{1:p},true,true)
++	check(c.basic.contains("needed") and c.signature=="In reach" and c.alternate=="In reach","Warrior different reach")
++	check(c.hint.contains("guard"),"Warrior guard choice")
++	p.style=1;e.p=Vector3(12,0,0)
++	c=H.combat_choice(p,e,{1:p},true,true)
++	check(c.signature.contains("needed") and c.alternate=="In reach" and c.hint.contains("Astral Lance"),"Mage long range")
++	c=H.combat_choice(p,e,{1:p},false,true)
++	check(c.alternate=="Cover" and not c.hint.contains("within reach"),"Mage blocked lance")
++	p.style=2;e.p=Vector3(2,0,0)
++	for hp in [100.,60.01,60.,40.,39.99,1.]:
++		e.hp=hp
++		c=H.combat_choice(p,e,{1:p},true,true)
++		check(c.hint.contains("opener bonus")== (hp>60.),"Strict opener threshold "+str(hp))
++		check(c.hint.contains("execute bonus")== (hp<40.),"Strict execute threshold "+str(hp))
++	p.power=1.4
++	c=H.combat_choice(p,e,{1:p},true,true)
++	check(c.signature=="1.4s" and c.alternate=="1.4s" and c.hint.contains("share cooldown"),"Shared cooldown")
++	p.power=0.;c=H.combat_choice(p,e,{1:p},true,false)
++	check(c.alternate.is_empty() and not c.hint.contains("6"),"Legacy hides alternate")
++	p.style=3;p.hp=50.;var a:=hero(1);a.hp=60.;a.p=Vector3(7.49,0,0)
++	var edge:=hero(2);edge.hp=50.;edge.p=Vector3(7.5,0,0)
++	var dead:=hero(0);dead.hp=0.;var full:=hero(0)
++	var roster:={1:p,2:a,3:edge,4:dead,5:full}
++	check(H.injured_nearby(p,roster)==2,"Healing radius, self, no revive, full-health excluded")
++	e.p=Vector3(20,0,0)
++	c=H.combat_choice(p,e,roster,false,true)
++	check(c.alternate=="Heal 2" and c.signature.contains("needed") and c.hint.contains("Radiant Pulse"),"Pulse independent of enemy range")
++	c=H.combat_choice(p,e,roster,false,false)
++	check(c.hint.contains("X clear") and c.alternate.is_empty(),"Legacy untargeted Sanctuary advice")
++	c=H.combat_choice(p,{},roster,true,false)
++	check(c.hint.begins_with("2 Sanctuary"),"Targetless Sanctuary advice")
++	p.power=3.5;c=H.combat_choice(p,e,roster,false,true)
++	check(c.alternate=="3.5s" and c.hint.contains("share cooldown"),"Cleric shared clock")
++	p.power=0.;p.hp=100.;c=H.combat_choice(p,e,{1:p},false,true)
++	check(c.alternate=="No wounds","No futile pulse promise")
++	var f1:=foe(4,Vector3(0,0,2));f1.cast=S.Combat.cast("root",f1.p,p.p);f1.wind=.7
++	var f2:=foe(2,Vector3(0,0,1));f2.cast=S.Combat.cast("root",f2.p,p.p);f2.wind=.3
++	var f3:=foe(1,Vector3(9,0,0));f3.cast=S.Combat.cast("root",f3.p,p.p);f3.wind=.1
++	var foes:={4:f1,2:f2,1:f3}
++	check(H.nearest_danger(foes,p.p).id==2,"Earliest inside danger, not earlier outside")
++	f1.wind=.3;check(H.nearest_danger(foes,p.p).id==2,"Stable tie")
++	check(H.nearest_danger(foes,p.p,true).is_empty(),"Stale snapshot does not show cast")
++	f2.hp=0.;check(H.nearest_danger(foes,p.p).id==4,"Dead cast excluded")
++	f1.wind=0.;check(H.nearest_danger(foes,p.p).is_empty(),"Completed cast excluded")
++	var holder:=Node3D.new();var runtime:=R.new(holder);var sim:=S.new()
++	runtime.realm_build=3153;runtime.frame={"phase":"outpost"};sim.phase="outpost"
++	var stone:Vector3=S.Land.Sites.POINTS[5]+Vector3(-17,0,26)
++	var q:=S.Landmarks.POINTS[0];var off:Vector2=S.Landmarks.posts(0)[0]
++	var post:=q+Vector3(off.x,0,off.y)
++	for center in [stone,post,Vector3(0,0,80),Vector3(12,0,8)]:
++		var from:Vector3=center-Vector3(4,0,0);var to:Vector3=center+Vector3(4,0,0)
++		check(runtime.target_line_clear({"p":from},{"p":to})==sim.combat_line_clear(from,to),"Client matches authority cover "+str(center))
++	check(not runtime.target_line_clear({"p":stone-Vector3(4,0,0)},{"p":stone+Vector3(4,0,0)}),"Stonewake cover blocked")
++	check(not runtime.target_line_clear({"p":post-Vector3(4,0,0)},{"p":post+Vector3(4,0,0)}),"Landmark cover blocked")
++	runtime.realm_build=3152;check(runtime.target_line_clear({"p":stone-Vector3(4,0,0)},{"p":stone+Vector3(4,0,0)}),"Legacy presentation retained")
++	runtime.free();holder.free()
++	# Real authority casts against controlled targets (not production saves).
++	sim.add_player(1,"Aster",0,2);sim.add_player(2,"Ally",0,3);sim.phase="wave";sim.wave=1
++	var main:Dictionary=sim.players[1];var ally:Dictionary=sim.players[2]
++	main.p=Vector3(0,0,0);ally.p=Vector3(1,0,0)
++	for hp in [610.,600.,400.,390.]:
++		main.power=0.;sim.foes={7:foe(7,Vector3(2,0,0),hp)};sim.foes[7].max_hp=1000.
++		var ability:int=S.Kit.ALTERNATE if hp>=600. else 2
++		var expect:float=S.Kit.alternate_damage(2,hp>600.) if ability==S.Kit.ALTERNATE else S.Kit.base_damage(2,2,hp<400.)
++		sim.perform(main,S.Target.encode(ability,7))
++		check(is_equal_approx(sim.foes[7].hp,maxf(0.,hp-expect)),"Authority honors threshold "+str(hp))
++		var prior:int=main.action_id;sim.perform(main,S.Target.encode(2,7));check(main.action_id==prior,"Shared cooldown prevents spam")
++	main.style=3;main.power=0.;main.hp=20.;ally.hp=20.;sim.foes={7:foe(7,Vector3(20,0,0))}
++	var before:float=ally.hp
++	sim.perform(main,S.Kit.ALTERNATE)
++	check(ally.hp>before and sim.foes[7].hp==100. and main.power>0.,"Authority untargeted ally healing and no enemy damage")
++	print("COMBAT FOCUS ",checks-failures,"/",checks," passed")
++	quit(2 if failures else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 1e0e698..8a2717e 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -1257,6 +1257,71 @@ static func reach_label(distance:float,reach:float,clear:bool,cooldown:float)->S
+ 	if not clear: return "Cover"
+ 	return "In reach"
+ 
++# Short enough for the narrow target card: + distance is the extra reach
++# needed, not the enemy's total distance (which is printed above).
++static func compact_reach(value:String)->String:
++	if value.ends_with("m needed"):return "+"+value.trim_suffix(" needed")
++	if value=="In reach":return "Ready"
++	return value
++
++# Keep support estimates separate from enemy reach: Radiant Pulse has no
++# enemy target and cannot revive. The authority uses a strict radius.
++static func injured_nearby(me:Dictionary,roster:Dictionary)->int:
++	var count:=0
++	for ally in roster.values():
++		if ally.get("hp",0.)>0. and ally.hp<ally.get("max_hp",0.) and me.p.distance_to(ally.p)<Sim.Kit.SANCTUARY_RADIUS:
++			count+=1
++	return count
++
++# Readouts are advice from acknowledged state, not a cast or prediction.
++static func combat_choice(me:Dictionary,e:Dictionary,roster:Dictionary,clear:bool,alternate:bool)->Dictionary:
++	var style:int=me.style
++	var dist:float=me.p.distance_to(e.p) if not e.is_empty() else INF
++	var cd:float=me.power
++	var basic:=reach_label(dist,Sim.Target.reach(style,1),clear,me.basic)
++	var signature:=reach_label(dist,Sim.Target.reach(style,2),clear,cd)
++	var alt:=reach_label(dist,Sim.Target.reach(style,Sim.Kit.ALTERNATE),clear,cd) if alternate else ""
++	var hint:=""
++	var wounded:=injured_nearby(me,roster) if style==3 else 0
++	if e.is_empty():
++		basic="No target";signature="No target";alt="No target" if alternate else ""
++	if style==3:
++		if e.is_empty():signature="Heal" if cd<=.01 else "%.1fs"%cd
++		if alternate:alt="Heal %d"%wounded if cd<=.01 and wounded>0 else "No wounds" if cd<=.01 else "%.1fs"%cd
++		if wounded>0:
++			hint="6 Radiant Pulse • %d wounded nearby"%wounded if alternate else "X clear target • 2 heal nearby"
++			if cd>.01:hint="2 / 6 share cooldown • %d wounded"%wounded if alternate else "Heal cooldown • %d wounded"%wounded
++			elif not alternate and e.is_empty():hint="2 Sanctuary • %d wounded nearby"%wounded
++			elif not alternate and (not clear or dist>Sim.Target.reach(style,2)):hint="X clear target • 2 heal nearby"
++		else:hint="2 damage + heal • 6 heal only" if alternate else "2 damages foes and heals nearby"
++	elif not e.is_empty() and cd<=.01:
++		match style:
++			0:
++				hint="2 area strike • 6 guard" if alternate else "2 area strike around you"
++			1:
++				hint="2 area blast • 6 longer reach" if alternate else "2 blasts around the target"
++				if alternate and clear and dist>Sim.Target.reach(style,2) and dist<=Sim.Target.reach(style,Sim.Kit.ALTERNATE):hint="6 Astral Lance • within reach"
++			2:
++				if e.hp<e.max_hp*Sim.Kit.EXECUTE_FRACTION:hint="2 Nightfall • execute bonus"
++				elif alternate and e.hp>e.max_hp*Sim.Kit.OPENER_FRACTION:hint="6 Opening Cut • opener bonus"
++				else:hint="2 Nightfall • 6 Opening Cut" if alternate else "2 Nightfall"
++	if style!=3 and alternate and cd>.01:hint="2 / 6 share cooldown"
++	return {"basic":basic,"signature":signature,"alternate":alt,"hint":hint,"wounded":wounded}
++
++# Any acknowledged dangerous cast matters, even when a different creature
++# is selected. Prefer earliest impact and use foe ID to make ties stable.
++static func nearest_danger(foes:Dictionary,at:Vector3,stale:bool=false)->Dictionary:
++	if stale:return {}
++	var danger:Dictionary={}
++	for e in foes.values():
++		var readout:=CastReadout.describe(e,at)
++		if readout.is_empty() or not readout.inside:continue
++		var id:int=e.id
++		if danger.is_empty() or readout.seconds<danger.seconds or (is_equal_approx(readout.seconds,danger.seconds) and id<danger.id):
++			danger=readout
++			danger["id"]=id
++	return danger
++
+ static func counter_rect(view:Vector2)->Rect2:
+ 	var w:=minf(376.,view.x-24.)
+ 	return Rect2(view.x*.5-w*.5,view.y-195.,w,27.)
+@@ -1310,15 +1375,38 @@ func target_cast(r:Rect2,readout:Dictionary):
+ 
+ func target_card():
+ 	var e:Dictionary=trial.selected_target()
+-	if e.is_empty(): return
+-	var me:Dictionary=trial.frame.players[trial.local_id()]
++	var roster:Dictionary=trial.frame.get("players",{})
++	var me:Dictionary=roster.get(trial.local_id(),{})
++	if me.is_empty() or me.hp<=0:return
++	var stale:bool=trial.link_stalled or trial.departing or trial.last_snapshot_age>.45
++	if stale:return
++	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p)
++	var toast:bool=trial.gear_notice_age>0 and size.x>=970
++	if e.is_empty():
++		# A targetless cast carries exactly the same warning information.
++		# Do not show support text outside active combat or when nobody is wounded.
++		var nearby:=injured_nearby(me,roster) if me.style==3 else 0
++		if not danger.is_empty():
++			var r0:=target_rect(size,true,toast)
++			r0.size.y=48.
++			panel(r0)
++			var copy:=danger.duplicate()
++			copy.name="Danger • "+copy.name
++			target_cast(Rect2(r0.position-Vector2(0,72),Vector2(r0.size.x,120)),copy)
++		elif nearby>0 and trial.combat_input_allowed() and not (trial.frame.phase=="outpost" and me.p.length()<23.) and not (trial.frame.phase=="frontier" and Sim.Frontier.safe(me.p)) and not (trial.frame.phase=="reservoir" and Sim.Reservoir.safe(me.p)):
++			var r0:=target_rect(size,false,toast);r0.size.y=29.
++			panel(r0)
++			var choice0:=combat_choice(me,{},roster,true,trial.alternate_available())
++			target_text(r0.get_center()+Vector2(0,4),choice0.hint,r0.size.x-12,12,CYAN)
++		return
+ 	var dist:float=me.p.distance_to(e.p)
+ 	var clear:bool=trial.target_line_clear(me,e)
+-	var basic:=reach_label(dist,Sim.Target.reach(me.style,1),clear,me.basic)
+-	var signature:=reach_label(dist,Sim.Target.reach(me.style,2),clear,me.power)
++	var choice:=combat_choice(me,e,roster,clear,trial.alternate_available())
+ 	var accent:=Color("#ffd18a") if e.max_hp>=320 else Color("#e9a0ac")
+ 	var readout:=CastReadout.describe(e,me.p,trial.link_stalled or trial.departing)
+-	var toast:bool=trial.gear_notice_age>0 and size.x>=970
++	if not danger.is_empty() and (readout.is_empty() or not readout.inside or danger.seconds<readout.seconds):
++		readout=danger.duplicate()
++		readout.name="Danger • "+readout.name
+ 	var r:=target_rect(size,not readout.is_empty(),toast)
+ 	var w:=r.size.x
+ 	panel(r)
+@@ -1330,10 +1418,12 @@ func target_card():
+ 	var rank:=Sim.Target.threat(e.max_hp)
+ 	if trial.frame.phase=="outpost" and Sim.Champions.index(e)>=0: rank="Enraged" if Sim.Champions.enraged(e) else "Champion"
+ 	center(r.position+Vector2(w*.5,51),"%s  •  %.1f m"%[rank,dist],12,CYAN)
+-	target_text(r.position+Vector2(w*.5,66),"1: "+basic+"   •   2: "+signature,w-14,12,GOLD)
++	var status:String="1: "+compact_reach(choice.basic)+"  •  2: "+compact_reach(choice.signature)
++	if trial.alternate_available():status+="  •  6: "+compact_reach(choice.alternate)
++	target_text(r.position+Vector2(w*.5,66),status,w-14,12,GOLD)
+ 	if not readout.is_empty(): target_cast(r,readout)
+ 	else:
+-		var hint:="Hold 1 / Space • X clear"
++		var hint:String=choice.hint if not choice.hint.is_empty() else "Hold 1 / Space • X clear"
+ 		if trial.combat_input.queued_skill!=0: hint="Attack buffered"
+ 		elif trial.combat_input.held_key!=0: hint="Hold to keep striking • release to stop"
+ 		target_text(r.position+Vector2(w*.5,80),hint,w-14,11,DIM)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index e1f7d81..853b4c4 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2891,6 +2891,12 @@ func target_line_clear(me:Dictionary,e:Dictionary)->bool:
+ 	match frame.get("phase",""):
+ 		"frontier": return Sim.Target.clear_line(me.p,e.p,Sim.Frontier.OBSTACLES,Sim.Frontier.TREE_RADIUS)
+ 		"reservoir": return Sim.Target.clear_line(me.p,e.p,Sim.Reservoir.COLUMNS,1.05)
++		"outpost":
++			# Match known current authority settlement and landmark collision.
++			# Keep legacy authorities on their previously available cover rule.
++			if realm_build>=3153 or (hosting and not wants_realm):
++				if not Landmarks.clear_segment(me.p,e.p,.01,false) or not Sim.Land.Sites.stonewake_line_clear(me.p,e.p) or not Sim.Land.Sites.courts_clear(me.p,e.p,.01,false) or not Sim.Land.Sites.tidewatch_line_clear(me.p,e.p) or not Sim.Land.Sites.luminara_line_clear(me.p,e.p) or not Sim.Land.Sites.gaia_line_clear(me.p,e.p):return false
++			return Sim.Target.clear_line(me.p,e.p,Sim.PILLARS,Sim.PILLAR_RADIUS)
+ 		_: return Sim.Target.clear_line(me.p,e.p,Sim.PILLARS,Sim.PILLAR_RADIUS)
+ 
+ func cycle_target():
