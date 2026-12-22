@@ -18,6 +18,8 @@ const ENCOUNTERS_HASH="0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30
 const ENCOUNTERS_BYTES=144970692
 const SETTLEMENTS_HASH="4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98"
 const SETTLEMENTS_BYTES=24722152
+const FLOW_HASH="cb6f8b383296734ce613f1883628abf8dce2614eafe236ed1751b6beb36d5af8"
+const FLOW_BYTES=316932
 const CACHE="user://eldryth-content"
 var status:Label
 var transfer:HTTPRequest
@@ -39,7 +41,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.42"
+	status.text="Preparing Eldryth 0.31.43"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -87,19 +89,49 @@ func start():
 	if encounters.is_empty():return
 	var settlements:String=await obtain(3142,SETTLEMENTS_HASH,SETTLEMENTS_BYTES,invite)
 	if settlements.is_empty():return
+	# The small code-only combat update is contained in this trusted bridge;
+	# no additional server deployment or art downloads are necessary.
+	var flow:String=install_flow()
+	if flow.is_empty():return
 	status.text="Starting Eldryth…"
 	# The small final script layer is delivered in this bridge.
-	if not ProjectSettings.load_resource_pack(base,true) or not ProjectSettings.load_resource_pack(patch,true) or not ProjectSettings.load_resource_pack(trails,true) or not ProjectSettings.load_resource_pack(field,true) or not ProjectSettings.load_resource_pack(encounters,true) or not ProjectSettings.load_resource_pack(settlements,true):
+	if not ProjectSettings.load_resource_pack(base,true) or not ProjectSettings.load_resource_pack(patch,true) or not ProjectSettings.load_resource_pack(trails,true) or not ProjectSettings.load_resource_pack(field,true) or not ProjectSettings.load_resource_pack(encounters,true) or not ProjectSettings.load_resource_pack(settlements,true) or not ProjectSettings.load_resource_pack(flow,true):
 		stop("Game files failed to load. Reopen Eldryth.")
 		return
 	var next:=ResourceLoader.load("res://main.tscn","PackedScene",ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
 	if next==null:
 		stop("Game scene failed to load.")
 		return
-	print("Eldryth content verified • build ",3142)
+	print("Eldryth content verified • build ",3143)
 	if get_tree().change_scene_to_packed(next)!=OK:
 		stop("Unable to start Eldryth.")
 
+
+func install_flow()->String:
+	var target:=CACHE.path_join("3143-%s.pck"%FLOW_HASH)
+	if check(target,FLOW_HASH,FLOW_BYTES):return target
+	var bytes:=FileAccess.get_file_as_bytes("res://flow.bin")
+	if bytes.size()!=FLOW_BYTES:
+		stop("Combat update missing. Reopen Eldryth to retry.")
+		return ""
+	var temp:=target+".%d.tmp"%OS.get_process_id()
+	DirAccess.remove_absolute(temp)
+	var file:=FileAccess.open(temp,FileAccess.WRITE)
+	if file==null:
+		stop("Unable to install combat update.")
+		return ""
+	file.store_buffer(bytes)
+	file.close()
+	if not check(temp,FLOW_HASH,FLOW_BYTES):
+		DirAccess.remove_absolute(temp)
+		stop("Combat update failed verification.")
+		return ""
+	if FileAccess.file_exists(target):DirAccess.remove_absolute(target)
+	if DirAccess.rename_absolute(temp,target)!=OK:
+		DirAccess.remove_absolute(temp)
+		stop("Unable to install combat update.")
+		return ""
+	return target
 
 func obtain(build:int,hash_:String,bytes_:int,invite:String)->String:
 	active_size=bytes_
@@ -134,4 +166,5 @@ func obtain(build:int,hash_:String,bytes_:int,invite:String)->String:
 			stop("Unable to install game files.")
 			return ""
 	return path
+
 

@@ -1,3 +1,13 @@
+## Current live client milestone — Combat Flow (December 22 Pacific)
+
+**Windows launcher 0.31.43 / 3143; same live realm 3142.** Hold 1/Space against a selected enemy, release to stop, and buffer a deliberate near-ready signature. No new assets, authority changes, progression schema or restart. [Evidence and walkthrough](tests/evidence/3143-combat-flow.md).
+
+1. **Done / blocked external proof:** unchanged existing realm ready; real isolated Rogue combat with actual accepted strikes and safety cancellation; two-home Windows reconnect not independently demonstrated.
+2. **Done / next:** Stonewake 3136, roster/gear 3137, trails/field/encounters/courts 3138–3142 remain available; next approved production handoffs and meaningful first-hour objectives. Review gate unchanged.
+3. **Done / next:** explicit held strike and one short cooldown buffer, server still decides all combat. 58 focused mounted checks and 19 broad groups. Next further earned gear and connected co-op progression.
+4. **Blocked:** native Windows hardware and actual fresh screenshot not demonstrated in this environment. Awakening audio paused by owner until their own playback report; no changes or retests. Client bridge only, approximately 326 KB.
+5. **In progress:** same persistent authority, ledger v17, no active-player interruption or new services. Measured MMO scale and Steam still open.
+
 # Radical Origins implementation roadmap
 
 ## Live test build 3142 · December 22, 2026

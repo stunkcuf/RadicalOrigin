@@ -1,0 +1,484 @@
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1,5 +1,8 @@
+ extends Node
+ ## ENet peer 1 owns all simulation. Private listen-host and dedicated realm modes. Story records are private to their owner.
++const CombatInput=preload("res://combat_input.gd")
++var combat_input=CombatInput.new()
++var combat_sent_tick:=-1
+ const Feedback=preload("res://hero_feedback.gd")
+ const CreatureFeedback=preload("res://creature_feedback.gd")
+ const Sim=preload("res://trial_sim.gd")
+@@ -807,6 +810,8 @@
+ 	return {"name":Sim.clean_name(name_entry.text),"people":race_entry.selected,"style":style_entry.selected}
+ 
+ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false,realm_client:=false,tls:=false,legacy_retry:=false)->bool:
++	combat_input.cancel()
++	combat_sent_tick=-1
+ 	if running: return false
+ 	identity=chosen.duplicate(true)
+ 	if tls and (as_host or not realm_client or signed_in.is_empty() or signed_origin!="wss://"+address+":"+str(port)):
+@@ -2699,6 +2704,7 @@
+ 	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
+ 	hub_pages.discard_through(int(data.tick))
+ 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone():
++		combat_input.cancel()
+ 		if data.phase!="outpost":
+ 			near_relays.clear()
+ 			if realm_build<AdventureLog.BUILD:
+@@ -2797,6 +2803,7 @@
+ 		_: return Sim.Target.clear_line(me.p,e.p,Sim.PILLARS,Sim.PILLAR_RADIUS)
+ 
+ func cycle_target():
++	combat_input.cancel()
+ 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if not targeting_available() or own.is_empty() or own.hp<=0: return
+ 	var ordered:=Sim.Target.ordered(frame.foes,own.p)
+@@ -2805,6 +2812,7 @@
+ 	target_id=ids[(ids.find(target_id)+1)%ids.size()]
+ 
+ func click_target(at:Vector2)->int:
++	combat_input.cancel()
+ 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if not targeting_available() or own.is_empty() or own.hp<=0 or not is_instance_valid(g.cam): return 0
+ 	var picked:=0
+@@ -2865,6 +2873,45 @@
+ 	if hosting: sim.action(1,action_seq,code)
+ 	else: action_intent.rpc_id(1,action_seq,code)
+ 
++# The controller is active only during deliberate gameplay on a fresh,
++# acknowledged snapshot. A menu, focus loss, death or transition clears it.
++func combat_input_allowed()->bool:
++	return running and joined and not dedicated and not starting and not departing and not link_stalled and last_snapshot_age<STALL_SECONDS and intro_token.is_empty() and not (journal_open or armory_open or chat_open or map_open or trade_open or party_open or party_mission_open) and (DisplayServer.get_name()=="headless" or get_window().has_focus()) and frame.get("phase","") in ["wave","wilds","frontier","reservoir","outpost"] and not frame.get("hub_fault",false)
++
++func combat_input_context(skill:int)->String:
++	if not combat_input_allowed() or skill not in [1,2,Sim.Kit.ALTERNATE]:return ""
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var foe:=selected_target()
++	if own.is_empty() or foe.is_empty() or own.get("travel_lock",0.)>0.:return ""
++	# Support spells retain normal manual targeting; do not defer them.
++	if own.style==3 and skill!=1:return ""
++	var phase:String=frame.phase
++	if (phase=="outpost" and own.p.length()<23.) or (phase=="frontier" and Sim.Frontier.safe(own.p)) or (phase=="reservoir" and Sim.Reservoir.safe(own.p)):return ""
++	if own.p.distance_to(foe.p)>Sim.Target.reach(own.style,skill) or not target_line_clear(own,foe):return ""
++	return "%s:%d:%d"%[phase,local_id(),target_id]
++
++func manual_combat(skill:int,key:=0):
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if own.is_empty() or not combat_input_allowed():
++		combat_input.cancel()
++		# Preserve immediate manual casts in other phases (e.g. Cleric
++		# support during intermission). Only the new assistance is disabled.
++		if not own.is_empty():send_action(skill)
++		return
++	var context:=combat_input_context(skill)
++	if last_snapshot_age>.45:context=""
++	if combat_input.press(skill,key,context,float(own.get("basic" if skill==1 else "power",0.)),Time.get_ticks_msec()):
++		combat_sent_tick=int(frame.get("tick",-1))
++		send_action(skill)
++
++func update_combat_input():
++	if combat_input.held_key==0 and combat_input.queued_skill==0:return
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var code:int=combat_input.poll(Time.get_ticks_msec(),combat_input_allowed() and not own.is_empty() and own.get("hp",0.)>0.,combat_input_context(1),combat_input_context(combat_input.queued_skill),float(own.get("basic",0.)),float(own.get("power" if combat_input.queued_skill!=1 else "basic",0.)),combat_input.held_key!=0 and Input.is_physical_key_pressed(combat_input.held_key),last_snapshot_age<=.45 and int(frame.get("tick",-1))>combat_sent_tick)
++	if code!=0:
++		combat_sent_tick=int(frame.get("tick",-1))
++		send_action(code)
++
+ func physical_move()->Vector2:
+ 	if journal_open or armory_open or chat_open or map_open or trade_open or party_open or party_mission_open: return Vector2.ZERO
+ 	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+@@ -2928,6 +2975,7 @@
+ 				pending.erase(id)
+ 				peer.disconnect_peer(id)
+ 	if joined:
++		if not dedicated and test_role.is_empty():update_combat_input()
+ 		if not dedicated: send_accum+=delta
+ 		if not dedicated and send_accum>=Sim.TICK:
+ 			send_accum=fmod(send_accum,Sim.TICK)
+@@ -3421,6 +3469,10 @@
+ 	send_move(Vector2.ZERO)
+ 
+ func input_event(event:InputEvent):
++	if event is InputEventKey:
++		if not event.pressed:combat_input.release(event.physical_keycode)
++		elif not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_M,KEY_I,KEY_B,KEY_K,KEY_J,KEY_L,KEY_O,KEY_F2,KEY_F3,KEY_TAB,KEY_X,KEY_U,KEY_T]:
++			combat_input.cancel()
+ 	if not intro_token.is_empty():return
+ 	if starting:
+ 		if event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE: request_exit()
+@@ -3674,11 +3726,11 @@
+ 			KEY_TAB: cycle_target()
+ 			KEY_X: target_id=0
+ 			KEY_P: send_rally()
+-			KEY_1,KEY_SPACE: send_action(1)
+-			KEY_2: send_action(2)
++			KEY_1,KEY_SPACE: manual_combat(1,event.physical_keycode)
++			KEY_2: manual_combat(2)
+ 			KEY_3: send_action(3)
+ 			KEY_5: try_tonic()
+-			KEY_6: send_action(Sim.Kit.ALTERNATE)
++			KEY_6: manual_combat(Sim.Kit.ALTERNATE)
+ 			KEY_8: send_action(Sim.ArmorTech.ACTION)
+ 			KEY_F4:
+ 				if realm_build>=Sim.WitnessTrail.BUILD and frame.get("phase","")=="outpost" and witness_trail_view>=0 and witness_trail_view<Sim.WitnessTrail.COMPLETE and frame.players.has(local_id()):
+@@ -3774,12 +3826,13 @@
+ 			if drag==0 and is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
+ 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
+ 			if slot==Sim.Supplies.DRINK: try_tonic()
++			elif slot in [1,2,Sim.Kit.ALTERNATE]:manual_combat(slot)
+ 			elif slot>0: send_action(slot)
+ 			elif drag==0 and targeting_available():
+ 				var picked:=click_target(event.position)
+ 				# A single click is selection only. A deliberate double click asks
+ 				# for the basic attack through the normal authoritative action path.
+-				if event.double_click and picked>0: send_action(1)
++				if event.double_click and picked>0: manual_combat(1)
+ 			elif not targeting_available(): send_action(1)
+ 
+ func release_drag(restore:=true):
+@@ -4653,6 +4706,8 @@
+ 		warnings.erase(id)
+ 
+ func leave(reason:="",retry:=false):
++	combat_input.cancel()
++	combat_sent_tick=-1
+ 	if not running: return
+ 	close_awakening()
+ 	intro_sessions.clear()
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -66,7 +66,7 @@
+ static func field_hint(me:Dictionary,stock:Array,foes:Dictionary,targeted:bool,can_target:bool,recall:bool,mode:String,book:Array)->String:
+ 	if me.get("hp",0)<=0: return ""
+ 	if can_target and not targeted and foes.values().any(func(e):return e.hp>0 and me.p.distance_to(e.p)<=Sim.Target.SELECT_RANGE):
+-		return "Click or Tab to target • double-click for a basic attack"
++		return "Click or Tab to target • hold 1 / Space to strike"
+ 	if me.hp<me.max_hp*.65 and stock.size()==3 and stock[2]>0: return "Injured? Press 5 to use a Wayfarer tonic"
+ 	if Sim.Supplies.can_brew(stock): return "Supplies ready • I to view recipe and find a forge"
+ 	if stock.size()==3 and stock[0]+stock[1]>0 and stock[2]==0:
+@@ -131,6 +131,7 @@
+ 				var spec:=Sim.Disciplines.describe(me,trial.advancement,trial.realm_build)
+ 				if not spec.is_empty(): return base+" • "+spec
+ 			if hover==1:
++				base+=" • Hold 1 / Space with a target"
+ 				var tempo:=Sim.Earned.basic(me,trial.frame.get("story",[]),trial.realm_build)*(Sim.Charms.basic(me) if trial.realm_build>=Sim.Charms.BUILD else 1.)
+ 				if tempo<1.:base+=" • Gear: %.2fs cooldown"% (Sim.Kit.cd(me.style,1)*tempo)
+ 			var refund:=Sim.Progress.technique(trial.advancement,0 if hover==1 else 1,trial.realm_build)
+@@ -1318,7 +1319,11 @@
+ 	center(r.position+Vector2(w*.5,51),"%s  •  %.1f m"%[rank,dist],12,CYAN)
+ 	target_text(r.position+Vector2(w*.5,66),"1: "+basic+"   •   2: "+signature,w-14,12,GOLD)
+ 	if not readout.is_empty(): target_cast(r,readout)
+-	else: target_text(r.position+Vector2(w*.5,80),"Double-click basic  •  Tab target  •  X clear" if w>=285. else "Tab target  •  X clear",w-14,11,DIM)
++	else:
++		var hint:="Hold 1 / Space • X clear"
++		if trial.combat_input.queued_skill!=0: hint="Attack buffered"
++		elif trial.combat_input.held_key!=0: hint="Hold to keep striking • release to stop"
++		target_text(r.position+Vector2(w*.5,80),hint,w-14,11,DIM)
+ 	var camera:Camera3D=trial.g.cam
+ 	var n:Node3D=trial.foe_art.get(e.id)
+ 	if not is_instance_valid(camera) or not is_instance_valid(n): return
+diff --git a/game/release_info.gd b/game/release_info.gd
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3142
+-const VERSION="0.31.42"
++const BUILD=3143
++const VERSION="0.31.43"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.42.0"
+-application/product_version="0.31.42.0"
++application/file_version="0.31.43.0"
++application/product_version="0.31.43.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/combat_input.gd b/game/combat_input.gd
+new file mode 100644
+--- /dev/null
++++ b/game/combat_input.gd
+@@ -0,0 +1,69 @@
++extends RefCounted
++## Local input assistance only. All damage, target validity, cooldown and
++## contribution remain on the existing authority. Never repeat an unbound attack.
++const BUFFER_MS:=500
++const BUFFER_WINDOW:=.24
++const REPEAT_GAP_MS:=340
++const READY:=.001
++var held_key:=0
++var held_context:=""
++var queued_skill:=0
++var queued_context:=""
++var queued_until:=0
++var repeat_after:=0
++
++func cancel():
++	held_key=0
++	held_context=""
++	queued_skill=0
++	queued_context=""
++	queued_until=0
++	repeat_after=0
++
++func release(key:int):
++	if held_key==key:
++		held_key=0
++		held_context=""
++
++## Returns true for a normal immediate tap. Only a valid exact-target attack
++## within the final cooldown window is buffered; a new tap replaces the old one.
++func press(skill:int,key:int,context:String,cooldown:float,now:int)->bool:
++	queued_skill=0
++	queued_context=""
++	queued_until=0
++	if skill==1:
++		held_key=key if not context.is_empty() else 0
++		held_context=context if held_key!=0 else ""
++		repeat_after=now+REPEAT_GAP_MS
++	if not context.is_empty() and cooldown>READY and cooldown<=BUFFER_WINDOW:
++		queued_skill=skill
++		queued_context=context
++		queued_until=now+BUFFER_MS
++		return false
++	return true
++
++# Context includes phase, exact enemy id, and eligibility. Expire instead
++# of switching targets or searching for a new enemy. At most one action/tick.
++func poll(now:int,allowed:bool,basic_context:String,pending_context:String,basic_cd:float,pending_cd:float,key_down:bool,fresh:=true)->int:
++	if not allowed:
++		cancel()
++		return 0
++	if held_context!=basic_context or not key_down:
++		held_key=0
++		held_context=""
++	if queued_skill!=0:
++		if now>queued_until or queued_context!=pending_context:
++			queued_skill=0
++			queued_context=""
++		elif fresh and pending_cd<=READY:
++			var code:=queued_skill
++			queued_skill=0
++			queued_context=""
++			repeat_after=now+REPEAT_GAP_MS
++			return code
++		# A deliberate queued signature takes priority over repeating a basic.
++		else:return 0
++	if held_key!=0 and not held_context.is_empty() and fresh and now>=repeat_after and basic_cd<=READY:
++		repeat_after=now+REPEAT_GAP_MS
++		return 1
++	return 0
+diff --git a/game/combat_input.gd.uid b/game/combat_input.gd.uid
+new file mode 100644
+--- /dev/null
++++ b/game/combat_input.gd.uid
+@@ -0,0 +1 @@
++uid://k5wcvbvxh7sg
+diff --git a/tests/combat_input_qa.gd b/tests/combat_input_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/tests/combat_input_qa.gd
+@@ -0,0 +1,189 @@
++extends SceneTree
++## Isolated combat-control QA. Never opens a live server or creates an
++## Awakening session. Reuses a copy of an already-viewed test hero.
++var Flow
++var Release
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,label:String)->bool:
++	checks+=1
++	if not ok:
++		faults+=1
++		push_error(label)
++	return ok
++func wait_for(call:Callable,seconds:=8.)->bool:
++	var until:=Time.get_ticks_msec()+int(seconds*1000.)
++	while Time.get_ticks_msec()<until:
++		if call.call():return true
++		await process_frame
++	return false
++func delay(seconds:float):
++	await create_timer(seconds).timeout
++func key(value:int,pressed:bool):
++	var event:=InputEventKey.new()
++	event.physical_keycode=value;event.keycode=value;event.pressed=pressed
++	Input.parse_input_event(event)
++func unit():
++	var f=Flow.new()
++	var a:="outpost:1:7"
++	var b:="outpost:1:8"
++	# Immediate press and explicit held repeats only after readiness and gap.
++	check(f.press(1,KEY_1,a,0.,1000),"immediate tap")
++	check(f.poll(1200,true,a,"",0.,0.,true)==0,"repeat rate limit")
++	check(f.poll(1340,true,a,"",.05,0.,true)==0,"no repeat during cooldown")
++	check(f.poll(1360,true,a,"",0.,0.,true)==1,"held repeat")
++	check(f.poll(1361,true,a,"",0.,0.,true)==0,"no duplicate")
++	f.release(KEY_1)
++	check(f.poll(2000,true,a,"",0.,0.,false)==0,"release")
++	# No implicit selection and no auto-attack on target change.
++	check(f.press(1,KEY_SPACE,"",0.,2000),"ordinary untargeted tap")
++	check(f.held_key==0 and f.poll(2500,true,a,"",0.,0.,true)==0,"never acquire new target")
++	f.press(1,KEY_1,a,0.,3000)
++	check(f.poll(3600,true,b,"",0.,0.,true)==0 and f.held_key==0,"target switch disarms")
++	# Buffered tap is one deliberate action, not a repeating signature.
++	for skill in [1,2,370272]:
++		f.cancel()
++		check(not f.press(skill,0,a,.18,4000),"buffer near cooldown")
++		check(f.poll(4050,true,a,a,.10,.10,false)==0,"wait for accepted readiness")
++		check(f.poll(4180,true,a,a,0.,0.,false)==skill,"one buffered tap")
++		check(f.poll(4200,true,a,a,0.,0.,false)==0,"no buffered duplicate")
++	f.cancel()
++	check(f.press(2,0,a,.7,5000),"long cooldown retains immediate manual attempt")
++	check(f.queued_skill==0,"no long cooldown buffer")
++	f.press(2,0,a,.18,5100)
++	check(f.poll(5601,true,a,a,0.,0.,false)==0,"expiry")
++	f.press(2,0,a,.18,5500)
++	check(f.poll(5600,true,a,b,0.,0.,false)==0,"target mismatch")
++	f.press(1,KEY_1,a,.18,5700)
++	check(f.poll(5800,false,a,a,0.,0.,true)==0 and f.held_key==0 and f.queued_skill==0,"menu, focus, stall, death or transition clear")
++	f.press(1,KEY_1,a,0.,6000)
++	f.press(2,0,a,.18,6300)
++	check(f.poll(6380,true,a,a,0.,.1,true)==0,"explicit signature ahead of repeated strike")
++	check(f.poll(6480,true,a,a,0.,0.,true)==2,"signature priority")
++	check(f.poll(6481,true,a,"",0.,0.,true)==0,"gap after buffered signature")
++	f.cancel()
++	f.press(1,KEY_1,a,0.,7000)
++	check(f.poll(7400,true,a,"",0.,0.,true,false)==0 and f.held_key!=0,"stale snapshot no send, hold remains intentional")
++	check(f.poll(7500,true,a,"",0.,0.,true,true)==1,"fresh snapshot resumes held strike")
++	f.cancel()
++	check(f.press(1,0,a,0.,7000) and f.held_key==0,"mouse tap not hold")
++func run():
++	var args:=OS.get_cmdline_user_args()
++	if "--mount-bridge" in args:
++		if not check(OS.get_environment("XDG_DATA_HOME").contains("combat-flow-isolated"),"isolated bridge environment"):quit(3);return
++		var bridge=load("res://release_bridge.gd").new()
++		DirAccess.make_dir_recursive_absolute(bridge.CACHE)
++		var dest:String=bridge.CACHE.path_join("3143-%s.pck"%bridge.FLOW_HASH)
++		# Corrupt cache: install_flow must replace it with embedded exact bytes.
++		var f:=FileAccess.open(dest,FileAccess.WRITE)
++		f.store_string("bad cache")
++		f.close()
++		var flow:String=bridge.install_flow()
++		if not check(not flow.is_empty() and bridge.check(flow,bridge.FLOW_HASH,bridge.FLOW_BYTES),"embedded update installed and digest verified"):quit(3);return
++		check(bridge.install_flow()==flow,"verified warm cache")
++		bridge.free()
++		var base:String=args[args.find("--mount-bridge")+1]
++		if not check(ProjectSettings.load_resource_pack(base,true) and ProjectSettings.load_resource_pack(flow,true),"mounted reconstructed 3142 then exact 3143 code payload"):quit(3);return
++	Flow=load("res://combat_input.gd")
++	Release=load("res://release_info.gd")
++	if not check(Release.BUILD==3143,"client version"):quit(3);return
++	unit()
++	if "--combat-local" in OS.get_cmdline_user_args():
++		if not OS.get_environment("XDG_DATA_HOME").contains("combat-flow-isolated") or not FileAccess.file_exists("user://radical_origin_realm_keys.json"):
++			push_error("requires copied already-viewed isolated hero");quit(3);return
++		await play()
++	print("Combat Flow build ",Release.BUILD," ",checks-faults,"/",checks," checks")
++	quit(2 if faults else 0)
++func play():
++	var g=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	await process_frame
++	var title_labels:=root.find_children("*","Label",true,false)
++	check(title_labels.any(func(label):return String(label.text).contains("Build 3143")),"real title identifies 3143")
++	g.legacy_saves=true
++	g.main_menu()
++	var t=g.trial
++	if not check(g.press_menu_button("Play local realm"),"local menu"):return
++	if not check(g.press_menu_button("Continue local hero"),"existing isolated hero"):return
++	if not check(await wait_for(func():return t.joined and t.player_art.has(t.local_id()),30.),"join existing hero"):return
++	var id:int=t.local_id()
++	var server=t.local_server
++	if not check(is_instance_valid(server),"isolated authority"):return
++	# Emulate the existing live authority's advertised build; its combat
++	# simulation and wire protocol are unchanged from 3142.
++	t.realm_build=3142
++	var p:Dictionary=server.sim.players[id]
++	var zone=server.sim.zones[0]
++	p.p=t.Sim.HUNTS[0]+Vector3(0,0,8.)
++	if not check(await wait_for(func():return not zone.foes.is_empty()),"hunt encounter"):return
++	var e:Dictionary={}
++	for foe in zone.foes.values():
++		if foe.hp>0:
++			e=foe;break
++	if not check(not e.is_empty(),"living foe"):return
++	# Controlled training target: increase HP so repeated hits can be
++	# observed separately, and avoid fixture death interrupting controls.
++	e.hp=1000.;e.max_hp=1000.
++	p.p=e.p+Vector3(0,0,1.1)
++	p.invuln=30.
++	p.basic=0.;p.power=0.
++	if not check(await wait_for(func():return t.frame.foes.has(e.id) and t.frame.players[id].p.distance_to(e.p)<3.),"target in reach"):return
++	t.target_id=int(e.id)
++	if not check(not t.combat_input_context(1).is_empty(),"valid selected target"):return
++	var old:float=e.hp
++	var serial:int=p.action_id
++	key(KEY_1,true)
++	if not check(await wait_for(func():return p.action_id>=serial+2,5.),"actual held basic causes repeated authoritative hits"):key(KEY_1,false);return
++	key(KEY_1,false)
++	check(e.hp<old,"real damage")
++	print("Hold two accepted strikes: ",old," -> ",e.hp)
++	await delay(.20)
++	var released:int=p.action_id
++	await delay(1.)
++	check(p.action_id==released,"release does not repeat")
++	# Put the authoritative cooldown within the final 240 ms. A real
++	# keyboard press must be deferred until the snapshot says ready.
++	# Keep the local authority in the short final window until a real
++	# client snapshot arrives, then let its normal cooldown expire.
++	var until:=Time.get_ticks_msec()+3000
++	while Time.get_ticks_msec()<until and not (float(t.frame.players[id].power)>.001 and float(t.frame.players[id].power)<=.24 and t.last_snapshot_age<.1):
++		p.power=.24
++		await process_frame
++	if not check(float(t.frame.players[id].power)>.001 and float(t.frame.players[id].power)<=.24,"acknowledged short cooldown"):return
++	serial=p.action_id
++	key(KEY_2,true);key(KEY_2,false)
++	check(await wait_for(func():return t.combat_input.queued_skill==2,.4),"real key buffered")
++	check(await wait_for(func():return p.action_id>serial,3.),"buffer fires on accepted cooldown")
++	print("Buffered signature accepted at serial ",p.action_id)
++	# Hold again and open inventory. Opening a modal must cancel before
++	# key release, and closing it while the physical key is down must
++	# never resume the hold.
++	await delay(.8)
++	key(KEY_SPACE,true)
++	await delay(.25)
++	key(KEY_I,true);key(KEY_I,false)
++	check(await wait_for(func():return t.armory_open),"bag opened")
++	check(t.combat_input.held_key==0 and t.combat_input.queued_skill==0,"bag clears held intents")
++	await delay(.2)
++	serial=p.action_id
++	await delay(.8)
++	check(p.action_id==serial,"no strikes in bag")
++	key(KEY_I,true);key(KEY_I,false)
++	await delay(.9)
++	check(p.action_id==serial,"closing bag cannot resume hold")
++	key(KEY_SPACE,false)
++	# Target clear is also a hard cancel, even while key held.
++	key(KEY_1,true)
++	await delay(.15)
++	key(KEY_X,true);key(KEY_X,false)
++	check(await wait_for(func():return t.target_id==0 and t.combat_input.held_key==0,1.),"explicit clear")
++	await delay(.2)
++	serial=p.action_id
++	await delay(.8)
++	check(p.action_id==serial,"no implicit acquisition")
++	key(KEY_1,false)
++	t.leave("QA complete")
++	await delay(.3)
++	g.queue_free()
++	await process_frame
