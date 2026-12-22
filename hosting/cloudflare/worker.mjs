@@ -14,6 +14,8 @@ function open(env) {
 }
 // Stream one immutable game revision to existing invited installations.
 // Never expose object names or invite material in the URL.
+// The former native pack was also an authenticated historical client download.
+const legacyAuthorityPack=Object.freeze({"build":3142,"bytes":144024364,"sha256":"611ca5f04d3a6dd6fd5396a706f471f70d60ecf79946674ca4a52f72d8f732d4","chunkBytes":720000});
 const fieldPack=Object.freeze({"build":3139,"bytes":82105100,"sha256":"cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4","chunkBytes":720000});
 const trailsBase=Object.freeze({"build":3138,"bytes":143991700,"sha256":"b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3","chunkBytes":720000});
 const encountersPack=Object.freeze({"build":3141,"bytes":144970692,"sha256":"0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64","chunkBytes":720000});
@@ -66,7 +68,7 @@ function patchStream(bucket) {
 }
 async function client(request,env) {
   const url=new URL(request.url);
-  const wantsBase=url.pathname==="/test-client/"+pack.sha256;
+  const wantsBase=url.pathname==="/test-client/"+legacyAuthorityPack.sha256;
   const wantsField=url.pathname==="/test-client/"+fieldPack.sha256;
   const wantsTrailsBase=url.pathname==="/test-client/"+trailsBase.sha256;
   const wantsEncounters=url.pathname==="/test-client/"+encountersPack.sha256;
@@ -84,7 +86,7 @@ async function client(request,env) {
   if(!invite) return new Response(null,{status:403});
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invite))),n=>n.toString(16).padStart(2,"0")).join("");
   if(digest!==env.LAUNCH_HASH) return new Response(null,{status:403});
-  return new Response(wantsBase?contentStream(env.BUILDS):wantsField?contentStream(env.BUILDS,false,fieldPack):wantsTrailsBase?contentStream(env.BUILDS,false,trailsBase):wantsEncounters?contentStream(env.BUILDS,false,encountersPack):wantsSettlements?contentStream(env.BUILDS,false,settlementsPack):wantsTravel?contentStream(env.BUILDS,false,travelPack):wantsStone?contentStream(env.BUILDS,false,stonePack):wantsPlayers?contentStream(env.BUILDS,false,characterPack):wantsAccord?contentStream(env.BUILDS,false,accordPack):wantsPrevious?contentStream(env.BUILDS,false,previousPack):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:wantsField?fieldPack.bytes:wantsTrailsBase?trailsBase.bytes:wantsEncounters?encountersPack.bytes:wantsSettlements?settlementsPack.bytes:wantsTravel?travelPack.bytes:wantsStone?stonePack.bytes:wantsPlayers?characterPack.bytes:wantsAccord?accordPack.bytes:wantsPrevious?previousPack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(wantsBase?contentStream(env.BUILDS,false,legacyAuthorityPack):wantsField?contentStream(env.BUILDS,false,fieldPack):wantsTrailsBase?contentStream(env.BUILDS,false,trailsBase):wantsEncounters?contentStream(env.BUILDS,false,encountersPack):wantsSettlements?contentStream(env.BUILDS,false,settlementsPack):wantsTravel?contentStream(env.BUILDS,false,travelPack):wantsStone?contentStream(env.BUILDS,false,stonePack):wantsPlayers?contentStream(env.BUILDS,false,characterPack):wantsAccord?contentStream(env.BUILDS,false,accordPack):wantsPrevious?contentStream(env.BUILDS,false,previousPack):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?legacyAuthorityPack.bytes:wantsField?fieldPack.bytes:wantsTrailsBase?trailsBase.bytes:wantsEncounters?encountersPack.bytes:wantsSettlements?settlementsPack.bytes:wantsTravel?travelPack.bytes:wantsStone?stonePack.bytes:wantsPlayers?characterPack.bytes:wantsAccord?accordPack.bytes:wantsPrevious?previousPack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }
 export default {
   async fetch(request,env) {

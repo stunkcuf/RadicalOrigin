@@ -1,3 +1,13 @@
+## December 22 Pacific — 3147 Regional Story Pact
+
+**0.31.47 / 3147 client and shared native, v17.** [Release record](updates/candidates/3147.json) · [Test evidence](tests/evidence/3147-regional-story-pact.md).
+
+1. **Done / blocked external proof:** three independent actual clients completed a personal story claim and cold resumed on the exact native TLS authority; two-home Windows still unverified.
+2. **Done:** F2 → Story pact at an unfinished regional story guide. Each member confirms, earns personal evidence and guardian credit, returns together and personally claims normal reward +1 Aether / +50 XP. Six regions, 2–4 members, cancellation and timeout; no copied credit. Actual final Aster & Briar 3 Aether / 125 XP / 3 Sunresin each; outsider 2 Aether / 75 XP / 3 Sunresin.
+3. **Done / next:** previous Combat Flow, Full Kit, Party Support Focus, Party Quest Plans, quests, crafting and 42 approved asset handoffs retained. Next richer region-linked earned equipment and story encounter progression.
+4. **Blocked:** approved Lumenstone R3 remains staged pending rendered ground contact at Westwind #17 and Lenswatch #1, crowd frame-time QA. Fresh rendered screenshots/native Windows/GPU and Steam not demonstrated.
+5. **In progress:** native release with same 24/7 realm, v17 persistence, existing invite and client channel. Actual external WAN and measured population scale remain outstanding.
+
 ## December 22 Pacific — 3146 Party Quest Plans
 
 **Client 0.31.46 / 3146; shared native 3142/v17 unchanged.** [Release record](updates/candidates/3146.json) · [Test evidence](tests/evidence/3146-party-quest-plans.md).

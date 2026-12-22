@@ -1,0 +1,96 @@
+{
+  "build": 3147,
+  "version": "0.31.47",
+  "sourceParent": "234ff2422184ff2f258f8c22c46630ae10d302b2",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3147,
+    "bytes": 437420,
+    "sha256": "348c97cf88b869e20c89eeb408b56e16c0f7365eaff8fb1e03388ecbd5a19f66"
+  },
+  "game": {
+    "build": 3147,
+    "bytes": 4724872,
+    "sha256": "17590bfc9be5882ffa085ab3149039e2bcfa9e912a4b406fddc47a7e23c075c3",
+    "chunkBytes": 720000,
+    "classification": "Dedicated-only pack; never mounted as a graphical client."
+  },
+  "native": {
+    "build": 3147,
+    "bytes": 4724884,
+    "sha256": "9ffbd4da98ff97171fdaf733f0fd5b3111f198dca3518d86112ebc2c90870309",
+    "executableSha256": "81a00f2cbb8e2158b1de6e37bb06f540da4ae87993cbd4aa771d33a93950a5e4",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "a62260b7-1123-460e-aac1-38c23bcf0401",
+  "workerDeployment": "7497465a-5c20-4ac4-8985-55d462b4569f",
+  "delivery": "Regional Story Pact. New server-authoritative feature negotiation; personal chapter claims persist with optional atomic +1 Aether / +50 XP bonus. Six immutable graphical client packs unchanged; cumulative code-only patch embedded in existing launcher bridge. Historical native pack download retained.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3147-regional-story-pact.patch",
+  "artSource": "No new artwork. All 42 published approved handoffs and six graphical client packs unchanged. Lumenstone R3 still staged, not shipped.",
+  "verification": "tests/evidence/3147-regional-story-pact.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "encounterPatch": {
+    "build": 3141,
+    "bytes": 144970692,
+    "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "chunkBytes": 720000
+  },
+  "courtPatch": {
+    "build": 3142,
+    "bytes": 24722152,
+    "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "chunkBytes": 720000
+  },
+  "sourcePatchSha256": "75040afa44fc4c2c33834d6434527c1ccb93c3e27c9af81a3c22df564f9170f5",
+  "sourceRecovery": "Restore documented 3142 source, apply exact 3143 Combat Flow, 3144 Full Kit, 3145 Party Support, 3146 Party Quest Plans and 3147 Regional Story Pact in order. Do NOT apply unpublished Lumenstone R3 staging patch.",
+  "combatFlow": {
+    "bytes": 428740,
+    "sha256": "a05fe5f8af7292dd28d2a37985115fa12829e24aef455699099b52e5aa6bcbb7",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 combat flow",
+      "3144 full kit",
+      "3145 party support focus",
+      "3146 party quest plans",
+      "3147 regional story pact"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 543451704,
+    "sha256": "96c4f8640f59c577d509a5e78669d1cf265e1d63e99b2039988f6b569fd8e12e",
+    "classification": "Reconstructed cumulative 3142 QA pack, not the byte-identical released six-pack download."
+  },
+  "nativePackVerification": {
+    "readbackParts": 7,
+    "verifiedParts": 7,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "nativeTLS": "Three independent cold-resume clients and local checkpoint supervisor",
+    "actualRealmReady": true,
+    "backupArchives": 2
+  }
+}
