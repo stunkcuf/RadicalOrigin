@@ -12,12 +12,48 @@ const KEEPALIVE_MS=60_000, INACTIVITY_MS=6*60*60*1000;
 function open(env) {
   return Boolean(env.LOCAL_CERT && env.LOCAL_KEY);
 }
+// Stream one immutable game revision to existing invited installations.
+// Never expose object names or invite material in the URL.
+function contentStream(bucket,authority=false) {
+  let i=0;
+  return new ReadableStream({
+    async pull(controller) {
+      if(i===partCount) {
+        if(authority) {
+          const footer=new Uint8Array(12);
+          new DataView(footer.buffer).setBigUint64(0,BigInt(pack.bytes),true);
+          footer.set([71,68,80,67],8);
+          controller.enqueue(footer);
+        }
+        controller.close();
+        return;
+      }
+      const {key,bytes}=part(i++);
+      const chunk=await bucket.get(key);
+      if(!chunk || chunk.size!==bytes) throw Error("Missing immutable game part");
+      controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
+      if(i===partCount && !authority) controller.close();
+    }
+  });
+}
+async function client(request,env) {
+  const url=new URL(request.url);
+  if(request.method!=="GET" || url.protocol!=="https:" || url.search ||
+    url.pathname!=="/test-client/"+pack.sha256 || request.headers.has("Origin"))
+    return new Response(null,{status:404});
+  const invite=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("Authorization")??"")?.[1];
+  if(!invite) return new Response(null,{status:403});
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invite))),n=>n.toString(16).padStart(2,"0")).join("");
+  if(digest!==env.LAUNCH_HASH) return new Response(null,{status:403});
+  return new Response(contentStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(pack.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+}
 export default {
   async fetch(request,env) {
     if (!open(env)) return closed();
     try {
       const path=new URL(request.url).pathname;
       if(path==="/join") return await join(request,env);
+      if(path.startsWith("/test-client/")) return await client(request,env);
       if(path==="/health" && request.method==="GET") {
         const obj=env.ELDRYTH.getByName("eldryth");
         const ready=await obj.ready();
@@ -58,18 +94,7 @@ export class Vault extends WorkerEntrypoint {
       }));
     }
     if(request.method==="GET" && url.pathname==="/game") {
-      // Only the immutable digest in build.mjs selects content.
-      let i=0;
-      const bucket=this.env.BUILDS;
-      return new Response(new ReadableStream({
-        async pull(controller) {
-          const {key,bytes}=part(i++);
-          const chunk=await bucket.get(key);
-          if(!chunk || chunk.size!==bytes) throw Error("Missing game pack");
-          controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
-          if(i===partCount) controller.close();
-        }
-      }),{headers:{"Content-Length":String(native.bytes)}});
+      return new Response(contentStream(this.env.BUILDS,true),{headers:{"Content-Length":String(native.bytes)}});
     }
     if(request.method==="GET" && url.pathname==="/state")
       return Response.json(await realm.restore(generation));
@@ -279,3 +304,4 @@ export class Eldryth extends DurableObject {
     return false;
   }
 }
+

@@ -39,3 +39,4 @@ export async function assign(storage,env,device) {
     return pool[seats.length];
   });
 }
+

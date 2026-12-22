@@ -34,3 +34,4 @@ export async function archiveCheckpoint(bucket,checkpoint) {
     throw Error("Pre-upgrade archive verification failed");
   return {key,sha256:hash,bytes:bytes.length};
 }
+
