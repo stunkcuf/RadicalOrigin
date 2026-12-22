@@ -1,0 +1,465 @@
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -20,6 +20,8 @@
+ const MATERIALS=["dawnleaf","sunresin","tonic"]
+ const QUEST=["ore","seal","memory","flower"]
+ const BREW=Rect2(386,547,184,36)
++const BATCH_MINUS=Rect2(760,462,30,28)
++const BATCH_PLUS=Rect2(942,462,30,28)
+ const DRINK=Rect2(580,547,184,36)
+ const TRACK=Rect2(774,547,198,36)
+ const PRIMARY=Rect2(386,598,284,30)
+@@ -51,6 +53,7 @@
+ var charm_choice:=1
+ var mark_choice:=1
+ var workshop_choice:=0
++var brew_count:=1
+ 
+ static func stack(items:Array,id:String,title:String,n:int,color:Color,info:String,route:="",relic:=0):
+ 	if n>0: items.append({"id":id,"title":title,"n":n,"color":color,"info":info,"route":route,"relic":relic})
+@@ -547,7 +550,12 @@
+ 	for i in range(items.size()):
+ 		if tile(i,category).has_point(p): selected=items[i].id;return
+ 	var focus:=pick(items)
+-	if BREW.has_point(p) and category!=3 and near and Sim.Supplies.can_brew(stock): h.trial.try_brew()
++	if category!=3 and h.trial.realm_build>=Sim.Supplies.BATCH_BUILD:
++		if BATCH_MINUS.has_point(p):brew_count=maxi(1,brew_count-1);return
++		if BATCH_PLUS.has_point(p):brew_count=mini(Sim.Supplies.BATCH_MAX,brew_count+1);return
++	if BREW.has_point(p) and category!=3 and near:
++		var count:=brew_count if h.trial.realm_build>=Sim.Supplies.BATCH_BUILD else 1
++		if count<=Sim.Supplies.brew_capacity(stock) and (count==1 or swap):h.trial.try_brew(count)
+ 	if DRINK.has_point(p) and category!=3: h.trial.try_tonic()
+ 	if category==3:
+ 		if PRIMARY.has_point(p) and not focus.is_empty():
+@@ -839,9 +847,17 @@
+ 		h.passage(Vector2(386,404),focus.get("info","Explore the world, gather materials and fight creatures to fill your bag."),580,h.DIM)
+ 		if Sim.Supplies.valid(stock):
+ 			h.text(Vector2(386,478),"Field alchemy",19,h.GOLD)
+-			h.text(Vector2(386,503),"2 Dawnleaf + 1 Sunresin → Wayfarer tonic",15,h.CYAN)
+-			h.text(Vector2(386,525),"Owned: %d / 2 herbs    %d / 1 resin     •     %d / 20 tonics"%stock,14,h.DIM)
+-			h.armory_button(BREW,"Brew tonic" if near else "Visit a forge",near and Sim.Supplies.can_brew(stock))
++			var count:=brew_count if h.trial.realm_build>=Sim.Supplies.BATCH_BUILD else 1
++			var capacity:=Sim.Supplies.brew_capacity(stock)
++			if h.trial.realm_build>=Sim.Supplies.BATCH_BUILD:
++				h.armory_button(BATCH_MINUS,"−",count>1)
++				h.center(Vector2(866,481),"Quantity "+str(count),14,h.CYAN)
++				h.armory_button(BATCH_PLUS,"+",count<Sim.Supplies.BATCH_MAX)
++			h.text(Vector2(386,503),"%d Dawnleaf + %d Sunresin → %d Wayfarer tonic"%[count*2,count,count],15,h.CYAN)
++			h.text(Vector2(386,525),"Owned: %d herbs  %d resin  •  %d / 20 tonics  •  Can brew %d"%[stock[0],stock[1],stock[2],capacity],14,h.DIM)
++			var enabled:=near and count<=capacity and (count==1 or swap)
++			var label_:="Visit a forge" if not near else "Pouch full" if stock[2]>=20 else "Reduce quantity" if count>capacity else "Brew ×"+str(count)
++			h.armory_button(BREW,label_,enabled)
+ 			h.armory_button(DRINK,"Use tonic  [5]",stock[2]>0 and me.hp<me.max_hp and me.heal<=0 and me.hp>0)
+ 		else: h.text(Vector2(386,505),"Field alchemy requires a compatible realm.",14,h.DIM)
+ 		h.armory_button(TRACK,"Track item source" if not focus.get("route","").is_empty() else "Find nearest forge",true)
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -150,8 +150,15 @@
+ 
+ func persist(next:Dictionary)->bool:
+ 	last_write_failed=false
+-	# Ownership is permanent, even under a compatibility recovery authority.
++	# Validate the entire candidate BEFORE touching any checkpoint, including
++	# multi-profile rewards and trades that bypass the single-profile handler.
++	if next.size()>MAX_PROFILES:
++		last_write_failed=true
++		return false
+ 	for key in next:
++		if not is_key(key) or not valid_profile(next[key]):
++			last_write_failed=true
++			return false
+ 		var profile:Dictionary=next[key]
+ 		if not Choices.valid(profile.get("weapon_choice")) or not Armor.valid(profile.get("armor")) or not Charms.valid(profile) or not Marks.valid(profile) or not Disciplines.valid(profile):
+ 			last_write_failed=true
+@@ -179,6 +186,10 @@
+ 			if previous.has("awakening") and (not profile.has("awakening") or (previous.awakening==AWAKENING_VIEWED and profile.awakening!=AWAKENING_VIEWED)):
+ 				last_write_failed=true
+ 				return false
++			# A stow/swap cannot erase permanently owned relics either.
++			if (int(profile.relics)&int(previous.relics))!=int(previous.relics):
++				last_write_failed=true
++				return false
+ 			var previous_choice:Array=profiles[key].weapon_choice
+ 			if (int(profile.weapon_choice[0])&int(previous_choice[0]))!=int(previous_choice[0]) or (not Choices.enabled() and profile.weapon_choice!=previous_choice):
+ 				last_write_failed=true
+@@ -391,6 +402,10 @@
+ 			if not Progress.train(p.advancement,int(operation.right(1))): return {}
+ 		"workshop_0","workshop_1","workshop_2","workshop_3","workshop_4":
+ 			if not Sim.Workshop.change(p,Sim.Workshop.route_item(operation)):return {}
++		_ when operation.begins_with("brew_batch_"):
++			var count:=Supplies.batch_operation(operation)
++			if count<2 or not Supplies.brew_batch(p.supplies,count):return {}
++			Progress.earn(p.advancement,Progress.reward("brew_tonic")*count)
+ 		"gather_dawnleaf","gather_sunresin","recover_tonic","brew_tonic","drink_tonic":
+ 			if not Supplies.change(p.supplies,operation): return {}
+ 		"pass_1","pass_2","pass_3","pass_4":
+--- a/game/realm_supplies.gd
++++ b/game/realm_supplies.gd
+@@ -3,6 +3,9 @@
+ const FEATURE=370191
+ const BREW=16
+ const DRINK=17
++const BATCH_BUILD=3159
++const BATCH_BASE=371000
++const BATCH_MAX=20
+ const LIMITS=[99,99,20]
+ const NAMES=["Dawnleaf","Sunresin","Wayfarer tonic"]
+ const COLORS=[Color("#91d775"),Color("#ffd18b"),Color("#7ce7da")]
+@@ -38,8 +41,32 @@
+ 		if not (v is int or v is float) or not is_finite(float(v)) or v!=int(v) or v<0 or v>LIMITS[i]: return false
+ 	return true
+ 
++static func brew_capacity(stock:Array)->int:
++	if not valid(stock):return 0
++	return mini(BATCH_MAX,mini(floori(float(stock[0])/COST[0]),mini(floori(float(stock[1])/COST[1]),LIMITS[2]-int(stock[2]))))
++
+ static func can_brew(stock:Array)->bool:
+-	return valid(stock) and stock[0]>=COST[0] and stock[1]>=COST[1] and stock[2]<LIMITS[2]
++	return brew_capacity(stock)>0
++
++static func batch_code(count:int)->int:
++	return BATCH_BASE+count if count>=2 and count<=BATCH_MAX else 0
++
++static func batch_count(code:int)->int:
++	return code-BATCH_BASE if code>=BATCH_BASE+2 and code<=BATCH_BASE+BATCH_MAX else 0
++
++static func batch_operation(op:String)->int:
++	if not op.begins_with("brew_batch_"):return 0
++	var raw:=op.trim_prefix("brew_batch_")
++	if raw.length()>2 or not raw.is_valid_int():return 0
++	var count:=raw.to_int()
++	return count if str(count)==raw and count>=2 and count<=BATCH_MAX else 0
++
++static func brew_batch(stock:Array,count:int)->bool:
++	if count<1 or count>brew_capacity(stock):return false
++	stock[0]-=COST[0]*count
++	stock[1]-=COST[1]*count
++	stock[2]+=count
++	return true
+ 
+ static func change(stock:Array,op:String)->bool:
+ 	if not valid(stock): return false
+@@ -52,10 +79,7 @@
+ 			if stock[2]>=LIMITS[2]: return false
+ 			stock[2]+=1
+ 		"brew_tonic":
+-			if not can_brew(stock): return false
+-			stock[0]-=COST[0]
+-			stock[1]-=COST[1]
+-			stock[2]+=1
++			return brew_batch(stock,1)
+ 		"drink_tonic":
+ 			if stock[2]<=0: return false
+ 			stock[2]-=1
+--- a/game/realm_trade.gd
++++ b/game/realm_trade.gd
+@@ -34,14 +34,21 @@
+ static func valid_stock(a:Variant)->bool:
+ 	return Supplies.valid(a)
+ 
+-static func projection(a:Array,b:Array,give:Array,take:Array)->Array:
+-	if not valid_stock(a) or not valid_stock(b) or not valid_stock(give) or not valid_stock(take) or give==EMPTY and take==EMPTY:return []
+-	var left:=[];var right:=[]
++# Local preview shares the exact one-sided arithmetic with server commit.
++# It never assumes the partner's private balance or guarantees success.
++static func projected_stock(stock:Array,give:Array,take:Array)->Array:
++	if not valid_stock(stock) or not valid_stock(give) or not valid_stock(take):return []
++	var result:=[]
+ 	for i in range(3):
+-		if give[i]>a[i] or take[i]>b[i]:return []
+-		left.append(int(a[i])-int(give[i])+int(take[i]))
+-		right.append(int(b[i])-int(take[i])+int(give[i]))
+-	return [left,right] if valid_stock(left) and valid_stock(right) else []
++		if give[i]>stock[i]:return []
++		result.append(int(stock[i])-int(give[i])+int(take[i]))
++	return result if valid_stock(result) else []
++
++static func projection(a:Array,b:Array,give:Array,take:Array)->Array:
++	if give==EMPTY and take==EMPTY:return []
++	var left:=projected_stock(a,give,take)
++	var right:=projected_stock(b,take,give)
++	return [left,right] if not left.is_empty() and not right.is_empty() else []
+ 
+ static func safe(world,id:int)->bool:
+ 	if world.hub_fault or not world.players.has(id) or world.zone_of(id)!=0 or world.pending_travel.has(id):return false
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3158
+-const VERSION="0.31.58"
++const BUILD=3159
++const VERSION="0.31.59"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+--- a/game/trade_panel.gd
++++ b/game/trade_panel.gd
+@@ -63,10 +63,11 @@
+ 	if painting:hud.text(Vector2(x+w*.5+8,y+82),name_+"'s offer",14,hud.GOLD)
+ 	var stock:Array=trial.supplies if valid_stock(trial.supplies) else Trade.EMPTY
+ 	var editable:bool=not trial.link_stalled
++	var preview:=Trade.projected_stock(stock,draft,v.their) if valid_stock(trial.supplies) else []
+ 	for i in range(3):
+ 		var r_y:=y+108+i*42
+ 		if painting:hud.text(Vector2(x,r_y),NAMES[i],12,hud.DIM)
+-		if painting:hud.text(Vector2(x,r_y+17),"Own %d • offered %d"%[stock[i],v.own[i]],11,hud.DIM)
++		if painting:hud.text(Vector2(x,r_y+17),"Own %d → %s / %d"%[stock[i],str(preview[i]) if not preview.is_empty() else "blocked",Supplies.LIMITS[i]],11,hud.CYAN if not preview.is_empty() else hud.RED)
+ 		var bx:=x+colw-93
+ 		button(hud,Rect2(bx,r_y-14,26,26),"−","minus:"+str(i),editable and draft[i]>0)
+ 		if painting:hud.center(Vector2(bx+46,r_y+3),str(draft[i]),16,Color.WHITE)
+@@ -76,10 +77,10 @@
+ 	var dirty:bool=draft!=v.own
+ 	if painting:hud.text(Vector2(x,y+237),"You: "+("Confirmed" if v.confirmed and not dirty else "Review offer"),12,hud.CYAN if v.confirmed else hud.DIM)
+ 	if painting:hud.text(Vector2(x+w*.5+8,y+237),("Partner confirmed" if v.other_confirmed else "Partner reviewing"),12,hud.CYAN if v.other_confirmed else hud.DIM)
+-	if painting:hud.target_text(Vector2(card.get_center().x,y+260),Trade.reason_text(v.reason) if v.reason>0 else "Offer changes revoke both confirmations. Gifts are allowed.",w,12,hud.DIM)
++	if painting:hud.target_text(Vector2(card.get_center().x,y+260),Trade.reason_text(v.reason) if v.reason>0 else "Your pouch cannot receive this offer." if preview.is_empty() else "Projected pouch only; both balances rechecked on confirmation.",w,12,hud.DIM)
+ 	var bottom_y:=card.end.y-43
+ 	button(hud,Rect2(x,bottom_y,126,29),"Update offer","offer",editable and dirty)
+-	button(hud,Rect2(x+136,bottom_y,125,29),"Confirm trade","confirm",editable and not dirty and not v.confirmed and (v.own!=Trade.EMPTY or v.their!=Trade.EMPTY))
++	button(hud,Rect2(x+136,bottom_y,125,29),"Confirm trade","confirm",editable and not dirty and not preview.is_empty() and not v.confirmed and (v.own!=Trade.EMPTY or v.their!=Trade.EMPTY))
+ 
+ static func valid_stock(stock:Variant)->bool:return Trade.valid_stock(stock)
+ 
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3499,8 +3499,10 @@
+ 	if Sim.Workshop.status(frame.players[local_id()],supplies,item)=="Ready":
+ 		send_action(Sim.Workshop.FIRST_ACTION+item)
+ 
+-func try_brew():
+-	if can_use_armory() and Sim.Supplies.can_brew(supplies): send_action(Sim.Supplies.BREW)
++func try_brew(count:=1):
++	if not can_use_armory() or count<1 or count>Sim.Supplies.brew_capacity(supplies):return
++	if count==1:send_action(Sim.Supplies.BREW)
++	elif realm_build>=Sim.Supplies.BATCH_BUILD and can_swap_relics():send_action(Sim.Supplies.batch_code(count))
+ 
+ func try_tonic():
+ 	if supplies.size()!=3 or supplies[2]<=0 or not frame.get("players",{}).has(local_id()): return
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -848,13 +848,18 @@
+ 	p.fx=p.p
+ 	p.action_id+=1
+ 
+-func brew(p:Dictionary):
+-	if not can_forge(p) or p.hub_cd>0 or not Supplies.can_brew(p.supplies) or not realm_transact.is_valid(): return
+-	var result:Dictionary=realm_transact.call(p.id,"brew_tonic")
++func can_brew_batch(p:Dictionary,count:int)->bool:
++	return preload("res://release_info.gd").BUILD>=Supplies.BATCH_BUILD and count>=2 and count<=Supplies.brew_capacity(p.supplies) and can_forge(p) and relic_safe(p) and p.hub_cd<=0 and realm_transact.is_valid()
++
++func brew(p:Dictionary,count:=1):
++	if count==1:
++		if not can_forge(p) or p.hub_cd>0 or not Supplies.can_brew(p.supplies) or not realm_transact.is_valid():return
++	elif not can_brew_batch(p,count):return
++	var result:Dictionary=realm_transact.call(p.id,"brew_tonic" if count==1 else "brew_batch_"+str(count))
+ 	if result.is_empty(): return
+ 	p.supplies=result.supplies.duplicate()
+ 	p.advancement=result.get("advancement",p.advancement).duplicate()
+-	credit_craft_order(p,Supplies.BREW)
++	for i in range(count):credit_craft_order(p,Supplies.BREW)
+ 	p.hub_cd=.5
+ 	p.action=5
+ 	p.fx=p.p
+@@ -1044,7 +1049,10 @@
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++		rejected+=1;return false
++	var batch:=Supplies.batch_count(code)
++	if batch>0 and not can_brew_batch(p,batch):
+ 		rejected+=1;return false
+ 	var interrupt:=Kit.interrupt_decode(code)
+ 	if interrupt!=Vector2i.ZERO and not interrupt_eligible(p,interrupt):
+@@ -2000,6 +2008,10 @@
+ 	if Workshop.is_action(code):
+ 		craft_workshop(p,code-Workshop.FIRST_ACTION)
+ 		return
++	var batch:=Supplies.batch_count(code)
++	if batch>0:
++		brew(p,batch)
++		return
+ 	if code==Supplies.BREW:
+ 		brew(p)
+ 		return
+--- /dev/null
++++ b/game/tests/economy_qa.gd
+@@ -0,0 +1,174 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const W=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Supply=S.Supplies
++const T=S.Trade
++var checks:=0
++var failures:=0
++var store:=Store.new()
++var w:=W.new()
++var host:Node
++var key_a:=""
++var key_b:=""
++var hash_a:=""
++var hash_b:=""
++var clock:=10000
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:failures+=1;push_error(label_)
++func stock(a:Array,b:Array):
++	var next:=store.profiles.duplicate(true)
++	next[hash_a].supplies=a.duplicate()
++	next[hash_b].supplies=b.duplicate()
++	check(store.persist(next),"seed bounded synthetic stock")
++	w.apply_profile(w.players[1],store.profiles[hash_a])
++	w.apply_profile(w.players[2],store.profiles[hash_b])
++func act(count:int,seq:=-1)->bool:
++	var hero:Dictionary=w.players[1]
++	return w.action(1,seq if seq>=0 else int(hero.last_action)+1,Supply.batch_code(count))
++func step(n:=1):
++	for i in range(n):w.step()
++func command(id:int,op:String)->bool:
++	clock+=200
++	return host.trade_service.command(w,id,op,clock,host.commit_trade)
++func open_trade()->int:
++	clock+=10000
++	check(command(1,"invite:2"),"invite")
++	var token:int=host.trade_service.by_peer.get(1,0)
++	check(command(2,"accept:%d:0"%token),"accept")
++	return token
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("economy-qa-"):quit(3);return
++	check(Supply.brew_capacity([99,99,0])==20,"capacity")
++	check(Supply.brew_capacity([99,99,19])==1,"tonic cap")
++	check(Supply.brew_capacity([3,99,0])==1,"leaf cap")
++	check(Supply.brew_capacity([99,4,0])==4,"resin cap")
++	for bad in [[-1,2,0],[99,99,21],[2.5,1,0],[],[2,1,0,0]]:
++		check(Supply.brew_capacity(bad)==0,"invalid stock")
++	for n in range(2,21):
++		check(Supply.batch_count(Supply.batch_code(n))==n,"exact code "+str(n))
++		check(Supply.batch_operation("brew_batch_"+str(n))==n,"exact op "+str(n))
++	for op in ["brew_batch_0","brew_batch_1","brew_batch_21","brew_batch_02","brew_batch_+2","brew_batch_2.0","brew_batch_2_x","brew_batch_999999"]:
++		check(Supply.batch_operation(op)==0,"reject "+op)
++	var sample:=[10,5,17]
++	check(not Supply.brew_batch(sample,4) and sample==[10,5,17],"no partial batch when full")
++	check(Supply.brew_batch(sample,3) and sample==[4,2,20],"exact capacity")
++	check(not Supply.brew_batch(sample,1) and sample==[4,2,20],"full pouch preserved")
++	check(T.projected_stock([99,2,20],[2,0,1],[2,1,1])==[99,3,20],"net swap at capacity")
++	check(T.projected_stock([99,2,20],[0,0,0],[1,0,0]).is_empty(),"overflow local")
++	check(T.projected_stock([0,0,0],[1,0,0],[1,0,0]).is_empty(),"no unfunded same-item swap")
++	check(T.projection([99,2,20],[2,1,1],[2,0,1],[2,1,1])==[[99,3,20],[2,0,1]],"conserved two-sided net")
++	var path:="user://economy-fixture.json"
++	Store.atomic_json(path,{"version":17,"profiles":{}})
++	check(store.open(path),"open synthetic v17 ledger")
++	key_a="a".repeat(64);key_b="b".repeat(64)
++	var a:=store.create("Brew QA",0,0,key_a)
++	var b:=store.create("Trade QA",0,3,key_b)
++	hash_a=a.hash;hash_b=b.hash
++	w.add_player(1,a.profile.name,0,0);w.add_player(2,b.profile.name,0,3)
++	w.personal[1].open("user://economy-a-survey.json");w.personal[2].open("user://economy-b-survey.json")
++	var game:=Node3D.new();host=Runtime.new(game)
++	host.dedicated=true;host.sim=w;host.realm_store=store
++	host.realm_members={1:hash_a,2:hash_b}
++	# Explicitly bind the same canonical store transaction with a live user ID.
++	w.realm_transact=host.realm_transaction
++	for id in [1,2]:
++		w.players[id].commission_owner=host.realm_members[id]
++		w.players[id].craft_order_view=true
++		w.players[id].trade_view=true
++		w.players[id].p=S.WORKSHOP+Vector3(id-1,0,0)
++		w.players[id].recall_combat=0.
++	w.zones[0].foes.clear()
++	stock([40,20,16],[4,2,1])
++	var hero:Dictionary=w.players[1]
++	var bytes:=FileAccess.get_file_as_bytes(path)
++	check(not act(5) and FileAccess.get_file_as_bytes(path)==bytes,"queue full-bag denial")
++	check(not act(1) and not act(21),"invalid action count")
++	var owner:String=hero.commission_owner
++	check(S.CraftOrders.start(w.zones[0].craft_jobs,owner,0,w.zones[0].tick,hero),"first aid requisition")
++	var xp:int=hero.advancement[0]
++	var seq:int=hero.last_action+1
++	check(act(4,seq),"queue exact four brews")
++	check(not act(4,seq),"reject duplicate sequence")
++	check(hero.supplies==[40,20,16],"no optimistic spend")
++	step()
++	check(hero.supplies==[32,16,20] and store.profiles[hash_a].supplies==hero.supplies,"all four atomically committed")
++	check(hero.advancement[0]==xp+40,"same XP as four single brews")
++	check(w.zones[0].craft_jobs[owner].crafted==2,"requisition proof capped at two")
++	var reload:=Store.new()
++	check(reload.open(path) and reload.resume(key_a).profile.supplies==[32,16,20],"cold reopen batch")
++	step(15)
++	stock([20,10,0],[4,2,1])
++	hero.p=Vector3(0,0,0)
++	check(not act(4),"outside forge")
++	hero.p=S.WORKSHOP;hero.recall_combat=1.
++	check(not act(4),"combat safety")
++	hero.recall_combat=0.;hero.hub_cd=0.
++	check(act(4),"queue then leave")
++	hero.p=Vector3(0,0,0)
++	step()
++	check(hero.supplies==[20,10,0],"execution revalidates forge")
++	hero.p=S.WORKSHOP;hero.hub_cd=0.
++	check(act(4),"queue then stock changes")
++	stock([2,1,0],[4,2,1]);step()
++	check(hero.supplies==[2,1,0],"execution revalidates exact quantity")
++	# A legacy single brew still uses the original action and XP rule.
++	hero.hub_cd=0.;hero.p=S.WORKSHOP
++	var xp_legacy:int=hero.advancement[0]
++	check(w.action(1,int(hero.last_action)+1,Supply.BREW),"legacy single action")
++	step()
++	check(hero.supplies==[0,0,1] and hero.advancement[0]==xp_legacy+10,"single brew unchanged")
++	# Hard invalid snapshot must leave both live and disk unchanged.
++	var prior:=store.profiles.duplicate(true);bytes=FileAccess.get_file_as_bytes(path)
++	var invalid:=prior.duplicate(true);invalid[hash_b].supplies=[100,0,0]
++	check(not store.persist(invalid) and store.last_write_failed and store.profiles==prior and FileAccess.get_file_as_bytes(path)==bytes,"reject malformed second profile")
++	invalid=prior.duplicate(true);invalid[hash_a].aether=-1
++	check(not store.persist(invalid) and store.profiles==prior,"reject invalid currency")
++	invalid=prior.duplicate(true);invalid["bad"]=prior[hash_a]
++	check(not store.persist(invalid) and store.profiles==prior,"reject malformed identity")
++	# Owned relics remain permanent on every persistence path.
++	var owned:=store.profiles.duplicate(true);owned[hash_a].relics=1
++	check(store.persist(owned),"seed valid owned relic")
++	var erased:=store.profiles.duplicate(true);erased[hash_a].relics=0
++	bytes=FileAccess.get_file_as_bytes(path)
++	check(not store.persist(erased) and store.profiles[hash_a].relics==1 and FileAccess.get_file_as_bytes(path)==bytes,"reject loss of relic ownership")
++	# Real trade service & commit callback, not just projection helper.
++	stock([99,10,0],[1,3,0]);hero.p=S.WORKSHOP;w.players[2].p=S.WORKSHOP+Vector3(1,0,0)
++	hero.recall_combat=0.;w.players[2].recall_combat=0.;w.zones[0].foes.clear()
++	var token:=open_trade()
++	check(command(2,"offer:%d:1:1:0:0"%token),"offer overflowing gift")
++	check(not command(1,"confirm:%d:2"%token),"full recipient blocked")
++	check(store.profiles[hash_a].supplies==[99,10,0] and store.profiles[hash_b].supplies==[1,3,0],"no trade debit")
++	check(command(1,"offer:%d:3:4:0:0"%token),"make room with outgoing offer")
++	check(not command(2,"confirm:%d:3"%token),"stale revision")
++	check(command(1,"confirm:%d:4"%token),"first confirms")
++	check(store.profiles[hash_a].supplies==[99,10,0],"one consent never moves stock")
++	check(command(2,"confirm:%d:4"%token),"second confirms")
++	check(store.profiles[hash_a].supplies==[96,10,0] and store.profiles[hash_b].supplies==[4,3,0],"two-sided durable net")
++	check(host.trade_service.packet(w,1)[1]==T.COMPLETE,"receipt")
++	check(not command(2,"confirm:%d:4"%token),"closed trade replay")
++	check(reload.open(path) and reload.resume(key_a).profile.supplies==[96,10,0] and reload.resume(key_b).profile.supplies==[4,3,0],"both cold-reconnected balances")
++	token=open_trade()
++	check(command(1,"offer:%d:1:1:0:0"%token),"new trade")
++	check(command(1,"confirm:%d:2"%token),"first consent new trade")
++	check(command(2,"offer:%d:2:0:1:0"%token),"revision changes")
++	check(not host.trade_service.deals[token].yes[1],"offer revokes consent")
++	check(not command(1,"confirm:%d:2"%token),"replay old revision")
++	host.trade_service.remove(2)
++	check(host.trade_service.packet(w,1)[1]==T.CANCELED and store.profiles[hash_a].supplies==[96,10,0],"disconnect cancels without debit")
++	token=open_trade()
++	check(command(1,"offer:%d:1:1:0:0"%token),"failed save offer")
++	check(command(1,"confirm:%d:2"%token),"failed save first consent")
++	var realpath:=store.path
++	store.path="user://missing_directory/ledger.json"
++	prior=store.profiles.duplicate(true);bytes=FileAccess.get_file_as_bytes(realpath)
++	check(command(2,"confirm:%d:2"%token),"second consent processes failed save")
++	check(host.trade_service.packet(w,1)[1]==T.CANCELED and host.trade_service.packet(w,1)[13]==T.WHY_SAVE,"failed save receipt")
++	check(store.profiles==prior and FileAccess.get_file_as_bytes(realpath)==bytes and hero.supplies==prior[hash_a].supplies and w.players[2].supplies==prior[hash_b].supplies,"failed commit changes neither pouch")
++	store.path=realpath
++	check(host.realm_fault and w.hub_fault,"write failure pauses interactions")
++	print("ECONOMY QA: ",checks-failures,"/",checks," passed")
++	host.free();game.free();quit(0 if failures==0 else 1)

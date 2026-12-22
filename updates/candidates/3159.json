@@ -1,0 +1,98 @@
+{
+  "build": 3159,
+  "status": "LIVE",
+  "version": "0.31.59",
+  "realmBuild": 3159,
+  "ledgerVersion": 17,
+  "sourceParent": "72156f893d693f6987b9119d70aebaaed6a6c74b",
+  "sourcePatch": "updates/candidates/3159-atomic-economy.patch",
+  "sourcePatchSha256": "400c22c5dca1fe64f8f763369b6e7352d9ed409fce5d00e999af7fb9edeaca2d",
+  "preserved3158PatchSha256": "727f244b8813e8533b68193b6244f7f49a9732a374048bd51c3bc664d5ebf202",
+  "pack": {
+    "build": 3159,
+    "bytes": 4770056,
+    "sha256": "3cac2d9ad0c502c85a0223ca09725330183d9d530cd55d98ec2a92353f1a803d",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "build": 3159,
+    "bytes": 4770068,
+    "sha256": "fa097cc6f9fda8dfa3fb18aaef6431c0209f7d6c91f29893284fdf5d8b2f8750",
+    "executableSha256": "1bd9f72db55b1a880dfda45b8bc9182fb6d88687bca508787a056a9f4b0bb363",
+    "chunkBytes": 65536,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 683340,
+    "sha256": "5c86d81ea177842c7c8a6f4a217b5127cc565069b14f2465d149f724186c1360",
+    "blob": "2337ce8663711de0c45c0c658d701b64ad1acaed"
+  },
+  "flow": {
+    "bytes": 674664,
+    "sha256": "5c9e9f340f771ec6a72f471a3bb5fda130b7d6635066eb616400c4c33e5e82f1",
+    "blob": "ea9fad039709b9bc8d9f24fa077770392e9c37c1"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3159,
+    "bytes": 683340,
+    "sha256": "5c86d81ea177842c7c8a6f4a217b5127cc565069b14f2465d149f724186c1360"
+  },
+  "workerVersion": "a4bd9a69-54a8-40d3-9b28-c2c1014bbc92",
+  "workerDeployment": "1422dd3a-339f-4f3a-88f8-38b4f2b9b1c7",
+  "evidence": "tests/evidence/3159-atomic-economy.md",
+  "delivery": "Exact 1–20 tonic quantity in inventory: atomic validated material and output transaction, correct XP and craft order proof; projected local pouch after trade, server rechecks both balances and consents; full-ledger validation and permanent relic ownership.",
+  "sourceRecovery": "Apply exact published 3158 dungeon roles, then 3159 atomic economy patch; tests/release3159 exporters and reconstruct_native.py. All 408 authority paths and six graphical pack pins retained.",
+  "tests": {
+    "economySource": 120,
+    "economyAuthority": 120,
+    "economyEmbeddedBridge": 120,
+    "dungeonsAuthority": 146,
+    "dungeonsBridge": 146,
+    "interrupt": 70,
+    "chapterTrail": 108,
+    "firstJourney": 30,
+    "trailDirections": 84,
+    "focusedPartyAid": 44,
+    "combatFocus": 50,
+    "storyJourney": 95,
+    "forgeBound": "pass",
+    "nativeTls": "pass after correcting executable header",
+    "twoAuthenticatedClients": "pass",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "frameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797983220676,
+      "build": 3158,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797983290564,
+      "build": 3159,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "HTTP 200 ready",
+    "initialAttempt": {
+      "workerVersion": "e0f7114b-b602-4368-8130-66d0990f2787",
+      "deployment": "6da9f40b-3a91-4555-9c18-7d3adc88776b",
+      "issue": "pack section length from previous ELF was not updated when predicting hosted executable SHA; hosted integrity check rejected executable",
+      "rollbackDeployment": "66f66fa9-bf94-4b14-bfe0-aaff5b4cda34",
+      "rollbackReadyHeartbeat": {
+        "time": 1797983220676,
+        "build": 3158,
+        "ready": true,
+        "occupied": false
+      },
+      "corrected": "ELF embedded PCK section length at 75826792 updated to 4770068, exact host hash verified; no forced termination, no restore from an old backup, no launcher publication before confirmed readiness"
+    }
+  }
+}
