@@ -1,0 +1,210 @@
+diff --git a/game/awakening_intro.gd b/game/awakening_intro.gd
+index cfce4f9..c14ec23 100644
+--- a/game/awakening_intro.gd
++++ b/game/awakening_intro.gd
+@@ -1,12 +1,18 @@
+ extends CanvasLayer
+ ## Mandatory per-character pre-spawn playback. The realm commits completion; this player never writes identity or completion preferences.
+ const INTRO_PATH="res://assets/awakening/the_awakening.ogv"
++const AUDIO_PATH="res://assets/awakening/the_awakening_audio.wav"
++const AUDIO_LEVEL=-3.0
+ const CUES=preload("res://awakening_cues.gd")
+ const NODE_NAME="AwakeningIntro"
+ var host:Node
+ var underlying:Control
+ var wanted_focus:Control
+ var player:VideoStreamPlayer
++var soundtrack:AudioStreamPlayer
++var mute_on:=false
++var last_sync_ms:=0
++var replay_only:=false
+ var caption:Label
+ var caption_bg:ColorRect
+ var pause_button:Button
+@@ -24,6 +30,19 @@ var started_ms:=0
+ var error_panel:VBoxContainer
+ var recover_button:Button
+ 
++func show_replay(g:Node)->void:
++	replay_only=true
++	outcome.connect(func(_failed:bool):close_replay())
++	abandoned.connect(close_replay)
++	show_for_character(g)
++
++func close_replay():
++	if is_instance_valid(soundtrack):soundtrack.stop()
++	if is_instance_valid(player):player.stop()
++	if is_instance_valid(underlying):underlying.show()
++	if is_instance_valid(wanted_focus):wanted_focus.grab_focus()
++	queue_free()
++
+ func show_for_character(g:Node)->void:
+ 	host=g
+ 	underlying=g.overlay
+@@ -59,9 +78,16 @@ func start(stream:VideoStream)->bool:
+ 	player.stream=stream
+ 	player.expand=true
+ 	player.mouse_filter=Control.MOUSE_FILTER_IGNORE
+-	player.volume_db=-3.0
++	player.volume_db=-80.0
+ 	ratio.add_child(player)
+ 	player.finished.connect(natural_end)
++	# Use a dedicated PCM stream instead of the platform-specific Theora audio
++	# path. Mute the embedded track to prevent duplicate narration.
++	soundtrack=AudioStreamPlayer.new()
++	soundtrack.bus="Master"
++	soundtrack.volume_db=AUDIO_LEVEL
++	soundtrack.stream=load(AUDIO_PATH) as AudioStream if ResourceLoader.exists(AUDIO_PATH) else null
++	add_child(soundtrack)
+ 	# Subtitles use the playback clock rather than elapsed game time. Two lines
+ 	# at most, with contrast independent of the artwork. They can be toggled off.
+ 	caption_bg=ColorRect.new()
+@@ -88,7 +114,7 @@ func start(stream:VideoStream)->bool:
+ 	var controls:=HBoxContainer.new()
+ 	panel.add_child(controls)
+ 	controls.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+-	controls.offset_left=-340
++	controls.offset_left=-440 if replay_only else -340
+ 	controls.offset_right=-22
+ 	controls.offset_top=19
+ 	controls.offset_bottom=62
+@@ -96,13 +122,14 @@ func start(stream:VideoStream)->bool:
+ 	pause_button=add_control(controls,"Pause",toggle_pause)
+ 	captions_button=add_control(controls,"CC on",toggle_captions)
+ 	mute_button=add_control(controls,"Mute",toggle_mute)
++	if replay_only:add_control(controls,"Close",close_replay)
+ 	error_panel=VBoxContainer.new()
+ 	panel.add_child(error_panel)
+ 	error_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+ 	error_panel.offset_left=-280;error_panel.offset_right=280
+ 	error_panel.offset_top=-90;error_panel.offset_bottom=90
+ 	var notice:=Label.new()
+-	notice.text="The opening cinematic could not play. Retry or return to the title. Recovery is available only after the normal viewing interval; the cinematic will retry next login."
++	notice.text="The opening cinematic or soundtrack could not play. Retry or return to the title. Recovery is available only after the normal viewing interval; the cinematic will retry next login."
+ 	notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ 	notice.custom_minimum_size=Vector2(550,100)
+ 	error_panel.add_child(notice)
+@@ -112,8 +139,8 @@ func start(stream:VideoStream)->bool:
+ 	recover_button=add_control(choices,"Recovery after media error",func():finish(true))
+ 	add_control(choices,"Return to title",func():abandoned.emit())
+ 	error_panel.hide()
+-	if stream==null:media_error()
+-	else:player.play()
++	if stream==null or soundtrack.stream==null:media_error()
++	else:play_media()
+ 	last_progress_ms=Time.get_ticks_msec()
+ 	return true
+ 
+@@ -129,6 +156,8 @@ func add_control(row:HBoxContainer,txt:String,action:Callable)->Button:
+ func toggle_pause():
+ 	if closing or failed:return
+ 	player.paused=not player.paused
++	soundtrack.stream_paused=player.paused
++	if not player.paused:sync_soundtrack(player.stream_position,true)
+ 	pause_button.text="Resume" if player.paused else "Pause"
+ 	last_progress_ms=Time.get_ticks_msec()
+ 
+@@ -138,9 +167,28 @@ func toggle_captions():
+ 	update_caption(player.stream_position)
+ 
+ func toggle_mute():
+-	var muted:=player.volume_db < -50.0
+-	player.volume_db=-3.0 if muted else -80.0
+-	mute_button.text="Mute" if muted else "Unmute"
++	mute_on=not mute_on
++	soundtrack.volume_db=-80.0 if mute_on else AUDIO_LEVEL
++	mute_button.text="Unmute" if mute_on else "Mute"
++
++func play_media():
++	last_sync_ms=Time.get_ticks_msec()
++	soundtrack.volume_db=-80.0 if mute_on else AUDIO_LEVEL
++	soundtrack.stream_paused=false
++	player.play()
++	soundtrack.play(0.0)
++
++func sync_soundtrack(t:float,force:=false):
++	if not is_instance_valid(soundtrack) or soundtrack.stream==null or player.paused:return
++	# Picture is the master clock, including decoder stalls. Avoid seeking
++	# or restarting the stream as the picture reaches its natural ending.
++	if t>=soundtrack.stream.get_length()-.25:return
++	var now:=Time.get_ticks_msec()
++	if not force and now-last_sync_ms<700:return
++	last_sync_ms=now
++	var audible_pos:=soundtrack.get_playback_position()+AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency()
++	if not soundtrack.playing or absf(audible_pos-t)>.35:
++		soundtrack.play(maxf(0.,t))
+ 
+ func update_caption(t:float):
+ 	var line:=CUES.at(t) if captions_on else ""
+@@ -155,6 +203,7 @@ func _process(_delta:float):
+ 	var t:=player.stream_position
+ 	update_caption(t)
+ 	if player.paused:return
++	sync_soundtrack(t)
+ 	if t>prev_position+.01:
+ 		prev_position=t
+ 		last_progress_ms=Time.get_ticks_msec()
+@@ -167,6 +216,7 @@ func media_error():
+ 	if closing:return
+ 	failed=true
+ 	if is_instance_valid(player):player.stop()
++	if is_instance_valid(soundtrack):soundtrack.stop()
+ 	caption_bg.hide()
+ 	error_panel.show()
+ 	pause_button.disabled=true
+@@ -175,7 +225,7 @@ func media_error():
+ func retry_media():
+ 	if closing or not failed:return
+ 	var stream:VideoStream=load(INTRO_PATH) as VideoStream if ResourceLoader.exists(INTRO_PATH) else null
+-	if stream==null:return
++	if stream==null or soundtrack.stream==null:return
+ 	player.stream=stream
+ 	prev_position=0.
+ 	last_progress_ms=Time.get_ticks_msec()
+@@ -183,7 +233,7 @@ func retry_media():
+ 	error_panel.hide()
+ 	pause_button.disabled=false
+ 	player.paused=false
+-	player.play()
++	play_media()
+ 
+ func natural_end():
+ 	if closing or failed:return
+@@ -197,6 +247,7 @@ func _input(event:InputEvent):
+ 	if closing:return
+ 	if event is InputEventKey and event.pressed and not event.echo:
+ 		if event.keycode==KEY_ESCAPE:
++			if replay_only:close_replay()
+ 			get_viewport().set_input_as_handled()
+ 		elif event.keycode==KEY_SPACE and not failed:
+ 			toggle_pause()
+@@ -206,6 +257,7 @@ func finish(media_failed:bool):
+ 	if closing:return
+ 	if media_failed and (not failed or Time.get_ticks_msec()-started_ms<66900):return
+ 	closing=true
++	if is_instance_valid(soundtrack):soundtrack.stop()
+ 	if is_instance_valid(player):player.stop()
+ 	outcome.emit(media_failed)
+ 	# Keep the black overlay until server admission or disconnect.
+diff --git a/game/eldryth_title.gd b/game/eldryth_title.gd
+index cb56e67..1804e4a 100644
+--- a/game/eldryth_title.gd
++++ b/game/eldryth_title.gd
+@@ -1,5 +1,6 @@
+ extends RefCounted
+ ## A playable-character preview in a real-time scene above the sea.
++const AwakeningReplay=preload("res://awakening_intro.gd")
+ const BRASS=Color("#dbab60")
+ const STAR=Color("#96f8ff")
+ const DARK=Color("#1d3246")
+@@ -136,6 +137,10 @@ static func show(g:Node):
+ 	space.custom_minimum_size.y=24
+ 	v.add_child(space)
+ 	primary(g,v,"Start Game",g.trial.start_game)
++	g.button(v,"Replay opening cinematic",func():
++		if not is_instance_valid(g.get_node_or_null("AwakeningIntro")):
++			var replay:=AwakeningReplay.new()
++			replay.show_replay(g))
+ 	var row:=HBoxContainer.new()
+ 	v.add_child(row)
+ 	var actions:=[g.button(row,"Settings",g.settings)]

@@ -36,16 +36,34 @@ function contentStream(bucket,authority=false) {
     }
   });
 }
+const audioPatch=Object.freeze({build:3129,bytes:12895032,sha256:"905aee904b98be51b166ddf132540846a7aa4cf9e8a2a35069f9f5ccab4d84d3",chunkBytes:720000});
+function patchStream(bucket) {
+  let offset=0,n=0;
+  return new ReadableStream({
+    async pull(controller) {
+      const bytes=Math.min(audioPatch.chunkBytes,audioPatch.bytes-offset);
+      const object=await bucket.get("client-patch-"+audioPatch.sha256+"-"+n++);
+      if(!object || object.size!==bytes)throw Error("Missing immutable audio patch part");
+      const data=new Uint8Array(await object.arrayBuffer());
+      if(data.byteLength!==bytes)throw Error("Wrong immutable audio patch length");
+      controller.enqueue(data);
+      offset+=data.byteLength;
+      if(offset===audioPatch.bytes)controller.close();
+    }
+  });
+}
 async function client(request,env) {
   const url=new URL(request.url);
+  const wantsBase=url.pathname==="/test-client/"+pack.sha256;
+  const wantsPatch=url.pathname==="/test-client/"+audioPatch.sha256;
   if(request.method!=="GET" || url.protocol!=="https:" || url.search ||
-    url.pathname!=="/test-client/"+pack.sha256 || request.headers.has("Origin"))
+    (!wantsBase && !wantsPatch) || request.headers.has("Origin"))
     return new Response(null,{status:404});
   const invite=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("Authorization")??"")?.[1];
   if(!invite) return new Response(null,{status:403});
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invite))),n=>n.toString(16).padStart(2,"0")).join("");
   if(digest!==env.LAUNCH_HASH) return new Response(null,{status:403});
-  return new Response(contentStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(pack.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(wantsBase?contentStream(env.BUILDS):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }
 export default {
   async fetch(request,env) {
