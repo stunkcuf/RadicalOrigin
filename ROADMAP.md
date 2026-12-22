@@ -4,7 +4,7 @@
 
 [All 92 entries and their status](docs/implementation.md) · [Release manifest](updates/candidates/3142.json) · [Latest game captures and tests](tests/evidence/3142-courts.md)
 
-All 42 available handoffs are in the game. This rollout added 34 and retested eight earlier integrations. The approval list has 173 approved records and 33 rejected records. Multiple stages and revisions can refer to one item. An additional 49 entries have concept approval only, and the withdrawn Heartwood R1 is excluded.
+All 42 available handoffs are in the game. This rollout added 34 and retested eight earlier integrations. The approval list has 174 approved records and 33 rejected records. The ground-warning in-game review is now approved and verified equivalent to the existing 3140 presentation. Multiple stages and revisions can refer to one item. An additional 49 entries have concept approval only, and the withdrawn Heartwood R1 is excluded.
 
 | In the game | What changed |
 |---|---|
@@ -19,11 +19,13 @@ All 42 available handoffs are in the game. This rollout added 34 and retested ei
 
 | Order | Work | Evidence needed to close it |
 |---|---|---|
-| 1 | First launch and returning players on Windows | Update through the installed launcher. Check audible Awakening narration on the selected output, no unwanted cinematic buttons, one play per new character, and a clean return to the correct saved location. |
-| 2 | Two players on separate networks | Enter the shared realm, verify each other’s character and equipment, interrupt an attack, leave and reconnect. Confirm the same quest step and exactly one reward. |
-| 3 | Travel and performance | Walk the Waystation route and repeat settlement arrivals. Record frame times, memory after leaving the area, and the two texture warnings on shutdown. Confirm camera clearance and model detail changes on Windows. |
-| 4 | Next playable handoffs | Start with guides and trail keepers on the first routes. Bind each to its existing quest, interaction radius and saved completion. Follow with patrols, then terrain and route continuity. Preserve the separate approval process. |
-| 5 | Wider testing | Exercise concurrent travel, reconnects, interrupted saves and recovery under load. Verify a clean Windows install and subsequent patch before Steam distribution. |
+| Paused | Awakening Windows audio | Owner requested pause until personal playback testing. Preserve current cinematic behavior and do not delay other gameplay. Physical Windows output remains unverified. |
+| 1 | Two players on separate networks | Enter the shared realm, verify each other’s character and equipment, interrupt an attack, leave and reconnect. Confirm the same quest step and exactly one reward. |
+| 2 | Travel and performance | Walk the Waystation route and repeat settlement arrivals. Record frame times, memory after leaving the area, and the two texture warnings on shutdown. Confirm camera clearance and model detail changes on Windows. |
+| 3 | Next playable handoffs | Start with guides and trail keepers on the first routes. Bind each to its existing quest, interaction radius and saved completion. Follow with patrols, then terrain and route continuity. Preserve the separate approval process. |
+| 4 | Wider testing | Exercise concurrent travel, reconnects, interrupted saves and recovery under load. Verify a clean Windows install and subsequent patch before Steam distribution. |
+
+**Next playable milestone:** consolidate the first-hour adventure into a meaningful shared route with earned equipment and quest objectives, extending existing progression rather than duplicating shipped systems. Add exact approved guide/keeper handoffs when their current final reviews and source become available. The [3142 source-continuity and final warning review check](tests/evidence/3142-continuity.md) records reproducible recovery after scratch cleanup.
 
 The existing launcher delivers each tested release. Keep the server and client on matching collision and combat rules. For every new handoff, record the release build and a reproducible game check in the [implementation list](docs/implementation.md).
 

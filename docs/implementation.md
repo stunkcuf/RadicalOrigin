@@ -1,8 +1,8 @@
 # Game implementation · build 3142
 
-December 22, 2026. Design review v103 supplied 206 decisions. The 173 approvals include 89 concept, 43 model and 41 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
+December 22, 2026. Design review v106 supplied 207 decisions. The 174 approvals include 89 concept, 43 model and 42 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
 
-Start with the latest approved handoff, preserve earlier working integrations and verify actual play before marking an entry released. The highest stage recorded per entry totals 34 in-game, 9 model and 49 concept. Keep withdrawn work out of builds.
+Start with the latest approved handoff, preserve earlier working integrations and verify actual play before marking an entry released. The highest stage recorded per entry totals 35 in-game, 8 model and 49 concept. Keep withdrawn work out of builds.
 
 ## Playable scope
 
@@ -70,7 +70,7 @@ Start with the latest approved handoff, preserve earlier working integrations an
 
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
-| combat-telegraph | model R2 | 2 | [3140 · thin outlines for all 18 attacks](../tests/evidence/3140-field.md) |
+| combat-telegraph | in-game R1 | 3 | [3140 · exact approved outline geometry, verified after final review](../tests/evidence/3142-continuity.md) |
 | creature-forest | model R3 | 2 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
 | creature-shore | model R3 | 2 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |
 | terrain-frontier-lumenstone-veins | model R2 | 2 | [3140 · active and reforming ore](../tests/evidence/3140-field.md) |
