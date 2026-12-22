@@ -4,6 +4,8 @@ extends Control
 const GAME_HASH="6845e5356b34c2644cadc440a5ef7d3ac2ad2d44741bf1e5b8a119566828035b"
 const GAME_BYTES=137803616
 const GAME_BUILD=3133
+const CLIENT_BUILD=3134
+const PATCH_HASH="6d9c99d749126101b89c6930ef4e3c7e4bb89e620fdd458c332c92296ce79232"
 const ORIGIN="https://radical-origins-eldryth.mychal-bert.workers.dev"
 const CACHE="user://eldryth-content"
 var status:Label
@@ -26,7 +28,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.33"
+	status.text="Preparing Eldryth 0.31.34"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -92,14 +94,29 @@ func start():
 			stop("Unable to install game files.")
 			return
 	status.text="Starting Eldryth…"
-	if not ProjectSettings.load_resource_pack(path,true):
+	# The installed launcher authenticates this bridge. Keep the script-only
+	# update separate from the invited 3133 media and mount it last.
+	var delta:=CACHE.path_join("%d-%s.pck"%[CLIENT_BUILD,PATCH_HASH])
+	if not FileAccess.file_exists(delta) or FileAccess.get_sha256(delta)!=PATCH_HASH:
+		var temp:=delta+".%d.tmp"%OS.get_process_id()
+		var out:=FileAccess.open(temp,FileAccess.WRITE)
+		if out==null:
+			stop("Unable to write the client update.")
+			return
+		out.store_buffer(FileAccess.get_file_as_bytes("res://client.bin"))
+		out.close()
+		if FileAccess.get_sha256(temp)!=PATCH_HASH or DirAccess.rename_absolute(temp,delta)!=OK:
+			DirAccess.remove_absolute(temp)
+			stop("Client verification failed. Reopen the launcher.")
+			return
+	if FileAccess.get_sha256(delta)!=PATCH_HASH or not ProjectSettings.load_resource_pack(path,true) or not ProjectSettings.load_resource_pack(delta,true):
 		stop("Game files failed to load. Reopen Eldryth.")
 		return
 	var next:=ResourceLoader.load("res://main.tscn","PackedScene",ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
 	if next==null:
 		stop("Game scene failed to load.")
 		return
-	print("Eldryth content verified • build ",GAME_BUILD)
+	print("Eldryth content verified • build ",CLIENT_BUILD)
 	if get_tree().change_scene_to_packed(next)!=OK:
 		stop("Unable to start Eldryth.")
 

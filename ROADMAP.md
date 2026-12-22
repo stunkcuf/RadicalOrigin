@@ -1,3 +1,11 @@
+## Awakening and launcher delivery · Client 3134 · Realm 3133 · December 22, 2026
+
+1. **In progress** — Existing launcher feed corrected. Two separate Windows networks still need to demonstrate return and reconnect.
+2. **Next** — Stonewake needs shared collision, saved-position escape, ground contact and rendered crowd validation. It is separate from the Waystation.
+3. **In progress** — Actorian and equipment comparison complete. Integrate the reviewed skeleton and fitted gear with actual combat and inspect the rendered result.
+4. **Done** — [3134 title, output selection, first view and Replay](tests/evidence/3134-awakening.md). **Blocked** — Windows speaker confirmation, graphics and Steam checks.
+5. **In progress** — No realm changes. Existing 3133 v17 authority continues. Larger load and soak evidence remain open.
+
 ## Accord Field Techniques · Live test 0.31.33 · December 22, 2026
 
 1. **In progress** — Shared launch and durable return. Two external Windows homes still need to meet and reconnect.

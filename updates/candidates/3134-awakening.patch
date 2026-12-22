@@ -1,0 +1,488 @@
+diff --git a/game/awakening_intro.gd b/game/awakening_intro.gd
+index c14ec23..aba19df 100644
+--- a/game/awakening_intro.gd
++++ b/game/awakening_intro.gd
+@@ -10,15 +10,14 @@ var underlying:Control
+ var wanted_focus:Control
+ var player:VideoStreamPlayer
+ var soundtrack:AudioStreamPlayer
+-var mute_on:=false
++var report_at:=0
++var corrections:=0
++var output_peak:=-100.0
++var last_device:=""
+ var last_sync_ms:=0
+ var replay_only:=false
+ var caption:Label
+ var caption_bg:ColorRect
+-var pause_button:Button
+-var captions_button:Button
+-var mute_button:Button
+-var captions_on:=true
+ var closing:=false
+ var prev_position:=0.0
+ var last_progress_ms:=0
+@@ -37,6 +36,8 @@ func show_replay(g:Node)->void:
+ 	show_for_character(g)
+ 
+ func close_replay():
++	if not closing:record_output("escape")
++	closing=true
+ 	if is_instance_valid(soundtrack):soundtrack.stop()
+ 	if is_instance_valid(player):player.stop()
+ 	if is_instance_valid(underlying):underlying.show()
+@@ -89,7 +90,7 @@ func start(stream:VideoStream)->bool:
+ 	soundtrack.stream=load(AUDIO_PATH) as AudioStream if ResourceLoader.exists(AUDIO_PATH) else null
+ 	add_child(soundtrack)
+ 	# Subtitles use the playback clock rather than elapsed game time. Two lines
+-	# at most, with contrast independent of the artwork. They can be toggled off.
++	# at most, with contrast independent of the artwork. They stay visible on both paths.
+ 	caption_bg=ColorRect.new()
+ 	caption_bg.color=Color(0.015,0.018,0.035,.79)
+ 	panel.add_child(caption_bg)
+@@ -111,18 +112,6 @@ func start(stream:VideoStream)->bool:
+ 	caption.add_theme_color_override("font_color",Color("#fff6e1"))
+ 	caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ 	caption_bg.hide()
+-	var controls:=HBoxContainer.new()
+-	panel.add_child(controls)
+-	controls.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+-	controls.offset_left=-440 if replay_only else -340
+-	controls.offset_right=-22
+-	controls.offset_top=19
+-	controls.offset_bottom=62
+-	controls.add_theme_constant_override("separation",8)
+-	pause_button=add_control(controls,"Pause",toggle_pause)
+-	captions_button=add_control(controls,"CC on",toggle_captions)
+-	mute_button=add_control(controls,"Mute",toggle_mute)
+-	if replay_only:add_control(controls,"Close",close_replay)
+ 	error_panel=VBoxContainer.new()
+ 	panel.add_child(error_panel)
+ 	error_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+@@ -153,45 +142,52 @@ func add_control(row:HBoxContainer,txt:String,action:Callable)->Button:
+ 	row.add_child(b)
+ 	return b
+ 
+-func toggle_pause():
+-	if closing or failed:return
+-	player.paused=not player.paused
+-	soundtrack.stream_paused=player.paused
+-	if not player.paused:sync_soundtrack(player.stream_position,true)
+-	pause_button.text="Resume" if player.paused else "Pause"
+-	last_progress_ms=Time.get_ticks_msec()
+-
+-func toggle_captions():
+-	captions_on=not captions_on
+-	captions_button.text="CC on" if captions_on else "CC off"
+-	update_caption(player.stream_position)
+-
+-func toggle_mute():
+-	mute_on=not mute_on
+-	soundtrack.volume_db=-80.0 if mute_on else AUDIO_LEVEL
+-	mute_button.text="Unmute" if mute_on else "Mute"
++# Local only. Keep the latest first-view and replay reports separate.
++func record_output(event:String):
++	var path:="user://awakening-"+("replay" if replay_only else "first")+".jsonl"
++	var f:=FileAccess.open(path,FileAccess.WRITE if event=="start" or not FileAccess.file_exists(path) else FileAccess.READ_WRITE)
++	if f==null:return
++	f.seek_end()
++	var devices:=AudioServer.get_output_device_list()
++	var device:=AudioServer.output_device
++	var bus:=AudioServer.get_bus_index(soundtrack.bus)
++	var info:={"event":event,"build":preload("res://release_info.gd").BUILD,"os":OS.get_name(),"driver":AudioServer.get_driver_name(),"device":device,"device_count":devices.size(),"device_available":device in devices,"mix_rate":AudioServer.get_mix_rate(),"latency_ms":roundi(AudioServer.get_output_latency()*1000),"bus":soundtrack.bus,"muted":AudioServer.is_bus_mute(bus),"bus_db":AudioServer.get_bus_volume_db(bus),"peak_db":output_peak,"pcm":soundtrack.stream is AudioStreamWAV,"playing":soundtrack.playing,"stream_db":soundtrack.volume_db,"video_s":player.stream_position,"audio_s":soundtrack.get_playback_position(),"corrections":corrections}
++	f.store_line(JSON.stringify(info))
++	f.close()
++	last_device=device
+ 
+ func play_media():
+ 	last_sync_ms=Time.get_ticks_msec()
+-	soundtrack.volume_db=-80.0 if mute_on else AUDIO_LEVEL
++	soundtrack.volume_db=AUDIO_LEVEL
++	soundtrack.mix_target=AudioStreamPlayer.MIX_TARGET_STEREO
++	if AudioServer.output_device!="Default" and AudioServer.output_device not in AudioServer.get_output_device_list():
++		AudioServer.output_device="Default"
++	output_peak=-100.
++	corrections=0
++	report_at=last_sync_ms+2000
+ 	soundtrack.stream_paused=false
+ 	player.play()
+ 	soundtrack.play(0.0)
++	record_output("start")
+ 
+-func sync_soundtrack(t:float,force:=false):
++func sync_soundtrack(t:float):
+ 	if not is_instance_valid(soundtrack) or soundtrack.stream==null or player.paused:return
+ 	# Picture is the master clock, including decoder stalls. Avoid seeking
+ 	# or restarting the stream as the picture reaches its natural ending.
+ 	if t>=soundtrack.stream.get_length()-.25:return
+ 	var now:=Time.get_ticks_msec()
+-	if not force and now-last_sync_ms<700:return
++	if now-last_sync_ms<700:return
+ 	last_sync_ms=now
+ 	var audible_pos:=soundtrack.get_playback_position()+AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency()
+-	if not soundtrack.playing or absf(audible_pos-t)>.35:
++	if not soundtrack.playing:
+ 		soundtrack.play(maxf(0.,t))
++		corrections+=1
++	elif absf(audible_pos-t)>.35:
++		soundtrack.seek(maxf(0.,t))
++		corrections+=1
+ 
+ func update_caption(t:float):
+-	var line:=CUES.at(t) if captions_on else ""
++	var line:=CUES.at(t)
+ 	caption.text=line
+ 	caption_bg.visible=not line.is_empty()
+ 
+@@ -202,6 +198,11 @@ func _process(_delta:float):
+ 		return
+ 	var t:=player.stream_position
+ 	update_caption(t)
++	var now:=Time.get_ticks_msec()
++	output_peak=maxf(output_peak,maxf(AudioServer.get_bus_peak_volume_left_db(0,0),AudioServer.get_bus_peak_volume_right_db(0,0)))
++	if now>=report_at or last_device!=AudioServer.output_device:
++		record_output("sample")
++		report_at=now+5000
+ 	if player.paused:return
+ 	sync_soundtrack(t)
+ 	if t>prev_position+.01:
+@@ -214,12 +215,12 @@ func _process(_delta:float):
+ 
+ func media_error():
+ 	if closing:return
++	record_output("error")
+ 	failed=true
+ 	if is_instance_valid(player):player.stop()
+ 	if is_instance_valid(soundtrack):soundtrack.stop()
+ 	caption_bg.hide()
+ 	error_panel.show()
+-	pause_button.disabled=true
+ 	recover_button.disabled=true
+ 
+ func retry_media():
+@@ -231,7 +232,6 @@ func retry_media():
+ 	last_progress_ms=Time.get_ticks_msec()
+ 	failed=false
+ 	error_panel.hide()
+-	pause_button.disabled=false
+ 	player.paused=false
+ 	play_media()
+ 
+@@ -249,14 +249,12 @@ func _input(event:InputEvent):
+ 		if event.keycode==KEY_ESCAPE:
+ 			if replay_only:close_replay()
+ 			get_viewport().set_input_as_handled()
+-		elif event.keycode==KEY_SPACE and not failed:
+-			toggle_pause()
+-			get_viewport().set_input_as_handled()
+ 
+ func finish(media_failed:bool):
+ 	if closing:return
+ 	if media_failed and (not failed or Time.get_ticks_msec()-started_ms<66900):return
+ 	closing=true
++	record_output("recovery" if media_failed else "finished")
+ 	if is_instance_valid(soundtrack):soundtrack.stop()
+ 	if is_instance_valid(player):player.stop()
+ 	outcome.emit(media_failed)
+diff --git a/game/eldryth_title.gd b/game/eldryth_title.gd
+index 1804e4a..8960002 100644
+--- a/game/eldryth_title.gd
++++ b/game/eldryth_title.gd
+@@ -151,8 +151,10 @@ static func show(g:Node):
+ 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ 		b.add_theme_font_size_override("font_size",17)
+ 	var version:=Label.new()
+-	version.text=preload("res://release_info.gd").VERSION
++	const Release=preload("res://release_info.gd")
++	version.text="Eldryth %s  •  Build %d"%[Release.VERSION,Release.BUILD]
+ 	version.add_theme_color_override("font_color",Color("#a3bbc7"))
+ 	version.add_theme_font_size_override("font_size",15)
+-	version.position=Vector2(24,678)
+ 	g.overlay.add_child(version)
++	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
++	version.position+=Vector2(16,-12)
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index d101070..16d2e2b 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.33.0"
+-application/product_version="0.31.33.0"
++application/file_version="0.31.34.0"
++application/product_version="0.31.34.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/game.gd b/game/game.gd
+index 72228b4..22bb893 100644
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -2277,6 +2277,20 @@ func settings():
+ 	axes.add_theme_constant_override("separation",10)
+ 	camera_setting(axes,true)
+ 	camera_setting(axes,false)
++	if not during and not legacy_saves:
++		var outputs:=OptionButton.new()
++		v.add_child(outputs)
++		outputs.fit_to_longest_item=false
++		outputs.clip_text=true
++		outputs.tooltip_text="Audio output for this session. Select your speakers or headphones to test sound."
++		var devices:=AudioServer.get_output_device_list()
++		for device in devices:
++			outputs.add_item("Audio • "+AudioServer.get_driver_name()+" • "+device)
++			if device==AudioServer.output_device:outputs.select(outputs.item_count-1)
++		outputs.item_selected.connect(func(i:int):
++			if devices[i] in AudioServer.get_output_device_list():
++				AudioServer.output_device=devices[i]
++				tone(440))
+ 	label(v,"Sound effects volume",17)
+ 	var slider:=HSlider.new()
+ 	v.add_child(slider)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index d752436..a04d6ff 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3133
+-const VERSION="0.31.33"
++const BUILD=3134
++const VERSION="0.31.34"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/tests/actorian_gear_fit.gd b/tests/actorian_gear_fit.gd
+new file mode 100644
+index 0000000..0ee4c33
+--- /dev/null
++++ b/tests/actorian_gear_fit.gd
+@@ -0,0 +1,42 @@
++extends SceneTree
++## Run only against the imported combat-presentation R1 source, outside the shipping project.
++func _initialize():run.call_deferred()
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("rigtest-"):quit(3);return
++	var people=load("res://approved_people_presenter.gd").new()
++	var gear=load("res://approved_gear_presenter.gd").new()
++	root.add_child(people)
++	root.add_child(gear)
++	var frame:={"players":{},"tick":0}
++	var chest:={"roster":{}}
++	var point:=Vector3(-4.5,0,13)
++	for id in range(1,9):
++		frame.players[id]={"id":id,"name":"Local test","people":4,"style":2,"p":point+Vector3((id-1)*1.5,0,0),"yaw":0.,"hp":100,"clears":0}
++		chest.roster[id]=id%3
++	people.ingest(frame,true)
++	gear.apply_frame(people.avatars,frame,{},chest)
++	for id in frame.players:
++		var fitted:Dictionary=gear.state[id]
++		assert(fitted.skel.get_bone_count()==74 and fitted.skel.find_bone(fitted.hand.bone_name)>=0)
++		assert(fitted.weapon.scene_file_path=="res://assets/review_gear/veilblade.glb")
++		assert(fitted.armor_node.visible==(id%3!=0))
++		assert(fitted.socket.global_transform.is_finite())
++		print("Actorian ",id," hand ",fitted.hand.bone_name," gear ",fitted.weapon.scene_file_path," chest ",fitted.chest)
++	var samples:Array[int]=[]
++	for step in 240:
++		var now:=Time.get_ticks_usec()
++		var level:=int(step/60)
++		people.detail_mode=level
++		people.advance(1./60,point)
++		for a in people.avatars.values():
++			a.anim.advance(1./60)
++			assert(a.level==level)
++		gear.apply_frame(people.avatars,frame,{},chest)
++		samples.append(Time.get_ticks_usec()-now)
++		if step%60==0:print("Body triangles at tier ",level," ",people.total_geometry().x)
++	people.detail_mode=-1
++	people.update_detail(point+Vector3(0,0,80))
++	assert(people.avatars[1].level==0 and people.avatars[2].level==3)
++	samples.sort()
++	print("PASS eight Actorian Rogues CPU presenter p50/p95 us ",samples[120],"/",samples[228]," excluding renderer")
++	people.queue_free();gear.queue_free();await process_frame;quit()
+diff --git a/tests/awakening_play_qa.gd b/tests/awakening_play_qa.gd
+index 49d546b..d1ce5fc 100644
+--- a/tests/awakening_play_qa.gd
++++ b/tests/awakening_play_qa.gd
+@@ -16,7 +16,7 @@ func run():
+ 	var hero_name:="Awakening "+OS.get_environment("AWAKENING_HERO")
+ 	if is_instance_valid(t.intro_overlay):failed("Opening at title");return
+ 	if not g.press_menu_button("Play local realm"):failed("Local entry");return
+-	t.name_entry.text=hero_name;t.race_entry.select(2);t.style_entry.select(1)
++	t.name_entry.text=hero_name;t.race_entry.select(4);t.style_entry.select(2)
+ 	if not g.press_menu_button("Enter Waystation"):failed("Create");return
+ 	if not await wait_for(opening_ready):failed("Opening never played");return
+ 	if t.joined or not t.local_server.sim.players.is_empty() or state()!=Store.AWAKENING_PENDING or t.realm_key.is_empty():failed("Pre-spawn gate "+str(state()));return
+@@ -24,14 +24,13 @@ func run():
+ 	await g.send_key_qa(KEY_ESCAPE)
+ 	key(KEY_W,true);await create_timer(.3).timeout;key(KEY_W,false)
+ 	if not is_instance_valid(t.intro_overlay) or t.joined or not t.local_server.sim.players.is_empty():failed("Escape or movement admitted hero");return
+-	t.intro_overlay.pause_button.pressed.emit()
+ 	var p:float=t.intro_overlay.player.stream_position
+-	await create_timer(.6).timeout
+-	if absf(t.intro_overlay.player.stream_position-p)>.2:failed("Pause");return
+-	t.intro_overlay.captions_button.pressed.emit();t.intro_overlay.mute_button.pressed.emit()
+-	if t.intro_overlay.captions_on or t.intro_overlay.player.volume_db>-50.:failed("CC/mute");return
+-	t.intro_overlay.pause_button.pressed.emit()
+-	print("PASS: actual create, pending verified, no spawn, Escape/movement blocked, pause/CC/mute controls")
++	await g.send_key_qa(KEY_SPACE)
++	await create_timer(1.5).timeout
++	if t.intro_overlay.player.stream_position<p+1. or t.intro_overlay.player.paused or not t.intro_overlay.caption_bg.visible:failed("Playback/caption");return
++	for b in t.intro_overlay.find_children("*","Button",true,false):
++		if b.visible and b.is_visible_in_tree():failed("Visible cinematic button");return
++	print("PASS: create pending, no spawn or skip, Space ignored, caption visible, controls removed")
+ 	t.leave("QA interrupted before completion")
+ 	await process_frame;await process_frame
+ 	if not await wait_for(func():return not t.running and not is_instance_valid(t.local_root)):failed("Interrupt cleanup");return
+diff --git a/tests/stonewake_world_fit.gd b/tests/stonewake_world_fit.gd
+new file mode 100644
+index 0000000..0fd3eea
+--- /dev/null
++++ b/tests/stonewake_world_fit.gd
+@@ -0,0 +1,142 @@
++extends SceneTree
++## Run after stonewake_handoff.mjs. QA-only, never load review assets on the realm.
++const Sites=preload("res://settlement_sites.gd")
++const Sweep=preload("res://tidewatch_sites.gd")
++const Ground=preload("res://reach_art.gd")
++const Sim=preload("res://trial_sim.gd")
++const SITE=Sites.POINTS[5]
++var boxes:Array=[]
++var circles:=Sites.original_town_obstacles()
++var tri:=0
++var surfaces:=0
++var errors:=0
++var models:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,what:String):
++	if not ok:
++		errors+=1
++		push_error(what)
++func v(p:Vector2)->Vector3:return Vector3(p.x,0,p.y)
++func segment(a:Vector2,b:Vector2,r:float)->bool:
++	return Sweep.local_segment(a,b,r,circles,true,boxes)
++func bounds(n:Node3D)->Rect2:
++	var low:=Vector2.INF
++	var high:=-Vector2.INF
++	var bottom:=INF
++	for mesh:MeshInstance3D in n.find_children("*","MeshInstance3D",true,false):
++		var tr:=mesh.global_transform
++		tr.origin-=SITE
++		for s in mesh.mesh.get_surface_count():
++			var arrays:=mesh.mesh.surface_get_arrays(s)
++			var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
++			tri+=int((verts.size() if arrays[Mesh.ARRAY_INDEX]==null else arrays[Mesh.ARRAY_INDEX].size())/3)
++			surfaces+=1
++			for vert in verts:
++				var p:Vector3=tr*vert
++				bottom=minf(bottom,p.y)
++				if p.y<-.25 or p.y>2.1:continue
++				low=low.min(Vector2(p.x,p.z))
++				high=high.max(Vector2(p.x,p.z))
++	check(low.is_finite() and high.is_finite(),"no walk-height samples")
++	var rect:=Rect2(low,high-low)
++	for corner:Vector2 in [low,high,Vector2(low.x,high.y),Vector2(high.x,low.y),rect.get_center()]:
++		check(absf(Ground.height_at(SITE+v(corner)))<.01,"terrain "+str(corner))
++	print("FOOTPRINT ",rect," floor ",bottom)
++	return rect
++func route(sim:RefCounted,a:Vector2,b:Vector2,r:float):
++	var steps:=ceili(a.distance_to(b)/.15)
++	for i in steps:
++		var from:=a.lerp(b,float(i)/steps)
++		var to:=a.lerp(b,float(i+1)/steps)
++		if not segment(from,to,r) or sim.walk(SITE+v(from),v(to-from),r).distance_to(SITE+v(to))>.003:
++			check(false,"failed route "+str(from)+" to "+str(b));return
++func run():
++	var args:=OS.get_cmdline_user_args()
++	if args.size()!=2 or args[0]!="--isolated-local-qa" or not OS.get_environment("XDG_DATA_HOME").contains("stonewake-fit-"):quit(3);return
++	var home:String=args[1]
++	var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(home+"/public/previews/stonewake-r2/verification-manifest.json"))
++	if manifest.review_key!="architecture-stonewake:in-game:2":quit(3);return
++	var g:Node=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	g.world=g.node(g,Vector3.ZERO)
++	g.world.position=SITE
++	var hubs:=[]
++	for item in manifest.placements:
++		var path:String=home+"/model-sources/stonewake-r2/project/assets/"+item.asset
++		if FileAccess.get_sha256(path)!=manifest.approved_models_unchanged[item.asset].sha256:quit(3);return
++		if not models.has(path):
++			var doc:=GLTFDocument.new()
++			var state:=GLTFState.new()
++			if doc.append_from_file(path,state)!=OK:quit(3);return
++			models[path]=doc.generate_scene(state)
++		var n:Node3D=models[path].duplicate()
++		g.world.add_child(n)
++		# RegionArt's town uses positive local Z for review depth.
++		n.position=Vector3(item.x,.05,item.depth)
++		n.rotation.y=item.yaw_radians
++		n.scale=Vector3.ONE*item.scale
++		hubs.append(n)
++		var rect:=bounds(n)
++		for prev in boxes:check(not rect.intersects(prev),"overlapping walk envelopes")
++		boxes.append(rect)
++	check(hubs.size()==11 and models.size()==4,"incomplete R2 placements")
++	var sim:=Sim.new();sim.phase="outpost"
++	var missed:=0
++	for rect:Rect2 in boxes:
++		var c:=rect.get_center()
++		var a:=Vector2(rect.position.x-1,c.y)
++		var b:=Vector2(rect.end.x+1,c.y)
++		check(not segment(a,b,.55) and not segment(b,a,.55),"through-building sweep")
++		if sim.walk(SITE+v(a),v(b-a)).distance_to(SITE+v(b))<.01:missed+=1
++	for r in [.55,.85]:
++		route(sim,Vector2(0,16),Vector2(0,58),r)
++		# Posts at (+/-5.9,44) leave a metre to the direct crossing.
++		for side in [-1,1]:
++			var end:=Vector2(9*side,43)
++			check(segment(Vector2(0,43),end,r)==(r<.75),"post clearance")
++			route(sim,Vector2(0,43),Vector2(0,42),r)
++			route(sim,Vector2(0,42),Vector2(end.x,42),r)
++			route(sim,Vector2(end.x,42),end,r)
++		route(sim,Vector2(0,31),Vector2(-7,31),r)
++		route(sim,Vector2(0,39),Vector2(12,39),r)
++	check(Sites.hearth(SITE+Sites.REST),"wrong hearth")
++	print("Near ",tri," triangles ",surfaces," surfaces. Current realm through-sweeps ",missed,"/11. Candidate blocks 22 directions, errors ",errors)
++	var heroes:=[]
++	for i in 8:
++		var p:=Vector3(-2.4+1.6*(i%4),0,36+4*int(i/4))
++		heroes.append(g.FactionArt.create(g,p,i%5,["Warrior","Mage","Rogue","Cleric"][i%4],i%2))
++	var timings:Array[int]=[]
++	for tick in 240:
++		var begin:=Time.get_ticks_usec()
++		for hero:Node3D in heroes:
++			g.animate_actor(hero,true,false)
++			var a:=Vector2(hero.position.x,hero.position.z)
++			var b:=a+Vector2(0,.035 if tick%120<60 else -.035)
++			if segment(a,b,.55):hero.position=sim.walk(SITE+v(a),v(b-a))-SITE
++		timings.append(Time.get_ticks_usec()-begin)
++	timings.sort()
++	print("Eight live-style avatars 240 CPU steps p50/p95 us ",timings[120],"/",timings[228])
++	# Measure index reduction only. Inspect materials and silhouettes before release.
++	var with_lod:=0
++	var far:=0
++	var cache:={}
++	for n:Node3D in hubs:
++		for m:MeshInstance3D in n.find_children("*","MeshInstance3D",true,false):
++			if not cache.has(m.mesh):
++				var probe:=ImporterMesh.new()
++				for s in m.mesh.get_surface_count():
++					probe.add_surface(Mesh.PRIMITIVE_TRIANGLES,m.mesh.surface_get_arrays(s))
++				probe.generate_lods(60,25,[])
++				cache[m.mesh]=probe
++			var probe:ImporterMesh=cache[m.mesh]
++			for s in probe.get_surface_count():
++				var count:int=probe.get_surface_lod_count(s)
++				var indices:int=probe.get_surface_arrays(s)[Mesh.ARRAY_INDEX].size()
++				if count>0:with_lod+=1
++				for i in count:indices=mini(indices,probe.get_surface_lod_indices(s,i).size())
++				far+=int(indices/3)
++	check(far>0 and far<tri,"no LOD reduction")
++	print("Generated LOD surfaces ",with_lod,"/",surfaces," coarsest triangles ",far," errors ",errors)
++	for n in models.values():n.free()
++	g.queue_free();await process_frame
++	quit(2 if errors else 0)
