@@ -1,0 +1,65 @@
+{
+  "build": 3140,
+  "version": "0.31.40",
+  "sourceCommit": "b73ef574cff26df86cad29f2d6d1b3f679781608",
+  "sourceParent": "7e211a8eb2473044f7358b77ef52a23be0732d70",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3140,
+    "bytes": 308880,
+    "sha256": "ac1331efecbb6c444d1b62e555a964c66b016428d492c7b6045b1853d037a2e3"
+  },
+  "game": {
+    "build": 3140,
+    "bytes": 143996280,
+    "sha256": "faf9db67da9a60eda45630428e16ec0864f7db5ff6c20ced264a45ab218d11de",
+    "chunkBytes": 720000
+  },
+  "native": {
+    "build": 3140,
+    "bytes": 143996292,
+    "sha256": "9356ba84090aae0949a0ca0fa539448b83aabc08858ed765f924eab9111f9008",
+    "executableSha256": "62ed23d08d884c02c9a06df5fe0464af03a2f72f8d9094b452300ed5c76655da",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "fa86ab65-fc2a-4fbf-9181-1e49f67dad2d",
+  "workerDeployment": "d3a3226d-44e6-42fd-901a-208716b1c234",
+  "delivery": "The client mounts cached authenticated 3138 base, 3137 roster, 3138 wilderness, new field kit, and the bridge presentation patch. The private native authority contains the 3139 footing correction. Save format v17.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3140-field.patch",
+  "artSource": "Broken Circuit R1, Remembrance R2, Lumenstone R2, Echo Atlas R1, thin attack outlines R2. See field kit SHA256SUMS and source patch.",
+  "verification": "tests/evidence/3140-field.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "sourcePredecessor": {
+    "parent": "0636bbef8e9df8414d48e1518b3020e3e11dfbd7",
+    "commit": "7e211a8eb2473044f7358b77ef52a23be0732d70",
+    "patch": "updates/candidates/3140-footing.patch"
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "presentation": {
+    "bytes": 300980,
+    "sha256": "2ce949819ffd290961fb4dc5ca8e3bef05cf676d511591c2c194241187fd14ea"
+  }
+}

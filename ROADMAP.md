@@ -1,3 +1,12 @@
+## Field quests and combat readability · Client 3140 · December 22, 2026
+
+[Playable scope and remaining work](docs/implementation.md) · [Nine game captures and checks](tests/evidence/3140-field.md)
+
+- **Shipped** — Broken Circuit terminals, three remembrance stones, Echo Atlas, Lumenstone and R2 attack outlines. Includes the 3139 landmark footing adjustment. Verified the Capital Beacon and the road from the Waystation to Tidewatch. Across this rollout 24 entries were added and eight earlier integrations passed repeat checks.
+- **Encounters next** — Vault, Warden, Tideglass, Mitpal, Brassbound Scout, Pilgrim’s Breaker, Shore and Forest. Check each against its actual spawn, movement, interruption, locked damage area and distance detail. Retest the current Adventure Log and the longer regional reward path.
+- **Settlements next** — Ashen Court and the Order’s Threshold need the current roads, contacts, sight lines, return positions and authority collision.
+- **Player checks** — Verify current patches on two Windows clients, the physical sound output and eight-character frame times. The design chat owns 49 entries with concept approval only. Rootstones R1 remains withdrawn.
+
 ## Wilderness and combat · Client and realm 3138 · December 22, 2026
 
 [Implementation tracker](docs/implementation.md) · [In-game captures and release tests](tests/evidence/3138-trails.md) · [First-view and replay sound checks](tests/evidence/3137-awakening-output.md)

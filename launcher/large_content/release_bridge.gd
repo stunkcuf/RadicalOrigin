@@ -1,6 +1,6 @@
 extends Control
 # This signed-by-content patch is read by the existing installed launcher.
-# It pins the game, roster and wilderness content at the existing authenticated test realm.
+# Every pack is pinned by size and SHA-256 and fetched through the existing invite.
 const GAME_HASH="b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
 const GAME_BYTES=143991700
 const GAME_BUILD=3138
@@ -12,6 +12,9 @@ const PATCH_BYTES=97020536
 var active_size:=1
 var active_build:=GAME_BUILD
 const ORIGIN="https://radical-origins-eldryth.mychal-bert.workers.dev"
+const FIELD_HASH="cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4"
+const FIELD_BYTES=82105100
+const TUNING_HASH="2ce949819ffd290961fb4dc5ca8e3bef05cf676d511591c2c194241187fd14ea"
 const CACHE="user://eldryth-content"
 var status:Label
 var transfer:HTTPRequest
@@ -33,7 +36,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.38"
+	status.text="Preparing Eldryth 0.31.40"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -41,7 +44,7 @@ func _ready():
 
 func _process(_delta):
 	if is_instance_valid(transfer):
-		status.text="Updating %s   %d%%" % ["characters" if active_build==PATCH_BUILD else "trails" if active_size==TRAIL_BYTES else "world",clampi(transfer.get_downloaded_bytes()*100/active_size,0,100)]
+		status.text="Updating %s   %d%%" % ["quests" if active_build==3140 else "characters" if active_build==PATCH_BUILD else "trails" if active_size==TRAIL_BYTES else "world",clampi(transfer.get_downloaded_bytes()*100/active_size,0,100)]
 
 func valid_token(value:Variant)->bool:
 	if not value is String or value.length()!=64: return false
@@ -75,15 +78,31 @@ func start():
 	if patch.is_empty():return
 	var trails:String=await obtain(GAME_BUILD,TRAIL_HASH,TRAIL_BYTES,invite)
 	if trails.is_empty():return
+	var field:String=await obtain(3140,FIELD_HASH,FIELD_BYTES,invite)
+	if field.is_empty():return
 	status.text="Starting Eldryth…"
-	if not ProjectSettings.load_resource_pack(base,true) or not ProjectSettings.load_resource_pack(patch,true) or not ProjectSettings.load_resource_pack(trails,true):
+	# The small final script layer is delivered in this bridge.
+	var delta:=CACHE.path_join("%d-%s.pck"%[3140,TUNING_HASH])
+	if not FileAccess.file_exists(delta) or FileAccess.get_sha256(delta)!=TUNING_HASH:
+		var tmp:=delta+".%d.tmp"%OS.get_process_id()
+		var out:=FileAccess.open(tmp,FileAccess.WRITE)
+		if out==null:
+			stop("Could not save the update. Check free disk space.")
+			return
+		out.store_buffer(FileAccess.get_file_as_bytes("res://client.bin"))
+		out.close()
+		if FileAccess.get_sha256(tmp)!=TUNING_HASH or DirAccess.rename_absolute(tmp,delta)!=OK:
+			DirAccess.remove_absolute(tmp)
+			stop("Client verification failed. Reopen the launcher.")
+			return
+	if FileAccess.get_sha256(delta)!=TUNING_HASH or not ProjectSettings.load_resource_pack(base,true) or not ProjectSettings.load_resource_pack(patch,true) or not ProjectSettings.load_resource_pack(trails,true) or not ProjectSettings.load_resource_pack(field,true) or not ProjectSettings.load_resource_pack(delta,true):
 		stop("Game files failed to load. Reopen Eldryth.")
 		return
 	var next:=ResourceLoader.load("res://main.tscn","PackedScene",ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
 	if next==null:
 		stop("Game scene failed to load.")
 		return
-	print("Eldryth content verified • build ",GAME_BUILD)
+	print("Eldryth content verified • build ",3140)
 	if get_tree().change_scene_to_packed(next)!=OK:
 		stop("Unable to start Eldryth.")
 

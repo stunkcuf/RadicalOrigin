@@ -1,0 +1,123 @@
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 58c9187..14bf084 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.38.0"
+-application/product_version="0.31.38.0"
++application/file_version="0.31.39.0"
++application/product_version="0.31.39.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/release_info.gd b/game/release_info.gd
+index bbd6bb7..cbb7df5 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3138
+-const VERSION="0.31.38"
++const BUILD=3139
++const VERSION="0.31.39"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/wilderness_landmarks.gd b/game/wilderness_landmarks.gd
+index 8d56ef6..1bfa3f3 100644
+--- a/game/wilderness_landmarks.gd
++++ b/game/wilderness_landmarks.gd
+@@ -52,7 +52,9 @@ const Art=preload("res://trail_art.gd")
+ # A gap in each six-post ring faces the existing approach. These small
+ # yaw changes leave both arriving trails clear at the lens and arch.
+ const ROTATION=[14.8,1.9,-22.9]
+-const POST_RADIUS=1.21
++# The largest sampled walk-height projection in the exact approved R2 mesh is
++# 1.538 m. Keep a small tolerance so visual stone cannot be walked through.
++const POST_RADIUS=1.60
+ static var footprints:Array=[]
+ static func posts(i:int)->Array:
+ 	if footprints.is_empty():
+@@ -67,7 +69,7 @@ static func posts(i:int)->Array:
+ static func clear_segment(start:Vector3,finish:Vector3,radius:float,escape:=true)->bool:
+ 	var a:=Vector2(start.x,start.z)
+ 	var b:=Vector2(finish.x,finish.z)
+-	var margin:=10.1+radius
++	var margin:=8.8+POST_RADIUS+radius+.01
+ 	var limit:=pow(POST_RADIUS+radius,2)
+ 	for i in 3:
+ 		var center:=Vector2(POINTS[i].x,POINTS[i].z)
+diff --git a/tests/footing_collision_qa.gd b/tests/footing_collision_qa.gd
+new file mode 100644
+index 0000000..361f7c9
+--- /dev/null
++++ b/tests/footing_collision_qa.gd
+@@ -0,0 +1,39 @@
++extends SceneTree
++const L=preload("res://wilderness_landmarks.gd")
++var passed:=0
++var failed:=0
++
++func verify(ok:bool,label:String):
++	if ok: passed+=1
++	else:
++		failed+=1
++		push_error(label)
++
++func _initialize():
++	var home:=OS.get_environment("XDG_DATA_HOME")
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not home.contains("roster-play-"):
++		quit(3)
++		return
++	var routes:=[[Vector3(-15,0,14),Vector3(106,0,-112)],[Vector3(64,0,9)],[Vector3(-21,0,33),Vector3(168,0,72)]]
++	for i in 3:
++		var center:Vector3=L.POINTS[i]
++		for offset:Vector2 in L.posts(i):
++			var footing:=center+Vector3(offset.x,0,offset.y)
++			var axis:=Vector3(offset.x,0,offset.y).normalized()
++			var tangent:=axis.rotated(Vector3.UP,PI/2)
++			for radius in [0.,.28,.55,.85]:
++				var edge:Vector3=footing+axis*(1.54+radius)
++				verify(not L.clear_segment(edge+tangent*3.,edge-tangent*3.,radius,false),"walk-height outer sweep")
++				verify(L.clear_segment(footing,footing+axis*(2.9+radius),radius),"legacy escape")
++				verify(not L.clear_segment(footing+axis*.45,footing+axis*.2,radius),"no deeper motion")
++			for j in 16:
++				var direction:=Vector3.RIGHT.rotated(Vector3.UP,j*TAU/16.)
++				verify(not L.clear_segment(footing+direction*3.,footing-direction*3.,.55),"crossing footing")
++		for route:Vector3 in routes[i]:
++			for radius in [.28,.55,.85]:
++				var start:=center+route.normalized()*21.
++				verify(L.clear_segment(start,center,radius),"open approach")
++				verify(L.clear_segment(center,start,radius),"open exit")
++			verify(L.clear_segment(center+route.normalized()*21.,center,.01,false),"approach sight")
++	print("Footing collision RESULT ",passed,"/",passed+failed)
++	quit(2 if failed else 0)
+diff --git a/tests/trail_campaign_qa.gd b/tests/trail_campaign_qa.gd
+index c59b15f..5f3463e 100644
+--- a/tests/trail_campaign_qa.gd
++++ b/tests/trail_campaign_qa.gd
+@@ -4,5 +4,5 @@ func _initialize():
+ 	if args.size()!=4 or args[2]!="--isolated-local-qa" or args[3]!="--self-test" or not OS.get_environment("XDG_DATA_HOME").contains("roster-play-"):quit(3);return
+ 	for i in 2:
+ 		if not ProjectSettings.load_resource_pack(args[i],true):quit(2);return
+-	if load("res://release_info.gd").BUILD!=3138:quit(2);return
++	if load("res://release_info.gd").BUILD!=3139:quit(2);return
+ 	change_scene_to_file.call_deferred("res://main.tscn")
+diff --git a/tests/trail_world_qa.gd b/tests/trail_world_qa.gd
+index e27ca3e..114be5b 100644
+--- a/tests/trail_world_qa.gd
++++ b/tests/trail_world_qa.gd
+@@ -18,7 +18,7 @@ func verify(ok:bool,label:String):
+ func run():
+ 	var dest:=OS.get_environment("XDG_DATA_HOME")
+ 	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not dest.contains("roster-play-"):quit(3);return
+-	verify(Release.BUILD==3138,"Stale client")
++	verify(Release.BUILD==3139,"Stale client")
+ 	g=load("res://main.tscn").instantiate()
+ 	root.add_child(g)
+ 	g.clear_world()

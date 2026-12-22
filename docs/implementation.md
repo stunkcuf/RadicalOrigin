@@ -1,4 +1,4 @@
-# Game implementation · build 3138
+# Game implementation · build 3140
 
 December 22, 2026. Design review v103 supplied 206 decisions. The 173 approvals include 89 concept, 43 model and 41 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
 
@@ -8,10 +8,9 @@ Start with the latest approved handoff, preserve earlier working integrations an
 
 | Status | Distinct entries |
 |---|---:|
-| Added to the game in builds 3136–3138 | 19 |
-| Earlier integrations retested | 7 |
-| Capital Beacon previously published, follow-up verification due | 1 |
-| Remaining implementation or verification with a model or game preview | 15 |
+| Added in builds 3136, 3137, 3138 and 3140 | 24 |
+| Earlier integrations retested | 8 |
+| Remaining encounter and settlement handoffs | 10 |
 | Awaiting playable sources | 49 |
 | Withdrawn | 1 |
 
@@ -39,7 +38,7 @@ Start with the latest approved handoff, preserve earlier working integrations an
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
 | architecture-ashen | in-game R1 | 4 | Place in the existing region and test terrain, travel, sight lines and return. |
-| architecture-echo-atlas-survey-kit | in-game R1 | 3 | Place in the existing region and test terrain, travel, sight lines and return. |
+| architecture-echo-atlas-survey-kit | in-game R1 | 3 | [3140 · Vey, Maelin and three echoes](../tests/evidence/3140-field.md) |
 | architecture-frontier-camp-kit | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | architecture-gaia | in-game R2 | 4 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | architecture-luminara | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
@@ -58,19 +57,19 @@ Start with the latest approved handoff, preserve earlier working integrations an
 | landmark-pilgrims-arch | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
 | landmark-skybreak-lens | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
 | landmark-windharp-stones | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
-| quest-broken-circuit-terminals | in-game R1 | 3 | Bind interactables to quest progress and retest after reconnect. |
-| quest-names-remembrance-stones | in-game R2 | 5 | Bind interactables to quest progress and retest after reconnect. |
+| quest-broken-circuit-terminals | in-game R1 | 3 | [3140 · three terminals, order and return](../tests/evidence/3140-field.md) |
+| quest-names-remembrance-stones | in-game R2 | 5 | [3140 · three stones and regional evidence](../tests/evidence/3140-field.md) |
 | terrain-trail-waymarks | in-game R2 | 3 | [3138 · 36 bearings at 15 forks](../tests/evidence/3138-trails.md) |
-| world | in-game R2 | 4 | Published earlier. Verify beacon placement on return. |
+| world | in-game R2 | 4 | [Earlier release · 496 arrival checks passed](../tests/evidence/3140-field.md) |
 
 ## Model handoffs (4)
 
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
-| combat-telegraph | model R2 | 2 | Check model handoff and in-game use against the design record. |
+| combat-telegraph | model R2 | 2 | [3140 · thin outlines for all 18 attacks](../tests/evidence/3140-field.md) |
 | creature-forest | model R3 | 2 | Check model handoff and in-game use against the design record. |
 | creature-shore | model R3 | 2 | Check model handoff and in-game use against the design record. |
-| terrain-frontier-lumenstone-veins | model R2 | 2 | Check model handoff and in-game use against the design record. |
+| terrain-frontier-lumenstone-veins | model R2 | 2 | [3140 · active and reforming ore](../tests/evidence/3140-field.md) |
 
 ## Concepts awaiting playable sources (49)
 
