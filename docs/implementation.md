@@ -1,4 +1,4 @@
-# Game implementation · build 3141
+# Game implementation · build 3142
 
 December 22, 2026. Design review v103 supplied 206 decisions. The 173 approvals include 89 concept, 43 model and 41 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
 
@@ -8,11 +8,15 @@ Start with the latest approved handoff, preserve earlier working integrations an
 
 | Status | Distinct entries |
 |---|---:|
-| Added in builds 3136, 3137, 3138, 3140 and 3141 | 32 |
+| Added in builds 3136, 3137, 3138, 3140, 3141 and 3142 | 34 |
 | Earlier integrations retested | 8 |
-| Remaining settlement handoffs | 2 |
+| Remaining settlement handoffs | 0 |
 | Awaiting playable sources | 49 |
 | Withdrawn | 1 |
+
+**42 of 42 available handoffs have passed implementation checks.** The 49 remaining concept entries cover 24 NPCs, nine creature designs and 16 terrain or route designs. Existing gameplay roles can already be present even when their approved visual replacements still need playable source files.
+
+[Current engineering priorities](../ROADMAP.md) · [Settlement captures and test results](../tests/evidence/3142-courts.md)
 
 ## Stonewake and player characters (14)
 
@@ -37,13 +41,13 @@ Start with the latest approved handoff, preserve earlier working integrations an
 
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
-| architecture-ashen | in-game R1 | 4 | Place in the existing region and test terrain, travel, sight lines and return. |
+| architecture-ashen | in-game R1 | 4 | [3142 · 10 homes and remembrance monument](../tests/evidence/3142-courts.md) |
 | architecture-echo-atlas-survey-kit | in-game R1 | 3 | [3140 · Vey, Maelin and three echoes](../tests/evidence/3140-field.md) |
 | architecture-frontier-camp-kit | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | architecture-gaia | in-game R2 | 4 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | architecture-luminara | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | architecture-relayhaven | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
-| architecture-threshold | in-game R1 | 3 | Place in the existing region and test terrain, travel, sight lines and return. |
+| architecture-threshold | in-game R1 | 3 | [3142 · 10 buildings, spire, four panels and two gate piers](../tests/evidence/3142-courts.md) |
 | architecture-tidewatch | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | creature-astral | in-game R2 | 3 | [3138 · six clips and two attack patterns](../tests/evidence/3138-trails.md) |
 | creature-brassbound-scout | in-game R1 | 3 | [3141 · movement, attack and recovery](../tests/evidence/3141-encounters.md) |

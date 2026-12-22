@@ -1,3 +1,36 @@
+# Radical Origins implementation roadmap
+
+## Live test build 3142 · December 22, 2026
+
+[All 92 entries and their status](docs/implementation.md) · [Release manifest](updates/candidates/3142.json) · [Latest game captures and tests](tests/evidence/3142-courts.md)
+
+All 42 available handoffs are in the game. This rollout added 34 and retested eight earlier integrations. The approval list has 173 approved records and 33 rejected records. Multiple stages and revisions can refer to one item. An additional 49 entries have concept approval only, and the withdrawn Heartwood R1 is excluded.
+
+| In the game | What changed |
+|---|---|
+| [Stonewake · 3136](tests/evidence/3136-stonewake.md) | Ten halls, the spirit well, route and movement checks |
+| [Characters · 3137](tests/evidence/3137-roster.md) | Five playable peoples, four class styles and fitted equipment |
+| [Wilderness · 3138](tests/evidence/3138-trails.md) | Trail markers, landmarks, Astral motion and earlier settlements |
+| [Field work · 3140](tests/evidence/3140-field.md) | Quests, resources, warnings and the 3139 collision correction |
+| [Encounters · 3141](tests/evidence/3141-encounters.md) | Eight enemy appearances with attack timing, interruptions and recovery |
+| [Towns · 3142](tests/evidence/3142-courts.md) | Ashen Court and Order’s Threshold, 28 placements and shared collision |
+
+## Engineering priorities
+
+| Order | Work | Evidence needed to close it |
+|---|---|---|
+| 1 | First launch and returning players on Windows | Update through the installed launcher. Check audible Awakening narration on the selected output, no unwanted cinematic buttons, one play per new character, and a clean return to the correct saved location. |
+| 2 | Two players on separate networks | Enter the shared realm, verify each other’s character and equipment, interrupt an attack, leave and reconnect. Confirm the same quest step and exactly one reward. |
+| 3 | Travel and performance | Walk the Waystation route and repeat settlement arrivals. Record frame times, memory after leaving the area, and the two texture warnings on shutdown. Confirm camera clearance and model detail changes on Windows. |
+| 4 | Next playable handoffs | Start with guides and trail keepers on the first routes. Bind each to its existing quest, interaction radius and saved completion. Follow with patrols, then terrain and route continuity. Preserve the separate approval process. |
+| 5 | Wider testing | Exercise concurrent travel, reconnects, interrupted saves and recovery under load. Verify a clean Windows install and subsequent patch before Steam distribution. |
+
+The existing launcher delivers each tested release. Keep the server and client on matching collision and combat rules. For every new handoff, record the release build and a reproducible game check in the [implementation list](docs/implementation.md).
+
+## Release history
+
+The dated notes below preserve earlier plans and test results. The current priorities above supersede older open items.
+
 ## Encounter models · Client 3141 · December 22, 2026
 
 [Implementation by approved item](docs/implementation.md) · [Eight captures and test results](tests/evidence/3141-encounters.md)

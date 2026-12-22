@@ -1,0 +1,68 @@
+{
+  "build": 3142,
+  "version": "0.31.42",
+  "sourceCommit": "771e2d79d9ea630628a48a9a5b9a520ef24345dc",
+  "sourceParent": "bd1266fa5c4d31b48366b79d3653ca51bdfec71f",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3142,
+    "bytes": 7772,
+    "sha256": "e194e144383831e3cde27d890acde1e6a5bd67fca403012c605d1ba00f8d6bc3"
+  },
+  "game": {
+    "build": 3142,
+    "bytes": 144024364,
+    "sha256": "611ca5f04d3a6dd6fd5396a706f471f70d60ecf79946674ca4a52f72d8f732d4",
+    "chunkBytes": 720000
+  },
+  "native": {
+    "build": 3142,
+    "bytes": 144024376,
+    "sha256": "bf7f7b09e06d5d556d8cd2fa50c1e5af3e01e4a37f6d0d653f124b05938cf816",
+    "executableSha256": "44abd9c1d4ec672001a0f60f53d46f707fee58d6b706248d98cbf53c0108c2d3",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "f833dcd6-98aa-45a0-86f7-bfcb9c13f144",
+  "workerDeployment": "ebe36ba5-65e9-4271-8845-cbef57808577",
+  "delivery": "Client mounts the verified base and five overlays in order: 3138 game, 3137 characters, 3138 wilderness, 3140 field, 3141 encounters and 3142 towns. All include current scripts by pack precedence. No embedded 3141 tuning is needed. The shared authority enforces the same town geometry. Ledger v17 unchanged.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3142-courts.patch",
+  "artSource": "Ashen Court R1 and Order’s Threshold R1. Twenty source GLBs pinned in the courts manifest. No shelter, full arch or loose wall pier.",
+  "verification": "tests/evidence/3142-courts.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "encounterPatch": {
+    "build": 3141,
+    "bytes": 144970692,
+    "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "chunkBytes": 720000
+  },
+  "courtPatch": {
+    "build": 3142,
+    "bytes": 24722152,
+    "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "chunkBytes": 720000
+  }
+}
