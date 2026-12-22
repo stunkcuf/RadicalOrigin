@@ -1,3 +1,10 @@
+## Playable roster · Client 3137 · Realm 3136 · December 22, 2026
+
+1. **Released** — [Five playable peoples and gear](tests/evidence/3137-roster.md). Character creation, Waystation, replicated players, fitted weapons, armor and the inventory preview share the approved rigs. [Stonewake](tests/evidence/3136-stonewake.md) remains active.
+2. **Next** — [Implementation tracker](docs/implementation.md). Audit previously integrated kits for revision matches. Then place the approved settlement and landmark handoffs, bind quest interactables and verify encounter models with live timing and visibility. Keep withdrawn Rootstones R1 out.
+3. **Playability** — Test the route from Waystation to Stonewake, the return path and first-hour guidance with two Windows clients. Verify sound and device selection with the current launcher.
+4. **Performance** — Profile the 20 people and class pairings, eight-character scene and equipment changes on Windows. Continue realm load and soak testing without altering existing progression.
+
 ## Stonewake Bastion · Client and realm 3136 · December 22, 2026
 
 1. **Released** — [Stonewake game captures and tests](tests/evidence/3136-stonewake.md). Four approved models occupy 11 positions in Stonewake. Shared and local movement, attack visibility and returning characters now use matching footprints.

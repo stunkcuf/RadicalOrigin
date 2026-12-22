@@ -1,0 +1,10 @@
+config_version=5
+[application]
+config/name="Eldryth Bridge 3132 QA"
+run/main_scene="res://qa.tscn"
+config/features=PackedStringArray("4.8")
+[autoload]
+BridgeMonitor="*res://monitor.gd"
+[display]
+window/driver="headless"
+

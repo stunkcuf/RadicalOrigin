@@ -1,0 +1,5221 @@
+diff --git a/game/approved_gear_presenter.gd b/game/approved_gear_presenter.gd
+new file mode 100644
+index 0000000..6796665
+--- /dev/null
++++ b/game/approved_gear_presenter.gd
+@@ -0,0 +1,173 @@
++extends Node3D
++## Shared player equipment. Uses canonical style/tier + validated side-channel
++## packets, with race-specific attachment and skinned armor over unchanged rigs.
++const Fits=preload("res://gear_fit_manifest.gd")
++const Weapon=preload("res://realm_weapon.gd")
++const Choice=preload("res://realm_weapon_choice.gd")
++const Armor=preload("res://realm_armor.gd")
++const Faction=preload("res://faction_art.gd")
++const KEYS=["vanguard","astral-focus","veilblade","dawn-censer"]
++const CHEST=["","sunward-vest","stormthread-mantle"]
++const RIGS=["pax-rig-v1","ux13-rig-v1","mitpal-rig-v2","swathern-rig-v1","actorian-rig-v1"]
++var weapon_scenes:Array[PackedScene]=[]
++var armor_scenes:Array[PackedScene]=[]
++var armor_meshes:Dictionary={}
++var state:Dictionary={}
++var gear_triangles:Dictionary={}
++func _ready():
++	for key in KEYS:weapon_scenes.append(load("res://assets/review_gear/"+key+".glb") as PackedScene)
++	for key in CHEST.slice(1):armor_scenes.append(load("res://assets/review_gear/"+key+".glb") as PackedScene)
++func get_mesh(n:Node)->MeshInstance3D:
++	if n is MeshInstance3D:return n
++	var found:Array[Node]=n.find_children("*","MeshInstance3D",true,false)
++	return found[0] as MeshInstance3D if not found.is_empty() else null
++func gvec(a:Array)->Vector3:
++	return Vector3(float(a[0]),float(a[2]),-float(a[1]))
++func sample_line(a:Array,t:float)->float:
++	var q:=clampf(t,0.0,1.0)*float(a.size()-1)
++	var i:=mini(int(floor(q)),a.size()-2)
++	return lerpf(float(a[i]),float(a[i+1]),q-float(i))
++func old_profile(y:float)->Vector2:
++	var knots:=[[0.,.168,.117],[.09,.171,.12],[.18,.19,.132],[.27,.212,.145],[.38,.221,.144],[.47,.213,.118],[.50,.192,.103]]
++	for i in range(knots.size()-1):
++		if y<=knots[i+1][0]:
++			var t:=clampf((y-float(knots[i][0]))/(float(knots[i+1][0])-float(knots[i][0])),0.,1.)
++			return Vector2(lerpf(knots[i][1],knots[i+1][1],t),lerpf(knots[i][2],knots[i+1][2],t))
++	return Vector2(knots[-1][1],knots[-1][2])
++func fit_vertex(v:Vector3,fit:Dictionary)->Vector3:
++	var t:=clampf(v.y/.49076,0.,1.)
++	var orig:=old_profile(v.y)
++	var x:=sample_line(fit.x,t)
++	var depth:=sample_line(fit.depth,t)
++	var center:=-sample_line(fit.center_blender_y,t)
++	return Vector3(v.x*x/orig.x,lerpf(fit.waist,fit.top,t),center+v.z*depth/orig.y)
++func make_armor_mesh(race:int,item:int,skel:Skeleton3D)->ArrayMesh:
++	var k:=str(race)+":"+str(item)
++	if armor_meshes.has(k):return armor_meshes[k]
++	var sample:=armor_scenes[item-1].instantiate()
++	var source:=get_mesh(sample).mesh as ArrayMesh
++	var out:=ArrayMesh.new()
++	var f:Dictionary=Fits.FIT[RIGS[race]]
++	var pelvis:=skel.find_bone("Pelvis")
++	var spine:=skel.find_bone("Spine")
++	var chest:=skel.find_bone("Chest")
++	var clav_l:=skel.find_bone("Clavicle.L")
++	var clav_r:=skel.find_bone("Clavicle.R")
++	var left_sign:=signf(skel.get_bone_global_rest(clav_l).origin.x) if clav_l>=0 else -1.0
++	# Keep shoulders with the chest. Blend a small amount of clavicle weight
++	# into the bridge high on either shoulder, not through the front panels.
++	var tri:=0
++	for j in source.get_surface_count():
++		var arrays:Array=source.surface_get_arrays(j)
++		var vs:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
++		var ns:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
++		var idx:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
++		var bones:=PackedInt32Array();var weights:=PackedFloat32Array()
++		bones.resize(vs.size()*4);weights.resize(vs.size()*4)
++		for i in vs.size():
++			var old:Vector3=vs[i]
++			var t:=clampf(old.y/.49076,0.,1.)
++			var fitted:=fit_vertex(old,f)
++			# Approximate differential of nonlinear map; correct normals by
++			# inverse transpose instead of recalculating away hard bevel seams.
++			var e:=.0002
++			var jac:=Basis((fit_vertex(old+Vector3(e,0,0),f)-fit_vertex(old-Vector3(e,0,0),f))/(2*e),(fit_vertex(old+Vector3(0,e,0),f)-fit_vertex(old-Vector3(0,e,0),f))/(2*e),(fit_vertex(old+Vector3(0,0,e),f)-fit_vertex(old-Vector3(0,0,e),f))/(2*e))
++			# At clipped endpoint the derivative may be small; safe fallback.
++			if absf(jac.determinant())>.000001:ns[i]=(jac.inverse().transposed()*ns[i]).normalized()
++			vs[i]=fitted
++			var wp:=1.0-smoothstep(.05,.35,t)
++			var wc:=smoothstep(.30,.72,t)
++			var ws:=maxf(0.,1.0-wp-wc)
++			var bridge:=.16*smoothstep(.84,.98,t)*smoothstep(.07,.16,absf(old.x))
++			var clav:=clav_l if signf(old.x)==left_sign else clav_r
++			if clav<0:clav=chest;bridge=0
++			bones[i*4]=pelvis;bones[i*4+1]=spine;bones[i*4+2]=chest;bones[i*4+3]=clav
++			weights[i*4]=wp*(1.-bridge);weights[i*4+1]=ws*(1.-bridge);weights[i*4+2]=wc*(1.-bridge);weights[i*4+3]=bridge
++		arrays[Mesh.ARRAY_VERTEX]=vs;arrays[Mesh.ARRAY_NORMAL]=ns
++		# Tangents from the original non-uniformly transformed mesh are not
++		# valid. Base albedo/metallic/emission only; no normal maps are used.
++		arrays[Mesh.ARRAY_TANGENT]=null
++		arrays[Mesh.ARRAY_BONES]=bones;arrays[Mesh.ARRAY_WEIGHTS]=weights
++		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
++		out.surface_set_material(j,source.surface_get_material(j))
++		tri+=idx.size()/3
++	sample.free()
++	armor_meshes[k]=out;gear_triangles[k]=tri
++	return out
++func mount_transform(race:int,skel:Skeleton3D)->Transform3D:
++	var data:Dictionary=Fits.FIT[RIGS[race]]
++	var bone:=skel.find_bone(data.hand_bone)
++	var p:=gvec(data.grip_blender)
++	var up:=gvec(data.weapon_axis_blender).normalized()
++	var across:=Vector3.UP.cross(up).normalized()
++	if across.length_squared()<.001:across=Vector3.RIGHT
++	var depth:=across.cross(up).normalized()
++	var basis:=Basis(across,up,depth).scaled(Vector3.ONE*float(data.weapon_scale))
++	var in_skeleton:=Transform3D(basis,p)
++	return skel.get_bone_global_rest(bone).affine_inverse()*in_skeleton
++func start_peer(id:int,a:Dictionary):
++	var rig:Node3D=a.model
++	var skel:Skeleton3D=rig.find_children("*","Skeleton3D",true,false)[0]
++	var race:int=a.race
++	var hand:=BoneAttachment3D.new()
++	hand.name="ApprovedMainHandSocket"
++	hand.bone_name=Fits.FIT[RIGS[race]].hand_bone
++	skel.add_child(hand)
++	var socket:=Node3D.new();socket.name="GripPivot"
++	hand.add_child(socket);socket.transform=mount_transform(race,skel)
++	var armor:=MeshInstance3D.new();armor.name="FittedChest"
++	skel.add_child(armor);armor.skeleton=armor.get_path_to(skel)
++	armor.skin=skel.create_skin_from_rest_transforms()
++	armor.visible=false;armor.custom_aabb=AABB(Vector3(-1.1,-.2,-1.1),Vector3(2.2,3.4,2.2))
++	state[id]={"race":race,"skel":skel,"hand":hand,"socket":socket,"armor_node":armor,"style":-1,"tier":-1,"choice":-1,"chest":-1,"weapon":null}
++func apply_frame(avatars:Dictionary,frame:Dictionary,weapon_view:Dictionary,armor_view:Dictionary):
++	if frame.is_empty():return
++	for id in state.keys():
++		if not avatars.has(id):state.erase(id)
++	for id in frame.players:
++		if not avatars.has(id):continue
++		if not state.has(id):start_peer(id,avatars[id])
++		var p:Dictionary=frame.players[id]
++		var a:Dictionary=state[id]
++		var style:int=p.style
++		var tier:int=Weapon.tier(p)
++		var choice:int=weapon_view.get("roster",{}).get(id,0)
++		var chest:int=armor_view.get("roster",{}).get(id,0)
++		set_gear(id,style,tier,choice,chest)
++func set_gear(id:int,style:int,tier:int,choice:int,chest:int):
++	var a:Dictionary=state[id]
++	if a.style!=style:
++		if is_instance_valid(a.weapon):a.weapon.free()
++		a.weapon=weapon_scenes[style].instantiate()
++		a.weapon.name="ApprovedWeapon"
++		a.socket.add_child(a.weapon)
++		a.style=style;a.tier=-1;a.choice=-1
++	if a.tier!=tier or a.choice!=choice:
++		var n:=get_mesh(a.weapon)
++		for i in n.mesh.get_surface_count():n.set_surface_override_material(i,null)
++		if tier>0 or choice>0:
++			var accent:Color=[Weapon.COLORS[tier],Choice.COLORS[1],Choice.COLORS[2]][choice]
++			var colors:Dictionary={"Old sun bronze":Weapon.COLORS[tier].darkened(.17),"Polished moon alloy":Weapon.COLORS[tier].lightened(.2)}
++			if tier==2 or choice!=0:
++				for gem in Weapon.GEMS:colors[gem]=accent
++				if choice!=0:colors["Polished moon alloy"]=accent.lightened(.23)
++			# Use the existing game's palette override implementation and
++			# exact material names on the new asset. Original shared resources
++			# never mutate; resetting removes overrides.
++			Faction.dye(n,colors)
++		a.tier=tier;a.choice=choice
++	if a.chest!=chest:
++		a.armor_node.visible=chest>0
++		a.armor_node.mesh=make_armor_mesh(a.race,chest,a.skel) if chest>0 else null
++		a.chest=chest
++func sample_skinned(id:int,surface:int,index:int)->Vector3:
++	var a:Dictionary=state[id]
++	var skel:Skeleton3D=a.skel
++	var arrays:Array=a.armor_node.mesh.surface_get_arrays(surface)
++	var v:Vector3=arrays[Mesh.ARRAY_VERTEX][index]
++	var out:=Vector3.ZERO
++	for i in 4:
++		var b:int=arrays[Mesh.ARRAY_BONES][index*4+i]
++		var w:float=arrays[Mesh.ARRAY_WEIGHTS][index*4+i]
++		if w>0:out+=(skel.get_bone_global_pose(b)*skel.get_bone_global_rest(b).affine_inverse()*v)*w
++	return out
+diff --git a/game/approved_gear_presenter.gd.uid b/game/approved_gear_presenter.gd.uid
+new file mode 100644
+index 0000000..079b447
+--- /dev/null
++++ b/game/approved_gear_presenter.gd.uid
+@@ -0,0 +1 @@
++uid://btnu2hoxqafj2
+diff --git a/game/assets/PEOPLE_AND_GEAR_SHA256.txt b/game/assets/PEOPLE_AND_GEAR_SHA256.txt
+new file mode 100644
+index 0000000..75f22b6
+--- /dev/null
++++ b/game/assets/PEOPLE_AND_GEAR_SHA256.txt
+@@ -0,0 +1,16 @@
++b77b548f50ba11fd5cca49d4a534eb73d07ec18b0fcf379ff74432272b9fd562  pax-rig-v1.glb
++97a8773d5b6d9a191965f80082813438ba986a3347cdb78803ba0f0a5c9df186  mitpal-rig-v2.glb
++faafa36fb972771c8651a2d8c3deb20d0b0e7dfe94bf61218f3ceaf49c59380b  ux13-rig-v1.glb
++5a74b4b152838f3c9eb94f5b8753b5c84bfc27135163864dab262096d94d2ba9  swathern-rig-v1.glb
++2acfc591df76981f50c3ed4eb5c19fd4cc0227ed822482a3033255f32131fd2c  actorian-rig-v1.glb
++8b403951858045e3497c0dc8c83fee5f8aa502f4bb46e15e6bff436cfa4062cf  review_gear/astral-focus.glb
++32a62e64ab5853835b3f49da2c8df67dbd33e1928f69351bbad7725d2bdb80a2  review_gear/dawn-censer.glb
++04cc969b4379bafc9a162bb72f7e316d5c9340d9f9edefbe1d00794a208d0924  review_gear/stormthread-mantle.glb
++a48cb613b39b76f13bd0e233e95c077d3a138b1dbd7dfd8bd2318e14f7bfadcd  review_gear/sunward-vest.glb
++af3f3786a57af670c9f57fb3496716e91402e7568d84b04c1481d1fbea457249  review_gear/vanguard.glb
++670df364855c5d3cd04adec7e643edcf0afeb65b764ae705894271ae0a87cf90  review_gear/veilblade.glb
++100d4dff7dafb99775dfdd7386e82b3921a86a78e4e8395bbe7329949ddd7f34  ../lods/actorian-rig-v1.res
++e88f3c142e764125c4179dfd6d29b4b46faab52e4fd8fdcb472bfd5e9e78ff9f  ../lods/mitpal-rig-v2.res
++f7f329e1f65a734719d52d291337a913df0ac30d9e3ee630a3bb8f2537cfdccf  ../lods/pax-rig-v1.res
++5eff186ab48ec216c13190270418342e41fd532aef26d4f0d39f3a624db11949  ../lods/swathern-rig-v1.res
++d05944509516f9b3cb700681c2d44dfe4c39d600174e3a9252536bfb275c71a6  ../lods/ux13-rig-v1.res
+diff --git a/game/assets/actorian-rig-v1.glb.import b/game/assets/actorian-rig-v1.glb.import
+new file mode 100644
+index 0000000..8e5c220
+--- /dev/null
++++ b/game/assets/actorian-rig-v1.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://bf0wp8y3pa5x7"
++path="res://.godot/imported/actorian-rig-v1.glb-248854dd2d6f07040b0d881f41f80f5b.scn"
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1.glb"
++dest_files=["res://.godot/imported/actorian-rig-v1.glb-248854dd2d6f07040b0d881f41f80f5b.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/actorian-rig-v1_AC _ charcoal bark recess _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ charcoal bark recess _ original tile.png.import
+new file mode 100644
+index 0000000..e2313e9
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ charcoal bark recess _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cshgql73kmxhv"
++path="res://.godot/imported/actorian-rig-v1_AC _ charcoal bark recess _ original tile.png-018647ead8e451d1a3ed45fb9034feec.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ charcoal bark recess _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ charcoal bark recess _ original tile.png-018647ead8e451d1a3ed45fb9034feec.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ dark brown worked leather _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ dark brown worked leather _ original tile.png.import
+new file mode 100644
+index 0000000..c21a135
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ dark brown worked leather _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dqw645yobe26m"
++path="res://.godot/imported/actorian-rig-v1_AC _ dark brown worked leather _ original tile.png-09970f0f93a32c7c22a2b79168ee3010.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ dark brown worked leather _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ dark brown worked leather _ original tile.png-09970f0f93a32c7c22a2b79168ee3010.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ dark keratin claw _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ dark keratin claw _ original tile.png.import
+new file mode 100644
+index 0000000..de54515
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ dark keratin claw _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://usk2qvc476ky"
++path="res://.godot/imported/actorian-rig-v1_AC _ dark keratin claw _ original tile.png-3311efefe8505a6b1ba8a81f7e484939.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ dark keratin claw _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ dark keratin claw _ original tile.png-3311efefe8505a6b1ba8a81f7e484939.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ dark moss vest _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ dark moss vest _ original tile.png.import
+new file mode 100644
+index 0000000..f9fe3d8
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ dark moss vest _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://gcasusrdrrbt"
++path="res://.godot/imported/actorian-rig-v1_AC _ dark moss vest _ original tile.png-c8c16e9794253df41183a317407f97ae.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ dark moss vest _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ dark moss vest _ original tile.png-c8c16e9794253df41183a317407f97ae.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ muted green talisman stone _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ muted green talisman stone _ original tile.png.import
+new file mode 100644
+index 0000000..6ca96ac
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ muted green talisman stone _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dac27trragw7k"
++path="res://.godot/imported/actorian-rig-v1_AC _ muted green talisman stone _ original tile.png-9cc62f9efa9a89af34f3bd840bf5a073.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ muted green talisman stone _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ muted green talisman stone _ original tile.png-9cc62f9efa9a89af34f3bd840bf5a073.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ naturally weathered antler _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ naturally weathered antler _ original tile.png.import
+new file mode 100644
+index 0000000..8b7a266
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ naturally weathered antler _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dk3sg1gdabeil"
++path="res://.godot/imported/actorian-rig-v1_AC _ naturally weathered antler _ original tile.png-aabc2635491c915f4ecac46b6fbb171b.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ naturally weathered antler _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ naturally weathered antler _ original tile.png-aabc2635491c915f4ecac46b6fbb171b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ old warm carved bone _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ old warm carved bone _ original tile.png.import
+new file mode 100644
+index 0000000..78618e8
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ old warm carved bone _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dfs1c4ick8ybw"
++path="res://.godot/imported/actorian-rig-v1_AC _ old warm carved bone _ original tile.png-ba2a010e6b0178c05476bc8f54969a89.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ old warm carved bone _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ old warm carved bone _ original tile.png-ba2a010e6b0178c05476bc8f54969a89.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ raised weathered bark grain _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ raised weathered bark grain _ original tile.png.import
+new file mode 100644
+index 0000000..c589056
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ raised weathered bark grain _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c03f66m1sqx6f"
++path="res://.godot/imported/actorian-rig-v1_AC _ raised weathered bark grain _ original tile.png-e2210f73a5281b65dc6c705f06925209.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ raised weathered bark grain _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ raised weathered bark grain _ original tile.png-e2210f73a5281b65dc6c705f06925209.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ rubbed moss fabric folds _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ rubbed moss fabric folds _ original tile.png.import
+new file mode 100644
+index 0000000..9c3285b
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ rubbed moss fabric folds _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cx4nmc625iy2x"
++path="res://.godot/imported/actorian-rig-v1_AC _ rubbed moss fabric folds _ original tile.png-d491b5b0cd51366031c8a565f9ce3f95.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ rubbed moss fabric folds _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ rubbed moss fabric folds _ original tile.png-d491b5b0cd51366031c8a565f9ce3f95.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ russet worn hide _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ russet worn hide _ original tile.png.import
+new file mode 100644
+index 0000000..0dc71c0
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ russet worn hide _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bdsju7ra45uua"
++path="res://.godot/imported/actorian-rig-v1_AC _ russet worn hide _ original tile.png-5fecf8ae9e9489d507c122b2a18fd1fa.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ russet worn hide _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ russet worn hide _ original tile.png-5fecf8ae9e9489d507c122b2a18fd1fa.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ weathered forest-green woven fabric _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ weathered forest-green woven fabric _ original tile.png.import
+new file mode 100644
+index 0000000..98d81a9
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ weathered forest-green woven fabric _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cy1taa1t4j5hh"
++path="res://.godot/imported/actorian-rig-v1_AC _ weathered forest-green woven fabric _ original tile.png-feb22f5fa21f3c500aaa06808f05e43a.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ weathered forest-green woven fabric _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ weathered forest-green woven fabric _ original tile.png-feb22f5fa21f3c500aaa06808f05e43a.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ worn cut leather edge _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ worn cut leather edge _ original tile.png.import
+new file mode 100644
+index 0000000..b6e0b1f
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ worn cut leather edge _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d4lrlvexpjbx3"
++path="res://.godot/imported/actorian-rig-v1_AC _ worn cut leather edge _ original tile.png-0bd06d9b45d47b3163a796c6d25d6ddd.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ worn cut leather edge _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ worn cut leather edge _ original tile.png-0bd06d9b45d47b3163a796c6d25d6ddd.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/actorian-rig-v1_AC _ worn ivory edge _ original tile.png.import b/game/assets/actorian-rig-v1_AC _ worn ivory edge _ original tile.png.import
+new file mode 100644
+index 0000000..59d2ba7
+--- /dev/null
++++ b/game/assets/actorian-rig-v1_AC _ worn ivory edge _ original tile.png.import	
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bsy6vhmekn62i"
++path="res://.godot/imported/actorian-rig-v1_AC _ worn ivory edge _ original tile.png-63898ebc3db8f9d8046854bc021052c0.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/actorian-rig-v1_AC _ worn ivory edge _ original tile.png"
++dest_files=["res://.godot/imported/actorian-rig-v1_AC _ worn ivory edge _ original tile.png-63898ebc3db8f9d8046854bc021052c0.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2.glb.import b/game/assets/mitpal-rig-v2.glb.import
+new file mode 100644
+index 0000000..857844d
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://cubjpgewl7137"
++path="res://.godot/imported/mitpal-rig-v2.glb-765886ad16813cc0439a357c181e7b8f.scn"
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2.glb"
++dest_files=["res://.godot/imported/mitpal-rig-v2.glb-765886ad16813cc0439a357c181e7b8f.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/mitpal-rig-v2_Aged_brass_recess_aged.jpg.import b/game/assets/mitpal-rig-v2_Aged_brass_recess_aged.jpg.import
+new file mode 100644
+index 0000000..cd2ac1f
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Aged_brass_recess_aged.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://70r2e6oqlrly"
++path="res://.godot/imported/mitpal-rig-v2_Aged_brass_recess_aged.jpg-8bf967dce2b5f5a0a307ad6922e9f688.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "561e693e657dc5c31587544ca9a31f16"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Aged_brass_recess_aged.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Aged_brass_recess_aged.jpg-8bf967dce2b5f5a0a307ad6922e9f688.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Dark_supple_leather_aged.jpg.import b/game/assets/mitpal-rig-v2_Dark_supple_leather_aged.jpg.import
+new file mode 100644
+index 0000000..8cccf50
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Dark_supple_leather_aged.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cwid0v3cvo51h"
++path="res://.godot/imported/mitpal-rig-v2_Dark_supple_leather_aged.jpg-2e13f355c84f2576729959dfe273baeb.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "eaf41f030d917afe8d0bca41b57b9390"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Dark_supple_leather_aged.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Dark_supple_leather_aged.jpg-2e13f355c84f2576729959dfe273baeb.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Dark_wrapped_hardwood_aged.jpg.import b/game/assets/mitpal-rig-v2_Dark_wrapped_hardwood_aged.jpg.import
+new file mode 100644
+index 0000000..c8e246a
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Dark_wrapped_hardwood_aged.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dlxcc7um5na8r"
++path="res://.godot/imported/mitpal-rig-v2_Dark_wrapped_hardwood_aged.jpg-e4dbe777a23d4f6911ef040737f4f16c.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "327b40b0af5c4d82b7b129367e1823dc"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Dark_wrapped_hardwood_aged.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Dark_wrapped_hardwood_aged.jpg-e4dbe777a23d4f6911ef040737f4f16c.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Forged_iron_aged.jpg.import b/game/assets/mitpal-rig-v2_Forged_iron_aged.jpg.import
+new file mode 100644
+index 0000000..246b3c8
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Forged_iron_aged.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://6mg3v6amyswi"
++path="res://.godot/imported/mitpal-rig-v2_Forged_iron_aged.jpg-181e98d4dd05851dcb0d7b362422cc6c.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e163c4099f6ed9677dd7601153a4a4dd"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Forged_iron_aged.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Forged_iron_aged.jpg-181e98d4dd05851dcb0d7b362422cc6c.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Ochre_woven_cloth.jpg.import b/game/assets/mitpal-rig-v2_Ochre_woven_cloth.jpg.import
+new file mode 100644
+index 0000000..a60141a
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Ochre_woven_cloth.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cgl6prvmf4wim"
++path="res://.godot/imported/mitpal-rig-v2_Ochre_woven_cloth.jpg-2044f41f6c4a0f793dcf961b4f3a5290.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "462bda5a8c2c9e585f9923ab6a64fc61"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Ochre_woven_cloth.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Ochre_woven_cloth.jpg-2044f41f6c4a0f793dcf961b4f3a5290.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Ochre_woven_cloth_normal.png.import b/game/assets/mitpal-rig-v2_Ochre_woven_cloth_normal.png.import
+new file mode 100644
+index 0000000..afcbf9a
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Ochre_woven_cloth_normal.png.import
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://6yrlctbrvgm0"
++path="res://.godot/imported/mitpal-rig-v2_Ochre_woven_cloth_normal.png-078df907148455cd11e1a7366e1f3d3e.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Ochre_woven_cloth_normal.png"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Ochre_woven_cloth_normal.png-078df907148455cd11e1a7366e1f3d3e.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Rust_woven_cloth.jpg.import b/game/assets/mitpal-rig-v2_Rust_woven_cloth.jpg.import
+new file mode 100644
+index 0000000..1a55413
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Rust_woven_cloth.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d4ewciau1ip4d"
++path="res://.godot/imported/mitpal-rig-v2_Rust_woven_cloth.jpg-bf37fcb7fe9481e596c68cfaf05ef878.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "81effc6c9ae6ec1f69b5a74310ae4fa6"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Rust_woven_cloth.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Rust_woven_cloth.jpg-bf37fcb7fe9481e596c68cfaf05ef878.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Rust_woven_cloth_normal.png.import b/game/assets/mitpal-rig-v2_Rust_woven_cloth_normal.png.import
+new file mode 100644
+index 0000000..944abda
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Rust_woven_cloth_normal.png.import
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://skrwa0c5yd47"
++path="res://.godot/imported/mitpal-rig-v2_Rust_woven_cloth_normal.png-952f13debcfe4b09c5fd29f6a6a15cbb.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Rust_woven_cloth_normal.png"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Rust_woven_cloth_normal.png-952f13debcfe4b09c5fd29f6a6a15cbb.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Warm_worn_leather_aged.jpg.import b/game/assets/mitpal-rig-v2_Warm_worn_leather_aged.jpg.import
+new file mode 100644
+index 0000000..2cfab96
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Warm_worn_leather_aged.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dmoe5snklpv1j"
++path="res://.godot/imported/mitpal-rig-v2_Warm_worn_leather_aged.jpg-993b5cce97f6ce264f1ee8d5160a6249.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "8cd1be0de4bc853cf535efe23e61e235"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Warm_worn_leather_aged.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Warm_worn_leather_aged.jpg-993b5cce97f6ce264f1ee8d5160a6249.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Weathered_bronze_aged.jpg.import b/game/assets/mitpal-rig-v2_Weathered_bronze_aged.jpg.import
+new file mode 100644
+index 0000000..75e2080
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Weathered_bronze_aged.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ba5062knlnofm"
++path="res://.godot/imported/mitpal-rig-v2_Weathered_bronze_aged.jpg-0a54531437055233e16bcbc0ed5ed78b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "4474b74c93455dc24439ce8fa0abcf14"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Weathered_bronze_aged.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Weathered_bronze_aged.jpg-0a54531437055233e16bcbc0ed5ed78b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_Worn_silver_iron_edge_aged.jpg.import b/game/assets/mitpal-rig-v2_Worn_silver_iron_edge_aged.jpg.import
+new file mode 100644
+index 0000000..0ee3374
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_Worn_silver_iron_edge_aged.jpg.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cxfdj0egytvmd"
++path="res://.godot/imported/mitpal-rig-v2_Worn_silver_iron_edge_aged.jpg-a4f02e4f77a4b1da1a2d85c27abe6e66.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "1873f4c971bea61a114e02f25e7917cd"
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_Worn_silver_iron_edge_aged.jpg"
++dest_files=["res://.godot/imported/mitpal-rig-v2_Worn_silver_iron_edge_aged.jpg-a4f02e4f77a4b1da1a2d85c27abe6e66.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/mitpal-rig-v2_mitpal-r3-albedo.png.import b/game/assets/mitpal-rig-v2_mitpal-r3-albedo.png.import
+new file mode 100644
+index 0000000..2195f1f
+--- /dev/null
++++ b/game/assets/mitpal-rig-v2_mitpal-r3-albedo.png.import
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bph6tx2ee201t"
++path="res://.godot/imported/mitpal-rig-v2_mitpal-r3-albedo.png-7dfc78746216b408b93421f01c81c8dd.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/mitpal-rig-v2_mitpal-r3-albedo.png"
++dest_files=["res://.godot/imported/mitpal-rig-v2_mitpal-r3-albedo.png-7dfc78746216b408b93421f01c81c8dd.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/pax-rig-v1.glb.import b/game/assets/pax-rig-v1.glb.import
+new file mode 100644
+index 0000000..345b722
+--- /dev/null
++++ b/game/assets/pax-rig-v1.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://q1xcutljlf77"
++path="res://.godot/imported/pax-rig-v1.glb-472f87102d4468ec2b741b932c967833.scn"
++
++[deps]
++
++source_file="res://assets/pax-rig-v1.glb"
++dest_files=["res://.godot/imported/pax-rig-v1.glb-472f87102d4468ec2b741b932c967833.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/pax-rig-v1_pax-r2-hand-albedo.png.import b/game/assets/pax-rig-v1_pax-r2-hand-albedo.png.import
+new file mode 100644
+index 0000000..9daac74
+--- /dev/null
++++ b/game/assets/pax-rig-v1_pax-r2-hand-albedo.png.import
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bbahm75t43myh"
++path="res://.godot/imported/pax-rig-v1_pax-r2-hand-albedo.png-b87e628b033da0a9e466ba4038888c85.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/pax-rig-v1_pax-r2-hand-albedo.png"
++dest_files=["res://.godot/imported/pax-rig-v1_pax-r2-hand-albedo.png-b87e628b033da0a9e466ba4038888c85.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/pax-rig-v1_pax-r3-head-albedo.png.import b/game/assets/pax-rig-v1_pax-r3-head-albedo.png.import
+new file mode 100644
+index 0000000..b37b5d2
+--- /dev/null
++++ b/game/assets/pax-rig-v1_pax-r3-head-albedo.png.import
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bfeckki4xv7hn"
++path="res://.godot/imported/pax-rig-v1_pax-r3-head-albedo.png-2ac17cb54dc0546a77492af984bef060.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/pax-rig-v1_pax-r3-head-albedo.png"
++dest_files=["res://.godot/imported/pax-rig-v1_pax-r3-head-albedo.png-2ac17cb54dc0546a77492af984bef060.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/pax-rig-v1_pax-v1-albedo.png.import b/game/assets/pax-rig-v1_pax-v1-albedo.png.import
+new file mode 100644
+index 0000000..6a2654e
+--- /dev/null
++++ b/game/assets/pax-rig-v1_pax-v1-albedo.png.import
+@@ -0,0 +1,43 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dcbigjs88evsf"
++path="res://.godot/imported/pax-rig-v1_pax-v1-albedo.png-eda3ec12310dd5acc8b4c364b6866b72.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/pax-rig-v1_pax-v1-albedo.png"
++dest_files=["res://.godot/imported/pax-rig-v1_pax-v1-albedo.png-eda3ec12310dd5acc8b4c364b6866b72.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/astral-focus.glb.import b/game/assets/review_gear/astral-focus.glb.import
+new file mode 100644
+index 0000000..0fa4238
+--- /dev/null
++++ b/game/assets/review_gear/astral-focus.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://jfc541jui333"
++path="res://.godot/imported/astral-focus.glb-3af3ca0599fc5564bc8dbe4dc00cc8fa.scn"
++
++[deps]
++
++source_file="res://assets/review_gear/astral-focus.glb"
++dest_files=["res://.godot/imported/astral-focus.glb-3af3ca0599fc5564bc8dbe4dc00cc8fa.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/review_gear/astral-focus_Black leather - original tile.png.import b/game/assets/review_gear/astral-focus_Black leather - original tile.png.import
+new file mode 100644
+index 0000000..7c35d53
+--- /dev/null
++++ b/game/assets/review_gear/astral-focus_Black leather - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://jjq88ej61yha"
++path="res://.godot/imported/astral-focus_Black leather - original tile.png-5b2ef7078b529adf4f1257a2dc31b2b3.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "460eea5b026a2b42600620e364a2e048"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/astral-focus_Black leather - original tile.png"
++dest_files=["res://.godot/imported/astral-focus_Black leather - original tile.png-5b2ef7078b529adf4f1257a2dc31b2b3.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/astral-focus_Forged graphite - original tile.png.import b/game/assets/review_gear/astral-focus_Forged graphite - original tile.png.import
+new file mode 100644
+index 0000000..7a1b298
+--- /dev/null
++++ b/game/assets/review_gear/astral-focus_Forged graphite - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://tm8jr36biahu"
++path="res://.godot/imported/astral-focus_Forged graphite - original tile.png-5fbce033c1c3f4450605fe5b0fae8011.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a135e2738d626a02d82e3d12a7342389"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/astral-focus_Forged graphite - original tile.png"
++dest_files=["res://.godot/imported/astral-focus_Forged graphite - original tile.png-5fbce033c1c3f4450605fe5b0fae8011.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/astral-focus_Grip seam stitch - original tile.png.import b/game/assets/review_gear/astral-focus_Grip seam stitch - original tile.png.import
+new file mode 100644
+index 0000000..5e027d0
+--- /dev/null
++++ b/game/assets/review_gear/astral-focus_Grip seam stitch - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dmwesdq18oha2"
++path="res://.godot/imported/astral-focus_Grip seam stitch - original tile.png-0608b1f4c301848857de87fda10a15d8.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e1f25fa4921d6901a9aa698351d0b8c0"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/astral-focus_Grip seam stitch - original tile.png"
++dest_files=["res://.godot/imported/astral-focus_Grip seam stitch - original tile.png-0608b1f4c301848857de87fda10a15d8.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/astral-focus_Leather wrap bevel - original tile.png.import b/game/assets/review_gear/astral-focus_Leather wrap bevel - original tile.png.import
+new file mode 100644
+index 0000000..9cba3bd
+--- /dev/null
++++ b/game/assets/review_gear/astral-focus_Leather wrap bevel - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cexcjhx2oryq1"
++path="res://.godot/imported/astral-focus_Leather wrap bevel - original tile.png-543576f31760476fb772ff5dd9f57bb5.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ce96447baaa8281a453976883c060482"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/astral-focus_Leather wrap bevel - original tile.png"
++dest_files=["res://.godot/imported/astral-focus_Leather wrap bevel - original tile.png-543576f31760476fb772ff5dd9f57bb5.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/astral-focus_Old sun bronze - original tile.png.import b/game/assets/review_gear/astral-focus_Old sun bronze - original tile.png.import
+new file mode 100644
+index 0000000..c4b2361
+--- /dev/null
++++ b/game/assets/review_gear/astral-focus_Old sun bronze - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b3fuetp52m3b0"
++path="res://.godot/imported/astral-focus_Old sun bronze - original tile.png-ced478095cc8e1dfa80c4574d3ca6591.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "84e08619e869a24aab583e1ebe3e00b6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/astral-focus_Old sun bronze - original tile.png"
++dest_files=["res://.godot/imported/astral-focus_Old sun bronze - original tile.png-ced478095cc8e1dfa80c4574d3ca6591.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/astral-focus_Polished moon alloy - original tile.png.import b/game/assets/review_gear/astral-focus_Polished moon alloy - original tile.png.import
+new file mode 100644
+index 0000000..2cf1597
+--- /dev/null
++++ b/game/assets/review_gear/astral-focus_Polished moon alloy - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dt6v1rrdqlaj6"
++path="res://.godot/imported/astral-focus_Polished moon alloy - original tile.png-ea728a992207a6080ccbd2802dd62ac9.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "b4e106cee8a7e15cd3efacc462f37a3d"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/astral-focus_Polished moon alloy - original tile.png"
++dest_files=["res://.godot/imported/astral-focus_Polished moon alloy - original tile.png-ea728a992207a6080ccbd2802dd62ac9.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer.glb.import b/game/assets/review_gear/dawn-censer.glb.import
+new file mode 100644
+index 0000000..a68ee4e
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://g3sotrniyxr6"
++path="res://.godot/imported/dawn-censer.glb-6e449637878df96a7e86b5b6618873b3.scn"
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer.glb"
++dest_files=["res://.godot/imported/dawn-censer.glb-6e449637878df96a7e86b5b6618873b3.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/review_gear/dawn-censer_Black leather - original tile.png.import b/game/assets/review_gear/dawn-censer_Black leather - original tile.png.import
+new file mode 100644
+index 0000000..00de519
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Black leather - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bi0qiagwcmt5u"
++path="res://.godot/imported/dawn-censer_Black leather - original tile.png-93f67af25e34c3464e36e7f729b629b6.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "460eea5b026a2b42600620e364a2e048"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Black leather - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Black leather - original tile.png-93f67af25e34c3464e36e7f729b629b6.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer_Bronze patina recess - original tile.png.import b/game/assets/review_gear/dawn-censer_Bronze patina recess - original tile.png.import
+new file mode 100644
+index 0000000..d592c2b
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Bronze patina recess - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c1twej3dlqgdr"
++path="res://.godot/imported/dawn-censer_Bronze patina recess - original tile.png-8c4d7acaca1e63f11f11fb41722ef09c.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0b11dfd7704d02d1a1e275cfd9f15ce6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Bronze patina recess - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Bronze patina recess - original tile.png-8c4d7acaca1e63f11f11fb41722ef09c.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer_Forged graphite - original tile.png.import b/game/assets/review_gear/dawn-censer_Forged graphite - original tile.png.import
+new file mode 100644
+index 0000000..9d9aeb3
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Forged graphite - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://usox5o7fhikr"
++path="res://.godot/imported/dawn-censer_Forged graphite - original tile.png-9ac378ee012409c2c2b22ab75adf981e.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a135e2738d626a02d82e3d12a7342389"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Forged graphite - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Forged graphite - original tile.png-9ac378ee012409c2c2b22ab75adf981e.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer_Grip seam stitch - original tile.png.import b/game/assets/review_gear/dawn-censer_Grip seam stitch - original tile.png.import
+new file mode 100644
+index 0000000..9182a12
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Grip seam stitch - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cqlnfyqtefuya"
++path="res://.godot/imported/dawn-censer_Grip seam stitch - original tile.png-621b03feca23cd3505be8be8aa2eec33.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e1f25fa4921d6901a9aa698351d0b8c0"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Grip seam stitch - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Grip seam stitch - original tile.png-621b03feca23cd3505be8be8aa2eec33.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer_Ivory alloy - original tile.png.import b/game/assets/review_gear/dawn-censer_Ivory alloy - original tile.png.import
+new file mode 100644
+index 0000000..328eb60
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Ivory alloy - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bhir58sdfgnv"
++path="res://.godot/imported/dawn-censer_Ivory alloy - original tile.png-9a1a1e0ebf94c9e8013507086aa930bd.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "09412dbb893522b026ded6e79135ab12"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Ivory alloy - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Ivory alloy - original tile.png-9a1a1e0ebf94c9e8013507086aa930bd.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer_Leather wrap bevel - original tile.png.import b/game/assets/review_gear/dawn-censer_Leather wrap bevel - original tile.png.import
+new file mode 100644
+index 0000000..d4f856d
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Leather wrap bevel - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://wovrdcdkidxp"
++path="res://.godot/imported/dawn-censer_Leather wrap bevel - original tile.png-10a4091c50770d9ce3ebd762fe676919.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ce96447baaa8281a453976883c060482"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Leather wrap bevel - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Leather wrap bevel - original tile.png-10a4091c50770d9ce3ebd762fe676919.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer_Old sun bronze - original tile.png.import b/game/assets/review_gear/dawn-censer_Old sun bronze - original tile.png.import
+new file mode 100644
+index 0000000..57dd716
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Old sun bronze - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dyx41sgyjkp1n"
++path="res://.godot/imported/dawn-censer_Old sun bronze - original tile.png-60d1e90595dd8b19f277f6750b0a4107.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "84e08619e869a24aab583e1ebe3e00b6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Old sun bronze - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Old sun bronze - original tile.png-60d1e90595dd8b19f277f6750b0a4107.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/dawn-censer_Polished moon alloy - original tile.png.import b/game/assets/review_gear/dawn-censer_Polished moon alloy - original tile.png.import
+new file mode 100644
+index 0000000..2f9b420
+--- /dev/null
++++ b/game/assets/review_gear/dawn-censer_Polished moon alloy - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dk8xb878f56nm"
++path="res://.godot/imported/dawn-censer_Polished moon alloy - original tile.png-722d3937038a630f433ebbfffe6d3d2b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "b4e106cee8a7e15cd3efacc462f37a3d"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/dawn-censer_Polished moon alloy - original tile.png"
++dest_files=["res://.godot/imported/dawn-censer_Polished moon alloy - original tile.png-722d3937038a630f433ebbfffe6d3d2b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/stormthread-mantle.glb.import b/game/assets/review_gear/stormthread-mantle.glb.import
+new file mode 100644
+index 0000000..9273321
+--- /dev/null
++++ b/game/assets/review_gear/stormthread-mantle.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://1nvr6fvv1tb3"
++path="res://.godot/imported/stormthread-mantle.glb-c00e2d36e9b95d8d09c4b069acea12d3.scn"
++
++[deps]
++
++source_file="res://assets/review_gear/stormthread-mantle.glb"
++dest_files=["res://.godot/imported/stormthread-mantle.glb-c00e2d36e9b95d8d09c4b069acea12d3.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/review_gear/stormthread-mantle_Stormthread cloth - original tile.png.import b/game/assets/review_gear/stormthread-mantle_Stormthread cloth - original tile.png.import
+new file mode 100644
+index 0000000..f24af6c
+--- /dev/null
++++ b/game/assets/review_gear/stormthread-mantle_Stormthread cloth - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ba8dpl6i5frby"
++path="res://.godot/imported/stormthread-mantle_Stormthread cloth - original tile.png-4b776e674a68c1387dc4e7490cb11205.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "c534b7f47fedd5088af64e6703a1903e"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/stormthread-mantle_Stormthread cloth - original tile.png"
++dest_files=["res://.godot/imported/stormthread-mantle_Stormthread cloth - original tile.png-4b776e674a68c1387dc4e7490cb11205.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/stormthread-mantle_Stormthread metal - original tile.png.import b/game/assets/review_gear/stormthread-mantle_Stormthread metal - original tile.png.import
+new file mode 100644
+index 0000000..5d69c73
+--- /dev/null
++++ b/game/assets/review_gear/stormthread-mantle_Stormthread metal - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c8ppxcp58p3sv"
++path="res://.godot/imported/stormthread-mantle_Stormthread metal - original tile.png-e16e61bee1021de918bba0fa1a25849f.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "2fcabe7ad1d9ae511e03114384afeff5"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/stormthread-mantle_Stormthread metal - original tile.png"
++dest_files=["res://.godot/imported/stormthread-mantle_Stormthread metal - original tile.png-e16e61bee1021de918bba0fa1a25849f.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/stormthread-mantle_Stormthread panel - original tile.png.import b/game/assets/review_gear/stormthread-mantle_Stormthread panel - original tile.png.import
+new file mode 100644
+index 0000000..aea2ab2
+--- /dev/null
++++ b/game/assets/review_gear/stormthread-mantle_Stormthread panel - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://o405drtlrd3o"
++path="res://.godot/imported/stormthread-mantle_Stormthread panel - original tile.png-897a8acc7cc7ec8796eb00ed8c67fcad.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "fcb80c6deef1c54a0d8873fd38f62d1c"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/stormthread-mantle_Stormthread panel - original tile.png"
++dest_files=["res://.godot/imported/stormthread-mantle_Stormthread panel - original tile.png-897a8acc7cc7ec8796eb00ed8c67fcad.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/sunward-vest.glb.import b/game/assets/review_gear/sunward-vest.glb.import
+new file mode 100644
+index 0000000..92b563e
+--- /dev/null
++++ b/game/assets/review_gear/sunward-vest.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://dgl6mdwthrb1o"
++path="res://.godot/imported/sunward-vest.glb-aab541cf024e2d3b41bb47ba925ca526.scn"
++
++[deps]
++
++source_file="res://assets/review_gear/sunward-vest.glb"
++dest_files=["res://.godot/imported/sunward-vest.glb-aab541cf024e2d3b41bb47ba925ca526.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/review_gear/sunward-vest_Bronze patina recess - original tile.png.import b/game/assets/review_gear/sunward-vest_Bronze patina recess - original tile.png.import
+new file mode 100644
+index 0000000..63aaf35
+--- /dev/null
++++ b/game/assets/review_gear/sunward-vest_Bronze patina recess - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://btdw5riwml61y"
++path="res://.godot/imported/sunward-vest_Bronze patina recess - original tile.png-7f39b56e0dd0644bc1f25572bd9df9d8.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0b11dfd7704d02d1a1e275cfd9f15ce6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/sunward-vest_Bronze patina recess - original tile.png"
++dest_files=["res://.godot/imported/sunward-vest_Bronze patina recess - original tile.png-7f39b56e0dd0644bc1f25572bd9df9d8.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/sunward-vest_Ivory alloy - original tile.png.import b/game/assets/review_gear/sunward-vest_Ivory alloy - original tile.png.import
+new file mode 100644
+index 0000000..6279d12
+--- /dev/null
++++ b/game/assets/review_gear/sunward-vest_Ivory alloy - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cxg0bb3fym8qu"
++path="res://.godot/imported/sunward-vest_Ivory alloy - original tile.png-fc2b3533c1c632d0e306268a6c861d2f.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "09412dbb893522b026ded6e79135ab12"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/sunward-vest_Ivory alloy - original tile.png"
++dest_files=["res://.godot/imported/sunward-vest_Ivory alloy - original tile.png-fc2b3533c1c632d0e306268a6c861d2f.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/sunward-vest_Old sun bronze - original tile.png.import b/game/assets/review_gear/sunward-vest_Old sun bronze - original tile.png.import
+new file mode 100644
+index 0000000..4043526
+--- /dev/null
++++ b/game/assets/review_gear/sunward-vest_Old sun bronze - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bag1go0e68yo3"
++path="res://.godot/imported/sunward-vest_Old sun bronze - original tile.png-20e636fdc86f16c51c1be7e2a063bdd7.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "84e08619e869a24aab583e1ebe3e00b6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/sunward-vest_Old sun bronze - original tile.png"
++dest_files=["res://.godot/imported/sunward-vest_Old sun bronze - original tile.png-20e636fdc86f16c51c1be7e2a063bdd7.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/sunward-vest_Sunward binding - original tile.png.import b/game/assets/review_gear/sunward-vest_Sunward binding - original tile.png.import
+new file mode 100644
+index 0000000..80c2a1c
+--- /dev/null
++++ b/game/assets/review_gear/sunward-vest_Sunward binding - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://chx536x25ue5e"
++path="res://.godot/imported/sunward-vest_Sunward binding - original tile.png-acd7133d5aa62441af2cfbfee49e1eb4.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "81a46a3981faff7787600d491f96f525"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/sunward-vest_Sunward binding - original tile.png"
++dest_files=["res://.godot/imported/sunward-vest_Sunward binding - original tile.png-acd7133d5aa62441af2cfbfee49e1eb4.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/sunward-vest_Sunward quilt - original tile.png.import b/game/assets/review_gear/sunward-vest_Sunward quilt - original tile.png.import
+new file mode 100644
+index 0000000..ef1a8bc
+--- /dev/null
++++ b/game/assets/review_gear/sunward-vest_Sunward quilt - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://1kqwfdalddm8"
++path="res://.godot/imported/sunward-vest_Sunward quilt - original tile.png-a4a09e5127483f1fa03836c7a7ffa815.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "c6282358a0d52e88c68815f364e50afb"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/sunward-vest_Sunward quilt - original tile.png"
++dest_files=["res://.godot/imported/sunward-vest_Sunward quilt - original tile.png-a4a09e5127483f1fa03836c7a7ffa815.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard.glb.import b/game/assets/review_gear/vanguard.glb.import
+new file mode 100644
+index 0000000..6325589
+--- /dev/null
++++ b/game/assets/review_gear/vanguard.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://iu6nflhpkcgw"
++path="res://.godot/imported/vanguard.glb-44822d1397523a45cc691779456b4340.scn"
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard.glb"
++dest_files=["res://.godot/imported/vanguard.glb-44822d1397523a45cc691779456b4340.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/review_gear/vanguard_Black leather - original tile.png.import b/game/assets/review_gear/vanguard_Black leather - original tile.png.import
+new file mode 100644
+index 0000000..df12fd5
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Black leather - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b1bckafh8r6yu"
++path="res://.godot/imported/vanguard_Black leather - original tile.png-d64c50edc004b2bdf1a4952b8312bd72.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "460eea5b026a2b42600620e364a2e048"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Black leather - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Black leather - original tile.png-d64c50edc004b2bdf1a4952b8312bd72.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard_Bronze patina recess - original tile.png.import b/game/assets/review_gear/vanguard_Bronze patina recess - original tile.png.import
+new file mode 100644
+index 0000000..fc474ff
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Bronze patina recess - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://hnur3r3axsib"
++path="res://.godot/imported/vanguard_Bronze patina recess - original tile.png-5f308a5826949be3ec4138f48a671303.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0b11dfd7704d02d1a1e275cfd9f15ce6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Bronze patina recess - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Bronze patina recess - original tile.png-5f308a5826949be3ec4138f48a671303.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard_Forged graphite - original tile.png.import b/game/assets/review_gear/vanguard_Forged graphite - original tile.png.import
+new file mode 100644
+index 0000000..7387418
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Forged graphite - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cracx1xtq8k75"
++path="res://.godot/imported/vanguard_Forged graphite - original tile.png-9100fa54a2b982bbbaa3b06146db129b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a135e2738d626a02d82e3d12a7342389"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Forged graphite - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Forged graphite - original tile.png-9100fa54a2b982bbbaa3b06146db129b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard_Grip seam stitch - original tile.png.import b/game/assets/review_gear/vanguard_Grip seam stitch - original tile.png.import
+new file mode 100644
+index 0000000..20a251e
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Grip seam stitch - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bl7huhfq7cl2b"
++path="res://.godot/imported/vanguard_Grip seam stitch - original tile.png-abd1d538ba5a579c6a9a974f5e89afd0.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e1f25fa4921d6901a9aa698351d0b8c0"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Grip seam stitch - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Grip seam stitch - original tile.png-abd1d538ba5a579c6a9a974f5e89afd0.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard_Honed silver edge - original tile.png.import b/game/assets/review_gear/vanguard_Honed silver edge - original tile.png.import
+new file mode 100644
+index 0000000..69c024e
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Honed silver edge - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d110xtrsfq7tw"
++path="res://.godot/imported/vanguard_Honed silver edge - original tile.png-73664c61492af656066c687ff4e9df72.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "4350887614b06c6837f1792255a4563a"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Honed silver edge - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Honed silver edge - original tile.png-73664c61492af656066c687ff4e9df72.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard_Leather wrap bevel - original tile.png.import b/game/assets/review_gear/vanguard_Leather wrap bevel - original tile.png.import
+new file mode 100644
+index 0000000..069c730
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Leather wrap bevel - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://2m4hegqpeeyl"
++path="res://.godot/imported/vanguard_Leather wrap bevel - original tile.png-947cdfe92e886726bfcd1463a972fb12.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ce96447baaa8281a453976883c060482"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Leather wrap bevel - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Leather wrap bevel - original tile.png-947cdfe92e886726bfcd1463a972fb12.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard_Old sun bronze - original tile.png.import b/game/assets/review_gear/vanguard_Old sun bronze - original tile.png.import
+new file mode 100644
+index 0000000..15b7020
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Old sun bronze - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://brvbntymr8vla"
++path="res://.godot/imported/vanguard_Old sun bronze - original tile.png-428b3637cafe79c691d69763bba2d09c.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "84e08619e869a24aab583e1ebe3e00b6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Old sun bronze - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Old sun bronze - original tile.png-428b3637cafe79c691d69763bba2d09c.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/vanguard_Polished moon alloy - original tile.png.import b/game/assets/review_gear/vanguard_Polished moon alloy - original tile.png.import
+new file mode 100644
+index 0000000..88495bc
+--- /dev/null
++++ b/game/assets/review_gear/vanguard_Polished moon alloy - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d2yr8kos1psk"
++path="res://.godot/imported/vanguard_Polished moon alloy - original tile.png-be0d3505aca6536909c23064a3a7439a.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "b4e106cee8a7e15cd3efacc462f37a3d"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/vanguard_Polished moon alloy - original tile.png"
++dest_files=["res://.godot/imported/vanguard_Polished moon alloy - original tile.png-be0d3505aca6536909c23064a3a7439a.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade.glb.import b/game/assets/review_gear/veilblade.glb.import
+new file mode 100644
+index 0000000..6f32b2d
+--- /dev/null
++++ b/game/assets/review_gear/veilblade.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://crffyqj1qmvwd"
++path="res://.godot/imported/veilblade.glb-e2ff000d0ec513734f7905092ecc9993.scn"
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade.glb"
++dest_files=["res://.godot/imported/veilblade.glb-e2ff000d0ec513734f7905092ecc9993.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/review_gear/veilblade_Black leather - original tile.png.import b/game/assets/review_gear/veilblade_Black leather - original tile.png.import
+new file mode 100644
+index 0000000..83980f8
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Black leather - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b8410udriswi0"
++path="res://.godot/imported/veilblade_Black leather - original tile.png-4ae3a76a7e52ebe3f63bdf835bddeca3.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "460eea5b026a2b42600620e364a2e048"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Black leather - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Black leather - original tile.png-4ae3a76a7e52ebe3f63bdf835bddeca3.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade_Bronze patina recess - original tile.png.import b/game/assets/review_gear/veilblade_Bronze patina recess - original tile.png.import
+new file mode 100644
+index 0000000..74aad1b
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Bronze patina recess - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://jonu6ckd70a2"
++path="res://.godot/imported/veilblade_Bronze patina recess - original tile.png-4bbafff4f62c472c53525518a928a8a6.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0b11dfd7704d02d1a1e275cfd9f15ce6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Bronze patina recess - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Bronze patina recess - original tile.png-4bbafff4f62c472c53525518a928a8a6.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade_Forged graphite - original tile.png.import b/game/assets/review_gear/veilblade_Forged graphite - original tile.png.import
+new file mode 100644
+index 0000000..4a41361
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Forged graphite - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://k6v61pbcsdo2"
++path="res://.godot/imported/veilblade_Forged graphite - original tile.png-df36d6a1eef8fc65de79c5abe0ee2617.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a135e2738d626a02d82e3d12a7342389"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Forged graphite - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Forged graphite - original tile.png-df36d6a1eef8fc65de79c5abe0ee2617.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade_Grip seam stitch - original tile.png.import b/game/assets/review_gear/veilblade_Grip seam stitch - original tile.png.import
+new file mode 100644
+index 0000000..226771f
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Grip seam stitch - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cttqyiwsk7w4e"
++path="res://.godot/imported/veilblade_Grip seam stitch - original tile.png-fcbfe161d8a137b407640b1c29c21b39.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e1f25fa4921d6901a9aa698351d0b8c0"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Grip seam stitch - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Grip seam stitch - original tile.png-fcbfe161d8a137b407640b1c29c21b39.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade_Honed silver edge - original tile.png.import b/game/assets/review_gear/veilblade_Honed silver edge - original tile.png.import
+new file mode 100644
+index 0000000..42b1b02
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Honed silver edge - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://di61fhdr26qrc"
++path="res://.godot/imported/veilblade_Honed silver edge - original tile.png-174c93e1009eee20b967699645040586.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "4350887614b06c6837f1792255a4563a"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Honed silver edge - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Honed silver edge - original tile.png-174c93e1009eee20b967699645040586.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade_Leather wrap bevel - original tile.png.import b/game/assets/review_gear/veilblade_Leather wrap bevel - original tile.png.import
+new file mode 100644
+index 0000000..e208fb5
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Leather wrap bevel - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://8kxxnsflq70a"
++path="res://.godot/imported/veilblade_Leather wrap bevel - original tile.png-557c062784b841ba0daff5cc0d5683fc.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ce96447baaa8281a453976883c060482"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Leather wrap bevel - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Leather wrap bevel - original tile.png-557c062784b841ba0daff5cc0d5683fc.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade_Old sun bronze - original tile.png.import b/game/assets/review_gear/veilblade_Old sun bronze - original tile.png.import
+new file mode 100644
+index 0000000..f0b30fd
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Old sun bronze - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dfsj2wvorpkcg"
++path="res://.godot/imported/veilblade_Old sun bronze - original tile.png-2d17b6ed79e5e7d6f066e60477bec6eb.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "84e08619e869a24aab583e1ebe3e00b6"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Old sun bronze - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Old sun bronze - original tile.png-2d17b6ed79e5e7d6f066e60477bec6eb.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/review_gear/veilblade_Polished moon alloy - original tile.png.import b/game/assets/review_gear/veilblade_Polished moon alloy - original tile.png.import
+new file mode 100644
+index 0000000..6c2066c
+--- /dev/null
++++ b/game/assets/review_gear/veilblade_Polished moon alloy - original tile.png.import	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://clo461gwob0kp"
++path="res://.godot/imported/veilblade_Polished moon alloy - original tile.png-64069e1fb1a1698b821dfdb6bafdae10.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "b4e106cee8a7e15cd3efacc462f37a3d"
++}
++
++[deps]
++
++source_file="res://assets/review_gear/veilblade_Polished moon alloy - original tile.png"
++dest_files=["res://.godot/imported/veilblade_Polished moon alloy - original tile.png-64069e1fb1a1698b821dfdb6bafdae10.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/swathern-rig-v1.glb.import b/game/assets/swathern-rig-v1.glb.import
+new file mode 100644
+index 0000000..dec195d
+--- /dev/null
++++ b/game/assets/swathern-rig-v1.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://wq5m4ulumko3"
++path="res://.godot/imported/swathern-rig-v1.glb-7970b474fc3e376f83389eae87f72c26.scn"
++
++[deps]
++
++source_file="res://assets/swathern-rig-v1.glb"
++dest_files=["res://.godot/imported/swathern-rig-v1.glb-7970b474fc3e376f83389eae87f72c26.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/ux13-rig-v1.glb.import b/game/assets/ux13-rig-v1.glb.import
+new file mode 100644
+index 0000000..c64e6b4
+--- /dev/null
++++ b/game/assets/ux13-rig-v1.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://ogwo6qnfea2d"
++path="res://.godot/imported/ux13-rig-v1.glb-7b081b8518915793eecdcfa6b163117d.scn"
++
++[deps]
++
++source_file="res://assets/ux13-rig-v1.glb"
++dest_files=["res://.godot/imported/ux13-rig-v1.glb-7b081b8518915793eecdcfa6b163117d.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/eldryth_title.gd b/game/eldryth_title.gd
+index 8960002..e186b1a 100644
+--- a/game/eldryth_title.gd
++++ b/game/eldryth_title.gd
+@@ -60,7 +60,7 @@ static func stage(g:Node):
+ 
+ static func model(g:Node,people:int,style:int):
+ 	if is_instance_valid(g.hero) and g.hero.get_parent()==g.world: g.hero.queue_free()
+-	g.hero=g.FactionArt.create(g,Vector3(2.03,0,0),people,g.TrialSim.STYLES[style])
++	g.hero=preload("res://realm_avatar.gd").create(g,Vector3(2.03,0,0),people,style)
+ 	g.hero.rotation.y=2.62
+ 	g.hero.scale=Vector3.ONE*1.27
+ 
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 350fdcc..9b9f22c 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.36.0"
+-application/product_version="0.31.36.0"
++application/file_version="0.31.37.0"
++application/product_version="0.31.37.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/gear_combat_pose.gd b/game/gear_combat_pose.gd
+new file mode 100644
+index 0000000..07834ba
+--- /dev/null
++++ b/game/gear_combat_pose.gd
+@@ -0,0 +1,97 @@
++extends SkeletonModifier3D
++## Approved additive pose layer. The underlying approved rig and clips do
++## not change. The grip is solved in each imported hand's rest space.
++var race:=0
++var mount:=Transform3D.IDENTITY
++var armed:=true
++var action_style:=0
++var skill:=0
++var elapsed:=0.0
++var duration:=0.0
++var joints:Array[Dictionary]=[]
++var previous_action:=-1
++var last_phase:=0.0
++var evaluations:=0
++func configure(s:Skeleton3D,r:int,local_mount:Transform3D):
++	race=r;mount=local_mount
++	var hand:=s.find_bone("Hand.R")
++	var grip:=s.get_bone_global_rest(hand)*mount
++	var shaft:=grip.basis.y.normalized()
++	for b in s.get_bone_count():
++		var n:=String(s.get_bone_name(b))
++		if not n.ends_with(".R") or not (n.begins_with("Thumb") or n.begins_with("Index") or n.begins_with("Middle") or n.begins_with("Ring") or n.begins_with("Finger")):continue
++		var rest:=s.get_bone_global_rest(b)
++		var children:=s.get_bone_children(b)
++		var dir:=rest.basis.y.normalized()
++		if not children.is_empty():dir=(s.get_bone_global_rest(children[0]).origin-rest.origin).normalized()
++		# Curl toward the cylindrical handle, without moving the wrist socket.
++		var nearest:=grip.origin+shaft*clampf((rest.origin-grip.origin).dot(shaft),-.065,.065)
++		var toward:Vector3=nearest-rest.origin
++		if toward.length_squared()<.000001:continue
++		var goal:=toward.normalized()
++		var axis:=dir.cross(goal)
++		if axis.length_squared()<.00001:continue
++		var local_axis:Vector3=rest.basis.inverse()*axis.normalized()
++		var max_angle:=.30 if n.begins_with("Thumb") else .53
++		var angle:=minf(max_angle,dir.angle_to(goal)*.57)
++		joints.append({"bone":b,"axis":local_axis.normalized(),"angle":angle})
++func trigger(style:int,kind:int,serial:int):
++	if serial==previous_action:return
++	previous_action=serial;action_style=style;skill=kind;elapsed=0.
++	duration=[.59,.72,.46,.76][style]*(1.35 if kind!=1 else 1.)
++func advance(dt:float):
++	elapsed=minf(duration,elapsed+dt)
++func rest_rotation(s:Skeleton3D,b:int,world_axis:Vector3,angle:float,weight:float):
++	if b<0:return
++	var local_axis:Vector3=s.get_bone_global_rest(b).basis.inverse()*world_axis
++	if local_axis.length_squared()<.000001:return
++	var base:=s.get_bone_pose_rotation(b)
++	s.set_bone_pose_rotation(b,base*Quaternion(local_axis.normalized(),angle*weight))
++func apply_pose(s:Skeleton3D):
++	evaluations+=1
++	if armed:
++		for j in joints:
++			var b:int=j.bone
++			s.set_bone_pose_rotation(b,s.get_bone_pose_rotation(b)*Quaternion(j.axis,j.angle))
++	if duration<=0. or elapsed>=duration:return
++	var u:=clampf(elapsed/duration,0.,1.)
++	last_phase=u
++	# Anticipation, fast release, recovery. Each class uses a distinct arm
++	# trajectory. Angles are skeleton-space directions, converted per rig.
++	var wind:=smoothstep(0.,.26,u)*(1.-smoothstep(.26,.50,u))
++	var hit:=smoothstep(.25,.52,u)*(1.-smoothstep(.54,1.,u))
++	var upper:=s.find_bone("UpperArm.R")
++	var fore:=s.find_bone("Forearm.R")
++	var hand:=s.find_bone("Hand.R")
++	var chest:=s.find_bone("Chest")
++	var side:=signf(s.get_bone_global_rest(upper).origin.x)
++	var power:=1.12 if skill!=1 else 1.
++	match action_style:
++		0: # Vanguard diagonal slash: draw outward/back then sweep forward.
++			rest_rotation(s,upper,Vector3.FORWARD,-side*.95,wind*power)
++			rest_rotation(s,upper,Vector3.RIGHT,-1.03,hit*power)
++			rest_rotation(s,upper,Vector3.FORWARD,side*.51,hit)
++			rest_rotation(s,fore,Vector3.RIGHT,-.50,wind)
++			rest_rotation(s,hand,Vector3.UP,side*.55,hit)
++			rest_rotation(s,chest,Vector3.UP,-side*.23,wind-hit)
++		1: # Astral Focus: gather near body, extend upward toward target.
++			rest_rotation(s,upper,Vector3.RIGHT,-1.22,hit*power)
++			rest_rotation(s,fore,Vector3.RIGHT,-.73,wind+.38*hit)
++			rest_rotation(s,hand,Vector3.FORWARD,-side*.30,hit)
++			rest_rotation(s,chest,Vector3.RIGHT,-.09,hit)
++		2: # Veilblade: compact draw and quick thrust.
++			rest_rotation(s,upper,Vector3.RIGHT,.36,wind)
++			rest_rotation(s,fore,Vector3.RIGHT,-.92,wind)
++			rest_rotation(s,upper,Vector3.RIGHT,-1.04,hit*power)
++			rest_rotation(s,upper,Vector3.FORWARD,side*.31,hit)
++			rest_rotation(s,hand,Vector3.UP,-side*.45,hit)
++			rest_rotation(s,chest,Vector3.UP,-side*.17,hit)
++		3: # Dawn Censer: lift, circle and release luminous blessing.
++			rest_rotation(s,upper,Vector3.FORWARD,-side*.66,wind+.5*hit)
++			rest_rotation(s,upper,Vector3.RIGHT,-1.08,hit*power)
++			rest_rotation(s,fore,Vector3.RIGHT,-.75,wind+.40*hit)
++			rest_rotation(s,hand,Vector3.UP,side*.48,hit)
++			rest_rotation(s,chest,Vector3.RIGHT,-.12,hit)
++func _process_modification():
++	var s:=get_skeleton()
++	if s!=null:apply_pose(s)
+diff --git a/game/gear_combat_pose.gd.uid b/game/gear_combat_pose.gd.uid
+new file mode 100644
+index 0000000..284527b
+--- /dev/null
++++ b/game/gear_combat_pose.gd.uid
+@@ -0,0 +1 @@
++uid://bq7yq4h71a666
+diff --git a/game/gear_fit_manifest.gd b/game/gear_fit_manifest.gd
+new file mode 100644
+index 0000000..647d6a1
+--- /dev/null
++++ b/game/gear_fit_manifest.gd
+@@ -0,0 +1,254 @@
++extends RefCounted
++# Original approved mesh fits; Blender coordinates are converted to Godot at use.
++const FIT = {
++	"pax-rig-v1": {
++		"waist": 1.18,
++		"top": 1.52,
++		"x": [
++			0.238,
++			0.23,
++			0.223,
++			0.217,
++			0.207,
++			0.207,
++			0.22,
++			0.235,
++			0.24
++		],
++		"depth": [
++			0.157,
++			0.164,
++			0.173,
++			0.182,
++			0.187,
++			0.181,
++			0.173,
++			0.162,
++			0.157
++		],
++		"center_blender_y": [
++			-0.0146,
++			-0.0104,
++			-0.0125,
++			-0.0106,
++			-0.0075,
++			-0.0069,
++			-0.0058,
++			-0.0058,
++			-0.0023
++		],
++		"hand_bone": "Hand.R",
++		"grip_blender": [
++			0.385,
++			-0.06,
++			0.911
++		],
++		"weapon_axis_blender": [
++			0.52,
++			-0.78,
++			0.35
++		],
++		"weapon_scale": 1.0,
++		"profile_source": "Torso-weighted measured slices with review-specific clearance and shoulder caps"
++	},
++	"ux13-rig-v1": {
++		"waist": 1.238,
++		"top": 1.685,
++		"x": [
++			0.148,
++			0.146,
++			0.135,
++			0.151,
++			0.192,
++			0.208,
++			0.225,
++			0.235,
++			0.23
++		],
++		"depth": [
++			0.113,
++			0.11,
++			0.117,
++			0.125,
++			0.145,
++			0.158,
++			0.17,
++			0.154,
++			0.13
++		],
++		"center_blender_y": [
++			-0.0078,
++			0.0033,
++			-0.0019,
++			-0.0104,
++			-0.0088,
++			-0.0105,
++			-0.0127,
++			-0.0168,
++			-0.0088
++		],
++		"hand_bone": "Hand.R",
++		"grip_blender": [
++			0.352,
++			-0.085,
++			1.075
++		],
++		"weapon_axis_blender": [
++			0.52,
++			-0.78,
++			0.35
++		],
++		"weapon_scale": 0.92,
++		"profile_source": "Torso-weighted measured slices with review-specific clearance and shoulder caps"
++	},
++	"mitpal-rig-v2": {
++		"waist": 1.32,
++		"top": 1.78,
++		"x": [
++			0.405,
++			0.43,
++			0.45,
++			0.46,
++			0.455,
++			0.43,
++			0.45,
++			0.46,
++			0.47
++		],
++		"depth": [
++			0.42,
++			0.4,
++			0.42,
++			0.445,
++			0.465,
++			0.46,
++			0.45,
++			0.42,
++			0.41
++		],
++		"center_blender_y": [
++			-0.0258,
++			-0.019,
++			-0.002,
++			0.0088,
++			0.0132,
++			0.0226,
++			0.0322,
++			0.043,
++			0.0569
++		],
++		"hand_bone": "Hand.R",
++		"grip_blender": [
++			0.657,
++			-0.123,
++			0.908
++		],
++		"weapon_axis_blender": [
++			0.52,
++			-0.78,
++			0.35
++		],
++		"weapon_scale": 1.22,
++		"profile_source": "Torso-weighted measured slices with review-specific clearance and shoulder caps"
++	},
++	"swathern-rig-v1": {
++		"waist": 1.19,
++		"top": 1.675,
++		"x": [
++			0.22,
++			0.22,
++			0.2,
++			0.18,
++			0.2,
++			0.225,
++			0.235,
++			0.23,
++			0.22
++		],
++		"depth": [
++			0.181,
++			0.151,
++			0.149,
++			0.16,
++			0.178,
++			0.187,
++			0.188,
++			0.173,
++			0.15
++		],
++		"center_blender_y": [
++			-0.0036,
++			-0.0229,
++			-0.0306,
++			-0.0369,
++			-0.0365,
++			-0.0314,
++			-0.0234,
++			-0.0022,
++			0.016
++		],
++		"hand_bone": "Hand.R",
++		"grip_blender": [
++			-0.414,
++			-0.093,
++			1.067
++		],
++		"weapon_axis_blender": [
++			-0.52,
++			-0.78,
++			0.35
++		],
++		"weapon_scale": 1.0,
++		"profile_source": "Torso-weighted measured slices with review-specific clearance and shoulder caps"
++	},
++	"actorian-rig-v1": {
++		"waist": 1.25,
++		"top": 1.76,
++		"x": [
++			0.27,
++			0.224,
++			0.2,
++			0.218,
++			0.255,
++			0.265,
++			0.29,
++			0.3,
++			0.29
++		],
++		"depth": [
++			0.216,
++			0.185,
++			0.177,
++			0.186,
++			0.205,
++			0.22,
++			0.222,
++			0.19,
++			0.153
++		],
++		"center_blender_y": [
++			-0.0121,
++			-0.0118,
++			-0.0133,
++			-0.0098,
++			-0.0095,
++			-0.0187,
++			-0.0171,
++			-0.0065,
++			0.0185
++		],
++		"hand_bone": "Hand.R",
++		"grip_blender": [
++			-0.45,
++			-0.184,
++			1.108
++		],
++		"weapon_axis_blender": [
++			-0.52,
++			-0.78,
++			0.35
++		],
++		"weapon_scale": 1.1,
++		"profile_source": "Torso-weighted measured slices with review-specific clearance and shoulder caps"
++	}
++}
+diff --git a/game/gear_fit_manifest.gd.uid b/game/gear_fit_manifest.gd.uid
+new file mode 100644
+index 0000000..a90eab2
+--- /dev/null
++++ b/game/gear_fit_manifest.gd.uid
+@@ -0,0 +1 @@
++uid://dhqtubefvyw06
+diff --git a/game/realm_armguard.gd b/game/realm_armguard.gd
+index 6d3763b..9f067e6 100644
+--- a/game/realm_armguard.gd
++++ b/game/realm_armguard.gd
+@@ -27,7 +27,7 @@ static func route(p:Dictionary)->String:
+ # peoples is at y=-.25..-.53; the glove begins at -.55. Keep the cuff and
+ # plates inside that interval, clear of shoulders, glove and weapon grip.
+ static func equip(g:Node3D,actor:Node3D,rank_:int):
+-	var arm:=actor.get_node_or_null(PATH) as Node3D
++	var arm:Node3D=actor.offhand if actor.has_method("fit_weapon") else actor.get_node_or_null(PATH)
+ 	if arm==null or rank_<0 or rank_>2 or int(arm.get_meta("armguard_tier",-1))==rank_: return
+ 	arm.set_meta("armguard_tier",rank_)
+ 	var old:=arm.get_node_or_null("EarnedArmguard")
+diff --git a/game/realm_armor.gd b/game/realm_armor.gd
+index 78deae0..9d4ffbe 100644
+--- a/game/realm_armor.gd
++++ b/game/realm_armor.gd
+@@ -70,6 +70,9 @@ static func read(data:PackedInt32Array,id:int)->Dictionary:
+ # Re-tint the actual articulated torso mesh, not a floating icon or another
+ # rigid attachment. Preserve the original race/class palette for stowing.
+ static func equip(actor:Node3D,item:int):
++	if actor.has_method("fit_armor"):
++		actor.fit_armor(item)
++		return
+ 	var torso:=actor.get_node_or_null("Rig/Torso") as MeshInstance3D
+ 	if torso==null or item<0 or item>2 or int(torso.get_meta("chest_item",-1))==item: return
+ 	if not torso.has_meta("chest_original"):
+diff --git a/game/realm_avatar.gd b/game/realm_avatar.gd
+new file mode 100644
+index 0000000..3d0a4bc
+--- /dev/null
++++ b/game/realm_avatar.gd
+@@ -0,0 +1,233 @@
++extends Node3D
++## Character presentation only. TrialRuntime owns the position, action serial,
++## player ID and all equipment state. The paper doll shares the same sockets.
++const Kit=preload("res://approved_gear_presenter.gd")
++const Pose=preload("res://gear_combat_pose.gd")
++const LAYER=1<<10
++const BONES=[56,46,27,68,74]
++const WALK=[1.10,1.65,1.13647,1.12,1.15]
++const RUN=[1.85,3.10,2.123125,1.90,1.92]
++const GESTURE=["Inspect","Strike","Strike","Inspect","Inspect"]
++const DISTANCES=[4.5,14.,32.]
++const REVISION=["pax:in-game:1","ux13:in-game:2","mitpal:in-game:3","swathern:in-game:1","actorian:in-game:1"]
++static var tiers:Dictionary={}
++var body:Node3D
++var bones:Skeleton3D
++var anim:AnimationPlayer
++var gear:Node3D
++var pose:SkeletonModifier3D
++var meshes:Array[Node]
++var race:int
++var style:int
++var focus:=false
++var detail:=0
++var speed:=0.
++var prior:=Vector3.ZERO
++var gesture:=0.
++var offhand:Node3D
++var badge:Node3D
++var badge_box:AABB
++var equipped:=Vector3i.ZERO
++var down:=false
++
++static func create(g:Node3D,pos:Vector3,people:int,job:int,primary:=true)->Node3D:
++	var actor:Node3D=load("res://realm_avatar.gd").new()
++	g.world.add_child(actor)
++	actor.position=pos
++	if actor.install(g,people,job,primary):return actor
++	actor.free()
++	push_error("Missing approved character data for "+str(people))
++	return g.FactionArt.create(g,pos,people,g.TrialSim.STYLES[job])
++
++func install(g:Node3D,people:int,job:int,primary:bool)->bool:
++	race=people
++	style=job
++	focus=primary
++	prior=position
++	set_meta("people",race)
++	set_meta("art_role",-1)
++	set_meta("review_key",REVISION[race])
++	var path:String=Kit.RIGS[race]
++	var packed:=load("res://assets/"+path+".glb") as PackedScene
++	if packed==null:return false
++	body=packed.instantiate() as Node3D
++	add_child(body)
++	body.rotation.y=PI
++	var sk:=body.find_children("*","Skeleton3D",true,false)
++	var players:=body.find_children("*","AnimationPlayer",true,false)
++	if sk.size()!=1 or players.size()!=1:return false
++	bones=sk[0];anim=players[0]
++	if bones.get_bone_count()!=BONES[race]:return false
++	for bone in ["Forearm.L","Chest","Hand.R"]:
++		if bones.find_bone(bone)<0:return false
++	for clip in ["Idle","Walk","Run",GESTURE[race]]:
++		if not anim.has_animation(clip):return false
++		anim.get_animation(clip).loop_mode=Animation.LOOP_NONE if clip==GESTURE[race] else Animation.LOOP_LINEAR
++	meshes=body.find_children("*","MeshInstance3D",true,false)
++	if not tiers.has(race):
++		var lib:=load("res://lods/"+path+".res") as MeshLibrary
++		if lib==null:return false
++		var built:Dictionary={}
++		for m:MeshInstance3D in meshes:
++			var levels:=[m.mesh]
++			for level in [1,2,3]:
++				var index:=lib.find_item_by_name(str(m.name)+"|"+str(level))
++				if index<0:return false
++				var mesh:=lib.get_item_mesh(index) as ArrayMesh
++				if mesh==null or mesh.get_surface_count()!=m.mesh.get_surface_count():return false
++				for j in mesh.get_surface_count():mesh.surface_set_material(j,m.mesh.surface_get_material(j))
++				levels.append(mesh)
++			built[m.name]=levels
++		tiers[race]=built
++	for m:MeshInstance3D in meshes:
++		m.layers=LAYER
++		m.lod_bias=128.
++		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if not focus else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
++		if race==4:bind_bark(m)
++	var shared:Node3D=g.world.get_node_or_null("CharacterEquipment")
++	if shared==null:
++		shared=Kit.new()
++		shared.name="CharacterEquipment"
++		g.world.add_child(shared)
++	gear=shared
++	gear.start_peer(get_instance_id(),{"model":body,"race":race})
++	var state:Dictionary=gear.state[get_instance_id()]
++	state.armor_node.layers=LAYER
++	pose=Pose.new()
++	pose.name="GripAndCombat"
++	bones.add_child(pose)
++	pose.configure(bones,race,state.socket.transform)
++	refit()
++	var anchor:=BoneAttachment3D.new()
++	anchor.bone_name="Forearm.L"
++	bones.add_child(anchor)
++	offhand=Node3D.new()
++	offhand.name="LeftArmEquipment"
++	anchor.add_child(offhand)
++	offhand.transform=Transform3D(Basis(Vector3.RIGHT,PI).scaled(Vector3.ONE*.70),Vector3(0,-.145,0))
++	var mount:=BoneAttachment3D.new()
++	mount.bone_name="Chest"
++	bones.add_child(mount)
++	badge=Node3D.new()
++	badge.name="ChestInsignia"
++	mount.add_child(badge)
++	badge.transform=bones.get_bone_global_rest(bones.find_bone("Chest")).affine_inverse()*Transform3D(Basis(Vector3.UP,PI),Vector3.ZERO)
++	var fit:Dictionary=Kit.Fits.FIT[path]
++	var depth:float=fit.depth[4]
++	badge_box=AABB(Vector3(-fit.x[4],fit.waist,fit.center_blender_y[4]-depth),Vector3(2.*fit.x[4],fit.top-fit.waist,depth*2.))
++	anim.play("Idle")
++	anim.advance(0.)
++	return true
++
++# These source tiles contain very low linear values. Sample them as data
++# and convert to the current renderer's working space once. Keep the source
++# tiles, vertex-painted areas, normals, UVs and the three distant meshes.
++static var bark_materials:Dictionary={}
++static var bark_shader:Shader
++func bind_bark(m:MeshInstance3D):
++	for i in m.mesh.get_surface_count():
++		var src:=m.mesh.surface_get_material(i) as StandardMaterial3D
++		if src==null or not src.resource_name.begins_with("AC"):continue
++		if src.albedo_texture==null and not src.vertex_color_use_as_albedo:continue
++		if not bark_materials.has(src):
++			if bark_shader==null:
++				bark_shader=Shader.new()
++				bark_shader.code="""shader_type spatial;
++render_mode cull_disabled;
++uniform sampler2D woven : filter_linear_mipmap_anisotropic, repeat_enable;
++uniform float roughness;
++uniform bool painted;
++void fragment() {
++	vec3 value=painted?COLOR.rgb:texture(woven,UV).rgb;
++	vec3 color=pow(max(value,vec3(0.0001)),vec3(0.67));
++	ALBEDO=OUTPUT_IS_SRGB?pow(color,vec3(0.454545)):color;
++	ROUGHNESS=roughness;
++	SPECULAR=0.35;
++	if(!FRONT_FACING)NORMAL=-NORMAL;
++}"""
++			var mat:=ShaderMaterial.new()
++			mat.resource_name=src.resource_name
++			mat.shader=bark_shader
++			mat.set_shader_parameter("woven",src.albedo_texture)
++			mat.set_shader_parameter("painted",src.vertex_color_use_as_albedo)
++			mat.set_shader_parameter("roughness",src.roughness)
++			bark_materials[src]=mat
++		m.set_surface_override_material(i,bark_materials[src])
++
++func refit():
++	var id:=get_instance_id()
++	gear.set_gear(id,style,equipped.x,equipped.y,equipped.z)
++	var weapon:Node3D=gear.state[id].weapon
++	for m:MeshInstance3D in weapon.find_children("*","MeshInstance3D",true,false):m.layers=LAYER
++	if weapon is MeshInstance3D:weapon.layers=LAYER
++
++func fit_weapon(tier:int,choice:int):
++	if equipped.x==tier and equipped.y==choice:return
++	equipped.x=clampi(tier,0,2)
++	equipped.y=clampi(choice,0,2)
++	refit()
++
++func fit_armor(item:int):
++	if equipped.z==item or item<0 or item>2:return
++	equipped.z=item
++	refit()
++
++func on_action(action:int,serial:int):
++	if down:return
++	if action==5:
++		gesture=anim.get_animation(GESTURE[race]).length
++		anim.speed_scale=1.
++		anim.play(GESTURE[race],.10)
++		anim.seek(0.,true)
++	elif action!=4 and action>0:
++		gesture=0.
++		pose.trigger(style,action,serial)
++
++func level_at(d:float):
++	var lv:=detail
++	while lv<3 and d>=DISTANCES[lv]+1.:lv+=1
++	while lv>0 and d<DISTANCES[lv-1]-1.:lv-=1
++	if focus and d<4.1:lv=0
++	elif focus and d>4.4:lv=maxi(1,lv)
++	if lv==detail:return
++	for m:MeshInstance3D in meshes:m.mesh=tiers[race][m.name][lv]
++	detail=lv
++
++func move_pose(dt:float):
++	if not is_instance_valid(anim):return
++	var d:=Vector2(position.x-prior.x,position.z-prior.z).length()
++	prior=position
++	speed=lerpf(speed,d/maxf(dt,.001) if d<3. else 0.,minf(dt*10.,1.))
++	if down:
++		pose.elapsed=pose.duration
++		gesture=0.
++		speed=0.
++	pose.advance(dt)
++	gesture=maxf(0.,gesture-dt)
++	if speed>.1:gesture=0.
++	if gesture<=0.:
++		var clip:="Idle"
++		var rate:=1.
++		if speed>.1:
++			clip="Walk" if speed<(WALK[race]+RUN[race])*.5 else "Run"
++			rate=clampf(speed/(WALK[race] if clip=="Walk" else RUN[race]),.55,3.25)
++		if anim.current_animation!=clip:anim.play(clip,.10)
++		anim.speed_scale=rate
++
++func _process(delta:float):
++	move_pose(delta)
++	var cam:=get_viewport().get_camera_3d()
++	if cam==null:return
++	level_at(cam.global_position.distance_to(global_position+Vector3.UP))
++	if not cam.has_node("CharacterFill"):
++		var fill:=DirectionalLight3D.new()
++		fill.name="CharacterFill"
++		fill.light_cull_mask=LAYER
++		fill.light_color=Color("#fff1dc")
++		fill.light_energy=2.35
++		fill.rotation_degrees=Vector3(-10.,17.,0.)
++		cam.add_child(fill)
++
++func _notification(what:int):
++	if what==NOTIFICATION_PREDELETE and is_instance_valid(gear):
++		gear.state.erase(get_instance_id())
+diff --git a/game/realm_avatar.gd.uid b/game/realm_avatar.gd.uid
+new file mode 100644
+index 0000000..63a42b1
+--- /dev/null
++++ b/game/realm_avatar.gd.uid
+@@ -0,0 +1 @@
++uid://brjwf4xur7qeo
+diff --git a/game/realm_gear_art.gd b/game/realm_gear_art.gd
+index e4fdd8a..3665cf6 100644
+--- a/game/realm_gear_art.gd
++++ b/game/realm_gear_art.gd
+@@ -51,7 +51,7 @@ static func equip(g:Node3D,hero:Node3D,item:int):
+ 	if item==int(hero.get_meta("relic_item",-1)): return
+ 	hero.set_meta("relic_item",item)
+ 	if hero.has_node("EquippedRelic"): hero.get_node("EquippedRelic").free()
+-	var arm:=hero.get_node_or_null("Rig/ArmL") as Node3D
++	var arm:Node3D=hero.offhand if hero.has_method("fit_weapon") else hero.get_node_or_null("Rig/ArmL")
+ 	if arm!=null and arm.has_node("EquippedShield"): arm.get_node("EquippedShield").free()
+ 	if item==Gear.NONE: return
+ 	# Retain the existing relic-state node for previews and network updates.
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index f3e789c..2230eff 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -102,8 +102,8 @@ func prepare(h,me:Dictionary):
+ 	h.add_child(view)
+ 	var cam:=Camera3D.new()
+ 	view.add_child(cam)
+-	cam.position=Vector3(0,1.56,4.8)
+-	cam.look_at(Vector3(0,1.35,0))
++	cam.position=Vector3(0,1.49,4.35)
++	cam.look_at(Vector3(0,1.27,0))
+ 	cam.fov=37.
+ 	var env:=Environment.new()
+ 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+@@ -118,7 +118,7 @@ func prepare(h,me:Dictionary):
+ 
+ func _build_model(h,me:Dictionary,key:Array):
+ 	var g=h.trial.g
+-	var hero:Node3D=g.FactionArt.create(g,Vector3.ZERO,me.people,Sim.STYLES[me.style])
++	var hero:Node3D=preload("res://realm_avatar.gd").create(g,Vector3.ZERO,me.people,me.style)
+ 	hero.reparent(view,false)
+ 	model=hero
+ 	hero.rotation.y=2.68
+@@ -661,15 +661,15 @@ func draw(h,me:Dictionary):
+ 	if h.trial.realm_build>=Charms.BUILD:
+ 		var active:=Charms.current(me)
+ 		slot(h,CHARM_SLOT,"Charm",charm_item(me,active),"Fitted" if active else "Empty",active>0)
+-		h.center(Vector2(179,309),"Drag hero to rotate",11,h.DIM)
++		h.center(Vector2(179,84),"Drag hero to rotate",11,h.DIM)
+ 		if h.trial.realm_build>=Marks.BUILD:
+-			h.center(Vector2(179,326),"Temper: "+Marks.NAMES[Marks.current(me)],12,Marks.COLORS[Marks.current(me)])
++			h.center(Vector2(179,409),"Temper  •  "+Marks.NAMES[Marks.current(me)],12,Marks.COLORS[Marks.current(me)])
+ 	else:h.center(Vector2(179,362),"Drag hero to rotate",12,h.DIM)
+ 	var badges:=PackedStringArray()
+ 	if me.get("heartwood",0)>0: badges.append("Heartwood Insignia")
+ 	if me.get("tidal",0)>0: badges.append("Tideglass Medallion")
+ 	if not badges.is_empty() and h.trial.realm_build<Charms.BUILD: h.center(Vector2(179,397 if h.trial.realm_build>=Charms.BUILD else 382),"Earned badges: "+" / ".join(badges),11,h.CYAN)
+-	h.text(Vector2(22,401),"CHARACTER",13,h.GOLD)
++	if h.trial.realm_build<Marks.BUILD:h.draw_line(Vector2(22,409),Vector2(336,409),EDGE,1)
+ 	var current:=stats(me,me.relic)
+ 	h.text(Vector2(22,428),"Health",15,h.DIM)
+ 	h.text(Vector2(214,428),"%d / %d"%[me.hp,me.max_hp],17)
+@@ -681,8 +681,8 @@ func draw(h,me:Dictionary):
+ 	h.text(Vector2(22,527),"Wilderness speed",15,h.DIM)
+ 	h.text(Vector2(256,527),"+35%" if fitted else "Base",17,h.CYAN)
+ 	h.armory_button(DECORATIONS,"Earned badges: visible" if h.trial.g.show_earned_badges else "Earned badges: hidden (local)",true)
+-	h.center(Vector2(179,571),Release.status(h.trial.realm_build),12,h.CYAN if h.trial.realm_build==Release.BUILD else h.GOLD)
+-	h.center(Vector2(179,592),Release.services(h.trial.field_mask>=0,is_instance_valid(h.trial.local_root)),11,h.DIM)
++	h.center(Vector2(179,581),Release.status(h.trial.realm_build),12,h.CYAN if h.trial.realm_build==Release.BUILD else h.GOLD)
++	h.center(Vector2(179,598),Release.services(h.trial.field_mask>=0,is_instance_valid(h.trial.local_root)),11,h.DIM)
+ 	h.center(Vector2(179,619),"I / B  Bag     •     Esc  Close",12,h.DIM)
+ 	h.text(Vector2(386,43),"Inventory & equipment",25,h.GOLD)
+ 	h.text(Vector2(760,43),"◆  %d Aether"%me.aether,18,h.CYAN)
+diff --git a/game/realm_loadout_sets.gd b/game/realm_loadout_sets.gd
+index 67ce26a..1c5047f 100644
+--- a/game/realm_loadout_sets.gd
++++ b/game/realm_loadout_sets.gd
+@@ -90,13 +90,14 @@ static func read(data:PackedInt32Array,id:int)->Dictionary:
+ # A small original chest-mounted emblem, not a floating HUD badge. Rebuilt
+ # only on acknowledged set changes, independent of cosmetic earned badges.
+ static func equip(g:Node3D,actor:Node3D,rank_:int):
+-	var torso:=actor.get_node_or_null("Rig/Torso") as MeshInstance3D
+-	if torso==null or torso.mesh==null or rank_<0 or rank_>4 or int(torso.get_meta("matched_set",-1))==rank_:return
++	var fitted:=actor.has_method("fit_armor")
++	var torso:Node3D=actor.badge if fitted else actor.get_node_or_null("Rig/Torso")
++	if torso==null or (not fitted and torso.mesh==null) or rank_<0 or rank_>4 or int(torso.get_meta("matched_set",-1))==rank_:return
+ 	torso.set_meta("matched_set",rank_)
+ 	var old:=torso.get_node_or_null("MatchedSet")
+ 	if old!=null:old.free()
+ 	if rank_==0:return
+-	var aabb:=torso.mesh.get_aabb()
++	var aabb:AABB=actor.badge_box if fitted else torso.mesh.get_aabb()
+ 	var emblem:Node3D=g.node(torso,Vector3(aabb.get_center().x,aabb.position.y+aabb.size.y*.41,aabb.position.z-.01))
+ 	emblem.name="MatchedSet"
+ 	var c:Color=COLORS[rank_]
+diff --git a/game/realm_resonance.gd b/game/realm_resonance.gd
+index 8230a84..048a195 100644
+--- a/game/realm_resonance.gd
++++ b/game/realm_resonance.gd
+@@ -56,14 +56,15 @@ static func read(data:PackedInt32Array,id:int)->Dictionary:
+ # acknowledged active resonance. Avoid emissive full-body armor or effects
+ # that obscure foe telegraphs. No change to avatar collision or animation.
+ static func equip(g:Node3D,actor:Node3D,rank_:int):
+-	var torso:=actor.get_node_or_null("Rig/Torso") as MeshInstance3D
+-	if torso==null or torso.mesh==null or rank_<0 or rank_>4: return
++	var fitted:=actor.has_method("fit_armor")
++	var torso:Node3D=actor.badge if fitted else actor.get_node_or_null("Rig/Torso")
++	if torso==null or (not fitted and torso.mesh==null) or rank_<0 or rank_>4: return
+ 	if int(torso.get_meta("resonance",-1))==rank_ and (rank_==0 or torso.has_node("ResonantClasp")): return
+ 	torso.set_meta("resonance",rank_)
+ 	var old:=torso.get_node_or_null("ResonantClasp")
+ 	if old!=null: old.free()
+ 	if rank_==0: return
+-	var aabb:=torso.mesh.get_aabb()
++	var aabb:AABB=actor.badge_box if fitted else torso.mesh.get_aabb()
+ 	var pos:=Vector3(aabb.get_center().x,aabb.position.y+aabb.size.y*.41,aabb.position.z-.058)
+ 	var clasp:Node3D=g.node(torso,pos)
+ 	clasp.name="ResonantClasp"
+diff --git a/game/realm_weapon.gd b/game/realm_weapon.gd
+index 6db14c2..e23f806 100644
+--- a/game/realm_weapon.gd
++++ b/game/realm_weapon.gd
+@@ -33,6 +33,9 @@ static func route(p:Dictionary)->String:
+ 	return ""
+ 
+ static func equip(actor:Node3D,rank_:int,choice:=0):
++	if actor.has_method("fit_weapon"):
++		actor.fit_weapon(rank_,choice)
++		return
+ 	var handle:=actor.get_node_or_null(PATH) as Node3D
+ 	if handle==null or (int(handle.get_meta("weapon_tier",-1))==rank_ and int(handle.get_meta("weapon_choice",-1))==choice): return
+ 	handle.set_meta("weapon_tier",rank_)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 8bb7986..9e4c585 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3136
+-const VERSION="0.31.36"
++const BUILD=3137
++const VERSION="0.31.37"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 4e7c63c..de1ada8 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4185,8 +4185,7 @@ func render(dt:float):
+ 	for id in roster:
+ 		var p:Dictionary=roster[id]
+ 		if not player_art.has(id):
+-			var style:String=Sim.STYLES[p.style]
+-			var n:Node3D=g.FactionArt.create(g,p.p,p.people,style,0)
++			var n:Node3D=preload("res://realm_avatar.gd").create(g,p.p,p.people,p.style,id==local_id())
+ 			if id==local_id(): Feedback.mark_local(n)
+ 			g.ring(n,Vector3(0,.10,0),.72,Color("#7df5ff") if id==local_id() else Color("#8cdda7"))
+ 			var plate:Label3D=g.floating(n,Vector3(0,3.15,0),p.name,Color("#f1d490") if id==local_id() else Color("#a5efb2"))
+@@ -4211,6 +4210,7 @@ func render(dt:float):
+ 		n.position=target if n.position.distance_to(target)>4.0 else n.position.lerp(target,minf(1,dt*14))
+ 		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
+ 		n.rotation.z=1.20 if p.hp<=0 else 0.0
++		if n.has_method("on_action"):n.down=p.hp<=0
+ 		n.get_node("TrialName").text=p.name+(" • DOWN" if p.hp<=0 else "")
+ 		if frame.get("realm",false):
+ 			var tier:=3 if p.clears>=5 else 2 if p.clears>=3 else 1 if p.clears>=1 else 0
+@@ -4258,6 +4258,7 @@ func render(dt:float):
+ 			n.set_meta("pose_kind",kind)
+ 			n.set_meta("pose_duration",duration)
+ 			n.set_meta("until",g.clock+duration)
++			if n.has_method("on_action"):n.on_action(Protocol.visual_action(p,true),int(p.action_id))
+ 			if n.has_meta("anim"): g.play_actor(n,g.PlayerActions.clip(kind),duration if harvesting or alternate else 0.)
+ 			if harvesting:
+ 				# A dedicated sound and crystal flight, not sword/healing FX.
+diff --git a/tests/roster_live_qa.gd b/tests/roster_live_qa.gd
+new file mode 100644
+index 0000000..b8889ed
+--- /dev/null
++++ b/tests/roster_live_qa.gd
+@@ -0,0 +1,194 @@
++extends SceneTree
++const Avatar=preload("res://realm_avatar.gd")
++const Weapon=preload("res://realm_weapon.gd")
++const Armor=preload("res://realm_armor.gd")
++const Release=preload("res://release_info.gd")
++var errors:=0
++var checks:=0
++var home:=OS.get_environment("XDG_DATA_HOME")
++var shots:=false
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String)->bool:
++	checks+=1
++	if not ok:
++		errors+=1
++		if errors<=15:push_error(msg)
++	return ok
++func wait_for(f:Callable,seconds:=35.)->bool:
++	var start:=Time.get_ticks_msec()
++	while (Time.get_ticks_msec()-start)<seconds*1000:
++		if f.call():return true
++		await process_frame
++	return false
++func shot(tag:String):
++	if not shots:return
++	var samples:=[]
++	for i in 11:
++		var before:=Time.get_ticks_usec()
++		await RenderingServer.frame_post_draw
++		if i>=4:samples.append((Time.get_ticks_usec()-before)/1000.)
++	samples.sort()
++	print(tag," frame median ms ",samples[3]," draws ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
++	check(root.get_texture().get_image().save_png(home+"/"+tag+".png")==OK,"capture "+tag)
++
++func run():
++	var args:=OS.get_cmdline_user_args()
++	if not "--isolated-local-qa" in args or not home.contains("roster-play-"):quit(3);return
++	shots=DisplayServer.get_name()!="headless"
++	var g=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	if "--waystation" in args:
++		await play(g)
++	else:
++		await test_roster(g)
++	g.queue_free()
++	for i in 5:await process_frame
++	print("Build ",Release.BUILD," roster ",checks-errors,"/",checks," checks")
++	quit(2 if errors else 0)
++func test_roster(g):
++	var keep:=[]
++	var all_meshes:=[]
++	for race in 5:
++		for style in 4:
++			var a=Avatar.create(g,Vector3.ZERO,race,style,false)
++			if not check(a.has_method("fit_armor"),"missing rig "+str(race)):return
++			check(a.bones.get_bone_count()==Avatar.BONES[race],"bone count")
++			check(a.get_meta("review_key")==Avatar.REVISION[race],"review")
++			var state:Dictionary=a.gear.state[a.get_instance_id()]
++			check(state.hand.bone_name=="Hand.R" and state.hand.get_bone_idx()>=0 and state.socket.get_parent()==state.hand,"right grip")
++			check(state.weapon.scene_file_path=="res://assets/review_gear/"+a.gear.KEYS[style]+".glb","style")
++			check(not state.armor_node.visible and state.tier==0 and state.choice==0,"starter state")
++			for item in [1,2,0]:
++				Weapon.equip(a,item,item)
++				Armor.equip(a,item)
++				check(state.tier==item and state.choice==item and state.chest==item,"equipment change")
++				check(state.armor_node.visible==(item!=0) and (state.armor_node.mesh!=null)==(item!=0),"chest visibility")
++				if item>0:
++					check(state.armor_node.mesh.get_surface_count()>0 and state.armor_node.skin!=null,"skinned chest")
++					g.TrialSim.Armguard.equip(g,a,item)
++					g.TrialSim.Loadouts.equip(g,a,item)
++					g.TrialSim.Resonance.equip(g,a,item)
++					check(a.offhand.has_node("EarnedArmguard") and a.badge.has_node("MatchedSet") and a.badge.has_node("ResonantClasp"),"earned accessories")
++			for distance in [0.,9.,19.,45.,0.]:
++				a.level_at(distance)
++				check(a.detail==[0,1,2,3,0][[0.,9.,19.,45.,0.].find(distance)],"detail")
++				for m in a.meshes:
++					for i in m.mesh.get_surface_count():
++						check(m.mesh.surface_get_material(i)!=null,"visible material")
++			for step in range(10):
++				a.position.z+=.015
++				a.move_pose(.016)
++			check(a.anim.current_animation=="Walk","walk")
++			for step in range(10):
++				a.position.z+=.07
++				a.move_pose(.016)
++			check(a.anim.current_animation=="Run","run")
++			a.on_action(1,2)
++			a.pose.advance(.19)
++			a.on_action(1,2)
++			check(a.pose.previous_action==2 and a.pose.elapsed>=.18 and a.pose.action_style==style,"deduplicate")
++			a.anim.advance(.01)
++			a.pose.apply_pose(a.bones)
++			check(a.pose.last_phase>0. and a.pose.evaluations>0,"applied")
++			a.on_action(2,3)
++			check(a.pose.skill==2 and a.pose.previous_action==3,"signature")
++			a.down=true
++			a.move_pose(.016)
++			check(a.anim.current_animation=="Idle" and a.pose.elapsed>=a.pose.duration,"downed")
++			a.down=false
++			a.on_action(5,4)
++			check(a.anim.current_animation==Avatar.GESTURE[race],"interact")
++			var holder:Node=a.gear
++			var id:int=a.get_instance_id()
++			a.free()
++			check(not holder.state.has(id),"equipment released")
++		print("tested four styles for ",Avatar.REVISION[race]," bones ",Avatar.BONES[race])
++func play(g):
++	g.legacy_saves=true
++	g.main_menu()
++	var t=g.trial
++	var again:=FileAccess.file_exists("user://radical_origin_realm_keys.json")
++	if not check(g.press_menu_button("Play local realm"),"open local"):return
++	if not again:
++		t.name_entry.text="Aelia"
++		t.race_entry.select(4)
++		t.style_entry.select(2)
++	if not check(g.press_menu_button("Continue local hero" if again else "Enter Waystation"),"enter"):return
++	if not check(await wait_for(func():return t.joined and t.player_art.has(t.local_id()),80.),"join"):return
++	var id:int=t.local_id()
++	var n=t.player_art[id]
++	var p:Dictionary=t.frame.players[id]
++	if not check(n.has_method("fit_weapon") and p.people==4 and p.style==2 and n.focus,"actual Rogue"):return
++	var gear:Dictionary=n.gear.state[n.get_instance_id()]
++	check(n.bones.get_bone_count()==74 and gear.weapon.scene_file_path.ends_with("veilblade.glb") and gear.chest==0,"starter equipment")
++	t.distance=3.95;t.pitch=1.69;t.yaw=PI
++	print("Waystation ",p.p," Rogue skeleton ",n.bones.get_bone_count()," weapon ",gear.weapon.scene_file_path," resumed ",again)
++	await shot("Waystation")
++	var old:Vector3=p.p
++	var key:=InputEventKey.new()
++	key.physical_keycode=KEY_W;key.keycode=KEY_W;key.pressed=true;Input.parse_input_event(key)
++	check(await wait_for(func():return t.frame.players[id].p.distance_to(old)>.48 and n.anim.current_animation in ["Walk","Run"],8.),"movement and clip")
++	print("moving ",n.anim.current_animation," at ",t.frame.players[id].p)
++	key.pressed=false;Input.parse_input_event(key)
++	check(await wait_for(func():return n.anim.current_animation=="Idle",6.),"stop")
++	await g.send_key_qa(KEY_I)
++	check(await wait_for(func():return is_instance_valid(t.hud.bag.model) and t.hud.bag.model.has_method("fit_weapon") and t.hud.bag.model.race==4 and t.hud.bag.model.style==2,6.),"same rig and gear in inventory")
++	await shot("Inventory")
++	await g.send_key_qa(KEY_I)
++	await process_frame
++	var actors:=[]
++	for i in 7:
++		var peer=Avatar.create(g,n.position+Vector3((i-3)*1.35,0,2.4 if i!=3 else 3.7),i%5,i%4,false)
++		actors.append(peer)
++		Weapon.equip(peer,1+(i%2),i%3);Armor.equip(peer,i%3)
++	t.distance=10.
++	await shot("Party")
++	check(n.detail<=1 and actors.size()==7,"primary rig and crowd")
++	for a in actors:a.free()
++	if "--combat" in OS.get_cmdline_user_args():
++		await combat(t,g,n,id,gear)
++	t.leave("QA done")
++	for i in 5:await process_frame
++
++func combat(t,g,n,id:int,gear:Dictionary):
++	# This section runs only against the throwaway loopback host created above.
++	if not check(is_instance_valid(t.local_server),"local authority required"):return
++	var server=t.local_server
++	var p:Dictionary=server.sim.players[id]
++	var profile:Dictionary=server.realm_store.profiles[server.realm_members[id]]
++	var fixture:={"armor":[3,1],"commissions":2,"clears":1,"weapon_choice":[3,1],"expeditions":1,"heartwood":1,"relic":1,"relics":1}
++	for k in fixture:
++		p[k]=fixture[k]
++		profile[k]=fixture[k]
++	if not check(await wait_for(func():return gear.chest==1 and gear.tier==2 and gear.choice==1,9.),"replicated vest and main hand"):return
++	check(gear.armor_node.visible and gear.armor_node.skin!=null,"skinned on live actor")
++	t.distance=4.1
++	t.yaw=PI
++	await shot("Equipped")
++	p.armor=[3,2]
++	profile.armor=p.armor
++	if not check(await wait_for(func():return gear.chest==2,8.),"replicated mantle"):return
++	p.armor=[3,0]
++	profile.armor=p.armor
++	if not check(await wait_for(func():return gear.chest==0 and not gear.armor_node.visible,8.),"stow armor"):return
++	var zone=server.sim.zones[0]
++	p.p=t.Sim.HUNTS[0]+Vector3(0,0,8.)
++	if not check(await wait_for(func():return not zone.foes.is_empty(),8.),"hunt"):return
++	var foe:Dictionary={}
++	for f in zone.foes.values():
++		if f.hp>0 and not f.get("profile",{}).is_empty():
++			foe=f
++			break
++	if not check(not foe.is_empty(),"active foe"):return
++	p.p=foe.p+Vector3(0,0,1.5)
++	p.yaw=0.
++	if not check(await wait_for(func():return t.frame.players[id].p.distance_to(foe.p)<4. and t.frame.foes.has(foe.id),8.),"reach"):return
++	t.yaw=0.
++	t.target_id=int(foe.id)
++	var hp:float=foe.hp
++	var serial:int=n.pose.previous_action
++	await g.send_key_qa(KEY_1)
++	if not check(await wait_for(func():return n.pose.previous_action!=serial and foe.hp<hp,7.),"accepted key 1 and pose"):return
++	check(n.pose.evaluations>0 and n.pose.action_style==2,"Rogue attack")
++	print("Replicated vest, mantle and stow. Accepted strike ",hp," -> ",foe.hp," with serial ",n.pose.previous_action)
++	await shot("Combat")
+diff --git a/tests/roster_pack.gd b/tests/roster_pack.gd
+new file mode 100644
+index 0000000..9227464
+--- /dev/null
++++ b/tests/roster_pack.gd
+@@ -0,0 +1,11 @@
++extends SceneTree
++func _initialize():
++	var args:=OS.get_cmdline_user_args()
++	if not OS.get_environment("XDG_DATA_HOME").contains("roster-play-") or not "--isolated-local-qa" in args:quit(3);return
++	if not ProjectSettings.load_resource_pack(args[0],true):quit(2);return
++	if not ProjectSettings.load_resource_pack(args[1],true):quit(2);return
++	var source:=FileAccess.get_file_as_string(args[2])
++	var code:=GDScript.new()
++	code.source_code=source.replace("extends SceneTree","extends Node\n@onready var root=get_tree().root\nfunc quit(status:int=0):get_tree().quit(status)\nfunc create_timer(secs:float):return get_tree().create_timer(secs)").replace("func _initialize():","func _ready():").replace("await process_frame","await get_tree().process_frame")
++	if code.reload()!=OK:quit(2);return
++	root.add_child.call_deferred(code.new())

@@ -1,0 +1,42 @@
+{
+  "build": 3137,
+  "version": "0.31.37",
+  "sourceCommit": "605c7ebb7d13e060964b03c4665f4320fef53e9c",
+  "sourceParent": "cea0fb391c28cb57f942de1b2064a103db29f3e9",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3137,
+    "bytes": 55968,
+    "sha256": "43d6ce1647cd6e4cf5a86672c02a6c11968ccf8024e8aa312074cd2861f546e1"
+  },
+  "game": {
+    "build": 3136,
+    "bytes": 143958972,
+    "sha256": "e861d447fd4acaf7138348302ef84726235e233d891a25ae7491d8150ae57422",
+    "chunkBytes": 720000
+  },
+  "native": {
+    "build": 3136,
+    "bytes": 143958984,
+    "sha256": "68accfa454d4f207545089a70b631a254bec41e7988ed02dc6072f562c350344",
+    "executableSha256": "a8fb0d4e10888d13dacd1126e2bc74e4960b63d69c236ce39de5bb1ff7d7ea35",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "9f466e68-7f24-40e3-80ae-5789f8a26093",
+  "workerDeployment": "0ea54bdd-d699-450b-bd8b-35b2ae7d5a67",
+  "delivery": "The existing Windows launcher verifies the small bridge. It mounts the authenticated 3136 game, the authenticated 3137 roster content and the final two-script presentation update. Native 3136 and save format 17 are unchanged.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3137-roster.patch",
+  "artSource": "Combat presentation R1 with five rigged peoples, detail libraries and equipment fit R1. Asset pins are in PEOPLE_AND_GEAR_SHA256.txt in the source patch.",
+  "verification": "tests/evidence/3137-roster.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "presentation": {
+    "bytes": 48664,
+    "sha256": "b243204aa8e9ca5b593e23d6afcc5ccfaece1a5da360f2438939535285f6622a"
+  }
+}

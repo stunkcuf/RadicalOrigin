@@ -1,4 +1,4 @@
-# Game implementation · build 3136
+# Game implementation · build 3137
 
 December 22, 2026. Design review v103 supplied 206 decisions. The 173 approvals include 89 concept, 43 model and 41 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
 
@@ -9,19 +9,19 @@ Start with the latest approved handoff, preserve earlier working integrations an
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
 | architecture-stonewake | in-game R2 | 3 | [3136 · 11 placements, four models](../tests/evidence/3136-stonewake.md) |
-| actorian | in-game R1 | 3 | Next · bind the reviewed rig to the live Rogue, test animations and weapon grip. |
-| roster | in-game R3 | 3 | Connect player creation, local and remote movement, selection and distance detail. |
-| gear-fit | in-game R1 | 1 | Test hand sockets, equip, replacement, removal and reconnect. |
-| combat-presentation | in-game R1 | 1 | Exercise strikes, casts, damage, death and respawn across classes. |
-| pax | in-game R1 | 3 | Bind approved skeleton and movement to this playable people. |
-| ux13 | in-game R2 | 4 | Bind approved skeleton and movement to this playable people. |
-| mitpal | in-game R3 | 5 | Bind approved skeleton and movement to this playable people. |
-| swathern | in-game R1 | 3 | Bind approved skeleton and movement to this playable people. |
-| gear-vanguard | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
-| gear-astral-focus | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
-| gear-veilblade | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
-| gear-dawn-censer | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
-| gear-chest | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
+| actorian | in-game R1 | 3 | [3137 · playable roster](../tests/evidence/3137-roster.md) |
+| roster | in-game R3 | 3 | [3137 · playable roster](../tests/evidence/3137-roster.md) |
+| gear-fit | in-game R1 | 1 | [3137 · equipped visuals](../tests/evidence/3137-roster.md) |
+| combat-presentation | in-game R1 | 1 | [3137 · combat and grips](../tests/evidence/3137-roster.md) |
+| pax | in-game R1 | 3 | [3137 · playable roster](../tests/evidence/3137-roster.md) |
+| ux13 | in-game R2 | 4 | [3137 · playable roster](../tests/evidence/3137-roster.md) |
+| mitpal | in-game R3 | 5 | [3137 · playable roster](../tests/evidence/3137-roster.md) |
+| swathern | in-game R1 | 3 | [3137 · playable roster](../tests/evidence/3137-roster.md) |
+| gear-vanguard | model R1 | 2 | [3137 · equipped visuals](../tests/evidence/3137-roster.md) |
+| gear-astral-focus | model R1 | 2 | [3137 · equipped visuals](../tests/evidence/3137-roster.md) |
+| gear-veilblade | model R1 | 2 | [3137 · equipped visuals](../tests/evidence/3137-roster.md) |
+| gear-dawn-censer | model R1 | 2 | [3137 · equipped visuals](../tests/evidence/3137-roster.md) |
+| gear-chest | model R1 | 2 | [3137 · equipped visuals](../tests/evidence/3137-roster.md) |
 
 ## World and encounter previews (24)
 
