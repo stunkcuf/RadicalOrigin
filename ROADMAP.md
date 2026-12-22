@@ -1,3 +1,11 @@
+## Stonewake Bastion · Client and realm 3136 · December 22, 2026
+
+1. **Released** — [Stonewake game captures and tests](tests/evidence/3136-stonewake.md). Four approved models occupy 11 positions in Stonewake. Shared and local movement, attack visibility and returning characters now use matching footprints.
+2. **Next** — Bring the reviewed Actorian and class gear to the actual Waystation player. Verify the other four peoples, all four classes, equipment swaps, combat, respawn and distance detail.
+3. **Implementation queue** — [92 entries and their next checks](docs/implementation.md). Track usable revisions and game releases separately. Design and approvals stay in the design workflow.
+4. **Client verification** — Preserve 3135 output selection and first-view playback. Confirm Windows sound, two-home reconnect, frame time, graphics cleanup and Steam packaging.
+5. **Realm** — Maintain the existing shared world and v17 saves. Continue load and soak testing. Repair the release-only developer test setup that depends on assertions.
+
 ## Awakening output and world fit · Client 3135 · Realm 3133 · December 22, 2026
 
 1. **In progress** — One launcher, shared world and saved return. Two-home Windows reconnect is still unverified.

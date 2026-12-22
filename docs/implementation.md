@@ -1,0 +1,122 @@
+# Game implementation · build 3136
+
+December 22, 2026. Design review v103 supplied 206 decisions. The 173 approvals include 89 concept, 43 model and 41 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
+
+Start with the latest approved handoff, preserve earlier working integrations and verify actual play before marking an entry released. The highest stage recorded per entry totals 34 in-game, 9 model and 49 concept. Keep withdrawn work out of builds.
+
+## Stonewake and player characters (14)
+
+| Entry | Latest stage | Approved records | Game status or next test |
+|---|---|---:|---|
+| architecture-stonewake | in-game R2 | 3 | [3136 · 11 placements, four models](../tests/evidence/3136-stonewake.md) |
+| actorian | in-game R1 | 3 | Next · bind the reviewed rig to the live Rogue, test animations and weapon grip. |
+| roster | in-game R3 | 3 | Connect player creation, local and remote movement, selection and distance detail. |
+| gear-fit | in-game R1 | 1 | Test hand sockets, equip, replacement, removal and reconnect. |
+| combat-presentation | in-game R1 | 1 | Exercise strikes, casts, damage, death and respawn across classes. |
+| pax | in-game R1 | 3 | Bind approved skeleton and movement to this playable people. |
+| ux13 | in-game R2 | 4 | Bind approved skeleton and movement to this playable people. |
+| mitpal | in-game R3 | 5 | Bind approved skeleton and movement to this playable people. |
+| swathern | in-game R1 | 3 | Bind approved skeleton and movement to this playable people. |
+| gear-vanguard | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
+| gear-astral-focus | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
+| gear-veilblade | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
+| gear-dawn-censer | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
+| gear-chest | model R1 | 2 | Compare equipped mesh with the approved source and test the socket. |
+
+## World and encounter previews (24)
+
+| Entry | Latest stage | Approved records | Game status or next test |
+|---|---|---:|---|
+| architecture-ashen | in-game R1 | 4 | Place in the existing region and test terrain, travel, sight lines and return. |
+| architecture-echo-atlas-survey-kit | in-game R1 | 3 | Place in the existing region and test terrain, travel, sight lines and return. |
+| architecture-frontier-camp-kit | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| architecture-gaia | in-game R2 | 4 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| architecture-luminara | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| architecture-relayhaven | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| architecture-threshold | in-game R1 | 3 | Place in the existing region and test terrain, travel, sight lines and return. |
+| architecture-tidewatch | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| creature-astral | in-game R2 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-brassbound-scout | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-dusk | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| creature-mitpal | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-pilgrims-breaker | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-relay | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| creature-tideglass | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-vault | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| creature-warden | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| landmark-pilgrims-arch | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
+| landmark-skybreak-lens | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
+| landmark-windharp-stones | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
+| quest-broken-circuit-terminals | in-game R1 | 3 | Bind interactables to quest progress and retest after reconnect. |
+| quest-names-remembrance-stones | in-game R2 | 5 | Bind interactables to quest progress and retest after reconnect. |
+| terrain-trail-waymarks | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
+| world | in-game R2 | 4 | Published earlier. Verify beacon placement on return. |
+
+## Model handoffs (4)
+
+| Entry | Latest stage | Approved records | Game status or next test |
+|---|---|---:|---|
+| combat-telegraph | model R2 | 2 | Check model handoff and in-game use against the design record. |
+| creature-forest | model R3 | 2 | Check model handoff and in-game use against the design record. |
+| creature-shore | model R3 | 2 | Check model handoff and in-game use against the design record. |
+| terrain-frontier-lumenstone-veins | model R2 | 2 | Check model handoff and in-game use against the design record. |
+
+## Concepts awaiting playable sources (49)
+
+| Entry | Latest stage | Approved records | Game status or next test |
+|---|---|---:|---|
+| creature-amberwake-colossus | concept R1 | 1 | Await playable source from design. |
+| creature-bellroad-forager | concept R1 | 1 | Await playable source from design. |
+| creature-cutwater-sky-ray | concept R1 | 1 | Await playable source from design. |
+| creature-dustwake-rootling | concept R1 | 1 | Await playable source from design. |
+| creature-glasswind-stalker | concept R1 | 1 | Await playable source from design. |
+| creature-heartwood | concept R2 | 1 | Await playable source from design. |
+| creature-skybreak-rootguard | concept R1 | 1 | Await playable source from design. |
+| creature-veilthorn-ravager | concept R1 | 1 | Await playable source from design. |
+| creature-windharp-howler | concept R1 | 1 | Await playable source from design. |
+| npc-actorian-trail-scout | concept R2 | 1 | Await playable source from design. |
+| npc-cartographer-vey | concept R1 | 1 | Await playable source from design. |
+| npc-cybernetic-archivist | concept R1 | 1 | Await playable source from design. |
+| npc-echo-eternal-order | concept R1 | 1 | Await playable source from design. |
+| npc-grove-tender | concept R1 | 1 | Await playable source from design. |
+| npc-keeper-of-names | concept R1 | 1 | Await playable source from design. |
+| npc-lost-wayfarer | concept R1 | 1 | Await playable source from design. |
+| npc-lumina-ascendant | concept R1 | 1 | Await playable source from design. |
+| npc-mitpal-forge-artisan | concept R1 | 1 | Await playable source from design. |
+| npc-night-stalker | concept R1 | 1 | Await playable source from design. |
+| npc-pax-quartermaster | concept R1 | 1 | Await playable source from design. |
+| npc-relay-engineer | concept R1 | 1 | Await playable source from design. |
+| npc-scout-maelin | concept R1 | 1 | Await playable source from design. |
+| npc-spirit-bound-shaman | concept R1 | 1 | Await playable source from design. |
+| npc-swathern-sanctuary-keeper | concept R1 | 1 | Await playable source from design. |
+| npc-trail-keeper-astra | concept R1 | 1 | Await playable source from design. |
+| npc-trail-keeper-iven | concept R1 | 1 | Await playable source from design. |
+| npc-trail-keeper-lyra | concept R1 | 1 | Await playable source from design. |
+| npc-trail-keeper-maro | concept R1 | 1 | Await playable source from design. |
+| npc-trail-keeper-nim | concept R1 | 1 | Await playable source from design. |
+| npc-trail-keeper-sera | concept R1 | 1 | Await playable source from design. |
+| npc-trail-keeper-tor | concept R1 | 1 | Await playable source from design. |
+| npc-ux13-calibrator | concept R1 | 1 | Await playable source from design. |
+| npc-warden-of-gaia | concept R1 | 1 | Await playable source from design. |
+| terrain-astral-rift | concept R1 | 1 | Await playable source from design. |
+| terrain-cindercoast | concept R1 | 1 | Await playable source from design. |
+| terrain-core | concept R1 | 1 | Await playable source from design. |
+| terrain-emberfall | concept R1 | 1 | Await playable source from design. |
+| terrain-frostspire | concept R1 | 1 | Await playable source from design. |
+| terrain-glassrun | concept R1 | 1 | Await playable source from design. |
+| terrain-highreach | concept R1 | 1 | Await playable source from design. |
+| terrain-ironroot | concept R1 | 1 | Await playable source from design. |
+| terrain-karthan | concept R1 | 1 | Await playable source from design. |
+| terrain-mythrid | concept R1 | 1 | Await playable source from design. |
+| terrain-route-ashen-luminara | concept R1 | 1 | Await playable source from design. |
+| terrain-route-gaia-relayhaven | concept R1 | 1 | Await playable source from design. |
+| terrain-route-stonewake-threshold | concept R1 | 1 | Await playable source from design. |
+| terrain-sunvale | concept R1 | 1 | Await playable source from design. |
+| terrain-valenwood | concept R1 | 1 | Await playable source from design. |
+| terrain-voidward | concept R1 | 1 | Await playable source from design. |
+
+## Withdrawn (1)
+
+| Entry | Latest stage | Approved records | Game status or next test |
+|---|---|---:|---|
+| quest-heartwood-rootstones | in-game R1 | 3 | R1 withdrawn. Keep it out of the game. |

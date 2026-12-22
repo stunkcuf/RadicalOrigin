@@ -14,6 +14,7 @@ function open(env) {
 }
 // Stream one immutable game revision to existing invited installations.
 // Never expose object names or invite material in the URL.
+const accordPack=Object.freeze({"build":3133,"bytes":137803616,"sha256":"6845e5356b34c2644cadc440a5ef7d3ac2ad2d44741bf1e5b8a119566828035b","chunkBytes":720000});
 const previousPack=Object.freeze({build:3128,bytes:124928424,sha256:"0410a1920400f3436cbb0e69692ba0593b96bad4664688bb0548ab58347b55a7",chunkBytes:720000});
 function contentStream(bucket,authority=false,source=pack) {
   const count=Math.ceil(source.bytes/source.chunkBytes);
@@ -59,16 +60,17 @@ function patchStream(bucket) {
 async function client(request,env) {
   const url=new URL(request.url);
   const wantsBase=url.pathname==="/test-client/"+pack.sha256;
+  const wantsAccord=url.pathname==="/test-client/"+accordPack.sha256;
   const wantsPrevious=url.pathname==="/test-client/"+previousPack.sha256;
   const wantsPatch=url.pathname==="/test-client/"+audioPatch.sha256;
   if(request.method!=="GET" || url.protocol!=="https:" || url.search ||
-    (!wantsBase && !wantsPrevious && !wantsPatch) || request.headers.has("Origin"))
+    (!wantsBase && !wantsAccord && !wantsPrevious && !wantsPatch) || request.headers.has("Origin"))
     return new Response(null,{status:404});
   const invite=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("Authorization")??"")?.[1];
   if(!invite) return new Response(null,{status:403});
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invite))),n=>n.toString(16).padStart(2,"0")).join("");
   if(digest!==env.LAUNCH_HASH) return new Response(null,{status:403});
-  return new Response(wantsBase?contentStream(env.BUILDS):wantsPrevious?contentStream(env.BUILDS,false,previousPack):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:wantsPrevious?previousPack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(wantsBase?contentStream(env.BUILDS):wantsAccord?contentStream(env.BUILDS,false,accordPack):wantsPrevious?contentStream(env.BUILDS,false,previousPack):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:wantsAccord?accordPack.bytes:wantsPrevious?previousPack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }
 export default {
   async fetch(request,env) {

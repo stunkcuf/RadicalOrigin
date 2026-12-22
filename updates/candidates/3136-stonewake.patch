@@ -1,0 +1,2043 @@
+diff --git a/game/assets/stonewake_r2/APPROVED_SHA256SUMS.txt b/game/assets/stonewake_r2/APPROVED_SHA256SUMS.txt
+new file mode 100644
+index 0000000..2a635d8
+--- /dev/null
++++ b/game/assets/stonewake_r2/APPROVED_SHA256SUMS.txt
+@@ -0,0 +1,4 @@
++8bc0c393c36ad413bf7a64a33454a027ccf0afeb6e5a64b18de843814a0dc56e  stonewake_craft_hall_a.glb
++1c9578cec7ab3f5c377edf1ee04fbdddd7d5cbac2902e1d77144977dd386e6a7  stonewake_craft_hall_b.glb
++fea65ae49d3ab14a0cf5ec595fae50c64cdc31ae8b75c7c889ecbfb76cc6c73f  stonewake_spirit_well.glb
++bab09923e6e54c9bfe363ec6a7a88f46507df706a0eafed53dae611d37b11e8b  stonewake_trade_hall.glb
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a.glb.import b/game/assets/stonewake_r2/stonewake_craft_hall_a.glb.import
+new file mode 100644
+index 0000000..f45d756
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://7n313a275vvk"
++path="res://.godot/imported/stonewake_craft_hall_a.glb-395acf60fa5915eae3206ef81ca34e4d.scn"
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a.glb"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a.glb-395acf60fa5915eae3206ef81ca34e4d.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a_bronze.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_a_bronze.png.import
+new file mode 100644
+index 0000000..7493664
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a_bronze.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dmfywjmlu7lfp"
++path="res://.godot/imported/stonewake_craft_hall_a_bronze.png-4ce8d15fa799dfa7bf4141d7307ef152.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0f73a73fe198e43b4a345d72e15b1415"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a_bronze.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a_bronze.png-4ce8d15fa799dfa7bf4141d7307ef152.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a_cloth.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_a_cloth.png.import
+new file mode 100644
+index 0000000..c12e18c
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a_cloth.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://wrxc2ifh1okj"
++path="res://.godot/imported/stonewake_craft_hall_a_cloth.png-92a19f263fd3e613dff10fc8ae103796.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "1bd5e2b769c251015cb531af3134fd2c"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a_cloth.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a_cloth.png-92a19f263fd3e613dff10fc8ae103796.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a_darkstone.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_a_darkstone.png.import
+new file mode 100644
+index 0000000..974886d
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a_darkstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b42klnhjnun0l"
++path="res://.godot/imported/stonewake_craft_hall_a_darkstone.png-49077b3088de3505c024ec93bc220a32.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a9425a028c2855bbe9a598048fae47b1"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a_darkstone.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a_darkstone.png-49077b3088de3505c024ec93bc220a32.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a_dressed.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_a_dressed.png.import
+new file mode 100644
+index 0000000..f4fef6d
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a_dressed.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cy0g6swd6fncu"
++path="res://.godot/imported/stonewake_craft_hall_a_dressed.png-2668c39ad6f21201296842bf40d5233b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "6ebd0bf7e095af8e313772494544a1bf"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a_dressed.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a_dressed.png-2668c39ad6f21201296842bf40d5233b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a_mossstone.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_a_mossstone.png.import
+new file mode 100644
+index 0000000..d334ffd
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a_mossstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://mb7dg0lnpv6a"
++path="res://.godot/imported/stonewake_craft_hall_a_mossstone.png-53757c0ff3017420350e0d4bc3a77df4.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "612f799ee7d4551e352e989a1c5836a3"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a_mossstone.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a_mossstone.png-53757c0ff3017420350e0d4bc3a77df4.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a_sandstone.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_a_sandstone.png.import
+new file mode 100644
+index 0000000..0f19167
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a_sandstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b748yrw7axdh4"
++path="res://.godot/imported/stonewake_craft_hall_a_sandstone.png-ba15f6b59946ad62bb9b10cdb7ac2343.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "af3934f3cd811ca9849133789f89d2ac"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a_sandstone.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a_sandstone.png-ba15f6b59946ad62bb9b10cdb7ac2343.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_a_wood.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_a_wood.png.import
+new file mode 100644
+index 0000000..2da64ec
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_a_wood.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b6i68r16pktag"
++path="res://.godot/imported/stonewake_craft_hall_a_wood.png-530560a671e3e5c4e2e540170a4cad85.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a26e55c22ba76566529bc333d3955199"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_a_wood.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_a_wood.png-530560a671e3e5c4e2e540170a4cad85.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b.glb.import b/game/assets/stonewake_r2/stonewake_craft_hall_b.glb.import
+new file mode 100644
+index 0000000..d588c5a
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://b2la4jfxoowci"
++path="res://.godot/imported/stonewake_craft_hall_b.glb-5a21828a56d028ab2a6d8a3891560880.scn"
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b.glb"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b.glb-5a21828a56d028ab2a6d8a3891560880.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b_bronze.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_b_bronze.png.import
+new file mode 100644
+index 0000000..3e24e73
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b_bronze.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ijvivhx0fu23"
++path="res://.godot/imported/stonewake_craft_hall_b_bronze.png-e1827f5dc3eda97f0ef3b88d77471db4.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0f73a73fe198e43b4a345d72e15b1415"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b_bronze.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b_bronze.png-e1827f5dc3eda97f0ef3b88d77471db4.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b_cloth.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_b_cloth.png.import
+new file mode 100644
+index 0000000..073dc7d
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b_cloth.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://xyhclas0t55"
++path="res://.godot/imported/stonewake_craft_hall_b_cloth.png-5785ddab4bc199ccdb5dcac6715c04de.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "1bd5e2b769c251015cb531af3134fd2c"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b_cloth.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b_cloth.png-5785ddab4bc199ccdb5dcac6715c04de.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b_darkstone.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_b_darkstone.png.import
+new file mode 100644
+index 0000000..57ffc38
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b_darkstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bpmxdwa66hmnt"
++path="res://.godot/imported/stonewake_craft_hall_b_darkstone.png-c2e166dd85d5d20e526de35e538b4df8.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a9425a028c2855bbe9a598048fae47b1"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b_darkstone.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b_darkstone.png-c2e166dd85d5d20e526de35e538b4df8.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b_dressed.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_b_dressed.png.import
+new file mode 100644
+index 0000000..853a45c
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b_dressed.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://5r8oyuxksn2s"
++path="res://.godot/imported/stonewake_craft_hall_b_dressed.png-b2fa3635fba141a215a8f4a4e46870ca.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "6ebd0bf7e095af8e313772494544a1bf"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b_dressed.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b_dressed.png-b2fa3635fba141a215a8f4a4e46870ca.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b_mossstone.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_b_mossstone.png.import
+new file mode 100644
+index 0000000..4ecdbd0
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b_mossstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cwnxat26bpscf"
++path="res://.godot/imported/stonewake_craft_hall_b_mossstone.png-aad18339b56d6a661ad030755ef0a079.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "612f799ee7d4551e352e989a1c5836a3"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b_mossstone.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b_mossstone.png-aad18339b56d6a661ad030755ef0a079.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b_sandstone.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_b_sandstone.png.import
+new file mode 100644
+index 0000000..890ed4b
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b_sandstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://buc43pbq3g65s"
++path="res://.godot/imported/stonewake_craft_hall_b_sandstone.png-29397d8874bc183fc359c855c98f8bca.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "af3934f3cd811ca9849133789f89d2ac"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b_sandstone.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b_sandstone.png-29397d8874bc183fc359c855c98f8bca.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_craft_hall_b_wood.png.import b/game/assets/stonewake_r2/stonewake_craft_hall_b_wood.png.import
+new file mode 100644
+index 0000000..1f43807
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_craft_hall_b_wood.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cymnee1wn2oym"
++path="res://.godot/imported/stonewake_craft_hall_b_wood.png-f8f7cdb8e2387ade99963d408afc2a9d.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a26e55c22ba76566529bc333d3955199"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_craft_hall_b_wood.png"
++dest_files=["res://.godot/imported/stonewake_craft_hall_b_wood.png-f8f7cdb8e2387ade99963d408afc2a9d.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_spirit_well.glb.import b/game/assets/stonewake_r2/stonewake_spirit_well.glb.import
+new file mode 100644
+index 0000000..a822e9c
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_spirit_well.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://de56tq3a1bme3"
++path="res://.godot/imported/stonewake_spirit_well.glb-f9873c92b743aec8b51cb47e06d3c88d.scn"
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_spirit_well.glb"
++dest_files=["res://.godot/imported/stonewake_spirit_well.glb-f9873c92b743aec8b51cb47e06d3c88d.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/stonewake_r2/stonewake_spirit_well_bronze.png.import b/game/assets/stonewake_r2/stonewake_spirit_well_bronze.png.import
+new file mode 100644
+index 0000000..50da4fb
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_spirit_well_bronze.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://hpyybd12pjcw"
++path="res://.godot/imported/stonewake_spirit_well_bronze.png-5b5cf93ff417c32476289cef0c5d0019.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0f73a73fe198e43b4a345d72e15b1415"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_spirit_well_bronze.png"
++dest_files=["res://.godot/imported/stonewake_spirit_well_bronze.png-5b5cf93ff417c32476289cef0c5d0019.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_spirit_well_darkstone.png.import b/game/assets/stonewake_r2/stonewake_spirit_well_darkstone.png.import
+new file mode 100644
+index 0000000..9ff66f7
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_spirit_well_darkstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cc20mkaxu6np5"
++path="res://.godot/imported/stonewake_spirit_well_darkstone.png-66902409ad711fd4d7b2e57e80e82116.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a9425a028c2855bbe9a598048fae47b1"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_spirit_well_darkstone.png"
++dest_files=["res://.godot/imported/stonewake_spirit_well_darkstone.png-66902409ad711fd4d7b2e57e80e82116.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_spirit_well_dressed.png.import b/game/assets/stonewake_r2/stonewake_spirit_well_dressed.png.import
+new file mode 100644
+index 0000000..dd431aa
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_spirit_well_dressed.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c4a1npo8ai4jq"
++path="res://.godot/imported/stonewake_spirit_well_dressed.png-229876c9f5170a90fbee8ad10f8b17fa.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "6ebd0bf7e095af8e313772494544a1bf"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_spirit_well_dressed.png"
++dest_files=["res://.godot/imported/stonewake_spirit_well_dressed.png-229876c9f5170a90fbee8ad10f8b17fa.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_spirit_well_mossstone.png.import b/game/assets/stonewake_r2/stonewake_spirit_well_mossstone.png.import
+new file mode 100644
+index 0000000..3802955
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_spirit_well_mossstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b2g0ed8iucfsu"
++path="res://.godot/imported/stonewake_spirit_well_mossstone.png-f63240124a3b227865d3544f64110ae1.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "612f799ee7d4551e352e989a1c5836a3"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_spirit_well_mossstone.png"
++dest_files=["res://.godot/imported/stonewake_spirit_well_mossstone.png-f63240124a3b227865d3544f64110ae1.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_spirit_well_sandstone.png.import b/game/assets/stonewake_r2/stonewake_spirit_well_sandstone.png.import
+new file mode 100644
+index 0000000..5ad3e58
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_spirit_well_sandstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://unp1as5dsalp"
++path="res://.godot/imported/stonewake_spirit_well_sandstone.png-28ed753a0c6e963b1064c45ed151215d.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "af3934f3cd811ca9849133789f89d2ac"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_spirit_well_sandstone.png"
++dest_files=["res://.godot/imported/stonewake_spirit_well_sandstone.png-28ed753a0c6e963b1064c45ed151215d.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall.glb.import b/game/assets/stonewake_r2/stonewake_trade_hall.glb.import
+new file mode 100644
+index 0000000..d6706a1
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://c7d2mcnnc0q2u"
++path="res://.godot/imported/stonewake_trade_hall.glb-d382a2023e26b1f13dbc3e0346e60d03.scn"
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall.glb"
++dest_files=["res://.godot/imported/stonewake_trade_hall.glb-d382a2023e26b1f13dbc3e0346e60d03.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall_bronze.png.import b/game/assets/stonewake_r2/stonewake_trade_hall_bronze.png.import
+new file mode 100644
+index 0000000..0338181
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall_bronze.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bj8r0kgt3ek8n"
++path="res://.godot/imported/stonewake_trade_hall_bronze.png-6d77bf780c4b5de16331c0d21230a03b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "0f73a73fe198e43b4a345d72e15b1415"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall_bronze.png"
++dest_files=["res://.godot/imported/stonewake_trade_hall_bronze.png-6d77bf780c4b5de16331c0d21230a03b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall_cloth.png.import b/game/assets/stonewake_r2/stonewake_trade_hall_cloth.png.import
+new file mode 100644
+index 0000000..77e08f0
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall_cloth.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c1mlpok6ifrqf"
++path="res://.godot/imported/stonewake_trade_hall_cloth.png-1743d79f4ca53a714548e8edc05c6b94.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "1bd5e2b769c251015cb531af3134fd2c"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall_cloth.png"
++dest_files=["res://.godot/imported/stonewake_trade_hall_cloth.png-1743d79f4ca53a714548e8edc05c6b94.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall_darkstone.png.import b/game/assets/stonewake_r2/stonewake_trade_hall_darkstone.png.import
+new file mode 100644
+index 0000000..be089e0
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall_darkstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bfsb7ufiw225s"
++path="res://.godot/imported/stonewake_trade_hall_darkstone.png-eecff37f1976cc6fe7510a29a00b7bde.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a9425a028c2855bbe9a598048fae47b1"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall_darkstone.png"
++dest_files=["res://.godot/imported/stonewake_trade_hall_darkstone.png-eecff37f1976cc6fe7510a29a00b7bde.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall_dressed.png.import b/game/assets/stonewake_r2/stonewake_trade_hall_dressed.png.import
+new file mode 100644
+index 0000000..fdb1de5
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall_dressed.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ds4l5fx0ddv1u"
++path="res://.godot/imported/stonewake_trade_hall_dressed.png-b5a95ebcbc757f2686eb20a04005bcc2.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "6ebd0bf7e095af8e313772494544a1bf"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall_dressed.png"
++dest_files=["res://.godot/imported/stonewake_trade_hall_dressed.png-b5a95ebcbc757f2686eb20a04005bcc2.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall_mossstone.png.import b/game/assets/stonewake_r2/stonewake_trade_hall_mossstone.png.import
+new file mode 100644
+index 0000000..557e836
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall_mossstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b5uccif8fqrrn"
++path="res://.godot/imported/stonewake_trade_hall_mossstone.png-3b63c588b4601b49305b7b3767291908.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "612f799ee7d4551e352e989a1c5836a3"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall_mossstone.png"
++dest_files=["res://.godot/imported/stonewake_trade_hall_mossstone.png-3b63c588b4601b49305b7b3767291908.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall_sandstone.png.import b/game/assets/stonewake_r2/stonewake_trade_hall_sandstone.png.import
+new file mode 100644
+index 0000000..a556456
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall_sandstone.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ciyygm5gyhu1"
++path="res://.godot/imported/stonewake_trade_hall_sandstone.png-c2ce30d0350fc938c51f31a14b1c7441.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "af3934f3cd811ca9849133789f89d2ac"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall_sandstone.png"
++dest_files=["res://.godot/imported/stonewake_trade_hall_sandstone.png-c2ce30d0350fc938c51f31a14b1c7441.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/stonewake_r2/stonewake_trade_hall_wood.png.import b/game/assets/stonewake_r2/stonewake_trade_hall_wood.png.import
+new file mode 100644
+index 0000000..a85f410
+--- /dev/null
++++ b/game/assets/stonewake_r2/stonewake_trade_hall_wood.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bh0ysufc1vcws"
++path="res://.godot/imported/stonewake_trade_hall_wood.png-af59bceb215d260de482f89de6b7223b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "a26e55c22ba76566529bc333d3955199"
++}
++
++[deps]
++
++source_file="res://assets/stonewake_r2/stonewake_trade_hall_wood.png"
++dest_files=["res://.godot/imported/stonewake_trade_hall_wood.png-af59bceb215d260de482f89de6b7223b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 9e9e062..350fdcc 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.35.0"
+-application/product_version="0.31.35.0"
++application/file_version="0.31.36.0"
++application/product_version="0.31.36.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/game.gd b/game/game.gd
+index 19dd9e7..6a2669d 100644
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -1429,12 +1429,14 @@ func safe_position(p:Vector3,old:Vector3)->Vector3:
+ 		var tide_step:=Land.Sites.tidewatch_walk(old+base,desired,.28)
+ 		if tide_step!=desired:return old
+ 		if Land.Sites.gaia_walk(old+base,desired,.28)!=desired:return old
++		if Land.Sites.stonewake_walk(old+base,desired,.28)!=desired:return old
+ 		var clear_step:=Land.Sites.luminara_footprint_walk(old+base,desired,.28)
+ 		if clear_step!=desired:p=clear_step-base
+ 	for ob in obstacles:
+ 		if Vector2(p.x-ob.x,p.z-ob.z).length()<ob.y+.28:
+ 			if not delve.active and int(state.region)==0 and Land.Sites.tidewatch_obstacles().has(ob):continue # Shared swept union already checked, including legacy escape.
+ 			if not delve.active and int(state.region)==1 and Land.Sites.gaia_obstacles().has(ob):continue # Shared swept union, including legacy escape.
++			if not delve.active and int(state.region)==5 and Land.Sites.original_town_obstacles().has(ob):continue
+ 			return old
+ 	return p
+ 
+diff --git a/game/region_art.gd b/game/region_art.gd
+index 1a043be..5b0a58d 100644
+--- a/game/region_art.gd
++++ b/game/region_art.gd
+@@ -2,6 +2,7 @@ extends RefCounted
+ ## Original procedural art kits for the seven Eldryth regions.
+ ## These structures are independent of campaign objective and save identifiers.
+ const Gaia=preload("res://gaia_art.gd")
++const Stonewake=preload("res://stonewake_art.gd")
+ const Relay=preload("res://relayhaven_art.gd")
+ const Tidewatch=preload("res://tidewatch_art.gd")
+ const Luminara=preload("res://luminara_art.gd")
+@@ -53,6 +54,10 @@ static func building(g:Node3D,index:int,p:Vector3,variant:int,angle:float,scale_
+ 		hub.set_meta("art_kit",palette(index).name)
+ 		hub.set_meta("approved_sanctuary",true)
+ 		return hub
++	if index==5 and Stonewake.mount(hub,variant)!=null:
++		g.obstacles.append(Vector3(p.x,maxf(w,d)*.60*scale_factor,p.z))
++		hub.set_meta("art_kit",palette(index).name)
++		return hub
+ 	# Exact Gaia R2 cottages retain the original anchors and source circles.
+ 	if index==1 and Gaia.mount(hub,variant)!=null:
+ 		g.obstacles.append(Vector3(p.x,maxf(w,d)*.60*scale_factor,p.z))
+@@ -168,6 +173,10 @@ static func community_landmark(g:Node3D,index:int):
+ 	var trim:=color(index,"trim")
+ 	var glow:=color(index,"light")
+ 	var cap:=color(index,"roof")
++	if index==5 and Stonewake.mount(n,3)!=null:
++		g.obstacles.append(Vector3(n.position.x,1.96,n.position.z))
++		n.set_meta("community_landmark",index)
++		return
+ 	if index==1 and Gaia.mount(n,3)!=null:
+ 		g.obstacles.append(Vector3(n.position.x,1.96,n.position.z))
+ 		n.set_meta("community_landmark",index)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 53de649..8bb7986 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3135
+-const VERSION="0.31.35"
++const BUILD=3136
++const VERSION="0.31.36"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/settlement_sites.gd b/game/settlement_sites.gd
+index 4e41e73..e154f70 100644
+--- a/game/settlement_sites.gd
++++ b/game/settlement_sites.gd
+@@ -7,6 +7,43 @@ const POINTS=[Vector3(188,0,24),Vector3(-96,0,-1550),Vector3(2100,0,-6230),Vecto
+ const TINT=[Color("#dfa967"),Color("#688840"),Color("#8abbbf"),Color("#90525d"),Color("#ac84c1"),Color("#bdb55a"),Color("#7086a1")]
+ const RADIUS=96.
+ const REST=Vector3(0,0,43)
++# Measured at walk height in the ten approved Stonewake halls and the well.
++# The old town still supplies the existing banners, lamps and gate.
++const STONEWAKE_BOXES=[
++	Rect2(-20.07053,23.51318,6.423258,6.967726),
++	Rect2(-21.68469,35.54383,5.625685,6.916759),
++	Rect2(-19.67687,47.93989,5.629879,6.122005),
++	Rect2(-33.16794,28.92172,6.638308,8.161774),
++	Rect2(-33.1587,43.38908,6.643257,7.223961),
++	Rect2(13.64727,23.51909,6.423258,6.967726),
++	Rect2(16.05901,35.53941,5.625685,6.916759),
++	Rect2(14.04699,47.9381,5.629881,6.122005),
++	Rect2(26.52963,28.9165,6.638308,8.161776),
++	Rect2(26.51545,43.38696,6.643257,7.223961),
++	Rect2(-13.4,29.1,3.799999,3.800001)
++]
++
++static func stonewake_clear(old:Vector3,dest:Vector3,radius:float,escape:bool)->bool:
++	var site:Vector3=POINTS[5]
++	if minf(old.x,dest.x)>site.x+42. or maxf(old.x,dest.x)<site.x-42. or minf(old.z,dest.z)>site.z+62. or maxf(old.z,dest.z)<site.z+16.:return true
++	var a:=Vector2(old.x-site.x,old.z-site.z)
++	var b:=Vector2(dest.x-site.x,dest.z-site.z)
++	return Tidewatch.local_segment(a,b,radius,stonewake_obstacles(),escape,STONEWAKE_BOXES)
++
++static func stonewake_obstacles()->Array[Vector3]:
++	# Preserve the existing approach and legacy escape circles by the well.
++	# Fit each middle trade hall circle inside the real footprint so it
++	# doesn't extend into the outer alley. Other towns are unaffected.
++	var circles:=original_town_obstacles()
++	for i in circles.size():
++		if absf(circles[i].x)==19.0:circles[i].y=2.6
++	return circles
++
++static func stonewake_walk(old:Vector3,dest:Vector3,radius:float)->Vector3:
++	return dest if stonewake_clear(old,dest,radius,true) else old
++
++static func stonewake_line_clear(old:Vector3,dest:Vector3)->bool:
++	return stonewake_clear(old,dest,.01,false)
+ 
+ static func nearby(p:Vector3,radius:=RADIUS)->int:
+ 	for i in range(POINTS.size()):
+diff --git a/game/stonewake_art.gd b/game/stonewake_art.gd
+new file mode 100644
+index 0000000..514aedd
+--- /dev/null
++++ b/game/stonewake_art.gd
+@@ -0,0 +1,47 @@
++extends Node3D
++## Exact Stonewake approval R2. The shared high-detail import stays out of
++## memory outside the region. The imported index LODs share the original UVs.
++const NAMES=["stonewake_craft_hall_a","stonewake_trade_hall","stonewake_craft_hall_b","stonewake_spirit_well"]
++const PREFIX="res://assets/stonewake_r2/"
++const REVIEW="architecture-stonewake:in-game:2"
++var asset_index:int
++var model:Node3D
++
++static func mount(parent:Node3D,index:int)->Node3D:
++	if index<0 or index>=NAMES.size() or not ResourceLoader.exists(PREFIX+NAMES[index]+".glb"):
++		push_error("Missing approved Stonewake resource")
++		return null
++	var slot:=Node3D.new()
++	slot.set_script(load("res://stonewake_art.gd"))
++	slot.name="StonewakeStream"
++	slot.asset_index=index
++	parent.add_child(slot)
++	return slot
++
++func stream_at(at:Vector3):
++	var d:=global_position.distance_squared_to(at)
++	if is_instance_valid(model):
++		if d>330.*330.:
++			remove_child(model)
++			model.queue_free()
++			model=null
++		return
++	if d>286.*286.:return
++	var asset:String=NAMES[asset_index]
++	var packed:=load(PREFIX+asset+".glb") as PackedScene
++	if packed==null:
++		push_error("Cannot load Stonewake "+asset)
++		return
++	model=packed.instantiate() as Node3D
++	model.name="ApprovedStonewake"
++	model.set_meta("review_key",REVIEW)
++	model.set_meta("review_asset",asset)
++	add_child(model)
++	for m:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
++		m.visibility_range_end=242.
++		m.visibility_range_end_margin=12.
++		m.lod_bias=2.0
++
++func _process(_delta:float):
++	var camera:=get_viewport().get_camera_3d()
++	if camera!=null:stream_at(camera.global_position)
+diff --git a/game/stonewake_art.gd.uid b/game/stonewake_art.gd.uid
+new file mode 100644
+index 0000000..a2cdfef
+--- /dev/null
++++ b/game/stonewake_art.gd.uid
+@@ -0,0 +1 @@
++uid://c3cuw3xh6deh7
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 3e98f16..bb189b3 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1115,6 +1115,7 @@ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
+ 		dest=Land.Sites.gaia_walk(p,dest,radius)
+ 		dest=Land.Sites.relayhaven_walk(p,dest,radius)
+ 		dest=Land.Sites.luminara_walk(p,dest,radius)
++		dest=Land.Sites.stonewake_walk(p,dest,radius)
+ 		# The basalt walls wrap three sides of the Verge. The opening
+ 		# itself is reserved for the router, even during a dodge.
+ 		var local:=dest-VERGE
+@@ -1141,7 +1142,7 @@ func attack_target(p:Vector3,reach:float,id:int,allow_event:=true)->Dictionary:
+ func combat_line_clear(origin:Vector3,target:Vector3)->bool:
+ 	# Derived encounter authorities supply their own collision maps.
+ 	if phase in ["frontier","reservoir"]: return true
+-	if phase=="outpost" and (not Land.Sites.tidewatch_line_clear(origin,target) or not Land.Sites.luminara_line_clear(origin,target) or not Land.Sites.gaia_line_clear(origin,target)):return false
++	if phase=="outpost" and (not Land.Sites.stonewake_line_clear(origin,target) or not Land.Sites.tidewatch_line_clear(origin,target) or not Land.Sites.luminara_line_clear(origin,target) or not Land.Sites.gaia_line_clear(origin,target)):return false
+ 	return Target.clear_line(origin,target,PILLARS,PILLAR_RADIUS)
+ 
+ func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
+diff --git a/tests/stonewake_delivery_qa.gd b/tests/stonewake_delivery_qa.gd
+new file mode 100644
+index 0000000..06f77fa
+--- /dev/null
++++ b/tests/stonewake_delivery_qa.gd
+@@ -0,0 +1,156 @@
++extends SceneTree
++const Sites=preload("res://settlement_sites.gd")
++const Ground=preload("res://reach_art.gd")
++const Sim=preload("res://trial_sim.gd")
++const Region=preload("res://region_art.gd")
++const Release=preload("res://release_info.gd")
++const SITE=Sites.POINTS[5]
++var errors:=0
++var checks:=0
++var sim:=Sim.new()
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:
++		errors+=1
++		if errors<=14:push_error(msg)
++func v(p:Vector2)->Vector3:return Vector3(p.x,0,p.y)
++func route(a:Vector2,b:Vector2,rad:float):
++	var n:=ceili(a.distance_to(b)/.12)
++	for i in n:
++		var start:=SITE+v(a.lerp(b,float(i)/n))
++		var end:=SITE+v(a.lerp(b,float(i+1)/n))
++		check(sim.walk(start,end-start,rad).distance_to(end)<.001,"route "+str(start))
++func escape(start:Vector3,r:float)->bool:
++	var p:=start
++	for t in 70:
++		if Sites.stonewake_clear(p,p,r,false):return true
++		var moved:=false
++		for j in 16:
++			var off:=Vector3(cos(j*PI/8.),0,sin(j*PI/8.))*.16
++			var q:=sim.walk(p,off,r)
++			if q!=p:
++				p=q
++				moved=true
++				break
++		if not moved:return false
++	return false
++func run():
++	var args:=OS.get_cmdline_user_args()
++	if not "--isolated-local-qa" in args or not OS.get_environment("XDG_DATA_HOME").contains("stonewake-fit-"):quit(3);return
++	sim.phase="outpost"
++	var g:Node=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	g.state.region=5
++	g.world=g.node(g,Vector3.ZERO)
++	var globe:Node3D=g.world
++	Ground.towns(g)
++	var town:Node3D=globe.get_node("Town5")
++	check(town.global_position==SITE,"Stonewake anchor")
++	g.obstacles=town.get_meta("colliders")
++	check(g.obstacles.size()==29 and Sites.stonewake_obstacles().size()==29,"ten halls, well and eighteen props")
++	var all_streams:=globe.find_children("StonewakeStream","Node3D",true,false)
++	var streams:=town.find_children("StonewakeStream","Node3D",true,false)
++	check(all_streams.size()==11 and streams.size()==11,"ten halls and a well only at town 5")
++	if streams.size()!=11:quit(2);return
++	var mesh_tri:=0
++	var surfaces:=0
++	var materials:=0
++	var seen:={}
++	var mats:={}
++	var lods:=0
++	var miss:=0
++	for i in 11:
++		var stream:Node3D=streams[i]
++		var hub:=stream.get_parent()
++		var rect:Rect2=Sites.STONEWAKE_BOXES[i]
++		var pivot:Vector3=hub.position
++		var file:String=["stonewake_craft_hall_a","stonewake_trade_hall","stonewake_craft_hall_b","stonewake_trade_hall","stonewake_craft_hall_b"][i%5] if i<10 else "stonewake_spirit_well"
++		var y_angle:float=(PI*.5 if i<5 else -PI*.5) if i<10 else 0.
++		var scale_:float=([1.14,1.,1.,1.18,1.18][i%5] if i<10 else 1.)
++		check(absf(hub.rotation.y-y_angle)<.001 and absf(hub.scale.x-scale_)<.001,"approved yaw and scale")
++		stream.stream_at(Vector3.ZERO)
++		check(stream.model==null,"Waystation does not load Stonewake")
++		stream.stream_at(SITE+Sites.REST)
++		if stream.model==null:quit(2);return
++		check(stream.model.get_meta("review_asset")==file and stream.model.get_meta("review_key")=="architecture-stonewake:in-game:2","approved resource")
++		seen[file]=true
++		var foot:=INF
++		var lo:=Vector2.INF
++		var hi:=-Vector2.INF
++		for m:MeshInstance3D in stream.model.find_children("*","MeshInstance3D",true,false):
++			var xf:=m.global_transform
++			xf.origin-=SITE
++			var mesh:=m.mesh
++			var data:Array=mesh.get("_surfaces")
++			for side in mesh.get_surface_count():
++				surfaces+=1
++				var arr:=mesh.surface_get_arrays(side)
++				var verts:PackedVector3Array=arr[Mesh.ARRAY_VERTEX]
++				mesh_tri+=int((verts.size() if arr[Mesh.ARRAY_INDEX]==null else arr[Mesh.ARRAY_INDEX].size())/3)
++				if data[side].get("lods",[]).size()>0:lods+=1
++				var mat:=mesh.surface_get_material(side)
++				if mat!=null:
++					materials+=1
++					mats[mat.resource_name]=true
++				check(arr[Mesh.ARRAY_NORMAL]!=null and arr[Mesh.ARRAY_TEX_UV]!=null,"normals and UVs")
++				for p in verts:
++					var pt:Vector3=xf*p
++					foot=minf(foot,pt.y)
++					if pt.y>=-.25 and pt.y<2.051:
++						lo=lo.min(Vector2(pt.x,pt.z))
++						hi=hi.max(Vector2(pt.x,pt.z))
++		check(absf(foot)<.012,"grounded "+str(i)+" base "+str(foot))
++		check(rect.position.distance_to(lo)<.12 and rect.end.distance_to(hi)<.12,"measured footprint "+str(i)+" "+str(lo)+" "+str(hi))
++		for corner in [lo,hi,Vector2(lo.x,hi.y),Vector2(hi.x,lo.y),rect.get_center()]:
++			check(absf(Ground.height_at(SITE+v(corner))-foot)<.012,"support "+str(i))
++		var c:=rect.get_center()
++		for offset:Vector2 in [Vector2(rect.size.x*.5+1.8,0.),Vector2(0.,rect.size.y*.5+1.8)]:
++			for sign_ in [-1.,1.]:
++				var a:=v(c+offset*sign_)
++				var b:=v(c-offset*sign_)
++				if sim.walk(SITE+a,b-a)==SITE+a:miss+=1
++				check(sim.walk(SITE+a,b-a)==SITE+a,"authority crossing")
++				check(g.safe_position(b,a)==a,"local crossing")
++				check(not sim.combat_line_clear(SITE+a,SITE+b),"line through building")
++		for point in [pivot,v(c),v(rect.position+.1*rect.size),v(rect.position+.9*rect.size)]:
++			check(escape(SITE+point,.55),"old position escape "+str(point))
++	check(seen.size()==4 and mesh_tri==178456 and surfaces==129 and materials==surfaces,"complete models and material coverage")
++	for r in [.28,.55,.85]:
++		route(Vector2(0,16),Vector2(0,58),r)
++		for side in [-1,1]:
++			route(Vector2(0,42),Vector2(side*9,42),r)
++			route(Vector2(side*9,42),Vector2(side*9,43),r)
++			route(Vector2(side*23.5,23),Vector2(side*23.5,56),r)
++		route(Vector2(0,31),Vector2(-7,31),r)
++		route(Vector2(0,39),Vector2(12,39),r)
++	check(sim.combat_line_clear(SITE+Vector3(0,0,16),SITE+Vector3(0,0,57)),"clear central sight")
++	check(Sites.hearth(SITE+Sites.REST),"hearth")
++	var heroes:=[]
++	for i in 8:
++		var p:=SITE+Vector3(-2.4+1.6*(i%4),0,36+4*int(i/4))
++		heroes.append(g.FactionArt.create(g,p,i%5,["Warrior","Mage","Rogue","Cleric"][i%4],i%2))
++	var timing:Array[int]=[]
++	for tick in 240:
++		var t:=Time.get_ticks_usec()
++		for h:Node3D in heroes:
++			g.animate_actor(h,true,false)
++			h.position=sim.walk(h.position,Vector3(0,0,.028 if tick%120<60 else -.028))
++		timing.append(Time.get_ticks_usec()-t)
++	timing.sort()
++	print("Build ",Release.BUILD," geometry ",mesh_tri," triangles, surfaces ",surfaces," textured materials ",mats.size()," LOD surfaces ",lods," stopped ",miss,"/44")
++	print("Eight actors plus town 240 CPU steps p50/p95 us ",timing[120],"/",timing[228])
++	if "--snapshot" in args:
++		for hero:Node3D in heroes:
++			hero.reparent(town,true)
++		var out:=args[args.find("--snapshot")+1]
++		var doc:=GLTFDocument.new()
++		var state:=GLTFState.new()
++		check(doc.append_from_scene(town,state)==OK and doc.write_to_filesystem(state,out)==OK,"town readback")
++	for stream in streams:
++		stream.stream_at(Vector3.ZERO)
++		check(stream.model==null,"stream unload")
++	g.queue_free()
++	await process_frame
++	print("Stonewake ",checks-errors,"/",checks," passed")
++	quit(0 if errors==0 else 2)
+diff --git a/tests/stonewake_render_qa.gd b/tests/stonewake_render_qa.gd
+new file mode 100644
+index 0000000..e1640f8
+--- /dev/null
++++ b/tests/stonewake_render_qa.gd
+@@ -0,0 +1,45 @@
++extends SceneTree
++const Sites=preload("res://settlement_sites.gd")
++const Ground=preload("res://reach_art.gd")
++const SITE=Sites.POINTS[5]
++func _initialize():run.call_deferred()
++func run():
++	var dest:=OS.get_environment("XDG_DATA_HOME")
++	if not dest.contains("stonewake-fit-") or not "--isolated-local-qa" in OS.get_cmdline_user_args() or DisplayServer.get_name()=="headless":quit(3);return
++	var g:Node=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	g.clear_world()
++	g.overlay.hide()
++	g.state.region=5
++	g.atmosphere(5)
++	var terrain:=preload("res://continent.gd").new()
++	g.world.add_child(terrain)
++	terrain.follow(SITE,true)
++	Ground.towns(g)
++	var town:Node3D=g.world.get_node("Town5")
++	var streams:=town.find_children("StonewakeStream","Node3D",true,false)
++	if streams.size()!=11:quit(2);return
++	var heroes:=[]
++	for i in 8:
++		var p:=SITE+Vector3(-3.1+1.95*(i%4),0,35+4*int(i/4))
++		heroes.append(g.FactionArt.create(g,p,i%5,["Warrior","Mage","Rogue","Cleric"][i%4],i%2))
++	g.cam.current=true
++	for view in [["approach",Vector3(-2,2.6,25),Vector3(-12,2.65,35)],["square",Vector3(5.4,3.2,28),Vector3(-1.8,1.95,37)],["above",Vector3(-24,18,9),Vector3(0,1,38)],["far",Vector3(-26,35,-71),Vector3(0,2,36)],["unload",Vector3(0,30,-365),Vector3(0,2,36)],["return",Vector3(-2,2.6,25),Vector3(-12,2.65,35)]]:
++		g.cam.position=SITE+view[1]
++		g.cam.look_at(SITE+view[2])
++		var samples:=[]
++		for tick in 12:
++			var begin:=Time.get_ticks_usec()
++			for hero in heroes:g.animate_actor(hero,true,false)
++			await RenderingServer.frame_post_draw
++			if tick>=4:samples.append((Time.get_ticks_usec()-begin)/1000.)
++		for s in streams:
++			if (s.model==null)!=(view[0]=="unload"):
++				push_error("stream transition "+view[0]);quit(2);return
++		samples.sort()
++		print(view[0]," median ms ",samples[4]," worst ",samples[-1]," draws ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
++		if root.get_texture().get_image().save_png(dest+"/"+view[0]+".png")!=OK:quit(2);return
++	g.queue_free()
++	await process_frame
++	await process_frame
++	quit(0)
+diff --git a/tests/stonewake_save_qa.gd b/tests/stonewake_save_qa.gd
+new file mode 100644
+index 0000000..a1c3b57
+--- /dev/null
++++ b/tests/stonewake_save_qa.gd
+@@ -0,0 +1,42 @@
++extends SceneTree
++const Store=preload("res://realm_store.gd")
++const Release=preload("res://release_info.gd")
++func _initialize():run.call_deferred()
++func need(ok:bool,why:String)->bool:
++	if not ok:
++		push_error(why)
++		quit(2)
++	return ok
++func canon(p:Dictionary):return JSON.parse_string(JSON.stringify(p))
++func run():
++	var args:=OS.get_cmdline_user_args()
++	if not need(args.size()==3 and args[0]=="--isolated-local-qa" and OS.get_environment("XDG_DATA_HOME").contains("stonewake-recovery-") and Release.BUILD==int(args[1]),"wrong pack or home"):return
++	var db:=Store.new()
++	if not need(db.open("user://ledger.json"),"open"):return
++	var keys:Dictionary={}
++	var state:="user://expected.json"
++	if args[2]=="0":
++		if not need(db.profiles.is_empty() and not FileAccess.file_exists(state),"clean start"):return
++		var a:=db.create("Aelia",3,3)
++		var b:=db.create("Astra",0,1)
++		if not need(db.record_heartwood([a.hash]) and db.record_tidal([b.hash]),"record victories"):return
++		if not need(not db.transact(a.hash,"armor_1").is_empty() and not db.transact(b.hash,"armor_2").is_empty(),"craft"):return
++		var fixture:=db.profiles.duplicate(true)
++		fixture[a.hash].story=[1051,1051,1051,0,0,0,0,0]
++		fixture[a.hash].witness_trail=8
++		if not need(Store.atomic_json("user://ledger.json",{"version":16,"profiles":fixture}) and db.open("user://ledger.json"),"v16 fixture"):return
++		if not need(not db.transact(a.hash,"threefold_accord_0").is_empty(),"accept accord into v17"):return
++		keys={"a":a.key,"b":b.key,"pa":canon(db.resume(a.key).profile),"pb":canon(db.resume(b.key).profile),"n":0}
++	else:keys=Store.read_json(state)
++	if not need(db.disk_version==17 and db.profiles.size()==2 and keys.n==int(args[2]),"profile count, format or step"):return
++	var a:=db.resume(keys.a)
++	var b:=db.resume(keys.b)
++	if not need(canon(a.profile)==keys.pa and canon(b.profile)==keys.pb,"acknowledged profiles changed"):return
++	if not need(not db.transact(a.hash,"gather_dawnleaf").is_empty(),"earn new supplies"):return
++	keys.pa.supplies[0]+=1
++	keys.n+=1
++	var cold:=Store.new()
++	if not need(cold.open("user://ledger.json") and canon(cold.resume(keys.a).profile)==keys.pa and canon(cold.resume(keys.b).profile)==keys.pb,"cold readback changed other progress"):return
++	if not need(Store.atomic_json(state,keys),"expectations"):return
++	print("PASS build ",Release.BUILD," v17 step ",keys.n," exact profiles and one new award")
++	quit()
