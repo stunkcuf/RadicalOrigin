@@ -1,0 +1,4495 @@
+diff --git a/game/assets/astral_r2/SHA256SUMS.txt b/game/assets/astral_r2/SHA256SUMS.txt
+new file mode 100644
+index 0000000..04aa50a
+--- /dev/null
++++ b/game/assets/astral_r2/SHA256SUMS.txt
+@@ -0,0 +1 @@
++1f4b6540fd3a4d70dbb2b11179605f3d0e7b533efea7606d4e750174353f35d0  astral-motion-r1.glb
+diff --git a/game/assets/astral_r2/astral-motion-r1.glb.import b/game/assets/astral_r2/astral-motion-r1.glb.import
+new file mode 100644
+index 0000000..b0c5c9b
+--- /dev/null
++++ b/game/assets/astral_r2/astral-motion-r1.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://c86w84wnek5mg"
++path="res://.godot/imported/astral-motion-r1.glb-c75f5cc5be232c0101d771750ee7fa5d.scn"
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1.glb"
++dest_files=["res://.godot/imported/astral-motion-r1.glb-c75f5cc5be232c0101d771750ee7fa5d.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git "a/game/assets/astral_r2/astral-motion-r1_CreatureAstralGraphite \302\267 original finish.png.import" "b/game/assets/astral_r2/astral-motion-r1_CreatureAstralGraphite \302\267 original finish.png.import"
+new file mode 100644
+index 0000000..86bcadc
+--- /dev/null
++++ "b/game/assets/astral_r2/astral-motion-r1_CreatureAstralGraphite \302\267 original finish.png.import"	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b15vcfsj21yde"
++path="res://.godot/imported/astral-motion-r1_CreatureAstralGraphite · original finish.png-c8b83ede66fc6c73674daa161236dfe0.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "343013eef63402e18010533e83c86cba"
++}
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1_CreatureAstralGraphite · original finish.png"
++dest_files=["res://.godot/imported/astral-motion-r1_CreatureAstralGraphite · original finish.png-c8b83ede66fc6c73674daa161236dfe0.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git "a/game/assets/astral_r2/astral-motion-r1_CreatureBronzeDark \302\267 original finish.png.import" "b/game/assets/astral_r2/astral-motion-r1_CreatureBronzeDark \302\267 original finish.png.import"
+new file mode 100644
+index 0000000..905b4b8
+--- /dev/null
++++ "b/game/assets/astral_r2/astral-motion-r1_CreatureBronzeDark \302\267 original finish.png.import"	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dfqs13mtmamy5"
++path="res://.godot/imported/astral-motion-r1_CreatureBronzeDark · original finish.png-d52c2019873e9d9295b6b509723a85fd.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f20e4debf8dec2a4256ee893a04a57fb"
++}
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1_CreatureBronzeDark · original finish.png"
++dest_files=["res://.godot/imported/astral-motion-r1_CreatureBronzeDark · original finish.png-d52c2019873e9d9295b6b509723a85fd.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git "a/game/assets/astral_r2/astral-motion-r1_CreatureIvoryShade \302\267 original finish.png.import" "b/game/assets/astral_r2/astral-motion-r1_CreatureIvoryShade \302\267 original finish.png.import"
+new file mode 100644
+index 0000000..b885dc3
+--- /dev/null
++++ "b/game/assets/astral_r2/astral-motion-r1_CreatureIvoryShade \302\267 original finish.png.import"	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dep5lbed543fk"
++path="res://.godot/imported/astral-motion-r1_CreatureIvoryShade · original finish.png-efd8388b693ff3e8b16e6490cc97f42f.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "acc7d95e3de48155ebbf639ec34b81ee"
++}
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1_CreatureIvoryShade · original finish.png"
++dest_files=["res://.godot/imported/astral-motion-r1_CreatureIvoryShade · original finish.png-efd8388b693ff3e8b16e6490cc97f42f.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git "a/game/assets/astral_r2/astral-motion-r1_CreatureMoonAlloy \302\267 original finish.png.import" "b/game/assets/astral_r2/astral-motion-r1_CreatureMoonAlloy \302\267 original finish.png.import"
+new file mode 100644
+index 0000000..632d54a
+--- /dev/null
++++ "b/game/assets/astral_r2/astral-motion-r1_CreatureMoonAlloy \302\267 original finish.png.import"	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bex05xowbtn8y"
++path="res://.godot/imported/astral-motion-r1_CreatureMoonAlloy · original finish.png-fb44474b791ff6dfa12235757a2fc2f7.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "cb91c1671dea59a47b8297a9f9f60713"
++}
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1_CreatureMoonAlloy · original finish.png"
++dest_files=["res://.godot/imported/astral-motion-r1_CreatureMoonAlloy · original finish.png-fb44474b791ff6dfa12235757a2fc2f7.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git "a/game/assets/astral_r2/astral-motion-r1_CreatureMoonAlloyEdge \302\267 original finish.png.import" "b/game/assets/astral_r2/astral-motion-r1_CreatureMoonAlloyEdge \302\267 original finish.png.import"
+new file mode 100644
+index 0000000..82a5d43
+--- /dev/null
++++ "b/game/assets/astral_r2/astral-motion-r1_CreatureMoonAlloyEdge \302\267 original finish.png.import"	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ml5gb7elp7pr"
++path="res://.godot/imported/astral-motion-r1_CreatureMoonAlloyEdge · original finish.png-d36cec3b59ba0bf134c1c809e84d8810.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "5f2789ab3fa02da34b092a1711715922"
++}
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1_CreatureMoonAlloyEdge · original finish.png"
++dest_files=["res://.godot/imported/astral-motion-r1_CreatureMoonAlloyEdge · original finish.png-d36cec3b59ba0bf134c1c809e84d8810.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git "a/game/assets/astral_r2/astral-motion-r1_CreaturePrismDeep \302\267 original finish.png.import" "b/game/assets/astral_r2/astral-motion-r1_CreaturePrismDeep \302\267 original finish.png.import"
+new file mode 100644
+index 0000000..45cbdf9
+--- /dev/null
++++ "b/game/assets/astral_r2/astral-motion-r1_CreaturePrismDeep \302\267 original finish.png.import"	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://yj0l8p3wch6v"
++path="res://.godot/imported/astral-motion-r1_CreaturePrismDeep · original finish.png-78125902e4171a413f09707aa1dd00d8.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "4d54cbcd68270f7973ed2e6881c9fdaa"
++}
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1_CreaturePrismDeep · original finish.png"
++dest_files=["res://.godot/imported/astral-motion-r1_CreaturePrismDeep · original finish.png-78125902e4171a413f09707aa1dd00d8.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git "a/game/assets/astral_r2/astral-motion-r1_CreatureSilverTrim \302\267 original finish.png.import" "b/game/assets/astral_r2/astral-motion-r1_CreatureSilverTrim \302\267 original finish.png.import"
+new file mode 100644
+index 0000000..e81eb00
+--- /dev/null
++++ "b/game/assets/astral_r2/astral-motion-r1_CreatureSilverTrim \302\267 original finish.png.import"	
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c47ymtl2spij8"
++path="res://.godot/imported/astral-motion-r1_CreatureSilverTrim · original finish.png-43077a164722fa79b7df4217ad5f2039.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e17ae23a11bd1224539023b5a83bf3ab"
++}
++
++[deps]
++
++source_file="res://assets/astral_r2/astral-motion-r1_CreatureSilverTrim · original finish.png"
++dest_files=["res://.godot/imported/astral-motion-r1_CreatureSilverTrim · original finish.png-43077a164722fa79b7df4217ad5f2039.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/SHA256SUMS.txt b/game/assets/wilderness_r2/SHA256SUMS.txt
+new file mode 100644
+index 0000000..fb1c841
+--- /dev/null
++++ b/game/assets/wilderness_r2/SHA256SUMS.txt
+@@ -0,0 +1,7 @@
++ecbef6a80a6d3cd3ae4e661db05d3ea9ddabdf80809d4b83508b1a5c019c90b7  pilgrims-arch.glb
++7bdf02e607c24fd53f0641ba601176da31f4250a4694ce9974a0c72fb80e1ff3  skybreak-lens.glb
++57898968bd4725439c238416e696077b7107fa1875d35b57c17c18d3b4a792ad  waymark-blade.glb
++00a93ade4f1a7f8146da66dedc49dd3bd8f9ff85febfbdcee4d48fc4784d911d  waymark-post.glb
++e63b5b9733af8dac9c149cf5a9ff63d73230558035a8ee0ae616dd7c9d8c58bf  waymark-three.glb
++2f81c95a57e1ea731771f7ba90519115c3f3b497078b4af829196f144ee4f8b3  waymark-two.glb
++84dba8aa293a89fba45a65a1550cab4731beef75378a3ab3d24f61563c59897c  windharp-stones.glb
+diff --git a/game/assets/wilderness_r2/pilgrims-arch.glb.import b/game/assets/wilderness_r2/pilgrims-arch.glb.import
+new file mode 100644
+index 0000000..786f399
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://dyic3q1bgfgpa"
++path="res://.godot/imported/pilgrims-arch.glb-0c4020b091fe74236aa00958cfcaf3b0.scn"
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch.glb"
++dest_files=["res://.godot/imported/pilgrims-arch.glb-0c4020b091fe74236aa00958cfcaf3b0.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_brass.png.import b/game/assets/wilderness_r2/pilgrims-arch_brass.png.import
+new file mode 100644
+index 0000000..9b97dcd
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_brass.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cm0sl8n2mlhus"
++path="res://.godot/imported/pilgrims-arch_brass.png-d27949d7ef276319c6269338bac7d393.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f7b01a5cd7f8810b77d25a1b0e2b3b7c"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_brass.png"
++dest_files=["res://.godot/imported/pilgrims-arch_brass.png-d27949d7ef276319c6269338bac7d393.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_darkslate.png.import b/game/assets/wilderness_r2/pilgrims-arch_darkslate.png.import
+new file mode 100644
+index 0000000..bf95844
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_darkslate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bxk4tgwajq2oq"
++path="res://.godot/imported/pilgrims-arch_darkslate.png-a6fbe9d26d73d9d61f9e82021e928dff.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "35a19a3741a696ed9fbcb32dfc6aaff4"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_darkslate.png"
++dest_files=["res://.godot/imported/pilgrims-arch_darkslate.png-a6fbe9d26d73d9d61f9e82021e928dff.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_gold.png.import b/game/assets/wilderness_r2/pilgrims-arch_gold.png.import
+new file mode 100644
+index 0000000..fa656b1
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_gold.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://j60dbx77gn3c"
++path="res://.godot/imported/pilgrims-arch_gold.png-e38607147187940aeeed43143a47c7fc.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ac018489074f69284bcb87670f33d933"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_gold.png"
++dest_files=["res://.godot/imported/pilgrims-arch_gold.png-e38607147187940aeeed43143a47c7fc.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_moss.png.import b/game/assets/wilderness_r2/pilgrims-arch_moss.png.import
+new file mode 100644
+index 0000000..58a9b8d
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_moss.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://pibxooy5mcug"
++path="res://.godot/imported/pilgrims-arch_moss.png-b75302c0fd16e6cc28d540649fc90eaf.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "dfd2adb69175b1b84a5531a5f3942572"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_moss.png"
++dest_files=["res://.godot/imported/pilgrims-arch_moss.png-b75302c0fd16e6cc28d540649fc90eaf.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_mossyslate.png.import b/game/assets/wilderness_r2/pilgrims-arch_mossyslate.png.import
+new file mode 100644
+index 0000000..cf01426
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_mossyslate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://by36lbk85jycg"
++path="res://.godot/imported/pilgrims-arch_mossyslate.png-2c825d395ccbb998f79a31d73261a60f.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "98c4ee154cb259d87c897b28a73a7d72"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_mossyslate.png"
++dest_files=["res://.godot/imported/pilgrims-arch_mossyslate.png-2c825d395ccbb998f79a31d73261a60f.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_slate.png.import b/game/assets/wilderness_r2/pilgrims-arch_slate.png.import
+new file mode 100644
+index 0000000..03b33c7
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_slate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cevs725viotx8"
++path="res://.godot/imported/pilgrims-arch_slate.png-df4a077929a10edb9d1ffeaaee446219.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "d8e98c8fc8ac3ba65f67d54eb2c29cd7"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_slate.png"
++dest_files=["res://.godot/imported/pilgrims-arch_slate.png-df4a077929a10edb9d1ffeaaee446219.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_slate_normal.png.import b/game/assets/wilderness_r2/pilgrims-arch_slate_normal.png.import
+new file mode 100644
+index 0000000..b06cadc
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_slate_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://x6artxlpgy7r"
++path="res://.godot/imported/pilgrims-arch_slate_normal.png-30badbde6aa919bd1d69ef5bd882ab4d.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "fcf9ff5664387f85f3f69a8ca86f57ef"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_slate_normal.png"
++dest_files=["res://.godot/imported/pilgrims-arch_slate_normal.png-30badbde6aa919bd1d69ef5bd882ab4d.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/pilgrims-arch_worn.png.import b/game/assets/wilderness_r2/pilgrims-arch_worn.png.import
+new file mode 100644
+index 0000000..e71fbbc
+--- /dev/null
++++ b/game/assets/wilderness_r2/pilgrims-arch_worn.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c4lvvcyqkeyed"
++path="res://.godot/imported/pilgrims-arch_worn.png-322796d02462073c5b3e88d687f6a0e3.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "9cb4e1a46d4a93c6e793f0df8986d880"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/pilgrims-arch_worn.png"
++dest_files=["res://.godot/imported/pilgrims-arch_worn.png-322796d02462073c5b3e88d687f6a0e3.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/skybreak-lens.glb.import b/game/assets/wilderness_r2/skybreak-lens.glb.import
+new file mode 100644
+index 0000000..6e8f4d0
+--- /dev/null
++++ b/game/assets/wilderness_r2/skybreak-lens.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://c3t3ab1u4m38d"
++path="res://.godot/imported/skybreak-lens.glb-ce421c27fb17482bf8e2c91df21de2f9.scn"
++
++[deps]
++
++source_file="res://assets/wilderness_r2/skybreak-lens.glb"
++dest_files=["res://.godot/imported/skybreak-lens.glb-ce421c27fb17482bf8e2c91df21de2f9.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/wilderness_r2/skybreak-lens_brass.png.import b/game/assets/wilderness_r2/skybreak-lens_brass.png.import
+new file mode 100644
+index 0000000..bb82c80
+--- /dev/null
++++ b/game/assets/wilderness_r2/skybreak-lens_brass.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c4t5jkgu6jhaw"
++path="res://.godot/imported/skybreak-lens_brass.png-b5db06709d182eee8e7313b060419f87.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f7b01a5cd7f8810b77d25a1b0e2b3b7c"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/skybreak-lens_brass.png"
++dest_files=["res://.godot/imported/skybreak-lens_brass.png-b5db06709d182eee8e7313b060419f87.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/skybreak-lens_darkslate.png.import b/game/assets/wilderness_r2/skybreak-lens_darkslate.png.import
+new file mode 100644
+index 0000000..cef78b0
+--- /dev/null
++++ b/game/assets/wilderness_r2/skybreak-lens_darkslate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c1a6dx7io0aol"
++path="res://.godot/imported/skybreak-lens_darkslate.png-1eb1fcd250efcb404691101c037976f8.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "35a19a3741a696ed9fbcb32dfc6aaff4"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/skybreak-lens_darkslate.png"
++dest_files=["res://.godot/imported/skybreak-lens_darkslate.png-1eb1fcd250efcb404691101c037976f8.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/skybreak-lens_gold.png.import b/game/assets/wilderness_r2/skybreak-lens_gold.png.import
+new file mode 100644
+index 0000000..f6706aa
+--- /dev/null
++++ b/game/assets/wilderness_r2/skybreak-lens_gold.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ueaem4cppwhb"
++path="res://.godot/imported/skybreak-lens_gold.png-54794e23a239617a41d737ad0ee22a73.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ac018489074f69284bcb87670f33d933"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/skybreak-lens_gold.png"
++dest_files=["res://.godot/imported/skybreak-lens_gold.png-54794e23a239617a41d737ad0ee22a73.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/skybreak-lens_slate.png.import b/game/assets/wilderness_r2/skybreak-lens_slate.png.import
+new file mode 100644
+index 0000000..4503c4c
+--- /dev/null
++++ b/game/assets/wilderness_r2/skybreak-lens_slate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dmmqh8i70vucp"
++path="res://.godot/imported/skybreak-lens_slate.png-8ea78b899556f408121ff2864ed06a97.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "d8e98c8fc8ac3ba65f67d54eb2c29cd7"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/skybreak-lens_slate.png"
++dest_files=["res://.godot/imported/skybreak-lens_slate.png-8ea78b899556f408121ff2864ed06a97.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/skybreak-lens_slate_normal.png.import b/game/assets/wilderness_r2/skybreak-lens_slate_normal.png.import
+new file mode 100644
+index 0000000..a0a07e2
+--- /dev/null
++++ b/game/assets/wilderness_r2/skybreak-lens_slate_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bqnr7dfkwivve"
++path="res://.godot/imported/skybreak-lens_slate_normal.png-3d197d55760877b1cc4f522f7f5fd663.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "fcf9ff5664387f85f3f69a8ca86f57ef"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/skybreak-lens_slate_normal.png"
++dest_files=["res://.godot/imported/skybreak-lens_slate_normal.png-3d197d55760877b1cc4f522f7f5fd663.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/skybreak-lens_worn.png.import b/game/assets/wilderness_r2/skybreak-lens_worn.png.import
+new file mode 100644
+index 0000000..75d4b86
+--- /dev/null
++++ b/game/assets/wilderness_r2/skybreak-lens_worn.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c6lqt1s44b6kg"
++path="res://.godot/imported/skybreak-lens_worn.png-501b14f1c7f7eb2f1352e7d0a12d5b7d.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "9cb4e1a46d4a93c6e793f0df8986d880"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/skybreak-lens_worn.png"
++dest_files=["res://.godot/imported/skybreak-lens_worn.png-501b14f1c7f7eb2f1352e7d0a12d5b7d.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-blade.glb.import b/game/assets/wilderness_r2/waymark-blade.glb.import
+new file mode 100644
+index 0000000..453f9c8
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-blade.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://ccmjmlartapfg"
++path="res://.godot/imported/waymark-blade.glb-0c0b03d4e101b451bd8d1a9d856c0c1e.scn"
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-blade.glb"
++dest_files=["res://.godot/imported/waymark-blade.glb-0c0b03d4e101b451bd8d1a9d856c0c1e.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/wilderness_r2/waymark-blade_brass.png.import b/game/assets/wilderness_r2/waymark-blade_brass.png.import
+new file mode 100644
+index 0000000..7c4321f
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-blade_brass.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://1ol0lm87x57l"
++path="res://.godot/imported/waymark-blade_brass.png-dd1e3f3d812a4a952c00898ce3a683f4.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f7b01a5cd7f8810b77d25a1b0e2b3b7c"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-blade_brass.png"
++dest_files=["res://.godot/imported/waymark-blade_brass.png-dd1e3f3d812a4a952c00898ce3a683f4.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-blade_copperdark.png.import b/game/assets/wilderness_r2/waymark-blade_copperdark.png.import
+new file mode 100644
+index 0000000..3b912e7
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-blade_copperdark.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cojdegkhgafq1"
++path="res://.godot/imported/waymark-blade_copperdark.png-a13ff83afb215d2cf8d01bf0ac6b4fdc.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e954d66ab85b67638244df2d79740698"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-blade_copperdark.png"
++dest_files=["res://.godot/imported/waymark-blade_copperdark.png-a13ff83afb215d2cf8d01bf0ac6b4fdc.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-blade_gold.png.import b/game/assets/wilderness_r2/waymark-blade_gold.png.import
+new file mode 100644
+index 0000000..8bd9530
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-blade_gold.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://covbmfh7gqp8b"
++path="res://.godot/imported/waymark-blade_gold.png-c429b222be66d1c916d9995c5ab1b49b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ac018489074f69284bcb87670f33d933"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-blade_gold.png"
++dest_files=["res://.godot/imported/waymark-blade_gold.png-c429b222be66d1c916d9995c5ab1b49b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-blade_wood.png.import b/game/assets/wilderness_r2/waymark-blade_wood.png.import
+new file mode 100644
+index 0000000..4bb15a6
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-blade_wood.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cll1vjl45hj00"
++path="res://.godot/imported/waymark-blade_wood.png-3b960c8248d73c1739c9f9fb7d660ef1.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "decaf05c103bc1832482eb6af4010539"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-blade_wood.png"
++dest_files=["res://.godot/imported/waymark-blade_wood.png-3b960c8248d73c1739c9f9fb7d660ef1.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-blade_wood_normal.png.import b/game/assets/wilderness_r2/waymark-blade_wood_normal.png.import
+new file mode 100644
+index 0000000..005e908
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-blade_wood_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d2n8svmq1otyf"
++path="res://.godot/imported/waymark-blade_wood_normal.png-ea9a0e8ee5e55098b37047b42ad2026c.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "506303c9de07fccbb4f4fdddce251530"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-blade_wood_normal.png"
++dest_files=["res://.godot/imported/waymark-blade_wood_normal.png-ea9a0e8ee5e55098b37047b42ad2026c.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-blade_woodlight.png.import b/game/assets/wilderness_r2/waymark-blade_woodlight.png.import
+new file mode 100644
+index 0000000..1526950
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-blade_woodlight.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cno0cjncdojjp"
++path="res://.godot/imported/waymark-blade_woodlight.png-9a19a3154c0be3fbf41699921e7af0a2.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e1bab7196a465fe2d92b48ca0cede1bc"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-blade_woodlight.png"
++dest_files=["res://.godot/imported/waymark-blade_woodlight.png-9a19a3154c0be3fbf41699921e7af0a2.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post.glb.import b/game/assets/wilderness_r2/waymark-post.glb.import
+new file mode 100644
+index 0000000..b675b79
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://cymp10raa7v4l"
++path="res://.godot/imported/waymark-post.glb-37d4c56c91c8163478023ee581f5f55b.scn"
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post.glb"
++dest_files=["res://.godot/imported/waymark-post.glb-37d4c56c91c8163478023ee581f5f55b.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/wilderness_r2/waymark-post_brass.png.import b/game/assets/wilderness_r2/waymark-post_brass.png.import
+new file mode 100644
+index 0000000..dce803c
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_brass.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://tt06rfr1jqhc"
++path="res://.godot/imported/waymark-post_brass.png-81f32f8c6af1c03edeaa8cddc1b9056f.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f7b01a5cd7f8810b77d25a1b0e2b3b7c"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_brass.png"
++dest_files=["res://.godot/imported/waymark-post_brass.png-81f32f8c6af1c03edeaa8cddc1b9056f.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post_darkslate.png.import b/game/assets/wilderness_r2/waymark-post_darkslate.png.import
+new file mode 100644
+index 0000000..f70fece
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_darkslate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://byk1bdymf5dby"
++path="res://.godot/imported/waymark-post_darkslate.png-a1032da32fe92d0b2783024277c5e2d2.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "35a19a3741a696ed9fbcb32dfc6aaff4"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_darkslate.png"
++dest_files=["res://.godot/imported/waymark-post_darkslate.png-a1032da32fe92d0b2783024277c5e2d2.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post_gold.png.import b/game/assets/wilderness_r2/waymark-post_gold.png.import
+new file mode 100644
+index 0000000..dfcaca8
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_gold.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://v2xxrl4rqa7q"
++path="res://.godot/imported/waymark-post_gold.png-5979b93a8a858626e0a745b57683452e.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ac018489074f69284bcb87670f33d933"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_gold.png"
++dest_files=["res://.godot/imported/waymark-post_gold.png-5979b93a8a858626e0a745b57683452e.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post_slate.png.import b/game/assets/wilderness_r2/waymark-post_slate.png.import
+new file mode 100644
+index 0000000..2e885f1
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_slate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dcgcrq5kvo72o"
++path="res://.godot/imported/waymark-post_slate.png-c7a5cebb925e375158df2576138b64e0.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "d8e98c8fc8ac3ba65f67d54eb2c29cd7"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_slate.png"
++dest_files=["res://.godot/imported/waymark-post_slate.png-c7a5cebb925e375158df2576138b64e0.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post_slate_normal.png.import b/game/assets/wilderness_r2/waymark-post_slate_normal.png.import
+new file mode 100644
+index 0000000..d5a93bf
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_slate_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cax7nocc2va2i"
++path="res://.godot/imported/waymark-post_slate_normal.png-e270d1f071bc9dfc66db93ce5066a99b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "fcf9ff5664387f85f3f69a8ca86f57ef"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_slate_normal.png"
++dest_files=["res://.godot/imported/waymark-post_slate_normal.png-e270d1f071bc9dfc66db93ce5066a99b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post_wood.png.import b/game/assets/wilderness_r2/waymark-post_wood.png.import
+new file mode 100644
+index 0000000..b74d3e2
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_wood.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://caf1lk8g6tu8r"
++path="res://.godot/imported/waymark-post_wood.png-80e3652d047e2442c16bb62e11262244.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "decaf05c103bc1832482eb6af4010539"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_wood.png"
++dest_files=["res://.godot/imported/waymark-post_wood.png-80e3652d047e2442c16bb62e11262244.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post_wood_normal.png.import b/game/assets/wilderness_r2/waymark-post_wood_normal.png.import
+new file mode 100644
+index 0000000..aafddee
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_wood_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c7aaidvmyv3sb"
++path="res://.godot/imported/waymark-post_wood_normal.png-8713161fcd6d5212aa105b4037969d4d.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "506303c9de07fccbb4f4fdddce251530"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_wood_normal.png"
++dest_files=["res://.godot/imported/waymark-post_wood_normal.png-8713161fcd6d5212aa105b4037969d4d.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-post_worn.png.import b/game/assets/wilderness_r2/waymark-post_worn.png.import
+new file mode 100644
+index 0000000..cbacf32
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-post_worn.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://brhaitw8a2fhi"
++path="res://.godot/imported/waymark-post_worn.png-df1ef5543079f42ee05e2d572c5223df.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "9cb4e1a46d4a93c6e793f0df8986d880"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-post_worn.png"
++dest_files=["res://.godot/imported/waymark-post_worn.png-df1ef5543079f42ee05e2d572c5223df.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three.glb.import b/game/assets/wilderness_r2/waymark-three.glb.import
+new file mode 100644
+index 0000000..c0f5b03
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://b36vnkkm7xtmk"
++path="res://.godot/imported/waymark-three.glb-031c491948b19adec49d3c0fee46aa9a.scn"
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three.glb"
++dest_files=["res://.godot/imported/waymark-three.glb-031c491948b19adec49d3c0fee46aa9a.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/wilderness_r2/waymark-three_brass.png.import b/game/assets/wilderness_r2/waymark-three_brass.png.import
+new file mode 100644
+index 0000000..d4c793d
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_brass.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dwjj3nmfcamr3"
++path="res://.godot/imported/waymark-three_brass.png-5cfb086bcfc4e5371e9892bad0157c82.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f7b01a5cd7f8810b77d25a1b0e2b3b7c"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_brass.png"
++dest_files=["res://.godot/imported/waymark-three_brass.png-5cfb086bcfc4e5371e9892bad0157c82.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_copperdark.png.import b/game/assets/wilderness_r2/waymark-three_copperdark.png.import
+new file mode 100644
+index 0000000..9aee887
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_copperdark.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://be3j62iq0odme"
++path="res://.godot/imported/waymark-three_copperdark.png-4ad961621bcd1cbc47997fe0c788b048.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e954d66ab85b67638244df2d79740698"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_copperdark.png"
++dest_files=["res://.godot/imported/waymark-three_copperdark.png-4ad961621bcd1cbc47997fe0c788b048.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_darkslate.png.import b/game/assets/wilderness_r2/waymark-three_darkslate.png.import
+new file mode 100644
+index 0000000..48a0d2e
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_darkslate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dotnio72i5p46"
++path="res://.godot/imported/waymark-three_darkslate.png-c827a58a89ec67b66231d25aa926ee07.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "35a19a3741a696ed9fbcb32dfc6aaff4"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_darkslate.png"
++dest_files=["res://.godot/imported/waymark-three_darkslate.png-c827a58a89ec67b66231d25aa926ee07.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_gold.png.import b/game/assets/wilderness_r2/waymark-three_gold.png.import
+new file mode 100644
+index 0000000..91bacea
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_gold.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://4pg7anix7vek"
++path="res://.godot/imported/waymark-three_gold.png-59cfd422c42926211a28e32fd49b4861.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ac018489074f69284bcb87670f33d933"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_gold.png"
++dest_files=["res://.godot/imported/waymark-three_gold.png-59cfd422c42926211a28e32fd49b4861.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_slate.png.import b/game/assets/wilderness_r2/waymark-three_slate.png.import
+new file mode 100644
+index 0000000..4464ce1
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_slate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dsbcn7v5j4gdu"
++path="res://.godot/imported/waymark-three_slate.png-07bd18e540b1d85bd0f493931b680472.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "d8e98c8fc8ac3ba65f67d54eb2c29cd7"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_slate.png"
++dest_files=["res://.godot/imported/waymark-three_slate.png-07bd18e540b1d85bd0f493931b680472.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_slate_normal.png.import b/game/assets/wilderness_r2/waymark-three_slate_normal.png.import
+new file mode 100644
+index 0000000..aea0dcc
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_slate_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://davspybm4a75"
++path="res://.godot/imported/waymark-three_slate_normal.png-7bdf27d1f5dfb6d968a755b21b938a7a.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "fcf9ff5664387f85f3f69a8ca86f57ef"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_slate_normal.png"
++dest_files=["res://.godot/imported/waymark-three_slate_normal.png-7bdf27d1f5dfb6d968a755b21b938a7a.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_wood.png.import b/game/assets/wilderness_r2/waymark-three_wood.png.import
+new file mode 100644
+index 0000000..d9aa1fa
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_wood.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ixbp3dsma15d"
++path="res://.godot/imported/waymark-three_wood.png-1e9d415b881c32008eed5367b2a9afee.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "decaf05c103bc1832482eb6af4010539"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_wood.png"
++dest_files=["res://.godot/imported/waymark-three_wood.png-1e9d415b881c32008eed5367b2a9afee.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_wood_normal.png.import b/game/assets/wilderness_r2/waymark-three_wood_normal.png.import
+new file mode 100644
+index 0000000..000d9ca
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_wood_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bpytmsvt0gd6o"
++path="res://.godot/imported/waymark-three_wood_normal.png-40ec4cc56ba76abfa8c0f049113655f8.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "506303c9de07fccbb4f4fdddce251530"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_wood_normal.png"
++dest_files=["res://.godot/imported/waymark-three_wood_normal.png-40ec4cc56ba76abfa8c0f049113655f8.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_woodlight.png.import b/game/assets/wilderness_r2/waymark-three_woodlight.png.import
+new file mode 100644
+index 0000000..de2377d
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_woodlight.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://id2wvcn6ye7a"
++path="res://.godot/imported/waymark-three_woodlight.png-dfc1eb743f60e75e3558e51648c82f22.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e1bab7196a465fe2d92b48ca0cede1bc"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_woodlight.png"
++dest_files=["res://.godot/imported/waymark-three_woodlight.png-dfc1eb743f60e75e3558e51648c82f22.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-three_worn.png.import b/game/assets/wilderness_r2/waymark-three_worn.png.import
+new file mode 100644
+index 0000000..0de96d4
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-three_worn.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c12uuxsq8asy4"
++path="res://.godot/imported/waymark-three_worn.png-7d504f5da55edda2e4999c803ca86d37.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "9cb4e1a46d4a93c6e793f0df8986d880"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-three_worn.png"
++dest_files=["res://.godot/imported/waymark-three_worn.png-7d504f5da55edda2e4999c803ca86d37.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two.glb.import b/game/assets/wilderness_r2/waymark-two.glb.import
+new file mode 100644
+index 0000000..1df57b3
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://ibrdwb75mqee"
++path="res://.godot/imported/waymark-two.glb-604b33604f7ae6b3087d8072c57548c2.scn"
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two.glb"
++dest_files=["res://.godot/imported/waymark-two.glb-604b33604f7ae6b3087d8072c57548c2.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/wilderness_r2/waymark-two_brass.png.import b/game/assets/wilderness_r2/waymark-two_brass.png.import
+new file mode 100644
+index 0000000..5196dfd
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_brass.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://t5tpjwcd7i8r"
++path="res://.godot/imported/waymark-two_brass.png-12b51d2278ec957b04ce3afd9b2f7a34.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f7b01a5cd7f8810b77d25a1b0e2b3b7c"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_brass.png"
++dest_files=["res://.godot/imported/waymark-two_brass.png-12b51d2278ec957b04ce3afd9b2f7a34.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_copperdark.png.import b/game/assets/wilderness_r2/waymark-two_copperdark.png.import
+new file mode 100644
+index 0000000..df7e65d
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_copperdark.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://chcq0rksbun1o"
++path="res://.godot/imported/waymark-two_copperdark.png-d91a554ccee7095ceb7f61db9e55deb5.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e954d66ab85b67638244df2d79740698"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_copperdark.png"
++dest_files=["res://.godot/imported/waymark-two_copperdark.png-d91a554ccee7095ceb7f61db9e55deb5.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_darkslate.png.import b/game/assets/wilderness_r2/waymark-two_darkslate.png.import
+new file mode 100644
+index 0000000..a98ab35
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_darkslate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cl686tlb61c5u"
++path="res://.godot/imported/waymark-two_darkslate.png-3989160486c3339142756031149c328b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "35a19a3741a696ed9fbcb32dfc6aaff4"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_darkslate.png"
++dest_files=["res://.godot/imported/waymark-two_darkslate.png-3989160486c3339142756031149c328b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_gold.png.import b/game/assets/wilderness_r2/waymark-two_gold.png.import
+new file mode 100644
+index 0000000..8ba2b9e
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_gold.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://jswh3vf7eldg"
++path="res://.godot/imported/waymark-two_gold.png-c077fcb8b63eaf0b0c42aff89726889a.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ac018489074f69284bcb87670f33d933"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_gold.png"
++dest_files=["res://.godot/imported/waymark-two_gold.png-c077fcb8b63eaf0b0c42aff89726889a.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_slate.png.import b/game/assets/wilderness_r2/waymark-two_slate.png.import
+new file mode 100644
+index 0000000..d2cd7f9
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_slate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://j0c17mduc3x7"
++path="res://.godot/imported/waymark-two_slate.png-826f3ef7c9f61472118785420341bd85.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "d8e98c8fc8ac3ba65f67d54eb2c29cd7"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_slate.png"
++dest_files=["res://.godot/imported/waymark-two_slate.png-826f3ef7c9f61472118785420341bd85.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_slate_normal.png.import b/game/assets/wilderness_r2/waymark-two_slate_normal.png.import
+new file mode 100644
+index 0000000..2c1b6ef
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_slate_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bgxck5bburpkh"
++path="res://.godot/imported/waymark-two_slate_normal.png-f990069913aba81e92c652da8cf1ae35.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "fcf9ff5664387f85f3f69a8ca86f57ef"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_slate_normal.png"
++dest_files=["res://.godot/imported/waymark-two_slate_normal.png-f990069913aba81e92c652da8cf1ae35.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_wood.png.import b/game/assets/wilderness_r2/waymark-two_wood.png.import
+new file mode 100644
+index 0000000..29d6aaf
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_wood.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b42mks1a1p0wh"
++path="res://.godot/imported/waymark-two_wood.png-82669b85d5d89f652cb4554f30c7bb1f.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "decaf05c103bc1832482eb6af4010539"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_wood.png"
++dest_files=["res://.godot/imported/waymark-two_wood.png-82669b85d5d89f652cb4554f30c7bb1f.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_wood_normal.png.import b/game/assets/wilderness_r2/waymark-two_wood_normal.png.import
+new file mode 100644
+index 0000000..09e453b
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_wood_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://4b4iovwf4usq"
++path="res://.godot/imported/waymark-two_wood_normal.png-327c89a810a5f558c646a83f16313de2.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "506303c9de07fccbb4f4fdddce251530"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_wood_normal.png"
++dest_files=["res://.godot/imported/waymark-two_wood_normal.png-327c89a810a5f558c646a83f16313de2.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_woodlight.png.import b/game/assets/wilderness_r2/waymark-two_woodlight.png.import
+new file mode 100644
+index 0000000..9118271
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_woodlight.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ccpf41w71gg1x"
++path="res://.godot/imported/waymark-two_woodlight.png-ecf55a4741e2c110a2d44debfc63f79e.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "e1bab7196a465fe2d92b48ca0cede1bc"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_woodlight.png"
++dest_files=["res://.godot/imported/waymark-two_woodlight.png-ecf55a4741e2c110a2d44debfc63f79e.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/waymark-two_worn.png.import b/game/assets/wilderness_r2/waymark-two_worn.png.import
+new file mode 100644
+index 0000000..c9312e3
+--- /dev/null
++++ b/game/assets/wilderness_r2/waymark-two_worn.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dyrh1nt76ximx"
++path="res://.godot/imported/waymark-two_worn.png-818f94b132be9b6e7ff9b3a7ca98f490.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "9cb4e1a46d4a93c6e793f0df8986d880"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/waymark-two_worn.png"
++dest_files=["res://.godot/imported/waymark-two_worn.png-818f94b132be9b6e7ff9b3a7ca98f490.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/windharp-stones.glb.import b/game/assets/wilderness_r2/windharp-stones.glb.import
+new file mode 100644
+index 0000000..ca1726b
+--- /dev/null
++++ b/game/assets/wilderness_r2/windharp-stones.glb.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="scene"
++importer_version=1
++type="PackedScene"
++uid="uid://dedaad1i8muyo"
++path="res://.godot/imported/windharp-stones.glb-a855ba2313d084356c539fbadd10f22a.scn"
++
++[deps]
++
++source_file="res://assets/wilderness_r2/windharp-stones.glb"
++dest_files=["res://.godot/imported/windharp-stones.glb-a855ba2313d084356c539fbadd10f22a.scn"]
++
++[params]
++
++nodes/root_type=""
++nodes/root_name=""
++nodes/root_script=null
++mesh_library/use_node_names_as_mesh_names=false
++mesh_library/create_categories_from_hierarchy=false
++array_mesh/deduplicate_surfaces=true
++nodes/apply_root_scale=true
++nodes/root_scale=1.0
++nodes/import_as_skeleton_bones=false
++nodes/use_name_suffixes=true
++nodes/use_node_type_suffixes=true
++meshes/ensure_tangents=true
++meshes/generate_lods=true
++meshes/create_shadow_meshes=true
++meshes/light_baking=1
++meshes/lightmap_texel_size=0.2
++meshes/force_disable_compression=false
++skins/use_named_skins=true
++animation/import=true
++animation/fps=30
++animation/trimming=false
++animation/remove_immutable_tracks=true
++animation/import_rest_as_RESET=false
++import_script/path=""
++materials/extract=0
++materials/extract_format=0
++materials/extract_path=""
++_subresources={}
++gltf/naming_version=2
++gltf/embedded_image_handling=1
++gltf/texture_map_mode=1
+diff --git a/game/assets/wilderness_r2/windharp-stones_brass.png.import b/game/assets/wilderness_r2/windharp-stones_brass.png.import
+new file mode 100644
+index 0000000..9b8bc09
+--- /dev/null
++++ b/game/assets/wilderness_r2/windharp-stones_brass.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ca2yo17vrvj6k"
++path="res://.godot/imported/windharp-stones_brass.png-9a414e0e2d1982617eda1b197d29eb44.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "f7b01a5cd7f8810b77d25a1b0e2b3b7c"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/windharp-stones_brass.png"
++dest_files=["res://.godot/imported/windharp-stones_brass.png-9a414e0e2d1982617eda1b197d29eb44.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/windharp-stones_darkslate.png.import b/game/assets/wilderness_r2/windharp-stones_darkslate.png.import
+new file mode 100644
+index 0000000..5559074
+--- /dev/null
++++ b/game/assets/wilderness_r2/windharp-stones_darkslate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bxw8d1l27p4uq"
++path="res://.godot/imported/windharp-stones_darkslate.png-95a4eaf260b5cf6db479834708b3325e.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "35a19a3741a696ed9fbcb32dfc6aaff4"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/windharp-stones_darkslate.png"
++dest_files=["res://.godot/imported/windharp-stones_darkslate.png-95a4eaf260b5cf6db479834708b3325e.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/windharp-stones_gold.png.import b/game/assets/wilderness_r2/windharp-stones_gold.png.import
+new file mode 100644
+index 0000000..0e0fbb6
+--- /dev/null
++++ b/game/assets/wilderness_r2/windharp-stones_gold.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://rd2s41rmqlvs"
++path="res://.godot/imported/windharp-stones_gold.png-a659b52fead0c5879fc281bd8e8fae51.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "ac018489074f69284bcb87670f33d933"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/windharp-stones_gold.png"
++dest_files=["res://.godot/imported/windharp-stones_gold.png-a659b52fead0c5879fc281bd8e8fae51.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/windharp-stones_slate.png.import b/game/assets/wilderness_r2/windharp-stones_slate.png.import
+new file mode 100644
+index 0000000..7c4d821
+--- /dev/null
++++ b/game/assets/wilderness_r2/windharp-stones_slate.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cpufjlgis4ws5"
++path="res://.godot/imported/windharp-stones_slate.png-5ece1a39957e0ceb37f3f2bd8c9a3f4b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "d8e98c8fc8ac3ba65f67d54eb2c29cd7"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/windharp-stones_slate.png"
++dest_files=["res://.godot/imported/windharp-stones_slate.png-5ece1a39957e0ceb37f3f2bd8c9a3f4b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/windharp-stones_slate_normal.png.import b/game/assets/wilderness_r2/windharp-stones_slate_normal.png.import
+new file mode 100644
+index 0000000..6ddc340
+--- /dev/null
++++ b/game/assets/wilderness_r2/windharp-stones_slate_normal.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bb438f0ovornt"
++path="res://.godot/imported/windharp-stones_slate_normal.png-c968fe63b9a89370875350d05de20f2b.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "fcf9ff5664387f85f3f69a8ca86f57ef"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/windharp-stones_slate_normal.png"
++dest_files=["res://.godot/imported/windharp-stones_slate_normal.png-c968fe63b9a89370875350d05de20f2b.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/assets/wilderness_r2/windharp-stones_worn.png.import b/game/assets/wilderness_r2/windharp-stones_worn.png.import
+new file mode 100644
+index 0000000..aa01fd5
+--- /dev/null
++++ b/game/assets/wilderness_r2/windharp-stones_worn.png.import
+@@ -0,0 +1,46 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://nlj4r8g47y6r"
++path="res://.godot/imported/windharp-stones_worn.png-ea56e0ce7de9f5ded788a64ca4eabaf0.ctex"
++metadata={
++"vram_texture": false
++}
++generator_parameters={
++"md5": "9cb4e1a46d4a93c6e793f0df8986d880"
++}
++
++[deps]
++
++source_file="res://assets/wilderness_r2/windharp-stones_worn.png"
++dest_files=["res://.godot/imported/windharp-stones_worn.png-ea56e0ce7de9f5ded788a64ca4eabaf0.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/high_quality_mode=0
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++mipmaps/preserve_alpha_test_coverage=false
++mipmaps/alpha_test_threshold=0.5
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/game/astral_motion.gd b/game/astral_motion.gd
+new file mode 100644
+index 0000000..6ef61c1
+--- /dev/null
++++ b/game/astral_motion.gd
+@@ -0,0 +1,117 @@
++extends RefCounted
++## Exact approved R2 Astral encounter.
++## Render-only. The root, cast footprint, targeting, damage and rewards remain
++## exclusively owned by the existing simulation; receipt uses unused row slots, no save fields.
++const PATH="res://assets/astral_r2/astral-motion-r1.glb"
++const STRIDE=2.8*38./60.
++const MOVEMENT_EPSILON=.0003
++const CONTACT_GRACE=.14
++const CLIPS=["Idle","Walk","Lance_Windup","Lance_Recover","Collapse_Windup","Collapse_Recover"]
++static var scene:PackedScene
++
++static func enabled()->bool:
++	return true
++
++static func attach(rig:Node3D,profile:Dictionary)->bool:
++	if not enabled(): return false
++	if scene==null: scene=load(PATH) as PackedScene
++	if scene==null: return false
++	var model:=scene.instantiate() as Node3D
++	if model==null: return false
++	rig.add_child(model)
++	model.name="ApprovedAstralR2"
++	model.set_meta("review_key","creature-astral:in-game:2")
++	# Moon alloy toe plates, visor and prismatic core face local +Z.
++	model.rotation.y=PI
++	var players:=model.find_children("*","AnimationPlayer",true,false)
++	var skeletons:=model.find_children("*","Skeleton3D",true,false)
++	if players.size()!=1 or skeletons.size()!=1:
++		model.free()
++		return false
++	var animator:=players[0] as AnimationPlayer
++	for clip in CLIPS:
++		if not animator.has_animation(clip):
++			model.free()
++			return false
++	animator.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
++	rig.set_meta("approved_astral_r2",true)
++	rig.set_meta("authored_creature",true)
++	rig.set_meta("astral_animator",animator)
++	rig.set_meta("astral_skeleton",skeletons[0])
++	rig.set_meta("astral_kind","pulse" if int(profile.variant)!=1 else "lance")
++	rig.set_meta("astral_position",rig.get_parent().position)
++	rig.set_meta("astral_clock",-1.)
++	rig.set_meta("astral_last_travel",-1.)
++	rig.set_meta("astral_phase",0.)
++	sample(rig,"Idle",0.)
++	return true
++
++static func sample(rig:Node3D,clip:String,t:float):
++	var animator:AnimationPlayer=rig.get_meta("astral_animator")
++	if String(rig.get_meta("astral_clip",""))==clip and is_equal_approx(float(rig.get_meta("astral_sample",-1.)),t): return
++	if String(rig.get_meta("astral_clip",""))!=clip:
++		animator.play(clip)
++		rig.set_meta("astral_clip",clip)
++	animator.seek(t,true)
++	animator.pause()
++	rig.set_meta("astral_sample",t)
++
++static func prefix(kind:String)->String:
++	return "Collapse" if kind=="pulse" else "Lance"
++
++static func duration(kind:String)->float:
++	return 1.70 if kind=="pulse" else 1.64
++
++static func animate(n:Node3D,rig:Node3D,clock:float,pose:String,progress:float,preview:bool,cast_kind:String,recovery:float):
++	var prev:Vector3=rig.get_meta("astral_position")
++	var last:float=rig.get_meta("astral_clock")
++	var phase:float=rig.get_meta("astral_phase")
++	var moved:=Vector2(n.position.x-prev.x,n.position.z-prev.z).length()
++	var last_travel:float=rig.get_meta("astral_last_travel")
++	var snapped:=moved>2.5 or clock<last
++	if snapped:
++		moved=0.
++		phase=0.
++		last_travel=-1.
++	var kind:String=rig.get_meta("astral_kind")
++	if cast_kind in ["lance","pulse"]:
++		kind=cast_kind
++		rig.set_meta("astral_kind",kind)
++	if preview:
++		match pose:
++			"move": sample(rig,"Walk",fposmod(clock,38./60.))
++			"wind": sample(rig,prefix(kind)+"_Windup",clampf(progress,0.,1.))
++			"strike": sample(rig,prefix(kind)+"_Recover",clampf(progress,0.,1.))
++			_: sample(rig,"Idle",fposmod(clock,2.))
++		return
++	rig.set_meta("astral_position",n.position)
++	rig.set_meta("astral_clock",clock)
++	# Preserve the exact approved rest shape; no legacy mesh-joint bob,
++	# local strike translation or extra warning deformation is applied.
++	rig.position.x=sin(clock*83.)*.055 if clock<float(n.get_meta("creature_hurt_until",-1.)) else 0.
++	rig.position.y=0.
++	rig.position.z=0.
++	if pose=="wind":
++		rig.set_meta("astral_last_travel",-1.)
++		sample(rig,prefix(kind)+"_Windup",clampf(progress,0.,1.))
++		return
++	if moved>MOVEMENT_EPSILON and last>=0. and clock>last:
++		var unit:=maxf(.1,absf(n.scale.z*rig.scale.z))
++		phase=fposmod(phase+moved/(STRIDE*unit),1.)
++		last_travel=clock
++	var travelling:=last_travel>=0. and clock-last_travel<CONTACT_GRACE
++	rig.set_meta("astral_phase",phase)
++	rig.set_meta("astral_last_travel",last_travel)
++	# Only an explicit authority completion triggers recovery; old realm
++	# snapshots and cancelled casts go idle, even at 98% windup. Travel
++	# stays grounded if the unchanged pursuit resumes early.
++	var recover_duration:=duration(kind)
++	if travelling:
++		sample(rig,"Walk",phase*38./60.)
++	elif not snapped and pose=="strike" and recovery>0.:
++		sample(rig,prefix(kind)+"_Recover",clampf(1.-recovery/recover_duration,0.,1.))
++	else:
++		# Idle has no root displacement. Sampling at 20Hz reduces repeated
++		# skeleton updates while the creature is standing; active casts/walk
++		# remain sampled every displayed frame.
++		sample(rig,"Idle",fposmod(floorf(clock*20.)/20.,2.))
+diff --git a/game/astral_motion.gd.uid b/game/astral_motion.gd.uid
+new file mode 100644
+index 0000000..7a20d40
+--- /dev/null
++++ b/game/astral_motion.gd.uid
+@@ -0,0 +1 @@
++uid://dtrx3svjmg1e7
+diff --git a/game/enemy_art.gd b/game/enemy_art.gd
+index 009b62e..b2b96d8 100644
+--- a/game/enemy_art.gd
++++ b/game/enemy_art.gd
+@@ -4,6 +4,7 @@ extends RefCounted
+ const F=preload("res://faction_art.gd")
+ const R=preload("res://region_art.gd")
+ const RelayMotion=preload("res://relay_motion.gd")
++const AstralMotion=preload("res://astral_motion.gd")
+ const DuskMotion=preload("res://dusk_motion.gd")
+ const Gait=preload("res://creature_gait.gd")
+ const RED=Color("#ff7355")
+@@ -396,6 +397,8 @@ static func create(g:Node3D,p:Vector3,profile:Dictionary)->Node3D:
+ 	var ornaments:Array=[]
+ 	if profile.id=="dusk":
+ 		n.set_meta("dusk_motion",DuskMotion.attach(rig,profile))
++	elif profile.id=="astral" and AstralMotion.attach(rig,profile):
++		pass
+ 	elif profile.id=="relay" and RelayMotion.attach(rig,profile):
+ 		pass # Exact approved rig; no legacy deformation.
+ 	elif authored(g,rig,profile,limbs):
+@@ -443,6 +446,9 @@ static func animate(n:Node3D,clock:float,pose:String,progress:=0.0,preview:=fals
+ 		DuskMotion.sample(n,clock,pose,progress,preview,kind,recovery)
+ 		return
+ 	var rig:=n.get_node("EncounterRig") as Node3D
++	if rig.get_meta("approved_astral_r2",false):
++		AstralMotion.animate(n,rig,clock,pose,progress,preview,kind,recovery)
++		return
+ 	if rig.get_meta("approved_relay_r1",false):
+ 		RelayMotion.animate(n,rig,clock,pose,progress,preview,kind,recovery)
+ 		return
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 9b9f22c..58c9187 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.37.0"
+-application/product_version="0.31.37.0"
++application/file_version="0.31.38.0"
++application/product_version="0.31.38.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/game.gd b/game/game.gd
+index 6a2669d..9dd3e54 100644
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -1329,7 +1329,7 @@ func advance_enemy_cast(e:Dictionary,dt:float):
+ 	cancel_enemy_cast(e)
+ 	e.strike=EnemyArt.DuskMotion.RECOVER if e.profile.id=="dusk" else .25
+ 	e.release_kind=data.kind
+-	EnemyArt.animate(e.n,clock,"strike",0.,false,data.kind,e.strike*EnemyArt.RelayMotion.duration(data.kind)/.25 if e.profile.id=="relay" else e.strike)
++	EnemyArt.animate(e.n,clock,"strike",0.,false,data.kind,e.strike*EnemyArt.AstralMotion.duration(data.kind)/.25 if e.profile.id=="astral" else e.strike*EnemyArt.RelayMotion.duration(data.kind)/.25 if e.profile.id=="relay" else e.strike)
+ 
+ func enemy_move(e:Dictionary,target:Vector3,amount:float)->bool:
+ 	var a:Node3D=e.n
+@@ -1389,7 +1389,7 @@ func update_enemy(e:Dictionary,dt:float):
+ 		advance_enemy_cast(e,dt)
+ 		return
+ 	if e.strike>0:
+-		EnemyArt.animate(a,clock,"strike",0.,false,e.get("release_kind",""),e.strike*EnemyArt.RelayMotion.duration(e.get("release_kind",""))/.25 if e.profile.id=="relay" else e.strike)
++		EnemyArt.animate(a,clock,"strike",0.,false,e.get("release_kind",""),e.strike*EnemyArt.AstralMotion.duration(e.get("release_kind",""))/.25 if e.profile.id=="astral" else e.strike*EnemyArt.RelayMotion.duration(e.get("release_kind",""))/.25 if e.profile.id=="relay" else e.strike)
+ 		return
+ 	var kind:=EnemyCombat.attack_for(e,distance)
+ 	var attack_data:Dictionary=EnemyCombat.ATTACKS[kind]
+@@ -1430,6 +1430,7 @@ func safe_position(p:Vector3,old:Vector3)->Vector3:
+ 		if tide_step!=desired:return old
+ 		if Land.Sites.gaia_walk(old+base,desired,.28)!=desired:return old
+ 		if Land.Sites.stonewake_walk(old+base,desired,.28)!=desired:return old
++		if not TrialSim.Landmarks.clear_segment(old+base,desired,.28):return old
+ 		var clear_step:=Land.Sites.luminara_footprint_walk(old+base,desired,.28)
+ 		if clear_step!=desired:p=clear_step-base
+ 	for ob in obstacles:
+@@ -2491,7 +2492,7 @@ func encounter_geometry_qa():
+ func encounter_region_qa(index:int):
+ 	for e in enemies:
+ 		assert(e.n.get_meta("encounter_species")==EnemyCombat.ROSTERS[index].id)
+-		assert(e.n.has_node("EncounterRig") and (e.n.get_meta("encounter_limbs").size()>=2 or e.n.has_meta("dusk_motion") or e.n.get_node("EncounterRig").get_meta("approved_relay_r1",false)))
++		assert(e.n.has_node("EncounterRig") and (e.n.get_meta("encounter_limbs").size()>=2 or e.n.has_meta("dusk_motion") or e.n.get_node("EncounterRig").get_meta("approved_relay_r1",false) or e.n.get_node("EncounterRig").get_meta("approved_astral_r2",false)))
+ 		EnemyArt.animate(e.n,clock,"move")
+ 		EnemyArt.animate(e.n,clock,"strike")
+ 	var e:Dictionary=enemies[0]
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 9e4c585..bbd6bb7 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3137
+-const VERSION="0.31.37"
++const BUILD=3138
++const VERSION="0.31.38"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trail_art.gd b/game/trail_art.gd
+new file mode 100644
+index 0000000..e207647
+--- /dev/null
++++ b/game/trail_art.gd
+@@ -0,0 +1,54 @@
++extends Node3D
++## R2 placement uses the existing route and terrain samples. The render
++## distance is shorter than the streaming threshold to keep pop-in offscreen.
++const PREFIX="res://assets/wilderness_r2/"
++const FILES=["skybreak-lens","windharp-stones","pilgrims-arch"]
++var site:=-1
++var blades:Array[float]=[]
++var offsets:Array[float]=[]
++var model:Node3D
++var draw:=120.
++var file:String
++
++static func register(host:Node3D,path:String)->Node3D:
++	var slot:Node3D=load("res://trail_art.gd").new()
++	slot.name="TrailStream"
++	slot.file=path
++	host.add_child(slot)
++	return slot
++
++func stream_at(point:Vector3):
++	var dist:=global_position.distance_squared_to(point)
++	if is_instance_valid(model):
++		if dist>pow(draw+88.,2):
++			remove_child(model)
++			model.queue_free()
++			model=null
++		return
++	if dist>pow(draw+45.,2):return
++	var res:=load(PREFIX+file+".glb") as PackedScene
++	if res==null:
++		push_error("Missing trail artwork "+file)
++		return
++	model=res.instantiate() as Node3D
++	add_child(model)
++	if site>=0:
++		var relic:=model.find_child("Relic",true,false) as Node3D
++		relic.scale=Vector3.ONE*.68
++		for k in 6:
++			var post:=model.find_child("Post"+str(k),true,false) as Node3D
++			post.position.y=offsets[k]
++		model.set_meta("review_key","landmark-"+file+":in-game:2")
++	else:
++		for k in blades.size():
++			var blade:=model.find_child("Blade"+str(k),true,false) as Node3D
++			blade.rotation.y=blades[k]
++		model.set_meta("review_key","terrain-trail-waymarks:in-game:2")
++	for m:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
++		m.visibility_range_end=draw
++		m.visibility_range_end_margin=8.
++		m.lod_bias=1.45
++
++func _process(_dt):
++	var cam:=get_viewport().get_camera_3d()
++	if cam!=null:stream_at(cam.global_position)
+diff --git a/game/trail_art.gd.uid b/game/trail_art.gd.uid
+new file mode 100644
+index 0000000..1346217
+--- /dev/null
++++ b/game/trail_art.gd.uid
+@@ -0,0 +1 @@
++uid://2c2f81krc75b
+diff --git a/game/trail_waymarks.gd b/game/trail_waymarks.gd
+index 3abbfcd..d5ecbbb 100644
+--- a/game/trail_waymarks.gd
++++ b/game/trail_waymarks.gd
+@@ -83,21 +83,13 @@ static func art(g:Node,sample:Callable)->Array[Node3D]:
+ 		var post:Node3D=g.node(g.world,at)
+ 		post.name="TrailWaymark"+str(i)
+ 		post.set_meta("waymark",i)
+-		g.cylinder(post,Vector3.UP*.22,.53,.74,.44,STONE)
+-		g.cylinder(post,Vector3.UP*1.67,.14,.21,3.1,WOOD)
+-		g.box(post,Vector3.UP*3.12,Vector3(.60,.20,.60),BRASS)
+-		g.RegionArt.gem(g,post,Vector3.UP*3.48,.18,.53,TINT)
+-		for k in range(entry[1].size()):
+-			var option:Array=entry[1][k]
++		var count:int=entry[1].size()
++		var art:Node3D=preload("res://trail_art.gd").register(post,"waymark-three" if count==3 else "waymark-two")
++		if count==2:art.scale=Vector3.ONE*.78
++		for option:Array in entry[1]:
+ 			var dir:=direction(entry[0],option[0])
+-			var blade:Node3D=g.node(post,Vector3.UP*(1.85+k*.49))
+-			blade.rotation.y=atan2(-dir.y,dir.x)
+-			g.box(blade,Vector3(.72,0,0),Vector3(1.52,.34,.26),WOOD.lightened(.16))
+-			g.box(blade,Vector3(.71,.12,0),Vector3(1.48,.055,.28),BRASS)
+-			# A physical arrowhead faces the outgoing path.
+-			var tip:Node3D=g.box(blade,Vector3(1.48,0,0),Vector3(.26,.26,.29),BRASS)
+-			tip.rotation.z=PI*.25
+-		var label:Label3D=g.floating(post,Vector3.UP*4.2,lines(entry),TINT)
++			art.blades.append(atan2(-dir.y,dir.x))
++		var label:Label3D=g.floating(post,Vector3.UP*(4.2 if count==3 else 3.42),lines(entry),TINT)
+ 		label.name="Directions"
+ 		label.font_size=42
+ 		label.pixel_size=.0053
+diff --git a/game/trial_protocol.gd b/game/trial_protocol.gd
+index 5e06e4d..8341434 100644
+--- a/game/trial_protocol.gd
++++ b/game/trial_protocol.gd
+@@ -15,6 +15,7 @@ const EXPANDED_PAGE_BASE=100
+ # Exact legacy clients ignore all four floats when cast index is -1.
+ const DUSK_RELEASE_MARKER=-3103.0
+ const RELAY_RELEASE_MARKER=-3108.0
++const ASTRAL_RELEASE_MARKER=-3138.0
+ const Sim=preload("res://trial_sim.gd")
+ const Combat=preload("res://enemy_combat.gd")
+ const PHASES=["lobby","wave","intermission","victory","defeat","alignment","shield","outpost","wilds","wilds_victory","wilds_defeat","frontier","reservoir"]
+@@ -64,6 +65,9 @@ static func encode_shared(frame:Dictionary,roster:Array)->Array:
+ 		elif cast.is_empty() and e.profile.id=="relay" and e.has("relay_release"):
+ 			origin=Vector3(RELAY_RELEASE_MARKER,0.,float(CASTS.find(e.relay_release.kind)))
+ 			target=Vector3(float(e.relay_release.remaining),0.,0.)
++		elif cast.is_empty() and e.profile.id=="astral" and e.has("astral_release"):
++			origin=Vector3(ASTRAL_RELEASE_MARKER,0.,float(CASTS.find(e.astral_release.kind)))
++			target=Vector3(float(e.astral_release.remaining),0.,0.)
+ 		foes.append([PackedInt32Array([e.id,10+e.chapter if e.has("chapter") else SPECIES.find(e.profile.id),e.profile.variant,e.sequence,CASTS.find(cast.get("kind",""))]),
+ 			PackedFloat32Array([e.p.x,e.p.z,e.yaw,e.hp,e.max_hp,e.wind,cast.get("duration",0),origin.x,origin.z,target.x,target.z])])
+ 	return [header,roster,foes]
+@@ -215,6 +219,9 @@ static func decode(packet:Array,expanded:=false,alternate:=false)->Dictionary:
+ 		if i[4]==-1 and f[7]==RELAY_RELEASE_MARKER:
+ 			if profile.id!="relay" or f[8] not in [0.,1.] or f[9]<=0. or f[9]>float(Combat.ATTACKS[CASTS[int(f[8])]].recover)+.0001 or f[10]!=0. or f[5]!=0. or f[6]!=0. or i[3]<=0: return {}
+ 			foes[i[0]].relay_release={"kind":CASTS[int(f[8])],"remaining":f[9]}
++		if i[4]==-1 and f[7]==ASTRAL_RELEASE_MARKER:
++			if profile.id!="astral" or f[8] not in [2.,3.] or f[9]<=0. or f[9]>float(Combat.ATTACKS[CASTS[int(f[8])]].recover)+.0001 or f[10]!=0. or f[5]!=0. or f[6]!=0. or i[3]<=0: return {}
++			foes[i[0]].astral_release={"kind":CASTS[int(f[8])],"remaining":f[9]}
+ 		if i[1]>=10: foes[i[0]].chapter=i[1]-10
+ 	if phase=="wilds" and (wild_seen|header[16])!=7: return {}
+ 	if phase=="reservoir" and reservoir_state==Sim.Reservoir.PUMPS and (guard_seen|guard_mask)!=3: return {}
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index de1ada8..bb51b05 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4361,6 +4361,14 @@ func render(dt:float):
+ 					n.set_meta("relay_receipt_clock",g.clock)
+ 				var remaining:=maxf(0.,float(receipt.remaining)-(g.clock-float(n.get_meta("relay_receipt_clock",g.clock))))
+ 				g.EnemyArt.animate(n,g.clock,"strike",0.,false,receipt.kind,remaining)
++			elif e.has("astral_release") and e.profile.id=="astral":
++				var receipt:Dictionary=e.astral_release
++				if int(n.get_meta("astral_receipt_seq",-1))!=int(e.sequence) or float(n.get_meta("astral_receipt_remaining",-1.))!=float(receipt.remaining):
++					n.set_meta("astral_receipt_seq",e.sequence)
++					n.set_meta("astral_receipt_remaining",float(receipt.remaining))
++					n.set_meta("astral_receipt_clock",g.clock)
++				var remaining:=maxf(0.,float(receipt.remaining)-(g.clock-float(n.get_meta("astral_receipt_clock",g.clock))))
++				g.EnemyArt.animate(n,g.clock,"strike",0.,false,receipt.kind,remaining)
+ 			else:
+ 				g.EnemyArt.animate(n,g.clock,"move" if moving else "idle")
+ 	if player_art.has(local_id()):
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index bb189b3..91cf394 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1116,6 +1116,7 @@ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
+ 		dest=Land.Sites.relayhaven_walk(p,dest,radius)
+ 		dest=Land.Sites.luminara_walk(p,dest,radius)
+ 		dest=Land.Sites.stonewake_walk(p,dest,radius)
++		if not Landmarks.clear_segment(p,dest,radius):dest=p
+ 		# The basalt walls wrap three sides of the Verge. The opening
+ 		# itself is reserved for the router, even during a dodge.
+ 		var local:=dest-VERGE
+@@ -1142,7 +1143,7 @@ func attack_target(p:Vector3,reach:float,id:int,allow_event:=true)->Dictionary:
+ func combat_line_clear(origin:Vector3,target:Vector3)->bool:
+ 	# Derived encounter authorities supply their own collision maps.
+ 	if phase in ["frontier","reservoir"]: return true
+-	if phase=="outpost" and (not Land.Sites.stonewake_line_clear(origin,target) or not Land.Sites.tidewatch_line_clear(origin,target) or not Land.Sites.luminara_line_clear(origin,target) or not Land.Sites.gaia_line_clear(origin,target)):return false
++	if phase=="outpost" and (not Landmarks.clear_segment(origin,target,.01,false) or not Land.Sites.stonewake_line_clear(origin,target) or not Land.Sites.tidewatch_line_clear(origin,target) or not Land.Sites.luminara_line_clear(origin,target) or not Land.Sites.gaia_line_clear(origin,target)):return false
+ 	return Target.clear_line(origin,target,PILLARS,PILLAR_RADIUS)
+ 
+ func foe_reachable(p:Vector3,e:Dictionary,reach:float)->bool:
+@@ -1418,6 +1419,7 @@ func wild_idle(e:Dictionary):
+ 	e.pressure=false
+ 	e.erase("dusk_release")
+ 	e.erase("relay_release")
++	e.erase("astral_release")
+ 	if e.alert:
+ 		walk_enemy(e,e.home,float(e.profile.speed)*1.35)
+ 		if e.p.distance_to(e.home)<.15:
+@@ -2244,6 +2246,8 @@ func step():
+ 					e.dusk_release={"kind":e.cast.kind,"remaining":1.0}
+ 				elif e.profile.id=="relay" and e.cast.kind in ["beam","shock"]:
+ 					e.relay_release={"kind":e.cast.kind,"remaining":float(e.cast.recover)}
++				elif e.profile.id=="astral" and e.cast.kind in ["pulse","lance"]:
++					e.astral_release={"kind":e.cast.kind,"remaining":float(e.cast.recover)}
+ 				e.cast={}
+ 				e.pursuit=PURSUIT_HIT if landed else PURSUIT_MISS
+ 				e.pressure=not landed
+@@ -2252,6 +2256,10 @@ func step():
+ 			# Presentation receipt only: never stall existing pursuit or cooldown.
+ 			e.relay_release.remaining=maxf(0.,float(e.relay_release.remaining)-TICK)
+ 			if e.relay_release.remaining<=0.: e.erase("relay_release")
++		if e.has("astral_release"):
++			# Presentation receipt only: never stall existing pursuit or cooldown.
++			e.astral_release.remaining=maxf(0.,float(e.astral_release.remaining)-TICK)
++			if e.astral_release.remaining<=0.: e.erase("astral_release")
+ 		if e.has("dusk_release"):
+ 			e.dusk_release.remaining=maxf(0.,float(e.dusk_release.remaining)-TICK)
+ 			if e.dusk_release.remaining>0.: continue
+@@ -2271,6 +2279,7 @@ func step():
+ 		if distance<=float(Combat.ATTACKS[kind].range) and e.cd<=0 and clear:
+ 			var pressed:bool=bool(e.get("pressure",false))
+ 			e.erase("relay_release")
++			e.erase("astral_release")
+ 			e.cast=Combat.cast(kind,e.p,p.p,pressed or (e.has("champion") or wave==3 or e.profile.id=="warden") and e.hp<=e.max_hp*.5)
+ 			e.wind=e.cast.duration
+ 			e.cd=float(e.cast.duration)+float(e.cast.recover)
+diff --git a/game/wilderness_landmarks.gd b/game/wilderness_landmarks.gd
+index 1e9180f..8d56ef6 100644
+--- a/game/wilderness_landmarks.gd
++++ b/game/wilderness_landmarks.gd
+@@ -48,67 +48,65 @@ static func hint(p:Vector3,view:Dictionary,stock:Array)->String:
+ 	var kind:int=KINDS[i]
+ 	return PROVISIONS[i]+" • Replenishing" if view[i] else S.NAMES[kind]+" pouch full" if stock[kind]>=S.LIMITS[kind] else "E   Recover "+S.NAMES[kind]+" • "+PROVISIONS[i]
+ 
++const Art=preload("res://trail_art.gd")
++# A gap in each six-post ring faces the existing approach. These small
++# yaw changes leave both arriving trails clear at the lens and arch.
++const ROTATION=[14.8,1.9,-22.9]
++const POST_RADIUS=1.21
++static var footprints:Array=[]
++static func posts(i:int)->Array:
++	if footprints.is_empty():
++		for index in 3:
++			var points:Array[Vector2]=[]
++			for j in 6:
++				var a:=TAU*j/6.+index*.35+deg_to_rad(ROTATION[index])
++				points.append(Vector2(cos(a),-sin(a))*8.8)
++			footprints.append(points)
++	return footprints[i]
++
++static func clear_segment(start:Vector3,finish:Vector3,radius:float,escape:=true)->bool:
++	var a:=Vector2(start.x,start.z)
++	var b:=Vector2(finish.x,finish.z)
++	var margin:=10.1+radius
++	var limit:=pow(POST_RADIUS+radius,2)
++	for i in 3:
++		var center:=Vector2(POINTS[i].x,POINTS[i].z)
++		if minf(a.x,b.x)>center.x+margin or maxf(a.x,b.x)<center.x-margin or minf(a.y,b.y)>center.y+margin or maxf(a.y,b.y)<center.y-margin:continue
++		for offset:Vector2 in posts(i):
++			var post:=center+offset
++			var d:=a.distance_squared_to(post)
++			if d<limit:
++				if not escape or b.distance_squared_to(post)<=d+.000001:return false
++			elif Geometry2D.get_closest_point_to_segment(post,a,b).distance_squared_to(post)<limit:return false
++	return true
++
+ static func art(g:Node,sample:Callable)->Array[Node3D]:
+ 	var nodes:Array[Node3D]=[]
+-	for i in range(POINTS.size()):
++	for i in 3:
+ 		var p:Vector3=POINTS[i]
+ 		var root:Node3D=g.node(g.world,p+Vector3.UP*float(sample.call(p)))
+ 		root.name="WildernessLandmark"+str(i)
+-		var tint:Color=TINTS[i]
+-		var relic:Node3D=g.node(root,Vector3.UP*(8.5 if i==0 else 7.5 if i==1 else 9.5))
+-		relic.name="Relic"
+-		relic.scale=Vector3.ONE*.68
+-		match i:
+-			0: # A suspended, fractured instrument with a luminous core.
+-				for j in range(18):
+-					var a:=TAU*j/18.
+-					if j in [2,3,10,11]: continue
+-					var radial:=Vector3(cos(a),sin(a),0)
+-					var slab:Node3D=g.box(relic,radial*7.2,Vector3(.84,2.55,1.5),STONE)
+-					slab.rotation.z=a
+-					var plate:Node3D=g.box(relic,radial*6.62,Vector3(.16,1.72,1.1),BRASS)
+-					plate.rotation.z=a
+-				var inner:Node3D=g.ring(relic,Vector3.ZERO,4.85,tint)
+-				inner.rotation.x=PI*.5
+-				g.RegionArt.gem(g,relic,Vector3.ZERO,1.25,6.4,tint)
+-			1: # Inverted harp, with floating tuning crystals over the stone posts.
+-				for j in range(7):
+-					var x:float=(j-3)*1.64
+-					var length:float=5.5-absf(j-3)*.83
+-					g.RegionArt.gem(g,relic,Vector3(x,2.-length*.5,0),.17,length,tint)
+-					g.ball(relic,Vector3(x,2.3,0),.26,BRASS)
+-				for s in [-1.,1.]:
+-					var arm:Node3D=g.box(relic,Vector3(5.7*s,0,0),Vector3(1.1,8,1.5),STONE)
+-					arm.rotation.z=s*.3
+-				g.box(relic,Vector3.UP*3,Vector3(10.8,.74,1.3),BRASS)
+-			2: # Broken arch with floating, violet keystones.
+-				for s in [-1.,1.]:
+-					for j in range(4):
+-						var wedge:Node3D=g.box(relic,Vector3(s*(6.2-j*1.22),float(j)*.91-2,0),Vector3(2.1,1.9,2.2),STONE)
+-						wedge.rotation.z=-s*(.21+j*.19)
+-					g.RegionArt.gem(g,relic,Vector3(s*4,2.8,0),.8,3.7,tint).rotation.z=-s*.49
+-				g.RegionArt.gem(g,relic,Vector3.UP*3.4,1.8,4.4,tint)
+-		# Low ruins at individually sampled elevations. The centre remains walkable.
+-		for j in range(6):
+-			var a:=TAU*j/6.+i*.35
+-			var offset:=Vector3(cos(a),0,sin(a))*8.8
+-			var base:=p+offset
+-			var post:Node3D=g.node(root,offset+Vector3.UP*(float(sample.call(base))-root.position.y))
+-			var h:=1.5+float((j*7+i)%4)*.72
+-			g.cylinder(post,Vector3.UP*.25,1.25,1.45,.5,STONE)
+-			g.cylinder(post,Vector3.UP*h*.5,.56,.82,h,STONE)
+-			g.cylinder(post,Vector3.UP*h,.73,.78,.23,BRASS)
+-			if j%2==0: g.RegionArt.gem(g,post,Vector3.UP*(h+.75),.4,1.55,tint)
+-		var label:Label3D=g.floating(root,Vector3.UP*3.6,NAMES[i],tint)
++		var art:Node3D=Art.register(root,Art.FILES[i])
++		art.site=i
++		art.draw=420.
++		art.rotation.y=deg_to_rad(ROTATION[i])
++		for pos:Vector2 in posts(i):
++			var base:=p+Vector3(pos.x,0,pos.y)
++			var height:=float(sample.call(base))
++			for k in 16:
++				var angle:=k*TAU/16.
++				height=minf(height,float(sample.call(base+Vector3(cos(angle),0,sin(angle))*1.30)))
++			art.offsets.append(height-root.position.y)
++		var label:Label3D=g.floating(root,Vector3.UP*3.6,NAMES[i],TINTS[i])
+ 		label.visibility_range_end=38.
+-		for child in root.find_children("*","GeometryInstance3D",true,false):
+-			if child is not Label3D: child.visibility_range_end=420.
+ 		nodes.append(root)
+ 	return nodes
+ 
+ static func animate(nodes:Array,clock:float):
+-	for i in range(nodes.size()):
+-		if not is_instance_valid(nodes[i]): continue
+-		var relic:Node3D=nodes[i].get_node("Relic")
+-		relic.rotation.y=.21*i+sin(clock*.18+i)*.24
++	for i in nodes.size():
++		if not is_instance_valid(nodes[i]):continue
++		var art:=nodes[i].get_node("TrailStream") as Node3D
++		if not is_instance_valid(art.model):continue
++		var relic:=art.model.find_child("Relic",true,false) as Node3D
++		relic.rotation.y=.21*i+sin(clock*.18+i)*.24-art.rotation.y
+ 		relic.position.y=(8.5 if i==0 else 7.5 if i==1 else 9.5)+sin(clock*.71+i)*.35
+diff --git a/tests/astral_integration_qa.gd b/tests/astral_integration_qa.gd
+new file mode 100644
+index 0000000..1ba3ca8
+--- /dev/null
++++ b/tests/astral_integration_qa.gd
+@@ -0,0 +1,174 @@
++extends SceneTree
++## The exact approved clip is exercised through the production EnemyArt entry
++## point and the unchanged packed multiplayer cast schema, with isolated saves.
++const Art=preload("res://enemy_art.gd")
++const C=preload("res://enemy_combat.gd")
++const P=preload("res://trial_protocol.gd")
++const Sim=preload("res://trial_sim.gd")
++const Legacy=preload("fixtures/legacy_trial_protocol_3087.gd")
++const Driver=preload("res://astral_motion.gd")
++var g:Node
++var checks:=0
++var failures:=0
++
++func check(ok:bool,message:String):
++	checks+=1
++	if not ok:
++		failures+=1
++		push_error(message)
++
++func _initialize(): call_deferred("run")
++
++func cast_packet(kind:String,enraged:bool,progress:float)->Dictionary:
++	var sim:=Sim.new()
++	sim.phase="wave";sim.wave=2
++	var origin:=Vector3(0,0,3)
++	var c:=C.cast(kind,origin,Vector3.ZERO,enraged)
++	sim.foes={1:{"id":1,"p":origin,"hp":90.,"max_hp":100.,"yaw":0.,"profile":C.profile(4,1 if kind=="lance" else 0),"sequence":1,"cast":c,"wind":c.duration*(1.-progress)}}
++	var packet:=P.encode(sim.snapshot())
++	check(packet[2][0][0].size()==5 and packet[2][0][1].size()==11,"Legacy wire row width")
++	var frame:=P.decode(packet)
++	if frame.is_empty(): return {}
++	return frame.foes[1]
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not Driver.enabled():
++		push_error("Isolated preview flags required");quit(2);return
++	g=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	await process_frame
++	if not is_instance_valid(g.world):g.world=g.node(g,Vector3.ZERO)
++	var np:Node3D=Art.create(g,Vector3.ZERO,C.profile(4,0))
++	var rig:=np.get_node("EncounterRig") as Node3D
++	if not rig.get_meta("approved_astral_r2",false):
++		push_error("Approved rig unavailable");quit(2);return
++	var model:=rig.get_node("ApprovedAstralR2") as Node3D
++	var skel:Skeleton3D=rig.get_meta("astral_skeleton")
++	var anim:AnimationPlayer=rig.get_meta("astral_animator")
++	check(skel.get_bone_count()==32,"32 original bones")
++	check(model.basis.z.is_equal_approx(Vector3.FORWARD),"Reviewed +Z model rotated into game's -Z heading")
++	for clip in Driver.CLIPS:
++		check(anim.has_animation(clip),"Missing clip "+clip)
++		check(is_equal_approx(anim.get_animation(clip).length,2. if clip=="Idle" else 38./60. if clip=="Walk" else 1.),"Clip length "+clip)
++	var meshes:=model.find_children("*","MeshInstance3D",true,false)
++	var faces:=0;var surfaces:=0;var textured:=0;var lod:=0
++	for part in meshes:
++		var mesh:Mesh=part.mesh
++		surfaces+=mesh.get_surface_count()
++		check(part.skin!=null,"Unskinned original part")
++		for i in range(mesh.get_surface_count()):
++			if not mesh.get("_surfaces")[i].get("lods",[]).is_empty():lod+=1
++			var a:=mesh.surface_get_arrays(i)
++			faces+=a[Mesh.ARRAY_INDEX].size()/3
++			var mat:=mesh.surface_get_material(i) as StandardMaterial3D
++			if mat!=null and mat.albedo_texture!=null: textured+=1
++	check(meshes.size()==32 and faces==40618 and surfaces==107 and textured==99,"Exact approved geometry and textures")
++	print("GEOMETRY: ",faces," triangles / ",surfaces," surfaces / ",textured," textured surfaces / ",meshes.size()," skinned meshes / ",lod," LOD surfaces")
++	check(lod>0,"Generated import LODs")
++	var now:=1.
++	for kind in ["lance","pulse"]:
++		for enraged in [false,true]:
++			var e:=cast_packet(kind,enraged,.5)
++			check(not e.is_empty(),"Legacy decode accepted")
++			var prefix:=Driver.prefix(kind)
++			var old_pos:=np.position
++			var start_bones:Array=[]
++			Art.animate(np,now,"wind",0.,false,e.cast.kind)
++			for b in range(skel.get_bone_count()): start_bones.append(skel.get_bone_pose(b))
++			Art.animate(np,now+.1,"wind",.5,false,e.cast.kind)
++			check(rig.get_meta("astral_clip")==prefix+"_Windup" and is_equal_approx(rig.get_meta("astral_sample"),.5),"Exact decoded windup sample")
++			var changed:=false
++			for b in range(skel.get_bone_count()):
++				if not skel.get_bone_pose(b).is_equal_approx(start_bones[b]): changed=true
++			check(changed,"Actual bone poses move")
++			check(np.position.is_equal_approx(old_pos),"Server root untouched")
++			check(C.contains(e.cast,e.cast.center) and not C.contains(e.cast,Vector3(20,0,20)),"Authority footprint unchanged")
++			Art.animate(np,now+.2,"wind",.98,false,e.cast.kind)
++			Art.animate(np,now+.25,"idle")
++			check(rig.get_meta("astral_clip")=="Idle","Late cancellation does not fabricate a strike")
++			Art.animate(np,now+.25,"strike",0.,false,kind,e.cast.recover)
++			check(rig.get_meta("astral_clip")==prefix+"_Recover" and is_zero_approx(rig.get_meta("astral_sample")),"Explicit completed cast goes into corresponding recovery")
++			Art.animate(np,now+.25+float(e.cast.recover)*.5,"strike",0.,false,kind,e.cast.recover*.5)
++			check(is_equal_approx(rig.get_meta("astral_sample"),.5),"Authority recovery timing")
++			Art.animate(np,now+.3+float(e.cast.recover),"idle")
++			check(rig.get_meta("astral_clip")=="Idle","Recovery ends")
++			now+=4.
++			Art.animate(np,now,"wind",.25,false,e.cast.kind)
++			Art.animate(np,now+.01,"idle")
++			check(rig.get_meta("astral_clip")=="Idle","Early remote cancellation does not strike")
++			now+=2.
++	# Offline explicitly finished strike, even without an inferred late packet.
++	var e:=cast_packet("pulse",false,.35)
++	Art.animate(np,now,"wind",.35,false,e.cast.kind)
++	Art.animate(np,now+.01,"strike",0.,false,"pulse",1.70)
++	check(rig.get_meta("astral_clip")=="Collapse_Recover","Explicit offline strike")
++	# A moved root interrupts recovery so directed travel is not foot-sliding.
++	np.position.z-=.1
++	Art.animate(np,now+.03,"move")
++	check(rig.get_meta("astral_clip")=="Walk","Travel interrupts recovery")
++	var begin:float=rig.get_meta("astral_phase")
++	for i in range(38):
++		np.position.z-=2.8/60.
++		Art.animate(np,now+.05+float(i)/60.,"idle")
++	check(absf(wrapf(float(rig.get_meta("astral_phase"))-begin,-.5,.5))<.003,"One 1.7733m gait cycle on interpolated idle flags")
++	Art.animate(np,now+1.,"idle")
++	check(rig.get_meta("astral_clip")=="Idle","Stopped travel becomes idle")
++	np.position.z+=12.
++	Art.animate(np,now+1.01,"move")
++	check(is_zero_approx(rig.get_meta("astral_phase")) and rig.get_meta("astral_clip")=="Idle","Network correction does not wind walk cycle")
++	# Real authority resolves both casts; no added combat pause, packet row
++	# expansion or invented recovery when an old snapshot lacks the receipt.
++	for kind in ["lance","pulse"]:
++		var sim:=Sim.new();sim.realm=true;sim.phase="outpost"
++		check(sim.add_player(2,"Astral Test",0,1),"Real resident")
++		sim.phase="wave";sim.wave=1
++		var p:Dictionary=sim.players[2]
++		p.ready=true;p.p=Vector3(0.,0.,1.)
++		var at:=Vector3(0.,0.,3.)
++		var foe:Dictionary={"id":701,"profile":C.profile(4,1 if kind=="lance" else 0),"p":at,"home":at,"site":0,"alert":true,"hp":300.,"max_hp":300.,"yaw":0.,"cast":C.cast(kind,at,p.p),"wind":.05,"cd":2.,"sequence":1}
++		sim.foes={701:foe}
++		var hp:float=p.hp
++		sim.step()
++		check(foe.cast.is_empty() and foe.has("astral_release") and p.hp<hp,"Actual locked "+kind+" resolves and damages")
++		var packet:=P.encode(sim.snapshot())
++		var data:=P.decode(packet)
++		var old:=Legacy.decode(packet)
++		check(not data.is_empty() and data.foes[701].astral_release.kind==kind,"Actual receipt round trip")
++		check(not old.is_empty() and old.foes[701].cast.is_empty() and not old.foes[701].has("astral_release"),"Exact 3087 ignores presentation marker")
++		check(packet[2][0][0].size()==5 and packet[2][0][1].size()==11,"Unchanged wire row")
++		var row:PackedFloat32Array=packet[2][0][1]
++		var saved:=row.duplicate()
++		row[9]=2.;packet[2][0][1]=row
++		check(P.decode(packet).is_empty(),"Oversized receipt rejected")
++		row=saved.duplicate();row[8]=4.;packet[2][0][1]=row
++		check(P.decode(packet).is_empty(),"Wrong attack kind rejected")
++		row=saved.duplicate();row[7]=0.;row[8]=0.;row[9]=0.;packet[2][0][1]=row
++		check(not P.decode(packet).is_empty() and not P.decode(packet).foes[701].has("astral_release"),"Old inactive row accepted")
++		# Actual normal pursuit still moves after cast, despite its appearance receipt.
++		p.p=Vector3(0.,0.,-4.)
++		sim.step()
++		check(foe.p.distance_to(at)>0. and foe.astral_release.remaining<Driver.duration(kind),"Normal pursuit and timer unchanged")
++	np.free()
++	# Multi-creature CPU-only pose cost; this is not a GPU/FPS benchmark.
++	var actors:Array=[]
++	for i in range(8): actors.append(Art.create(g,Vector3(i*4,0,0),C.profile(4,i%3)))
++	var st:=Time.get_ticks_usec()
++	for f in range(240):
++		var clock:=float(f)/60.
++		for i in range(actors.size()):
++			var n:Node3D=actors[i]
++			if i%3==0:
++				n.position.z-=2.8/60.
++				Art.animate(n,clock,"move")
++			elif i%3==1: Art.animate(n,clock,"wind",fposmod(clock,1.))
++			else: Art.animate(n,clock,"idle")
++	var elapsed:=float(Time.get_ticks_usec()-st)/1000.
++	for n in actors:
++		var r:Node3D=n.get_node("EncounterRig")
++		check(r.get_meta("astral_skeleton").get_bone_count()==32,"Independent rigs")
++		n.free()
++	print("CPU ONLY: eight independent rigs, 1,920 updates, ",elapsed,"ms total, ",elapsed/240.,"ms per eight-rig batch; ",faces*8," source triangles, ",surfaces*8," source surfaces")
++	print("RESULT ",checks-failures,"/",checks," passed")
++	g.queue_free()
++	await process_frame
++	quit(0 if failures==0 else 2)
+diff --git a/tests/trail_campaign_qa.gd b/tests/trail_campaign_qa.gd
+new file mode 100644
+index 0000000..c59b15f
+--- /dev/null
++++ b/tests/trail_campaign_qa.gd
+@@ -0,0 +1,8 @@
++extends SceneTree
++func _initialize():
++	var args:=OS.get_cmdline_user_args()
++	if args.size()!=4 or args[2]!="--isolated-local-qa" or args[3]!="--self-test" or not OS.get_environment("XDG_DATA_HOME").contains("roster-play-"):quit(3);return
++	for i in 2:
++		if not ProjectSettings.load_resource_pack(args[i],true):quit(2);return
++	if load("res://release_info.gd").BUILD!=3138:quit(2);return
++	change_scene_to_file.call_deferred("res://main.tscn")
+diff --git a/tests/trail_pack.gd b/tests/trail_pack.gd
+new file mode 100644
+index 0000000..8b29497
+--- /dev/null
++++ b/tests/trail_pack.gd
+@@ -0,0 +1,11 @@
++extends SceneTree
++func _initialize():
++	var args:=OS.get_cmdline_user_args()
++	if not OS.get_environment("XDG_DATA_HOME").contains("roster-play-") or not "--isolated-local-qa" in args:quit(3);return
++	if not ProjectSettings.load_resource_pack(args[0],true):quit(2);return
++	if not ProjectSettings.load_resource_pack(args[1],true):quit(2);return
++	var source:=FileAccess.get_file_as_string(args[2]).replace("preload(\"fixtures/","preload(\""+args[2].get_base_dir()+"/fixtures/")
++	var code:=GDScript.new()
++	code.source_code=source.replace("extends SceneTree","extends Node\n@onready var root=get_tree().root\nfunc quit(status:int=0):get_tree().quit(status)\nfunc create_timer(secs:float):return get_tree().create_timer(secs)").replace("func _initialize():","func _ready():").replace("await process_frame","await get_tree().process_frame")
++	if code.reload()!=OK:quit(2);return
++	root.add_child.call_deferred(code.new())
+diff --git a/tests/trail_world_qa.gd b/tests/trail_world_qa.gd
+new file mode 100644
+index 0000000..e27ca3e
+--- /dev/null
++++ b/tests/trail_world_qa.gd
+@@ -0,0 +1,110 @@
++extends SceneTree
++const L=preload("res://wilderness_landmarks.gd")
++const W=preload("res://trail_waymarks.gd")
++const Ground=preload("res://reach_art.gd")
++const Sim=preload("res://trial_sim.gd")
++const Enemy=preload("res://enemy_art.gd")
++const Combat=preload("res://enemy_combat.gd")
++const Release=preload("res://release_info.gd")
++var passed:=0
++var failed:=0
++var g:Node
++func _initialize():run.call_deferred()
++func verify(ok:bool,label:String):
++	if ok:passed+=1
++	else:
++		failed+=1
++		push_error(label)
++func run():
++	var dest:=OS.get_environment("XDG_DATA_HOME")
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not dest.contains("roster-play-"):quit(3);return
++	verify(Release.BUILD==3138,"Stale client")
++	g=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	g.clear_world()
++	g.overlay.hide()
++	g.state.region=5
++	g.atmosphere(5)
++	var sim:=Sim.new()
++	sim.realm=true
++	sim.phase="outpost"
++	var sites:=L.art(g,Ground.height_at)
++	var signs:Array[Node3D]=[]
++	if DisplayServer.get_name()=="headless":signs=W.art(g,Ground.height_at)
++	else:
++		Ground.create(g)
++		for child in g.world.get_children():
++			if child.has_meta("waymark"):signs.append(child)
++	verify(sites.size()==3 and signs.size()==15,"All junctions have signs")
++	var approaches:=[[Vector3(-15,0,14),Vector3(106,0,-112)],[Vector3(64,0,9)],[Vector3(-21,0,33),Vector3(168,0,72)]]
++	var arrows:=0
++	for i in sites.size():
++		var stream:Node3D=sites[i].get_node("TrailStream")
++		var c:Vector3=L.POINTS[i]
++		stream.stream_at(c)
++		verify(is_instance_valid(stream.model),"R2 landmark "+str(i))
++		for j in 6:
++			var post:Node3D=stream.model.find_child("Post"+str(j),true,false)
++			var pos:Vector3=post.global_position
++			var v:Vector2=L.posts(i)[j]
++			var u:=Vector3(v.x,0,v.y)
++			var p:=c+u
++			verify(Vector2(p.x-pos.x,p.z-pos.z).length()<.012,"Post alignment "+str([i,j]))
++			verify(pos.y<=Ground.height_at(p)+.005 and pos.y>Ground.height_at(p)-1.7,"Post height "+str([i,j,pos.y,Ground.height_at(p)]))
++			var d:=u.normalized()
++			verify(not sim.combat_line_clear(p-d*3.,p+d*3.),"Solid sight "+str([i,j]))
++			for radius in [.28,.55,.85]:
++				verify(sim.walk(p-d*3.,d*6.,radius).is_equal_approx(p-d*3.),"Sweep "+str([i,j,radius]))
++				verify(sim.walk(p,d*2.3,radius).is_equal_approx(p+d*2.3),"Escape "+str([i,j,radius]))
++				verify(not L.clear_segment(p+d*.4,p+d*.1,radius),"Deeper into pier")
++		for axis:Vector3 in approaches[i]:
++			var start:=c+axis.normalized()*14.
++			for radius in [.28,.55,.85]:
++				verify(L.clear_segment(start,c,radius) and sim.walk(start,c-start,radius).is_equal_approx(c),"Trail to supply "+str([i,start,radius]))
++			verify(sim.combat_line_clear(start,c),"Sight along trail")
++		for k in 48:
++			var at:=c+Vector3.RIGHT.rotated(Vector3.UP,k*TAU/48.)*2.96
++			verify(L.nearby(at,L.REACH)==i and L.clear_segment(at,c,.85),"Reachable supply")
++		stream.stream_at(c+Vector3.RIGHT*600.)
++		verify(not is_instance_valid(stream.model),"Landmark release")
++	for sign:Node3D in signs:
++		var i:int=sign.get_meta("waymark")
++		var data:Array=W.SIGNS[i]
++		var stream:Node3D=sign.get_node("TrailStream")
++		stream.stream_at(sign.position)
++		verify(is_instance_valid(stream.model) and stream.blades.size() in [2,3],"Waymark "+str(i))
++		verify(sign.get_node("Directions").text==W.lines(data),"Displayed routes")
++		for k in data[1].size():
++			var blade:Node3D=stream.model.find_child("Blade"+str(k),true,false)
++			var dir:=W.to_world(W.direction(data[0],data[1][k][0]))
++			verify(blade.global_basis.x.normalized().dot(dir)>.9999,"Wrong heading "+str([i,k]))
++			arrows+=1
++		stream.stream_at(sign.position+Vector3(230,0,0))
++		verify(not is_instance_valid(stream.model),"Sign release")
++		stream.stream_at(sign.position)
++		verify(is_instance_valid(stream.model),"Sign return")
++	print("Build ",Release.BUILD," 18 piers, ",signs.size()," forks, ",arrows," arrows. RESULT ",passed,"/",passed+failed)
++	if DisplayServer.get_name()!="headless":
++		g.cam.current=true
++		var terrain:Node=g.world.get_node("Continent")
++		var junc:=0
++		for sign in signs:
++			if W.SIGNS[sign.get_meta("waymark")][1].size()==3:junc=sign.get_meta("waymark");break
++		var places:=[sites[0],sites[1],sites[2],signs[junc],sites[2]]
++		for i in places.size():
++			var at:Vector3=places[i].global_position
++			terrain.follow(at,true)
++			var eye:Vector3=[Vector3(-12,7,17),Vector3(11,6,17),Vector3(-7,6,20),Vector3(1,2.4,6),Vector3(-1.7,2.0,-4.1)][i]
++			var target:Vector3=[Vector3.UP*4.2,Vector3.UP*3.,Vector3.UP*3.7,Vector3.UP*2.1,Vector3.UP*1.55][i]
++			if i==4:
++				var npc:=Enemy.create(g,at,Combat.profile(4,1))
++				Enemy.animate(npc,1.,"wind",.82,false,"lance")
++			g.cam.position=at+eye
++			g.cam.position.y=maxf(g.cam.position.y,Ground.height_at(g.cam.position)+2.2)
++			g.cam.look_at(at+target)
++			for k in 8:await RenderingServer.frame_post_draw
++			verify(root.get_texture().get_image().save_png(dest+"/"+["skybreak","windharp","pilgrims","waymark","astral"][i]+".png")==OK,"Capture")
++	g.queue_free()
++	await process_frame
++	await process_frame
++	quit(0 if failed==0 else 2)

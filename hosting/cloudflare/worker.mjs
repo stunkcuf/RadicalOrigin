@@ -14,6 +14,8 @@ function open(env) {
 }
 // Stream one immutable game revision to existing invited installations.
 // Never expose object names or invite material in the URL.
+const travelPack=Object.freeze({"build":3138,"bytes":52369928,"sha256":"c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8","chunkBytes":720000});
+const stonePack=Object.freeze({"build":3136,"bytes":143958972,"sha256":"e861d447fd4acaf7138348302ef84726235e233d891a25ae7491d8150ae57422","chunkBytes":720000});
 const characterPack=Object.freeze({"build":3137,"bytes":97020536,"sha256":"3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70","chunkBytes":720000});
 const accordPack=Object.freeze({"build":3133,"bytes":137803616,"sha256":"6845e5356b34c2644cadc440a5ef7d3ac2ad2d44741bf1e5b8a119566828035b","chunkBytes":720000});
 const previousPack=Object.freeze({build:3128,bytes:124928424,sha256:"0410a1920400f3436cbb0e69692ba0593b96bad4664688bb0548ab58347b55a7",chunkBytes:720000});
@@ -61,18 +63,20 @@ function patchStream(bucket) {
 async function client(request,env) {
   const url=new URL(request.url);
   const wantsBase=url.pathname==="/test-client/"+pack.sha256;
+  const wantsTravel=url.pathname==="/test-client/"+travelPack.sha256;
+  const wantsStone=url.pathname==="/test-client/"+stonePack.sha256;
   const wantsPlayers=url.pathname==="/test-client/"+characterPack.sha256;
   const wantsAccord=url.pathname==="/test-client/"+accordPack.sha256;
   const wantsPrevious=url.pathname==="/test-client/"+previousPack.sha256;
   const wantsPatch=url.pathname==="/test-client/"+audioPatch.sha256;
   if(request.method!=="GET" || url.protocol!=="https:" || url.search ||
-    (!wantsBase && !wantsPlayers && !wantsAccord && !wantsPrevious && !wantsPatch) || request.headers.has("Origin"))
+    (!wantsBase && !wantsTravel && !wantsStone && !wantsPlayers && !wantsAccord && !wantsPrevious && !wantsPatch) || request.headers.has("Origin"))
     return new Response(null,{status:404});
   const invite=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("Authorization")??"")?.[1];
   if(!invite) return new Response(null,{status:403});
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invite))),n=>n.toString(16).padStart(2,"0")).join("");
   if(digest!==env.LAUNCH_HASH) return new Response(null,{status:403});
-  return new Response(wantsBase?contentStream(env.BUILDS):wantsPlayers?contentStream(env.BUILDS,false,characterPack):wantsAccord?contentStream(env.BUILDS,false,accordPack):wantsPrevious?contentStream(env.BUILDS,false,previousPack):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:wantsPlayers?characterPack.bytes:wantsAccord?accordPack.bytes:wantsPrevious?previousPack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(wantsBase?contentStream(env.BUILDS):wantsTravel?contentStream(env.BUILDS,false,travelPack):wantsStone?contentStream(env.BUILDS,false,stonePack):wantsPlayers?contentStream(env.BUILDS,false,characterPack):wantsAccord?contentStream(env.BUILDS,false,accordPack):wantsPrevious?contentStream(env.BUILDS,false,previousPack):patchStream(env.BUILDS),{headers:{"Content-Type":"application/octet-stream","Content-Length":String(wantsBase?pack.bytes:wantsTravel?travelPack.bytes:wantsStone?stonePack.bytes:wantsPlayers?characterPack.bytes:wantsAccord?accordPack.bytes:wantsPrevious?previousPack.bytes:audioPatch.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }
 export default {
   async fetch(request,env) {

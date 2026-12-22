@@ -1,8 +1,19 @@
-# Game implementation · build 3137
+# Game implementation · build 3138
 
 December 22, 2026. Design review v103 supplied 206 decisions. The 173 approvals include 89 concept, 43 model and 41 in-game records across 92 entries. The 33 rejected records are excluded. A row can cover several meshes or overlapping stages of the same character. Approval counts do not measure shipped content. The design chat owns artwork, revisions and decisions.
 
 Start with the latest approved handoff, preserve earlier working integrations and verify actual play before marking an entry released. The highest stage recorded per entry totals 34 in-game, 9 model and 49 concept. Keep withdrawn work out of builds.
+
+## Playable scope
+
+| Status | Distinct entries |
+|---|---:|
+| Added to the game in builds 3136–3138 | 19 |
+| Earlier integrations retested | 7 |
+| Capital Beacon previously published, follow-up verification due | 1 |
+| Remaining implementation or verification with a model or game preview | 15 |
+| Awaiting playable sources | 49 |
+| Withdrawn | 1 |
 
 ## Stonewake and player characters (14)
 
@@ -29,27 +40,27 @@ Start with the latest approved handoff, preserve earlier working integrations an
 |---|---|---:|---|
 | architecture-ashen | in-game R1 | 4 | Place in the existing region and test terrain, travel, sight lines and return. |
 | architecture-echo-atlas-survey-kit | in-game R1 | 3 | Place in the existing region and test terrain, travel, sight lines and return. |
-| architecture-frontier-camp-kit | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
-| architecture-gaia | in-game R2 | 4 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
-| architecture-luminara | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
-| architecture-relayhaven | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| architecture-frontier-camp-kit | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
+| architecture-gaia | in-game R2 | 4 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
+| architecture-luminara | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
+| architecture-relayhaven | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
 | architecture-threshold | in-game R1 | 3 | Place in the existing region and test terrain, travel, sight lines and return. |
-| architecture-tidewatch | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
-| creature-astral | in-game R2 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
+| architecture-tidewatch | in-game R1 | 3 | [Earlier release · GLB match and tests passed](../tests/evidence/3138-trails.md) |
+| creature-astral | in-game R2 | 3 | [3138 · six clips and two attack patterns](../tests/evidence/3138-trails.md) |
 | creature-brassbound-scout | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
-| creature-dusk | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| creature-dusk | in-game R1 | 3 | [Earlier release · GLB match and motion test passed](../tests/evidence/3138-trails.md) |
 | creature-mitpal | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
 | creature-pilgrims-breaker | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
-| creature-relay | in-game R1 | 3 | Earlier integration exists. Check revision, placement and runtime before replacing it. |
+| creature-relay | in-game R1 | 3 | [Earlier release · motion and compatibility tests passed](../tests/evidence/3138-trails.md) |
 | creature-tideglass | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
 | creature-vault | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
 | creature-warden | in-game R1 | 3 | Bind the encounter model and verify motion, attack timing and targeting. |
-| landmark-pilgrims-arch | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
-| landmark-skybreak-lens | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
-| landmark-windharp-stones | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
+| landmark-pilgrims-arch | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
+| landmark-skybreak-lens | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
+| landmark-windharp-stones | in-game R2 | 3 | [3138 · 6 solid piers and clear approaches](../tests/evidence/3138-trails.md) |
 | quest-broken-circuit-terminals | in-game R1 | 3 | Bind interactables to quest progress and retest after reconnect. |
 | quest-names-remembrance-stones | in-game R2 | 5 | Bind interactables to quest progress and retest after reconnect. |
-| terrain-trail-waymarks | in-game R2 | 3 | Integrate with routes and verify approach, interaction and return. |
+| terrain-trail-waymarks | in-game R2 | 3 | [3138 · 36 bearings at 15 forks](../tests/evidence/3138-trails.md) |
 | world | in-game R2 | 4 | Published earlier. Verify beacon placement on return. |
 
 ## Model handoffs (4)

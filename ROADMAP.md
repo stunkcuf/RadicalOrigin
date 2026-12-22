@@ -1,3 +1,13 @@
+## Wilderness and combat · Client and realm 3138 · December 22, 2026
+
+[Implementation tracker](docs/implementation.md) · [In-game captures and release tests](tests/evidence/3138-trails.md) · [First-view and replay sound checks](tests/evidence/3137-awakening-output.md)
+
+- **Shipped** — Stonewake, the roster and gear, the three wilderness sites, the 15 road forks and the Astral encounter. Seven earlier integrations passed regression tests. The launcher keeps the character download in its cache.
+- **Next world work** — Verify the Capital Beacon at normal arrival distance. Fit Ashen and Threshold to the real streets with walking, sight line and returning character checks. Then connect the survey kit, Broken Circuit, Remembrance Stones and lumenstone to the existing interactions and persistent progress.
+- **Next encounters** — Test the approved thin ground warnings on uneven terrain. Connect Vault, Mitpal, Tideglass, Warden, Brassbound Scout and Pilgrim’s Breaker. Check Shore and Forest against R3. Verify real damage, interruptions, pursuit, visibility and multiplayer animation for each.
+- **Playability** — Test Waystation to Stonewake and the return journey with two Windows clients. Repeat the first-login sound check on physical output devices and profile the player equipment and world streams. Retain invite protection and ledger compatibility.
+- **Design dependency** — 49 entries still have concept approval only in the v103 snapshot. Pick up playable handoffs from the design chat as they arrive. Rootstones R1 remains withdrawn.
+
 ## Playable roster · Client 3137 · Realm 3136 · December 22, 2026
 
 1. **Released** — [Five playable peoples and gear](tests/evidence/3137-roster.md). Character creation, Waystation, replicated players, fitted weapons, armor and the inventory preview share the approved rigs. [Stonewake](tests/evidence/3136-stonewake.md) remains active.

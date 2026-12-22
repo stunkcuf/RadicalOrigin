@@ -1,11 +1,12 @@
 extends Control
 # This signed-by-content patch is read by the existing installed launcher.
-# It pins a full game and a matching character pack at the existing authenticated test realm.
-const GAME_HASH="e861d447fd4acaf7138348302ef84726235e233d891a25ae7491d8150ae57422"
-const GAME_BYTES=143958972
-const GAME_BUILD=3136
+# It pins the game, roster and wilderness content at the existing authenticated test realm.
+const GAME_HASH="b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+const GAME_BYTES=143991700
+const GAME_BUILD=3138
+const TRAIL_HASH="c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8"
+const TRAIL_BYTES=52369928
 const PATCH_BUILD=3137
-const TUNING_HASH="b243204aa8e9ca5b593e23d6afcc5ccfaece1a5da360f2438939535285f6622a"
 const PATCH_HASH="3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70"
 const PATCH_BYTES=97020536
 var active_size:=1
@@ -32,7 +33,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.37"
+	status.text="Preparing Eldryth 0.31.38"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -40,7 +41,7 @@ func _ready():
 
 func _process(_delta):
 	if is_instance_valid(transfer):
-		status.text="Updating %s   %d%%" % ["characters" if active_build==PATCH_BUILD else "world",clampi(transfer.get_downloaded_bytes()*100/active_size,0,100)]
+		status.text="Updating %s   %d%%" % ["characters" if active_build==PATCH_BUILD else "trails" if active_size==TRAIL_BYTES else "world",clampi(transfer.get_downloaded_bytes()*100/active_size,0,100)]
 
 func valid_token(value:Variant)->bool:
 	if not value is String or value.length()!=64: return false
@@ -72,29 +73,17 @@ func start():
 	if base.is_empty():return
 	var patch:String=await obtain(PATCH_BUILD,PATCH_HASH,PATCH_BYTES,invite)
 	if patch.is_empty():return
+	var trails:String=await obtain(GAME_BUILD,TRAIL_HASH,TRAIL_BYTES,invite)
+	if trails.is_empty():return
 	status.text="Starting Eldryth…"
-	# The small final script layer is delivered in this bridge.
-	var delta:=CACHE.path_join("%d-%s.pck"%[PATCH_BUILD,TUNING_HASH])
-	if not FileAccess.file_exists(delta) or FileAccess.get_sha256(delta)!=TUNING_HASH:
-		var tmp:=delta+".%d.tmp"%OS.get_process_id()
-		var out:=FileAccess.open(tmp,FileAccess.WRITE)
-		if out==null:
-			stop("Could not save the update. Check free disk space.")
-			return
-		out.store_buffer(FileAccess.get_file_as_bytes("res://client.bin"))
-		out.close()
-		if FileAccess.get_sha256(tmp)!=TUNING_HASH or DirAccess.rename_absolute(tmp,delta)!=OK:
-			DirAccess.remove_absolute(tmp)
-			stop("Client verification failed. Reopen the launcher.")
-			return
-	if FileAccess.get_sha256(delta)!=TUNING_HASH or not ProjectSettings.load_resource_pack(base,true) or not ProjectSettings.load_resource_pack(patch,true) or not ProjectSettings.load_resource_pack(delta,true):
+	if not ProjectSettings.load_resource_pack(base,true) or not ProjectSettings.load_resource_pack(patch,true) or not ProjectSettings.load_resource_pack(trails,true):
 		stop("Game files failed to load. Reopen Eldryth.")
 		return
 	var next:=ResourceLoader.load("res://main.tscn","PackedScene",ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
 	if next==null:
 		stop("Game scene failed to load.")
 		return
-	print("Eldryth content verified • build ",PATCH_BUILD)
+	print("Eldryth content verified • build ",GAME_BUILD)
 	if get_tree().change_scene_to_packed(next)!=OK:
 		stop("Unable to start Eldryth.")
 
@@ -132,3 +121,4 @@ func obtain(build:int,hash_:String,bytes_:int,invite:String)->String:
 			stop("Unable to install game files.")
 			return ""
 	return path
+
