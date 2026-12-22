@@ -1,0 +1,61 @@
+{
+  "build": 3151,
+  "version": "0.31.51",
+  "sourceParent": "03a52b7955f8015d3a4a960d1af454f094c0f2b7",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3151,
+    "bytes": 589180,
+    "sha256": "d9259a30eb106982bdc1e05d29ce54baf03338ed38caf878467e65d19d86622b"
+  },
+  "game": {
+    "build": 3151,
+    "bytes": 4740968,
+    "sha256": "dcf24f1082f45cb8520f779a34c455a8c345d66b4c8b036b93cd1e2dbd0f2a4e",
+    "chunkBytes": 65536,
+    "classification": "Dedicated-only pack; never mounted as a graphical client."
+  },
+  "native": {
+    "build": 3151,
+    "bytes": 4740980,
+    "sha256": "cc4c561b3c8691359e63c832d691b3edeaaa363ec60eb4236003ad599d0ecef2",
+    "executableSha256": "0cec6e62302e16fd7b69e2e14587f5bf556855efb2abd323953a0ffbb99f8bec",
+    "chunkBytes": 65536
+  },
+  "workerVersion": "1b411ce6-460e-4248-af02-b8fb6ec9b762",
+  "workerDeployment": "a1476989-2bd7-4e90-812e-567f2b3982b6",
+  "delivery": "ForgeBound Expeditions: 2-4 player Heartwood or Tideglass plans bind an individually chosen existing matched-kit goal to physical assembly, normal personal victory credit and complementary linked attacks in both phases; each eligible hero receives a bounded personal material and XP award.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3151-forgebound-expeditions.patch",
+  "sourcePatchSha256": "69fd872f7b13f44f2540c0135c70b6c3f4348c253bb71661bee9d6cbd0217e40",
+  "sourceRecovery": "Restore documented 3142 source, then exact 3143 through 3150 patches in order, then apply 3151 ForgeBound Expeditions. Do NOT apply unpublished Lumenstone R3 staging patch.",
+  "artSource": "No new artwork. All 42 published approved handoffs and six graphical client packs are unchanged. Lumenstone R3 remains staged and unshipped.",
+  "verification": "tests/evidence/3151-forgebound-expeditions.md",
+  "combatFlow": {
+    "bytes": 580508,
+    "sha256": "8e64534e272036e05e8bfea2e257eb5b308231ffcdc5430f1c57038211351489",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 combat flow through 3150 local route guidance",
+      "3151 ForgeBound Expeditions"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 533245804,
+    "sha256": "58db9dad57a8727816e5222269c2f7ea0ad361ef45dd296398e63d2c4afc6024",
+    "classification": "Reconstructed cumulative graphical QA pack, not a launcher download."
+  },
+  "nativePackVerification": {
+    "readbackParts": 73,
+    "verifiedParts": 73,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "actualRealmReady": true,
+    "actualRealmHeartbeat": {
+      "time": 1797975411994,
+      "build": 3151,
+      "ready": true,
+      "occupied": false
+    }
+  }
+}

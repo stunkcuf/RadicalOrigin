@@ -1,7 +1,7 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live test build: 0.31.50 (3150)** · December 22, 2026  
-[Latest release evidence](tests/evidence/3150-local-route-guidance.md) · [Release record](updates/candidates/3150.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live test build: 0.31.51 (3151)** · December 22, 2026  
+[Latest release evidence](tests/evidence/3151-forgebound-expeditions.md) · [Release record](updates/candidates/3151.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Keep approved art production in Design Review; integrate exact game-ready handoffs when available and verified. A feature is not done just because it has been designed, coded, or tested in isolation.
 
@@ -10,10 +10,10 @@ This is the active development checklist, not a release log. Work down the prior
 | Area | Current verified baseline | Remaining gap |
 |---|---|---|
 | Shared world | Existing launcher, secure dedicated realm, v17 persistence, isolated multiplayer and cold recovery | Independent Windows connections; reliability and measured population scale |
-| Exploration | First-hour routes, fog, seven regional stories, local collision-aware objective turns (3150) | Complete newcomer journey; seamless landmark-led travel and exploration |
+| Exploration | First-hour routes, fog, seven regional stories, local collision-aware objective turns | Complete newcomer journey; seamless landmark-led travel and exploration |
 | Combat | Class kits, held strikes, cooldown buffering, telegraphed encounters, earned mastery | More differentiated roles, balanced encounters, latency and accessibility |
-| Equipment | Crafted chest/weapon pairing, relics, full-kit tracking, charms with personal chapter attunement | Deeper item architecture and horizontal progression; cooperative gear goals |
-| Co-op | Parties, plans, selective rescue, expedition activities, regional story pacts and mentoring | Connected multi-region group adventures and earned advancement |
+| Equipment | Crafted chest/weapon pairing, relics, full-kit tracking, charms with personal chapter attunement | Deeper item architecture and horizontal progression |
+| Co-op | Parties, plans, selective rescue, story pacts, mentoring and ForgeBound equipment expeditions (3151) | Connected multi-region group adventures and broader earned advancement |
 | World assets | 42 available approved handoffs published and retested | Approved Lumenstone R3 staged; exact incoming handoffs need implementation and QA |
 | Release | Existing integrity-checked Windows launcher channel; isolated native authority tests | Physical Windows hardware, graphical profiling, Steam, external WAN and scale evidence |
 
@@ -21,8 +21,8 @@ This is the active development checklist, not a release log. Work down the prior
 
 | ID | Status | Roadmap item | Acceptance gate |
 |---|---|---|---|
-| R01 | **NEXT** | Connected regional story and cooperative equipment advancement | Extend existing personal story/party systems with a meaningful multi-region progression goal and earned equipment benefit; test solo and with mixed-progress party, including reconnect and no duplicated rewards. |
-| R02 | Open | First-hour adventure | New character discovers and completes a quest, fights, earns/crafts equipment, travels to another settlement, and knows the next objective without external guidance. |
+| R01 | **IN PROGRESS** | Connected regional story and cooperative equipment advancement | ForgeBound shipped the first personal equipment-goal expedition slice; next connect it across regions and verify mixed-progress party reconnect without duplicated rewards. |
+| R02 | **NEXT** | First-hour adventure | New character discovers and completes a quest, fights, earns/crafts equipment, travels to another settlement, and knows the next objective without external guidance. |
 | R03 | Open | Combat and class depth | Distinct class utility, target/readability, fair dodge/cast timing, measured damage and progression; authority validates all combat. |
 | R04 | Open | Item and economy architecture | Validated templates and item ownership, slots and comparisons; atomic crafting/trade, full-bag/replay/reconnect tests; no data loss or duplication. |
 | R05 | Open | Living world and traversal | Natural routes across settlements and wilderness, travel landmarks, meaningful detours, resources, events and friend-compatible phases. |
@@ -34,7 +34,7 @@ This is the active development checklist, not a release log. Work down the prior
 | R11 | Open | Steam readiness | Native clean install and patch, settings/input, hardware performance, recovery, store/package/licensing validation. |
 | R12 | **Paused by owner** | Awakening audio | No investigation, edits, retests or reminders until owner reports Windows playback. Keep current behavior intact. |
 
-The queue does not assert a release date or completion percentage. R01 is the next substantial gameplay milestone; R02–R07 and R10 can proceed independently of external hardware and art gates. R08–R09 and R11 are not excuses to stop other development.
+The queue does not assert a release date or completion percentage. R01 remains the active substantial milestone; R02–R07 and R10 can proceed independently of external hardware and art gates. R08–R09 and R11 are not excuses to stop other development.
 
 ## Release discipline
 
@@ -49,6 +49,7 @@ The queue does not assert a release date or completion percentage. R01 is the ne
 
 | Build | Player-facing improvement |
 |---|---|
+| [3151](tests/evidence/3151-forgebound-expeditions.md) | Parties pursue personal matched-kit goals through linked two-phase expeditions. |
 | [3150](tests/evidence/3150-local-route-guidance.md) | Nearby objective guidance follows collision-aware local turns. |
 | [3149](tests/evidence/3149-regional-story-mentoring.md) | Veterans can mentor learners in a shared story pact. |
 | [3148](tests/evidence/3148-regional-charm-attunement.md) | Owned charms gain ranks through personal story claims. |
@@ -57,4 +58,3 @@ The queue does not assert a release date or completion percentage. R01 is the ne
 | [3145](tests/evidence/3145-party-support.md) | Follow and selectively rescue the chosen party member. |
 | [3144](tests/evidence/3144-full-kit.md) | Track the full earned equipment kit and costs. |
 | [3143](tests/evidence/3143-combat-flow.md) | Hold basic attacks; buffer a deliberate near-ready signature. |
-

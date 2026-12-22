@@ -1,0 +1,396 @@
+diff --git a/game/party_expedition_panel.gd b/game/party_expedition_panel.gd
+index f8278f1..a2de673 100644
+--- a/game/party_expedition_panel.gd
++++ b/game/party_expedition_panel.gd
+@@ -20,7 +20,7 @@ func draw(hud,trial,paint:=true):
+ 	if painting:
+ 		hud.draw_rect(Rect2(Vector2.ZERO,hud.size),Color(.02,.035,.055,.75));hud.panel(card)
+ 		hud.text(Vector2(x,y),"Party expeditions",20,hud.GOLD)
+-		hud.text(Vector2(x,y+22),"Bonus: +1 Aether / 50 XP • Linked or Relief: +1 resin / 40 XP" if v.get("team_available",false) or v.get("team",false) else "Bonus per credited member: +1 Aether and +50 XP",13,hud.DIM)
++		hud.text(Vector2(x,y+22),"Bonus: +1 Aether / 50 XP • Linked: +1 resin / 40 XP • Forgebound: personal kit materials" if v.get("forge_available",false) else "Bonus: +1 Aether / 50 XP • Linked or Relief: +1 resin / 40 XP" if v.get("team_available",false) or v.get("team",false) else "Bonus per credited member: +1 Aether and +50 XP",13,hud.DIM)
+ 	button(hud,Rect2(card.end.x-114,bottom,98,29),"Close (Esc)","close")
+ 	if party.get("gid",0)<=0 or v.is_empty() or v.gid!=party.gid:
+ 		if painting:hud.center(Vector2(card.get_center().x,y+91),"Form a party with F2 before planning an expedition.",14,hud.CYAN)
+@@ -33,8 +33,8 @@ func draw(hud,trial,paint:=true):
+ 			hud.center(Vector2(card.get_center().x,y+77),title,16,hud.CYAN if status!=Mission.FAILED else hud.RED)
+ 			var detail:="Ready up individually, travel together and earn your own victory credit."
+ 			if status==Mission.COMPLETE and v.get("team",false):
+-				var mode:="Relief Pact" if v.get("relief",false) else "Linked Assault"
+-				detail=mode+" earned: +1 resin / 40 XP each" if v.get("team_paid",false) else mode+" incomplete; standard party bonus saved."
++				var mode:="Forgebound Expedition" if v.get("forge",false) else "Relief Pact" if v.get("relief",false) else "Linked Assault"
++				detail=mode+" earned: kit materials, resin and XP saved" if v.get("forge_paid",false) else mode+" earned: +1 resin / 40 XP each" if v.get("team_paid",false) else mode+" incomplete; standard party bonus saved."
+ 			hud.center(Vector2(card.get_center().x,y+104),detail,12,hud.DIM)
+ 		if party.leader==trial.local_id() and party.members.size()>=2:
+ 			button(hud,Rect2(x,y+132,w*.5-5,40),"Plan Heartwood","plan:"+str(gid)+":3",enabled)
+@@ -42,9 +42,12 @@ func draw(hud,trial,paint:=true):
+ 			if v.get("team_available",false):
+ 				button(hud,Rect2(x,y+180,w*.5-5,40),"Linked Heartwood","linked:"+str(gid)+":3",enabled)
+ 				button(hud,Rect2(x+w*.5+5,y+180,w*.5-5,40),"Linked Tideglass","linked:"+str(gid)+":4",enabled)
++				if v.get("forge_available",false):
++					button(hud,Rect2(x,y+228,w*.5-5,32),"Forgebound Heartwood","forge:"+str(gid)+":3",enabled)
++					button(hud,Rect2(x+w*.5+5,y+228,w*.5-5,32),"Forgebound Tideglass","forge:"+str(gid)+":4",enabled)
+ 				if v.get("relief_available",false):
+-					button(hud,Rect2(x,y+228,w*.5-5,32),"Relief Heartwood","relief:"+str(gid)+":3",enabled)
+-					button(hud,Rect2(x+w*.5+5,y+228,w*.5-5,32),"Relief Tideglass","relief:"+str(gid)+":4",enabled)
++					button(hud,Rect2(x,y+268,w*.5-5,30),"Relief Heartwood","relief:"+str(gid)+":3",enabled)
++					button(hud,Rect2(x+w*.5+5,y+268,w*.5-5,30),"Relief Tideglass","relief:"+str(gid)+":4",enabled)
+ 				elif painting:hud.center(Vector2(card.get_center().x,y+239),"Basic + ally signature on the same foe, within 4s, in both phases.",12,hud.DIM)
+ 			elif painting:hud.center(Vector2(card.get_center().x,y+198),"Begin while all members are alive in the overworld.",12,hud.DIM)
+ 		elif painting:hud.center(Vector2(card.get_center().x,y+158),"The leader selects the expedition (at least two members).",13,hud.DIM)
+@@ -55,11 +58,18 @@ func draw(hud,trial,paint:=true):
+ 		hud.text(Vector2(x,y+57),Mission.name_(v.zone)+" • "+str(status_text[status]),16,hud.CYAN)
+ 	var linked:bool=v.get("team",false)
+ 	var relief:bool=v.get("relief",false)
++	var forge:bool=v.get("forge",false)
+ 	if painting and linked:
+-		var detail:="Relief Pact • Cleric key 6: restore 10+ recent combat HP to an ally" if relief else "Linked Assault • Each member must link in both phases (basic + ally signature, 4s)."
++		var detail:="Forgebound • choose a personal kit, then link attacks in both phases." if forge else "Relief Pact • Cleric key 6: restore 10+ recent combat HP to an ally" if relief else "Linked Assault • Each member must link in both phases (basic + ally signature, 4s)."
+ 		hud.text(Vector2(x,y+80),detail,12,hud.DIM)
+ 		if relief:hud.text(Vector2(x,y+96),"Each member must give or receive relief in both phases; recipients first damage a foe.",11,hud.DIM)
+-	var row_y:=y+(123 if relief else 108 if linked else 88)
++	if forge and status==Mission.CHECK:
++		var selected:int=v.members.get(trial.local_id(),{}).get("goal",0)
++		for rank_ in range(1,5):
++			var col:=(rank_-1)%2;var row:=(rank_-1)/2
++			var label:String=Mission.Loadouts.NAMES[rank_]+("  ✓" if selected==rank_ else "")
++			button(hud,Rect2(x+col*(w*.5+5),y+104+row*31,w*.5-5,27),label,"goal:"+str(gid)+":"+str(rank_),enabled)
++	var row_y:=y+(171 if forge and status==Mission.CHECK else 123 if relief else 108 if linked else 88)
+ 	for id in v.members:
+ 		var p:Dictionary=v.members[id]
+ 		var profile:Dictionary=party.members.get(id,{})
+@@ -71,6 +81,7 @@ func draw(hud,trial,paint:=true):
+ 			if linked:
+ 				var bits:int=p.get("proof",0)
+ 				state+=(" • Relief %d/2" if relief else " • Links %d/2")%(int((bits&1)!=0)+int((bits&2)!=0))
++				if forge:state+=" • Kit "+str(p.get("goal",0))
+ 			hud.text(Vector2(x+w*.48,row_y),state,13,hud.CYAN if p.ready else hud.DIM)
+ 		row_y+=27
+ 	if status==Mission.CHECK:
+diff --git a/game/realm_party_expedition.gd b/game/realm_party_expedition.gd
+index f46d5a2..edce43b 100644
+--- a/game/realm_party_expedition.gd
++++ b/game/realm_party_expedition.gd
+@@ -15,6 +15,12 @@ const RELIEF_CAPABILITY=370580
+ const RELIEF_FEATURE=370581
+ const RELIEF_WINDOW=240 # twelve seconds; only recent actual combat wounds
+ const RELIEF_MIN=10.
++const FORGE_BUILD=3151
++const FORGE_CAPABILITY=370582
++const FORGE_FEATURE=370583
++const FORGE_AETHER=2
++const FORGE_RESIN=1
++const FORGE_XP=60
+ const TEAM_WINDOW=80 # four seconds at 20 Hz
+ const TEAM_RESIN=1
+ const TEAM_XP=40
+@@ -35,6 +41,7 @@ const Gear=preload("res://realm_gear.gd")
+ const Progress=preload("res://realm_progression.gd")
+ const Frontier=preload("res://realm_frontier.gd")
+ const Reservoir=preload("res://realm_reservoir.gd")
++const Loadouts=preload("res://realm_loadout_sets.gd")
+ var plans:Dictionary={}
+ var next_token:=1
+ var rate:Dictionary={}
+@@ -50,6 +57,18 @@ static func team_available(world,party,gid:int)->bool:
+ static func relief_available(world,party,gid:int)->bool:
+ 	return team_available(world,party,gid) and party.groups[gid].members.all(func(id):return world.players[id].get("relief_pact_view",false)) and party.groups[gid].members.any(func(id):return world.players[id].style==3)
+ 
++static func forge_goal(profile:Dictionary,rank_:int)->bool:
++	if rank_ not in [1,2,3,4] or not profile.get("forgebound_view",false):return false
++	var cost:=Loadouts.remaining(profile,rank_)
++	return cost.size()==2 and int(cost[0])+int(cost[1])>0
++
++static func forge_available(world,party,gid:int)->bool:
++	return team_available(world,party,gid) and party.groups[gid].members.all(func(id):
++		if not world.players[id].get("forgebound_view",false):return false
++		for rank_ in range(1,5):
++			if forge_goal(world.players[id],rank_):return true
++		return false)
++
+ static func ongoing(plan:Dictionary)->bool:return plan.get("status",IDLE) in [CHECK,TRAVEL,ASSEMBLED,ACTIVE]
+ 
+ func reset():
+@@ -78,6 +97,10 @@ func step(world,party,now:int):
+ 			p.status=FAILED;continue
+ 		if p.get("team",false) and not team_available(world,party,gid):p.status=FAILED;continue
+ 		if p.get("relief",false) and not relief_available(world,party,gid):p.status=FAILED;continue
++		if p.get("forge",false) and not forge_available(world,party,gid):p.status=FAILED;continue
++		if p.get("forge",false) and p.status==CHECK:
++			for id in p.members:
++				if p.goals.has(id) and not forge_goal(world.players[id],p.goals[id]):p.goals.erase(id);p.ready[id]=false
+ 		var state:=stage(world,p.zone)
+ 		if p.status==CHECK:
+ 			if state!=0:p.status=FAILED
+@@ -107,18 +130,22 @@ func command(world,party,id:int,raw:String,now:int)->bool:
+ 	var group:Dictionary=party.groups[gid]
+ 	var p:Dictionary=plans.get(gid,{})
+ 	match a[0]:
+-		"plan","linked","relief":
++		"plan","linked","relief","forge":
+ 			if group.leader!=id or group.members.size()<2 or value not in [3,4] or ongoing(p) or stage(world,value)!=0 or next_token>2147483646 or world.hub_fault:return false
+ 			if not group.members.all(func(other):return capable(world,other) and world.zone_of(other)==0 and world.players[other].hp>0 and world.players[other].travel_lock<=0 and not world.pending_travel.has(other)):return false
+ 			if a[0]=="linked" and not team_available(world,party,gid):return false
+ 			if a[0]=="relief" and not relief_available(world,party,gid):return false
++			if a[0]=="forge" and not forge_available(world,party,gid):return false
+ 			var ack:Dictionary={}
+ 			var proof:Dictionary={}
+ 			for other in group.members:ack[other]=false;proof[other]=0
+-			plans[gid]={"gid":gid,"token":next_token,"zone":value,"members":group.members.duplicate(),"ready":ack,"status":CHECK,"until":now+CHECK_MS,"run":-1,"team":a[0]!="plan","relief":a[0]=="relief","wounds":{},"strikes":{},"proof":proof,"mark_stage":0,"marks":{},"team_paid":false}
++			plans[gid]={"gid":gid,"token":next_token,"zone":value,"members":group.members.duplicate(),"ready":ack,"status":CHECK,"until":now+CHECK_MS,"run":-1,"team":a[0]!="plan","relief":a[0]=="relief","forge":a[0]=="forge","goals":{},"wounds":{},"strikes":{},"proof":proof,"mark_stage":0,"marks":{},"team_paid":false,"forge_paid":false}
+ 			next_token+=1;return true
++		"goal":
++			if p.is_empty() or not p.get("forge",false) or p.status!=CHECK or id not in p.members or not forge_goal(world.players[id],value):return false
++			p.goals[id]=value;p.ready[id]=false;return true
+ 		"ready":
+-			if p.is_empty() or value!=p.token or p.status!=CHECK or not p.ready.has(id):return false
++			if p.is_empty() or value!=p.token or p.status!=CHECK or not p.ready.has(id) or (p.get("forge",false) and not p.goals.has(id)):return false
+ 			p.ready[id]=not p.ready[id]
+ 			step(world,party,now);return true
+ 		"cancel":
+@@ -213,15 +240,33 @@ func linked_eligible(world,party,zone:int,run:int,credited:Array,now:int)->Array
+ 			out.append_array(p.members)
+ 	return out
+ 
++func forge_choices(world,party,zone:int,run:int,credited:Array,now:int)->Dictionary:
++	var standard:=eligible(world,party,zone,run,credited,now)
++	var out:Dictionary={}
++	for p in plans.values():
++		if not p.get("forge",false) or p.status!=ACTIVE or p.zone!=zone or p.run!=run:continue
++		if not p.members.all(func(id):return id in standard and p.proof.get(id,0)==3 and p.goals.has(id) and forge_goal(world.players[id],p.goals[id])):continue
++		for id in p.members:out[id]=int(p.goals[id])
++	return out
++
+ static func award_linked(profile:Dictionary):
+ 	profile.supplies[1]=mini(Supplies.LIMITS[1],int(profile.supplies[1])+TEAM_RESIN)
+ 	Progress.earn(profile.advancement,TEAM_XP)
+ 
+-func finish(zone:int,run:int,paid:Array,saved:bool,linked:Array=[]):
++static func award_forge(profile:Dictionary,rank_:int)->bool:
++	var cost:=Loadouts.remaining(profile,rank_)
++	if rank_ not in [1,2,3,4] or cost.size()!=2 or int(cost[0])+int(cost[1])<=0:return false
++	profile.aether=mini(Gear.MAX_AETHER,int(profile.aether)+mini(FORGE_AETHER,int(cost[0])))
++	profile.supplies[1]=mini(Supplies.LIMITS[1],int(profile.supplies[1])+mini(FORGE_RESIN,int(cost[1])))
++	Progress.earn(profile.advancement,FORGE_XP)
++	return true
++
++func finish(zone:int,run:int,paid:Array,saved:bool,linked:Array=[],forge:Dictionary={}):
+ 	for p in plans.values():
+ 		if p.status==ACTIVE and p.zone==zone and p.run==run:
+ 			p.status=COMPLETE if saved and p.members.all(func(id):return id in paid) else FAILED
+ 			p.team_paid=p.status==COMPLETE and p.get("team",false) and p.members.all(func(id):return id in linked)
++			p.forge_paid=p.status==COMPLETE and p.get("forge",false) and p.members.all(func(id):return forge.get(id,0)==p.goals.get(id,-1))
+ 			p.marks.clear();p.get("wounds",{}).clear();p.get("strikes",{}).clear()
+ 
+ static func award(profile:Dictionary):
+@@ -258,6 +303,31 @@ func relief_packet(world,party,id:int)->PackedInt32Array:
+ 	out.append(int(p.get("relief",false)))
+ 	return out
+ 
++func forge_packet(world,party,id:int)->PackedInt32Array:
++	var base:=team_packet(world,party,id)
++	var p:Dictionary=plans.get(base[1],{})
++	var out:=PackedInt32Array([FORGE_FEATURE,base[1],base[2],base[3],base[4],base[5],base[6],base[7],base[8],int(forge_available(world,party,base[1])),int(p.get("forge",false)),int(p.get("forge_paid",false))])
++	for i in range(base[5]):
++		var at:=9+i*4;var member:=base[at]
++		out.append_array(base.slice(at,at+4));out.append(int(p.get("goals",{}).get(member,0)))
++	return out
++
++static func read_forge(raw:PackedInt32Array,me:int)->Dictionary:
++	if raw.size()<12 or raw[0]!=FORGE_FEATURE or raw[5]<0 or raw[5]>4 or raw.size()!=12+5*raw[5]:return {}
++	for i in range(9,12):
++		if raw[i] not in [0,1]:return {}
++	var base:=PackedInt32Array([TEAM_FEATURE,raw[1],raw[2],raw[3],raw[4],raw[5],raw[6],raw[7],raw[8]])
++	var goals:Dictionary={}
++	for i in range(raw[5]):
++		var at:=12+i*5;var goal:=raw[at+4]
++		if goal<0 or goal>4 or (raw[10]==0 and goal!=0):return {}
++		base.append_array(raw.slice(at,at+4));goals[raw[at]]=goal
++	var v:=read_team(base,me)
++	if v.is_empty() or (raw[10]==1 and (not v.team or v.status==IDLE)) or (raw[11]==1 and (raw[10]==0 or not v.team_paid or goals.values().any(func(goal):return goal==0))):return {}
++	v.forge_available=bool(raw[9]);v.forge=bool(raw[10]);v.forge_paid=bool(raw[11])
++	for id in v.members:v.members[id].goal=goals[id]
++	return v
++
+ static func read_relief(raw:PackedInt32Array,me:int)->Dictionary:
+ 	if raw.size()<11 or raw[0]!=RELIEF_FEATURE or raw[-1] not in [0,1] or raw[-2] not in [0,1]:return {}
+ 	var base:=raw.slice(0,raw.size()-2)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 4de3e6a..3775582 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -293,11 +293,11 @@ func record_clear(members:Array,cache_choices:Dictionary={})->bool:
+ func record_expedition(members:Array,salvage_choices:Dictionary={})->bool:
+ 	return record_result(members,"expeditions",Sim.MAX_EXPEDITIONS,false,{},salvage_choices)
+ 
+-func record_heartwood(members:Array,veteran:=false,salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[])->bool:
+-	return record_result(members,"heartwood",Sim.Frontier.MAX_CLEARS,veteran,{},salvage_choices,operation_members,tactic_members,party_members,linked_members)
++func record_heartwood(members:Array,veteran:=false,salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={})->bool:
++	return record_result(members,"heartwood",Sim.Frontier.MAX_CLEARS,veteran,{},salvage_choices,operation_members,tactic_members,party_members,linked_members,forge_choices)
+ 
+-func record_tidal(members:Array,veteran:=false,salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[])->bool:
+-	return record_result(members,"tidal",Sim.Reservoir.MAX_CLEARS,veteran,{},salvage_choices,operation_members,tactic_members,party_members,linked_members)
++func record_tidal(members:Array,veteran:=false,salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={})->bool:
++	return record_result(members,"tidal",Sim.Reservoir.MAX_CLEARS,veteran,{},salvage_choices,operation_members,tactic_members,party_members,linked_members,forge_choices)
+ 
+ func rescue(members:Array)->bool:
+ 	if members.is_empty() or members.size()>3: return false
+@@ -310,7 +310,9 @@ func rescue(members:Array)->bool:
+ 		Progress.earn(next[key].advancement,30)
+ 	return persist(next)
+ 
+-func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_choices:Dictionary={},salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[])->bool:
++func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_choices:Dictionary={},salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={})->bool:
++	if not forge_choices.is_empty():
++		if forge_choices.size()<2 or forge_choices.size()>Sim.MAX_PLAYERS or not forge_choices.keys().all(func(key):return key in linked_members and forge_choices[key] in [1,2,3,4]):return false
+ 	if not linked_members.is_empty():
+ 		if linked_members.size()<2 or linked_members.size()>Sim.MAX_PLAYERS or not linked_members.all(func(key):return key in party_members):return false
+ 		var unique_linked:Dictionary={}
+@@ -356,6 +358,7 @@ func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_c
+ 		if hash_ in tactic_members:Sim.Tactics.award(next[hash_],3 if field=="heartwood" else 4)
+ 		if hash_ in party_members:Sim.PartyExpedition.award(next[hash_])
+ 		if hash_ in linked_members:Sim.PartyExpedition.award_linked(next[hash_])
++		if forge_choices.has(hash_) and not Sim.PartyExpedition.award_forge(next[hash_],forge_choices[hash_]):return false
+ 		if cache_choices.has(hash_) and not Sim.Oaths.reward(next[hash_],cache_choices[hash_]):return false
+ 	return persist(next)
+ 
+diff --git a/game/release_info.gd b/game/release_info.gd
+index f96efb1..490a176 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3150
+-const VERSION="0.31.50"
++const BUILD=3151
++const VERSION="0.31.51"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/forgebound_expedition_qa.gd b/game/tests/forgebound_expedition_qa.gd
+new file mode 100644
+index 0000000..882cba8
+--- /dev/null
++++ b/game/tests/forgebound_expedition_qa.gd
+@@ -0,0 +1,55 @@
++extends SceneTree
++
++const Mission=preload("res://realm_party_expedition.gd")
++const Store=preload("res://realm_store.gd")
++const Armor=preload("res://realm_armor.gd")
++const Choices=preload("res://realm_weapon_choice.gd")
++const Supplies=preload("res://realm_supplies.gd")
++const Progress=preload("res://realm_progression.gd")
++
++func profile()->Dictionary:
++	return {"forgebound_view":true,"armor":Armor.EMPTY.duplicate(),"weapon_choice":Choices.EMPTY.duplicate(),"aether":0,"supplies":Supplies.EMPTY.duplicate(),"advancement":Progress.EMPTY.duplicate()}
++
++func _initialize():
++	var p:=profile()
++	assert(Mission.forge_goal(p,1))
++	assert(not Mission.forge_goal(p,0))
++	assert(Mission.award_forge(p,1))
++	assert(p.aether==2 and p.supplies[1]==1 and p.advancement[0]==60)
++	assert(not Mission.award_forge(p,0))
++
++	var idle:=PackedInt32Array([Mission.FORGE_FEATURE,0,0,0,Mission.IDLE,0,0,0,0,0,0,0])
++	var idle_view:=Mission.read_forge(idle,11)
++	assert(not idle_view.is_empty() and idle_view.status==Mission.IDLE and not idle_view.forge)
++	var check:=PackedInt32Array([Mission.FORGE_FEATURE,7,9,3,Mission.CHECK,2,1,1,0,1,1,0,11,1,0,0,1,12,0,0,0,2])
++	var view:=Mission.read_forge(check,11)
++	assert(not view.is_empty() and view.forge and view.forge_available and view.members[11].goal==1 and view.members[12].goal==2)
++	var complete:=PackedInt32Array([Mission.FORGE_FEATURE,7,9,3,Mission.COMPLETE,2,1,1,1,1,1,1,11,1,1,3,1,12,1,1,3,2])
++	view=Mission.read_forge(complete,12)
++	assert(not view.is_empty() and view.forge_paid and view.team_paid and view.members[11].proof==3)
++	var malformed:=complete.duplicate();malformed[-1]=5
++	assert(Mission.read_forge(malformed,11).is_empty())
++	malformed=check.duplicate();malformed[10]=0
++	assert(Mission.read_forge(malformed,11).is_empty())
++
++	var path:="user://forgebound-exact-ledger.json"
++	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
++	var store:=Store.new()
++	assert(store.open(path))
++	var a:Dictionary=store.create("Forge A",0,0,"a".repeat(64))
++	var b:Dictionary=store.create("Forge B",1,1,"b".repeat(64))
++	assert(not a.is_empty() and not b.is_empty())
++	var before:=store.profiles.duplicate(true)
++	assert(not store.record_heartwood([a.hash,b.hash],false,{},[],[],[a.hash,b.hash],[a.hash,b.hash],{a.hash:1}))
++	assert(store.profiles==before)
++	assert(store.record_heartwood([a.hash,b.hash],false,{},[],[],[a.hash,b.hash],[a.hash,b.hash],{a.hash:1,b.hash:2}))
++	for key in [a.hash,b.hash]:
++		assert(store.profiles[key].heartwood==1)
++		assert(store.profiles[key].aether==before[key].aether+5)
++		assert(store.profiles[key].supplies[1]==before[key].supplies[1]+5)
++		assert(store.profiles[key].advancement[0]==before[key].advancement[0]+240)
++	var cold:=Store.new();assert(cold.open(path))
++	assert(cold.profiles==store.profiles)
++	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
++	print("PASS: Forgebound co-op kit goals, bounded packets, atomic personal materials, invalid-claim rollback and cold resume")
++	quit()
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 87e9b78..0300d00 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1340,8 +1340,11 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
+ 	var party_keys:Array=party_paid.map(func(id):return realm_members[id])
+ 	var linked_paid:Array=party_mission_service.linked_eligible(sim,party_service,zone_id,zone.run_number,eligible,Time.get_ticks_msec()) if tidal_event or public_event else []
+ 	var linked_keys:Array=linked_paid.map(func(id):return realm_members[id])
+-	var saved:bool=realm_store.record_tidal(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys) if tidal_event else realm_store.record_heartwood(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys) if public_event else realm_store.record_expedition(member_keys,salvage_choices) if expedition else realm_store.record_clear(member_keys,cache_choices)
+-	if tidal_event or public_event:party_mission_service.finish(zone_id,zone.run_number,party_paid,saved,linked_paid)
++	var forge_paid:Dictionary=party_mission_service.forge_choices(sim,party_service,zone_id,zone.run_number,eligible,Time.get_ticks_msec()) if tidal_event or public_event else {}
++	var forge_keys:Dictionary={}
++	for id in forge_paid:forge_keys[realm_members[id]]=forge_paid[id]
++	var saved:bool=realm_store.record_tidal(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys,forge_keys) if tidal_event else realm_store.record_heartwood(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys,forge_keys) if public_event else realm_store.record_expedition(member_keys,salvage_choices) if expedition else realm_store.record_clear(member_keys,cache_choices)
++	if tidal_event or public_event:party_mission_service.finish(zone_id,zone.run_number,party_paid,saved,linked_paid,forge_paid)
+ 	if not saved:
+ 		realm_fault=true
+ 		sim.hub_fault=true
+@@ -1941,7 +1944,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1979,6 +1982,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==StoryPact.CAPABILITY:owner.story_pact_view=Release.BUILD>=StoryPact.BUILD
+ 			elif code==StoryPact.MENTOR_CAPABILITY:owner.story_mentor_view=Release.BUILD>=StoryPact.MENTOR_BUILD
+ 			elif code==Sim.ThreefoldAccord.CAPABILITY:owner.accord_view=Release.BUILD>=Sim.ThreefoldAccord.BUILD
++			elif code==Sim.PartyExpedition.FORGE_CAPABILITY:owner.forgebound_view=Release.BUILD>=Sim.PartyExpedition.FORGE_BUILD
+ 			elif code==Sim.PartyExpedition.RELIEF_CAPABILITY:owner.relief_pact_view=Release.BUILD>=Sim.PartyExpedition.RELIEF_BUILD
+ 			elif code==Sim.PartyExpedition.TEAM_CAPABILITY:owner.linked_assault_view=Release.BUILD>=Sim.PartyExpedition.TEAM_BUILD
+ 			elif code==Sim.PartyExpedition.CAPABILITY:owner.party_expedition_view=Release.BUILD>=Sim.PartyExpedition.BUILD
+@@ -2303,6 +2307,11 @@ func receive_map(packet:PackedInt32Array):
+ 			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD)
+ 			if not accepted.is_empty():story_pact_view=accepted
+ 		return
++	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.FORGE_FEATURE:
++		if realm_build>=Sim.PartyExpedition.FORGE_BUILD:
++			var accepted:=Sim.PartyExpedition.read_forge(packet,local_id())
++			if not accepted.is_empty():party_mission_view=accepted
++		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.RELIEF_FEATURE:
+ 		if realm_build>=Sim.PartyExpedition.RELIEF_BUILD:
+ 			var accepted:=Sim.PartyExpedition.read_relief(packet,local_id())
+@@ -2474,6 +2483,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.ThreefoldAccord.BUILD:send_action(Sim.ThreefoldAccord.CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.TEAM_BUILD:send_action(Sim.PartyExpedition.TEAM_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.RELIEF_BUILD:send_action(Sim.PartyExpedition.RELIEF_CAPABILITY)
++		if remote_build>=Sim.PartyExpedition.FORGE_BUILD:send_action(Sim.PartyExpedition.FORGE_CAPABILITY)
+ 		if remote_build>=Sim.Oaths.BUILD:send_action(Sim.Oaths.CAPABILITY)
+ 		if remote_build>=Sim.RegionalEvents.BUILD:send_action(Sim.RegionalEvents.CAPABILITY)
+ 		if remote_build>=Sim.RegionalEvents.LINK_BUILD:send_action(Sim.RegionalEvents.LINK_CAPABILITY)
+@@ -3237,7 +3247,7 @@ func _process(dt:float):
+ 							receive_map.rpc_id(id,pact_packet)
+ 							sent_story_pact[id]=pact_packet
+ 					if sim.players[id].get("party_expedition_view",false):
+-						var mission_packet:=party_mission_service.relief_packet(sim,party_service,id) if sim.players[id].get("relief_pact_view",false) else party_mission_service.team_packet(sim,party_service,id) if sim.players[id].get("linked_assault_view",false) else party_mission_service.packet(sim,party_service,id)
++						var mission_packet:=party_mission_service.forge_packet(sim,party_service,id) if sim.players[id].get("forgebound_view",false) else party_mission_service.relief_packet(sim,party_service,id) if sim.players[id].get("relief_pact_view",false) else party_mission_service.team_packet(sim,party_service,id) if sim.players[id].get("linked_assault_view",false) else party_mission_service.packet(sim,party_service,id)
+ 						if sent_party_mission.get(id)!=mission_packet:
+ 							receive_map.rpc_id(id,mission_packet)
+ 							sent_party_mission[id]=mission_packet
+
