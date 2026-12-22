@@ -1,0 +1,36 @@
+{
+  "build": 3153,
+  "status": "verified candidate, not live",
+  "sourceParent": "1f40f1c59f3aa58e00af03d89de28b82e2aff119",
+  "liveLauncher": 3152,
+  "liveRealm": 3151,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3153-party-story-journeys.patch",
+  "sourcePatchSha256": "3687213bb6c880a3c21d03a5e0ecc9cf7c8c133bdc1cc523e0246b70465e8efb",
+  "pack": {
+    "bytes": 4747352,
+    "sha256": "50339c6c89ca01bf227556066fd3468c38fec730fc8b527b995d0f6cead4b9c0",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "bytes": 4747364,
+    "sha256": "632752760e4e2f04f2ef5c66439db3da6dc8a8b09aca8016a07283490eb283ae",
+    "executableSha256": "6e9741bff257ddfe028223029022c95684b554b4744c6257c16b74f1e5e395c3",
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 600652,
+    "sha256": "7fba44b6a39ee2b2efc5cb76a8fcd273aff17a0248f8068fdbec2aff2a911759",
+    "blob": "5464e08fa906baf6425831765fbcf0b6130a7f46"
+  },
+  "flow": {
+    "bytes": 591980,
+    "sha256": "d9d9b12bcbf994a9e6be4e3bc26f434efd74795a15bc212beaafe3060582c9d7",
+    "blob": "bf4cb355c7f72c7787c364a8105d6b0db28e7a98"
+  },
+  "workerVersion": "243fc9ad-57e1-4713-b8f8-d518d164dd2d",
+  "evidence": "tests/evidence/3153-party-story-journeys.md",
+  "next": "Fresh target-specific empty-safe promotion; verify 3153 native ready then atomically publish matching launcher and exact source record. No version reuse or downgrade."
+}
