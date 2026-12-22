@@ -1,0 +1,212 @@
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -14,6 +14,7 @@
+ const Sets=Sim.Loadouts
+ const Resonance=Sim.Resonance
+ const Release=preload("res://release_info.gd")
++const Wayfinder=preload("res://realm_wayfinder.gd")
+ const SIZE=Vector2(1000,640)
+ const FILTERS=["All items","Materials","Quest items","Equipment"]
+ const MATERIALS=["dawnleaf","sunresin","tonic"]
+@@ -339,12 +340,17 @@
+ 		var pair_cost:=set_need(me,rank_)
+ 		var price_text:="Set: %d Aether + %d Sunresin • relic: %d Aether"%[pair_cost[0],pair_cost[1],maxi(0,costs[0]-pair_cost[0])] if h.trial.realm_build>=Sets.ROUTE_BUILD else "Remaining set + relic: %d Aether + %d Sunresin"%costs
+ 		h.text(Vector2(386,475),price_text,15,h.GOLD)
+-		h.text(Vector2(386,497),"Available: %d Aether + %d Sunresin"%[me.aether,stock[1] if stock.size()==3 else 0],14,h.DIM)
++		var plan:=Wayfinder.kit_plan(rank_,me,stock,h.trial.advancement) if h.trial.realm_build>=Gear.ATTUNEMENT_BUILD else {}
++		var balance:="Available: %d Aether + %d Sunresin"%[me.aether,stock[1] if stock.size()==3 else 0]
++		if not plan.is_empty():balance="Full kit %d/5 • missing %d Aether + %d Sunresin"%[plan.count,plan.missing[0],plan.missing[1]]
++		h.text(Vector2(386,497),balance,14,h.DIM)
+ 		var item:int=Resonance.RELICS[rank_]
+ 		var book:Array=h.trial.frame.get("story",[])
+ 		var ro:=relic_offer(me,book,item,near and swap,swap)
+ 		var guide:="Earn Wayfarer first (two commissions)." if Weapon.tier(me)<1 else "Champion hunts fund Aether, XP and salvage; train mastery with K."
+ 		if item==Gear.PRISM and not Gear.owns(me.relics,item) and not Gear.prism_ready(me,book): guide="Prism unlock: finish a chapter, Atlas or major encounter."
++		if not plan.is_empty():
++			guide="Chest %s  Weapon %s  Relic %s  Mastery %s  Attunement %s"%["✓" if plan.chest else "–","✓" if plan.weapon else "–","✓" if plan.relic else "–","✓" if plan.trained else "–","✓" if plan.quest else "–"]
+ 		h.text(Vector2(386,519),guide,13,h.DIM)
+ 		if h.trial.realm_build>=Sim.BuildWorkshop.BUILD:
+ 			h.armory_button(WORKSHOP_RELIC,"Relic: "+ro.label,ro.enabled)
+@@ -363,7 +369,7 @@
+ 	var wo:=choice_offer(me,stock,weapon,near,swap)
+ 	h.armory_button(PRIMARY,"Chest: "+co.label,co.enabled)
+ 	h.armory_button(SECONDARY,"Weapon: "+wo.label,wo.enabled)
+-	h.armory_button(TRACK,"Track selected set" if h.trial.realm_build>=Sets.ROUTE_BUILD else "Find nearest forge",true)
++	h.armory_button(TRACK,"Track full kit" if h.trial.realm_build>=Gear.ATTUNEMENT_BUILD else "Track selected set" if h.trial.realm_build>=Sets.ROUTE_BUILD else "Find nearest forge",true)
+ 
+ static func mark_rect(item:int)->Rect2:
+ 	return Rect2(386+294*((item-1)%2),126+105*floori((item-1)/2.),284,96)
+@@ -520,7 +526,10 @@
+ 			return
+ 		if PRIMARY.has_point(p) and armor_offer(me,stock,chest,near,swap).enabled: h.trial.try_armor(chest)
+ 		if SECONDARY.has_point(p) and choice_offer(me,stock,weapon,near,swap).enabled: h.trial.try_weapon(weapon)
+-		if TRACK.has_point(p): track(h,Sets.route_key(set_choice) if h.trial.realm_build>=Sets.ROUTE_BUILD else "forge")
++		if TRACK.has_point(p):
++			track(h,Wayfinder.kit_key(set_choice) if h.trial.realm_build>=Gear.ATTUNEMENT_BUILD else Sets.route_key(set_choice) if h.trial.realm_build>=Sets.ROUTE_BUILD else "forge")
++			h.trial.inventory_open=false
++			h.trial.adventure_log_pick.clear()
+ 		return
+ 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
+ 	for i in range(items.size()):
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -338,6 +338,89 @@
+ 			goal.approximate=true
+ 		else:goal=dest(null,"Explore nearby for "+("Dawnleaf" if need[0]>0 else "Sunresin"))
+ 	goal.detail=w.describe(cost)+" → "+w.describe(w.OUTPUT[item])
++	return goal
++
++# Complete-kit journey is a client projection only. All five component
++# checks (chest, weapon, relic, mastery, quest attunement) and the final
++# resonance acknowledgement come from the receiving hero's snapshots.
++static func kit_key(rank_:int)->String:
++	return "kit_recipe_%d"%rank_ if rank_ in [1,2,3,4] else ""
++
++static func kit_rank(mode:String)->int:
++	for rank_ in range(1,5):
++		if mode==kit_key(rank_):return rank_
++	return 0
++
++static func kit_plan(rank_:int,me:Dictionary,stock:Array,advance:Array)->Dictionary:
++	var pair:=Sim.Loadouts.remaining(me,rank_)
++	if pair.is_empty() or not Sim.Supplies.valid(stock) or not Sim.Progress.valid(advance) or not me.has("gear_set") or not me.has("resonance") or not Sim.Gear.valid(int(me.get("relics",-1)),int(me.get("relic",-1))):return {}
++	var relic:int=Sim.Resonance.RELICS[rank_]
++	var index:int=Sim.Resonance.RANK_INDEX[rank_]
++	var chest:bool=Sim.Armor.current(me)==Sim.Loadouts.chest(rank_)
++	var weapon:bool=Sim.Choices.current(me)==Sim.Loadouts.weapon(rank_)
++	var fitted:bool=me.relic==relic
++	var trained:bool=advance[index]>=Sim.Resonance.RANK_REQUIRED
++	var quest:=Sim.Gear.quest_ready(me,relic)
++	var confirmed:bool=me.resonance==rank_ and me.gear_set==rank_ and chest and weapon and fitted and trained
++	var price:int=0 if Sim.Gear.owns(me.relics,relic) else Sim.Gear.cost(relic)
++	var total:=[int(pair[0])+price,int(pair[1])]
++	return {"pair":pair,"relic_price":price,"total":total,"missing":[maxi(0,total[0]-int(me.aether)),maxi(0,total[1]-int(stock[1]))],"chest":chest,"weapon":weapon,"relic":fitted,"trained":trained,"quest":quest,"confirmed":confirmed,"done":confirmed and quest,"count":int(chest)+int(weapon)+int(fitted)+int(trained)+int(quest),"index":index,"relic_id":relic}
++
++static func kit_hunt(me:Dictionary)->Dictionary:
++	var site:=0 if me.p.distance_squared_to(Sim.HUNTS[0])<=me.p.distance_squared_to(Sim.HUNTS[1]) else 1
++	var goal:=dest(Sim.HUNTS[site],"Hunt for Aether + XP")
++	goal.approximate=true
++	return goal
++
++static func full_kit_route(rank_:int,s:Dictionary,me:Dictionary,stock:Array,advance:Array,build:int)->Dictionary:
++	if me.is_empty() or not s.get("realm",false):return {}
++	if s.get("hub_fault",false) or s.get("award_state",0)==2 or me.hp<=0:return resolve("return",s,me)
++	if build<Sim.Gear.ATTUNEMENT_BUILD:return resolve(Sim.Loadouts.route_key(rank_),s,me,-1,null,stock)
++	var plan:=kit_plan(rank_,me,stock,advance)
++	if plan.is_empty():return dest(null,"Reading your kit…")
++	var detail:="Kit %d/5 • need %d Aether / %d resin"%[plan.count,plan.missing[0],plan.missing[1]]
++	var goal:Dictionary={}
++	if plan.done:
++		goal=dest(null,"Full kit ready • resonance + attunement")
++	elif zone(s.phase)!=0:
++		# Never abandon a live expedition objective just to buy equipment.
++		var activity:String=["return","ashglass","convergence","heartwood","tideglass"][zone(s.phase)]
++		goal=resolve(activity,s,me,-1,null,stock)
++	elif int(me.commissions)<2:
++		goal=resolve("commission",s,me,-1,null,stock)
++		detail="Wayfarer unlock • %d/2 commissions"%me.commissions
++	elif not plan.chest or not plan.weapon:
++		goal=set_recipe_route(rank_,s,me,stock)
++		if plan.pair==[0,0]:goal=dest(null,"I • Sets • fit owned pair when safe")
++	elif not plan.relic:
++		var item:int=plan.relic_id
++		if item==Sim.Gear.PRISM and plan.relic_price>0 and not Sim.Gear.prism_ready(me,s.get("story",[])):
++			goal=resolve("atlas",s,me,-1,null,stock) if int(me.atlas)>0 else resolve("story",s,me,-1,null,stock)
++			detail="Prism unlock • chapter or Echo Atlas"
++		elif plan.relic_price==0:
++			goal=dest(null,"I • Sets • equip owned relic when safe")
++		elif int(me.aether)<plan.relic_price:
++			goal=kit_hunt(me)
++		else:
++			goal=forge_route(s,me.p)
++			if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I • Sets • forge required relic"
++	elif not plan.trained:
++		var needed:int=Sim.Resonance.RANK_REQUIRED-int(advance[plan.index])
++		var path:String=Sim.Progress.NAMES[plan.index-1]
++		if Sim.Progress.points(advance)>=needed:
++			goal=dest(null,"K • train "+path)
++		elif build>=Sim.BuildWorkshop.BUILD and Sim.Progress.level(advance[0])>=Sim.Resonance.RANK_REQUIRED+1:
++			goal=forge_route(s,me.p)
++			if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="K • Reallocate • "+path
++		else:
++			goal=kit_hunt(me)
++			detail="Level %d/3 • %s %d/2"%[Sim.Progress.level(advance[0]),path,advance[plan.index]]
++	elif not plan.quest:
++		goal=resolve(Sim.Gear.ATTUNE_ROUTE[plan.relic_id],s,me,-1,null,stock)
++		detail=Sim.Gear.ATTUNE_REQUIRE[plan.relic_id]
++	else:
++		goal=dest(null,"Waiting for realm resonance")
++	goal.detail=detail
+ 	return goal
+ 
+ static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previous:Variant=null,stock:Array=[])->Dictionary:
+diff --git a/game/release_info.gd b/game/release_info.gd
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3143
+-const VERSION="0.31.43"
++const BUILD=3144
++const VERSION="0.31.44"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -254,7 +254,7 @@
+ 	if not is_instance_valid(trial): return false
+ 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
+ 	var frame:Dictionary=trial.frame
+-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch","witness_trail","threefold_accord"]: return false
++	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch","witness_trail","threefold_accord"]: return false
+ 	var me:Dictionary=frame.players.get(trial.local_id(),{})
+ 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
+ 	if not trial.danger.is_empty() or not trial.selected_target().is_empty(): return false
+@@ -310,6 +310,9 @@
+ 	elif mode=="signal_shelter":
+ 		title="SIGNAL SHELTER"
+ 		detail=route.get("detail","J   Choose another route")
++	elif Wayfinder.kit_rank(mode)>0:
++		title=Sim.Loadouts.NAMES[Wayfinder.kit_rank(mode)].to_upper()
++		detail=route.get("detail","I • Sets")
+ 	elif mode in ["forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4"]:
+ 		title=Sim.Loadouts.NAMES[Sim.Loadouts.route_rank(mode)].to_upper() if Sim.Loadouts.route_rank(mode)>0 else "CRAFTING"
+ 		detail=route.get("detail","I   Inventory   •   T   Main story")
+@@ -352,7 +355,7 @@
+ 	if camp>=0: name_=Sim.Camps.NAMES[camp]
+ 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
+ 	var x:=size.x*.5
+-	if trial.current_route() in ["story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
++	if trial.current_route() in ["story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
+ 		panel(Rect2(x-200,16,400,104))
+ 		objective_card(me)
+ 		if trial.gear_notice_age>0:
+@@ -1367,7 +1370,7 @@
+ 		quiet_partner(roster,who)
+ 		hub_radar(s,who)
+ 		return
+-	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]
++	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]
+ 	var quest:bool=not tracked and realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
+ 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
+ 	var oath:Dictionary=trial.oath_view if trial.realm_build>=Sim.Oaths.BUILD and trial.oath_view.get("zone",0)==Sim.TRIAL_ZONE and not hub and not wild and not reservoir and not frontier else {}
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4506,6 +4506,10 @@
+ 		var stage:int=frame.frontier_state if zone==World.FRONTIER else frame.reservoir_state
+ 		var objective:=Sim.Ops.objective(operation_view,zone,stage,me.p)
+ 		if not objective.is_empty():return objective
++	var kit_rank:=Wayfinder.kit_rank(mode)
++	if kit_rank>0:
++		var goal:=Wayfinder.full_kit_route(kit_rank,frame,me,supplies,advancement,realm_build)
++		return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+ 	if mode in ["contract","camp_journey","restoration_order","witness_covenant","dispatch"] and adventure_log_pick.get("mode","")==mode:
+ 		var views:Dictionary={"contract":contract_view,"camp_journey":camp_journey_view,"restoration_order":order_view,"witness_covenant":covenant_view,"dispatch":dispatch_view}
+ 		var view:Dictionary=views[mode]

@@ -1,3 +1,13 @@
+## Current live client milestone — Full Kit journey (December 22 Pacific)
+
+**Windows launcher 0.31.44 / 3144; same live authority 3142.** Bag → Sets → Track full kit. Follows your acknowledged chest, weapon, relic, mastery, remaining crafting costs and quest attunement, with completion on acknowledged resonance. No automatic spending or equips. [Evidence and walkthrough](tests/evidence/3144-full-kit.md).
+
+1. **Done / blocked external proof:** existing realm ready; actual isolated Rogue explicit fit, mastery, cold continue. Two-home Windows reconnect not independently demonstrated.
+2. **Next:** connected first-hour and co-op progression, exact approved production assets; Lumenstone veins model R3 needs final in-game approval.
+3. **Done:** Full Kit over Combat Flow; 84 focused mounted checks and 19 broad groups. Next actual additional earned gear and more purposeful co-op adventures.
+4. **Blocked:** native Windows hardware and graphical capture; owner paused audio work. No new UI artwork, asset edits or server restart.
+5. **In progress:** persistent authority retained at build 3142, v17; no new scale claim.
+
 ## Current live client milestone — Combat Flow (December 22 Pacific)
 
 **Windows launcher 0.31.43 / 3143; same live realm 3142.** Hold 1/Space against a selected enemy, release to stop, and buffer a deliberate near-ready signature. No new assets, authority changes, progression schema or restart. [Evidence and walkthrough](tests/evidence/3143-combat-flow.md).
