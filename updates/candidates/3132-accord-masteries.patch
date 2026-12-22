@@ -1,0 +1,239 @@
+From 98baf670d32dd8338711a845145fbd15d726aa00 Mon Sep 17 00:00:00 2001
+From: Radical Origins Build <build@radical-origins.invalid>
+Date: Mon, 21 Dec 2026 21:07:04 -0800
+Subject: [PATCH] 3132 Accord Masteries exact cumulative source
+
+---
+ ROADMAP.md                              | 14 ++++++-
+ game/export_presets.cfg                 |  4 +-
+ game/realm_disciplines.gd               | 19 ++++++++++
+ game/release_info.gd                    |  4 +-
+ game/trial_hud.gd                       |  7 +++-
+ game/trial_sim.gd                       |  2 +-
+ tests/accord_mastery_qa.gd              | 50 +++++++++++++++++++++++++
+ tests/evidence/3132-accord-masteries.md | 29 ++++++++++++++
+ 8 files changed, 122 insertions(+), 7 deletions(-)
+ create mode 100644 tests/accord_mastery_qa.gd
+ create mode 100644 tests/evidence/3132-accord-masteries.md
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 6534fbf..2126395 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1,4 +1,16 @@
+-## Current live test milestone — The Threefold Accord (December 21, 2026)
++## Current milestone — Accord Masteries (December 21, 2026)
++
++**Build 3132 / 0.31.32** advances exact live 3131 without a new art asset or ledger field. A hero who seals the Threefold Accord and equips any complete matched chest/main-hand set now attunes the class discipline selected in K. The existing twelve Warrior, Mage, Rogue and Cleric discipline branches gain a visible 50% increase to their branch-specific effect; stowing either matched piece, losing the negotiated loadout view, or using an unfinished Accord immediately returns the established value.
++
++1. **Done / Live:** all twelve class/discipline combinations use the authoritative alternate-signature path, existing safe discipline selection and existing equipment ownership. The client cannot claim the Accord, gear, mastery or multiplier. The existing launcher and same persistent realm now run matching build 3132.
++2. **Done / Durable:** the capstone derives from the v17 Accord receipt, v14 chest/main-hand ownership and existing mastery allocation. No v18 migration, new save field, currency, item, art, packet or capability was added; exact 3131 recovery remains mandatory.
++3. **Done / Verified:** 77 focused Accord Mastery assertions, 576 existing cross-training assertions and all 19 broad source regression groups pass. Exact export, native secure startup/checkpoint handshake, launcher mount, 192-chunk immutable readback, fresh empty promotion and public ready health are recorded in [evidence](tests/evidence/3132-accord-masteries.md). An initial native header-length pin mismatch was caught before ledger access, withdrawn and corrected; no save data was touched.
++4. **Next:** add another earned equipment slot or class-active choice with tangible field acquisition, then deepen co-op encounter roles; integrate exact approved quest production packages only when their files are available and graphics/crowd QA passes.
++5. **Blocked external proof:** this runner remains headless, so no fresh gameplay screenshot or native Windows GPU/device-audio proof. Two separate external-home reconnect, Steam and measured scale remain unverified.
++
++[Private design review](https://radical-origins-design-review.basicchess8.chatgpt.site): all 181 rows read; latest revision/stage entries are 143 approved, 0 pending and 15 disapproved. The newest approved in-game quest entries remain eligible only with their exact production handoffs; the four newest disapproved creature model revisions remain excluded.
++
++## Previous live test milestone — The Threefold Accord (December 21, 2026)
+ 
+ **Build 3131 / 0.31.31** advances exact live 3130 Witness Trail and its Awakening PCM replay fix. After completing Witness Trail, a hero can accept Ilyra's F5 Threefold Accord, earn fresh credited victories in Heartwood, Tideglass and Convergence, physically ratify each victory with the existing regional guide, then return to Ilyra for 5 Aether and 375 XP total. No new art or unreviewed asset was added.
+ 
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 4b56db6..6ea9331 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.31.0"
+-application/product_version="0.31.31.0"
++application/file_version="0.31.32.0"
++application/product_version="0.31.32.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/realm_disciplines.gd b/game/realm_disciplines.gd
+index 2818cdc..a1a41b1 100644
+--- a/game/realm_disciplines.gd
++++ b/game/realm_disciplines.gd
+@@ -4,12 +4,16 @@ extends RefCounted
+ ## a bounded action/packet; no fixed-row change or save migration.
+ const BUILD=3096
+ const CHOICE_BUILD=3112
++const ACCORD_BUILD=3132
++const ACCORD_FACTOR=1.5
+ const Release=preload("res://release_info.gd")
+ const FEATURE=370369
+ const CAPABILITY=370370
+ const FIRST_ACTION=370371
+ const Progress=preload("res://realm_progression.gd")
+ const Choices=preload("res://realm_weapon_choice.gd")
++const Sets=preload("res://realm_loadout_sets.gd")
++const Accord=preload("res://threefold_accord.gd")
+ const NAMES=[
+ 	["Iron Bastion","Sweeping Guard","Bloodsteel"],
+ 	["Astral Ward","Forked Lance","Conduit"],
+@@ -28,6 +32,21 @@ static func stage(data:Array,build:int)->int:
+ static func amount(style:int,stance:int,rank_stage:int)->float:
+ 	return VALUES[style][stance][rank_stage-1] if style in range(4) and stance in range(3) and rank_stage in range(1,4) else 0.
+ 
++# Completing the connected regional story now has a combat consequence. A
++# hero wearing any complete matched chest/main-hand set can attune the class
++# discipline selected in K. This derives entirely from acknowledged v14 gear,
++# mastery and the v17 Accord receipt: no new save slot and no client-authored
++# power claim. Removing either matched piece immediately removes the bonus.
++static func accord_attuned(p:Dictionary)->bool:
++	return Release.BUILD>=ACCORD_BUILD and Accord.stage(p)==Accord.COMPLETE and Sets.active(p)>0 and stage(p.get("advancement",[]),BUILD)>0
++
++static func combat_amount(p:Dictionary)->float:
++	var base:=amount(int(p.get("style",-1)),current(p),stage(p.get("advancement",[]),BUILD))
++	return base*ACCORD_FACTOR if accord_attuned(p) else base
++
++static func accord_detail(p:Dictionary)->String:
++	return "Accord attuned • matched set amplifies this discipline by 50%" if accord_attuned(p) else "Complete the Threefold Accord and wear a matched set to attune this discipline"
++
+ # Mode zero follows the equipped weapon; modes 1–3 explicitly pin a
+ # class discipline. Only the selection is optional v14 data; earned ranks
+ # and weapon ownership are unchanged. Older clients retain auto behavior.
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 2a1fdf9..81fbe5e 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3131
+-const VERSION="0.31.31"
++const BUILD=3132
++const VERSION="0.31.32"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 6032de9..af4921d 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -1068,8 +1068,13 @@ func skill_sheet(me:Dictionary):
+ 				var hovered:=discipline_hit(get_local_mouse_position())
+ 				var index:int=Sim.Choices.current(me) if hovered==0 else hovered-1 if hovered>0 else Sim.Disciplines.current(me)
+ 				var tier:int=maxi(1,Sim.Disciplines.stage(stock,trial.realm_build))
+-				var effect:String=Sim.Disciplines.detail(me.style,index,Sim.Disciplines.amount(me.style,index,tier))
++				var amount:=Sim.Disciplines.amount(me.style,index,tier)
++				var attuned:bool=trial.realm_build>=Sim.Disciplines.ACCORD_BUILD and int(trial.accord_view.get("stage",-1))==Sim.ThreefoldAccord.COMPLETE and Sim.Loadouts.active(me)>0
++				if attuned:amount*=Sim.Disciplines.ACCORD_FACTOR
++				var effect:String=Sim.Disciplines.detail(me.style,index,amount)
+ 				text(origin+Vector2(0,173),("Unlock rank 1 to choose: " if not unlocked else "Waiting for realm • " if not synced else "Compare • " if hovered>=0 else "Active • ")+effect,11,GOLD if unlocked else DIM)
++				if trial.realm_build>=Sim.Disciplines.ACCORD_BUILD:
++					text(origin+Vector2(0,190),"Accord attuned • matched set amplifies the active discipline by 50%" if attuned else "Accord mastery • complete the Threefold Accord and wear a matched set",11,CYAN if attuned else DIM)
+ 			else:
+ 				text(origin+Vector2(0,121),"Balanced: %s  /  Duelist: %s  /  Channeler: %s"%[Sim.Disciplines.NAMES[me.style][0],Sim.Disciplines.NAMES[me.style][1],Sim.Disciplines.NAMES[me.style][2]],11,DIM)
+ 				text(origin+Vector2(0,137),"Train Signature mastery; forge weapon variants to change discipline. Shares cooldown with 2.",11,DIM)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index cfe91ca..6e80b34 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -2002,7 +2002,7 @@ func perform(p:Dictionary,code:int):
+ 			if hub_fault or p.travel_lock>0 or p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
+ 			var effective:=false
+ 			var stance:=Disciplines.current(p)
+-			var discipline:=Disciplines.amount(style,stance,Disciplines.stage(p.advancement,Disciplines.BUILD)) if managed and realm else 0.
++			var discipline:=Disciplines.combat_amount(p) if managed and realm else 0.
+ 			if style==3:
+ 				# Pure ally healing is untargeted; never damage or revive a foe.
+ 				if intent.y>0: return
+diff --git a/tests/accord_mastery_qa.gd b/tests/accord_mastery_qa.gd
+new file mode 100644
+index 0000000..7039b87
+--- /dev/null
++++ b/tests/accord_mastery_qa.gd
+@@ -0,0 +1,50 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const D=S.Disciplines
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func close(a:float,b:float)->bool:return absf(a-b)<.002
++func foe(id:int,at:Vector3,hp:=500.)->Dictionary:
++	return {"id":id,"p":at,"home":at,"hp":hp,"max_hp":500.,"profile":S.Combat.profile(2,0),"yaw":0.,"wind":0.,"cast":{},"cd":90.,"sequence":0}
++func hero(style:int,stance:int)->Dictionary:
++	return {"style":style,"commissions":2,"advancement":[19000,0,7,0],"weapon_choice":[3,1],"armor":[3,1],"discipline_choice":stance+1,"discipline_view":true,"loadout_view":true,"witness_trail":8,"accord":[5,0,0,0]}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("accord-mastery-"):quit(3);return
++	for style in range(4):
++		for stance in range(3):
++			var p:=hero(style,stance)
++			var base:=D.amount(style,stance,3)
++			check(D.accord_attuned(p),"completed accord + matched set attunes %d/%d"%[style,stance])
++			check(close(D.combat_amount(p),base*D.ACCORD_FACTOR),"exact 50 percent capstone %d/%d"%[style,stance])
++			p.armor[1]=0
++			check(not D.accord_attuned(p) and close(D.combat_amount(p),base),"stowed chest removes bonus")
++			p.armor[1]=1;p.accord[0]=4
++			check(not D.accord_attuned(p) and close(D.combat_amount(p),base),"unfinished accord removes bonus")
++			p.accord[0]=5;p.loadout_view=false
++			check(not D.accord_attuned(p) and close(D.combat_amount(p),base),"legacy client keeps established amount")
++			p.loadout_view=true;p.advancement=[19000,0,0,0]
++			check(not D.accord_attuned(p) and close(D.combat_amount(p),0.),"untrained discipline grants no power")
++	# The capstone is derived only; it cannot alter or add durable fields.
++	var exact:=hero(1,2)
++	var before:=exact.duplicate(true)
++	D.combat_amount(exact)
++	check(exact==before,"amount calculation is side-effect free")
++	check(D.accord_detail(hero(0,0)).begins_with("Accord attuned"),"attuned player guidance")
++	var pending:=hero(0,0);pending.accord[0]=4
++	check(D.accord_detail(pending).begins_with("Complete"),"locked player guidance")
++	# Exercise the real authoritative alternate-signature branch: attuned
++	# Forked Lance damages exactly one nearby second foe for the amplified
++	# amount and does not touch a third foe.
++	var sim:=S.new();sim.add_player(1,"Accord Mage",0,1);sim.phase="wave";sim.wave=1;sim.managed=true;sim.realm=true
++	var p:Dictionary=sim.players[1];p.merge(hero(1,1),true);p.p=Vector3(12,0,-12);p.power=0.;p.heal=0.
++	sim.foes={1:foe(1,p.p+Vector3(0,0,1.3),250.),2:foe(2,p.p+Vector3(0,0,2.2)),3:foe(3,p.p+Vector3(0,0,-5.2))}
++	var amplified:=D.amount(1,1,3)*D.ACCORD_FACTOR
++	sim.perform_reported(p,S.Target.encode(S.Kit.ALTERNATE,1))
++	check(close(sim.foes[2].hp,500.-amplified*S.Choices.factor(p,2)),"authoritative secondary hit uses attuned amount")
++	check(close(sim.foes[3].hp,500.),"attuned branch never adds a third hit")
++	print("ACCORD MASTERY: %d assertions, %d failures; all 12 class disciplines gated by completed story, acknowledged matched gear and mastery without a new save field."%[checks,errors])
++	quit(0 if errors==0 else 2)
+diff --git a/tests/evidence/3132-accord-masteries.md b/tests/evidence/3132-accord-masteries.md
+new file mode 100644
+index 0000000..5ee7302
+--- /dev/null
++++ b/tests/evidence/3132-accord-masteries.md
+@@ -0,0 +1,29 @@
++# 3132 Accord Masteries release evidence
++
++## Player-facing change
++
++After sealing the Threefold Accord, equip any complete matched chest/main-hand set and open K. The selected alternate-signature discipline becomes **Accord attuned** and its branch-specific value increases by exactly 50%. This covers all twelve class/discipline combinations while retaining the established shared signature cooldown, safe swapping, range, target, healing and participation rules. Stowing a matched piece removes the bonus immediately.
++
++## Authority and durability
++
++- Power derives only from the authority's completed v17 `accord` receipt, acknowledged v14 gear selection, negotiated loadout support and earned Signature mastery.
++- No new ledger version, field, wire row, action, currency, item, art or access policy.
++- A legacy client or unmatched/stowed loadout keeps the exact previous discipline amount.
++- Never recover a v17 ledger with 3130 or older authority. Exact 3131 remains the compatible recovery floor.
++
++## Verification
++
++- `tests/accord_mastery_qa.gd`: 77 assertions, including all twelve branches, incomplete story, stowed gear, untrained mastery, legacy negotiation, side-effect-free derivation and a real authoritative Forked Lance second-target hit.
++- Existing discipline selection/effect suite: 576 assertions.
++- Source broad suite: all 19 groups passed.
++- Exact 137,799,572-byte PCK SHA256 `723215d68b733efb28a3a5cc0ca0aa08e4b7473b5ac38349bdb4d7306679a3e8` passed export and bridge mount verification.
++- All 192 immutable R2 chunks were independently read back and matched their local SHA256 digests; total bytes matched the PCK exactly.
++- Exact native pack SHA256 `4ba841845c90ac3f8618f473e565cfed89df9107fe4917917ad156d059b690b2`; corrected 213,627,560-byte executable SHA256 `bc409115df23659eb95e69020f67603ac1ba6edd21d6c4b5fb032b082c28fcb6`.
++- Exact 6,332-byte launcher bridge SHA256 `be3ff584759fdde5d5455476deb16665077af834e85969460da7936b96027838` mounted the exported pack and loaded build 3132.
++- Final Worker version `4e23adfc-207b-4388-b0fa-f6db1cbde428` and deployment `3dc2d02f-a8b7-43f6-914b-95fe0c7ee8c5` preserved all eight bindings plus the exact SQLite Durable Object/container declaration.
++
++## Live promotion
++
++Fresh pre-promotion state was build 3131 ready/unoccupied with no marker and the development branch exactly at the verified 3131 head. The first reconstructed native candidate exposed an eight-byte embedded Linux pack-length pin mismatch before opening the ledger; its marker was withdrawn, no player/save data was touched, and the corrected executable was independently pinned before a replacement deployment. The final target-pinned restart completed the existing v17 checkpoint handshake and reported build 3132 ready/unoccupied. Public `/health` returned `ready` and the promotion marker was cleared. Existing identities, invitations, 3128 content and 3129 Awakening-audio routes remain intact.
++
++No fresh graphical capture is available in the headless runner. Native Windows GPU/device audio, external two-home reconnect, Steam and measured-scale evidence remain open.
+-- 
+2.56.1
+
