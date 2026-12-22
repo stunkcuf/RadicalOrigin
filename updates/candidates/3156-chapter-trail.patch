@@ -1,0 +1,609 @@
+diff --git a/game/party_panel.gd b/game/party_panel.gd
+index a46d760..7c2aee5 100644
+--- a/game/party_panel.gd
++++ b/game/party_panel.gd
+@@ -130,6 +130,7 @@ func click(at:Vector2,trial):
+ 		elif b.action=="quest_page":trial.party_quest_open=not trial.party_quest_open;trial.story_pact_open=false
+ 		elif b.action=="pact_page":trial.story_pact_open=not trial.story_pact_open;trial.party_quest_open=false
+ 		elif b.action=="pact_track":trial.track_story_pact()
++		elif b.action=="pact_kit":trial.track_story_kit()
+ 		elif b.action.begins_with("pact_"):trial.story_pact_request(b.action.trim_prefix("pact_"))
+ 		elif b.action=="quest_share":trial.share_party_quest()
+ 		elif b.action=="quest_follow":trial.follow_party_quest()
+@@ -154,7 +155,7 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 			elif next>0:hud.text(Vector2(x,y+99),"Next chapter: "+Pact.Story.Regional.TITLES[next-1],15,hud.CYAN)
+ 			else:hud.text(Vector2(x,y+99),"Waiting for the party to assemble." if leader else "The party leader starts the pact.",13,hud.DIM)
+ 		if p.can_plan>0:button(hud,Rect2(x,y+118,152,30),"Propose pact","pact_plan:%d:%d"%[p.gid,p.can_plan],ready)
+-		if next>0 and next!=p.can_plan:button(hud,Rect2(x+(162 if p.can_plan>0 else 0),y+118,160,30),"Plan next chapter","pact_journey:%d:%d"%[p.gid,next],ready)
++		if next>0 and (next!=p.can_plan or p.get("trail",false)):button(hud,Rect2(x+(162 if p.can_plan>0 else 0),y+118,160,30),"Plan chapter trail" if p.get("trail",false) else "Plan next chapter","pact_journey:%d:%d"%[p.gid,next],ready)
+ 		return
+ 	if painting:
+ 		hud.text(Vector2(x,y),Pact.Story.Regional.TITLES[region]+" • "+["","Confirm","Adventure","Complete","Ended","Rendezvous"][p.status],16,hud.GOLD)
+@@ -175,6 +176,7 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 			elif mask&8:status="Mentor reward saved" if mask&16 else "Mentor • no bonus"
+ 			else:status="Mentor • shared guardian credited" if mask&Pact.ASSISTED else "Mentor • fight with learner"
+ 		elif mask&8:status="Claimed + pact bonus" if mask&16 else "Personal claim saved"
++		if p.get("resin",{}).get(id,false):status+=" + resin"
+ 		elif mask&4 and p.status==Pact.ACTIVE:status+=" • at guide"
+ 		if p.status==Pact.RENDEZVOUS:status=("Mentor • " if mask&Pact.MENTOR else "Learner • ")+("At guide" if mask&4 else "Travel to guide")
+ 		if painting:
+@@ -182,6 +184,32 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 			hud.target_text(Vector2(x+w*.43,line_y),status,w*.57,12,hud.CYAN if mask&2 or mask&8 else hud.DIM)
+ 		line_y+=24.
+ 	var by:=card.end.y-83.
++	# The authority acknowledges goal and receipt; no local grant or crafting.
++	var own_mask:int=p.members.get(trial.local_id(),0)
++	if p.get("trail",false) and p.get("journey",false) and not own_mask&Pact.MENTOR and p.status in [Pact.RENDEZVOUS,Pact.CHECK,Pact.ACTIVE,Pact.COMPLETE]:
++		var rank_:int=p.get("goals",{}).get(trial.local_id(),0)
++		var me:Dictionary=trial.frame.get("players",{}).get(trial.local_id(),{})
++		var goal_note:="Kit goal: none (optional)"
++		if rank_>0:
++			var cost:=Pact.Kits.remaining(me,rank_)
++			goal_note="Kit goal: "+Pact.Kits.NAMES[rank_]
++			if cost.size()==2:
++				var stock:Array=trial.supplies
++				goal_note+=" • need %d Aether / %d resin"%[maxi(0,int(cost[0])-int(me.get("aether",0))),maxi(0,int(cost[1])-(int(stock[1]) if stock.size()==3 else 0))]
++		if painting:
++			hud.target_text(Vector2(x,line_y+5),goal_note,w,12,hud.GOLD)
++			if p.status in [Pact.CHECK,Pact.RENDEZVOUS]:
++				hud.target_text(Vector2(x,line_y+22),"Earn +1 missing resin on your personal chapter claim; goal continues to next chapter.",w,11,hud.DIM)
++			elif p.get("resin",{}).get(trial.local_id(),false):hud.text(Vector2(x,line_y+22),"Kit material saved with your personal claim.",11,hud.CYAN)
++		if rank_>0 and own_mask&8:
++			button(hud,Rect2(x,card.end.y-43,142,29),"Track kit recipe","pact_kit",ready)
++		if p.status in [Pact.CHECK,Pact.RENDEZVOUS] and by-line_y>=76.:
++			var bw:float=(w-16.)/5.
++			for option in range(5):
++				var label:String=["None","Vanguard","Renewal","Pursuit","Conduit"][option]
++				if option==rank_:label="✓ "+label
++				button(hud,Rect2(x+option*(bw+4.),line_y+30.,bw,26.),label,"pact_goal:%d:%d:%d"%[p.gid,p.token,option],ready and (option==0 or Pact.valid_goal(me,option)))
++
+ 	if p.status==Pact.CHECK:
+ 		button(hud,Rect2(x,by,145,29),"Withdraw ready" if p.members.get(trial.local_id(),0)&1 else "Confirm pact","pact_ready:%d:%d"%[p.gid,p.token],ready)
+ 	elif p.status==Pact.RENDEZVOUS:
+@@ -192,5 +220,5 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 		button(hud,Rect2(x+155,by,120,29),"End pact","pact_cancel:%d:%d"%[p.gid,p.token],ready)
+ 	elif p.can_plan>0:
+ 		button(hud,Rect2(x,by,160,29),"Propose new pact","pact_plan:%d:%d"%[p.gid,p.can_plan],ready)
+-	if p.status in [Pact.COMPLETE,Pact.FAILED] and next>0 and next!=p.can_plan:
+-		button(hud,Rect2(x+(170 if p.can_plan>0 else 0),by,160,29),"Plan next chapter","pact_journey:%d:%d"%[p.gid,next],ready)
++	if p.status in [Pact.COMPLETE,Pact.FAILED] and next>0 and (next!=p.can_plan or p.get("trail",false)):
++		button(hud,Rect2(x+(170 if p.can_plan>0 else 0),by,160,29),"Plan chapter trail" if p.get("trail",false) else "Plan next chapter","pact_journey:%d:%d"%[p.gid,next],ready)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 3775582..bc91801 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -362,12 +362,13 @@ func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_c
+ 		if cache_choices.has(hash_) and not Sim.Oaths.reward(next[hash_],cache_choices[hash_]):return false
+ 	return persist(next)
+ 
+-func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=[])->Dictionary:
++func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=[],trail_goal:=0)->Dictionary:
+ 	last_write_failed=false
+ 	if not profiles.has(hash_): return {}
+ 	var next:=profiles.duplicate(true)
+ 	var p:Dictionary=next[hash_]
+ 	var region:=StoryPact.claim_region(operation)
++	if trail_goal!=0 and (not pact_bonus or region<0 or not StoryPact.valid_goal(p,trail_goal)):return {}
+ 	if pact_bonus and (region<0 or int(p.aether)+Sim.Story.GIFT+StoryPact.BONUS_AETHER>999999):return {}
+ 	if not mentor_keys.is_empty():
+ 		if not pact_bonus or region<0 or mentor_keys.size()>3 or p.story[region]&Sim.Story.CLAIM:return {}
+@@ -474,6 +475,7 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 	Progress.earn(p.advancement,Progress.reward(operation))
+ 	if pact_bonus:
+ 		p.aether+=StoryPact.BONUS_AETHER
++		p.supplies[1]+=StoryPact.gear_resin(p,trail_goal)
+ 		Progress.earn(p.advancement,StoryPact.BONUS_XP)
+ 	for key in mentor_keys:
+ 		next[key].aether+=StoryPact.MENTOR_AETHER
+diff --git a/game/realm_story_pact.gd b/game/realm_story_pact.gd
+index 7666b7a..9f20c83 100644
+--- a/game/realm_story_pact.gd
++++ b/game/realm_story_pact.gd
+@@ -11,6 +11,12 @@ const MENTOR_CAPABILITY=370623
+ const JOURNEY_BUILD=3153
+ const JOURNEY_CAPABILITY=370624
+ const JOURNEY_FEATURE=370625
++const TRAIL_BUILD=3156
++const TRAIL_CAPABILITY=370626
++const TRAIL_FEATURE=370627
++const Kits=preload("res://realm_loadout_sets.gd")
++const Supplies=preload("res://realm_supplies.gd")
++const TRAIL_RESIN=1
+ const MENTOR=32
+ const ASSISTED=64
+ const MENTOR_AETHER=1
+@@ -47,6 +53,25 @@ static func mentor_capable(world,id:int)->bool:
+ static func journey_capable(world,id:int)->bool:
+ 	return mentor_capable(world,id) and world.players[id].get("story_journey_view",false)
+ 
++static func trail_capable(world,id:int)->bool:
++	return journey_capable(world,id) and world.players[id].get("story_trail_view",false)
++
++static func valid_goal(profile:Dictionary,rank_:int)->bool:
++	var cost:=Kits.remaining(profile,rank_)
++	return cost.size()==2 and int(cost[0])+int(cost[1])>0
++
++# The new material is only useful for an unfinished chosen recipe. Evaluate
++# actual stock after the normal branch reward; no automatic craft or payout.
++static func gear_resin(profile:Dictionary,rank_:int)->int:
++	if not valid_goal(profile,rank_) or not Supplies.valid(profile.get("supplies")):return 0
++	var remain:=Kits.remaining(profile,rank_)
++	return TRAIL_RESIN if int(profile.supplies[1])<int(remain[1]) and int(profile.supplies[1])<Supplies.LIMITS[1] else 0
++
++static func projected_resin(profile:Dictionary,operation:String,rank_:int)->int:
++	if rank_<=0 or claim_region(operation)<0:return 0
++	var next:=profile.duplicate(true)
++	return gear_resin(next,rank_) if Story.advance(next,operation) else 0
++
+ static func can_travel(world,id:int)->bool:
+ 	return journey_capable(world,id) and world.zone_of(id)==0 and not world.pending_travel.has(id) and world.players[id].hp>0 and world.players[id].travel_lock<=0
+ 
+@@ -136,7 +161,7 @@ func step(world,party,now:int):
+ func command(world,party,id:int,message:String,now:int)->bool:
+ 	if not capable(world,id) or message.length()>50:return false
+ 	var words:=message.split(":")
+-	if words.size()!=3 or now-int(rate.get(id,-2000))<180:return false
++	if words.size() not in [3,4] or (words.size()==4)!=(words[0]=="goal") or now-int(rate.get(id,-2000))<180:return false
+ 	var gid:=Party.number(words[1]);var arg:=Party.number(words[2])
+ 	if gid<=0 or arg<=0 or party.group(id)!=gid:return false
+ 	rate[id]=now
+@@ -147,13 +172,30 @@ func command(world,party,id:int,message:String,now:int)->bool:
+ 		var members:Array=party.groups[gid].members.duplicate()
+ 		var mentors:Array=members.filter(func(member):return bits(world,member,arg-1)&Story.CLAIM)
+ 		var traveling:=journey and not members.all(func(m):return at_guide(world,m,arg-1))
+-		plans[gid]={"token":next_token,"region":arg-1,"members":members,"mentors":mentors,"assists":{},"mentor_paid":{},"confirmed":{},"claims":{},"journey":journey,"status":RENDEZVOUS if traveling else CHECK,"until":now+(TRAVEL_MS if traveling else WAIT_MS)}
++		var goals:Dictionary={}
++		var previous:Dictionary=plans.get(gid,{})
++		# Continue a voluntarily chosen recipe across chapters in the same
++		# exact party. A new/reformed party always starts with a clean plan.
++		if journey and previous.get("status",IDLE)==COMPLETE and previous.get("members",[])==members:
++			for m in members:
++				var rank_:int=previous.get("goals",{}).get(m,0)
++				if m not in mentors and trail_capable(world,m) and valid_goal(world.players[m],rank_):goals[m]=rank_
++		plans[gid]={"token":next_token,"region":arg-1,"members":members,"mentors":mentors,"assists":{},"mentor_paid":{},"confirmed":{},"claims":{},"goals":goals,"resin_paid":{},"journey":journey,"status":RENDEZVOUS if traveling else CHECK,"until":now+(TRAVEL_MS if traveling else WAIT_MS)}
+ 		next_token+=1
+ 		return true
+ 	if not plans.has(gid):return false
+ 	var pact:Dictionary=plans[gid]
+ 	if pact.token!=arg or pact.status not in [CHECK,ACTIVE,RENDEZVOUS]:return false
+ 	match words[0]:
++		"goal":
++			if not trail_capable(world,id) or not pact.get("journey",false) or pact.status not in [RENDEZVOUS,CHECK] or id in pact.mentors:return false
++			if words[3] not in ["0","1","2","3","4"]:return false
++			var rank_:=int(words[3])
++			if rank_!=0 and not valid_goal(world.players[id],rank_):return false
++			if rank_==0:pact.goals.erase(id)
++			else:pact.goals[id]=rank_
++			pact.confirmed.erase(id)
++			return true
+ 		"cancel":pact.status=FAILED;return true
+ 		"ready":
+ 			if pact.status!=CHECK or not at_guide(world,id,pact.region):return false
+@@ -206,7 +248,13 @@ func mentor_awards(world,party,id:int,region:int,now:int)->Array:
+ 	if pact.claims.size()!=pact.members.size()-mentors.size()-1:return []
+ 	return mentors.filter(func(m):return pact.assists.has(m) and int(world.players[m].aether)+MENTOR_AETHER<=999999)
+ 
+-func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[]):
++func claim_goal(world,party,id:int,region:int,now:int)->int:
++	if not trail_capable(world,id) or not eligible(world,party,id,region,now):return 0
++	var p:Dictionary=plans[party.group(id)]
++	var rank_:int=p.get("goals",{}).get(id,0)
++	return rank_ if p.get("journey",false) and valid_goal(world.players[id],rank_) else 0
++
++func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[],resin_paid:=false):
+ 	var gid:int=party.group(id)
+ 	if not plans.has(gid):return
+ 	var pact:Dictionary=plans[gid]
+@@ -214,6 +262,7 @@ func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[
+ 	if pact.status!=ACTIVE or now>=pact.until or not same_roster(world,party,gid,pact) or not together_ready(world,pact):
+ 		pact.status=FAILED;return
+ 	pact.claims[id]=paid
++	if paid and resin_paid:pact.get("resin_paid",{})[id]=true
+ 	if pact.claims.size()==pact.members.size()-pact.get("mentors",[]).size():
+ 		pact.status=COMPLETE
+ 		for m in mentor_paid:pact.mentor_paid[m]=true
+@@ -222,9 +271,11 @@ func packet(world,party,id:int,now:int)->PackedInt32Array:
+ 	var gid:int=party.group(id)
+ 	var p:Dictionary=plans.get(gid,{})
+ 	var modern:=journey_capable(world,id)
++	var trail:=trail_capable(world,id)
+ 	if (not p.get("mentors",[]).is_empty() and not mentor_capable(world,id)) or (p.get("journey",false) and not modern):p={}
+-	var raw:=PackedInt32Array([JOURNEY_FEATURE if modern else FEATURE,gid,int(p.get("token",0)),int(p.get("status",IDLE)),int(p.get("region",-1)),clampi(ceili((int(p.get("until",now))-now)/1000.),0,RUN_MS/1000),available(world,party,id)+1,0])
++	var raw:=PackedInt32Array([TRAIL_FEATURE if trail else JOURNEY_FEATURE if modern else FEATURE,gid,int(p.get("token",0)),int(p.get("status",IDLE)),int(p.get("region",-1)),clampi(ceili((int(p.get("until",now))-now)/1000.),0,RUN_MS/1000),available(world,party,id)+1,0])
+ 	if p.is_empty():
++		if trail:raw.append(0)
+ 		if modern:raw.append(next_region(world,party,id)+1)
+ 		return raw
+ 	raw[7]=p.members.size()
+@@ -243,21 +294,37 @@ func packet(world,party,id:int,now:int)->PackedInt32Array:
+ 				mask|=8
+ 				if p.mentor_paid.has(m):mask|=16
+ 		raw.append(m);raw.append(mask)
++		if trail:
++			var rank_:int=p.get("goals",{}).get(m,0)
++			raw.append(rank_*2+int(p.get("resin_paid",{}).has(m)))
++	if trail:raw.append(int(p.get("journey",false)))
+ 	if modern:raw.append(next_region(world,party,id)+1)
+ 	return raw
+ 
+-static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_view:=false)->Dictionary:
+-	var modern:=raw.size()>0 and raw[0]==JOURNEY_FEATURE
+-	if raw.size()<8 or (modern and not journey_view) or (not modern and raw[0]!=FEATURE) or raw[1]<0 or raw[2]<0 or raw[3] not in range(6 if modern else 5) or raw[5]<0 or raw[5]>RUN_MS/1000 or raw[6] not in range(7) or raw[7] not in range(5) or raw.size()!=8+raw[7]*2+int(modern):return {}
++static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_view:=false,trail_view:=false)->Dictionary:
++	var trail:=raw.size()>0 and raw[0]==TRAIL_FEATURE
++	var modern:=trail or (raw.size()>0 and raw[0]==JOURNEY_FEATURE)
++	var stride:=3 if trail else 2
++	if trail and not trail_view:return {}
++	if raw.size()<8 or (modern and not journey_view) or (not modern and raw[0]!=FEATURE) or raw[1]<0 or raw[2]<0 or raw[3] not in range(6 if modern else 5) or raw[5]<0 or raw[5]>RUN_MS/1000 or raw[6] not in range(7) or raw[7] not in range(5) or raw.size()!=8+raw[7]*stride+int(modern)+int(trail):return {}
+ 	var next:int=raw[-1] if modern else 0
++	var journey:int=raw[-2] if trail else 0
++	if journey not in [0,1] or (journey==1 and raw[3]==IDLE):return {}
+ 	if next not in range(7) or (next>0 and (raw[1]==0 or raw[3] in [CHECK,ACTIVE,RENDEZVOUS])):return {}
+ 	if raw[3]==IDLE:
+ 		if raw[2]!=0 or raw[4]!=-1 or raw[5]!=0 or raw[7]!=0 or (raw[1]==0 and raw[6]!=0):return {}
+ 	elif raw[1]==0 or raw[2]==0 or raw[4] not in range(6) or raw[7]<2:return {}
+ 	var members:Dictionary={}
++	var goals:Dictionary={}
++	var resin:Dictionary={}
+ 	for i in range(raw[7]):
+-		var id:=raw[8+i*2];var mask:=raw[9+i*2]
++		var id:=raw[8+i*stride];var mask:=raw[9+i*stride]
+ 		if id<=0 or members.has(id) or mask<0 or mask>(127 if mentor_view else 31) or (mask&16 and not mask&8) or (mask&ASSISTED and not mask&MENTOR) or (mask&MENTOR and mask&16 and not mask&ASSISTED):return {}
+ 		members[id]=mask
++		if trail:
++			var value:=raw[10+i*stride]
++			if value<0 or value>9 or (value>0 and (mask&MENTOR or not journey)) or (value&1 and (value<2 or not mask&16)):return {}
++			goals[id]=value/2
++			resin[id]=bool(value&1)
+ 	if raw[3]!=IDLE and (not members.has(local_id) or members.values().all(func(mask):return bool(mask&MENTOR))):return {}
+-	return {"gid":raw[1],"token":raw[2],"status":raw[3],"region":raw[4],"seconds":raw[5],"can_plan":raw[6],"members":members,"next_region":next}
++	return {"gid":raw[1],"token":raw[2],"status":raw[3],"region":raw[4],"seconds":raw[5],"can_plan":raw[6],"members":members,"next_region":next,"trail":trail,"journey":bool(journey),"goals":goals,"resin":resin}
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 6231697..ee1c3b5 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -278,7 +278,10 @@ static func set_recipe_route(rank_:int,s:Dictionary,me:Dictionary,stock:Array)->
+ 	var cost:=Sim.Loadouts.remaining(me,rank_)
+ 	if cost.is_empty() or not Sim.Supplies.valid(stock):return dest(null,"Reading your equipment…")
+ 	var count:="Aether %d/%d • Sunresin %d/%d"%[mini(int(me.get("aether",0)),cost[0]),cost[0],mini(int(stock[1]),cost[1]),cost[1]]
+-	if int(me.get("commissions",0))<2:return dest(null,"Deliver two commissions first • J to track")
++	if int(me.get("commissions",0))<2:
++		var prerequisite:=resolve("commission",s,me,-1,null,stock)
++		prerequisite.detail="Kit prerequisite • %d/2 commissions • "%int(me.get("commissions",0))+count
++		return prerequisite
+ 	if cost==[0,0]:
+ 		return dest(null,"Set active • choose another goal" if int(me.get("gear_set",0))==rank_ else "I   Sets • equip your owned pieces")
+ 	var z:=zone(s.phase)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index aed0ff1..f9392e5 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3155
+-const VERSION="0.31.55"
++const BUILD=3156
++const VERSION="0.31.56"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/chapter_trail_qa.gd b/game/tests/chapter_trail_qa.gd
+new file mode 100644
+index 0000000..a0e49c3
+--- /dev/null
++++ b/game/tests/chapter_trail_qa.gd
+@@ -0,0 +1,238 @@
++extends SceneTree
++## Disposable actual authority, story action queue, combat, personal ledger and
++## exact same-party goal receipts. Fixture starts at each regional waypoint.
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const P=preload("res://realm_story_pact.gd")
++const S=P.Story
++const Store=preload("res://realm_store.gd")
++const K=P.Kits
++var w:=W.new()
++var store:=Store.new()
++var host:Node
++var root_node:Node3D
++var keys:Dictionary={}
++var checks:=0
++var faults:=0
++var clock:=1000
++var gid:=0
++var sequence:Dictionary={}
++
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String)->bool:
++	checks+=1
++	if not ok:
++		faults+=1;push_error(reason)
++	return ok
++func step(n:=1):
++	for i in range(n):w.step()
++func pos(id:int,at:Vector3):
++	w.players[id].p=at;w.players[id].move=Vector2.ZERO
++func guide(r:int)->Vector3:return S.Land.SITES[r]+S.GUIDE
++func command(id:int,kind:String,value:int,goal:=-1)->bool:
++	clock+=300
++	return host.story_pact_service.command(w,host.party_service,id,"%s:%d:%d%s"%[kind,gid,value,(":"+str(goal)) if goal>=0 else ""],clock)
++func act(id:int,code:int)->bool:
++	sequence[id]=int(w.players[id].last_action)+1
++	return w.action(id,sequence[id],code)
++func use_at(id:int,at:Vector3,code:int):
++	pos(id,at)
++	step(25)
++	act(id,code)
++	step(2)
++func add_hero(id:int,name_:String,role:int,existing:=""):
++	var entry:Dictionary=store.create(name_,0,role,str(id%10).repeat(64)) if existing.is_empty() else {"hash":existing,"profile":store.profiles[existing]}
++	keys[id]=entry.hash
++	check(w.add_player(id,entry.profile.name,0,entry.profile.style),"add actual hero")
++	check(w.personal[id].open("user://trail-survey-%d.json"%id),"isolated personal survey")
++	w.apply_profile(w.players[id],entry.profile)
++	host.realm_members[id]=entry.hash
++	for flag in ["party_view","story_pact_view","story_mentor_view","story_journey_view","story_trail_view","regional_quests","loadout_view"]:w.players[id][flag]=true
++func team(a:int,b:int):
++	pos(a,guide(0));pos(b,guide(0)+Vector3(0,0,1))
++	clock+=4000
++	check(host.party_service.command(w,a,"invite:%d"%b,clock),"invite")
++	clock+=400
++	var token:int=host.party_service.pending[b].token
++	check(host.party_service.command(w,b,"accept:%d"%token,clock),"accept")
++	gid=host.party_service.group(a)
++	check(gid>0 and host.party_service.group(b)==gid,"exact same party")
++
++func fight(region:int,site:int,ids:Array)->bool:
++	for id in ids:pos(id,S.home(region,site)+Vector3(0,0,2.+float(id%2)))
++	for tick in range(1800):
++		var done:=true
++		for id in ids:
++			var hero:Dictionary=w.players[id]
++			if hero.story[region]&(8<<site):continue
++			done=false
++			if hero.hp<=0:return false
++			var foe:Dictionary={}
++			for e in w.zones[0].foes.values():
++				if e.get("chapter",-1)==region and e.get("site",-1)==site:foe=e;break
++			if not foe.is_empty():
++				var delta:Vector3=foe.p-hero.p
++				w.movement(id,int(hero.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>3.8 else Vector2.ZERO)
++			if hero.hp<hero.max_hp*.65 and hero.heal<=0.:act(id,3)
++			if hero.style==3 and hero.power<=0.:
++				var other:int=ids[1] if id==ids[0] else ids[0]
++				if w.players[other].hp<w.players[other].max_hp*.65:act(id,W.Sim.Kit.focus_encode(other))
++				else:act(id,2)
++			elif hero.power<=0.:act(id,2)
++			if hero.basic<=0.:act(id,1)
++		if done:
++			for id in ids:w.movement(id,int(w.players[id].last_input)+1,Vector2.ZERO)
++			return true
++		step()
++	return false
++
++func chapter(region:int,ids:Array):
++	for id in ids:use_at(id,guide(region),5)
++	for j in range(3):
++		for id in ids:
++			use_at(id,S.Land.SITES[region]+S.SHARDS[j],5)
++			check(bool(w.players[id].story[region]&(1<<j)),"actual evidence chapter %d site %d hero %d"%[region,j,id])
++		check(fight(region,j,ids),"actual shared guardian %d:%d contributed by both"%[region,j])
++	for j in range(3,int(S.Lore.REGIONS[region].count)):
++		check(fight(region,j,ids),"remaining actual shared guardian %d:%d"%[region,j])
++	for id in ids:
++		check(P.objectives(w,id,region),"actual personal ready "+str(id))
++		pos(id,guide(region)+Vector3(0,0,float(id%2)))
++	step(25)
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("chaptertrail-qa-"):quit(3);return
++	check(store.open("user://chapter-trail.json"),"open isolated v17")
++	root_node=Node3D.new();host=R.new(root_node);host.dedicated=true;host.sim=w;host.realm_store=store
++	w.realm_transact=host.realm_transaction
++	w.zones[0].story_guardian_defeat=host.observe_story_guardian
++	for z in w.zones:z.focus_party_allowed=host.focus_party_allowed
++	add_hero(2,"Trail Warrior",0);add_hero(3,"Trail Cleric",3)
++	# Two real unfinished regions; other chapter claims are an explicitly
++	# fabricated mixed-progress starting fixture, never a production save.
++	var fixture:=store.profiles.duplicate(true)
++	for key in keys.values():
++		for r in range(2,6):fixture[key].story[r]=S.complete(r)|S.TALK|S.CLAIM
++	check(store.persist(fixture),"isolated prior progress fixture")
++	for id in [2,3]:w.apply_profile(w.players[id],store.profiles[keys[id]])
++	team(2,3)
++	var svc=host.story_pact_service
++	check(svc.next_region(w,host.party_service,2)==0,"next actual chapter")
++	# A 3155 member can still participate, receives old wire shape, cannot
++	# select goal before advertising the new capability.
++	w.players[3].story_trail_view=false
++	check(command(2,"journey",1),"propose chapter trail")
++	var token:int=svc.plans[gid].token
++	check(not command(3,"goal",token,2),"legacy client not authorized for goal")
++	check(svc.packet(w,host.party_service,3,clock)[0]==P.JOURNEY_FEATURE,"legacy wire unchanged")
++	w.players[3].story_trail_view=true
++	check(not command(2,"goal",token+1,1),"stale token cannot select goal")
++	check(command(2,"goal",token,1) and command(3,"goal",token,2),"choose distinct personal matched kit goals")
++	var raw:PackedInt32Array=svc.packet(w,host.party_service,2,clock)
++	var view:=P.read(raw,2,true,true,true)
++	check(view.get("journey",false) and view.goals[2]==1 and view.goals[3]==2,"negotiated goal packet")
++	check(P.read(raw,2,true,true).is_empty(),"older client rejects new wire")
++	var bad:PackedInt32Array=raw.duplicate();bad[10]=99
++	check(P.read(bad,2,true,true,true).is_empty(),"invalid goal rejected")
++	check(command(2,"ready",token),"first confirm")
++	check(command(2,"goal",token,1) and not svc.plans[gid].confirmed.has(2),"goal edit withdraws confirmation")
++	check(command(2,"ready",token) and command(3,"ready",token),"both reconfirm")
++	check(svc.plans[gid].status==P.ACTIVE,"active journey")
++	check(not command(2,"goal",token,4),"no goal switching during adventure")
++	check(svc.claim_goal(w,host.party_service,2,0,clock)==0,"no goal reward without personal objectives")
++	chapter(0,[2,3])
++	if faults:quit(2);return
++	# Scholar choice awards no resin by itself. The material reward is atomic
++	# with this single personal claim and existing pact bonus, no fake flag.
++	for id in [2,3]:
++		var pre:int=w.players[id].supplies[1]
++		use_at(id,guide(0)+Vector3(0,0,float(id%2)),13)
++		check(bool(w.players[id].story[0]&S.CLAIM),"chapter 1 actual choice")
++		check(w.players[id].supplies[1]==pre+1,"one actual missing resin awarded")
++		check(store.profiles[keys[id]].supplies[1]==w.players[id].supplies[1],"material committed")
++		var saved:=store.profiles.duplicate(true)
++		use_at(id,guide(0)+Vector3(0,0,float(id%2)),13)
++		check(store.profiles==saved,"repeat claim cannot duplicate resin")
++	check(svc.plans[gid].status==P.COMPLETE,"chapter 1 completed together")
++	view=P.read(svc.packet(w,host.party_service,2,clock),2,true,true,true)
++	check(view.resin[2] and view.resin[3],"actual material receipts")
++	check(command(2,"journey",2),"same party continues next chapter")
++	token=svc.plans[gid].token
++	check(svc.plans[gid].goals=={2:1,3:2},"goals retained across next chapter")
++	check(not command(2,"goal",token-1,4),"old chapter token cannot mutate new goal")
++	# A disconnect invalidates the session itinerary, but all personal
++	# chapter and material data survive a new peer ID and store reopen.
++	var before:=store.profiles.duplicate(true)
++	svc.remove(3);host.party_service.remove(3);w.remove_player(3);host.realm_members.erase(3)
++	check(store.profiles==before,"disconnect cannot grant or remove material")
++	var cold:=Store.new();check(cold.open("user://chapter-trail.json") and cold.profiles==before,"cold save exact")
++	var saved_key:String=keys[3]
++	host.realm_store=cold;store=cold
++	add_hero(4,"Trail Cleric",3,saved_key)
++	team(2,4)
++	check(svc.next_region(w,host.party_service,2)==1,"reformed party resumes unfinished chapter, not completed one")
++	check(command(2,"journey",2),"reconnect replan")
++	token=svc.plans[gid].token
++	check(svc.plans[gid].goals.is_empty(),"no stale consent or goal attached to new roster")
++	pos(2,guide(1));pos(4,guide(1)+Vector3(0,0,1));svc.step(w,host.party_service,clock)
++	check(command(2,"goal",token,1) and command(4,"goal",token,2),"reselect personal goals")
++	check(command(2,"ready",token) and command(4,"ready",token),"second chapter confirm")
++	chapter(1,[2,4])
++	if faults:quit(2);return
++	var pre:int=w.players[2].supplies[1]
++	use_at(2,guide(1),12)
++	check(bool(w.players[2].story[1]&S.CLAIM),"first hero chapter 2 actual choice")
++	check(w.players[2].supplies[1]==pre+3,"normal choice already covers recipe; no excess")
++	var mentor_saved:Dictionary=store.profiles[keys[2]].duplicate(true)
++	# Disconnect a learner after objectives and the other hero's claim.
++	var mixed_key:String=keys[4]
++	var mixed_before:=store.profiles.duplicate(true)
++	svc.remove(4);host.party_service.remove(4);w.remove_player(4);host.realm_members.erase(4)
++	var mixed:=Store.new();check(mixed.open("user://chapter-trail.json") and mixed.profiles==mixed_before,"mixed chapter cold resume")
++	store=mixed;host.realm_store=mixed
++	add_hero(5,"Trail Cleric",3,mixed_key)
++	team(2,5)
++	check(svc.next_region(w,host.party_service,2)==1,"mixed journey resumes learner's unfinished claim")
++	check(command(2,"journey",2),"mixed chapter replan")
++	token=svc.plans[gid].token
++	check(svc.plans[gid].mentors==[2],"already claimed hero recognized as mentor")
++	pos(2,guide(1));pos(5,guide(1)+Vector3(0,0,1));svc.step(w,host.party_service,clock)
++	check(not command(2,"goal",token,1),"mentor cannot farm equipment reward")
++	check(command(5,"goal",token,2),"learner reselects goal")
++	check(command(2,"ready",token) and command(5,"ready",token),"mixed chapter consent")
++	pre=w.players[5].supplies[1]
++	use_at(5,guide(1)+Vector3(0,0,1),12)
++	check(bool(w.players[5].story[1]&S.CLAIM),"learner chapter 2 actual choice")
++	check(w.players[5].supplies[1]==pre+3,"normal reward meets kit cost; no excess")
++	check(store.profiles[keys[2]]==mentor_saved,"no duplicate mentor reward without new guardian proof")
++	check(svc.plans[gid].status==P.COMPLETE and svc.next_region(w,host.party_service,2)==-1,"both chapters complete, no farm route")
++	var final:=Store.new();check(final.open("user://chapter-trail.json") and final.profiles==store.profiles,"durable story and gear materials")
++	for id in [2,5]:
++		var prof:Dictionary=final.profiles[keys[id]]
++		check(prof.aether>=5 and prof.supplies[1]>=4,"earned actual kit costs across two chapters")
++		var rank_:int=1 if id==2 else 2
++		var chest:=K.chest(rank_);var weapon:=K.weapon(rank_)
++		check(final.transact(keys[id],"weapon_%d"%weapon).is_empty(),"weapon tier prerequisite cannot be bypassed")
++		# Two actual commission cycles and then actual workshop input. Only
++		# fixture positions are supplied; game chooses all operations.
++		for cycle in range(2):
++			use_at(id,W.Sim.STEWARD,5)
++			for node in W.Sim.LUMEN_NODES.slice(0,3):
++				use_at(id,node,5)
++			use_at(id,W.Sim.WORKSHOP,5)
++			use_at(id,W.Sim.STEWARD,5)
++			check(w.players[id].commissions==cycle+1,"actual commission prerequisite")
++			step(100)
++		step(180)
++		var aether_before:int=w.players[id].aether
++		var resin_before:int=w.players[id].supplies[1]
++		use_at(id,W.Sim.WORKSHOP,W.Sim.Armor.FIRST_ACTION+chest)
++		use_at(id,W.Sim.WORKSHOP,W.Sim.Choices.FIRST_ACTION+weapon)
++		check(K.matching(w.players[id])==rank_ and K.remaining(w.players[id],rank_)==[0,0],"actual matched kit forged")
++		check(w.players[id].aether==aether_before-5 and w.players[id].supplies[1]==resin_before-4,"exact recipe materials consumed")
++		check(store.transact(keys[id],"story_choice_0_2",true,[],rank_).is_empty(),"durable claim cannot replay after reconnect")
++	var equipped:=Store.new()
++	check(equipped.open("user://chapter-trail.json") and equipped.profiles==store.profiles,"cold resume preserves actual crafted equipment")
++	w.close();host.free();root_node.free()
++	print("Chapter trail checks: ",checks," failures: ",faults," ticks: ",w.tick)
++	quit(0 if faults==0 else 2)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 117749b..54ffeb4 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1170,9 +1170,12 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	for m in mentors:
+ 		if not realm_members.has(m):return {}
+ 		keys.append(realm_members[m])
+-	var updated:Dictionary=realm_store.transact(realm_members[id],operation,bonus,keys)
++	var goal:=story_pact_service.claim_goal(sim,party_service,id,region,now) if bonus else 0
++	if goal>0 and not StoryPact.valid_goal(realm_store.profiles[realm_members[id]],goal):goal=0
++	var resin:=StoryPact.projected_resin(realm_store.profiles[realm_members[id]],operation,goal)>0 if goal>0 else false
++	var updated:Dictionary=realm_store.transact(realm_members[id],operation,bonus,keys,goal)
+ 	if region>=0 and not updated.is_empty():
+-		story_pact_service.claimed(sim,party_service,id,region,bonus,now,mentors)
++		story_pact_service.claimed(sim,party_service,id,region,bonus,now,mentors,resin)
+ 		for m in mentors:
+ 			var profile:Dictionary=realm_store.profiles[realm_members[m]]
+ 			sim.players[m].aether=profile.aether
+@@ -1199,6 +1202,17 @@ func story_pact_request(command:String):
+ 	if not running or not joined or departing or link_stalled or hosting or realm_build<StoryPact.BUILD or party_view.get("gid",0)<=0:return
+ 	send_chat(StoryPact.CHANNEL,command)
+ 
++func track_story_kit():
++	if not joined or link_stalled or departing or realm_build<StoryPact.TRAIL_BUILD:return
++	var pact:=story_pact_view
++	if not pact.get("trail",false) or not pact.get("journey",false) or pact.get("gid",0)<=0 or pact.get("gid",0)!=party_view.get("gid",0):return
++	if not (int(pact.get("members",{}).get(local_id(),0))&8):return
++	var rank_:int=pact.get("goals",{}).get(local_id(),0)
++	var route:=StoryPact.Kits.route_key(rank_)
++	if route.is_empty():return
++	track_adventure_item({"mode":route,"index":rank_})
++	party_open=false;story_pact_open=false
++
+ func track_story_pact():
+ 	if not joined or link_stalled or departing or story_pact_view.get("gid",0)<=0 or story_pact_view.get("gid",0)!=party_view.get("gid",0):return
+ 	if story_pact_view.get("status",0) in [StoryPact.RENDEZVOUS,StoryPact.CHECK] and realm_build>=StoryPact.JOURNEY_BUILD:
+@@ -1958,7 +1972,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1996,6 +2010,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==StoryPact.CAPABILITY:owner.story_pact_view=Release.BUILD>=StoryPact.BUILD
+ 			elif code==StoryPact.MENTOR_CAPABILITY:owner.story_mentor_view=Release.BUILD>=StoryPact.MENTOR_BUILD
+ 			elif code==StoryPact.JOURNEY_CAPABILITY:owner.story_journey_view=Release.BUILD>=StoryPact.JOURNEY_BUILD
++			elif code==StoryPact.TRAIL_CAPABILITY:owner.story_trail_view=Release.BUILD>=StoryPact.TRAIL_BUILD
+ 			elif code==Sim.ThreefoldAccord.CAPABILITY:owner.accord_view=Release.BUILD>=Sim.ThreefoldAccord.BUILD
+ 			elif code==Sim.PartyExpedition.FORGE_CAPABILITY:owner.forgebound_view=Release.BUILD>=Sim.PartyExpedition.FORGE_BUILD
+ 			elif code==Sim.PartyExpedition.RELIEF_CAPABILITY:owner.relief_pact_view=Release.BUILD>=Sim.PartyExpedition.RELIEF_BUILD
+@@ -2317,9 +2332,9 @@ func receive_map(packet:PackedInt32Array):
+ 					gear_notice_age=5.
+ 				witness_trail_view=state
+ 		return
+-	if running and joined and not hosting and not packet.is_empty() and packet[0] in [StoryPact.FEATURE,StoryPact.JOURNEY_FEATURE]:
++	if running and joined and not hosting and not packet.is_empty() and packet[0] in [StoryPact.FEATURE,StoryPact.JOURNEY_FEATURE,StoryPact.TRAIL_FEATURE]:
+ 		if realm_build>=StoryPact.BUILD:
+-			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD,realm_build>=StoryPact.JOURNEY_BUILD)
++			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD,realm_build>=StoryPact.JOURNEY_BUILD,realm_build>=StoryPact.TRAIL_BUILD)
+ 			if not accepted.is_empty():story_pact_view=accepted
+ 		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.FORGE_FEATURE:
+@@ -2493,6 +2508,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=StoryPact.BUILD:send_action(StoryPact.CAPABILITY)
+ 		if remote_build>=StoryPact.MENTOR_BUILD:send_action(StoryPact.MENTOR_CAPABILITY)
+ 		if remote_build>=StoryPact.JOURNEY_BUILD:send_action(StoryPact.JOURNEY_CAPABILITY)
++		if remote_build>=StoryPact.TRAIL_BUILD:send_action(StoryPact.TRAIL_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.BUILD:send_action(Sim.PartyExpedition.CAPABILITY)
+ 		if remote_build>=AdventureLog.BUILD:send_action(AdventureLog.CAPABILITY)
+ 		if remote_build>=Sim.WitnessTrail.BUILD:send_action(Sim.WitnessTrail.CAPABILITY)

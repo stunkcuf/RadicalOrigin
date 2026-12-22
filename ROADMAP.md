@@ -1,7 +1,7 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.31.55 (3155) · Dedicated realm: 0.31.55 (3155)** · December 22, 2026  
-[Latest release evidence](tests/evidence/3155-focused-party-aid.md) · [Release record](updates/candidates/3155.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.56 (3156) · Dedicated realm: 0.31.56 (3156)** · December 22, 2026  
+[Latest release evidence](tests/evidence/3156-chapter-trail.md) · [Release record](updates/candidates/3156.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Keep approved art production in Design Review; integrate exact game-ready handoffs when available and verified. A feature is not done just because it has been designed, coded, or tested in isolation.
 
@@ -12,8 +12,8 @@ This is the active development checklist, not a release log. Work down the prior
 | Shared world | Existing launcher, secure dedicated realm, v17 persistence, isolated multiplayer and cold recovery | Independent Windows connections; reliability and measured population scale |
 | Exploration | First Journey guides a fresh hero through Tidewatch, first earned equipment and a second settlement; fog, seven regional stories, local collision-aware objective turns and repaired trade-trail graph | Physical newcomer play; more seamless landmark-led travel and exploration |
 | Combat | Class kits, held strikes, cooldown buffering, telegraphed encounters, earned mastery; 3154 combat readouts and danger/cover guidance; 3155 targeted Warrior ally guard and Cleric mend | More differentiated roles, balanced encounters, latency and accessibility |
-| Equipment | Crafted chest/weapon pairing, relics, full-kit tracking, charms with personal chapter attunement | Deeper item architecture and horizontal progression |
-| Co-op | Parties, plans, selective rescue, story pacts, mentoring, ForgeBound equipment expeditions and leader-planned cross-region Story Journeys (3153), focused ally support (3155) | Connected multi-region group adventures and broader earned advancement |
+| Equipment | Crafted chest/weapon pairing, relics, full-kit tracking, charms with personal chapter attunement; 3156 story-linked personal recipe goals and earned materials | Deeper item architecture and horizontal progression |
+| Co-op | Parties, plans, selective rescue, story pacts, mentoring, ForgeBound equipment expeditions and leader-planned cross-region Story Journeys (3153), focused ally support (3155), Chapter Trail kit advancement (3156) | Broader multi-region adventure variety, full campaign and physical multiplayer validation |
 | World assets | 42 available approved handoffs published and retested | Approved Lumenstone R3 staged; exact incoming handoffs need implementation and QA |
 | Release | Existing integrity-checked Windows launcher channel; isolated native authority tests | Physical Windows hardware, graphical profiling, Steam, external WAN and scale evidence |
 
@@ -21,7 +21,7 @@ This is the active development checklist, not a release log. Work down the prior
 
 | ID | Status | Roadmap item | Acceptance gate |
 |---|---|---|---|
-| R01 | **IN PROGRESS** | Connected regional story and cooperative equipment advancement | ForgeBound (3151) and Party Story Journeys (3153) shipped; two isolated actual clients independently reached a regional guide and confirmed their pact. Next extend group story/loot across multiple actual chapters, including mixed-progress reconnect; 3155 added targeted cooperative class utility. |
+| R01 | **Shipped / headless gate passed (3156)** | Connected regional story and cooperative equipment advancement | ForgeBound (3151), Party Story Journeys (3153), focused ally aid (3155) and Chapter Trail (3156) shipped. Two actual regional chapters with guardian combat, mixed-progress reconnect/mentor eligibility, personal material receipts, commission prerequisites and crafted matched sets passed on the exact compiled authority. Two independently connected local clients confirmed goals and claimed/ tracked recipes. Physical Windows/WAN and full-campaign coverage remain in R09/R11. |
 | R02 | **Shipped / headless gate passed (3152)** | First-hour adventure | Fresh test hero completed Tidewatch, forged a relic and walked to a second settlement using personal guidance; source and exact packaged checks passed. Physical Windows newcomer play remains open. |
 | R03 | **IN PROGRESS — combat readability (3154), ally utility (3155) shipped** | Combat and class depth | Class-specific readouts and exact-party ally Interpose/Mend shipped; two isolated authenticated clients shielded and healed through the authority. Next exercise those roles and dodge/cast timing in actual cooperative encounter progression; measure balance, not just HUD state. |
 | R04 | Open | Item and economy architecture | Validated templates and item ownership, slots and comparisons; atomic crafting/trade, full-bag/replay/reconnect tests; no data loss or duplication. |
@@ -34,7 +34,7 @@ This is the active development checklist, not a release log. Work down the prior
 | R11 | Open | Steam readiness | Native clean install and patch, settings/input, hardware performance, recovery, store/package/licensing validation. |
 | R12 | **Paused by owner** | Awakening audio | No investigation, edits, retests or reminders until owner reports Windows playback. Keep current behavior intact. |
 
-The queue does not assert a release date or completion percentage. R01 remains the active substantial milestone; R02 has shipped its tested first-journey slice, retained in 3153. R03–R07 and R10 can proceed independently of external hardware and art gates. R08–R09 and R11 are not excuses to stop other development.
+The queue does not assert a release date or completion percentage. R01 and R02 have passed their tested headless acceptance gates; proceed to R03 cooperative encounter role and timing validation. R03–R07 and R10 can proceed independently of external hardware and art gates. R08–R09 and R11 are not excuses to stop other development.
 
 ## Release discipline
 
@@ -49,6 +49,7 @@ The queue does not assert a release date or completion percentage. R01 remains t
 
 | Build | Player-facing improvement |
 |---|---|
+| [3156](tests/evidence/3156-chapter-trail.md) | Chapter Trail: personal matched-kit goals, bounded recipe material receipts, next-chapter continuity, mixed-progress reconnect, real kit crafting. |
 | [3155](tests/evidence/3155-focused-party-aid.md) | F2 Focus + F7: Warrior protects a selected ally; Cleric heals that ally through the shared authoritative cooldown. |
 | [3154](tests/evidence/3154-combat-focus.md) | Class combat choices, danger from unselected enemies, settlement cover matching. |
 | [3153](tests/evidence/3153-party-story-journeys.md) | Party Story Journeys and independently confirmed regional rendezvous. |
