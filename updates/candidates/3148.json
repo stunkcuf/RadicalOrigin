@@ -1,0 +1,103 @@
+{
+  "build": 3148,
+  "version": "0.31.48",
+  "sourceParent": "e4fbadd5826037e62c3c349d20578843694e6f61",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3148,
+    "bytes": 451452,
+    "sha256": "576bb2d0401e1b0a586808dba4afd2fb7c94c343c1370ac135b2d043da3eb6b9"
+  },
+  "game": {
+    "build": 3148,
+    "bytes": 4727544,
+    "sha256": "8d64b7b0c9cb83eb7561da6e5d36efaddbac2952144110134fc164906b40b2b1",
+    "chunkBytes": 720000,
+    "classification": "Dedicated-only pack; never mounted as a graphical client."
+  },
+  "native": {
+    "build": 3148,
+    "bytes": 4727556,
+    "sha256": "e6ddf19bcbf3671b1c3218c4a4fe4b152dc3aca39bbf78fd854f118e4ef3d023",
+    "executableSha256": "3e5817526fb8b5fb53ddfe3d430f5e5fb95eec93e160086292eba176f5c851e6",
+    "chunkBytes": 720000
+  },
+  "workerVersion": "84d98c40-e06d-465b-b8d4-7af38a7a0420",
+  "workerDeployment": "4c60ad54-683c-4aec-b063-200c520ffd06",
+  "delivery": "Regional Charm Attunement. Rank II and III for existing charms derive from personal regional chapter claims in v17; exact cumulative code-only patch in existing launcher bridge. Six graphical client packs and historical routes unchanged.",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3148-regional-charm-attunement.patch",
+  "artSource": "No new artwork. All 42 published approved handoffs and six graphical client packs unchanged. Lumenstone R3 staged, not shipped.",
+  "verification": "tests/evidence/3148-regional-charm-attunement.md",
+  "clientPatch": {
+    "build": 3137,
+    "bytes": 97020536,
+    "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "chunkBytes": 720000
+  },
+  "wildernessPatch": {
+    "build": 3138,
+    "bytes": 52369928,
+    "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "chunkBytes": 720000
+  },
+  "clientBase": {
+    "build": 3138,
+    "bytes": 143991700,
+    "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+    "chunkBytes": 720000
+  },
+  "fieldPatch": {
+    "build": 3140,
+    "bytes": 82105100,
+    "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "chunkBytes": 720000
+  },
+  "encounterPatch": {
+    "build": 3141,
+    "bytes": 144970692,
+    "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "chunkBytes": 720000
+  },
+  "courtPatch": {
+    "build": 3142,
+    "bytes": 24722152,
+    "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "chunkBytes": 720000
+  },
+  "sourcePatchSha256": "3974738523634f3c28b95f754bc3644d57c25ce2ea4ab60bdce451fb33cbbc17",
+  "sourceRecovery": "Restore documented 3142 source, apply exact 3143 Combat Flow, 3144 Full Kit, 3145 Party Support, 3146 Party Quest Plans, 3147 Regional Story Pact and 3148 Regional Charm Attunement in order. Do NOT apply unpublished Lumenstone R3 staging patch.",
+  "combatFlow": {
+    "bytes": 442776,
+    "sha256": "e32012e1bed7fc6bf43852332903a227cc6a82f4010f572e70c0d67504affcb2",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 combat flow",
+      "3144 full kit",
+      "3145 party support focus",
+      "3146 party quest plans",
+      "3147 regional story pact",
+      "3148 regional charm attunement"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 543483552,
+    "sha256": "653ae9fe48eecf3876f53c194aa390b1bfca0ecf12be21d9cb3d3f8f3fb8fd16",
+    "classification": "Reconstructed cumulative 3148 QA pack, not the byte-identical released six-pack download."
+  },
+  "nativePackVerification": {
+    "readbackParts": 7,
+    "verifiedParts": 7,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "nativeTLS": "Actual isolated secure native cold resume with checkpoint acknowledgment",
+    "actualRealmReady": true,
+    "actualRealmHeartbeat": {
+      "time": 1797963778958,
+      "build": 3148,
+      "ready": true,
+      "occupied": false
+    },
+    "backupArchives": 2
+  }
+}

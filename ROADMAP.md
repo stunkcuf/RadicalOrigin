@@ -1,3 +1,13 @@
+## December 22 Pacific — 3148 Regional Charm Attunement
+
+**0.31.48 / 3148 client and shared native, v17.** [Release record](updates/candidates/3148.json) · [Test evidence](tests/evidence/3148-regional-charm-attunement.md).
+
+1. **In progress / blocked external proof:** existing shared realm and launcher; isolated exact native TLS cold resume and checkpoint handshakes passed. Two-home native Windows proof still needed.
+2. **Done:** I → Bag → Charm tab, select an owned charm, see its rank, choose Track chapter to locate its missing personal regional reward. Claim both designated chapters in either order to attain Rank III. Previously completed claims count; no bonus expense, no copied party credit, no additional save fields. Existing F2 Regional Story Pact remains available.
+3. **Done / next:** four existing charms now advance from Rank I to III. Wayfarer Knot restores +10/15/20 HP per tonic; Sentinel Seal grants +7/9/11% outgoing damage; Heartwood Brooch reduces incoming by 8/10/12%; Tideglass Loop reduces basic cooldown by 10/12/14%. Actual two-chapter personal play and cold resume passed; next major milestone deeper region-linked cooperative encounters and progression.
+4. **Blocked:** Lumenstone R3 approved preview remains staged, not shipped; Westwind #17 and Lenswatch #1 still require rendered ground-contact and crowd-frame-time QA. All 42 previously delivered approved handoffs retained. Fresh rendered capture, native Windows performance and Steam remain unverified.
+5. **In progress:** persistent authoritative Eldryth test realm retained, no intentional wipe or new service. Measured multiplayer scale remains unverified.
+
 ## December 22 Pacific — 3147 Regional Story Pact
 
 **0.31.47 / 3147 client and shared native, v17.** [Release record](updates/candidates/3147.json) · [Test evidence](tests/evidence/3147-regional-story-pact.md).

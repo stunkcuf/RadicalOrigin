@@ -1,0 +1,231 @@
+diff --git a/game/realm_charms.gd b/game/realm_charms.gd
+index 206f5ed..6f17e6d 100644
+--- a/game/realm_charms.gd
++++ b/game/realm_charms.gd
+@@ -2,6 +2,8 @@ extends RefCounted
+ ## A separate earned socket. Ownership is a projection of permanent adventure
+ ## records. Only the free selected item is recorded in the optional v14 field.
+ const BUILD=3101
++const ATTUNEMENT_BUILD=3148
++const Story=preload("res://realm_story.gd")
+ const Release=preload("res://release_info.gd")
+ const FEATURE=370341
+ const CAPABILITY=370342
+@@ -38,10 +40,54 @@ static func change(p:Dictionary,item:int)->bool:
+ 	if item==0:p.erase("charm")
+ 	else:p.charm=item
+ 	return true
+-static func tonic(p:Dictionary)->float:return 10. if current(p)==1 else 0.
+-static func damage(p:Dictionary)->float:return 1.07 if current(p)==2 else 1.
+-static func incoming(p:Dictionary)->float:return .92 if current(p)==3 else 1.
+-static func basic(p:Dictionary)->float:return .90 if current(p)==4 else 1.
++# Each owned charm has its own two personal story seals. They can be earned
++# in either order, and neither party membership nor proximity copies credit.
++# Rank is projected from the already validated v17 book; no new save fields.
++const SEALS=[[],[0,1],[2,6],[1,3],[4,5]]
++const SHORT_REGIONS=["Shattered Shores","Mystic Forest","Northern Relays","Dusk Wastes","Astral Vale","Island of Light","Sanctum Prime"]
++const TONIC=[0.,10.,15.,20.]
++const DAMAGE=[1.,1.07,1.09,1.11]
++const INCOMING=[1.,.92,.90,.88]
++const BASIC=[1.,.90,.88,.86]
++
++static func rank(p:Dictionary,item:int,book:Variant=null,build:=Release.BUILD)->int:
++	if item not in range(1,5) or not owns(p,item):return 0
++	if build<ATTUNEMENT_BUILD:return 1
++	if book==null:book=p.get("story",[])
++	if not Story.valid(book):return 1
++	var result:=1
++	for region in SEALS[item]:
++		if int(book[region])&Story.CLAIM:result+=1
++	return result
++
++static func next_region(p:Dictionary,item:int,book:Variant,build:int)->int:
++	if build<ATTUNEMENT_BUILD or item not in range(1,5) or not owns(p,item) or not Story.valid(book):return -1
++	for region in SEALS[item]:
++		if not int(book[region])&Story.CLAIM:return region
++	return -1
++
++static func effect(p:Dictionary,item:int,book:Variant=null,build:=Release.BUILD)->String:
++	if item not in range(1,5):return EFFECTS[0]
++	var n:=maxi(1,rank(p,item,book,build)) # show base potential while unowned
++	match item:
++		1:return "Tonics restore +%d HP."%roundi(TONIC[n])
++		2:return "All outgoing damage +%d%%."%roundi((DAMAGE[n]-1.)*100.)
++		3:return "Damage taken −%d%%."%roundi((1.-INCOMING[n])*100.)
++		4:return "Basic cooldown −%d%%."%roundi((1.-BASIC[n])*100.)
++	return ""
++
++static func goal(p:Dictionary,item:int,book:Variant,build:int)->String:
++	if item not in range(1,5):return ""
++	if not owns(p,item) or build<ATTUNEMENT_BUILD:return REQUIREMENTS[item]
++	if not Story.valid(book):return "Waiting for your story record."
++	var required:=next_region(p,item,book,build)
++	if required<0:return "Rank III • Both personal chapter seals attuned."
++	return "Rank %s • Claim the %s chapter reward for rank %s."%[["","I","II","III"][rank(p,item,book,build)],SHORT_REGIONS[required],["","I","II","III"][rank(p,item,book,build)+1]]
++
++static func tonic(p:Dictionary,book:Variant=null,build:=Release.BUILD)->float:return TONIC[rank(p,1,book,build)] if current(p)==1 else 0.
++static func damage(p:Dictionary,book:Variant=null,build:=Release.BUILD)->float:return DAMAGE[rank(p,2,book,build)] if current(p)==2 else 1.
++static func incoming(p:Dictionary,book:Variant=null,build:=Release.BUILD)->float:return INCOMING[rank(p,3,book,build)] if current(p)==3 else 1.
++static func basic(p:Dictionary,book:Variant=null,build:=Release.BUILD)->float:return BASIC[rank(p,4,book,build)] if current(p)==4 else 1.
+ static func packet(zone:int,roster:Dictionary,id:int)->PackedInt32Array:
+ 	return PackedInt32Array([FEATURE,zone,current(roster[id])])
+ static func read(data:PackedInt32Array)->Dictionary:
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 5c10bab..732e0a8 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -78,7 +78,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
+ 		var info:=["A wild healing herb. Gather or recover from dusk hunters; no commission needed." if typed else "A wild healing herb. Gather freely, even without a commission.",
+ 			"Harvest amber resin from wild plants or personal creature salvage. Brew at a forge." if typed else "Harvest wild amber resin. Brew at a forge.",
+ 			"Brew at a forge or recover from elite guardians. Restores up to 65 HP; press 5 when injured." if typed else "Brew at a forge. Restores up to 65 HP; press 5 when injured."]
+-		info[2]="Brew at a forge or recover from elite guardians. Restores up to %d HP; press 5 when injured."%roundi(Earned.tonic(me,book,realm_build)+(Charms.tonic(me) if realm_build>=Charms.BUILD else 0.))
++		info[2]="Brew at a forge or recover from elite guardians. Restores up to %d HP; press 5 when injured."%roundi(Earned.tonic(me,book,realm_build)+(Charms.tonic(me,book,realm_build) if realm_build>=Charms.BUILD else 0.))
+ 		for i in range(3):
+ 			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],info[i])
+ 	return items
+@@ -408,6 +408,8 @@ static func charm_offer(me:Dictionary,item:int,swap:bool)->bool:
+ 	return me.has("charm") and swap and Charms.owns(me,item) and Charms.current(me)!=item
+ 
+ func draw_charms(h,me:Dictionary,swap:bool):
++	var book:Array=h.trial.frame.get("story",[])
++	var build:int=h.trial.realm_build
+ 	for item in range(1,5):
+ 		var r:=charm_rect(item)
+ 		var it:=charm_item(me,item)
+@@ -415,15 +417,17 @@ func draw_charms(h,me:Dictionary,swap:bool):
+ 		h.draw_rect(r,h.GOLD if item==charm_choice else EDGE,false,2 if item==charm_choice else 1)
+ 		icon(h,r.position+Vector2(32,36),it)
+ 		h.text(r.position+Vector2(62,27),it.title,17,it.color)
+-		h.text(r.position+Vector2(62,50),it.status,13,h.CYAN if it.status=="Equipped" else h.DIM)
+-		h.passage(r.position+Vector2(12,72),Charms.EFFECTS[item],260,h.DIM)
++		var grade:=Charms.rank(me,item,book,build)
++		h.text(r.position+Vector2(62,50),it.status+(" • Rank "+["","I","II","III"][grade] if grade>0 and build>=Charms.ATTUNEMENT_BUILD else ""),13,h.CYAN if it.status=="Equipped" else h.DIM)
++		h.passage(r.position+Vector2(12,72),Charms.effect(me,item,book,build),260,h.DIM)
+ 	var active:=Charms.current(me)
+ 	h.text(Vector2(386,360),"Charm slot • "+Charms.NAMES[active],18,h.GOLD)
+-	h.text(Vector2(386,388),"Current: "+Charms.EFFECTS[active],16,h.DIM)
+-	h.text(Vector2(386,417),"Selected: "+Charms.EFFECTS[charm_choice],16,h.CYAN)
+-	h.passage(Vector2(386,447),Charms.REQUIREMENTS[charm_choice]+" Equip only one; free swaps outside combat in the open reach.",580,h.DIM)
++	h.text(Vector2(386,388),"Current: "+Charms.effect(me,active,book,build),16,h.DIM)
++	h.text(Vector2(386,417),"Selected: "+Charms.effect(me,charm_choice,book,build),16,h.CYAN)
++	h.passage(Vector2(386,447),Charms.goal(me,charm_choice,book,build)+" Equip only one; free swaps outside combat in the open reach.",580,h.DIM)
+ 	h.text(Vector2(386,519),"Unlocks are permanent; your other equipment stays fitted.",14,h.DIM)
+-	h.armory_button(TRACK,"Track adventure",true)
++	var next:=Charms.next_region(me,charm_choice,book,build)
++	h.armory_button(TRACK,"Track chapter" if next>=0 else "Track adventure",next>=0 or not Charms.owns(me,charm_choice) or build<Charms.ATTUNEMENT_BUILD)
+ 	h.armory_button(PRIMARY,"Equipped" if active==charm_choice else "Equip charm" if Charms.owns(me,charm_choice) else "Earn this charm",charm_offer(me,charm_choice,swap))
+ 	h.armory_button(SECONDARY,"Stow charm" if swap else "Stow when safe",charm_offer(me,0,swap))
+ 
+@@ -509,7 +513,15 @@ func click(h,at:Vector2,me:Dictionary):
+ 			if charm_rect(item).has_point(p):charm_choice=item;return
+ 		if PRIMARY.has_point(p) and charm_offer(me,charm_choice,swap):h.trial.try_charm(charm_choice)
+ 		if SECONDARY.has_point(p) and charm_offer(me,0,swap):h.trial.try_charm(0)
+-		if TRACK.has_point(p):track(h,Charms.ROUTES[charm_choice]);h.trial.inventory_open=false
++		if TRACK.has_point(p):
++			var next:=Charms.next_region(me,charm_choice,h.trial.frame.get("story",[]),h.trial.realm_build)
++			if next>=0:
++				h.trial.track_adventure_item({"mode":"story","index":next})
++				h.trial.armory_open=false
++				h.trial.inventory_open=false
++			elif not Charms.owns(me,charm_choice) or h.trial.realm_build<Charms.ATTUNEMENT_BUILD:
++				track(h,Charms.ROUTES[charm_choice])
++				h.trial.inventory_open=false
+ 		return
+ 	if category==4:
+ 		for rank_ in range(1,5):
+@@ -774,7 +786,7 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,325),"Chest comparison",18,h.GOLD)
+ 			if set_ready(me) and h.trial.realm_build>=Sets.BUILD:
+ 				var next_rank:=Sets.pair(item,Choices.current(me))
+-				h.text(Vector2(left,365),"Incoming damage reduction: %.1f%% → %.1f%%"%[(1.-Armor.incoming(me)*Sets.incoming_factor(me.gear_set)*Gear.incoming_factor(me,h.trial.realm_build)*(Charms.incoming(me) if h.trial.realm_build>=Charms.BUILD else 1.))*100.,(1.-(.85 if item==1 else 1.)*Sets.incoming_factor(next_rank)*Gear.incoming_factor(me,h.trial.realm_build)*(Charms.incoming(me) if h.trial.realm_build>=Charms.BUILD else 1.))*100.],17,h.CYAN)
++				h.text(Vector2(left,365),"Incoming damage reduction: %.1f%% → %.1f%%"%[(1.-Armor.incoming(me)*Sets.incoming_factor(me.gear_set)*Gear.incoming_factor(me,h.trial.realm_build)*(Charms.incoming(me,h.trial.frame.get("story",[]),h.trial.realm_build) if h.trial.realm_build>=Charms.BUILD else 1.))*100.,(1.-(.85 if item==1 else 1.)*Sets.incoming_factor(next_rank)*Gear.incoming_factor(me,h.trial.realm_build)*(Charms.incoming(me,h.trial.frame.get("story",[]),h.trial.realm_build) if h.trial.realm_build>=Charms.BUILD else 1.))*100.],17,h.CYAN)
+ 				h.text(Vector2(left,520),"Set after equip: "+Sets.NAMES[next_rank],15,Sets.COLORS[next_rank])
+ 			else: h.text(Vector2(left,365),"Incoming damage: %s  →  %s"%["−15%" if Armor.current(me)==1 else "Base","−15%" if item==1 else "Base"],17,h.CYAN)
+ 			h.text(Vector2(left,405),"All damage bonus: +%d%%  →  +%d%%"%[current[1],current[1]-Armor.damage(me)+(8 if item==2 else 0)],17,h.CYAN)
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index a41bc86..4b2445f 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -106,7 +106,7 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
+ 	# goals, accepted jobs, or the active regional defense.
+ 	if build>=Sim.Charms.BUILD and frame.phase=="outpost" and me.has("charm") and Sim.Charms.current(me)==0 and Sim.Charms.owned_mask(me)>0 and result.size()<6:
+ 		var item:=Sim.Charms.first_owned(me)
+-		result.append(row("Fit an earned charm",Sim.Charms.NAMES[item]+" • "+Sim.Charms.EFFECTS[item],"charm","Equip"))
++		result.append(row("Fit an earned charm",Sim.Charms.NAMES[item]+" • "+Sim.Charms.effect(me,item,frame.get("story",[]),build),"charm","Equip"))
+ 	if restoration>=0 and order_view.route<0 and result.size()<6:
+ 		result.append(row("Regional restoration",Sim.Orders.NAMES[restoration]+" • Witness, guardian, supplies","restoration_order","Track"))
+ 	if covenant>=0 and covenant_view.route<0 and result.size()<6:
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 269a431..908c3b0 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3147
+-const VERSION="0.31.47"
++const BUILD=3148
++const VERSION="0.31.48"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 107b703..f8a67e1 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -78,7 +78,7 @@ static func field_hint(me:Dictionary,stock:Array,foes:Dictionary,targeted:bool,c
+ 
+ # These estimates use only acknowledged gear and mastery and are shown for
+ # matching authorities. Actual HP loss is reported separately by receipts.
+-static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:=Sim.Weapon.BUILD)->String:
++static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:=Sim.Weapon.BUILD,book:Variant=null)->String:
+ 	var style:int=me.style
+ 	var bonus:int=Sim.sigil_bonus(me.expeditions)+Gear.damage(me.relic)
+ 	if realm_build>=Sim.Armor.BUILD: bonus+=Sim.Armor.damage(me)
+@@ -86,7 +86,7 @@ static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:
+ 	if realm_build>=Sim.Weapon.BUILD: trained*=Sim.Weapon.factor(me)
+ 	var choice:=Sim.Choices.factor(me,ability) if realm_build>=Sim.Choices.BUILD else 1.
+ 	if ability==2: choice*=Gear.signature_factor(me,realm_build)
+-	if realm_build>=Sim.Charms.BUILD:choice*=Sim.Charms.damage(me)
++	if realm_build>=Sim.Charms.BUILD:choice*=Sim.Charms.damage(me,book,realm_build)
+ 	var base:=Sim.Kit.amount(Sim.Kit.estimate(style,ability,bonus,trained)*choice)
+ 	var reach:float=Sim.Target.reach(style,ability)
+ 	if ability==1: return "%s damage • %.1f m reach"%[base,reach]
+@@ -97,12 +97,12 @@ static func damage_help(me:Dictionary,advancement:Array,ability:int,realm_build:
+ 		3: return "%s damage • %d HP ally heal"%[base,Sim.Kit.SANCTUARY_HEAL]+(" • Hunt assist" if realm_build>=Sim.HUNT_SUPPORT_BUILD else "")
+ 	return ""
+ 
+-static func alternate_help(me:Dictionary,realm_build:int)->String:
++static func alternate_help(me:Dictionary,realm_build:int,book:Variant=null)->String:
+ 	var style:int=me.style
+ 	var bonus:int=Sim.sigil_bonus(me.expeditions)+Gear.damage(me.relic)
+ 	if realm_build>=Sim.Armor.BUILD: bonus+=Sim.Armor.damage(me)
+ 	var scale:float=Sim.Kit.damage_multiplier(bonus)*Sim.Choices.factor(me,2)*Gear.signature_factor(me,realm_build)
+-	if realm_build>=Sim.Charms.BUILD:scale*=Sim.Charms.damage(me)
++	if realm_build>=Sim.Charms.BUILD:scale*=Sim.Charms.damage(me,book,realm_build)
+ 	var amount:=Sim.Kit.amount(Sim.Kit.alternate_damage(style)*scale)
+ 	var reach:float=Sim.Target.reach(style,Sim.Kit.ALTERNATE)
+ 	match style:
+@@ -126,18 +126,18 @@ func action_help(me:Dictionary)->String:
+ 			if trial.realm_build>=Sim.Counter.BUILD: return "Dodge • %.2fs protection • evade a warned attack for a counter"%guard
+ 			return "Dodge • %.2fs protection • %s"%[guard,Sim.Armguard.NAMES[Sim.Armguard.tier(me)]]
+ 		if hover in [1,2,Sim.Kit.ALTERNATE] and trial.realm_build>=Sim.Kit.BUILD:
+-			var base:=alternate_help(me,trial.realm_build) if hover==Sim.Kit.ALTERNATE else damage_help(me,trial.advancement,hover,trial.realm_build)
++			var base:=alternate_help(me,trial.realm_build,trial.frame.get("story",[])) if hover==Sim.Kit.ALTERNATE else damage_help(me,trial.advancement,hover,trial.realm_build,trial.frame.get("story",[]))
+ 			if hover==Sim.Kit.ALTERNATE and trial.realm_build>=Sim.Disciplines.BUILD:
+ 				var spec:=Sim.Disciplines.describe(me,trial.advancement,trial.realm_build)
+ 				if not spec.is_empty(): return base+" • "+spec
+ 			if hover==1:
+ 				base+=" • Hold 1 / Space with a target"
+-				var tempo:=Sim.Earned.basic(me,trial.frame.get("story",[]),trial.realm_build)*(Sim.Charms.basic(me) if trial.realm_build>=Sim.Charms.BUILD else 1.)
++				var tempo:=Sim.Earned.basic(me,trial.frame.get("story",[]),trial.realm_build)*(Sim.Charms.basic(me,trial.frame.get("story",[]),trial.realm_build) if trial.realm_build>=Sim.Charms.BUILD else 1.)
+ 				if tempo<1.:base+=" • Gear: %.2fs cooldown"% (Sim.Kit.cd(me.style,1)*tempo)
+ 			var refund:=Sim.Progress.technique(trial.advancement,0 if hover==1 else 1,trial.realm_build)
+ 			if refund>0.: base+=" • −%.2fs %s on hit"%[refund,"signature" if hover==1 else "sustain"] if hover==1 else " • −%.2fs sustain on hit/heal"%refund
+ 			return base
+-		if hover==Sim.Supplies.DRINK: return "Wayfarer tonic • Restores up to %d HP"%roundi(Sim.Earned.tonic(me,trial.frame.get("story",[]),trial.realm_build)+(Sim.Charms.tonic(me) if trial.realm_build>=Sim.Charms.BUILD else 0.))
++		if hover==Sim.Supplies.DRINK: return "Wayfarer tonic • Restores up to %d HP"%roundi(Sim.Earned.tonic(me,trial.frame.get("story",[]),trial.realm_build)+(Sim.Charms.tonic(me,trial.frame.get("story",[]),trial.realm_build) if trial.realm_build>=Sim.Charms.BUILD else 0.))
+ 		if hover==3 and Gear.attuned(me,Gear.HEARTROOT,trial.realm_build): return ability_help(me.style,2)+" • Heartroot: 15% shorter cooldown"
+ 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
+ 	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
