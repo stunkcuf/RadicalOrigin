@@ -4,8 +4,8 @@ extends Control
 const GAME_HASH="6845e5356b34c2644cadc440a5ef7d3ac2ad2d44741bf1e5b8a119566828035b"
 const GAME_BYTES=137803616
 const GAME_BUILD=3133
-const CLIENT_BUILD=3134
-const PATCH_HASH="6d9c99d749126101b89c6930ef4e3c7e4bb89e620fdd458c332c92296ce79232"
+const CLIENT_BUILD=3135
+const PATCH_HASH="696274aec71ad08dbe1e6454396fb125c601015f3bd9a225ace3dc45cbda4a95"
 const ORIGIN="https://radical-origins-eldryth.mychal-bert.workers.dev"
 const CACHE="user://eldryth-content"
 var status:Label
@@ -28,7 +28,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.34"
+	status.text="Preparing Eldryth 0.31.35"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)

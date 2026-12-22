@@ -1,3 +1,11 @@
+## Awakening output and world fit · Client 3135 · Realm 3133 · December 22, 2026
+
+1. **In progress** — One launcher, shared world and saved return. Two-home Windows reconnect is still unverified.
+2. **Next** — Stonewake terrain, route, crowd and LOD tests rendered. Implement shared obstacles, line of sight, safe exits for returning heroes and automatic LOD selection.
+3. **In progress** — The reviewed Actorian Rogue and Veilblade were fitted at the Waystation in isolation. Complete lighting, movement and combat integration before replacing the legacy player.
+4. **Done** — [3135 narration output test, saved device, cinematic performance and local capture](tests/evidence/3135-awakening.md). **Blocked** — Native Windows sound confirmation, hardware profiling and Steam verification.
+5. **In progress** — Persistent authority remains at 3133 with v17. Eight rendered avatars provide no evidence of network capacity. Multiplayer load and soak tests remain open.
+
 ## Awakening and launcher delivery · Client 3134 · Realm 3133 · December 22, 2026
 
 1. **In progress** — Existing launcher feed corrected. Two separate Windows networks still need to demonstrate return and reconnect.

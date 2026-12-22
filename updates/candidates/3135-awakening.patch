@@ -1,0 +1,182 @@
+diff --git a/game/awakening_intro.gd b/game/awakening_intro.gd
+index aba19df..78bc185 100644
+--- a/game/awakening_intro.gd
++++ b/game/awakening_intro.gd
+@@ -19,6 +19,13 @@ var replay_only:=false
+ var caption:Label
+ var caption_bg:ColorRect
+ var closing:=false
++var restore_world:=false
++var capture_after:=0
++
++func _exit_tree():
++	# Includes disconnect, abandon, successful admission and optional replay.
++	if restore_world:get_viewport().disable_3d=false
++
+ var prev_position:=0.0
+ var last_progress_ms:=0
+ 
+@@ -56,6 +63,9 @@ func show_for_character(g:Node)->void:
+ 
+ func start(stream:VideoStream)->bool:
+ 	layer=100
++	# The film covers the world. Free GPU time for the video and captions.
++	restore_world=not get_viewport().disable_3d
++	get_viewport().disable_3d=true
+ 	process_mode=Node.PROCESS_MODE_ALWAYS
+ 	# Hide, but don't replace or rebuild the title control. Restore it on all paths.
+ 	if is_instance_valid(underlying): underlying.hide()
+@@ -152,6 +162,11 @@ func record_output(event:String):
+ 	var device:=AudioServer.output_device
+ 	var bus:=AudioServer.get_bus_index(soundtrack.bus)
+ 	var info:={"event":event,"build":preload("res://release_info.gd").BUILD,"os":OS.get_name(),"driver":AudioServer.get_driver_name(),"device":device,"device_count":devices.size(),"device_available":device in devices,"mix_rate":AudioServer.get_mix_rate(),"latency_ms":roundi(AudioServer.get_output_latency()*1000),"bus":soundtrack.bus,"muted":AudioServer.is_bus_mute(bus),"bus_db":AudioServer.get_bus_volume_db(bus),"peak_db":output_peak,"pcm":soundtrack.stream is AudioStreamWAV,"playing":soundtrack.playing,"stream_db":soundtrack.volume_db,"video_s":player.stream_position,"audio_s":soundtrack.get_playback_position(),"corrections":corrections}
++	info["video_s"]=maxf(prev_position,player.stream_position)
++	info["stream_paused"]=soundtrack.stream_paused
++	info["wall_ms"]=Time.get_ticks_msec()-started_ms
++	info["fps"]=Engine.get_frames_per_second()
++	info["driver_active"]=AudioServer.get_driver_name()!="Dummy"
+ 	f.store_line(JSON.stringify(info))
+ 	f.close()
+ 	last_device=device
+@@ -246,6 +261,17 @@ func natural_end():
+ func _input(event:InputEvent):
+ 	if closing:return
+ 	if event is InputEventKey and event.pressed and not event.echo:
++		if event.keycode==KEY_F8 or event.physical_keycode==KEY_F8:
++			get_viewport().set_input_as_handled()
++			if Time.get_ticks_msec()<capture_after:return
++			capture_after=Time.get_ticks_msec()+2000
++			record_output("capture_requested")
++			if DisplayServer.get_name()!="headless":
++				var frame:=get_viewport().get_texture().get_image()
++				if frame!=null and not frame.is_empty():
++					var path:="user://awakening-"+("replay" if replay_only else "first")+".png"
++					if frame.save_png(path)==OK:record_output("capture_saved")
++			return
+ 		if event.keycode==KEY_ESCAPE:
+ 			if replay_only:close_replay()
+ 			get_viewport().set_input_as_handled()
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 16d2e2b..9e9e062 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.34.0"
+-application/product_version="0.31.34.0"
++application/file_version="0.31.35.0"
++application/product_version="0.31.35.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/game.gd b/game/game.gd
+index 22bb893..19dd9e7 100644
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -175,6 +175,7 @@ func _ready():
+ 		return
+ 	ui = CanvasLayer.new()
+ 	add_child(ui)
++	restore_audio_output()
+ 	sfx = AudioStreamPlayer.new()
+ 	add_child(sfx)
+ 	preview()
+@@ -2264,6 +2265,60 @@ func pause_menu():
+ 	button(v,"Save and return to title",func(): save_game();preview();main_menu())
+ 	button(v,"Save and quit",func(): save_game();get_tree().quit())
+ 
++const OUTPUT_PREF="user://speaker.cfg"
++const OpeningSound=preload("res://awakening_intro.gd")
++
++func restore_audio_output():
++	var prefs:=ConfigFile.new()
++	if not FileAccess.file_exists(OUTPUT_PREF) or prefs.load(OUTPUT_PREF)!=OK:return
++	var choice=prefs.get_value("audio","output","Default")
++	if choice is String and choice in AudioServer.get_output_device_list():
++		AudioServer.output_device=choice
++	else:
++		AudioServer.output_device="Default"
++
++func output_controls(v:VBoxContainer):
++	var row:=HBoxContainer.new()
++	v.add_child(row)
++	var outputs:=OptionButton.new()
++	row.add_child(outputs)
++	outputs.size_flags_horizontal=Control.SIZE_EXPAND_FILL
++	outputs.fit_to_longest_item=false
++	outputs.clip_text=true
++	outputs.tooltip_text="Select speakers or headphones. Eldryth remembers your choice on this computer."
++	var devices:=AudioServer.get_output_device_list()
++	for device in devices:
++		outputs.add_item("Audio • "+AudioServer.get_driver_name()+" • "+device)
++		if device==AudioServer.output_device:outputs.select(outputs.item_count-1)
++	var sample:=AudioStreamPlayer.new()
++	row.add_child(sample)
++	sample.bus="Master"
++	sample.mix_target=AudioStreamPlayer.MIX_TARGET_STEREO
++	sample.volume_db=OpeningSound.AUDIO_LEVEL
++	var timer:=Timer.new()
++	row.add_child(timer)
++	timer.one_shot=true
++	timer.timeout.connect(sample.stop)
++	var test:=button(row,"Test narration",func():
++		sample.stream=load(OpeningSound.AUDIO_PATH) as AudioStream
++		if sample.stream!=null:
++			sample.play(.95)
++			timer.start(4.15))
++	test.tooltip_text="Play the opening line at cinematic volume. F8 during the film saves a local screenshot and audio readings."
++	outputs.item_selected.connect(func(i:int):
++		sample.stop()
++		timer.stop()
++		var choice:=devices[i] if devices[i] in AudioServer.get_output_device_list() else "Default"
++		AudioServer.output_device=choice
++		var prefs:=ConfigFile.new()
++		prefs.set_value("audio","output",choice)
++		if prefs.save(OUTPUT_PREF)!=OK:push_warning("Audio output applies for this session only.")
++		tone(440))
++	if AudioServer.get_driver_name()=="Dummy":
++		test.disabled=true
++		test.text="No audio driver"
++		test.tooltip_text="Connect an output device and restart Eldryth."
++
+ func settings():
+ 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
+ 	var v:=menu("Controls & settings","Keyboard and mouse",760,during)
+@@ -2278,19 +2333,7 @@ func settings():
+ 	camera_setting(axes,true)
+ 	camera_setting(axes,false)
+ 	if not during and not legacy_saves:
+-		var outputs:=OptionButton.new()
+-		v.add_child(outputs)
+-		outputs.fit_to_longest_item=false
+-		outputs.clip_text=true
+-		outputs.tooltip_text="Audio output for this session. Select your speakers or headphones to test sound."
+-		var devices:=AudioServer.get_output_device_list()
+-		for device in devices:
+-			outputs.add_item("Audio • "+AudioServer.get_driver_name()+" • "+device)
+-			if device==AudioServer.output_device:outputs.select(outputs.item_count-1)
+-		outputs.item_selected.connect(func(i:int):
+-			if devices[i] in AudioServer.get_output_device_list():
+-				AudioServer.output_device=devices[i]
+-				tone(440))
++		output_controls(v)
+ 	label(v,"Sound effects volume",17)
+ 	var slider:=HSlider.new()
+ 	v.add_child(slider)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index a04d6ff..53de649 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3134
+-const VERSION="0.31.34"
++const BUILD=3135
++const VERSION="0.31.35"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
