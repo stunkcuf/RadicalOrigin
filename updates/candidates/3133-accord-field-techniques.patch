@@ -1,0 +1,275 @@
+diff --git a/game/export_presets.cfg b/game/export_presets.cfg
+index 6ea9331..d101070 100644
+--- a/game/export_presets.cfg
++++ b/game/export_presets.cfg
+@@ -22,8 +22,8 @@ application/modify_resources=false
+ application/company_name="Stunkcuf"
+ application/product_name="Radical Origins"
+ application/file_description="Radical Origins — Eldryth campaign"
+-application/file_version="0.31.32.0"
+-application/product_version="0.31.32.0"
++application/file_version="0.31.33.0"
++application/product_version="0.31.33.0"
+ 
+ [preset.1]
+ name="Linux Desktop"
+diff --git a/game/realm_accord_techniques.gd b/game/realm_accord_techniques.gd
+new file mode 100644
+index 0000000..2d87bc8
+--- /dev/null
++++ b/game/realm_accord_techniques.gd
+@@ -0,0 +1,45 @@
++extends RefCounted
++## The completed Threefold Accord turns an already-earned chest technique
++## into a class/discipline-specific field maneuver. Power is projected from
++## acknowledged v17 story, v14 gear/mastery and Heartwood/Tideglass wins.
++## No additional item, profile field, art asset or snapshot row is introduced.
++const BUILD=3133
++const CAPABILITY=370596
++const Release=preload("res://release_info.gd")
++const Disciplines=preload("res://realm_disciplines.gd")
++const ArmorTech=preload("res://realm_armor_techniques.gd")
++const NAMES=[
++	["Bastion Stand","Sweeping Rebuke","Bloodsteel Rally"],
++	["Astral Aegis","Forked Tempest","Conduit Recall"],
++	["Shadow Reprise","Merciless Flurry","Siphon Reprieve"],
++	["Dawn Chorus","Rallying Cadence","Beacon's Grace"]
++]
++
++static func enable(p:Dictionary):p.accord_tech_view=Release.BUILD>=BUILD
++
++static func active(p:Dictionary)->bool:
++	return Release.BUILD>=BUILD and p.get("accord_tech_view",false) and ArmorTech.mode(p)>0 and Disciplines.accord_attuned(p)
++
++static func stance(p:Dictionary)->int:return Disciplines.current(p)
++
++static func name_for(p:Dictionary)->String:
++	return NAMES[int(p.get("style",0))][stance(p)] if active(p) else "Accord technique locked"
++
++static func detail_for(style:int,selected:int)->String:
++	match style*3+selected:
++		0:return "Bastion Stand: key 8 also grants 2.25s personal protection."
++		1:return "Sweeping Rebuke: key 8 also strikes up to two reachable foes within 6m for 22 base damage."
++		2:return "Bloodsteel Rally: key 8 also restores 24 HP and refunds 2.0s sustain cooldown."
++		3:return "Astral Aegis: key 8 also grants 1.75s personal protection."
++		4:return "Forked Tempest: key 8 also strikes a reachable foe and one nearby foe for 26 base damage."
++		5:return "Conduit Recall: key 8 also refunds 2.5s signature and sustain cooldown."
++		6:return "Shadow Reprise: key 8 also refunds 1.25s dodge cooldown and grants 0.55s protection."
++		7:return "Merciless Flurry: key 8 also strikes the nearest reachable foe for 34 base damage."
++		8:return "Siphon Reprieve: key 8 also restores 28 HP."
++		9:return "Dawn Chorus: key 8 also restores 24 HP to the caster and nearby living allies."
++		10:return "Rallying Cadence: key 8 also refunds 1.25s basic cooldown for the caster and nearby living allies."
++		11:return "Beacon's Grace: key 8 also restores 46 HP to the most injured nearby living hero."
++	return ""
++
++static func detail(p:Dictionary)->String:
++	return detail_for(int(p.style),stance(p)) if active(p) else "Complete the Threefold Accord, fit a matched set, and earn the chest technique in the field."
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 81fbe5e..d752436 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3132
+-const VERSION="0.31.32"
++const BUILD=3133
++const VERSION="0.31.33"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index af4921d..86d8ad3 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -117,7 +117,10 @@ func action_help(me:Dictionary)->String:
+ 	if hover>0:
+ 		if hover==Sim.ArmorTech.ACTION:
+ 			var tech:Dictionary=trial.armor_tech_status()
+-			return (Sim.ArmorTech.detail(me,tech.get("mode",0)) if tech.get("mode",0)>0 else "Sunward Guard • received from nearby ally")+(" • Guard active" if tech.get("guard",0)>0 and tech.get("mode",0)==2 else "")
++			var base:String=Sim.ArmorTech.detail(me,tech.get("mode",0)) if tech.get("mode",0)>0 else "Sunward Guard • received from nearby ally"
++			var accord_ready:bool=trial.realm_build>=Sim.AccordTech.BUILD and tech.get("mode",0)>0 and int(trial.accord_view.get("stage",-1))==Sim.ThreefoldAccord.COMPLETE and int(me.get("gear_set",0))>0 and Sim.Disciplines.stage(trial.advancement,trial.realm_build)>0
++			if accord_ready:base+=" • "+Sim.AccordTech.detail_for(int(me.style),Sim.Disciplines.current(me))
++			return base+(" • Guard active" if tech.get("guard",0)>0 and tech.get("mode",0)==2 else "")
+ 		if hover==4 and trial.realm_build>=Sim.Armguard.BUILD:
+ 			var guard:=Sim.Progress.guard(trial.advancement,Sim.Armguard.guard(me),trial.realm_build)
+ 			if trial.realm_build>=Sim.Counter.BUILD: return "Dodge • %.2fs protection • evade a warned attack for a counter"%guard
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 0ca30da..4e7c63c 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1885,7 +1885,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1913,6 +1913,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Salvage.CAPABILITY:owner.salvage_view=true
+ 			elif code==Sim.Orders.CAPABILITY:owner.order_view=true
+ 			elif code==Sim.ArmorTech.CAPABILITY and Release.BUILD>=Sim.ArmorTech.BUILD:Sim.ArmorTech.enable(owner)
++			elif code==Sim.AccordTech.CAPABILITY:Sim.AccordTech.enable(owner)
+ 			elif code==Sim.SettlementCommissions.CAPABILITY:owner.settlement_view=Release.BUILD>=Sim.SettlementCommissions.BUILD
+ 			elif code==Sim.CraftOrders.CAPABILITY:owner.craft_order_view=Release.BUILD>=Sim.CraftOrders.BUILD
+ 			elif code==Sim.Covenants.CAPABILITY:owner.covenant_view=Release.BUILD>=Sim.Covenants.BUILD
+@@ -2406,6 +2407,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+ 		if remote_build>=Sim.Orders.BUILD:send_action(Sim.Orders.CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.BUILD:send_action(Sim.ArmorTech.CAPABILITY)
++		if remote_build>=Sim.AccordTech.BUILD:send_action(Sim.AccordTech.CAPABILITY)
+ 		if remote_build>=Sim.SettlementCommissions.BUILD:send_action(Sim.SettlementCommissions.CAPABILITY)
+ 		if remote_build>=Sim.CraftOrders.BUILD:send_action(Sim.CraftOrders.CAPABILITY)
+ 		if remote_build>=Sim.Covenants.BUILD:send_action(Sim.Covenants.CAPABILITY)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 6e80b34..3e98f16 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -20,6 +20,7 @@ const Kit=preload("res://realm_combat_kit.gd")
+ const Disciplines=preload("res://realm_disciplines.gd")
+ const Armor=preload("res://realm_armor.gd")
+ const ArmorTech=preload("res://realm_armor_techniques.gd")
++const AccordTech=preload("res://realm_accord_techniques.gd")
+ const Earned=preload("res://realm_earned_gear.gd")
+ const Choices=preload("res://realm_weapon_choice.gd")
+ const Charms=preload("res://realm_charms.gd")
+@@ -1765,10 +1766,59 @@ func armor_tech_use(p:Dictionary):
+ 	for other in players.values():
+ 		if other.id!=p.id and armor_tech_space(other) and p.p.distance_to(other.p)<=ArmorTech.REACH and combat_line_clear(p.p,other.p):
+ 			allies.append(other)
+-	ArmorTech.cast(p,allies)
+-	# Cast does not generate damage, healing, loot, or participation credit.
++	if not ArmorTech.cast(p,allies):return
++	accord_technique(p,allies)
+ 	if phase=="outpost":p.recall_combat=Recall.COMBAT_LOCK
+ 
++# Accord extensions reuse the already-acknowledged key-8 cast and its full
++# earned cooldown. Damage/healing passes through the same authoritative
++# geometry, contribution and reward paths as every other combat action.
++func accord_technique(p:Dictionary,allies:Array):
++	if not AccordTech.active(p):return
++	var stance:=AccordTech.stance(p)
++	match int(p.style)*3+stance:
++		0:p.invuln=maxf(float(p.invuln),2.25)
++		1:
++			var hits:=0
++			for e in Target.ordered(foes,p.p):
++				if not foe_reachable(p.p,e,6.):continue
++				enemy_damage(e,22.,p);hits+=1
++				if hits==2:break
++		2:
++			heal_player(p,24.,p)
++			p.heal=maxf(0.,float(p.heal)-2.)
++		3:p.invuln=maxf(float(p.invuln),1.75)
++		4:
++			var first:=nearest_foe(p.p,ArmorTech.COMBAT_REACH,RegionalEvents.access(p))
++			if not first.is_empty():
++				enemy_damage(first,26.,p)
++				for e in Target.ordered(foes,first.p):
++					if e.id==first.id or first.p.distance_to(e.p)>4.5 or not foe_reachable(p.p,e,ArmorTech.COMBAT_REACH) or not combat_line_clear(first.p,e.p):continue
++					enemy_damage(e,26.,p);break
++		5:
++			p.power=maxf(0.,float(p.power)-2.5)
++			p.heal=maxf(0.,float(p.heal)-2.5)
++		6:
++			p.dodge=maxf(0.,float(p.dodge)-1.25)
++			p.invuln=maxf(float(p.invuln),.55)
++		7:
++			var e:=nearest_foe(p.p,6.,RegionalEvents.access(p))
++			if not e.is_empty():enemy_damage(e,34.,p)
++		8:heal_player(p,28.,p)
++		9:
++			heal_player(p,24.,p)
++			for ally:Dictionary in allies:heal_player(ally,24.,p)
++		10:
++			p.basic=maxf(0.,float(p.basic)-1.25)
++			for ally:Dictionary in allies:ally.basic=maxf(0.,float(ally.basic)-1.25)
++		11:
++			var candidates:Array=[p]
++			candidates.append_array(allies)
++			candidates.sort_custom(func(a,b):
++				var ar:=float(a.hp)/maxf(1.,float(a.max_hp));var br:=float(b.hp)/maxf(1.,float(b.max_hp))
++				return int(a.id)<int(b.id) if is_equal_approx(ar,br) else ar<br)
++			heal_player(candidates[0],46.,p)
++
+ func perform(p:Dictionary,code:int):
+ 	var rescue_id:=Revive.decode(code)
+ 	if rescue_id>0:
+diff --git a/tests/accord_techniques_qa.gd b/tests/accord_techniques_qa.gd
+new file mode 100644
+index 0000000..88f5da8
+--- /dev/null
++++ b/tests/accord_techniques_qa.gd
+@@ -0,0 +1,57 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const A=S.AccordTech
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func foe(id:int,at:Vector3)->Dictionary:
++	return {"id":id,"p":at,"home":at,"hp":500.,"max_hp":500.,"profile":S.Combat.profile(2,0),"yaw":0.,"wind":0.,"cast":{},"cd":90.,"sequence":0}
++func attuned(style:int,stance:int)->Dictionary:
++	return {"style":style,"commissions":2,"clears":1,"heartwood":3,"tidal":1,"advancement":[19000,0,7,0],"weapon_choice":[3,1],"armor":[3,1],"discipline_choice":stance+1,"discipline_view":true,"loadout_view":true,"accord_tech_view":true,"witness_trail":8,"accord":[5,0,0,0]}
++func setup(style:int,stance:int)->Dictionary:
++	var sim:=S.new();sim.add_player(1,"Accord Hero",0,style);sim.add_player(2,"Accord Ally",0,style)
++	sim.phase="wave";sim.wave=1;sim.managed=true;sim.realm=true
++	var p:Dictionary=sim.players[1];p.merge(attuned(style,stance),true);p.p=Vector3.ZERO;p.armor_tech_view=true;p.armor_tech_cd=0.;p.hp=80.;p.max_hp=150.;p.heal=5.;p.power=5.;p.basic=2.;p.dodge=1.5
++	var ally:Dictionary=sim.players[2];ally.p=Vector3(1,0,0);ally.hp=50.;ally.max_hp=130.;ally.basic=2.;ally.armor_tech_view=true
++	sim.foes={1:foe(1,Vector3(0,0,2)),2:foe(2,Vector3(1,0,3)),3:foe(3,Vector3(0,0,9))}
++	return {"sim":sim,"p":p,"ally":ally}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("accord-tech-"):quit(3);return
++	for style in range(4):
++		for stance in range(3):
++			var f:=setup(style,stance);var sim:RefCounted=f.sim;var p:Dictionary=f.p;var ally:Dictionary=f.ally
++			check(A.active(p),"attuned branch active %d/%d"%[style,stance])
++			check(not A.detail(p).is_empty() and A.name_for(p)==A.NAMES[style][stance],"player guidance %d/%d"%[style,stance])
++			var hp1:float=sim.foes[1].hp;var hp2:float=sim.foes[2].hp;var self_hp:float=p.hp;var ally_hp:float=ally.hp
++			sim.armor_tech_use(p)
++			check(p.armor_tech_cd>0.,"existing earned key-8 cooldown consumed %d/%d"%[style,stance])
++			match style*3+stance:
++				0:check(p.invuln>=2.25,"Bastion Stand protection")
++				1:check(sim.foes[1].hp<hp1 and sim.foes[2].hp<hp2 and sim.foes[3].hp==500.,"Sweeping Rebuke bounded two-target hit")
++				2:check(p.hp>self_hp and p.heal<5.,"Bloodsteel Rally recovery")
++				3:check(p.invuln>=1.75,"Astral Aegis protection")
++				4:check(sim.foes[1].hp<hp1 and sim.foes[2].hp<hp2 and sim.foes[3].hp==500.,"Forked Tempest bounded fork")
++				5:check(p.power<5. and p.heal<5.,"Conduit Recall refunds")
++				6:check(p.dodge<1.5 and p.invuln>=.55,"Shadow Reprise movement defense")
++				7:check(sim.foes[1].hp<hp1 and sim.foes[2].hp==hp2,"Merciless Flurry one target")
++				8:check(p.hp>self_hp,"Siphon Reprieve heal")
++				9:check(p.hp>self_hp and ally.hp>ally_hp,"Dawn Chorus party heal")
++				10:check(p.basic<2. and ally.basic<2.,"Rallying Cadence party tempo")
++				11:check(ally.hp>ally_hp and p.hp==self_hp,"Beacon's Grace chooses most injured")
++			check(not p.has("accord_technique") and p.accord==[5,0,0,0],"no durable technique field %d/%d"%[style,stance])
++	# Every authority gate is required; older clients keep exact 3119 behavior.
++	for gate in ["capability","accord","matched","mastery","field"]:
++		var f:=setup(0,0);var p:Dictionary=f.p
++		match gate:
++			"capability":p.accord_tech_view=false
++			"accord":p.accord[0]=4
++			"matched":p.armor[1]=0
++			"mastery":p.advancement=[19000,0,0,0]
++			"field":p.heartwood=0
++		check(not A.active(p),"gate rejects "+gate)
++	check(A.CAPABILITY not in [S.WitnessTrail.CAPABILITY,S.ThreefoldAccord.CAPABILITY],"unique bounded capability")
++	print("ACCORD TECHNIQUES: %d assertions, %d failures; 12 class/discipline extensions share the existing earned key-8 technique and save no new field."%[checks,errors])
++	quit(0 if errors==0 else 2)
+diff --git a/tests/armor_techniques_layout_qa.gd b/tests/armor_techniques_layout_qa.gd
+index 415bc7f..8f8934c 100644
+--- a/tests/armor_techniques_layout_qa.gd
++++ b/tests/armor_techniques_layout_qa.gd
+@@ -5,6 +5,7 @@ class MockTrial extends Node:
+ 	var supplies:=[1,2,3]
+ 	var map_open:=false
+ 	var party_open:=false
++	var party_mission_open:=false
+ 	var trade_open:=false
+ 	var journal_open:=false
+ 	var armory_open:=false

@@ -1,4 +1,12 @@
-## Current milestone — Accord Masteries (December 21, 2026)
+## Accord Field Techniques · Live test 0.31.33 · December 22, 2026
+
+1. **In progress** — Shared launch and durable return. Two external Windows homes still need to meet and reconnect.
+2. **Next** — Verify Stonewake terrain fit, collision, LOD and crowd rendering. Extend cooperative field objectives.
+3. **Done** — Twelve class and discipline effects on earned armor techniques link combat to the Threefold Accord and equipped sets. [Controls and evidence](tests/evidence/3133-accord-field-techniques.md).
+4. **Blocked** — Launcher bridge verified on Linux. Native Windows performance, device audio and Steam verification remain open.
+5. **In progress** — Existing realm on v17 with verified 3132 recovery. Larger load and soak tests remain open.
+
+## Previous milestone — Accord Masteries (December 21, 2026)
 
 **Build 3132 / 0.31.32** advances exact live 3131 without a new art asset or ledger field. A hero who seals the Threefold Accord and equips any complete matched chest/main-hand set now attunes the class discipline selected in K. The existing twelve Warrior, Mage, Rogue and Cleric discipline branches gain a visible 50% increase to their branch-specific effect; stowing either matched piece, losing the negotiated loadout view, or using an unfinished Accord immediately returns the established value.
 
