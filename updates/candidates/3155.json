@@ -1,0 +1,76 @@
+{
+  "build": 3155,
+  "status": "LIVE",
+  "version": "0.31.55",
+  "realmBuild": 3155,
+  "ledgerVersion": 17,
+  "sourceParent": "bdabc4a976299c7052b3c705917e258eeb923047",
+  "sourcePatch": "updates/candidates/3155-focused-party-aid.patch",
+  "sourcePatchSha256": "d8f8ca945b48d44a8bbac3c5976582e511efb97a42042bbdc5ccca1a1f607fea",
+  "pack": {
+    "bytes": 4754648,
+    "sha256": "1fe5515bddfdb35eae8e67a74967017c924ef50165725f487b8e0739b0e30b63",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "build": 3155,
+    "bytes": 4754660,
+    "sha256": "03bc531645b566200321933a762a514fd4f1ebdafaf93aacd23394a4dfa6826b",
+    "executableSha256": "797902ac46db4b7f1352d9591b2013da2dba20b785f128eb2e71da34b99795d9",
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 609836,
+    "sha256": "7710647b2ea1fb6c907dadec46efcaa547e9baa08d1d5af46110db7278cb5811",
+    "blob": "218b1be3bbefcc3769f1135104c3f3ec6694e93e"
+  },
+  "flow": {
+    "bytes": 601148,
+    "sha256": "c99698457fcd4d8d31188885008da30e59d813a8efe73f7a563116d44232da58",
+    "blob": "b15902ce3d1ae330de8f4df69dbb0d028717d1e2"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3155,
+    "bytes": 609836,
+    "sha256": "7710647b2ea1fb6c907dadec46efcaa547e9baa08d1d5af46110db7278cb5811"
+  },
+  "workerVersion": "f23c943f-5903-4975-a6b9-89882612279c",
+  "workerDeployment": "9edec5d2-3ced-4c92-beec-b1ad28db8f3c",
+  "evidence": "tests/evidence/3155-focused-party-aid.md",
+  "delivery": "Targeted same-party Warrior Interpose and Cleric Focused Mend via F2 Focus then F7. Shared signature cooldown and authoritative range, cover, membership, health and zone checks. 3154 client combat readouts retained.",
+  "sourceRecovery": "Restore documented 3154 exact source then apply 3155-focused-party-aid.patch. Build dedicated and cumulative flow with tests/release3155 exporters; six pinned graphical packs unchanged.",
+  "tests": {
+    "focusedPartyAidExactPack": 44,
+    "combatFocusExactBridge": 50,
+    "storyJourney": 95,
+    "firstJourney": 30,
+    "trailDirections": 84,
+    "forgeBound": "pass",
+    "nativeTls": "pass",
+    "twoLocalActualClientsGuardMend": "pass",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "graphicalFrameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797979311757,
+      "build": 3153,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797979380591,
+      "build": 3155,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "not independently probed"
+  }
+}

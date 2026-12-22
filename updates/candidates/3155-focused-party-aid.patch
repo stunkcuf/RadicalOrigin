@@ -1,0 +1,304 @@
+diff --git a/game/realm_combat_kit.gd b/game/realm_combat_kit.gd
+index 6238e59..fd234c1 100644
+--- a/game/realm_combat_kit.gd
++++ b/game/realm_combat_kit.gd
+@@ -40,3 +40,32 @@ static func cd(style:int,ability:int)->float:
+ 
+ static func amount(value:float)->String:
+ 	return str(roundi(value)) if is_equal_approx(value,roundf(value)) else "%.1f"%value
++
++
++# Focused party aid uses an explicit peer ID, never a nearest-target fallback.
++const FOCUS_BUILD=3155
++const FOCUS_BASE=8589934592
++const FOCUS_MAX_PEER=2147483647
++const FOCUS_GUARD=0.85
++const FOCUS_HEAL=82.
++const FOCUS_GUARD_REACH=6.
++const FOCUS_HEAL_REACH=12.
++const FOCUS_PHASES=["outpost","wilds","wave","intermission","alignment","shield","frontier","reservoir"]
++
++static func focus_encode(id:int)->int:
++	return FOCUS_BASE+id if id>0 and id<=FOCUS_MAX_PEER else 0
++
++static func focus_decode(code:int)->int:
++	return code-FOCUS_BASE if code>FOCUS_BASE and code<=FOCUS_BASE+FOCUS_MAX_PEER else 0
++
++static func focus_name(style:int)->String:
++	return "Interpose" if style==0 else "Focused Mend" if style==3 else ""
++
++static func focus_eligible(caster:Dictionary,ally:Dictionary,clear:Callable)->bool:
++	if caster.is_empty() or ally.is_empty() or caster.id==ally.id or focus_encode(int(ally.id))==0:return false
++	var style:int=caster.style
++	if style not in [0,3] or caster.hp<=0 or ally.hp<=0 or caster.get("travel_lock",0.)>0. or ally.get("travel_lock",0.)>0. or caster.power>0.:return false
++	if style==3 and ally.hp>=ally.max_hp:return false
++	if style==0 and ally.get("invuln",0.)>0.:return false
++	var reach:=FOCUS_GUARD_REACH if style==0 else FOCUS_HEAL_REACH
++	return caster.p.is_finite() and ally.p.is_finite() and caster.p.distance_to(ally.p)<=reach and bool(clear.call(caster.p,ally.p))
+diff --git a/game/release_info.gd b/game/release_info.gd
+index ee3b931..aed0ff1 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3154
+-const VERSION="0.31.54"
++const BUILD=3155
++const VERSION="0.31.55"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/focused_party_aid_qa.gd b/game/tests/focused_party_aid_qa.gd
+new file mode 100644
+index 0000000..aef7e32
+--- /dev/null
++++ b/game/tests/focused_party_aid_qa.gd
+@@ -0,0 +1,109 @@
++extends SceneTree
++## Isolated actual router, queued action path and combat HP outcomes.
++const Runtime=preload("res://trial_runtime.gd")
++const World=preload("res://realm_world.gd")
++const Kit=preload("res://realm_combat_kit.gd")
++var w=World.new()
++var host:Node
++var g:Node3D
++var checks:=0
++var faults:=0
++
++func check(ok:bool,detail:String):
++	checks+=1
++	if not ok:faults+=1;push_error(detail)
++
++func _initialize(): run.call_deferred()
++
++func next(id:int,target:int)->bool:
++	return w.action(id,int(w.players[id].last_action)+1,Kit.focus_encode(target))
++
++func run():
++	g=Node3D.new()
++	host=Runtime.new(g)
++	host.dedicated=true;host.sim=w
++	var zone:RefCounted=w.zones[World.HUB]
++	for z in w.zones:z.focus_party_allowed=host.focus_party_allowed
++	var p0:=Vector3(40,0,0)
++	for id in [2,3,4,5,6]:
++		check(w.add_player(id,"QA %d"%id,0,{2:0,3:2,4:3,5:3,6:1}[id]),"join synthetic hero")
++		w.players[id].party_view=true;w.players[id].p=p0+Vector3(0,0,float(id-2))
++	var p:Dictionary=w.players[2];var a:Dictionary=w.players[3];var h:Dictionary=w.players[4];var outsider:Dictionary=w.players[5];var mage:Dictionary=w.players[6]
++	var party=host.party_service
++	check(party.command(w,2,"invite:3",1000),"invite warrior and rogue")
++	check(party.command(w,3,"accept:1",1200),"accepted first party invitation")
++	check(party.command(w,2,"invite:4",4700),"invite cleric")
++	check(party.command(w,4,"accept:2",4900),"accepted cleric")
++	check(party.command(w,2,"invite:6",8400),"invite mage")
++	check(party.command(w,6,"accept:3",8600),"accepted mage")
++	check(Kit.focus_encode(0)==0 and Kit.focus_encode(-1)==0 and Kit.focus_encode(2147483648)==0,"invalid peer codes")
++	check(Kit.focus_decode(Kit.focus_encode(2147483647))==2147483647,"full signed peer ID")
++	check(Kit.focus_decode(4294967296+2)==0 and Kit.focus_decode(370272)==0 and Kit.focus_decode(Kit.FOCUS_BASE)==0,"reserved ranges distinct")
++	check(not next(2,2),"no self guard")
++	check(not next(2,5),"no outsider guard")
++	check(not next(5,3),"no outsider mend")
++	check(not next(6,3),"mage not a support caster")
++	a.invuln=.3
++	check(not next(2,3),"no immunity stacking")
++	a.invuln=0.
++	var original_hp:float=a.hp
++	var start_serial:int=p.action_id
++	check(next(2,3),"queue valid Interpose")
++	check(p.action_id==start_serial and a.invuln==0.,"intent not client granted")
++	zone.step()
++	check(a.invuln>0. and a.invuln<=Kit.FOCUS_GUARD and p.action_id==start_serial+1,"one authoritative guard effect")
++	check(p.power>0. and p.fx==a.p and p.invuln==0.,"shared signature cooldown, effect at ally, not self")
++	zone.hit_player(a,25.)
++	check(a.hp==original_hp,"guard prevents actual incoming damage")
++	check(not next(2,3),"guard cannot repeat on cooldown")
++	a.invuln=0.
++	zone.hit_player(a,25.)
++	check(a.hp<original_hp,"damage returns once protection expires")
++	a.hp=10.
++	var outsider_hp:float=outsider.hp
++	var before_heal:float=a.hp
++	var expected:float=minf(a.max_hp,before_heal+Kit.FOCUS_HEAL)
++	var hserial:int=h.action_id
++	check(next(4,3),"queue valid Focused Mend")
++	zone.step()
++	check(is_equal_approx(a.hp,expected) and h.action_id==hserial+1 and h.power>0.,"exact personal mend and cooldown")
++	check(outsider.hp==outsider_hp and h.hp==h.max_hp,"never heals other travelers or caster")
++	check(not next(4,3),"mend cannot repeat on cooldown")
++	h.power=0.;a.hp=a.max_hp
++	check(not next(4,3),"full HP not charged")
++	a.hp=0.
++	check(not next(4,3),"cannot revive via mend")
++	a.hp=10.;h.hp=0.
++	check(not next(4,3),"downed caster cannot mend")
++	h.hp=h.max_hp
++	a.p=h.p+Vector3(12.1,0,0)
++	check(not next(4,3),"mend outside reach")
++	a.p=p.p+Vector3(6.1,0,0);p.power=0.
++	check(not next(2,3),"guard outside reach")
++	a.p=p.p+Vector3(0,0,1)
++	a.travel_lock=.5
++	check(not next(4,3),"travel lock rejected")
++	a.travel_lock=0.
++	w.pending_travel[3]=World.FIELD
++	check(not next(4,3),"pending zone transition rejected")
++	w.pending_travel.clear()
++	a.p=Vector3(30,0,-8);h.p=Vector3(19,0,-8)
++	# Directly exercise the real coverage boundary with an actual arena pillar.
++	zone.phase="wave";a.p=Vector3(-12,0,-11);h.p=Vector3(-12,0,-5)
++	check(not zone.combat_line_clear(h.p,a.p) and not next(4,3),"physical pillar blocks focus")
++	zone.phase="outpost";h.p=p0+Vector3(0,0,2);a.p=p0+Vector3(0,0,1)
++	w.hub_fault=true
++	check(not next(4,3),"faulted authority denies queued support")
++	w.hub_fault=false
++	var unchanged:float=a.hp
++	check(next(4,3),"queue before party removal")
++	party.remove(3)
++	zone.step()
++	check(a.hp==unchanged and h.power==0.,"revalidate live membership before executing queued action")
++	check(not next(4,3),"removed member cannot be healed")
++	check(not next(4,2147483647),"unknown peer rejected")
++	host.dedicated=false
++	check(not host.focus_party_allowed(2,4),"local nonrealm cannot forge membership")
++	print("Focused party aid: %d/%d checks"%[checks-faults,checks])
++	host.free();g.free()
++	quit(2 if faults else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 8a2717e..daea8b0 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -127,6 +127,8 @@ func action_help(me:Dictionary)->String:
+ 			return "Dodge • %.2fs protection • %s"%[guard,Sim.Armguard.NAMES[Sim.Armguard.tier(me)]]
+ 		if hover in [1,2,Sim.Kit.ALTERNATE] and trial.realm_build>=Sim.Kit.BUILD:
+ 			var base:=alternate_help(me,trial.realm_build,trial.frame.get("story",[])) if hover==Sim.Kit.ALTERNATE else damage_help(me,trial.advancement,hover,trial.realm_build,trial.frame.get("story",[]))
++			if hover==Sim.Kit.ALTERNATE and trial.realm_build>=Sim.Kit.FOCUS_BUILD and me.style in [0,3]:
++				base+=" • F2 focus, F7: "+("0.85s ally guard (6m)" if me.style==0 else "82 HP single-target mend (12m)")+" • Shares 2 cooldown"
+ 			if hover==Sim.Kit.ALTERNATE and trial.realm_build>=Sim.Disciplines.BUILD:
+ 				var spec:=Sim.Disciplines.describe(me,trial.advancement,trial.realm_build)
+ 				if not spec.is_empty(): return base+" • "+spec
+@@ -1744,6 +1746,7 @@ func draw_world_hud():
+ 		action_bar(me)
+ 		var prompt:String=trial.prompt()
+ 		if not trial.selected_party_rescue().is_empty():prompt="F6 • Rescue selected party member"
++		elif not trial.selected_party_aid().is_empty():prompt="F7 • "+Sim.Kit.focus_name(me.style)+" "+trial.selected_party_aid().name
+ 		elif not hub and me.hp>0 and trial.current_route()=="party_support":
+ 			var support:Dictionary=trial.route()
+ 			prompt=("%s %dm • "%[Atlas.arrow(me.p,support.p,trial.yaw),roundi(me.p.distance_to(support.p))] if support.get("p") is Vector3 else "")+support.get("line","Regroup with party")
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 853b4c4..117749b 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1090,6 +1090,7 @@ func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
+ 	for zone_id in [World.FRONTIER,World.RESERVOIR]:
+ 		sim.zones[zone_id].linked_assault_hit=observe_linked_hit.bind(zone_id)
+ 		sim.zones[zone_id].relief_combat=observe_relief_combat.bind(zone_id)
++	for zone in sim.zones:zone.focus_party_allowed=focus_party_allowed
+ 	sim.zones[World.HUB].ray.award=save_rescue
+ 	sim.zones[World.HUB].story_guardian_defeat=observe_story_guardian
+ 	sim.realm_transact=realm_transaction
+@@ -1100,6 +1101,12 @@ func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
+ 	receive_local(sim.snapshot())
+ 	return ""
+ 
++func focus_party_allowed(caster:int,ally:int)->bool:
++	if not dedicated or realm_fault or caster==ally or not sim.players.has(caster) or not sim.players.has(ally):return false
++	if sim.zone_of(caster)!=sim.zone_of(ally) or sim.pending_travel.has(caster) or sim.pending_travel.has(ally):return false
++	var gid:int=party_service.group(caster)
++	return gid>0 and gid==party_service.group(ally) and party_service.groups.has(gid) and caster in party_service.groups[gid].members and ally in party_service.groups[gid].members
++
+ func remove_member(id:int):
+ 	party_mission_service.remove(id);sent_party_mission.erase(id);story_pact_service.remove(id);sent_story_pact.erase(id)
+ 	party_service.remove(id);sent_party.erase(id)
+@@ -2973,6 +2980,29 @@ func selected_party_rescue()->Dictionary:
+ 	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
+ 	return ally if Sim.Revive.eligible(me,ally,clear) else {}
+ 
++func selected_party_aid()->Dictionary:
++	if realm_build<Sim.Kit.FOCUS_BUILD or not frame.get("realm",false) or current_route()!="party_support" or dedicated or not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS:return {}
++	if frame.get("hub_fault",false) or frame.get("award_state",0)==2 or frame.get("phase","") not in Sim.Kit.FOCUS_PHASES:return {}
++	var member:=party_focus_member()
++	if member.is_empty() or member.zone!=Sim.zone_for_phase(frame.phase) or party_view.members[local_id()].zone!=member.zone:return {}
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var ally:Dictionary=frame.get("players",{}).get(party_focus_id,{})
++	if me.is_empty() or ally.get("id",0)!=party_focus_id:return {}
++	if frame.phase=="outpost" and (me.p.length()<23. or ally.p.length()<23.):return {}
++	if frame.phase=="frontier" and (Sim.Frontier.safe(me.p) or Sim.Frontier.safe(ally.p) or frame.frontier_state in [Sim.Frontier.VICTORY,Sim.Frontier.FAILED]):return {}
++	if frame.phase=="reservoir" and (Sim.Reservoir.safe(me.p) or Sim.Reservoir.safe(ally.p) or Reservoir.result(frame.reservoir_state)):return {}
++	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
++	return ally if Sim.Kit.focus_eligible(me,ally,clear) else {}
++
++func aid_party_focus():
++	combat_input.cancel()
++	var ally:=selected_party_aid()
++	if not ally.is_empty():
++		send_action(Sim.Kit.focus_encode(ally.id))
++	else:
++		gear_notice="Focused aid unavailable • F2 focus • Check range, cover and skill cooldown"
++		gear_notice_age=3.
++
+ func rescue_party_focus():
+ 	combat_input.cancel()
+ 	var ally:=selected_party_rescue()
+@@ -3911,6 +3941,7 @@ func input_event(event:InputEvent):
+ 			KEY_X: target_id=0
+ 			KEY_P: send_rally()
+ 			KEY_F6: rescue_party_focus()
++			KEY_F7: aid_party_focus()
+ 			KEY_1,KEY_SPACE: manual_combat(1,event.physical_keycode)
+ 			KEY_2: manual_combat(2)
+ 			KEY_3: send_action(3)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index d9072ad..df4f272 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1043,7 +1043,9 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0) or p.queued.size()>=4:
++		rejected+=1;return false
++	if Kit.focus_decode(code)>0 and not focus_aid_eligible(p,Kit.focus_decode(code)):
+ 		rejected+=1;return false
+ 	if code==Tactics.ACTION and (not managed or hub_fault or tactic_zone()==0 or not tactics.can_use(p,tactic_zone(),tactic_stage())):
+ 		rejected+=1;return false
+@@ -1829,7 +1831,37 @@ func accord_technique(p:Dictionary,allies:Array):
+ 				return int(a.id)<int(b.id) if is_equal_approx(ar,br) else ar<br)
+ 			heal_player(candidates[0],46.,p)
+ 
++# Callback checks live consensual membership at execution as well as queue time.
++var focus_party_allowed:Callable
++
++func focus_aid_eligible(p:Dictionary,ally_id:int)->bool:
++	if preload("res://release_info.gd").BUILD<Kit.FOCUS_BUILD or not managed or not realm or hub_fault or award_state==2 or phase not in Kit.FOCUS_PHASES or not players.has(ally_id) or not focus_party_allowed.is_valid():return false
++	var ally:Dictionary=players[ally_id]
++	if not focus_party_allowed.call(p.id,ally_id):return false
++	if phase=="outpost" and (p.p.length()<23. or ally.p.length()<23.):return false
++	if phase=="frontier" and (Frontier.safe(p.p) or Frontier.safe(ally.p) or int(get("frontier_state")) in [Frontier.VICTORY,Frontier.FAILED]):return false
++	if phase=="reservoir" and (Reservoir.safe(p.p) or Reservoir.safe(ally.p) or Reservoir.result(int(get("reservoir_state")))):return false
++	return Kit.focus_eligible(p,ally,combat_line_clear)
++
++func focus_aid(p:Dictionary,ally_id:int):
++	if not focus_aid_eligible(p,ally_id):return
++	var ally:Dictionary=players[ally_id]
++	if p.style==0:
++		ally.invuln=Kit.FOCUS_GUARD
++	else:
++		if contribution_active():p.field_contrib=true
++		heal_player(ally,Kit.FOCUS_HEAL,p,true)
++		p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1))
++	p.power=Kit.cd(p.style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
++	p.action=3 if p.style==0 else 2
++	p.fx=ally.p
++	p.action_id+=1
++
+ func perform(p:Dictionary,code:int):
++	var focused_id:=Kit.focus_decode(code)
++	if focused_id>0:
++		focus_aid(p,focused_id)
++		return
+ 	var rescue_id:=Revive.decode(code)
+ 	if rescue_id>0:
+ 		rescue_ally(p,rescue_id)
