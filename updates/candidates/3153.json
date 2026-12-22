@@ -1,0 +1,90 @@
+{
+  "build": 3153,
+  "status": "LIVE",
+  "sourceParent": "1f40f1c59f3aa58e00af03d89de28b82e2aff119",
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3153-party-story-journeys.patch",
+  "sourcePatchSha256": "3687213bb6c880a3c21d03a5e0ecc9cf7c8c133bdc1cc523e0246b70465e8efb",
+  "pack": {
+    "bytes": 4747352,
+    "sha256": "50339c6c89ca01bf227556066fd3468c38fec730fc8b527b995d0f6cead4b9c0",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "build": 3153,
+    "bytes": 4747364,
+    "sha256": "632752760e4e2f04f2ef5c66439db3da6dc8a8b09aca8016a07283490eb283ae",
+    "executableSha256": "6e9741bff257ddfe028223029022c95684b554b4744c6257c16b74f1e5e395c3",
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 600652,
+    "sha256": "7fba44b6a39ee2b2efc5cb76a8fcd273aff17a0248f8068fdbec2aff2a911759",
+    "blob": "5464e08fa906baf6425831765fbcf0b6130a7f46"
+  },
+  "flow": {
+    "bytes": 591980,
+    "sha256": "d9d9b12bcbf994a9e6be4e3bc26f434efd74795a15bc212beaafe3060582c9d7",
+    "blob": "bf4cb355c7f72c7787c364a8105d6b0db28e7a98"
+  },
+  "workerVersion": "243fc9ad-57e1-4713-b8f8-d518d164dd2d",
+  "evidence": "tests/evidence/3153-party-story-journeys.md",
+  "version": "0.31.53",
+  "realmBuild": 3153,
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3153,
+    "bytes": 600652,
+    "sha256": "7fba44b6a39ee2b2efc5cb76a8fcd273aff17a0248f8068fdbec2aff2a911759"
+  },
+  "game": {
+    "build": 3153,
+    "bytes": 4747352,
+    "sha256": "50339c6c89ca01bf227556066fd3468c38fec730fc8b527b995d0f6cead4b9c0",
+    "chunkBytes": 65536,
+    "verifiedParts": 73,
+    "classification": "Dedicated-only pack; never mounted as a graphical client."
+  },
+  "workerDeployment": "280f6d6f-6abc-4230-a544-908a21964cb8",
+  "delivery": "Party Story Journeys: voluntary leader-recommended next chapter, separate physical rendezvous, all-member independent confirmation before original personal objectives, rewards and mentor proof. First Journey 3152 and stable trade-trail guidance retained.",
+  "sourceRecovery": "Restore documented 3142 source; apply exact 3143 through 3151 patches and the published 3152-first-journey.patch, then apply this 3153 cumulative patch. Do not apply pre-merge reconcile patch or unpublished Lumenstone R3 staging.",
+  "artSource": "All existing six content pack pins and 42 approved handoffs unchanged.",
+  "combatFlow": {
+    "bytes": 591980,
+    "sha256": "d9d9b12bcbf994a9e6be4e3bc26f434efd74795a15bc212beaafe3060582c9d7",
+    "embedded": "launcher/large_content/flow.bin"
+  },
+  "nativePackVerification": {
+    "verifiedParts": 73,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+    "actualRealmReady": true,
+    "actualRealmHeartbeat": {
+      "time": 1797978059579,
+      "build": 3153,
+      "ready": true,
+      "occupied": false
+    },
+    "previousHeartbeat": {
+      "time": 1797977932521,
+      "build": 3151,
+      "ready": true,
+      "occupied": false
+    },
+    "promotionIntentCleared": true,
+    "publicHealth": "HTTP 200 ready"
+  },
+  "tests": {
+    "firstJourney": 30,
+    "storyJourney": 95,
+    "trailDirections": 84,
+    "partyPanel": 4310,
+    "exactAuthorityRegression": "pass",
+    "actualNativeTls": "pass",
+    "twoLocalClientsPhysicalRendezvous": "pass",
+    "v17RecoveryForward": "pass"
+  }
+}
