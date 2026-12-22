@@ -1,0 +1,68 @@
+{
+  "build": 3152,
+  "version": "0.31.52",
+  "realmBuild": 3151,
+  "sourceParent": "069cb274555165dd977e54163fd494e0ccdc4b18",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3152,
+    "bytes": 597100,
+    "sha256": "5c543f788cd4f2d415a948f5a0f28cb442e49c90a9f7181e8e6f465764c76283"
+  },
+  "game": {
+    "build": 3151,
+    "bytes": 4740968,
+    "sha256": "dcf24f1082f45cb8520f779a34c455a8c345d66b4c8b036b93cd1e2dbd0f2a4e",
+    "chunkBytes": 65536,
+    "classification": "Dedicated-only pack; never mounted as a graphical client."
+  },
+  "native": {
+    "build": 3151,
+    "bytes": 4740980,
+    "sha256": "cc4c561b3c8691359e63c832d691b3edeaaa363ec60eb4236003ad599d0ecef2",
+    "executableSha256": "0cec6e62302e16fd7b69e2e14587f5bf556855efb2abd323953a0ffbb99f8bec",
+    "chunkBytes": 65536
+  },
+  "workerVersion": "1b411ce6-460e-4248-af02-b8fb6ec9b762",
+  "workerDeployment": "a1476989-2bd7-4e90-812e-567f2b3982b6",
+  "ledgerVersion": 17,
+  "delivery": "Client-only First Journey: clear Tidewatch witnesses and guardians, earn a first piece of equipment, and travel to another settlement with automatic personal guidance; fix road junction reversal loops. Existing explicit route choices are preserved.",
+  "sourcePatch": "updates/candidates/3152-first-journey.patch",
+  "sourcePatchSha256": "5a897565560dbc2d11dada5f93d9f2bec51c8775ce7d3bfc47b89f6bd82b157c",
+  "sourceRecovery": "Restore exact 3151 source according to 3151.json, then apply 3152-first-journey.patch. Do not apply unpublished Lumenstone R3 staging.",
+  "artSource": "No new art, all existing six content pins unchanged. No Awakening audio changes or investigation.",
+  "verification": "tests/evidence/3152-first-journey.md",
+  "combatFlow": {
+    "bytes": 588412,
+    "sha256": "ec087750d27e4b51b1f05fed0c5fd377f477561f51541f032a76a3f609b5753b",
+    "embedded": "launcher/large_content/flow.bin",
+    "includes": [
+      "3143 through 3151 cumulative gameplay",
+      "3152 First Journey and forward road turns"
+    ]
+  },
+  "verificationBase": {
+    "bytes": 533245804,
+    "sha256": "58db9dad57a8727816e5222269c2f7ea0ad361ef45dd296398e63d2c4afc6024",
+    "classification": "Reconstructed cumulative graphical QA pack, not a launcher download."
+  },
+  "authorityUnchanged": true,
+  "tests": {
+    "sourceFirstJourney": {
+      "pass": 25,
+      "fail": 0
+    },
+    "mountedFirstJourney": {
+      "pass": 25,
+      "fail": 0
+    },
+    "sourceGraphDirections": {
+      "pass": 84,
+      "fail": 0
+    },
+    "mountedGraphDirections": {
+      "pass": 84,
+      "fail": 0
+    }
+  }
+}

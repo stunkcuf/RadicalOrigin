@@ -1,0 +1,454 @@
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index 4b2445f..4eba897 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -4,6 +4,67 @@ extends RefCounted
+ const Sim=preload("res://trial_sim.gd")
+ const Wayfinder=preload("res://realm_wayfinder.gd")
+ 
++# This is a client-only progression guide, not a quest or a reward. The
++# three milestones use acknowledged personal records so a relog, alternate
++# reward choice, or completing steps out of order never loses credit.
++const FIRST_BUILD=3151
++const FIRST_MODE="first_journey"
++const FIRST_STAGES=["Complete Tidewatch's story","Forge or earn equipment","Reach another settlement"]
++
++static func earned_equipment(me:Dictionary)->bool:
++	var armor:Variant=me.get("armor")
++	var choice:Variant=me.get("weapon_choice")
++	return int(me.get("relics",0))>0 or (Sim.Armor.valid(armor) and int(armor[0])>0) or (Sim.Choices.valid(choice) and int(choice[0])>0) or Sim.Weapon.tier(me)>0 or bool(int(me.get("glass",0))&Sim.Dial.BOOTS) or int(me.get("atlas",0))==Sim.Atlas.COMPLETE
++
++static func first_stage(frame:Dictionary,me:Dictionary,build:int)->int:
++	if build<FIRST_BUILD or not frame.get("realm",false) or frame.get("phase","")!="outpost" or me.is_empty() or not Sim.Story.valid(frame.get("story")) or not me.has("relics"):
++		return -1
++	var book:Array=frame.story
++	# Existing characters who have begun another region already have a main
++	# story choice. Never send them backwards to the introductory chapter.
++	for i in range(1,8):
++		if int(book[i])!=0:return -1
++	if not int(book[0])&Sim.Story.CLAIM:return 0
++	if not earned_equipment(me):return 1
++	if int(frame.get("towns",0))&126:return -1
++	return 2
++
++static func first_goal(frame:Dictionary,me:Dictionary,build:int)->Dictionary:
++	var stage:=first_stage(frame,me,build)
++	if not frame.get("realm",false) or me.is_empty():return {}
++	if frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false) or frame.get("award_state",0)==2:
++		return Wayfinder.resolve("return",frame,me)
++	if stage<0:return Wayfinder.resolve("story",frame,me)
++	var goal:Dictionary
++	match stage:
++		0:
++			goal=Wayfinder.story_route(frame,me.p,0)
++			if goal.get("hostile",false):goal.line="Defeat guardian • 1 Attack / 2 Skill"
++			elif Sim.Story.ready(int(frame.story[0]),0):goal.line="E Choose reward • 2 Aether" if me.p.distance_to(Sim.Land.SITES[0]+Sim.Story.GUIDE)<=Sim.Story.REACH else "Return to Tidewatch's guide"
++			goal.detail="Evidence %d/3 • Guardians %d/%d"%[Sim.Story.count(int(frame.story[0])&7),Sim.Story.count((int(frame.story[0])>>3)&127),Sim.Story.Lore.REGIONS[0].count]
++		1:
++			if int(me.get("aether",0))<Sim.Gear.cost(Sim.Gear.BULWARK):goal=Wayfinder.kit_hunt(me)
++			else:
++				goal=Wayfinder.forge_route(frame,me.p)
++				if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="E Open relic forge"
++			goal.detail="1 Bulwark / 3 Heartroot • 2 Aether" if goal.line=="E Open relic forge" else "%d/2 Aether • first relic"%mini(int(me.get("aether",0)),2)
++		2:
++			# Follow the same fog-safe broad clue and trade-trail route as the
++			# next personal chapter. No hidden settlement names or new pin.
++			goal=Wayfinder.story_route(frame,me.p,1)
++			goal.detail="Follow the trade trail to the next settlement"
++	goal.first_stage=stage
++	return goal
++
++# The short Tidewatch-to-Waystation return straddles the road graph's 180m
++# cutoff. Use bounded local collision guidance for that local basin leg so
++# the target cannot flip between a nearby road junction and the forge.
++static func first_route(frame:Dictionary,me:Dictionary,build:int,modern:=true)->Dictionary:
++	var goal:=first_goal(frame,me,build)
++	if goal.get("first_stage",-1)==1 and goal.get("p") is Vector3 and me.p.distance_to(goal.p)<240.:
++		return goal
++	return Wayfinder.trail_guide(goal,frame,me,modern)
++
+ static func row(title:String,detail:String,action:String,button:String)->Dictionary:
+ 	return {"title":title,"detail":detail,"action":action,"button":button}
+ 
+@@ -18,7 +79,10 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
+ 		var completed:=0
+ 		for i in range(7):
+ 			if int(book[i])&Sim.Story.CLAIM:completed+=1
+-		result.append(row("Follow the story","%d / 7 regional memories claimed. Resume your chosen clue."%completed,"story","Track"))
++		var first:=first_stage(frame,me,build)
++		if first>=0:
++			result.append(row("First journey • %d/3"%(first+1),FIRST_STAGES[first],FIRST_MODE,"Track"))
++		else:result.append(row("Follow the story","%d / 7 regional memories claimed. Resume your chosen clue."%completed,"story","Track"))
+ 	if Sim.Progress.valid(advancement) and Sim.Progress.points(advancement)>0:
+ 		var guidance:="%d unspent points. Unlock a combat technique at rank 1." if build>=Sim.Progress.MILESTONE_BUILD else "%d unspent points. Train while safe in Eldryth."
+ 		result.append(row("Choose your combat mastery",guidance%Sim.Progress.points(advancement),"skills","Skills"))
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 490a176..5a567a3 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3151
+-const VERSION="0.31.51"
++const BUILD=3152
++const VERSION="0.31.52"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/first_journey_qa.gd b/game/tests/first_journey_qa.gd
+new file mode 100644
+index 0000000..640a536
+--- /dev/null
++++ b/game/tests/first_journey_qa.gd
+@@ -0,0 +1,148 @@
++extends SceneTree
++## A disposable realm, real authoritative movement/action queues and ledger.
++const Journey=preload("res://realm_journey.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Sim=World.Sim
++const Story=Sim.Story
++const Way=Journey.Wayfinder
++const Runtime=preload("res://trial_runtime.gd")
++var world:=World.new()
++var store:=Store.new()
++var hash_:String
++var seq:=0
++var actions:=0
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String)->bool:
++	checks+=1
++	if not ok:faults+=1;push_error(reason)
++	return ok
++func player()->Dictionary:return world.players[2]
++func frame()->Dictionary:
++	var f:=world.snapshot_for(2)
++	f.story=player().story.duplicate()
++	f.regional_quests=true
++	return f
++func stage()->int:return Journey.first_stage(frame(),player(),3151)
++func tx(id:int,op:String)->Dictionary:
++	return store.transact(hash_,op) if id==2 else {}
++func act(code:int):
++	actions+=1;world.action(2,actions,code)
++func move(to:Vector3):
++	var d:Vector3=to-player().p
++	seq+=1;world.movement(2,seq,Vector2(d.x,d.z).normalized())
++func stop():
++	seq+=1;world.movement(2,seq,Vector2.ZERO)
++func advance(n:int):
++	for i in range(n):world.step()
++func guide()->Dictionary:
++	var f:=frame()
++	return Way.collision_guide(Journey.first_route(f,player(),3151),f,player())
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("firstjourney-qa-"):quit(3);return
++	if not check(store.open("user://first-journey-test.json"),"open isolated ledger"):quit(2);return
++	var entry:=store.create("Fresh Aster",0,3)
++	hash_=entry.hash
++	world.realm_transact=tx
++	check(world.add_player(2,"Fresh Aster",0,3),"fresh hero")
++	check(world.personal[2].open("user://first-journey-survey.json"),"isolated survey")
++	world.apply_profile(player(),entry.profile);player().regional_quests=true
++	advance(1)
++	check(stage()==0,"fresh stage")
++	check(Journey.first_stage(frame(),player(),3150)==-1,"old authority unchanged")
++	var before:=store.profiles.duplicate(true)
++	check(guide().first_stage==0 and store.profiles==before,"guidance side-effect-free")
++	var holder:=Node3D.new();var runtime:=Runtime.new(holder);runtime.realm_build=3151;runtime.frame=frame();runtime.frame.players={0:player()}
++	check(runtime.current_route()==Journey.FIRST_MODE,"fresh auto-track")
++	runtime.route_mode="free";check(runtime.current_route()=="free","free exploration remains explicit")
++	runtime.route_mode="commission";check(runtime.current_route()=="commission","explicit side job wins")
++	runtime.route_mode="story";check(runtime.current_route()=="story","explicit main quest wins")
++	runtime.route_mode="auto";runtime.realm_build=3150;check(runtime.current_route()=="story","legacy client guidance")
++	runtime.free();holder.free()
++	var card:Dictionary=Journey.cards(frame(),player(),player().supplies,player().advancement,3151)[0]
++	check(card.action==Journey.FIRST_MODE and card.title.contains("1/3"),"journal first journey action")
++	# Actual first story: use only the displayed position, normal E/attack,
++	# move, sustain and optional healing at the hearth. No fixture teleport.
++	var last:=0
++	for tick in range(11000):
++		if stage()!=0:break
++		if player().hp<=0:break
++		if tick%20==0:
++			if int(player().story[0])!=last:print("Story progress ",player().story[0]," at ",player().p," hp ",player().hp);last=player().story[0]
++		var g:=guide()
++		var p:Vector3=player().p
++		if tick%1000==0:print("Route ",tick," ",p," ",g)
++		var at:Variant=g.get("p")
++		if not at is Vector3:break
++		var b:int=player().story[0]
++		if player().hp<65 and player().heal<=0.:act(3)
++		if g.get("hostile",false):
++			var foe:Dictionary={}
++			for e in world.zones[0].foes.values():
++				if e.get("chapter",-1)==0 and e.home==at:foe=e;break
++			var enemy:Vector3=foe.get("p",at)
++			if p.distance_to(enemy)>4.5:move(enemy)
++			else:stop()
++			if player().power<=0.:act(2)
++			if player().basic<=0.:act(1)
++		else:
++			if p.distance_to(at)>(1.0 if g.get("detour",false) else 2.0):move(at)
++			else:
++				stop()
++				if not g.get("detour",false) and not g.get("trail",false) and player().hub_cd<=0.:
++					if Story.ready(b,0):act(12)
++					else:act(5)
++		world.step()
++	stop();advance(10)
++	check(stage()==1,"story earned through normal movement, witness, combat, choice")
++	print("After story stage ",stage()," pos ",player().p," hp ",player().hp," flags ",player().story[0]," aether ",player().aether)
++	if stage()!=1:world.close();quit(2);return
++	check(player().aether==2 and player().supplies[1]==3,"actual personal artisan claim")
++	for tick in range(4500):
++		if stage()!=1 or player().hp<=0:break
++		var g:=guide();var at:Variant=g.get("p")
++		if tick%500==0:print("Leg ",tick," ",player().p," ",g)
++		if not at is Vector3:break
++		if player().p.distance_to(at)>(1.0 if g.get("detour",false) else 2.0):move(at)
++		else:
++			stop()
++			if not g.get("trail",false) and player().hub_cd<=0. and world.zones[0].can_change_relic(player(),1):act(Sim.Gear.action_code(1))
++		if player().hp<65 and player().heal<=0.:act(3)
++		world.step()
++	stop();advance(10)
++	check(stage()==2 and player().relic==1 and player().aether==0,"forge consumes earned Aether once and advances journey")
++	print("After forge stage ",stage()," pos ",player().p," HP ",player().hp)
++	if stage()!=2:world.close();quit(2);return
++	# The second settlement is genuinely undiscovered; the guide uses a
++	# broad clue, not an undiscovered precision pin/teleport.
++	check(guide().get("approximate",false) and not Way.precision(guide(),player().p),"fog-safe travel clue")
++	var cold:=Store.new();check(cold.open("user://first-journey-test.json") and cold.profiles[hash_]==store.profiles[hash_],"cold ledger matches")
++	for tick in range(18000):
++		if stage()!=2 or player().hp<=0:break
++		var g:=guide();var at:Variant=g.get("p")
++		if tick%500==0:print("Leg ",tick," ",player().p," ",g)
++		if not at is Vector3:break
++		move(at)
++		if player().hp<80 and player().heal<=0.:act(3)
++		world.step()
++	stop();advance(5)
++	print("After travel stage ",stage()," pos ",player().p," towns ",frame().towns," hp ",player().hp)
++	check(stage()==-1 and frame().towns&126!=0,"second settlement reached by authoritative movement")
++	check(not Journey.first_goal(frame(),player(),3151).is_empty(),"next story goal available")
++	check(store.profiles==cold.profiles,"travel creates no duplicate equipment or quest reward")
++	var visited:=World.Survey.new();check(visited.open("user://first-journey-survey.json") and visited.towns&126!=0,"cold personal survey")
++	var resumed:=frame();resumed.towns=visited.towns;resumed.story=cold.profiles[hash_].story
++	check(Journey.first_stage(resumed,cold.profiles[hash_],3151)==-1,"cold journey complete without new field")
++	# Alternate gear choices and prior story progress are not penalized.
++	var alternate:Dictionary=cold.profiles[hash_].duplicate(true);alternate.relic=0;alternate.relics=0;alternate.armor=[1,0]
++	resumed.towns=1
++	check(Journey.first_stage(resumed,alternate,3151)==2,"stowed crafted armor qualifies")
++	resumed.story[1]=Story.TALK
++	check(Journey.first_stage(resumed,alternate,3151)==-1,"never send veteran back to first story")
++	resumed.story=[0]
++	check(Journey.first_stage(resumed,alternate,3151)==-1,"malformed snapshot rejected")
++	world.close()
++	print("First journey checks ",checks," failures ",faults," ticks ",world.tick)
++	quit(0 if faults==0 else 2)
+diff --git a/game/tests/first_journey_trails_qa.gd b/game/tests/first_journey_trails_qa.gd
+new file mode 100644
+index 0000000..f7917a1
+--- /dev/null
++++ b/game/tests/first_journey_trails_qa.gd
+@@ -0,0 +1,24 @@
++extends SceneTree
++const T=preload("res://wilderness_paths.gd")
++const Land=preload("res://eldryth_land.gd")
++func _initialize():
++	var tests:=0
++	var failed:=0
++	for modern in [false,true]:
++		for a in range(7):
++			for b in range(7):
++				if a==b:continue
++				var p:Vector3=Land.SITES[a]
++				var dest:Vector3=Land.SITES[b]
++				var limit:=25000
++				for n in limit:
++					if p.distance_to(dest)<175.:break
++					var turn:=T.next_waypoint(p,dest,modern)
++					var gap:=p.distance_to(turn)
++					if gap<.01:break
++					p=p.move_toward(turn,minf(gap,5.))
++				tests+=1
++				if p.distance_to(dest)>=175.:
++					failed+=1;push_error("Road graph loop "+str([modern,a,b,p,dest]))
++	print("Graph-only settlement directions: ",tests," checks, ",failed," failures")
++	quit(0 if failed==0 else 2)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index f8a67e1..0e4057f 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -254,7 +254,7 @@ func exploring()->bool:
+ 	if not is_instance_valid(trial): return false
+ 	if not is_instance_valid(trial.local_root) and (not trial.wants_realm or trial.chat_open): return false
+ 	var frame:Dictionary=trial.frame
+-	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in ["story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch","witness_trail","threefold_accord"]: return false
++	if frame.get("phase","")!="outpost" or frame.hub_fault or trial.current_route() not in [Journey.FIRST_MODE,"story","free","commission","auto","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch","witness_trail","threefold_accord"]: return false
+ 	var me:Dictionary=frame.players.get(trial.local_id(),{})
+ 	if me.is_empty() or me.p.length()<=23 or me.hp<me.max_hp or trial.atlas_notice_age>0: return false
+ 	if not trial.danger.is_empty() or not trial.selected_target().is_empty(): return false
+@@ -274,7 +274,10 @@ func objective_card(me:Dictionary):
+ 	if camp>=0: location=Sim.Camps.NAMES[camp]
+ 	var detail:="M   Choose a route"
+ 	var title:="EXPLORATION"
+-	if mode=="story":
++	if mode==Journey.FIRST_MODE:
++		title="FIRST JOURNEY %d/3"%(int(route.get("first_stage",0))+1)
++		detail=str(route.get("detail","J • View journey"))
++	elif mode=="story":
+ 		title="MAIN STORY"
+ 		var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
+ 		var i:int=route.get("chapter",Wayfinder.chapter(trial.frame,me.p))
+@@ -325,7 +328,7 @@ func objective_card(me:Dictionary):
+ 	elif mode=="commission":
+ 		title="LUMEN COMMISSION"
+ 		detail="E   Interact when close    •    T   Main story"
+-	if route.get("trail",false) and mode!="party_support":
++	if route.get("trail",false) and mode not in ["party_support",Journey.FIRST_MODE]:
+ 		title="COMMISSION • ON THE ROAD" if mode=="settlement_commission" else "COVENANT • ON THE ROAD" if mode=="witness_covenant" else "TRAIL JOURNEY" if mode!="story" else "MAIN STORY • ON THE ROAD"
+ 		detail=route.get("detail","Follow the tan trade trail")
+ 	var goal:String=route.get("line","Explore freely")
+@@ -348,7 +351,7 @@ func objective_card(me:Dictionary):
+ 		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
+ 	center(Vector2(ox,39),title+"   •   "+location,12,GOLD)
+ 	center(Vector2(ox,64),goal,17 if font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<316 else 14,Color.WHITE)
+-	if mode=="party_support":target_text(Vector2(ox,91),detail,310 if target is Vector3 else 380,13,CYAN)
++	if mode in ["party_support",Journey.FIRST_MODE]:target_text(Vector2(ox,91),detail,310 if target is Vector3 else 380,13,CYAN)
+ 	else:center(Vector2(ox,91),detail,13,CYAN)
+ 
+ func exploration_hud(me:Dictionary):
+@@ -359,7 +362,7 @@ func exploration_hud(me:Dictionary):
+ 	if camp>=0: name_=Sim.Camps.NAMES[camp]
+ 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
+ 	var x:=size.x*.5
+-	if trial.current_route() in ["story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
++	if trial.current_route() in [Journey.FIRST_MODE,"story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
+ 		panel(Rect2(x-200,16,400,104))
+ 		objective_card(me)
+ 		if trial.gear_notice_age>0:
+@@ -859,7 +862,7 @@ func journey_board():
+ 		while detail_px>11 and font.get_string_size(item.detail,HORIZONTAL_ALIGNMENT_LEFT,-1,detail_px).x>available:detail_px-=1
+ 		draw_string(font,pos+Vector2(0,11 if compact else 14),item.detail,HORIZONTAL_ALIGNMENT_LEFT,available,detail_px,DIM)
+ 		armory_button(button,"%d  %s"%[i+1,item.button],true)
+-	text(Vector2(x,r.end.y-13),"Optional suggestions • no automatic tracking or rewards",12,DIM)
++	text(Vector2(x,r.end.y-13),"Choose any route • suggestions do not grant rewards",12,DIM)
+ 
+ func journal(me:Dictionary):
+ 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.48))
+@@ -1374,7 +1377,7 @@ func draw_world_hud():
+ 		quiet_partner(roster,who)
+ 		hub_radar(s,who)
+ 		return
+-	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in ["story","commission","free","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]
++	var tracked:bool=realm and hub and roster.has(who) and trial.current_route() in [Journey.FIRST_MODE,"story","commission","free","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]
+ 	var quest:bool=not tracked and realm and roster.has(who) and (hub or wild) and (trial.route_mode=="atlas" or (trial.route_mode=="auto" and roster[who].atlas>0 and roster[who].atlas<Atlas.COMPLETE))
+ 	var hearing:bool=reservoir and not trial.reservoir_art.is_empty() and trial.g.clock<trial.reservoir_art.until
+ 	var oath:Dictionary=trial.oath_view if trial.realm_build>=Sim.Oaths.BUILD and trial.oath_view.get("zone",0)==Sim.TRIAL_ZONE and not hub and not wild and not reservoir and not frontier else {}
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 0300d00..75fd70f 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4645,8 +4645,11 @@ static func camera_inside(target:Vector3,bounds:Vector2)->Vector3:
+ func current_route()->String:
+ 	if not meeting.target.is_empty(): return "meeting"
+ 	if route_mode=="party_support" and party_focus_member().is_empty():return "auto"
++	if route_mode==Journey.FIRST_MODE and frame.get("phase","")=="outpost" and Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)<0:return "story"
+ 	if route_mode!="auto" or frame.get("phase","")!="outpost": return route_mode
+-	# A side job in the save must never displace the main journey on arrival.
++	# Explicit exploration/tracking still wins. Derive the introductory
++	# journey only from this hero's acknowledged progress, never party credit.
++	if Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)>=0:return Journey.FIRST_MODE
+ 	return "story" if not frame.get("story",Sim.Story.EMPTY)[7] else "free"
+ 
+ func route()->Dictionary:
+@@ -4663,6 +4666,8 @@ func raw_route()->Dictionary:
+ 			return Wayfinder.trail_guide(meeting.objective(),frame,me,modern_crossings()) if meeting.target.name.is_empty() else meeting.objective()
+ 		return Wayfinder.resolve("return",frame,me)
+ 	var mode:=current_route()
++	if mode==Journey.FIRST_MODE:
++		return Journey.first_route(frame,me,realm_build,modern_crossings())
+ 	if mode=="party_support":
+ 		if link_stalled or last_snapshot_age>=STALL_SECONDS:return Wayfinder.dest(null,"Waiting for realm update")
+ 		var support:=Wayfinder.party_support(frame,me,party_view,local_id(),party_focus_gid,party_focus_id,not selected_party_rescue().is_empty())
+diff --git a/game/wilderness_paths.gd b/game/wilderness_paths.gd
+index b05299f..176c1ef 100644
+--- a/game/wilderness_paths.gd
++++ b/game/wilderness_paths.gd
+@@ -46,39 +46,49 @@ static func next_waypoint(origin:Vector3,target:Vector3,modern:=true)->Vector3:
+ 			links[a][b]=a.distance_to(b)
+ 			links[b][a]=a.distance_to(b)
+ 	if links.is_empty(): return target
+-	var first:Vector2=links.keys()[0]
+-	var last:=first
++	var last:Vector2=links.keys()[0]
++	var edge_a:=last
++	var edge_b:=last
++	var projection:=last
++	var closest:=INF
++	# Connect the traveler to the closest *segment*, not the closest
++	# junction. Two adjacent vertices may be many metres apart; choosing a
++	# new nearest junction can reverse guidance halfway along a road.
+ 	for point:Vector2 in links:
+-		if start.distance_squared_to(point)<start.distance_squared_to(first): first=point
+-		if finish.distance_squared_to(point)<finish.distance_squared_to(last): last=point
+-	# A destination far away from every authored trail should remain a free
+-	# cross-country objective. A lost traveler can be farther from a road: the
+-	# first breadcrumb then becomes the nearest safe return to the network.
+-	if finish.distance_to(last)>150.: return target
+-	var distance:Dictionary={first:0.}
++		if finish.distance_squared_to(point)<finish.distance_squared_to(last):last=point
++		for neighbor:Vector2 in links[point]:
++			var projected:=Geometry2D.get_closest_point_to_segment(start,point,neighbor)
++			var gap:=start.distance_squared_to(projected)
++			if gap<closest:
++				closest=gap
++				edge_a=point;edge_b=neighbor;projection=projected
++	if finish.distance_to(last)>150. or edge_a==edge_b:return target
++	# A traveler off the road returns to its actual centerline first. On
++	# the road, compare both directions along that segment using the same
++	# distance graph as every other junction. No persistent route state.
++	if closest>12.*12.:return Vector3(projection.x,0,projection.y)
++	var distance:Dictionary={edge_a:projection.distance_to(edge_a),edge_b:projection.distance_to(edge_b)}
+ 	var previous:Dictionary={}
+-	var open:Array=[first]
++	var open:Array=[edge_a,edge_b]
+ 	while not open.is_empty():
+ 		var current:Vector2=open[0]
+ 		for point:Vector2 in open:
+-			if float(distance.get(point,INF))<float(distance.get(current,INF)): current=point
++			if float(distance.get(point,INF))<float(distance.get(current,INF)):current=point
+ 		open.erase(current)
+-		if current==last: break
++		if current==last:break
+ 		for neighbor:Vector2 in links[current]:
+ 			var score:float=float(distance[current])+float(links[current][neighbor])
+-			if score>=float(distance.get(neighbor,INF)): continue
++			if score>=float(distance.get(neighbor,INF)):continue
+ 			distance[neighbor]=score
+ 			previous[neighbor]=current
+-			if not open.has(neighbor): open.append(neighbor)
+-	if last!=first and not previous.has(last): return target
++			if not open.has(neighbor):open.append(neighbor)
++	if not distance.has(last):return target
+ 	var path:Array=[last]
+-	while path[0]!=first:
+-		path.push_front(previous[path[0]])
+-	# Skip a junction already underfoot so the compass always asks for forward
+-	# motion. Farther turns remain unknown until the traveler reaches this one.
++	while previous.has(path[0]):path.push_front(previous[path[0]])
++	# Do not skip a far junction and cut across its spur. A close arrival
++	# advances to the next real turn, keeping the bridge ramps on the route.
+ 	for point:Vector2 in path:
+-		if start.distance_to(point)>24.:
+-			return Vector3(point.x,0,point.y)
++		if start.distance_to(point)>5.:return Vector3(point.x,0,point.y)
+ 	return target
+ 
+ static func index():
