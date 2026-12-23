@@ -20,4 +20,4 @@ December 22, 2026 Pacific. Candidate from the exact cumulative 3167 source, 39 v
 3. At a forge, craft and equip Sunward or Stormthread. Inspect the exact bonus; Shift counters are earned as usual against a real warned attack.
 4. Raise all three counts to three to master the kit; safely swap your owned chest and resume later to see retained progress.
 
-Tested and staged. Live promotion pending.
+**Release decision:** Candidate fully verified and branch source/pack records published. Fresh authenticated build 3167 ready/occupied, original container active, marker absent; no restart or launcher publication. Retry at a fresh empty heartbeat with safe intent. Current public health ready.

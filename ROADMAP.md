@@ -2,7 +2,7 @@
 
 **Current live launcher: 0.31.67 (3167) · Dedicated realm: 0.31.67 (3167)**
 
-**3168 Expedition Kit: tested candidate, awaiting safe promotion.** · December 22, 2026
+**3168 Expedition Kit: tested candidate, awaiting safe promotion (live realm occupied).** [Evidence](tests/evidence/3168-expedition-kit.md) · [Candidate](updates/candidates/3168.json). · December 22, 2026
 [Latest release evidence](tests/evidence/3167-sanctum-pact.md) · [Release record](updates/candidates/3167.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.

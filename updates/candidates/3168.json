@@ -1,7 +1,7 @@
 {
   "build": 3168,
   "version": "0.31.68",
-  "status": "TESTED_STAGED",
+  "status": "TESTED_STAGED_OCCUPIED",
   "realmBuild": 3167,
   "sourceParentBuild": 3167,
   "ledgerVersion": 17,
@@ -59,5 +59,6 @@
     "all-rig weapon fit",
     "independent two-home Windows",
     "Steam and measured scale"
-  ]
+  ],
+  "promotionDeferred": "Existing live 3167 authority was ready and occupied on fresh authenticated heartbeat; no promotion intent set, no restart or launcher change."
 }
