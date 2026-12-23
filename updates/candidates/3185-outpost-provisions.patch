@@ -1,0 +1,312 @@
+diff --git a/game/realm_trade.gd b/game/realm_trade.gd
+index 5a98a89..2a56ee0 100644
+--- a/game/realm_trade.gd
++++ b/game/realm_trade.gd
+@@ -5,6 +5,11 @@ extends RefCounted
+ const BUILD=3115
+ const FEATURE=370400
+ const CAPABILITY=370401
++const OUTPOST_BUILD=3185
++const OUTPOST_CAPABILITY=370651
++const HEARTH_RADIUS=9.0
++const Land=preload("res://eldryth_land.gd")
++const Camps=preload("res://frontier_camps.gd")
+ const CHANNEL=370402 # Existing private reliable chat request, not broadcast.
+ const Supplies=preload("res://realm_supplies.gd")
+ const EMPTY=[0,0,0]
+@@ -50,13 +55,40 @@ static func projection(a:Array,b:Array,give:Array,take:Array)->Array:
+ 	var right:=projected_stock(b,take,give)
+ 	return [left,right] if not left.is_empty() and not right.is_empty() else []
+ 
+-static func safe(world,id:int)->bool:
+-	if world.hub_fault or not world.players.has(id) or world.zone_of(id)!=0 or world.pending_travel.has(id):return false
++# An exact shared service area, not arbitrary proximity in the wilderness.
++# The starting hub remains compatible with legacy clients. Regional hearths
++# require the hero's own discovered settlement; frontier camps require
++# physical presence. No client-provided coordinates or discovery flags.
++static func location(pos:Vector3,towns:int,extended:bool)->int:
++	if not pos.is_finite():return -1
++	if pos.length()<23.0:return 0
++	if not extended:return -1
++	for i in range(Land.SITES.size()):
++		if towns&(1<<i) and pos.distance_squared_to(Land.SITES[i]+Land.Sites.REST)<=HEARTH_RADIUS*HEARTH_RADIUS:return 1+i
++	for i in range(Camps.POINTS.size()):
++		if pos.distance_squared_to(Camps.POINTS[i]+Camps.REST_OFFSET)<=HEARTH_RADIUS*HEARTH_RADIUS:return 1+Land.SITES.size()+i
++	return -1
++
++static func location_name(site:int)->String:
++	if site==0:return "Waystation"
++	if site in range(1,1+Land.SITES.size()):return "Tidewatch Refuge" if site==1 else Land.NAMES[site-1]
++	if site in range(1+Land.SITES.size(),1+Land.SITES.size()+Camps.POINTS.size()):return Camps.NAMES[site-1-Land.SITES.size()]
++	return ""
++
++static func site(world,id:int)->int:
++	if world.hub_fault or not world.players.has(id) or world.zone_of(id)!=0 or world.pending_travel.has(id):return -1
+ 	var p:Dictionary=world.players[id]
+-	return p.get("trade_view",false) and p.p.length()<23.0 and world.zones[0].relic_safe(p)
++	if not p.get("trade_view",false):return -1
++	var extended:bool=p.get("outpost_trade_view",false)
++	var area:=location(p.p,world.personal[id].towns if extended and world.personal.has(id) else 0,extended)
++	return area if area>=0 and world.zones[0].relic_safe(p) else -1
++
++static func safe(world,id:int)->bool:return site(world,id)>=0
+ 
+-static func together(world,a:int,b:int)->bool:
+-	return a!=b and safe(world,a) and safe(world,b) and world.players[a].p.distance_to(world.players[b].p)<=REACH
++static func together(world,a:int,b:int,expected:=-1)->bool:
++	if a==b:return false
++	var area:=site(world,a)
++	return area>=0 and (expected<0 or expected==area) and area==site(world,b) and world.players[a].p.distance_to(world.players[b].p)<=REACH
+ 
+ func reset():
+ 	deals.clear();by_peer.clear();receipts.clear();rate.clear();invite_rate.clear();next_token=1
+@@ -77,7 +109,7 @@ func remove(id:int):
+ func step(world,now:int):
+ 	for token in deals.keys():
+ 		var d:Dictionary=deals[token]
+-		if not together(world,d.a,d.b):finish(token,CANCELED,WHY_UNSAFE)
++		if not together(world,d.a,d.b,d.site):finish(token,CANCELED,WHY_UNSAFE)
+ 		elif now>=d.until:finish(token,CANCELED,WHY_EXPIRED)
+ 
+ func available(world,id:int)->Array:
+@@ -110,7 +142,7 @@ func command(world,id:int,message:String,now:int,commit:Callable)->bool:
+ 		if other<=0 or by_peer.has(id) or by_peer.has(other) or not together(world,id,other) or now-int(invite_rate.get(id,-10000))<8000 or next_token>MAX_TOKEN:return false
+ 		invite_rate[id]=now
+ 		var token:=next_token;next_token+=1
+-		deals[token]={"a":id,"b":other,"open":false,"rev":0,"until":now+20000,"hard":now+180000,"offers":{id:EMPTY.duplicate(),other:EMPTY.duplicate()},"yes":{id:false,other:false},"reason":WHY_NONE}
++		deals[token]={"a":id,"b":other,"site":site(world,id),"open":false,"rev":0,"until":now+20000,"hard":now+180000,"offers":{id:EMPTY.duplicate(),other:EMPTY.duplicate()},"yes":{id:false,other:false},"reason":WHY_NONE}
+ 		by_peer[id]=token;by_peer[other]=token
+ 		receipts.erase(id);receipts.erase(other)
+ 		return true
+@@ -119,7 +151,7 @@ func command(world,id:int,message:String,now:int,commit:Callable)->bool:
+ 	var revision:=number(args[2],0,10000)
+ 	if token<=0 or revision<0 or by_peer.get(id,0)!=token or not deals.has(token):return false
+ 	var d:Dictionary=deals[token]
+-	if not together(world,d.a,d.b) or now>=d.until:
++	if not together(world,d.a,d.b,d.site) or now>=d.until:
+ 		finish(token,CANCELED,WHY_UNSAFE if now<d.until else WHY_EXPIRED);return false
+ 	if d.rev!=revision:return false
+ 	if op=="accept" and args.size()==3 and not d.open and id==d.b:
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 2e9387c..b62a6b5 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3184
+-const VERSION="0.31.84"
++const BUILD=3185
++const VERSION="0.31.85"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/outpost_trade_qa.gd b/game/tests/outpost_trade_qa.gd
+new file mode 100644
+index 0000000..1c117b3
+--- /dev/null
++++ b/game/tests/outpost_trade_qa.gd
+@@ -0,0 +1,146 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const W=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const T=S.Trade
++const C=preload("res://frontier_camps.gd")
++var checks:=0
++var failures:=0
++var clock:=10000
++var store:=Store.new()
++var w:=W.new()
++var host:Node
++var keys:Array=[]
++var hashes:Array=[]
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:failures+=1;push_error(label_)
++func command(id:int,op:String)->bool:
++	clock+=200
++	return host.trade_service.command(w,id,op,clock,host.commit_trade)
++func open_trade()->int:
++	clock+=10000
++	check(command(1,"invite:2"),"invite")
++	var token:int=host.trade_service.by_peer.get(1,0)
++	check(token>0 and command(2,"accept:%d:0"%token),"accept")
++	return token
++func position(at:Vector3):
++	for id in [1,2]:
++		w.players[id].p=at+Vector3(id-1,0,0)
++		w.players[id].recall_combat=0.
++		w.players[id].travel_lock=0.
++	w.zones[0].foes.clear()
++func exchange(token:int):
++	var a:Array=w.players[1].supplies.duplicate()
++	var b:Array=w.players[2].supplies.duplicate()
++	check(command(1,"offer:%d:1:1:0:1"%token),"offer leaf/tonic")
++	check(command(2,"offer:%d:2:0:1:0"%token),"offer resin")
++	check(command(1,"confirm:%d:3"%token),"one consent")
++	check(store.profiles[hashes[0]].supplies==a and store.profiles[hashes[1]].supplies==b,"before both no debit")
++	check(command(2,"confirm:%d:3"%token),"both consent")
++	var expected:=T.projection(a,b,[1,0,1],[0,1,0])
++	check(expected==[w.players[1].supplies,w.players[2].supplies],"exact two-sided stock")
++	check(expected==[store.profiles[hashes[0]].supplies,store.profiles[hashes[1]].supplies],"durable exact exchange")
++	check(T.read(host.trade_service.packet(w,1)).status==T.COMPLETE,"client packet receipt")
++	check(not command(2,"confirm:%d:3"%token),"replay rejected")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("outpost-trade-qa-"):quit(3);return
++	var path:="user://outpost-trade-fixture.json"
++	Store.atomic_json(path,{"version":17,"profiles":{}})
++	check(store.open(path),"v17 ledger")
++	for id in [1,2]:
++		var key:="a".repeat(64) if id==1 else "b".repeat(64)
++		var created:=store.create("Camp Tester "+str(id),0,id-1,key)
++		keys.append(key);hashes.append(created.hash)
++		check(w.add_player(id,created.profile.name,0,id-1),"add hero")
++		w.personal[id].open("user://outpost-trade-survey-%d.json"%id)
++		w.players[id].trade_view=true
++		w.players[id].outpost_trade_view=true
++	var seed:=store.profiles.duplicate(true)
++	seed[hashes[0]].supplies=[30,10,20]
++	seed[hashes[1]].supplies=[5,30,0]
++	check(store.persist(seed),"bounded supplies")
++	for id in [1,2]:w.apply_profile(w.players[id],store.profiles[hashes[id-1]])
++	var game:=Node3D.new();host=Runtime.new(game)
++	host.dedicated=true;host.sim=w;host.realm_store=store
++	host.realm_members={1:hashes[0],2:hashes[1]}
++	w.realm_transact=host.realm_transaction
++	# Original Waystation; modern and legacy may exchange.
++	position(S.WORKSHOP)
++	w.players[2].outpost_trade_view=false
++	check(T.together(w,1,2),"legacy Waystation")
++	for i in range(7):
++		var hearth:Vector3=T.Land.SITES[i]+T.Land.Sites.REST
++		position(hearth)
++		check(not T.together(w,1,2),"unknown town / legacy denied")
++		w.players[2].outpost_trade_view=true
++		for id in [1,2]:check(w.personal[id].observe({id:w.players[id]},id),"discover town with actual survey")
++		check(T.site(w,1)==i+1 and T.site(w,2)==i+1,"known shared hearth")
++		check(T.location_name(i+1)!="","town label")
++		check(T.read(host.trade_service.packet(w,1)).candidates==[2],"candidate list")
++		exchange(open_trade())
++		w.players[2].outpost_trade_view=false
++		check(not T.together(w,1,2),"older client still Waystation-only")
++	w.players[2].outpost_trade_view=true
++	for i in range(7):
++		position(C.POINTS[i]+C.REST_OFFSET)
++		check(T.site(w,1)==i+8 and T.site(w,2)==i+8,"camp hearth "+str(i))
++		check(T.location_name(i+8)==C.NAMES[i],"camp label")
++		exchange(open_trade())
++	var reload:=Store.new()
++	check(reload.open(path),"cold open")
++	check(reload.resume(keys[0]).profile.supplies==[16,24,6] and reload.resume(keys[1]).profile.supplies==[19,16,14],"all 14 exchanges preserved")
++	# Received leaf/resin can be used at the existing camp forge.
++	var hero:Dictionary=w.players[2]
++	position(C.POINTS[1]+C.FORGE_OFFSET)
++	hero.p=C.POINTS[1]+C.FORGE_OFFSET
++	hero.hub_cd=0.
++	check(w.action(2,int(hero.last_action)+1,S.Supplies.BREW),"brew received ingredients at camp")
++	w.step()
++	check(hero.supplies==[17,15,15] and store.profiles[hashes[1]].supplies==hero.supplies,"real brew persisted")
++	# A deal is anchored to its opening area and fails before the second debit.
++	position(C.POINTS[1]+C.REST_OFFSET)
++	var token:=open_trade()
++	check(command(1,"offer:%d:1:1:0:0"%token),"open offer")
++	check(command(1,"confirm:%d:2"%token),"one consent")
++	var before:=FileAccess.get_file_as_bytes(path)
++	position(C.POINTS[2]+C.REST_OFFSET)
++	check(not command(2,"confirm:%d:2"%token),"cross-site session denied")
++	check(FileAccess.get_file_as_bytes(path)==before,"no debit on site change")
++	check(T.read(host.trade_service.packet(w,1)).status==T.CANCELED,"canceled receipt")
++	position(C.POINTS[1]+C.REST_OFFSET)
++	token=open_trade()
++	check(command(1,"offer:%d:1:1:0:0"%token),"danger test offer")
++	check(command(1,"confirm:%d:2"%token),"danger test consent")
++	w.players[2].recall_combat=1.
++	check(not command(2,"confirm:%d:2"%token),"combat lock blocks final consent")
++	check(FileAccess.get_file_as_bytes(path)==before,"no debit on danger")
++	position(C.POINTS[1]+C.REST_OFFSET)
++	w.players[2].p+=Vector3(7,0,0)
++	check(not T.together(w,1,2),"distance >6")
++	position(C.POINTS[1]+C.REST_OFFSET)
++	w.pending_travel[2]=W.FIELD
++	check(not T.together(w,1,2),"pending travel")
++	w.pending_travel.clear()
++	w.players[2].hp=0
++	check(not T.together(w,1,2),"downed partner")
++	w.players[2].hp=w.players[2].max_hp
++	position(C.POINTS[1]+C.REST_OFFSET+Vector3(12,0,0))
++	check(not T.together(w,1,2),"outside service radius")
++	check(T.location(Vector3(INF,0,0),127,true)==-1,"nonfinite position")
++	position(C.POINTS[1]+C.REST_OFFSET)
++	token=open_trade()
++	check(command(1,"offer:%d:1:1:0:0"%token),"save failure offer")
++	check(command(1,"confirm:%d:2"%token),"save failure first consent")
++	var original_path:=store.path
++	store.path="user://missing-directory/ledger.json"
++	check(command(2,"confirm:%d:2"%token),"process failed commit")
++	var receipt:=T.read(host.trade_service.packet(w,1))
++	check(receipt.status==T.CANCELED and receipt.reason==T.WHY_SAVE,"failed save receipt")
++	check(FileAccess.get_file_as_bytes(original_path)==before,"both durable stock preserved")
++	check(host.realm_fault and w.hub_fault,"failure pauses realm transactions")
++	store.path=original_path
++	print("OUTPOST TRADE QA: ",checks-failures,"/",checks," passed")
++	host.free();game.free();quit(0 if failures==0 else 1)
+diff --git a/game/trade_panel.gd b/game/trade_panel.gd
+index 665bb31..18aeaeb 100644
+--- a/game/trade_panel.gd
++++ b/game/trade_panel.gd
+@@ -36,7 +36,12 @@ func draw(hud,trial,paint:=true):
+ 	if painting:hud.panel(card)
+ 	var x:=card.position.x+16.;var y:=card.position.y+24.;var w:=card.size.x-32.
+ 	if painting:hud.text(Vector2(x,y),"Material exchange",20,hud.GOLD)
+-	if painting:hud.text(Vector2(x,y+22),"Waystation • 6 m • gathered supplies only",12,hud.DIM)
++	var extended:bool=trial.realm_build>=Trade.OUTPOST_BUILD
++	var me:Dictionary=trial.frame.get("players",{}).get(trial.local_id(),{})
++	var site:=Trade.location(me.p,trial.frame.get("towns",0),extended) if not me.is_empty() and trial.frame.get("phase","")=="outpost" else -1
++	var place:=Trade.location_name(site)
++	var area:="Safe hearth or camp" if extended else "Waystation"
++	if painting:hud.text(Vector2(x,y+22),(place if not place.is_empty() else area)+" • 6 m • supplies only",12,hud.DIM)
+ 	var close_rect:=Rect2(card.end-Vector2(114,43),Vector2(98,29))
+ 	button(hud,close_rect,"Cancel" if status in [Trade.OUTGOING,Trade.INCOMING,Trade.OPEN] else "Close (Esc)","close")
+ 	if status in [Trade.IDLE,Trade.COMPLETE,Trade.CANCELED]:
+@@ -45,7 +50,7 @@ func draw(hud,trial,paint:=true):
+ 		var ids:Array=v.get("candidates",[])
+ 		if ids.is_empty():
+ 			if painting:hud.center(Vector2(card.get_center().x,y+101),"No eligible travelers within 6 m.",14,hud.DIM)
+-			if painting:hud.center(Vector2(card.get_center().x,y+123),"Meet inside the Waystation with another player.",12,hud.DIM)
++			if painting:hud.center(Vector2(card.get_center().x,y+123),"Meet at a discovered town hearth or frontier camp." if extended else "Meet inside the Waystation with another player.",12,hud.DIM)
+ 		for i in range(ids.size()):
+ 			var col:=i%2;var row:=i/2
+ 			var r:=Rect2(x+col*(w*.5+4),y+77+row*39,w*.5-4,33)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 515c704..d772579 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1982,7 +1982,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2037,6 +2037,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.PartyExpedition.CAPABILITY:owner.party_expedition_view=Release.BUILD>=Sim.PartyExpedition.BUILD
+ 			elif code==Sim.Party.CAPABILITY:owner.party_view=Release.BUILD>=Sim.Party.BUILD
+ 			elif code==Sim.Trade.CAPABILITY:owner.trade_view=Release.BUILD>=Sim.Trade.BUILD
++			elif code==Sim.Trade.OUTPOST_CAPABILITY:owner.outpost_trade_view=Release.BUILD>=Sim.Trade.OUTPOST_BUILD
+ 			elif code==Sim.Orders.WAIT_CAPABILITY:owner.order_wait_view=true
+ 			else: owner.dispatch_view=true
+ 			return
+@@ -2524,6 +2525,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Ops.BUILD:send_action(Sim.Ops.CAPABILITY)
+ 		if remote_build>=Sim.Tactics.BUILD:send_action(Sim.Tactics.CAPABILITY)
+ 		if remote_build>=Sim.Trade.BUILD:send_action(Sim.Trade.CAPABILITY)
++		if remote_build>=Sim.Trade.OUTPOST_BUILD:send_action(Sim.Trade.OUTPOST_CAPABILITY)
+ 		if remote_build>=Sim.Party.BUILD:send_action(Sim.Party.CAPABILITY)
+ 		if remote_build>=Sim.BuildWorkshop.BUILD:send_action(Sim.BuildWorkshop.CAPABILITY)
+ 		if remote_build>=StoryPact.BUILD:send_action(StoryPact.CAPABILITY)

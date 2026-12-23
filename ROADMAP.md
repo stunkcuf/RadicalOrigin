@@ -1,11 +1,15 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.31.84 (3184) · Dedicated realm: 0.31.84 (3184)** · December 23, 2026
-[Latest release evidence](tests/evidence/3184-wayfarer-field-trial.md) · [Release record](updates/candidates/3184.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.85 (3185) · Dedicated realm: 0.31.85 (3185)** · December 23, 2026
+[Latest release evidence](tests/evidence/3185-outpost-provisions.md) · [Release record](updates/candidates/3185.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Wayfarer Field Trial (3184)
+## Current milestone — Outpost Provisions (3185)
+
+Press O near a discovered town hearth or a frontier camp. Friends within 6 m at the same service area can exchange Dawnleaf, Sunresin and Wayfarer tonics without returning to the Waystation. The trade is anchored to that area; leaving, downing, combat, travel, expired or changed offers cancel/block the exchange. Both must consent; exact stock and capacity are revalidated and both personal profiles commit together. Legacy clients retain original Waystation exchange. All seven regional hearths and seven camps exercised in isolated authority fixtures; actual camp brew from received supplies and cold reopen, 252/252 source, exact native pack and embedded bridge, 120/120 economy regression. No schema or asset change.
+
+## Prior milestone — Wayfarer Field Trial (3184)
 
 After claiming a personal Tidewatch memory, track Wayfarer Field Trial in J → Available, accept with Q at Steward Ilyra, brew a fresh tonic, physically enter Ashglass and earn a newly credited expedition victory, then hand one tonic to Maro at Windward Camp. Each hero must accept, brew and earn their own victory; companions may assist, no passive credit. Deliver for 5 Aether + 200 XP; spent tonic may be replenished. Thirty-minute session order; ten-minute repeat rest; durable v17 progression unchanged. 46/46 source, exact native pack and embedded client tests, real three-hero Ashglass battle and three signal restorations, physical camp travel and exact durable handover. Older 8/9-integer routes unchanged. No new art, no hardware/render claim.
 

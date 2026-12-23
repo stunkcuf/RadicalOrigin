@@ -1,0 +1,70 @@
+{
+  "build": 3185,
+  "version": "0.31.85",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3185,
+  "sourceParentBuild": 3184,
+  "ledgerVersion": 17,
+  "sourceCommit": "dbbae8c2fdee2f15611c1088e8b12a8821e00fbd",
+  "sourcePatch": "updates/candidates/3185-outpost-provisions.patch",
+  "sourcePatchSha256": "dad79c007a493cd7391e61c9b4f0037ddcdc3cf13b11ad532838bb4efd0f84e7",
+  "pack": {
+    "build": 3185,
+    "bytes": 4869224,
+    "sha256": "09216c76d669d163d9555c4da8aaf6958aebfc3d508a04ae3eadbe8bb76fe2e2",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3185,
+    "bytes": 4869236,
+    "sha256": "8da52d8823a27f6e5b8dc21d657e5b7d85d4326609ef670fc173ce5efa3552f4",
+    "executableSha256": "ae7204d9267d95f16d47c14fd6a5529293074f643304e6ac10dfe1a7cf19f10c",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 844764,
+    "sha256": "8d4ef04221ef7044f0184c4d7e0a0738309a166412bbf10aa8f5d3f7732f508c",
+    "blob": "4d4c6bd1e58347d8d7d1038172e56364d086dcab"
+  },
+  "flow": {
+    "bytes": 836076,
+    "sha256": "009556ab4c5fd291040fd2ce0c9c118cc84bfb04531610ca570e2075f3f42b4b",
+    "blob": "324183e34d7e71375e71109527cf05d79f8f5447"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3185,
+    "bytes": 844764,
+    "sha256": "8d4ef04221ef7044f0184c4d7e0a0738309a166412bbf10aa8f5d3f7732f508c"
+  },
+  "workerVersion": "c0bb27ac-1532-4ca6-bdd1-d0e6104b83d2",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3185/source-chain.json",
+  "evidence": "tests/evidence/3185-outpost-provisions.md",
+  "tests": {
+    "outpostSource": 252,
+    "outpostNativePack": 252,
+    "outpostEmbeddedBridge": 252,
+    "economy": 120,
+    "cooperativeDungeons": 146,
+    "wayfarerFieldTrial": 46,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "expeditionKit": 3097,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 404,
+    "updatedScripts": 4,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered gameplay and trade panel",
+    "native Windows two-home",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "3ac63990-3ea2-40d5-9f16-622103dfa549"
+}
