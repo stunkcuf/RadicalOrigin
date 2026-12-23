@@ -1,0 +1,342 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 21a522f..0ef1257 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -194,3 +194,38 @@ static func alchemy_status(p:Dictionary,book:Variant,build:int)->String:
+ 		0:return "Rank I • Commissions %d/2 • Memories %d/1 • Trail gear %d/1"%[mini(2,earned(p,WARD)),mini(1,trail_chapters(book)),mini(1,trail_pieces(p))]
+ 		1:return "Rank II • Trail gear %d/2 • Memories %d/3 • Major victory %d/1"%[trail_pieces(p),mini(3,trail_chapters(book)),int(earned(p,SIGIL)+earned(p,HEARTWOOD)+earned(p,TIDAL)>0)]
+ 	return "Rank II mastered • Six tonics per field batch"
++
++# Separate personal hunt-salvage equipment. No new durable fields, no new
++# client action and no change to the planted-resource or tonic economy.
++const SALVAGER_BUILD=3176
++const SALVAGER_ROUTE="field_salvager"
++const RECOVER_OPS=["recover_dawnleaf","recover_sunresin","recover_tonic"]
++
++static func salvager_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<SALVAGER_BUILD or earned(p,SIGIL)<1 or trail_chapters(book)<1:return 0
++	return 2 if trail_chapters(book)>=3 and earned(p,HEARTWOOD)>0 and earned(p,TIDAL)>0 else 1
++
++static func salvager_yield(p:Dictionary,book:Variant,kind:int,build:int)->int:
++	if kind not in [0,1,2]:return 0
++	# Tonic caches stay at one; this is raw material recovery, not free healing.
++	return 1 if kind==2 else 1+salvager_rank(p,book,build)
++
++static func recover_salvage(p:Dictionary,operation:String,build:int)->bool:
++	var kind:=RECOVER_OPS.find(operation)
++	if build<SALVAGER_BUILD or kind<0 or not Supplies.valid(p.get("supplies")):return false
++	if int(p.supplies[kind])>=Supplies.LIMITS[kind]:return false
++	p.supplies[kind]=mini(Supplies.LIMITS[kind],int(p.supplies[kind])+salvager_yield(p,p.get("story",[]),kind,build))
++	return true
++
++static func salvager_next(p:Dictionary,book:Variant)->String:
++	if earned(p,SIGIL)<1:return "ashglass"
++	if trail_chapters(book)<3:return "story"
++	if earned(p,HEARTWOOD)==0:return "heartwood"
++	if earned(p,TIDAL)==0:return "tideglass"
++	return ""
++
++static func salvager_status(p:Dictionary,book:Variant,build:int)->String:
++	match salvager_rank(p,book,build):
++		0:return "Rank I • Ashglass %d/1 • Memories %d/1"%[mini(1,earned(p,SIGIL)),mini(1,trail_chapters(book))]
++		1:return "Rank II • Memories %d/3 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),mini(1,earned(p,HEARTWOOD)),mini(1,earned(p,TIDAL))]
++	return "Rank II mastered • Three materials per personal cache"
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 47cb930..948efb4 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -104,7 +104,8 @@ static func material_catalog(me:Dictionary,book:Array,stock:Array,build:int)->Ar
+ 		var amount:int=stock[i] if i<3 else int(me.get("aether",0))
+ 		var info:String=meta.source+" "+meta.use
+ 		if i<2:
+-			info+=" %d/%d carried. Plants yield up to %d; loot unchanged."%[amount,meta.limit,Earned.trail_yield(me,book,build)]
++			info+=" %d/%d carried. Plants yield up to %d."%[amount,meta.limit,Earned.trail_yield(me,book,build)]
++			if build>=Earned.SALVAGER_BUILD:info+=" Personal creature caches yield up to %d."%Earned.salvager_yield(me,book,i,build)
+ 		elif i==2:info+=" %d/%d carried. Restores up to %d HP."%[amount,meta.limit,roundi(Earned.tonic(me,book,build)+Charms.tonic(me,book,build))]
+ 		else:info+=" %d carried. Select recipes to find ways to earn or spend Aether."%amount
+ 		result.append({"id":meta.id,"title":meta.name,"n":amount,"color":Sim.Supplies.COLORS[i] if i<3 else Color("#7cd1ff"),"info":info,"route":meta.route,"relic":0})
+@@ -214,6 +215,10 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared 12s tonic recovery.","route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func salvager_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.salvager_rank(me,book,build)
++	return {"id":"salvager","title":"Field Salvager Harness • Rank "+str(rank_) if rank_>0 else "Field Salvager Harness","n":int(rank_>0),"color":Color("#e2bb83"),"info":"Automatically fitted utility gear. Rank I recovers up to two Dawnleaf or Sunresin from your own creature caches; Rank II recovers three. Plant yield and tonic caches are independent. Each hero earns their own rank.","route":Earned.SALVAGER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func alchemy_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.alchemy_rank(me,book,build)
+ 	return {"id":"alchemy","title":"Field Alchemy Kit • Rank "+str(rank_) if rank_>0 else "Field Alchemy Kit","n":int(rank_>0),"color":Color("#a6e3a4"),"info":"Brew personal tonics anywhere safe in the open world. Rank I: up to 3 per batch; Rank II: up to 6. Standard 2 Dawnleaf + 1 Sunresin each. Stop and leave combat first. Other recipes still need a forge.","route":Earned.ALCHEMY_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -256,6 +261,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Armguard.BUILD: items.append(armguard_item(me,realm_build))
+ 	if realm_build>=Earned.MEDIC_BUILD:items.append(medic_item(me,book,realm_build))
+ 	if realm_build>=Earned.ALCHEMY_BUILD:items.append(alchemy_item(me,book,realm_build))
++	if realm_build>=Earned.SALVAGER_BUILD:items.append(salvager_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -770,7 +776,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE]:
++			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -803,7 +809,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 				var a:=p+Vector2(i*5-5,9-i*10)
+ 				h.draw_colored_polygon([a,a+Vector2(-16,-4),a+Vector2(-14,-11),a+Vector2(-4,-7)],c)
+ 				h.draw_colored_polygon([a,a+Vector2(18,-5),a+Vector2(13,-13),a+Vector2(4,-8)],c.lightened(.2))
+-		"sunresin":
++		"sunresin","salvager":
+ 			h.draw_colored_polygon([p+Vector2(-15,13),p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(16,-8),p+Vector2(13,14)],c.darkened(.2))
+ 			h.draw_colored_polygon([p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(5,1),p+Vector2(-4,12)],c)
+ 			h.draw_line(p+Vector2(0,-20),p+Vector2(5,1),c.lightened(.5),2,true)
+@@ -1063,6 +1069,11 @@ func draw(h,me:Dictionary):
+ 				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
++		elif focus.get("id","")=="salvager":
++			var rank_:=Earned.salvager_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.salvager_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with victories and story",false)
+ 		elif focus.get("id","")=="alchemy":
+ 			var rank_:=Earned.alchemy_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+@@ -1087,6 +1098,7 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
++		elif focus.get("route","")==Earned.SALVAGER_ROUTE: h.armory_button(TRACK,"Track salvage harness",true)
+ 		elif focus.get("route","")==Earned.ALCHEMY_ROUTE: h.armory_button(TRACK,"Track alchemy kit",true)
+ 		elif focus.get("route","")==Earned.MEDIC_ROUTE: h.armory_button(TRACK,"Track medic satchel",true)
+ 		elif focus.get("route","")==Armguard.KIT_ROUTE: h.armory_button(TRACK,"Track expedition kit",true)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index a6462e5..f509970 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -416,6 +416,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			Progress.earn(p.advancement,Progress.reward("brew_tonic")*count)
+ 		"gather_dawnleaf","gather_sunresin":
+ 			if not Sim.Earned.harvest(p,operation,preload("res://release_info.gd").BUILD):return {}
++		"recover_dawnleaf","recover_sunresin":
++			if not Sim.Earned.recover_salvage(p,operation,preload("res://release_info.gd").BUILD):return {}
+ 		"recover_tonic","brew_tonic","drink_tonic":
+ 			if not Supplies.change(p.supplies,operation): return {}
+ 		"pass_1","pass_2","pass_3","pass_4":
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 13b413b..f5b7ebc 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -213,6 +213,17 @@ static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->D
+ 		goal.line="I Inventory • Fit Riverstride"
+ 	return goal
+ 
++static func salvager_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.SALVAGER_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.salvager_next(me,book)
++	if mode.is_empty():return dest(null,"Field Salvager Harness • Rank II mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Earned.salvager_status(me,book,build)
++	return goal
++
+ static func alchemy_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.ALCHEMY_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index a60ec57..0178b29 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3175
+-const VERSION="0.31.75"
++const BUILD=3176
++const VERSION="0.31.76"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/field_salvager_qa.gd b/game/tests/field_salvager_qa.gd
+new file mode 100644
+index 0000000..52af2b3
+--- /dev/null
++++ b/game/tests/field_salvager_qa.gd
+@@ -0,0 +1,127 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func enemy(id:int,kind:String,at:Vector3,site:int)->Dictionary:
++	return {"id":id,"profile":{"id":kind},"p":at,"home":at,"hp":90.,"max_hp":350. if kind=="mitpal" else 90.,"site":site,"contributors":{},"alert":false}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("salvager-qa-"):quit(3);return
++	for ash in range(4):
++		for n in range(8):
++			for heart in range(5):
++				for tide in range(5):
++					var p:Dictionary={"expeditions":ash,"heartwood":heart,"tidal":tide,"glass":96,"atlas":S.Atlas.COMPLETE,"story":book(n)}
++					var exp:int=0 if ash<1 or n<1 else 2 if n>=3 and heart>0 and tide>0 else 1
++					check(E.salvager_rank(p,p.story,3176)==exp,"rank matrix")
++					check(E.salvager_rank(p,p.story,3175)==0,"legacy")
++					check((E.salvager_next(p,p.story)=="")== (exp==2),"tracking next")
++					for k in range(3):
++						var stock:=[5,7,2];p.supplies=stock.duplicate()
++						check(E.recover_salvage(p,E.RECOVER_OPS[k],3176),"valid recovery")
++						stock[k]+=1 if k==2 else exp+1
++						check(p.supplies==stock,"exact separate salvage")
++					p.supplies=[0,0,0]
++					check(E.harvest(p,"gather_dawnleaf",3176) and p.supplies[0]==(3 if n>=3 else 2),"plant rank independent")
++	check(E.salvager_rank({"expeditions":1,"heartwood":1,"tidal":1},[2048],3176)==0,"invalid memories")
++	var path:="user://salvager.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"new v17")
++	var store:=Store.new();check(store.open(path),"open")
++	var world:=W.new();var node:=Node3D.new();var host:=R.new(node)
++	host.dedicated=true;host.sim=world;host.realm_store=store
++	var keys:Dictionary={}
++	for id in [2,3,4,5]:
++		var created:=store.create("Salvager QA "+str(id),id-2,id-2,str(id).repeat(64))
++		keys[id]=created.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var prof:Dictionary=seed[keys[id]]
++		prof.story=book(0 if id==2 else 3 if id==4 else 1)
++		prof.expeditions=int(id!=2)
++		prof.heartwood=int(id==4);prof.tidal=int(id==4)
++		prof.glass=96;prof.atlas=S.Atlas.COMPLETE
++		prof.supplies=[10,10,0]
++	check(store.persist(seed),"persist distinct personal progression")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction
++	var zone:RefCounted=world.zones[0];zone.foes.clear()
++	var at:=Vector3(-55,0,-24)
++	for id in keys:
++		var prof:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,prof.name,prof.people,prof.style),"join")
++		world.apply_profile(world.players[id],prof)
++		world.players[id].p=at+Vector3(.25*(id-2),0,0)
++		world.players[id].travel_lock=0.
++		world.players[id].commission_owner=keys[id]
++	var p:Dictionary=world.players[3];var master:Dictionary=world.players[4]
++	var e:=enemy(1701,"forest",at,0)
++	zone.foes[e.id]=e
++	for id in [2,3,4]:zone.enemy_damage(e,40.,world.players[id])
++	check(not zone.foes.has(e.id),"authoritative hunt defeat")
++	for id in [2,3,4]:check(zone.loot_cache(world.players[id]).has(e.id),"individual combat cache")
++	check(zone.loot_cache(world.players[5]).is_empty(),"observer gets no cache")
++	var expect:=store.profiles.duplicate(true)
++	for id in [2,3,4]:
++		var hero:Dictionary=world.players[id]
++		check(world.action(id,int(hero.last_action)+1,5),"normal E queued")
++		check(not world.action(id,hero.last_action,5),"E replay denied")
++		expect[keys[id]].supplies[1]+=id-1
++	zone.step()
++	check(store.profiles==expect,"exact personal material receipts, no observer award")
++	for id in [2,3,4]:
++		check(world.players[id].supplies==expect[keys[id]].supplies and zone.loot_cache(world.players[id]).is_empty(),"cache removed only on success")
++		world.players[id].hub_cd=0.
++	var tonic:=enemy(1702,"mitpal",at,1)
++	zone.foes[tonic.id]=tonic;zone.enemy_damage(tonic,200.,master)
++	expect=store.profiles.duplicate(true)
++	expect[keys[4]].supplies[2]+=1
++	check(zone.loot_use(master) and store.profiles==expect,"tonic stays one")
++	master.hub_cd=0.
++	var leaf:=enemy(1703,"dusk",at,2)
++	zone.foes[leaf.id]=leaf;zone.enemy_damage(leaf,200.,master)
++	expect=store.profiles.duplicate(true);expect[keys[4]].supplies[0]=98
++	check(store.persist(expect),"seed almost full")
++	world.apply_profile(master,store.profiles[keys[4]])
++	master.p=at+Vector3(15,0,0)
++	check(not zone.loot_use(master) and store.profiles==expect,"distance limit")
++	master.p=at
++	expect=store.profiles.duplicate(true)
++	expect[keys[4]].supplies[0]=99
++	check(zone.loot_use(master) and store.profiles==expect and master.supplies[0]==99 and not zone.loot_cache(master).has(leaf.id),"partial room clamps reward")
++	master.hub_cd=0.
++	var full:=enemy(1704,"dusk",at,0)
++	zone.foes[full.id]=full;zone.enemy_damage(full,200.,master)
++	expect=store.profiles.duplicate(true)
++	check(zone.loot_use(master) and store.profiles==expect and zone.loot_cache(master).has(full.id),"full pouch leaves cache")
++	zone.loot_cache(master)[full.id].expires=zone.tick
++	check(not zone.loot_use(master) and zone.loot_cache(master).is_empty(),"expired cache cannot grant")
++	var failed:=enemy(1705,"forest",at,1)
++	zone.foes[failed.id]=failed;zone.enemy_damage(failed,200.,master)
++	expect=store.profiles.duplicate(true)
++	store.path="user://absent-dir/no.json"
++	check(zone.loot_use(master) and host.realm_fault and zone.loot_cache(master).has(failed.id),"failed write retains cache")
++	var cold:=Store.new()
++	check(cold.open(path) and cold.disk_version==17 and cold.profiles==expect,"cold durable exact v17")
++	var items:=Inv.equipment(master,3176,master.story)
++	check(items.size()==14 and items.back().id=="salvager" and items.back().status=="Fitted","14 item catalog")
++	check(Inv.equipment(master,3175,master.story).size()==13,"legacy catalog intact")
++	check(Inv.equipment_slice(items,"",3176).size()==11 and Inv.equipment_slice(items,"salvager",3176).size()==3,"two pages")
++	check(Inv.next_equipment_page(items,"salvager")==items[0].id and Inv.next_equipment_page(items,"")==items[11].id,"page navigation")
++	var frame:Dictionary={"realm":true,"phase":"outpost","story":master.story,"towns":127,"foes":{}}
++	check(Way.salvager_route(frame,master,master.supplies,3176).line.contains("mastered"),"mastered route")
++	check(Way.salvager_route(frame,master,master.supplies,3175).is_empty(),"legacy route absent")
++	print("Field salvager: %d/%d checks"%[checks-errors,checks])
++	world.realm_transact=Callable();host.free();node.free()
++	quit(2 if errors else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 9089f31..00cdc25 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4265,7 +4265,13 @@ func base_prompt()->String:
+ 		var expedition_hint:=Sim.CampJourneys.hint(camp_hero,camp_journey_view)
+ 		if not expedition_hint.is_empty():return expedition_hint
+ 		var loot_hint:=Sim.Loot.hint(me.p,near_loot,supplies)
+-		if not loot_hint.is_empty(): return loot_hint
++		if not loot_hint.is_empty():
++			if realm_build>=Sim.Earned.SALVAGER_BUILD and loot_hint.begins_with("E"):
++				var drop:=Sim.Loot.nearest(me.p,near_loot)
++				var kind:int=near_loot[drop].get("kind",Sim.Loot.RESIN)
++				var amount:=mini(Sim.Supplies.LIMITS[kind]-int(supplies[kind]),Sim.Earned.salvager_yield(me,frame.get("story",[]),kind,realm_build))
++				return "E   Recover %d %s • Personal salvage"%[amount,Sim.Supplies.NAMES[kind]]
++			return loot_hint
+ 		var landmark_hint:=Landmarks.hint(me.p,near_landmarks,supplies)
+ 		if not landmark_hint.is_empty(): return landmark_hint
+ 		var relay_hint:=Sim.Relays.hint(me.p,near_relays,supplies)
+@@ -4847,6 +4853,8 @@ func raw_route()->Dictionary:
+ 	var mode:=current_route()
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Earned.SALVAGER_BUILD and mode==Sim.Earned.SALVAGER_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.salvager_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.ALCHEMY_BUILD and mode==Sim.Earned.ALCHEMY_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.alchemy_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if mode=="tonic" and field_brew_safe() and Sim.Supplies.valid(supplies) and supplies[2]==0 and Sim.Supplies.can_brew(supplies):
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 597339b..ce32f1f 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -556,9 +556,9 @@ func loot_use(p:Dictionary)->bool:
+ 	if drop==0: return false
+ 	var kind:int=cache[drop].get("kind",Loot.RESIN)
+ 	if p.hub_cd>0 or p.supplies[kind]>=Supplies.LIMITS[kind]: return true
+-	# Reuse v11's existing material award; the operation is selected only
+-	# after server-side ownership/range/expiry checks. Remove only on commit.
+-	var result:Dictionary=realm_transact.call(p.id,Loot.OPERATIONS[kind])
++	# The authority selects distinct salvage operations only after personal
++	# ownership, range and expiry checks. Remove only on durable commit.
++	var result:Dictionary=realm_transact.call(p.id,Earned.RECOVER_OPS[kind])
+ 	if result.is_empty(): return true
+ 	var at:Vector3=cache[drop].p
+ 	cache.erase(drop)

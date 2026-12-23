@@ -1,0 +1,67 @@
+{
+  "build": 3176,
+  "version": "0.31.76",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3176,
+  "sourceParentBuild": 3175,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3176-field-salvager.patch",
+  "sourcePatchSha256": "41fd3dbadef63b5735ab67ff0f1b0494768302a5488506ff55258029f1e65aac",
+  "pack": {
+    "build": 3176,
+    "bytes": 4839304,
+    "sha256": "9f7c939d4604c416091d530552eb3eb8c0af5d3dee65613d3d3643beb1820139",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3176,
+    "bytes": 4839316,
+    "sha256": "b5b952eea801cec7ba883a429ad3a69bb76a26f047166b11517d56bb268df3c9",
+    "executableSha256": "1fbfb07e3e102aee7aa741b4d900ad7431c9ee31d6de0810dc2e26be71dad62b",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 792252,
+    "sha256": "387b0d95674165fc284e2e389c1b7e0084e5c9c504f25fb4a524752f407e810f",
+    "blob": "2d96f6eb8a73050980b00af171f5081fe3e3a2bb"
+  },
+  "flow": {
+    "bytes": 783576,
+    "sha256": "358a5888cae1ba4288cace1fd23a9bdb11aef5ff38bae10e774ba1c0407a5063",
+    "blob": "2ce94611873420a4e12d62b655cc0af1491a98f8"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3176,
+    "bytes": 792252,
+    "sha256": "387b0d95674165fc284e2e389c1b7e0084e5c9c504f25fb4a524752f407e810f"
+  },
+  "workerVersion": "75b2d26d-99d8-4b30-9997-a15abf672596",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3176/source-chain.json",
+  "evidence": "tests/evidence/3176-field-salvager.md",
+  "tests": {
+    "fieldSalvager": 8037,
+    "trailKit": 821,
+    "fieldAlchemy": 1069,
+    "alliedRelief": 167,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7
+  },
+  "openGates": [
+    "rendered onboarding, equipment and combat",
+    "all-rig visual fit",
+    "full physical circuit",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "44faafbf-7bb6-4139-a5df-757de5b835e8"
+}
