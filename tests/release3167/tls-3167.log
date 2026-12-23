@@ -1,0 +1,10 @@
+PASS: exact reconstructed Linux executable opened existing v17 fixture, completed supervised checkpoint and verified local TLS WebSocket upgrade; unchanged ledger.
+Isolated native log: /tmp/eldryth-3154-native-804um86t/server.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Eldryth TLS ready on loopback
+mbedtls error: returned -0x6c00
+
+ERROR: Condition "ready_state != STATE_OPEN" is true. Returning: FAILED
+   at: _send (modules/websocket/wsl_peer.cpp:776)
+

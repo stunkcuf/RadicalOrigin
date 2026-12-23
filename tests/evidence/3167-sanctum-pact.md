@@ -1,0 +1,29 @@
+# 3167 — The Last Command: cooperative campaign finale
+
+**December 22, 2026 (Pacific) · 0.31.67 / 3167 client and native ready.** Existing shared test realm and launcher. No new services, account/access changes, downgrade, deletion or spend. No visual asset additions, substitutions, or Awakening changes.
+
+## Player journey
+
+1. Complete the six regional memories. Invite a friend with F2; all participants need six personal seals and the updated client. In Story Pact choose the Sanctum Prime chapter trail. The leader cannot force travel or accept on another hero's behalf.
+2. Follow rendezvous guidance to the Echo of the Eternal Order. Each hero confirms on arrival. Recover three personal core keys, fight the Eternal Warden and return to the Echo together.
+3. Press E to claim Core Access (normal 2 Aether plus pact 1 Aether / 50 XP, if individually eligible; mixed-class proof can add 1 Aether / 35 XP). A veteran who actually contributes with an unfinished learner can receive the existing mentor reward on final qualifying claim.
+4. Each hero can then choose their own ending through L at the Echo. No group vote or forced ending. Already claimed Core Access is not repeatable; all prior story and progression remain.
+
+The new negotiated 370630/370631 feature preserves the exact previous six-region packet path for old clients; seventh-region recommendation requires unanimous capability and personal prerequisites. The normal solo story remains available. The optional trail-kit goal carries across chapters via existing mechanisms. No persistent field or schema change.
+
+## Evidence
+
+- Restored retained 3128 archive and 38 exact Git blob/SHA-256-verified patches through 3166. Recovered original boot gzip and reconstructed the exact old 3166 executable; exported an incremental cumulative script pack without requiring missing raw art. New native pack uses 401 byte-identical original resource entries and 7 changed scripts out of 408. All six shipped graphics pack pins unchanged, no unpublished media bytes in public flow.
+- [Sanctum source test](../release3167/sanctum-source6.log), [native test](../release3167/sanctum_pact_qa-native.log), [bridge test](../release3167/sanctum_pact_qa-bridge.log): 73/73 each, real authority action/movement ticks (954), two separate synthetic profiles with six prior seals and existing earned Bulwark and Sunward Vest purchased with fixture stock, physically walk the local final quest, recover individual keys, actual shared Warden combat, joint return, individual durable claim, separate endings 1 and 3. Also prior missing-seal/legacy capability/nonleader, early confirm, third outsider, malformed packet, no forced ending, duplicate and failed-write, controlled mentor evidence and disconnect guards. Unrelated genuine v17 Accord retained. No evidence that six prior chapters were physically played in this test.
+- [Story journey native](../release3167/story_journey_qa-native.log) / [bridge](../release3167/story_journey_qa-bridge.log) 95/95; [mixed roles native](../release3167/story_role_qa-native.log) / [bridge](../release3167/story_role_qa-bridge.log) 69/69; [trail kit native](../release3167/trail_kit_qa-native.log) / [bridge](../release3167/trail_kit_qa-bridge.log) 821/821 (intentional failed-write guard); [first journey native](../release3167/first_journey_qa-native.log) / [bridge](../release3167/first_journey_qa-bridge.log) 47/47, 9019 ticks.
+- Exact reconstructed native Linux 3167, exact 3166 and 3167 forward each loaded the resulting v17 ledger and verified TLS WebSocket upgrade/supervised checkpoint, byte-identical ledger retained. A socket-close diagnostic in a probe log follows intentional probe teardown. No actual native Windows execution, two-home network, GPU, or Steam/scale claim. No fresh gameplay screenshot: the environment remains headless. The two-hero final quest is an actual simulated authoritative action-queue run, not two external Windows clients.
+- Exact compiled flow and bridge exported, embedded flow hash verified during mounted tests. All 74 immutable R2 parts read back byte-for-byte. GitHub candidate patch / bridge / flow exact blob and full byte readback before deployment.
+- Current Worker prior seven complete module readback matched the pinned repo; new version strict inheritance verified all seven complete modules, runtime exports, handlers, containers, and all eight bindings unchanged except new build pins. Fresh private native 3166 ready and empty, no promotion intent, branch head unchanged; target-specific marker verified, idle guarded deployment applied to same Worker/service. Fresh native 3167 ready with existing active container, public /health ready, own marker cleared. 
+- Worker version d702b4b2-f045-4cd5-879b-7345ba0109ba; deployment 53c7f70b-ee3d-4836-87f3-6255659da0a1. Channel pins below matching release record. Repository ref advancement is the existing launcher publication; exact bytes reread after ref update.
+
+## Durable reconstruction
+
+[Release pins](../../updates/candidates/3167.json) · [Source patch](../../updates/candidates/3167-sanctum-pact.patch) · [39-patch manifest](../release3167/source-chain.json). Retrieve exact retained 3128 archive; use restore_code.py with listed patch directory and new destination. Missing raw visual sources must be restored from original hashed handoffs (never substitute). The verified native build was produced by exporting the cumulative flow with export_flow.py, then preserve_native.py with the exact 3166 native PCK and that freshly exported flow as the subset, followed by pinned boot rebuild using build_authority.py. Original boot compressed SHA 3b33a7a02f85d82037f3da878efe90e97f9887bd1a043521c1bc5d83a9a1f744. Build scripts retain existing invite-authorized graphics packs/private media route.
+
+Next: wider inventory templates, connected voluntary quest progression, and rendered first-hour/combat QA. No request for a design portal review.
+
