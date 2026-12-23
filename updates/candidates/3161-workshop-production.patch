@@ -1,0 +1,504 @@
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 53b47ea..c717c43 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -22,6 +22,9 @@ const QUEST=["ore","seal","memory","flower"]
+ const BREW=Rect2(386,547,184,36)
+ const BATCH_MINUS=Rect2(760,462,30,28)
+ const BATCH_PLUS=Rect2(942,462,30,28)
++const WORKSHOP_MINUS=Rect2(752,373,32,28)
++const WORKSHOP_PLUS=Rect2(836,373,32,28)
++const WORKSHOP_MAX=Rect2(880,373,92,28)
+ const DRINK=Rect2(580,547,184,36)
+ const TRACK=Rect2(774,547,198,36)
+ const PRIMARY=Rect2(386,598,284,30)
+@@ -53,6 +56,7 @@ var set_choice:=1
+ var charm_choice:=1
+ var mark_choice:=1
+ var workshop_choice:=0
++var workshop_count:=1
+ var brew_count:=1
+ 
+ static func stack(items:Array,id:String,title:String,n:int,color:Color,info:String,route:="",relic:=0):
+@@ -438,28 +442,49 @@ static func recipe_rect(item:int)->Rect2:
+ 	return Rect2(386,126+48*item,586,43)
+ 
+ func draw_workshop(h,me:Dictionary,stock:Array,near:bool,swap:bool):
++	var bulk:bool=h.trial.realm_build>=Workshop.BATCH_BUILD
++	var count:=workshop_count if bulk else 1
+ 	for item in range(Workshop.NAMES.size()):
+ 		var box:=recipe_rect(item)
+-		var status:=Workshop.status(me,stock,item)
++		var status:=Workshop.status(me,stock,item,count if workshop_choice==item else 1)
+ 		h.draw_rect(box,Color("#2b4653") if item==workshop_choice else INK)
+ 		h.draw_rect(box,h.GOLD if item==workshop_choice else EDGE,false,2 if item==workshop_choice else 1)
+ 		h.text(box.position+Vector2(10,17),Workshop.NAMES[item],15,h.GOLD if item==workshop_choice else h.CYAN)
+ 		h.text(box.position+Vector2(394,17),status,14,h.CYAN if status=="Ready" else h.DIM)
+ 		h.text(box.position+Vector2(10,36),Workshop.describe(Workshop.COST[item])+" → "+Workshop.describe(Workshop.OUTPUT[item]),14,h.DIM)
+-	var cost:Array=Workshop.COST[workshop_choice]
++	var projected:=Workshop.plan(me,stock,workshop_choice,count)
++	var cost:Array=projected.get("cost",Workshop.COST[workshop_choice])
+ 	var balance:=Workshop.balances(me,stock)
+ 	h.text(Vector2(386,393),Workshop.NAMES[workshop_choice],21,h.GOLD)
++	if bulk:
++		h.armory_button(WORKSHOP_MINUS,"−",count>1)
++		h.center(Vector2(810,393),"× %d"%count,15,h.CYAN)
++		h.armory_button(WORKSHOP_PLUS,"+",count<Workshop.BATCH_MAX)
++		var capacity:=Workshop.capacity(me,stock,workshop_choice)
++		h.armory_button(WORKSHOP_MAX,"Max %d"%capacity,capacity>0)
+ 	h.text(Vector2(386,420),Workshop.REQUIREMENTS[workshop_choice],15,h.DIM)
+-	if not balance.is_empty():
++	if bulk and not projected.is_empty():
++		h.text(Vector2(386,446),Workshop.describe(projected.cost)+" → "+Workshop.describe(projected.output),15,h.CYAN)
++		var state:String=projected.status
++		if state=="Ready":
++			var after:Array=projected.after
++			h.text(Vector2(386,470),"After: %d leaf • %d resin • %d tonic • %d Aether"%after,14,h.DIM)
++		elif state=="Missing materials":
++			h.text(Vector2(386,470),"Missing: "+Workshop.describe(projected.missing),14,h.GOLD)
++		elif state=="Output pouch full":
++			h.text(Vector2(386,470),"Make room for: "+Workshop.describe(projected.room),14,h.GOLD)
++		else:h.text(Vector2(386,470),"Complete the recipe prerequisite.",14,h.DIM)
++		h.passage(Vector2(386,491),"The full quantity is committed together at a safe forge. Requisitions count committed crafts; no partial exchange.",580,h.DIM)
++	elif not balance.is_empty():
+ 		var needs:=PackedStringArray()
+ 		for i in range(4):
+ 			if cost[i]>0:needs.append("%s %d/%d"%[Workshop.MATERIALS[i],balance[i],cost[i]])
+ 		h.text(Vector2(386,446),"Available / required: "+"  •  ".join(needs),15,h.CYAN)
+ 		h.text(Vector2(386,470),"You carry: "+Workshop.describe(balance) if balance.any(func(v):return v>0) else "You carry no materials",14,h.DIM)
+-	h.passage(Vector2(386,491),"Use existing surplus materials at a safe forge. No XP; full output must fit in your pouch.",580,h.DIM)
+-	var status:=Workshop.status(me,stock,workshop_choice)
+-	h.armory_button(TRACK,"Track recipe",true)
+-	h.armory_button(PRIMARY,status if status!="Ready" else "Visit a safe forge" if not near or not swap else "Make exchange",status=="Ready" and near and swap)
++		h.passage(Vector2(386,491),"Use existing surplus materials at a safe forge. No XP; full output must fit in your pouch.",580,h.DIM)
++	var status:=Workshop.status(me,stock,workshop_choice,count)
++	h.armory_button(TRACK,"Track × %d"%count if bulk else "Track recipe",true)
++	h.armory_button(PRIMARY,status if status!="Ready" else "Visit a safe forge" if not near or not swap else "Make %d exchanges"%count if bulk else "Make exchange",status=="Ready" and near and swap)
+ 	h.armory_button(SECONDARY,"Back to materials",true)
+ 
+ func click(h,at:Vector2,me:Dictionary):
+@@ -502,11 +527,21 @@ func click(h,at:Vector2,me:Dictionary):
+ 		if TRACK.has_point(p):track(h,Marks.ROUTES[mark_choice]);h.trial.inventory_open=false
+ 		return
+ 	if category==6:
++		var bulk:bool=h.trial.realm_build>=Workshop.BATCH_BUILD
+ 		for item in range(Workshop.NAMES.size()):
+-			if recipe_rect(item).has_point(p):workshop_choice=item;return
+-		if PRIMARY.has_point(p) and near and swap:h.trial.try_workshop(workshop_choice)
++			if recipe_rect(item).has_point(p):workshop_choice=item;workshop_count=1;return
++		if bulk:
++			if WORKSHOP_MINUS.has_point(p):workshop_count=maxi(1,workshop_count-1);return
++			if WORKSHOP_PLUS.has_point(p):workshop_count=mini(Workshop.BATCH_MAX,workshop_count+1);return
++			if WORKSHOP_MAX.has_point(p):
++				workshop_count=maxi(1,Workshop.capacity(me,stock,workshop_choice))
++				return
++		var count:=workshop_count if bulk else 1
++		if PRIMARY.has_point(p) and near and swap:h.trial.try_workshop(workshop_choice,count)
+ 		if SECONDARY.has_point(p):category=1;selected=""
+-		if TRACK.has_point(p):track(h,Workshop.route(workshop_choice));h.trial.inventory_open=false
++		if TRACK.has_point(p):
++			track(h,Workshop.route(workshop_choice) if count==1 else Workshop.batch_operation(workshop_choice,count))
++			h.trial.inventory_open=false
+ 		return
+ 	if category==1 and h.trial.realm_build>=Workshop.BUILD and PRIMARY.has_point(p):
+ 		category=6
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 8593d43..436f7d6 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -403,6 +403,9 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Progress.train(p.advancement,int(operation.right(1))): return {}
+ 		"workshop_0","workshop_1","workshop_2","workshop_3","workshop_4":
+ 			if not Sim.Workshop.change(p,Sim.Workshop.route_item(operation)):return {}
++		_ when operation.begins_with("workshop_batch_"):
++			var order:=Sim.Workshop.batch_parse(operation)
++			if order.y<2 or not Sim.Workshop.change(p,order.x,order.y):return {}
+ 		_ when operation.begins_with("brew_batch_"):
+ 			var count:=Supplies.batch_operation(operation)
+ 			if count<2 or not Supplies.brew_batch(p.supplies,count):return {}
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index ee1c3b5..3345982 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -316,18 +316,20 @@ static func set_recipe_route(rank_:int,s:Dictionary,me:Dictionary,stock:Array)->
+ 	return goal
+ 
+ # Keep tracking the full selected recipe, including changing deficits.
+-static func workshop_route(item:int,s:Dictionary,me:Dictionary,stock:Array)->Dictionary:
++static func workshop_route(item:int,s:Dictionary,me:Dictionary,stock:Array,count:=1)->Dictionary:
+ 	var w=Sim.Workshop
+ 	if not w.unlocked(me,item):return resolve("commission" if item<3 else "ashglass",s,me,-1,null,stock)
+ 	var balance:Array=w.balances(me,stock)
+ 	if balance.is_empty():return dest(null,"Reading your supplies…")
+-	var cost:Array=w.COST[item]
+-	var state:String=w.status(me,stock,item)
++	var projected:Dictionary=w.plan(me,stock,item,count)
++	if projected.is_empty():return dest(null,"Reading your supplies…")
++	var cost:Array=projected.cost
++	var state:String=projected.status
+ 	var goal:Dictionary
+ 	if state=="Output pouch full":goal=dest(null,"Use or spend existing output first")
+ 	elif state=="Ready":
+ 		goal=forge_route(s,me.p)
+-		if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I   Materials • Workshop recipes"
++		if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I   Materials • Workshop recipes × %d"%count
+ 	else:
+ 		var need:=[maxi(0,cost[0]-balance[0]),maxi(0,cost[1]-balance[1])]
+ 		var best:=missing_supply(s,me.p,need)
+@@ -340,7 +342,7 @@ static func workshop_route(item:int,s:Dictionary,me:Dictionary,stock:Array)->Dic
+ 			goal=dest(Sim.HUNTS[site],"Hunt for Aether • "+Sim.HUNT_NAMES[site])
+ 			goal.approximate=true
+ 		else:goal=dest(null,"Explore nearby for "+("Dawnleaf" if need[0]>0 else "Sunresin"))
+-	goal.detail=w.describe(cost)+" → "+w.describe(w.OUTPUT[item])
++	goal.detail=w.describe(cost)+" → "+w.describe(projected.output)
+ 	return goal
+ 
+ # Complete-kit journey is a client projection only. All five component
+@@ -475,10 +477,10 @@ static func resolve(mode:String,s:Dictionary,me:Dictionary,preferred:=-1,previou
+ 	if mode=="signal_shelter":
+ 		if z!=0:return return_route(s)
+ 		return shelter_route(s,me,stock)
+-	var recipe:=Sim.Workshop.route_item(mode)
+-	if recipe>=0:
++	var order:=Sim.Workshop.route_selection(mode)
++	if order.y>0:
+ 		if z!=0:return return_route(s)
+-		return workshop_route(recipe,s,me,stock)
++		return workshop_route(order.x,s,me,stock,order.y)
+ 	if mode=="tonic":
+ 		if z!=0:return return_route(s)
+ 		return tonic_route(s,me,stock)
+diff --git a/game/realm_workshop.gd b/game/realm_workshop.gd
+index 801b6b1..38051c4 100644
+--- a/game/realm_workshop.gd
++++ b/game/realm_workshop.gd
+@@ -7,6 +7,9 @@ const Supplies=preload("res://realm_supplies.gd")
+ const Gear=preload("res://realm_gear.gd")
+ const CAPABILITY=370348
+ const FIRST_ACTION=370349
++const BATCH_BUILD=3161
++const BATCH_BASE=371100
++const BATCH_MAX=20
+ const NAMES=["Herbal exchange","Resin exchange","Aether salvage","Aether refinement","Tonic batch"]
+ const REQUIREMENTS=["Deliver one commission.","Deliver one commission.","Deliver two commissions.","Complete Ashglass or another expedition.","Complete Ashglass or another expedition."]
+ # [Dawnleaf, Sunresin, tonic, Aether]. Conversion is lossy in a common
+@@ -27,21 +30,64 @@ static func balances(p:Dictionary,stock:Array)->Array:
+ 	if not Supplies.valid(stock) or not (n is int or n is float) or not is_finite(float(n)) or n!=int(n) or n<0 or n>Gear.MAX_AETHER:return []
+ 	return [stock[0],stock[1],stock[2],p.aether]
+ 
+-static func status(p:Dictionary,stock:Array,item:int)->String:
+-	if not unlocked(p,item):return "Locked"
++static func batch_code(item:int,count:int)->int:
++	return BATCH_BASE+item*BATCH_MAX+count-1 if item>=0 and item<NAMES.size() and count>=2 and count<=BATCH_MAX else 0
++
++static func batch_decode(code:int)->Vector2i:
++	var index:=code-BATCH_BASE
++	if index<0 or index>=NAMES.size()*BATCH_MAX:return Vector2i.ZERO
++	var count:=index%BATCH_MAX+1
++	return Vector2i(index/BATCH_MAX,count) if count>=2 else Vector2i.ZERO
++
++static func batch_operation(item:int,count:int)->String:
++	return "workshop_batch_%d_%d"%[item,count] if batch_code(item,count)>0 else ""
++
++static func batch_parse(op:String)->Vector2i:
++	var parts:=op.split("_")
++	if parts.size()!=4 or parts[0]!="workshop" or parts[1]!="batch":return Vector2i.ZERO
++	if parts[2].length()!=1 or parts[3].length()>2 or not parts[2].is_valid_int() or not parts[3].is_valid_int():return Vector2i.ZERO
++	var item:=parts[2].to_int()
++	var count:=parts[3].to_int()
++	return Vector2i(item,count) if batch_operation(item,count)==op else Vector2i.ZERO
++
++# The same exact recipe projection drives the inventory, field guidance and
++# authoritative spend. Never mutate the accepted stock for a preview.
++static func plan(p:Dictionary,stock:Array,item:int,count:=1)->Dictionary:
++	if item<0 or item>=NAMES.size() or count<1 or count>BATCH_MAX:return {}
+ 	var before:=balances(p,stock)
+-	if before.is_empty():return "Reading supplies"
++	if before.is_empty():return {}
++	var cost:=[]
++	var output:=[]
++	var after:=[]
++	var missing:=[]
++	var room:=[]
+ 	var limits:=Supplies.LIMITS+[Gear.MAX_AETHER]
+ 	for i in range(4):
+-		if before[i]<COST[item][i]:return "Missing materials"
+-		if before[i]-COST[item][i]+OUTPUT[item][i]>limits[i]:return "Output pouch full"
+-	return "Ready"
++		cost.append(COST[item][i]*count)
++		output.append(OUTPUT[item][i]*count)
++		after.append(int(before[i])-cost[i]+output[i])
++		missing.append(maxi(0,cost[i]-int(before[i])))
++		room.append(maxi(0,after[i]-limits[i]))
++	var state:="Locked" if not unlocked(p,item) else "Missing materials" if missing.any(func(v):return v>0) else "Output pouch full" if room.any(func(v):return v>0) else "Ready"
++	return {"before":before,"cost":cost,"output":output,"after":after,"missing":missing,"room":room,"status":state}
+ 
+-static func change(p:Dictionary,item:int)->bool:
++static func status(p:Dictionary,stock:Array,item:int,count:=1)->String:
++	if not unlocked(p,item):return "Locked"
++	var projected:=plan(p,stock,item,count)
++	return projected.get("status","Reading supplies")
++
++static func capacity(p:Dictionary,stock:Array,item:int)->int:
++	for count in range(BATCH_MAX,0,-1):
++		if status(p,stock,item,count)=="Ready":return count
++	return 0
++
++static func change(p:Dictionary,item:int,count:=1)->bool:
+ 	var stock:Array=p.get("supplies",[])
+-	if not enabled() or status(p,stock,item)!="Ready":return false
+-	for i in range(3):stock[i]+=OUTPUT[item][i]-COST[item][i]
+-	p.aether+=OUTPUT[item][3]-COST[item][3]
++	if not enabled() or count>1 and Release.BUILD<BATCH_BUILD:return false
++	var projected:=plan(p,stock,item,count)
++	if projected.get("status","")!="Ready":return false
++	for i in range(3):stock[i]=projected.after[i]
++	p.aether=projected.after[3]
+ 	return true
+ 
+ static func describe(amounts:Array)->String:
+@@ -56,3 +102,7 @@ static func route_item(mode:String)->int:
+ 	var suffix:=mode.trim_prefix("workshop_")
+ 	if suffix not in ["0","1","2","3","4"]:return -1
+ 	return int(suffix)
++
++static func route_selection(mode:String)->Vector2i:
++	var item:=route_item(mode)
++	return Vector2i(item,1) if item>=0 else batch_parse(mode)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 7af59f0..e781718 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3160
+-const VERSION="0.31.60"
++const BUILD=3161
++const VERSION="0.31.61"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/workshop_batch_qa.gd b/game/tests/workshop_batch_qa.gd
+new file mode 100644
+index 0000000..ccfd41e
+--- /dev/null
++++ b/game/tests/workshop_batch_qa.gd
+@@ -0,0 +1,145 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Wayfinder=preload("res://realm_wayfinder.gd")
++const Inventory=preload("res://realm_inventory.gd")
++const Workshop=S.Workshop
++var checks:=0
++var failures:=0
++var store:=Store.new()
++var world:=World.new()
++var host:Node
++var hash_:=""
++var key:="a".repeat(64)
++
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:failures+=1;push_error(label_)
++
++func seed_stock(stock:Array,aether:int):
++	var next:=store.profiles.duplicate(true)
++	next[hash_].supplies=stock.duplicate()
++	next[hash_].aether=aether
++	check(store.persist(next),"seed valid v17 stock")
++	world.apply_profile(world.players[1],store.profiles[hash_])
++
++func action(item:int,count:int,seq:=-1)->bool:
++	var p:Dictionary=world.players[1]
++	return world.action(1,int(p.last_action)+1 if seq<0 else seq,Workshop.batch_code(item,count))
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("workshop-qa-"):quit(3);return
++	var qualified:={"commissions":2,"expeditions":1,"aether":40,"supplies":[50,40,0],"p":S.WORKSHOP}
++	for item in range(Workshop.NAMES.size()):
++		for n in range(2,21):
++			var code:=Workshop.batch_code(item,n)
++			var op:=Workshop.batch_operation(item,n)
++			check(Workshop.batch_decode(code)==Vector2i(item,n) and Workshop.batch_parse(op)==Vector2i(item,n),"canonical count %d/%d"%[item,n])
++			check(Workshop.route_selection(op)==Vector2i(item,n),"exact tracking quantity")
++		check(Workshop.batch_code(item,1)==0 and Workshop.batch_decode(Workshop.BATCH_BASE+item*20)==Vector2i.ZERO,"single remains legacy")
++		check(Workshop.route_selection(Workshop.route(item))==Vector2i(item,1),"legacy route")
++		var amount:=Workshop.capacity(qualified,qualified.supplies,item)
++		check(amount>0 and amount<=20,"feasible maximum")
++		var preview:=Workshop.plan(qualified,qualified.supplies,item,amount)
++		var batch_profile:=qualified.duplicate(true)
++		var singles:=qualified.duplicate(true)
++		check(Workshop.change(batch_profile,item,amount),"commit feasible batch")
++		for i in range(amount):check(Workshop.change(singles,item),"equivalent single exchange")
++		check(batch_profile==singles and Workshop.balances(batch_profile,batch_profile.supplies)==preview.after,"pure preview equals committed stock")
++		check(batch_profile.keys().size()==qualified.keys().size(),"no new ledger fields")
++		if amount<20:
++			var denied:=qualified.duplicate(true)
++			check(not Workshop.change(denied,item,amount+1) and denied==qualified,"refuse over-capacity whole batch")
++	for op in ["workshop_batch_0_1","workshop_batch_0_02","workshop_batch_0_21","workshop_batch_5_2","workshop_batch_+1_2","workshop_batch_1_2.0","workshop_batch_1_2_extra"]:
++		check(Workshop.batch_parse(op)==Vector2i.ZERO,"reject "+op)
++	check(Workshop.plan(qualified,[0,0,0],1,4).missing==[20,0,0,0],"scaled shortage")
++	check(Workshop.plan(qualified,[30,98,0],1,2).room==[0,3,0,0],"scaled overflow")
++	check(Workshop.capacity({"aether":9,"commissions":0},[99,99,0],0)==0,"locked recipe has no capacity")
++	check(Workshop.plan(qualified,[0,0,0],5,3).is_empty(),"invalid recipe")
++	check(Workshop.plan(qualified,[101,0,0],0,3).is_empty(),"invalid stock")
++	var route:=Wayfinder.workshop_route(1,{},qualified,[20,0,0],4)
++	check(route.p==S.WORKSHOP and route.line.contains("4") and route.detail.contains("20 Dawnleaf") and route.detail.contains("8 Sunresin"),"exact ready route")
++	route=Wayfinder.workshop_route(1,{},qualified,[5,0,0],4)
++	check(route.p==null and route.line.contains("Dawnleaf") and route.detail.contains("20 Dawnleaf"),"track shortage after one batch is affordable")
++	route=Wayfinder.workshop_route(1,{},qualified,[20,99,0],4)
++	check(route.p==null and route.line.contains("output"),"track makes room first")
++	check(not Inventory.WORKSHOP_MINUS.intersects(Inventory.WORKSHOP_PLUS) and not Inventory.WORKSHOP_PLUS.intersects(Inventory.WORKSHOP_MAX) and not Inventory.recipe_rect(4).intersects(Inventory.WORKSHOP_MINUS),"quantity hit areas")
++	var path:="user://workshop-fixture.json"
++	Store.atomic_json(path,{"version":17,"profiles":{}})
++	check(store.open(path),"open isolated v17")
++	var a:=store.create("Workshop QA",0,0,key)
++	hash_=a.hash
++	var next:=store.profiles.duplicate(true)
++	next[hash_].commissions=2
++	next[hash_].expeditions=1
++	check(store.persist(next),"seed earned recipe unlock")
++	world.add_player(1,a.profile.name,0,0)
++	world.personal[1].open("user://workshop-survey.json")
++	var game:=Node3D.new()
++	host=Runtime.new(game)
++	host.dedicated=true
++	host.sim=world
++	host.realm_store=store
++	host.realm_members={1:hash_}
++	world.realm_transact=host.realm_transaction
++	var p:Dictionary=world.players[1]
++	p.commission_owner=hash_
++	p.craft_order_view=true
++	p.workshop_view=true
++	p.p=S.WORKSHOP
++	p.recall_combat=0.
++	world.zones[0].foes.clear()
++	seed_stock([40,0,0],10)
++	var owner:String=p.commission_owner
++	check(S.CraftOrders.start(world.zones[0].craft_jobs,owner,1,world.zones[0].tick,p),"start real resin requisition")
++	var xp:int=p.advancement[0]
++	var seq:int=int(p.last_action)+1
++	check(action(1,4,seq),"queue four resin exchanges")
++	check(not action(1,4,seq),"replay rejected")
++	check(p.supplies==[40,0,0],"no optimistic spend")
++	world.step()
++	check(p.supplies==[20,8,0] and store.profiles[hash_].supplies==p.supplies,"one durable commit")
++	check(p.advancement[0]==xp and world.zones[0].craft_jobs[owner].crafted==2,"no XP faucet; bounded requisition proof")
++	p.hub_cd=0.
++	p.p=S.CraftOrders.STEWARD
++	check(world.action(1,int(p.last_action)+1,S.CraftOrders.DELIVER),"queue requisition delivery")
++	world.step()
++	check(p.supplies==[20,4,0] and p.aether==13 and p.advancement[0]==xp+110,"actual personal requisition reward")
++	var reload:=Store.new()
++	check(reload.open(path) and reload.resume(key).profile.supplies==[20,4,0] and reload.resume(key).profile.aether==13,"cold reopen earned reward")
++	p.p=S.WORKSHOP;p.hub_cd=0.
++	seed_stock([30,98,0],10)
++	var bytes:=FileAccess.get_file_as_bytes(path)
++	check(not action(1,2) and FileAccess.get_file_as_bytes(path)==bytes,"full output blocked at queue")
++	p.hub_cd=0.;seed_stock([30,0,0],10)
++	p.recall_combat=1.
++	check(not action(1,4),"combat gate")
++	p.recall_combat=0.;p.hub_cd=0.;p.p=S.WORKSHOP
++	check(action(1,4),"queue then leave forge")
++	p.p=Vector3.ZERO
++	world.step()
++	check(p.supplies==[30,0,0],"revalidate on execution")
++	p.p=S.WORKSHOP;p.hub_cd=0.
++	check(action(1,4),"queue then stock shrinks")
++	seed_stock([5,0,0],10);world.step()
++	check(p.supplies==[5,0,0],"no partial fallback")
++	p.p=S.WORKSHOP;p.hub_cd=0.
++	check(world.action(1,int(p.last_action)+1,Workshop.FIRST_ACTION+1),"legacy one-exchange action")
++	world.step()
++	check(p.supplies==[0,2,0],"legacy single unchanged")
++	p.p=S.WORKSHOP;p.hub_cd=0.
++	seed_stock([40,0,0],10)
++	var original:=store.profiles.duplicate(true)
++	var realpath:=store.path
++	bytes=FileAccess.get_file_as_bytes(path)
++	check(action(1,4),"queue before failed write")
++	store.path="user://missing_directory/ledger.json"
++	world.step()
++	check(store.profiles==original and p.supplies==[40,0,0] and FileAccess.get_file_as_bytes(realpath)==bytes,"failed batch changes neither stock nor disk")
++	check(host.realm_fault and world.hub_fault,"fault pauses interactions")
++	store.path=realpath
++	print("WORKSHOP BATCH QA: ",checks-failures,"/",checks," passed")
++	host.free();game.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 2629722..85944c6 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3502,10 +3502,11 @@ func try_train(index:int):
+ 	if not advancement.is_empty() and frame.get("phase","")=="outpost" and Sim.Progress.can_train(advancement,index):
+ 		send_action(Sim.Progress.FIRST_ACTION+index)
+ 
+-func try_workshop(item:int):
++func try_workshop(item:int,count:=1):
+ 	if realm_build<Sim.Workshop.BUILD or not can_use_armory() or not can_swap_relics():return
+-	if Sim.Workshop.status(frame.players[local_id()],supplies,item)=="Ready":
+-		send_action(Sim.Workshop.FIRST_ACTION+item)
++	if Sim.Workshop.status(frame.players[local_id()],supplies,item,count)=="Ready":
++		if count==1:send_action(Sim.Workshop.FIRST_ACTION+item)
++		elif realm_build>=Sim.Workshop.BATCH_BUILD:send_action(Sim.Workshop.batch_code(item,count))
+ 
+ func try_brew(count:=1):
+ 	if not can_use_armory() or count<1 or count>Sim.Supplies.brew_capacity(supplies):return
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 60fc2f2..56d5f37 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -833,16 +833,16 @@ func herb_use(p:Dictionary)->bool:
+ 	p.action_id+=1
+ 	return true
+ 
+-func can_workshop(p:Dictionary,item:int)->bool:
+-	return Workshop.enabled() and p.get("workshop_view",false) and can_forge(p) and relic_safe(p) and p.hub_cd<=0 and Workshop.status(p,p.supplies,item)=="Ready"
++func can_workshop(p:Dictionary,item:int,count:=1)->bool:
++	return Workshop.enabled() and (count==1 or preload("res://release_info.gd").BUILD>=Workshop.BATCH_BUILD and count>=2 and count<=Workshop.BATCH_MAX) and p.get("workshop_view",false) and can_forge(p) and relic_safe(p) and p.hub_cd<=0 and Workshop.status(p,p.supplies,item,count)=="Ready"
+ 
+-func craft_workshop(p:Dictionary,item:int):
+-	if not can_workshop(p,item) or not realm_transact.is_valid():return
+-	var result:Dictionary=realm_transact.call(p.id,Workshop.route(item))
++func craft_workshop(p:Dictionary,item:int,count:=1):
++	if not can_workshop(p,item,count) or not realm_transact.is_valid():return
++	var result:Dictionary=realm_transact.call(p.id,Workshop.route(item) if count==1 else Workshop.batch_operation(item,count))
+ 	if result.is_empty():return
+ 	p.supplies=result.supplies.duplicate()
+ 	p.aether=result.aether
+-	credit_craft_order(p,Workshop.FIRST_ACTION+item)
++	for i in range(count):credit_craft_order(p,Workshop.FIRST_ACTION+item)
+ 	p.hub_cd=.5
+ 	p.action=5
+ 	p.fx=p.p
+@@ -1049,9 +1049,12 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var batch:=Supplies.batch_count(code)
++	var workshop_batch:=Workshop.batch_decode(code)
++	if workshop_batch!=Vector2i.ZERO and not can_workshop(p,workshop_batch.x,workshop_batch.y):
++		rejected+=1;return false
+ 	if batch>0 and not can_brew_batch(p,batch):
+ 		rejected+=1;return false
+ 	var interrupt:=Kit.interrupt_decode(code)
+@@ -2010,6 +2013,10 @@ func perform(p:Dictionary,code:int):
+ 	if Workshop.is_action(code):
+ 		craft_workshop(p,code-Workshop.FIRST_ACTION)
+ 		return
++	var workshop_batch:=Workshop.batch_decode(code)
++	if workshop_batch!=Vector2i.ZERO:
++		craft_workshop(p,workshop_batch.x,workshop_batch.y)
++		return
+ 	var batch:=Supplies.batch_count(code)
+ 	if batch>0:
+ 		brew(p,batch)

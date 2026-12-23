@@ -1,0 +1,85 @@
+{
+  "build": 3161,
+  "version": "0.31.61",
+  "status": "LIVE",
+  "realmBuild": 3161,
+  "ledgerVersion": 17,
+  "sourceParent": "84e5bb5c8306249288315d89f3f0be7384fb5493",
+  "sourcePatch": "updates/candidates/3161-workshop-production.patch",
+  "sourcePatchSha256": "55540bf9df241bc058b75d523bf04052143388a9cd5d468f10aaaa0f3494080f",
+  "pack": {
+    "build": 3161,
+    "bytes": 4781352,
+    "sha256": "026eadfb04c03c4190773845b70267c08dbf27dce73ea10b0b8545342c759634",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "build": 3161,
+    "bytes": 4781364,
+    "sha256": "0c2cb15dc7316aba56ea168bcee29a567c2726957c42de8926d4b3a49b021f69",
+    "executableSha256": "0e1a7d04ea5b550fa100343aab00f5d9842ce9aef7fe9435f911353580a85e73",
+    "chunkBytes": 65536,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 692652,
+    "sha256": "b702fb3283c8235d370160fa0b000452081047ea25b82f2d40ea433542467834",
+    "blob": "95ba4d28a5b2dcfd6fea5b39486b235b397085db"
+  },
+  "flow": {
+    "bytes": 683972,
+    "sha256": "ba380a62e6a6fda7fa3568de3275529a40040a688885eec54db201f1e7c346a2",
+    "blob": "5e36b18300732893fb44d8583d2c420168d8cd84"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3161,
+    "bytes": 692652,
+    "sha256": "b702fb3283c8235d370160fa0b000452081047ea25b82f2d40ea433542467834"
+  },
+  "workerVersion": "bbd22f7b-9f48-43c8-98f1-a1ebfb9e207f",
+  "workerDeployment": "37b6ac65-8987-449f-8fc5-0d8cbf378ee2",
+  "evidence": "tests/evidence/3161-workshop-production.md",
+  "delivery": "Five original workshop recipes: select 1–20, exact scaled cost/yield, maximum, shortage and output capacity, quantity tracking, one atomic authoritative exchange, and proportional existing requisition credit. No new assets, XP per raw exchange, or schema change.",
+  "sourceRecovery": "Code chain rebuilt from retained 3128 archive and 33 exact verified patches. See tests/release3161/source-chain.json and restore_code.py. Native pack preserves 401 unchanged resource bytes and replaces only seven compiled scripts. All six existing graphical pack pins unchanged. Exact previously shipped binary art preserved; 42 raw mesh sources remain unresolved from pruned checkout.",
+  "tests": {
+    "workshopSource": 327,
+    "workshopAuthority": 327,
+    "workshopEmbeddedBridgeOnNative3160Base": 327,
+    "legacyWorkshopSource": 97,
+    "economySource": 120,
+    "economyAuthority": 120,
+    "economyEmbeddedBridge": 120,
+    "roleSource": 69,
+    "roleAuthority": 69,
+    "roleEmbeddedBridge": 69,
+    "chapterTrailSource": 108,
+    "chapterTrailAuthority": 108,
+    "chapterTrailEmbeddedBridge": 108,
+    "nativeTls": "pass",
+    "sourceChainReconstruction": "pass",
+    "nativeBytePreservation": "401 of 408 exact resource entries; seven updated compiled scripts",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "frameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797988911741,
+      "build": 3160,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797989000744,
+      "build": 3161,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "HTTP 200 ready"
+  }
+}
