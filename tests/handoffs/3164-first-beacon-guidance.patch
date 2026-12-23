@@ -1,0 +1,406 @@
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index 4eba897..1eb24b9 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -8,6 +8,7 @@ const Wayfinder=preload("res://realm_wayfinder.gd")
+ # three milestones use acknowledged personal records so a relog, alternate
+ # reward choice, or completing steps out of order never loses credit.
+ const FIRST_BUILD=3151
++const GUIDANCE_BUILD=3165
+ const FIRST_MODE="first_journey"
+ const FIRST_STAGES=["Complete Tidewatch's story","Forge or earn equipment","Reach another settlement"]
+ 
+@@ -29,6 +30,60 @@ static func first_stage(frame:Dictionary,me:Dictionary,build:int)->int:
+ 	if int(frame.get("towns",0))&126:return -1
+ 	return 2
+ 
++# The first quest uses existing authoritative evidence and guardian bits.
++# Text is derived from acknowledged progress only; no additional quest,
++# interaction, rewards, network packet or save flag.
++static func beacon_guide(goal:Dictionary,frame:Dictionary,me:Dictionary)->Dictionary:
++	var b:int=frame.story[0]
++	var evidence:=Sim.Story.count(b&7)
++	var guards:=Sim.Story.count((b>>3)&127)
++	var close:bool=me.p.distance_to(goal.p)<=Sim.Story.REACH
++	goal.quest_title="THE BROKEN BEACON"
++	goal.progress="Testimony %d/3 • Shades %d/4"%[evidence,guards]
++	if not b&Sim.Story.TALK and not Sim.Story.ready(b,0):
++		goal.line="E • Speak to the Lost Wayfarer" if close else "Meet the Lost Wayfarer"
++		goal.purpose="Learn why you awoke without memories."
++		goal.progress="Tidewatch Refuge • First story quest"
++	elif Sim.Story.ready(b,0):
++		goal.line="E • Open reward choices" if close else "Return to the Lost Wayfarer"
++		goal.purpose="Restore your memory • 2 Aether + bonus."
++		goal.progress="1/2/3 + Enter to claim" if close else "All 3 clues and 4 shades complete"
++	elif goal.get("hostile",false):
++		goal.line="Defeat a Shorebound Shade"
++		goal.purpose="Clear the way to recover your memories."
++		goal.progress="%d/4 shades • Tab target, 1 attack, 2 skill"%guards
++	elif frame.get("regional_quests",false):
++		var step:=Sim.Story.Regional.next_objective(b,4)
++		if step.x==0 and step.y>=0 and step.y<3:
++			var contact:Array=Sim.Story.Regional.CONTACTS[0][step.y]
++			goal.line=("E • " if close else "")+contact[1] if step.y<2 else ("E • Recover beacon memory" if close else "Find the fractured beacon")
++			goal.purpose=["Ask who witnessed the beacon fail.","Find out how the beacon was opened.","Recover the Order's lost memory."][step.y]
++			goal.progress="%d/3 evidence • %d/4 shades"%[evidence,guards]
++	else:
++		goal.line="E • Recover memory fragment" if close else "Find a glowing memory fragment"
++		goal.purpose="Reconstruct what happened at the beacon."
++	return goal
++
++# Keep the tutorial's primary instruction ahead of incidental pickups,
++# without changing E's action or hiding critical rescue / storage prompts.
++static func beacon_prompt(frame:Dictionary,me:Dictionary,build:int,normal:String)->String:
++	if build<GUIDANCE_BUILD or first_stage(frame,me,build)!=0 or me.get("hp",0)<=0 or me.get("travel_lock",0.)>.05 or frame.get("hub_fault",false) or frame.get("award_state",0)==2:return normal
++	var step:=first_goal(frame,me,build)
++	if step.get("hostile",false):return "Tab target • hold 1 attack • 2 skill • Shift dodge"
++	if step.get("p") is Vector3 and me.p.distance_to(step.p)<=Sim.Story.REACH:
++		var contact:=Sim.Story.prompt(frame.story,me.p,frame.get("regional_quests",false))
++		if contact.begins_with("E"):return contact
++	return "Follow the gold arrow • WASD move • L story"
++
++static func first_receipt(before:int,after:int)->String:
++	var gained:=after&~before
++	if gained&Sim.Story.CLAIM:return "Broken Beacon complete • Reward saved"
++	if gained&Sim.Story.TALK:return "Quest started • Find the first witness"
++	for j in range(3):
++		if gained&(1<<j):return ["Orin's testimony recorded","Mara's testimony recorded","Beacon memory recovered"][j]
++	if gained&120:return "Shade defeated • %d/4 cleared"%Sim.Story.count((after>>3)&127)
++	return ""
++
+ static func first_goal(frame:Dictionary,me:Dictionary,build:int)->Dictionary:
+ 	var stage:=first_stage(frame,me,build)
+ 	if not frame.get("realm",false) or me.is_empty():return {}
+@@ -42,17 +97,28 @@ static func first_goal(frame:Dictionary,me:Dictionary,build:int)->Dictionary:
+ 			if goal.get("hostile",false):goal.line="Defeat guardian • 1 Attack / 2 Skill"
+ 			elif Sim.Story.ready(int(frame.story[0]),0):goal.line="E Choose reward • 2 Aether" if me.p.distance_to(Sim.Land.SITES[0]+Sim.Story.GUIDE)<=Sim.Story.REACH else "Return to Tidewatch's guide"
+ 			goal.detail="Evidence %d/3 • Guardians %d/%d"%[Sim.Story.count(int(frame.story[0])&7),Sim.Story.count((int(frame.story[0])>>3)&127),Sim.Story.Lore.REGIONS[0].count]
++			if build>=GUIDANCE_BUILD:goal=beacon_guide(goal,frame,me)
+ 		1:
+ 			if int(me.get("aether",0))<Sim.Gear.cost(Sim.Gear.BULWARK):goal=Wayfinder.kit_hunt(me)
+ 			else:
+ 				goal=Wayfinder.forge_route(frame,me.p)
+ 				if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="E Open relic forge"
+ 			goal.detail="1 Bulwark / 3 Heartroot • 2 Aether" if goal.line=="E Open relic forge" else "%d/2 Aether • first relic"%mini(int(me.get("aether",0)),2)
++			if build>=GUIDANCE_BUILD:
++				goal.quest_title="FIRST RELIC"
++				goal.purpose="Equip a relic with your earned Aether."
++				goal.progress="%d/2 Aether • Bulwark: +24 max HP"%mini(int(me.get("aether",0)),2)
++				if goal.line=="E Open relic forge":goal.progress="E then select Lumen Bulwark (2 Aether)"
++				elif int(me.get("aether",0))<2:goal.purpose="Defeat wild foes to earn the missing Aether."
+ 		2:
+ 			# Follow the same fog-safe broad clue and trade-trail route as the
+ 			# next personal chapter. No hidden settlement names or new pin.
+ 			goal=Wayfinder.story_route(frame,me.p,1)
+ 			goal.detail="Follow the trade trail to the next settlement"
++			if build>=GUIDANCE_BUILD:
++				goal.quest_title="A NEW HORIZON"
++				goal.purpose="Discover the next settlement and story."
++				goal.progress="Follow the gold arrow • next chapter"
+ 	goal.first_stage=stage
+ 	return goal
+ 
+@@ -63,7 +129,10 @@ static func first_route(frame:Dictionary,me:Dictionary,build:int,modern:=true)->
+ 	var goal:=first_goal(frame,me,build)
+ 	if goal.get("first_stage",-1)==1 and goal.get("p") is Vector3 and me.p.distance_to(goal.p)<240.:
+ 		return goal
+-	return Wayfinder.trail_guide(goal,frame,me,modern)
++	var guided:=Wayfinder.trail_guide(goal,frame,me,modern)
++	if guided.has("quest_title") and guided.get("trail",false):
++		guided.line="Follow the trade trail"
++	return guided
+ 
+ static func row(title:String,detail:String,action:String,button:String)->Dictionary:
+ 	return {"title":title,"detail":detail,"action":action,"button":button}
+@@ -81,7 +150,11 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
+ 			if int(book[i])&Sim.Story.CLAIM:completed+=1
+ 		var first:=first_stage(frame,me,build)
+ 		if first>=0:
+-			result.append(row("First journey • %d/3"%(first+1),FIRST_STAGES[first],FIRST_MODE,"Track"))
++			var detail:String=FIRST_STAGES[first]
++			if build>=GUIDANCE_BUILD:
++				var next:=first_goal(frame,me,build)
++				detail=str(next.get("line",detail))
++			result.append(row("First journey • %d/3"%(first+1),detail,FIRST_MODE,"Track"))
+ 		else:result.append(row("Follow the story","%d / 7 regional memories claimed. Resume your chosen clue."%completed,"story","Track"))
+ 	if Sim.Progress.valid(advancement) and Sim.Progress.points(advancement)>0:
+ 		var guidance:="%d unspent points. Unlock a combat technique at rank 1." if build>=Sim.Progress.MILESTONE_BUILD else "%d unspent points. Train while safe in Eldryth."
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 34dbfa6..97aba64 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3164
+-const VERSION="0.31.64"
++const BUILD=3165
++const VERSION="0.31.65"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/first_beacon_qa.gd b/game/tests/first_beacon_qa.gd
+new file mode 100644
+index 0000000..b0917c9
+--- /dev/null
++++ b/game/tests/first_beacon_qa.gd
+@@ -0,0 +1,190 @@
++extends SceneTree
++## A disposable realm, real authoritative movement/action queues and ledger.
++const Journey=preload("res://realm_journey.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Sim=World.Sim
++const Story=Sim.Story
++const Way=Journey.Wayfinder
++const Runtime=preload("res://trial_runtime.gd")
++var world:=World.new()
++var store:=Store.new()
++var hash_:String
++var seq:=0
++var actions:=0
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String)->bool:
++	checks+=1
++	if not ok:faults+=1;push_error(reason)
++	return ok
++func player()->Dictionary:return world.players[2]
++func frame()->Dictionary:
++	var f:=world.snapshot_for(2)
++	f.story=player().story.duplicate()
++	f.regional_quests=true
++	return f
++func stage()->int:return Journey.first_stage(frame(),player(),3165)
++func tx(id:int,op:String)->Dictionary:
++	return store.transact(hash_,op) if id==2 else {}
++func act(code:int):
++	actions+=1;world.action(2,actions,code)
++func move(to:Vector3):
++	var d:Vector3=to-player().p
++	seq+=1;world.movement(2,seq,Vector2(d.x,d.z).normalized())
++func stop():
++	seq+=1;world.movement(2,seq,Vector2.ZERO)
++func advance(n:int):
++	for i in range(n):world.step()
++func guide()->Dictionary:
++	var f:=frame()
++	return Way.collision_guide(Journey.first_route(f,player(),3165),f,player())
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("firstjourney-qa-"):quit(3);return
++	check(Store.atomic_json("user://first-beacon-test.json",{"version":17,"profiles":{}}),"create isolated v17 ledger")
++	if not check(store.open("user://first-beacon-test.json"),"open isolated ledger"):quit(2);return
++	var entry:=store.create("Fresh Aster",0,3)
++	hash_=entry.hash
++	world.realm_transact=tx
++	check(world.add_player(2,"Fresh Aster",0,3),"fresh hero")
++	check(world.personal[2].open("user://first-beacon-survey.json"),"isolated survey")
++	world.apply_profile(player(),entry.profile);player().regional_quests=true
++	advance(1)
++	check(stage()==0,"fresh stage")
++	check(Journey.first_stage(frame(),player(),3150)==-1,"old authority unchanged")
++	var before:=store.profiles.duplicate(true)
++	check(guide().first_stage==0 and store.profiles==before,"guidance side-effect-free")
++	var intro:=guide()
++	check(intro.quest_title=="THE BROKEN BEACON" and intro.purpose.contains("memories") and intro.progress.contains("Tidewatch"),"first objective names story, purpose and location")
++	check(Journey.beacon_prompt(frame(),player(),3165,"E Gather Lumenstone").contains("gold arrow"),"primary guidance supersedes incidental collection")
++	var interrupted:=player().duplicate(true);interrupted.hp=0
++	check(Journey.beacon_prompt(frame(),interrupted,3165,"E Recover")=="E Recover","critical recovery message preserved")
++	check(Journey.beacon_prompt(frame(),player(),3164,"E Gather Lumenstone")=="E Gather Lumenstone","prior client unchanged")
++	check(Journey.first_receipt(0,0)=="" and Journey.first_receipt(Story.TALK,Story.TALK)=="","no duplicate receipt on same acknowledgment")
++	check(Journey.first_receipt(0,Story.TALK).contains("Quest started"),"guide acceptance receipt")
++	check(Journey.first_receipt(Story.TALK,Story.TALK|1).contains("Orin"),"actual testimony receipt")
++	check(Journey.first_receipt(Story.TALK|1,Story.TALK|1|8).contains("1/4"),"actual guardian receipt")
++	var holder:=Node3D.new();var runtime:=Runtime.new(holder);runtime.realm_build=3165;runtime.frame=frame();runtime.frame.players={0:player()}
++	check(runtime.current_route()==Journey.FIRST_MODE,"fresh auto-track")
++	runtime.route_mode="free";check(runtime.current_route()=="free","free exploration remains explicit")
++	runtime.route_mode="commission";check(runtime.current_route()=="commission","explicit side job wins")
++	runtime.route_mode="story";check(runtime.current_route()=="story","explicit main quest wins")
++	runtime.route_mode="auto";runtime.realm_build=3150;check(runtime.current_route()=="story","legacy client guidance")
++	# The explicit cooperative destination overrides the personal tutorial,
++	# and an ended or replaced plan returns the newcomer to their own guide.
++	var pact=Runtime.StoryPact
++	check(pact.JOURNEY_BUILD>3152,"first journey live clients cannot claim new capability")
++	runtime.realm_build=pact.JOURNEY_BUILD
++	runtime.party_view={"gid":7}
++	runtime.story_pact_view={"gid":7,"token":9,"region":1,"status":pact.RENDEZVOUS,"members":{0:0}}
++	runtime.adventure_log_pick={"mode":"pact_rendezvous","gid":7,"token":9,"index":1}
++	runtime.route_mode="pact_rendezvous"
++	check(runtime.current_route()=="pact_rendezvous","explicit party route wins")
++	check(runtime.raw_route().get("approximate",false),"unknown party destination remains broad")
++	runtime.story_pact_view.status=pact.FAILED
++	check(runtime.current_route()==Journey.FIRST_MODE,"ended group route resumes first journey")
++	runtime.story_pact_view.status=pact.RENDEZVOUS;runtime.story_pact_view.token=10
++	check(runtime.current_route()==Journey.FIRST_MODE,"replaced plan cannot keep old tracking")
++	runtime.free();holder.free()
++	var card:Dictionary=Journey.cards(frame(),player(),player().supplies,player().advancement,3165)[0]
++	check(card.action==Journey.FIRST_MODE and card.title.contains("1/3"),"journal first journey action")
++	# Actual first story: use only the displayed position, normal E/attack,
++	# move, sustain and optional healing at the hearth. No fixture teleport.
++	var last:=0
++	var shown:Dictionary={}
++	for tick in range(11000):
++		if stage()!=0:break
++		if player().hp<=0:break
++		if tick%20==0:
++			if int(player().story[0])!=last:print("Story progress ",player().story[0]," at ",player().p," hp ",player().hp);last=player().story[0]
++		var g:=guide()
++		var p:Vector3=player().p
++		var bits:int=player().story[0]
++		if not shown.has(bits):
++			shown[bits]=true
++			var font:=ThemeDB.fallback_font
++			for key in ["quest_title","line","purpose","progress"]:
++				check(font.get_string_size(str(g[key]),HORIZONTAL_ALIGNMENT_LEFT,-1,10).x<=304.,"Card text fits at minimum permitted font")
++			check(g.quest_title=="THE BROKEN BEACON" and not str(g.purpose).is_empty() and not str(g.progress).is_empty(),"Every acknowledged stage has named purpose and progress")
++			if Story.ready(bits,0):check(g.line.contains("Lost Wayfarer") or g.line.contains("reward") or g.get("trail",false),"Completion directs to named guide")
++			elif not bits&Story.TALK:check(g.line.contains("Lost Wayfarer") or g.get("trail",false),"Initial objective directs to named NPC")
++			elif g.get("hostile",false):check(g.line.contains("Shorebound Shade") and g.progress.contains("Tab target"),"Guardian objective names foe and controls")
++			else:check(g.line.contains("Orin") or g.line.contains("Mara") or g.line.contains("beacon"),"Evidence objective names contact or object")
++		if tick%1000==0:print("Route ",tick," ",p," ",g)
++		var at:Variant=g.get("p")
++		if not at is Vector3:break
++		var b:int=player().story[0]
++		if player().hp<65 and player().heal<=0.:act(3)
++		if g.get("hostile",false):
++			var foe:Dictionary={}
++			for e in world.zones[0].foes.values():
++				if e.get("chapter",-1)==0 and e.home==at:foe=e;break
++			var enemy:Vector3=foe.get("p",at)
++			if p.distance_to(enemy)>4.5:move(enemy)
++			else:stop()
++			if player().power<=0.:act(2)
++			if player().basic<=0.:act(1)
++		else:
++			if p.distance_to(at)>(1.0 if g.get("detour",false) else 2.0):move(at)
++			else:
++				stop()
++				if not g.get("detour",false) and not g.get("trail",false) and player().hub_cd<=0.:
++					check(Journey.beacon_prompt(frame(),player(),3165,"E Unrelated pickup").begins_with("E"),"Expected actual contact interaction at target")
++					if Story.ready(b,0):act(12)
++					else:act(5)
++		world.step()
++	stop();advance(10)
++	check(stage()==1,"story earned through normal movement, witness, combat, choice")
++	check(shown.size()>=8,"Observes actual consecutive personal quest stages")
++	check(guide().quest_title=="FIRST RELIC" and guide().purpose.contains("relic"),"Durable reward flows into first gear objective")
++	print("After story stage ",stage()," pos ",player().p," hp ",player().hp," flags ",player().story[0]," aether ",player().aether)
++	if stage()!=1:world.close();quit(2);return
++	check(player().aether==2 and player().supplies[1]==3,"actual personal artisan claim")
++	for tick in range(4500):
++		if stage()!=1 or player().hp<=0:break
++		var g:=guide();var at:Variant=g.get("p")
++		if tick%500==0:print("Leg ",tick," ",player().p," ",g)
++		if not at is Vector3:break
++		if player().p.distance_to(at)>(1.0 if g.get("detour",false) else 2.0):move(at)
++		else:
++			stop()
++			if not g.get("trail",false) and player().hub_cd<=0. and world.zones[0].can_change_relic(player(),1):act(Sim.Gear.action_code(1))
++		if player().hp<65 and player().heal<=0.:act(3)
++		world.step()
++	stop();advance(10)
++	check(stage()==2 and player().relic==1 and player().aether==0,"forge consumes earned Aether once and advances journey")
++	print("After forge stage ",stage()," pos ",player().p," HP ",player().hp)
++	if stage()!=2:world.close();quit(2);return
++	# The second settlement is genuinely undiscovered; the guide uses a
++	# broad clue, not an undiscovered precision pin/teleport.
++	check(guide().quest_title=="A NEW HORIZON" and guide().purpose.contains("settlement"),"Next story is explained after equipment")
++	check(guide().get("approximate",false) and not Way.precision(guide(),player().p),"fog-safe travel clue")
++	var cold:=Store.new();check(cold.open("user://first-beacon-test.json") and cold.profiles[hash_]==store.profiles[hash_],"cold ledger matches")
++	for tick in range(18000):
++		if stage()!=2 or player().hp<=0:break
++		var g:=guide();var at:Variant=g.get("p")
++		if tick%500==0:print("Leg ",tick," ",player().p," ",g)
++		if not at is Vector3:break
++		move(at)
++		if player().hp<80 and player().heal<=0.:act(3)
++		world.step()
++	stop();advance(5)
++	print("After travel stage ",stage()," pos ",player().p," towns ",frame().towns," hp ",player().hp)
++	check(stage()==-1 and frame().towns&126!=0,"second settlement reached by authoritative movement")
++	check(not Journey.first_goal(frame(),player(),3165).is_empty(),"next story goal available")
++	check(store.profiles==cold.profiles,"travel creates no duplicate equipment or quest reward")
++	var visited:=World.Survey.new();check(visited.open("user://first-beacon-survey.json") and visited.towns&126!=0,"cold personal survey")
++	var resumed:=frame();resumed.towns=visited.towns;resumed.story=cold.profiles[hash_].story
++	check(Journey.first_stage(resumed,cold.profiles[hash_],3165)==-1,"cold journey complete without new field")
++	# Alternate gear choices and prior story progress are not penalized.
++	var alternate:Dictionary=cold.profiles[hash_].duplicate(true);alternate.relic=0;alternate.relics=0;alternate.armor=[1,0]
++	resumed.towns=1
++	check(Journey.first_stage(resumed,alternate,3165)==2,"stowed crafted armor qualifies")
++	resumed.story[1]=Story.TALK
++	check(Journey.first_stage(resumed,alternate,3165)==-1,"never send veteran back to first story")
++	resumed.story=[0]
++	check(Journey.first_stage(resumed,alternate,3165)==-1,"malformed snapshot rejected")
++	world.close()
++	print("First beacon checks ",checks," failures ",faults," ticks ",world.tick)
++	quit(0 if faults==0 else 2)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 4ea7e4d..5594f25 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -144,6 +144,11 @@ func action_help(me:Dictionary)->String:
+ 		if hover==Sim.Supplies.DRINK: return "Wayfarer tonic • Restores up to %d HP"%roundi(Sim.Earned.tonic(me,trial.frame.get("story",[]),trial.realm_build)+(Sim.Charms.tonic(me,trial.frame.get("story",[]),trial.realm_build) if trial.realm_build>=Sim.Charms.BUILD else 0.))
+ 		if hover==3 and Gear.attuned(me,Gear.HEARTROOT,trial.realm_build): return ability_help(me.style,2)+" • Heartroot: 15% shorter cooldown"
+ 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
++	if trial.realm_build>=Journey.GUIDANCE_BUILD and trial.current_route()==Journey.FIRST_MODE and me.hp>0:
++		var step:Dictionary=trial.route()
++		if step.has("quest_title") and step.get("p") is Vector3:
++			if step.get("hostile",false):return "Tab to target • 1 attack • 2 skill • Shift dodge"
++			return "Follow the gold arrow • WASD move • L story"
+ 	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
+ 
+ func action_icon(at:Vector2,style:int,i:int,c:Color):
+@@ -356,6 +361,16 @@ func objective_card(me:Dictionary):
+ 			var side:=dir.orthogonal()
+ 			draw_colored_polygon(PackedVector2Array([at+dir*15,at-dir*10+side*10,at-dir*5,at-dir*10-side*10]),GOLD)
+ 		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
++	if mode==Journey.FIRST_MODE and route.has("quest_title"):
++		# Keep card within existing 400x104 bounds and reuse original arrow.
++		# Detour/road guidance must not advertise an interaction at a turn.
++		var action:String=goal
++		if route.get("detour",false):action="Follow the arrow around obstacles"
++		target_text(Vector2(ox,33),route.quest_title,304,12,GOLD)
++		target_text(Vector2(ox,54),action,304,16,Color.WHITE)
++		target_text(Vector2(ox,76),str(route.get("purpose","")),304,13,CYAN)
++		target_text(Vector2(ox,100),str(route.get("progress","")),304,12,DIM)
++		return
+ 	center(Vector2(ox,39),title+"   •   "+location,12,GOLD)
+ 	center(Vector2(ox,64),goal,17 if font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<316 else 14,Color.WHITE)
+ 	if mode in ["party_support",Journey.FIRST_MODE]:target_text(Vector2(ox,91),detail,310 if target is Vector3 else 380,13,CYAN)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index d5388c0..f903b8c 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2848,6 +2848,11 @@ func receive_local(data:Dictionary):
+ 				var owner:Dictionary=data.players[who]
+ 				var before_story:Array=frame.get("story",Sim.Story.EMPTY)
+ 				var after_story:Array=data.get("story",Sim.Story.EMPTY)
++				if realm_build>=Journey.GUIDANCE_BUILD and current_route()==Journey.FIRST_MODE and Sim.Story.valid(before_story) and Sim.Story.valid(after_story):
++					var receipt:=Journey.first_receipt(int(before_story[0]),int(after_story[0]))
++					if not receipt.is_empty():
++						gear_notice=receipt
++						gear_notice_age=5.
+ 				var here:=Sim.Land.Sites.nearby(owner.p)
+ 				if here>=0 and current_route()=="story" and (int(after_story[here])&Sim.Story.TALK) and not (int(before_story[here])&Sim.Story.TALK):
+ 					story_chapter=here
+@@ -3787,7 +3792,7 @@ func input_event(event:InputEvent):
+ 			if event.physical_keycode==KEY_T and not armory_open and not (journal_open and story_page and can_decide()):
+ 				meeting.clear()
+ 				adventure_log_pick.clear()
+-				route_mode="story"
++				route_mode=Journey.FIRST_MODE if realm_build>=Journey.GUIDANCE_BUILD and Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)>=0 else "story"
+ 				story_chapter=-1
+ 				story_clue=null
+ 				map_open=false
+@@ -4130,6 +4135,9 @@ func trial_gate_prompt(me:Dictionary)->String:
+ 
+ func prompt()->String:
+ 	var normal:=witness_prompt()
++	if realm_build>=Journey.GUIDANCE_BUILD and joined and not link_stalled and not departing and current_route()==Journey.FIRST_MODE and nearby_rescue().is_empty():
++		var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
++		if not hero.is_empty() and Journey.first_stage(frame,hero,realm_build)==0:return Journey.beacon_prompt(frame,hero,realm_build,normal)
+ 	if frame.get("phase","")!="outpost" or accord_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if me.is_empty() or me.hp<=0:return normal
