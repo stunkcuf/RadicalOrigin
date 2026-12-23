@@ -1,0 +1,94 @@
+{
+  "build": 3163,
+  "version": "0.31.63",
+  "status": "STAGED — LIVE REALM OCCUPIED",
+  "realmBuild": 3162,
+  "ledgerVersion": 17,
+  "sourceParent": "fa3e7ae800b35f3979864503504155b1f2adefb5",
+  "sourcePatch": "updates/candidates/3163-steady-expeditions.patch",
+  "sourcePatchSha256": "684ffc7679583011c765b04f752a6f08983dbb09f8d19dcc1eeb68973895134e",
+  "pack": {
+    "build": 3163,
+    "bytes": 4791016,
+    "sha256": "57deaa84495550e147ca3c818c813f4286c60215e478815df9ab67df204a5b3f",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3163,
+    "bytes": 4791028,
+    "sha256": "c0898ec6490d0081a133f5c90a079d59820c29131b2d5cc692eefba67deae4fd",
+    "executableSha256": "3bad2d675b633274e9c70ee69b947b79369e413b17a69c67da1bdfc179859e56",
+    "chunkBytes": 65536,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 707484,
+    "sha256": "cfa7f73a906c0b82284cda7bd1d4c23ff57e220618f28b4cb05e2a6163e3094b",
+    "blob": "646b0a1035d75317a8534d98d522f5c13208c0c5",
+    "stagedPath": "tests/release3163/bridge.pck"
+  },
+  "flow": {
+    "bytes": 698800,
+    "sha256": "797408a0597158e420d26a3e288042e1ebea7ec623e117c95178cc457f03574c",
+    "blob": "32ac35031140ff2ef1606309047cb5f9abd8cbe2",
+    "stagedPath": "tests/release3163/flow.pck"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3163,
+    "bytes": 707484,
+    "sha256": "cfa7f73a906c0b82284cda7bd1d4c23ff57e220618f28b4cb05e2a6163e3094b"
+  },
+  "workerVersion": "959e401d-46b5-48d8-b8d5-1bb9f4937f68",
+  "workerDeployment": null,
+  "evidence": "tests/evidence/3163-steady-expeditions.md",
+  "delivery": "Heartwood and Tideglass phase health locked to living active combatants outside camp; 1/1.6/2.2/2.8 group HP factors; late join and departure affect only next phase; veteran reinforcement scales consistently; authoritative existing personal rewards remain unchanged.",
+  "sourceRecovery": "35 exact hash-verified source patches replay from retained 3128 archive; see tests/release3163/source-chain.json. 403 of 408 unchanged native resource entries preserved, exactly five compiled scripts replaced. Existing six client art packs unchanged. 42 raw meshes remain unresolved from pruned source.",
+  "tests": {
+    "phaseHealthSource": 144,
+    "phaseHealthAuthority": 144,
+    "phaseHealthBridge": 144,
+    "balance3162Baseline": 609,
+    "balanceSource": 609,
+    "balanceAuthority": 609,
+    "balanceBridge": 609,
+    "cooperativeDungeonsSource": 146,
+    "cooperativeDungeonsAuthority": 146,
+    "cooperativeDungeonsBridge": 146,
+    "fullKitAuthority": 208,
+    "fullKitBridge": 208,
+    "workshopAuthority": 327,
+    "workshopBridge": 327,
+    "economyAuthority": 120,
+    "economyBridge": 120,
+    "chapterTrailAuthority": 108,
+    "chapterTrailBridge": 108,
+    "nativeTls": "pass",
+    "isolatedV17Recovery": "3163, 3162, 3163 exact local native opens and TLS upgrade, actual 4-profile dungeon-earned v17 ledger unchanged",
+    "sourceChainReconstruction": "pass",
+    "nativeBytePreservation": "403 of 408 entries unchanged; five changed compiled scripts",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "frameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797994011426,
+      "build": 3162,
+      "ready": true,
+      "occupied": true
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797994011426,
+      "build": 3162,
+      "ready": true,
+      "occupied": true
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "HTTP 200 ready, current 3162",
+    "pending": "Do not deploy until fresh unoccupied heartbeat and no marker; recheck actual branch and exact candidate, use target-pinned guarded promotion. Candidate version 107 read back seven exact modules, complete runtime metadata, eight inherited bindings. Version 106 rejected before activation due truncated module content and incomplete metadata; never deploy it."
+  }
+}
