@@ -1,0 +1,452 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 0ef1257..e060f65 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -229,3 +229,26 @@ static func salvager_status(p:Dictionary,book:Variant,build:int)->String:
+ 		0:return "Rank I • Ashglass %d/1 • Memories %d/1"%[mini(1,earned(p,SIGIL)),mini(1,trail_chapters(book))]
+ 		1:return "Rank II • Memories %d/3 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),mini(1,earned(p,HEARTWOOD)),mini(1,earned(p,TIDAL))]
+ 	return "Rank II mastered • Three materials per personal cache"
++
++
++# Earned personal rescue equipment uses existing story and expedition receipts.
++# The stronger rescue is an explicit opt-in and costs one donor tonic.
++const RESCUE_BUILD=3181
++const RESCUE_ROUTE="field_rescue"
++
++static func rescue_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<RESCUE_BUILD or earned(p,HEARTWOOD)<1 or trail_chapters(book)<1:return 0
++	return 2 if earned(p,TIDAL)>0 and trail_chapters(book)>=3 else 1
++
++static func rescue_next(p:Dictionary,book:Variant)->String:
++	if earned(p,HEARTWOOD)<1:return "heartwood"
++	if trail_chapters(book)<1:return "story"
++	if earned(p,TIDAL)<1:return "tideglass"
++	if trail_chapters(book)<3:return "story"
++	return ""
++
++static func rescue_status(p:Dictionary,book:Variant,build:int)->String:
++	match rescue_rank(p,book,build):
++		0:return "Rank I • Heartwood %d/1 • Memories %d/1"%[mini(1,earned(p,HEARTWOOD)),mini(1,trail_chapters(book))]
++		1:return "Rank II • Tideglass %d/1 • Memories %d/3"%[mini(1,earned(p,TIDAL)),mini(3,trail_chapters(book))]
++	return "Rank II mastered • 75% rescue HP at up to 6m"
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 29e57ba..d8ede6d 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -218,6 +218,10 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared 12s tonic recovery.","route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func rescue_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.rescue_rank(me,book,build)
++	return {"id":"rescue_rig","title":"Field Rescue Rig • Rank "+str(rank_) if rank_>0 else "Field Rescue Rig","n":int(rank_>0),"color":Color("#c6e6ed"),"info":"Focus a downed party member in F2. Shift+F6 spends one donor tonic to restore 60% HP at 4m (rank I), or 75% at 6m (rank II), with short protection. F6 remains free at 3m. Shared tonic recovery.", "route":Earned.RESCUE_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func salvager_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.salvager_rank(me,book,build)
+ 	return {"id":"salvager","title":"Field Salvager Harness • Rank "+str(rank_) if rank_>0 else "Field Salvager Harness","n":int(rank_>0),"color":Color("#e2bb83"),"info":"Automatically fitted utility gear. Rank I recovers up to two Dawnleaf or Sunresin from your own creature caches; Rank II recovers three. Plant yield and tonic caches are independent. Each hero earns their own rank.","route":Earned.SALVAGER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -265,6 +269,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.MEDIC_BUILD:items.append(medic_item(me,book,realm_build))
+ 	if realm_build>=Earned.ALCHEMY_BUILD:items.append(alchemy_item(me,book,realm_build))
+ 	if realm_build>=Earned.SALVAGER_BUILD:items.append(salvager_item(me,book,realm_build))
++	if realm_build>=Earned.RESCUE_BUILD:items.append(rescue_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -791,7 +796,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE]:
++			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -1091,6 +1096,11 @@ func draw(h,me:Dictionary):
+ 				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
++		elif focus.get("id","")=="rescue_rig":
++			var rank_:=Earned.rescue_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.rescue_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with Heartwood and story",false)
+ 		elif focus.get("id","")=="salvager":
+ 			var rank_:=Earned.salvager_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+@@ -1120,6 +1130,7 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
++		elif focus.get("route","")==Earned.RESCUE_ROUTE: h.armory_button(TRACK,"Track rescue rig",true)
+ 		elif focus.get("route","")==Earned.SALVAGER_ROUTE: h.armory_button(TRACK,"Track salvage harness",true)
+ 		elif focus.get("route","")==Earned.ALCHEMY_ROUTE: h.armory_button(TRACK,"Track alchemy kit",true)
+ 		elif focus.get("route","")==Earned.MEDIC_ROUTE: h.armory_button(TRACK,"Track medic satchel",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index f5b7ebc..c71bae1 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -213,6 +213,17 @@ static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->D
+ 		goal.line="I Inventory • Fit Riverstride"
+ 	return goal
+ 
++static func rescue_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.RESCUE_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.rescue_next(me,book)
++	if mode.is_empty():return dest(null,"Field Rescue Rig • Rank II mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Earned.rescue_status(me,book,build)
++	return goal
++
+ static func salvager_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.SALVAGER_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+@@ -554,7 +565,7 @@ static func party_member(view:Dictionary,who:int,gid:int,id:int)->Dictionary:
+ 	if not members.has(who) or not members.has(id):return {}
+ 	return members[id]
+ 
+-static func party_support(s:Dictionary,me:Dictionary,view:Dictionary,who:int,gid:int,id:int,rescue_ready:bool)->Dictionary:
++static func party_support(s:Dictionary,me:Dictionary,view:Dictionary,who:int,gid:int,id:int,rescue_ready:bool,reinforce_ready:=false)->Dictionary:
+ 	var member:=party_member(view,who,gid,id)
+ 	if member.is_empty():return {}
+ 	if me.is_empty() or not s.get("realm",false):return dest(null,"Waiting for realm update")
+@@ -573,7 +584,7 @@ static func party_support(s:Dictionary,me:Dictionary,view:Dictionary,who:int,gid
+ 		if ally.get("id",0)!=id or not (ally.get("p") is Vector3) or not ally.p.is_finite() or not me.p.is_finite():
+ 			goal=dest(null,"Waiting for member position")
+ 		else:
+-			var line:String="F6 • Rescue selected ally" if rescue_ready else "Reach downed ally" if ally.hp<=0 else "Regroup with "+member.name
++			var line:String="F6 • Rescue selected ally" if rescue_ready else "Shift+F6 • Reinforced rescue (1 tonic)" if reinforce_ready else "Reach downed ally" if ally.hp<=0 else "Regroup with "+member.name
+ 			goal=dest(ally.p,line)
+ 			goal.dynamic=true
+ 	goal.detail=detail
+diff --git a/game/release_info.gd b/game/release_info.gd
+index c8c1341..bfe1d06 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3180
+-const VERSION="0.31.80"
++const BUILD=3181
++const VERSION="0.31.81"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/field_rescue_qa.gd b/game/tests/field_rescue_qa.gd
+new file mode 100644
+index 0000000..a04da50
+--- /dev/null
++++ b/game/tests/field_rescue_qa.gd
+@@ -0,0 +1,128 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++const V=S.Revive
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("rescue-qa-"):quit(3);return
++	for n in range(8):
++		for h in [0,1]:
++			for t in [0,1]:
++				var p:Dictionary={"heartwood":h,"tidal":t}
++				var b:=book(n)
++				var exp:int=0 if h<1 or n<1 else 2 if n>=3 and t>0 else 1
++				check(E.rescue_rank(p,b,3181)==exp,"rank matrix")
++				check(E.rescue_rank(p,b,3180)==0,"legacy rank")
++				check((E.rescue_next(p,b)=="")== (exp==2),"rank next route")
++	check(V.reinforce_encode(0)==0 and V.reinforce_encode(2147483648)==0 and V.reinforce_decode(V.REINFORCE_BASE)==0,"invalid IDs")
++	for id in [1,2,2147483647]:
++		var code:=V.reinforce_encode(id)
++		check(V.reinforce_decode(code)==id and V.decode(code)==0 and S.Kit.medic_decode(code)==0 and S.Kit.focus_decode(code)==0 and S.Target.decode(code)==Vector2i.ZERO and S.Kit.interrupt_decode(code)==Vector2i.ZERO,"disjoint action")
++	var path:="user://rescue.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"new isolated v17")
++	var store:=Store.new();check(store.open(path),"open")
++	var world:=W.new();var node:=Node3D.new();var host:=R.new(node)
++	host.dedicated=true;host.sim=world;host.realm_store=store
++	var keys:Dictionary={}
++	for id in [2,3,4,5,6]:
++		var created:=store.create("Rescue QA "+str(id),(id-2)%5,(id-2)%4,str(id).repeat(64))
++		keys[id]=created.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var prof:Dictionary=seed[keys[id]]
++		prof.story=book(3 if id==4 else 1 if id==2 else 0)
++		prof.heartwood=int(id in [2,4])
++		prof.tidal=int(id==4)
++		prof.supplies=[1,2,4]
++	check(store.persist(seed),"seed distinct personal receipts")
++	host.realm_members=keys
++	world.realm_transact=host.realm_transaction
++	for z in world.zones:z.focus_party_allowed=host.focus_party_allowed
++	var zone:RefCounted=world.zones[0];zone.foes.clear()
++	for id in keys:
++		var prof:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,prof.name,prof.people,prof.style),"join")
++		world.apply_profile(world.players[id],prof)
++		world.players[id].party_view=true
++		world.players[id].p=Vector3(40,0,id-2)
++		world.players[id].travel_lock=0.
++	var p:Dictionary=world.players[2];var a:Dictionary=world.players[3];var h:Dictionary=world.players[4];var outsider:Dictionary=world.players[5];var novice:Dictionary=world.players[6]
++	var party=host.party_service
++	check(party.command(world,2,"invite:3",1000) and party.command(world,3,"accept:1",1200),"actual party invite")
++	check(party.command(world,2,"invite:4",4700) and party.command(world,4,"accept:2",4900),"second invite")
++	check(party.command(world,2,"invite:6",8400) and party.command(world,6,"accept:3",8600),"third invite")
++	var next:=func(id:int,target:int)->bool:return world.action(id,int(world.players[id].last_action)+1,V.reinforce_encode(target))
++	a.hp=0.;a.p=p.p+Vector3(0,0,3.8)
++	check(E.rescue_rank(p,p.story,3181)==1 and E.rescue_rank(h,h.story,3181)==2,"personal rank")
++	check(not next.call(2,2) and not next.call(5,3) and not next.call(2,5) and not next.call(6,3),"self outsider novice blocked")
++	check(not V.eligible(p,a,zone.combat_line_clear),"beyond free reach")
++	check(next.call(2,3),"queue rank I")
++	var seq:int=p.last_action
++	check(not world.action(2,seq,V.reinforce_encode(3)),"replay rejected")
++	check(next.call(2,3),"second unique queued input")
++	check(a.hp==0. and p.supplies[2]==4,"no premature effect")
++	var before:=store.profiles.duplicate(true)
++	zone.step()
++	check(is_equal_approx(a.hp,a.max_hp*.6) and p.supplies[2]==3 and p.heal>11.9 and a.invuln>=2.9,"rank I one tonic 60% and protection")
++	before[keys[2]].supplies[2]-=1
++	check(store.profiles==before,"only donor stock changed")
++	a.hp=0.
++	check(not next.call(2,3),"shared cooldown blocks rescue")
++	p.hp=1.;zone.perform(p,S.Supplies.DRINK)
++	check(p.hp==1. and p.supplies[2]==3,"shared cooldown blocks self drink")
++	p.heal=0.;p.hp=p.max_hp
++	a.p=p.p+Vector3(4.1,0,0)
++	check(not next.call(2,3),"rank I range")
++	h.p=a.p+Vector3(5.8,0,0)
++	check(next.call(4,3),"rank II reach")
++	zone.step()
++	check(is_equal_approx(a.hp,a.max_hp*.75) and h.supplies[2]==3 and a.invuln>=3.4,"rank II effect")
++	h.heal=0.;check(not next.call(4,3),"living recipient rejected")
++	a.hp=0.;a.travel_lock=.5;check(not next.call(4,3),"travel locked");a.travel_lock=0.
++	world.pending_travel[3]=W.FIELD;check(not next.call(4,3),"pending travel");world.pending_travel.clear()
++	a.p=p.p+Vector3(1,0,0)
++	p.supplies[2]=0;check(not next.call(2,3),"no stock");p.supplies[2]=3
++	zone.phase="wave";p.p=Vector3(-12,0,-8);a.p=Vector3(-12,0,-11)
++	check(not zone.combat_line_clear(p.p,a.p) and not next.call(2,3),"cover")
++	zone.phase="outpost";p.p=Vector3(40,0,0);a.p=p.p+Vector3(1,0,0)
++	check(next.call(2,3),"queue before party removal")
++	party.remove(3);zone.step()
++	check(a.hp==0. and p.supplies[2]==3,"membership revalidated")
++	a.hp=a.max_hp
++	check(party.command(world,2,"invite:3",12100) and party.command(world,3,"accept:4",12300),"rejoin party")
++	a.hp=0.
++	check(zone.rescue_ally(p,3) and is_equal_approx(a.hp,a.max_hp*.4) and p.supplies[2]==3 and a.invuln==2.5,"ordinary free rescue unchanged")
++	a.hp=0.
++	store.path="user://absent-dir/no.json"
++	check(next.call(2,3),"queue before write failure")
++	zone.step()
++	check(a.hp==0. and p.supplies[2]==3 and host.realm_fault,"failed write never revives")
++	var cold:=Store.new();check(cold.open(path) and cold.disk_version==17,"cold open")
++	check(cold.profiles[keys[2]].supplies==[1,2,3] and cold.profiles[keys[3]].supplies==[1,2,4] and cold.profiles[keys[4]].supplies==[1,2,3],"cold donor charges and recipient unchanged")
++	var items:=Inv.equipment(p,3181,p.story)
++	check(items.size()==15 and items.back().id=="rescue_rig" and items.back().status=="Fitted","dedicated catalog slot")
++	check(Inv.equipment(p,3180,p.story).size()==14,"old catalog")
++	var frame:Dictionary={"realm":true,"phase":"outpost","story":h.story,"towns":127,"foes":{}}
++	check(Way.rescue_kit_route(frame,h,h.supplies,3181).line.contains("mastered"),"completed route")
++	check(Way.rescue_kit_route(frame,h,h.supplies,3180).is_empty(),"legacy route absent")
++	for style in range(4):
++		var caster:=p.duplicate(true);var ally:=a.duplicate(true)
++		caster.style=style;caster.power=9.;caster.heal=0.;caster.hp=1.;caster.p=Vector3.ZERO
++		ally.hp=0.;ally.p=Vector3(1,0,0)
++		check(V.reinforce_eligible(caster,ally,1,[0,0,1],func(_a,_b):return true),"all classes")
++	print("Field rescue: %d/%d checks"%[checks-errors,checks])
++	host.free();node.free();quit(2 if errors else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index e0e214e..39f69ea 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -1775,7 +1775,10 @@ func draw_world_hud():
+ 		var me:Dictionary=roster[who]
+ 		action_bar(me)
+ 		var prompt:String=trial.prompt()
+-		if not trial.selected_party_rescue().is_empty():prompt="F6 • Rescue selected party member"
++		if not trial.selected_reinforced_rescue().is_empty():
++			prompt="Shift+F6 • Reinforced rescue (1 tonic)"
++			if not trial.selected_party_rescue().is_empty():prompt="F6 free rescue • Shift+F6 reinforced (1 tonic)"
++		elif not trial.selected_party_rescue().is_empty():prompt="F6 • Rescue selected party member"
+ 		elif not trial.selected_party_aid().is_empty():
+ 			var ally:Dictionary=trial.selected_party_aid()
+ 			prompt="F7 • "+Sim.Kit.focus_name(me.style)+" "+ally.name
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 5f04e8b..5de2b82 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3046,6 +3046,28 @@ func selected_party_rescue()->Dictionary:
+ 	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
+ 	return ally if Sim.Revive.eligible(me,ally,clear) else {}
+ 
++func selected_reinforced_rescue()->Dictionary:
++	if realm_build<Sim.Earned.RESCUE_BUILD or not frame.get("realm",false) or current_route()!="party_support" or dedicated or not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS:return {}
++	if frame.get("hub_fault",false) or frame.get("award_state",0)==2 or frame.get("phase","") not in Sim.Revive.PHASES:return {}
++	if frame.phase=="frontier" and not Sim.Frontier.active(frame.get("frontier_state",0)):return {}
++	if frame.phase=="reservoir" and not Sim.Reservoir.active(frame.get("reservoir_state",0)):return {}
++	var member:=party_focus_member()
++	if member.is_empty() or member.zone!=Sim.zone_for_phase(frame.phase) or party_view.members[local_id()].zone!=member.zone:return {}
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var ally:Dictionary=frame.get("players",{}).get(party_focus_id,{})
++	if me.is_empty() or ally.get("id",0)!=party_focus_id:return {}
++	var rank_:=Sim.Earned.rescue_rank(me,frame.get("story",[]),realm_build)
++	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
++	return ally if Sim.Revive.reinforce_eligible(me,ally,rank_,supplies,clear) else {}
++
++func reinforce_party_focus():
++	combat_input.cancel()
++	var ally:=selected_reinforced_rescue()
++	if not ally.is_empty():send_action(Sim.Revive.reinforce_encode(ally.id))
++	else:
++		gear_notice="Reinforced rescue unavailable • check rig, tonic, range and cooldown"
++		gear_notice_age=3.
++
+ func selected_party_aid()->Dictionary:
+ 	if realm_build<Sim.Kit.FOCUS_BUILD or not frame.get("realm",false) or current_route()!="party_support" or dedicated or not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS:return {}
+ 	if frame.get("hub_fault",false) or frame.get("award_state",0)==2 or frame.get("phase","") not in Sim.Kit.FOCUS_PHASES:return {}
+@@ -4113,7 +4135,9 @@ func input_event(event:InputEvent):
+ 			KEY_TAB: cycle_target()
+ 			KEY_X: target_id=0
+ 			KEY_P: send_rally()
+-			KEY_F6: rescue_party_focus()
++			KEY_F6:
++				if event.shift_pressed and realm_build>=Sim.Earned.RESCUE_BUILD:reinforce_party_focus()
++				else:rescue_party_focus()
+ 			KEY_F7: aid_party_focus()
+ 			KEY_F9: medicate_party_focus()
+ 			KEY_1,KEY_SPACE: manual_combat(1,event.physical_keycode)
+@@ -4917,6 +4941,8 @@ func raw_route()->Dictionary:
+ 	var mode:=current_route()
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Earned.RESCUE_BUILD and mode==Sim.Earned.RESCUE_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.rescue_kit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.SALVAGER_BUILD and mode==Sim.Earned.SALVAGER_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.salvager_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.ALCHEMY_BUILD and mode==Sim.Earned.ALCHEMY_ROUTE:
+@@ -4951,7 +4977,7 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+ 	if mode=="party_support":
+ 		if link_stalled or last_snapshot_age>=STALL_SECONDS:return Wayfinder.dest(null,"Waiting for realm update")
+-		var support:=Wayfinder.party_support(frame,me,party_view,local_id(),party_focus_gid,party_focus_id,not selected_party_rescue().is_empty())
++		var support:=Wayfinder.party_support(frame,me,party_view,local_id(),party_focus_gid,party_focus_id,not selected_party_rescue().is_empty(),not selected_reinforced_rescue().is_empty())
+ 		if support.get("dynamic",false):return support
+ 		var guided:=Wayfinder.trail_guide(support,frame,me,modern_crossings())
+ 		if guided.get("trail",false):
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index f98174d..1350b00 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1107,7 +1107,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1121,6 +1121,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 	var interrupt:=Kit.interrupt_decode(code)
+ 	if interrupt!=Vector2i.ZERO and not interrupt_eligible(p,interrupt):
+ 		rejected+=1;return false
++	if Revive.reinforce_decode(code)>0 and not reinforced_rescue_eligible(p,Revive.reinforce_decode(code)):
++		rejected+=1;return false
+ 	if Kit.medic_decode(code)>0 and not medic_eligible(p,Kit.medic_decode(code)):
+ 		rejected+=1;return false
+ 	if Kit.focus_decode(code)>0 and not focus_aid_eligible(p,Kit.focus_decode(code)):
+@@ -1831,16 +1833,38 @@ func rescue_ally(p:Dictionary,ally_id:int)->bool:
+ 	if not managed or not realm or hub_fault or phase not in Revive.PHASES: return false
+ 	var other:Dictionary=players.get(ally_id,{})
+ 	if not Revive.eligible(p,other,combat_line_clear): return false
+-	other.hp=float(other.max_hp)*.4
++	finish_rescue(p,other,0)
++	return true
++
++func finish_rescue(p:Dictionary,other:Dictionary,rank_:int):
++	other.hp=float(other.max_hp)*Revive.FRACTION[rank_]
+ 	Counter.clear(other)
+-	other.invuln=2.5
++	other.invuln=Revive.PROTECTION[rank_]
+ 	p.revives+=1
+ 	if oath_contributed.has(other.id): oath_credit(p)
+ 	if contribution_active() and (phase!="reservoir" or not Reservoir.safe(p.p)): p.field_contrib=true
+ 	p.action=5
+ 	p.fx=other.p
+ 	p.action_id+=1
+-	return true
++
++func reinforced_rescue_eligible(p:Dictionary,ally_id:int)->bool:
++	if not managed or not realm or hub_fault or award_state==2 or phase not in Revive.PHASES or not players.has(ally_id) or not focus_party_allowed.is_valid() or not realm_transact.is_valid():return false
++	if phase=="frontier" and not Frontier.active(int(get("frontier_state"))):return false
++	if phase=="reservoir" and not Reservoir.active(int(get("reservoir_state"))):return false
++	if not focus_party_allowed.call(p.id,ally_id):return false
++	var rank_:=Earned.rescue_rank(p,p.story,preload("res://release_info.gd").BUILD)
++	return Revive.reinforce_eligible(p,players[ally_id],rank_,p.supplies,combat_line_clear)
++
++func reinforced_rescue(p:Dictionary,ally_id:int):
++	if not reinforced_rescue_eligible(p,ally_id):return
++	var ally:Dictionary=players[ally_id]
++	var rank_:=Earned.rescue_rank(p,p.story,preload("res://release_info.gd").BUILD)
++	# Do not revive until the donor's tonic expenditure is durable.
++	var result:Dictionary=realm_transact.call(p.id,"drink_tonic")
++	if result.is_empty():return
++	p.supplies=result.supplies.duplicate()
++	p.heal=Supplies.RECOVERY
++	finish_rescue(p,ally,rank_)
+ 
+ # Armor techniques are usable only during a real nearby reachable encounter.
+ func armor_tech_space(p:Dictionary)->bool:
+@@ -2045,6 +2069,10 @@ func perform(p:Dictionary,code:int):
+ 	if focused_id>0:
+ 		focus_aid(p,focused_id)
+ 		return
++	var reinforced_id:=Revive.reinforce_decode(code)
++	if reinforced_id>0:
++		reinforced_rescue(p,reinforced_id)
++		return
+ 	var rescue_id:=Revive.decode(code)
+ 	if rescue_id>0:
+ 		rescue_ally(p,rescue_id)
+diff --git a/game/realm_revive.gd b/game/realm_revive.gd
+--- a/game/realm_revive.gd
++++ b/game/realm_revive.gd
+@@ -28,3 +28,23 @@
+ 			best=ally
+ 			distance=next
+ 	return best
++
++
++# Explicit reinforced rescue cannot decode as a normal revive, attack or aid.
++const REINFORCE_BASE=17179869184
++const FRACTION=[.4,.6,.75]
++const RANGE=[REACH,4.,6.]
++const PROTECTION=[2.5,3.,3.5]
++const Supplies=preload("res://realm_supplies.gd")
++
++static func reinforce_encode(peer_id:int)->int:
++	return REINFORCE_BASE+peer_id if peer_id>0 and peer_id<=MAX_PEER else 0
++
++static func reinforce_decode(code:int)->int:
++	return code-REINFORCE_BASE if code>REINFORCE_BASE and code<=REINFORCE_BASE+MAX_PEER else 0
++
++static func reinforce_eligible(me:Dictionary,ally:Dictionary,rank_:int,stock:Array,clear:Callable)->bool:
++	if rank_ not in [1,2] or not Supplies.valid(stock) or stock[2]<1 or me.is_empty() or ally.is_empty():return false
++	if me.id==ally.id or reinforce_encode(int(ally.id))==0 or me.hp<=0 or ally.hp>0 or ally.max_hp<=0:return false
++	if me.get("heal",0.)>0. or me.get("travel_lock",0.)>.05 or ally.get("travel_lock",0.)>.05:return false
++	return me.p.is_finite() and ally.p.is_finite() and me.p.distance_to(ally.p)<=RANGE[rank_] and bool(clear.call(me.p,ally.p))
