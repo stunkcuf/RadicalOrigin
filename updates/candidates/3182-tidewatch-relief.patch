@@ -1,0 +1,507 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index ebb3c04..f3e89f7 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -178,12 +178,12 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 			add_repeat(history,available,active,v,"witness_covenant",i,Sim.Covenants.NAMES[i],"C accept from "+Sim.Story.Lore.REGIONS[Sim.Covenants.SOURCE[i]].npc,detail,Sim.Covenants.stock_text(i)+" → "+Sim.Covenants.reward_text(i),Sim.Covenants.known(book,i),status)
+ 	if build>=Sim.CraftOrders.BUILD:
+ 		var v:Dictionary=views.get("craft_order",{})
+-		for i in range(Sim.CraftOrders.NAMES.size()):
++		for i in range(Sim.CraftOrders.limit(build>=Sim.CraftOrders.RELIEF_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.LEGACY_COUNT)):
+ 			var selected:bool=v.get("route",-1)==i
+ 			var plan:=Sim.CraftOrders.plan(i,v.get("crafted",0),stock) if selected else {}
+ 			var status:="Ready" if plan.get("done",false) else "In progress"
+-			if status=="Ready" and not Sim.CraftOrders.can_reward(hero,i):status="Needs space"
+-			add_repeat(history,available,active,v,"craft_order",i,Sim.CraftOrders.NAMES[i],"Q accept at Ilyra • "+Sim.CraftOrders.deliver_text(i),Sim.CraftOrders.status(v,me,stock,i) if selected else "",Sim.CraftOrders.reward_text(i),Sim.CraftOrders.unlocked(me,i),status)
++			if status=="Ready" and not Sim.CraftOrders.can_reward(hero,i,book):status="Needs space"
++			add_repeat(history,available,active,v,"craft_order",i,Sim.CraftOrders.NAMES[i],"Q accept at Ilyra • "+Sim.CraftOrders.deliver_text(i)+" to "+Sim.CraftOrders.recipient(i),Sim.CraftOrders.status(v,me,stock,i,book) if selected else "",Sim.CraftOrders.reward_text(i),Sim.CraftOrders.unlocked(me,i,book),status)
+ 	if build>=Sim.SettlementCommissions.BUILD:
+ 		var v:Dictionary=views.get("settlement_commission",{})
+ 		for i in range(Sim.SettlementCommissions.limit(build>=Sim.SettlementCommissions.RELIEF_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.LEGACY_COUNT,build>=Sim.SettlementCommissions.COALITION_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.RELIEF_COUNT)):
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index c26fcfc..00b344a 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -388,7 +388,7 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
+ 	if frame.phase=="outpost" and build>=Sim.CraftOrders.BUILD and not craft_view.is_empty() and result.size()<6:
+ 		var selected:int=craft_view.route if craft_view.route>=0 else craft_choice
+ 		if Sim.CraftOrders.valid(selected):
+-			result.append(row(Sim.CraftOrders.NAMES[selected],Sim.CraftOrders.status(craft_view,me,stock,selected),"craft_order","Track"))
++			result.append(row(Sim.CraftOrders.NAMES[selected],Sim.CraftOrders.status(craft_view,me,stock,selected,book),"craft_order","Track"))
+ 	if build>=Sim.SettlementCommissions.BUILD and result.size()<6 and settlement_view.get("route",-1)>=0:
+ 		var i:int=settlement_view.route
+ 		result.append(row(Sim.SettlementCommissions.NAMES[i],Sim.SettlementCommissions.objective_text(i,settlement_view.stage),"settlement_commission","Track"))
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index b7c372c..dab8ada 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -445,7 +445,7 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			var site:=int(parts[2]);var choice:=int(parts[3])
+ 			if not Sim.RegionalEvents.award(p,site,choice):return {}
+ 			Progress.earn(p.advancement,Sim.RegionalEvents.reward(site,choice).xp)
+-		"craft_order_0","craft_order_1","craft_order_2":
++		"craft_order_0","craft_order_1","craft_order_2","craft_order_3":
+ 			var i:=int(operation.right(1))
+ 			if not Sim.CraftOrders.award(p,i):return {}
+ 			Progress.earn(p.advancement,Sim.CraftOrders.XP[i])
+diff --git a/game/release_info.gd b/game/release_info.gd
+index bfe1d06..8ebd62e 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3181
+-const VERSION="0.31.81"
++const BUILD=3182
++const VERSION="0.31.82"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/relief_requisition_qa.gd b/game/tests/relief_requisition_qa.gd
+new file mode 100644
+index 0000000..5aee907
+--- /dev/null
++++ b/game/tests/relief_requisition_qa.gd
+@@ -0,0 +1,118 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Log=preload("res://adventure_log.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const C=S.CraftOrders
++const W=S.Workshop
++const Supply=S.Supplies
++var world:=World.new()
++var store:=Store.new()
++var checks:=0
++var failures:=0
++var host:Node
++var keys:Dictionary={}
++const PATH="user://relief-fixture.json"
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String):
++	checks+=1
++	if not ok:failures+=1;push_error(reason)
++func p(id:int)->Dictionary:return world.players[id]
++func job(id:int)->Dictionary:return C.current(world.zones[0].craft_jobs,keys[id],world.zones[0].tick)
++func act(id:int,code:int,at:Vector3)->bool:
++	p(id).p=at;p(id).hub_cd=0.;p(id).recall_combat=0.
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	world.step()
++	return ok
++func seed_stock(id:int,stock:Array,aether:int,qualified:=true):
++	var next:=store.profiles.duplicate(true)
++	next[keys[id]].supplies=stock.duplicate()
++	next[keys[id]].aether=aether
++	next[keys[id]].commissions=1 if qualified else 0
++	next[keys[id]].story[0]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(0) if qualified else 0
++	check(store.persist(next),"seed valid isolated v17 fixture")
++	world.apply_profile(p(id),store.profiles[keys[id]])
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("reliefcraft-qa-"):quit(3);return
++	Store.atomic_json(PATH,{"version":17,"profiles":{}})
++	check(store.open(PATH),"open v17")
++	var holder:=Node3D.new()
++	host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction
++	for id in range(1,4):
++		var entry:=store.create("Relief Hero "+str(id),id-1,0,str(id).repeat(64))
++		keys[id]=entry.hash
++		world.add_player(id,entry.profile.name,id-1,0)
++		world.personal[id].open("user://survey-"+str(id)+".json")
++		host.realm_members[id]=entry.hash
++		p(id).commission_owner=entry.hash;p(id).craft_order_view=true;p(id).workshop_view=true;p(id).craft_order_relief_view=id!=3
++		seed_stock(id,[25,4,0],10,id!=2)
++	world.zones[0].foes.clear()
++	check(not act(2,C.RELIEF_ACCEPT,C.STEWARD) and job(2).is_empty(),"unearned chapter cannot accept")
++	check(not act(3,C.RELIEF_ACCEPT,C.STEWARD) and job(3).is_empty(),"old client cannot accept fourth recipe")
++	seed_stock(2,[12,4,0],10)
++	check(act(1,C.RELIEF_ACCEPT,C.STEWARD) and job(1).get("route",-1)==C.RELIEF,"actual acceptance at Ilyra")
++	check(act(2,C.RELIEF_ACCEPT,C.STEWARD) and job(2).get("crafted",-1)==0,"independent second hero accepts")
++	var ext:PackedInt32Array=world.zones[0].craft_order_packet(p(1),true)
++	var legacy:PackedInt32Array=world.zones[0].craft_order_packet(p(3),true)
++	var f:=world.snapshot_for(1);f.story=p(1).story;f.realm=true;f.phase="outpost"
++	var log_rows:=Log.rows(f,p(1),p(1).supplies,3182,{"craft_order":C.read(ext,true)})
++	check(log_rows[0].any(func(r):return r.id=="craft_order:3" and r.detail.contains("Tonics 0/2")),"J active order actual personal proof")
++	var old_rows:=Log.rows(f,p(1),p(1).supplies,3181,{"craft_order":C.read(legacy)})
++	check(not old_rows[1].any(func(r):return r.id=="craft_order:3"),"legacy journal never advertises fourth order")
++	check(ext.size()==9 and C.read(ext,true).route==3 and C.read(ext).is_empty(),"negotiated fourth order packet")
++	check(legacy.size()==8 and C.read(legacy).route==-1 and C.read(legacy,true).is_empty(),"legacy packet unchanged")
++	check(C.read(PackedInt32Array([C.RELIEF_FEATURE,4,4,1,0,0,0,0,0]),true).is_empty(),"reject excessive proof")
++	check(not act(1,C.DELIVER,C.STEWARD),"wrong recipient rejected")
++	check(act(1,W.single_code(1),S.WORKSHOP) and job(1).crafted==0,"resin before tonics is not proof")
++	check(job(2).crafted==0,"friend receives no passive credit")
++	seed_stock(1,[12,4,2],10)
++	var before:Dictionary=store.profiles[keys[1]].duplicate(true)
++	act(1,C.DELIVER,C.destination(3))
++	check(store.profiles[keys[1]]==before and job(1).crafted==0,"pre-existing stock alone cannot reward")
++	seed_stock(1,[12,4,0],10)
++	for id in [1,2]:
++		check(act(id,Supply.batch_code(2),S.WORKSHOP) and job(id).crafted==2 and p(id).supplies==[8,2,2],"two actual committed tonic crafts")
++		check(act(id,W.single_code(1),S.WORKSHOP) and job(id).crafted==3 and p(id).supplies==[3,4,2],"actual resin exchange after tonics")
++		check(C.plan(3,3,p(id).supplies).done,"delivery ready")
++	check(C.plan(3,0,[0,0,20]).room==2,"full stock needs room")
++	check(not C.plan(3,3,[0,0,0]).done,"spent supplies must be replenished")
++	check(C.plan(3,2,[8,2,2]).recipe=="Resin exchange","correct next recipe")
++	check(C.plan(3,1,[8,2,2]).recipe=="Brew tonic","correct tonic proof")
++	var xp:int=p(1).advancement[0]
++	# Follow the actual delivery waypoint and collision guide, using only
++	# authoritative movement after the forge; no teleport to the handover.
++	var destination:=C.destination(3)
++	var step_count:=0
++	var seq:=0
++	for tick in range(18000):
++		if C.deliver_at(p(1).p,3):break
++		var frame:=world.snapshot_for(1)
++		var guide:=Way.collision_guide(Way.trail_guide(Way.dest(destination,"Deliver to "+C.recipient(3)),frame,p(1)),frame,p(1))
++		var delta:Vector3=guide.p-p(1).p
++		seq+=1;world.movement(1,seq,Vector2(delta.x,delta.z).normalized())
++		world.step();step_count+=1
++	seq+=1;world.movement(1,seq,Vector2.ZERO);world.step()
++	check(C.deliver_at(p(1).p,3),"walked from forge to actual Tidewatch recipient")
++	print("Tidewatch travel steps ",step_count," reached ",p(1).p)
++	p(1).hub_cd=0.
++	check(world.action(1,int(p(1).last_action)+1,C.DELIVER),"queue actual Tidewatch handover");world.step()
++	check(job(1).is_empty(),"actual Tidewatch handover")
++	check(p(1).aether==15 and p(1).advancement[0]==xp+200 and p(1).supplies==[3,2,0],"exact personal reward")
++	before=store.profiles[keys[1]].duplicate(true)
++	check(not act(1,C.DELIVER,C.destination(3)) and store.profiles[keys[1]]==before,"repeat reward rejected")
++	act(1,C.RELIEF_ACCEPT,C.STEWARD)
++	check(job(1).is_empty(),"per recipe cooldown")
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.resume("1".repeat(64)).profile==before,"cold exact progression")
++	var snapshot:=store.profiles.duplicate(true)
++	var bytes:=FileAccess.get_file_as_bytes(PATH)
++	store.path="user://missing-dir/ledger.json"
++	act(2,C.DELIVER,C.destination(3))
++	check(store.profiles==snapshot and job(2).crafted==3 and p(2).supplies==[3,4,2] and FileAccess.get_file_as_bytes(PATH)==bytes,"failed delivery keeps supplies and proof")
++	check(host.realm_fault and world.hub_fault,"failed write pauses interactions")
++	store.path=PATH
++	print("TIDEWATCH RELIEF QA ",checks-failures,"/",checks," passed; fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();holder.free();world.close();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 5de2b82..97f5675 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1982,7 +1982,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2017,6 +2017,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.SettlementCommissions.RELIEF_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.RELIEF_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true
+ 			elif code==Sim.SettlementCommissions.COALITION_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.COALITION_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true;owner.coalition_circuit_view=true
+ 			elif code==Sim.CraftOrders.CAPABILITY:owner.craft_order_view=Release.BUILD>=Sim.CraftOrders.BUILD
++			elif code==Sim.CraftOrders.RELIEF_CAPABILITY and Release.BUILD>=Sim.CraftOrders.RELIEF_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true
+ 			elif code==Sim.Covenants.CAPABILITY:owner.covenant_view=Release.BUILD>=Sim.Covenants.BUILD
+ 			elif code==Sim.BuildWorkshop.CAPABILITY:owner.build_workshop_view=Release.BUILD>=Sim.BuildWorkshop.BUILD
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+@@ -2553,6 +2554,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.SettlementCommissions.RELIEF_BUILD:send_action(Sim.SettlementCommissions.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.SettlementCommissions.COALITION_BUILD:send_action(Sim.SettlementCommissions.COALITION_CAPABILITY)
+ 		if remote_build>=Sim.CraftOrders.BUILD:send_action(Sim.CraftOrders.CAPABILITY)
++		if remote_build>=Sim.CraftOrders.RELIEF_BUILD:send_action(Sim.CraftOrders.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.Covenants.BUILD:send_action(Sim.Covenants.CAPABILITY)
+ 		if remote_build>=Sim.Orders.WAIT_BUILD:send_action(Sim.Orders.WAIT_CAPABILITY)
+ 		frame["regional_quests"]=remote_build>=Sim.Story.Regional.BUILD
+@@ -2612,9 +2614,10 @@ func receive_map(packet:PackedInt32Array):
+ 						gear_notice_age=5.
+ 				order_view=accepted
+ 		return
+-	if not packet.is_empty() and packet[0]==Sim.CraftOrders.FEATURE:
+-		if realm_build>=Sim.CraftOrders.BUILD:
+-			var accepted:=Sim.CraftOrders.read(packet)
++	if not packet.is_empty() and packet[0] in [Sim.CraftOrders.FEATURE,Sim.CraftOrders.RELIEF_FEATURE]:
++		var extended:bool=packet[0]==Sim.CraftOrders.RELIEF_FEATURE
++		if realm_build>=(Sim.CraftOrders.RELIEF_BUILD if extended else Sim.CraftOrders.BUILD):
++			var accepted:=Sim.CraftOrders.read(packet,extended)
+ 			if not accepted.is_empty():
+ 				var before:int=craft_order_view.get("route",-1)
+ 				if accepted.route>=0 and before<0:
+@@ -2624,11 +2627,12 @@ func receive_map(packet:PackedInt32Array):
+ 					gear_notice_age=6.
+ 				if before>=0 and accepted.route<0 and frame.get("phase","")=="outpost":
+ 					if route_mode=="craft_order":route_mode="auto"
+-					if accepted.rests[before]>0 and craft_order_view.get("crafted",0)==2:
++					if before<accepted.rests.size() and accepted.rests[before]>0 and craft_order_view.get("crafted",0)==Sim.CraftOrders.BATCHES[before]:
+ 						gear_notice=Sim.CraftOrders.NAMES[before]+" delivered • "+Sim.CraftOrders.reward_text(before)
+ 					else:gear_notice="Crafting order ended • crafted stock kept"
+ 					gear_notice_age=5.
+ 				craft_order_view=accepted
++				craft_choice=clampi(craft_choice,0,accepted.rests.size()-1)
+ 		return
+ 	if not packet.is_empty() and packet[0]==Sim.ArmorTech.FEATURE:
+ 		if realm_build>=Sim.ArmorTech.BUILD:
+@@ -4197,10 +4201,9 @@ func input_event(event:InputEvent):
+ 						if event.ctrl_pressed:
+ 							if craft_order_view.route>=0:send_action(Sim.CraftOrders.CANCEL)
+ 						elif event.shift_pressed and craft_order_view.route<0:
+-							craft_choice=(craft_choice+1)%Sim.CraftOrders.NAMES.size()
+-						elif Sim.CraftOrders.at(hero.p):
+-							if craft_order_view.route>=0:send_action(Sim.CraftOrders.DELIVER)
+-							elif Sim.CraftOrders.unlocked(hero,craft_choice) and craft_order_view.rests[craft_choice]==0:send_action(Sim.CraftOrders.FIRST_ACTION+craft_choice)
++							craft_choice=(craft_choice+1)%craft_order_view.rests.size()
++						elif craft_order_view.route>=0 and Sim.CraftOrders.deliver_at(hero.p,craft_order_view.route):send_action(Sim.CraftOrders.DELIVER)
++						elif craft_order_view.route<0 and Sim.CraftOrders.at(hero.p) and craft_choice<craft_order_view.rests.size() and Sim.CraftOrders.unlocked(hero,craft_choice,frame.get("story",[])) and craft_order_view.rests[craft_choice]==0:send_action(Sim.CraftOrders.accept_code(craft_choice))
+ 			KEY_7:
+ 				if realm_build>=Sim.SettlementCommissions.BUILD and not settlement_view.is_empty():
+ 					var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+@@ -5071,19 +5074,19 @@ func raw_route()->Dictionary:
+ 		if craft_order_view.is_empty():return Wayfinder.dest(null,"Reading crafting orders")
+ 		var i:int=craft_order_view.route
+ 		var picked:int=craft_choice if i<0 else i
+-		var detail:=Sim.CraftOrders.status(craft_order_view,me,supplies,picked)
++		var detail:=Sim.CraftOrders.status(craft_order_view,me,supplies,picked,frame.get("story",[]))
+ 		var goal:Dictionary
+ 		if i<0:
+ 			goal=Wayfinder.dest(Sim.STEWARD,Sim.CraftOrders.NAMES[picked])
+ 			if Sim.CraftOrders.at(me.p):
+-				goal.line="Q Accept • Shift+Q Change plan" if Sim.CraftOrders.unlocked(me,picked) and craft_order_view.rests[picked]==0 else "Shift+Q Choose another order"
+-				if Sim.CraftOrders.unlocked(me,picked) and craft_order_view.rests[picked]==0 and craft_order_view.wait>0:goal.line="Wait %ds before accepting"%craft_order_view.wait
++				goal.line="Q Accept • Shift+Q Change plan" if Sim.CraftOrders.unlocked(me,picked,frame.get("story",[])) and craft_order_view.rests[picked]==0 else "Shift+Q Choose another order"
++				if Sim.CraftOrders.unlocked(me,picked,frame.get("story",[])) and craft_order_view.rests[picked]==0 and craft_order_view.wait>0:goal.line="Wait %ds before accepting"%craft_order_view.wait
+ 		else:
+ 			var plan:=Sim.CraftOrders.plan(i,craft_order_view.crafted,supplies)
+ 			if plan.is_empty():return Wayfinder.dest(null,"Reading supplies")
+ 			if plan.done:
+-				goal=Wayfinder.dest(Sim.STEWARD,"Return to Steward Ilyra")
+-				if Sim.CraftOrders.at(me.p):
++				goal=Wayfinder.dest(Sim.CraftOrders.destination(i),"Deliver to "+Sim.CraftOrders.recipient(i))
++				if Sim.CraftOrders.deliver_at(me.p,i):
+ 					goal.line="Q Deliver "+Sim.CraftOrders.deliver_text(i) if craft_order_view.wait==0 else "Wait %ds before delivery"%craft_order_view.wait
+ 					if int(me.aether)>Gear.MAX_AETHER-Sim.CraftOrders.AETHER[i]:goal.line="Spend some Aether before delivery"
+ 			elif plan.room>0:goal=Wayfinder.dest(null,"Make pouch space • I Bag or O Trade")
+@@ -5096,7 +5099,7 @@ func raw_route()->Dictionary:
+ 					goal.approximate=true
+ 			else:
+ 				goal=Wayfinder.forge_route(frame,me.p)
+-				if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I Inventory • "+Sim.CraftOrders.RECIPES[i]
++				if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I Inventory • "+str(plan.get("recipe",Sim.CraftOrders.RECIPES[i]))
+ 		goal.detail=detail
+ 		if i>=0:goal.detail+=" • %dm left"%ceili(float(craft_order_view.seconds)/60.)
+ 		return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 1350b00..d8b5dac 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -791,8 +791,9 @@ func covenant_use(p:Dictionary):
+ 
+ func craft_order_packet(p:Dictionary,outdoors:bool)->PackedInt32Array:
+ 	var rests:=[]
+-	for i in range(3):rests.append(node_wait(p,craft_rest,i))
+-	return CraftOrders.packet(CraftOrders.current(craft_jobs,commission_scope(p),tick),rests,tick,outdoors,ceili(maxf(p.recall_combat,p.hub_cd)))
++	var extended:bool=p.get("craft_order_relief_view",false)
++	for i in range(CraftOrders.limit(extended)):rests.append(node_wait(p,craft_rest,i))
++	return CraftOrders.packet(CraftOrders.current(craft_jobs,commission_scope(p),tick),rests,tick,outdoors,ceili(maxf(p.recall_combat,p.hub_cd)),extended)
+ 
+ func craft_order_access(p:Dictionary)->bool:
+ 	return managed and realm and phase=="outpost" and not hub_fault and realm_transact.is_valid() and p.get("craft_order_view",false) and p.hp>0 and p.travel_lock<=0 and not str(p.get("commission_owner","")).is_empty()
+@@ -801,10 +802,12 @@ func craft_order_use(p:Dictionary,code:int):
+ 	if not craft_order_access(p) or p.hub_cd>0 or not relic_safe(p):return
+ 	var owner:=commission_scope(p)
+ 	var job:=CraftOrders.current(craft_jobs,owner,tick)
++	var modern:bool=p.get("craft_order_relief_view",false)
++	if (code==CraftOrders.RELIEF_ACCEPT or job.get("route",-1)==CraftOrders.RELIEF) and not modern:return
++	if not CraftOrders.action_at(p.p,code,job):return
+ 	if code==CraftOrders.CANCEL:
+ 		if job.is_empty():return
+ 		craft_jobs.erase(owner)
+-	elif not CraftOrders.at(p.p):return
+ 	elif code==CraftOrders.DELIVER:
+ 		if job.is_empty() or job.crafted!=CraftOrders.BATCHES[job.route] or not CraftOrders.can_reward(p,job.route):return
+ 		var awarded:Dictionary=realm_transact.call(p.id,"craft_order_"+str(job.route))
+@@ -812,12 +815,14 @@ func craft_order_use(p:Dictionary,code:int):
+ 		p.aether=awarded.aether;p.supplies=awarded.supplies.duplicate();p.advancement=awarded.advancement.duplicate()
+ 		craft_jobs.erase(owner);reserve_node(p,craft_rest,job.route,CraftOrders.REST)
+ 	else:
+-		var i:=code-CraftOrders.FIRST_ACTION
++		var i:=CraftOrders.RELIEF if code==CraftOrders.RELIEF_ACCEPT else code-CraftOrders.FIRST_ACTION
+ 		if not CraftOrders.valid(i) or node_wait(p,craft_rest,i)>0 or not CraftOrders.start(craft_jobs,owner,i,tick,p):return
+ 	p.hub_cd=.6;p.action=5;p.fx=p.p;p.action_id+=1
+ 
+ func credit_craft_order(p:Dictionary,code:int):
+-	if craft_order_access(p):CraftOrders.credit(craft_jobs,commission_scope(p),tick,code)
++	if craft_order_access(p):
++		var job:=CraftOrders.current(craft_jobs,commission_scope(p),tick)
++		if job.get("route",-1)!=CraftOrders.RELIEF or p.get("craft_order_relief_view",false):CraftOrders.credit(craft_jobs,commission_scope(p),tick,code)
+ 
+ func camp_journey_packet(p:Dictionary,outdoors:bool)->PackedInt32Array:
+ 	var rests:=[]
+@@ -1131,7 +1136,7 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if code==Ops.ACTION and not operation_available(p):
+ 		rejected+=1;return false
+-	if CraftOrders.is_action(code) and (not craft_order_access(p) or (code!=CraftOrders.CANCEL and not CraftOrders.at(p.p))):
++	if CraftOrders.is_action(code) and (not craft_order_access(p) or not CraftOrders.action_at(p.p,code,CraftOrders.current(craft_jobs,commission_scope(p),tick)) or (code==CraftOrders.RELIEF_ACCEPT and (not p.get("craft_order_relief_view",false) or not CraftOrders.unlocked(p,CraftOrders.RELIEF)))):
+ 		rejected+=1;return false
+ 	if code==WitnessTrail.ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not WitnessTrail.can_use(p)):
+ 		rejected+=1;return false
+--- a/game/craft_orders.gd
++++ b/game/craft_orders.gd
+@@ -8,28 +8,47 @@
+ const FIRST_ACTION=370407
+ const DELIVER=370410
+ const CANCEL=370411
++const RELIEF_BUILD=3182
++const RELIEF_CAPABILITY=370645
++const RELIEF_FEATURE=370646
++const RELIEF_ACCEPT=370647
++const RELIEF=3
++const LEGACY_COUNT=3
++const Story=preload("res://realm_story.gd")
+ const Supplies=preload("res://realm_supplies.gd")
+ const Workshop=preload("res://realm_workshop.gd")
+ const Gear=preload("res://realm_gear.gd")
+ const STEWARD=Vector3(-8,0,11)
+ const REACH=2.7
+-const NAMES=["First Aid Requisition","Resin Refinery Requisition","Expedition Provisions"]
+-const RECIPES=["Brew tonic","Resin exchange","Tonic batch"]
+-const REQUIRED=["Available now","Deliver one Lumen commission","Win any expedition"]
+-const ACTIONS=[Supplies.BREW,Workshop.FIRST_ACTION+1,Workshop.FIRST_ACTION+4]
+-const INPUTS=[[2,1],[5,0],[3,2]]
+-const PRODUCT=[2,1,2]
+-const YIELD=[1,2,2]
+-const BATCHES=[2,2,2]
+-const AETHER=[2,3,4]
+-const XP=[80,110,160]
++const NAMES=["First Aid Requisition","Resin Refinery Requisition","Expedition Provisions","Tidewatch Relief Requisition"]
++const RECIPES=["Brew tonic","Resin exchange","Tonic batch","Brew tonic / Resin exchange"]
++const REQUIRED=["Available now","Deliver one Lumen commission","Win any expedition","Deliver one Lumen commission + claim Tidewatch memory"]
++const ACTIONS=[Supplies.BREW,Workshop.FIRST_ACTION+1,Workshop.FIRST_ACTION+4,Workshop.FIRST_ACTION+1]
++const INPUTS=[[2,1],[5,0],[3,2],[9,2]]
++const PRODUCT=[2,1,2,1]
++const YIELD=[1,2,2,2]
++const BATCHES=[2,2,2,3]
++const AETHER=[2,3,4,5]
++const XP=[80,110,160,200]
+ const WINDOW=36000 # 30 minutes, same authority clock as field orders.
+ const REST=12000 # 10 minutes per recipe, independently.
+-static func is_action(code:int)->bool:return code>=FIRST_ACTION and code<=CANCEL
++static func is_action(code:int)->bool:return (code>=FIRST_ACTION and code<=CANCEL) or code==RELIEF_ACCEPT
+ static func valid(i:int)->bool:return i>=0 and i<NAMES.size()
+-static func unlocked(p:Dictionary,i:int)->bool:
++static func limit(extended:bool)->int:return NAMES.size() if extended else LEGACY_COUNT
++static func accept_code(i:int)->int:return RELIEF_ACCEPT if i==RELIEF else FIRST_ACTION+i if i in range(LEGACY_COUNT) else 0
++static func unlocked(p:Dictionary,i:int,book:Variant=null)->bool:
+ 	if not valid(i):return false
++	if i==RELIEF:
++		var b:Variant=p.get("story",[]) if book==null else book
++		return int(p.get("commissions",0))>=1 and Story.valid(b) and bool(int(b[0])&Story.CLAIM)
+ 	return i==0 or Workshop.unlocked(p,1 if i==1 else 4)
++static func destination(i:int)->Vector3:return Story.Land.SITES[0]+Story.GUIDE if i==RELIEF else STEWARD
++static func recipient(i:int)->String:return "Lost Wayfarer" if i==RELIEF else "Steward Ilyra"
++static func deliver_at(pos:Vector3,i:int)->bool:return pos.distance_squared_to(destination(i))<=REACH*REACH
++static func action_at(pos:Vector3,code:int,job:Dictionary)->bool:
++	if code==CANCEL:return true
++	if code==DELIVER:return not job.is_empty() and deliver_at(pos,int(job.route))
++	return at(pos)
+ static func at(pos:Vector3)->bool:return pos.distance_squared_to(STEWARD)<=REACH*REACH
+ static func current(jobs:Dictionary,owner:String,tick:int)->Dictionary:
+ 	var job:Dictionary=jobs.get(owner,{})
+@@ -43,25 +62,29 @@
+ 	return true
+ static func credit(jobs:Dictionary,owner:String,tick:int,code:int)->bool:
+ 	var job:=current(jobs,owner,tick)
+-	if job.is_empty() or ACTIONS[job.route]!=code or job.crafted>=BATCHES[job.route]:return false
++	if job.is_empty() or job.crafted>=BATCHES[job.route]:return false
++	var expected:int=Supplies.BREW if job.route==RELIEF and job.crafted<2 else ACTIONS[job.route]
++	if code!=expected:return false
+ 	job.crafted+=1
+ 	return true
+-static func amount(i:int)->int:return BATCHES[i]*YIELD[i]
++static func amount(i:int)->int:return 2 if i==RELIEF else BATCHES[i]*YIELD[i]
+ static func stock_ready(stock:Variant,i:int)->bool:
+-	return valid(i) and Supplies.valid(stock) and int(stock[PRODUCT[i]])>=amount(i)
+-static func can_reward(p:Dictionary,i:int)->bool:
+-	return unlocked(p,i) and stock_ready(p.get("supplies",[]),i) and int(p.get("aether",Gear.MAX_AETHER))<=Gear.MAX_AETHER-AETHER[i]
++	return valid(i) and Supplies.valid(stock) and int(stock[PRODUCT[i]])>=amount(i) and (i!=RELIEF or int(stock[2])>=2)
++static func can_reward(p:Dictionary,i:int,book:Variant=null)->bool:
++	return unlocked(p,i,book) and stock_ready(p.get("supplies",[]),i) and int(p.get("aether",Gear.MAX_AETHER))<=Gear.MAX_AETHER-AETHER[i]
+ static func award(p:Dictionary,i:int)->bool:
+ 	if not can_reward(p,i):return false
+ 	p.supplies[PRODUCT[i]]-=amount(i)
++	if i==RELIEF:p.supplies[2]-=2
+ 	p.aether+=AETHER[i]
+ 	return true
+ static func reward_text(i:int)->String:return "%d Aether + %d XP"%[AETHER[i],XP[i]]
+-static func deliver_text(i:int)->String:return "%d %s"%[amount(i),Supplies.NAMES[PRODUCT[i]]]
++static func deliver_text(i:int)->String:return "2 tonics + 2 Sunresin" if i==RELIEF else "%d %s"%[amount(i),Supplies.NAMES[PRODUCT[i]]]
+ # Remaining real crafts, increasing only when output was spent or traded.
+ # A player with full pre-existing output must make room before doing proof.
+ static func plan(i:int,crafted:int,stock:Array)->Dictionary:
+ 	if not valid(i) or not Supplies.valid(stock) or crafted<0 or crafted>BATCHES[i]:return {}
++	if i==RELIEF:return relief_plan(crafted,stock)
+ 	var product:int=PRODUCT[i]
+ 	var proof_left:int=BATCHES[i]-crafted
+ 	var product_left:=maxi(0,amount(i)-int(stock[product]))
+@@ -69,24 +92,42 @@
+ 	var need:=[maxi(0,remaining*INPUTS[i][0]-int(stock[0])),maxi(0,remaining*INPUTS[i][1]-int(stock[1]))]
+ 	var room:=maxi(0,int(stock[product])+remaining*YIELD[i]-int(Supplies.LIMITS[product]))
+ 	return {"remaining":remaining,"need":need,"room":room,"done":remaining==0}
+-static func packet(job:Dictionary,rests:Array,tick:int,outdoors:bool,wait:int)->PackedInt32Array:
++# Two real tonic crafts must precede one resin exchange. When stock was
++# spent or traded, replenish it; no duplicate proof or passive party credit.
++static func relief_plan(crafted:int,stock:Array)->Dictionary:
++	var tonic_count:=maxi(maxi(0,2-crafted),2-int(stock[2]))
++	var resin_count:=maxi(int(crafted<3),ceili(float(maxi(0,2-int(stock[1])))/2.))
++	var product:=2 if tonic_count>0 else 1
++	var remaining:=tonic_count if tonic_count>0 else resin_count
++	var inputs:=[2,1] if product==2 else [5,0]
++	var yield_:=1 if product==2 else 2
++	var need:=[maxi(0,remaining*inputs[0]-int(stock[0])),maxi(0,remaining*inputs[1]-int(stock[1]))]
++	var room:=maxi(0,int(stock[product])+remaining*yield_-Supplies.LIMITS[product])
++	return {"remaining":remaining,"need":need,"room":room,"done":crafted==3 and stock_ready(stock,RELIEF),"product":product,"recipe":"Brew tonic" if product==2 else "Resin exchange"}
++
++static func packet(job:Dictionary,rests:Array,tick:int,outdoors:bool,wait:int,extended:=false)->PackedInt32Array:
+ 	var i:int=job.get("route",-1) if outdoors else -1
+-	var result:=PackedInt32Array([FEATURE,i+1,int(job.crafted) if i>=0 else 0,ceili(float(int(job.until)-tick)/20.) if i>=0 else 0])
+-	for j in range(NAMES.size()):result.append(ceili(float(rests[j])/20.) if outdoors else 0)
++	if i>=limit(extended):i=-1
++	var result:=PackedInt32Array([RELIEF_FEATURE if extended else FEATURE,i+1,int(job.crafted) if i>=0 else 0,ceili(float(int(job.until)-tick)/20.) if i>=0 else 0])
++	for j in range(limit(extended)):result.append(ceili(float(rests[j])/20.) if outdoors else 0)
+ 	result.append(clampi(wait,0,8) if outdoors else 0)
+ 	return result
+-static func read(raw:PackedInt32Array)->Dictionary:
+-	if raw.size()!=8 or raw[0]!=FEATURE or raw[1]<0 or raw[1]>NAMES.size() or raw[2]<0 or raw[2]>2 or raw[3]<0 or raw[3]>WINDOW/20:return {}
++static func read(raw:PackedInt32Array,extended:=false)->Dictionary:
++	var n:=limit(extended)
++	if raw.size()!=n+5 or raw[0]!=(RELIEF_FEATURE if extended else FEATURE) or raw[1]<0 or raw[1]>n or raw[2]<0 or raw[2]>(3 if raw[1]==RELIEF+1 else 2) or raw[3]<0 or raw[3]>WINDOW/20:return {}
+ 	if (raw[1]==0)!=(raw[3]==0) or (raw[1]==0 and raw[2]!=0):return {}
+-	for j in range(4,7):
++	var rests:Array=[]
++	for j in range(4,4+n):
+ 		if raw[j]<0 or raw[j]>REST/20:return {}
+-	if raw[7]<0 or raw[7]>8:return {}
+-	return {"route":raw[1]-1,"crafted":raw[2],"seconds":raw[3],"rests":[raw[4],raw[5],raw[6]],"wait":raw[7]}
+-static func status(view:Dictionary,me:Dictionary,stock:Array,choice:int)->String:
+-	if view.is_empty() or not valid(choice):return ""
++		rests.append(raw[j])
++	if raw[4+n]<0 or raw[4+n]>8:return {}
++	return {"route":raw[1]-1,"crafted":raw[2],"seconds":raw[3],"rests":rests,"wait":raw[4+n]}
++static func status(view:Dictionary,me:Dictionary,stock:Array,choice:int,book:Variant=null)->String:
++	if view.is_empty() or not valid(choice) or choice>=view.get("rests",[]).size():return ""
+ 	if view.route<0:
+-		if not unlocked(me,choice):return REQUIRED[choice]
++		if not unlocked(me,choice,book):return REQUIRED[choice]
+ 		if view.rests[choice]>0:return "Resting %ds • choose another order"%view.rests[choice]
++		if choice==RELIEF:return "Aid Tidewatch: brew 2 tonics, then exchange resin, deliver to the Lost Wayfarer • "+reward_text(choice)
+ 		return "%d leaf + %d resin • %s"%[BATCHES[choice]*INPUTS[choice][0],BATCHES[choice]*INPUTS[choice][1],reward_text(choice)]
+ 	var i:int=view.route
+ 	var p:=plan(i,view.crafted,stock)
+@@ -95,5 +136,6 @@
+ 		if int(me.get("aether",Gear.MAX_AETHER))>Gear.MAX_AETHER-AETHER[i]:return "Aether pouch full • spend before delivery"
+ 		return "Deliver %s • %s"%[deliver_text(i),reward_text(i)]
+ 	var proof:="%d/%d crafts"%[view.crafted,BATCHES[i]]
+-	if p.room>0:return "%s • Make room for %d %s"%[proof,p.room,Supplies.NAMES[PRODUCT[i]]]
+-	return "%s • Missing %d leaf / %d resin"%[proof,p.need[0],p.need[1]] if p.need!=[0,0] else "%s • %d × %s remaining"%[proof,p.remaining,RECIPES[i]]
++	if i==RELIEF:proof="Tonics %d/2 • Resin exchange %d/1"%[mini(view.crafted,2),int(view.crafted==3)]
++	if p.room>0:return "%s • Make room for %d %s"%[proof,p.room,Supplies.NAMES[p.get("product",PRODUCT[i])]]
++	return "%s • Missing %d leaf / %d resin"%[proof,p.need[0],p.need[1]] if p.need!=[0,0] else "%s • %d × %s remaining"%[proof,p.remaining,p.get("recipe",RECIPES[i])]

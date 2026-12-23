@@ -1,0 +1,71 @@
+{
+  "build": 3182,
+  "version": "0.31.82",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3182,
+  "sourceParentBuild": 3181,
+  "ledgerVersion": 17,
+  "sourceCommit": "3d32ff850bca5921617afd0a65282a5be005449e",
+  "sourcePatch": "updates/candidates/3182-tidewatch-relief.patch",
+  "sourcePatchSha256": "2d222f3d4d9a0457899e758d6db16f3c03724f9b8b1d6566982265a93dbd1ecc",
+  "pack": {
+    "build": 3182,
+    "bytes": 4862824,
+    "sha256": "37b5f44e0846a00a427f01c8bcbc22bf82d8968e3c81f3625ad926f9ae75819f",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3182,
+    "bytes": 4862836,
+    "sha256": "20259c3252d210f7cb3e3943d8a6001d99ddd02e32349c6cb19b2a43ce312b2e",
+    "executableSha256": "91c831b8e2f8af05e111791f30e5062123a1fcce8bff01b7c78390bea14ad73a",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 838300,
+    "sha256": "73c82da3208b1053cbdca0e568eebe3be0dfb9ba8a1c11d063939193918f50e0",
+    "blob": "9ebf35399cead830bfe14ecc0b83dd3810788492"
+  },
+  "flow": {
+    "bytes": 829612,
+    "sha256": "64db58c642222417b00930b16f2b61e0a78ef50b8812cb7cc60a5f769a76047e",
+    "blob": "299a63d69c326722745a51b417ef6fd62ec9a502"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3182,
+    "bytes": 838300,
+    "sha256": "73c82da3208b1053cbdca0e568eebe3be0dfb9ba8a1c11d063939193918f50e0"
+  },
+  "workerVersion": "2f180652-5a64-4997-a732-54aafaf71d9a",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3182/source-chain.json",
+  "evidence": "tests/evidence/3182-tidewatch-relief.md",
+  "tests": {
+    "reliefRequisitionSource": 39,
+    "reliefRequisitionNativePack": 39,
+    "reliefRequisitionEmbeddedBridge": 39,
+    "actualForgeToRecipientSteps": 652,
+    "workshopBatch": 327,
+    "workshopCatalog": 865,
+    "economy": 120,
+    "fieldFavorites": 15430,
+    "fieldRescue": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7
+  },
+  "openGates": [
+    "rendered onboarding, equipment and combat",
+    "rendered relief journal and interaction play",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "ecb88c1a-8a55-4bb0-83d1-e9743301541e"
+}
