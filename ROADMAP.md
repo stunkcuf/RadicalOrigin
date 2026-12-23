@@ -1,7 +1,7 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.31.59 (3159) · Dedicated realm: 0.31.59 (3159)** · December 22, 2026  
-[Latest release evidence](tests/evidence/3159-atomic-economy.md) · [Release record](updates/candidates/3159.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.60 (3160) · Dedicated realm: 0.31.60 (3160)** · December 22, 2026  
+[Latest release evidence](tests/evidence/3160-chapter-roles.md) · [Release record](updates/candidates/3160.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Keep approved art production in Design Review; integrate exact game-ready handoffs when available and verified. A feature is not done just because it has been designed, coded, or tested in isolation.
 
@@ -13,7 +13,7 @@ This is the active development checklist, not a release log. Work down the prior
 | Exploration | First Journey guides a fresh hero through Tidewatch, first earned equipment and a second settlement; fog, seven regional stories, local collision-aware objective turns and repaired trade-trail graph | Physical newcomer play; more seamless landmark-led travel and exploration |
 | Combat | Class kits, held strikes, cooldown buffering, telegraphed encounters, earned mastery; 3154 combat readouts and danger/cover guidance; 3155 targeted Warrior ally guard and Cleric mend; 3157 Mage Spellbreak and Rogue Disrupt; 3158 actual party protection and interrupt class-trial credit, ally danger timing | More differentiated roles, balanced encounters, latency and accessibility |
 | Equipment | Crafted chest/weapon pairing, relics, full-kit tracking, charms with personal chapter attunement; 3156 story-linked personal recipe goals and earned materials; 3159 exact-quantity tonic crafting, local trade-result preview and whole-ledger persistence validation | General item template/slot architecture, wider material economy and horizontal progression |
-| Co-op | Parties, plans, selective rescue, story pacts, mentoring, ForgeBound equipment expeditions and leader-planned cross-region Story Journeys (3153), focused ally support (3155), Chapter Trail kit advancement (3156) | Broader multi-region adventure variety, full campaign and physical multiplayer validation |
+| Co-op | Parties, plans, selective rescue, story pacts, mentoring, ForgeBound equipment expeditions and leader-planned cross-region Story Journeys (3153), focused ally support (3155), Chapter Trail kit advancement (3156), mixed-class contribution and personal role rewards (3160) | Broader multi-region adventure variety, full campaign and physical multiplayer validation |
 | World assets | 42 available approved handoffs published and retested | Approved Lumenstone R3 staged; exact incoming handoffs need implementation and QA |
 | Release | Existing integrity-checked Windows launcher channel; isolated native authority tests | Physical Windows hardware, graphical profiling, Steam, external WAN and scale evidence |
 
@@ -26,7 +26,7 @@ This is the active development checklist, not a release log. Work down the prior
 | R03 | **IN PROGRESS — trial and two dungeons passed (3158)** | Combat and class depth | 3157 full Convergence trial; 3158 Heartwood and Tideglass cleared by four classes, eight telegraph dodge intents, both Tideglass valves, three earned durable class-trial bonus receipts and no duplicate payment. Controlled fixtures verify all four support-role proofs and rejection of nonparticipating, expired, or unrelated guards. Next measure fresh solo/duo/full-party regional and dungeon time-to-kill, damage, recovery pressure, and latency; balance outliers with measured evidence. Physical Windows/WAN remain in R09/R11. |
 | R04 | **IN PROGRESS — atomic materials gate passed (3159)** | Item and economy architecture | Exact-quantity batch alchemy and both-sided material trade, full-pouch/replay/offer revision/disconnect/save-failure, and real two-client durable receipts passed on exact server and launcher. All profile candidates now validated before persistence; permanent relic ownership protected. Next unify item template metadata and slot/stat comparisons, extend recipes and inventory categories without loosening ownership rules, and test wider inventory and economy. |
 | R05 | Open | Living world and traversal | Natural routes across settlements and wilderness, travel landmarks, meaningful detours, resources, events and friend-compatible phases. |
-| R06 | Open | Group progression and social systems | Connected cooperative encounters, role utility, personal credit/loot; expand party and guild/social capabilities with secure permissions. |
+| R06 | **IN PROGRESS — mixed-class story reward gate passed (3160)** | Group progression and social systems | Personal role proof and durable claim bonus, real queued support and guarded guardian proof fixture; same-class and legacy fallback. Next add richer connected cooperative objectives and wider voluntary social progression. |
 | R07 | Open | Accessibility and graphics performance | Controls and readable HUD, frame time, memory, camera clearance, LOD/crowd measures and shutdown texture issues. |
 | R08 | Blocked: graphical QA | Finish approved Lumenstone R3 integration | Inspect rendered ground contact at Westwind #17 and Lenswatch #1, crowd frame time, exact asset revision and normal harvesting. Do not publish staged art merely because headless logic passes. |
 | R09 | Blocked: independent Windows play | Two homes, same realm | Two players independently join, travel, fight together, earn personal rewards, disconnect and resume without duplication. |
@@ -49,6 +49,7 @@ The queue does not assert a release date or completion percentage. R01 and R02 h
 
 | Build | Player-facing improvement |
 |---|---|
+| [3160](tests/evidence/3160-chapter-roles.md) | Different classes contribute to regional story pacts: real aid and guardian proof, personal durable extra rewards and visible receipts. |
 | [3159](tests/evidence/3159-atomic-economy.md) | Exact quantity 1–20 tonic crafting, pouch-result previews, durable two-consent trade and whole-ledger validation. |
 | [3158](tests/evidence/3158-dungeon-class-roles.md) | Dungeon class trials recognize real ally protection, interruption and healing; Heartwood and Tideglass party clears, persistent reward checks, and ally impact timing. |
 | [3157](tests/evidence/3157-cooperative-interrupts.md) | Mage Spellbreak and Rogue Disrupt; deliberate exact-cast interruption, full cooperative trial victory, boss protection and shared cooldowns. |

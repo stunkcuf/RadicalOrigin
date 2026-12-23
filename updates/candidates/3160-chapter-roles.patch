@@ -1,0 +1,480 @@
+diff --git a/game/party_panel.gd b/game/party_panel.gd
+index 7c2aee5..5109e32 100644
+--- a/game/party_panel.gd
++++ b/game/party_panel.gd
+@@ -164,7 +164,7 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 		elif p.status==Pact.FAILED:note="Pact ended; all personal story progress and earned rewards remain."
+ 		elif p.status==Pact.RENDEZVOUS:note="Travel to the guide together. Confirm only after everyone arrives."
+ 		hud.text(Vector2(x,y+24),note,12,hud.DIM)
+-		if p.status in [Pact.CHECK,Pact.ACTIVE,Pact.RENDEZVOUS]:hud.text(Vector2(x,y+43),"%d:%02d remaining • bonus +1 Aether / +50 XP"%[p.seconds/60,p.seconds%60],12,hud.CYAN)
++		if p.status in [Pact.CHECK,Pact.ACTIVE,Pact.RENDEZVOUS]:hud.target_text(Vector2(x,y+43),"%d:%02d • Pact +1 Aether / +50 XP%s"%[p.seconds/60,p.seconds%60," • Guard, heal or fight: mixed classes +1 / +35 XP" if p.get("role_mode",false) else ""],w,12,hud.CYAN)
+ 		elif next>0:hud.target_text(Vector2(x,y+43),"Next chapter: "+Pact.Story.Regional.TITLES[next-1],w,13,hud.CYAN)
+ 	var line_y:=y+66.
+ 	for id in p.members:
+@@ -178,6 +178,8 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 		elif mask&8:status="Claimed + pact bonus" if mask&16 else "Personal claim saved"
+ 		if p.get("resin",{}).get(id,false):status+=" + resin"
+ 		elif mask&4 and p.status==Pact.ACTIVE:status+=" • at guide"
++		if mask&Pact.ROLE_PAID:status+=" • mixed-class reward saved"
++		elif mask&Pact.ROLE_PROOF and p.status==Pact.ACTIVE:status+=" • class utility proven"
+ 		if p.status==Pact.RENDEZVOUS:status=("Mentor • " if mask&Pact.MENTOR else "Learner • ")+("At guide" if mask&4 else "Travel to guide")
+ 		if painting:
+ 			hud.target_text(Vector2(x,line_y),person(trial,id),w*.40,13,Color.WHITE)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index aa44352..8593d43 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -373,14 +373,15 @@ func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_c
+ 		if cache_choices.has(hash_) and not Sim.Oaths.reward(next[hash_],cache_choices[hash_]):return false
+ 	return persist(next)
+ 
+-func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=[],trail_goal:=0)->Dictionary:
++func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=[],trail_goal:=0,role_bonus:=false)->Dictionary:
+ 	last_write_failed=false
+ 	if not profiles.has(hash_): return {}
+ 	var next:=profiles.duplicate(true)
+ 	var p:Dictionary=next[hash_]
+ 	var region:=StoryPact.claim_region(operation)
+ 	if trail_goal!=0 and (not pact_bonus or region<0 or not StoryPact.valid_goal(p,trail_goal)):return {}
+-	if pact_bonus and (region<0 or int(p.aether)+Sim.Story.GIFT+StoryPact.BONUS_AETHER>999999):return {}
++	if role_bonus and not pact_bonus:return {}
++	if pact_bonus and (region<0 or int(p.aether)+Sim.Story.GIFT+StoryPact.BONUS_AETHER+(StoryPact.ROLE_AETHER if role_bonus else 0)>999999):return {}
+ 	if not mentor_keys.is_empty():
+ 		if not pact_bonus or region<0 or mentor_keys.size()>3 or p.story[region]&Sim.Story.CLAIM:return {}
+ 		var unique:Dictionary={}
+@@ -492,6 +493,9 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 		p.aether+=StoryPact.BONUS_AETHER
+ 		p.supplies[1]+=StoryPact.gear_resin(p,trail_goal)
+ 		Progress.earn(p.advancement,StoryPact.BONUS_XP)
++	if role_bonus:
++		p.aether+=StoryPact.ROLE_AETHER
++		Progress.earn(p.advancement,StoryPact.ROLE_XP)
+ 	for key in mentor_keys:
+ 		next[key].aether+=StoryPact.MENTOR_AETHER
+ 		Progress.earn(next[key].advancement,StoryPact.MENTOR_XP)
+diff --git a/game/realm_story_pact.gd b/game/realm_story_pact.gd
+index 9f20c83..526c82f 100644
+--- a/game/realm_story_pact.gd
++++ b/game/realm_story_pact.gd
+@@ -17,8 +17,13 @@ const TRAIL_FEATURE=370627
+ const Kits=preload("res://realm_loadout_sets.gd")
+ const Supplies=preload("res://realm_supplies.gd")
+ const TRAIL_RESIN=1
++const ROLE_BUILD=3160
++const ROLE_CAPABILITY=370628
++const ROLE_FEATURE=370629
+ const MENTOR=32
+ const ASSISTED=64
++const ROLE_PROOF=128
++const ROLE_PAID=256
+ const MENTOR_AETHER=1
+ const MENTOR_XP=75
+ const IDLE=0
+@@ -32,6 +37,8 @@ const RUN_MS=2700000
+ const TRAVEL_MS=1800000
+ const BONUS_AETHER=1
+ const BONUS_XP=50
++const ROLE_AETHER=1
++const ROLE_XP=35
+ var plans:Dictionary={}
+ var rate:Dictionary={}
+ var next_token:=1
+@@ -56,6 +63,9 @@ static func journey_capable(world,id:int)->bool:
+ static func trail_capable(world,id:int)->bool:
+ 	return journey_capable(world,id) and world.players[id].get("story_trail_view",false)
+ 
++static func role_capable(world,id:int)->bool:
++	return trail_capable(world,id) and world.players[id].get("story_role_view",false)
++
+ static func valid_goal(profile:Dictionary,rank_:int)->bool:
+ 	var cost:=Kits.remaining(profile,rank_)
+ 	return cost.size()==2 and int(cost[0])+int(cost[1])>0
+@@ -135,7 +145,7 @@ func same_roster(world,party,gid:int,pact:Dictionary)->bool:
+ 	var members:Array=party.groups[gid].members
+ 	if members.size()!=pact.members.size():return false
+ 	for id in pact.members:
+-		if id not in members or not capable(world,id) or (not pact.get("mentors",[]).is_empty() and not mentor_capable(world,id)) or (pact.get("journey",false) and not journey_capable(world,id)):return false
++		if id not in members or not capable(world,id) or (not pact.get("mentors",[]).is_empty() and not mentor_capable(world,id)) or (pact.get("journey",false) and not journey_capable(world,id)) or (pact.get("role_mode",false) and not role_capable(world,id)):return false
+ 	return true
+ 
+ func step(world,party,now:int):
+@@ -180,7 +190,10 @@ func command(world,party,id:int,message:String,now:int)->bool:
+ 			for m in members:
+ 				var rank_:int=previous.get("goals",{}).get(m,0)
+ 				if m not in mentors and trail_capable(world,m) and valid_goal(world.players[m],rank_):goals[m]=rank_
+-		plans[gid]={"token":next_token,"region":arg-1,"members":members,"mentors":mentors,"assists":{},"mentor_paid":{},"confirmed":{},"claims":{},"goals":goals,"resin_paid":{},"journey":journey,"status":RENDEZVOUS if traveling else CHECK,"until":now+(TRAVEL_MS if traveling else WAIT_MS)}
++		var classes:Dictionary={}
++		for member in members:classes[int(world.players[member].style)]=true
++		var role_mode:=classes.size()>1 and members.all(func(member):return role_capable(world,member))
++		plans[gid]={"token":next_token,"region":arg-1,"members":members,"mentors":mentors,"assists":{},"mentor_paid":{},"confirmed":{},"claims":{},"goals":goals,"resin_paid":{},"roles":{},"role_paid":{},"role_mode":role_mode,"journey":journey,"status":RENDEZVOUS if traveling else CHECK,"until":now+(TRAVEL_MS if traveling else WAIT_MS)}
+ 		next_token+=1
+ 		return true
+ 	if not plans.has(gid):return false
+@@ -219,6 +232,32 @@ func eligible(world,party,id:int,region:int,now:int)->bool:
+ 	var pact:Dictionary=plans[gid]
+ 	return pact.status==ACTIVE and pact.region==region and id not in pact.get("mentors",[]) and not pact.claims.has(id) and together_ready(world,pact) and int(world.players[id].aether)+Story.GIFT+BONUS_AETHER<=999999
+ 
++func role_award(world,party,id:int,region:int,now:int)->bool:
++	if not eligible(world,party,id,region,now):return false
++	var pact:Dictionary=plans[party.group(id)]
++	if not pact.get("role_mode",false) or not pact.get("roles",{}).has(id):return false
++	var kinds:Dictionary={}
++	for member in pact.roles:kinds[int(pact.roles[member])]=true
++	return kinds.size()>=2 and int(world.players[id].aether)+Story.GIFT+BONUS_AETHER+ROLE_AETHER<=999999
++
++func record_role(world,pact:Dictionary,id:int):
++	if pact.get("role_mode",false) and id in pact.members and world.players.has(id):
++		pact.roles[id]=int(world.players[id].style)+1
++
++# Focused Warrior/Cleric aid counts as real class utility only while both
++# heroes are participating in the same active regional chapter. It grants no
++# story flag by itself and is revalidated again at the durable personal claim.
++func support(world,party,caster:int,ally:int,now:int):
++	step(world,party,now)
++	var gid:int=party.group(caster)
++	if gid<=0 or gid!=party.group(ally) or not plans.has(gid):return
++	var pact:Dictionary=plans[gid]
++	if pact.status!=ACTIVE or not pact.get("role_mode",false) or caster not in pact.members or ally not in pact.members:return
++	if world.zone_of(caster)!=0 or world.zone_of(ally)!=0 or world.pending_travel.has(caster) or world.pending_travel.has(ally):return
++	if world.players[caster].style not in [0,3] or caster==ally or world.players[caster].hp<=0 or world.players[ally].hp<=0:return
++	if Story.Land.Sites.nearby(world.players[caster].p)!=pact.region or Story.Land.Sites.nearby(world.players[ally].p)!=pact.region:return
++	record_role(world,pact,caster)
++
+ # Server-only proof from a real shared guardian defeat, before personal
+ # quest credit is committed. A veteran must participate with an unfinished
+ # learner who actually contributes, within the normal encounter leash.
+@@ -229,8 +268,11 @@ func guardian(world,party,e:Dictionary,leash:float,now:int):
+ 	var flag:=8<<int(e.site)
+ 	for gid in plans:
+ 		var pact:Dictionary=plans[gid]
+-		if pact.status!=ACTIVE or pact.region!=region or pact.get("mentors",[]).is_empty():continue
++		if pact.status!=ACTIVE or pact.region!=region:continue
+ 		var present:=func(id):return world.players.has(id) and world.zone_of(id)==0 and not world.pending_travel.has(id) and world.players[id].hp>0 and world.players[id].p.distance_to(e.home)<=leash and e.contributors.has(id)
++		for id in pact.members:
++			if present.call(id):record_role(world,pact,id)
++		if pact.get("mentors",[]).is_empty():continue
+ 		var learner:=false
+ 		for id in pact.members:
+ 			if id not in pact.mentors and not pact.claims.has(id) and present.call(id) and not (bits(world,id,region)&flag):
+@@ -254,7 +296,7 @@ func claim_goal(world,party,id:int,region:int,now:int)->int:
+ 	var rank_:int=p.get("goals",{}).get(id,0)
+ 	return rank_ if p.get("journey",false) and valid_goal(world.players[id],rank_) else 0
+ 
+-func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[],resin_paid:=false):
++func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[],resin_paid:=false,role_paid:=false):
+ 	var gid:int=party.group(id)
+ 	if not plans.has(gid):return
+ 	var pact:Dictionary=plans[gid]
+@@ -263,6 +305,7 @@ func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[
+ 		pact.status=FAILED;return
+ 	pact.claims[id]=paid
+ 	if paid and resin_paid:pact.get("resin_paid",{})[id]=true
++	if paid and role_paid and pact.get("role_mode",false) and pact.roles.has(id):pact.role_paid[id]=true
+ 	if pact.claims.size()==pact.members.size()-pact.get("mentors",[]).size():
+ 		pact.status=COMPLETE
+ 		for m in mentor_paid:pact.mentor_paid[m]=true
+@@ -272,11 +315,14 @@ func packet(world,party,id:int,now:int)->PackedInt32Array:
+ 	var p:Dictionary=plans.get(gid,{})
+ 	var modern:=journey_capable(world,id)
+ 	var trail:=trail_capable(world,id)
++	var role_view:=role_capable(world,id)
+ 	if (not p.get("mentors",[]).is_empty() and not mentor_capable(world,id)) or (p.get("journey",false) and not modern):p={}
+-	var raw:=PackedInt32Array([TRAIL_FEATURE if trail else JOURNEY_FEATURE if modern else FEATURE,gid,int(p.get("token",0)),int(p.get("status",IDLE)),int(p.get("region",-1)),clampi(ceili((int(p.get("until",now))-now)/1000.),0,RUN_MS/1000),available(world,party,id)+1,0])
++	var raw:=PackedInt32Array([ROLE_FEATURE if role_view else JOURNEY_FEATURE if modern else FEATURE,gid,int(p.get("token",0)),int(p.get("status",IDLE)),int(p.get("region",-1)),clampi(ceili((int(p.get("until",now))-now)/1000.),0,RUN_MS/1000),available(world,party,id)+1,0])
++	if trail and not role_view:raw[0]=TRAIL_FEATURE
+ 	if p.is_empty():
+ 		if trail:raw.append(0)
+ 		if modern:raw.append(next_region(world,party,id)+1)
++		if role_view:raw.append(0)
+ 		return raw
+ 	raw[7]=p.members.size()
+ 	for m in p.members:
+@@ -293,22 +339,28 @@ func packet(world,party,id:int,now:int)->PackedInt32Array:
+ 			if p.status==COMPLETE:
+ 				mask|=8
+ 				if p.mentor_paid.has(m):mask|=16
++		if role_view and p.get("roles",{}).has(m):mask|=ROLE_PROOF
++		if role_view and p.get("role_paid",{}).has(m):mask|=ROLE_PAID
+ 		raw.append(m);raw.append(mask)
+ 		if trail:
+ 			var rank_:int=p.get("goals",{}).get(m,0)
+ 			raw.append(rank_*2+int(p.get("resin_paid",{}).has(m)))
+ 	if trail:raw.append(int(p.get("journey",false)))
+ 	if modern:raw.append(next_region(world,party,id)+1)
++	if role_view:raw.append(int(p.get("role_mode",false)))
+ 	return raw
+ 
+-static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_view:=false,trail_view:=false)->Dictionary:
+-	var trail:=raw.size()>0 and raw[0]==TRAIL_FEATURE
++static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_view:=false,trail_view:=false,role_view:=false)->Dictionary:
++	var role_packet:=raw.size()>0 and raw[0]==ROLE_FEATURE
++	var trail:=role_packet or (raw.size()>0 and raw[0]==TRAIL_FEATURE)
+ 	var modern:=trail or (raw.size()>0 and raw[0]==JOURNEY_FEATURE)
+ 	var stride:=3 if trail else 2
+-	if trail and not trail_view:return {}
+-	if raw.size()<8 or (modern and not journey_view) or (not modern and raw[0]!=FEATURE) or raw[1]<0 or raw[2]<0 or raw[3] not in range(6 if modern else 5) or raw[5]<0 or raw[5]>RUN_MS/1000 or raw[6] not in range(7) or raw[7] not in range(5) or raw.size()!=8+raw[7]*stride+int(modern)+int(trail):return {}
+-	var next:int=raw[-1] if modern else 0
+-	var journey:int=raw[-2] if trail else 0
++	if (role_packet and not role_view) or (trail and not trail_view):return {}
++	if raw.size()<8 or (modern and not journey_view) or (not modern and raw[0]!=FEATURE) or raw[1]<0 or raw[2]<0 or raw[3] not in range(6 if modern else 5) or raw[5]<0 or raw[5]>RUN_MS/1000 or raw[6] not in range(7) or raw[7] not in range(5) or raw.size()!=8+raw[7]*stride+int(modern)+int(trail)+int(role_packet):return {}
++	var role_mode:=bool(raw[-1]) if role_packet else false
++	if role_packet and (raw[-1] not in [0,1] or (role_mode and raw[3]==IDLE)):return {}
++	var next:int=raw[-2] if role_packet else raw[-1] if modern else 0
++	var journey:int=raw[-3] if role_packet else raw[-2] if trail else 0
+ 	if journey not in [0,1] or (journey==1 and raw[3]==IDLE):return {}
+ 	if next not in range(7) or (next>0 and (raw[1]==0 or raw[3] in [CHECK,ACTIVE,RENDEZVOUS])):return {}
+ 	if raw[3]==IDLE:
+@@ -319,7 +371,8 @@ static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_vi
+ 	var resin:Dictionary={}
+ 	for i in range(raw[7]):
+ 		var id:=raw[8+i*stride];var mask:=raw[9+i*stride]
+-		if id<=0 or members.has(id) or mask<0 or mask>(127 if mentor_view else 31) or (mask&16 and not mask&8) or (mask&ASSISTED and not mask&MENTOR) or (mask&MENTOR and mask&16 and not mask&ASSISTED):return {}
++		if id<=0 or members.has(id) or mask<0 or mask>(511 if role_packet else 127 if mentor_view else 31) or (mask&16 and not mask&8) or (mask&ASSISTED and not mask&MENTOR) or (mask&MENTOR and mask&16 and not mask&ASSISTED) or (mask&ROLE_PROOF and not role_mode):return {}
++		if mask&ROLE_PAID and (not role_mode or not mask&ROLE_PROOF or not mask&16 or mask&MENTOR):return {}
+ 		members[id]=mask
+ 		if trail:
+ 			var value:=raw[10+i*stride]
+@@ -327,4 +380,4 @@ static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_vi
+ 			goals[id]=value/2
+ 			resin[id]=bool(value&1)
+ 	if raw[3]!=IDLE and (not members.has(local_id) or members.values().all(func(mask):return bool(mask&MENTOR))):return {}
+-	return {"gid":raw[1],"token":raw[2],"status":raw[3],"region":raw[4],"seconds":raw[5],"can_plan":raw[6],"members":members,"next_region":next,"trail":trail,"journey":bool(journey),"goals":goals,"resin":resin}
++	return {"gid":raw[1],"token":raw[2],"status":raw[3],"region":raw[4],"seconds":raw[5],"can_plan":raw[6],"members":members,"next_region":next,"trail":trail,"journey":bool(journey),"goals":goals,"resin":resin,"role_mode":role_mode}
+diff --git a/game/release_info.gd b/game/release_info.gd
+index c1e9586..7af59f0 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3159
+-const VERSION="0.31.59"
++const BUILD=3160
++const VERSION="0.31.60"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/story_role_qa.gd b/game/tests/story_role_qa.gd
+new file mode 100644
+index 0000000..a858f7f
+--- /dev/null
++++ b/game/tests/story_role_qa.gd
+@@ -0,0 +1,115 @@
++extends SceneTree
++## Mixed-role Story Pact proof and replay-safe personal claim rewards.
++const Pact=preload("res://realm_story_pact.gd")
++const Party=preload("res://realm_party.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Story=Pact.Story
++var w=World.new()
++var party=Party.new()
++var service=Pact.new()
++var store=Store.new()
++var keys:Dictionary={}
++var checks:=0
++var errors:=0
++
++func check(ok:bool,message:String):
++	checks+=1
++	if not ok:errors+=1;push_error(message)
++
++func guide(r:int)->Vector3:return Story.Land.SITES[r]+Story.GUIDE
++
++func complete(id:int,r:int):
++	for flag in [Story.TALK]+range(0,3+int(Story.Lore.REGIONS[r].count)).map(func(n):return 1<<n):
++		var p:=store.transact(keys[id],"story_%d_%d"%[r,flag])
++		check(not p.is_empty(),"save personal story objective")
++		if not p.is_empty():w.players[id].story=p.story.duplicate()
++
++func _initialize():run.call_deferred()
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args():quit(3);return
++	var save_path:="user://story-role-qa.json"
++	check(store.open(save_path),"open isolated v17 ledger")
++	for row in [[2,0],[3,2],[4,3]]:
++		var id:int=row[0];var style:int=row[1]
++		var created:=store.create("Role Hero %d"%id,0,style,str(id).repeat(64))
++		keys[id]=created.hash
++		check(w.add_player(id,created.profile.name,0,style),"join role hero")
++		w.apply_profile(w.players[id],store.profiles[created.hash])
++		for flag in ["party_view","story_pact_view","story_mentor_view","story_journey_view","story_trail_view","story_role_view"]:w.players[id][flag]=true
++		w.players[id].p=guide(0)
++	# Keep a separate genuine v17 record in the same ledger so every new
++	# transaction proves it cannot rewrite the realm to an older schema without
++	# making one of the three playable pact heroes ineligible for chapter zero.
++	var protected:=store.create("Protected V17 Witness",0,1,"5".repeat(64))
++	keys[5]=protected.hash
++	var seeded:Dictionary=store.profiles.duplicate(true)
++	for region in range(6):
++		seeded[keys[5]].story[region]=Story.complete(region)|Story.TALK|Story.CLAIM
++	check(store.persist(seeded),"seed complete witness prerequisites")
++	for step in range(1,Store.Sim.WitnessTrail.COMPLETE+1):
++		var fixture:Dictionary=store.profiles.duplicate(true);fixture[keys[5]].witness_trail=step
++		check(store.persist(fixture),"advance v16 witness fixture")
++	check(not store.transact(keys[5],"threefold_accord_0").is_empty(),"advance v17 accord fixture")
++	check(party.command(w,2,"invite:3",1000) and party.command(w,3,"accept:1",1200),"form pair")
++	check(party.command(w,2,"invite:4",4700) and party.command(w,4,"accept:2",4900),"add third role")
++	var gid:=party.group(2)
++	check(service.command(w,party,2,"plan:%d:1"%gid,5200),"leader starts role pact")
++	var token:int=service.plans[gid].token
++	check(service.plans[gid].role_mode,"all-new clients negotiate mixed roles")
++	for id in [2,3,4]:check(service.command(w,party,id,"ready:%d:%d"%[gid,token],5400+(id-2)*200),"member confirms")
++	check(service.plans[gid].status==Pact.ACTIVE,"pact active")
++	var packet:=service.packet(w,party,2,6000)
++	check(packet[0]==Pact.ROLE_FEATURE,"role packet negotiated")
++	var parsed:=Pact.read(packet,2,true,true,true,true)
++	check(parsed.get("role_mode",false) and parsed.members.size()==3,"role packet accepted")
++	check(Pact.read(packet,2,true,true,true,false).is_empty(),"3156 client rejects unknown extension")
++	var home:=Story.home(0,0)
++	# Route a real focused guard through the simulated authoritative action
++	# queue; merely sending an intent must not mark a class contribution.
++	w.players[2].p=home+Vector3(0,0,1)
++	w.players[3].p=home
++	var zone:RefCounted=w.zones[World.HUB]
++	zone.focus_party_allowed=func(caster:int,ally:int):return caster!=ally and party.group(caster)>0 and party.group(caster)==party.group(ally)
++	zone.story_pact_support=func(caster:int,ally:int):service.support(w,party,caster,ally,6200)
++	service.support(w,party,3,2,6100)
++	check(service.plans[gid].roles.is_empty(),"non-support class cannot mark aid")
++	check(w.action(2,int(w.players[2].last_action)+1,Store.Sim.Kit.focus_encode(3)),"queue real focused guard")
++	check(service.plans[gid].roles.is_empty(),"queued action is not proof")
++	zone.step()
++	check(w.players[3].invuln>0. and service.plans[gid].roles.get(2)==1,"guard executed and recorded")
++	service.guardian(w,party,{"chapter":0,"site":0,"home":home,"contributors":{3:true}},20.,6400)
++	check(service.plans[gid].roles.get(2)==1 and service.plans[gid].roles.get(3)==3,"support and damage roles recorded")
++	packet=service.packet(w,party,2,6500);parsed=Pact.read(packet,2,true,true,true,true)
++	check(parsed.members[2]&Pact.ROLE_PROOF and parsed.members[3]&Pact.ROLE_PROOF and not parsed.members[4]&Pact.ROLE_PROOF,"per-hero proof visible")
++	for id in [2,3,4]:complete(id,0);w.players[id].p=guide(0)
++	check(service.role_award(w,party,2,0,7000),"supporting warrior earns synergy")
++	check(service.role_award(w,party,3,0,7000),"contributing rogue earns synergy")
++	check(not service.role_award(w,party,4,0,7000),"idle cleric gets normal pact reward only")
++	var before:int=store.profiles[keys[2]].aether
++	var p:=store.transact(keys[2],"story_choice_0_2",true,[],0,true)
++	check(not p.is_empty() and p.aether==before+Story.GIFT+Pact.BONUS_AETHER+Pact.ROLE_AETHER,"atomic mixed-role personal reward")
++	service.claimed(w,party,2,0,true,7000,[],false,true)
++	var receipt:=service.packet(w,party,2,7001)
++	var saved:=Pact.read(receipt,2,true,true,true,true)
++	check(not saved.is_empty() and saved.members[2]&Pact.ROLE_PAID,"durable role payment acknowledged")
++	var tampered:=receipt.duplicate()
++	for i in range(tampered[7]):
++		if tampered[8+i*3]==2:tampered[9+i*3]&=~Pact.ROLE_PROOF
++	check(Pact.read(tampered,2,true,true,true,true).is_empty(),"reject paid without actual proof")
++	check(store.transact(keys[2],"story_choice_0_2",true,[],0,true).is_empty(),"replay rejected by personal claim")
++	check(store.transact(keys[3],"story_choice_0_2",false,[],0,true).is_empty(),"role reward cannot exist without pact")
++	# Any legacy party member forces the original wire and original reward path.
++	service.reset();w.players[4].story_role_view=false
++	check(service.command(w,party,2,"plan:%d:1"%gid,7600),"legacy-compatible pact still starts")
++	check(not service.plans[gid].role_mode,"mixed-version roster keeps original behavior")
++	var old:=service.packet(w,party,4,7800)
++	check(old[0]==Pact.TRAIL_FEATURE and not Pact.read(old,4,true,true,true).is_empty(),"3156 packet preserved")
++	var cold=Store.new()
++	check(cold.open(save_path) and cold.profiles[keys[2]].aether==p.aether,"cold reopen retains exactly paid reward")
++	check(cold.profiles[keys[2]].advancement==p.advancement,"cold reopen retains XP")
++	var disk:Variant=JSON.parse_string(FileAccess.get_file_as_string(save_path))
++	check(disk is Dictionary and int(disk.get("version",0))==17,"ledger remains v17")
++	print("Story role checks: %d/%d"%[checks-errors,checks])
++	quit(2 if errors else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 003bec1..2629722 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1090,7 +1090,9 @@ func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
+ 	for zone_id in [World.FRONTIER,World.RESERVOIR]:
+ 		sim.zones[zone_id].linked_assault_hit=observe_linked_hit.bind(zone_id)
+ 		sim.zones[zone_id].relief_combat=observe_relief_combat.bind(zone_id)
+-	for zone in sim.zones:zone.focus_party_allowed=focus_party_allowed
++	for zone in sim.zones:
++		zone.focus_party_allowed=focus_party_allowed
++		zone.story_pact_support=observe_story_support
+ 	sim.zones[World.HUB].ray.award=save_rescue
+ 	sim.zones[World.HUB].story_guardian_defeat=observe_story_guardian
+ 	sim.realm_transact=realm_transaction
+@@ -1155,6 +1157,9 @@ func remove_member(id:int):
+ func observe_story_guardian(e:Dictionary,leash:float):
+ 	if dedicated and not realm_fault:story_pact_service.guardian(sim,party_service,e,leash,Time.get_ticks_msec())
+ 
++func observe_story_support(caster:int,ally:int):
++	if dedicated and not realm_fault:story_pact_service.support(sim,party_service,caster,ally,Time.get_ticks_msec())
++
+ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	if not dedicated or realm_fault or not realm_members.has(id): return {}
+ 	var zone:int=sim.zone_of(id)
+@@ -1165,6 +1170,7 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	var region:=StoryPact.claim_region(operation)
+ 	var now:=Time.get_ticks_msec()
+ 	var bonus:=region>=0 and story_pact_service.eligible(sim,party_service,id,region,now)
++	var role_bonus:=bonus and story_pact_service.role_award(sim,party_service,id,region,now)
+ 	var mentors:Array=story_pact_service.mentor_awards(sim,party_service,id,region,now) if bonus else []
+ 	var keys:Array=[]
+ 	for m in mentors:
+@@ -1173,9 +1179,9 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	var goal:=story_pact_service.claim_goal(sim,party_service,id,region,now) if bonus else 0
+ 	if goal>0 and not StoryPact.valid_goal(realm_store.profiles[realm_members[id]],goal):goal=0
+ 	var resin:=StoryPact.projected_resin(realm_store.profiles[realm_members[id]],operation,goal)>0 if goal>0 else false
+-	var updated:Dictionary=realm_store.transact(realm_members[id],operation,bonus,keys,goal)
++	var updated:Dictionary=realm_store.transact(realm_members[id],operation,bonus,keys,goal,role_bonus)
+ 	if region>=0 and not updated.is_empty():
+-		story_pact_service.claimed(sim,party_service,id,region,bonus,now,mentors,resin)
++		story_pact_service.claimed(sim,party_service,id,region,bonus,now,mentors,resin,role_bonus)
+ 		for m in mentors:
+ 			var profile:Dictionary=realm_store.profiles[realm_members[m]]
+ 			sim.players[m].aether=profile.aether
+@@ -1972,7 +1978,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2011,6 +2017,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==StoryPact.MENTOR_CAPABILITY:owner.story_mentor_view=Release.BUILD>=StoryPact.MENTOR_BUILD
+ 			elif code==StoryPact.JOURNEY_CAPABILITY:owner.story_journey_view=Release.BUILD>=StoryPact.JOURNEY_BUILD
+ 			elif code==StoryPact.TRAIL_CAPABILITY:owner.story_trail_view=Release.BUILD>=StoryPact.TRAIL_BUILD
++			elif code==StoryPact.ROLE_CAPABILITY:owner.story_role_view=Release.BUILD>=StoryPact.ROLE_BUILD
+ 			elif code==Sim.ThreefoldAccord.CAPABILITY:owner.accord_view=Release.BUILD>=Sim.ThreefoldAccord.BUILD
+ 			elif code==Sim.PartyExpedition.FORGE_CAPABILITY:owner.forgebound_view=Release.BUILD>=Sim.PartyExpedition.FORGE_BUILD
+ 			elif code==Sim.PartyExpedition.RELIEF_CAPABILITY:owner.relief_pact_view=Release.BUILD>=Sim.PartyExpedition.RELIEF_BUILD
+@@ -2332,9 +2339,9 @@ func receive_map(packet:PackedInt32Array):
+ 					gear_notice_age=5.
+ 				witness_trail_view=state
+ 		return
+-	if running and joined and not hosting and not packet.is_empty() and packet[0] in [StoryPact.FEATURE,StoryPact.JOURNEY_FEATURE,StoryPact.TRAIL_FEATURE]:
++	if running and joined and not hosting and not packet.is_empty() and packet[0] in [StoryPact.FEATURE,StoryPact.JOURNEY_FEATURE,StoryPact.TRAIL_FEATURE,StoryPact.ROLE_FEATURE]:
+ 		if realm_build>=StoryPact.BUILD:
+-			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD,realm_build>=StoryPact.JOURNEY_BUILD,realm_build>=StoryPact.TRAIL_BUILD)
++			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD,realm_build>=StoryPact.JOURNEY_BUILD,realm_build>=StoryPact.TRAIL_BUILD,realm_build>=StoryPact.ROLE_BUILD)
+ 			if not accepted.is_empty():story_pact_view=accepted
+ 		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.FORGE_FEATURE:
+@@ -2509,6 +2516,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=StoryPact.MENTOR_BUILD:send_action(StoryPact.MENTOR_CAPABILITY)
+ 		if remote_build>=StoryPact.JOURNEY_BUILD:send_action(StoryPact.JOURNEY_CAPABILITY)
+ 		if remote_build>=StoryPact.TRAIL_BUILD:send_action(StoryPact.TRAIL_CAPABILITY)
++		if remote_build>=StoryPact.ROLE_BUILD:send_action(StoryPact.ROLE_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.BUILD:send_action(Sim.PartyExpedition.CAPABILITY)
+ 		if remote_build>=AdventureLog.BUILD:send_action(AdventureLog.CAPABILITY)
+ 		if remote_build>=Sim.WitnessTrail.BUILD:send_action(Sim.WitnessTrail.CAPABILITY)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 1bdaf98..60fc2f2 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1850,6 +1850,7 @@ func accord_technique(p:Dictionary,allies:Array):
+ 
+ # Callback checks live consensual membership at execution as well as queue time.
+ var focus_party_allowed:Callable
++var story_pact_support:Callable
+ 
+ func focus_aid_eligible(p:Dictionary,ally_id:int)->bool:
+ 	if preload("res://release_info.gd").BUILD<Kit.FOCUS_BUILD or not managed or not realm or hub_fault or award_state==2 or phase not in Kit.FOCUS_PHASES or not players.has(ally_id) or not focus_party_allowed.is_valid():return false
+@@ -1903,6 +1904,7 @@ func focus_aid(p:Dictionary,ally_id:int):
+ 	p.action=3 if p.style==0 else 2
+ 	p.fx=ally.p
+ 	p.action_id+=1
++	if story_pact_support.is_valid():story_pact_support.call(p.id,ally_id)
+ 
+ # Validate again after movement and other queued actions. Even a delayed or
+ # duplicate intent cannot cancel a different cast, deal damage or claim loot.

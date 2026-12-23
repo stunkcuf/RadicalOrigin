@@ -1,0 +1,88 @@
+{
+  "build": 3160,
+  "version": "0.31.60",
+  "status": "LIVE",
+  "realmBuild": 3160,
+  "ledgerVersion": 17,
+  "sourceParent": "2d917b36327f1181ccf2f959b58061621b8743ad",
+  "sourcePatch": "updates/candidates/3160-chapter-roles.patch",
+  "sourcePatchSha256": "905a366143344ccfab4bc245ef972fef59df4c24f41f6fdd8036787fb7a41416",
+  "pack": {
+    "build": 3160,
+    "bytes": 4772696,
+    "sha256": "2bc81725c48e2fe2d4be8a0bcf45234eed7cdfe708bcf2231773875ead49f7ae",
+    "chunkBytes": 65536,
+    "verifiedParts": 73
+  },
+  "native": {
+    "build": 3160,
+    "bytes": 4772708,
+    "sha256": "80a8f36362d3961983064ff3791d2f12520c97ef4e0a57e0583ade37be8a092a",
+    "executableSha256": "f5ef70fdc922c9e8ae6395c87c483a1958cbb7d70c2c16afdf45f2c211b58637",
+    "chunkBytes": 65536,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 685996,
+    "sha256": "7fd0b34baa7b1454ac62e59322e3e67078adeaa58a1bb7f9fac6c2a4c87d4880",
+    "blob": "1702c27b67b5d62dbaa462940f0978dd52512be2"
+  },
+  "flow": {
+    "bytes": 677304,
+    "sha256": "6813217861057a3fa6a32e23ea2e7f48885b066df0d9eece99853e64f4cad25e",
+    "blob": "b3b9fe8087bf94a52ee239f7b73a14b6bce12064"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3160,
+    "bytes": 685996,
+    "sha256": "7fd0b34baa7b1454ac62e59322e3e67078adeaa58a1bb7f9fac6c2a4c87d4880"
+  },
+  "workerVersion": "5d5db4a8-a1e2-418f-bef4-8f3fdfe19c22",
+  "workerDeployment": "30d0c687-9d2c-4640-83f8-6f2f02876ead",
+  "evidence": "tests/evidence/3160-chapter-roles.md",
+  "delivery": "Mixed-class regional Story Pact: real focused aid and guardian contribution earn personal +1 Aether/+35 XP with the normal one-time chapter claim, and the party panel shows paid receipt. No schema change. Old clients and same-class parties retain normal pact rewards.",
+  "sourceRecovery": "Restore exact 3159 source, including 3159 Atomic Economy, apply 3160 patch, export cumulative flow and native with tests/release3160; preserve all six graphical pack pins.",
+  "tests": {
+    "roleSource": 69,
+    "roleAuthority": 69,
+    "roleEmbeddedBridge": 69,
+    "economySource": 120,
+    "economyAuthority": 120,
+    "economyEmbeddedBridge": 120,
+    "dungeonAuthority": 146,
+    "dungeonBridge": 146,
+    "interruptAuthority": 70,
+    "interruptBridge": 70,
+    "chapterTrailAuthority": 108,
+    "chapterTrailBridge": 108,
+    "focusedPartyAid": 44,
+    "storyJourney": 95,
+    "nativeTls": "pass",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "frameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797984832726,
+      "build": 3159,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797984902906,
+      "build": 3160,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "HTTP 200 ready",
+    "firstVersionRejected": {
+      "version": "410b1e4f-94af-462f-953e-ff1e0f55cbf3",
+      "issue": "upload pointed at entry.mjs helper rather than worker.mjs; deployment rejected before any runtime transition; corrected same bytes and all bindings"
+    }
+  }
+}
