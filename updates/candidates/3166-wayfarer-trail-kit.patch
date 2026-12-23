@@ -1,0 +1,442 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 8778a98..f49f3e6 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -3,6 +3,56 @@ extends RefCounted
+ ## Sigil were already earned; make their complementary chest interactions
+ ## real and inspectable. No new save data, designs, inventory currency or RPC.
+ const BUILD=3097
++const TRAIL_KIT_BUILD=3166
++const TRAIL_KIT_ROUTE="trail_kit"
++const TRAIL_CHAPTERS=3
++const Atlas=preload("res://realm_atlas.gd")
++const Dial=preload("res://sundial.gd")
++
++# Existing permanent equipment and claimed memories are the entire recipe.
++# No inventory slot is consumed, no account-wide benefit, and no new ledger bits.
++static func trail_pieces(p:Dictionary)->int:
++	return int(bool(int(p.get("glass",0))&Dial.BOOTS))+int(int(p.get("atlas",0))==Atlas.COMPLETE)
++
++static func trail_chapters(book:Variant)->int:
++	if not Story.valid(book):return 0
++	var total:=0
++	for i in range(7):
++		if int(book[i])&Story.CLAIM:total+=1
++	return total
++
++static func trail_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<TRAIL_KIT_BUILD or trail_pieces(p)!=2:return 0
++	return 2 if trail_chapters(book)>=TRAIL_CHAPTERS else 1
++
++static func trail_yield(p:Dictionary,book:Variant,build:int)->int:
++	return 1+trail_rank(p,book,build)
++
++static func trail_next(p:Dictionary,book:Variant)->String:
++	if not (int(p.get("glass",0))&Dial.BOOTS):return "river"
++	if int(p.get("atlas",0))!=Atlas.COMPLETE:return "atlas"
++	return "story" if trail_chapters(book)<TRAIL_CHAPTERS else ""
++
++static func trail_status(p:Dictionary,book:Variant,build:int)->String:
++	var pieces:=trail_pieces(p)
++	var rank_:=trail_rank(p,book,build)
++	if pieces<2:return "%d/2 pieces • Earn both for 2 per plant"%pieces
++	if rank_<2:return "2 per plant • Memories %d/3 for 3 per plant"%mini(TRAIL_CHAPTERS,trail_chapters(book))
++	return "Master trail kit • 3 per plant"
++
++static func trail_detail(p:Dictionary,book:Variant,build:int)->String:
++	return "Riverstride + Wayfinder Compass • "+trail_status(p,book,build)
++
++# Only the existing authoritative personal plant transaction uses this.
++# No bonus to creature loot, quest payments, trade, or workshop conversion.
++static func harvest(p:Dictionary,operation:String,build:int)->bool:
++	if operation not in ["gather_dawnleaf","gather_sunresin"] or not Supplies.valid(p.get("supplies")):return false
++	var index:=int(operation=="gather_sunresin")
++	if int(p.supplies[index])>=Supplies.LIMITS[index]:return false
++	var amount:=trail_yield(p,p.get("story",[]),build)
++	p.supplies[index]=mini(Supplies.LIMITS[index],int(p.supplies[index])+amount)
++	return true
++
+ const Armor=preload("res://realm_armor.gd")
+ const Story=preload("res://realm_story.gd")
+ const Supplies=preload("res://realm_supplies.gd")
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 1717235..8a2b6c9 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -90,9 +90,21 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
+ 			"Brew at a forge or recover from elite guardians. Restores up to 65 HP; press 5 when injured." if typed else "Brew at a forge. Restores up to 65 HP; press 5 when injured."]
+ 		info[2]="Brew at a forge or recover from elite guardians. Restores up to %d HP; press 5 when injured."%roundi(Earned.tonic(me,book,realm_build)+(Charms.tonic(me,book,realm_build) if realm_build>=Charms.BUILD else 0.))
+ 		for i in range(3):
+-			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],info[i])
++			var route:String="" if realm_build<Earned.TRAIL_KIT_BUILD else ["supply_leaf","supply_resin","tonic"][i]
++			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],info[i],route)
+ 	return items
+ 
++static func material_catalog(me:Dictionary,book:Array,stock:Array,build:int)->Array:
++	if not Sim.Supplies.valid(stock):return []
++	var result:Array=[]
++	for i in range(3):
++		var info:String=["Harvest wild Dawnleaf or recover it from eligible creature salvage.","Harvest Sunresin plants or recover personal creature salvage.","Brew at a forge or earn in elite expeditions. Press 5 when injured."][i]
++		if i<2:
++			info+=" %d/%d carried. Plants yield up to %d; loot is unchanged. Track nearby known sources."%[stock[i],Sim.Supplies.LIMITS[i],Earned.trail_yield(me,book,build)]
++		else:info+=" Restores up to %d HP."%roundi(Earned.tonic(me,book,build)+Charms.tonic(me,book,build))
++		result.append({"id":MATERIALS[i],"title":Sim.Supplies.NAMES[i],"n":stock[i],"color":Sim.Supplies.COLORS[i],"info":info,"route":["supply_leaf","supply_resin","tonic"][i],"relic":0})
++	return result
++
+ # Render the same race, class and relic as the world avatar, once per change.
+ func prepare(h,me:Dictionary):
+ 	var key:=[me.people,me.style,me.relic,me.glass&Sim.Dial.BOOTS,me.atlas==Sim.Atlas.COMPLETE,me.get("heartwood",0)>0,me.get("tidal",0)>0,h.trial.g.show_earned_badges,Weapon.tier(me) if h.trial.realm_build>=Weapon.BUILD else 0,Armor.current(me) if h.trial.realm_build>=Armor.BUILD else 0,Choices.current(me) if h.trial.realm_build>=Choices.BUILD else 0,Armguard.tier(me) if h.trial.realm_build>=Armguard.BUILD else 0]
+@@ -203,8 +215,9 @@ static func equipment(me:Dictionary,realm_build:=0)->Array:
+ 		items.append({"id":"relic"+str(item),"title":data.name,"n":1,"color":data.color,"info":data.source if realm_build<Gear.ATTUNEMENT_BUILD else Gear.attunement_info(me,item,realm_build),"route":Gear.attunement_route(me,item,realm_build),"relic":item,"status":status})
+ 	var fitted:bool=(me.glass&Sim.Dial.BOOTS)!=0
+ 	items.append({"id":"boots","title":"Riverstride","n":1,"color":Color("#9ae4cf"),"info":"+35% wilderness movement speed and less river drift.","route":"river","relic":0,"status":"Equipped" if fitted else "Unowned"})
+-	if me.atlas==Sim.Atlas.COMPLETE:
+-		items.append({"id":"compass","title":"Wayfinder Compass","n":1,"color":Color("#c3df99"),"info":"The cartographer’s reward for charting all three echoes. You carry it on your travels.","route":"","relic":0,"status":"Equipped"})
++	if me.atlas==Sim.Atlas.COMPLETE or realm_build>=Earned.TRAIL_KIT_BUILD:
++		var owned:bool=me.atlas==Sim.Atlas.COMPLETE
++		items.append({"id":"compass","title":"Wayfinder Compass","n":1 if owned else 0,"color":Color("#c3df99"),"info":"The cartographer’s reward for charting all three echoes. Grants +8% movement. Earn with Echo Atlas.","route":Earned.TRAIL_KIT_ROUTE if realm_build>=Earned.TRAIL_KIT_BUILD else "","relic":0,"status":"Equipped" if owned else "Unowned"})
+ 	if realm_build>=Choices.BUILD:
+ 		for item in [0,1,2]: items.append(choice_item(me,item,realm_build))
+ 	elif realm_build>=Weapon.BUILD: items.append(weapon_item(me))
+@@ -215,6 +228,7 @@ static func equipment(me:Dictionary,realm_build:=0)->Array:
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+ 	if which==3: return equipment(me,realm_build)
++	if which==1 and realm_build>=Earned.TRAIL_KIT_BUILD:return material_catalog(me,book,supplies,realm_build)
+ 	var items:=stacks(me,book,trail,supplies,realm_build)
+ 	if which==0: items.append_array(Earned.items(me,book,realm_build))
+ 	if realm_build>=Choices.BUILD and me.has("weapon_choice"):
+@@ -603,7 +617,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 		if filter_rect(i).has_point(p): category=i;selected="";return
+ 	if RELIC_SLOT.has_point(p): category=3;selected="relic"+str(maxi(1,me.relic));return
+ 	if BOOTS_SLOT.has_point(p): category=3;selected="boots";return
+-	if COMPASS_SLOT.has_point(p) and me.atlas==Sim.Atlas.COMPLETE: category=3;selected="compass";return
++	if COMPASS_SLOT.has_point(p) and (me.atlas==Sim.Atlas.COMPLETE or h.trial.realm_build>=Earned.TRAIL_KIT_BUILD): category=3;selected="compass";return
+ 	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon"+(str(Choices.current(me)) if h.trial.realm_build>=Choices.BUILD and Choices.current(me)>0 else "");return
+ 	if CHEST_SLOT.has_point(p) and h.trial.realm_build>=Armor.BUILD: category=3;selected="armor"+str(maxi(1,Armor.current(me)));return
+ 	if ARMGUARD_SLOT.has_point(p) and h.trial.realm_build>=Armguard.BUILD: category=3;selected="armguard";return
+@@ -693,9 +707,18 @@ func click(h,at:Vector2,me:Dictionary):
+ 		if SECONDARY.has_point(p) and swap:
+ 			if focus.get("chest",0)>0 and Armor.current(me)>0: h.trial.try_armor(0)
+ 			elif focus.get("relic",0)>0 and me.relic>0: h.trial.try_relic(0)
+-		if TRACK.has_point(p) and not focus.get("route","").is_empty(): track(h,focus.route)
++		if TRACK.has_point(p) and h.trial.realm_build>=Earned.TRAIL_KIT_BUILD and focus.get("id","") in ["boots","compass"]:
++			if Earned.trail_rank(me,book,h.trial.realm_build)<2:
++				track(h,Earned.TRAIL_KIT_ROUTE)
++				h.trial.inventory_open=false
++				h.trial.adventure_log_pick.clear()
++		elif TRACK.has_point(p) and not focus.get("route","").is_empty(): track(h,focus.route)
+ 	else:
+-		if TRACK.has_point(p): track(h,focus.get("route","forge") if not focus.is_empty() and not focus.route.is_empty() else "forge")
++		if TRACK.has_point(p):
++			track(h,focus.get("route","forge") if not focus.is_empty() and not focus.route.is_empty() else "forge")
++			if h.trial.realm_build>=Earned.TRAIL_KIT_BUILD and focus.get("id","") in MATERIALS:
++				h.trial.inventory_open=false
++				h.trial.adventure_log_pick.clear()
+ 		if PRIMARY.has_point(p): category=3;selected=""
+ 		if SECONDARY.has_point(p): h.trial.inventory_open=false
+ 
+@@ -932,10 +955,15 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(PRIMARY,offer.label,offer.enabled)
+ 		elif focus.get("id","")=="boots":
+ 			h.text(Vector2(left,328),"Riverstride crafting requirements",18,h.GOLD)
+-			h.text(Vector2(left,367),"Sunweave  %d / 2"%Sim.Dial.count(me.glass),17,h.CYAN)
++			h.text(Vector2(left,367),"Sunweave  %d / 2"%(2 if fitted else Sim.Dial.count(me.glass)),17,h.CYAN)
+ 			h.text(Vector2(left,401),"Sundial memory  "+("Recovered" if me.glass&Sim.Dial.MEMORY else "Not recovered"),17,h.CYAN)
+-			h.passage(Vector2(left,454),Sim.Dial.next(me.glass),580,h.DIM)
++			h.passage(Vector2(left,438 if h.trial.realm_build>=Earned.TRAIL_KIT_BUILD else 454),Sim.Dial.next(me.glass),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Fitted" if fitted else "Fit Riverstride" if Sim.Dial.ready(me.glass) else "Find materials",h.trial.can_fit_stride() and Sim.Dial.ready(me.glass))
++		elif focus.get("id","")=="compass" and h.trial.realm_build>=Earned.TRAIL_KIT_BUILD:
++			h.text(Vector2(left,328),"Echo Atlas • chart three echoes",18,h.GOLD)
++			h.text(Vector2(left,367),"Echoes charted  %d / 3"%Sim.Atlas.count(me.atlas),17,h.CYAN)
++			h.passage(Vector2(left,405),Sim.Atlas.objective(me.atlas,h.trial.frame.phase),580,h.DIM)
++			h.armory_button(PRIMARY,"Automatically fitted" if has_compass else "Earn from Cartographer Vey",false)
+ 		elif focus.has("choice"):
+ 			var item:int=focus.choice
+ 			var offer:=choice_offer(me,stock,item,near,swap)
+@@ -964,7 +992,12 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 			h.passage(Vector2(left,438),Weapon.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically equipped",false)
+-		if not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
++		if h.trial.realm_build>=Earned.TRAIL_KIT_BUILD and focus.get("id","") in ["boots","compass"]:
++			var rank_:=Earned.trail_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,480),"Wayfarer trail kit • %d/2 pieces • Rank %d"%[Earned.trail_pieces(me),rank_],16,h.GOLD)
++			h.text(Vector2(left,505),Earned.trail_status(me,book,h.trial.realm_build),14,h.CYAN)
++			h.armory_button(TRACK,"Track trail kit",rank_<2)
++		elif not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
+ 		if focus.get("chest",0)>0:
+ 			h.armory_button(SECONDARY,"Stow chest" if swap else "Stow when safe",swap and Armor.current(me)>0)
+ 		elif focus.get("relic",0)>0:
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index 391223b..2d44b0b 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -258,6 +258,8 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
+ 	if build>=Sim.Charms.BUILD and frame.phase=="outpost" and me.has("charm") and Sim.Charms.current(me)==0 and Sim.Charms.owned_mask(me)>0 and result.size()<6:
+ 		var item:=Sim.Charms.first_owned(me)
+ 		result.append(row("Fit an earned charm",Sim.Charms.NAMES[item]+" • "+Sim.Charms.effect(me,item,frame.get("story",[]),build),"charm","Equip"))
++	if build>=Sim.Earned.TRAIL_KIT_BUILD and first_stage(frame,me,build)<0 and frame.phase=="outpost" and Sim.Earned.trail_rank(me,book,build)<2 and result.size()<6:
++		result.append(row("Earn the Wayfarer trail kit",Sim.Earned.trail_detail(me,book,build),Sim.Earned.TRAIL_KIT_ROUTE,"Track"))
+ 	if restoration>=0 and order_view.route<0 and result.size()<6:
+ 		result.append(row("Regional restoration",Sim.Orders.NAMES[restoration]+" • Witness, guardian, supplies","restoration_order","Track"))
+ 	if covenant>=0 and covenant_view.route<0 and result.size()<6:
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index f1bf224..2164310 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -412,7 +412,9 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			var count:=Supplies.batch_operation(operation)
+ 			if count<2 or not Supplies.brew_batch(p.supplies,count):return {}
+ 			Progress.earn(p.advancement,Progress.reward("brew_tonic")*count)
+-		"gather_dawnleaf","gather_sunresin","recover_tonic","brew_tonic","drink_tonic":
++		"gather_dawnleaf","gather_sunresin":
++			if not Sim.Earned.harvest(p,operation,preload("res://release_info.gd").BUILD):return {}
++		"recover_tonic","brew_tonic","drink_tonic":
+ 			if not Supplies.change(p.supplies,operation): return {}
+ 		"pass_1","pass_2","pass_3","pass_4":
+ 			p.routes|=1<<(int(operation.right(1))-1)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 0b0eb50..bc948c4 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -176,6 +176,36 @@ static func missing_supply(s:Dictionary,pos:Vector3,need:Array)->Dictionary:
+ # Existing healing recipe, using only the receiving hero's acknowledged
+ # supply packet and locally advertised plant/salvage visibility. No predicted
+ # spawn or partner's inventory can become a guide target; no action is sent.
++static func material_route(s:Dictionary,me:Dictionary,stock:Array,kind:int,build:int)->Dictionary:
++	if not Sim.Supplies.valid(stock) or kind not in [0,1]:return dest(null,"Reading your supplies…")
++	if stock[kind]>=Sim.Supplies.LIMITS[kind]:return dest(null,"Pouch full • use, craft or trade")
++	var need:=[0,0]
++	need[kind]=1
++	var best:=missing_supply(s,me.p,need)
++	var name_:String=Sim.Supplies.NAMES[kind]
++	var goal:=dest(null,"Explore nearby for "+name_)
++	if not best.is_empty():
++		var close:bool=me.p.distance_to(best.p)<=best.reach
++		goal=dest(best.p,("E Gather " if best.gather else "E Recover ") + name_ if close else "Find "+name_)
++		goal.approximate=true
++	goal.detail="%d/%d carried • plants yield up to %d"%[stock[kind],Sim.Supplies.LIMITS[kind],Sim.Earned.trail_yield(me,s.get("story",[]),build)]
++	return goal
++
++static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.TRAIL_KIT_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your progress…")
++	var mode:=Sim.Earned.trail_next(me,book)
++	if mode.is_empty():return dest(null,"Trail kit mastered • gather 3 per plant")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return goal
++	goal.detail=Sim.Earned.trail_status(me,book,build)
++	# Fix the next action at the actual existing forge; no automatic purchase.
++	if mode=="river" and Sim.Dial.ready(me.glass) and s.phase=="outpost" and me.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH:
++		goal.line="I Inventory • Fit Riverstride"
++	return goal
++
+ static func tonic_route(s:Dictionary,me:Dictionary,stock:Array)->Dictionary:
+ 	if not Sim.Supplies.valid(stock):return dest(null,"Reading your supplies…")
+ 	if stock[2]>0:
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 97aba64..0130a4d 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3165
+-const VERSION="0.31.65"
++const BUILD=3166
++const VERSION="0.31.66"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/trail_kit_qa.gd b/game/tests/trail_kit_qa.gd
+new file mode 100644
+index 0000000..bd5949d
+--- /dev/null
++++ b/game/tests/trail_kit_qa.gd
+@@ -0,0 +1,139 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Inv=preload("res://realm_inventory.gd")
++const E=S.Earned
++var checks:=0
++var failures:=0
++var store:=Store.new()
++var world:=World.new()
++var host:Node
++var keys:Dictionary={}
++var path:="user://trail-kit.json"
++var leaf:=Vector2i.ZERO
++var resin:=Vector2i(-1,0)
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:failures+=1;push_error(label_)
++func book(n:int)->Array:
++	var result:Array=S.Story.EMPTY.duplicate()
++	for i in range(n):result[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return result
++func seed_profile(id:int,glass:int,atlas:int,chapters:int,stock:Array):
++	var next:=store.profiles.duplicate(true)
++	next[keys[id]].glass=glass
++	next[keys[id]].atlas=atlas
++	next[keys[id]].story=book(chapters)
++	next[keys[id]].supplies=stock.duplicate()
++	check(store.persist(next),"valid isolated existing profile")
++	world.apply_profile(world.players[id],store.profiles[keys[id]])
++func use(id:int,point:Vector3,code:=5)->bool:
++	var p:Dictionary=world.players[id]
++	p.p=point;p.hub_cd=0.;p.travel_lock=0.;p.move=Vector2.ZERO
++	var seq:int=int(p.last_action)+1
++	var accepted:=world.action(id,seq,code)
++	check(not world.action(id,seq,code),"duplicate input rejected")
++	world.step()
++	return accepted
++func ready_book(id:int,n:int):
++	var next:=store.profiles.duplicate(true)
++	next[keys[id]].story=book(n)
++	next[keys[id]].story[n]=S.Story.complete(n)|S.Story.TALK
++	check(store.persist(next),"seed actual chapter evidence (fixture)")
++	world.apply_profile(world.players[id],store.profiles[keys[id]])
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("trailkit-qa-"):quit(3);return
++	for glass in [0,S.Dial.MEMORY|S.Dial.BOOTS]:
++		for atlas in [0,S.Atlas.COMPLETE]:
++			for n in [0,2,3,7]:
++				var rank_:int=0 if glass==0 or atlas==0 else 1 if n<3 else 2
++				for build in [3165,3166]:
++					var expected:int=1+(rank_ if build==3166 else 0)
++					for kind in range(2):
++						for count in [0,97,98,99]:
++							var p:Dictionary={"glass":glass,"atlas":atlas,"story":book(n),"supplies":[0,0,5],"aether":41,"advancement":[3,0,0,0]}
++							p.supplies[kind]=count
++							var before:=p.duplicate(true)
++							check(E.trail_yield(p,p.story,build)==expected,"derived yield")
++							check(E.harvest(p,["gather_dawnleaf","gather_sunresin"][kind],build)==(count<99),"exact cap acceptance")
++							before.supplies[kind]=mini(99,count+expected)
++							check(p==before,"only chosen material changes")
++	var invalid:Dictionary={"supplies":[1,2,3],"story":[4095],"glass":96,"atlas":10}
++	check(E.trail_yield(invalid,invalid.story,3166)==2,"invalid story cannot grant mastery")
++	var unchanged:=invalid.duplicate(true)
++	check(not E.harvest(invalid,"brew_tonic",3166) and invalid==unchanged,"no effect on crafting")
++	check(E.trail_next({"glass":0,"atlas":0},book(0))=="river","boots first")
++	check(E.trail_next({"glass":96,"atlas":0},book(0))=="atlas","atlas second")
++	check(E.trail_next({"glass":96,"atlas":10},book(2))=="story","memories third")
++	check(E.trail_next({"glass":96,"atlas":10},book(3)).is_empty(),"mastery complete")
++	Store.atomic_json(path,{"version":17,"profiles":{}})
++	check(store.open(path),"open isolated v17")
++	var a:=store.create("Trail QA",0,0,"a".repeat(64))
++	var b:=store.create("Trail Friend",1,1,"b".repeat(64))
++	keys={1:a.hash,2:b.hash}
++	for id in [1,2]:
++		var profile:Dictionary=store.profiles[keys[id]]
++		world.add_player(id,profile.name,profile.people,profile.style)
++		world.personal[id].open("user://trail-survey-%d.json"%id)
++		world.players[id].commission_owner=keys[id]
++	var game:=Node3D.new()
++	host=Runtime.new(game);host.dedicated=true;host.sim=world;host.realm_store=store;host.realm_members=keys
++	world.realm_transact=host.realm_transaction
++	world.zones[0].foes.clear()
++	var p:Dictionary=world.players[1]
++	var q:Dictionary=world.players[2]
++	seed_profile(1,0,0,0,[0,0,0])
++	seed_profile(2,0,0,0,[0,0,0])
++	var f:Dictionary={"realm":true,"phase":"outpost","story":book(0),"near_herbs":{leaf:false,resin:false}}
++	var m:=Inv.material_catalog(p,book(0),[0,0,0],3166)
++	check(m.size()==3 and m[0].n==0 and m[1].n==0 and m[0].route=="supply_leaf" and m[1].route=="supply_resin","zero-stock rows still trackable")
++	p.p=Vector3.ZERO
++	check(Way.material_route(f,p,[0,0,0],0,3166).p==S.Herbs.point(leaf),"selected leaf")
++	check(Way.material_route(f,p,[0,0,0],1,3166).p==S.Herbs.point(resin),"selected resin")
++	f.near_herbs[leaf]=true
++	check(Way.material_route(f,p,[0,0,0],0,3166).p==null,"no depleted target")
++	check(Way.material_route(f,p,[99,0,0],0,3166).line.contains("full"),"full pouch guidance")
++	check(use(1,S.Herbs.point(leaf)) and p.supplies==[1,0,0],"fresh hero actually gathers one")
++	check(use(2,S.Herbs.point(leaf)) and q.supplies==[1,0,0],"same node independently available to friend")
++	check(use(1,S.Herbs.point(leaf)) and p.supplies==[1,0,0],"depleted node not harvested twice")
++	check(use(1,S.Dial.SITES[0]),"queue first flower")
++	check(use(1,S.Dial.SITES[1]),"queue second flower")
++	check(use(1,S.Dial.DIAL),"queue sundial")
++	check(S.Dial.ready(p.glass),"real actions satisfy river recipe")
++	check(use(1,S.WORKSHOP,S.Dial.FORGE) and p.glass==96,"forge actually fits boots")
++	check(E.trail_yield(p,p.story,3166)==1,"boots alone do not multiply")
++	# Exact existing Atlas proof is seeded at final turn-in, not a claim of physical Ashglass travel.
++	seed_profile(1,96,S.Atlas.READY,0,[1,0,0])
++	check(use(1,S.Atlas.CARTOGRAPHER) and p.atlas==S.Atlas.COMPLETE,"actual cartographer completion")
++	check(use(1,S.Herbs.point(resin)) and p.supplies==[1,2,0],"two-piece actual harvest x2")
++	check(q.supplies==[1,0,0],"no passive partner reward")
++	# Actual story transaction on valid pre-earned evidence; not a physical quest walkthrough.
++	ready_book(1,2)
++	var awarded:=store.transact(keys[1],"story_choice_2_0")
++	check(not awarded.is_empty() and E.trail_chapters(awarded.story)==3,"claim third completed chapter")
++	if not awarded.is_empty():world.apply_profile(p,awarded)
++	check(E.trail_yield(p,p.story,3166)==3,"master kit")
++	seed_profile(1,96,10,3,[97,98,0])
++	# New personal gathering cycle, controlled time fixture; normal reservation remains intact.
++	world.zones[0].tick+=S.Herbs.REST+1
++	check(use(1,S.Herbs.point(leaf)) and p.supplies==[99,98,0],"master harvest clamps remaining leaf capacity")
++	check(use(1,S.Herbs.point(resin)) and p.supplies==[99,99,0],"master harvest clamps remaining resin capacity")
++	var reload:=Store.new()
++	check(reload.open(path) and reload.resume("a".repeat(64)).profile==store.profiles[keys[1]],"cold reopen exact v17 profile")
++	check(reload.resume("b".repeat(64)).profile.supplies==[1,0,0],"friend cold resume independent")
++	world.zones[0].tick+=S.Herbs.REST+1
++	check(use(1,S.Herbs.point(leaf)) and world.zones[0].node_wait(p,world.zones[0].herb_return,leaf)==0,"full pouch does not reserve node")
++	seed_profile(1,96,10,3,[10,10,0])
++	var before:=store.profiles.duplicate(true)
++	var bytes:=FileAccess.get_file_as_bytes(path)
++	store.path="user://missing_directory/ledger.json"
++	check(use(1,S.Herbs.point(leaf)),"queue failed write")
++	check(store.profiles==before and p.supplies==[10,10,0] and FileAccess.get_file_as_bytes(path)==bytes,"failed write rolls back complete stock")
++	check(host.realm_fault and world.hub_fault and world.zones[0].node_wait(p,world.zones[0].herb_return,leaf)==0,"fault pauses progression; node not reserved")
++	store.path=path
++	print("TRAIL KIT QA: ",checks-failures,"/",checks," passed")
++	host.free();game.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index f903b8c..ed06cd9 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2867,6 +2867,12 @@ func receive_local(data:Dictionary):
+ 			if frame.players.has(who) and data.players.has(who):
+ 				var old:Dictionary=frame.players[who]
+ 				var now:Dictionary=data.players[who]
++				if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and Sim.Story.valid(frame.get("story",[])) and Sim.Story.valid(data.get("story",[])):
++					var before_rank:=Sim.Earned.trail_rank(old,frame.story,realm_build)
++					var after_rank:=Sim.Earned.trail_rank(now,data.story,realm_build)
++					if after_rank>before_rank:
++						gear_notice="Trail kit rank %d • %d per plant"%[after_rank,after_rank+1]
++						gear_notice_age=5.
+ 				if route_mode=="commission" and now.commissions>old.commissions: route_mode="auto"
+ 				elif field_mask>=0 and now.commission_active and not old.commission_active and Sim.Camps.keeper(now.p)>=0:
+ 					meeting.clear()
+@@ -4228,7 +4234,12 @@ func base_prompt()->String:
+ 			var vein_hint:=Sim.Veins.hint(me,near_veins)
+ 			if not vein_hint.is_empty(): return vein_hint
+ 		var herb_hint:=Sim.Herbs.hint(me.p,near_herbs,supplies)
+-		if not herb_hint.is_empty(): return herb_hint
++		if not herb_hint.is_empty():
++			if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and herb_hint.begins_with("E   Gather ") and Sim.Supplies.valid(supplies):
++				var kind:=Sim.Herbs.kind(Sim.Herbs.cell(me.p))
++				var amount:=mini(Sim.Supplies.LIMITS[kind]-int(supplies[kind]),Sim.Earned.trail_yield(me,frame.get("story",[]),realm_build))
++				if amount>1:herb_hint+=" ×%d • Trail kit"%amount
++			return herb_hint
+ 		if camp_services:
+ 			if Sim.Camps.rest(me.p)>=0: return "E   Rest at trail hearth" if me.hp<me.max_hp else "Trail hearth   •   Fully rested"
+ 			if Sim.Camps.forge(me.p)>=0: return "E   Field forge   •   Craft or swap relics"
+@@ -4782,6 +4793,11 @@ func raw_route()->Dictionary:
+ 	var mode:=current_route()
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and mode==Sim.Earned.TRAIL_KIT_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.trail_kit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and mode in ["supply_leaf","supply_resin"]:
++		if frame.phase!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false) or frame.get("award_state",0)==2:return Wayfinder.resolve("return",frame,me)
++		return Wayfinder.trail_guide(Wayfinder.material_route(frame,me,supplies,int(mode=="supply_resin"),realm_build),frame,me,modern_crossings())
+ 	if mode=="pact_rendezvous":
+ 		if frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false):return Wayfinder.resolve("return",frame,me)
+ 		var r:int=story_pact_view.region

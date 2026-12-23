@@ -1,0 +1,64 @@
+{
+  "build": 3166,
+  "version": "0.31.66",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3166,
+  "sourceParentBuild": 3165,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3166-wayfarer-trail-kit.patch",
+  "sourcePatchSha256": "218fdf11230fd94621a6d5231540b23a7da0d918e1fff1820576067b1a526dbd",
+  "pack": {
+    "build": 3166,
+    "bytes": 4807112,
+    "sha256": "1feba086d2f5608688e73f2791bf3429294b794dcd239add27c6b50158d5969b",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3166,
+    "bytes": 4807124,
+    "sha256": "b7de444b74ac0314dacb22cf81b2eb0993f51d033d94c489baab17abcaed81d7",
+    "executableSha256": "021d06fc562f3486a6f1a6a90548a7b2d48ece6fa5895ad717059c007ee6213e",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 749004,
+    "sha256": "41e5461b1375943f121becf9ac0110b619ec6e9cdd71131badda7e9304e04044",
+    "blob": "c3af8d69fb4bb045e038e07e21d07708329d2a60"
+  },
+  "flow": {
+    "bytes": 740328,
+    "sha256": "d0c2f3413a7cb33d29d9a622be297e9769f96869a9efc7e49572e373d448c9a0",
+    "blob": "99c1c7ba0a3000429c90df91158db30c7767235e"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3166,
+    "bytes": 749004,
+    "sha256": "41e5461b1375943f121becf9ac0110b619ec6e9cdd71131badda7e9304e04044"
+  },
+  "workerVersion": "9684a0b5-7314-442f-9e3e-99b5ee49bc53",
+  "deploymentId": "5997cbd6-7ad2-4c15-8801-7fec6537258a",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3166/source-chain.json",
+  "evidence": "tests/evidence/3166-wayfarer-trail-kit.md",
+  "tests": {
+    "trailKit": 821,
+    "workshopProduction": 327,
+    "fullKit": 208,
+    "firstJourney": 47,
+    "journeyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "immutableResources": 401,
+    "updatedScripts": 7
+  },
+  "openGates": [
+    "rendered layout and actual Windows hardware",
+    "fresh screenshot",
+    "physical full Atlas and three chapter trail-kit playthrough",
+    "independent two-home play",
+    "Steam and measured scale"
+  ]
+}

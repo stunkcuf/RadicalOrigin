@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Realm quest progress could not be persisted. Realm interactions paused.
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] realm_transaction (res://trial_runtime.gd:1193)
+       [1] herb_use (res://trial_sim.gd:825)
+       [2] perform (res://trial_sim.gd:2097)
+       [3] perform_reported (res://trial_sim.gd:1518)
+       [4] step (res://trial_sim.gd:2330)
+       [5] step (res://realm_world.gd:341)
+       [6] use (gdscript://-9223372009373694480.gd:41)
+       [7] run (gdscript://-9223372009373694480.gd:135)
+TRAIL KIT QA: 821/821 passed
