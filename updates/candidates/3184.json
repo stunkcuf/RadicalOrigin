@@ -1,0 +1,71 @@
+{
+  "build": 3184,
+  "version": "0.31.84",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3184,
+  "sourceParentBuild": 3183,
+  "ledgerVersion": 17,
+  "sourceCommit": "a6e3e1fb1cfac4eb3792b80aabb339673359bf3d",
+  "sourcePatch": "updates/candidates/3184-wayfarer-field-trial.patch",
+  "sourcePatchSha256": "b5a97da007b3d6d3290ad59a7c2d3eed6024d36096f89aac17827c9504fa3571",
+  "pack": {
+    "build": 3184,
+    "bytes": 4868072,
+    "sha256": "8abf52ec55f0df4592782f433355eade961b8be67d6d90cc9ba4cf429b25cfe5",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3184,
+    "bytes": 4868084,
+    "sha256": "b6adabf75da5e23895cf246530f815ab28293e7a396347927fb7e558cd189146",
+    "executableSha256": "5ad6882279ab398b3fe3d68c802a4fb640572fa8e1c1f44ab9315f4ff86b2bf8",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 843596,
+    "sha256": "2d071a482b79b2175e1c1fc980eeba604044cd1d5af3ff7e6a82f3f7ec1f1f23",
+    "blob": "e8d4ca446c36292f5261026381fcb69257863571"
+  },
+  "flow": {
+    "bytes": 834924,
+    "sha256": "04bbb2890c26aee84408966cadce71f604a77064f01fa2a2d64a241aacce8acc",
+    "blob": "b7eea39371409784285f0b2cd0d4d237aa443e2d"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3184,
+    "bytes": 843596,
+    "sha256": "2d071a482b79b2175e1c1fc980eeba604044cd1d5af3ff7e6a82f3f7ec1f1f23"
+  },
+  "workerVersion": "b13bb816-5df9-47bf-b1e7-c2f86988192c",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3184/source-chain.json",
+  "evidence": "tests/evidence/3184-wayfarer-field-trial.md",
+  "tests": {
+    "wayfarerSource": 46,
+    "wayfarerNativePack": 46,
+    "wayfarerEmbeddedBridge": 46,
+    "concordTechnique": 1205,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "reliefRequisition": 39,
+    "expeditionKit": 3097,
+    "workshopBatch": 327,
+    "storyRole": 69,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6
+  },
+  "openGates": [
+    "rendered onboarding, equipment and combat",
+    "rendered Wayfarer Field Trial UI, hands-on user journey",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "65b49e46-99ac-490f-96f6-d654b40af11a"
+}

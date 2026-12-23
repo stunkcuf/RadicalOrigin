@@ -1,11 +1,15 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.31.83 (3183) · Dedicated realm: 0.31.83 (3183)** · December 23, 2026
-[Latest release evidence](tests/evidence/3183-concord-technique.md) · [Release record](updates/candidates/3183.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.84 (3184) · Dedicated realm: 0.31.84 (3184)** · December 23, 2026
+[Latest release evidence](tests/evidence/3184-wayfarer-field-trial.md) · [Release record](updates/candidates/3184.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Concord Technique (3183)
+## Current milestone — Wayfarer Field Trial (3184)
+
+After claiming a personal Tidewatch memory, track Wayfarer Field Trial in J → Available, accept with Q at Steward Ilyra, brew a fresh tonic, physically enter Ashglass and earn a newly credited expedition victory, then hand one tonic to Maro at Windward Camp. Each hero must accept, brew and earn their own victory; companions may assist, no passive credit. Deliver for 5 Aether + 200 XP; spent tonic may be replenished. Thirty-minute session order; ten-minute repeat rest; durable v17 progression unchanged. 46/46 source, exact native pack and embedded client tests, real three-hero Ashglass battle and three signal restorations, physical camp travel and exact durable handover. Older 8/9-integer routes unchanged. No new art, no hardware/render claim.
+
+## Prior milestone — Concord Technique (3183)
 
 Personal memory claims and personally credited Heartwood/Tideglass victories now strengthen each distinct class role: Warrior guard reach/window, Cleric focused mend reach/amount, Mage spellbreak reach and Rogue disrupt reach, with earned cooldown improvements for interrupts only. Rank I requires one claimed memory and either expedition; Rank II requires three and both. Inventory Equipment page two shows current rank, exact effects, requirements and a trackable route. Existing F7, F2 party focus and Tab enemy targeting; no new state fields, no passive credit, no changes to ordinary attacks. 1,205/1,205 focused tests in source, exact native data and embedded launcher flow; 400 untouched native resources. Rendered UI and physical Windows tests remain open.
 
