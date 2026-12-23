@@ -1,0 +1,362 @@
+diff --git a/game/realm_armguard.gd b/game/realm_armguard.gd
+index 9f067e6..3c87967 100644
+--- a/game/realm_armguard.gd
++++ b/game/realm_armguard.gd
+@@ -2,6 +2,14 @@ extends RefCounted
+ ## Earned independent armguard, projected only from authoritative lifetime
+ ## expedition/defense counters. No new data or protocol field is required.
+ const BUILD=3058
++const KIT_BUILD=3168
++const KIT_ROUTE="expedition_kit"
++const KIT_FIELDS=["expeditions","heartwood","tidal"]
++const KIT_ROUTES=["ashglass","heartwood","tideglass"]
++const KIT_NAMES=["Ashglass","Heartwood","Tideglass"]
++const KIT_BONUS=[0.,.10,.15]
++const Release=preload("res://release_info.gd")
++const Armor=preload("res://realm_armor.gd")
+ const NAMES=["Travel wraps","Ashglass Bracer","Concord Bracer"]
+ const COLORS=[Color("#687884"),Color("#dfa46f"),Color("#83e4d7")]
+ const GUARD=[.85,.95,1.05]
+@@ -11,8 +19,46 @@ static func tier(p:Dictionary)->int:
+ 	if int(p.get("expeditions",0))<1: return 0
+ 	return 2 if int(p.get("heartwood",0))>0 or int(p.get("tidal",0))>0 else 1
+ 
+-static func guard(p:Dictionary)->float:
+-	return GUARD[tier(p)]
++# Lifetime personal victories already survive v17 cold recovery. Each of
++# the three adventures must be earned; no inherited party or repeat-only credit.
++static func kit_rank(p:Dictionary,build:int=Release.BUILD)->int:
++	if build<KIT_BUILD:return 0
++	var least:=3
++	for field in KIT_FIELDS:
++		least=mini(least,int(p.get(field,0)))
++	return 2 if least>=3 else 1 if least>=1 else 0
++
++static func kit_bonus(p:Dictionary,chest:int,build:int=Release.BUILD)->float:
++	return KIT_BONUS[kit_rank(p,build)] if Armor.current(p)==chest else 0.
++
++static func guard(p:Dictionary,build:int=Release.BUILD)->float:
++	return GUARD[tier(p)]+kit_bonus(p,1,build)
++
++static func counter_factor(p:Dictionary,base:float,build:int=Release.BUILD)->float:
++	return base+kit_bonus(p,2,build)
++
++static func kit_next(p:Dictionary,build:int=Release.BUILD)->String:
++	if build<KIT_BUILD:return ""
++	var rank_:=kit_rank(p,build)
++	if rank_>0 and Armor.current(p)==0:return "forge"
++	if rank_<2:
++		var required:=3 if rank_==1 else 1
++		for i in range(KIT_FIELDS.size()):
++			if int(p.get(KIT_FIELDS[i],0))<required:return KIT_ROUTES[i]
++	return "forge" if Armor.current(p)==0 else ""
++
++static func kit_progress(p:Dictionary,build:int=Release.BUILD)->String:
++	var goal:=1 if kit_rank(p,build)==0 else 3
++	var labels:=PackedStringArray()
++	for i in range(KIT_FIELDS.size()):
++		labels.append("%s %d/%d"%[KIT_NAMES[i],mini(goal,int(p.get(KIT_FIELDS[i],0))),goal])
++	return " • ".join(labels)
++
++static func kit_effect(p:Dictionary,build:int=Release.BUILD)->String:
++	var rank_:=kit_rank(p,build)
++	if rank_==0:return "Rank 1: complete all three adventures. Rank 2: three victories in each."
++	if Armor.current(p)==0:return "Rank %d earned • equip Sunward Vest or Stormthread Mantle for its bonus."%rank_
++	return "Rank %d • Sunward: +%.2fs dodge protection"%[rank_,kit_bonus(p,1,build)] if Armor.current(p)==1 else "Rank %d • Stormthread: +%d%% basic counter damage"%[rank_,roundi(kit_bonus(p,2,build)*100.)]
+ 
+ static func requirement(p:Dictionary)->String:
+ 	match tier(p):
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 8a2b6c9..bb330df 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -201,9 +201,9 @@ static func armor_offer(me:Dictionary,stock:Array,item:int,near:bool,swap:bool)-
+ 	var data:Dictionary=Armor.ITEMS[item]
+ 	return {"label":"Forge & equip" if near else "Visit a forge","enabled":near and swap and Armor.affordable(me,stock,item),"detail":"Requires %d Aether + %d Sunresin. Gather amber resin in the wild or from personal loot."%[data.cost,data.resin]}
+ 
+-static func armguard_item(me:Dictionary)->Dictionary:
++static func armguard_item(me:Dictionary,build:int=0)->Dictionary:
+ 	var rank_:=Armguard.tier(me)
+-	return {"id":"armguard","title":Armguard.NAMES[rank_] if rank_>0 else "Ashglass Bracer","n":1,"color":Armguard.COLORS[rank_],"info":"Armguard • Earned through expedition victories; automatically fitted. Extends Shift dodge protection, not travel distance or cooldown.","route":Armguard.route(me),"relic":0,"status":"Equipped" if rank_>0 else "Unowned"}
++	return {"id":"armguard","title":Armguard.NAMES[rank_] if rank_>0 else "Ashglass Bracer","n":1,"color":Armguard.COLORS[rank_],"info":"Armguard • Earned through expedition victories; automatically fitted. Extends Shift dodge protection, not travel distance or cooldown.","route":Armguard.KIT_ROUTE if build>=Armguard.KIT_BUILD and not Armguard.kit_next(me,build).is_empty() else Armguard.route(me),"relic":0,"status":"Equipped" if rank_>0 else "Unowned"}
+ 
+ static func equipment(me:Dictionary,realm_build:=0)->Array:
+ 	# A catalog is not an ownership list. Only existing durable relics,
+@@ -223,7 +223,7 @@ static func equipment(me:Dictionary,realm_build:=0)->Array:
+ 	elif realm_build>=Weapon.BUILD: items.append(weapon_item(me))
+ 	if realm_build>=Armor.BUILD:
+ 		for item in [1,2]: items.append(armor_item(me,item,realm_build))
+-	if realm_build>=Armguard.BUILD: items.append(armguard_item(me))
++	if realm_build>=Armguard.BUILD: items.append(armguard_item(me,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -712,7 +712,11 @@ func click(h,at:Vector2,me:Dictionary):
+ 				track(h,Earned.TRAIL_KIT_ROUTE)
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+-		elif TRACK.has_point(p) and not focus.get("route","").is_empty(): track(h,focus.route)
++		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
++			track(h,focus.route)
++			if focus.route==Armguard.KIT_ROUTE:
++				h.trial.inventory_open=false
++				h.trial.adventure_log_pick.clear()
+ 	else:
+ 		if TRACK.has_point(p):
+ 			track(h,focus.get("route","forge") if not focus.is_empty() and not focus.route.is_empty() else "forge")
+@@ -836,7 +840,7 @@ func draw(h,me:Dictionary):
+ 		slot(h,CHEST_SLOT,"Chest",armor_item(me,maxi(1,chest)),"Fitted" if chest else "Empty",chest>0)
+ 	if h.trial.realm_build>=Armguard.BUILD:
+ 		var fitted_guard:=Armguard.tier(me)>0
+-		slot(h,ARMGUARD_SLOT,"Armguard",armguard_item(me),"Fitted" if fitted_guard else "Earn",fitted_guard)
++		slot(h,ARMGUARD_SLOT,"Armguard",armguard_item(me,h.trial.realm_build),"Fitted" if fitted_guard else "Earn",fitted_guard)
+ 	if h.trial.realm_build>=Charms.BUILD:
+ 		var active:=Charms.current(me)
+ 		slot(h,CHARM_SLOT,"Charm",charm_item(me,active),"Fitted" if active else "Empty",active>0)
+@@ -980,10 +984,17 @@ func draw(h,me:Dictionary):
+ 		elif focus.get("id","")=="armguard":
+ 			var rank_:=Armguard.tier(me)
+ 			h.text(Vector2(left,325),"Dodge protection window",18,h.GOLD)
+-			var guard:float=Sim.Progress.guard(h.trial.advancement,Armguard.guard(me),h.trial.realm_build)
+-			h.text(Vector2(left,365),"%.2fs total • %.2fs from armguard • %.2fs mastery"%[guard,Armguard.guard(me)-Armguard.GUARD[0],guard-Armguard.guard(me)],16,h.CYAN)
+-			h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+-			h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
++			var build:int=h.trial.realm_build
++			var guard:float=Sim.Progress.guard(h.trial.advancement,Armguard.guard(me,build),build)
++			h.text(Vector2(left,365),"%.2fs total • %.2fs from gear • %.2fs mastery"%[guard,Armguard.guard(me,build)-Armguard.GUARD[0],guard-Armguard.guard(me,build)],16,h.CYAN)
++			if build>=Armguard.KIT_BUILD:
++				h.text(Vector2(left,397),"Expedition kit • Rank %d"%Armguard.kit_rank(me,build),16,h.GOLD)
++				h.text(Vector2(left,424),Armguard.kit_progress(me,build),15,h.CYAN)
++				h.passage(Vector2(left,451),Armguard.kit_effect(me,build),580,h.DIM)
++				h.passage(Vector2(left,500),"Sunward extends dodge protection; Stormthread strengthens a successful counter. Switch chests when safe.",580,h.DIM)
++			else:
++				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
++				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
+ 		elif focus.get("id","")=="weapon":
+ 			var rank_:=Weapon.tier(me)
+@@ -997,6 +1008,7 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,480),"Wayfarer trail kit • %d/2 pieces • Rank %d"%[Earned.trail_pieces(me),rank_],16,h.GOLD)
+ 			h.text(Vector2(left,505),Earned.trail_status(me,book,h.trial.realm_build),14,h.CYAN)
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
++		elif focus.get("route","")==Armguard.KIT_ROUTE: h.armory_button(TRACK,"Track expedition kit",true)
+ 		elif not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
+ 		if focus.get("chest",0)>0:
+ 			h.armory_button(SECONDARY,"Stow chest" if swap else "Stow when safe",swap and Armor.current(me)>0)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 546701d..c349c49 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -213,6 +213,17 @@ static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->D
+ 		goal.line="I Inventory • Fit Riverstride"
+ 	return goal
+ 
++static func expedition_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Armguard.KIT_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var mode:=Sim.Armguard.kit_next(me,build)
++	if mode.is_empty():return dest(null,"Expedition kit mastered • "+Sim.Armguard.kit_effect(me,build))
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Armguard.kit_progress(me,build)
++	if mode=="forge" and s.phase=="outpost" and goal.get("p") is Vector3 and me.p.distance_to(goal.p)<=Sim.USE_REACH:
++		goal.line="I Inventory • Select Sunward or Stormthread chest"
++	return goal
++
+ static func tonic_route(s:Dictionary,me:Dictionary,stock:Array)->Dictionary:
+ 	if not Sim.Supplies.valid(stock):return dest(null,"Reading your supplies…")
+ 	if stock[2]>0:
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 6b5f478..c0619be 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3167
+-const VERSION="0.31.67"
++const BUILD=3168
++const VERSION="0.31.68"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/expedition_kit_qa.gd b/game/tests/expedition_kit_qa.gd
+new file mode 100644
+index 0000000..e433a5d
+--- /dev/null
++++ b/game/tests/expedition_kit_qa.gd
+@@ -0,0 +1,125 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const A=S.Armguard
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func foe()->Dictionary:
++	return {"id":701,"profile":S.Combat.profile(2,0),"p":Vector3(0,0,-2),"home":Vector3(0,0,-2),"hp":2000.,"max_hp":2000.,"base_hp":2000.,"yaw":0.,"cast":{},"wind":0.,"cd":90.,"sequence":1,"alert":true,"site":0}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("expkit-qa-"):quit(3);return
++	for a in [0,1,2,3,5]:
++		for h in [0,1,2,3,5]:
++			for t in [0,1,2,3,5]:
++				for chest in [0,1,2]:
++					var p:Dictionary={"expeditions":a,"heartwood":h,"tidal":t,"armor":[3,chest]}
++					var rank_:int=2 if mini(a,mini(h,t))>=3 else 1 if mini(a,mini(h,t))>=1 else 0
++					for build in [3167,3168]:
++						var expected:int=rank_ if build>=3168 else 0
++						var base:float=A.GUARD[A.tier(p)]
++						check(A.kit_rank(p,build)==expected,"distinct lifetime gate")
++						check(is_equal_approx(A.guard(p,build),base+(A.KIT_BONUS[expected] if chest==1 else 0.)),"exact dodge window")
++						check(is_equal_approx(A.counter_factor(p,1.3,build),1.3+(A.KIT_BONUS[expected] if chest==2 else 0.)),"only matching counter specialization")
++						var before:=p.duplicate(true)
++						A.kit_progress(p,build);A.kit_effect(p,build);A.kit_next(p,build)
++						check(p==before,"read-only projection")
++	var path:="user://expedition-kit.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"existing v17 ledger")
++	var store:=Store.new()
++	check(store.open(path),"open")
++	var a:=store.create("Shield QA",0,0,"a".repeat(64))
++	var b:=store.create("Counter QA",1,2,"b".repeat(64))
++	var keys:Dictionary={1:a.hash,2:b.hash}
++	var world:=W.new()
++	var game:=Node3D.new()
++	var host:=R.new(game);host.dedicated=true;host.realm_store=store;host.sim=world;host.realm_members=keys
++	world.realm_transact=host.realm_transaction
++	for id in [1,2]:
++		var prof:Dictionary=store.profiles[keys[id]]
++		world.add_player(id,prof.name,prof.people,prof.style)
++		world.apply_profile(world.players[id],prof)
++		world.players[id].commission_owner=keys[id]
++	var p:Dictionary=world.players[1]
++	var q:Dictionary=world.players[2]
++	var s:RefCounted=world.zones[0]
++	s.foes.clear()
++	# Drive the actual host's durable victory receipt path with distinct
++	# eligible participants. Controlled result fixture, not a walked clear.
++	for cycle in range(3):
++		for zone in [1,3,4]:
++			for id in [1,2]:world.transfer(id,zone)
++			var z:RefCounted=world.zones[zone]
++			z.run_number=100+cycle
++			if zone==1:z.phase="wilds_victory"
++			elif zone==3:z.frontier_state=S.Frontier.VICTORY
++			else:z.reservoir_state=S.Reservoir.VICTORY
++			z.players[1].field_contrib=true
++			z.players[2].field_contrib=zone!=4
++			host.save_realm_clear(zone,z)
++			check(z.award_state==1,"durable victory")
++			var before:=store.profiles.duplicate(true)
++			host.save_realm_clear(zone,z)
++			check(store.profiles==before,"same run cannot reward twice")
++			for id in [1,2]:world.transfer(id,0)
++		check(A.kit_rank(p)==(2 if cycle==2 else 1),"hero advances only after all three")
++		check(A.kit_rank(q)==0,"spectating Tideglass cannot advance")
++	# Actual forge actions and free refit in managed realm.
++	p.p=S.WORKSHOP;p.travel_lock=0.;p.hub_cd=0.
++	var before_aether:int=p.aether
++	var before_resin:int=p.supplies[1]
++	check(world.action(1,int(p.last_action)+1,S.Armor.FIRST_ACTION+1),"forge Sunward action")
++	world.step()
++	check(S.Armor.current(p)==1 and p.aether==before_aether-2 and p.supplies[1]==before_resin-2,"exact durable chest spend")
++	p.hub_cd=0.
++	check(world.action(1,int(p.last_action)+1,S.Armor.FIRST_ACTION+2),"forge Stormthread action")
++	world.step()
++	check(S.Armor.current(p)==2 and A.kit_rank(p)==2,"counter harness fitted")
++	var cold:=Store.new()
++	check(cold.open(path) and cold.resume("a".repeat(64)).profile==store.profiles[a.hash],"cold reopen existing v17 exact")
++	check(cold.resume("b".repeat(64)).profile.tidal==0,"independent companion")
++	var before:=store.profiles.duplicate(true)
++	store.path="user://absent-dir/no.json"
++	p.hub_cd=0.;p.p=S.WORKSHOP
++	check(world.action(1,int(p.last_action)+1,S.Armor.FIRST_ACTION+1),"queue failed refit")
++	world.step()
++	check(store.profiles==before and S.Armor.current(p)==2,"failed refit cannot change chest or earned bonus")
++	# Controlled real accepted combat actions for each class and each chest.
++	for style in range(4):
++		for chest in [0,1,2]:
++			var t:=S.new();t.add_player(1,"Hero",0,style);t.phase="wave";t.wave=1
++			t.managed=true;t.realm=true;t.hub_fault=false
++			var hero:Dictionary=t.players[1]
++			var prof:Dictionary=store.profiles[a.hash].duplicate(true)
++			prof.style=style;prof.armor=[3,chest]
++			t.apply_profile(hero,prof);hero.p=Vector3.ZERO;hero.travel_lock=0.;hero.counter_view=true
++			t.foes={701:foe()}
++			t.perform(hero,4)
++			check(is_equal_approx(hero.invuln,S.Progress.guard(hero.advancement,A.guard(hero))),"actual dodge length")
++			hero.p=Vector3.ZERO;hero.basic=0.;hero.invuln=0.
++			var e:Dictionary=t.foes[701]
++			var start:float=e.hp
++			t.perform(hero,S.Target.encode(1,701))
++			var normal:float=start-e.hp
++			check(normal>0.,"ordinary strike landed")
++			hero.basic=0.;hero.counter={"state":S.Counter.READY,"foe":701,"until":t.tick+30}
++			start=e.hp
++			t.perform(hero,S.Target.encode(1,701))
++			check(is_equal_approx(start-e.hp,normal*A.counter_factor(hero,S.Counter.BONUS)),"actual counter damage")
++			check(hero.counter.state==S.Counter.USED,"counter consumed once")
++			hero.basic=0.;start=e.hp
++			t.perform(hero,S.Target.encode(1,701))
++			check(is_equal_approx(start-e.hp,normal),"next strike no counter bonus")
++		if style==0:
++			check(A.kit_next({"expeditions":3,"heartwood":0,"tidal":3},3168)=="heartwood","track missing region")
++			check(A.kit_next({"expeditions":1,"heartwood":1,"tidal":1},3168)=="forge","no chest guides forge")
++			check(Inv.armguard_item(q,3168).route==A.KIT_ROUTE,"catalog tracks personal kit")
++	print("EXPEDITION KIT QA: ",checks-failures,"/",checks," passed")
++	host.free();game.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index b6807a2..87ec990 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -122,7 +122,7 @@ func action_help(me:Dictionary)->String:
+ 			if accord_ready:base+=" • "+Sim.AccordTech.detail_for(int(me.style),Sim.Disciplines.current(me))
+ 			return base+(" • Guard active" if tech.get("guard",0)>0 and tech.get("mode",0)==2 else "")
+ 		if hover==4 and trial.realm_build>=Sim.Armguard.BUILD:
+-			var guard:=Sim.Progress.guard(trial.advancement,Sim.Armguard.guard(me),trial.realm_build)
++			var guard:=Sim.Progress.guard(trial.advancement,Sim.Armguard.guard(me,trial.realm_build),trial.realm_build)
+ 			if trial.realm_build>=Sim.Counter.BUILD: return "Dodge • %.2fs protection • evade a warned attack for a counter"%guard
+ 			return "Dodge • %.2fs protection • %s"%[guard,Sim.Armguard.NAMES[Sim.Armguard.tier(me)]]
+ 		if hover in [1,2,Sim.Kit.ALTERNATE] and trial.realm_build>=Sim.Kit.BUILD:
+@@ -1351,7 +1351,8 @@ func counter_receipt():
+ 	var r:=counter_rect(size)
+ 	var ready:bool=status.state==Sim.Counter.READY
+ 	var rank_:int=trial.frame.get("players",{}).get(trial.local_id(),{}).get("resonance",0)
+-	var bonus:=int(roundf((Sim.Resonance.counter_factor(rank_)-1.)*100.))
++	var me:Dictionary=trial.frame.get("players",{}).get(trial.local_id(),{})
++	var bonus:=int(roundf((Sim.Armguard.counter_factor(me,Sim.Resonance.counter_factor(rank_),trial.realm_build)-1.)*100.))
+ 	var line:String="Counter • %s  +%d%% basic  %.1fs"%[status.name,bonus,status.seconds] if ready else ("Counterstrike • "+Sim.Resonance.NAMES[rank_] if rank_>0 else "Counterstrike landed")
+ 	draw_rect(r,Color("#133330"))
+ 	draw_rect(r,Color("#83f8d1"),false,1.)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index dc0ef2d..cc3ab2e 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4795,6 +4795,8 @@ func raw_route()->Dictionary:
+ 	var mode:=current_route()
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Armguard.KIT_BUILD and mode==Sim.Armguard.KIT_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.expedition_kit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and mode==Sim.Earned.TRAIL_KIT_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.trail_kit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and mode in ["supply_leaf","supply_resin"]:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 80ff8ff..57f675b 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -2153,7 +2153,7 @@ func perform(p:Dictionary,code:int):
+ 			var counter:bool=Counter.ready(p,target,tick) and counter_eligible(p,target)
+ 			var rank_:=Resonance.active(p) if counter else 0
+ 			var before:float=target.hp
+-			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*Marks.factor(p,2)*(Resonance.counter_factor(rank_) if counter else 1.),p,counter)
++			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*Marks.factor(p,2)*(Armguard.counter_factor(p,Resonance.counter_factor(rank_)) if counter else 1.),p,counter)
+ 			if target.hp<before:
+ 				# A landed basic strike advances the weapon-mastery combat rhythm.
+ 				# Failed, blocked or shield-limited hits give no refund.

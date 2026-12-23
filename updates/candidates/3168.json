@@ -1,0 +1,63 @@
+{
+  "build": 3168,
+  "version": "0.31.68",
+  "status": "TESTED_STAGED",
+  "realmBuild": 3167,
+  "sourceParentBuild": 3167,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3168-expedition-kit.patch",
+  "sourcePatchSha256": "e833b648b6d42a84763305abfede95daf59b19274ae19c2aa9e97de09fd2b37c",
+  "pack": {
+    "build": 3168,
+    "bytes": 4812200,
+    "sha256": "099f6ff0f32a2e4d4e55f6283238a9513b9d5e2f563abd76f11f42afac895963",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3168,
+    "bytes": 4812212,
+    "sha256": "e2a411f7c2fb4c687cf057e878e81e87e2173f07c62aafd2defdb91812d36a5c",
+    "executableSha256": "c3d3c81fb8f222b310354419ec2abf83fd388e0bcdbc46a299bff97c40d12095",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 756716,
+    "sha256": "c085292e141bc3f34be38faffab550fd8ed467af7b2b29161acf25cf3a6e9830",
+    "blob": "8423af0d4c4af306205240345c38a67bd6b67afc"
+  },
+  "flow": {
+    "bytes": 748020,
+    "sha256": "ed181c6772d011d8acccc084fd619223b150832391cd41f8a387490c7d839bd9",
+    "blob": "112f681eabf12060cc96c974967f96729b0d719a"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3168,
+    "bytes": 756716,
+    "sha256": "c085292e141bc3f34be38faffab550fd8ed467af7b2b29161acf25cf3a6e9830"
+  },
+  "workerVersion": "463d6956-091f-43b3-92cb-4a655f3a4a45",
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3168/source-chain.json",
+  "evidence": "tests/evidence/3168-expedition-kit.md",
+  "tests": {
+    "expeditionKit": 3097,
+    "fullKit": 208,
+    "trailKit": 821,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "immutableResources": 401,
+    "updatedScripts": 7
+  },
+  "openGates": [
+    "fresh rendered UI and screenshot",
+    "all-rig weapon fit",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ]
+}
