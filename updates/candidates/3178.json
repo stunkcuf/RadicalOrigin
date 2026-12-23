@@ -1,0 +1,67 @@
+{
+  "build": 3178,
+  "version": "0.31.78",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3178,
+  "sourceParentBuild": 3177,
+  "ledgerVersion": 17,
+  "sourceCommit": "4659052403c6d1ca8f66d1fe783d19a1e5cfd374",
+  "sourcePatch": "updates/candidates/3178-defense-circuit.patch",
+  "sourcePatchSha256": "f356340997dcbfb3ad941ba04ab4771cda2bb4ad4b95530be69cd2b7ea909411",
+  "pack": {
+    "build": 3178,
+    "bytes": 4848840,
+    "sha256": "05540e0788d8bf2ecb65ef2ebc9f5502311e3be5f974cf524e53cddb23411190",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3178,
+    "bytes": 4848852,
+    "sha256": "1119badd674f1c6377ed782323a6b044ec469a1a75fad51deb23a830e364eada",
+    "executableSha256": "3a34c6bcd37b3ecb08c3bc5d1268b2bdf3786c2424feb9fc4c279c58351f1769",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 801740,
+    "sha256": "84d0874acea6d1b64ba490d7f917241beb76314b3cd012aa289403156a55255c",
+    "blob": "43524e3ca71d0fd8b22b5ab0e904c067c2f0c792"
+  },
+  "flow": {
+    "bytes": 793064,
+    "sha256": "506706f2d6c82d6c3152f0a1fb1e19b4f4f2ec7e2ad2e653a7d5d916888b3650",
+    "blob": "94e60c78e5a030ddf2657ce9ef8b36ff05a46d4a"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3178,
+    "bytes": 801740,
+    "sha256": "84d0874acea6d1b64ba490d7f917241beb76314b3cd012aa289403156a55255c"
+  },
+  "workerVersion": "5ec2f69c-d59c-42e6-8b67-9fc81320ac02",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3178/source-chain.json",
+  "evidence": "tests/evidence/3178-defense-circuit.md",
+  "tests": {
+    "defenseCircuit": 98,
+    "alliedRelief": 167,
+    "cooperativeDungeons": 146,
+    "fieldFavorites": 15430,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8
+  },
+  "openGates": [
+    "rendered onboarding, equipment and combat",
+    "all-rig visual fit",
+    "full physical circuit",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "c72f4a56-deb0-471d-87f2-1a4cc2d3133a"
+}
