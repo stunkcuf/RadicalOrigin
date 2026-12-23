@@ -1,0 +1,436 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 0bbf311..21a522f 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -159,3 +159,38 @@ static func medic_status(p:Dictionary,book:Variant,build:int)->String:
+ 	if rank_==0:return "Rank I: commissions %d/2 • memories %d/1"%[mini(earned(p,WARD),2),mini(trail_chapters(book),1)]
+ 	if rank_==1:return "Rank II: memories %d/3 • Heartwood or Tideglass %d/1"%[mini(trail_chapters(book),3),int(earned(p,HEARTWOOD)>0 or earned(p,TIDAL)>0)]
+ 	return "Rank II mastered"
++
++# Portable alchemy is an earned equipment service, not a new currency.
++# The forge remains the only place for high-volume brewing and other recipes.
++const ALCHEMY_BUILD=3174
++const ALCHEMY_ROUTE="field_alchemy"
++const ALCHEMY_BASE=371500
++const ALCHEMY_LIMIT=[0,3,6]
++
++static func alchemy_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<ALCHEMY_BUILD or earned(p,WARD)<2 or trail_chapters(book)<1 or trail_pieces(p)<1:return 0
++	return 2 if trail_pieces(p)==2 and trail_chapters(book)>=3 and (earned(p,SIGIL)>0 or earned(p,HEARTWOOD)>0 or earned(p,TIDAL)>0) else 1
++
++static func alchemy_capacity(p:Dictionary,book:Variant,stock:Array,build:int)->int:
++	return mini(ALCHEMY_LIMIT[alchemy_rank(p,book,build)],Supplies.brew_capacity(stock))
++
++static func alchemy_code(count:int)->int:
++	return ALCHEMY_BASE+count if count>=1 and count<=ALCHEMY_LIMIT[2] else 0
++
++static func alchemy_count(code:int)->int:
++	return code-ALCHEMY_BASE if code>ALCHEMY_BASE and code<=ALCHEMY_BASE+ALCHEMY_LIMIT[2] else 0
++
++static func alchemy_next(p:Dictionary,book:Variant)->String:
++	if earned(p,WARD)<2:return "commission"
++	if trail_chapters(book)<1:return "story"
++	if trail_pieces(p)==0:return "river"
++	if trail_pieces(p)==1:return "atlas" if bool(int(p.get("glass",0))&Dial.BOOTS) else "river"
++	if trail_chapters(book)<3:return "story"
++	if earned(p,SIGIL)+earned(p,HEARTWOOD)+earned(p,TIDAL)==0:return "ashglass"
++	return ""
++
++static func alchemy_status(p:Dictionary,book:Variant,build:int)->String:
++	match alchemy_rank(p,book,build):
++		0:return "Rank I • Commissions %d/2 • Memories %d/1 • Trail gear %d/1"%[mini(2,earned(p,WARD)),mini(1,trail_chapters(book)),mini(1,trail_pieces(p))]
++		1:return "Rank II • Trail gear %d/2 • Memories %d/3 • Major victory %d/1"%[trail_pieces(p),mini(3,trail_chapters(book)),int(earned(p,SIGIL)+earned(p,HEARTWOOD)+earned(p,TIDAL)>0)]
++	return "Rank II mastered • Six tonics per field batch"
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 6c6f5d9..47cb930 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -214,6 +214,27 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared 12s tonic recovery.","route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func alchemy_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.alchemy_rank(me,book,build)
++	return {"id":"alchemy","title":"Field Alchemy Kit • Rank "+str(rank_) if rank_>0 else "Field Alchemy Kit","n":int(rank_>0),"color":Color("#a6e3a4"),"info":"Brew personal tonics anywhere safe in the open world. Rank I: up to 3 per batch; Rank II: up to 6. Standard 2 Dawnleaf + 1 Sunresin each. Stop and leave combat first. Other recipes still need a forge.","route":Earned.ALCHEMY_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
++# Keep eleven equipment cells and reserve the twelfth for pagination.
++# Selection determines the page, including shortcuts from the hero slots.
++static func equipment_page(items:Array,selected_id:String)->int:
++	for i in range(items.size()):
++		if items[i].id==selected_id:return i/11
++	return 0
++
++static func equipment_slice(items:Array,selected_id:String,build:int)->Array:
++	if build<Earned.ALCHEMY_BUILD:return items
++	var start:=equipment_page(items,selected_id)*11
++	return items.slice(start,mini(start+11,items.size()))
++
++static func next_equipment_page(items:Array,selected_id:String)->String:
++	if items.is_empty():return ""
++	var pages:=ceili(items.size()/11.)
++	return items[((equipment_page(items,selected_id)+1)%pages)*11].id
++
+ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	# A catalog is not an ownership list. Only existing durable relics,
+ 	# fitted boots and the earned compass are projected here.
+@@ -234,6 +255,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 		for item in [1,2]: items.append(armor_item(me,item,realm_build))
+ 	if realm_build>=Armguard.BUILD: items.append(armguard_item(me,realm_build))
+ 	if realm_build>=Earned.MEDIC_BUILD:items.append(medic_item(me,book,realm_build))
++	if realm_build>=Earned.ALCHEMY_BUILD:items.append(alchemy_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -715,15 +737,18 @@ func click(h,at:Vector2,me:Dictionary):
+ 			h.trial.adventure_log_pick.clear()
+ 		return
+ 	var items:=listed(me,book,h.trial.field_mask>=0,stock,category,h.trial.realm_build)
+-	for i in range(items.size()):
+-		if tile(i,category).has_point(p): selected=items[i].id;return
++	var shown:=equipment_slice(items,selected,h.trial.realm_build) if category==3 else items
++	if category==3 and h.trial.realm_build>=Earned.ALCHEMY_BUILD and items.size()>11 and tile(11,3).has_point(p):
++		selected=next_equipment_page(items,selected);return
++	for i in range(shown.size()):
++		if tile(i,category).has_point(p): selected=shown[i].id;return
+ 	var focus:=pick(items)
+ 	if category!=3 and h.trial.realm_build>=Sim.Supplies.BATCH_BUILD:
+ 		if BATCH_MINUS.has_point(p):brew_count=maxi(1,brew_count-1);return
+ 		if BATCH_PLUS.has_point(p):brew_count=mini(Sim.Supplies.BATCH_MAX,brew_count+1);return
+-	if BREW.has_point(p) and category!=3 and near:
++	if BREW.has_point(p) and category!=3:
+ 		var count:=brew_count if h.trial.realm_build>=Sim.Supplies.BATCH_BUILD else 1
+-		if count<=Sim.Supplies.brew_capacity(stock) and (count==1 or swap):h.trial.try_brew(count)
++		if count<=Sim.Supplies.brew_capacity(stock) and ((near and (count==1 or swap)) or (not near and h.trial.field_brew_safe() and count<=Earned.ALCHEMY_LIMIT[h.trial.field_brew_rank()])):h.trial.try_brew(count)
+ 	if DRINK.has_point(p) and category!=3: h.trial.try_tonic()
+ 	if category==3:
+ 		if PRIMARY.has_point(p) and not focus.is_empty():
+@@ -745,7 +770,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE]:
++			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -782,7 +807,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 			h.draw_colored_polygon([p+Vector2(-15,13),p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(16,-8),p+Vector2(13,14)],c.darkened(.2))
+ 			h.draw_colored_polygon([p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(5,1),p+Vector2(-4,12)],c)
+ 			h.draw_line(p+Vector2(0,-20),p+Vector2(5,1),c.lightened(.5),2,true)
+-		"tonic","medic":
++		"tonic","medic","alchemy":
+ 			h.draw_rect(Rect2(p+Vector2(-7,-21),Vector2(14,7)),Color("#d4b481"))
+ 			h.draw_colored_polygon([p+Vector2(-5,-14),p+Vector2(5,-14),p+Vector2(5,-5),p+Vector2(15,3),p+Vector2(12,19),p+Vector2(-12,19),p+Vector2(-15,3),p+Vector2(-5,-5)],c.darkened(.45))
+ 			h.draw_rect(Rect2(p+Vector2(-9,3),Vector2(18,12)),c)
+@@ -932,13 +957,18 @@ func draw(h,me:Dictionary):
+ 	var focus:=pick(items)
+ 	var near:bool=h.trial.can_use_armory()
+ 	var swap:bool=h.trial.can_swap_relics()
++	var shown:=equipment_slice(items,selected,h.trial.realm_build) if category==3 else items
+ 	for i in range((12 if h.trial.realm_build>=Earned.MEDIC_BUILD else 11) if category==3 else 18):
+ 		var r:=tile(i,category)
+-		var on:bool=i<items.size() and items[i].id==focus.id
++		var on:bool=i<shown.size() and shown[i].id==focus.id
+ 		h.draw_rect(r,Color("#2b4653") if on else INK)
+ 		h.draw_rect(r,h.GOLD if on else EDGE,false,2 if on else 1)
+-		if i>=items.size(): continue
+-		var it:Dictionary=items[i]
++		if category==3 and i==11 and h.trial.realm_build>=Earned.ALCHEMY_BUILD and items.size()>11:
++			h.center(r.position+Vector2(r.size.x/2.,28),"More" if equipment_page(items,selected)==0 else "Back",11,h.CYAN)
++			h.center(r.position+Vector2(r.size.x/2.,50),"%d/%d"%[equipment_page(items,selected)+1,ceili(items.size()/11.)],11,h.DIM)
++			continue
++		if i>=shown.size(): continue
++		var it:Dictionary=shown[i]
+ 		icon(h,r.get_center()-Vector2(0,5),it)
+ 		if category==3:
+ 			var status:String=it.status
+@@ -1033,6 +1063,11 @@ func draw(h,me:Dictionary):
+ 				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
++		elif focus.get("id","")=="alchemy":
++			var rank_:=Earned.alchemy_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.alchemy_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with travel and story",false)
+ 		elif focus.get("id","")=="medic":
+ 			var rank_:=Earned.medic_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+@@ -1052,6 +1087,7 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
++		elif focus.get("route","")==Earned.ALCHEMY_ROUTE: h.armory_button(TRACK,"Track alchemy kit",true)
+ 		elif focus.get("route","")==Earned.MEDIC_ROUTE: h.armory_button(TRACK,"Track medic satchel",true)
+ 		elif focus.get("route","")==Armguard.KIT_ROUTE: h.armory_button(TRACK,"Track expedition kit",true)
+ 		elif not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
+@@ -1065,15 +1101,17 @@ func draw(h,me:Dictionary):
+ 		if Sim.Supplies.valid(stock):
+ 			h.text(Vector2(386,478),"Field alchemy",19,h.GOLD)
+ 			var count:=brew_count if h.trial.realm_build>=Sim.Supplies.BATCH_BUILD else 1
+-			var capacity:=Sim.Supplies.brew_capacity(stock)
++			var field_rank:int=h.trial.field_brew_rank() if not near else 0
++			var field_safe:bool=h.trial.field_brew_safe() if field_rank>0 else false
++			var capacity:=Sim.Supplies.brew_capacity(stock) if near or field_rank==0 else Earned.alchemy_capacity(me,book,stock,h.trial.realm_build)
+ 			if h.trial.realm_build>=Sim.Supplies.BATCH_BUILD:
+ 				h.armory_button(BATCH_MINUS,"−",count>1)
+ 				h.center(Vector2(866,481),"Quantity "+str(count),14,h.CYAN)
+ 				h.armory_button(BATCH_PLUS,"+",count<Sim.Supplies.BATCH_MAX)
+ 			h.text(Vector2(386,503),"%d Dawnleaf + %d Sunresin → %d Wayfarer tonic"%[count*2,count,count],15,h.CYAN)
+ 			h.text(Vector2(386,525),"Owned: %d herbs  %d resin  •  %d / 20 tonics  •  Can brew %d"%[stock[0],stock[1],stock[2],capacity],14,h.DIM)
+-			var enabled:=near and count<=capacity and (count==1 or swap)
+-			var label_:="Visit a forge" if not near else "Pouch full" if stock[2]>=20 else "Reduce quantity" if count>capacity else "Brew ×"+str(count)
++			var enabled:bool=count<=capacity and ((near and (count==1 or swap)) or field_safe)
++			var label_:="Visit a forge" if not near and field_rank==0 else "Leave danger first" if not near and not field_safe else "Pouch full" if stock[2]>=20 else "Reduce quantity" if count>capacity else ("Field brew ×" if not near else "Brew ×")+str(count)
+ 			h.armory_button(BREW,label_,enabled)
+ 			h.armory_button(DRINK,"Use tonic  [5]",stock[2]>0 and me.hp<me.max_hp and me.heal<=0 and me.hp>0)
+ 		else: h.text(Vector2(386,505),"Field alchemy requires a compatible realm.",14,h.DIM)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 53818a0..13b413b 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -213,6 +213,17 @@ static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->D
+ 		goal.line="I Inventory • Fit Riverstride"
+ 	return goal
+ 
++static func alchemy_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.ALCHEMY_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.alchemy_next(me,book)
++	if mode.is_empty():return dest(null,"Field Alchemy Kit • Rank II mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Earned.alchemy_status(me,book,build)
++	return goal
++
+ static func medic_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.MEDIC_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 9431b4d..8584bd2 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3173
+-const VERSION="0.31.73"
++const BUILD=3174
++const VERSION="0.31.74"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/field_alchemy_qa.gd b/game/tests/field_alchemy_qa.gd
+new file mode 100644
+index 0000000..5f9bb87
+--- /dev/null
++++ b/game/tests/field_alchemy_qa.gd
+@@ -0,0 +1,117 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("alchemy-qa-"):quit(3);return
++	for c in range(4):
++		for n in range(8):
++			for glass in [0,96]:
++				for atlas in [0,S.Atlas.COMPLETE]:
++					for victory in [0,1]:
++						var p:Dictionary={"commissions":c,"glass":glass,"atlas":atlas,"expeditions":victory}
++						var b:=book(n)
++						var pieces:int=int(glass>0)+int(atlas>0)
++						var exp:int=0 if c<2 or n<1 or pieces==0 else 2 if n>=3 and pieces==2 and victory>0 else 1
++						check(E.alchemy_rank(p,b,3174)==exp,"rank matrix")
++						check(E.alchemy_rank(p,b,3173)==0,"legacy rank")
++						check(E.alchemy_capacity(p,b,[30,20,0],3174)==[0,3,6][exp],"rank capacity")
++						check((E.alchemy_next(p,b)=="")== (exp==2),"next requirement")
++	for i in range(1,7):
++		var code:=E.alchemy_code(i)
++		check(E.alchemy_count(code)==i and S.Supplies.batch_count(code)==0 and S.Workshop.batch_decode(code)==Vector2i.ZERO and S.Kit.medic_decode(code)==0 and S.Kit.focus_decode(code)==0,"disjoint command")
++	check(E.alchemy_code(0)==0 and E.alchemy_code(7)==0 and E.alchemy_count(E.ALCHEMY_BASE)==0,"invalid commands")
++	var path:="user://alchemy.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"new isolated v17")
++	var store:=Store.new();check(store.open(path),"open")
++	var world:=W.new();var node:=Node3D.new();var host:=R.new(node)
++	host.dedicated=true;host.sim=world;host.realm_store=store
++	var keys:Dictionary={}
++	for id in [2,3,4,5]:
++		var created:=store.create("Alchemy QA "+str(id),id-2,id-2,str(id).repeat(64))
++		keys[id]=created.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var prof:Dictionary=seed[keys[id]]
++		prof.commissions=2
++		prof.story=book(0 if id==2 else 3 if id==4 else 1)
++		prof.glass=96 if id!=2 else 0
++		prof.atlas=S.Atlas.COMPLETE if id==4 else 0
++		prof.expeditions=int(id==4)
++		prof.supplies=[20,15,0]
++	check(store.persist(seed),"persist distinct valid prerequisites")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction
++	var zone:RefCounted=world.zones[0];zone.foes.clear()
++	for id in keys:
++		var prof:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,prof.name,prof.people,prof.style),"join")
++		world.apply_profile(world.players[id],prof)
++		world.players[id].p=Vector3(40,0,id-2)
++		world.players[id].travel_lock=0.
++	var p:Dictionary=world.players[3];var master:Dictionary=world.players[4]
++	var send:=func(id:int,count:int)->bool:return world.action(id,int(world.players[id].last_action)+1,E.alchemy_code(count))
++	check(not zone.can_forge(p),"outside forge")
++	check(not send.call(2,1),"locked hero denied")
++	check(not send.call(3,4),"rank I cap")
++	check(send.call(3,3),"queue rank I")
++	check(not world.action(3,p.last_action,E.alchemy_code(3)),"replay blocked")
++	check(p.supplies==[20,15,0],"no early mutation")
++	var expect:=store.profiles.duplicate(true)
++	expect[keys[3]].supplies=[14,12,3]
++	S.Progress.earn(expect[keys[3]].advancement,S.Progress.reward("brew_tonic")*3)
++	zone.step()
++	check(p.supplies==[14,12,3] and store.profiles==expect,"exact rank I receipt and XP only")
++	check(not send.call(3,1),"cooldown")
++	check(send.call(4,6),"rank II batch")
++	expect[keys[4]].supplies=[8,9,6]
++	S.Progress.earn(expect[keys[4]].advancement,S.Progress.reward("brew_tonic")*6)
++	zone.step()
++	check(master.supplies==[8,9,6] and store.profiles==expect,"exact rank II receipt; friends unaffected")
++	p.hub_cd=0.
++	check(send.call(3,1),"queue before movement")
++	p.move=Vector2.RIGHT;zone.step()
++	check(p.supplies==[14,12,3] and store.profiles==expect,"moving revalidated");p.move=Vector2.ZERO
++	p.recall_combat=1.
++	check(not send.call(3,1),"recent combat denied");p.recall_combat=0.
++	zone.foes[123]={"hp":1.,"p":p.p+Vector3.ONE}
++	check(not send.call(3,1),"nearby foe denied");zone.foes.clear()
++	p.travel_lock=1.;check(not send.call(3,1),"travel denied");p.travel_lock=0.
++	p.hp=0.;check(not send.call(3,1),"downed denied");p.hp=p.max_hp
++	zone.phase="wave";check(not send.call(3,1),"arena denied");zone.phase="outpost"
++	p.supplies=[14,12,20];check(not send.call(3,1),"pouch cap")
++	p.supplies=[1,12,3];check(not send.call(3,1),"ingredients cap");p.supplies=[14,12,3]
++	zone.perform(p,S.Supplies.BREW)
++	check(p.supplies==[14,12,3],"old forge recipe denied out of range")
++	p.p=S.WORKSHOP;zone.perform(p,S.Supplies.BREW)
++	expect[keys[3]].supplies=[12,11,4];S.Progress.earn(expect[keys[3]].advancement,S.Progress.reward("brew_tonic"))
++	check(p.supplies==[12,11,4] and store.profiles==expect,"old forge route unchanged")
++	p.p=Vector3(40,0,0);p.hub_cd=0.
++	store.path="user://absent-dir/no.json"
++	check(send.call(3,1),"queue before failed write");zone.step()
++	check(p.supplies==[12,11,4] and host.realm_fault,"failed write cannot deliver tonic")
++	var cold:=Store.new();check(cold.open(path) and cold.disk_version==17 and cold.profiles==expect,"cold durable v17 exact receipts")
++	var items:=Inv.equipment(master,3174,master.story)
++	check(items.size()==13 and items.back().id=="alchemy" and items.back().status=="Fitted","13 item catalog")
++	check(Inv.equipment(master,3173,master.story).size()==12,"legacy catalog intact")
++	check(Inv.equipment_slice(items,"",3174).size()==11 and Inv.equipment_slice(items,"alchemy",3174).size()==2,"two pages")
++	check(Inv.next_equipment_page(items,"alchemy")==items[0].id and Inv.next_equipment_page(items,"")==items[11].id,"page navigation")
++	check(Inv.tile(11,3).end.x<=972.8,"page tile fits")
++	var frame:Dictionary={"realm":true,"phase":"outpost","story":master.story,"towns":127,"foes":{}}
++	check(Way.alchemy_route(frame,master,master.supplies,3174).line.contains("mastered"),"mastered route")
++	check(Way.alchemy_route(frame,master,master.supplies,3173).is_empty(),"legacy route absent")
++	print("Field alchemy: %d/%d checks"%[checks-errors,checks])
++	host.free();node.free();quit(2 if errors else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 3121d39..2caee15 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3557,10 +3557,20 @@ func try_workshop(item:int,count:=1):
+ 		if count==1:send_action(Sim.Workshop.single_code(item))
+ 		elif realm_build>=Sim.Workshop.BATCH_BUILD:send_action(Sim.Workshop.batch_code(item,count))
+ 
++func field_brew_rank()->int:
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	return Sim.Earned.alchemy_rank(me,frame.get("story",[]),realm_build) if not me.is_empty() else 0
++
++func field_brew_safe()->bool:
++	return field_brew_rank()>0 and can_swap_relics() and running and joined and not departing and not link_stalled and last_snapshot_age<STALL_SECONDS
++
+ func try_brew(count:=1):
+-	if not can_use_armory() or count<1 or count>Sim.Supplies.brew_capacity(supplies):return
+-	if count==1:send_action(Sim.Supplies.BREW)
+-	elif realm_build>=Sim.Supplies.BATCH_BUILD and can_swap_relics():send_action(Sim.Supplies.batch_code(count))
++	if count<1 or count>Sim.Supplies.brew_capacity(supplies):return
++	if can_use_armory():
++		if count==1:send_action(Sim.Supplies.BREW)
++		elif realm_build>=Sim.Supplies.BATCH_BUILD and can_swap_relics():send_action(Sim.Supplies.batch_code(count))
++	elif field_brew_safe() and count<=Sim.Earned.ALCHEMY_LIMIT[field_brew_rank()]:
++		send_action(Sim.Earned.alchemy_code(count))
+ 
+ func try_tonic():
+ 	if supplies.size()!=3 or supplies[2]<=0 or not frame.get("players",{}).has(local_id()): return
+@@ -4826,6 +4836,10 @@ func raw_route()->Dictionary:
+ 	var mode:=current_route()
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Earned.ALCHEMY_BUILD and mode==Sim.Earned.ALCHEMY_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.alchemy_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if mode=="tonic" and field_brew_safe() and Sim.Supplies.valid(supplies) and supplies[2]==0 and Sim.Supplies.can_brew(supplies):
++		return Wayfinder.dest(null,"I Inventory • Brew a field tonic")
+ 	if realm_build>=Sim.Earned.MEDIC_BUILD and mode==Sim.Earned.MEDIC_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.medic_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Weapon.REFINE_BUILD and mode==Sim.Weapon.REFINE_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 81b2afc..29ffced 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -865,6 +865,22 @@ func brew(p:Dictionary,count:=1):
+ 	p.fx=p.p
+ 	p.action_id+=1
+ 
++# Separate command and double validation. No forge-only jobs receive field
++# credit, and the transaction uses exactly the usual tonic recipe and XP.
++func can_field_brew(p:Dictionary,count:int)->bool:
++	return count>0 and count<=Earned.alchemy_capacity(p,p.get("story",[]),p.get("supplies",[]),preload("res://release_info.gd").BUILD) and relic_safe(p) and p.hub_cd<=0 and p.move.length_squared()<.001 and realm_transact.is_valid()
++
++func field_brew(p:Dictionary,count:int):
++	if not can_field_brew(p,count):return
++	var result:Dictionary=realm_transact.call(p.id,"brew_tonic" if count==1 else "brew_batch_"+str(count))
++	if result.is_empty():return
++	p.supplies=result.supplies.duplicate()
++	p.advancement=result.get("advancement",p.advancement).duplicate()
++	p.hub_cd=1.5
++	p.action=5
++	p.fx=p.p
++	p.action_id+=1
++
+ func drink(p:Dictionary):
+ 	if not managed or not realm or hub_fault or phase not in ["wave","intermission","alignment","shield","wilds","frontier","reservoir","outpost"] or p.hp<=0 or p.hp>=p.max_hp or p.heal>0 or p.supplies[2]<=0 or not realm_transact.is_valid(): return
+ 	var result:Dictionary=realm_transact.call(p.id,"drink_tonic")
+@@ -1062,7 +1078,10 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++		rejected+=1;return false
++	var field_count:=Earned.alchemy_count(code)
++	if field_count>0 and not can_field_brew(p,field_count):
+ 		rejected+=1;return false
+ 	var batch:=Supplies.batch_count(code)
+ 	var workshop_batch:=Workshop.batch_decode(code)
+@@ -1977,6 +1996,10 @@ func field_medic(p:Dictionary,ally_id:int):
+ 	p.action_id+=1
+ 
+ func perform(p:Dictionary,code:int):
++	var field_count:=Earned.alchemy_count(code)
++	if field_count>0:
++		field_brew(p,field_count)
++		return
+ 	var medic_id:=Kit.medic_decode(code)
+ 	if medic_id>0:
+ 		field_medic(p,medic_id)

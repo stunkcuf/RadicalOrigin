@@ -1,0 +1,65 @@
+{
+  "build": 3174,
+  "version": "0.31.74",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3174,
+  "sourceParentBuild": 3173,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3174-field-alchemy.patch",
+  "sourcePatchSha256": "56e6bfbbf025df45574a067833d4a1153b34e4140ff3c11fbe1f1de8849a756e",
+  "pack": {
+    "build": 3174,
+    "bytes": 4833128,
+    "sha256": "023437acae12a7c1c8f890471a719f252facb1a80bcc9485315e78ae25b1c21d",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3174,
+    "bytes": 4833140,
+    "sha256": "37dd0c3e88b74ee4d1aee56ad4c5421cba182720e5198ce44acecc86797155c3",
+    "executableSha256": "6a1ce6bfff8957bfe5fba9f57a8c8075c02ad57b42c25fbbf6434cb3afd17074",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 780396,
+    "sha256": "bcbdd8c8102eb2a5123299c3acd58035cf27e9d5ebb22de8665c672e0894f402",
+    "blob": "dba2ccb16f73d42d7756a109054b983e6db3daac"
+  },
+  "flow": {
+    "bytes": 771724,
+    "sha256": "b7fed6aabcb1a8a18b3c346a57a594569fe5277a348787aa2dc0f8f960684fe2",
+    "blob": "ed86e80e7c2abda2b0a0dd206f7c397b7c42fea8"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3174,
+    "bytes": 780396,
+    "sha256": "bcbdd8c8102eb2a5123299c3acd58035cf27e9d5ebb22de8665c672e0894f402"
+  },
+  "workerVersion": "46d4b8d4-666c-4024-a73d-e03dd1fa966a",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3174/source-chain.json",
+  "evidence": "tests/evidence/3174-field-alchemy.md",
+  "tests": {
+    "fieldAlchemy": 1069,
+    "fieldMedic": 432,
+    "trailKit": 821,
+    "workshopBatch": 327,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6
+  },
+  "openGates": [
+    "rendered equipment pagination and field-brew UI",
+    "all-rig weapon fit",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "a2c85143-bf2b-4bc3-80f9-943e11a20f43"
+}
