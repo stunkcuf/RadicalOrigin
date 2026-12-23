@@ -1,0 +1,65 @@
+{
+  "build": 3175,
+  "version": "0.31.75",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3175,
+  "sourceParentBuild": 3174,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3175-allied-relief.patch",
+  "sourcePatchSha256": "bdd593a20f8dfb16aa67de66325b038c5d07690f31116803ba8e01a82469d32e",
+  "pack": {
+    "build": 3175,
+    "bytes": 4836936,
+    "sha256": "f95b240254e89577494650c4fafb6e36969e4ab328954ee10d0ba0d00799badb",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3175,
+    "bytes": 4836948,
+    "sha256": "7541a4db9a0ff9b5dd305229ca4a707bdf21708c3d5d1c6de738709575ab4b43",
+    "executableSha256": "7f875081a8d2cdd212356610e9567d7cd81656f4c440a7d55bf016861cbe8677",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 789884,
+    "sha256": "9896a53a21699ec4db1e0ae276054919f8074924208f4552730fdaed37807660",
+    "blob": "ce9accaec48b3cdc4ab7fe0386a957a48aa1276d"
+  },
+  "flow": {
+    "bytes": 781192,
+    "sha256": "34a3ba35111f9c9dd7f0fe8975a5dbf5e56ded60f331bad419a1f139ee97663d",
+    "blob": "593ff2a17a64bf884fbd31b2414f59c0361ccc71"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3175,
+    "bytes": 789884,
+    "sha256": "9896a53a21699ec4db1e0ae276054919f8074924208f4552730fdaed37807660"
+  },
+  "workerVersion": "fc0eb700-65a9-4a15-a81a-8ba1237c628d",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3175/source-chain.json",
+  "evidence": "tests/evidence/3175-allied-relief.md",
+  "tests": {
+    "alliedRelief": 167,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "fieldAlchemy": 1069,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8
+  },
+  "openGates": [
+    "rendered route/journal",
+    "full physical route and actual complete relief chain",
+    "all-rig weapon fit",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "74f6e9d2-ac33-4ce7-a12e-9484cdc46d28"
+}
