@@ -1,0 +1,560 @@
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 948efb4..29e57ba 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -41,6 +41,8 @@ const PREVIEW=Rect2(80,88,202,260)
+ const CHARM_SLOT=Rect2(155,339,48,40)
+ const MARK_TAB=Rect2(386,54,136,23)
+ const CHARM_TAB=Rect2(704,54,137,23)
++const FAVORITE_TAB=Rect2(529,54,166,23)
++const B=Sim.BuildWorkshop
+ const SET_TAB=Rect2(848,54,124,23)
+ const RESONANCE_RELIC=Rect2(386,547,378,36)
+ const WORKSHOP_RELIC=Rect2(386,547,188,36)
+@@ -58,6 +60,7 @@ var appearance:=[]
+ var selected:=""
+ var category:=0
+ var set_choice:=1
++var favorite_choice:=0
+ var charm_choice:=1
+ var mark_choice:=1
+ var workshop_choice:=0
+@@ -647,6 +650,11 @@ func click(h,at:Vector2,me:Dictionary):
+ 	if h.trial.realm_build<Charms.BUILD and category==5:category=3
+ 	if h.trial.realm_build<Workshop.BUILD and category==6:category=1
+ 	if h.trial.realm_build<Marks.BUILD and category==7:category=3
++	if h.trial.realm_build<B.FAVORITE_BUILD and category==8:category=3
++	if h.trial.realm_build>=B.FAVORITE_BUILD and FAVORITE_TAB.has_point(p):
++		category=8
++		h.trial.load_favorites(me)
++		return
+ 	if h.trial.realm_build>=Marks.BUILD and MARK_TAB.has_point(p):
+ 		category=7
+ 		mark_choice=maxi(1,Marks.current(me))
+@@ -668,6 +676,13 @@ func click(h,at:Vector2,me:Dictionary):
+ 	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon"+(str(Choices.current(me)) if h.trial.realm_build>=Choices.BUILD and Choices.current(me)>0 else "");return
+ 	if CHEST_SLOT.has_point(p) and h.trial.realm_build>=Armor.BUILD: category=3;selected="armor"+str(maxi(1,Armor.current(me)));return
+ 	if ARMGUARD_SLOT.has_point(p) and h.trial.realm_build>=Armguard.BUILD: category=3;selected="armguard";return
++	if category==8:
++		h.trial.load_favorites(me)
++		for i in range(3):
++			if favorite_rect(i).has_point(p):favorite_choice=i;return
++		if PRIMARY.has_point(p) and h.trial.favorite_valid and h.trial.favorite_ready(me):h.trial.save_favorite(favorite_choice,me)
++		if SECONDARY.has_point(p) and h.trial.favorite_valid and h.trial.favorite_ready(me) and swap:h.trial.try_favorite(h.trial.favorite_slots[favorite_choice])
++		return
+ 	if category==7:
+ 		for item in range(1,5):
+ 			if mark_rect(item).has_point(p):mark_choice=item;return
+@@ -878,6 +893,7 @@ func draw(h,me:Dictionary):
+ 	if h.trial.realm_build<Charms.BUILD and category==5:category=3
+ 	if h.trial.realm_build<Workshop.BUILD and category==6:category=1
+ 	if h.trial.realm_build<Marks.BUILD and category==7:category=3
++	if h.trial.realm_build<B.FAVORITE_BUILD and category==8:category=3
+ 	var scale_:float=zoom(h.size)
+ 	h.draw_rect(Rect2(Vector2.ZERO,h.size),Color(0,0,0,.48))
+ 	h.draw_set_transform((h.size-SIZE*scale_)*.5,0,Vector2.ONE*scale_)
+@@ -934,7 +950,9 @@ func draw(h,me:Dictionary):
+ 	h.armory_button(CLOSE,"X",true)
+ 	if h.trial.realm_build>=Sets.BUILD:
+ 		var rank_:int=me.get("gear_set",0)
+-		if h.trial.realm_build>=Marks.BUILD:
++		if h.trial.realm_build>=B.FAVORITE_BUILD:
++			h.armory_button(FAVORITE_TAB,"Favorites",true,category==8)
++		elif h.trial.realm_build>=Marks.BUILD:
+ 			h.text(Vector2(530,69),"Set: "+Sets.NAMES[rank_] if rank_ else "Set: none",12,Sets.COLORS[rank_])
+ 		else:h.text(Vector2(386,69),"Matched set: "+Sets.NAMES[rank_] if rank_ else "Match crafted chest and weapon",15,Sets.COLORS[rank_])
+ 		h.armory_button(SET_TAB,"Loadout sets",true,category==4)
+@@ -943,6 +961,10 @@ func draw(h,me:Dictionary):
+ 	for i in range(FILTERS.size()): h.armory_button(filter_rect(i),FILTERS[i],true,i==category or (i==1 and category==6))
+ 	var book:Array=h.trial.frame.get("story",[])
+ 	var stock:Array=h.trial.supplies
++	if category==8:
++		draw_favorites(h,me,book,h.trial.can_swap_relics())
++		h.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
++		return
+ 	if category==7:
+ 		draw_marks(h,me,h.trial.can_swap_relics())
+ 		h.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+@@ -1131,3 +1153,48 @@ func draw(h,me:Dictionary):
+ 		h.armory_button(PRIMARY,"Find material recipes" if category==1 and h.trial.realm_build>=Workshop.CATALOG_BUILD else "Workshop recipes" if category==1 and h.trial.realm_build>=Workshop.BUILD else "Equipment catalog",true)
+ 		h.armory_button(SECONDARY,"Tab   Relic forge",true)
+ 	h.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
++
++static func favorite_rect(i:int)->Rect2:
++	return Rect2(386,126+82*i,586,74)
++
++static func favorite_names(selection:Array)->Array:
++	if B.favorite_code(selection)==0:return []
++	var c:int=selection[0]
++	var w:int=selection[1]
++	var r:int=selection[2]
++	return [Armor.ITEMS[c].name if c else "No chest",Choices.NAMES[w],Gear.ITEMS[r].name if r else "No relic",Charms.NAMES[int(selection[3])],Marks.NAMES[int(selection[4])]]
++
++func draw_favorites(h,me:Dictionary,book:Array,swap:bool):
++	h.trial.load_favorites(me)
++	var synced:bool=h.trial.favorite_ready(me)
++	var slots:Array=h.trial.favorite_slots
++	var current:=B.favorite_selection(me)
++	for i in range(3):
++		var rect:=favorite_rect(i)
++		var names:=favorite_names(slots[i])
++		h.armory_button(rect,"",true,i==favorite_choice)
++		h.text(rect.position+Vector2(12,19),"Favorite %d"%(i+1)+("  •  Equipped" if not names.is_empty() and slots[i]==current and synced else ""),14,h.GOLD)
++		if names.is_empty():h.text(rect.position+Vector2(12,48),"Empty slot",16,h.DIM)
++		else:
++			h.text(rect.position+Vector2(12,40)," / ".join(names.slice(0,3)),14)
++			h.text(rect.position+Vector2(12,61)," / ".join(names.slice(3)),14,h.DIM)
++	var selection:Array=slots[favorite_choice]
++	var after:=B.favorite_project(me,selection) if synced else {}
++	var status:="Waiting for equipment sync" if not synced else "Save your current gear to this slot" if selection.is_empty() else "Saved gear is not all owned" if after.is_empty() else "Already equipped" if selection==current else "Ready • no material cost" if swap else "Leave combat to equip"
++	h.text(Vector2(386,400),status,16,h.CYAN)
++	if not after.is_empty():
++		var before:=loadout_readout(me,book,h.trial.advancement,h.trial.realm_build)
++		var next:=loadout_readout(after,book,h.trial.advancement,h.trial.realm_build)
++		if not before.is_empty() and not next.is_empty():
++			var pair:={"before":before,"after":next}
++			h.text(Vector2(386,428),"Health: "+compare_value(pair,"hp",0),15)
++			h.text(Vector2(680,428),"Incoming: "+compare_value(pair,"incoming",1)+"%",15)
++			h.text(Vector2(386,452),"Basic: "+compare_value(pair,"basic",1),15)
++			h.text(Vector2(680,452),"Signature: "+compare_value(pair,"signature",1),15)
++			h.text(Vector2(386,476),"Basic CD: "+compare_value(pair,"basic_cd",2)+"s",15)
++			h.text(Vector2(680,476),"Dodge CD: "+compare_value(pair,"dodge",2)+"s",15)
++	h.text(Vector2(386,525),"Favorites are saved on this device. Equipped gear is saved in Eldryth.",13,h.DIM)
++	h.text(Vector2(386,548),"Mastery, discipline and earned weapon tier stay unchanged.",13,h.DIM)
++	h.text(Vector2(386,576),h.trial.favorite_notice,13,h.CYAN)
++	h.armory_button(PRIMARY,"Save current gear" if selection.is_empty() else "Replace with current gear",synced and h.trial.favorite_valid)
++	h.armory_button(SECONDARY,"Equip favorite",synced and h.trial.favorite_valid and swap and not after.is_empty() and selection!=current)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index f509970..4959216 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -403,6 +403,9 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Sim.BuildWorkshop.pair_change(p,int(operation.right(1))):return {}
+ 		"build_full_1","build_full_2","build_full_3","build_full_4":
+ 			if not Sim.BuildWorkshop.full_change(p,int(operation.right(1))):return {}
++		_ when operation.begins_with("build_favorite_"):
++			var code:=int(operation.trim_prefix("build_favorite_"))
++			if operation!="build_favorite_%d"%code or not Sim.BuildWorkshop.favorite_change(p,code):return {}
+ 		"train_0","train_1","train_2":
+ 			if not Progress.train(p.advancement,int(operation.right(1))): return {}
+ 		_ when Sim.Workshop.route_item(operation)>=0:
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 0178b29..1441943 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3176
+-const VERSION="0.31.76"
++const BUILD=3177
++const VERSION="0.31.77"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/field_favorites_qa.gd b/game/tests/field_favorites_qa.gd
+new file mode 100644
+index 0000000..49c8eac
+--- /dev/null
++++ b/game/tests/field_favorites_qa.gd
+@@ -0,0 +1,206 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const I=preload("res://realm_inventory.gd")
++const B=S.BuildWorkshop
++var checks:=0
++var failures:=0
++var store:=Store.new()
++var world:=W.new()
++var host:Node
++
++class FakeTrial:
++	var frame:Dictionary={"story":[]}
++	var supplies:Array=[1,2,3]
++	var realm_build:=3177
++	var favorite_slots:Array=[[],[],[]]
++	var favorite_valid:=true
++	var called:Array=[]
++	var saved:=-1
++	func can_use_armory()->bool:return false
++	func can_swap_relics()->bool:return true
++	func favorite_ready(_p:Dictionary)->bool:return true
++	func load_favorites(_p:Dictionary):pass
++	func save_favorite(i:int,p:Dictionary):
++		saved=i;favorite_slots[i]=B.favorite_selection(p)
++	func try_favorite(s:Array):called=s
++
++class FakeHud:
++	var trial:=FakeTrial.new()
++	var size:=Vector2(1016,656)
++
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++
++func act(p:Dictionary,s:Array,seq:=-1)->bool:
++	return world.action(1,int(p.last_action)+1 if seq<0 else seq,B.favorite_code(s))
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("favorites-qa-"):quit(3);return
++	var seen:Dictionary={}
++	for code in range(B.FAVORITE_BASE,B.FAVORITE_BASE+B.FAVORITE_COUNT):
++		var s:=B.favorite_decode(code)
++		check(s.size()==5 and B.favorite_code(s)==code and not seen.has(s),"unique exact code")
++		seen[s]=true
++		check(not S.Gear.is_action(code) and not S.Armor.is_action(code) and not S.Choices.is_action(code) and not S.Charms.is_action(code) and not S.Marks.is_action(code) and not S.Disciplines.is_action(code) and not S.Workshop.is_action(code) and not S.Progress.is_action(code) and not S.Oaths.action(code) and not S.CraftOrders.is_action(code) and S.Supplies.batch_count(code)==0 and S.Earned.alchemy_count(code)==0 and S.Workshop.batch_decode(code)==Vector2i.ZERO and S.Target.decode(code)==Vector2i.ZERO and S.Revive.decode(code)==0 and S.Kit.focus_decode(code)==0 and S.Kit.medic_decode(code)==0 and S.Kit.interrupt_decode(code)==Vector2i.ZERO,"reserved action range is disjoint")
++	for bad in [[],[1,1,1,1],[1,1,1,1,1,1],[-1,0,0,0,0],[0,3,0,0,0],[0,0,4,0,0],[0,0,0,5,0],[0,0,0,0,5],[0,0,0,0,1.5],["0",0,0,0,0],[false,0,0,0,0]]:
++		check(B.favorite_code(bad)==0,"reject malformed selection")
++	check(B.favorite_decode(B.FAVORITE_BASE-1).is_empty() and B.favorite_decode(B.FAVORITE_BASE+B.FAVORITE_COUNT).is_empty(),"reject outside code range")
++	check(Store.atomic_json("user://favorites-ledger.json",{"version":17,"profiles":{}}) and store.open("user://favorites-ledger.json"),"isolated v17 realm")
++	var key:="a".repeat(64)
++	var key2:="b".repeat(64)
++	var a:=store.create("Favorite Aster",0,0,key)
++	var b:=store.create("Favorite Briar",1,3,key2)
++	var hash_:String=a.hash
++	var hash2:String=b.hash
++	var basic:Dictionary=a.profile.duplicate(true)
++	basic.commissions=2;basic.aether=90;basic.supplies=[12,50,3]
++	var before:=basic.duplicate(true)
++	for selection in [[1,0,0,0,0],[0,1,0,0,0],[0,0,1,0,0],[0,0,0,2,0],[0,0,0,0,1],[1,1,1,2,1]]:
++		check(B.favorite_project(basic,selection).is_empty() and not B.favorite_change(basic,B.favorite_code(selection)) and basic==before,"unowned selection cannot grant or partially spend")
++	basic.clears=5;basic.expeditions=3;basic.heartwood=3;basic.tidal=3
++	basic.atlas=S.Atlas.COMPLETE
++	basic.advancement=[4500,3,4,2]
++	basic.armor=[3,1];basic.weapon_choice=[3,1];basic.relics=7;basic.relic=1
++	basic.charm=1;basic.boss_mark=1
++	check(Store.valid_profile(basic,17),"synthetic legitimately eligible base")
++	var s1:=[2,1,2,2,4]
++	var s2:=[1,2,1,3,2]
++	var empty:=[0,0,0,0,0]
++	for code in range(B.FAVORITE_BASE,B.FAVORITE_BASE+B.FAVORITE_COUNT):
++		var selection:=B.favorite_decode(code)
++		var copy:=basic.duplicate(true)
++		var expected:=copy.duplicate(true)
++		var projection:=B.favorite_project(copy,selection)
++		check(not projection.is_empty() and B.favorite_selection(projection)==selection and copy==expected,"pure owned projection")
++		var changed:=B.favorite_change(copy,code)
++		check(changed==(selection!=B.favorite_selection(basic)) and Store.valid_profile(copy,17) and B.favorite_selection(copy)==selection,"valid owned-only atomic selection")
++		for k in ["armor","weapon_choice"]:check(copy[k][0]==basic[k][0],"ownership unchanged")
++		for k in ["relics","aether","supplies","advancement","story","clears","commissions","expeditions","heartwood","tidal"]:check(copy[k]==basic[k],"earned values unchanged")
++		check(not B.favorite_change(copy,code),"same selection no repeat effect")
++	# Compare hypothetical readouts against real authority combat for each class.
++	for style in range(4):
++		for selection in [s1,s2,empty,[2,2,3,4,3]]:
++			var eligible:=basic.duplicate(true)
++			eligible.style=style;eligible.gear_set=S.Loadouts.matching(eligible)
++			var projected:=B.favorite_project(eligible,selection)
++			var readout:=I.loadout_readout(projected,projected.story,projected.advancement,3177)
++			var sim:=S.new()
++			sim.add_player(1,"Favorite Combat",0,style);sim.phase="wave";sim.wave=1
++			var fighter:Dictionary=sim.players[1]
++			sim.apply_profile(fighter,projected)
++			fighter.hp=fighter.max_hp;fighter.p=Vector3.ZERO;fighter.loadout_view=true;fighter.boss_mark_view=true;fighter.gear_set=S.Loadouts.matching(projected)
++			check(readout==I.loadout_readout(fighter,fighter.story,fighter.advancement,3177),"projected equals actual class stats")
++			sim.foes={7:{"id":7,"p":Vector3(2,0,0),"home":Vector3(2,0,0),"hp":1000.,"max_hp":1000.,"profile":S.Combat.profile(2,0),"yaw":0.,"wind":0.,"cast":{},"cd":90.,"sequence":0}}
++			sim.perform(fighter,S.Target.encode(1,7))
++			check(is_equal_approx(1000.-sim.foes[7].hp,readout.basic) and is_equal_approx(fighter.basic,readout.basic_cd),"actual basic damage/cooldown")
++			var remaining:float=sim.foes[7].hp
++			sim.perform(fighter,S.Target.encode(2,7))
++			check(is_equal_approx(remaining-sim.foes[7].hp,readout.signature) and is_equal_approx(fighter.power,readout.power),"actual signature damage/cooldown")
++			var prior_hp:float=fighter.hp
++			sim.hit_player(fighter,40.)
++			check(is_equal_approx(prior_hp-fighter.hp,40.*readout.incoming*.01),"actual incoming damage")
++	var next:=store.profiles.duplicate(true)
++	next[hash_]=basic
++	check(store.persist(next),"persist valid synthetic owner")
++	check(world.add_player(1,a.profile.name,0,0) and world.add_player(2,b.profile.name,1,3),"two independent heroes")
++	world.personal[1].open("user://favorite-a-trail.json");world.personal[2].open("user://favorite-b-trail.json")
++	var holder:=Node3D.new()
++	host=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store;host.realm_members={1:hash_,2:hash2};world.realm_transact=host.realm_transaction
++	var p:Dictionary=world.players[1]
++	p.commission_owner=hash_;world.players[2].commission_owner=hash2
++	world.apply_profile(p,store.profiles[hash_]);world.apply_profile(world.players[2],store.profiles[hash2])
++	p.build_workshop_view=true;p.loadout_view=true;p.charm_view=true;p.boss_mark_view=true
++	p.p=Vector3.ZERO;world.zones[0].foes.clear()
++	var peer:Dictionary=store.profiles[hash2].duplicate(true)
++	var old:Dictionary=store.profiles[hash_].duplicate(true)
++	var hp:float=p.hp-15.
++	p.hp=hp
++	var seq:int=int(p.last_action)+1
++	check(act(p,s1,seq) and not act(p,s1,seq),"sequenced request accepts once")
++	check(B.favorite_selection(p)==B.favorite_selection(old),"no optimistic update")
++	world.step()
++	check(B.favorite_selection(p)==s1 and B.favorite_selection(store.profiles[hash_])==s1,"actual authority fits five slots at once")
++	check(p.hp<=hp and p.aether==old.aether and p.supplies==old.supplies and p.advancement==old.advancement and store.profiles[hash2]==peer,"no healing, costs, mastery or cross-player mutations")
++	check(not act(p,s1),"same loadout noop")
++	p.hub_cd=0.;p.recall_combat=1.
++	check(not act(p,s2),"combat rejection")
++	p.recall_combat=0.;p.travel_lock=1.
++	check(not act(p,s2),"travel rejection")
++	p.travel_lock=0.;p.hp=0.
++	check(not act(p,s2),"downed rejection")
++	p.hp=hp;p.boss_mark_view=false
++	check(not act(p,s2),"legacy capability rejection")
++	p.boss_mark_view=true
++	check(act(p,s2),"queue safe swap")
++	p.recall_combat=1.
++	world.step()
++	check(B.favorite_selection(p)==s1,"safety rechecked on execution")
++	p.recall_combat=0.;p.hub_cd=0.
++	check(act(p,s2),"second favorite")
++	world.step()
++	check(B.favorite_selection(p)==s2 and B.favorite_selection(store.profiles[hash_])==s2,"free second set durable")
++	var cold:=Store.new()
++	check(cold.open(store.path) and cold.resume(key).profile==store.profiles[hash_] and cold.resume(key2).profile==peer,"cold resume both heroes")
++	for op in ["build_favorite_0","build_favorite_0372000","build_favorite_372000bad","build_favorite_372900","build_favorite_-1"]:
++		check(store.transact(hash_,op).is_empty(),"malformed operation")
++	p.hub_cd=0.;p.recall_combat=0.
++	check(act(p,empty),"all stowed")
++	world.step()
++	check(B.favorite_selection(p)==empty and not store.profiles[hash_].has("charm") and not store.profiles[hash_].has("boss_mark"),"canonical empty slots")
++	p.hub_cd=0.
++	check(act(p,s1),"queue write failure")
++	var frozen:=store.profiles.duplicate(true)
++	var path:=store.path
++	var bytes:=FileAccess.get_file_as_bytes(path)
++	store.path="user://missing-directory/favorites.json"
++	world.step()
++	check(store.profiles==frozen and B.favorite_selection(p)==empty and bytes==FileAccess.get_file_as_bytes(path),"fault leaves no partial equip")
++	check(host.realm_fault and world.hub_fault,"authority pauses after failure")
++	store.path=path
++	# Actual runtime local preferences, independent of realm writes.
++	var client:=R.new(holder)
++	client.realm_endpoint="fixture:local";client.realm_key=key;client.realm_build=3177
++	client.running=true;client.joined=true
++	var hero:=B.favorite_project(basic,s1)
++	hero.gear_set=S.Loadouts.matching(hero);hero.boss_mark_view=true
++	check(B.favorite_synced(hero) and client.favorite_ready(hero),"client ownership view ready")
++	client.load_favorites(hero)
++	check(client.favorite_valid and client.favorite_slots==[[],[],[]],"new device empty")
++	check(client.save_favorite(0,hero),"save actual local favorite")
++	var f:=B.favorite_path(client.realm_endpoint,key,hero)
++	check(not f.contains(key) and not FileAccess.get_file_as_string(f).contains(key),"secret stays out of prefs")
++	var fresh:=R.new(holder);fresh.realm_endpoint=client.realm_endpoint;fresh.realm_key=key
++	fresh.load_favorites(hero)
++	check(fresh.favorite_slots[0]==s1 and fresh.favorite_valid,"cold device reload")
++	fresh.realm_key=key2;fresh.load_favorites(hero)
++	check(fresh.favorite_slots==[[],[],[]],"different sign-in isolated")
++	fresh.realm_key=key;fresh.realm_endpoint="other";fresh.load_favorites(hero)
++	check(fresh.favorite_slots==[[],[],[]],"different realm isolated")
++	var me2:=hero.duplicate(true);me2.name="Different Hero"
++	check(B.favorite_path(client.realm_endpoint,key,me2)!=f,"different hero isolated")
++	hero.erase("charm")
++	check(not client.save_favorite(1,hero),"incomplete snapshot cannot save")
++	hero.charm=s1[3]
++	check(Store.atomic_json(f,{"version":1,"slots":[[99,0,0,0,0],[],[]]}),"malformed file fixture")
++	var invalid:=R.new(holder);invalid.realm_endpoint=client.realm_endpoint;invalid.realm_key=key;invalid.load_favorites(hero)
++	check(not invalid.favorite_valid and not invalid.save_favorite(0,hero),"invalid file won't overwrite")
++	for s in [s1,s2,empty]:
++		var names:=I.favorite_names(s)
++		check(names.size()==5 and ThemeDB.fallback_font.get_string_size(" / ".join(names.slice(0,3)),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x<562 and ThemeDB.fallback_font.get_string_size(" / ".join(names.slice(3)),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x<562,"fits row text")
++	var inventory:=I.new();var hud:=FakeHud.new()
++	inventory.click(hud,I.FAVORITE_TAB.get_center()+Vector2(8,8),hero)
++	check(inventory.category==8,"open favorite tab")
++	inventory.click(hud,I.favorite_rect(2).get_center()+Vector2(8,8),hero)
++	inventory.click(hud,I.PRIMARY.get_center()+Vector2(8,8),hero)
++	check(hud.trial.saved==2 and hud.trial.favorite_slots[2]==s1,"select and save click")
++	inventory.click(hud,I.SECONDARY.get_center()+Vector2(8,8),hero)
++	check(hud.trial.called==s1,"equip click sends selected combination")
++	for rect in [I.MARK_TAB,I.CHARM_TAB,I.SET_TAB]:
++		check(not rect.intersects(I.FAVORITE_TAB),"nonoverlapping tabs")
++	print("FIELD FAVORITES QA: ",checks-failures,"/",checks," passed")
++	invalid.free();fresh.free();client.free();host.free();holder.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 00cdc25..53a375e 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -44,6 +44,10 @@ var local_owner:=0
+ var wants_realm:=false
+ var realm_endpoint:=""
+ var realm_key:=""
++var favorite_scope:=""
++var favorite_slots:Array=[[],[],[]]
++var favorite_notice:=""
++var favorite_valid:=false
+ var realm_store:RefCounted
+ var realm_members:Dictionary={}
+ # A healthy client sends fresh movement intents even when standing still,
+@@ -3553,6 +3557,49 @@ func try_build_full(rank_:int):
+ 	if Sim.BuildWorkshop.full_plan(me,supplies,frame.get("story",[]),rank_,can_use_armory()).get("ready",false):
+ 		send_action(Sim.BuildWorkshop.full_code(rank_))
+ 
++# Preferences are local, scoped to the signed-in identity, and never a
++# source of authority. The server rechecks every ownership and safety rule.
++func load_favorites(me:Dictionary):
++	var file:=Sim.BuildWorkshop.favorite_path(realm_endpoint,realm_key,me)
++	if file==favorite_scope and not file.is_empty():return
++	favorite_scope=file
++	favorite_slots=[[],[],[]]
++	favorite_valid=false
++	favorite_notice=""
++	if file.is_empty():
++		favorite_notice="Sign in to save favorites."
++		return
++	if FileAccess.file_exists(file):
++		var data:Variant=Store.read_json(file)
++		if not data is Dictionary or data.get("version")!=1 or not Sim.BuildWorkshop.favorite_slots_valid(data.get("slots")):
++			favorite_notice="Cannot read this hero's favorites file."
++			return
++		for i in range(3):
++			if not data.slots[i].is_empty():
++				favorite_slots[i]=Sim.BuildWorkshop.favorite_decode(Sim.BuildWorkshop.favorite_code(data.slots[i]))
++	favorite_valid=true
++
++func favorite_ready(me:Dictionary)->bool:
++	return realm_build>=Sim.BuildWorkshop.FAVORITE_BUILD and running and joined and not departing and not link_stalled and last_snapshot_age<STALL_SECONDS and Sim.BuildWorkshop.favorite_synced(me)
++
++func save_favorite(index:int,me:Dictionary)->bool:
++	load_favorites(me)
++	if not favorite_valid or not favorite_ready(me) or index not in range(3):return false
++	var slots:=favorite_slots.duplicate(true)
++	slots[index]=Sim.BuildWorkshop.favorite_selection(me)
++	if not Store.atomic_json(favorite_scope,{"version":1,"slots":slots}):
++		favorite_notice="Could not save this favorite."
++		return false
++	favorite_slots=slots
++	favorite_notice="Saved current equipment to Favorite %d."%(index+1)
++	return true
++
++func try_favorite(selection:Array):
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if not favorite_ready(me) or not can_swap_relics():return
++	if selection!=Sim.BuildWorkshop.favorite_selection(me) and not Sim.BuildWorkshop.favorite_project(me,selection).is_empty():
++		send_action(Sim.BuildWorkshop.favorite_code(selection))
++
+ func try_train(index:int):
+ 	if not advancement.is_empty() and frame.get("phase","")=="outpost" and Sim.Progress.can_train(advancement,index):
+ 		send_action(Sim.Progress.FIRST_ACTION+index)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index ce32f1f..7132aa3 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -947,6 +947,9 @@ func forge_relic(p:Dictionary,item:int):
+ 
+ func can_build_workshop(p:Dictionary,code:int)->bool:
+ 	if not p.get("build_workshop_view",false) or not relic_safe(p) or not BuildWorkshop.is_action(code):return false
++	if BuildWorkshop.is_favorite(code):
++		var selection:=BuildWorkshop.favorite_decode(code)
++		return preload("res://release_info.gd").BUILD>=BuildWorkshop.FAVORITE_BUILD and p.get("loadout_view",false) and p.get("charm_view",false) and p.get("boss_mark_view",false) and p.hub_cd<=0 and selection!=BuildWorkshop.favorite_selection(p) and not BuildWorkshop.favorite_project(p,selection).is_empty()
+ 	var full:=BuildWorkshop.full_rank(code)
+ 	if full>0:
+ 		return preload("res://release_info.gd").BUILD>=BuildWorkshop.FULL_BUILD and p.get("loadout_view",false) and p.hub_cd<=0 and BuildWorkshop.full_plan(p,p.supplies,p.story,full,can_forge(p)).get("ready",false)
+@@ -959,10 +962,11 @@ func build_workshop_action(p:Dictionary,code:int):
+ 	if not can_build_workshop(p,code) or p.hub_cd>0 or not realm_transact.is_valid():return
+ 	p.hub_cd=.30
+ 	var full:=BuildWorkshop.full_rank(code)
+-	var op:="build_full_%d"%full if full>0 else "build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
++	var favorite:=BuildWorkshop.is_favorite(code)
++	var op:="build_favorite_%d"%code if favorite else "build_full_%d"%full if full>0 else "build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
+ 	var profile:Dictionary=realm_transact.call(p.id,op)
+ 	if profile.is_empty():return
+-	if full>0:
++	if full>0 or favorite:
+ 		var old_hp:float=p.hp
+ 		var was_full:bool=old_hp>=p.max_hp
+ 		if p.armor[1]!=profile.armor[1]:ArmorTech.clear(p)
+diff --git a/game/realm_build_workshop.gd b/game/realm_build_workshop.gd
+--- a/game/realm_build_workshop.gd
++++ b/game/realm_build_workshop.gd
+@@ -7,6 +7,12 @@
+ const FIRST_PAIR=370546
+ const FULL_BUILD=3162
+ const FIRST_FULL=371230
++const FAVORITE_BUILD=3177
++const FAVORITE_BASE=372000
++const FAVORITE_COUNT=900
++const FAVORITE_RADICES=[3,3,4,5,5]
++const Charms=preload("res://realm_charms.gd")
++const Marks=preload("res://realm_boss_marks.gd")
+ const Gear=preload("res://realm_gear.gd")
+ const Resonance=preload("res://realm_resonance.gd")
+ const Supplies=preload("res://realm_supplies.gd")
+@@ -20,7 +26,7 @@
+ const NAMES=["Leave points unspent","Weapon focus","Signature focus","Evasion focus","Balanced mastery"]
+ 
+ static func is_action(code:int)->bool:
+-	return (code>=FIRST_ACTION and code<FIRST_PAIR+4) or full_rank(code)>0
++	return (code>=FIRST_ACTION and code<FIRST_PAIR+4) or full_rank(code)>0 or is_favorite(code)
+ 
+ static func full_rank(code:int)->int:
+ 	return code-FIRST_FULL+1 if code>=FIRST_FULL and code<FIRST_FULL+4 else 0
+@@ -100,3 +106,74 @@
+ 	if [next.aether,next.supplies[1]]!=plan.after:return false
+ 	for key in ["aether","supplies","armor","weapon_choice","relics","relic"]:p[key]=next[key]
+ 	return true
++
++# A favorite is an owned-only combination, not a recipe or a grant.
++# Mixed-radix encoding uses one existing sequenced action; no new RPC fields.
++static func is_favorite(code:int)->bool:
++	return code>=FAVORITE_BASE and code<FAVORITE_BASE+FAVORITE_COUNT
++
++static func favorite_code(selection:Array)->int:
++	if selection.size()!=FAVORITE_RADICES.size():return 0
++	var index:=0
++	for i in range(selection.size()):
++		if not Choices.integer(selection[i],FAVORITE_RADICES[i]-1):return 0
++		index=index*FAVORITE_RADICES[i]+int(selection[i])
++	return FAVORITE_BASE+index
++
++static func favorite_decode(code:int)->Array:
++	if not is_favorite(code):return []
++	var index:=code-FAVORITE_BASE
++	var selection:Array=[]
++	for i in range(FAVORITE_RADICES.size()-1,-1,-1):
++		selection.push_front(index%FAVORITE_RADICES[i])
++		@warning_ignore("integer_division")
++		index/=FAVORITE_RADICES[i]
++	return selection
++
++static func favorite_selection(p:Dictionary)->Array:
++	if not Armor.valid(p.get("armor")) or not Choices.valid(p.get("weapon_choice")) or not Choices.integer(p.get("relics"),7) or not Choices.integer(p.get("relic"),3) or not Gear.valid(int(p.relics),int(p.relic)) or not Charms.valid(p) or not Marks.valid(p):return []
++	return [Armor.current(p),Choices.current(p),int(p.relic),Charms.current(p),Marks.current(p)]
++
++static func favorite_project(p:Dictionary,selection:Array)->Dictionary:
++	if favorite_code(selection)==0 or favorite_selection(p).is_empty():return {}
++	var c:=int(selection[0])
++	var w:=int(selection[1])
++	var r:=int(selection[2])
++	var charm:=int(selection[3])
++	var mark:=int(selection[4])
++	if (c!=0 and not Armor.owns(int(p.armor[0]),c)) or not Choices.owns(int(p.weapon_choice[0]),w) or (r!=0 and not Gear.owns(int(p.relics),r)) or not Charms.owns(p,charm) or not Marks.owns(p,mark):return {}
++	var next:=p.duplicate(true)
++	next.armor[1]=c
++	next.weapon_choice[1]=w
++	next.relic=r
++	if charm==0:next.erase("charm")
++	else:next.charm=charm
++	if mark==0:next.erase("boss_mark")
++	else:next.boss_mark=mark
++	if next.has("gear_set"):next.gear_set=Sets.matching(next)
++	return next
++
++static func favorite_change(p:Dictionary,code:int)->bool:
++	if Release.BUILD<FAVORITE_BUILD:return false
++	var selection:=favorite_decode(code)
++	if selection.is_empty() or selection==favorite_selection(p):return false
++	var next:=favorite_project(p,selection)
++	if next.is_empty():return false
++	for key in ["armor","weapon_choice","relic","charm","boss_mark"]:
++		if next.has(key):p[key]=next[key]
++		else:p.erase(key)
++	return true
++
++static func favorite_synced(p:Dictionary)->bool:
++	return p.has("gear_set") and p.has("charm") and p.get("boss_mark_view",false) and p.has("boss_mark") and not favorite_selection(p).is_empty()
++
++static func favorite_path(endpoint:String,key:String,p:Dictionary)->String:
++	if endpoint.is_empty() or key.is_empty() or not p.has_all(["name","people","style"]):return ""
++	var scope:=JSON.stringify([endpoint,key,p.name,p.people,p.style]).sha256_text()
++	return "user://field-favorites-"+scope+".json"
++
++static func favorite_slots_valid(slots:Variant)->bool:
++	if not slots is Array or slots.size()!=3:return false
++	for slot in slots:
++		if not slot is Array or (not slot.is_empty() and favorite_code(slot)==0):return false
++	return true
