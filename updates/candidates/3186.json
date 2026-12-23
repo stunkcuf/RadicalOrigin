@@ -1,0 +1,71 @@
+{
+  "build": 3186,
+  "version": "0.31.86",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3186,
+  "sourceParentBuild": 3185,
+  "ledgerVersion": 17,
+  "sourceCommit": "4261ab024f90db500175e600e31b8b00b0cf4819",
+  "sourcePatch": "updates/candidates/3186-camp-circuits.patch",
+  "sourcePatchSha256": "3c2b7954cadcf0abce4d9d41e000b1a7b873bee92d53ba49b7fa608718f0cee8",
+  "pack": {
+    "build": 3186,
+    "bytes": 4871528,
+    "sha256": "c099379b0831948a0c2454c550d2e7ec0c3a8f4ca9e37083d0880f7f665b99f4",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3186,
+    "bytes": 4871540,
+    "sha256": "d06a3c1ed3f68ae9f1bc7fea304fde520c749c312e4c0c92db6331bb005e39b7",
+    "executableSha256": "2c9643d654bf2de703052a6a349760e2d59b08c00454b6673aa5ea075fd0773a",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 852764,
+    "sha256": "a3c89d869a980b70a84644db093b7b5a21e951934dae3aadac4e743821707b67",
+    "blob": "99093fe2345571e3351b2e82e40aa0dde5ea8541"
+  },
+  "flow": {
+    "bytes": 844072,
+    "sha256": "5cd13160fe67c57e196b28d316c7ff96dc80fe75ea009a13b805746fa4d6bfc0",
+    "blob": "41788863b9b30d0d1c7f71426a260bca57d7c3d8"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3186,
+    "bytes": 852764,
+    "sha256": "a3c89d869a980b70a84644db093b7b5a21e951934dae3aadac4e743821707b67"
+  },
+  "workerVersion": "81059549-f106-4e14-a5b3-9364f41d9be4",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3186/source-chain.json",
+  "evidence": "tests/evidence/3186-camp-circuits.md",
+  "tests": {
+    "campSource": 154,
+    "campNativePack": 154,
+    "campEmbeddedBridge": 154,
+    "outpostTrade": 252,
+    "economy": 120,
+    "cooperativeDungeons": 146,
+    "wayfarerFieldTrial": 46,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "expeditionKit": 3097,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 399,
+    "updatedScripts": 9,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered onboarding, gameplay and cross-camp navigation",
+    "native Windows two-home",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "855a100a-c0c3-4f95-afb5-c15a67962ae0"
+}
