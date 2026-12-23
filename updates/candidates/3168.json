@@ -1,8 +1,8 @@
 {
   "build": 3168,
   "version": "0.31.68",
-  "status": "TESTED_STAGED_OCCUPIED",
-  "realmBuild": 3167,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3168,
   "sourceParentBuild": 3167,
   "ledgerVersion": 17,
   "sourcePatch": "updates/candidates/3168-expedition-kit.patch",
@@ -38,8 +38,8 @@
     "sha256": "c085292e141bc3f34be38faffab550fd8ed467af7b2b29161acf25cf3a6e9830"
   },
   "workerVersion": "463d6956-091f-43b3-92cb-4a655f3a4a45",
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3168/source-chain.json",
   "evidence": "tests/evidence/3168-expedition-kit.md",
   "tests": {
@@ -60,5 +60,5 @@
     "independent two-home Windows",
     "Steam and measured scale"
   ],
-  "promotionDeferred": "Existing live 3167 authority was ready and occupied on fresh authenticated heartbeat; no promotion intent set, no restart or launcher change."
+  "deploymentId": "5f887207-4ff5-4312-9bdd-e34e47de9717"
 }

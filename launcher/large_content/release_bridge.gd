@@ -18,8 +18,8 @@ const ENCOUNTERS_HASH="0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30
 const ENCOUNTERS_BYTES=144970692
 const SETTLEMENTS_HASH="4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98"
 const SETTLEMENTS_BYTES=24722152
-const FLOW_HASH="e9fa8e5bffcb834f208df2f6df2a0d9c37ba2910a49ad4abfd7a810802d0ce76"
-const FLOW_BYTES=742520
+const FLOW_HASH="ed181c6772d011d8acccc084fd619223b150832391cd41f8a387490c7d839bd9"
+const FLOW_BYTES=748020
 const CACHE="user://eldryth-content"
 var status:Label
 var transfer:HTTPRequest
@@ -41,7 +41,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.31.67"
+	status.text="Preparing Eldryth 0.31.68"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
@@ -102,13 +102,13 @@ func start():
 	if next==null:
 		stop("Game scene failed to load.")
 		return
-	print("Eldryth content verified • build ",3167)
+	print("Eldryth content verified • build ",3168)
 	if get_tree().change_scene_to_packed(next)!=OK:
 		stop("Unable to start Eldryth.")
 
 
 func install_flow()->String:
-	var target:=CACHE.path_join("3167-%s.pck"%FLOW_HASH)
+	var target:=CACHE.path_join("3168-%s.pck"%FLOW_HASH)
 	if check(target,FLOW_HASH,FLOW_BYTES):return target
 	var bytes:=FileAccess.get_file_as_bytes("res://flow.bin")
 	if bytes.size()!=FLOW_BYTES:
