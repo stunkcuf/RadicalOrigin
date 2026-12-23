@@ -1,0 +1,448 @@
+diff --git a/game/realm_combat_kit.gd b/game/realm_combat_kit.gd
+index 6605ee1..30c87fd 100644
+--- a/game/realm_combat_kit.gd
++++ b/game/realm_combat_kit.gd
+@@ -61,13 +61,31 @@ static func focus_decode(code:int)->int:
+ static func focus_name(style:int)->String:
+ 	return "Interpose" if style==0 else "Focused Mend" if style==3 else ""
+ 
+-static func focus_eligible(caster:Dictionary,ally:Dictionary,clear:Callable)->bool:
++# F7 Concord Techniques use the server's claimed-memory/victory rank.
++# Bounded values keep legacy actions, cooldown sharing and boss immunity.
++const ROLE_REACH=[[6.,7.,8.],[10.2,11.5,13.],[3.8,4.5,5.],[12.,13.,14.]]
++const ROLE_GUARD=[FOCUS_GUARD,1.15,1.45]
++const ROLE_HEAL=[FOCUS_HEAL,92.,104.]
++const ROLE_INTERRUPT_FACTOR=[1.,.9,.8]
++static func role_reach(style:int,rank_:int)->float:
++	return ROLE_REACH[style][clampi(rank_,0,2)] if style in range(4) else 0.
++static func role_guard(rank_:int)->float:return ROLE_GUARD[clampi(rank_,0,2)]
++static func role_heal(rank_:int)->float:return ROLE_HEAL[clampi(rank_,0,2)]
++static func role_interrupt_factor(rank_:int)->float:return ROLE_INTERRUPT_FACTOR[clampi(rank_,0,2)]
++static func role_text(style:int,rank_:int)->String:
++	match style:
++		0:return "Interpose: %.2fs ally guard / %.1fm"%[role_guard(rank_),role_reach(style,rank_)]
++		3:return "Focused Mend: %d HP / %.1fm"%[roundi(role_heal(rank_)),role_reach(style,rank_)]
++		1,2:return "%s: %.1fm / %d%% signature cooldown"%[interrupt_name(style),role_reach(style,rank_),roundi(role_interrupt_factor(rank_)*100.)]
++	return ""
++
++static func focus_eligible(caster:Dictionary,ally:Dictionary,clear:Callable,rank_:=0)->bool:
+ 	if caster.is_empty() or ally.is_empty() or caster.id==ally.id or focus_encode(int(ally.id))==0:return false
+ 	var style:int=caster.style
+ 	if style not in [0,3] or caster.hp<=0 or ally.hp<=0 or caster.get("travel_lock",0.)>0. or ally.get("travel_lock",0.)>0. or caster.power>0.:return false
+ 	if style==3 and ally.hp>=ally.max_hp:return false
+ 	if style==0 and ally.get("invuln",0.)>0.:return false
+-	var reach:=FOCUS_GUARD_REACH if style==0 else FOCUS_HEAL_REACH
++	var reach:=role_reach(style,rank_)
+ 	return caster.p.is_finite() and ally.p.is_finite() and caster.p.distance_to(ally.p)<=reach and bool(clear.call(caster.p,ally.p))
+ 
+ # Cast interruption targets the exact acknowledged foe AND cast sequence.
+@@ -84,8 +102,8 @@ const INTERRUPT_PHASES=["wave","wilds","outpost","frontier","reservoir"]
+ static func interrupt_name(style:int)->String:
+ 	return "Spellbreak" if style==1 else "Disrupt" if style==2 else ""
+ 
+-static func interrupt_reach(style:int)->float:
+-	return 10.2 if style==1 else 3.8 if style==2 else 0.
++static func interrupt_reach(style:int,rank_:=0)->float:
++	return role_reach(style,rank_) if style in [1,2] else 0.
+ 
+ static func interrupt_encode(id:int,sequence:int)->int:
+ 	if id<=0 or id>INTERRUPT_MASK or sequence<=0 or sequence>INTERRUPT_MASK:return 0
+@@ -104,16 +122,16 @@ static func interrupt_window(style:int,e:Dictionary)->bool:
+ 	if float(e.get("wind",0.))<=0.:return false
+ 	return e.get("cast",{}).get("kind","") in (INTERRUPT_MAGE if style==1 else INTERRUPT_ROGUE)
+ 
+-static func interrupt_eligible(caster:Dictionary,e:Dictionary,clear:Callable)->bool:
++static func interrupt_eligible(caster:Dictionary,e:Dictionary,clear:Callable,rank_:=0)->bool:
+ 	if caster.is_empty() or e.is_empty() or caster.get("hp",0.)<=0. or caster.get("travel_lock",0.)>0. or caster.get("power",0.)>0. or not interrupt_window(int(caster.style),e):return false
+ 	if interrupt_encode(int(e.id),int(e.sequence))==0:return false
+-	return caster.p.is_finite() and e.p.is_finite() and caster.p.distance_to(e.p)<=interrupt_reach(caster.style) and bool(clear.call(caster.p,e.p))
++	return caster.p.is_finite() and e.p.is_finite() and caster.p.distance_to(e.p)<=interrupt_reach(caster.style,rank_) and bool(clear.call(caster.p,e.p))
+ 
+ 
+ # Legacy snapshots carry current scaled HP and chapter/species only. The
+ # authoritative base HP never enters the wire format. Reconstruct the
+ # ordinary-guard classification for 3164+ realms; explicit boss IDs still win.
+-static func interrupt_snapshot_eligible(caster:Dictionary,e:Dictionary,clear:Callable,phase:String,realm_build:int)->bool:
++static func interrupt_snapshot_eligible(caster:Dictionary,e:Dictionary,clear:Callable,phase:String,realm_build:int,rank_:=0)->bool:
+ 	var candidate:=e
+ 	if realm_build>=3164 and not e.is_empty():
+ 		if e.has("chapter") and int(e.chapter) in range(6):
+@@ -122,7 +140,7 @@ static func interrupt_snapshot_eligible(caster:Dictionary,e:Dictionary,clear:Cal
+ 		elif (phase=="frontier" and e.get("profile",{}).get("id","")=="forest") or (phase=="reservoir" and e.get("profile",{}).get("id","")=="shore"):
+ 			candidate=e.duplicate()
+ 			candidate.base_hp=minf(float(e.max_hp),319.)
+-	return interrupt_eligible(caster,candidate,clear)
++	return interrupt_eligible(caster,candidate,clear,rank_ if realm_build>=3183 else 0)
+ 
+ # Focused consumable, disjoint from target/rescue/focused skill and cast IDs.
+ const MEDIC_BASE=12884901888
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index e060f65..26a6b68 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -252,3 +252,30 @@ static func rescue_status(p:Dictionary,book:Variant,build:int)->String:
+ 		0:return "Rank I • Heartwood %d/1 • Memories %d/1"%[mini(1,earned(p,HEARTWOOD)),mini(1,trail_chapters(book))]
+ 		1:return "Rank II • Tideglass %d/1 • Memories %d/3"%[mini(1,earned(p,TIDAL)),mini(3,trail_chapters(book))]
+ 	return "Rank II mastered • 75% rescue HP at up to 6m"
++
++# A personal class technique earned by adventuring, with no new persistent
++# field or item currency. Only an F7 role action changes; 1/2/6 unchanged.
++const CONCORD_BUILD=3183
++const CONCORD_ROUTE="concord_technique"
++const RoleKit=preload("res://realm_combat_kit.gd")
++
++static func concord_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<CONCORD_BUILD or trail_chapters(book)<1 or earned(p,HEARTWOOD)+earned(p,TIDAL)<1:return 0
++	return 2 if trail_chapters(book)>=3 and earned(p,HEARTWOOD)>0 and earned(p,TIDAL)>0 else 1
++
++static func concord_next(p:Dictionary,book:Variant)->String:
++	if trail_chapters(book)<1:return "story"
++	if earned(p,HEARTWOOD)+earned(p,TIDAL)==0:return "heartwood"
++	if trail_chapters(book)<3:return "story"
++	if earned(p,HEARTWOOD)==0:return "heartwood"
++	if earned(p,TIDAL)==0:return "tideglass"
++	return ""
++
++static func concord_status(p:Dictionary,book:Variant,build:int)->String:
++	match concord_rank(p,book,build):
++		0:return "Rank I • Memories %d/1 • Heartwood or Tideglass %d/1"%[mini(1,trail_chapters(book)),int(earned(p,HEARTWOOD)+earned(p,TIDAL)>0)]
++		1:return "Rank II • Memories %d/3 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),int(earned(p,HEARTWOOD)>0),int(earned(p,TIDAL)>0)]
++	return "Rank II mastered"
++
++static func concord_effect(p:Dictionary,book:Variant,build:int)->String:
++	return RoleKit.role_text(int(p.get("style",-1)),concord_rank(p,book,build))
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index d8ede6d..f5fcff1 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -218,6 +218,13 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared 12s tonic recovery.","route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func concord_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.concord_rank(me,book,build)
++	var style:=int(me.get("style",-1))
++	var controls:="F2 focus a party ally, then F7." if style in [0,3] else "Tab target an enemy during an interruptible cast, then F7."
++	var info:=controls+" "+Earned.concord_effect(me,book,build)+". Rank I: "+Earned.RoleKit.role_text(style,1)+". Rank II: "+Earned.RoleKit.role_text(style,2)+". Shares signature cooldown; does not change ordinary attacks."
++	return {"id":"concord","title":"Concord Technique • Rank "+str(rank_) if rank_>0 else "Concord Technique","n":int(rank_>0),"color":Color("#c6e6ed"),"info":info,"route":Earned.CONCORD_ROUTE if rank_<2 else "","relic":0,"status":"Mastered" if rank_==2 else "Learned" if rank_==1 else "Earn"}
++
+ static func rescue_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.rescue_rank(me,book,build)
+ 	return {"id":"rescue_rig","title":"Field Rescue Rig • Rank "+str(rank_) if rank_>0 else "Field Rescue Rig","n":int(rank_>0),"color":Color("#c6e6ed"),"info":"Focus a downed party member in F2. Shift+F6 spends one donor tonic to restore 60% HP at 4m (rank I), or 75% at 6m (rank II), with short protection. F6 remains free at 3m. Shared tonic recovery.", "route":Earned.RESCUE_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -270,6 +277,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.ALCHEMY_BUILD:items.append(alchemy_item(me,book,realm_build))
+ 	if realm_build>=Earned.SALVAGER_BUILD:items.append(salvager_item(me,book,realm_build))
+ 	if realm_build>=Earned.RESCUE_BUILD:items.append(rescue_item(me,book,realm_build))
++	if realm_build>=Earned.CONCORD_BUILD:items.append(concord_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -796,7 +804,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE]:
++			if focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -1096,6 +1104,11 @@ func draw(h,me:Dictionary):
+ 				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
++		elif focus.get("id","")=="concord":
++			var rank_:=Earned.concord_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal class progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.concord_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically learned" if rank_>0 else "Earn with a major expedition",false)
+ 		elif focus.get("id","")=="rescue_rig":
+ 			var rank_:=Earned.rescue_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+@@ -1130,6 +1143,7 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
++		elif focus.get("route","")==Earned.CONCORD_ROUTE: h.armory_button(TRACK,"Track technique",true)
+ 		elif focus.get("route","")==Earned.RESCUE_ROUTE: h.armory_button(TRACK,"Track rescue rig",true)
+ 		elif focus.get("route","")==Earned.SALVAGER_ROUTE: h.armory_button(TRACK,"Track salvage harness",true)
+ 		elif focus.get("route","")==Earned.ALCHEMY_ROUTE: h.armory_button(TRACK,"Track alchemy kit",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index c71bae1..d78cc7c 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -213,6 +213,17 @@ static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->D
+ 		goal.line="I Inventory • Fit Riverstride"
+ 	return goal
+ 
++static func concord_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.CONCORD_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.concord_next(me,book)
++	if mode.is_empty():return dest(null,"Concord Technique • Rank II mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Earned.concord_status(me,book,build)
++	return goal
++
+ static func rescue_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.RESCUE_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 8ebd62e..db0704e 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3182
+-const VERSION="0.31.82"
++const BUILD=3183
++const VERSION="0.31.83"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/concord_technique_qa.gd b/game/tests/concord_technique_qa.gd
+new file mode 100644
+index 0000000..00f31a7
+--- /dev/null
++++ b/game/tests/concord_technique_qa.gd
+@@ -0,0 +1,137 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++const K=S.Kit
++var checks:=0
++var errors:=0
++var world:=World.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++const PATH="user://concord-fixture.json"
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String):
++	checks+=1
++	if not ok:errors+=1;push_error(reason)
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func p(id:int)->Dictionary:return world.players[id]
++func act(id:int,code:int)->bool:return world.action(id,int(p(id).last_action)+1,code)
++func fixture(id:int,kind:String,at:Vector3,target:Vector3,serial:=1)->Dictionary:
++	var profile:=S.Combat.profile(2,0) if kind in K.INTERRUPT_MAGE else S.Combat.profile(3,0)
++	return {"id":id,"profile":profile,"p":at,"home":at,"hp":200.,"max_hp":200.,"yaw":0.,"cast":S.Combat.cast(kind,at,target),"wind":.30,"cd":2.,"sequence":serial,"alert":true}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("concord-qa-"):quit(3);return
++	for n in range(8):
++		for h in [0,1,3]:
++			for t in [0,1,3]:
++				for style in range(4):
++					var receipt:Dictionary={"heartwood":h,"tidal":t,"style":style}
++					var b:=book(n)
++					var rank_:int=0 if n<1 or h+t==0 else 2 if n>=3 and h>0 and t>0 else 1
++					check(E.concord_rank(receipt,b,3183)==rank_,"rank derived from personal receipts")
++					check(E.concord_rank(receipt,b,3182)==0,"older build stays baseline")
++					check((E.concord_next(receipt,b)=="")== (rank_==2),"track next exact requirement")
++					check(not E.concord_effect(receipt,b,3183).is_empty(),"class-specific exact effect")
++	for style in range(4):
++		check(K.role_reach(style,2)>K.role_reach(style,1) and K.role_reach(style,1)>K.role_reach(style,0),"earned reach grows by class")
++		check(K.role_reach(style,-1)==K.role_reach(style,0) and K.role_reach(style,9)==K.role_reach(style,2),"bounded rank")
++	check(E.concord_rank({"heartwood":1,"tidal":1},[4095],3183)==0,"malformed memory not eligible")
++	check(K.role_guard(0)==K.FOCUS_GUARD and K.role_heal(0)==K.FOCUS_HEAL and K.interrupt_reach(1)==10.2 and K.interrupt_reach(2)==3.8,"exact base techniques")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var node:=Node3D.new();host=Runtime.new(node);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction
++	for id in range(2,7):
++		var created:=store.create("Concord QA "+str(id),id-2,(id-2)%4,str(id).repeat(64))
++		keys[id]=created.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var prof:Dictionary=seed[keys[id]]
++		prof.story=book(3 if id in [3,5] else 1 if id in [2,4] else 0)
++		prof.heartwood=int(id!=6)
++		prof.tidal=int(id in [3,5])
++		prof.commissions=3
++	check(store.persist(seed),"durable valid earned-receipt fixture")
++	host.realm_members=keys
++	for z in world.zones:z.focus_party_allowed=host.focus_party_allowed
++	var zone:RefCounted=world.zones[0];zone.foes.clear()
++	for id in keys:
++		var prof:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,prof.name,prof.people,prof.style),"join authentic personal class")
++		world.apply_profile(p(id),prof);p(id).party_view=true;p(id).p=Vector3(40,0,id-2);p(id).travel_lock=0.
++	var party=host.party_service
++	for i in range(3):
++		var id:=i+3
++		check(party.command(world,2,"invite:"+str(id),1000+3700*i) and party.command(world,id,"accept:"+str(i+1),1200+3700*i),"actual party consent")
++	var warrior:=p(2);var mage:=p(3);var rogue:=p(4);var cleric:=p(5);var outsider:=p(6)
++	var before:=store.profiles.duplicate(true)
++	check(E.concord_rank(warrior,warrior.story,3183)==1 and E.concord_rank(mage,mage.story,3183)==2 and E.concord_rank(outsider,outsider.story,3183)==0,"personal rank isolation")
++	rogue.p=warrior.p+Vector3(0,0,6.8);rogue.invuln=0.
++	check(not K.focus_eligible(warrior,rogue,zone.combat_line_clear) and K.focus_eligible(warrior,rogue,zone.combat_line_clear,1),"legacy vs earned reach")
++	check(not act(2,K.focus_encode(6)),"no unconsenting outsider")
++	check(act(2,K.focus_encode(4)) and rogue.invuln==0.,"queue real rank I guard")
++	var seq:int=warrior.last_action
++	check(not world.action(2,seq,K.focus_encode(4)),"replayed guard rejected")
++	zone.step()
++	check(rogue.invuln<=1.15 and rogue.invuln>=1.09 and warrior.power>0.,"rank I applied guard")
++	var hp:float=rogue.hp
++	zone.hit_player(rogue,25.)
++	check(rogue.hp==hp,"actual guard prevents damage")
++	check(not act(2,K.focus_encode(4)),"signature cooldown shared")
++	warrior.power=0.;rogue.invuln=0.;rogue.p=warrior.p+Vector3(0,0,7.1)
++	check(not act(2,K.focus_encode(4)),"rank I exact reach")
++	cleric.p=Vector3(40,0,13.8);warrior.p=Vector3(40,0,0);warrior.hp=1.
++	check(warrior.max_hp>105.,"injured ally can receive full upgraded heal")
++	check(not K.focus_eligible(cleric,warrior,zone.combat_line_clear) and act(5,K.focus_encode(2)),"rank II Mend wider reach")
++	zone.step()
++	check(is_equal_approx(warrior.hp,105.) and cleric.power>0.,"actual 104 HP rank II Mend")
++	check(not act(5,K.focus_encode(2)),"no repeated mend on cooldown")
++	cleric.power=0.;warrior.hp=1.;cleric.p=Vector3(40,0,14.1)
++	check(not act(5,K.focus_encode(2)),"rank II range guard")
++	cleric.p=Vector3(40,0,2)
++	check(act(5,K.focus_encode(2)),"queue before membership change")
++	party.remove(2);zone.step()
++	check(warrior.hp==1. and cleric.power==0.,"consent revalidated on execution")
++	# Real action queue and exact cast sequence in controlled wave fixtures.
++	zone.phase="wave";zone.wave=1
++	mage.p=Vector3(0,0,6);rogue.p=Vector3(0,0,3)
++	var beam:=fixture(701,"beam",Vector3(0,0,-6.8),mage.p)
++	var root:=fixture(702,"root",Vector3(0,0,-1.4),rogue.p)
++	zone.foes={701:beam,702:root}
++	check(not K.interrupt_eligible(mage,beam,zone.combat_line_clear) and K.interrupt_eligible(mage,beam,zone.combat_line_clear,2),"rank II Spellbreak extra reach")
++	check(not K.interrupt_eligible(rogue,root,zone.combat_line_clear) and K.interrupt_eligible(rogue,root,zone.combat_line_clear,1),"rank I Disrupt extra reach")
++	check(not act(3,K.interrupt_encode(702,1)) and not act(4,K.interrupt_encode(701,1)),"class windows unchanged")
++	check(act(3,K.interrupt_encode(701,1)) and act(4,K.interrupt_encode(702,1)),"actual queued two class interrupts")
++	zone.step()
++	check(beam.cast.is_empty() and root.cast.is_empty() and beam.hp==200. and root.hp==200.,"exact cast cancellation with no manufactured damage")
++	var mcd:=K.cd(1,2)*.8
++	var rcd:=K.cd(2,2)*.9
++	check(absf(mage.power-mcd)<=.06 and absf(rogue.power-rcd)<=.06,"actual earned shorter shared signature clocks")
++	mage.power=0.;beam=fixture(703,"beam",Vector3(0,0,-6.8),mage.p,3);zone.foes={703:beam}
++	check(act(3,K.interrupt_encode(703,3)),"queue known cast")
++	beam.sequence=5;zone.step()
++	check(not beam.cast.is_empty() and mage.power==0.,"stale cast rejected at execution")
++	beam.sequence=6;beam.wind=.3
++	check(not act(3,K.interrupt_encode(703,6)),"even cast remains protected")
++	beam.sequence=7;beam.max_hp=320.
++	check(not act(3,K.interrupt_encode(703,7)),"boss-size cast remains protected")
++	check(store.profiles==before,"role actions do not mint inventory, XP or progression")
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==before,"cold v17 receipts unchanged")
++	var items:=Inv.equipment(mage,3183,mage.story)
++	check(items.size()==16 and items.back().id=="concord" and items.back().status=="Mastered" and items.back().info.contains("13.0m"),"catalog names actual class and mastered effect")
++	check(Inv.equipment(mage,3182,mage.story).size()==15,"legacy catalog unchanged")
++	var item:=Inv.concord_item(outsider,outsider.story,3183)
++	check(item.route==E.CONCORD_ROUTE and item.status=="Earn","locked technique trackable")
++	var frame:Dictionary={"realm":true,"phase":"outpost","story":mage.story,"towns":127,"foes":{}}
++	check(Way.concord_route(frame,mage,mage.supplies,3183).line.contains("mastered"),"completed route")
++	check(Way.concord_route(frame,mage,mage.supplies,3182).is_empty(),"no older-build tracking")
++	print("Concord technique QA: %d/%d checks; fixture %s"%[checks-errors,checks,ProjectSettings.globalize_path(PATH)])
++	host.free();node.free();world.close();quit(2 if errors else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 39f69ea..e1f5bd7 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -128,9 +128,9 @@ func action_help(me:Dictionary)->String:
+ 		if hover in [1,2,Sim.Kit.ALTERNATE] and trial.realm_build>=Sim.Kit.BUILD:
+ 			var base:=alternate_help(me,trial.realm_build,trial.frame.get("story",[])) if hover==Sim.Kit.ALTERNATE else damage_help(me,trial.advancement,hover,trial.realm_build,trial.frame.get("story",[]))
+ 			if hover==Sim.Kit.ALTERNATE and trial.realm_build>=Sim.Kit.FOCUS_BUILD and me.style in [0,3]:
+-				base+=" • F2 focus, F7: "+("0.85s ally guard (6m)" if me.style==0 else "82 HP single-target mend (12m)")+" • Shares 2 cooldown"
++				base+=" • F2 focus, F7: "+Sim.Earned.concord_effect(me,trial.frame.get("story",[]),trial.realm_build)+" • Shares 2 cooldown"
+ 			if trial.realm_build>=Sim.Kit.INTERRUPT_BUILD and me.style in [1,2] and hover==2:
+-				base+=" • F7 "+Sim.Kit.interrupt_name(me.style)+" on an open selected cast • Shares cooldown"
++				base+=" • F7 "+Sim.Earned.concord_effect(me,trial.frame.get("story",[]),trial.realm_build)+" on an open selected cast • Shares cooldown"
+ 			if hover==Sim.Kit.ALTERNATE and trial.realm_build>=Sim.Disciplines.BUILD:
+ 				var spec:=Sim.Disciplines.describe(me,trial.advancement,trial.realm_build)
+ 				if not spec.is_empty(): return base+" • "+spec
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 97f5675..4a3624a 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3090,7 +3090,7 @@ func selected_party_aid()->Dictionary:
+ 			if not Sim.Tactics.inside(4,frame.reservoir_state,me) or not Sim.Tactics.inside(4,frame.reservoir_state,ally):return {}
+ 		elif Sim.Reservoir.safe(me.p) or Sim.Reservoir.safe(ally.p) or Reservoir.result(frame.reservoir_state):return {}
+ 	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
+-	return ally if Sim.Kit.focus_eligible(me,ally,clear) else {}
++	return ally if Sim.Kit.focus_eligible(me,ally,clear,Sim.Earned.concord_rank(me,frame.get("story",[]),realm_build)) else {}
+ 
+ func selected_party_medic()->Dictionary:
+ 	if realm_build<Sim.Earned.MEDIC_BUILD or not frame.get("realm",false) or current_route()!="party_support" or dedicated or not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS:return {}
+@@ -3121,7 +3121,7 @@ func selected_interrupt()->Dictionary:
+ 	if frame.phase=="frontier" and (Sim.Frontier.safe(me.p) or not Sim.Frontier.active(frame.frontier_state)):return {}
+ 	if frame.phase=="reservoir" and (Sim.Reservoir.safe(me.p) or not Reservoir.active(frame.reservoir_state) or (frame.reservoir_state==Reservoir.BOSS and me.p.z>Reservoir.FLOOD_Z)):return {}
+ 	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
+-	return e if Sim.Kit.interrupt_snapshot_eligible(me,e,clear,frame.phase,realm_build) else {}
++	return e if Sim.Kit.interrupt_snapshot_eligible(me,e,clear,frame.phase,realm_build,Sim.Earned.concord_rank(me,frame.get("story",[]),realm_build)) else {}
+ 
+ func aid_party_focus():
+ 	combat_input.cancel()
+@@ -4944,6 +4944,8 @@ func raw_route()->Dictionary:
+ 	var mode:=current_route()
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Earned.CONCORD_BUILD and mode==Sim.Earned.CONCORD_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.concord_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.RESCUE_BUILD and mode==Sim.Earned.RESCUE_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.rescue_kit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.SALVAGER_BUILD and mode==Sim.Earned.SALVAGER_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index d8b5dac..46a44ce 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1960,7 +1960,7 @@ func focus_aid_eligible(p:Dictionary,ally_id:int)->bool:
+ 	if phase=="outpost" and (p.p.length()<23. or ally.p.length()<23.):return false
+ 	if phase=="frontier" and (not Tactics.inside(3,tactic_stage(),p) or not Tactics.inside(3,tactic_stage(),ally)):return false
+ 	if phase=="reservoir" and (not Tactics.inside(4,tactic_stage(),p) or not Tactics.inside(4,tactic_stage(),ally)):return false
+-	return Kit.focus_eligible(p,ally,combat_line_clear)
++	return Kit.focus_eligible(p,ally,combat_line_clear,Earned.concord_rank(p,p.story,preload("res://release_info.gd").BUILD))
+ 
+ # Trial proof requires real protection of a direct combat participant,
+ # not a spectator, a different party, an old run, or a safe-zone target.
+@@ -1992,14 +1992,15 @@ func interrupt_protected_ally(p:Dictionary,e:Dictionary)->bool:
+ func focus_aid(p:Dictionary,ally_id:int):
+ 	if not focus_aid_eligible(p,ally_id):return
+ 	var ally:Dictionary=players[ally_id]
++	var rank_:=Earned.concord_rank(p,p.story,preload("res://release_info.gd").BUILD)
+ 	if p.style==0:
+-		ally.invuln=Kit.FOCUS_GUARD
++		ally.invuln=Kit.role_guard(rank_)
+ 		ally.erase("interpose_guard")
+ 		if tactical_party_ally(p,ally):
+-			ally.interpose_guard={"caster":p.id,"run":run_number,"stage":tactic_stage(),"until":tick+ceili(Kit.FOCUS_GUARD/TICK)}
++			ally.interpose_guard={"caster":p.id,"run":run_number,"stage":tactic_stage(),"until":tick+ceili(Kit.role_guard(rank_)/TICK)}
+ 	else:
+ 		if contribution_active():p.field_contrib=true
+-		heal_player(ally,Kit.FOCUS_HEAL,p,true)
++		heal_player(ally,Kit.role_heal(rank_),p,true)
+ 		p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1))
+ 	p.power=Kit.cd(p.style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
+ 	p.action=3 if p.style==0 else 2
+@@ -2018,8 +2019,9 @@ func interrupt_eligible(p:Dictionary,exact:Vector2i)->bool:
+ 	elif phase=="wilds" and not e.get("alert",false):return false
+ 	if phase=="frontier" and (Frontier.safe(p.p) or not Frontier.active(int(get("frontier_state")))):return false
+ 	if phase=="reservoir" and (Reservoir.safe(p.p) or not Reservoir.active(int(get("reservoir_state"))) or (int(get("reservoir_state"))==Reservoir.BOSS and p.p.z>Reservoir.FLOOD_Z)):return false
+-	if not foe_reachable(p.p,e,Kit.interrupt_reach(int(p.style))):return false
+-	return Kit.interrupt_eligible(p,e,combat_line_clear)
++	var rank_:=Earned.concord_rank(p,p.story,preload("res://release_info.gd").BUILD)
++	if not foe_reachable(p.p,e,Kit.interrupt_reach(int(p.style),rank_)):return false
++	return Kit.interrupt_eligible(p,e,combat_line_clear,rank_)
+ 
+ func interrupt_cast(p:Dictionary,exact:Vector2i):
+ 	if not interrupt_eligible(p,exact):return
+@@ -2031,7 +2033,7 @@ func interrupt_cast(p:Dictionary,exact:Vector2i):
+ 	e.wind=0.
+ 	e.cd=maxf(2.,float(e.cd))
+ 	if protected:prove_tactical_support(p)
+-	p.power=Kit.cd(p.style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
++	p.power=Kit.cd(p.style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))*Kit.role_interrupt_factor(Earned.concord_rank(p,p.story,preload("res://release_info.gd").BUILD))
+ 	p.action=2;p.fx=e.p;p.action_id+=1
+ 	var diff:Vector3=e.p-p.p
+ 	p.yaw=atan2(-diff.x,-diff.z)

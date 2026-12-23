@@ -1,0 +1,72 @@
+{
+  "build": 3183,
+  "version": "0.31.83",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3183,
+  "sourceParentBuild": 3182,
+  "ledgerVersion": 17,
+  "sourceCommit": "512cb0e9712b292910840a6ad47d25b1be04daaa",
+  "sourcePatch": "updates/candidates/3183-concord-technique.patch",
+  "sourcePatchSha256": "dcbf44e50ef93f8b9a14433a8a0b7f1b2381b3958d98f91db8051ac3ac4f8c0e",
+  "pack": {
+    "build": 3183,
+    "bytes": 4865448,
+    "sha256": "815b0db37b03b27793ddb905db33b5f4706633b470be67e2e37a4471bfc06342",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3183,
+    "bytes": 4865460,
+    "sha256": "10b929667716b503febbc512ccb1b85ac02534b8cebf5dd384761088aba45adc",
+    "executableSha256": "58a34c249a34f0c86af8788e1ccccc2f3050fcb1e428b49c4c2a38838416e58a",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 840940,
+    "sha256": "85fa6a0c09adf00d292cdef4dca9e09048334d7e230df5843c5084eea2f950c7",
+    "blob": "ec24e455c874bd885968048558823b862a463309"
+  },
+  "flow": {
+    "bytes": 832252,
+    "sha256": "ca80b4392fc0cd051d8893d41a60ee7aad0ccd7da1ee51142ec1d765de37102d",
+    "blob": "e750fdc93ab57529d80d570a9054d33810597476"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3183,
+    "bytes": 840940,
+    "sha256": "85fa6a0c09adf00d292cdef4dca9e09048334d7e230df5843c5084eea2f950c7"
+  },
+  "workerVersion": "6db69800-f468-4f29-9caf-5c2cefa8b2d4",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3183/source-chain.json",
+  "evidence": "tests/evidence/3183-concord-technique.md",
+  "tests": {
+    "concordSource": 1205,
+    "concordNativePack": 1205,
+    "concordEmbeddedBridge": 1205,
+    "castInterrupt": 70,
+    "focusedPartyAid": 44,
+    "cooperativeDungeons": 146,
+    "fieldRescue": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "reliefRequisition": 39,
+    "fieldFavorites": 15430,
+    "storyRole": 69,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8
+  },
+  "openGates": [
+    "rendered onboarding, equipment and combat",
+    "rendered Concord catalog, F7 and targeting play",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "f7f3b3ec-dec6-450a-bb54-25d1d0a49a14"
+}
