@@ -1,0 +1,478 @@
+diff --git a/game/realm_combat_kit.gd b/game/realm_combat_kit.gd
+index 53ce6dc..df998a6 100644
+--- a/game/realm_combat_kit.gd
++++ b/game/realm_combat_kit.gd
+@@ -99,7 +99,7 @@ static func interrupt_decode(code:int)->Vector2i:
+ 	return Vector2i(id,sequence) if id>0 and sequence>0 else Vector2i.ZERO
+ 
+ static func interrupt_window(style:int,e:Dictionary)->bool:
+-	if style not in [1,2] or e.get("hp",0.)<=0. or e.get("max_hp",0.)>=320. or int(e.get("sequence",0))%2!=1:return false
++	if style not in [1,2] or e.get("hp",0.)<=0. or e.get("base_hp",e.get("max_hp",0.))>=320. or int(e.get("sequence",0))%2!=1:return false
+ 	if e.get("profile",{}).get("id","") in ["vault","tideglass","warden","heartwood"] or e.has("champion") or e.has("regional_event"):return false
+ 	if float(e.get("wind",0.))<=0.:return false
+ 	return e.get("cast",{}).get("kind","") in (INTERRUPT_MAGE if style==1 else INTERRUPT_ROGUE)
+@@ -108,3 +108,18 @@ static func interrupt_eligible(caster:Dictionary,e:Dictionary,clear:Callable)->b
+ 	if caster.is_empty() or e.is_empty() or caster.get("hp",0.)<=0. or caster.get("travel_lock",0.)>0. or caster.get("power",0.)>0. or not interrupt_window(int(caster.style),e):return false
+ 	if interrupt_encode(int(e.id),int(e.sequence))==0:return false
+ 	return caster.p.is_finite() and e.p.is_finite() and caster.p.distance_to(e.p)<=interrupt_reach(caster.style) and bool(clear.call(caster.p,e.p))
++
++
++# Legacy snapshots carry current scaled HP and chapter/species only. The
++# authoritative base HP never enters the wire format. Reconstruct the
++# ordinary-guard classification for 3164+ realms; explicit boss IDs still win.
++static func interrupt_snapshot_eligible(caster:Dictionary,e:Dictionary,clear:Callable,phase:String,realm_build:int)->bool:
++	var candidate:=e
++	if realm_build>=3164 and not e.is_empty():
++		if e.has("chapter") and int(e.chapter) in range(6):
++			candidate=e.duplicate()
++			candidate.base_hp=minf(float(e.max_hp),319.)
++		elif (phase=="frontier" and e.get("profile",{}).get("id","")=="forest") or (phase=="reservoir" and e.get("profile",{}).get("id","")=="shore"):
++			candidate=e.duplicate()
++			candidate.base_hp=minf(float(e.max_hp),319.)
++	return interrupt_eligible(caster,candidate,clear)
+diff --git a/game/realm_story.gd b/game/realm_story.gd
+index 99d0c73..cc73125 100644
+--- a/game/realm_story.gd
++++ b/game/realm_story.gd
+@@ -133,6 +133,30 @@ static func objective(book:Array,i:int,pos:Vector3)->String:
+ 
+ # Shared monsters. Each spawn id refers to a specific encounter and can
+ # advance each living contributor once. Unoccupied sites cost no AI ticks.
++# Census once at first actual engagement, not when a distant hero spawns it.
++# Locked until the guardian fully disengages. No HP inflation during damage,
++# no passive quest credit, and no additional durable or wire state.
++const GROUP_SCALE=[1.0,1.5,2.0,2.5]
++const GUARDIAN_HP=[148.,168.,185.,204.,220.,242.,420.]
++
++static func lock_guardian(e:Dictionary,players:Dictionary,leash:float,clear:Callable):
++	if not e.has("chapter") or e.get("group_locked",false):return
++	var count:=0
++	for p in players.values():
++		if p.hp>0. and p.get("travel_lock",0.)<=0. and p.p.distance_to(e.home)<=leash and bool(clear.call(p.p,e.p)):
++			count+=1
++	var base:float=e.get("base_hp",e.max_hp)
++	e.base_hp=base
++	e.max_hp=base*GROUP_SCALE[clampi(count,1,4)-1]
++	e.hp=e.max_hp
++	e.group_locked=true
++
++static func reset_guardian(e:Dictionary):
++	if not e.has("chapter") or not e.get("group_locked",false):return
++	e.max_hp=e.base_hp
++	e.hp=e.base_hp
++	e.group_locked=false
++
+ var cooldown:Dictionary={}
+ func populate(sim:RefCounted):
+ 	var needed:Dictionary={}
+@@ -151,9 +175,9 @@ func populate(sim:RefCounted):
+ 		var i:=int(id)>>3
+ 		var j:=int(id)&7
+ 		var at:=home(i,j)
+-		var hp:float=[148.,168.,185.,204.,220.,242.,420.][i]
++		var hp:float=GUARDIAN_HP[i]
+ 		sim.foes[sim.next_enemy]={"id":sim.next_enemy,"profile":Combat.profile(i,j),"p":at,"home":at,
+-			"chapter":i,"story_id":id,"site":j,"alert":false,"hp":hp,"max_hp":hp,"yaw":PI,
++			"chapter":i,"story_id":id,"site":j,"alert":false,"hp":hp,"max_hp":hp,"base_hp":hp,"group_locked":false,"yaw":PI,
+ 			"cast":{},"wind":0.,"cd":.6,"sequence":0,"contributors":{}}
+ 		sim.next_enemy+=1
+ 
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 45ad9b6..34dbfa6 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3163
+-const VERSION="0.31.63"
++const BUILD=3164
++const VERSION="0.31.64"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/combat_balance_qa.gd b/game/tests/combat_balance_qa.gd
+new file mode 100644
+index 0000000..fc94a1c
+--- /dev/null
++++ b/game/tests/combat_balance_qa.gd
+@@ -0,0 +1,107 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const K=S.Kit
++var failed:=0
++func _initialize():run.call_deferred()
++func act(s:RefCounted,p:Dictionary,code:int)->bool:
++	return s.action(p.id,int(p.last_action)+1,code)
++func move(s:RefCounted,p:Dictionary,delta:Vector3):
++	var n:=delta.normalized()
++	if delta.length()>.75 and s.walk(p.p,n*.3).distance_to(p.p)<.02:
++		for a in [45,-45,90,-90,135,-135]:
++			var alt:=n.rotated(Vector3.UP,deg_to_rad(a))
++			if s.walk(p.p,alt*.3).distance_to(p.p)>.02:n=alt;break
++	s.movement(p.id,int(p.last_input)+1,Vector2(n.x,n.z) if delta.length()>.75 else Vector2.ZERO)
++func fight(zone:int,styles:Array,delay:int):
++	var w=W.new()
++	var s:RefCounted=w.zones[zone]
++	var pending:Array=[]
++	for i in styles.size():
++		assert(w.add_player(i+1,"Fresh "+str(i+1),0,styles[i]))
++		assert(w.transfer(i+1,zone))
++		var p:Dictionary=s.players[i+1]
++		p.travel_lock=0.;p.p=S.Ops.npc(zone)+Vector3(float(i)*.4,0,0)
++	assert(act(s,s.players[1],5))
++	s.step()
++	assert(s.tactic_stage()==1)
++	var min_hp:=1.
++	var taken:=0.
++	var restored:=0.
++	var damage:=0.
++	var downs:=0
++	var dodges:=0
++	var valve_reset:=0
++	var valve_before:=0
++	var phase_two:=-1
++	var steps:=0
++	var prev:Dictionary={}
++	var dodge_pending:Dictionary={}
++	for tick in range(2700):
++		var stage:int=s.tactic_stage()
++		if stage>=3:break
++		steps+=1
++		if stage==2 and phase_two<0:phase_two=tick
++		if zone==4:
++			if stage==1 and valve_before>0 and s.valve_mask==0:valve_reset+=1
++			valve_before=s.valve_mask
++		for p in s.players.values():
++			prev[p.id]=p.hp
++			if p.hp<=0:
++				# Real camp recovery interaction (not fixture healing).
++				if p.hub_cd<=0.:act(s,p,5)
++				continue
++			if zone==4 and stage==1 and s.guard_mask==3:
++				var idx:int=0 if (styles.size()==1 or p.id<=ceili(styles.size()/2.0)) else 1
++				if s.valve_mask&(1<<idx):idx=1-idx
++				var delta:Vector3=S.Reservoir.VALVES[idx]-p.p
++				move(s,p,delta)
++				if delta.length()<2.4 and (s.valve_mask&(1<<idx))==0 and p.hub_cd<=0.:act(s,p,5)
++				continue
++			var e:Dictionary=s.nearest_foe(p.p,60.)
++			if e.is_empty():
++				move(s,p,Vector3(0,0,-10)-p.p if zone==4 and stage==2 else Vector3.ZERO)
++				continue
++			var d:float=p.p.distance_to(e.p)
++			var desired:=2.3 if p.style in [0,2] else 7.0
++			move(s,p,e.p-p.p if d>desired or not s.combat_line_clear(p.p,e.p) else Vector3.ZERO)
++			for f in s.foes.values():
++				if f.cast.is_empty() or f.wind>.28 or p.dodge>0. or p.invuln>0. or not S.Combat.contains(f.cast,p.p) or dodge_pending.has(p.id):continue
++				var escape:Vector3=p.p-f.cast.center
++				if f.cast.shape=="lane":escape=Vector3(f.cast.dir.z,0,-f.cast.dir.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				dodge_pending[p.id]=tick+delay
++				pending.append([tick+delay,p.id,escape])
++				break
++			if p.power<=0.:
++				if p.style==3:
++					if s.players.values().any(func(a):return a.hp>0 and a.hp<a.max_hp-32. and a.p.distance_to(p.p)<7.5):act(s,p,K.ALTERNATE)
++					elif d<=S.Target.reach(p.style,2):act(s,p,S.Target.encode(2,e.id))
++				elif d<=S.Target.reach(p.style,2):act(s,p,S.Target.encode(2,e.id))
++			if p.basic<=0. and d<=S.Target.reach(p.style,1):act(s,p,S.Target.encode(1,e.id))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:act(s,p,3)
++		for i in range(pending.size()-1,-1,-1):
++			var intent:Array=pending[i]
++			if intent[0]>tick:continue
++			var p:Dictionary=s.players[intent[1]]
++			if p.hp>0:move(s,p,intent[2]);dodges+=int(act(s,p,4))
++			dodge_pending.erase(p.id);pending.remove_at(i)
++		s.step()
++		for p in s.players.values():
++			var diff:float=p.hp-float(prev[p.id])
++			if diff<0.:taken-=diff
++			elif diff>0.:restored+=diff
++			min_hp=minf(min_hp,p.hp/p.max_hp)
++			if p.hp<=0 and prev[p.id]>0:downs+=1
++			for receipt in p.combat_receipts:
++				damage+=float(S.Report.read(receipt).get("damage",0))
++	var result:={"zone":zone,"styles":styles,"delay_ms":delay*50,"stage":s.tactic_stage(),"seconds":steps*S.TICK,"phase_two_s":phase_two*S.TICK,"min_hp_pct":roundi(min_hp*100),"net_damage_taken":roundi(taken),"net_healing":roundi(restored),"downs":downs,"dodge_intents":dodges,"valve_resets":valve_reset,"survivors":s.living_count(),"damage_out":roundi(damage)}
++	print("BALANCE ",JSON.stringify(result))
++	if s.tactic_stage()!=3 or downs!=0 or valve_reset!=0 or s.living_count()!=styles.size():failed+=1;push_error("Dungeon benchmark failed")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("balance-qa-"):quit(3);return
++	for zone in [3,4]:
++		for styles in [[0],[1],[2],[3],[0,3],[1,2],[0,1,2,3]]:
++			for delay in [0,3,7]:fight(zone,styles,delay)
++	print("DUNGEON BENCHMARK: ",42-failed,"/42 passed")
++	quit(2 if failed else 0)
+diff --git a/game/tests/regional_balance_qa.gd b/game/tests/regional_balance_qa.gd
+new file mode 100644
+index 0000000..d0663e4
+--- /dev/null
++++ b/game/tests/regional_balance_qa.gd
+@@ -0,0 +1,123 @@
++extends SceneTree
++const W=preload("res://realm_world.gd")
++const S=W.Sim
++const Story=S.Story
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++var cases:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	if not ok:failures+=1;push_error(msg)
++func act(s:RefCounted,p:Dictionary,code:int)->bool:
++	return s.action(p.id,int(p.last_action)+1,code)
++func move(s:RefCounted,p:Dictionary,delta:Vector3):
++	s.movement(p.id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.75 else Vector2.ZERO)
++func run_trial(region:int,styles:Array,delay:int,spectators:=false):
++	cases+=1
++	var w:=W.new()
++	var s:RefCounted=w.zones[0]
++	var root_node:=Node3D.new()
++	var host:=R.new(root_node)
++	var store:=Store.new()
++	check(store.open("user://regional-%d.json"%cases),"isolated store")
++	host.dedicated=true;host.sim=w;host.realm_store=store
++	w.realm_transact=host.realm_transaction
++	s.story_guardian_defeat=host.observe_story_guardian
++	var home:=Story.home(region,0)
++	for i in styles.size():
++		var entry:Dictionary=store.create("Fresh Hero "+str(i+1),0,styles[i],str(i+1).repeat(64))
++		host.realm_members[i+1]=entry.hash
++		check(w.add_player(i+1,entry.profile.name,0,styles[i]),"fresh player")
++		check(w.personal[i+1].open("user://regional-%d-%d-survey.json"%[cases,i]),"personal")
++		w.apply_profile(w.players[i+1],entry.profile)
++		w.players[i+1].p=home+Vector3(float(i)*.65,0,3.)
++		w.players[i+1].travel_lock=0.
++	w.step()
++	var e:Dictionary={}
++	for f in s.foes.values():
++		if f.get("chapter",-1)==region and f.get("site",-1)==0:e=f;break
++	check(not e.is_empty(),"actual regional guardian spawned")
++	if e.is_empty():return
++	var id:int=e.id
++	var max_hp:float=e.max_hp
++	var total_damage:=0.
++	var taken:=0.
++	var healed:=0.
++	var min_hp:=1.
++	var downs:=0
++	var steps:=0
++	var pending:Dictionary={}
++	var prev:Dictionary={}
++	for tick in range(900):
++		if not s.foes.has(id):break
++		steps+=1
++		for p in s.players.values():
++			prev[p.id]=p.hp
++			if p.hp<=0 or (spectators and p.id!=1):continue
++			var distance:float=p.p.distance_to(e.p)
++			var desired:=2.4 if p.style in [0,2] else 6.5
++			move(s,p,e.p-p.p if distance>desired else Vector3.ZERO)
++			if not e.cast.is_empty() and e.wind<=.28 and p.dodge<=0. and p.invuln<=0. and S.Combat.contains(e.cast,p.p) and not pending.has(p.id):pending[p.id]=tick+delay
++			if pending.has(p.id) and tick>=pending[p.id]:
++				var escape:Vector3=p.p-e.cast.get("center",e.p)
++				if e.cast.get("shape","")=="lane":
++					var direction:Vector3=e.cast.dir
++					escape=Vector3(direction.z,0,-direction.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				move(s,p,escape);act(s,p,4);pending.erase(p.id)
++			if p.power<=0. and distance<=S.Target.reach(p.style,2):act(s,p,S.Target.encode(2,id))
++			if p.basic<=0. and distance<=S.Target.reach(p.style,1):act(s,p,S.Target.encode(1,id))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:act(s,p,3)
++		w.step()
++		for p in s.players.values():
++			var diff:float=p.hp-prev[p.id]
++			if diff<0.:taken-=diff
++			else:healed+=diff
++			min_hp=minf(min_hp,p.hp/p.max_hp)
++			if p.hp<=0 and prev[p.id]>0:downs+=1
++			for receipt in p.combat_receipts:total_damage+=float(S.Report.read(receipt).get("damage",0))
++	var earned:=0
++	for p in w.players.values():
++		if p.story[region]&8:earned+=1
++	print("REGIONAL ",JSON.stringify({"region":region,"styles":styles,"delay_ms":delay*50,"initial_hp":max_hp,"seconds":steps*S.TICK,"defeated":not s.foes.has(id),"credited":earned,"players":styles.size(),"damage_out":roundi(total_damage),"net_damage_taken":roundi(taken),"net_healing":roundi(healed),"min_hp_pct":roundi(min_hp*100),"downs":downs}))
++	if "--require-credits" in OS.get_cmdline_user_args():
++		check(not s.foes.has(id) and earned==(1 if spectators else styles.size()) and downs==0,"correct actual clear and credit, case "+str(cases))
++	w.realm_transact=Callable();s.story_guardian_defeat=Callable();host.free();root_node.free()
++func controlled():
++	var e:Dictionary={"chapter":0,"home":Vector3.ZERO,"p":Vector3.ZERO,"max_hp":148.,"hp":148.,"base_hp":148.,"group_locked":false}
++	var p:Dictionary={1:{"hp":100.,"p":Vector3.ZERO,"travel_lock":0.},2:{"hp":100.,"p":Vector3(8,0,0),"travel_lock":0.},3:{"hp":0.,"p":Vector3.ZERO,"travel_lock":0.},4:{"hp":100.,"p":Vector3(13,0,0),"travel_lock":0.},5:{"hp":100.,"p":Vector3.ZERO,"travel_lock":1.},6:{"hp":100.,"p":Vector3(-8,0,0),"travel_lock":0.}}
++	Story.lock_guardian(e,p,12.,func(a:Vector3,_b:Vector3):return a.x>=0.)
++	check(e.max_hp==222. and e.hp==222.,"only living, arrived, in-leash, unobstructed heroes count")
++	e.hp=79.
++	p.erase(2)
++	Story.lock_guardian(e,p,12.,func(_a:Vector3,_b:Vector3):return true)
++	check(e.max_hp==222. and e.hp==79.,"no midfight healing or rescaling")
++	Story.reset_guardian(e)
++	check(e.max_hp==148. and e.hp==148. and not e.group_locked,"complete reset reopens census")
++	for i in range(8):p[10+i]={"hp":100.,"p":Vector3.ZERO,"travel_lock":0.}
++	Story.lock_guardian(e,p,12.,func(_a:Vector3,_b:Vector3):return true)
++	check(e.max_hp==370.,"maximum four-player scaling")
++	var f:Dictionary={"hp":370.,"max_hp":370.,"base_hp":148.,"sequence":1,"wind":.3,"cast":{"kind":"beam"},"profile":{"id":"relay"}}
++	check(S.Kit.interrupt_window(1,f),"scaled normal enemy still interruptible")
++	var caster:Dictionary={"id":2,"style":1,"hp":100.,"p":Vector3.ZERO,"power":0.,"travel_lock":0.}
++	f.id=7;f.p=Vector3(1,0,0);f.chapter=2
++	f.erase("base_hp")
++	var clear:=func(_a:Vector3,_b:Vector3):return true
++	check(S.Kit.interrupt_snapshot_eligible(caster,f,clear,"outpost",3164),"actual wire fields classify scaled chapter guard")
++	check(not S.Kit.interrupt_snapshot_eligible(caster,f,clear,"outpost",3163),"old realm eligibility unchanged")
++	f.erase("chapter");f.profile.id="forest";f.cast.kind="spores"
++	check(S.Kit.interrupt_snapshot_eligible(caster,f,clear,"frontier",3164),"scaled dungeon guard snapshot")
++	f.profile.id="heartwood"
++	check(not S.Kit.interrupt_snapshot_eligible(caster,f,clear,"frontier",3164),"boss snapshot still protected")
++	f.profile.id="relay";f.cast.kind="beam";f.base_hp=420.
++	check(not S.Kit.interrupt_window(1,f),"intrinsic boss health remains protected")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("regional-qa-"):quit(3);return
++	for region in range(7):
++		for styles in [[0],[1],[2],[3],[0,3],[1,2],[0,1,2,3]]:
++			for delay in [0,7]:run_trial(region,styles,delay)
++	if "--require-credits" in OS.get_cmdline_user_args():
++		controlled();run_trial(0,[0,1,2,3],0,true)
++	print("REGIONAL FIXTURE ",cases," scenarios / ",failures," fixture errors")
++	quit(2 if failures else 0)
+diff --git a/game/tests/regional_baseline_qa.gd b/game/tests/regional_baseline_qa.gd
+new file mode 100644
+index 0000000..5b5bff9
+--- /dev/null
++++ b/game/tests/regional_baseline_qa.gd
+@@ -0,0 +1,95 @@
++extends SceneTree
++const W=preload("res://realm_world.gd")
++const S=W.Sim
++const Story=S.Story
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++var cases:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	if not ok:failures+=1;push_error(msg)
++func act(s:RefCounted,p:Dictionary,code:int)->bool:
++	return s.action(p.id,int(p.last_action)+1,code)
++func move(s:RefCounted,p:Dictionary,delta:Vector3):
++	s.movement(p.id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.75 else Vector2.ZERO)
++func run_trial(region:int,styles:Array,delay:int,spectators:=false):
++	cases+=1
++	var w:=W.new()
++	var s:RefCounted=w.zones[0]
++	var root_node:=Node3D.new()
++	var host:=R.new(root_node)
++	var store:=Store.new()
++	check(store.open("user://regional-%d.json"%cases),"isolated store")
++	host.dedicated=true;host.sim=w;host.realm_store=store
++	w.realm_transact=host.realm_transaction
++	s.story_guardian_defeat=host.observe_story_guardian
++	var home:=Story.home(region,0)
++	for i in styles.size():
++		var entry:Dictionary=store.create("Fresh Hero "+str(i+1),0,styles[i],str(i+1).repeat(64))
++		host.realm_members[i+1]=entry.hash
++		check(w.add_player(i+1,entry.profile.name,0,styles[i]),"fresh player")
++		check(w.personal[i+1].open("user://regional-%d-%d-survey.json"%[cases,i]),"personal")
++		w.apply_profile(w.players[i+1],entry.profile)
++		w.players[i+1].p=home+Vector3(float(i)*.65,0,3.)
++		w.players[i+1].travel_lock=0.
++	w.step()
++	var e:Dictionary={}
++	for f in s.foes.values():
++		if f.get("chapter",-1)==region and f.get("site",-1)==0:e=f;break
++	check(not e.is_empty(),"actual regional guardian spawned")
++	if e.is_empty():return
++	var id:int=e.id
++	var max_hp:float=e.max_hp
++	var total_damage:=0.
++	var taken:=0.
++	var healed:=0.
++	var min_hp:=1.
++	var downs:=0
++	var steps:=0
++	var pending:Dictionary={}
++	var prev:Dictionary={}
++	for tick in range(900):
++		if not s.foes.has(id):break
++		steps+=1
++		for p in s.players.values():
++			prev[p.id]=p.hp
++			if p.hp<=0 or (spectators and p.id!=1):continue
++			var distance:float=p.p.distance_to(e.p)
++			var desired:=2.4 if p.style in [0,2] else 6.5
++			move(s,p,e.p-p.p if distance>desired else Vector3.ZERO)
++			if not e.cast.is_empty() and e.wind<=.28 and p.dodge<=0. and p.invuln<=0. and S.Combat.contains(e.cast,p.p) and not pending.has(p.id):pending[p.id]=tick+delay
++			if pending.has(p.id) and tick>=pending[p.id]:
++				var escape:Vector3=p.p-e.cast.get("center",e.p)
++				if e.cast.get("shape","")=="lane":
++					var direction:Vector3=e.cast.dir
++					escape=Vector3(direction.z,0,-direction.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				move(s,p,escape);act(s,p,4);pending.erase(p.id)
++			if p.power<=0. and distance<=S.Target.reach(p.style,2):act(s,p,S.Target.encode(2,id))
++			if p.basic<=0. and distance<=S.Target.reach(p.style,1):act(s,p,S.Target.encode(1,id))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:act(s,p,3)
++		w.step()
++		for p in s.players.values():
++			var diff:float=p.hp-prev[p.id]
++			if diff<0.:taken-=diff
++			else:healed+=diff
++			min_hp=minf(min_hp,p.hp/p.max_hp)
++			if p.hp<=0 and prev[p.id]>0:downs+=1
++			for receipt in p.combat_receipts:total_damage+=float(S.Report.read(receipt).get("damage",0))
++	var earned:=0
++	for p in w.players.values():
++		if p.story[region]&8:earned+=1
++	print("REGIONAL ",JSON.stringify({"region":region,"styles":styles,"delay_ms":delay*50,"initial_hp":max_hp,"seconds":steps*S.TICK,"defeated":not s.foes.has(id),"credited":earned,"players":styles.size(),"damage_out":roundi(total_damage),"net_damage_taken":roundi(taken),"net_healing":roundi(healed),"min_hp_pct":roundi(min_hp*100),"downs":downs}))
++	if "--require-credits" in OS.get_cmdline_user_args():
++		check(not s.foes.has(id) and earned==(1 if spectators else styles.size()) and downs==0,"correct actual clear and credit, case "+str(cases))
++	w.realm_transact=Callable();s.story_guardian_defeat=Callable();host.free();root_node.free()
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("regional-qa-"):quit(3);return
++	for region in range(7):
++		for styles in [[0],[1],[2],[3],[0,3],[1,2],[0,1,2,3]]:
++			for delay in [0,7]:run_trial(region,styles,delay)
++	if "--require-credits" in OS.get_cmdline_user_args():
++		run_trial(0,[0,1,2,3],0,true)
++	print("REGIONAL FIXTURE ",cases," scenarios / ",failures," fixture errors")
++	quit(2 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 27f9608..d5388c0 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3033,7 +3033,7 @@ func selected_interrupt()->Dictionary:
+ 	if frame.phase=="frontier" and (Sim.Frontier.safe(me.p) or not Sim.Frontier.active(frame.frontier_state)):return {}
+ 	if frame.phase=="reservoir" and (Sim.Reservoir.safe(me.p) or not Reservoir.active(frame.reservoir_state) or (frame.reservoir_state==Reservoir.BOSS and me.p.z>Reservoir.FLOOD_Z)):return {}
+ 	var clear:=func(origin:Vector3,target:Vector3)->bool:return target_line_clear({"p":origin},{"p":target})
+-	return e if Sim.Kit.interrupt_eligible(me,e,clear) else {}
++	return e if Sim.Kit.interrupt_snapshot_eligible(me,e,clear,frame.phase,realm_build) else {}
+ 
+ func aid_party_focus():
+ 	combat_input.cancel()
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 9cbf3ea..80ff8ff 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1461,6 +1461,7 @@ func wild_idle(e:Dictionary):
+ 		if e.p.distance_to(e.home)<.15:
+ 			e.hp=e.max_hp
+ 			if phase=="outpost":
++				Story.reset_guardian(e)
+ 				e.contributors.clear()
+ 				ChampionLink.reset(e)
+ 				e.reset_tick=tick
+@@ -1551,6 +1552,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary,counter_hit:=false):
+ 	if phase in ["wilds","outpost"]:
+ 		# Strike cannot exploit the return-to-home state from outside territory.
+ 		if p.p.distance_to(e.home)>hunt_leash(e): return
++		if phase=="outpost":Story.lock_guardian(e,players,hunt_leash(e),combat_line_clear)
+ 		e.alert=true
+ 		if phase=="outpost":
+ 			e.contributors[p.id]=true
+@@ -2365,6 +2367,7 @@ func step():
+ 			if target.is_empty():
+ 				wild_idle(e)
+ 				continue
++			if phase=="outpost":Story.lock_guardian(e,players,hunt_leash(e),combat_line_clear)
+ 			e.alert=true
+ 		if not e.cast.is_empty():
+ 			e.wind=maxf(0,float(e.wind)-TICK)

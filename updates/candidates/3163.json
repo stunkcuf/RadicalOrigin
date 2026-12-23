@@ -1,8 +1,8 @@
 {
   "build": 3163,
   "version": "0.31.63",
-  "status": "STAGED — LIVE REALM OCCUPIED",
-  "realmBuild": 3162,
+  "status": "INCLUDED IN LIVE 3164 — do not promote 3163 separately",
+  "realmBuild": 3164,
   "ledgerVersion": 17,
   "sourceParent": "fa3e7ae800b35f3979864503504155b1f2adefb5",
   "sourcePatch": "updates/candidates/3163-steady-expeditions.patch",
@@ -89,6 +89,7 @@
     "markerCleared": true,
     "runtimeBindingsPreserved": true,
     "publicHealth": "HTTP 200 ready, current 3162",
-    "pending": "Do not deploy until fresh unoccupied heartbeat and no marker; recheck actual branch and exact candidate, use target-pinned guarded promotion. Candidate version 107 read back seven exact modules, complete runtime metadata, eight inherited bindings. Version 106 rejected before activation due truncated module content and incomplete metadata; never deploy it."
-  }
+    "pending": "Exact 3163 dungeon changes were included in the cumulative verified 3164 promotion; no independent 3163 live activation. Never downgrade from 3164."
+  },
+  "supersededBy": 3164
 }

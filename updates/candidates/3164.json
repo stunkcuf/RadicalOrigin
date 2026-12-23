@@ -1,0 +1,88 @@
+{
+  "build": 3164,
+  "version": "0.31.64",
+  "status": "LIVE",
+  "realmBuild": 3164,
+  "sourceParentBuild": 3163,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3164-regional-combat-balance.patch",
+  "sourcePatchSha256": "86eafe4da3ac83f9b34c7d436588498e656fb8aecfe8a296fcf54306fe90506a",
+  "sourcePrerequisitePatch": "updates/candidates/3163-steady-expeditions.patch",
+  "pack": {
+    "build": 3164,
+    "bytes": 4792456,
+    "sha256": "0cc3caf9be9288323fc59e3ee53bd5cb163b1be9eac7a0008ece77bd37aba7ee",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3164,
+    "bytes": 4792468,
+    "sha256": "5712cbaf040d1c7af0d4c0535c89545c8c6a7a1a62404d2f417294233a2c0415",
+    "executableSha256": "31d4544cc9297045ec1450a7159d9814408b69dc173fbd7bfbd7d672f1e93e14",
+    "chunkBytes": 65536,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 708892,
+    "sha256": "0e325fff311f8f2422e6c9d664d3051a7f089fef54e5d9e16515561812a51958",
+    "blob": "06408a1c3ed4fbda78921f116d62b4f962b2bcbe"
+  },
+  "flow": {
+    "bytes": 700208,
+    "sha256": "ac1c0caff4b3f276d07035631f91dc689cf4077bd9965439ab4f620acd89149b",
+    "blob": "8ad1be2be0c4500d7bcd156a152c6caefcb3ef8a"
+  },
+  "liveWorkerVersionAtStaging": "fb0e021f-4cec-4efa-ae3c-31dd41a25726",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "evidence": "tests/evidence/3164-regional-combat-balance.md",
+  "sourceChain": "tests/release3164/source-chain.json",
+  "tests": {
+    "regionalBaselineFullCredit": 88,
+    "regionalCandidateFullCredit": 98,
+    "regionalCases": 98,
+    "spectatorWithoutPassiveCredit": true,
+    "dungeonCases": 42,
+    "castInterrupt": 70,
+    "chapterTrail": 108,
+    "cooperativeDungeons": 146,
+    "expeditionPhaseHealth": 144,
+    "fullKit": 208,
+    "nativeTLS": "pass",
+    "unchangedResources": 403,
+    "changedResources": 5,
+    "physicalWindows": "not tested",
+    "WAN": "not tested"
+  },
+  "sourceParent": "40f88401766f5325eb804911b333cdb3fa275c8d",
+  "workerVersion": "f507acc3-a61f-4641-9326-57886c99aacc",
+  "workerDeployment": "a6d6e192-dfbf-4245-9c68-11c010397476",
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3164,
+    "bytes": 708892,
+    "sha256": "0e325fff311f8f2422e6c9d664d3051a7f089fef54e5d9e16515561812a51958"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797994131967,
+      "build": 3162,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797994201912,
+      "build": 3164,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "HTTP 200 ready",
+    "previousWorkerVersion": "fb0e021f-4cec-4efa-ae3c-31dd41a25726",
+    "cumulative3163": true
+  },
+  "delivery": "Cumulative Steady Expeditions and regional guardian group balance; retain solo difficulty, complete actual credit for participating heroes, lock health until disengage, scale ordinary interruptible guard classification; exact unaltered permanent records and art."
+}
