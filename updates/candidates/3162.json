@@ -1,0 +1,89 @@
+{
+  "build": 3162,
+  "version": "0.31.62",
+  "status": "LIVE",
+  "realmBuild": 3162,
+  "ledgerVersion": 17,
+  "sourceParent": "5c98fd190bc7ae0d39956068f8517d3c4dede19e",
+  "sourcePatch": "updates/candidates/3162-full-kit-orders.patch",
+  "sourcePatchSha256": "f9ae01566bf0d54a23f1531569da1d02630a502bc7c26fd3edd1cf3a0aa994fc",
+  "pack": {
+    "build": 3162,
+    "bytes": 4788904,
+    "sha256": "72666f578453466f537b41a3905c81c99b8742f1688f11dc649eb4b25e632a4e",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3162,
+    "bytes": 4788916,
+    "sha256": "4b87451573565a2241e64b16d596b72f3d3c7cc8a1a9636723e5cbf44b234cad",
+    "executableSha256": "2713b1186b7c4460bd05a9c0187f77306cef46ee8040593c9fcab2c6445cfb69",
+    "chunkBytes": 65536,
+    "originalBootParts": 51,
+    "originalBootSha256": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728"
+  },
+  "bridge": {
+    "bytes": 702588,
+    "sha256": "31f1cd0a8bdd976c98dece3c18422b9915f195ff441c984239595a01f42d48d3",
+    "blob": "ce91c7f48ad5c6a15b894e87f35ad57d867447fb"
+  },
+  "flow": {
+    "bytes": 693900,
+    "sha256": "eef94cd9175bcb1662f37eb662e5a231dff47cf081adb4782a3ebea6fa6d26bb",
+    "blob": "cf321aaec46c4f5466d11b6283c0f01a6df4aa29"
+  },
+  "channel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3162,
+    "bytes": 702588,
+    "sha256": "31f1cd0a8bdd976c98dece3c18422b9915f195ff441c984239595a01f42d48d3"
+  },
+  "workerVersion": "fb0e021f-4cec-4efa-ae3c-31dd41a25726",
+  "workerDeployment": "6cc7bd06-58e4-4b89-8c1b-46009b1a7e8a",
+  "evidence": "tests/evidence/3162-full-kit-orders.md",
+  "delivery": "Whole chest/weapon/relic orders across all four existing loadouts, nine baseline comparison stats, complete deficit guidance, one authoritative atomic purchase and free owned refit, existing separate actions and earned requirements retained.",
+  "sourceRecovery": "Code chain rebuilt from retained 3128 archive and 34 exact verified patches. See tests/release3162/source-chain.json and restore_code.py. Native preserves 401 unchanged resource bytes, precisely seven updated compiled scripts; six existing graphical pack pins unchanged. 42 raw mesh sources remain unresolved from pruned checkout.",
+  "tests": {
+    "fullKitSource": 208,
+    "fullKitAuthority": 208,
+    "fullKitEmbeddedBridgeOnNative3161Base": 208,
+    "workshopSource": 327,
+    "workshopAuthority": 327,
+    "workshopEmbeddedBridge": 327,
+    "legacyBuildWorkshopSource": 437,
+    "economySource": 120,
+    "economyAuthority": 120,
+    "economyEmbeddedBridge": 120,
+    "roleSource": 69,
+    "roleAuthority": 69,
+    "roleEmbeddedBridge": 69,
+    "chapterTrailSource": 108,
+    "chapterTrailAuthority": 108,
+    "chapterTrailEmbeddedBridge": 108,
+    "nativeTls": "pass",
+    "isolatedV17KitLedgerRecovery": "3162, 3161, 3162 exact compatible native opens, TLS upgrade, unchanged ledger",
+    "sourceChainReconstruction": "pass",
+    "nativeBytePreservation": "401 of 408 exact resource entries; seven updated compiled scripts",
+    "physicalWindows": "not tested",
+    "wan": "not tested",
+    "frameTime": "not tested"
+  },
+  "promotion": {
+    "previousHeartbeat": {
+      "time": 1797992212035,
+      "build": 3161,
+      "ready": true,
+      "occupied": false
+    },
+    "actualRealmHeartbeat": {
+      "time": 1797992294259,
+      "build": 3162,
+      "ready": true,
+      "occupied": false
+    },
+    "markerCleared": true,
+    "runtimeBindingsPreserved": true,
+    "publicHealth": "HTTP 200 ready"
+  }
+}

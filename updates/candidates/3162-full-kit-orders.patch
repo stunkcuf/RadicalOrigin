@@ -1,0 +1,534 @@
+diff --git a/game/realm_build_workshop.gd b/game/realm_build_workshop.gd
+index f85a537..c30b824 100644
+--- a/game/realm_build_workshop.gd
++++ b/game/realm_build_workshop.gd
+@@ -5,6 +5,12 @@ const BUILD=3124
+ const CAPABILITY=370540
+ const FIRST_ACTION=370541
+ const FIRST_PAIR=370546
++const FULL_BUILD=3162
++const FIRST_FULL=371230
++const Gear=preload("res://realm_gear.gd")
++const Resonance=preload("res://realm_resonance.gd")
++const Supplies=preload("res://realm_supplies.gd")
++const Release=preload("res://release_info.gd")
+ const Progress=preload("res://realm_progression.gd")
+ const Disciplines=preload("res://realm_disciplines.gd")
+ const Sets=preload("res://realm_loadout_sets.gd")
+@@ -14,7 +20,13 @@ const Weapon=preload("res://realm_weapon.gd")
+ const NAMES=["Leave points unspent","Weapon focus","Signature focus","Evasion focus","Balanced mastery"]
+ 
+ static func is_action(code:int)->bool:
+-	return code>=FIRST_ACTION and code<FIRST_PAIR+4
++	return (code>=FIRST_ACTION and code<FIRST_PAIR+4) or full_rank(code)>0
++
++static func full_rank(code:int)->int:
++	return code-FIRST_FULL+1 if code>=FIRST_FULL and code<FIRST_FULL+4 else 0
++
++static func full_code(rank_:int)->int:
++	return FIRST_FULL+rank_-1 if rank_ in [1,2,3,4] else 0
+ 
+ static func projection(data:Array,preset:int)->Array:
+ 	if not Progress.valid(data) or preset not in range(5):return []
+@@ -53,3 +65,38 @@ static func pair_change(p:Dictionary,rank_:int)->bool:
+ 	p.armor=[int(p.armor[0])|(1<<(chest-1)),chest]
+ 	p.weapon_choice=[int(p.weapon_choice[0])|(1<<(weapon-1)),weapon]
+ 	return true
++
++# A complete kit is still exactly the existing chest, weapon and relic.
++# One projection drives the accepted-profile commit and local cost preview.
++# Resonance/mastery/attunement are independently earned and never bought.
++static func full_plan(p:Dictionary,stock:Array,book:Array,rank_:int,forge:bool)->Dictionary:
++	var cost:=Sets.remaining(p,rank_)
++	var mask:int=int(p.get("relics",-1))
++	var active:int=int(p.get("relic",-1))
++	if cost.is_empty() or not Supplies.valid(stock) or not Gear.valid(mask,active) or not Armor.integer(p.get("aether"),Gear.MAX_AETHER):return {}
++	var item:int=Resonance.RELICS[rank_]
++	var owned:=Gear.owns(mask,item)
++	var price:int=0 if owned else Gear.cost(item)
++	var total:=[int(cost[0])+price,int(cost[1])]
++	var missing:=[maxi(0,total[0]-int(p.aether)),maxi(0,total[1]-int(stock[1]))]
++	var fitted:=Sets.matching(p)==rank_ and active==item
++	var why:="Ready"
++	if fitted:why="All three fitted"
++	elif Weapon.tier(p)<1:why="Earn Wayfarer (two commissions)"
++	elif item==Gear.PRISM and not owned and not Gear.prism_ready(p,book):why="Unlock the Prism first"
++	elif missing!=[0,0]:why="Missing materials"
++	elif total!=[0,0] and not forge:why="Visit a safe forge"
++	return {"total":total,"missing":missing,"status":why,"ready":why=="Ready","relic":item,"fitted":fitted,"after":[int(p.aether)-total[0],int(stock[1])-total[1]]}
++
++static func full_change(p:Dictionary,rank_:int)->bool:
++	if Release.BUILD<FULL_BUILD:return false
++	var plan:=full_plan(p,p.get("supplies",[]),p.get("story",[]),rank_,true)
++	if not plan.get("ready",false):return false
++	# Use the existing pair/relic authority operations on a deep copy. Any
++	# rejection leaves the caller unchanged; commit once by the realm store.
++	var next:=p.duplicate(true)
++	if Sets.matching(next)!=rank_ and not pair_change(next,rank_):return false
++	if next.relic!=plan.relic and not Gear.change(next,plan.relic):return false
++	if [next.aether,next.supplies[1]]!=plan.after:return false
++	for key in ["aether","supplies","armor","weapon_choice","relics","relic"]:p[key]=next[key]
++	return true
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index c717c43..1717235 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -43,6 +43,9 @@ const SET_TAB=Rect2(848,54,124,23)
+ const RESONANCE_RELIC=Rect2(386,547,378,36)
+ const WORKSHOP_RELIC=Rect2(386,547,188,36)
+ const WORKSHOP_PAIR=Rect2(580,547,188,36)
++const KIT_CHEST=Rect2(386,598,188,30)
++const KIT_WEAPON=Rect2(580,598,188,30)
++const KIT_FULL=Rect2(774,598,198,30)
+ const CLOSE=Rect2(936,11,48,32)
+ const DECORATIONS=Rect2(22,535,314,28)
+ const INK=Color("#0e1d2a")
+@@ -320,6 +323,88 @@ static func set_comparison(me:Dictionary,rank_:int,advance:Array,build:=0)->Stri
+ 			return "Shared signature [2 / 6]: %.2fs → %.2fs"%[base*Sets.signature_factor(active),base*.90]
+ 	return ""
+ 
++# Baseline combat projection, using the same gear, earned infusion, mastery
++# and mark factors as the authority. Temporary combat buffs, shields, target
++# effects and conditional counters are deliberately excluded.
++static func loadout_readout(me:Dictionary,book:Array,advance:Array,build:int)->Dictionary:
++	if not set_ready(me) or not Sim.Progress.valid(advance) or not Gear.valid(int(me.get("relics",-1)),int(me.get("relic",-1))) or int(me.get("style",-1)) not in range(4):return {}
++	var p:=me.duplicate()
++	var style:int=p.style
++	var active:int=p.gear_set
++	if active not in range(5):return {}
++	p.boss_mark_view=build>=Marks.BUILD
++	var damage:=Sim.Kit.damage_multiplier(Sim.sigil_bonus(p.expeditions)+Gear.damage(p.relic)+Armor.damage(p))*Charms.damage(p,book,build)
++	return {
++		"hp":Sim.base_hp(style)+Sim.ward_bonus(p.commissions)+Gear.health(p.relic),
++		"incoming":100.*Armor.incoming(p)*Sets.incoming_factor(active)*Gear.incoming_factor(p,build)*Charms.incoming(p,book,build),
++		"basic":Sim.Kit.base_damage(style,1)*Sim.Progress.factor(advance,0)*Weapon.factor(p)*Choices.factor(p,1)*Marks.factor(p,2)*damage,
++		"signature":Sim.Kit.base_damage(style,2)*Choices.factor(p,2)*Gear.signature_factor(p,build)*Marks.factor(p,4)*damage,
++		"power":Sim.Kit.cd(style,2)*Sim.Progress.factor(advance,1)*Sets.signature_factor(active),
++		"basic_cd":Sim.Kit.cd(style,1)*Earned.basic(p,book,build)*Charms.basic(p,book,build),
++		"sustain":[8.,7.,6.,10.][style]*Sets.sustain_factor(active)*Gear.sustain_factor(p,build)*Marks.factor(p,3),
++		"dodge":(1.8-Sim.Reservoir.dodge_bonus(p.tidal))*Sim.Progress.factor(advance,2)*Sets.dodge_factor(active)*Marks.factor(p,1),
++		"tonic":Earned.tonic(p,book,build)+Charms.tonic(p,book,build)
++	}
++
++static func kit_readout(me:Dictionary,book:Array,advance:Array,build:int,rank_:int)->Dictionary:
++	if rank_ not in [1,2,3,4] or not set_ready(me):return {}
++	var before:=loadout_readout(me,book,advance,build)
++	if before.is_empty():return {}
++	var p:=me.duplicate(true)
++	var c:=Sets.chest(rank_)
++	var w:=Sets.weapon(rank_)
++	p.armor=[int(me.armor[0])|(1<<(c-1)),c]
++	p.weapon_choice=[int(me.weapon_choice[0])|(1<<(w-1)),w]
++	p.relic=Resonance.RELICS[rank_]
++	p.relics=int(me.relics)|(1<<(int(p.relic)-1))
++	p.gear_set=Sets.matching(p)
++	var after:=loadout_readout(p,book,advance,build)
++	return {"before":before,"after":after} if not after.is_empty() else {}
++
++static func compare_value(pair:Dictionary,key:String,precision:int)->String:
++	var fmt:="%."+str(precision)+"f"
++	return (fmt+" → "+fmt)%[pair.before[key],pair.after[key]]
++
++func draw_full_kit(h,me:Dictionary,stock:Array,near:bool,swap:bool,rank_:int):
++	var book:Array=h.trial.frame.get("story",[])
++	var build:int=h.trial.realm_build
++	var advance:Array=h.trial.advancement
++	var plan:=Sim.BuildWorkshop.full_plan(me,stock,book,rank_,near)
++	var metrics:=kit_readout(me,book,advance,build,rank_)
++	if plan.is_empty() or metrics.is_empty():
++		h.text(Vector2(386,402),"Waiting for accepted equipment and material information.",16,h.DIM)
++		return
++	h.text(Vector2(738,362),"Current → fitted (baseline)",13,h.DIM)
++	# Current → hypothetical fit, not a claim the player already owns it.
++	h.text(Vector2(386,384),"HP "+compare_value(metrics,"hp",0)+"  •  Damage taken "+compare_value(metrics,"incoming",1)+"% (base = 100%)",14,h.CYAN)
++	h.text(Vector2(386,406),"Basic hit "+compare_value(metrics,"basic",1)+"  •  Basic CD "+compare_value(metrics,"basic_cd",2)+"s",14,h.CYAN)
++	h.text(Vector2(386,428),"Signature hit "+compare_value(metrics,"signature",1)+"  •  Shared CD "+compare_value(metrics,"power",2)+"s",14,h.CYAN)
++	h.text(Vector2(386,450),"Sustain "+compare_value(metrics,"sustain",2)+"s  •  Dodge "+compare_value(metrics,"dodge",2)+"s  •  Tonic "+compare_value(metrics,"tonic",0)+" HP",14,h.CYAN)
++	var full_label:="Full kit: %d Aether + %d Sunresin"%plan.total
++	if plan.missing!=[0,0]:full_label+="  •  Need %d / %d more"%plan.missing
++	h.text(Vector2(386,474),full_label,15,h.GOLD)
++	var trained:bool=advance[Resonance.RANK_INDEX[rank_]]>=Resonance.RANK_REQUIRED
++	var attuned:=Gear.quest_ready(me,plan.relic)
++	h.text(Vector2(386,495),Resonance.NAMES[rank_]+" • "+Resonance.EFFECTS[rank_],13,Resonance.COLORS[rank_])
++	var status:String=plan.status
++	if plan.ready and not swap:status="Move away from danger"
++	if not trained:status+=" • "+Sim.Progress.NAMES[Resonance.RANK_INDEX[rank_]-1]+" 2 needed"
++	if not attuned:status+=" • Relic quest pending"
++	h.text(Vector2(386,519),status,13,h.DIM)
++	var ro:=relic_offer(me,book,plan.relic,near and swap,swap)
++	var pair_cost:=set_need(me,rank_)
++	var pair_enabled:bool=swap and Sim.BuildWorkshop.pair_available(me,stock,rank_,near)
++	var pair_label:="Pair fitted" if me.gear_set==rank_ else "Fit both • free" if pair_cost==[0,0] else "Forge + fit pair" if pair_enabled else "Pair unavailable"
++	h.armory_button(WORKSHOP_RELIC,"Relic: "+ro.label,ro.enabled)
++	h.armory_button(WORKSHOP_PAIR,pair_label,pair_enabled,me.gear_set==rank_)
++	h.armory_button(TRACK,"Track full kit",true)
++	var co:=armor_offer(me,stock,Sets.chest(rank_),near,swap)
++	var wo:=choice_offer(me,stock,Sets.weapon(rank_),near,swap)
++	h.armory_button(KIT_CHEST,"Chest: "+co.label,co.enabled)
++	h.armory_button(KIT_WEAPON,"Weapon: "+wo.label,wo.enabled)
++	var label_:="All three fitted" if plan.fitted else "Fit full kit • free" if plan.total==[0,0] else "Forge + fit full kit"
++	h.armory_button(KIT_FULL,label_,swap and plan.ready,plan.fitted)
++
+ func draw_sets(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+ 	for rank_ in range(1,5):
+ 		var r:=set_rect(rank_)
+@@ -337,6 +422,9 @@ func draw_sets(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+ 	if not set_ready(me):
+ 		h.text(Vector2(386,402),"Waiting for accepted equipment and set status.",16,h.DIM)
+ 		return
++	if h.trial.realm_build>=Sim.BuildWorkshop.FULL_BUILD:
++		draw_full_kit(h,me,stock,near,swap,rank_)
++		return
+ 	var advanced:bool=h.trial.realm_build>=Resonance.BUILD
+ 	if advanced:
+ 		h.text(Vector2(386,384),set_comparison(me,rank_,h.trial.advancement,h.trial.realm_build),15,h.CYAN)
+@@ -574,8 +662,12 @@ func click(h,at:Vector2,me:Dictionary):
+ 			var item:int=Resonance.RELICS[set_choice]
+ 			if relic_offer(me,book,item,near and swap,swap).enabled: h.trial.try_relic(item)
+ 			return
+-		if PRIMARY.has_point(p) and armor_offer(me,stock,chest,near,swap).enabled: h.trial.try_armor(chest)
+-		if SECONDARY.has_point(p) and choice_offer(me,stock,weapon,near,swap).enabled: h.trial.try_weapon(weapon)
++		var modern:bool=h.trial.realm_build>=Sim.BuildWorkshop.FULL_BUILD
++		if modern and KIT_FULL.has_point(p):
++			if swap and Sim.BuildWorkshop.full_plan(me,stock,book,set_choice,near).get("ready",false):h.trial.try_build_full(set_choice)
++			return
++		if (KIT_CHEST if modern else PRIMARY).has_point(p) and armor_offer(me,stock,chest,near,swap).enabled: h.trial.try_armor(chest)
++		if (KIT_WEAPON if modern else SECONDARY).has_point(p) and choice_offer(me,stock,weapon,near,swap).enabled: h.trial.try_weapon(weapon)
+ 		if TRACK.has_point(p):
+ 			track(h,Wayfinder.kit_key(set_choice) if h.trial.realm_build>=Gear.ATTUNEMENT_BUILD else Sets.route_key(set_choice) if h.trial.realm_build>=Sets.ROUTE_BUILD else "forge")
+ 			h.trial.inventory_open=false
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 436f7d6..f1bf224 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -399,6 +399,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Sim.BuildWorkshop.reallocate(p,int(operation.right(1))):return {}
+ 		"build_pair_1","build_pair_2","build_pair_3","build_pair_4":
+ 			if not Sim.BuildWorkshop.pair_change(p,int(operation.right(1))):return {}
++		"build_full_1","build_full_2","build_full_3","build_full_4":
++			if not Sim.BuildWorkshop.full_change(p,int(operation.right(1))):return {}
+ 		"train_0","train_1","train_2":
+ 			if not Progress.train(p.advancement,int(operation.right(1))): return {}
+ 		"workshop_0","workshop_1","workshop_2","workshop_3","workshop_4":
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 3345982..0b0eb50 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -394,6 +394,28 @@ static func full_kit_route(rank_:int,s:Dictionary,me:Dictionary,stock:Array,adva
+ 	elif int(me.commissions)<2:
+ 		goal=resolve("commission",s,me,-1,null,stock)
+ 		detail="Wayfarer unlock • %d/2 commissions"%me.commissions
++	elif build>=Sim.BuildWorkshop.FULL_BUILD and (not plan.chest or not plan.weapon or not plan.relic):
++		# For a single full-kit order, reserve every missing component before
++		# routing to a forge. Avoid repeatedly visiting one for partial funds.
++		var full:=Sim.BuildWorkshop.full_plan(me,stock,s.get("story",[]),rank_,true)
++		if full.is_empty():return dest(null,"Reading your kit…")
++		if full.status=="Unlock the Prism first":
++			goal=resolve("atlas",s,me,-1,null,stock) if int(me.atlas)>0 else resolve("story",s,me,-1,null,stock)
++			detail="Prism unlock • chapter or Echo Atlas"
++		elif full.missing!=[0,0]:
++			var best:=missing_supply(s,me.p,[0,full.missing[1]])
++			if not best.is_empty() and (full.missing[0]==0 or me.p.distance_to(best.p)<=15.):
++				goal=dest(best.p,("E   Gather Sunresin" if best.gather else "E   Recover Sunresin") if me.p.distance_to(best.p)<=best.reach else "Find Sunresin for full kit")
++				goal.approximate=true
++			elif full.missing[0]>0:goal=kit_hunt(me)
++			else:goal=dest(null,"Explore for Sunresin or clear Ashglass")
++			detail="Full order • need %d Aether + %d Sunresin"%full.missing
++		elif full.total==[0,0]:
++			goal=dest(null,"I • Sets • fit full kit when safe")
++		else:
++			goal=forge_route(s,me.p)
++			if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I • Sets • forge + fit full kit"
++			detail="Full order • %d Aether + %d Sunresin"%full.total
+ 	elif not plan.chest or not plan.weapon:
+ 		goal=set_recipe_route(rank_,s,me,stock)
+ 		if plan.pair==[0,0]:goal=dest(null,"I • Sets • fit owned pair when safe")
+diff --git a/game/release_info.gd b/game/release_info.gd
+index e781718..32856a2 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3161
+-const VERSION="0.31.61"
++const BUILD=3162
++const VERSION="0.31.62"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/full_kit_qa.gd b/game/tests/full_kit_qa.gd
+new file mode 100644
+index 0000000..b29a2ef
+--- /dev/null
++++ b/game/tests/full_kit_qa.gd
+@@ -0,0 +1,214 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const I=preload("res://realm_inventory.gd")
++const Route=preload("res://realm_wayfinder.gd")
++const B=S.BuildWorkshop
++var checks:=0
++var failures:=0
++var store:=Store.new()
++var world:=W.new()
++var host:Node
++var key:="a".repeat(64)
++var key2:="b".repeat(64)
++var hash_:=""
++var hash2:=""
++
++class FakeTrial:
++	var frame:Dictionary
++	var supplies:Array
++	var realm_build:=3162
++	var called:=-1
++	func can_use_armory()->bool:return true
++	func can_swap_relics()->bool:return true
++	func try_build_full(rank_:int):called=rank_
++
++class FakeHud:
++	var trial:FakeTrial
++	var size:=Vector2(1000,640)
++
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func act(rank_:int,seq:=-1)->bool:
++	var p:Dictionary=world.players[1]
++	return world.action(1,int(p.last_action)+1 if seq<0 else seq,B.full_code(rank_))
++func stage(stock:Array,aether:int):
++	var next:=store.profiles.duplicate(true)
++	next[hash_].supplies=stock
++	next[hash_].aether=aether
++	check(store.persist(next),"seed stock only")
++	world.apply_profile(world.players[1],store.profiles[hash_])
++func foe(hp:=1000.)->Dictionary:
++	return {"id":7,"p":Vector3(2,0,0),"home":Vector3(2,0,0),"hp":hp,"max_hp":hp,"profile":S.Combat.profile(2,0),"yaw":0.,"wind":0.,"cast":{},"cd":90.,"sequence":0}
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("fullkit-qa-"):quit(3);return
++	check(Store.atomic_json("user://full-kit.json",{"version":17,"profiles":{}}),"isolated v17 ledger")
++	check(store.open("user://full-kit.json"),"open")
++	var a:=store.create("Kit Aster",0,0,key)
++	var b:=store.create("Kit Briar",1,3,key2)
++	hash_=a.hash;hash2=b.hash
++	var basic:Dictionary=a.profile.duplicate(true)
++	basic.commissions=2;basic.aether=50;basic.supplies=[10,50,2]
++	var locked:=basic.duplicate(true)
++	for rank_ in [1,2,3,4]:
++		var base:=basic.duplicate(true)
++		base.clears=1
++		var relic:int=S.Resonance.RELICS[rank_]
++		var expected:=[S.Armor.ITEMS[S.Loadouts.chest(rank_)].cost+S.Choices.COST[S.Loadouts.weapon(rank_)]+S.Gear.cost(relic),S.Armor.ITEMS[S.Loadouts.chest(rank_)].resin+S.Choices.RESIN[S.Loadouts.weapon(rank_)]]
++		var plan:=B.full_plan(base,base.supplies,base.story,rank_,true)
++		check(B.full_rank(B.full_code(rank_))==rank_ and B.is_action(B.full_code(rank_)),"canonical code")
++		check(plan.total==expected and plan.ready,"exact complete price")
++		check(not B.full_plan(base,base.supplies,base.story,rank_,false).ready,"unowned requires forge")
++		var snapshot:=base.duplicate(true)
++		base.gear_set=0
++		var before_projection:=base.duplicate(true)
++		var preview:=I.kit_readout(base,base.story,base.advancement,3162,rank_)
++		check(not preview.is_empty() and base==before_projection,"pure loadout projection")
++		base.erase("gear_set")
++		check(B.full_change(base,rank_),"fit three slots")
++		check(base.aether==snapshot.aether-expected[0] and base.supplies[1]==snapshot.supplies[1]-expected[1],"exact whole cost")
++		check(S.Loadouts.matching(base)==rank_ and base.relic==relic and S.Gear.owns(base.relics,relic),"fitted and owned")
++		check(Store.valid_profile(base,17) and base.advancement==snapshot.advancement and base.keys().size()==snapshot.keys().size(),"unchanged progression schema")
++		var unchanged:=base.duplicate(true)
++		check(not B.full_change(base,rank_) and base==unchanged,"idempotent already fitted")
++		var no_funds:=snapshot.duplicate(true)
++		no_funds.aether=expected[0]-1
++		var old:=no_funds.duplicate(true)
++		check(not B.full_change(no_funds,rank_) and no_funds==old,"insufficient total leaves zero partial spend")
++		no_funds=snapshot.duplicate(true);no_funds.supplies[1]=expected[1]-1;old=no_funds.duplicate(true)
++		check(not B.full_change(no_funds,rank_) and no_funds==old,"short resin leaves zero partial spend")
++		var solo:=S.new()
++		solo.add_player(1,"Role",0,base.style)
++		var hero:Dictionary=solo.players[1]
++		solo.phase="wave";solo.wave=1
++		solo.apply_profile(hero,base)
++		hero.p=Vector3.ZERO
++		hero.loadout_view=true;hero.boss_mark_view=true
++		hero.gear_set=rank_
++		var actual:=I.loadout_readout(hero,base.story,base.advancement,3162)
++		check(actual==preview.after,"hypothetical equals committed build")
++		solo.foes={7:foe()}
++		solo.perform(hero,S.Target.encode(1,7))
++		check(is_equal_approx(1000.-solo.foes[7].hp,actual.basic) and is_equal_approx(hero.basic,actual.basic_cd),"actual basic strike and clock match")
++		solo.perform(hero,S.Target.encode(2,7))
++		check(is_equal_approx(hero.power,actual.power),"actual signature clock")
++	# Four classes, four kits, real authority hits and cooldowns with earned
++	# mark/attuned charm effects. No outstanding transient skill buff.
++	for style in range(4):
++		for rank_ in range(1,5):
++			var trained:=basic.duplicate(true)
++			trained.style=style;trained.clears=5;trained.expeditions=3;trained.heartwood=3;trained.tidal=3
++			trained.atlas=S.Atlas.COMPLETE
++			trained.advancement=[4500,3,4,2]
++			trained.story[0]=S.Story.complete(0)|S.Story.CLAIM|S.Story.TALK
++			trained.story[1]=S.Story.complete(1)|S.Story.CLAIM|S.Story.TALK
++			trained.charm=rank_;trained.boss_mark=rank_
++			trained.gear_set=0
++			var preview:=I.kit_readout(trained,trained.story,trained.advancement,3162,rank_)
++			trained.erase("gear_set")
++			check(B.full_change(trained,rank_) and Store.valid_profile(trained,17),"earned class kit")
++			var sim:=S.new()
++			sim.add_player(1,"Gear",0,style);sim.phase="wave";sim.wave=1
++			var hero:Dictionary=sim.players[1]
++			sim.apply_profile(hero,trained)
++			hero.hp=hero.max_hp;hero.p=Vector3.ZERO;hero.loadout_view=true;hero.boss_mark_view=true
++			hero.gear_set=rank_
++			var metrics:=I.loadout_readout(hero,hero.story,hero.advancement,3162)
++			check(metrics==preview.after,"actual fitted readout class %d kit %d"%[style,rank_])
++			sim.foes={7:foe()}
++			sim.perform(hero,S.Target.encode(1,7))
++			check(is_equal_approx(1000.-sim.foes[7].hp,metrics.basic) and is_equal_approx(hero.basic,metrics.basic_cd),"basic damage and cooldown")
++			var before:float=sim.foes[7].hp
++			sim.perform(hero,S.Target.encode(2,7))
++			check(is_equal_approx(before-sim.foes[7].hp,metrics.signature) and is_equal_approx(hero.power,metrics.power),"signature damage and shared cooldown")
++			var old_hp:float=hero.hp
++			sim.hit_player(hero,40.)
++			check(is_equal_approx(old_hp-hero.hp,40.*metrics.incoming*.01),"incoming damage match")
++			sim.perform(hero,3)
++			check(is_equal_approx(hero.heal,metrics.sustain),"sustain shared cooldown")
++			sim.perform(hero,4)
++			check(is_equal_approx(hero.dodge,metrics.dodge),"dodge cooldown")
++	for label in ["Chest: Forge & equip","Weapon: Earn Wayfarer first","Forge + fit full kit","All three fitted","Fit full kit • free"]:
++		check(ThemeDB.fallback_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x<188.,"button label fits "+label)
++	check(B.full_rank(B.FIRST_FULL-1)==0 and B.full_rank(B.FIRST_FULL+4)==0 and B.full_code(5)==0,"reject out of range")
++	check(B.full_plan(locked,locked.supplies,locked.story,3,true).status=="Unlock the Prism first","prism prerequisite")
++	check(not B.full_change(locked,3),"cannot purchase gated relic")
++	var unqualified:=basic.duplicate(true);unqualified.commissions=1
++	check(not B.full_change(unqualified,1),"Wayfarer prerequisite")
++	check(B.full_plan(basic,[],basic.story,1,true).is_empty(),"unconfirmed materials")
++	# Real accepted runtime action → store transaction → same hero state.
++	var next:=store.profiles.duplicate(true)
++	next[hash_]=basic.duplicate(true)
++	next[hash_].clears=1
++	check(store.persist(next),"seed eligible synthetic first hero")
++	check(world.add_player(1,a.profile.name,0,0) and world.add_player(2,b.profile.name,1,3),"two separate characters")
++	world.personal[1].open("user://kit-trail-a.json")
++	world.personal[2].open("user://kit-trail-b.json")
++	var holder:=Node3D.new();host=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store;host.realm_members={1:hash_,2:hash2};world.realm_transact=host.realm_transaction
++	var p:Dictionary=world.players[1]
++	p.commission_owner=hash_;world.players[2].commission_owner=hash2
++	world.apply_profile(p,store.profiles[hash_])
++	world.apply_profile(world.players[2],store.profiles[hash2])
++	p.build_workshop_view=true;p.loadout_view=true;p.counter_view=true;p.resonance_view=true
++	p.p=S.WORKSHOP;world.zones[0].foes.clear()
++	var peer_before:Dictionary=store.profiles[hash2].duplicate(true)
++	var seq:int=int(p.last_action)+1
++	var hp:float=p.hp
++	p.hp=hp-10.
++	check(act(1,seq),"queue full kit")
++	check(not act(1,seq),"replay rejected")
++	check(p.relic==0 and p.armor==[0,0],"no optimistic fit")
++	world.step()
++	check(p.relic==1 and p.armor==[1,1] and p.weapon_choice==[1,1] and p.aether==43 and p.supplies==[10,46,2],"atomic complete purchase")
++	check(p.hp==hp-10. and p.max_hp==hp+24.,"injured kit swap never heals")
++	check(store.profiles[hash2]==peer_before,"independent profile unaffected")
++	check(not store.transact(hash_,"build_full_01").size() and not store.transact(hash_,"build_full_5").size(),"malformed operations refused")
++	var cold:=Store.new()
++	check(cold.open(store.path) and cold.resume(key).profile==store.profiles[hash_] and cold.resume(key2).profile==peer_before,"cold durable both identities")
++	p.hub_cd=0.;p.recall_combat=1.
++	check(not act(2),"combat gate")
++	p.recall_combat=0.;p.p=Vector3.ZERO
++	check(not act(2),"forge gate for missing pieces")
++	p.p=S.WORKSHOP
++	check(act(2),"queue second kit")
++	p.p=Vector3.ZERO
++	world.step()
++	check(p.relic==1 and p.aether==43,"leave forge before execution")
++	p.p=S.WORKSHOP;p.hub_cd=0.
++	check(act(2),"queue then actual commit")
++	world.step()
++	check(p.relic==3 and p.weapon_choice==[3,2] and p.armor==[1,1] and p.aether==38 and p.supplies[1]==44,"renewal kit retains previous ownership")
++	var cash:int=p.aether
++	p.p=Vector3.ZERO;p.hub_cd=0.
++	check(act(1),"owned full kit free away from forge")
++	world.step()
++	check(p.relic==1 and p.weapon_choice==[3,1] and p.aether==cash and p.supplies[1]==44 and p.hp<=hp-10.,"owned kit swaps no spend/heal")
++	# Real existing inventory click delegates exactly the selected kit.
++	var hud:=FakeHud.new();hud.trial=FakeTrial.new();hud.trial.frame={"story":p.story};hud.trial.supplies=p.supplies
++	var inv:=I.new();inv.category=4;inv.set_choice=2
++	p.gear_set=S.Loadouts.matching(p);p.resonance=0
++	var point:=I.KIT_FULL.get_center()
++	inv.click(hud,(point-I.SIZE*.5)*I.zoom(hud.size)+hud.size*.5,p)
++	check(hud.trial.called==2,"full-kit button sends chosen kit")
++	for rect in [I.KIT_CHEST,I.KIT_WEAPON,I.TRACK,I.WORKSHOP_PAIR,I.WORKSHOP_RELIC]:check(not I.KIT_FULL.intersects(rect),"separate actionable hit regions")
++	# Tracking does not recommend a partial order when the complete cost is missing.
++	var route:=Route.full_kit_route(4,{"realm":true,"phase":"outpost","story":p.story},p,[10,0,2],p.advancement,3162)
++	check(not route.is_empty() and route.detail.contains("need"),"whole-order guidance")
++	# Failed durable commit leaves accepted player and ledger intact.
++	p.p=S.WORKSHOP;p.hub_cd=0.;p.recall_combat=0.
++	var original:=store.profiles.duplicate(true)
++	var realpath:=store.path
++	var bytes:=FileAccess.get_file_as_bytes(realpath)
++	check(act(4),"queue before write failure")
++	store.path="user://missing-directory/ledger.json"
++	world.step()
++	check(store.profiles==original and p.relic==1 and p.aether==cash and FileAccess.get_file_as_bytes(realpath)==bytes,"atomic write fault")
++	check(host.realm_fault and world.hub_fault,"interaction pause after write fault")
++	store.path=realpath
++	print("FULL KIT QA: ",checks-failures,"/",checks," passed")
++	host.free();holder.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 85944c6..27f9608 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3498,6 +3498,12 @@ func try_build_pair(rank_:int):
+ 	if Sim.BuildWorkshop.pair_available(me,supplies,rank_,can_use_armory()):
+ 		send_action(Sim.BuildWorkshop.FIRST_PAIR+rank_-1)
+ 
++func try_build_full(rank_:int):
++	if realm_build<Sim.BuildWorkshop.FULL_BUILD or not can_swap_relics():return
++	var me:Dictionary=frame.players[local_id()]
++	if Sim.BuildWorkshop.full_plan(me,supplies,frame.get("story",[]),rank_,can_use_armory()).get("ready",false):
++		send_action(Sim.BuildWorkshop.full_code(rank_))
++
+ func try_train(index:int):
+ 	if not advancement.is_empty() and frame.get("phase","")=="outpost" and Sim.Progress.can_train(advancement,index):
+ 		send_action(Sim.Progress.FIRST_ACTION+index)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 56d5f37..9cbf3ea 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -925,6 +925,9 @@ func forge_relic(p:Dictionary,item:int):
+ 
+ func can_build_workshop(p:Dictionary,code:int)->bool:
+ 	if not p.get("build_workshop_view",false) or not relic_safe(p) or not BuildWorkshop.is_action(code):return false
++	var full:=BuildWorkshop.full_rank(code)
++	if full>0:
++		return preload("res://release_info.gd").BUILD>=BuildWorkshop.FULL_BUILD and p.get("loadout_view",false) and p.hub_cd<=0 and BuildWorkshop.full_plan(p,p.supplies,p.story,full,can_forge(p)).get("ready",false)
+ 	if code<BuildWorkshop.FIRST_PAIR:
+ 		var projected:=BuildWorkshop.projection(p.advancement,code-BuildWorkshop.FIRST_ACTION)
+ 		return can_forge(p) and not projected.is_empty() and projected!=p.advancement
+@@ -933,10 +936,20 @@ func can_build_workshop(p:Dictionary,code:int)->bool:
+ func build_workshop_action(p:Dictionary,code:int):
+ 	if not can_build_workshop(p,code) or p.hub_cd>0 or not realm_transact.is_valid():return
+ 	p.hub_cd=.30
+-	var op:="build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
++	var full:=BuildWorkshop.full_rank(code)
++	var op:="build_full_%d"%full if full>0 else "build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
+ 	var profile:Dictionary=realm_transact.call(p.id,op)
+ 	if profile.is_empty():return
+-	if code<BuildWorkshop.FIRST_PAIR:
++	if full>0:
++		var old_hp:float=p.hp
++		var was_full:bool=old_hp>=p.max_hp
++		if p.armor[1]!=profile.armor[1]:ArmorTech.clear(p)
++		apply_profile(p,profile,false)
++		p.hp=p.max_hp if was_full else minf(old_hp,p.max_hp)
++		p.action=5
++		p.fx=p.p
++		p.action_id+=1
++	elif code<BuildWorkshop.FIRST_PAIR:
+ 		p.advancement=profile.advancement.duplicate()
+ 		p.discipline_choice=Disciplines.mode(profile)
+ 	else:
