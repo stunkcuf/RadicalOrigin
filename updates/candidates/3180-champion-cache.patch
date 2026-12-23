@@ -1,0 +1,435 @@
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 8c9e417..b7c372c 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -421,6 +421,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Sim.Earned.harvest(p,operation,preload("res://release_info.gd").BUILD):return {}
+ 		"recover_dawnleaf","recover_sunresin":
+ 			if not Sim.Earned.recover_salvage(p,operation,preload("res://release_info.gd").BUILD):return {}
++		"champion_cache_0","champion_cache_1":
++			if not Sim.Loot.apply_alternate(p.supplies,int(operation.right(1)),Sim.Earned.salvager_rank(p,p.story,preload("res://release_info.gd").BUILD)):return {}
+ 		"recover_tonic","brew_tonic","drink_tonic":
+ 			if not Supplies.change(p.supplies,operation): return {}
+ 		"pass_1","pass_2","pass_3","pass_4":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 8586fbc..c8c1341 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3179
+-const VERSION="0.31.79"
++const BUILD=3180
++const VERSION="0.31.80"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/champion_cache_qa.gd b/game/tests/champion_cache_qa.gd
+new file mode 100644
+index 0000000..d497378
+--- /dev/null
++++ b/game/tests/champion_cache_qa.gd
+@@ -0,0 +1,166 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const C=S.Contracts
++var checks:=0
++var errors:=0
++var world:RefCounted
++var zone:RefCounted
++var store:RefCounted
++var host:R
++var keys:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func act(id:int,pos:Vector3,code:int)->bool:
++	var p:Dictionary=world.players[id]
++	p.p=pos;p.hub_cd=0.;p.recall_combat=0.;p.travel_lock=0.
++	var seq:int=p.last_action+1
++	var accepted:bool=world.action(id,seq,code)
++	if accepted:
++		check(not world.action(id,seq,code),"replayed action rejected")
++		zone.step()
++	return accepted
++func hunt(champ:int,ids:Array,spectators:Array=[]):
++	zone.foes.clear()
++	var home:Vector3=S.Champions.HOMES[champ]
++	for id in keys:
++		var p:Dictionary=world.players[id]
++		p.p=C.NPCS[0]
++		p.travel_lock=0.;p.move=Vector2.ZERO;p.hp=p.max_hp
++		if id in ids or id in spectators:p.p=home+Vector3(0,0,2)
++	zone.update_hunts()
++	var e:Dictionary={}
++	for foe in zone.foes.values():
++		if foe.get("champion",-1)==champ:e=foe
++	check(not e.is_empty(),"actual champion spawns")
++	if e.is_empty():return
++	for foe in zone.foes.values():
++		if foe.id!=e.id:zone.foes.erase(foe.id)
++	for i in range(100):
++		if not zone.foes.has(e.id):break
++		for id in ids:
++			if not zone.foes.has(e.id):break
++			var p:Dictionary=world.players[id]
++			p.p=e.p+Vector3(0,0,1.5)
++			p.hp=p.max_hp;p.basic=0.;p.power=0.;p.travel_lock=0.
++			check(world.action(id,int(p.last_action)+1,S.Target.encode(1,e.id)),"targeted attack queued")
++			zone.step()
++	check(not zone.foes.has(e.id),"actual champion defeated")
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func cache(id:int)->Dictionary:return zone.loot_cache(world.players[id])
++func pickup(id:int,code:int)->bool:
++	var drops:=cache(id)
++	if drops.is_empty():return false
++	return act(id,drops.values()[0].p,code)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("cache-qa-"):quit(3);return
++	for champ in range(2):
++		for rank_ in range(3):
++			var expected:=[3+rank_,1,0] if champ==0 else [1,2+rank_,0]
++			check(S.Loot.alternate(champ,rank_)==expected,"exact tiered alternate")
++			for leaf in [0,95,96,97,98,99]:
++				for resin in [0,95,96,97,98,99]:
++					var stock:=[leaf,resin,20]
++					var old:=stock.duplicate()
++					var fits:bool=leaf+expected[0]<=99 and resin+expected[1]<=99
++					check(S.Loot.can_alternate(stock,champ,rank_)==fits,"capacity prediction")
++					check(S.Loot.apply_alternate(stock,champ,rank_)==fits,"atomic bundle")
++					check(stock==([leaf+expected[0],resin+expected[1],20] if fits else old),"no partial award")
++	check(S.Loot.alternate(2,0).is_empty() and S.Loot.alternate(0,3).is_empty(),"invalid tiers")
++	var path:="user://cache.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"isolated v17")
++	store=Store.new();check(store.open(path),"open store")
++	world=W.new();var node:=Node3D.new();host=R.new(node)
++	host.dedicated=true;host.sim=world;host.realm_store=store
++	for id in [2,3,4,5,6]:
++		var entry:Dictionary=store.create("Cache QA "+str(id),0,1,str(id).repeat(64))
++		keys[id]=entry.hash
++	var seed:Dictionary=store.profiles.duplicate(true)
++	for id in keys:
++		var p:Dictionary=seed[keys[id]]
++		p.story=book(0 if id==2 else 3 if id==4 else 1)
++		p.expeditions=int(id!=2)
++		p.heartwood=int(id==4);p.tidal=int(id==4)
++		p.glass=96;p.atlas=S.Atlas.COMPLETE
++		p.supplies=[0,0,0]
++	check(store.persist(seed),"seed ranks")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction
++	zone=world.zones[W.HUB];zone.foes.clear()
++	for id in keys:
++		var p:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,p.name,p.people,p.style),"join")
++		world.apply_profile(world.players[id],p)
++		world.players[id].commission_owner=keys[id]
++		world.players[id].champion_cache_view=id!=5
++		world.players[id].travel_lock=0.
++	hunt(0,[2,3,4,5],[6])
++	for id in [2,3,4,5]:check(cache(id).size()==1,"one personal cache")
++	check(cache(6).is_empty(),"observer no cache")
++	var at:Vector3=cache(2).values()[0].p
++	var typed:=S.Loot.typed_packet(at,cache(2),zone.tick,true)
++	var modern:=S.Loot.choice_packet(at,cache(2),zone.tick,true)
++	var legacy:=S.Loot.packet(at,cache(2),zone.tick,true)
++	check(typed.size()==5 and modern.size()==6 and legacy.size()==4,"distinct packet shapes")
++	check(not S.Loot.read(typed).values()[0].has("champion") and S.Loot.read(modern).values()[0].champion==0,"modern-only choice flag")
++	var bad:=modern.duplicate();bad[5]=2
++	check(S.Loot.read(bad)==null,"wrong champion kind rejected")
++	bad[5]=3;check(S.Loot.read(bad)==null,"invalid champion id")
++	check(S.Loot.choice_packet(at,cache(2),zone.tick,false).size()==1,"outside region empty")
++	check(S.Loot.choice_hint(at,S.Loot.read(modern),[0,0,0],2).contains("5 Dawnleaf + 1 Sunresin"),"hint exact rank")
++	check(S.Loot.choice_hint(at,S.Loot.read(modern),[98,0,0],2).contains("Make room"),"hint full bundle")
++	var before:Dictionary=store.profiles.duplicate(true)
++	check(not pickup(5,S.Loot.CHOICE_ACTION),"legacy alternate denied")
++	check(store.profiles==before and cache(5).size()==1,"legacy denial preserves")
++	check(act(6,at,S.Loot.CHOICE_ACTION) and store.profiles==before,"spectator cannot collect")
++	check(act(2,at+Vector3(12,0,0),S.Loot.CHOICE_ACTION) and store.profiles==before,"remote cannot collect")
++	check(pickup(2,S.Loot.CHOICE_ACTION),"base mixed")
++	check(pickup(3,5),"rank one normal")
++	check(pickup(4,S.Loot.CHOICE_ACTION),"rank two mixed")
++	check(pickup(5,5),"legacy normal")
++	before[keys[2]].supplies=[3,1,0]
++	before[keys[3]].supplies=[0,2,0]
++	before[keys[4]].supplies=[5,1,0]
++	before[keys[5]].supplies=[0,2,0]
++	check(store.profiles==before,"no hidden XP, exact independent receipts")
++	check(act(2,at,S.Loot.CHOICE_ACTION) and store.profiles==before,"duplicate claim no award")
++	hunt(1,[2,3,4,5],[6])
++	for id in [2,3,4,5]:check(cache(id).size()==1,"second champion personal cache")
++	check(pickup(2,5),"base tonic")
++	check(pickup(3,S.Loot.CHOICE_ACTION),"rank one forge bundle")
++	check(pickup(5,5),"legacy tonic")
++	var expect:Dictionary=store.profiles.duplicate(true)
++	check(expect[keys[2]].supplies==[3,1,1] and expect[keys[3]].supplies==[1,5,0] and expect[keys[5]].supplies==[0,2,1],"exact second champion receipts")
++	expect[keys[4]].supplies[1]=98
++	check(store.persist(expect),"capacity fixture")
++	world.apply_profile(world.players[4],store.profiles[keys[4]])
++	at=cache(4).values()[0].p
++	check(pickup(4,S.Loot.CHOICE_ACTION) and cache(4).size()==1 and store.profiles==expect,"no partial payout, retry retained")
++	expect[keys[4]].supplies[1]=1
++	check(store.persist(expect),"make space")
++	world.apply_profile(world.players[4],store.profiles[keys[4]])
++	check(pickup(4,S.Loot.CHOICE_ACTION),"retry after room")
++	expect[keys[4]].supplies=[6,5,0]
++	check(store.profiles==expect and cache(4).is_empty(),"exact retry award")
++	var cold:=Store.new()
++	check(cold.open(path) and cold.profiles==expect,"cold v17 exact")
++	var ordinary={"id":900001,"p":at,"profile":{"id":"forest"}}
++	check(S.Loot.award(cache(4),ordinary,zone.tick),"ordinary salvage fixture")
++	check(act(4,at,S.Loot.CHOICE_ACTION) and cache(4).has(ordinary.id) and store.profiles==expect,"ordinary cannot alternate")
++	zone.tick+=S.Loot.REST+1
++	check(act(4,at,S.Loot.CHOICE_ACTION) and cache(4).is_empty() and store.profiles==expect,"expired denied")
++	zone.tick+=S.Champions.REST+1
++	hunt(0,[4])
++	var last:Dictionary=store.profiles.duplicate(true)
++	store.path="user://missing-parent/failed.json"
++	check(pickup(4,S.Loot.CHOICE_ACTION) and cache(4).size()==1 and store.profiles==last and host.realm_fault,"write failure retains personal cache and old ledger")
++	host.free();node.free()
++	print("Champion Choice Caches: %d/%d checks"%[checks-errors,checks]);quit(0 if errors==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 5124520..5f04e8b 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1982,7 +1982,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1996,6 +1996,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.ChampionLink.CAPABILITY: owner.champion_link_view=true
+ 			elif code==Sim.Contracts.CAPABILITY: owner.contract_view=true
+ 			elif code==Sim.Contracts.BOUNTY_CAPABILITY and Release.BUILD>=Sim.Contracts.BOUNTY_BUILD:owner.contract_view=true;owner.bounty_view=true
++			elif code==Sim.Loot.CHOICE_CAPABILITY and Release.BUILD>=Sim.Loot.CHOICE_BUILD:owner.champion_cache_view=true
+ 			elif code==Sim.Story.Regional.CAPABILITY:owner.regional_quests=true
+ 			elif code==Sim.CampJourneys.CAPABILITY:owner.camp_journey_view=true
+ 			elif code==Sim.ExpeditionTrials.CAPABILITY:owner.expedition_trial_view=true
+@@ -2514,6 +2515,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Dispatch.BUILD: send_action(Sim.Dispatch.CAPABILITY)
+ 		if remote_build>=Sim.Contracts.BUILD: send_action(Sim.Contracts.CAPABILITY)
+ 		if remote_build>=Sim.Contracts.BOUNTY_BUILD:send_action(Sim.Contracts.BOUNTY_CAPABILITY)
++		if remote_build>=Sim.Loot.CHOICE_BUILD:send_action(Sim.Loot.CHOICE_CAPABILITY)
+ 		if remote_build>=Sim.Story.Regional.BUILD:send_action(Sim.Story.Regional.CAPABILITY)
+ 		if remote_build>=Sim.CampJourneys.BUILD:send_action(Sim.CampJourneys.CAPABILITY)
+ 		if remote_build>=Sim.ExpeditionTrials.BUILD:send_action(Sim.ExpeditionTrials.CAPABILITY)
+@@ -2735,6 +2737,7 @@ func receive_map(packet:PackedInt32Array):
+ 	# New authorities publish the legacy resin-only view first for older
+ 	# clients, then the typed view. Never replace a typed view with legacy.
+ 	if not packet.is_empty() and packet[0]==Sim.Loot.FEATURE and realm_build>=Sim.Loot.BUILD: return
++	if not packet.is_empty() and packet[0]==Sim.Loot.CHOICE_FEATURE and realm_build<Sim.Loot.CHOICE_BUILD:return
+ 	var loot_view:Variant=Sim.Loot.read(packet)
+ 	if loot_view is Dictionary:
+ 		near_loot=loot_view
+@@ -2749,7 +2752,7 @@ func receive_map(packet:PackedInt32Array):
+ 				var picked:=Sim.Loot.nearest(me.p,near_loot)
+ 				if picked>0:
+ 					var kind:int=near_loot[picked].get("kind",Sim.Loot.RESIN)
+-					if next[kind]>supplies[kind]:
++					if next[kind]>supplies[kind] or (near_loot[picked].get("champion",-1)>=0 and (next[0]>supplies[0] or next[1]>supplies[1])):
+ 						loot_pick_at=near_loot[picked].p
+ 						loot_pick_until=Time.get_ticks_msec()+2000
+ 				var site:=Landmarks.nearby(me.p,Landmarks.REACH)
+@@ -3362,7 +3365,7 @@ func _process(dt:float):
+ 							receive_map.rpc_id(id,herb_packet)
+ 							sent_herbs[id]=herb_packet
+ 					var stash:Dictionary=sim.zones[World.HUB].loot_cache(sim.players[id])
+-					var loot_packet:=Sim.Loot.typed_packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB)
++					var loot_packet:=Sim.Loot.choice_packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB) if sim.players[id].get("champion_cache_view",false) else Sim.Loot.typed_packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB)
+ 					if sent_loot.get(id)!=loot_packet:
+ 						receive_map.rpc_id(id,Sim.Loot.packet(sim.players[id].p,stash,sim.zones[World.HUB].tick,zone==World.HUB))
+ 						receive_map.rpc_id(id,loot_packet)
+@@ -4204,7 +4207,9 @@ func input_event(event:InputEvent):
+ 							meeting.clear();route_mode="witness_covenant"
+ 			KEY_E:
+ 				var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+-				if realm_build>=Sim.Contracts.BOUNTY_BUILD and not hero.is_empty() and frame.get("phase","")=="outpost" and contract_view.get("bounty",false) and contract_view.get("route",-1)<0 and Sim.Contracts.at(hero.p)==1 and (event.shift_pressed or AdventureLog.selected("contract",adventure_log_pick,contract_view,hero,frame.get("story",[]))==Sim.Contracts.BOUNTY):send_action(Sim.Contracts.BOUNTY_ACTION)
++				var drop:=Sim.Loot.nearest(hero.get("p",Vector3.INF),near_loot) if not hero.is_empty() else 0
++				if event.shift_pressed and realm_build>=Sim.Loot.CHOICE_BUILD and drop>0 and near_loot[drop].get("champion",-1)>=0:send_action(Sim.Loot.CHOICE_ACTION)
++				elif realm_build>=Sim.Contracts.BOUNTY_BUILD and not hero.is_empty() and frame.get("phase","")=="outpost" and contract_view.get("bounty",false) and contract_view.get("route",-1)<0 and Sim.Contracts.at(hero.p)==1 and (event.shift_pressed or AdventureLog.selected("contract",adventure_log_pick,contract_view,hero,frame.get("story",[]))==Sim.Contracts.BOUNTY):send_action(Sim.Contracts.BOUNTY_ACTION)
+ 				else:send_action(5)
+ 	elif event is InputEventMouseMotion and drag!=0:
+ 		var turn:Vector2=g.camera_delta(event.screen_relative)
+@@ -4320,6 +4325,9 @@ func base_prompt()->String:
+ 		camp_hero.supplies=supplies
+ 		var expedition_hint:=Sim.CampJourneys.hint(camp_hero,camp_journey_view)
+ 		if not expedition_hint.is_empty():return expedition_hint
++		if realm_build>=Sim.Loot.CHOICE_BUILD:
++			var choice_hint:=Sim.Loot.choice_hint(me.p,near_loot,supplies,Sim.Earned.salvager_rank(me,frame.get("story",[]),realm_build))
++			if not choice_hint.is_empty():return choice_hint
+ 		var loot_hint:=Sim.Loot.hint(me.p,near_loot,supplies)
+ 		if not loot_hint.is_empty():
+ 			if realm_build>=Sim.Earned.SALVAGER_BUILD and loot_hint.begins_with("E"):
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 84aed91..f98174d 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -548,17 +548,23 @@ func forget_loot(owner:String):
+ 	personal_loot.erase(owner)
+ 	Relays.revoke(relay_states,owner,tick)
+ 
+-func loot_use(p:Dictionary)->bool:
++func loot_use(p:Dictionary,choose_mixed:=false)->bool:
+ 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
+ 	var cache:Dictionary=loot_cache(p)
+ 	Loot.prune(cache,tick)
+ 	var drop:=Loot.nearest(p.p,cache)
+ 	if drop==0: return false
+ 	var kind:int=cache[drop].get("kind",Loot.RESIN)
+-	if p.hub_cd>0 or p.supplies[kind]>=Supplies.LIMITS[kind]: return true
++	var operation:String=Earned.RECOVER_OPS[kind]
++	if choose_mixed:
++		var champ:int=cache[drop].get("champion",-1)
++		if not p.get("champion_cache_view",false) or champ not in [0,1]:return false
++		if p.hub_cd>0 or not Loot.can_alternate(p.supplies,champ,Earned.salvager_rank(p,p.story,preload("res://release_info.gd").BUILD)):return true
++		operation="champion_cache_%d"%champ
++	elif p.hub_cd>0 or p.supplies[kind]>=Supplies.LIMITS[kind]:return true
+ 	# The authority selects distinct salvage operations only after personal
+ 	# ownership, range and expiry checks. Remove only on durable commit.
+-	var result:Dictionary=realm_transact.call(p.id,Earned.RECOVER_OPS[kind])
++	var result:Dictionary=realm_transact.call(p.id,operation)
+ 	if result.is_empty(): return true
+ 	var at:Vector3=cache[drop].p
+ 	cache.erase(drop)
+@@ -1101,7 +1107,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1133,6 +1139,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if code in [SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT] and (not settlement_access(p) or (code==SettlementCommissions.RELIEF_ACCEPT and not p.get("relief_circuit_view",false))):
+ 		rejected+=1;return false
++	if code==Loot.CHOICE_ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not p.get("champion_cache_view",false) or p.hp<=0 or p.travel_lock>0):
++		rejected+=1;return false
+ 	if code==Contracts.BOUNTY_ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not p.get("bounty_view",false) or p.hp<=0 or p.travel_lock>0 or Contracts.at(p.p)!=1 or not Contracts.known(p)):
+ 		rejected+=1;return false
+ 	if code==Covenants.ACTION and (not covenant_access(p) or Covenants.at(p.p).x<0):
+@@ -2074,6 +2082,9 @@ func perform(p:Dictionary,code:int):
+ 	if code in [SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT]:
+ 		settlement_use(p,code)
+ 		return
++	if code==Loot.CHOICE_ACTION:
++		loot_use(p,true)
++		return
+ 	if code==Contracts.BOUNTY_ACTION:
+ 		contract_use(p,true)
+ 		return
+diff --git a/game/realm_loot.gd b/game/realm_loot.gd
+--- a/game/realm_loot.gd
++++ b/game/realm_loot.gd
+@@ -4,6 +4,10 @@
+ const FEATURE=370201 # retained for 3020/3021 clients
+ const TYPED=370222
+ const BUILD=3022
++const CHOICE_BUILD=3180
++const CHOICE_CAPABILITY=370642
++const CHOICE_FEATURE=370643
++const CHOICE_ACTION=370644
+ const Champions=preload("res://realm_champions.gd")
+ const S=preload("res://realm_supplies.gd")
+ const Land=preload("res://eldryth_land.gd")
+@@ -21,7 +25,9 @@
+ 	# Wild forest creatures bear resin, dusk hunters carry preserved
+ 	# medicinal leaves, and formidable stone guardians leave tonic supplies.
+ 	if foe.has("chapter"): return -1
+-	if foe.has("champion"): return Champions.SALVAGE[foe.champion]
++	if foe.has("champion"):
++		var champ:int=foe.champion
++		return Champions.SALVAGE[champ] if champ in [0,1] else -1
+ 	match foe.profile.id:
+ 		"forest": return RESIN
+ 		"dusk": return LEAF
+@@ -43,6 +49,7 @@
+ 	var id:int=foe.id
+ 	if not eligible(foe) or cache.has(id) or cache.size()>=LIMIT: return false
+ 	cache[id]={"p":point(foe.p),"expires":tick+REST,"kind":kind_for(foe)}
++	if foe.has("champion"):cache[id].champion=int(foe.champion)
+ 	return true
+ 
+ static func nearest(p:Vector3,cache:Dictionary)->int:
+@@ -73,18 +80,63 @@
+ 		raw.append_array(PackedInt32Array([id,roundi(drop.p.x*10.),roundi(drop.p.z*10.),int(drop.kind)]))
+ 	return raw
+ 
++static func choice_packet(p:Vector3,cache:Dictionary,tick:int,outdoors:bool)->PackedInt32Array:
++	var raw:=PackedInt32Array([CHOICE_FEATURE])
++	if not outdoors: return raw
++	for id in cache:
++		var drop:Dictionary=cache[id]
++		if tick>=int(drop.expires) or p.distance_squared_to(drop.p)>RANGE*RANGE:continue
++		raw.append_array(PackedInt32Array([id,roundi(drop.p.x*10.),roundi(drop.p.z*10.),int(drop.kind),int(drop.get("champion",-1))+1]))
++	return raw
++
++static func alternate(champ:int,rank:int)->Array:
++	if rank<0 or rank>2:return []
++	match champ:
++		0:return [3+rank,1,0]
++		1:return [1,2+rank,0]
++	return []
++
++static func can_alternate(stock:Array,champ:int,rank:int)->bool:
++	var reward:=alternate(champ,rank)
++	if reward.is_empty() or not S.valid(stock):return false
++	for i in range(3):
++		if stock[i]+reward[i]>S.LIMITS[i]:return false
++	return true
++
++static func apply_alternate(stock:Array,champ:int,rank:int)->bool:
++	if not can_alternate(stock,champ,rank):return false
++	var reward:=alternate(champ,rank)
++	for i in range(3):stock[i]+=reward[i]
++	return true
++
++static func choice_hint(p:Vector3,cache:Dictionary,stock:Array,rank:int)->String:
++	var id:=nearest(p,cache)
++	if id==0 or not S.valid(stock):return ""
++	var champ:int=cache[id].get("champion",-1)
++	var reward:=alternate(champ,rank)
++	if reward.is_empty():return ""
++	var kind:int=Champions.SALVAGE[champ]
++	var normal:=mini(S.LIMITS[kind]-int(stock[kind]),1 if kind==TONIC else 1+rank)
++	var standard:="E  %d %s"%[normal,S.NAMES[kind]] if normal>0 else "E  %s full"%S.NAMES[kind]
++	var mixed:="%d Dawnleaf + %d Sunresin"%[reward[0],reward[1]]
++	return standard+"  •  Shift+E  "+("" if can_alternate(stock,champ,rank) else "Make room: ")+mixed
++
+ static func read(raw:PackedInt32Array)->Variant:
+ 	# Null distinguishes unrelated or malformed packets from an empty view.
+-	if raw.is_empty() or raw[0] not in [FEATURE,TYPED]: return null
+-	var stride:=4 if raw[0]==TYPED else 3
++	if raw.is_empty() or raw[0] not in [FEATURE,TYPED,CHOICE_FEATURE]: return null
++	var stride:=5 if raw[0]==CHOICE_FEATURE else 4 if raw[0]==TYPED else 3
+ 	if (raw.size()-1)%stride!=0 or raw.size()>1+LIMIT*stride: return null
+ 	var drops:Dictionary={}
+ 	for i in range(1,raw.size(),stride):
+ 		var id:=raw[i]
+ 		var p:=Vector3(float(raw[i+1])*.1,0,float(raw[i+2])*.1)
+-		var kind:=raw[i+3] if stride==4 else RESIN
++		var kind:=raw[i+3] if stride>=4 else RESIN
+ 		if kind not in [LEAF,RESIN,TONIC] or id<=0 or drops.has(id) or p.x<Land.Wild.WEST or p.x>Land.Wild.EAST or p.z<Land.Wild.NORTH or p.z>Land.Wild.SOUTH: return null
+ 		drops[id]={"p":p,"kind":kind}
++		if stride==5:
++			var champ:=raw[i+4]-1
++			if champ not in [-1,0,1] or (champ>=0 and kind!=Champions.SALVAGE[champ]):return null
++			drops[id].champion=champ
+ 	return drops
+ 
+ static func hint(p:Vector3,cache:Dictionary,stock:Array)->String:

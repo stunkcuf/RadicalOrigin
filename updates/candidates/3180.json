@@ -1,0 +1,67 @@
+{
+  "build": 3180,
+  "version": "0.31.80",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3180,
+  "sourceParentBuild": 3179,
+  "ledgerVersion": 17,
+  "sourceCommit": "59ad673046b1e71b9a46a53dc7d83273aaba4328",
+  "sourcePatch": "updates/candidates/3180-champion-cache.patch",
+  "sourcePatchSha256": "e5f5b3ed3b46762fd4821cfb409ac4dfe0b6941b1a96458320a35b637a7430a9",
+  "pack": {
+    "build": 3180,
+    "bytes": 4854792,
+    "sha256": "14190a71563dd16a9112a79569e153fda44af22a22ee1dfd9df2b1d754127485",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3180,
+    "bytes": 4854804,
+    "sha256": "14cd880403064069256a03a053c3c4cf509fec202dd823c09da14d5b094ce3d1",
+    "executableSha256": "867f0c2452a4f09d162ee53306b4c47e62cd24242441a0f4d363d8036cf05745",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 823516,
+    "sha256": "0b285c32827fe730ff2cf5e167e22870e4f9a6f6e586cd24eae3ce79bb0ae26f",
+    "blob": "387fa096f40701c1c35e4d3e6759695812d0f044"
+  },
+  "flow": {
+    "bytes": 814828,
+    "sha256": "1763a7f359251b93951d3bddc49719e284df1aafba52519ffa3c591979e32add",
+    "blob": "ceff01295b6153961bd89c24b9168a10a0f8d464"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3180,
+    "bytes": 823516,
+    "sha256": "0b285c32827fe730ff2cf5e167e22870e4f9a6f6e586cd24eae3ce79bb0ae26f"
+  },
+  "workerVersion": "8711d2a5-a724-413d-a08d-0b4e7d6e3c90",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3180/source-chain.json",
+  "evidence": "tests/evidence/3180-champion-cache.md",
+  "tests": {
+    "championChoiceCache": 765,
+    "fieldSalvager": 8037,
+    "twinChampions": 189,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 403,
+    "updatedScripts": 5
+  },
+  "openGates": [
+    "rendered onboarding, equipment and combat",
+    "all-rig visual fit",
+    "physical champion route and keyboard play",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "93bcf925-4798-4257-9796-eccf7266e089"
+}
