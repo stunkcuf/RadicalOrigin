@@ -1,0 +1,522 @@
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index 2d44b0b..12a5f63 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -118,6 +118,145 @@ static func explain_first_goal(goal:Dictionary,frame:Dictionary,me:Dictionary,st
+ 	goal.onboard={"title":title,"task":task,"why":why,"controls":controls,"progress":progress}
+ 
+ 
++# All known chapters get the same actionable card as the opening journey.
++# Unknown settlements retain the original fog-safe broad clue. No credit,
++# enemy spawn, inventory operation or consent is inferred from this display.
++const CHRONICLE_BUILD=3170
++const CHAPTER_PURPOSE=[
++	"Recover the truth behind your awakening.",
++	"Find out why the forest covenant was severed.",
++	"Find the truth behind the Order's last broadcast.",
++	"Return the names the light erased.",
++	"Learn why souls were bound to the beam.",
++	"Unite the five peoples against the last command.",
++	"Confront the source of the Eternal Order's command."
++]
++const GUARD_PURPOSE=[
++	"Clear the shades guarding the next clue.",
++	"Clear the sentries to free the sealed testimony.",
++	"Clear malfunctioning guardians protecting the records.",
++	"Defeat the revenants to release the stolen memories.",
++	"Calm the fractured spirits guarding the shard.",
++	"Clear the gatekeepers to recover the bridge testimony.",
++	"Defeat the Warden before deciding the fate of the light."
++]
++
++static func story_card(goal:Dictionary,frame:Dictionary,me:Dictionary,build:int,i:int,stock:Array=[])->Dictionary:
++	if build<CHRONICLE_BUILD or not frame.get("realm",false) or frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or me.get("travel_lock",0.)>.05 or frame.get("hub_fault",false) or frame.get("award_state",0)==2 or not Sim.Story.valid(frame.get("story")) or i not in range(7) or goal.is_empty():return goal
++	var story=Sim.Story
++	var book:Array=frame.story
++	if book[7]:return goal
++	var result:=goal.duplicate()
++	var bits:int=book[i]
++	var count_:int=story.Lore.REGIONS[i].count
++	var seals:=trail_claim_count(book)
++	var near:bool=goal.get("p") is Vector3 and me.p.distance_to(goal.p)<=story.REACH
++	var known:=not Wayfinder.unknown(frame,i)
++	var title_:String=story.Regional.TITLES[i].to_upper() if i<6 else "THE LAST COMMAND"
++	var task:="Speak to "+str(story.Lore.REGIONS[i].npc)
++	var why:String=CHAPTER_PURPOSE[i]
++	var controls:="E to speak" if near else "Follow the gold arrow • E when close"
++	var progress:="Evidence %d/3 • Guardians %d/%d"%[story.count(bits&7),story.count((bits>>3)&127),count_]
++	if story.finished(book):
++		title_="FATE OF THE LIGHT"
++		task="Decide the fate of the light" if near else "Return to the Echo"
++		why="All seven memories are restored. The choice is yours."
++		controls="L • Choose 1/2/3 • Enter to confirm" if near else "Follow the gold arrow • L at the Echo"
++		progress="7/7 memories • Personal ending pending"
++	elif not known:
++		title_="THE NEXT MEMORY"
++		task="Seek the next settlement"
++		why="Search for another witness to the Order's past."
++		controls="Follow the trade trail • M to view the map"
++		progress="%d/7 memories restored"%seals
++	elif bits&story.CLAIM:
++		task="Memory already restored"
++		why="Your personal chapter reward is saved."
++		controls="T to follow your next story"
++		progress="%d/7 memories restored"%seals
++	elif story.ready(bits,i):
++		task="Return to "+str(story.Lore.REGIONS[i].npc) if not near else "Claim "+str(story.Lore.REGIONS[i].reward)
++		why="Save your testimony and receive 2 Aether."
++		if i<6 and frame.get("regional_quests",false):
++			controls="E • Choose 1/2/3 • Enter to claim" if near else "Follow the gold arrow • E at the guide"
++			if near and Sim.Supplies.valid(stock) and (not story.Regional.available(stock,0) or not story.Regional.available(stock,1)):
++				why="Pouch space limited. Scholar's insight is available."
++		else:
++			controls="E to claim your memory" if near else "Follow the gold arrow • E at the guide"
++		progress="All objectives complete • Reward pending"
++	elif goal.get("hostile",false):
++		task="Defeat "+str(story.Lore.REGIONS[i].enemy)
++		why=GUARD_PURPOSE[i]
++		controls="Tab target • Hold 1 • 2 skill • Shift dodge"
++	elif bits&story.TALK or i==6 and goal.get("p")!=story.Land.SITES[i]+story.GUIDE:
++		if i<6 and frame.get("regional_quests",false):
++			var step:Vector2i=story.Regional.next_objective(bits,count_)
++			if step.x==0:
++				task=str(story.Regional.CONTACTS[i][step.y][1])
++				controls=("E to recover" if step.y==2 else "E to speak") if near else "Follow the gold arrow • E when close"
++		else:
++			task="Recover core key" if i==6 else "Recover a memory fragment"
++			controls="E to recover" if near else "Follow the gold arrow • E when close"
++	result.chapter=i
++	result.onboard={"title":title_,"task":task,"why":why,"controls":controls,"progress":progress}
++	return result
++
++static func trail_claim_count(book:Array)->int:
++	var total:=0
++	for i in range(7):
++		if int(book[i])&Sim.Story.CLAIM:total+=1
++	return total
++
++# Keep a party rendezvous explicit. A mentor follows the learners, never a
++# fictitious personal unfinished quest; a saved learner awaits the rest.
++static func pact_card(goal:Dictionary,frame:Dictionary,me:Dictionary,build:int,region:int,status:int,own:int)->Dictionary:
++	if build<CHRONICLE_BUILD or frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false) or frame.get("award_state",0)==2 or not Sim.Story.valid(frame.get("story")) or region not in range(7):return goal
++	var result:=goal.duplicate()
++	var unknown:=Wayfinder.unknown(frame,region)
++	var title_:="PARTY STORY • RENDEZVOUS"
++	var task:="Find the regional meeting point" if unknown else "Meet at the regional guide"
++	var controls:="Follow the gold arrow • F2 Story pact"
++	var why:="Each friend must consent and earn personal credit."
++	var progress:="Waiting for your party"
++	if status==2:
++		title_="PARTY STORY • ACTIVE"
++		task="Help your companions" if own&32 else "Chapter saved • regroup"
++		why="Your own chapter is already restored."
++		controls="F2 Story pact • Stay with your party"
++		progress="Mentor • Assist a learner" if own&32 else "Personal reward saved"
++	elif status==1:
++		task="Confirm readiness at the guide"
++		controls="F2 Story pact • Ready when together"
++	if not result.get("p") is Vector3:return goal
++	result.onboard={"title":title_,"task":task,"why":why,"controls":controls,"progress":progress}
++	return result
++
++# A trusted chapter tag is carried on each visible enemy snapshot. It does
++# not identify the exact guardian slot; never guess/reveal a missing slot.
++# Only reorder the existing manual Tab cycle: every nearby foe is retained.
++static func story_target_order(foes:Dictionary,me:Dictionary,goal:Dictionary,build:int)->Array:
++	var ordered:=Sim.Target.ordered(foes,me.p)
++	var chapter:int=goal.get("chapter",-1)
++	if build<CHRONICLE_BUILD or not goal.get("hostile",false) or chapter not in range(7):return ordered
++	var preferred:=ordered.filter(func(e):return int(e.get("chapter",-1))==chapter)
++	preferred.append_array(ordered.filter(func(e):return int(e.get("chapter",-1))!=chapter))
++	return preferred
++
++static func chapter_receipt(before:Array,after:Array,preferred:int)->String:
++	if not Sim.Story.valid(before) or not Sim.Story.valid(after):return ""
++	if before[7]==0 and after[7]>0:return "Your decision is saved • Eldryth awaits"
++	if preferred not in range(7):return ""
++	var gained:int=int(after[preferred])&~int(before[preferred])
++	if gained&Sim.Story.CLAIM:return "Memory restored • Personal reward saved"
++	if gained&Sim.Story.TALK:return "Quest accepted • Follow your next clue"
++	for j in range(3):
++		if gained&(1<<j):
++			return ("%s • recorded"%Sim.Story.Regional.CONTACTS[preferred][j][0]) if preferred<6 else "Core key %d/3 recorded"%Sim.Story.count(int(after[preferred])&7)
++	if gained&(Sim.Story.complete(preferred)&~7):
++		return "Guardian credited • %d/%d cleared"%[Sim.Story.count((int(after[preferred])>>3)&127),Sim.Story.Lore.REGIONS[preferred].count]
++	return ""
++
++
+ # Accepted story transitions are reflected once, never replayed on a cold
+ # login. For the tracked opening quest keep interaction guidance ahead of
+ # incidental gathering hints, while respecting rescue and progression faults.
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 9f0e824..7f474d5 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3169
+-const VERSION="0.31.69"
++const BUILD=3170
++const VERSION="0.31.70"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/chapter_chronicle_qa.gd b/game/tests/chapter_chronicle_qa.gd
+new file mode 100644
+index 0000000..0887e23
+--- /dev/null
++++ b/game/tests/chapter_chronicle_qa.gd
+@@ -0,0 +1,221 @@
++extends SceneTree
++## Read-only chronicle cards, real queued story interactions and manual target
++## selection. Only isolated local v17 profiles are used.
++const Journey=preload("res://realm_journey.gd")
++const Way=Journey.Wayfinder
++const World=preload("res://realm_world.gd")
++const Sim=World.Sim
++const Story=Sim.Story
++const Store=preload("res://realm_store.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Pact=preload("res://realm_story_pact.gd")
++const HUD=preload("res://trial_hud.gd")
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String):
++	checks+=1
++	if not ok:failures+=1;push_error(reason)
++func frame(book:Array,towns:=127)->Dictionary:
++	return {"realm":true,"phase":"outpost","story":book,"towns":towns,"regional_quests":true,"foes":{}}
++func card(f:Dictionary,me:Dictionary,region:int,build:=3170,stock:Array=[0,0,0])->Dictionary:
++	return Journey.story_card(Way.story_step(f,me.p,region,null),f,me,build,region,stock)
++func check_card(g:Dictionary,why:String):
++	check(g.has("onboard"),"card "+why)
++	if not g.has("onboard"):return
++	for key in ["title","task","why","controls","progress"]:
++		check(g.onboard.has(key) and not str(g.onboard[key]).is_empty(),"complete "+key+" "+why)
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("chronicle-qa-"):quit(3);return
++	var book:=Story.EMPTY.duplicate()
++	var me:Dictionary={"p":Vector3.ZERO,"hp":100.,"travel_lock":0.}
++	for r in range(7):
++		book=Story.EMPTY.duplicate()
++		var f:=frame(book)
++		var guide:Vector3=Story.Land.SITES[r]+Story.GUIDE
++		me.p=guide
++		var g:=card(f,me,r)
++		check_card(g,"guide")
++		check(g.onboard.task.contains(Story.Lore.REGIONS[r].npc) and g.onboard.controls=="E to speak","named local guide")
++		check(not card(f,me,r,3169).has("onboard"),"older realm unchanged")
++		if r>0:
++			var fog:=frame(book,1)
++			var hidden:=card(fog,me,r)
++			check_card(hidden,"unknown")
++			check(hidden.approximate and hidden.onboard.title=="THE NEXT MEMORY" and not hidden.onboard.task.contains(Story.Lore.REGIONS[r].npc),"undiscovered chapter identity not revealed")
++		book[r]=Story.TALK
++		if r<6:
++			var flags:int=Story.TALK
++			for j in range(3):
++				me.p=Story.Land.SITES[r]+Story.SHARDS[j]
++				g=card(f,me,r)
++				check_card(g,"evidence")
++				check(g.onboard.task==Story.Regional.CONTACTS[r][j][1],"exact named evidence objective")
++				var before:=book.duplicate()
++				flags|=1<<j;book[r]=flags
++				check(Journey.chapter_receipt(before,book,r).contains(Story.Regional.CONTACTS[r][j][0]),"durable witness receipt")
++				me.p=Story.home(r,j)
++				g=card(f,me,r)
++				check_card(g,"guardian")
++				check(g.hostile and g.onboard.task.contains(Story.Lore.REGIONS[r].enemy),"guardian step")
++				flags|=8<<j;book[r]=flags
++		else:
++			for j in range(3):
++				me.p=Story.Land.SITES[r]+Story.SHARDS[j]
++				g=card(f,me,r)
++				check_card(g,"core keys")
++				check(g.onboard.task=="Recover core key","key purpose")
++				book[r]|=1<<j
++		book[r]=Story.TALK|Story.complete(r)
++		me.p=guide
++		g=card(f,me,r)
++		check_card(g,"reward")
++		check(g.onboard.progress.contains("Reward pending") and g.onboard.controls.begins_with("E"),"reward still needs authority action")
++		if r<6:
++			var full:=card(f,me,r,3170,Sim.Supplies.LIMITS.duplicate())
++			check(full.onboard.why.contains("Scholar"),"full pouch alternative")
++		var previous:=book.duplicate()
++		book[r]|=Story.CLAIM
++		check(Journey.chapter_receipt(previous,book,r).contains("saved"),"acknowledged claim receipt")
++		check(Journey.chapter_receipt(book,book,r).is_empty(),"no replay/cold receipt")
++		check(Journey.chapter_receipt(previous,book,(r+1)%7).is_empty(),"no unrelated chapter credit")
++		for bad in ["hp","travel_lock","hub_fault","award_state","phase"]:
++			var altered:=f.duplicate()
++			var hero:=me.duplicate()
++			match bad:
++				"hp":hero.hp=0
++				"travel_lock":hero.travel_lock=1.
++				"hub_fault":altered.hub_fault=true
++				"award_state":altered.award_state=2
++				"phase":altered.phase="wilds"
++			check(not card(altered,hero,r).has("onboard"),"safety "+bad)
++	# Finale remains personal and requires the full book; never invent completion.
++	for i in range(7):book[i]=Story.TALK|Story.complete(i)|Story.CLAIM
++	var finale:=frame(book)
++	me.p=Story.Land.SITES[6]+Story.GUIDE
++	var final_card:=card(finale,me,6)
++	check_card(final_card,"final decision")
++	check(final_card.onboard.controls.begins_with("L") and final_card.onboard.progress.contains("7/7"),"actual final choice")
++	var prior:=book.duplicate()
++	book[7]=3
++	check(not card(finale,me,6).has("onboard") and Journey.chapter_receipt(prior,book,6).contains("decision"),"saved final choice no repeated instructions")
++	# Route transform keeps the narrative intact and does not disclose a new pin.
++	var f2:=frame(Story.EMPTY.duplicate(),1)
++	me.p=Vector3.ZERO
++	var raw:=card(f2,me,1)
++	var road:=Way.trail_guide(raw,f2,me)
++	check(road.onboard==raw.onboard and road.approximate,"fog-safe route retains purpose")
++	var rendezvous:=Journey.pact_card(Way.dest(Story.Land.SITES[1],"Seek rendezvous"),f2,me,3170,1,Pact.RENDEZVOUS,0)
++	check(rendezvous.onboard.task.contains("meeting point") and rendezvous.onboard.why.contains("consent"),"voluntary undiscovered party route")
++	var mentor:=Journey.pact_card(Way.dest(Story.Land.SITES[1],"Guide"),frame(Story.EMPTY.duplicate()),me,3170,1,Pact.ACTIVE,Pact.MENTOR)
++	check(mentor.onboard.progress.contains("Mentor") and mentor.onboard.task.contains("companions"),"mentor not told to earn same chapter")
++	# Existing manual targets remain selectable, dead/distant foes never enter.
++	var foes:Dictionary={1:{"id":1,"hp":50.,"p":Vector3(1,0,0)},2:{"id":2,"hp":50.,"p":Vector3(5,0,0),"chapter":1},3:{"id":3,"hp":50.,"p":Vector3(3,0,0),"chapter":2},4:{"id":4,"hp":0.,"p":Vector3(2,0,0),"chapter":1},5:{"id":5,"hp":50.,"p":Vector3(100,0,0),"chapter":1}}
++	var quest:Dictionary={"chapter":1,"hostile":true}
++	check(Journey.story_target_order(foes,me,quest,3170).map(func(e):return e.id)==[2,1,3],"prioritize visible chapter foes, retain other targets")
++	check(Journey.story_target_order(foes,me,quest,3169).map(func(e):return e.id)==[1,3,2],"legacy target order")
++	check(Journey.story_target_order(foes,me,{"chapter":1},3170).map(func(e):return e.id)==[1,3,2],"noncombat goal unchanged")
++	# Actual mixed-progression profiles. The learner enters the forest chapter,
++	# speaks to the guide, walks to Talan and records testimony through normal
++	# movement and E. The mentor already owns the chapter and is not mutated.
++	var w:=World.new()
++	var store:=Store.new()
++	check(store.open("user://chronicle.json"),"isolated ledger")
++	var hashes:Dictionary={}
++	for id in [2,3]:
++		var entry:=store.create("Chronicle Hero "+str(id),0,3,str(id).repeat(64))
++		hashes[id]=entry.hash
++		check(w.add_player(id,entry.profile.name,0,3),"join fixture")
++		check(w.personal[id].open("user://chronicle-survey-%d.json"%id),"personal survey")
++		var profile:Dictionary=store.profiles.duplicate(true)
++		profile[entry.hash].story[0]=Story.TALK|Story.complete(0)|Story.CLAIM
++		if id==3:profile[entry.hash].story[1]=Story.TALK|Story.complete(1)|Story.CLAIM
++		check(store.persist(profile),"prior personal chapter fixture")
++		w.apply_profile(w.players[id],store.profiles[entry.hash])
++		w.players[id].regional_quests=true
++		w.players[id].p=Story.Land.SITES[1]+Story.GUIDE+Vector3(float(id-2),0,0)
++		w.players[id].travel_lock=0.
++	# A separate existing v17 hero protects the newer fields over all new
++	# chapter writes. The fixture does not modify either playable record.
++	var protected:=store.create("V17 Chronicle Veteran",0,1,"4".repeat(64))
++	var seeded:Dictionary=store.profiles.duplicate(true)
++	for r in range(6):seeded[protected.hash].story[r]=Story.complete(r)|Story.TALK|Story.CLAIM
++	check(store.persist(seeded),"v17 witness prerequisites")
++	for step in range(1,Sim.WitnessTrail.COMPLETE+1):
++		seeded=store.profiles.duplicate(true)
++		seeded[protected.hash].witness_trail=step
++		check(store.persist(seeded),"v17 witness proof")
++	check(not store.transact(protected.hash,"threefold_accord_0").is_empty() and store.disk_version==17,"existing v17 accord")
++	var protected_before:Dictionary=store.profiles[protected.hash].duplicate(true)
++	w.realm_transact=func(id:int,op:String):return store.transact(hashes[id],op)
++	var spectator:Dictionary=store.profiles[hashes[3]].duplicate(true)
++	var hero:Dictionary=w.players[2]
++	var old:Dictionary=store.profiles[hashes[2]].duplicate(true)
++	check(w.action(2,1,5),"queue E at guide")
++	for k in range(10):w.step()
++	check(hero.story[1]&Story.TALK and Journey.chapter_receipt(old.story,hero.story,1).contains("accepted"),"actual quest acceptance")
++	var seq:=0
++	for tick in range(3000):
++		var f:=w.snapshot_for(2)
++		f.story=hero.story.duplicate()
++		f.regional_quests=true
++		f.towns=3
++		var g:=Way.collision_guide(card(f,hero,1),f,hero)
++		if hero.story[1]&1:break
++		var delta:Vector3=g.p-hero.p
++		seq+=1
++		w.movement(2,seq,Vector2(delta.x,delta.z).normalized() if delta.length()>1.5 else Vector2.ZERO)
++		if delta.length()<=2.5 and not g.get("detour",false) and hero.hub_cd<=0.:
++			w.action(2,int(hero.last_action)+1,5)
++		if hero.hp<65. and hero.heal<=0.:w.action(2,int(hero.last_action)+1,3)
++		w.step()
++	check(hero.story[1]&1,"physically walked to named witness and queued E")
++	# Continue through actual guardians, all three witnesses, reward claim.
++	# Only bounded snapshot foes, displayed waypoints and normal actions.
++	var seen:Dictionary={}
++	var previous_bits:int=hero.story[1]
++	for tick in range(16000):
++		if hero.story[1]&Story.CLAIM or hero.hp<=0:break
++		var f:=w.snapshot_for(2)
++		f.story=hero.story.duplicate()
++		f.regional_quests=true
++		f.towns=3
++		var g:=Way.collision_guide(card(f,hero,1),f,hero)
++		seen[g.onboard.task]=true
++		if tick%1500==0:print("Forest progress ",tick," ",hero.story[1]," ",hero.hp," ",g.onboard.task)
++		var at:Vector3=g.p
++		var delta:Vector3=at-hero.p
++		if hero.hp<70 and hero.heal<=0.:w.action(2,int(hero.last_action)+1,3)
++		if g.get("hostile",false):
++			var ordered:=Journey.story_target_order(f.foes,hero,g,3170)
++			var foes_:Array=ordered.filter(func(e):return e.get("chapter",-1)==1)
++			if not foes_.is_empty():
++				var target:Dictionary=foes_[0]
++				delta=target.p-hero.p if hero.p.distance_to(target.p)>5. else Vector3.ZERO
++				if hero.power<=0. and hero.p.distance_to(target.p)<=Sim.Target.reach(hero.style,2):w.action(2,int(hero.last_action)+1,Sim.Target.encode(2,target.id))
++				if hero.basic<=0. and hero.p.distance_to(target.p)<=Sim.Target.reach(hero.style,1):w.action(2,int(hero.last_action)+1,Sim.Target.encode(1,target.id))
++		elif delta.length()<=2.0 and not g.get("detour",false) and not g.get("trail",false):
++			delta=Vector3.ZERO
++			if hero.hub_cd<=0.:
++				w.action(2,int(hero.last_action)+1,13 if Story.ready(hero.story[1],1) else 5)
++		seq+=1
++		w.movement(2,seq,Vector2(delta.x,delta.z).normalized() if delta.length()>.8 else Vector2.ZERO)
++		w.step()
++		if hero.story[1]!=previous_bits:
++			var a:Array=hero.story.duplicate();a[1]=previous_bits
++			check(not Journey.chapter_receipt(a,hero.story,1).is_empty(),"actual acknowledged chapter transition")
++			previous_bits=hero.story[1]
++	check(hero.story[1]&Story.CLAIM and hero.aether==2,"actual second chapter complete through movement, combat, choice")
++	check(seen.size()>=4,"multiple distinct named objectives followed")
++	check(store.profiles[protected.hash]==protected_before,"v17 accord preserved")
++	check(store.profiles[hashes[3]]==spectator,"mentor personal record unchanged")
++	var cold:=Store.new()
++	check(cold.open("user://chronicle.json") and cold.profiles==store.profiles and cold.disk_version==17,"cold v17 records preserve distinct progress")
++	w.close()
++	# New card uses the same existing 132px layout, not another overlay.
++	for v in [Vector2(800,600),Vector2(1024,768),Vector2(1920,1080)]:
++		var a:=HUD.layout(v,2,true,true,true,false,0,true)
++		check(a.objective.size.y==132 and not a.objective.intersects(a.party) and not a.objective.intersects(a.connection),"card layout clear")
++	print("Chapter chronicle checks: %d/%d"%[checks-failures,checks])
++	quit(2 if failures else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 87ec990..5e5667b 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -356,7 +356,7 @@ func objective_card(me:Dictionary):
+ 			var side:=dir.orthogonal()
+ 			draw_colored_polygon(PackedVector2Array([at+dir*15,at-dir*10+side*10,at-dir*5,at-dir*10-side*10]),GOLD)
+ 		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
+-	if mode==Journey.FIRST_MODE and route.has("onboard"):
++	if mode in [Journey.FIRST_MODE,"story","pact_rendezvous"] and route.has("onboard"):
+ 		var tutorial:Dictionary=route.onboard
+ 		target_text(Vector2(ox,38),tutorial.title,306,12,GOLD)
+ 		target_text(Vector2(ox,62),tutorial.task,306,18,Color.WHITE)
+@@ -383,13 +383,13 @@ func exploration_hud(me:Dictionary):
+ 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
+ 	var x:=size.x*.5
+ 	if trial.current_route() in [Journey.FIRST_MODE,"story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","pact_rendezvous","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
+-		var onboarding:bool=trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard")
++		var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard")
+ 		var height:=132. if onboarding else 104.
+ 		panel(Rect2(x-200,16,400,height))
+ 		objective_card(me)
+ 		if trial.gear_notice_age>0 and (not onboarding or size.x>=970):
+ 			panel(Rect2(x-181,20+height,362,29))
+-			center(Vector2(x,40+height),trial.gear_notice,13,GOLD)
++			target_text(Vector2(x,40+height),trial.gear_notice,350,13,GOLD)
+ 	else:
+ 		var base:=Rect2(x-110,16,220,33)
+ 		draw_rect(base,Color(BG,.78))
+@@ -398,7 +398,7 @@ func exploration_hud(me:Dictionary):
+ 		if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
+ 			panel(Rect2(x-181,54,362,29))
+ 			center(Vector2(x,74),trial.gear_notice,13,GOLD)
+-	var top:=18. if size.x>=970 else (156. if trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard") else 128.)
++	var top:=18. if size.x>=970 else (156. if trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard") else 128.)
+ 	var own:=Rect2(18,top,248,65)
+ 	panel(own)
+ 	text(own.position+Vector2(12,20),fit_name(me.name,""),15,GOLD)
+@@ -1402,7 +1402,7 @@ func target_card():
+ 	if stale:return
+ 	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p)
+ 	var toast:bool=trial.gear_notice_age>0 and size.x>=970
+-	var onboarding:bool=trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard")
++	var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard")
+ 	if e.is_empty():
+ 		# A targetless cast carries exactly the same warning information.
+ 		# Do not show support text outside active combat or when nobody is wounded.
+@@ -1508,7 +1508,7 @@ func draw_world_hud():
+ 		role_stage=int(s.frontier_state if frontier else s.reservoir_state)
+ 		role_status=Sim.Tactics.status(trial.tactic_view,3 if frontier else 4,role_stage,trial.realm_build)
+ 	var role_lines:=0 if role_status.is_empty() else 2 if role_stage==0 else 1
+-	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir or oath_details,trial.hosting or realm,realm,quest or hearing or oath_choice or (oath_locked and phase=="victory"),role_lines,tracked and trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard"))
++	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir or oath_details,trial.hosting or realm,realm,quest or hearing or oath_choice or (oath_locked and phase=="victory"),role_lines,tracked and trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard"))
+ 	panel(areas.objective)
+ 	if tracked: objective_card(roster[who])
+ 	else: center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p,trial.modern_crossings()).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS   •   OPTIONAL EXPEDITION" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
+@@ -1768,7 +1768,7 @@ func draw_world_hud():
+ 	if realm and trial.gear_notice_age>0 and size.x>=970 and not trial.armory_open and not trial.journal_open:
+ 		var toast:=Rect2(size.x*.5-175,areas.objective.end.y+6,350,30)
+ 		panel(toast)
+-		center(toast.get_center()+Vector2(0,5),trial.gear_notice,13,GOLD)
++		target_text(toast.get_center()+Vector2(0,5),trial.gear_notice,338,13,GOLD)
+ 	if roster.has(who):
+ 		var me:Dictionary=roster[who]
+ 		action_bar(me)
+@@ -2090,7 +2090,12 @@ func regional_journal(r:Rect2,book:Array,i:int,seals:int):
+ func story(me:Dictionary,r:Rect2):
+ 	var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
+ 	var local_chapter:=Sim.Land.Sites.nearby(me.p) if trial.frame.phase=="outpost" else -1
+-	var i:=Wayfinder.chapter(trial.frame,me.p,local_chapter if local_chapter>=0 else trial.story_chapter)
++	var preferred:int=local_chapter if local_chapter>=0 else trial.story_chapter
++	if trial.realm_build>=Journey.CHRONICLE_BUILD:
++		var active:Dictionary=trial.raw_route()
++		if trial.current_route() in ["story",Journey.FIRST_MODE,"pact_rendezvous"] and active.has("chapter"):
++			preferred=int(active.chapter)
++	var i:=Wayfinder.chapter(trial.frame,me.p,preferred)
+ 	var seals:=0
+ 	for j in range(7):
+ 		if book[j]&Sim.Story.CLAIM: seals+=1
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 7a42c19..0af4c80 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2855,6 +2855,12 @@ func receive_local(data:Dictionary):
+ 					if not receipt.is_empty():
+ 						gear_notice=receipt
+ 						gear_notice_age=5.
++				if realm_build>=Journey.CHRONICLE_BUILD and current_route() in ["story","pact_rendezvous"] and Sim.Story.valid(before_story) and Sim.Story.valid(after_story):
++					var tracked:=int(story_pact_view.get("region",-1)) if current_route()=="pact_rendezvous" else Wayfinder.chapter(frame,owner.p,story_chapter)
++					var update:=Journey.chapter_receipt(before_story,after_story,tracked)
++					if not update.is_empty():
++						gear_notice=update
++						gear_notice_age=5.
+ 				var here:=Sim.Land.Sites.nearby(owner.p)
+ 				if here>=0 and current_route()=="story" and (int(after_story[here])&Sim.Story.TALK) and not (int(before_story[here])&Sim.Story.TALK):
+ 					story_chapter=here
+@@ -2948,6 +2954,8 @@ func cycle_target():
+ 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if not targeting_available() or own.is_empty() or own.hp<=0: return
+ 	var ordered:=Sim.Target.ordered(frame.foes,own.p)
++	if realm_build>=Journey.CHRONICLE_BUILD and current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"]:
++		ordered=Journey.story_target_order(frame.foes,own,raw_route(),realm_build)
+ 	if ordered.is_empty(): target_id=0;return
+ 	var ids:=ordered.map(func(e):return e.id)
+ 	target_id=ids[(ids.find(target_id)+1)%ids.size()]
+@@ -4807,12 +4815,15 @@ func raw_route()->Dictionary:
+ 		var r:int=story_pact_view.region
+ 		var own:int=story_pact_view.members.get(local_id(),0)
+ 		if story_pact_view.status==StoryPact.ACTIVE and not own&(StoryPact.MENTOR|8):
+-			return Wayfinder.trail_guide(Wayfinder.story_step(frame,me.p,r,null),frame,me,modern_crossings())
++			var personal:=Wayfinder.story_step(frame,me.p,r,null)
++			personal=Journey.story_card(personal,frame,me,realm_build,r,supplies)
++			return Wayfinder.trail_guide(personal,frame,me,modern_crossings())
+ 		var goal:=Wayfinder.dest(Sim.Story.Land.SITES[r]+Sim.Story.GUIDE,"Rendezvous • F2 Story pact")
+ 		if Wayfinder.unknown(frame,r):
+ 			goal=Wayfinder.dest(Sim.Story.Land.SITES[r],"Seek the regional rendezvous")
+ 			goal.approximate=true
+ 		elif me.p.distance_to(goal.p)<=Sim.Story.REACH:goal.line="At guide • F2 Story pact"
++		goal=Journey.pact_card(goal,frame,me,realm_build,r,int(story_pact_view.status),own)
+ 		return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+ 	if mode=="party_support":
+ 		if link_stalled or last_snapshot_age>=STALL_SECONDS:return Wayfinder.dest(null,"Waiting for realm update")
+@@ -4967,6 +4978,7 @@ func raw_route()->Dictionary:
+ 	if mode=="story" and goal.has("chapter"):
+ 		story_chapter=goal.chapter
+ 		story_clue=goal.get("p")
++		goal=Journey.story_card(goal,frame,me,realm_build,story_chapter,supplies)
+ 	return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+ 
+ func update_wayfinder():
