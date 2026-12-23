@@ -1,0 +1,67 @@
+{
+  "build": 3173,
+  "version": "0.31.73",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3173,
+  "sourceParentBuild": 3172,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3173-selectable-story-journeys.patch",
+  "sourcePatchSha256": "5ef9d8c90c9c832b2eca8eaf8ca398cb45401b3e0e91eba1789165b1317cb7b2",
+  "pack": {
+    "build": 3173,
+    "bytes": 4833064,
+    "sha256": "04198dbaec9bcf9673047a5b5abeac0dcc9cb52a8710b4c5cafe67d27cc71200",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3173,
+    "bytes": 4833076,
+    "sha256": "24e5e154d84a4695ce74d0f6e3f179d5e67996179774d73f92914019af098b8c",
+    "executableSha256": "d15292bee39aa9b573452d49fa6ad79a0269e3f7c91e4fae93ff0818bc5289c6",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 780332,
+    "sha256": "c56249dcef0618ec6f3b87a09bd727f5545f62df4abe0f1e7f4db0688b77a686",
+    "blob": "1f713b2e807c90cd869bb4df71aeea3a2233f6a6"
+  },
+  "flow": {
+    "bytes": 771660,
+    "sha256": "cabc120af441c042ecce87e7a77ae2e45ab2d9a8e30b7e78de30b380fefe8a34",
+    "blob": "8068b62e1e603a5e76a510544200e61134644068"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3173,
+    "bytes": 780332,
+    "sha256": "c56249dcef0618ec6f3b87a09bd727f5545f62df4abe0f1e7f4db0688b77a686"
+  },
+  "workerVersion": "f6e12cbc-7f1a-445f-a5d2-af88360f9bd3",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3173/source-chain.json",
+  "evidence": "tests/evidence/3173-selectable-story-journeys.md",
+  "tests": {
+    "selectableJourneys": 373,
+    "sanctumPact": 74,
+    "sanctumTicks": 954,
+    "storyJourneyLegacy": 95,
+    "storyRoles": 69,
+    "fieldMedic": 432,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 404,
+    "updatedScripts": 4
+  },
+  "openGates": [
+    "rendered chapter chooser and screenshot",
+    "all-rig weapon fit",
+    "independent two-home Windows",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "008eefde-fa78-4ac3-be55-fde8938d278a"
+}
