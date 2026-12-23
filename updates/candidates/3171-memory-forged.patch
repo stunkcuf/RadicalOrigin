@@ -1,0 +1,346 @@
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index afe5440..7f40955 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -729,7 +729,11 @@ func click(h,at:Vector2,me:Dictionary):
+ 		if SECONDARY.has_point(p) and swap:
+ 			if focus.get("chest",0)>0 and Armor.current(me)>0: h.trial.try_armor(0)
+ 			elif focus.get("relic",0)>0 and me.relic>0: h.trial.try_relic(0)
+-		if TRACK.has_point(p) and h.trial.realm_build>=Earned.TRAIL_KIT_BUILD and focus.get("id","") in ["boots","compass"]:
++		if TRACK.has_point(p) and h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
++			track(h,Weapon.REFINE_ROUTE)
++			h.trial.inventory_open=false
++			h.trial.adventure_log_pick.clear()
++		elif TRACK.has_point(p) and h.trial.realm_build>=Earned.TRAIL_KIT_BUILD and focus.get("id","") in ["boots","compass"]:
+ 			if Earned.trail_rank(me,book,h.trial.realm_build)<2:
+ 				track(h,Earned.TRAIL_KIT_ROUTE)
+ 				h.trial.inventory_open=false
+@@ -995,10 +999,16 @@ func draw(h,me:Dictionary):
+ 			var offer:=choice_offer(me,stock,item,near,swap)
+ 			var present:=Choices.current(me)
+ 			var tier_factor:=Weapon.factor(me)
++			var refine:bool=h.trial.realm_build>=Weapon.REFINE_BUILD
+ 			h.text(Vector2(left,325),"Weapon damage comparison",18,h.GOLD)
+-			h.text(Vector2(left,365),"Basic: %d%%  →  %d%% of base"%[roundi(100*tier_factor*Choices.BASIC[present]),roundi(100*tier_factor*Choices.BASIC[item])],17,h.CYAN)
+-			h.text(Vector2(left,405),"Signature damage: %d%%  →  %d%%"%[roundi(100*Choices.SIGNATURE[present]),roundi(100*Choices.SIGNATURE[item])],17,h.CYAN)
+-			h.passage(Vector2(left,438),offer.detail,580,h.DIM)
++			h.text(Vector2(left,350 if refine else 365),"Basic: %d%%  →  %d%% of base"%[roundi(100*tier_factor*Choices.BASIC[present]),roundi(100*tier_factor*Choices.BASIC[item])],17,h.CYAN)
++			h.text(Vector2(left,375 if refine else 405),"Signature damage: %d%%  →  %d%%"%[roundi(100*Choices.SIGNATURE[present]),roundi(100*Choices.SIGNATURE[item])],17,h.CYAN)
++			if refine:
++				var refine_rank:=Weapon.refine_rank(me,book,h.trial.realm_build)
++				h.text(Vector2(left,400),"Memory-forged technique • Rank %d / 2"%refine_rank,16,h.GOLD)
++				h.text(Vector2(left,425),Weapon.refine_progress(me,book,h.trial.realm_build),14,h.CYAN)
++				h.passage(Vector2(left,448),Weapon.refine_effect(refine_rank,item),580,h.DIM)
++			h.passage(Vector2(left,480 if refine else 438),offer.detail,580,h.DIM)
+ 			if set_ready(me) and h.trial.realm_build>=Sets.BUILD:
+ 				var next_rank:=Sets.pair(Armor.current(me),item)
+ 				h.text(Vector2(left,520),"Set after equip: "+Sets.NAMES[next_rank],15,Sets.COLORS[next_rank])
+@@ -1030,6 +1040,8 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,480),"Wayfarer trail kit • %d/2 pieces • Rank %d"%[Earned.trail_pieces(me),rank_],16,h.GOLD)
+ 			h.text(Vector2(left,505),Earned.trail_status(me,book,h.trial.realm_build),14,h.CYAN)
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
++		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
++			h.armory_button(TRACK,"Track weapon technique",true)
+ 		elif focus.get("route","")==Armguard.KIT_ROUTE: h.armory_button(TRACK,"Track expedition kit",true)
+ 		elif not focus.get("route","").is_empty(): h.armory_button(TRACK,"Track on map",true)
+ 		if focus.get("chest",0)>0:
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index e98307e..1d5fee0 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -213,6 +213,17 @@ static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->D
+ 		goal.line="I Inventory • Fit Riverstride"
+ 	return goal
+ 
++static func weapon_refine_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Weapon.REFINE_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Weapon.refine_next(me,book)
++	if mode.is_empty():return dest(null,"Memory-forged weapon • Rank II mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Weapon.refine_progress(me,book,build)
++	return goal
++
+ static func expedition_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Armguard.KIT_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/realm_weapon.gd b/game/realm_weapon.gd
+index e23f806..4579dac 100644
+--- a/game/realm_weapon.gd
++++ b/game/realm_weapon.gd
+@@ -32,6 +32,59 @@ static func route(p:Dictionary)->String:
+ 		1: return "convergence"
+ 	return ""
+ 
++# Memory-forged techniques are earned from existing personal ledger receipts.
++# No new slots, entitlement, save fields, RPC, or cosmetic substitutions.
++const REFINE_BUILD=3171
++const REFINE_ROUTE="weapon_refinement"
++const Story=preload("res://realm_story.gd")
++const BASIC_REFUND=[0.,.15,.25]
++const COUNTER_BONUS=[0.,.08,.12]
++const SIGNATURE_REFUND=[0.,.5,.8]
++
++static func memories(book:Array)->int:
++	if not Story.valid(book):return 0
++	var count:=0
++	for i in range(7):
++		if int(book[i])&Story.CLAIM:count+=1
++	return count
++
++static func refine_rank(p:Dictionary,book:Array,build:int)->int:
++	if build<REFINE_BUILD or tier(p)!=2 or memories(book)<2:return 0
++	return 2 if memories(book)>=4 and mini(int(p.get("expeditions",0)),mini(int(p.get("heartwood",0)),int(p.get("tidal",0))))>=1 else 1
++
++static func refine_basic(rank_:int,choice:int)->float:
++	return float(BASIC_REFUND[clampi(rank_,0,2)]) if choice==0 else 0.
++
++static func refine_counter(rank_:int,choice:int)->float:
++	return float(COUNTER_BONUS[clampi(rank_,0,2)]) if choice==1 else 0.
++
++static func refine_signature(rank_:int,choice:int)->float:
++	return float(SIGNATURE_REFUND[clampi(rank_,0,2)]) if choice==2 else 0.
++
++static func refine_next(p:Dictionary,book:Array)->String:
++	if tier(p)<2:return route(p)
++	if memories(book)<4:return "story"
++	for pair in [["expeditions","ashglass"],["heartwood","heartwood"],["tidal","tideglass"]]:
++		if int(p.get(pair[0],0))<1:return pair[1]
++	return ""
++
++static func refine_progress(p:Dictionary,book:Array,build:int)->String:
++	var rank_:=refine_rank(p,book,build)
++	if not Story.valid(book):return "Reading your personal memories…"
++	if tier(p)==0:return "Commissions %d/2 • then earn Resonant"%mini(2,int(p.get("commissions",0)))
++	if tier(p)==1:return "Wayfarer earned • clear a major encounter for Resonant"
++	if rank_==0:return "Resonant • memories %d/2"%mini(2,memories(book))
++	return "Memories %d/4 • Ashglass %d/1 • Heartwood %d/1 • Tideglass %d/1"%[mini(4,memories(book)),int(p.get("expeditions",0)>0),int(p.get("heartwood",0)>0),int(p.get("tidal",0)>0)]
++
++static func refine_effect(rank_:int,choice:int)->String:
++	var next:=clampi(rank_ if rank_>0 else 1,1,2)
++	var prefix:="Rank I unlock: " if rank_==0 else "Active when equipped: "
++	match choice:
++		0:return prefix+"landed basic refunds %.2fs signature cooldown."%BASIC_REFUND[next]
++		1:return prefix+"successful counter adds +%d%% of normal strike damage."%roundi(100*COUNTER_BONUS[next])
++		2:return prefix+"effective 2/6 cast refunds %.1fs sustain cooldown."%SIGNATURE_REFUND[next]
++	return ""
++
+ static func equip(actor:Node3D,rank_:int,choice:=0):
+ 	if actor.has_method("fit_weapon"):
+ 		actor.fit_weapon(rank_,choice)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 7f474d5..aa296c8 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3170
+-const VERSION="0.31.70"
++const BUILD=3171
++const VERSION="0.31.71"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/weapon_refinement_qa.gd b/game/tests/weapon_refinement_qa.gd
+new file mode 100644
+index 0000000..a3788f1
+--- /dev/null
++++ b/game/tests/weapon_refinement_qa.gd
+@@ -0,0 +1,135 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const A=S.Weapon
++const Story=S.Story
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func book(n:int,unclaimed:=false)->Array:
++	var b:=Story.EMPTY.duplicate()
++	for i in range(n):b[i]=Story.complete(i)|Story.TALK|(0 if unclaimed else Story.CLAIM)
++	return b
++func foe()->Dictionary:
++	return {"id":701,"profile":S.Combat.profile(2,0),"p":Vector3(0,0,-2),"home":Vector3(0,0,-2),"hp":2000.,"max_hp":2000.,"base_hp":2000.,"yaw":0.,"cast":{},"wind":0.,"cd":90.,"sequence":1,"alert":true,"site":0}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("refine-qa-"):quit(3);return
++	for commissions in [0,1,2,3]:
++		for n in [0,1,2,3,4,7]:
++			for a in [0,1,3]:
++				for h in [0,1]:
++					for t in [0,1]:
++						var p:Dictionary={"commissions":commissions,"clears":1,"expeditions":a,"heartwood":h,"tidal":t}
++						var b:=book(n)
++						var expected:int=0 if commissions<2 or n<2 else 2 if n>=4 and a>0 and h>0 and t>0 else 1
++						check(A.refine_rank(p,b,3171)==expected,"personal rank gate")
++						check(A.refine_rank(p,b,3170)==0,"legacy no new effects")
++						check(A.refine_rank(p,book(n,true),3171)==0,"unclaimed memories not counted")
++						check((A.refine_next(p,b)=="")== (expected==2),"next route complete only at rank II")
++						var old:=p.duplicate(true);var old_book:=b.duplicate()
++						A.refine_progress(p,b,3171)
++						check(p==old and b==old_book,"read-only rank")
++	check(A.refine_rank({"commissions":2,"clears":0},book(7),3171)==0,"need major clear")
++	check(A.refine_rank({"commissions":2,"clears":1},[4095],3171)==0,"invalid book")
++	var path:="user://refinement.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"v17 ledger")
++	var store:=Store.new();check(store.open(path),"open")
++	var a:=store.create("Forged QA",0,0,"a".repeat(64))
++	var b:=store.create("Companion QA",1,2,"b".repeat(64))
++	var keys:Dictionary={1:a.hash,2:b.hash}
++	var seeded:=store.profiles.duplicate(true)
++	seeded[a.hash].story=book(3)
++	seeded[a.hash].story[3]=Story.TALK|Story.complete(3)
++	seeded[a.hash].commissions=2
++	seeded[b.hash].story=book(1)
++	seeded[b.hash].commissions=2
++	check(store.persist(seeded),"prior quest fixture")
++	var world:=W.new();var game:=Node3D.new()
++	var host:=R.new(game);host.dedicated=true;host.realm_store=store;host.sim=world;host.realm_members=keys
++	world.realm_transact=host.realm_transaction
++	for id in [1,2]:
++		var prof:Dictionary=store.profiles[keys[id]]
++		world.add_player(id,prof.name,prof.people,prof.style)
++		world.apply_profile(world.players[id],prof)
++		world.players[id].commission_owner=keys[id]
++		world.players[id].regional_quests=true
++	var p:Dictionary=world.players[1];var q:Dictionary=world.players[2]
++	# Real durable result path with controlled result fixtures for three expeditions.
++	for zone in [1,3,4]:
++		for id in [1,2]:world.transfer(id,zone)
++		var z:RefCounted=world.zones[zone];z.run_number=200+zone
++		if zone==1:z.phase="wilds_victory"
++		elif zone==3:z.frontier_state=S.Frontier.VICTORY
++		else:z.reservoir_state=S.Reservoir.VICTORY
++		z.players[1].field_contrib=true
++		z.players[2].field_contrib=zone!=4
++		host.save_realm_clear(zone,z)
++		check(z.award_state==1,"durable expedition receipt")
++		var old:=store.profiles.duplicate(true);host.save_realm_clear(zone,z)
++		check(store.profiles==old,"duplicate receipt rejected")
++		for id in [1,2]:world.transfer(id,0)
++	check(A.refine_rank(p,p.story,3171)==1,"three clears but fourth memory not claimed")
++	check(A.refine_rank(q,q.story,3171)==0,"companion does not inherit rank")
++	p.p=Story.Land.SITES[3]+Story.GUIDE;p.travel_lock=0.;p.hub_cd=0.
++	var before:=store.profiles.duplicate(true)
++	store.path="user://absent-dir/no.json"
++	check(store.transact(a.hash,"story_choice_3_2").is_empty(),"reject failed durable claim")
++	check(store.profiles==before and A.refine_rank(p,p.story,3171)==1,"failed write cannot unlock")
++	store.path=path;p.hub_cd=0.;p.travel_lock=0.
++	check(world.action(1,int(p.last_action)+1,Story.CHOICE+2),"queue real fourth memory claim")
++	world.step()
++	check(A.refine_rank(p,p.story,3171)==2 and p.story[3]&Story.CLAIM,"successful durable rank II")
++	var cold:=Store.new();check(cold.open(path),"cold open")
++	check(cold.resume("a".repeat(64)).profile==store.profiles[a.hash] and cold.disk_version==17,"cold identical v17")
++	check(cold.resume("b".repeat(64)).profile==store.profiles[b.hash],"separate companion")
++	var frame:Dictionary={"realm":true,"phase":"outpost","story":p.story,"towns":127,"foes":{}}
++	check(Way.weapon_refine_route(frame,p,p.supplies,3171).line.contains("mastered"),"route completion")
++	check(Way.weapon_refine_route(frame,p,p.supplies,3170).is_empty(),"older realm no route")
++	frame.story=book(3)
++	check(not Way.weapon_refine_route(frame,p,p.supplies,3171).is_empty(),"prior progress routes story")
++	# Actual combat methods. Compare successful counter with normal strike on
++	# identical hero/foe stats, and verify only the equipped choice pays off.
++	for style in range(4):
++		for choice in range(3):
++			for rank_ in range(3):
++				var sim:=S.new();sim.add_player(1,"Technique",0,style);sim.add_player(2,"Ally",0,3)
++				sim.managed=true;sim.realm=true;sim.phase="wave";sim.wave=1
++				var hero:Dictionary=sim.players[1];var ally:Dictionary=sim.players[2]
++				var prof:Dictionary=store.profiles[a.hash].duplicate(true)
++				prof.style=style;prof.weapon_choice=[3,choice];prof.story=book([0,2,4][rank_])
++				sim.apply_profile(hero,prof);hero.p=Vector3.ZERO;hero.travel_lock=0.;hero.counter_view=true
++				ally.p=Vector3(1,0,0)
++				sim.foes={701:foe()};var e:Dictionary=sim.foes[701]
++				hero.power=5.;var start:float=e.hp
++				sim.perform(hero,S.Target.encode(1,701))
++				var normal:float=start-e.hp
++				check(normal>0.,"landed basic")
++				check(is_equal_approx(hero.power,5.-S.Progress.technique(hero.advancement,0)-A.refine_basic(rank_,choice)),"exact balanced refund")
++				hero.basic=0.;hero.counter={"state":S.Counter.READY,"foe":701,"until":sim.tick+30}
++				start=e.hp;sim.perform(hero,S.Target.encode(1,701))
++				check(is_equal_approx(start-e.hp,normal*(S.Armguard.counter_factor(hero,S.Counter.BONUS)+A.refine_counter(rank_,choice))),"actual successful counter")
++				check(hero.counter.state==S.Counter.USED,"counter spent once")
++				hero.basic=0.;hero.power=0.;hero.heal=5.
++				hero.hp=hero.max_hp*.5;ally.hp=ally.max_hp*.5
++				sim.perform(hero,S.Target.encode(2,701))
++				check(is_equal_approx(hero.heal,5.-S.Progress.technique(hero.advancement,1)-A.refine_signature(rank_,choice)),"one effective signature refund")
++				var locked:float=hero.heal
++				sim.perform(hero,S.Target.encode(2,701));check(hero.heal==locked,"no cooldown bypass")
++				hero.power=0.;hero.heal=5.;hero.hp=hero.max_hp*.5;ally.hp=ally.max_hp*.5
++				sim.perform(hero,S.Kit.ALTERNATE if style==3 else S.Target.encode(S.Kit.ALTERNATE,701))
++				check(is_equal_approx(hero.heal,5.-S.Progress.technique(hero.advancement,1)-A.refine_signature(rank_,choice)),"effective alternate refund")
++				hero.basic=0.;hero.power=5.;sim.foes.clear();sim.perform(hero,1)
++				check(hero.power==5.,"miss no refund")
++				hero.power=0.;hero.heal=5.;hero.hp=hero.max_hp;ally.hp=ally.max_hp
++				sim.perform(hero,S.Kit.ALTERNATE);check(hero.heal==5.,"no effective alternate no refund")
++				sim.foes={701:foe()};sim.award_state=2;hero.basic=0.;hero.power=5.
++				sim.perform(hero,S.Target.encode(1,701))
++				check(is_equal_approx(hero.power,5.-S.Progress.technique(hero.advancement,0)),"failed reward disables new effects")
++	print("WEAPON REFINEMENT QA: ",checks-failures,"/",checks," passed")
++	host.free();game.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 0af4c80..0d70cae 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4803,6 +4803,8 @@ func raw_route()->Dictionary:
+ 	var mode:=current_route()
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Weapon.REFINE_BUILD and mode==Sim.Weapon.REFINE_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.weapon_refine_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Armguard.KIT_BUILD and mode==Sim.Armguard.KIT_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.expedition_kit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and mode==Sim.Earned.TRAIL_KIT_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 9c81349..a1d39c7 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -2142,6 +2142,8 @@ func perform(p:Dictionary,code:int):
+ 	if p.hp<=0 or phase not in ["wave","intermission","alignment","shield","wilds","frontier","reservoir","outpost"]: return
+ 	var style:int=p.style
+ 	var fx_at:Vector3=p.p
++	var refined:=Weapon.refine_rank(p,p.story,preload("res://release_info.gd").BUILD) if managed and realm and not hub_fault and award_state!=2 else 0
++	var weapon_choice:=Choices.current(p)
+ 	match code:
+ 		1:
+ 			if p.basic>0 or phase not in ["wave","wilds","frontier","reservoir","outpost"]: return
+@@ -2153,11 +2155,11 @@ func perform(p:Dictionary,code:int):
+ 			var counter:bool=Counter.ready(p,target,tick) and counter_eligible(p,target)
+ 			var rank_:=Resonance.active(p) if counter else 0
+ 			var before:float=target.hp
+-			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*Marks.factor(p,2)*(Armguard.counter_factor(p,Resonance.counter_factor(rank_)) if counter else 1.),p,counter)
++			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*Marks.factor(p,2)*(Armguard.counter_factor(p,Resonance.counter_factor(rank_))+Weapon.refine_counter(refined,weapon_choice) if counter else 1.),p,counter)
+ 			if target.hp<before:
+ 				# A landed basic strike advances the weapon-mastery combat rhythm.
+ 				# Failed, blocked or shield-limited hits give no refund.
+-				p.power=maxf(0.,float(p.power)-Progress.technique(p.advancement,0))
++				p.power=maxf(0.,float(p.power)-Progress.technique(p.advancement,0)-Weapon.refine_basic(refined,weapon_choice))
+ 				if counter:
+ 					Counter.spend(p,target,tick)
+ 					Resonance.on_hit(p,rank_)
+@@ -2194,7 +2196,7 @@ func perform(p:Dictionary,code:int):
+ 						enemy_damage(enemy,Kit.base_damage(style,2)*Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4),p)
+ 						effective=effective or enemy.hp<prior
+ 			# One refund per effective cast, not per target or healed ally.
+-			if effective: p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1))
++			if effective: p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1)-Weapon.refine_signature(refined,weapon_choice))
+ 			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
+ 		Kit.ALTERNATE:
+ 			# One alternative per class, always sharing the signature cooldown.
+@@ -2253,7 +2255,7 @@ func perform(p:Dictionary,code:int):
+ 						p.heal=maxf(0.,float(p.heal)-discipline)
+ 					elif style==2 and stance==0:
+ 						p.dodge=maxf(0.,float(p.dodge)-discipline)
+-			if effective: p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1))
++			if effective: p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1)-Weapon.refine_signature(refined,weapon_choice))
+ 			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p))
+ 		3:
+ 			if p.heal>0 or (style==3 and p.hp>=p.max_hp): return
