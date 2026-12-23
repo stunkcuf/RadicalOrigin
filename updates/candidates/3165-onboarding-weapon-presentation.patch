@@ -1,0 +1,629 @@
+diff --git a/game/approved_gear_presenter.gd b/game/approved_gear_presenter.gd
+index 6796665..d244e08 100644
+--- a/game/approved_gear_presenter.gd
++++ b/game/approved_gear_presenter.gd
+@@ -14,6 +14,8 @@ var armor_scenes:Array[PackedScene]=[]
+ var armor_meshes:Dictionary={}
+ var state:Dictionary={}
+ var gear_triangles:Dictionary={}
++var base_weapons:Dictionary={}
++var weapon_variants:Dictionary={}
+ func _ready():
+ 	for key in KEYS:weapon_scenes.append(load("res://assets/review_gear/"+key+".glb") as PackedScene)
+ 	for key in CHEST.slice(1):armor_scenes.append(load("res://assets/review_gear/"+key+".glb") as PackedScene)
+@@ -134,6 +136,46 @@ func apply_frame(avatars:Dictionary,frame:Dictionary,weapon_view:Dictionary,armo
+ 		var choice:int=weapon_view.get("roster",{}).get(id,0)
+ 		var chest:int=armor_view.get("roster",{}).get(id,0)
+ 		set_gear(id,style,tier,choice,chest)
++# Forge geometry changes the silhouette above the hand. Keep the original
++# approved grip, wrap, guard, mount and material slots. Variant geometry is
++# cached per style/tier/choice, never mutated on the imported shared asset.
++func weapon_point(v:Vector3,style:int,tier:int,choice:int)->Vector3:
++	var pivot:float=[.15,.27,.14,.25][style]
++	var weight:=smoothstep(pivot,pivot+.16,v.y)
++	var width:float=[1.,.80,1.23][choice]
++	var length:float=[1.,.89,1.10][choice]+.025*float(tier)
++	if style in [1,3]:width=[1.,.83,1.20][choice]
++	return Vector3(v.x*lerpf(1.,width,weight),v.y+maxf(0.,v.y-pivot)*(length-1.)*weight,v.z*lerpf(1.,width,weight))
++
++func weapon_mesh(style:int,tier:int,choice:int,source:Mesh)->Mesh:
++	if not base_weapons.has(style):base_weapons[style]=source
++	var base:Mesh=base_weapons[style]
++	if tier==0 and choice==0:return base
++	var key:=Vector3i(style,tier,choice)
++	if weapon_variants.has(key):return weapon_variants[key]
++	var out:=ArrayMesh.new()
++	for j in base.get_surface_count():
++		var arrays:Array=base.surface_get_arrays(j)
++		var vs:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
++		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
++		var tangents:PackedFloat32Array=arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT]!=null else PackedFloat32Array()
++		for i in vs.size():
++			var v:=vs[i]
++			var e:=.0002
++			var jac:=Basis((weapon_point(v+Vector3(e,0,0),style,tier,choice)-weapon_point(v-Vector3(e,0,0),style,tier,choice))/(2*e),(weapon_point(v+Vector3(0,e,0),style,tier,choice)-weapon_point(v-Vector3(0,e,0),style,tier,choice))/(2*e),(weapon_point(v+Vector3(0,0,e),style,tier,choice)-weapon_point(v-Vector3(0,0,e),style,tier,choice))/(2*e))
++			vs[i]=weapon_point(v,style,tier,choice)
++			if absf(jac.determinant())>.00001:
++				if normals.size()==vs.size():normals[i]=(jac.inverse().transposed()*normals[i]).normalized()
++				if tangents.size()==vs.size()*4:
++					var tangent:Vector3=(jac*Vector3(tangents[i*4],tangents[i*4+1],tangents[i*4+2])).normalized()
++					for axis in 3:tangents[i*4+axis]=tangent[axis]
++		arrays[Mesh.ARRAY_VERTEX]=vs
++		if not normals.is_empty():arrays[Mesh.ARRAY_NORMAL]=normals
++		if not tangents.is_empty():arrays[Mesh.ARRAY_TANGENT]=tangents
++		out.add_surface_from_arrays(base.surface_get_primitive_type(j),arrays)
++		out.surface_set_material(j,base.surface_get_material(j))
++	weapon_variants[key]=out
++	return out
+ func set_gear(id:int,style:int,tier:int,choice:int,chest:int):
+ 	var a:Dictionary=state[id]
+ 	if a.style!=style:
+@@ -144,6 +186,7 @@ func set_gear(id:int,style:int,tier:int,choice:int,chest:int):
+ 		a.style=style;a.tier=-1;a.choice=-1
+ 	if a.tier!=tier or a.choice!=choice:
+ 		var n:=get_mesh(a.weapon)
++		n.mesh=weapon_mesh(style,tier,choice,n.mesh)
+ 		for i in n.mesh.get_surface_count():n.set_surface_override_material(i,null)
+ 		if tier>0 or choice>0:
+ 			var accent:Color=[Weapon.COLORS[tier],Choice.COLORS[1],Choice.COLORS[2]][choice]
+diff --git a/game/gear_combat_pose.gd b/game/gear_combat_pose.gd
+index 07834ba..fcf5faf 100644
+--- a/game/gear_combat_pose.gd
++++ b/game/gear_combat_pose.gd
+@@ -6,6 +6,8 @@ var mount:=Transform3D.IDENTITY
+ var armed:=true
+ var action_style:=0
+ var skill:=0
++var weapon_choice:=0
++var moving:=false
+ var elapsed:=0.0
+ var duration:=0.0
+ var joints:Array[Dictionary]=[]
+@@ -35,10 +37,17 @@ func configure(s:Skeleton3D,r:int,local_mount:Transform3D):
+ 		var max_angle:=.30 if n.begins_with("Thumb") else .53
+ 		var angle:=minf(max_angle,dir.angle_to(goal)*.57)
+ 		joints.append({"bone":b,"axis":local_axis.normalized(),"angle":angle})
+-func trigger(style:int,kind:int,serial:int):
++func trigger(style:int,kind:int,serial:int,choice:=0):
+ 	if serial==previous_action:return
+-	previous_action=serial;action_style=style;skill=kind;elapsed=0.
+-	duration=[.59,.72,.46,.76][style]*(1.35 if kind!=1 else 1.)
++	previous_action=serial;action_style=clampi(style,0,3);skill=kind;elapsed=0.
++	weapon_choice=clampi(choice,0,2)
++	# Presentation timing only; the realm owns hit timing and cooldowns.
++	var base:float=[.59,.72,.46,.76][action_style]
++	if kind==4:duration=.38
++	elif kind==3:duration=.72
++	elif kind==6:duration=base*1.12
++	elif kind==2:duration=base*[1.36,1.18,1.52][weapon_choice]
++	else:duration=base*[1.,.80,1.14][weapon_choice]
+ func advance(dt:float):
+ 	elapsed=minf(duration,elapsed+dt)
+ func rest_rotation(s:Skeleton3D,b:int,world_axis:Vector3,angle:float,weight:float):
+@@ -53,19 +62,58 @@ func apply_pose(s:Skeleton3D):
+ 		for j in joints:
+ 			var b:int=j.bone
+ 			s.set_bone_pose_rotation(b,s.get_bone_pose_rotation(b)*Quaternion(j.axis,j.angle))
+-	if duration<=0. or elapsed>=duration:return
++	var upper:=s.find_bone("UpperArm.R")
++	var fore:=s.find_bone("Forearm.R")
++	var hand:=s.find_bone("Hand.R")
++	var left:=s.find_bone("UpperArm.L")
++	var left_fore:=s.find_bone("Forearm.L")
++	var chest:=s.find_bone("Chest")
++	if upper<0:return
++	var side:=signf(s.get_bone_global_rest(upper).origin.x)
++	if duration<=0. or elapsed>=duration:
++		# Subtle ready stance; different weapon silhouettes remain readable.
++		if armed and not moving:
++			rest_rotation(s,upper,Vector3.RIGHT,[-.15,-.25,-.08,-.19][action_style],1.)
++			rest_rotation(s,fore,Vector3.RIGHT,[-.22,-.38,-.31,-.30][action_style],1.)
++		return
+ 	var u:=clampf(elapsed/duration,0.,1.)
+ 	last_phase=u
+ 	# Anticipation, fast release, recovery. Each class uses a distinct arm
+ 	# trajectory. Angles are skeleton-space directions, converted per rig.
+ 	var wind:=smoothstep(0.,.26,u)*(1.-smoothstep(.26,.50,u))
+ 	var hit:=smoothstep(.25,.52,u)*(1.-smoothstep(.54,1.,u))
+-	var upper:=s.find_bone("UpperArm.R")
+-	var fore:=s.find_bone("Forearm.R")
+-	var hand:=s.find_bone("Hand.R")
+-	var chest:=s.find_bone("Chest")
+-	var side:=signf(s.get_bone_global_rest(upper).origin.x)
+-	var power:=1.12 if skill!=1 else 1.
++	var pulse:=sin(PI*u)
++	if skill==4: # Evade: brace and tuck weapon; no fake attack swing.
++		rest_rotation(s,chest,Vector3.RIGHT,.27,pulse)
++		rest_rotation(s,upper,Vector3.FORWARD,-side*.32,pulse)
++		rest_rotation(s,fore,Vector3.RIGHT,-.65,pulse)
++		rest_rotation(s,left_fore,Vector3.RIGHT,-.57,pulse)
++		return
++	if skill==3: # Sustain: guard, gather power, veil or recovery.
++		rest_rotation(s,upper,Vector3.RIGHT,[-.38,-.63,-.26,-.64][action_style],pulse)
++		rest_rotation(s,fore,Vector3.RIGHT,-.68,pulse)
++		rest_rotation(s,left,Vector3.RIGHT,[-.32,-.76,-.22,-.87][action_style],pulse)
++		rest_rotation(s,left_fore,Vector3.RIGHT,-.71,pulse)
++		rest_rotation(s,chest,Vector3.UP,side*.14,pulse)
++		return
++	# Weapon spec changes the actual motion, not merely the color. A
++	# Duelist snaps through a compact arc; a Channeler has a deliberate
++	# gather/release with the free hand and broader signature follow-through.
++	var power:float=[1.,.84,1.13][weapon_choice] if skill==1 else [1.16,.98,1.28][weapon_choice]
++	if skill==2:
++		rest_rotation(s,left,Vector3.RIGHT,-.68,wind*(1.20 if weapon_choice==2 else .75))
++		rest_rotation(s,left_fore,Vector3.RIGHT,-.75,wind+.28*hit)
++		rest_rotation(s,chest,Vector3.UP,-side*.32,wind-hit)
++	elif skill==6:
++		rest_rotation(s,upper,Vector3.FORWARD,side*.45,wind)
++		rest_rotation(s,hand,Vector3.UP,side*.71,hit)
++		rest_rotation(s,left,Vector3.FORWARD,side*.34,pulse)
++	if weapon_choice==2:
++		rest_rotation(s,left,Vector3.RIGHT,-.42,wind+.4*hit)
++		rest_rotation(s,left_fore,Vector3.RIGHT,-.55,wind)
++	elif weapon_choice==1:
++		rest_rotation(s,fore,Vector3.RIGHT,-.38,wind)
++		rest_rotation(s,chest,Vector3.UP,side*.14,hit)
+ 	match action_style:
+ 		0: # Vanguard diagonal slash: draw outward/back then sweep forward.
+ 			rest_rotation(s,upper,Vector3.FORWARD,-side*.95,wind*power)
+diff --git a/game/realm_avatar.gd b/game/realm_avatar.gd
+index 3d0a4bc..3c20097 100644
+--- a/game/realm_avatar.gd
++++ b/game/realm_avatar.gd
+@@ -97,6 +97,7 @@ func install(g:Node3D,people:int,job:int,primary:bool)->bool:
+ 	pose.name="GripAndCombat"
+ 	bones.add_child(pose)
+ 	pose.configure(bones,race,state.socket.transform)
++	pose.action_style=style
+ 	refit()
+ 	var anchor:=BoneAttachment3D.new()
+ 	anchor.bone_name="Forearm.L"
+@@ -179,9 +180,9 @@ func on_action(action:int,serial:int):
+ 		anim.speed_scale=1.
+ 		anim.play(GESTURE[race],.10)
+ 		anim.seek(0.,true)
+-	elif action!=4 and action>0:
++	elif action>0:
+ 		gesture=0.
+-		pose.trigger(style,action,serial)
++		pose.trigger(style,action,serial,equipped.y)
+ 
+ func level_at(d:float):
+ 	var lv:=detail
+@@ -202,6 +203,7 @@ func move_pose(dt:float):
+ 		pose.elapsed=pose.duration
+ 		gesture=0.
+ 		speed=0.
++	pose.moving=speed>.1 or gesture>0. or down
+ 	pose.advance(dt)
+ 	gesture=maxf(0.,gesture-dt)
+ 	if speed>.1:gesture=0.
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index 4eba897..391223b 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -8,6 +8,7 @@ const Wayfinder=preload("res://realm_wayfinder.gd")
+ # three milestones use acknowledged personal records so a relog, alternate
+ # reward choice, or completing steps out of order never loses credit.
+ const FIRST_BUILD=3151
++const GUIDANCE_BUILD=3165
+ const FIRST_MODE="first_journey"
+ const FIRST_STAGES=["Complete Tidewatch's story","Forge or earn equipment","Reach another settlement"]
+ 
+@@ -54,8 +55,90 @@ static func first_goal(frame:Dictionary,me:Dictionary,build:int)->Dictionary:
+ 			goal=Wayfinder.story_route(frame,me.p,1)
+ 			goal.detail="Follow the trade trail to the next settlement"
+ 	goal.first_stage=stage
++	if build>=GUIDANCE_BUILD:
++		explain_first_goal(goal,frame,me,stage)
+ 	return goal
+ 
++# Keep the quest instruction separate from road/detour instructions. Every
++# step is derived from the accepted personal story and existing destinations.
++static func explain_first_goal(goal:Dictionary,frame:Dictionary,me:Dictionary,stage:int):
++	var title:="FIRST JOURNEY • %d/3"%(stage+1)
++	var task:=str(goal.get("line","Continue your journey"))
++	var why:=""
++	var controls:=""
++	var progress:=""
++	if stage==0:
++		var story=Sim.Story
++		var bits:int=frame.story[0]
++		var near:bool=me.p.distance_to(goal.p)<=story.REACH
++		title="THE BROKEN BEACON • 1/3"
++		progress="Evidence %d/3   •   Shades %d/%d"%[story.count(bits&7),story.count((bits>>3)&127),story.Lore.REGIONS[0].count]
++		goal.approximate=false
++		if not bits&story.TALK:
++			task="Meet the Lost Wayfarer"
++			why="Learn why you awoke without memories."
++			controls="Press E to speak" if near else "WASD to move • Follow the gold arrow • E to speak"
++		elif story.ready(bits,0):
++			task="Return to the Lost Wayfarer"
++			why="Reveal your first memory and choose a reward."
++			controls="E • Choose 1/2/3 • Enter to claim" if near else "Follow the gold arrow • E at the Wayfarer"
++		elif goal.get("hostile",false):
++			task="Defeat Shorebound Shade %d/%d"%[story.count((bits>>3)&127)+1,story.Lore.REGIONS[0].count]
++			why="Clear the guardians to uncover your memory."
++			controls="Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge"
++		elif frame.get("regional_quests",false):
++			var step:Vector2i=story.Regional.next_objective(bits,story.Lore.REGIONS[0].count)
++			if step.x==0:
++				var contact:Array=story.Regional.CONTACTS[0][step.y]
++				task="Recover memory at the beacon" if step.y==2 else "Speak to "+str(contact[0])
++				why="Recover a clue to your lost memory." if step.y==2 else "Ask what happened when the beacon failed."
++				controls=("Press E to recover" if step.y==2 else "Press E to speak") if near else "Follow the gold arrow • E when close"
++		else:
++			task="Recover a memory fragment"
++			why="Recover a clue to your lost memory."
++			controls="Follow the gold arrow • E when close"
++	elif stage==1:
++		title="FIRST EQUIPMENT • 2/3"
++		progress="Aether %d/2 • First relic not yet earned"%mini(int(me.get("aether",0)),2)
++		if int(me.get("aether",0))<Sim.Gear.cost(Sim.Gear.BULWARK):
++			task="Earn Aether in the wilds"
++			why="A relic costs 2 Aether and strengthens your hero."
++			controls="Follow the arrow • 1 Attack • 2 Skill"
++		else:
++			task="Visit the nearest relic forge"
++			why="Bulwark gives +24 HP; Heartroot improves recovery."
++			controls="E at forge • 1 Bulwark / 3 Heartroot" if me.p.distance_to(goal.p)<=Sim.USE_REACH else "Follow the arrow • E at the forge"
++	elif stage==2:
++		title="EXPLORE ELDRYTH • 3/3"
++		task="Reach another settlement"
++		why="Continue your story beyond Tidewatch."
++		controls="Follow the trade trail • M to open the map"
++		progress="New settlement not yet reached"
++	goal.line=task
++	goal.onboard={"title":title,"task":task,"why":why,"controls":controls,"progress":progress}
++
++
++# Accepted story transitions are reflected once, never replayed on a cold
++# login. For the tracked opening quest keep interaction guidance ahead of
++# incidental gathering hints, while respecting rescue and progression faults.
++static func first_receipt(before:int,after:int)->String:
++	var gained:=after&~before
++	if gained&Sim.Story.CLAIM:return "Broken Beacon complete • Reward saved"
++	if gained&Sim.Story.TALK:return "Quest started • Find the first witness"
++	for j in range(3):
++		if gained&(1<<j):return ["Orin's testimony recorded","Mara's testimony recorded","Beacon memory recovered"][j]
++	if gained&120:return "Shade defeated • %d/4 cleared"%Sim.Story.count((after>>3)&127)
++	return ""
++
++static func beacon_prompt(frame:Dictionary,me:Dictionary,build:int,normal:String)->String:
++	if build<GUIDANCE_BUILD or first_stage(frame,me,build)!=0 or me.get("hp",0)<=0 or me.get("travel_lock",0.)>.05 or frame.get("hub_fault",false) or frame.get("award_state",0)==2:return normal
++	var step:=first_goal(frame,me,build)
++	if step.get("hostile",false):return "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
++	if step.get("p") is Vector3 and me.p.distance_to(step.p)<=Sim.Story.REACH:
++		var contact:=Sim.Story.prompt(frame.story,me.p,frame.get("regional_quests",false))
++		if contact.begins_with("E"):return contact
++	return "Follow the gold arrow • WASD move • T restores quest tracking"
++
+ # The short Tidewatch-to-Waystation return straddles the road graph's 180m
+ # cutoff. Use bounded local collision guidance for that local basin leg so
+ # the target cannot flip between a nearby road junction and the forge.
+@@ -81,7 +164,11 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
+ 			if int(book[i])&Sim.Story.CLAIM:completed+=1
+ 		var first:=first_stage(frame,me,build)
+ 		if first>=0:
+-			result.append(row("First journey • %d/3"%(first+1),FIRST_STAGES[first],FIRST_MODE,"Track"))
++			var guidance:String=FIRST_STAGES[first]
++			if build>=GUIDANCE_BUILD:
++				var current:=first_goal(frame,me,build)
++				if current.has("onboard"):guidance=current.onboard.task+" • "+current.onboard.progress
++			result.append(row("First journey • %d/3"%(first+1),guidance,FIRST_MODE,"Track"))
+ 		else:result.append(row("Follow the story","%d / 7 regional memories claimed. Resume your chosen clue."%completed,"story","Track"))
+ 	if Sim.Progress.valid(advancement) and Sim.Progress.points(advancement)>0:
+ 		var guidance:="%d unspent points. Unlock a combat technique at rank 1." if build>=Sim.Progress.MILESTONE_BUILD else "%d unspent points. Train while safe in Eldryth."
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 34dbfa6..97aba64 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3164
+-const VERSION="0.31.64"
++const BUILD=3165
++const VERSION="0.31.65"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/first_journey_qa.gd b/game/tests/first_journey_qa.gd
+index d5fd79c..1fafbd6 100644
+--- a/game/tests/first_journey_qa.gd
++++ b/game/tests/first_journey_qa.gd
+@@ -39,7 +39,7 @@ func advance(n:int):
+ 	for i in range(n):world.step()
+ func guide()->Dictionary:
+ 	var f:=frame()
+-	return Way.collision_guide(Journey.first_route(f,player(),3151),f,player())
++	return Way.collision_guide(Journey.first_route(f,player(),3165),f,player())
+ func run():
+ 	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("firstjourney-qa-"):quit(3);return
+ 	if not check(store.open("user://first-journey-test.json"),"open isolated ledger"):quit(2);return
+@@ -51,6 +51,13 @@ func run():
+ 	world.apply_profile(player(),entry.profile);player().regional_quests=true
+ 	advance(1)
+ 	check(stage()==0,"fresh stage")
++	check(Journey.first_receipt(0,0).is_empty(),"no receipt for unchanged/cold snapshot")
++	check(Journey.first_receipt(0,Story.TALK).contains("Quest started"),"quest start receipt")
++	check(Journey.first_receipt(Story.TALK,Story.TALK|1).contains("Orin"),"witness receipt")
++	check(Journey.first_receipt(Story.TALK|1,Story.TALK|1|8).contains("1/4"),"guardian receipt")
++	check(Journey.first_receipt(Story.TALK,Story.TALK|Story.CLAIM).contains("Reward saved"),"claim receipt")
++	check(Journey.beacon_prompt(frame(),player(),3165,"Gather unrelated resource").contains("gold arrow"),"primary quest interaction guidance")
++	check(Journey.beacon_prompt(frame(),player(),3151,"Gather unrelated resource")=="Gather unrelated resource","legacy prompt unchanged")
+ 	check(Journey.first_stage(frame(),player(),3150)==-1,"old authority unchanged")
+ 	var before:=store.profiles.duplicate(true)
+ 	check(guide().first_stage==0 and store.profiles==before,"guidance side-effect-free")
+@@ -80,6 +87,7 @@ func run():
+ 	check(card.action==Journey.FIRST_MODE and card.title.contains("1/3"),"journal first journey action")
+ 	# Actual first story: use only the displayed position, normal E/attack,
+ 	# move, sustain and optional healing at the hearth. No fixture teleport.
++	var seen:Dictionary={}
+ 	var last:=0
+ 	for tick in range(11000):
+ 		if stage()!=0:break
+@@ -87,6 +95,12 @@ func run():
+ 		if tick%20==0:
+ 			if int(player().story[0])!=last:print("Story progress ",player().story[0]," at ",player().p," hp ",player().hp);last=player().story[0]
+ 		var g:=guide()
++		if not g.has("onboard"):check(false,"missing onboarding");break
++		var card_data:Dictionary=g.onboard
++		if not card_data.task in seen:
++			seen[card_data.task]=true
++			check(not card_data.why.is_empty() and not card_data.controls.is_empty() and not card_data.progress.is_empty(),"specific reason, controls and progress")
++			print("ONBOARDING: ", card_data)
+ 		var p:Vector3=player().p
+ 		if tick%1000==0:print("Route ",tick," ",p," ",g)
+ 		var at:Variant=g.get("p")
+@@ -111,6 +125,7 @@ func run():
+ 					else:act(5)
+ 		world.step()
+ 	stop();advance(10)
++	check(seen.size()>=6,"named story objectives and return")
+ 	check(stage()==1,"story earned through normal movement, witness, combat, choice")
+ 	print("After story stage ",stage()," pos ",player().p," hp ",player().hp," flags ",player().story[0]," aether ",player().aether)
+ 	if stage()!=1:world.close();quit(2);return
+diff --git a/game/tests/weapon_presentation_qa.gd b/game/tests/weapon_presentation_qa.gd
+new file mode 100644
+index 0000000..fe24d56
+--- /dev/null
++++ b/game/tests/weapon_presentation_qa.gd
+@@ -0,0 +1,85 @@
++extends SceneTree
++# Actual imported weapon meshes and an approved rig. Isolated presentation
++# check: no account, world transactions, combat damage or network access.
++const Gear=preload("res://approved_gear_presenter.gd")
++const Pose=preload("res://gear_combat_pose.gd")
++var checks:=0
++var failures:=0
++func check(ok:bool,what:String):
++	checks+=1
++	if not ok:
++		failures+=1
++		push_error(what)
++func _initialize():run.call_deferred()
++func run():
++	var gear:=Gear.new()
++	root.add_child(gear)
++	var serial:=0
++	for style in 4:
++		var instance:Node=gear.weapon_scenes[style].instantiate()
++		var mesh:Mesh=gear.get_mesh(instance).mesh
++		check(gear.weapon_mesh(style,0,0,mesh)==mesh,"starter unchanged")
++		var compact:Mesh=gear.weapon_mesh(style,1,1,mesh)
++		var channel:Mesh=gear.weapon_mesh(style,1,2,mesh)
++		check(compact!=mesh and channel!=mesh and compact!=channel,"separate variant meshes")
++		check(compact.get_aabb().size.y<mesh.get_aabb().size.y and channel.get_aabb().size.y>mesh.get_aabb().size.y,"visible height variants")
++		check(gear.weapon_mesh(style,1,1,mesh)==compact,"cached geometry")
++		for j in mesh.get_surface_count():
++			var orig:Array=mesh.surface_get_arrays(j)
++			var c:Array=compact.surface_get_arrays(j)
++			var h:Array=channel.surface_get_arrays(j)
++			check(compact.surface_get_material(j)==mesh.surface_get_material(j) and channel.surface_get_material(j)==mesh.surface_get_material(j),"original material preserved")
++			check(c[Mesh.ARRAY_INDEX]==orig[Mesh.ARRAY_INDEX] and h[Mesh.ARRAY_INDEX]==orig[Mesh.ARRAY_INDEX],"topology preserved")
++			var same:=true
++			var finite:=true
++			for i in orig[Mesh.ARRAY_VERTEX].size():
++				if absf(orig[Mesh.ARRAY_VERTEX][i].y)<.074:
++					same=same and c[Mesh.ARRAY_VERTEX][i].is_equal_approx(orig[Mesh.ARRAY_VERTEX][i]) and h[Mesh.ARRAY_VERTEX][i].is_equal_approx(orig[Mesh.ARRAY_VERTEX][i])
++				finite=finite and c[Mesh.ARRAY_VERTEX][i].is_finite() and h[Mesh.ARRAY_VERTEX][i].is_finite()
++			check(same and finite,"grip unchanged and vertices finite")
++		instance.free()
++		print("WEAPON ",Gear.KEYS[style]," stock=",mesh.get_aabb().size," duelist=",compact.get_aabb().size," channeler=",channel.get_aabb().size)
++	var loaded:=0
++	for race in Gear.RIGS.size():
++		var path:="res://assets/"+str(Gear.RIGS[race])+".glb"
++		if not FileAccess.file_exists(path) and not ProjectSettings.has_setting("qa/packed_rigs"):continue
++		var rig:Node3D=load(path).instantiate()
++		root.add_child(rig)
++		var sk:Skeleton3D=rig.find_children("*","Skeleton3D",true,false)[0]
++		loaded+=1
++		var pose:=Pose.new()
++		pose.configure(sk,race,gear.mount_transform(race,sk))
++		var hand:=sk.find_bone("Hand.R")
++		var arm:=sk.find_bone("UpperArm.R")
++		var left:=sk.find_bone("UpperArm.L")
++		for style in 4:
++			var fingerprints:Dictionary={}
++			for choice in 3:
++				var durations:Dictionary={}
++				for action in [1,2,3,4,6]:
++					serial+=1
++					sk.reset_bone_poses()
++					pose.trigger(style,action,serial,choice)
++					var dur:=pose.duration
++					pose.advance(dur*.52)
++					pose.apply_pose(sk)
++					var a:=sk.get_bone_pose_rotation(arm)
++					var b:=sk.get_bone_pose_rotation(hand)
++					var c:=sk.get_bone_pose_rotation(left)
++					check(a.is_finite() and b.is_finite() and c.is_finite(),"finite pose")
++					var signature:=str(a)+str(b)+str(c)
++					if choice==0: fingerprints[action]=signature
++					elif action in [1,2,6]:check(signature!=fingerprints[action],"choice changes accepted attack pose")
++					durations[action]=dur
++					var elapsed:=pose.elapsed
++					pose.trigger(style,action,serial,choice)
++					check(is_equal_approx(elapsed,pose.elapsed),"duplicate action does not restart")
++				check(durations[4]<durations[3] and durations[2]>durations[1],"dodge/sustain and signature timing")
++			check(fingerprints[1]!=fingerprints[2] and fingerprints[2]!=fingerprints[6] and fingerprints[3]!=fingerprints[4],"distinct abilities")
++		pose.free()
++		rig.free()
++		print("POSE ",Gear.RIGS[race]," all four jobs, three choices, five actions")
++	check(loaded>0,"actual rig loaded")
++	print("Weapon presentation checks ",checks," failures ",failures," real rigs ",loaded)
++	gear.free()
++	quit(0 if failures==0 else 2)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 4ea7e4d..b6807a2 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -356,6 +356,19 @@ func objective_card(me:Dictionary):
+ 			var side:=dir.orthogonal()
+ 			draw_colored_polygon(PackedVector2Array([at+dir*15,at-dir*10+side*10,at-dir*5,at-dir*10-side*10]),GOLD)
+ 		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
++	if mode==Journey.FIRST_MODE and route.has("onboard"):
++		var tutorial:Dictionary=route.onboard
++		target_text(Vector2(ox,38),tutorial.title,306,12,GOLD)
++		target_text(Vector2(ox,62),tutorial.task,306,18,Color.WHITE)
++		target_text(Vector2(ox,84),tutorial.progress,306,13,CYAN)
++		var reason:String=trial.gear_notice if size.x<970 and trial.gear_notice_age>0 else tutorial.why
++		target_text(Vector2(x,108),reason,380,13,GOLD if size.x<970 and trial.gear_notice_age>0 else Color.WHITE)
++		var next_action:String=tutorial.controls
++		if route.get("trail",false):
++			next_action="Follow the next turn • "+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
++		if trial.link_stalled:next_action="Connection interrupted • Waiting for realm"
++		target_text(Vector2(x,131),next_action,380,13,GOLD)
++		return
+ 	center(Vector2(ox,39),title+"   •   "+location,12,GOLD)
+ 	center(Vector2(ox,64),goal,17 if font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<316 else 14,Color.WHITE)
+ 	if mode in ["party_support",Journey.FIRST_MODE]:target_text(Vector2(ox,91),detail,310 if target is Vector3 else 380,13,CYAN)
+@@ -370,11 +383,13 @@ func exploration_hud(me:Dictionary):
+ 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
+ 	var x:=size.x*.5
+ 	if trial.current_route() in [Journey.FIRST_MODE,"story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","pact_rendezvous","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
+-		panel(Rect2(x-200,16,400,104))
++		var onboarding:bool=trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard")
++		var height:=132. if onboarding else 104.
++		panel(Rect2(x-200,16,400,height))
+ 		objective_card(me)
+-		if trial.gear_notice_age>0:
+-			panel(Rect2(x-181,124,362,29))
+-			center(Vector2(x,144),trial.gear_notice,13,GOLD)
++		if trial.gear_notice_age>0 and (not onboarding or size.x>=970):
++			panel(Rect2(x-181,20+height,362,29))
++			center(Vector2(x,40+height),trial.gear_notice,13,GOLD)
+ 	else:
+ 		var base:=Rect2(x-110,16,220,33)
+ 		draw_rect(base,Color(BG,.78))
+@@ -383,7 +398,7 @@ func exploration_hud(me:Dictionary):
+ 		if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
+ 			panel(Rect2(x-181,54,362,29))
+ 			center(Vector2(x,74),trial.gear_notice,13,GOLD)
+-	var top:=18. if size.x>=970 else 128.
++	var top:=18. if size.x>=970 else (156. if trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard") else 128.)
+ 	var own:=Rect2(18,top,248,65)
+ 	panel(own)
+ 	text(own.position+Vector2(12,20),fit_name(me.name,""),15,GOLD)
+@@ -421,9 +436,9 @@ func hot_slot(p:Vector2)->int:
+ 		if slot_rect(slot).has_point(p): return Sim.ArmorTech.ACTION if i==6 else Sim.Supplies.DRINK if i==4 else Sim.Kit.ALTERNATE if i==5 else i+1
+ 	return 0
+ 
+-static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false,quest:=false,role_lines:=0)->Dictionary:
++static func layout(view:Vector2,party_size:int,linking:bool,host:bool,realm:=false,quest:=false,role_lines:=0,onboarding:=false)->Dictionary:
+ 	var objective_width:=480. if role_lines>0 else 400.
+-	var objective_height:=180. if role_lines==2 else 160. if role_lines==1 else 126. if quest else 104. if linking else 68.
++	var objective_height:=180. if role_lines==2 else 160. if role_lines==1 else 132. if onboarding else 126. if quest else 104. if linking else 68.
+ 	var objective:=Rect2(view.x*.5-objective_width*.5,16,objective_width,objective_height)
+ 	var side_y:=18.0 if view.x>=(1024 if role_lines>0 else 970) else objective.end.y+8
+ 	var compact_trial:bool=role_lines>0 and view.x<1024 and view.y<620
+@@ -1356,9 +1371,9 @@ func combat_receipt():
+ # Keep the selected-foe panel between the objective and action strips.
+ # The taller casting panel replaces the usual footer instead of stacking
+ # another modal. Narrow viewports keep the card clear of both side columns.
+-static func target_rect(view:Vector2,casting:bool,toast:bool=false)->Rect2:
++static func target_rect(view:Vector2,casting:bool,toast:bool=false,onboarding:bool=false)->Rect2:
+ 	var w:=minf(306.,minf(view.x*.46,maxf(210.,view.x-554.)))
+-	return Rect2(view.x*.5-w*.5,184. if toast else 158.,w,120. if casting else 85.)
++	return Rect2(view.x*.5-w*.5,(192. if onboarding else 184.) if toast else 158.,w,120. if casting else 85.)
+ 
+ func target_text(at:Vector2,line:String,width:float,px:int,color:Color):
+ 	while px>10 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:
+@@ -1386,19 +1401,20 @@ func target_card():
+ 	if stale:return
+ 	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p)
+ 	var toast:bool=trial.gear_notice_age>0 and size.x>=970
++	var onboarding:bool=trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard")
+ 	if e.is_empty():
+ 		# A targetless cast carries exactly the same warning information.
+ 		# Do not show support text outside active combat or when nobody is wounded.
+ 		var nearby:=injured_nearby(me,roster) if me.style==3 else 0
+ 		if not danger.is_empty():
+-			var r0:=target_rect(size,true,toast)
++			var r0:=target_rect(size,true,toast,onboarding)
+ 			r0.size.y=48.
+ 			panel(r0)
+ 			var copy:=danger.duplicate()
+ 			copy.name="Danger • "+copy.name
+ 			target_cast(Rect2(r0.position-Vector2(0,72),Vector2(r0.size.x,120)),copy)
+ 		elif nearby>0 and trial.combat_input_allowed() and not (trial.frame.phase=="outpost" and me.p.length()<23.) and not (trial.frame.phase=="frontier" and Sim.Frontier.safe(me.p)) and not (trial.frame.phase=="reservoir" and Sim.Reservoir.safe(me.p)):
+-			var r0:=target_rect(size,false,toast);r0.size.y=29.
++			var r0:=target_rect(size,false,toast,onboarding);r0.size.y=29.
+ 			panel(r0)
+ 			var choice0:=combat_choice(me,{},roster,true,trial.alternate_available())
+ 			target_text(r0.get_center()+Vector2(0,4),choice0.hint,r0.size.x-12,12,CYAN)
+@@ -1411,7 +1427,7 @@ func target_card():
+ 	if not danger.is_empty() and (readout.is_empty() or not readout.inside or danger.seconds<readout.seconds):
+ 		readout=danger.duplicate()
+ 		readout.name="Danger • "+readout.name
+-	var r:=target_rect(size,not readout.is_empty(),toast)
++	var r:=target_rect(size,not readout.is_empty(),toast,onboarding)
+ 	var w:=r.size.x
+ 	panel(r)
+ 	draw_rect(Rect2(r.position,Vector2(3,r.size.y)),accent)
+@@ -1491,7 +1507,7 @@ func draw_world_hud():
+ 		role_stage=int(s.frontier_state if frontier else s.reservoir_state)
+ 		role_status=Sim.Tactics.status(trial.tactic_view,3 if frontier else 4,role_stage,trial.realm_build)
+ 	var role_lines:=0 if role_status.is_empty() else 2 if role_stage==0 else 1
+-	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir or oath_details,trial.hosting or realm,realm,quest or hearing or oath_choice or (oath_locked and phase=="victory"),role_lines)
++	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir or oath_details,trial.hosting or realm,realm,quest or hearing or oath_choice or (oath_locked and phase=="victory"),role_lines,tracked and trial.current_route()==Journey.FIRST_MODE and trial.route().has("onboard"))
+ 	panel(areas.objective)
+ 	if tracked: objective_card(roster[who])
+ 	else: center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p,trial.modern_crossings()).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS   •   OPTIONAL EXPEDITION" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index d5388c0..f903b8c 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2848,6 +2848,11 @@ func receive_local(data:Dictionary):
+ 				var owner:Dictionary=data.players[who]
+ 				var before_story:Array=frame.get("story",Sim.Story.EMPTY)
+ 				var after_story:Array=data.get("story",Sim.Story.EMPTY)
++				if realm_build>=Journey.GUIDANCE_BUILD and current_route()==Journey.FIRST_MODE and Sim.Story.valid(before_story) and Sim.Story.valid(after_story):
++					var receipt:=Journey.first_receipt(int(before_story[0]),int(after_story[0]))
++					if not receipt.is_empty():
++						gear_notice=receipt
++						gear_notice_age=5.
+ 				var here:=Sim.Land.Sites.nearby(owner.p)
+ 				if here>=0 and current_route()=="story" and (int(after_story[here])&Sim.Story.TALK) and not (int(before_story[here])&Sim.Story.TALK):
+ 					story_chapter=here
+@@ -3787,7 +3792,7 @@ func input_event(event:InputEvent):
+ 			if event.physical_keycode==KEY_T and not armory_open and not (journal_open and story_page and can_decide()):
+ 				meeting.clear()
+ 				adventure_log_pick.clear()
+-				route_mode="story"
++				route_mode=Journey.FIRST_MODE if realm_build>=Journey.GUIDANCE_BUILD and Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)>=0 else "story"
+ 				story_chapter=-1
+ 				story_clue=null
+ 				map_open=false
+@@ -4130,6 +4135,9 @@ func trial_gate_prompt(me:Dictionary)->String:
+ 
+ func prompt()->String:
+ 	var normal:=witness_prompt()
++	if realm_build>=Journey.GUIDANCE_BUILD and joined and not link_stalled and not departing and current_route()==Journey.FIRST_MODE and nearby_rescue().is_empty():
++		var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
++		if not hero.is_empty() and Journey.first_stage(frame,hero,realm_build)==0:return Journey.beacon_prompt(frame,hero,realm_build,normal)
+ 	if frame.get("phase","")!="outpost" or accord_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if me.is_empty() or me.hp<=0:return normal

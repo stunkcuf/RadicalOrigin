@@ -1,0 +1,64 @@
+{
+  "build": 3165,
+  "version": "0.31.65",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3165,
+  "sourceParentBuild": 3164,
+  "ledgerVersion": 17,
+  "sourcePatch": "updates/candidates/3165-onboarding-weapon-presentation.patch",
+  "sourcePatchSha256": "69562a40489c2c530d8874c3d9636502bf5a249392147cc61e7512b6d4949024",
+  "pack": {
+    "build": 3165,
+    "bytes": 4800776,
+    "sha256": "34ac6465703b22267d4ce7f8c1d720badfcb1e77b620b33a504d9ab1fe2fd68f",
+    "chunkBytes": 65536,
+    "verifiedParts": 74
+  },
+  "native": {
+    "build": 3165,
+    "bytes": 4800788,
+    "sha256": "c5f9c8344c9b3ac8020fd501a758330848e7aed977162625975d3a9d793270f0",
+    "executableSha256": "4ed46d6daef2af9b4df24a819fb27ae9532a91032eb0cc9b84c487cae9b105c1",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 738540,
+    "sha256": "a153749e13d1a4dd6c89f853e2ef89599adfc7db47429fac942afee0c3bed582",
+    "blob": "b7fc335bfe60aed13ecf88f50231158bd9721e71"
+  },
+  "flow": {
+    "bytes": 729844,
+    "sha256": "1c5e52221328db1b2c418bb844d58a415dc9e3bdbd247327aaa7151573726873",
+    "blob": "28d3ca925b51192565ae4b4b4a17d03c62600af9"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3165,
+    "bytes": 738540,
+    "sha256": "a153749e13d1a4dd6c89f853e2ef89599adfc7db47429fac942afee0c3bed582"
+  },
+  "workerVersion": "1a7415c7-1022-4ef6-a7b8-bb2f7f65341b",
+  "deploymentId": "09c5140e-75c4-4b65-a48b-eeae079153cd",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3165/source-chain.json",
+  "evidence": "tests/evidence/3165-onboarding-weapon-presentation.md",
+  "tests": {
+    "firstJourney": 47,
+    "journeyTicks": 9019,
+    "weaponPresentation": 279,
+    "actualRigCount": 1,
+    "combatFocus": 50,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "immutableResources": 401,
+    "updatedScripts": 7
+  },
+  "openGates": [
+    "actual Windows and rendered graphical QA",
+    "remaining four rigs and clipping",
+    "newcomer user acceptance",
+    "full character/weapon asset polish and effects",
+    "independent external two-home play"
+  ]
+}
