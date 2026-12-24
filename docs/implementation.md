@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Beacon Supply Relay (December 24 Pacific)
+## Current live gameplay milestone — Earned Artisan Expedition Cache (December 24 Pacific)
+
+**Windows launcher 0.32.10 / 3210; same dedicated Eldryth v17 realm 3210.** Fifth personal selectable expedition reward; two distinct expedition victories and one claimed regional memory unlock the Artisan cache. Existing receipts qualify. J displays qualification, Z cycles personal choices, and Artisan trades 2 Aether for 1 additional leaf + 3 resin with normal XP. No new art, unchanged graphics packs. [Evidence and walkthrough](../tests/evidence/3210-artisan-expedition-cache.md).
+
+1. **Done isolated / Blocked external:** 49/49 focused each exact surface, plus 358/74/47/120 regressions; native TLS and compatible recovery/forward. Two-home Windows remains unverified.
+2. **In progress:** actual co-op Ashglass victory and seven signals with independent choices; new rendered art handoffs remain open.
+3. **Done / Next:** fifth personal expedition reward and clear journal unlock progress; further item/gear slots, connected narrative and professions next.
+4. **Blocked:** no display/GPU for rendered game screenshot or layout verification; physical Windows and Steam remain open.
+5. **In progress:** same v17 authority and atomic receipts; measured MMO scale remains unverified.
+
+## Prior live gameplay milestone — Beacon Supply Relay (December 24 Pacific)
 
 **Windows launcher 0.32.09 / 3209; same dedicated Eldryth v17 realm 3209.** Tenth personal workshop order ties two earned artisan recipes with Gaia Warden check-in, fresh Ashglass personal victory and Relayhaven Archivist delivery. J → Available and F2 guide the route, with individual reward receipts. No new asset, unchanged graphics packs. [Evidence and walkthrough](../tests/evidence/3209-beacon-supply-relay.md).
 

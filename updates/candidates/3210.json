@@ -1,0 +1,79 @@
+{
+  "build": 3210,
+  "version": "0.32.10",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3210,
+  "sourceParentBuild": 3209,
+  "ledgerVersion": 17,
+  "sourceCommit": "3a085ad83ee63a3c9ee93b0290d52c39398fd9e4",
+  "sourcePatch": "updates/candidates/3210-artisan-expedition-cache.patch",
+  "sourcePatchSha256": "b8c25d67183e6d81a6630933463cda7bbde7dfdfeed5cf0da69307c9bf5e1bca",
+  "pack": {
+    "build": 3210,
+    "bytes": 4966856,
+    "sha256": "efad5f93df09984ded95e0ca1238db13200dead0ee4715730689eaf9ad0b674d",
+    "chunkBytes": 65536,
+    "verifiedParts": 76
+  },
+  "native": {
+    "build": 3210,
+    "bytes": 4966868,
+    "sha256": "cae57db804ef6f1314e7eef46001e1fb28f3f0210e1d23787b47fe239d60bd48",
+    "executableSha256": "b1ad5bb5239a250a91ac9c153155da84291709f7150e43a154d2dc54d562b12f",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 978700,
+    "sha256": "f62926b22f047fcb79dbafcfa388205a3e179d78f698bc4697dbe659d53baebe",
+    "blob": "098fe7a2de427f7149774a1415a427d633e33194"
+  },
+  "flow": {
+    "bytes": 970032,
+    "sha256": "41164d9b33b791362a4254f47577e1ee72003bcb1efb518aac5fb7a56fa47284",
+    "blob": "1f9be412ba191c2d5c30db0980b53af9df5e2c14"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3210,
+    "bytes": 978700,
+    "sha256": "f62926b22f047fcb79dbafcfa388205a3e179d78f698bc4697dbe659d53baebe"
+  },
+  "workerVersion": "de44219d-bf43-463c-8aa4-bfccc61bb2f4",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3210/source-chain.json",
+  "evidence": "tests/evidence/3210-artisan-expedition-cache.md",
+  "staticCommit": "c296faad0d1567427e7ae5a1b298e3731ab757a8",
+  "tests": {
+    "artisanCacheSource": 49,
+    "artisanCacheNativePack": 49,
+    "artisanCacheEmbeddedBridge": 49,
+    "signalCircuitSource": 358,
+    "signalCircuitNativePack": 358,
+    "signalCircuitEmbeddedBridge": 358,
+    "ashglassSurveySource": 74,
+    "ashglassSurveyNativePack": 74,
+    "ashglassSurveyEmbeddedBridge": 74,
+    "firstJourneySource": 47,
+    "firstJourneyNativePack": 47,
+    "firstJourneyEmbeddedBridge": 47,
+    "economySource": 120,
+    "economyNativePack": 120,
+    "economyEmbeddedBridge": 120,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "exactStaticGitReadbacks": 14,
+    "verifiedSourceChainPatches": 82
+  },
+  "openGates": [
+    "Rendered game UI visual QA",
+    "Native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "5cda14a4-6110-42f9-8db8-e0b90bc99244"
+}
