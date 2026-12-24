@@ -1,0 +1,23 @@
+# Build 3192 — Wayfarer Arms Trial
+
+**Status:** exact native Linux authority 3192 / 0.31.92 fresh ready, public health ready, same container running; existing Windows launcher release candidate verified byte-for-byte, branch publication is the final step. December 23, 2026 Pacific.
+
+## Play
+
+1. Use the existing launcher Start Game, sign in/resume. Complete two personal Lumen Commissions at Waystation to unlock the Wayfarer weapon and claim Tidewatch's memory.
+2. At Steward Ilyra, open J → Available, track Wayfarer Arms Trial, then Q to accept (Shift+Q cycles available workshop orders). Brew one fresh Wayfarer tonic; already owned stock is not proof. The journal shows missing ingredients and the existing forge route.
+3. Follow the hunt guidance to Sunfall Grove. Land three basics (1) on one living eligible hostile, then land the empowered primary signature (2 or damaging 6; Cleric 2) within four seconds. The proof updates only on actual primary HP loss, not timing alone, healing, splash, wildlife or other players' hits. Move to a distinct hunt site; Glassfrost Vale is suggested after Sunfall. Other real hunt sites and opposite order are valid. Friends can accompany and take turns; each accepted hero needs their own tonic and two separate hunt sites. No new party-plan sharing extension.
+4. Return to Ilyra with one tonic and press Q. Earn 6 Aether + 240 XP, atomically debiting one tonic. A consumed tonic can be replenished. No capacity bypass; one 30-minute realm-session order, ten-minute per-character repeat rest. Existing completed rewards survive resume; unfinished proof is session-scoped and does not become a new v17 ledger field. Ctrl+Q cancels and keeps crafted stock.
+
+## Evidence
+
+- 44/44 focused checks each on editable source, exact reconstructed native pack, and exact Windows bridge compiled-flow mount. In isolated v17 authority, two heroes physically walked collision-aware paths to naturally spawned Sunfall/Glassfrost opponents, used real queued basic and signature actions, obtained independently acknowledged proof in opposite order and walked back to Ilyra. First hero earned actual committed reward and cold reopen; second had complete proof, full-Aether capacity blocked debit, failed write preserved proof and exact v17 bytes, then paused realm operations. Legacy clients cannot accept or receive new packet shape; no pre-brew, same-site, passive, wrong-destination, expiry or replay credit. Source and test use isolated fixture-earned prerequisites, not a full new physical Windows campaign.
+- 355/355 weapon rhythm regression, 46/46 existing Wayfarer Field Trial (actual Ashglass co-op), 39/39 Tidewatch Relief, 1,133/1,133 first-commission regression. Existing legacy source packets retain lengths. New negotiated quest view carries per-hero first site and active status.
+- Exact compiled native resource preservation: 402 unchanged resources, six replaced scripts. Bridge embeds flow 643edad34386ce3167ecd3d00f54c62a74cfd5d5c25131169d0f93b7915f7a3d; existing six full graphics packs, project resources and original boot preserved.
+- Existing v17 fixture opened by exact native 3192, compatible 3191, then forward 3192, each supervised checkpoint and loopback TLS WebSocket startup successful with unchanged ledger. No live downgrade or physical Windows/WAN claim.
+- [Exact source recovery chain](../release3192/source-chain.json), patch SHA-256 96c82996b4e3b68247f18257d8bba3c5bdc00a925c0bab8b0793c94c9a70553c, source commit 05a744492baf37072121c9b56be862db8bc9e3e3. 75/75 immutable private pack chunks read back exactly, totaling 4895976 bytes. Native footer, executable and bridge/flow pins in [release record](../../updates/candidates/3192.json). Git binary blobs retrieved and verified in full before publication. No ZIP patch.
+- Worker version 11e41ac4-134e-4175-8022-4f67117df536, deployment b53a2c9b-ff88-4b1c-981f-3c0dadcd5526; all seven complete candidate modules matched exact bytes, all eight bindings and runtime exports/container preserved. Before deployment fresh ready and empty native 3191, exact 3192-specific intent, unchanged branch head and existing Worker. Target 3192 native heartbeat ready, exact marker cleared, public /health ready, same existing container application running.
+
+## Open gates
+
+No artwork added or changed; delegated production art not promoted without graphical fidelity/technical QA. No screenshot: executor has no display, Xvfb or GPU. No physical Windows patch/rendering, independent two-home WAN gameplay and reconnect, Steam readiness or MMO scale demonstrated here. Existing service configuration and both schedules untouched.

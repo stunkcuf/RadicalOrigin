@@ -1,0 +1,68 @@
+{
+  "build": 3192,
+  "version": "0.31.92",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3192,
+  "sourceParentBuild": 3191,
+  "ledgerVersion": 17,
+  "sourceCommit": "05a744492baf37072121c9b56be862db8bc9e3e3",
+  "sourcePatch": "updates/candidates/3192-wayfarer-arms.patch",
+  "sourcePatchSha256": "96c82996b4e3b68247f18257d8bba3c5bdc00a925c0bab8b0793c94c9a70553c",
+  "pack": {
+    "build": 3192,
+    "bytes": 4895976,
+    "sha256": "ea4d95ef17abde1b395cbaab4bd2ef125314eefab61e71edcb656cb27f2de262",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3192,
+    "bytes": 4895988,
+    "sha256": "733efa010aa45e5271f2e4c1fe0d80523d38082b8df1c785e1f22dd3e090e391",
+    "executableSha256": "7e88b7d1f372f886023f51f77053202c8e8b78018f29382612d77fa09e426374",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 885228,
+    "sha256": "e432f7332e2e9d575217fbffc0bf7df94eccde7efb2b666c6ac1e7cb9ccb9aef",
+    "blob": "5f831ef6a326cd0026b5c585b3520bd2d8f62cc8"
+  },
+  "flow": {
+    "bytes": 876536,
+    "sha256": "643edad34386ce3167ecd3d00f54c62a74cfd5d5c25131169d0f93b7915f7a3d",
+    "blob": "77eef5ff5b6b3988b6f9dc19b6a2bae324e6f1eb"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3192,
+    "bytes": 885228,
+    "sha256": "e432f7332e2e9d575217fbffc0bf7df94eccde7efb2b666c6ac1e7cb9ccb9aef"
+  },
+  "workerVersion": "11e41ac4-134e-4175-8022-4f67117df536",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3192/source-chain.json",
+  "evidence": "tests/evidence/3192-wayfarer-arms.md",
+  "tests": {
+    "wayfarerArmsSource": 44,
+    "wayfarerArmsNativePack": 44,
+    "wayfarerArmsEmbeddedBridge": 44,
+    "weaponRhythm": 355,
+    "firstCommission": 1133,
+    "wayfarerFieldTrial": 46,
+    "tidewatchRelief": 39,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered character/weapon fit, combat and new artwork in-game QA",
+    "native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "b53a2c9b-ff88-4b1c-981f-3c0dadcd5526"
+}
