@@ -1,0 +1,19 @@
+# 3200 Wrist Modules — release evidence (December 24, 2026)
+
+**Live verified native heartbeat and matching launcher candidate**. Previous branch `f4252683d89078b885b479e974d0c7f8416a24cb`, exact source `d821d1b9a85874bbec717bbe4715c5cc74ee86c6`, source patch SHA-256 `7d66b08caa5db743345a26119936c904929b42e6e740235ccc8429eaa3c0fc66`. Worker `dc10c2cb-f8d7-4f7d-a9f0-0814e31038c3`, deployment `bde0d22e-3efc-405b-9efb-0a47280a5368`. Actual pre-promotion fresh authenticated 3199 heartbeat and empty occupancy; target-specific intent, same running container, strict 7-module readback, 8 bindings/runtime exports/handlers unchanged; private target 3200 ready and empty plus public /health ready after transition. Own intent cleared. No new service, spend, asset or public policy changes.
+
+## Play
+1. Open existing launcher, Start Game and resume.
+2. Press I, choose Equipment and click Wrist (or equipment page two).
+3. Complete a personal Lumen Commission to earn Grove Lens; three earn Rank II. Fit it while stopped and safe. Gather fresh wild herbs; new personally committed node rest is 20%/30% shorter. Prior reservations remain unchanged, and another hero's node rest is independent.
+4. Personally earn an Ashglass victory to unlock Sentinel Matrix; three victories unlock Rank II. Fit instead of Grove Lens to reduce incoming damage by 4%/6%. Only one wrist module fits. Stow or switch at no material/XP cost.
+5. Exit and resume; your selected module persists. Ownership derived from personal durable receipts; no passive party ownership or transfer.
+
+## Actual QA
+- Source, exact native packed GDScript, and exact Windows embedded bridge layered on prior verified pack: **417/417 each**. The fixtures enforce isolated XDG saves, real party invite/consent; characters 1/2 start with controlled prior receipts, character 3 unowned. Actual collision-guided movement between North/West groves, actual queued personal harvest, 720/630 ticks instead of 900, distinct party member cooldowns, no retroactive changes, actual authority hit_player with controlled 50 damage (48/47 delivered); free fit/stow, exclusive choices, safety, replay, malformed/fractional and invalid persisted selections, failed write preserving exact bytes and prior choice, cold v17 reopen. Negotiated recipient-only state and legacy compatibility assertion. No rendered layout asserted.
+- First journey 47/47 (9019 ticks), economy 120/120, Basin Herbal Survey 50/50, Ashglass party 74/74 (actual three-hero combat and signal completion), field favorites 15430/15430: **15,721 regression checks**. Expected fault-injection log errors are not failures.
+- Exact candidate Linux native startup TLS supervised checkpoint against wrist fixture and previous v17 survey fixture; previous exact 3199 native startup against candidate fixture, no ledger rewrite. Older parser can omit wrist selection on a future write; never downgrade live, forward fix only. All source, data, and bridge mount bytes pinned in record.
+- 408 native entries (402 exact unchanged, 6 compiled scripts changed); original Linux boot retained; all 76 private immutable parts PUT/GET byte equality; embedded flow and bridge remote Git blob byte equality. Source chain 3128 plus 72 SHA/Git-blob-pinned source patches. The old reconstructed realm_charms.gd baseline was adopted unchanged into the local Git index to make the new patch a modification of its archive version, rather than a duplicate add. No asset substitutions or new media.
+- No graphical capture: no GPU/display/Xvfb available; fresh game screenshot not obtainable, no fabricated image. Physical Windows two homes, WAN play/reconnect, Steam readiness/performance and measured persistent scale not demonstrated. This is headless/local authority QA and the live private readiness check, not physical multiplayer proof.
+
+See [release record](../../updates/candidates/3200.json) and [roadmap](../../ROADMAP.md).

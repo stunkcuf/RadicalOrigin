@@ -1,0 +1,560 @@
+diff --git a/game/realm_charms.gd b/game/realm_charms.gd
+index 6f17e6d..7a06b64 100644
+--- a/game/realm_charms.gd
++++ b/game/realm_charms.gd
+@@ -93,3 +93,57 @@ static func packet(zone:int,roster:Dictionary,id:int)->PackedInt32Array:
+ static func read(data:PackedInt32Array)->Dictionary:
+ 	if data.size()!=3 or data[0]!=FEATURE or data[1]<0 or data[1]>4 or data[2]<0 or data[2]>4:return {}
+ 	return {"zone":data[1],"item":data[2]}
++
++# Independent wrist module socket. Owned items and ranks derive from existing
++# personal lifetime receipts; only the free, optional selection is persisted.
++const WRIST_BUILD=3200
++const WRIST_CAPABILITY=370673
++const WRIST_FEATURE=370674
++const WRIST_FIRST_ACTION=370675
++const WRIST_NAMES=["Empty wrist","Grove Lens","Sentinel Matrix"]
++const WRIST_COLORS=[Color("#8195a1"),Color("#a6e3a4"),Color("#8cdbef")]
++const WRIST_FIELDS=["","commissions","expeditions"]
++const WRIST_ROUTES=["","commission","ashglass"]
++const WRIST_REQUIRE=["","Deliver one Lumen Commission; three for Rank II.","Personally win Ashglass; three wins for Rank II."]
++const WRIST_REST=[1.,.8,.7]
++const WRIST_INCOMING=[1.,.96,.94]
++
++static func wrist_rank(p:Dictionary,item:int,build:=Release.BUILD)->int:
++	if build<WRIST_BUILD or item not in [1,2]:return 0
++	var value:Variant=p.get(WRIST_FIELDS[item],0)
++	if not (value is int or value is float) or not is_finite(float(value)) or value!=int(value):return 0
++	var n:=int(value)
++	return 2 if n>=3 else 1 if n>=1 else 0
++
++static func wrist_valid(p:Dictionary)->bool:
++	var n:Variant=p.get("wrist_module",0)
++	return (n is int or n is float) and is_finite(float(n)) and n==int(n) and n>=0 and n<=2 and (n==0 or wrist_rank(p,int(n),WRIST_BUILD)>0)
++
++static func wrist_current(p:Dictionary,build:=Release.BUILD)->int:
++	return int(p.get("wrist_module",0)) if build>=WRIST_BUILD and wrist_valid(p) else 0
++
++static func wrist_action(code:int)->bool:return code>=WRIST_FIRST_ACTION and code<=WRIST_FIRST_ACTION+2
++
++static func wrist_change(p:Dictionary,item:int)->bool:
++	if Release.BUILD<WRIST_BUILD or not wrist_valid(p) or item not in [0,1,2] or (item>0 and wrist_rank(p,item)==0) or item==wrist_current(p):return false
++	if item==0:p.erase("wrist_module")
++	else:p.wrist_module=item
++	return true
++
++static func wrist_rest(p:Dictionary,base:int,build:=Release.BUILD)->int:
++	return ceili(float(base)*WRIST_REST[wrist_rank(p,1,build)]) if wrist_current(p,build)==1 else base
++
++static func wrist_incoming(p:Dictionary,build:=Release.BUILD)->float:
++	return WRIST_INCOMING[wrist_rank(p,2,build)] if wrist_current(p,build)==2 else 1.
++
++static func wrist_effect(item:int,rank_:int)->String:
++	if item==1:return "Personal wild herb regrowth −%d%%."%roundi((1.-WRIST_REST[clampi(rank_,0,2)])*100.)
++	if item==2:return "Incoming damage −%d%%."%roundi((1.-WRIST_INCOMING[clampi(rank_,0,2)])*100.)
++	return "No wrist module fitted."
++
++static func wrist_packet(zone:int,p:Dictionary)->PackedInt32Array:
++	return PackedInt32Array([WRIST_FEATURE,zone,wrist_current(p)])
++
++static func wrist_read(data:PackedInt32Array)->Dictionary:
++	if data.size()!=3 or data[0]!=WRIST_FEATURE or data[1]<0 or data[1]>4 or data[2]<0 or data[2]>2:return {}
++	return {"zone":data[1],"item":data[2]}
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index a32c481..bcb97b6 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -41,6 +41,7 @@ const WEAPON_SLOT=Rect2(274,235,65,65)
+ const CHEST_SLOT=Rect2(18,339,48,40)
+ const ARMGUARD_SLOT=Rect2(291,339,48,40)
+ const PREVIEW=Rect2(80,88,202,260)
++const WRIST_SLOT=Rect2(85,339,48,40)
+ const CHARM_SLOT=Rect2(155,339,48,40)
+ const MARK_TAB=Rect2(386,54,136,23)
+ const CHARM_TAB=Rect2(704,54,137,23)
+@@ -270,6 +271,14 @@ static func next_equipment_page(items:Array,selected_id:String)->String:
+ 	var pages:=ceili(items.size()/11.)
+ 	return items[((equipment_page(items,selected_id)+1)%pages)*11].id
+ 
++static func wrist_item(me:Dictionary,item:int,build:int)->Dictionary:
++	var rank_:=Charms.wrist_rank(me,item,build)
++	var active:=Charms.wrist_current(me,build)
++	return {"id":"wrist"+str(item),"wrist":item,"title":Charms.WRIST_NAMES[item]+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Charms.WRIST_COLORS[item],"info":Charms.wrist_effect(item,maxi(1,rank_))+" • Separate wrist slot, free safe swap. "+Charms.WRIST_REQUIRE[item],"route":Charms.WRIST_ROUTES[item] if rank_<2 else "","relic":0,"status":"Equipped" if active==item and item>0 else "Owned" if rank_>0 else "Earn"}
++
++static func wrist_offer(me:Dictionary,item:int,swap:bool,build:int)->bool:
++	return me.has("wrist_module") and swap and item in [0,1,2] and (item==0 or Charms.wrist_rank(me,item,build)>0) and Charms.wrist_current(me,build)!=item
++
+ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	# A catalog is not an ownership list. Only existing durable relics,
+ 	# fitted boots and the earned compass are projected here.
+@@ -296,6 +305,8 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.CONCORD_BUILD:items.append(concord_item(me,book,realm_build))
+ 	if realm_build>=Earned.BANDOLIER_BUILD:items.append(bandolier_item(me,book,realm_build))
+ 	if realm_build>=Earned.QUARTERMASTER_BUILD:items.append(quartermaster_item(me,book,realm_build))
++	if realm_build>=Charms.WRIST_BUILD:
++		for item in [1,2]:items.append(wrist_item(me,item,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -422,7 +433,7 @@ static func loadout_readout(me:Dictionary,book:Array,advance:Array,build:int)->D
+ 	var damage:=Sim.Kit.damage_multiplier(Sim.sigil_bonus(p.expeditions)+Gear.damage(p.relic)+Armor.damage(p))*Charms.damage(p,book,build)
+ 	return {
+ 		"hp":Sim.base_hp(style)+Sim.ward_bonus(p.commissions)+Gear.health(p.relic),
+-		"incoming":100.*Armor.incoming(p)*Sets.incoming_factor(active)*Gear.incoming_factor(p,build,book)*Charms.incoming(p,book,build),
++		"incoming":100.*Armor.incoming(p)*Sets.incoming_factor(active)*Gear.incoming_factor(p,build,book)*Charms.incoming(p,book,build)*Charms.wrist_incoming(p,build),
+ 		"basic":Sim.Kit.base_damage(style,1)*Sim.Progress.factor(advance,0)*Weapon.factor(p)*Choices.factor(p,1)*Marks.factor(p,2)*damage,
+ 		"signature":Sim.Kit.base_damage(style,2)*Choices.factor(p,2)*Gear.signature_factor(p,build,book)*Marks.factor(p,4)*damage,
+ 		"power":Sim.Kit.cd(style,2)*Sim.Progress.factor(advance,1)*Sets.signature_factor(active),
+@@ -712,6 +723,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 	if BOOTS_SLOT.has_point(p): category=3;selected="boots";return
+ 	if COMPASS_SLOT.has_point(p) and (me.atlas==Sim.Atlas.COMPLETE or h.trial.realm_build>=Earned.TRAIL_KIT_BUILD): category=3;selected="compass";return
+ 	if WEAPON_SLOT.has_point(p) and h.trial.realm_build>=Weapon.BUILD: category=3;selected="weapon"+(str(Choices.current(me)) if h.trial.realm_build>=Choices.BUILD and Choices.current(me)>0 else "");return
++	if WRIST_SLOT.has_point(p) and h.trial.realm_build>=Charms.WRIST_BUILD: category=3;selected="wrist"+str(maxi(1,Charms.wrist_current(me,h.trial.realm_build)));return
+ 	if CHEST_SLOT.has_point(p) and h.trial.realm_build>=Armor.BUILD: category=3;selected="armor"+str(maxi(1,Armor.current(me)));return
+ 	if ARMGUARD_SLOT.has_point(p) and h.trial.realm_build>=Armguard.BUILD: category=3;selected="armguard";return
+ 	if category==8:
+@@ -822,9 +834,11 @@ func click(h,at:Vector2,me:Dictionary):
+ 			if focus.relic and relic_offer(me,book,focus.relic,near and swap,swap).enabled: h.trial.try_relic(focus.relic)
+ 			elif focus.has("choice") and choice_offer(me,stock,focus.choice,near,swap).enabled: h.trial.try_weapon(focus.choice)
+ 			elif focus.get("chest",0) and armor_offer(me,stock,focus.chest,near,swap).enabled: h.trial.try_armor(focus.chest)
++			elif focus.has("wrist") and wrist_offer(me,focus.wrist,swap,h.trial.realm_build):h.trial.try_wrist(focus.wrist)
+ 			elif focus.id=="boots" and h.trial.can_fit_stride() and Sim.Dial.ready(me.glass): h.trial.try_stride()
+ 		if SECONDARY.has_point(p) and swap:
+-			if focus.get("chest",0)>0 and Armor.current(me)>0: h.trial.try_armor(0)
++			if focus.has("wrist") and wrist_offer(me,0,swap,h.trial.realm_build):h.trial.try_wrist(0)
++			elif focus.get("chest",0)>0 and Armor.current(me)>0: h.trial.try_armor(0)
+ 			elif focus.get("relic",0)>0 and me.relic>0: h.trial.try_relic(0)
+ 		if TRACK.has_point(p) and h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			track(h,Weapon.REFINE_ROUTE)
+@@ -962,6 +976,9 @@ func draw(h,me:Dictionary):
+ 	if h.trial.realm_build>=Armor.BUILD:
+ 		var chest:=Armor.current(me)
+ 		slot(h,CHEST_SLOT,"Chest",armor_item(me,maxi(1,chest)),"Fitted" if chest else "Empty",chest>0)
++	if h.trial.realm_build>=Charms.WRIST_BUILD:
++		var wrist:=Charms.wrist_current(me,h.trial.realm_build)
++		slot(h,WRIST_SLOT,"Wrist",wrist_item(me,wrist,h.trial.realm_build),"Fitted" if wrist else "Empty",wrist>0)
+ 	if h.trial.realm_build>=Armguard.BUILD:
+ 		var fitted_guard:=Armguard.tier(me)>0
+ 		slot(h,ARMGUARD_SLOT,"Armguard",armguard_item(me,h.trial.realm_build),"Fitted" if fitted_guard else "Earn",fitted_guard)
+@@ -1083,7 +1100,7 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,325),"Chest comparison",18,h.GOLD)
+ 			if set_ready(me) and h.trial.realm_build>=Sets.BUILD:
+ 				var next_rank:=Sets.pair(item,Choices.current(me))
+-				h.text(Vector2(left,365),"Incoming damage reduction: %.1f%% → %.1f%%"%[(1.-Armor.incoming(me)*Sets.incoming_factor(me.gear_set)*Gear.incoming_factor(me,h.trial.realm_build,book)*(Charms.incoming(me,h.trial.frame.get("story",[]),h.trial.realm_build) if h.trial.realm_build>=Charms.BUILD else 1.))*100.,(1.-(.85 if item==1 else 1.)*Sets.incoming_factor(next_rank)*Gear.incoming_factor(me,h.trial.realm_build,book)*(Charms.incoming(me,h.trial.frame.get("story",[]),h.trial.realm_build) if h.trial.realm_build>=Charms.BUILD else 1.))*100.],17,h.CYAN)
++				h.text(Vector2(left,365),"Incoming damage reduction: %.1f%% → %.1f%%"%[(1.-Armor.incoming(me)*Sets.incoming_factor(me.gear_set)*Gear.incoming_factor(me,h.trial.realm_build,book)*(Charms.incoming(me,h.trial.frame.get("story",[]),h.trial.realm_build) if h.trial.realm_build>=Charms.BUILD else 1.)*Charms.wrist_incoming(me,h.trial.realm_build))*100.,(1.-(.85 if item==1 else 1.)*Sets.incoming_factor(next_rank)*Gear.incoming_factor(me,h.trial.realm_build,book)*(Charms.incoming(me,h.trial.frame.get("story",[]),h.trial.realm_build) if h.trial.realm_build>=Charms.BUILD else 1.)*Charms.wrist_incoming(me,h.trial.realm_build))*100.],17,h.CYAN)
+ 				h.text(Vector2(left,520),"Set after equip: "+Sets.NAMES[next_rank],15,Sets.COLORS[next_rank])
+ 			else: h.text(Vector2(left,365),"Incoming damage: %s  →  %s"%["−15%" if Armor.current(me)==1 else "Base","−15%" if item==1 else "Base"],17,h.CYAN)
+ 			h.text(Vector2(left,405),"All damage bonus: +%d%%  →  +%d%%"%[current[1],current[1]-Armor.damage(me)+(8 if item==2 else 0)],17,h.CYAN)
+@@ -1141,6 +1158,13 @@ func draw(h,me:Dictionary):
+ 				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
++		elif focus.has("wrist"):
++			var rank_:=Charms.wrist_rank(me,focus.wrist,h.trial.realm_build)
++			var active:=Charms.wrist_current(me,h.trial.realm_build)
++			h.text(Vector2(left,365),"Wrist module • "+Charms.WRIST_NAMES[active],17,h.GOLD)
++			h.passage(Vector2(left,391),"Now: "+Charms.wrist_effect(active,Charms.wrist_rank(me,active,h.trial.realm_build))+"  Selected: "+Charms.wrist_effect(focus.wrist,maxi(1,rank_)),580,h.CYAN)
++			h.armory_button(PRIMARY,"Fitted" if active==focus.wrist else "Fit wrist module" if rank_>0 else "Earn module",wrist_offer(me,focus.wrist,swap,h.trial.realm_build))
++			h.armory_button(SECONDARY,"Stow wrist module",wrist_offer(me,0,swap,h.trial.realm_build))
+ 		elif focus.get("id","")=="quartermaster":
+ 			var rank_:=Earned.quartermaster_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal expedition progression",16,h.GOLD)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 105e494..bd2d671 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -49,6 +49,7 @@ static func valid_profile(p:Variant,version:=LEDGER_VERSION)->bool:
+ 	if not (p is Dictionary and p.get("name") is String and p.name==Sim.clean_name(p.name) and integer(p.get("people"),0,4) and integer(p.get("style"),0,3) and integer(p.get("clears"),0,MAX_CLEARS)): return false
+ 	if p.has("awakening") and (version<AWAKENING_VERSION or not integer(p.awakening,0,2)):return false
+ 	if p.has("witness_trail") and (version<WITNESS_VERSION or not Sim.WitnessTrail.valid(p)):return false
++	if p.has("wrist_module") and (version<LEDGER_VERSION or not Charms.wrist_valid(p)):return false
+ 	if p.has("accord") and (version<LEDGER_VERSION or not Sim.ThreefoldAccord.valid(p)):return false
+ 	if version==1: return true
+ 	if version>=14 and (not Choices.valid(p.get("weapon_choice")) or not Charms.valid(p) or not Marks.valid(p) or not Disciplines.valid(p)): return false
+@@ -134,6 +135,7 @@ func open(file:String)->bool:
+ 		profiles[hash_].supplies=Supplies.EMPTY.duplicate() if version<11 else p.supplies.map(func(n):return int(n))
+ 		profiles[hash_].story=Sim.Story.EMPTY.duplicate() if version<10 else p.story.map(func(n):return int(n))
+ 		if version>=WITNESS_VERSION and p.has("witness_trail"):profiles[hash_].witness_trail=int(p.witness_trail)
++		if version>=LEDGER_VERSION and int(p.get("wrist_module",0))>0:profiles[hash_].wrist_module=int(p.wrist_module)
+ 		if version>=LEDGER_VERSION and p.has("accord"):profiles[hash_].accord=p.accord.map(func(n):return int(n))
+ 		profiles[hash_].glass=0 if version<9 else int(p.glass)
+ 		profiles[hash_].routes=15 if version<8 else int(p.routes)
+@@ -209,6 +211,7 @@ func persist(next:Dictionary)->bool:
+ 		target=maxi(target,SUPPLY_VERSION)
+ 	if next.values().any(func(p):return p.has("awakening")):target=maxi(target,AWAKENING_VERSION)
+ 	if next.values().any(func(p):return p.has("witness_trail")):target=maxi(target,WITNESS_VERSION)
++	if next.values().any(func(p):return p.has("wrist_module")):target=maxi(target,LEDGER_VERSION)
+ 	if next.values().any(func(p):return p.has("accord")):target=maxi(target,LEDGER_VERSION)
+ 	if target>disk_version:
+ 		# The hosted checkpoint already preserves its previous generation.
+@@ -509,6 +512,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Disciplines.change(p,int(operation.right(1))):return {}
+ 		"boss_mark_0","boss_mark_1","boss_mark_2","boss_mark_3","boss_mark_4":
+ 			if not Marks.change(p,int(operation.right(1))):return {}
++		"wrist_module_0","wrist_module_1","wrist_module_2":
++			if not Charms.wrist_change(p,int(operation.right(1))):return {}
+ 		"charm_0","charm_1","charm_2","charm_3","charm_4":
+ 			if not Charms.change(p,int(operation.right(1))):return {}
+ 		"weapon_0","weapon_1","weapon_2":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 862070c..a9e7a75 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3199
+-const VERSION="0.31.99"
++const BUILD=3200
++const VERSION="0.32.00"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/wrist_modules_qa.gd b/game/tests/wrist_modules_qa.gd
+new file mode 100644
+index 0000000..6f4b5ba
+--- /dev/null
++++ b/game/tests/wrist_modules_qa.gd
+@@ -0,0 +1,134 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Log=preload("res://adventure_log.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const C=S.Charms
++const Inventory=preload("res://realm_inventory.gd")
++var world:=World.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var checks:=0
++var failures:=0
++const PATH="user://wrist-fixture.json"
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func act(id:int,code:int)->bool:
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	world.step()
++	return ok
++func point(id:int,at:Vector3):
++	p(id).p=at;p(id).travel_lock=0.;p(id).hub_cd=0.;p(id).recall_combat=0.
++func travel(id:int,at:Vector3,reach:=2.0)->bool:
++	var hero:=p(id)
++	for i in range(9000):
++		if hero.p.distance_to(at)<=reach:
++			world.movement(id,int(hero.last_input)+1,Vector2.ZERO)
++			world.step()
++			return true
++		var frame:=world.snapshot_for(id)
++		var goal:=Way.collision_guide(Way.trail_guide(Way.dest(at,"Trial route"),frame,hero),frame,hero)
++		if not goal.get("p") is Vector3:return false
++		var direction:Vector3=goal.p-hero.p
++		world.movement(id,int(hero.last_input)+1,Vector2(direction.x,direction.z).normalized())
++		world.step()
++	return false
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("wrist-qa-"):quit(3);return
++	for commissions in range(5):
++		for expeditions in range(5):
++			for selection in range(3):
++				var q={"commissions":commissions,"expeditions":expeditions,"wrist_module":selection}
++				var owned:bool=selection==0 or (selection==1 and commissions>0) or (selection==2 and expeditions>0)
++				check(C.wrist_valid(q)==owned and C.wrist_current(q,3199)==0,"ownership and legacy build")
++				check(C.wrist_rank(q,1,3200)==(2 if commissions>=3 else int(commissions>0)),"commission rank")
++				check(C.wrist_rank(q,2,3200)==(2 if expeditions>=3 else int(expeditions>0)),"expedition rank")
++				check(C.wrist_rest(q,900,3200)==(630 if selection==1 and commissions>=3 else 720 if selection==1 and commissions>0 else 900),"actual rest factor")
++				check(is_equal_approx(C.wrist_incoming(q,3200),.94 if selection==2 and expeditions>=3 else .96 if selection==2 and expeditions>0 else 1.),"damage factor")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var node:=Node3D.new();host=Runtime.new(node);host.dedicated=true;host.sim=world;host.realm_store=store
++	for id in [1,2,3]:
++		var entry:Dictionary=store.create("Wrist "+str(id),0,id-1,str(id).repeat(64))
++		keys[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	seed[keys[1]].commissions=1;seed[keys[1]].expeditions=1
++	seed[keys[2]].commissions=3;seed[keys[2]].expeditions=3
++	for key in keys.values():seed[key].supplies=[4,2,1]
++	check(store.persist(seed),"seed controlled lifetime receipts")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction
++	var hub:RefCounted=world.zones[0];hub.foes.clear()
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		check(world.add_player(id,profile.name,profile.people,profile.style),"join")
++		world.apply_profile(p(id),profile);p(id).commission_owner=keys[id];p(id).party_view=true
++		p(id).wrist_view=id!=2
++		point(id,S.WORKSHOP)
++	check(host.party_service.command(world,1,"invite:2",1000),"invite")
++	check(host.party_service.pending.has(2) and host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"party consent")
++	check(not act(2,C.WRIST_FIRST_ACTION+1),"legacy client rejects unknown action")
++	check(not act(3,C.WRIST_FIRST_ACTION+1) and not act(3,C.WRIST_FIRST_ACTION+2),"unearned hero cannot fit even beside party")
++	check(host.realm_transaction(3,"wrist_module_2").is_empty(),"direct unowned denied")
++	p(2).wrist_view=true
++	check(Inventory.equipment(p(1),3199,p(1).story).size()==18 and Inventory.equipment(p(1),3200,p(1).story).size()==20,"two catalogue rows")
++	var items:=Inventory.equipment(p(1),3200,p(1).story)
++	check(Inventory.equipment_slice(items,"wrist2",3200).size()==9 and Inventory.wrist_offer(p(1),1,true,3200),"second page select and offer")
++	var saved:=store.profiles.duplicate(true)
++	check(act(1,C.WRIST_FIRST_ACTION+1) and C.wrist_current(p(1))==1,"real queued fit Lens")
++	check(store.profiles[keys[1]].wrist_module==1 and store.profiles[keys[1]].supplies==saved[keys[1]].supplies and store.profiles[keys[1]].aether==saved[keys[1]].aether and store.profiles[keys[1]].advancement==saved[keys[1]].advancement,"free fit without material or XP mutations")
++	check(C.wrist_current(p(2))==0 and C.wrist_current(p(3))==0,"no passive party selection")
++	check(Inventory.wrist_item(p(1),1,3200).status=="Equipped" and not Inventory.wrist_offer(p(1),1,true,3200),"acknowledged catalog slot")
++	var packet:=C.wrist_packet(0,p(1))
++	check(C.wrist_read(packet).item==1 and C.wrist_read(PackedInt32Array([C.WRIST_FEATURE,0,3])).is_empty(),"wire strict")
++	var f:Dictionary=world.snapshot_for(1)
++	var cnode:=Node3D.new();var client:=Runtime.new(cnode);client.realm_build=3200;client.frame=f;client.frame.players={0:p(1).duplicate(true)};client.frame.players[0].wrist_module=0
++	client.wrist_view=C.wrist_read(packet);client.attach_wrist_view(client.frame)
++	check(client.frame.players[0].wrist_module==1,"accepted same-zone UI view")
++	client.free();cnode.free()
++	var cell:=Vector2i(1,-3);var pos:=S.Herbs.point(cell)
++	check(travel(1,pos),"actual walk to wild grove")
++	point(1,pos);check(act(1,5),"actual gathered with rank I Lens")
++	var rest1: int=hub.node_wait(p(1),hub.herb_return,cell)
++	check(rest1 in [719,720],"personal actual regrowth 80 percent")
++	point(2,pos);check(act(2,5),"same plant separate party member")
++	check(hub.node_wait(p(2),hub.herb_return,cell) in [899,900],"unfitted party member standard rest")
++	point(2,pos);check(act(2,C.WRIST_FIRST_ACTION+1),"rank II lens fit")
++	check(hub.node_wait(p(2),hub.herb_return,cell)>890,"no retroactive shortening")
++	var cel2:=Vector2i(-5,0);var pos2:=S.Herbs.point(cel2)
++	check(travel(1,pos2),"actual walk between groves")
++	point(2,pos2);check(act(2,5) and hub.node_wait(p(2),hub.herb_return,cel2) in [629,630],"rank II actual new node rest")
++	point(1,pos2);p(1).recall_combat=1.
++	check(not act(1,C.WRIST_FIRST_ACTION+2) and host.realm_transaction(1,"wrist_module_2").is_empty(),"combat safety at both layers")
++	point(1,pos2)
++	check(act(1,C.WRIST_FIRST_ACTION+2) and C.wrist_current(p(1))==2,"exclusive switch")
++	check(C.wrist_rest(p(1),900)==900 and C.wrist_incoming(p(1))==.96,"no stacking")
++	p(1).hp=100.;p(1).invuln=0.
++	hub.hit_player(p(1),50.)
++	check(is_equal_approx(p(1).hp,52.),"actual authority damage mitigation")
++	point(2,pos2);check(act(2,C.WRIST_FIRST_ACTION+2),"rank II matrix fit")
++	p(2).hp=100.;p(2).invuln=0.;hub.hit_player(p(2),50.)
++	check(is_equal_approx(p(2).hp,53.),"rank II actual hit")
++	point(1,pos2);var seq:int=p(1).last_action+1
++	check(act(1,C.WRIST_FIRST_ACTION) and C.wrist_current(p(1))==0 and not store.profiles[keys[1]].has("wrist_module"),"stow persists")
++	check(not world.action(1,seq,C.WRIST_FIRST_ACTION+1),"replayed action rejected")
++	point(1,pos2);check(act(1,C.WRIST_FIRST_ACTION+1),"refit owned")
++	var cold:=Store.new();check(cold.open(PATH) and cold.profiles==store.profiles,"cold v17 selection and receipts")
++	var re=World.new();var profile:Dictionary=cold.profiles[keys[1]]
++	check(re.add_player(1,profile.name,profile.people,profile.style),"resume fresh world")
++	re.apply_profile(re.players[1],profile);check(C.wrist_current(re.players[1])==1,"resume fitted lens")
++	var bad:=store.profiles.duplicate(true);bad[keys[3]].wrist_module=2
++	check(not store.persist(bad),"unowned persisted selection rejected")
++	bad=store.profiles.duplicate(true);bad[keys[1]].wrist_module=1.5
++	check(not store.persist(bad),"fractional selection rejected")
++	saved=store.profiles.duplicate(true);var bytes:=FileAccess.get_file_as_bytes(PATH)
++	store.path="user://missing-dir/ledger.json";point(1,pos2)
++	act(1,C.WRIST_FIRST_ACTION+2)
++	check(store.profiles==saved and C.wrist_current(p(1))==1 and FileAccess.get_file_as_bytes(PATH)==bytes and host.realm_fault,"failed fit preserves exact ledger and old selection")
++	store.path=PATH
++	print("Wrist Modules ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();node.free();quit(2 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 1cb9a03..86b4dfc 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -192,6 +192,8 @@ var sent_relic_safety:Dictionary={}
+ var sent_weapon:Dictionary={}
+ var sent_charms:Dictionary={}
+ var charm_view:Dictionary={}
++var sent_wrists:Dictionary={}
++var wrist_view:Dictionary={}
+ var sent_marks:Dictionary={}
+ var mark_view:Dictionary={}
+ var discipline_view:Dictionary={}
+@@ -947,6 +949,8 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	sent_weapon.clear()
+ 	sent_charms.clear()
+ 	charm_view.clear()
++	sent_wrists.clear()
++	wrist_view.clear()
+ 	sent_marks.clear()
+ 	mark_view.clear()
+ 	discipline_view.clear()
+@@ -1135,6 +1139,7 @@ func remove_member(id:int):
+ 	sent_champion_link.erase(id)
+ 	sent_weapon.erase(id)
+ 	sent_charms.erase(id)
++	sent_wrists.erase(id)
+ 	sent_marks.erase(id)
+ 	sent_disciplines.erase(id)
+ 	sent_field.erase(id)
+@@ -1174,6 +1179,8 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	if operation=="drink_tonic":
+ 		if zone<0: return {}
+ 	elif zone!=(World.FIELD if field_op else World.HUB): return {}
++	if operation.begins_with("wrist_module_"):
++		if operation not in ["wrist_module_0","wrist_module_1","wrist_module_2"] or not sim.zones[World.HUB].can_change_wrist(sim.players[id],int(operation.right(1))):return {}
+ 	if operation.begins_with("settlement_commission_9_"):
+ 		var hero:Dictionary=sim.players[id]
+ 		var hub:RefCounted=sim.zones[World.HUB]
+@@ -2006,7 +2013,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2031,6 +2038,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Oaths.CAPABILITY:owner.convergence_oaths=true
+ 			elif code==Sim.RegionalEvents.CAPABILITY:owner.regional_event_view=true
+ 			elif code==Sim.RegionalEvents.LINK_CAPABILITY:owner.regional_link_view=Release.BUILD>=Sim.RegionalEvents.LINK_BUILD
++			elif code==Sim.Charms.WRIST_CAPABILITY and Release.BUILD>=Sim.Charms.WRIST_BUILD:owner.wrist_view=true
+ 			elif code==Sim.Charms.CAPABILITY:owner.charm_view=true
+ 			elif code==Sim.Marks.CAPABILITY:owner.boss_mark_view=Sim.Marks.enabled()
+ 			elif code==Sim.Disciplines.CAPABILITY:owner.discipline_view=Sim.Disciplines.enabled()
+@@ -2497,6 +2505,13 @@ func receive_map(packet:PackedInt32Array):
+ 				mark_view=accepted
+ 				attach_mark_view(frame)
+ 		return
++	if not packet.is_empty() and packet[0]==Sim.Charms.WRIST_FEATURE:
++		if realm_build>=Sim.Charms.WRIST_BUILD:
++			var accepted:=Sim.Charms.wrist_read(packet)
++			if not accepted.is_empty():
++				wrist_view=accepted
++				attach_wrist_view(frame)
++		return
+ 	if not packet.is_empty() and packet[0]==Sim.Charms.FEATURE:
+ 		if realm_build>=Sim.Charms.BUILD:
+ 			var accepted:=Sim.Charms.read(packet)
+@@ -2631,6 +2646,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.RegionalEvents.BUILD:send_action(Sim.RegionalEvents.CAPABILITY)
+ 		if remote_build>=Sim.RegionalEvents.LINK_BUILD:send_action(Sim.RegionalEvents.LINK_CAPABILITY)
+ 		if remote_build>=Sim.Charms.BUILD:send_action(Sim.Charms.CAPABILITY)
++		if remote_build>=Sim.Charms.WRIST_BUILD:send_action(Sim.Charms.WRIST_CAPABILITY)
+ 		if remote_build>=Sim.Marks.BUILD:send_action(Sim.Marks.CAPABILITY)
+ 		if remote_build>=Sim.Disciplines.CHOICE_BUILD:send_action(Sim.Disciplines.CAPABILITY)
+ 		if remote_build>=Sim.Workshop.BUILD:send_action(Sim.Workshop.CAPABILITY)
+@@ -2922,6 +2938,10 @@ func attach_mark_view(data:Dictionary):
+ 		data.players[local_id()].boss_mark=mark_view.item
+ 		data.players[local_id()].boss_mark_view=true
+ 
++func attach_wrist_view(data:Dictionary):
++	if realm_build<Sim.Charms.WRIST_BUILD or wrist_view.is_empty() or not data.has("phase") or Sim.zone_for_phase(data.phase)!=wrist_view.zone:return
++	if data.players.has(local_id()):data.players[local_id()].wrist_module=wrist_view.item
++
+ func attach_charm_view(data:Dictionary):
+ 	if realm_build<Sim.Charms.BUILD or charm_view.is_empty() or not data.has("phase") or Sim.zone_for_phase(data.phase)!=charm_view.zone:return
+ 	if data.players.has(local_id()):data.players[local_id()].charm=charm_view.item
+@@ -3038,6 +3058,7 @@ func receive_local(data:Dictionary):
+ 	attach_armor_view(data)
+ 	attach_weapon_view(data)
+ 	attach_charm_view(data)
++	attach_wrist_view(data)
+ 	attach_mark_view(data)
+ 	attach_discipline_view(data)
+ 	attach_loadout_view(data)
+@@ -3457,6 +3478,11 @@ func _process(dt:float):
+ 						if sent_marks.get(id)!=mark_packet:
+ 							receive_map.rpc_id(id,mark_packet)
+ 							sent_marks[id]=mark_packet
++					if Release.BUILD>=Sim.Charms.WRIST_BUILD and sim.players[id].get("wrist_view",false):
++						var wrist_packet:=Sim.Charms.wrist_packet(zone,sim.players[id])
++						if sent_wrists.get(id)!=wrist_packet:
++							receive_map.rpc_id(id,wrist_packet)
++							sent_wrists[id]=wrist_packet
+ 					if Sim.Charms.enabled() and sim.players[id].get("charm_view",false):
+ 						var charm_packet:=Sim.Charms.packet(zone,sim.zones[zone].players,id)
+ 						if sent_charms.get(id)!=charm_packet:
+@@ -3801,6 +3827,12 @@ func try_boss_mark(item:int):
+ 	if not me.has("boss_mark") or not Sim.Marks.owns(me,item) or item==Sim.Marks.current(me):return
+ 	send_action(Sim.Marks.FIRST_ACTION+item)
+ 
++func try_wrist(item:int):
++	if realm_build<Sim.Charms.WRIST_BUILD or not can_swap_relics() or not frame.get("players",{}).has(local_id()):return
++	var me:Dictionary=frame.players[local_id()]
++	if not me.has("wrist_module") or item not in [0,1,2] or (item>0 and Sim.Charms.wrist_rank(me,item,realm_build)==0) or item==Sim.Charms.wrist_current(me,realm_build):return
++	send_action(Sim.Charms.WRIST_FIRST_ACTION+item)
++
+ func try_charm(item:int):
+ 	if realm_build<Sim.Charms.BUILD or not can_swap_relics() or not frame.get("players",{}).has(local_id()):return
+ 	var me:Dictionary=frame.players[local_id()]
+@@ -5535,6 +5567,8 @@ func leave(reason:="",retry:=false):
+ 	sent_weapon.clear()
+ 	sent_charms.clear()
+ 	charm_view.clear()
++	sent_wrists.clear()
++	wrist_view.clear()
+ 	sent_marks.clear()
+ 	mark_view.clear()
+ 	discipline_view.clear()
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 3743e96..4b4610c 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -374,6 +374,7 @@ func apply_profile(p:Dictionary,profile:Dictionary,restore_hp:=true):
+ 	var missing:float=maxf(0.,p.max_hp-p.hp)
+ 	p.weapon_choice=profile.get("weapon_choice",Choices.EMPTY).duplicate()
+ 	p.charm=Charms.current(profile)
++	p.wrist_module=Charms.wrist_current(profile)
+ 	p.boss_mark=Marks.current(profile)
+ 	p.discipline_choice=Disciplines.mode(profile)
+ 	p.armor=profile.get("armor",Armor.EMPTY).duplicate()
+@@ -876,7 +877,7 @@ func herb_use(p:Dictionary)->bool:
+ 	var result:Dictionary=realm_transact.call(p.id,"gather_dawnleaf" if Herbs.kind(c)==0 else "gather_sunresin")
+ 	if result.is_empty(): return true
+ 	p.supplies=result.supplies.duplicate()
+-	reserve_node(p,herb_return,c,Herbs.REST)
++	reserve_node(p,herb_return,c,Charms.wrist_rest(p,Herbs.REST))
+ 	if craft_order_access(p) and p.get("craft_order_survey_view",false):CraftOrders.credit_survey(craft_jobs,commission_scope(p),tick,c)
+ 	face_harvest(p,Herbs.point(c))
+ 	p.hub_cd=.6
+@@ -1060,6 +1061,17 @@ func fit_mark(p:Dictionary,item:int):
+ 	if profile.is_empty():return
+ 	p.boss_mark=Marks.current(profile)
+ 
++func can_change_wrist(p:Dictionary,item:int)->bool:
++	return p.get("wrist_view",false) and relic_safe(p) and p.hub_cd<=0 and Charms.wrist_valid(p) and item in [0,1,2] and (item==0 or Charms.wrist_rank(p,item)>0) and item!=Charms.wrist_current(p)
++
++func fit_wrist(p:Dictionary,item:int):
++	if not can_change_wrist(p,item) or p.hub_cd>0 or not realm_transact.is_valid():return
++	var profile:Dictionary=realm_transact.call(p.id,"wrist_module_"+str(item))
++	if profile.is_empty():return
++	p.wrist_module=Charms.wrist_current(profile)
++	p.hub_cd=.30
++	p.action=5;p.fx=p.p;p.action_id+=1
++
+ func can_change_charm(p:Dictionary,item:int)->bool:
+ 	return Charms.enabled() and p.get("charm_view",false) and relic_safe(p) and Charms.owns(p,item) and item!=Charms.current(p)
+ 
+@@ -1141,7 +1153,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and Recall.hearthway_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and Recall.hearthway_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1214,6 +1226,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if Marks.is_action(code) and not can_change_mark(p,code-Marks.FIRST_ACTION):
+ 		rejected+=1;return false
++	if Charms.wrist_action(code) and not can_change_wrist(p,code-Charms.WRIST_FIRST_ACTION):
++		rejected+=1;return false
+ 	if Charms.is_action(code) and not can_change_charm(p,code-Charms.FIRST_ACTION):
+ 		rejected+=1;return false
+ 	if Choices.is_action(code) and not can_change_weapon(p,code-Choices.FIRST_ACTION):
+@@ -1759,7 +1773,7 @@ func hit_player(p:Dictionary,amount:float):
+ 	if tactic_zone()!=0 and not hub_fault:tactics.incoming(p,tactic_zone(),tactic_stage(),tick,amount)
+ 	if p.hp>0 and p.invuln<=0:
+ 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
+-		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p))*Gear.incoming_factor(p)*Charms.incoming(p)*ArmorTech.incoming(p))
++		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p))*Gear.incoming_factor(p)*Charms.incoming(p)*Charms.wrist_incoming(p)*ArmorTech.incoming(p))
+ 		Counter.clear(p)
+ 		if p.hp==0: p.move=Vector2.ZERO;Dispatch.cancel(p);ArmorTech.clear(p);Weapon.rhythm_clear(p)
+ 	if tactic_zone()!=0 and not hub_fault:tactics.wound(p,tactic_zone(),tactic_stage(),prior_hp-float(p.hp))
+@@ -2252,6 +2266,9 @@ func perform(p:Dictionary,code:int):
+ 		if Marks.is_action(code):
+ 			fit_mark(p,code-Marks.FIRST_ACTION)
+ 			return
++		if Charms.wrist_action(code):
++			fit_wrist(p,code-Charms.WRIST_FIRST_ACTION)
++			return
+ 		if Charms.is_action(code):
+ 			fit_charm(p,code-Charms.FIRST_ACTION)
+ 			return
