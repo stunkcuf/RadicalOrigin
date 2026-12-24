@@ -1,0 +1,456 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 5a35693..7ab5f54 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -296,6 +296,11 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		var rank_:=Sim.Earned.bandolier_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+ 		group.append(row(Sim.Earned.BANDOLIER_ROUTE,0,"Wayfarer Tonic Bandolier",Sim.Earned.bandolier_status(me,book,build),"8s base tonic recovery" if rank_>0 else "10s base tonic recovery","Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
++	if build>=Sim.Charms.WRIST_MASTERY_BUILD:
++		for item in [1,2]:
++			var rank_:=Sim.Charms.wrist_rank(me,item,build)
++			var group:=history if rank_==3 else available
++			group.append(row(Sim.Charms.wrist_mastery_key(item),item,Sim.Charms.WRIST_NAMES[item]+" Mastery",Sim.Charms.wrist_status(me,item,build),Sim.Charms.wrist_effect(item,3),"Saved" if rank_==3 else "Available","" if rank_==3 else "Track"))
+ 	# Turn-in-ready first, then other active tasks. Within state keep stable
+ 	# authored order so a timer tick does not move a card under the pointer.
+ 	var ordered:Array=active.filter(func(item):return item.status=="Ready")
+diff --git a/game/realm_charms.gd b/game/realm_charms.gd
+index 7a06b64..b5ae773 100644
+--- a/game/realm_charms.gd
++++ b/game/realm_charms.gd
+@@ -97,6 +97,9 @@ static func read(data:PackedInt32Array)->Dictionary:
+ # Independent wrist module socket. Owned items and ranks derive from existing
+ # personal lifetime receipts; only the free, optional selection is persisted.
+ const WRIST_BUILD=3200
++const WRIST_MASTERY_BUILD=3202
++const WRIST_ATLAS=preload("res://realm_atlas.gd")
++const WRIST_DIAL=preload("res://sundial.gd")
+ const WRIST_CAPABILITY=370673
+ const WRIST_FEATURE=370674
+ const WRIST_FIRST_ACTION=370675
+@@ -105,15 +108,20 @@ const WRIST_COLORS=[Color("#8195a1"),Color("#a6e3a4"),Color("#8cdbef")]
+ const WRIST_FIELDS=["","commissions","expeditions"]
+ const WRIST_ROUTES=["","commission","ashglass"]
+ const WRIST_REQUIRE=["","Deliver one Lumen Commission; three for Rank II.","Personally win Ashglass; three wins for Rank II."]
+-const WRIST_REST=[1.,.8,.7]
+-const WRIST_INCOMING=[1.,.96,.94]
++const WRIST_REST=[1.,.8,.7,.6]
++const WRIST_INCOMING=[1.,.96,.94,.92]
++const WRIST_DODGE=[1.,1.,1.,.90]
+ 
+ static func wrist_rank(p:Dictionary,item:int,build:=Release.BUILD)->int:
+ 	if build<WRIST_BUILD or item not in [1,2]:return 0
+ 	var value:Variant=p.get(WRIST_FIELDS[item],0)
+ 	if not (value is int or value is float) or not is_finite(float(value)) or value!=int(value):return 0
+ 	var n:=int(value)
+-	return 2 if n>=3 else 1 if n>=1 else 0
++	if n<3:return 1 if n>=1 else 0
++	if build>=WRIST_MASTERY_BUILD:
++		if item==1 and int(p.get("glass",0))&WRIST_DIAL.BOOTS and int(p.get("atlas",0))==WRIST_ATLAS.COMPLETE:return 3
++		if item==2 and int(p.get("heartwood",0))>0 and int(p.get("tidal",0))>0:return 3
++	return 2
+ 
+ static func wrist_valid(p:Dictionary)->bool:
+ 	var n:Variant=p.get("wrist_module",0)
+@@ -136,9 +144,37 @@ static func wrist_rest(p:Dictionary,base:int,build:=Release.BUILD)->int:
+ static func wrist_incoming(p:Dictionary,build:=Release.BUILD)->float:
+ 	return WRIST_INCOMING[wrist_rank(p,2,build)] if wrist_current(p,build)==2 else 1.
+ 
++static func wrist_yield(p:Dictionary,build:=Release.BUILD)->int:
++	return 1 if wrist_current(p,build)==1 and wrist_rank(p,1,build)==3 else 0
++
++static func wrist_dodge(p:Dictionary,build:=Release.BUILD)->float:
++	return WRIST_DODGE[wrist_rank(p,2,build)] if wrist_current(p,build)==2 else 1.
++
++static func wrist_mastery_key(item:int)->String:return "wrist_mastery_%d"%item if item in [1,2] else ""
++static func wrist_mastery_item(mode:String)->int:
++	return 1 if mode==wrist_mastery_key(1) else 2 if mode==wrist_mastery_key(2) else 0
++
++static func wrist_next(p:Dictionary,item:int,build:int)->Dictionary:
++	if item not in [1,2] or build<WRIST_BUILD:return {}
++	var r:=wrist_rank(p,item,build)
++	if r<2:
++		var count_:=int(p.get(WRIST_FIELDS[item],0))
++		return {"mode":WRIST_ROUTES[item],"line":("Lumen Commissions" if item==1 else "Personal Ashglass victories")+" %d/%d"%[count_,1 if r==0 else 3]}
++	if build<WRIST_MASTERY_BUILD or r==3:return {}
++	if item==1:
++		if not (int(p.get("glass",0))&WRIST_DIAL.BOOTS):return {"mode":"river","line":"Fit Riverstride from Renn"}
++		return {"mode":"atlas","line":"Complete Echo Atlas for the Wayfinder Compass"}
++	if int(p.get("heartwood",0))<=0:return {"mode":"heartwood","line":"Earn a personal Heartwood victory"}
++	return {"mode":"tideglass","line":"Earn a personal Tideglass victory"}
++
++static func wrist_status(p:Dictionary,item:int,build:int)->String:
++	var r:=wrist_rank(p,item,build)
++	var next:=wrist_next(p,item,build)
++	return ("Unowned" if r==0 else "Rank %d"%r)+(" • Next: "+str(next.line) if not next.is_empty() else " • Mastered")
++
+ static func wrist_effect(item:int,rank_:int)->String:
+-	if item==1:return "Personal wild herb regrowth −%d%%."%roundi((1.-WRIST_REST[clampi(rank_,0,2)])*100.)
+-	if item==2:return "Incoming damage −%d%%."%roundi((1.-WRIST_INCOMING[clampi(rank_,0,2)])*100.)
++	if item==1:return ("Personal plant regrowth −%d%%."%roundi((1.-WRIST_REST[clampi(rank_,0,3)])*100.))+(" +1 wild plant material." if rank_==3 else "")
++	if item==2:return ("Incoming damage −%d%%."%roundi((1.-WRIST_INCOMING[clampi(rank_,0,3)])*100.))+(" Dodge recovery −10%." if rank_==3 else "")
+ 	return "No wrist module fitted."
+ 
+ static func wrist_packet(zone:int,p:Dictionary)->PackedInt32Array:
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 404a6e0..4f31ff1 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -28,6 +28,11 @@ static func trail_rank(p:Dictionary,book:Variant,build:int)->int:
+ static func trail_yield(p:Dictionary,book:Variant,build:int)->int:
+ 	return 1+trail_rank(p,book,build)
+ 
++# Only the committed personal wild plant action receives the mastery bonus.
++# The trail kit's base yield remains distinct; creature caches are unchanged.
++static func plant_yield(p:Dictionary,book:Variant,build:int)->int:
++	return trail_yield(p,book,build)+preload("res://realm_charms.gd").wrist_yield(p,build)
++
+ static func trail_next(p:Dictionary,book:Variant)->String:
+ 	if not (int(p.get("glass",0))&Dial.BOOTS):return "river"
+ 	if int(p.get("atlas",0))!=Atlas.COMPLETE:return "atlas"
+@@ -49,7 +54,7 @@ static func harvest(p:Dictionary,operation:String,build:int)->bool:
+ 	if operation not in ["gather_dawnleaf","gather_sunresin"] or not Supplies.valid(p.get("supplies")):return false
+ 	var index:=int(operation=="gather_sunresin")
+ 	if int(p.supplies[index])>=Supplies.LIMITS[index]:return false
+-	var amount:=trail_yield(p,p.get("story",[]),build)
++	var amount:=plant_yield(p,p.get("story",[]),build)
+ 	p.supplies[index]=mini(Supplies.LIMITS[index],int(p.supplies[index])+amount)
+ 	return true
+ 
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index bcb97b6..c3676bd 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -112,7 +112,7 @@ static func material_catalog(me:Dictionary,book:Array,stock:Array,build:int)->Ar
+ 		var amount:int=stock[i] if i<3 else int(me.get("aether",0))
+ 		var info:String=meta.source+" "+meta.use
+ 		if i<2:
+-			info+=" %d/%d carried. Plants yield up to %d."%[amount,meta.limit,Earned.trail_yield(me,book,build)]
++			info+=" %d/%d carried. Plants yield up to %d."%[amount,meta.limit,Earned.plant_yield(me,book,build)]
+ 			if build>=Earned.SALVAGER_BUILD:info+=" Personal creature caches yield up to %d."%Earned.salvager_yield(me,book,i,build)
+ 		elif i==2:
+ 			info+=" %d/%d carried. Restores up to %d HP."%[amount,meta.limit,roundi(Earned.tonic(me,book,build)+Charms.tonic(me,book,build))]
+@@ -274,7 +274,8 @@ static func next_equipment_page(items:Array,selected_id:String)->String:
+ static func wrist_item(me:Dictionary,item:int,build:int)->Dictionary:
+ 	var rank_:=Charms.wrist_rank(me,item,build)
+ 	var active:=Charms.wrist_current(me,build)
+-	return {"id":"wrist"+str(item),"wrist":item,"title":Charms.WRIST_NAMES[item]+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Charms.WRIST_COLORS[item],"info":Charms.wrist_effect(item,maxi(1,rank_))+" • Separate wrist slot, free safe swap. "+Charms.WRIST_REQUIRE[item],"route":Charms.WRIST_ROUTES[item] if rank_<2 else "","relic":0,"status":"Equipped" if active==item and item>0 else "Owned" if rank_>0 else "Earn"}
++	var next:=Charms.wrist_next(me,item,build)
++	return {"id":"wrist"+str(item),"wrist":item,"title":Charms.WRIST_NAMES[item]+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Charms.WRIST_COLORS[item],"info":Charms.wrist_effect(item,maxi(1,rank_))+" • Separate wrist slot, free safe swap. "+(Charms.wrist_status(me,item,build) if item>0 else ""),"route":Charms.wrist_mastery_key(item) if build>=Charms.WRIST_MASTERY_BUILD and not next.is_empty() else Charms.WRIST_ROUTES[item] if rank_<2 else "","relic":0,"status":"Equipped" if active==item and item>0 else "Owned" if rank_>0 else "Earn"}
+ 
+ static func wrist_offer(me:Dictionary,item:int,swap:bool,build:int)->bool:
+ 	return me.has("wrist_module") and swap and item in [0,1,2] and (item==0 or Charms.wrist_rank(me,item,build)>0) and Charms.wrist_current(me,build)!=item
+@@ -414,7 +415,7 @@ static func set_comparison(me:Dictionary,rank_:int,advance:Array,build:=0,book:V
+ 			return "Class sustain [3]: %.2fs → %.2fs"%[base*Sets.sustain_factor(active)*Gear.sustain_factor(me,build,book),base*.88*Gear.sustain_factor(me,build,book)]
+ 		Sets.PURSUIT:
+ 			var base:float=(1.8-Sim.Reservoir.dodge_bonus(me.get("tidal",0)))*(Sim.Progress.factor(advance,2) if Sim.Progress.valid(advance) else 1.)
+-			return "Dodge [Shift]: %.2fs → %.2fs"%[base*Sets.dodge_factor(active),base*.90]
++			return "Dodge [Shift]: %.2fs → %.2fs"%[base*Sets.dodge_factor(active)*Charms.wrist_dodge(me,build),base*.90*Charms.wrist_dodge(me,build)]
+ 		Sets.CONDUIT:
+ 			var base:float=Sim.Kit.cd(style,2)*(Sim.Progress.factor(advance,1) if Sim.Progress.valid(advance) else 1.)
+ 			return "Shared signature [2 / 6]: %.2fs → %.2fs"%[base*Sets.signature_factor(active),base*.90]
+@@ -439,7 +440,7 @@ static func loadout_readout(me:Dictionary,book:Array,advance:Array,build:int)->D
+ 		"power":Sim.Kit.cd(style,2)*Sim.Progress.factor(advance,1)*Sets.signature_factor(active),
+ 		"basic_cd":Sim.Kit.cd(style,1)*Earned.basic(p,book,build)*Charms.basic(p,book,build),
+ 		"sustain":[8.,7.,6.,10.][style]*Sets.sustain_factor(active)*Gear.sustain_factor(p,build,book)*Marks.factor(p,3),
+-		"dodge":(1.8-Sim.Reservoir.dodge_bonus(p.tidal))*Sim.Progress.factor(advance,2)*Sets.dodge_factor(active)*Marks.factor(p,1),
++		"dodge":(1.8-Sim.Reservoir.dodge_bonus(p.tidal))*Sim.Progress.factor(advance,2)*Sets.dodge_factor(active)*Marks.factor(p,1)*Charms.wrist_dodge(p,build),
+ 		"tonic":Earned.tonic(p,book,build)+Charms.tonic(p,book,build)
+ 	}
+ 
+@@ -851,7 +852,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if Gear.mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE]:
++			if Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -1215,6 +1216,7 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
++		elif Charms.wrist_mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track wrist mastery",true)
+ 		elif Gear.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track relic mastery",true)
+ 		elif focus.get("route","")==Earned.QUARTERMASTER_ROUTE: h.armory_button(TRACK,"Track quartermaster kit",true)
+ 		elif focus.get("route","")==Earned.BANDOLIER_ROUTE: h.armory_button(TRACK,"Track bandolier",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index a28c195..85b97b7 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -195,7 +195,7 @@ static func material_route(s:Dictionary,me:Dictionary,stock:Array,kind:int,build
+ 		var close:bool=me.p.distance_to(best.p)<=best.reach
+ 		goal=dest(best.p,("E Gather " if best.gather else "E Recover ") + name_ if close else "Find "+name_)
+ 		goal.approximate=true
+-	goal.detail="%d/%d carried • plants yield up to %d"%[stock[kind],Sim.Supplies.LIMITS[kind],Sim.Earned.trail_yield(me,s.get("story",[]),build)]
++	goal.detail="%d/%d carried • plants yield up to %d"%[stock[kind],Sim.Supplies.LIMITS[kind],Sim.Earned.plant_yield(me,s.get("story",[]),build)]
+ 	return goal
+ 
+ static func trail_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+@@ -225,6 +225,15 @@ static func relic_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Gear.mastery_status(me,item,book,build)
+ 	return goal
+ 
++static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Charms.WRIST_MASTERY_BUILD or item not in [1,2] or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var next:=Sim.Charms.wrist_next(me,item,build)
++	if next.is_empty():return dest(null,Sim.Charms.WRIST_NAMES[item]+" • Rank III mastered")
++	var goal:=resolve(next.mode,s,me,-1,null,stock)
++	goal.detail=Sim.Charms.wrist_status(me,item,build)
++	return goal
++
+ static func quartermaster_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.QUARTERMASTER_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index f1a461c..1e30764 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3201
+-const VERSION="0.32.01"
++const BUILD=3202
++const VERSION="0.32.02"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/signal_circuit_qa.gd b/game/tests/signal_circuit_qa.gd
+index c926b74..cb03ee9 100644
+--- a/game/tests/signal_circuit_qa.gd
++++ b/game/tests/signal_circuit_qa.gd
+@@ -16,6 +16,7 @@ var keys:Dictionary={}
+ var now:=0
+ var checks:=0
+ var failures:=0
++var mastery:=false
+ func _initialize():run.call_deferred()
+ func check(ok:bool,why:String):
+ 	checks+=1
+@@ -223,6 +224,7 @@ func journal(id:int):
+ 	check((rows[0]+rows[1]+rows[2]).any(func(row):return str(row.get("title","")).contains("Wayfarer Signal Circuit")),"journal reflects circuit")
+ func run():
+ 	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("circuit-qa-"):quit(3);return
++	mastery="--wrist-mastery-qa" in OS.get_cmdline_user_args()
+ 	now=Time.get_ticks_msec()
+ 	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
+ 	var holder:=Node3D.new();host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
+@@ -236,6 +238,8 @@ func run():
+ 		p(id).linked_assault_view=true;p(id).forgebound_view=true
+ 		var next:=store.profiles.duplicate(true)
+ 		next[keys[id]].supplies=[10,6,6];next[keys[id]].aether=10
++		if mastery and id==1:
++			next[keys[id]].expeditions=2;next[keys[id]].wrist_module=2
+ 		check(store.persist(next),"controlled starting supplies")
+ 		world.apply_profile(p(id),store.profiles[keys[id]])
+ 		p(id).p=C.STEWARD+Vector3(id*.4,0,0);p(id).travel_lock=0.
+@@ -280,6 +284,7 @@ func run():
+ 	for id in [1,2,3,4]:
+ 		var profile=store.profiles[keys[id]]
+ 		check(profile.expeditions==old[keys[id]].expeditions+1 and profile.advancement[0]==old[keys[id]].advancement[0]+140,"first individual normal + party reward")
++	if mastery:check(S.Charms.wrist_rank(p(1),2)==2 and S.Charms.wrist_next(p(1),2,3202).mode=="heartwood","actual third Ashglass unlocks Rank II")
+ 	var first:=store.profiles.duplicate(true)
+ 	host.save_realm_clear(1,world.zones[1])
+ 	check(first==store.profiles,"first clear replay safe")
+@@ -299,6 +304,7 @@ func run():
+ 	for id in [1,2,3,4]:
+ 		var profile=store.profiles[keys[id]]
+ 		check(profile.heartwood==first[keys[id]].heartwood+1 and profile.advancement[0]==first[keys[id]].advancement[0]+140,"Heartwood normal + party reward")
++	if mastery:check(S.Charms.wrist_rank(p(1),2)==2 and S.Charms.wrist_next(p(1),2,3202).mode=="tideglass","actual Heartwood proof still needs Tideglass")
+ 	var second:=store.profiles.duplicate(true)
+ 	return_hub(3)
+ 	check(cmd(1,"next:%d:%d"%[gid,trial().token]) and trial().zone==4 and trial().circuit_done==2,"Tideglass final leg only")
+@@ -312,6 +318,9 @@ func run():
+ 		var profile=store.profiles[keys[id]]
+ 		check(profile.tidal==second[keys[id]].tidal+1 and profile.advancement[0]==second[keys[id]].advancement[0]+260 and profile.aether==second[keys[id]].aether+S.Gear.reward("tidal")+3,"final normal + party + circuit reward")
+ 	check(store.profiles[keys[5]]==old[keys[5]],"unrelated town spectator receives nothing")
++	if mastery:
++		check(S.Charms.wrist_rank(p(1),2)==3 and S.Charms.wrist_rank(p(2),2)==1,"fresh third distinct expedition grants only personal Rank III")
++		check(S.Charms.wrist_incoming(p(1))==.92 and S.Charms.wrist_dodge(p(1))==.9 and S.Charms.wrist_yield(p(1))==0,"rank III matrix effects, no lens stacking")
+ 	var done:=store.profiles.duplicate(true)
+ 	host.save_realm_clear(4,s);check(done==store.profiles,"final run replay does not pay twice")
+ 	check(not cmd(1,"next:%d:%d"%[gid,trial().token]),"cannot repeat final leg")
+@@ -344,5 +353,14 @@ func run():
+ 	service.plans[gid]=saved_plan
+ 	return_hub(4)
+ 	panel(1,"circuit:")
++	if mastery:
++		var hero:Dictionary=p(1);hero.hp=100.;hero.invuln=0.;world.zones[0].hit_player(hero,50.)
++		check(is_equal_approx(hero.hp,54.),"actual authority mastered matrix damage reduction")
++		hero.dodge=0.;hero.invuln=0.;hero.travel_lock=0.;hero.recall_combat=0.
++		# Hub hearth forbids combat skills; use a point outside its safe radius.
++		hero.p=Vector3(40,0,40);world.movement(1,int(hero.last_input)+1,Vector2.ZERO)
++		var expected:float=(1.8-S.Reservoir.dodge_bonus(hero.tidal))*S.Progress.factor(hero.advancement,2)*S.Loadouts.dodge_factor(S.Loadouts.active(hero))*S.Marks.factor(hero,1)*.9
++		check(world.action(1,int(hero.last_action)+1,4),"queued real dodge")
++		step();check(absf(hero.dodge-expected)<=S.TICK+.001,"actual rank III dodge recovery")
+ 	print("Wayfarer Signal Circuit QA ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(PATH))
+ 	host.free();holder.free();world.close();quit(1 if failures else 0)
+diff --git a/game/tests/wrist_mastery_qa.gd b/game/tests/wrist_mastery_qa.gd
+new file mode 100644
+index 0000000..d49673b
+--- /dev/null
++++ b/game/tests/wrist_mastery_qa.gd
+@@ -0,0 +1,124 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Log=preload("res://adventure_log.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const C=S.Charms
++const Inv=preload("res://realm_inventory.gd")
++const PATH="user://wrist-mastery.json"
++var world:=World.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func act(id:int,code:int)->bool:
++	var ok:=world.action(id,int(p(id).last_action)+1,code);world.step();return ok
++func point(id:int,at:Vector3):
++	p(id).p=at;p(id).move=Vector2.ZERO;p(id).travel_lock=0.;p(id).hub_cd=0.;p(id).recall_combat=0.
++func travel(id:int,at:Vector3,reach:=2.0)->bool:
++	var hero:=p(id)
++	for i in range(16000):
++		if hero.p.distance_to(at)<=reach:
++			world.movement(id,int(hero.last_input)+1,Vector2.ZERO)
++			world.step();return true
++		var frame:=world.snapshot_for(id)
++		var goal:=Way.collision_guide(Way.trail_guide(Way.dest(at,"Wrist mastery route"),frame,hero,true),frame,hero)
++		if not goal.get("p") is Vector3:return false
++		var direction:Vector3=goal.p-hero.p
++		world.movement(id,int(hero.last_input)+1,Vector2(direction.x,direction.z).normalized())
++		world.step()
++	return false
++func journal(id:int,item:int,tab:int):
++	var frame:=world.snapshot_for(id);frame.realm=true;frame.story=p(id).story
++	var rows:=Log.rows(frame,p(id),p(id).supplies,3202,{})
++	var matches:Array=rows[tab].filter(func(r):return r.mode==C.wrist_mastery_key(item))
++	check(matches.size()==1,"one unique mastery row")
++	if matches.size()==1:check(matches[0].button==("" if tab==Log.HISTORY else "Track"),"owned mastery row or actionable tracking")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("mastery-qa-"):quit(3);return
++	for n in [0,1,2,3,9]:
++		for boots in [0,96]:
++			for atlas in [0,S.Atlas.COMPLETE]:
++				for h in [0,1]:
++					for t in [0,1]:
++						for fit in [0,1,2]:
++							var q={"commissions":n,"expeditions":n,"glass":boots,"atlas":atlas,"heartwood":h,"tidal":t,"wrist_module":fit}
++							var base:int=2 if n>=3 else int(n>0)
++							var a:int=3 if base==2 and boots==96 and atlas==S.Atlas.COMPLETE else base
++							var b:int=3 if base==2 and h>0 and t>0 else base
++							check(C.wrist_rank(q,1,3202)==a and C.wrist_rank(q,2,3202)==b,"personal rank combination")
++							check(C.wrist_rank(q,1,3201)==base and C.wrist_rank(q,2,3201)==base,"legacy rank remains")
++							check(C.wrist_yield(q,3202)==int(fit==1 and a==3) and C.wrist_yield(q,3201)==0,"only fitted mastered lens has yield")
++							check(is_equal_approx(C.wrist_dodge(q,3202),.90 if b==3 and fit==2 else 1.) and C.wrist_dodge(q,3201)==1.,"only fitted mastered matrix has dodge recovery")
++							check(C.wrist_valid(q)==(fit==0 or n>0),"unchanged saved known selection")
++							check(C.wrist_rest(q,900,3202)==(roundi(900*C.WRIST_REST[a]) if fit==1 else 900),"actual rank rest")
++							check(is_equal_approx(C.wrist_incoming(q,3202),C.WRIST_INCOMING[b] if fit==2 else 1.),"actual rank incoming")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var node:=Node3D.new();host=Runtime.new(node);host.dedicated=true;host.sim=world;host.realm_store=store
++	for id in [1,2]:
++		var entry:Dictionary=store.create("Mastery "+str(id),0,id-1,str(id).repeat(64))
++		keys[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in [1,2]:
++		seed[keys[id]].commissions=3;seed[keys[id]].supplies=[4,2,1];seed[keys[id]].atlas=S.Atlas.READY
++	check(store.persist(seed),"controlled 3 commissions and prior Atlas survey proof")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction
++	var hub:RefCounted=world.zones[0];hub.foes.clear()
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		check(world.add_player(id,profile.name,profile.people,profile.style),"join")
++		world.personal[id].open("user://mastery-%d.json"%id)
++		world.apply_profile(p(id),profile);p(id).commission_owner=keys[id];p(id).party_view=true;p(id).wrist_view=true
++		point(id,S.WORKSHOP)
++	check(host.party_service.command(world,1,"invite:2",1000),"invite")
++	check(host.party_service.pending.has(2) and host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"party consent")
++	check(act(1,C.WRIST_FIRST_ACTION+1) and C.wrist_rank(p(1),1)==2,"queued rank II fit")
++	journal(1,1,Log.AVAILABLE)
++	check(C.wrist_next(p(1),1,3202).mode=="river","next boots")
++	var frame:=world.snapshot_for(1);frame.realm=true
++	check(Way.wrist_mastery_route(1,frame,p(1),p(1).supplies,3202).get("p") is Vector3,"map guidance")
++	for spot in [S.Dial.DIAL,S.Dial.SITES[0],S.Dial.SITES[1]]:
++		check(travel(1,spot),"walk to river evidence")
++		p(1).hub_cd=0.;check(act(1,5),"queued river evidence")
++	check(S.Dial.ready(p(1).glass),"real river evidence complete")
++	check(travel(1,S.WORKSHOP),"walk back to Renn")
++	p(1).hub_cd=0.;check(act(1,S.Dial.FORGE) and p(1).glass==96,"real Riverstride fit")
++	check(C.wrist_rank(p(1),1)==2 and C.wrist_next(p(1),1,3202).mode=="atlas","boots not enough")
++	check(travel(1,S.Atlas.CARTOGRAPHER),"walk to Vey")
++	p(1).hub_cd=0.;check(act(1,5) and p(1).atlas==S.Atlas.COMPLETE,"real compass turn-in with prior proof")
++	check(C.wrist_rank(p(1),1)==3 and C.wrist_rank(p(2),1)==2,"only personal mastery")
++	journal(1,1,Log.HISTORY);journal(2,1,Log.AVAILABLE)
++	check(Inv.wrist_item(p(1),1,3202).title.contains("Rank 3") and Inv.wrist_item(p(1),1,3202).route=="","catalog mastery")
++	check(Inv.wrist_item(p(2),1,3202).route==C.wrist_mastery_key(1),"catalog directed next")
++	var cell:=Vector2i(1,-3);var pos:=S.Herbs.point(cell)
++	check(travel(1,pos),"walk to wild grove")
++	p(1).hub_cd=0.;var stock:int=p(1).supplies[0]
++	check(act(1,5) and p(1).supplies[0]==stock+3,"committed wild harvest base trail 2 + mastery 1")
++	check(hub.node_wait(p(1),hub.herb_return,cell) in [539,540],"master lens 40% shorter regrowth")
++	point(2,pos);check(act(2,5) and p(2).supplies[0]==5,"independent unmastered friend harvest")
++	check(hub.node_wait(p(2),hub.herb_return,cell) in [899,900],"friend rest unaffected")
++	p(1).hub_cd=0.;stock=p(1).supplies[0];act(1,5)
++	check(p(1).supplies[0]==stock,"rest prevents duplicate gather")
++	point(1,pos);check(act(1,C.WRIST_FIRST_ACTION) and C.wrist_yield(p(1))==0,"stow removes mastery effect without loss of rank")
++	var cell2:=Vector2i(-5,0);check(travel(1,S.Herbs.point(cell2)),"walk to second grove")
++	p(1).hub_cd=0.;stock=p(1).supplies[1];check(act(1,5) and p(1).supplies[1]==stock+2,"stowed base yield")
++	check(hub.node_wait(p(1),hub.herb_return,cell2) in [899,900],"stowed base rest")
++	point(1,S.Herbs.point(cell2));check(act(1,C.WRIST_FIRST_ACTION+1),"refit mastered lens")
++	check(hub.node_wait(p(1),hub.herb_return,cell2)>890,"no retroactive rest change")
++	var cap:Dictionary=store.profiles[keys[1]].duplicate(true);cap.supplies=[98,99,0]
++	check(S.Earned.harvest(cap,"gather_dawnleaf",3202) and cap.supplies[0]==99 and not S.Earned.harvest(cap,"gather_sunresin",3202),"exact pouch caps")
++	var cold:=Store.new();check(cold.open(PATH) and cold.profiles==store.profiles and C.wrist_rank(cold.profiles[keys[1]],1)==3,"cold v17 rank and fit")
++	var saved:=store.profiles.duplicate(true);var bytes:=FileAccess.get_file_as_bytes(PATH)
++	store.path="user://missing-dir/ledger.json";point(1,S.Herbs.point(cell2));act(1,C.WRIST_FIRST_ACTION)
++	check(store.profiles==saved and C.wrist_current(p(1))==1 and FileAccess.get_file_as_bytes(PATH)==bytes and host.realm_fault,"failed fit atomic")
++	store.path=PATH
++	print("Wrist Mastery QA ",checks-failures,"/",checks,"; fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();node.free();world.close();quit(2 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index a32c8e2..cd81d58 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4562,7 +4562,7 @@ func base_prompt()->String:
+ 		if not herb_hint.is_empty():
+ 			if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and herb_hint.begins_with("E   Gather ") and Sim.Supplies.valid(supplies):
+ 				var kind:=Sim.Herbs.kind(Sim.Herbs.cell(me.p))
+-				var amount:=mini(Sim.Supplies.LIMITS[kind]-int(supplies[kind]),Sim.Earned.trail_yield(me,frame.get("story",[]),realm_build))
++				var amount:=mini(Sim.Supplies.LIMITS[kind]-int(supplies[kind]),Sim.Earned.plant_yield(me,frame.get("story",[]),realm_build))
+ 				if amount>1:herb_hint+=" ×%d • Trail kit"%amount
+ 			return herb_hint
+ 		if camp_services:
+@@ -5120,6 +5120,8 @@ func raw_route()->Dictionary:
+ 		return Journey.apprentice_goal(frame,me)
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.Charms.WRIST_MASTERY_BUILD and Sim.Charms.wrist_mastery_item(mode)>0:
++		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.QUARTERMASTER_BUILD and mode==Sim.Earned.QUARTERMASTER_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 4b4610c..0998a89 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -2479,7 +2479,7 @@ func perform(p:Dictionary,code:int):
+ 			for i in range(10): p.p=walk(p.p,d*.38)
+ 			p.erase("interpose_guard")
+ 			p.invuln=Progress.guard(p.advancement,Armguard.guard(p))
+-			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)*Loadouts.dodge_factor(Loadouts.active(p))*Marks.factor(p,1)
++			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)*Loadouts.dodge_factor(Loadouts.active(p))*Marks.factor(p,1)*Charms.wrist_dodge(p)
+ 		_: return
+ 	p.action=2 if code==Kit.ALTERNATE else code
+ 	p.fx=fx_at

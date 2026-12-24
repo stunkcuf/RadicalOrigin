@@ -1,0 +1,71 @@
+{
+  "build": 3202,
+  "version": "0.32.02",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3202,
+  "sourceParentBuild": 3201,
+  "ledgerVersion": 17,
+  "sourceCommit": "acc3f003671b945ce122d220e4cc4bbbefb966f8",
+  "sourcePatch": "updates/candidates/3202-wrist-mastery.patch",
+  "sourcePatchSha256": "7add5ca65a688b264c4dd66a8e910dcb03654c20943aab6796d4a57fd3712bad",
+  "pack": {
+    "build": 3202,
+    "bytes": 4929224,
+    "sha256": "749afd30aba8421f425becfaea36d1b8140b8735f09618490fcf55c25649cf20",
+    "chunkBytes": 65536,
+    "verifiedParts": 76
+  },
+  "native": {
+    "build": 3202,
+    "bytes": 4929236,
+    "sha256": "2ee33fbded91ed60181885fcd420c1db551b57aee59c572ebe667205834ecd27",
+    "executableSha256": "fc6f5d4bbc470f9cf253a44d0dd7896357d2a6bcbd22424a491c2f25b8e2b796",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 918460,
+    "sha256": "e63dfc5b66b1d3fe80d6c98deb851e79a2bc894727fac11004233977ed15d0b4",
+    "blob": "90989d2d8d3a1116dc4e2f0deab9c8879bf8a3fd"
+  },
+  "flow": {
+    "bytes": 909784,
+    "sha256": "408531eb7cb0e2960855689a77a8fc5151b1c0e4a3b8da44095d8d45023d0a0f",
+    "blob": "603833f70f7bbe2785f41d4ac2135bcf05bad1b1"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3202,
+    "bytes": 918460,
+    "sha256": "e63dfc5b66b1d3fe80d6c98deb851e79a2bc894727fac11004233977ed15d0b4"
+  },
+  "workerVersion": "ec387421-f4f8-4c29-90ef-ba5bcceea77b",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3202/source-chain.json",
+  "evidence": "tests/evidence/3202-wrist-mastery.md",
+  "tests": {
+    "masterySource": 1725,
+    "masteryNativePack": 1725,
+    "masteryEmbeddedBridge": 1725,
+    "circuitMasterySource": 365,
+    "circuitMasteryNativePack": 365,
+    "circuitMasteryEmbeddedBridge": 365,
+    "firstJourney": 47,
+    "economy": 120,
+    "trailKit": 821,
+    "wristModules": 417,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered equipment and field feedback, character/weapon fit, combat and artwork in-game QA",
+    "native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "7d7074b4-08fc-4f4b-abb0-cb0ba46d3fff"
+}
