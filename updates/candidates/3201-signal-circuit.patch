@@ -1,0 +1,771 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 4dd4a6c..5a35693 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -235,19 +235,27 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		if i==1 and st==p.TRAVEL:text_="Enter Ashglass together • wait for all arrivals before combat"
+ 		if i==1 and st==p.ACTIVE:text_="Defeat the guardians and restore three signals • each member contributes"
+ 		var reward:="+1 Aether + 50 XP each if all credited"
++		var circuit:bool=mission.get("circuit",false)
++		var done:int=mission.get("circuit_done",0)
++		if circuit:
++			title="Wayfarer Signal Circuit • %d/3 secured"%done
++			reward+="; final +2 Aether + 120 XP"
++			if p.circuit_between(mission):text_="Return together • leader plans "+p.name_(p.CIRCUIT_ZONES[done])+" in F3"
++			elif st==p.COMPLETE and done==3:text_="All three signals secured • final reward saved"
++			elif st==p.FAILED:text_="Circuit ended; earlier rewards retained"
+ 		if linked:
+ 			reward+="; +1 resin + 40 XP if "+mode+" earned"
+ 			if st==p.ACTIVE:
+ 				var members:Dictionary=mission.get("members",{})
+ 				var qualified:int=members.values().filter(func(m):return m.get("proof",0)==3).size()
+ 				text_=mode+" proof both phases: %d/%d members"%[qualified,members.size()]
+-		if st in [p.CHECK,p.TRAVEL,p.ASSEMBLED,p.ACTIVE]:
++		if st in [p.CHECK,p.TRAVEL,p.ASSEMBLED,p.ACTIVE] or p.circuit_between(mission):
+ 			active.append(row("party",i,title,text_,reward,"In progress","Open F3"))
+ 		elif st==p.COMPLETE:
+ 			var receipt:=("Party and relief bonuses earned" if mission.get("relief",false) else "Party and linked bonuses earned") if mission.get("team_paid",false) else "Party contribution bonus earned"
+-			history.append(row("party",i,title,text_,receipt,"Session receipt",""))
+-	if build>=Sim.PartyExpedition.BUILD and party.get("gid",0)>0 and mission.get("status",0) not in [Sim.PartyExpedition.CHECK,Sim.PartyExpedition.TRAVEL,Sim.PartyExpedition.ASSEMBLED,Sim.PartyExpedition.ACTIVE]:
+-		available.append(row("party",0,"Plan a party expedition","Choose Ashglass, Heartwood or Tideglass in F3" if mission.get("survey_available",false) else "Choose Heartwood or Tideglass in F3","Group and optional linked combat rewards","Available","Open F3"))
++			history.append(row("party",i,title,text_,"Circuit final bonus earned" if circuit and done==3 else receipt,"Session receipt",""))
++	if build>=Sim.PartyExpedition.BUILD and party.get("gid",0)>0 and mission.get("status",0) not in [Sim.PartyExpedition.CHECK,Sim.PartyExpedition.TRAVEL,Sim.PartyExpedition.ASSEMBLED,Sim.PartyExpedition.ACTIVE] and not Sim.PartyExpedition.circuit_between(mission):
++		available.append(row("party",0,"Plan a party expedition","Wayfarer Signal Circuit or individual expeditions in F3" if mission.get("circuit_available",false) else "Choose Ashglass, Heartwood or Tideglass in F3" if mission.get("survey_available",false) else "Choose Heartwood or Tideglass in F3","Group and optional linked combat rewards","Available","Open F3"))
+ 	if build>=Sim.Ops.BUILD:
+ 		var v:Dictionary=views.get("operation",{})
+ 		var i:int=v.get("zone",0)
+diff --git a/game/party_expedition_panel.gd b/game/party_expedition_panel.gd
+index a6ea538..35ebc7e 100644
+--- a/game/party_expedition_panel.gd
++++ b/game/party_expedition_panel.gd
+@@ -4,7 +4,7 @@ var buttons:Array=[]
+ var painting:=true
+ static func bounds(size:Vector2)->Rect2:
+ 	var w:=minf(620.,size.x-24.)
+-	var h:=minf(400.,size.y-24.)
++	var h:=minf(436.,size.y-24.)
+ 	return Rect2(size*.5-Vector2(w,h)*.5,Vector2(w,h))
+ func button(hud,r:Rect2,label:String,action:String,enabled:=true):
+ 	if painting:hud.armory_button(r,label,enabled)
+@@ -27,11 +27,27 @@ func draw(hud,trial,paint:=true):
+ 		return
+ 	var status:int=v.status
+ 	var gid:int=v.gid
++	var circuit:bool=v.get("circuit",false)
++	var done:int=v.get("circuit_done",0)
++	if Mission.circuit_between(v):
++		var next_zone:int=Mission.CIRCUIT_ZONES[done]
++		if painting:
++			hud.center(Vector2(card.get_center().x,y+77),"Wayfarer Signal Circuit • %d/3 secured"%done,17,hud.CYAN)
++			hud.center(Vector2(card.get_center().x,y+110),"Return to Eldryth together, then plan "+Mission.name_(next_zone)+".",13,hud.DIM)
++			hud.center(Vector2(card.get_center().x,y+136),"Same party • 20-minute regroup window • earlier rewards saved.",12,hud.DIM)
++			hud.center(Vector2(card.get_center().x,y+160),"Next signal: "+Mission.name_(next_zone)+"  •  Final bonus +2 Aether / 120 XP each",13,hud.GOLD)
++		var all_home:bool=party.members.values().all(func(member):return member.get("zone",-1)==0 and member.get("hp",0)>0)
++		if party.leader==trial.local_id():button(hud,Rect2(x,y+194,w,40),"Plan "+Mission.name_(next_zone) if all_home else "Return together to continue","next:"+str(gid)+":"+str(v.token),enabled and all_home and v.get("circuit_available",false))
++		button(hud,Rect2(x+156,bottom,146,29),"Track return","track",enabled)
++		button(hud,Rect2(x,bottom,146,29),"End circuit","cancel:"+str(gid)+":"+str(v.token),enabled)
++		return
+ 	if status in [Mission.IDLE,Mission.COMPLETE,Mission.FAILED]:
+ 		if painting:
+-			var title:="Choose a shared expedition" if status==Mission.IDLE else "Party victory bonus saved" if status==Mission.COMPLETE else "Expedition check canceled or incomplete"
++			var title:="Wayfarer Signal Circuit • complete" if circuit and done==3 else "Signal circuit ended" if circuit else "Choose a shared expedition" if status==Mission.IDLE else "Party victory bonus saved" if status==Mission.COMPLETE else "Expedition check canceled or incomplete"
+ 			hud.center(Vector2(card.get_center().x,y+77),title,16,hud.CYAN if status!=Mission.FAILED else hud.RED)
+-			var detail:="Ready up individually, travel together and earn your own victory credit."
++			var detail:="Restore Ashglass signals, awaken Heartwood, open Tideglass pumps." if v.get("circuit_available",false) else "Ready up individually, travel together and earn your own victory credit."
++			if circuit:
++				detail="All three signals secured • +2 Aether / 120 XP final bonus saved each" if done==3 else "%d/3 secured • earlier personal rewards retained"%done
+ 			if status==Mission.COMPLETE and v.get("team",false):
+ 				var mode:="Forgebound Expedition" if v.get("forge",false) else "Relief Pact" if v.get("relief",false) else "Linked Assault"
+ 				detail=mode+" earned: kit materials, resin and XP saved" if v.get("forge_paid",false) else mode+" earned: +1 resin / 40 XP each" if v.get("team_paid",false) else mode+" incomplete; standard party bonus saved."
+@@ -56,12 +72,13 @@ func draw(hud,trial,paint:=true):
+ 					button(hud,Rect2(x+w*.5+5,y+268,w*.5-5,30),"Relief Tideglass","relief:"+str(gid)+":4",enabled)
+ 				elif painting:hud.center(Vector2(card.get_center().x,y+239),"Basic + ally signature on the same foe, within 4s, in both phases.",12,hud.DIM)
+ 			elif painting:hud.center(Vector2(card.get_center().x,y+198),"Begin while all members are alive in the overworld.",12,hud.DIM)
++			if v.get("circuit_available",false):button(hud,Rect2(x,y+306,w,30),"Wayfarer Signal Circuit • 3 expeditions","circuit:"+str(gid)+":1",enabled)
+ 		elif painting:hud.center(Vector2(card.get_center().x,y+158),"The leader selects the expedition (at least two members).",13,hud.DIM)
+ 		return
+ 	var token:int=v.token
+ 	var status_text:Array=["","Confirm readiness","Travel to "+Mission.name_(v.zone),"Assembled • start the original expedition","Fight together • each member must contribute"]
+ 	if painting:
+-		hud.text(Vector2(x,y+57),Mission.name_(v.zone)+" • "+str(status_text[status]),16,hud.CYAN)
++		hud.text(Vector2(x,y+57),("Circuit %d/3 • "%(done+1) if circuit else "")+Mission.name_(v.zone)+" • "+str(status_text[status]),16,hud.CYAN)
+ 	var linked:bool=v.get("team",false)
+ 	var relief:bool=v.get("relief",false)
+ 	var forge:bool=v.get("forge",false)
+@@ -75,9 +92,11 @@ func draw(hud,trial,paint:=true):
+ 			var col:=(rank_-1)%2;var row:=(rank_-1)/2
+ 			var label:String=Mission.Loadouts.NAMES[rank_]+("  ✓" if selected==rank_ else "")
+ 			button(hud,Rect2(x+col*(w*.5+5),y+104+row*31,w*.5-5,27),label,"goal:"+str(gid)+":"+str(rank_),enabled)
++	if painting and circuit and v.zone!=1:
++		hud.text(Vector2(x,y+80),"Secure this signal with the same party • everyone earns personal victory credit.",12,hud.DIM)
+ 	if painting and v.zone==1:
+ 		hud.text(Vector2(x,y+80),"Wait for every member inside, then defeat guards and restore 3 signals.",12,hud.DIM)
+-	var row_y:=y+(108 if v.zone==1 else 171 if forge and status==Mission.CHECK else 123 if relief else 108 if linked else 88)
++	var row_y:=y+(108 if v.zone==1 else 171 if forge and status==Mission.CHECK else 123 if relief else 108 if linked or circuit else 88)
+ 	for id in v.members:
+ 		var p:Dictionary=v.members[id]
+ 		var profile:Dictionary=party.members.get(id,{})
+diff --git a/game/realm_party_expedition.gd b/game/realm_party_expedition.gd
+index afdd221..1f1b2d7 100644
+--- a/game/realm_party_expedition.gd
++++ b/game/realm_party_expedition.gd
+@@ -15,6 +15,12 @@ const RELIEF_CAPABILITY=370580
+ const RELIEF_FEATURE=370581
+ const RELIEF_WINDOW=240 # twelve seconds; only recent actual combat wounds
+ const RELIEF_MIN=10.
++const CIRCUIT_BUILD=3201
++const CIRCUIT_CAPABILITY=370678
++const CIRCUIT_FEATURE=370679
++const CIRCUIT_ZONES=[1,3,4]
++const CIRCUIT_AETHER=2
++const CIRCUIT_XP=120
+ const SURVEY_BUILD=3193
+ const SURVEY_CAPABILITY=370661
+ const SURVEY_FEATURE=370662
+@@ -60,6 +66,12 @@ static func stage(world,zone:int)->int:
+ static func survey_available(world,party,gid:int)->bool:
+ 	return party.groups.has(gid) and party.groups[gid].members.size()>=2 and party.groups[gid].members.all(func(id):return capable(world,id) and world.players[id].get("ashglass_party_view",false))
+ 
++static func circuit_available(world,party,gid:int)->bool:
++	return survey_available(world,party,gid) and party.groups[gid].members.all(func(id):return world.players[id].get("expedition_circuit_view",false))
++
++static func circuit_between(p:Dictionary)->bool:
++	return p.get("circuit",false) and p.get("status",IDLE)==COMPLETE and p.get("circuit_done",0) in [1,2]
++
+ # Ashglass begins automatically on the first portal arrival. All enrolled
+ # members must assemble before any attack or signal restoration. The plan
+ # does not reserve the public zone, gate portals or stop other adventurers.
+@@ -116,7 +128,7 @@ func reset():
+ func remove(id:int):
+ 	rate.erase(id)
+ 	for plan in plans.values():
+-		if ongoing(plan) and id in plan.members:plan.status=FAILED
++		if (ongoing(plan) or circuit_between(plan)) and id in plan.members:plan.status=FAILED
+ 
+ func same_party(party,plan:Dictionary)->bool:
+ 	var gid:int=plan.gid
+@@ -131,9 +143,11 @@ func step(world,party,now:int):
+ 		if not party.groups.has(gid):plans.erase(gid);continue
+ 		if not ongoing(p):
+ 			if not same_party(party,p):plans.erase(gid)
++			elif circuit_between(p) and (world.hub_fault or now>=p.until or not circuit_available(world,party,gid)):p.status=FAILED
+ 			continue
+ 		if world.hub_fault or not same_party(party,p) or now>=p.until or not p.members.all(func(id):return capable(world,id) and (p.status==ACTIVE or world.players[id].hp>0) and world.zone_of(id) in [0,p.zone]):
+ 			p.status=FAILED;continue
++		if p.get("circuit",false) and not circuit_available(world,party,gid):p.status=FAILED;continue
+ 		if p.zone==1:
+ 			if not survey_available(world,party,gid):p.status=FAILED;continue
+ 			step_survey(world,p,now)
+@@ -173,17 +187,26 @@ func command(world,party,id:int,raw:String,now:int)->bool:
+ 	var group:Dictionary=party.groups[gid]
+ 	var p:Dictionary=plans.get(gid,{})
+ 	match a[0]:
+-		"plan","linked","relief","forge":
+-			if group.leader!=id or group.members.size()<2 or value not in [1,3,4] or ongoing(p) or stage(world,value)!=0 or next_token>2147483646 or world.hub_fault:return false
++		"plan","linked","relief","forge","circuit","next":
++			var is_circuit:bool=a[0] in ["circuit","next"]
++			var done:=0
++			var zone:=value
++			if a[0]=="circuit":
++				if value!=1 or circuit_between(p) or not circuit_available(world,party,gid):return false
++			elif a[0]=="next":
++				if not circuit_between(p) or value!=p.token or not circuit_available(world,party,gid):return false
++				done=int(p.circuit_done);zone=CIRCUIT_ZONES[done]
++			elif circuit_between(p):return false
++			if group.leader!=id or group.members.size()<2 or zone not in [1,3,4] or ongoing(p) or stage(world,zone)!=0 or next_token>2147483646 or world.hub_fault:return false
+ 			if not group.members.all(func(other):return capable(world,other) and world.zone_of(other)==0 and world.players[other].hp>0 and world.players[other].travel_lock<=0 and not world.pending_travel.has(other)):return false
+-			if value==1 and (a[0]!="plan" or not survey_available(world,party,gid)):return false
++			if zone==1 and (a[0] not in ["plan","circuit"] or not survey_available(world,party,gid)):return false
+ 			if a[0]=="linked" and not team_available(world,party,gid):return false
+ 			if a[0]=="relief" and not relief_available(world,party,gid):return false
+ 			if a[0]=="forge" and not forge_available(world,party,gid):return false
+ 			var ack:Dictionary={}
+ 			var proof:Dictionary={}
+ 			for other in group.members:ack[other]=false;proof[other]=0
+-			plans[gid]={"gid":gid,"token":next_token,"zone":value,"members":group.members.duplicate(),"ready":ack,"status":CHECK,"until":now+CHECK_MS,"run":-1,"start_run":world.zones[value].run_number,"arrived":[],"team":a[0]!="plan","relief":a[0]=="relief","forge":a[0]=="forge","goals":{},"wounds":{},"strikes":{},"proof":proof,"mark_stage":0,"marks":{},"team_paid":false,"forge_paid":false}
++			plans[gid]={"gid":gid,"token":next_token,"zone":zone,"members":group.members.duplicate(),"ready":ack,"status":CHECK,"until":now+CHECK_MS,"run":-1,"start_run":world.zones[zone].run_number,"arrived":[],"circuit":is_circuit,"circuit_done":done,"team":a[0] in ["linked","relief","forge"],"relief":a[0]=="relief","forge":a[0]=="forge","goals":{},"wounds":{},"strikes":{},"proof":proof,"mark_stage":0,"marks":{},"team_paid":false,"forge_paid":false}
+ 			next_token+=1;return true
+ 		"goal":
+ 			if p.is_empty() or not p.get("forge",false) or p.status!=CHECK or id not in p.members or not forge_goal(world.players[id],value):return false
+@@ -193,7 +216,7 @@ func command(world,party,id:int,raw:String,now:int)->bool:
+ 			p.ready[id]=not p.ready[id]
+ 			step(world,party,now);return true
+ 		"cancel":
+-			if p.is_empty() or value!=p.token or not ongoing(p) or id not in p.members:return false
++			if p.is_empty() or value!=p.token or not (ongoing(p) or circuit_between(p)) or id not in p.members:return false
+ 			p.status=FAILED;return true
+ 	return false
+ 
+@@ -205,6 +228,7 @@ func eligible(world,party,zone:int,run:int,credited:Array,now:int)->Array:
+ 	for p in plans.values():
+ 		if p.status!=ACTIVE or now>=p.until or world.hub_fault or p.zone!=zone or p.run!=run or not same_party(party,p) or not all_present(world,p):continue
+ 		if p.members.size()<2 or not p.members.all(func(id):return id in credited):continue
++		if p.get("circuit",false) and not circuit_available(world,party,p.gid):continue
+ 		if zone==1 and (not survey_available(world,party,p.gid) or p.start_run+1!=run):continue
+ 		for id in p.members:
+ 			if id not in out:out.append(id)
+@@ -294,6 +318,21 @@ func forge_choices(world,party,zone:int,run:int,credited:Array,now:int)->Diction
+ 		for id in p.members:out[id]=int(p.goals[id])
+ 	return out
+ 
++# Final reward only follows two earlier committed circuit legs, the exact
++# same enrolled group, and a fresh personally credited final Tideglass run.
++func circuit_eligible(world,party,zone:int,run:int,credited:Array,now:int)->Array:
++	if zone!=4:return []
++	var standard:=eligible(world,party,zone,run,credited,now)
++	var out:Array=[]
++	for p in plans.values():
++		if p.get("circuit",false) and p.get("circuit_done",0)==2 and p.status==ACTIVE and p.zone==zone and p.run==run and now<p.until and same_party(party,p) and circuit_available(world,party,p.gid) and all_present(world,p) and p.members.size()>=2 and p.members.all(func(id):return id in standard):
++			out.append_array(p.members)
++	return out
++
++static func award_circuit(profile:Dictionary):
++	profile.aether=mini(Gear.MAX_AETHER,int(profile.aether)+CIRCUIT_AETHER)
++	Progress.earn(profile.advancement,CIRCUIT_XP)
++
+ static func award_linked(profile:Dictionary):
+ 	profile.supplies[1]=mini(Supplies.LIMITS[1],int(profile.supplies[1])+TEAM_RESIN)
+ 	Progress.earn(profile.advancement,TEAM_XP)
+@@ -306,10 +345,15 @@ static func award_forge(profile:Dictionary,rank_:int)->bool:
+ 	Progress.earn(profile.advancement,FORGE_XP)
+ 	return true
+ 
+-func finish(zone:int,run:int,paid:Array,saved:bool,linked:Array=[],forge:Dictionary={}):
++func finish(zone:int,run:int,paid:Array,saved:bool,linked:Array=[],forge:Dictionary={},circuit:Array=[],now:=-1):
+ 	for p in plans.values():
+ 		if p.status==ACTIVE and p.zone==zone and p.run==run:
+ 			p.status=COMPLETE if saved and p.members.all(func(id):return id in paid) else FAILED
++			if p.get("circuit",false) and p.status==COMPLETE:
++				if p.circuit_done==2 and not p.members.all(func(id):return id in circuit):p.status=FAILED
++				else:
++					p.circuit_done+=1
++					p.until=(now if now>=0 else Time.get_ticks_msec())+TRAVEL_MS
+ 			p.team_paid=p.status==COMPLETE and p.get("team",false) and p.members.all(func(id):return id in linked)
+ 			p.forge_paid=p.status==COMPLETE and p.get("forge",false) and p.members.all(func(id):return forge.get(id,0)==p.goals.get(id,-1))
+ 			p.marks.clear();p.get("wounds",{}).clear();p.get("strikes",{}).clear()
+@@ -363,6 +407,32 @@ func survey_packet(world,party,id:int)->PackedInt32Array:
+ 	out.append(int(survey_available(world,party,out[1])))
+ 	return out
+ 
++func circuit_packet(world,party,id:int)->PackedInt32Array:
++	var out:=survey_packet(world,party,id)
++	var p:Dictionary=plans.get(out[1],{}) if out[2]>0 else {}
++	out[0]=CIRCUIT_FEATURE
++	out.append(int(circuit_available(world,party,out[1])))
++	out.append(int(p.get("circuit",false)))
++	out.append(int(p.get("circuit_done",0)))
++	return out
++
++static func read_circuit(raw:PackedInt32Array,me:int)->Dictionary:
++	if raw.size()<16 or raw[0]!=CIRCUIT_FEATURE or raw[-3] not in [0,1] or raw[-2] not in [0,1] or raw[-1]<0 or raw[-1]>3:return {}
++	var base:=raw.slice(0,raw.size()-3)
++	base[0]=SURVEY_FEATURE
++	var v:=read_survey(base,me)
++	if v.is_empty():return {}
++	var done:=raw[-1]
++	if raw[-2]==0:
++		if done!=0:return {}
++	else:
++		if v.status==IDLE or v.team or v.forge:return {}
++		if v.status not in [COMPLETE,FAILED] and (done>=3 or v.zone!=CIRCUIT_ZONES[done] or raw[-3]==0):return {}
++		if v.status==COMPLETE and (done==0 or v.zone!=CIRCUIT_ZONES[done-1]):return {}
++		if v.status==FAILED and (done>=3 or (v.zone!=CIRCUIT_ZONES[done] and (done==0 or v.zone!=CIRCUIT_ZONES[done-1]))):return {}
++	v.circuit_available=bool(raw[-3]);v.circuit=bool(raw[-2]);v.circuit_done=done
++	return v
++
+ static func read_survey(raw:PackedInt32Array,me:int)->Dictionary:
+ 	if raw.size()<13 or raw[0]!=SURVEY_FEATURE or raw[-1] not in [0,1]:return {}
+ 	var base:=raw.slice(0,raw.size()-1)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index bd2d671..bb0da9a 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -310,8 +310,8 @@ func record_expedition(members:Array,salvage_choices:Dictionary={},party_members
+ func record_heartwood(members:Array,veteran:=false,salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={})->bool:
+ 	return record_result(members,"heartwood",Sim.Frontier.MAX_CLEARS,veteran,{},salvage_choices,operation_members,tactic_members,party_members,linked_members,forge_choices)
+ 
+-func record_tidal(members:Array,veteran:=false,salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={})->bool:
+-	return record_result(members,"tidal",Sim.Reservoir.MAX_CLEARS,veteran,{},salvage_choices,operation_members,tactic_members,party_members,linked_members,forge_choices)
++func record_tidal(members:Array,veteran:=false,salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={},circuit_members:Array=[])->bool:
++	return record_result(members,"tidal",Sim.Reservoir.MAX_CLEARS,veteran,{},salvage_choices,operation_members,tactic_members,party_members,linked_members,forge_choices,circuit_members)
+ 
+ func rescue(members:Array)->bool:
+ 	if members.is_empty() or members.size()>3: return false
+@@ -324,7 +324,13 @@ func rescue(members:Array)->bool:
+ 		Progress.earn(next[key].advancement,30)
+ 	return persist(next)
+ 
+-func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_choices:Dictionary={},salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={})->bool:
++func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_choices:Dictionary={},salvage_choices:Dictionary={},operation_members:Array=[],tactic_members:Array=[],party_members:Array=[],linked_members:Array=[],forge_choices:Dictionary={},circuit_members:Array=[])->bool:
++	if not circuit_members.is_empty():
++		if field!="tidal" or circuit_members.size()<2 or circuit_members.size()>Sim.MAX_PLAYERS or not circuit_members.all(func(key):return key in party_members and key not in linked_members and not forge_choices.has(key)):return false
++		var unique_circuit:Dictionary={}
++		for key in circuit_members:
++			if unique_circuit.has(key):return false
++			unique_circuit[key]=true
+ 	if not forge_choices.is_empty():
+ 		if forge_choices.size()<2 or forge_choices.size()>Sim.MAX_PLAYERS or not forge_choices.keys().all(func(key):return key in linked_members and forge_choices[key] in [1,2,3,4]):return false
+ 	if not linked_members.is_empty():
+@@ -371,6 +377,7 @@ func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_c
+ 		if hash_ in operation_members:Sim.Ops.award(next[hash_],3 if field=="heartwood" else 4)
+ 		if hash_ in tactic_members:Sim.Tactics.award(next[hash_],3 if field=="heartwood" else 4)
+ 		if hash_ in party_members:Sim.PartyExpedition.award(next[hash_])
++		if hash_ in circuit_members:Sim.PartyExpedition.award_circuit(next[hash_])
+ 		if hash_ in linked_members:Sim.PartyExpedition.award_linked(next[hash_])
+ 		if forge_choices.has(hash_) and not Sim.PartyExpedition.award_forge(next[hash_],forge_choices[hash_]):return false
+ 		if cache_choices.has(hash_) and not Sim.Oaths.reward(next[hash_],cache_choices[hash_]):return false
+diff --git a/game/release_info.gd b/game/release_info.gd
+index a9e7a75..f1a461c 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3200
+-const VERSION="0.32.00"
++const BUILD=3201
++const VERSION="0.32.01"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/signal_circuit_qa.gd b/game/tests/signal_circuit_qa.gd
+new file mode 100644
+index 0000000..c926b74
+--- /dev/null
++++ b/game/tests/signal_circuit_qa.gd
+@@ -0,0 +1,348 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const M=S.PartyExpedition
++const C=S.CraftOrders
++const PATH="user://signal-circuit.json"
++var world:=W.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var now:=0
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func trial()->Dictionary:return host.party_mission_service.plans.get(host.party_service.group(1),{})
++func status()->int:return int(trial().get("status",M.IDLE))
++func step():
++	now+=1;world.step();host.party_service.step(world,now);host.party_mission_service.step(world,host.party_service,now)
++func cmd(id:int,raw:String)->bool:
++	now+=1000
++	return host.party_mission_service.command(world,host.party_service,id,raw,now)
++func act(id:int,code:int,at:Vector3)->bool:
++	p(id).p=at;p(id).hub_cd=0.;p(id).recall_combat=0.;p(id).travel_lock=0.
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	step();return ok
++func move(id:int,delta:Vector3):
++	world.movement(id,int(p(id).last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.7 else Vector2.ZERO)
++const K=S.Kit
++func view(id:int)->Dictionary:
++	return M.read_circuit(host.party_mission_service.circuit_packet(world,host.party_service,id),id)
++func ready(gid:int):
++	for id in range(1,5):
++		check(cmd(id,"ready:%d:%d"%[gid,trial().token]),"member confirms own check")
++		check(status()==(M.TRAVEL if id==4 else M.CHECK),"unanimous consent")
++func walk_to(zone:int):
++	for t in range(12000):
++		if [1,2,3,4].all(func(id):return world.zone_of(id)==zone):break
++		for id in [1,2,3,4]:
++			if world.zone_of(id)==zone:move(id,Vector3.ZERO);continue
++			var frame:=world.snapshot_for(id);var hero:=p(id)
++			var guide:=Way.collision_guide(Way.trail_guide(Way.resolve(M.route(zone),frame,hero),frame,hero),frame,hero)
++			if guide.get("p") is Vector3:
++				move(id,guide.p-hero.p)
++				if S.entrance(hero,zone) and hero.hub_cd<=0.:world.action(id,int(hero.last_action)+1,5)
++		step()
++	for t in range(35):step()
++	check([1,2,3,4].all(func(id):return world.zone_of(id)==zone),"all four actually walked to region "+str(zone))
++	print("Arrived ",zone," party state ",status()," circuit leg ",trial().get("circuit_done",-1))
++func dungeon_act(s:RefCounted,id:int,code:int)->bool:
++	return s.action(id,int(s.players[id].last_action)+1,code)
++func dungeon_move(s:RefCounted,hero:Dictionary,delta:Vector3):
++	s.movement(hero.id,int(hero.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.75 else Vector2.ZERO)
++func fight(dungeon:int):
++	var s:RefCounted=world.zones[dungeon]
++	check(status()==M.ASSEMBLED,"full assembly before activating")
++	var guide:Vector3=S.Frontier.WARDEN if dungeon==3 else S.Reservoir.ENGINEER
++	for t in range(1500):
++		if [1,2,3,4].all(func(id):return p(id).p.distance_to(guide)<3.0):break
++		for id in [1,2,3,4]:
++			var delta:Vector3=guide-p(id).p
++			move(id,delta if delta.length()>2.0 else Vector3.ZERO)
++		step()
++	check(p(1).p.distance_to(guide)<3.0,"walked to expedition guide")
++	for id in [1,2,3,4]:move(id,Vector3.ZERO)
++	s.focus_party_allowed=host.focus_party_allowed
++	check(dungeon_act(s,1,5),"real start through guide")
++	step()
++	check(s.tactic_stage()==1 and status()==M.ACTIVE,"exact same enrolled group started fresh run")
++	if dungeon==4:
++		var svc:RefCounted=host.party_mission_service
++		check(svc.circuit_eligible(world,host.party_service,dungeon,s.run_number,[1,2,3],now).is_empty(),"missing personal contributor denies final bonus")
++		check(svc.circuit_eligible(world,host.party_service,dungeon,s.run_number+1,[1,2,3,4],now).is_empty(),"wrong run denied")
++		check(svc.circuit_eligible(world,host.party_service,dungeon,s.run_number,[1,2,3,4],trial().until).is_empty(),"expired run denied")
++		p(4).expedition_circuit_view=false
++		check(svc.circuit_eligible(world,host.party_service,dungeon,s.run_number,[1,2,3,4],now).is_empty(),"lost negotiated capability denies")
++		p(4).expedition_circuit_view=true
++		var group:Dictionary=host.party_service.groups[host.party_service.group(1)]
++		var enrolled:Array=group.members.duplicate()
++		group.members=[1,2,3]
++		check(svc.circuit_eligible(world,host.party_service,dungeon,s.run_number,[1,2,3,4],now).is_empty(),"changed roster cannot inherit final progress")
++		group.members=enrolled
++		check(svc.circuit_eligible(world,host.party_service,dungeon,s.run_number,[1,2,3,4],now).size()==4,"exact server-owned credit subset when all provided")
++
++	for id in [1,2,3,4]:
++		if (S.Frontier.safe(p(id).p) if dungeon==3 else S.Reservoir.safe(p(id).p)):move(id,Vector3(0,0,-1))
++	for t in range(30):step()
++	var dodges:=0;var interrupts:=0;var guards:=0;var heals:=0;var boss_seen:=false;var steps:=0
++	for tick in range(2700):
++		steps+=1
++		var stage:int=s.tactic_stage()
++		if stage>=3:break
++		if stage==2:boss_seen=true
++		var mage_needs:=false
++		if dungeon==4 and stage==1 and s.guard_mask==3:
++			for p in s.players.values():
++				var idx:int=0 if p.id<=2 else 1
++				var delta:Vector3=S.Reservoir.VALVES[idx]-p.p
++				dungeon_move(s,p,delta)
++				if delta.length()<2.2 and (s.valve_mask&(1<<idx))==0:dungeon_act(s,p.id,5)
++			step();continue
++		for p in s.players.values():
++			if p.hp<=0:continue
++			var nearest:Dictionary=s.nearest_foe(p.p,60.)
++			if nearest.is_empty():
++				if dungeon==4 and stage==2:dungeon_move(s,p,Vector3(0,0,-10)-p.p)
++				continue
++			var distance:float=p.p.distance_to(nearest.p)
++			var desired:=2.3 if p.style in [0,2] else (7.5 if p.style==1 else 5.5)
++			var dx:Vector3=nearest.p-p.p
++			dungeon_move(s,p,-dx if p.style==1 and mage_needs and distance<7.2 else dx if distance>desired else Vector3.ZERO)
++			# Deliberate group coordination: leave a real target alive until
++			# the mage has executed the required long-range strike that phase.
++			var hold_damage:bool=mage_needs and p.style!=1 and s.foes.size()==1 and nearest.hp<nearest.max_hp*.6
++			if p.power<=0.:
++				if p.style in [1,2]:
++					for e in s.foes.values():
++						if s.interrupt_eligible(p,Vector2i(e.id,e.sequence)) and s.interrupt_protected_ally(p,e):
++							interrupts+=int(dungeon_act(s,p.id,K.interrupt_encode(e.id,e.sequence)));break
++				if p.style==0:
++					for a in s.players.values():
++						if not s.focus_aid_eligible(p,a.id):continue
++						if s.foes.values().any(func(e):return not e.cast.is_empty() and e.wind<.55 and S.Combat.contains(e.cast,a.p) and s.combat_line_clear(e.cast.origin,a.p)):
++							guards+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.style==3:
++					for a in s.players.values():
++						if a.hp<a.max_hp-14. and s.focus_aid_eligible(p,a.id):heals+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.queued.is_empty():
++					if p.style==3:
++						if s.players.values().any(func(a):return a.hp>0 and a.hp<a.max_hp-14. and a.p.distance_to(p.p)<8.):dungeon_act(s,p.id,K.ALTERNATE)
++					elif not hold_damage and distance<=S.Target.reach(p.style,K.ALTERNATE) and (p.style!=1 or not mage_needs or distance>=7.2):dungeon_act(s,p.id,S.Target.encode(K.ALTERNATE,nearest.id))
++			for e in s.foes.values():
++				if e.cast.is_empty() or e.wind>.28 or p.dodge>0. or p.invuln>0. or not S.Combat.contains(e.cast,p.p):continue
++				var escape:Vector3=p.p-e.cast.center
++				if e.cast.shape=="lane":escape=Vector3(e.cast.dir.z,0,-e.cast.dir.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				dungeon_move(s,p,escape);dodges+=int(dungeon_act(s,p.id,4));break
++			if not hold_damage and (p.style!=1 or not mage_needs or nearest.hp>90.) and p.basic<=0. and distance<=S.Target.reach(p.style,1):dungeon_act(s,p.id,S.Target.encode(1,nearest.id))
++			if p.hp<p.max_hp*.55 and p.supplies[2]>0.:dungeon_act(s,p.id,S.Supplies.DRINK)
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:dungeon_act(s,p.id,3)
++		step()
++	var survivors:int=s.living_count()
++	print("DUNGEON ",dungeon," stage ",s.tactic_stage()," steps ",steps," survivors ",survivors," dodges ",dodges," interrupt/guard/heal intents ",interrupts,"/",guards,"/",heals," phase proof ",s.tactics.proof)
++	check(boss_seen and s.tactic_stage()==3,"Actual dungeon clear "+str(dungeon))
++	check(survivors==4 and dodges>0,"Cooperative survival and real telegraph dodges")
++	if dungeon==4:check(s.valve_mask==3,"Both physical valves activated")
++
++func battle_ashglass(ids:Array):
++	var field:RefCounted=world.zones[W.FIELD]
++	for tick in range(4200):
++		if field.phase in S.RESULT_PHASES:break
++		for id in ids:
++			var hero:=p(id)
++			if hero.hp<=0:continue
++			var foe:Dictionary=field.nearest_foe(hero.p,60.)
++			if foe.is_empty():
++				var target:=Way.resolve("ashglass",world.snapshot_for(id),hero)
++				if target.get("p") is Vector3:
++					move(id,target.p-hero.p)
++					if hero.p.distance_to(target.p)<S.USE_REACH and hero.hub_cd<=0.:world.action(id,int(hero.last_action)+1,5)
++				continue
++			var distance:float=hero.p.distance_to(foe.p)
++			var desired:=2.1 if hero.style in [0,2] else 6.5
++			move(id,foe.p-hero.p if distance>desired else Vector3.ZERO)
++			if hero.power<=0. and distance<=S.Target.reach(hero.style,S.Kit.ALTERNATE):world.action(id,int(hero.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,foe.id))
++			if hero.basic<=0. and distance<=S.Target.reach(hero.style,1):world.action(id,int(hero.last_action)+1,S.Target.encode(1,foe.id))
++			if hero.hp<hero.max_hp*.5 and hero.supplies[2]>0:world.action(id,int(hero.last_action)+1,S.Supplies.DRINK)
++			if not foe.cast.is_empty() and foe.wind<.25 and hero.dodge<=0. and hero.invuln<=0. and S.Combat.contains(foe.cast,hero.p):
++				var escape:Vector3=hero.p-foe.cast.center
++				if foe.cast.shape=="lane":escape=Vector3(foe.cast.dir.z,0,-foe.cast.dir.x)
++				move(id,escape if escape.length()>.1 else Vector3.RIGHT);world.action(id,int(hero.last_action)+1,4)
++		step()
++	print("Ashglass ",field.phase," signals=",field.wild_attuned," award=",field.award_state," plan=",status()," combatants=",ids.map(func(id):return [id,p(id).hp,p(id).field_contrib,p(id).p]))
++func return_hub(zone:int):
++	for t in range(1500):
++		if [1,2,3,4].all(func(id):return world.zone_of(id)==W.HUB):break
++		for id in [1,2,3,4]:
++			if world.zone_of(id)==W.HUB:move(id,Vector3.ZERO);continue
++			var hero:=p(id)
++			if zone==3:
++				var delta:Vector3=S.Frontier.CAMP-hero.p
++				move(id,delta if delta.length()>3. else Vector3.ZERO)
++				if delta.length()>S.Frontier.CAMP_REACH:continue
++			if hero.hub_cd<=0. and hero.travel_lock<=0.:world.action(id,int(hero.last_action)+1,5)
++		step()
++	for t in range(35):step()
++	check([1,2,3,4].all(func(id):return world.zone_of(id)==W.HUB),"actual return to shared hub")
++class PanelFixture extends RefCounted:
++	var party_mission_view:Dictionary={}
++	var party_view:Dictionary={}
++	var link_stalled:=false
++	var departing:=false
++	func local_id()->int:return 1
++
++func panel(id:int,expect:String):
++	var trial_ui:=PanelFixture.new()
++	trial_ui.party_mission_view=view(id)
++	trial_ui.party_view=S.Party.read(host.party_service.packet(world,id),id)
++	var ui:=preload("res://party_expedition_panel.gd").new()
++	var hud:=Control.new()
++	for size_ in [Vector2(1280,720),Vector2(800,480)]:
++		hud.size=size_
++		ui.draw(hud,trial_ui,false)
++		check(ui.buttons.any(func(b):return b.action.begins_with(expect)),"actionable circuit control "+expect)
++		var bounds:Rect2=ui.bounds(size_)
++		for i in range(ui.buttons.size()):
++			check(bounds.encloses(ui.buttons[i].rect),"interactive control within panel")
++			for j in range(i):check(not ui.buttons[i].rect.intersects(ui.buttons[j].rect),"no overlapping hit targets")
++	hud.free()
++func journal(id:int):
++	var frame:=world.snapshot_for(id)
++	frame.realm=true;frame.story=p(id).story
++	var party:Dictionary={"gid":host.party_service.group(id)}
++	var rows:=Log.rows(frame,p(id),p(id).supplies,3201,{"party":view(id)},party)
++	check((rows[0]+rows[1]+rows[2]).any(func(row):return str(row.get("title","")).contains("Wayfarer Signal Circuit")),"journal reflects circuit")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("circuit-qa-"):quit(3);return
++	now=Time.get_ticks_msec()
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var holder:=Node3D.new();host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	for id in range(1,6):
++		var entry:=store.create("Circuit "+str(id),0,(id-1)%4,str(id).repeat(64))
++		keys[id]=entry.hash
++		check(world.add_player(id,entry.profile.name,0,(id-1)%4),"join isolated world")
++		world.personal[id].open("user://circuit-"+str(id)+".json");host.realm_members[id]=entry.hash
++		p(id).commission_owner=entry.hash;p(id).party_view=true;p(id).party_expedition_view=true;p(id).ashglass_party_view=true;p(id).expedition_circuit_view=id!=4
++		p(id).linked_assault_view=true;p(id).forgebound_view=true
++		var next:=store.profiles.duplicate(true)
++		next[keys[id]].supplies=[10,6,6];next[keys[id]].aether=10
++		check(store.persist(next),"controlled starting supplies")
++		world.apply_profile(p(id),store.profiles[keys[id]])
++		p(id).p=C.STEWARD+Vector3(id*.4,0,0);p(id).travel_lock=0.
++	for id in [2,3,4]:
++		now+=4000;check(host.party_service.command(world,1,"invite:"+str(id),now),"actual leader invites")
++		now+=1000;check(host.party_service.command(world,id,"accept:"+str(host.party_service.pending[id].token),now),"actual individual consent")
++	var gid:int=host.party_service.group(1)
++	check(not view(1).circuit_available and not cmd(1,"circuit:%d:1"%gid),"mixed legacy party denied circuit")
++	p(4).expedition_circuit_view=true
++	check(view(1).circuit_available,"all modern")
++	panel(1,"circuit:")
++	check(not cmd(2,"circuit:%d:1"%gid) and not cmd(1,"circuit:%d:4"%gid),"non-leader and skip denied")
++	check(cmd(1,"circuit:%d:1"%gid),"begin circuit")
++	var prior:int=trial().token
++	check(cmd(2,"cancel:%d:%d"%[gid,prior]) and status()==M.FAILED,"member cancel before consent")
++	check(cmd(1,"circuit:%d:1"%gid) and trial().token!=prior,"new exact token")
++	check(not cmd(2,"ready:%d:%d"%[gid,prior]),"stale token")
++	check(not cmd(1,"next:%d:%d"%[gid,trial().token]),"cannot jump to next leg")
++	var raw:PackedInt32Array=host.party_mission_service.circuit_packet(world,host.party_service,1)
++	var malformed:=raw.duplicate();malformed[-1]=2
++	check(M.read_circuit(malformed,1).is_empty() and M.read_survey(raw,1).is_empty(),"strict view rejects forged progress and legacy length")
++	for bad_flag in [-1,2,4]:
++		malformed=raw.duplicate();malformed[-2]=bad_flag
++		check(M.read_circuit(malformed,1).is_empty(),"strict circuit flag")
++	malformed=raw.duplicate();malformed[-1]=3
++	check(M.read_circuit(malformed,1).is_empty(),"impossible final progress during check-in")
++	malformed=raw.duplicate();malformed[-3]=0
++	check(M.read_circuit(malformed,1).is_empty(),"unsupported live circuit view denied")
++
++	check(M.read_survey(host.party_mission_service.survey_packet(world,host.party_service,1),1).status==M.CHECK,"legacy view format unchanged")
++	ready(gid)
++	panel(1,"track")
++	journal(1)
++	var old:=store.profiles.duplicate(true)
++	world.zones[0].foes.clear() # isolate traversal from unrelated overworld fights
++	walk_to(1)
++	check(status()==M.ACTIVE and trial().run==world.zones[1].run_number,"actual fresh Ashglass assembly")
++	check(host.party_mission_service.circuit_eligible(world,host.party_service,1,trial().run,[1,2,3,4],now).is_empty(),"no final award on Ashglass")
++	battle_ashglass([1,2,3,4])
++	check(status()==M.COMPLETE and view(1).circuit_done==1,"first persisted leg")
++	check(view(2).circuit_done==1,"recipient progress")
++	for id in [1,2,3,4]:
++		var profile=store.profiles[keys[id]]
++		check(profile.expeditions==old[keys[id]].expeditions+1 and profile.advancement[0]==old[keys[id]].advancement[0]+140,"first individual normal + party reward")
++	var first:=store.profiles.duplicate(true)
++	host.save_realm_clear(1,world.zones[1])
++	check(first==store.profiles,"first clear replay safe")
++	journal(1)
++	panel(1,"track")
++	check(not cmd(1,"next:%d:%d"%[gid,trial().token]),"no next leg before all return")
++	return_hub(1)
++	panel(1,"next:")
++	check(not cmd(2,"next:%d:%d"%[gid,trial().token]),"only leader advances")
++	check(not cmd(1,"plan:%d:4"%gid),"cannot substitute unrelated expedition")
++	var first_token:int=trial().token
++	check(cmd(1,"next:%d:%d"%[gid,first_token]) and trial().zone==3 and trial().circuit_done==1,"Heartwood only, fresh check")
++	check(not cmd(2,"ready:%d:%d"%[gid,first_token]),"prior leg readiness cannot carry")
++	ready(gid)
++	walk_to(3);fight(3)
++	check(status()==M.COMPLETE and view(1).circuit_done==2,"second committed leg")
++	for id in [1,2,3,4]:
++		var profile=store.profiles[keys[id]]
++		check(profile.heartwood==first[keys[id]].heartwood+1 and profile.advancement[0]==first[keys[id]].advancement[0]+140,"Heartwood normal + party reward")
++	var second:=store.profiles.duplicate(true)
++	return_hub(3)
++	check(cmd(1,"next:%d:%d"%[gid,trial().token]) and trial().zone==4 and trial().circuit_done==2,"Tideglass final leg only")
++	ready(gid)
++	walk_to(4)
++	var s:RefCounted=world.zones[4]
++	check(host.party_mission_service.circuit_eligible(world,host.party_service,4,s.run_number,[1,2,3,4],now).is_empty(),"no final reward before fresh active run")
++	fight(4)
++	check(status()==M.COMPLETE and view(1).circuit_done==3,"three-leg final durable receipt")
++	for id in [1,2,3,4]:
++		var profile=store.profiles[keys[id]]
++		check(profile.tidal==second[keys[id]].tidal+1 and profile.advancement[0]==second[keys[id]].advancement[0]+260 and profile.aether==second[keys[id]].aether+S.Gear.reward("tidal")+3,"final normal + party + circuit reward")
++	check(store.profiles[keys[5]]==old[keys[5]],"unrelated town spectator receives nothing")
++	var done:=store.profiles.duplicate(true)
++	host.save_realm_clear(4,s);check(done==store.profiles,"final run replay does not pay twice")
++	check(not cmd(1,"next:%d:%d"%[gid,trial().token]),"cannot repeat final leg")
++	journal(1)
++	var cold:=Store.new();check(cold.open(PATH) and cold.profiles==done,"cold v17 all three durable result receipts")
++	var members:Array=[keys[1],keys[2]]
++	check(not store.record_tidal(members,false,{},[],[],members,[],{},[keys[1],keys[1]]) and done==store.profiles,"duplicate circuit keys reject")
++	check(not store.record_tidal(members,false,{},[],[],members,[],{},[keys[1],keys[5]]) and done==store.profiles,"nonparty bonus denied")
++	check(not store.record_result(members,"heartwood",S.Frontier.MAX_CLEARS,false,{}, {},[],[],members,[],{},members) and done==store.profiles,"wrong destination rejected")
++	check(not store.record_tidal(members,false,{},[],[],members,members,{},members) and done==store.profiles,"mutually exclusive bonus modes")
++	var capped:=p(1).duplicate(true);capped.aether=S.Gear.MAX_AETHER;M.award_circuit(capped);check(capped.aether==S.Gear.MAX_AETHER,"bounded reward cap")
++	var bytes:=FileAccess.get_file_as_bytes(PATH);store.path="user://missing/ledger.json"
++	check(not store.record_tidal(members,false,{},[],[],members,[],{},members) and store.last_write_failed and done==store.profiles and bytes==FileAccess.get_file_as_bytes(PATH),"failed final durable reward atomic")
++	store.path=PATH
++	# Isolated state-machine faults after real journey: missing/stale group,
++	# canceled-between, expired interlude, final resolution failure.
++	var service:RefCounted=host.party_mission_service
++	var saved_plan:Dictionary=trial().duplicate(true)
++	var partial:Dictionary=saved_plan.duplicate(true)
++	partial.circuit_done=2;partial.zone=3;partial.status=M.COMPLETE;partial.until=now+10000
++	service.plans[gid]=partial
++	check(cmd(2,"cancel:%d:%d"%[gid,partial.token]) and status()==M.FAILED,"member can end incomplete circuit between legs")
++	partial.status=M.COMPLETE;partial.until=now
++	service.step(world,host.party_service,now);check(status()==M.FAILED,"interlude expiry")
++	partial.status=M.ACTIVE;partial.zone=4;partial.run=s.run_number
++	service.finish(4,s.run_number,[1,2,3,4],false,[],{},[1,2,3,4],now)
++	check(status()==M.FAILED and trial().circuit_done==2,"failed save never increments leg")
++	partial.status=M.ACTIVE;service.remove(3)
++	check(status()==M.FAILED,"disconnected member invalidates remaining circuit")
++	service.plans[gid]=saved_plan
++	return_hub(4)
++	panel(1,"circuit:")
++	print("Wayfarer Signal Circuit QA ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();holder.free();world.close();quit(1 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 86b4dfc..a32c8e2 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1292,8 +1292,9 @@ func toggle_party_mission():
+ 
+ func track_party_mission():
+ 	var q=Sim.PartyExpedition
+-	if party_mission_view.get("status",0) not in [q.TRAVEL,q.ASSEMBLED,q.ACTIVE] or party_mission_view.get("gid",0)!=party_view.get("gid",0):return
+-	meeting.clear();route_mode=q.route(party_mission_view.zone)
++	var between:=q.circuit_between(party_mission_view)
++	if (party_mission_view.get("status",0) not in [q.TRAVEL,q.ASSEMBLED,q.ACTIVE] and not between) or party_mission_view.get("gid",0)!=party_view.get("gid",0):return
++	meeting.clear();route_mode="return" if between else q.route(party_mission_view.zone)
+ 	party_mission_open=false;map_open=false
+ 	release_drag()
+ 
+@@ -1405,15 +1406,18 @@ func save_realm_clear(zone_id:int,zone:RefCounted):
+ 		for id in eligible:
+ 			if zone.operations.qualifies(zone.players[id]):operation_keys.append(realm_members[id])
+ 			if zone.tactics.qualifies(zone.players[id]):tactic_keys.append(realm_members[id])
+-	var party_paid:Array=party_mission_service.eligible(sim,party_service,zone_id,zone.run_number,eligible,Time.get_ticks_msec()) if expedition or tidal_event or public_event else []
++	var reward_now:=Time.get_ticks_msec()
++	var party_paid:Array=party_mission_service.eligible(sim,party_service,zone_id,zone.run_number,eligible,reward_now) if expedition or tidal_event or public_event else []
+ 	var party_keys:Array=party_paid.map(func(id):return realm_members[id])
+-	var linked_paid:Array=party_mission_service.linked_eligible(sim,party_service,zone_id,zone.run_number,eligible,Time.get_ticks_msec()) if tidal_event or public_event else []
++	var linked_paid:Array=party_mission_service.linked_eligible(sim,party_service,zone_id,zone.run_number,eligible,reward_now) if tidal_event or public_event else []
+ 	var linked_keys:Array=linked_paid.map(func(id):return realm_members[id])
+-	var forge_paid:Dictionary=party_mission_service.forge_choices(sim,party_service,zone_id,zone.run_number,eligible,Time.get_ticks_msec()) if tidal_event or public_event else {}
++	var forge_paid:Dictionary=party_mission_service.forge_choices(sim,party_service,zone_id,zone.run_number,eligible,reward_now) if tidal_event or public_event else {}
+ 	var forge_keys:Dictionary={}
+ 	for id in forge_paid:forge_keys[realm_members[id]]=forge_paid[id]
+-	var saved:bool=realm_store.record_tidal(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys,forge_keys) if tidal_event else realm_store.record_heartwood(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys,forge_keys) if public_event else realm_store.record_expedition(member_keys,salvage_choices,party_keys) if expedition else realm_store.record_clear(member_keys,cache_choices)
+-	if expedition or tidal_event or public_event:party_mission_service.finish(zone_id,zone.run_number,party_paid,saved,linked_paid,forge_paid)
++	var circuit_paid:Array=party_mission_service.circuit_eligible(sim,party_service,zone_id,zone.run_number,eligible,reward_now) if tidal_event else []
++	var circuit_keys:Array=circuit_paid.map(func(id):return realm_members[id])
++	var saved:bool=realm_store.record_tidal(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys,forge_keys,circuit_keys) if tidal_event else realm_store.record_heartwood(member_keys,zone.veteran,salvage_choices,operation_keys,tactic_keys,party_keys,linked_keys,forge_keys) if public_event else realm_store.record_expedition(member_keys,salvage_choices,party_keys) if expedition else realm_store.record_clear(member_keys,cache_choices)
++	if expedition or tidal_event or public_event:party_mission_service.finish(zone_id,zone.run_number,party_paid,saved,linked_paid,forge_paid,circuit_paid,reward_now)
+ 	if not saved:
+ 		realm_fault=true
+ 		sim.hub_fault=true
+@@ -2013,7 +2017,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2072,6 +2076,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==StoryPact.FINALE_CAPABILITY:owner.story_finale_view=Release.BUILD>=StoryPact.FINALE_BUILD
+ 			elif code==StoryPact.CHOICE_CAPABILITY:owner.story_choice_view=Release.BUILD>=StoryPact.CHOICE_BUILD
+ 			elif code==Sim.ThreefoldAccord.CAPABILITY:owner.accord_view=Release.BUILD>=Sim.ThreefoldAccord.BUILD
++			elif code==Sim.PartyExpedition.CIRCUIT_CAPABILITY:owner.expedition_circuit_view=Release.BUILD>=Sim.PartyExpedition.CIRCUIT_BUILD
+ 			elif code==Sim.PartyExpedition.SURVEY_CAPABILITY:owner.ashglass_party_view=Release.BUILD>=Sim.PartyExpedition.SURVEY_BUILD
+ 			elif code==Sim.PartyExpedition.FORGE_CAPABILITY:owner.forgebound_view=Release.BUILD>=Sim.PartyExpedition.FORGE_BUILD
+ 			elif code==Sim.PartyExpedition.RELIEF_CAPABILITY:owner.relief_pact_view=Release.BUILD>=Sim.PartyExpedition.RELIEF_BUILD
+@@ -2437,6 +2442,11 @@ func receive_map(packet:PackedInt32Array):
+ 			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD,realm_build>=StoryPact.JOURNEY_BUILD,realm_build>=StoryPact.TRAIL_BUILD,realm_build>=StoryPact.ROLE_BUILD,realm_build>=StoryPact.FINALE_BUILD,realm_build>=StoryPact.CHOICE_BUILD)
+ 			if not accepted.is_empty():story_pact_view=accepted
+ 		return
++	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.CIRCUIT_FEATURE:
++		if realm_build>=Sim.PartyExpedition.CIRCUIT_BUILD:
++			var accepted:=Sim.PartyExpedition.read_circuit(packet,local_id())
++			if not accepted.is_empty():party_mission_view=accepted
++		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.SURVEY_FEATURE:
+ 		if realm_build>=Sim.PartyExpedition.SURVEY_BUILD:
+ 			var accepted:=Sim.PartyExpedition.read_survey(packet,local_id())
+@@ -2642,6 +2652,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.PartyExpedition.RELIEF_BUILD:send_action(Sim.PartyExpedition.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.FORGE_BUILD:send_action(Sim.PartyExpedition.FORGE_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.SURVEY_BUILD:send_action(Sim.PartyExpedition.SURVEY_CAPABILITY)
++		if remote_build>=Sim.PartyExpedition.CIRCUIT_BUILD:send_action(Sim.PartyExpedition.CIRCUIT_CAPABILITY)
+ 		if remote_build>=Sim.Oaths.BUILD:send_action(Sim.Oaths.CAPABILITY)
+ 		if remote_build>=Sim.RegionalEvents.BUILD:send_action(Sim.RegionalEvents.CAPABILITY)
+ 		if remote_build>=Sim.RegionalEvents.LINK_BUILD:send_action(Sim.RegionalEvents.LINK_CAPABILITY)
+@@ -3563,7 +3574,7 @@ func _process(dt:float):
+ 							receive_map.rpc_id(id,pact_packet)
+ 							sent_story_pact[id]=pact_packet
+ 					if sim.players[id].get("party_expedition_view",false):
+-						var mission_packet:=party_mission_service.survey_packet(sim,party_service,id) if sim.players[id].get("ashglass_party_view",false) else party_mission_service.forge_packet(sim,party_service,id) if sim.players[id].get("forgebound_view",false) else party_mission_service.relief_packet(sim,party_service,id) if sim.players[id].get("relief_pact_view",false) else party_mission_service.team_packet(sim,party_service,id) if sim.players[id].get("linked_assault_view",false) else party_mission_service.packet(sim,party_service,id)
++						var mission_packet:=party_mission_service.circuit_packet(sim,party_service,id) if sim.players[id].get("expedition_circuit_view",false) else party_mission_service.survey_packet(sim,party_service,id) if sim.players[id].get("ashglass_party_view",false) else party_mission_service.forge_packet(sim,party_service,id) if sim.players[id].get("forgebound_view",false) else party_mission_service.relief_packet(sim,party_service,id) if sim.players[id].get("relief_pact_view",false) else party_mission_service.team_packet(sim,party_service,id) if sim.players[id].get("linked_assault_view",false) else party_mission_service.packet(sim,party_service,id)
+ 						if sent_party_mission.get(id)!=mission_packet:
+ 							receive_map.rpc_id(id,mission_packet)
+ 							sent_party_mission[id]=mission_packet
