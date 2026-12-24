@@ -1,0 +1,75 @@
+{
+  "build": 3207,
+  "version": "0.32.07",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3207,
+  "sourceParentBuild": 3206,
+  "ledgerVersion": 17,
+  "sourceCommit": "c90960f2d47841900e16af75aadf0876d2066878",
+  "sourcePatch": "updates/candidates/3207-armor-masterwork.patch",
+  "sourcePatchSha256": "d53d154a66c5dfe8229f48c07e33f968f9008f93f92d857d19f324f22a81a9cb",
+  "pack": {
+    "build": 3207,
+    "bytes": 4956584,
+    "sha256": "f2576ffd9c5a5f34c08add9a62f6316fdd0ab53eed76eae9990d3c37a911c254",
+    "chunkBytes": 65536,
+    "verifiedParts": 76
+  },
+  "native": {
+    "build": 3207,
+    "bytes": 4956596,
+    "sha256": "a60077bb8fbe05994be62dc1b10c54158e90e3548deba544b1263200fd33d6a6",
+    "executableSha256": "0b7e6a17d4f86262714df0a5e9fcc8eedaa7de7c1235dbdcb168caf66b5b33f0",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 952972,
+    "sha256": "64a635d0605b790a10175ffc904cf65956171f3aa796a330d8151d79f1a47f49",
+    "blob": "a0d6274682f113e781c29903343deb9afab52662"
+  },
+  "flow": {
+    "bytes": 944304,
+    "sha256": "4cdf8af4feefc54e76b1cd710b4570f81ab09c2352ec40ede9a19b108984c8f8",
+    "blob": "8f5ead3423583013bfa549b572174b4cd2267f46"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3207,
+    "bytes": 952972,
+    "sha256": "64a635d0605b790a10175ffc904cf65956171f3aa796a330d8151d79f1a47f49"
+  },
+  "workerVersion": "f81df2b2-c0cc-4d7d-83ab-88421b08e8d1",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3207/source-chain.json",
+  "evidence": "tests/evidence/3207-armor-masterwork.md",
+  "staticCommit": "85fbf915b0c7b3deb8040f664b49c8cf7de9aa78",
+  "tests": {
+    "masterworkSource": 10800,
+    "masterworkNativePack": 10800,
+    "masterworkEmbeddedBridge": 10800,
+    "concordNative": 142,
+    "concordBridge": 142,
+    "firstJourneySource": 47,
+    "firstJourneyNative": 47,
+    "firstJourneyEmbeddedBridge": 47,
+    "expeditionKitNative": 3097,
+    "expeditionKitBridge": 3097,
+    "economyNative": 120,
+    "economyBridge": 120,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "exactStaticGitReadbacks": 14
+  },
+  "openGates": [
+    "Rendered equipment/quest and UI visual QA",
+    "Native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "7f46e905-6d95-485b-b851-dd3ce52b5c64"
+}

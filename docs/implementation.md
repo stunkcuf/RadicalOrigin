@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Last Light Concord (December 24 Pacific)
+## Current live gameplay milestone — Armor Masterworks (December 24 Pacific)
+
+**Windows launcher 0.32.07 / 3207; same dedicated Eldryth v17 realm 3207.** Rank III Sunward Vest and Stormthread Mantle earn distinct active techniques from owned armor, personal story memories and all three expedition wings. Track in I or J; safe fit, press 8. Existing prior assets and all six graphics packs remain unchanged. [Evidence and walkthrough](../tests/evidence/3207-armor-masterwork.md).
+
+1. **Done isolated / Blocked external:** 10,800/10,800 each source/native/bridge; first journey 47/47, native TLS and compatible v17 recovery/forward. Two-home Windows still unverified.
+2. **In progress:** existing regional progression and cooperative expedition proof connect to useful armor mastery; exact internally reviewed rendered handoffs remain needed.
+3. **Done / Next:** two distinct personally earned Rank III techniques, co-op guard and legacy-safe effect bounds; next connected narrative, wider item/gear choices and crafting.
+4. **Blocked:** no graphical display/GPU for fresh rendered image or UI fit check; physical Windows and Steam remain open.
+5. **In progress:** existing persistent v17 authority, measured isolated tests only; no MMO-scale claim.
+
+## Prior live gameplay milestone — Last Light Concord (December 24 Pacific)
 
 **Windows launcher 0.32.06 / 3206; same dedicated Eldryth v17 realm 3206.** The eleventh settlement commission connects Ilyra with three eastern guide memories and a fresh Tideglass victory. Select in J, accept at Ilyra with 7; each friend earns personal seals, victory and report. Existing art unchanged, no new ledger field. [Evidence and walkthrough](../tests/evidence/3206-last-light-concord.md).
 
