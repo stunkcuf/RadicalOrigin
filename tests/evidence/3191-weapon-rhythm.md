@@ -1,0 +1,22 @@
+# Build 3191 — Earned main-hand weapon rhythm
+
+**Status:** exact native Linux authority 3191 / 0.31.91 ready and existing Windows launcher channel advanced with verified immutable bridge, December 23, 2026 Pacific. No fresh Windows hardware or WAN verification.
+
+## Play
+
+1. Use the existing launcher Start Game and resume a hero. If the main hand is still Starter, complete two Lumen Commissions at Waystation to earn Wayfarer. A major trial/Heartwood/Tideglass victory earns Resonant through the existing tier rule.
+2. Open I, Equipment, choose your main hand; the new technique hint describes the earned rank. Click or Tab to target a living foe. Tap or hold 1 to land three basics on that same foe. The server reports Rhythm 1/3, 2/3, then the ready prompt.
+3. Within four seconds of the third hit, land 2 or an offensive alternative 6 on that same target (Cleric uses 2; Radiant Pulse remains healing). Primary damage is 20% stronger at Wayfarer or 25% at Resonant. The receipt says Rhythm strike. Start the sequence anew; attacking another target resets cadence. Normal splash, healing, cooldown, damage caps, contribution and quest receipts are unchanged. Ready cannot be extended by additional basic hits; an early damaging primary signature clears incomplete cadence. Death, travel, reset and expiry lose transient cadence. No new save fields, resource costs or rewards.
+4. Friends can use their own independently earned weapon ranks and attack timing. No party member inherits a chain; original targeting/cover/phase shields are authoritative. Unnegotiated clients retain their original 8-int damage receipts and effects.
+
+## Tests and exact recovery
+
+- 355/355 focused checks in source, reconstructed server pack, and bridge-mounted compiled flow separately. Matrices cover all four classes, both earned tiers, damaging 2 and 6, primary-only effect, unchanged ally healing and splash, cooldown/replay, same target, expiry, range failure, shield, defeat, transfer, fault, legacy packet shape, malformed receipts, actual queued basic/finisher, independent two-player Heartwood/Tideglass controlled combat and actual client receipt text. Armory line width measured; not rendered.
+- 1,823/1,823 weapon-refinement, 50/50 combat-focus, 1,133/1,133 guided first-commission (two physically walked authoritative gathers/forge/reports, first chapter, cold resume), 42/42 dungeon delay cases, regional fixture 98 scenarios / 0 fixture errors. The 3191 combat proof uses controlled foes and existing earned-rank ledger fixtures, not full physical co-op campaigns.
+- Isolated v17 fixtures: no progression write by rhythm, separate character rank, cold matching ledger. Exact native 3191 → compatible 3190 → 3191 supervised TLS/WebSocket startup and unchanged checkpoint ledger; no live downgrade. 401 native resources byte-identical; only seven .gdc entries replaced. Exact original graphics/render resources and existing bridge assets preserved.
+- Source commit `e4c734e57710859335684f3bce76cffdd62f2271`, patch SHA-256 `950898a1fb76a4d8d1a406fdaa6c2bc5fac8aab65c59e0786d6be9aad7e05665`; [source chain](../release3191/source-chain.json). Source restored by retained 3128 archive plus pinned cumulative patches. Pack and native footer pins in [candidate](../../updates/candidates/3191.json); 75/75 private immutable chunk readbacks totaling 4893128 bytes; exact bridge and embedded flow verified as Git blobs prior to ref publication. No ZIP installation.
+- Existing Worker candidate 9064fc9d-da5e-417d-97fe-fb1820a59450; all seven exact modules read back, eight existing bindings and runtime exports/container preserved. Fresh private 3190 ready/empty before target-specific intent and deployment bad4cc7a-11c3-47c0-9ecc-0b034ea8f233, marker check, then fresh private 3191 ready build, exact marker cleared, public /health ready and same container running. No forced active-player restart.
+
+## Remaining gates
+
+Existing character/weapon/terrain art unchanged. No new asset promoted; latest candidate production artwork still needs representative native graphical/performance QA. No fresh captured gameplay screenshot: this executor has no graphical display, Xvfb or GPU; headless tests are not screenshots. Native Windows installer/patch rendering, independent two-home connect/progression/reconnect, full Steam and measured MMO scale remain unverified. Existing schedules and authorized service configuration unchanged.

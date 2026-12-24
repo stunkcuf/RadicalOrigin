@@ -1,0 +1,467 @@
+diff --git a/game/realm_combat_report.gd b/game/realm_combat_report.gd
+index 3858726..f7dd11c 100644
+--- a/game/realm_combat_report.gd
++++ b/game/realm_combat_report.gd
+@@ -16,15 +16,19 @@ const MAX_SEQUENCE=2147483647
+ const MAX_DAMAGE_TENTHS=1000000
+ const MAX_HITS=128
+ 
+-static func packet(zone:int,sequence:int,skill:int,result:int,damage:float,hits:int,kills:int)->PackedInt32Array:
+-	return PackedInt32Array([FEATURE,zone,sequence,skill,result,clampi(roundi(damage*10.),0,MAX_DAMAGE_TENTHS),clampi(hits,0,MAX_HITS),clampi(kills,0,MAX_HITS)])
++static func packet(zone:int,sequence:int,skill:int,result:int,damage:float,hits:int,kills:int,rhythm:=0)->PackedInt32Array:
++	var result_packet:=PackedInt32Array([FEATURE,zone,sequence,skill,result,clampi(roundi(damage*10.),0,MAX_DAMAGE_TENTHS),clampi(hits,0,MAX_HITS),clampi(kills,0,MAX_HITS)])
++	if rhythm>0 and result==DAMAGE:result_packet.append(rhythm)
++	return result_packet
+ 
+ static func read(p:PackedInt32Array)->Dictionary:
+-	if p.size()!=8 or p[0]!=FEATURE or p[1]<0 or p[1]>4 or p[2]<1 or p[2]>MAX_SEQUENCE or p[3] not in [1,2,preload("res://realm_combat_kit.gd").ALTERNATE] or p[4]<DAMAGE or p[4]>DOWNED or p[5]<0 or p[5]>MAX_DAMAGE_TENTHS or p[6]<0 or p[6]>MAX_HITS or p[7]<0 or p[7]>p[6]: return {}
++	if p.size() not in [8,9] or p[0]!=FEATURE or p[1]<0 or p[1]>4 or p[2]<1 or p[2]>MAX_SEQUENCE or p[3] not in [1,2,preload("res://realm_combat_kit.gd").ALTERNATE] or p[4]<DAMAGE or p[4]>DOWNED or p[5]<0 or p[5]>MAX_DAMAGE_TENTHS or p[6]<0 or p[6]>MAX_HITS or p[7]<0 or p[7]>p[6]: return {}
+ 	if p[4]==DAMAGE:
+ 		if p[5]<=0 or p[6]<=0: return {}
+ 	elif p[5]!=0 or p[6]!=0 or p[7]!=0: return {}
+-	return {"zone":p[1],"sequence":p[2],"skill":p[3],"result":p[4],"damage":float(p[5])*.1,"hits":p[6],"kills":p[7]}
++	var rhythm:=p[8] if p.size()==9 else 0
++	if p.size()==9 and (p[4]!=DAMAGE or rhythm not in [1,2,3,4] or (rhythm<4 and p[3]!=1) or (rhythm==4 and p[3]==1)):return {}
++	return {"rhythm":rhythm,"zone":p[1],"sequence":p[2],"skill":p[3],"result":p[4],"damage":float(p[5])*.1,"hits":p[6],"kills":p[7]}
+ 
+ static func reason(result:int)->String:
+ 	match result:
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 9c2b213..89c3293 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -1091,6 +1091,7 @@ func draw(h,me:Dictionary):
+ 			if set_ready(me) and h.trial.realm_build>=Sets.BUILD:
+ 				var next_rank:=Sets.pair(Armor.current(me),item)
+ 				h.text(Vector2(left,520),"Set after equip: "+Sets.NAMES[next_rank],15,Sets.COLORS[next_rank])
++			if h.trial.realm_build>=Weapon.RHYTHM_BUILD:h.text(Vector2(left,543),Weapon.rhythm_hint(me),13,h.CYAN)
+ 			h.armory_button(PRIMARY,offer.label,offer.enabled)
+ 		elif focus.get("id","")=="armguard":
+ 			var rank_:=Armguard.tier(me)
+@@ -1138,6 +1139,7 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,363),"+%d%%"%Weapon.BONUS[rank_],28,h.CYAN)
+ 			h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 			h.passage(Vector2(left,438),Weapon.requirement(me),580,h.DIM)
++			if h.trial.realm_build>=Weapon.RHYTHM_BUILD:h.passage(Vector2(left,480),Weapon.rhythm_hint(me),580,h.CYAN)
+ 			h.armory_button(PRIMARY,"Automatically equipped",false)
+ 		if h.trial.realm_build>=Earned.TRAIL_KIT_BUILD and focus.get("id","") in ["boots","compass"]:
+ 			var rank_:=Earned.trail_rank(me,book,h.trial.realm_build)
+diff --git a/game/realm_weapon.gd b/game/realm_weapon.gd
+index 4579dac..43ade2a 100644
+--- a/game/realm_weapon.gd
++++ b/game/realm_weapon.gd
+@@ -110,3 +110,38 @@ static func equip(actor:Node3D,rank_:int,choice:=0):
+ 			for gem in GEMS: colors[gem]=accent
+ 			if choice!=0: colors["Polished moon alloy"]=accent.lightened(.23)
+ 		FactionArt.dye(m,colors)
++
++# Wayfarer and Resonant main-hands unlock a personal, active combat rhythm.
++# Three damaging basics on one living foe, then one damaging primary signature
++# within four seconds. No durable fields, free cooldowns or splash multiplier.
++const RHYTHM_BUILD=3191
++const RHYTHM_CAPABILITY=370657
++const RHYTHM_TICKS=80
++const RHYTHM_MAX=3
++const RHYTHM_BONUS=[0.,.20,.25]
++
++static func rhythm_clear(p:Dictionary):
++	p.erase("weapon_rhythm")
++
++static func rhythm_count(p:Dictionary,e:Dictionary,tick:int)->int:
++	var r:Dictionary=p.get("weapon_rhythm",{})
++	if int(r.get("until",0))<=tick or int(r.get("foe",0))!=int(e.id) or tier(p)==0:return 0
++	return clampi(int(r.get("count",0)),0,RHYTHM_MAX)
++
++static func rhythm_basic(p:Dictionary,e:Dictionary,tick:int)->int:
++	if tier(p)==0 or e.hp<=0.:
++		rhythm_clear(p)
++		return 0
++	var count:=rhythm_count(p,e,tick)
++	if count==RHYTHM_MAX:return 0
++	count+=1
++	p.weapon_rhythm={"foe":e.id,"count":count,"until":tick+RHYTHM_TICKS}
++	return count
++
++static func rhythm_factor(p:Dictionary,e:Dictionary,tick:int)->float:
++	return 1.+float(RHYTHM_BONUS[tier(p)]) if rhythm_count(p,e,tick)==RHYTHM_MAX else 1.
++
++static func rhythm_hint(p:Dictionary)->String:
++	var t:=tier(p)
++	if t==0:return "Wayfarer unlock: three basic hits on one foe prepare a stronger signature."
++	return "3 landed basics on one foe → %s within 4s: +%d%% primary damage."%["2" if int(p.get("style",0))==3 else "2 / 6",roundi(RHYTHM_BONUS[t]*100.)]
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 828641b..ffe557d 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3190
+-const VERSION="0.31.90"
++const BUILD=3191
++const VERSION="0.31.91"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/weapon_rhythm_qa.gd b/game/tests/weapon_rhythm_qa.gd
+new file mode 100644
+index 0000000..e951676
+--- /dev/null
++++ b/game/tests/weapon_rhythm_qa.gd
+@@ -0,0 +1,173 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const A=S.Weapon
++const Report=S.Report
++const PATH="user://weapon-rhythm.json"
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:errors+=1;push_error(why)
++func foe(id:int,at:Vector3,hp:=5000.)->Dictionary:
++	return {"id":id,"profile":S.Combat.profile(2,0),"p":at,"home":at,"hp":hp,"max_hp":hp,"base_hp":hp,"yaw":0.,"cast":{},"wind":0.,"cd":90.,"sequence":0,"alert":true,"site":0,"contributors":{}}
++func sim(style:int,rank_:int,cap:=true)->Dictionary:
++	var s:=S.new()
++	s.add_player(10,"Rhythm",0,style);s.add_player(11,"Companion",0,3)
++	s.managed=true;s.realm=true;s.phase="wave";s.wave=1
++	var p:Dictionary=s.players[10];var q:Dictionary=s.players[11]
++	p.p=Vector3.ZERO;q.p=Vector3(1,0,0);p.rhythm_view=cap;q.rhythm_view=cap
++	p.commissions=2 if rank_>0 else 0;p.clears=int(rank_==2)
++	s.foes={701:foe(701,Vector3(0,0,-2)),702:foe(702,Vector3(1,0,-2))}
++	return {"s":s,"p":p,"q":q}
++func strike(s:RefCounted,p:Dictionary,code:int,id:int)->Dictionary:
++	p.combat_receipts=[]
++	s.perform_reported(p,S.Target.encode(code,id) if id>0 else code)
++	return Report.read(p.combat_receipts[-1]) if not p.combat_receipts.is_empty() else {}
++func chain(d:Dictionary,id:=701):
++	var s:RefCounted=d.s;var p:Dictionary=d.p
++	for i in range(1,4):
++		p.basic=0.
++		var rec:=strike(s,p,1,id)
++		check(rec.get("rhythm",0)==i,"authority acknowledges rhythm hit "+str(i))
++		check(rec.get("result",-1)==Report.DAMAGE,"actual damaging basic")
++		s.tick+=20
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("rhythm-qa-"):quit(3);return
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}),"isolated v17")
++	var store:=Store.new();check(store.open(PATH),"ledger opens")
++	var a:=store.create("Rhythm Native",0,0,"a".repeat(64))
++	var b:=store.create("Rhythm Companion",1,3,"b".repeat(64))
++	var seeded:=store.profiles.duplicate(true)
++	seeded[a.hash].commissions=2;seeded[a.hash].advancement[0]=100
++	check(store.persist(seeded),"earned progression fixture")
++	var ledger:=store.profiles.duplicate(true)
++	var cold:=Store.new();check(cold.open(PATH) and cold.profiles==ledger,"cold earned state")
++	var world:=W.new()
++	check(world.add_player(1,"Rhythm Native",0,0) and world.add_player(2,"Rhythm Companion",1,3),"two real world residents")
++	world.apply_profile(world.players[1],cold.profiles[a.hash]);world.apply_profile(world.players[2],cold.profiles[b.hash])
++	check(A.tier(world.players[1])==1 and A.tier(world.players[2])==0,"independent earned ranks loaded")
++	for zone in [3,4]:
++		check(world.transfer(1,zone) and world.transfer(2,zone),"real expedition admission fixture")
++		var z:RefCounted=world.zones[zone]
++		var owner:Dictionary=z.players[1];var companion:Dictionary=z.players[2]
++		owner.rhythm_view=true;companion.rhythm_view=true;owner.travel_lock=0.;companion.travel_lock=0.
++		if zone==3:
++			z.frontier_state=1
++			owner.p=S.Frontier.HOMES[0];companion.p=owner.p
++		else:
++			z.reservoir_state=S.Reservoir.PUMPS
++			owner.p=S.Reservoir.HOMES[0];companion.p=owner.p
++		z.foes={701:foe(701,owner.p+Vector3(1,0,0))}
++		for i in range(1,4):
++			owner.basic=0.;companion.basic=0.
++			check(strike(z,owner,1,701).get("rhythm",0)==i,"derived zone earned hit "+str(zone))
++			check(strike(z,companion,1,701).get("rhythm",0)==0,"starter companion independent")
++			z.tick+=18
++		check(strike(z,owner,2,701).get("rhythm",0)==4 and owner.field_contrib and companion.field_contrib,"derived zone actual hit and both contributed")
++		check(world.transfer(1,0) and world.transfer(2,0) and not owner.has("weapon_rhythm"),"return clears transient chain")
++
++	for style in range(4):
++		for rank_ in [1,2]:
++			for alt in [false,true]:
++				if style==3 and alt:continue
++				var d:=sim(style,rank_);var s:RefCounted=d.s;var p:Dictionary=d.p;var q:Dictionary=d.q
++				chain(d)
++				check(not q.has("weapon_rhythm"),"no companion transfer")
++				var target:Dictionary=s.foes[701];var second:Dictionary=s.foes[702]
++				var base:=sim(style,rank_);var x:RefCounted=base.s
++				for e in [target,second]:e.hp=e.max_hp
++				q.hp=q.max_hp*.5;base.q.hp=base.q.max_hp*.5
++				var code:=S.Kit.ALTERNATE if alt else 2
++				var result:=strike(s,p,code,701);var ordinary:=strike(x,base.p,code,701)
++				var normal:float=x.foes[701].max_hp-x.foes[701].hp
++				check(normal>0. and is_equal_approx(target.max_hp-target.hp,normal*(1.+A.RHYTHM_BONUS[rank_])),"exact primary bonus")
++				check(is_equal_approx(second.hp,x.foes[702].hp),"no splash bonus")
++				check(is_equal_approx(q.hp,base.q.hp),"no amplified or free ally healing")
++				check(result.get("rhythm",0)==4 and ordinary.get("rhythm",0)==0 and not p.has("weapon_rhythm"),"one-shot receipt and spent")
++				check(p.power==base.p.power and p.heal==base.p.heal,"no cooldown change")
++				var hp:float=target.hp;strike(s,p,code,701);check(target.hp==hp,"cooldown can't replay")
++				p.power=0.
++				check(strike(s,p,code,701).get("rhythm",0)==0,"no second bonus")
++		for capable in [false,true]:
++			var d:=sim(style,0,capable)
++			for i in range(4):
++				d.p.basic=0.;var r:=strike(d.s,d.p,1,701)
++				check(r.get("rhythm",0)==0 and not d.p.has("weapon_rhythm"),"starter/legacy unchanged")
++		var old:=sim(style,2,false)
++		for i in range(4):
++			old.p.basic=0.;check(strike(old.s,old.p,1,701).get("rhythm",0)==0 and old.p.combat_receipts[-1].size()==8,"negotiation retains 8-int receipt")
++	for mode in ["switch","expiry","blocked","dead","shield","transfer","failure","early"]:
++		var d:=sim(0,1);var s:RefCounted=d.s;var p:Dictionary=d.p
++		if mode=="early":
++			check(strike(s,p,1,701).rhythm==1,"first hit");check(strike(s,p,2,701).rhythm==0 and not p.has("weapon_rhythm"),"early damaging signature spends incomplete chain");continue
++		chain(d)
++		match mode:
++			"switch":
++				p.basic=0.
++				check(strike(s,p,1,702).rhythm==1 and A.rhythm_count(p,s.foes[701],s.tick)==0,"different foe restarts")
++			"expiry":
++				s.tick=int(p.weapon_rhythm.until)
++				check(strike(s,p,2,701).rhythm==0,"exact expiry")
++			"blocked":
++				s.foes[701].p=Vector3(99,0,99)
++				check(strike(s,p,2,701).get("rhythm",0)==0 and p.weapon_rhythm.count==3,"no bonus or consumption for out of range")
++			"dead":
++				p.hp=1.;s.hit_player(p,500)
++				check(p.hp==0. and not p.has("weapon_rhythm"),"death clears")
++			"shield":
++				s.wave=3;s.foes[701].profile=S.Combat.profile(2,0);s.foes[701].profile.id="vault";s.foes[701].hp=s.foes[701].max_hp*.5
++				check(strike(s,p,2,701).get("rhythm",0)==0,"shield-limited impact no bonus receipt")
++			"transfer":
++				var other:=S.new();other.receive_player(p)
++				check(not p.has("weapon_rhythm"),"transfer clears")
++			"failure":
++				s.hub_fault=true;s.award_state=2
++				check(not s.weapon_rhythm_enabled(p),"fault disables")
++	# Real queued actions, held cooldown, and exact sequence replay protection.
++	var d:=sim(1,1);var s:RefCounted=d.s;var p:Dictionary=d.p
++	p.power=0.;var seq:=0
++	for i in range(3):
++		seq+=1
++		check(s.action(p.id,seq,S.Target.encode(1,701)),"queue basic")
++		check(not s.action(p.id,seq,S.Target.encode(1,701)),"replayed action rejected")
++		s.step()
++		check(Report.read(p.combat_receipts[-1]).rhythm==i+1,"queued actual damage")
++		while p.basic>0.:s.step()
++	seq+=1
++	check(s.action(p.id,seq,S.Target.encode(2,701)),"queue signature")
++	s.step()
++	check(Report.read(p.combat_receipts[-1]).rhythm==4,"real sequenced signature")
++	# Packet decoder refuses invented state, unsuccessful hits and wrong skill.
++	for payload in [0,5,-1,2147483647]:
++		var pkt:=Report.packet(0,1,1,Report.DAMAGE,20.,1,0);pkt.append(payload)
++		check(Report.read(pkt).is_empty(),"invalid extension rejected")
++	var wrong:=Report.packet(0,1,1,Report.DAMAGE,20.,1,0,4)
++	check(Report.read(wrong).is_empty(),"basic cannot advertise burst")
++	wrong=Report.packet(0,1,2,Report.DAMAGE,20.,1,0,3)
++	check(Report.read(wrong).is_empty(),"signature cannot advertise basic rhythm")
++	var legacy:=Report.packet(0,1,1,Report.DAMAGE,20.,1,0)
++	check(legacy.size()==8 and Report.read(legacy).rhythm==0,"old exact receipt accepts")
++	var holder:=Node3D.new();var runtime:=R.new(holder)
++	runtime.realm_build=3191;runtime.frame={"phase":"wave","players":{0:{"style":0}}}
++	runtime.hud=preload("res://trial_hud.gd").new()
++	runtime.receive_combat_report(Report.packet(2,1,1,Report.DAMAGE,20.,1,0,1))
++	check(runtime.combat_notice.contains("Rhythm 1/3"),"actual receipt display progress")
++	runtime.receive_combat_report(Report.packet(2,2,1,Report.DAMAGE,20.,1,0,3))
++	check(runtime.combat_notice.contains("2 / 6 same foe"),"actual ready prompt")
++	runtime.receive_combat_report(Report.packet(2,3,2,Report.DAMAGE,50.,1,0,4))
++	check(runtime.combat_notice.contains("Rhythm strike"),"actual finisher display")
++	runtime.receive_combat_report(Report.packet(2,2,1,Report.DAMAGE,20.,1,0,3))
++	check(runtime.combat_notice.contains("Rhythm strike"),"stale receipt rejected")
++	runtime.hud.free();runtime.hud=null;runtime.free();holder.free()
++	for style in range(4):
++		for rank_ in [0,1,2]:
++			var h:=A.rhythm_hint({"style":style,"clears":int(rank_==2),"commissions":2 if rank_>0 else 0})
++			check(ThemeDB.fallback_font.get_string_size(h,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x<=580,"armory one-line fit")
++	check(ledger==store.profiles,"ephemeral progression never persisted")
++	var resumed:=Store.new();check(resumed.open(PATH) and resumed.profiles==ledger and resumed.disk_version==17,"cold reconnect preserves v17")
++	print("Weapon rhythm checks ",checks," failures ",errors," fixture ",ProjectSettings.globalize_path(PATH))
++	quit(0 if errors==0 else 1)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 8c94d8d..0a2986f 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -1370,7 +1370,7 @@ func combat_receipt():
+ 	var width:=minf(size.x-24.,maxf(266.,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+24.))
+ 	var r:=Rect2(size.x*.5-width*.5,size.y-163,width,29)
+ 	panel(r)
+-	center(r.get_center()+Vector2(0,5),line,13,GOLD)
++	target_text(r.get_center()+Vector2(0,5),line,r.size.x-12,13,GOLD)
+ 
+ # Keep the selected-foe panel between the objective and action strips.
+ # The taller casting panel replaces the usual footer instead of stacking
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index f232185..68827f8 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1985,7 +1985,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -1994,6 +1994,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Protocol.ALTERNATE_POSE_ACTION: owner.alternate_pose_view=true
+ 			elif code==Sim.Relays.CAPABILITY: owner.relay_view=true
+ 			elif code==Sim.Counter.CAPABILITY: owner.counter_view=true
++			elif code==Sim.Weapon.RHYTHM_CAPABILITY: owner.rhythm_view=true
+ 			elif code==Sim.Loadouts.CAPABILITY: owner.loadout_view=true
+ 			elif code==Sim.Resonance.CAPABILITY: owner.resonance_view=true
+ 			elif code==Sim.ChampionLink.CAPABILITY: owner.champion_link_view=true
+@@ -2305,6 +2306,13 @@ func receive_combat_report(packet:PackedInt32Array):
+ 	if report.skill==Sim.Kit.ALTERNATE and me.style==3 and report.result==Report.NO_TARGET:
+ 		combat_notice="Radiant Pulse • No injured ally nearby"
+ 	combat_notice_until=now+1900
++	if realm_build>=Sim.Weapon.RHYTHM_BUILD:
++		var rhythm:int=report.get("rhythm",0)
++		if rhythm in [1,2]:combat_notice+=" • Rhythm %d/3"%rhythm
++		elif rhythm==3:
++			combat_notice+=" • Rhythm ready: %s same foe"%("2" if me.style==3 else "2 / 6")
++			combat_notice_until=now+2400
++		elif rhythm==4:combat_notice+=" • Rhythm strike!"
+ 	if report.result==Report.DAMAGE:
+ 		combat_success_until=now+660
+ 
+@@ -2553,6 +2561,7 @@ func receive_map(packet:PackedInt32Array):
+ 			send_action(Protocol.ALTERNATE_POSE_ACTION)
+ 		if remote_build>=Sim.Relays.BUILD: send_action(Sim.Relays.CAPABILITY)
+ 		if remote_build>=Sim.Counter.BUILD: send_action(Sim.Counter.CAPABILITY)
++		if remote_build>=Sim.Weapon.RHYTHM_BUILD and Release.BUILD>=Sim.Weapon.RHYTHM_BUILD: send_action(Sim.Weapon.RHYTHM_CAPABILITY)
+ 		if remote_build>=Sim.Loadouts.BUILD: send_action(Sim.Loadouts.CAPABILITY)
+ 		if remote_build>=Sim.Resonance.BUILD: send_action(Sim.Resonance.CAPABILITY)
+ 		if remote_build>=Sim.ChampionLink.BUILD: send_action(Sim.ChampionLink.CAPABILITY)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 22522b6..f99bcb3 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -268,6 +268,7 @@ func receive_player(p:Dictionary):
+ 	p.move=Vector2.ZERO
+ 	p.queued=[]
+ 	p.combat_receipts=[]
++	Weapon.rhythm_clear(p)
+ 	Counter.clear(p)
+ 	p.combat_rejected={}
+ 	p.last_input_tick=tick
+@@ -1324,6 +1325,7 @@ func start_wilds():
+ 	foes.clear()
+ 	for p in players.values():
+ 		p.hp=p.max_hp
++		Weapon.rhythm_clear(p)
+ 		Counter.clear(p)
+ 		p.p=arrival_position(int(p.slot))
+ 		p.move=Vector2.ZERO
+@@ -1594,6 +1596,7 @@ func perform_reported(p:Dictionary,code:int):
+ 	var reason:=combat_denial(p,code)
+ 	var before:int=p.action_id
+ 	p.combat_recording=true
++	p.rhythm_feedback=0
+ 	p.combat_damage=0.
+ 	p.combat_hits=0
+ 	p.combat_kills=0
+@@ -1616,9 +1619,23 @@ func perform_reported(p:Dictionary,code:int):
+ 	if sequence>Report.MAX_SEQUENCE: return
+ 	p.combat_sequence=sequence
+ 	var events:Array=p.get("combat_receipts",[])
+-	if events.size()<4: events.append(Report.packet(zone_for_phase(phase),sequence,skill,result,damage,hits,kills))
++	if events.size()<4: events.append(Report.packet(zone_for_phase(phase),sequence,skill,result,damage,hits,kills,int(p.get("rhythm_feedback",0))))
+ 	p.combat_receipts=events
+ 
++func weapon_rhythm_enabled(p:Dictionary)->bool:
++	return managed and realm and not hub_fault and award_state!=2 and p.get("rhythm_view",false) and p.hp>0. and p.travel_lock<=0. and Weapon.tier(p)>0
++
++# Only the primary foe can receive the empowered signature. All ordinary
++# shield, damage, contribution and reward rules remain on enemy_damage.
++func signature_impact(e:Dictionary,amount:float,p:Dictionary,primary:bool):
++	var before:float=e.hp
++	var enabled:=primary and weapon_rhythm_enabled(p)
++	var factor:=Weapon.rhythm_factor(p,e,tick) if enabled else 1.
++	enemy_damage(e,amount*factor,p)
++	if enabled and e.hp<before:
++		Weapon.rhythm_clear(p)
++		if factor>1.:p.rhythm_feedback=4
++
+ func enemy_damage(e:Dictionary,amount:float,p:Dictionary,counter_hit:=false):
+ 	# The Sentinel cannot be burst past its cooperative shield mechanic.
+ 	if phase not in ["wave","wilds","outpost"]: return
+@@ -1722,7 +1739,7 @@ func hit_player(p:Dictionary,amount:float):
+ 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
+ 		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p))*Gear.incoming_factor(p)*Charms.incoming(p)*ArmorTech.incoming(p))
+ 		Counter.clear(p)
+-		if p.hp==0: p.move=Vector2.ZERO;Dispatch.cancel(p);ArmorTech.clear(p)
++		if p.hp==0: p.move=Vector2.ZERO;Dispatch.cancel(p);ArmorTech.clear(p);Weapon.rhythm_clear(p)
+ 	if tactic_zone()!=0 and not hub_fault:tactics.wound(p,tactic_zone(),tactic_stage(),prior_hp-float(p.hp))
+ 	if relief_combat.is_valid() and prior_hp>p.hp:relief_combat.call(p.id,p.id,prior_hp-float(p.hp),0.,false,false)
+ 
+@@ -1793,6 +1810,7 @@ func update_links():
+ 			e.cd=3.2
+ 
+ func finish(next_phase:String):
++	for p in players.values():Weapon.rhythm_clear(p)
+ 	oath_guard_ids.clear()
+ 	phase=next_phase
+ 	if realm: countdown=8.0 if next_phase in WILD_PHASES else 6.0
+@@ -1818,6 +1836,7 @@ func reset_trial():
+ 	oath_sealed=false
+ 	for p in players.values():
+ 		p.hp=p.max_hp
++		Weapon.rhythm_clear(p)
+ 		Counter.clear(p)
+ 		p.p=arrival_position(int(p.slot))
+ 		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
+@@ -2298,6 +2317,7 @@ func perform(p:Dictionary,code:int):
+ 			var before:float=target.hp
+ 			enemy_damage(target,Kit.base_damage(style,1)*Progress.factor(p.advancement,0)*Weapon.factor(p)*Choices.factor(p,1)*Marks.factor(p,2)*(Armguard.counter_factor(p,Resonance.counter_factor(rank_))+Weapon.refine_counter(refined,weapon_choice) if counter else 1.),p,counter)
+ 			if target.hp<before:
++				if weapon_rhythm_enabled(p):p.rhythm_feedback=Weapon.rhythm_basic(p,target,tick)
+ 				# A landed basic strike advances the weapon-mastery combat rhythm.
+ 				# Failed, blocked or shield-limited hits give no refund.
+ 				p.power=maxf(0.,float(p.power)-Progress.technique(p.advancement,0)-Weapon.refine_basic(refined,weapon_choice))
+@@ -2323,18 +2343,18 @@ func perform(p:Dictionary,code:int):
+ 						effective=effective or other.hp>prior
+ 				if not target.is_empty():
+ 					var prior:float=target.hp
+-					enemy_damage(target,Kit.base_damage(style,2)*Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4),p)
++					signature_impact(target,Kit.base_damage(style,2)*Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4),p,true)
+ 					effective=effective or target.hp<prior
+ 			elif style==2:
+ 				var prior:float=target.hp
+-				enemy_damage(target,Kit.base_damage(style,2,target.hp<target.max_hp*Kit.EXECUTE_FRACTION)*Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4),p)
++				signature_impact(target,Kit.base_damage(style,2,target.hp<target.max_hp*Kit.EXECUTE_FRACTION)*Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4),p,true)
+ 				effective=target.hp<prior
+ 			else:
+ 				var center:Vector3=p.p if style==0 else target.p
+ 				for enemy in foes.values():
+ 					if enemy.hp>0 and center.distance_to(enemy.p)<Kit.AREA_RADIUS and combat_line_clear(center,enemy.p):
+ 						var prior:float=enemy.hp
+-						enemy_damage(enemy,Kit.base_damage(style,2)*Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4),p)
++						signature_impact(enemy,Kit.base_damage(style,2)*Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4),p,enemy.id==target.id)
+ 						effective=effective or enemy.hp<prior
+ 			# One refund per effective cast, not per target or healed ally.
+ 			if effective: p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1)-Weapon.refine_signature(refined,weapon_choice))
+@@ -2371,7 +2391,7 @@ func perform(p:Dictionary,code:int):
+ 				var base:=Kit.alternate_damage(style,healthy)
+ 				if style==2 and stance==1 and not healthy: base+=discipline
+ 				var scale:=Choices.factor(p,2)*Gear.signature_factor(p)*Marks.factor(p,4)
+-				enemy_damage(target,base*scale,p)
++				signature_impact(target,base*scale,p,true)
+ 				effective=target.hp<prior
+ 				if style==0:
+ 					p.erase("interpose_guard")
+@@ -2465,6 +2485,8 @@ func step():
+ 		elif int(p.get("counter_dodge_until",0))<=tick:
+ 			p.erase("counter_casts")
+ 			p.erase("counter_dodge_until")
++		var rhythm:Dictionary=p.get("weapon_rhythm",{})
++		if not rhythm.is_empty() and (not weapon_rhythm_enabled(p) or phase not in ["wave","wilds","outpost","frontier","reservoir"] or tick>=int(rhythm.until) or not foes.has(rhythm.foe)):Weapon.rhythm_clear(p)
+ 		p.combat_receipts=[]
+ 		var queued:Array=p.queued.duplicate()
+ 		p.queued=[]
