@@ -1,11 +1,15 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.32.05 (3205) · Dedicated realm: 0.32.05 (3205)** · December 24, 2026
-[Latest release evidence](tests/evidence/3205-regional-patron-gifts.md) · [Release record](updates/candidates/3205.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.32.06 (3206) · Dedicated realm: 0.32.06 (3206)** · December 24, 2026
+[Latest release evidence](tests/evidence/3206-last-light-concord.md) · [Release record](updates/candidates/3206.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Regional Patron Gifts (3205)
+## Current milestone — Last Light Concord (3206)
+
+After two personal Lumen Commissions and the first three claimed regional memories, J → Available → Last Light Concord. Select it and press 7 at Steward Ilyra. Follow the personal testimony in Dusk, Astral and Lightbridge in order; claim each missing memory, then record its council seal with 7 at the guide. After all three seals personally earn a fresh Tideglass Reservoir victory and report to Ilyra for 10 Aether, 4 Dawnleaf, 4 Sunresin, 3 tonics and 550 XP. F2 shares the advisory quest plan; friends each earn and report their own proof. Old victories, out-of-order visits, absent clients and other heroes’ proof cannot substitute. Existing 90-minute order window, ten-minute rest, full pouch/failed-write and v17 safeguards. 142/142 source/native/embedded bridge, actual long collision-guided walk from Ilyra to Dusk, queued personal memory claims, real four-class Tideglass combat with both valves, four surviving and three dodges; later guide visits and dungeon entry positioned for focused QA. First journey 47/47 each and both native/bridge regressions 145/145 Envoy, 270/270 Patron gifts and 120/120 economy; exact native TLS and compatible recovery/forward. Seven changed scripts, 401 byte-identical resource entries. No new art; rendered and physical two-home Windows evidence remain open.
+
+## Prior milestone — Regional Patron Gifts (3205)
 
 All six regional chapters offer three distinct locally named supplies, salvage or knowledge rewards. Each player independently claims once at the actual guide with original proof. 2 Aether remains the base; supplies/XP vary by region, 75–150 XP or 150–300 for knowledge. Existing completed memories, older clients and the consenting F2 party bonus/mentor/role/recipe rewards remain intact. 270/270 focused checks each source/native/embedded bridge, all 18 personal gifts through actual queued actions from ready-chapter fixtures, three consenting heroes, independent payouts, legacy fourth hero, capacity/replay/write fault/cold v17. Fresh first journey 47/47 each through ordinary movement, testimony, combat, salvage, forge and second settlement, 373/373 chapter choice, 550/550 chronicle, economy 120/120 on both packs. Exact compatible recovery/forward, native TLS, immutable R2 parts and seven Worker readbacks passed. Existing visual assets unchanged; no display/GPU for rendered screenshot, two-home Windows and Steam remain unverified.
 
@@ -116,8 +120,8 @@ Trailer narration works on the owner's installation. Keep this functioning; do n
 ## Five-category release status (numbered)
 
 1. **Done (isolated) / Blocked (external):** existing launcher and single persistent realm, native TLS and v17 cold resume; independent native Windows on two external networks remains unverified.
-2. **In progress:** living world and optional co-op quest routes — six regional patron reward choices connect the existing testimony and guardian story to local supply and XP progression. Next substantial connected encounters/story and exact internally reviewed asset handoffs.
-3. **Done (3205 slice) / In progress:** eighteen distinct chapter rewards, independently chosen and atomically saved with compatible co-op credit; previous harness and requisitions retained. Next crafting profession depth, item/gear choices and rendered combat across five peoples.
+2. **In progress:** living world and optional co-op quest routes — Last Light Concord connects the eastern regional testimony, a cooperative Tideglass expedition and Ilyra’s report. Next new narrative encounters and exact internally reviewed asset handoffs.
+3. **Done (3206 slice) / In progress:** eleventh settlement commission, independent personal proof, fresh co-op victory, atomic rewards and preserved legacy packets; previous gifts, harness and requisitions retained. Next crafting profession depth, item/gear choices and rendered combat across five peoples.
 4. **Blocked:** native Windows hardware, visual fit/performance, clean updater testing and Steam packaging; continue gameplay without claiming those gates.
 5. **In progress:** same authoritative v17 realm and measured isolation/recovery; next realistic persistent load/soak and network-latency evidence, no MMO-scale claim.
 

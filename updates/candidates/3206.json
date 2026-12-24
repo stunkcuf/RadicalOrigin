@@ -1,0 +1,74 @@
+{
+  "build": 3206,
+  "version": "0.32.06",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3206,
+  "sourceParentBuild": 3205,
+  "ledgerVersion": 17,
+  "sourceCommit": "89419b37d731948460ef018e937fe941a8153699",
+  "sourcePatch": "updates/candidates/3206-last-light-concord.patch",
+  "sourcePatchSha256": "247bd338d5254518ab3fc42e1e4d44355a19f1682c0b66f411c41f7f7c43f9f0",
+  "pack": {
+    "build": 3206,
+    "bytes": 4952552,
+    "sha256": "2b74e9e53dfec7d9104f286f47cc63d36c7ba9e062a2e0ac8e29cb7024aff9eb",
+    "chunkBytes": 65536,
+    "verifiedParts": 76
+  },
+  "native": {
+    "build": 3206,
+    "bytes": 4952564,
+    "sha256": "e44a15def886c94923a9b65fc8a994e285900eb26e204b5aec987b1906fdb3a9",
+    "executableSha256": "16bd86c60408d158cc55b93f183e0278870af88379e9f123cd6fe653b4d6b14f",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 945116,
+    "sha256": "092df4a7302825bc0830386df2fcdf2a4381ed615e1b07354abc8b1b35b39958",
+    "blob": "0a503d5dc8c328cf8fdc0fa0db3a33f3551bc88c"
+  },
+  "flow": {
+    "bytes": 936436,
+    "sha256": "ddc31fefa8e820f674b0aec30a872a45771821f85cbe1142e757bedd5905657a",
+    "blob": "c535e111a4335fb66c80b6992d6cd21d17e5218d"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3206,
+    "bytes": 945116,
+    "sha256": "092df4a7302825bc0830386df2fcdf2a4381ed615e1b07354abc8b1b35b39958"
+  },
+  "workerVersion": "549174f0-8038-4f82-ac8a-a4d04eed19e6",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3206/source-chain.json",
+  "evidence": "tests/evidence/3206-last-light-concord.md",
+  "tests": {
+    "concordSource": 142,
+    "concordNativePack": 142,
+    "concordEmbeddedBridge": 142,
+    "firstJourneySource": 47,
+    "firstJourneyNative": 47,
+    "firstJourneyEmbeddedBridge": 47,
+    "envoyNative": 145,
+    "envoyBridge": 145,
+    "patronNative": 270,
+    "patronBridge": 270,
+    "economyNative": 120,
+    "economyBridge": 120,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "exactStaticGitReadbacks": 14
+  },
+  "openGates": [
+    "Rendered guide/quest and UI visual QA",
+    "Native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "ffd451d4-48df-496c-9f84-e311ede8a43d"
+}

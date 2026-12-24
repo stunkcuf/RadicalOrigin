@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Regional Patron Gifts (December 24 Pacific)
+## Current live gameplay milestone — Last Light Concord (December 24 Pacific)
+
+**Windows launcher 0.32.06 / 3206; same dedicated Eldryth v17 realm 3206.** The eleventh settlement commission connects Ilyra with three eastern guide memories and a fresh Tideglass victory. Select in J, accept at Ilyra with 7; each friend earns personal seals, victory and report. Existing art unchanged, no new ledger field. [Evidence and walkthrough](../tests/evidence/3206-last-light-concord.md).
+
+1. **Done isolated / Blocked external:** 142/142 source/native/bridge, first journey 47/47, exact native TLS recovery/forward and compatible durable gathering. Two-home native Windows remains open.
+2. **In progress:** connected eastern chapter progression, actual Dusk approach and Tideglass team play; exact rendered art handoffs remain needed.
+3. **Done / Next:** independent commission and party plan, eleven settlement commissions; expand new narrative encounters and earned gear/craft depth.
+4. **Blocked:** this environment has no graphical display/GPU for a fresh rendered screenshot; native Windows and Steam remain open.
+5. **In progress:** same v17 realm and launcher, no measured MMO-scale claim.
+
+## Prior live gameplay milestone — Regional Patron Gifts (December 24 Pacific)
 
 **Windows launcher 0.32.05 / 3205; same dedicated Eldryth v17 realm 3205.** At each of six regional chapter guides select one of three named personal gifts, now tailored to local memory and supplies. Existing consent, claim proof, completed chapters and prior assets preserved. [Evidence and walkthrough](../tests/evidence/3205-regional-patron-gifts.md).
 
