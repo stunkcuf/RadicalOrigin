@@ -1,0 +1,573 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index c582a2b..5cc29bd 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -280,6 +280,10 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 	var oath:Dictionary=views.get("oath",{})
+ 	if oath.get("zone",0)==2 and oath.get("choice",0)>0 and frame.get("phase","") not in Sim.RESULT_PHASES:
+ 		active.append(row("oath",2,"Convergence • "+Sim.Oaths.NAMES[oath.choice],"Defeat bound guards" if oath.locked else "All residents vote",Sim.Oaths.bonus_text(oath.choice),"In progress"))
++	if build>=Sim.Earned.QUARTERMASTER_BUILD:
++		var rank_:=Sim.Earned.quartermaster_rank(me,book,build)
++		var group:=history if rank_==2 else available
++		group.append(row(Sim.Earned.QUARTERMASTER_ROUTE,0,"Expedition Quartermaster Kit",Sim.Earned.quartermaster_status(me,book,build),"Portable exchanges × %d"%Sim.Earned.QUARTERMASTER_LIMIT[rank_],"Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
+ 	if build>=Sim.Earned.BANDOLIER_BUILD:
+ 		var rank_:=Sim.Earned.bandolier_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 396205a..404a6e0 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -307,3 +307,35 @@ static func bandolier_status(p:Dictionary,book:Variant,build:int)->String:
+ 		0:return "Rank I • Commissions %d/2 • Memories %d/1 • Ashglass %d/1"%[mini(2,earned(p,WARD)),mini(1,trail_chapters(book)),mini(1,earned(p,SIGIL))]
+ 		1:return "Rank II • Memories %d/3 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),mini(1,earned(p,HEARTWOOD)),mini(1,earned(p,TIDAL))]
+ 	return "Rank II mastered • 8s base tonic recovery"
++
++# Portable material processing uses only the personal, durable v17 records.
++const QUARTERMASTER_BUILD=3198
++const QUARTERMASTER_ROUTE="quartermaster_kit"
++const QUARTERMASTER_CAPABILITY=370669
++const QUARTERMASTER_RECIPES=[[],[0,1,6],[0,1,2,4,5,6,8,9,10,11]]
++const QUARTERMASTER_LIMIT=[0,3,6]
++
++static func quartermaster_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<QUARTERMASTER_BUILD or earned(p,WARD)<2 or trail_pieces(p)<2 or not Story.valid(book) or not (int(book[1])&Story.CLAIM):return 0
++	return 2 if trail_chapters(book)>=3 and earned(p,SIGIL)>0 and earned(p,HEARTWOOD)>0 and earned(p,TIDAL)>0 else 1
++
++static func quartermaster_limit(p:Dictionary,book:Variant,build:int,item:int)->int:
++	var rank_:=quartermaster_rank(p,book,build)
++	return QUARTERMASTER_LIMIT[rank_] if item in QUARTERMASTER_RECIPES[rank_] else 0
++
++static func quartermaster_next(p:Dictionary,book:Variant)->String:
++	if earned(p,WARD)<2:return "commission"
++	if not (int(p.get("glass",0))&Dial.BOOTS):return "river"
++	if int(p.get("atlas",0))!=Atlas.COMPLETE:return "atlas"
++	if not Story.valid(book) or not (int(book[1])&Story.CLAIM):return "story"
++	if earned(p,SIGIL)<1:return "ashglass"
++	if earned(p,HEARTWOOD)<1:return "heartwood"
++	if earned(p,TIDAL)<1:return "tideglass"
++	if trail_chapters(book)<3:return "story"
++	return ""
++
++static func quartermaster_status(p:Dictionary,book:Variant,build:int)->String:
++	match quartermaster_rank(p,book,build):
++		0:return "Rank I • Commissions %d/2 • Trail pieces %d/2 • Gaia memory %d/1"%[mini(2,earned(p,WARD)),trail_pieces(p),int(Story.valid(book) and bool(int(book[1])&Story.CLAIM))]
++		1:return "Rank II • Memories %d/3 • Ashglass %d/1 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),int(earned(p,SIGIL)>0),int(earned(p,HEARTWOOD)>0),int(earned(p,TIDAL)>0)]
++	return "Rank II mastered • Up to 6 portable exchanges"
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 2d4ed77..a32c481 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -224,6 +224,11 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared %ds base tonic recovery."%int(Earned.tonic_recovery(me,book,build)),"route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func quartermaster_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.quartermaster_rank(me,book,build)
++	var info:="Portable workshop: %d exchanges per batch when safely stopped outdoors. Rank I: leaf, resin and tonic reclamation. Rank II: 10 recipes. Aether production and workshop requisitions still require a forge."%Earned.QUARTERMASTER_LIMIT[rank_]
++	return {"id":"quartermaster","title":"Expedition Quartermaster Kit • Rank "+str(rank_) if rank_>0 else "Expedition Quartermaster Kit","n":int(rank_>0),"color":Color("#bacf9d"),"info":info,"route":Earned.QUARTERMASTER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func bandolier_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.bandolier_rank(me,book,build)
+ 	var info:="Personal utility • Fitted when earned. One tonic per use: 5 self, F9 medic aid, Shift+F6 reinforced rescue. Base shared recovery: %ds (10s rank I, 8s rank II). Heal amounts unchanged."%int(Earned.tonic_recovery(me,book,build))
+@@ -290,6 +295,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.RESCUE_BUILD:items.append(rescue_item(me,book,realm_build))
+ 	if realm_build>=Earned.CONCORD_BUILD:items.append(concord_item(me,book,realm_build))
+ 	if realm_build>=Earned.BANDOLIER_BUILD:items.append(bandolier_item(me,book,realm_build))
++	if realm_build>=Earned.QUARTERMASTER_BUILD:items.append(quartermaster_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -618,7 +624,9 @@ func draw_workshop(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+ 	var bulk:bool=h.trial.realm_build>=Workshop.BATCH_BUILD
+ 	var modern:bool=h.trial.realm_build>=Workshop.CATALOG_BUILD
+ 	workshop_choice=clampi(workshop_choice,0,Workshop.recipe_count(h.trial.realm_build)-1)
+-	var count:=workshop_count if bulk else 1
++	var portable:int=h.trial.field_workshop_limit(workshop_choice) if not near else 0
++	var cap:=portable if portable>0 else Workshop.BATCH_MAX
++	var count:=mini(workshop_count,cap) if bulk else 1
+ 	for item in recipe_page(workshop_choice,h.trial.realm_build):
+ 		var box:=recipe_rect(item,modern)
+ 		var status:=Workshop.status(me,stock,item,count if workshop_choice==item else 1)
+@@ -641,8 +649,8 @@ func draw_workshop(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+ 	if bulk:
+ 		h.armory_button(WORKSHOP_MINUS,"−",count>1)
+ 		h.center(Vector2(810,393),"× %d"%count,15,h.CYAN)
+-		h.armory_button(WORKSHOP_PLUS,"+",count<Workshop.BATCH_MAX)
+-		var capacity:=Workshop.capacity(me,stock,workshop_choice)
++		h.armory_button(WORKSHOP_PLUS,"+",count<cap)
++		var capacity:=mini(cap,Workshop.capacity(me,stock,workshop_choice))
+ 		h.armory_button(WORKSHOP_MAX,"Max %d"%capacity,capacity>0)
+ 	h.text(Vector2(386,420),Workshop.REQUIREMENTS[workshop_choice],15,h.DIM)
+ 	if bulk and not projected.is_empty():
+@@ -656,7 +664,7 @@ func draw_workshop(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+ 		elif state=="Output pouch full":
+ 			h.text(Vector2(386,470),"Make room for: "+Workshop.describe(projected.room),14,h.GOLD)
+ 		else:h.text(Vector2(386,470),"Complete the recipe prerequisite.",14,h.DIM)
+-		h.passage(Vector2(386,491),"The full quantity is committed together at a safe forge. Requisitions count committed crafts; no partial exchange.",580,h.DIM)
++		h.passage(Vector2(386,491),"Portable kit • Up to %d at a safe stop. No forge requisition credit; whole exchange or nothing."%portable if portable>0 else "The full quantity is committed together at a safe forge. Requisitions count committed crafts; no partial exchange.",580,h.DIM)
+ 	elif not balance.is_empty():
+ 		var needs:=PackedStringArray()
+ 		for i in range(4):
+@@ -666,7 +674,7 @@ func draw_workshop(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+ 		h.passage(Vector2(386,491),"Use existing surplus materials at a safe forge. No XP; full output must fit in your pouch.",580,h.DIM)
+ 	var status:=Workshop.status(me,stock,workshop_choice,count)
+ 	h.armory_button(TRACK,"Track × %d"%count if bulk else "Track recipe",true)
+-	h.armory_button(PRIMARY,status if status!="Ready" else "Visit a safe forge" if not near or not swap else "Make %d exchanges"%count if bulk else "Make exchange",status=="Ready" and near and swap)
++	h.armory_button(PRIMARY,status if status!="Ready" else "Visit a safe forge" if not swap or (not near and portable==0) else "Process × %d here"%count if portable>0 else "Make %d exchanges"%count if bulk else "Make exchange",status=="Ready" and swap and (near or portable>0))
+ 	h.armory_button(SECONDARY,"Back to materials",true)
+ 
+ func click(h,at:Vector2,me:Dictionary):
+@@ -733,14 +741,17 @@ func click(h,at:Vector2,me:Dictionary):
+ 		elif modern and WORKSHOP_PAGE_1.has_point(p):workshop_choice=Workshop.PAGE_SIZE;workshop_count=1;return
+ 		for item in recipe_page(workshop_choice,h.trial.realm_build):
+ 			if recipe_rect(item,modern).has_point(p):workshop_choice=item;workshop_count=1;return
++		var portable:int=h.trial.field_workshop_limit(workshop_choice) if not near else 0
++		var cap:=portable if portable>0 else Workshop.BATCH_MAX
++		workshop_count=mini(workshop_count,cap)
+ 		if bulk:
+ 			if WORKSHOP_MINUS.has_point(p):workshop_count=maxi(1,workshop_count-1);return
+-			if WORKSHOP_PLUS.has_point(p):workshop_count=mini(Workshop.BATCH_MAX,workshop_count+1);return
++			if WORKSHOP_PLUS.has_point(p):workshop_count=mini(cap,workshop_count+1);return
+ 			if WORKSHOP_MAX.has_point(p):
+-				workshop_count=maxi(1,Workshop.capacity(me,stock,workshop_choice))
++				workshop_count=maxi(1,mini(cap,Workshop.capacity(me,stock,workshop_choice)))
+ 				return
+ 		var count:=workshop_count if bulk else 1
+-		if PRIMARY.has_point(p) and near and swap:h.trial.try_workshop(workshop_choice,count)
++		if PRIMARY.has_point(p) and swap and (near or portable>0):h.trial.try_workshop(workshop_choice,count)
+ 		if SECONDARY.has_point(p):category=1;selected=""
+ 		if TRACK.has_point(p):
+ 			track(h,Workshop.route(workshop_choice) if count==1 else Workshop.batch_operation(workshop_choice,count))
+@@ -826,7 +837,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if Gear.mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE]:
++			if Gear.mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -863,7 +874,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 			h.draw_colored_polygon([p+Vector2(-15,13),p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(16,-8),p+Vector2(13,14)],c.darkened(.2))
+ 			h.draw_colored_polygon([p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(5,1),p+Vector2(-4,12)],c)
+ 			h.draw_line(p+Vector2(0,-20),p+Vector2(5,1),c.lightened(.5),2,true)
+-		"tonic","medic","alchemy","bandolier":
++		"tonic","medic","alchemy","bandolier","quartermaster":
+ 			h.draw_rect(Rect2(p+Vector2(-7,-21),Vector2(14,7)),Color("#d4b481"))
+ 			h.draw_colored_polygon([p+Vector2(-5,-14),p+Vector2(5,-14),p+Vector2(5,-5),p+Vector2(15,3),p+Vector2(12,19),p+Vector2(-12,19),p+Vector2(-15,3),p+Vector2(-5,-5)],c.darkened(.45))
+ 			h.draw_rect(Rect2(p+Vector2(-9,3),Vector2(18,12)),c)
+@@ -1130,6 +1141,11 @@ func draw(h,me:Dictionary):
+ 				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
++		elif focus.get("id","")=="quartermaster":
++			var rank_:=Earned.quartermaster_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal expedition progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.quartermaster_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with trail kit and Gaia",false)
+ 		elif focus.get("id","")=="bandolier":
+ 			var rank_:=Earned.bandolier_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal expedition progression",16,h.GOLD)
+@@ -1176,6 +1192,7 @@ func draw(h,me:Dictionary):
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
+ 		elif Gear.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track relic mastery",true)
++		elif focus.get("route","")==Earned.QUARTERMASTER_ROUTE: h.armory_button(TRACK,"Track quartermaster kit",true)
+ 		elif focus.get("route","")==Earned.BANDOLIER_ROUTE: h.armory_button(TRACK,"Track bandolier",true)
+ 		elif focus.get("route","")==Earned.CONCORD_ROUTE: h.armory_button(TRACK,"Track technique",true)
+ 		elif focus.get("route","")==Earned.RESCUE_ROUTE: h.armory_button(TRACK,"Track rescue rig",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 1823114..a28c195 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -225,6 +225,18 @@ static func relic_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Gear.mastery_status(me,item,book,build)
+ 	return goal
+ 
++static func quartermaster_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.QUARTERMASTER_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.quartermaster_next(me,book)
++	if mode.is_empty():return dest(null,"Expedition Quartermaster Kit • Rank II mastered")
++	var region:=1 if mode=="story" and not (int(book[1])&Sim.Story.CLAIM) else -1
++	var goal:=resolve(mode,s,me,region,null,stock)
++	goal.detail=Sim.Earned.quartermaster_status(me,book,build)
++	return goal
++
+ static func bandolier_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.BANDOLIER_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index a5d1e71..7e60f6c 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3197
+-const VERSION="0.31.97"
++const BUILD=3198
++const VERSION="0.31.98"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/quartermaster_qa.gd b/game/tests/quartermaster_qa.gd
+new file mode 100644
+index 0000000..ba75c8f
+--- /dev/null
++++ b/game/tests/quartermaster_qa.gd
+@@ -0,0 +1,263 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Wayfinder=preload("res://realm_wayfinder.gd")
++const Inventory=preload("res://realm_inventory.gd")
++const W=S.Workshop
++var checks:=0
++var failures:=0
++var store:=Store.new()
++var world:=World.new()
++var host:Node
++var keys:Dictionary={}
++var key:="c".repeat(64)
++var other_key:="d".repeat(64)
++var hero:=""
++var other:=""
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:failures+=1;push_error(label_)
++func seed_stock(stock:Array,aether:int,commission:=2,clears:=1,memories:=[0,1,4],wins:=[1,1]):
++	var next:=store.profiles.duplicate(true)
++	next[hero].supplies=stock.duplicate()
++	next[hero].aether=aether
++	next[hero].commissions=commission
++	next[hero].expeditions=clears
++	next[hero].glass=96;next[hero].atlas=S.Atlas.COMPLETE
++	next[hero].heartwood=wins[0];next[hero].tidal=wins[1]
++	next[hero].story=S.Story.EMPTY.duplicate()
++	for region in memories:next[hero].story[region]=S.Story.complete(region)|S.Story.TALK|S.Story.CLAIM
++	check(store.persist(next),"seed valid isolated profile")
++	world.apply_profile(world.players[1],store.profiles[hero])
++func action(item:int,count:int,seq:=-1)->bool:
++	var code:=W.single_code(item) if count==1 else W.batch_code(item,count)
++	return world.action(1,int(world.players[1].last_action)+1 if seq<0 else seq,code)
++
++const K=S.Kit
++const T=S.Tactics
++func dungeon_act(s:RefCounted,id:int,code:int)->bool:
++	return s.action(id,int(s.players[id].last_action)+1,code)
++func move(s:RefCounted,p:Dictionary,delta:Vector3):
++	s.movement(p.id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.75 else Vector2.ZERO)
++
++func fight(dungeon:int):
++	var s:RefCounted=world.zones[dungeon]
++	for id in [1,2,3,4]:
++		check(world.transfer(id,dungeon),"enter expedition")
++		var p:Dictionary=s.players[id]
++		p.travel_lock=0.;p.tactic_view=true;p.party_view=true
++		p.p=S.Ops.npc(dungeon)+Vector3(float(id-1)*.4,0,0)
++		check(dungeon_act(s,id,T.ACTION),"Enroll")
++	var clock:=1000
++	for id in ([2,3,4] if dungeon==3 else []):
++		check(host.party_service.command(world,1,"invite:%d"%id,clock),"Actual party invite")
++		check(host.party_service.command(world,id,"accept:%d"%host.party_service.pending[id].token,clock+400),"Actual party consent")
++		clock+=4000
++	s.focus_party_allowed=host.focus_party_allowed
++	s.step()
++	for j in range(9):s.step()
++	check(dungeon_act(s,1,5),"Start through guide")
++	s.step()
++	check(s.tactic_stage()==1 and s.tactics.enrolled.size()==4,"Actual start and enrollment")
++	var dodges:=0;var interrupts:=0;var guards:=0;var heals:=0;var boss_seen:=false;var steps:=0
++	for tick in range(2700):
++		steps+=1
++		var stage:int=s.tactic_stage()
++		if stage>=3:break
++		if stage==2:boss_seen=true
++		var mage_needs:bool=(int(s.tactics.proof.get(2,0))&(1<<(stage-1)))==0
++		if dungeon==4 and stage==1 and s.guard_mask==3:
++			for p in s.players.values():
++				var idx:int=0 if p.id<=2 else 1
++				var delta:Vector3=S.Reservoir.VALVES[idx]-p.p
++				move(s,p,delta)
++				if delta.length()<2.2 and (s.valve_mask&(1<<idx))==0:dungeon_act(s,p.id,5)
++			s.step();continue
++		for p in s.players.values():
++			if p.hp<=0:continue
++			var nearest:Dictionary=s.nearest_foe(p.p,60.)
++			if nearest.is_empty():
++				if dungeon==4 and stage==2:move(s,p,Vector3(0,0,-10)-p.p)
++				continue
++			var distance:float=p.p.distance_to(nearest.p)
++			var desired:=2.3 if p.style in [0,2] else (7.5 if p.style==1 else 5.5)
++			var dx:Vector3=nearest.p-p.p
++			move(s,p,-dx if p.style==1 and mage_needs and distance<7.2 else dx if distance>desired else Vector3.ZERO)
++			# Deliberate group coordination: leave a real target alive until
++			# the mage has executed the required long-range strike that phase.
++			var hold_damage:bool=mage_needs and p.style!=1 and s.foes.size()==1 and nearest.hp<nearest.max_hp*.6
++			if p.power<=0.:
++				if p.style in [1,2]:
++					for e in s.foes.values():
++						if s.interrupt_eligible(p,Vector2i(e.id,e.sequence)) and s.interrupt_protected_ally(p,e):
++							interrupts+=int(dungeon_act(s,p.id,K.interrupt_encode(e.id,e.sequence)));break
++				if p.style==0:
++					for a in s.players.values():
++						if not s.focus_aid_eligible(p,a.id):continue
++						if s.foes.values().any(func(e):return not e.cast.is_empty() and e.wind<.55 and S.Combat.contains(e.cast,a.p) and s.combat_line_clear(e.cast.origin,a.p)):
++							guards+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.style==3:
++					for a in s.players.values():
++						if a.hp<a.max_hp-14. and s.focus_aid_eligible(p,a.id):heals+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.queued.is_empty():
++					if p.style==3:
++						if s.players.values().any(func(a):return a.hp>0 and a.hp<a.max_hp-14. and a.p.distance_to(p.p)<8.):dungeon_act(s,p.id,K.ALTERNATE)
++					elif not hold_damage and distance<=S.Target.reach(p.style,K.ALTERNATE) and (p.style!=1 or not mage_needs or distance>=7.2):dungeon_act(s,p.id,S.Target.encode(K.ALTERNATE,nearest.id))
++			for e in s.foes.values():
++				if e.cast.is_empty() or e.wind>.28 or p.dodge>0. or p.invuln>0. or not S.Combat.contains(e.cast,p.p):continue
++				var escape:Vector3=p.p-e.cast.center
++				if e.cast.shape=="lane":escape=Vector3(e.cast.dir.z,0,-e.cast.dir.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				move(s,p,escape);dodges+=int(dungeon_act(s,p.id,4));break
++			if not hold_damage and (p.style!=1 or not mage_needs or nearest.hp>90.) and p.basic<=0. and distance<=S.Target.reach(p.style,1):dungeon_act(s,p.id,S.Target.encode(1,nearest.id))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:dungeon_act(s,p.id,3)
++		s.step()
++	var survivors:int=s.living_count()
++	print("DUNGEON ",dungeon," stage ",s.tactic_stage()," steps ",steps," survivors ",survivors," dodges ",dodges," interrupt/guard/heal intents ",interrupts,"/",guards,"/",heals," phase proof ",s.tactics.proof)
++	check(boss_seen and s.tactic_stage()==3,"Actual dungeon clear "+str(dungeon))
++	check(survivors>=2 and dodges>0,"Cooperative survival and real telegraph dodges")
++	if dungeon==4:check(s.valve_mask==3,"Both physical valves activated")
++
++	var original:Array=[]
++	var field:String="heartwood" if dungeon==3 else "tidal"
++	for id in [1,2,3,4]:original.append(store.profiles[keys[id]][field])
++	host.save_realm_clear(dungeon,s)
++	check(s.award_state==1 and not host.realm_fault,"Actual authoritative durable victory")
++	for id in [1,2,3,4]:
++		check(store.profiles[keys[id]][field]==original[id-1]+1,"Each participant receives real personal expedition credit")
++		check(world.transfer(id,World.HUB),"return from expedition")
++	s.focus_party_allowed=Callable()
++
++
++const E=S.Earned
++const Log=preload("res://adventure_log.gd")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("quartermaster-qa-"):quit(3);return
++	var b:=S.Story.EMPTY.duplicate()
++	for i in [0,1,4]:b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	for bits in range(128):
++		var book:=S.Story.EMPTY.duplicate()
++		for region in range(7):
++			if bits&(1<<region):book[region]=S.Story.complete(region)|S.Story.TALK|S.Story.CLAIM
++		for pieces in range(4):
++			for wins in [0,1]:
++				var proof:={"commissions":2,"glass":96 if pieces&1 else 0,"atlas":S.Atlas.COMPLETE if pieces&2 else 0,"expeditions":wins,"heartwood":wins,"tidal":wins}
++				var rank_:int=0 if pieces!=3 or not bits&2 else 2 if wins==1 and E.trail_chapters(book)>=3 else 1
++				check(E.quartermaster_rank(proof,book,3198)==rank_ and E.quartermaster_rank(proof,book,3197)==0,"personal rank and old build matrix")
++				check((E.quartermaster_next(proof,book)=="")==(rank_==2),"next objective consistent")
++				for item in range(12):check(E.quartermaster_limit(proof,book,3198,item)==(E.QUARTERMASTER_LIMIT[rank_] if item in E.QUARTERMASTER_RECIPES[rank_] else 0),"portable whitelist and cap")
++	var path:="user://quartermaster-fixture.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}) and store.open(path),"isolated v17")
++	hero=store.create("Quartermaster QA",0,0,key).hash
++	other=store.create("Quartermaster Observer",1,1,other_key).hash
++	var game:=Node3D.new()
++	host=Runtime.new(game);host.dedicated=true;host.sim=world;host.realm_store=store;keys={1:hero,2:other};host.realm_members=keys
++	world.realm_transact=host.realm_transaction
++	for id in [1,2]:
++		var profile:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,profile.name,profile.people,profile.style),"actual join")
++		world.apply_profile(world.players[id],profile)
++		world.players[id].commission_owner=keys[id]
++	var p:Dictionary=world.players[1]
++	var z:RefCounted=world.zones[0]
++	z.foes.clear()
++	seed_stock([50,50,8],50,2,1,[0,1,4],[0,0])
++	p.workshop_view=true;p.provision_view=true
++	p.p=S.WORKSHOP;p.travel_lock=0.;p.recall_combat=0.
++	check(E.quartermaster_rank(p,p.story,3198)==1,"earned rank I")
++	check(Inventory.equipment(p,3197,p.story).size()==17 and Inventory.equipment(p,3198,p.story).size()==18,"utility catalog and legacy size")
++	check(Inventory.quartermaster_item(p,p.story,3198).status=="Fitted","fitted")
++	var items:=Inventory.equipment(p,3198,p.story)
++	check(Inventory.equipment_slice(items,"quartermaster",3198).size()==7 and Inventory.next_equipment_page(items,"")==items[11].id,"second equipment page remains navigable")
++	var frame:Dictionary=world.snapshot_for(1)
++	frame.story=p.story
++	var rows:=Log.rows(frame,p,p.supplies,3198,{})
++	check(rows[Log.AVAILABLE].any(func(row):return row.mode==E.QUARTERMASTER_ROUTE),"journal has next milestone")
++	check(Wayfinder.quartermaster_route(frame,p,p.supplies,3198).detail.contains("Heartwood"),"tracking next")
++	var moved:=false
++	for i in range(120):
++		world.movement(1,int(p.last_input)+1,Vector2.RIGHT);world.step()
++		if not z.can_forge(p) and p.p.distance_to(S.WORKSHOP)>12.:moved=true;break
++	world.movement(1,int(p.last_input)+1,Vector2.ZERO);world.step()
++	check(moved and not z.can_forge(p),"walk out of forge range")
++	var outdoor:Vector3=p.p
++	check(not action(0,1),"legacy capability not authorized in field")
++	p.quartermaster_view=true
++	p.craft_order_view=true;p.p=S.CraftOrders.STEWARD
++	check(world.action(1,int(p.last_action)+1,S.CraftOrders.accept_code(1)),"accept actual refinery requisition")
++	world.step()
++	p.p=outdoor;p.hub_cd=0.
++	var observer:Dictionary=store.profiles[other].duplicate(true)
++	var before:Dictionary=store.profiles[hero].duplicate(true)
++	check(not action(0,4) and not action(2,1) and not action(7,1),"rank I cap and forge-only recipes")
++	var plan:=W.plan(before,before.supplies,0,3)
++	var seq:int=p.last_action+1
++	check(action(0,3,seq) and not action(0,3,seq) and store.profiles[hero]==before,"queued only, replay refused")
++	world.step()
++	check(W.balances(store.profiles[hero],p.supplies)==plan.after and p.hub_cd>1. and store.profiles[other]==observer,"exact personal commit")
++	check(store.profiles[hero].advancement==before.advancement,"no XP or shared credit")
++	check(not action(1,1),"field cooldown")
++	p.hub_cd=0.;check(action(1,1),"portable refinery recipe")
++	world.step()
++	check(S.CraftOrders.current(z.craft_jobs,hero,z.tick).crafted==0,"portable processing cannot fulfill forge requisition")
++	p.p=S.WORKSHOP;p.hub_cd=0.;check(action(1,1),"forge refinery recipe")
++	world.step()
++	check(S.CraftOrders.current(z.craft_jobs,hero,z.tick).crafted==1,"forge processing still fulfills requisition")
++	p.p=outdoor;p.hub_cd=0.
++	check(action(1,1),"accepted before movement")
++	world.movement(1,int(p.last_input)+1,Vector2.RIGHT)
++	before=store.profiles[hero].duplicate(true);world.step()
++	check(store.profiles[hero]==before,"moving rechecked at execution")
++	world.movement(1,int(p.last_input)+1,Vector2.ZERO)
++	p.recall_combat=1.;check(not action(1,1),"recent combat");p.recall_combat=0.
++	z.foes[123]={"hp":1.,"p":p.p+Vector3.ONE};check(not action(1,1),"nearby hostile");z.foes.clear()
++	p.travel_lock=1.;check(not action(1,1),"travel");p.travel_lock=0.
++	p.hp=0.;check(not action(1,1),"downed");p.hp=p.max_hp
++	z.phase="wave";check(not action(1,1),"arena");z.phase="outpost"
++	p.supplies=[98,50,8];check(not action(0,1),"output cap");p.supplies=[50,1,8];check(not action(0,1),"input required");p.supplies=before.supplies.duplicate()
++	var second:Dictionary=world.players[2]
++	second.p=p.p;second.workshop_view=true;second.provision_view=true;second.quartermaster_view=true
++	check(not z.can_field_workshop(second,0,1),"friend cannot inherit proof")
++	p.p=S.WORKSHOP;p.hub_cd=0.;p.quartermaster_view=false
++	seed_stock([50,50,8],50,2,1,[0,1,4],[0,0])
++	check(action(3,10),"legacy 10-batch Aether at forge")
++	world.step();check(p.aether==60 and p.supplies==[30,0,8],"forge unchanged")
++	p.quartermaster_view=true
++	seed_stock([50,50,8],50,2,1,[0,1,4],[0,0])
++	for id in [3,4,5]:
++		var e:Dictionary=store.create("Expedition "+str(id),0,(id-1)%4,str(id).repeat(64))
++		keys[id]=e.hash;world.add_player(id,e.profile.name,0,(id-1)%4)
++		world.apply_profile(world.players[id],e.profile)
++		world.players[id].commission_owner=e.hash
++	fight(3)
++	check(E.quartermaster_rank(p,p.story,3198)==1,"Heartwood alone not rank II")
++	fight(4)
++	check(E.quartermaster_rank(p,p.story,3198)==2 and E.quartermaster_rank(world.players[5],world.players[5].story,3198)==0,"actual co-op wins personal rank II")
++	# Resolve from real local snapshot and actual recipe after earned wins.
++	p.p=outdoor;p.travel_lock=0.;p.recall_combat=0.;p.hub_cd=0.;p.move=Vector2.ZERO
++	p.workshop_view=true;p.provision_view=true;p.quartermaster_view=true
++	check(not z.can_forge(p),"portable rank II")
++	seed_stock([50,50,4],50)
++	for item in E.QUARTERMASTER_RECIPES[2]:
++		p.hub_cd=0.;seed_stock([30,40,12 if item in [6,10] else 0],50)
++		var profile:Dictionary=store.profiles[hero].duplicate(true)
++		var count:=mini(6,W.capacity(profile,profile.supplies,item))
++		check(count>0 and action(item,count),"rank II actual exchange "+str(item))
++		var expected:=W.plan(profile,profile.supplies,item,count)
++		world.step()
++		check(W.balances(store.profiles[hero],p.supplies)==expected.after,"exact output "+str(item))
++	p.hub_cd=0.;seed_stock([30,40,0],50)
++	check(not action(0,7) and not action(3,1) and not action(7,1),"rank II cap and Aether production forge only")
++	var old_bytes:=FileAccess.get_file_as_bytes(path)
++	var all_profiles:=store.profiles.duplicate(true)
++	check(action(1,2),"queue before failed save")
++	store.path="user://missing-quartermaster/ledger.json";world.step()
++	check(store.profiles==all_profiles and FileAccess.get_file_as_bytes(path)==old_bytes and host.realm_fault,"failed write preserves v17 and receipt")
++	store.path=path
++	var cold:=Store.new()
++	check(cold.open(path) and cold.resume(key).profile==store.profiles[hero] and E.quartermaster_rank(cold.resume(key).profile,cold.resume(key).profile.story,3198)==2,"cold resume identity and rank II")
++	print("QUARTERMASTER QA ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(path))
++	host.free();game.free();world.close();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index f714a52..ec220d8 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2001,7 +2001,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2031,6 +2031,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Disciplines.CAPABILITY:owner.discipline_view=Sim.Disciplines.enabled()
+ 			elif code==Sim.Workshop.CAPABILITY:owner.workshop_view=Sim.Workshop.enabled()
+ 			elif code==Sim.Workshop.PROVISION_CAPABILITY and Release.BUILD>=Sim.Workshop.PROVISION_BUILD:owner.workshop_view=true;owner.provision_view=true
++			elif code==Sim.Earned.QUARTERMASTER_CAPABILITY and Release.BUILD>=Sim.Earned.QUARTERMASTER_BUILD:owner.quartermaster_view=true
+ 			elif code==Sim.Salvage.CAPABILITY:owner.salvage_view=true
+ 			elif code==Sim.Orders.CAPABILITY:owner.order_view=true
+ 			elif code==Sim.ArmorTech.CAPABILITY and Release.BUILD>=Sim.ArmorTech.BUILD:Sim.ArmorTech.enable(owner)
+@@ -2628,6 +2629,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Disciplines.CHOICE_BUILD:send_action(Sim.Disciplines.CAPABILITY)
+ 		if remote_build>=Sim.Workshop.BUILD:send_action(Sim.Workshop.CAPABILITY)
+ 		if remote_build>=Sim.Workshop.PROVISION_BUILD:send_action(Sim.Workshop.PROVISION_CAPABILITY)
++		if remote_build>=Sim.Earned.QUARTERMASTER_BUILD:send_action(Sim.Earned.QUARTERMASTER_CAPABILITY)
+ 		if remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+ 		if remote_build>=Sim.Orders.BUILD:send_action(Sim.Orders.CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.BUILD:send_action(Sim.ArmorTech.CAPABILITY)
+@@ -3737,8 +3739,13 @@ func try_train(index:int):
+ 	if not advancement.is_empty() and frame.get("phase","")=="outpost" and Sim.Progress.can_train(advancement,index):
+ 		send_action(Sim.Progress.FIRST_ACTION+index)
+ 
++func field_workshop_limit(item:int)->int:
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if me.is_empty() or not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS or not can_swap_relics():return 0
++	return Sim.Earned.quartermaster_limit(me,frame.get("story",[]),realm_build,item)
++
+ func try_workshop(item:int,count:=1):
+-	if realm_build<Sim.Workshop.BUILD or item<0 or item>=Sim.Workshop.recipe_count(realm_build) or not can_use_armory() or not can_swap_relics():return
++	if realm_build<Sim.Workshop.BUILD or item<0 or item>=Sim.Workshop.recipe_count(realm_build) or count<1 or count>Sim.Workshop.BATCH_MAX or not can_swap_relics() or (not can_use_armory() and count>field_workshop_limit(item)):return
+ 	if Sim.Workshop.status(Sim.Workshop.hero(frame.players[local_id()],frame.get("story",[])),supplies,item,count)=="Ready":
+ 		if count==1:send_action(Sim.Workshop.single_code(item))
+ 		elif realm_build>=Sim.Workshop.BATCH_BUILD:send_action(Sim.Workshop.batch_code(item,count))
+@@ -5064,6 +5071,11 @@ func raw_route()->Dictionary:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.QUARTERMASTER_BUILD and mode==Sim.Earned.QUARTERMASTER_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.quartermaster_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
++	var exchange:=Sim.Workshop.route_selection(mode)
++	if exchange!=Vector2i.ZERO and not can_use_armory() and exchange.y<=field_workshop_limit(exchange.x) and Sim.Workshop.status(Sim.Workshop.hero(me,frame.get("story",[])),supplies,exchange.x,exchange.y)=="Ready":
++		return Wayfinder.dest(null,"I Inventory • Materials • Portable exchange × %d"%exchange.y)
+ 	if realm_build>=Sim.Earned.BANDOLIER_BUILD and mode==Sim.Earned.BANDOLIER_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.bandolier_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.CONCORD_BUILD and mode==Sim.Earned.CONCORD_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 88232bd..40bd6c9 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -881,17 +881,24 @@ func herb_use(p:Dictionary)->bool:
+ 	p.action_id+=1
+ 	return true
+ 
++# Stationary, safely outside combat, negotiated per connection; never a
++# forge substitute for jobs, equipment or Aether-producing recipes.
++func can_field_workshop(p:Dictionary,item:int,count:int)->bool:
++	return p.get("quartermaster_view",false) and not can_forge(p) and count>0 and count<=Earned.quartermaster_limit(p,p.get("story",[]),preload("res://release_info.gd").BUILD,item) and relic_safe(p) and p.move.length_squared()<.001
++
+ func can_workshop(p:Dictionary,item:int,count:=1)->bool:
+-	return Workshop.enabled() and (count==1 or preload("res://release_info.gd").BUILD>=Workshop.BATCH_BUILD and count>=2 and count<=Workshop.BATCH_MAX) and p.get("workshop_view",false) and (item<Workshop.CATALOG_COUNT or p.get("provision_view",false)) and can_forge(p) and relic_safe(p) and p.hub_cd<=0 and Workshop.status(p,p.supplies,item,count)=="Ready"
++	return Workshop.enabled() and (count==1 or preload("res://release_info.gd").BUILD>=Workshop.BATCH_BUILD and count>=2 and count<=Workshop.BATCH_MAX) and p.get("workshop_view",false) and (item<Workshop.CATALOG_COUNT or p.get("provision_view",false)) and (can_forge(p) or can_field_workshop(p,item,count)) and relic_safe(p) and p.hub_cd<=0 and Workshop.status(p,p.supplies,item,count)=="Ready"
+ 
+ func craft_workshop(p:Dictionary,item:int,count:=1):
+ 	if not can_workshop(p,item,count) or not realm_transact.is_valid():return
++	var at_forge:=can_forge(p)
+ 	var result:Dictionary=realm_transact.call(p.id,Workshop.route(item) if count==1 else Workshop.batch_operation(item,count))
+ 	if result.is_empty():return
+ 	p.supplies=result.supplies.duplicate()
+ 	p.aether=result.aether
+-	for i in range(count):credit_craft_order(p,Workshop.single_code(item))
+-	p.hub_cd=.5
++	if at_forge:
++		for i in range(count):credit_craft_order(p,Workshop.single_code(item))
++	p.hub_cd=.5 if at_forge else 1.5
+ 	p.action=5
+ 	p.fx=p.p
+ 	p.action_id+=1
