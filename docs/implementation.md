@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Armor Masterworks (December 24 Pacific)
+## Current live gameplay milestone — Frontier Artisan Specializations (December 24 Pacific)
+
+**Windows launcher 0.32.08 / 3208; same dedicated Eldryth v17 realm 3208.** Four earned safe-forge recipes bring workshop catalog depth to 16. J → Available tracks personal progress and I → Materials → Workshop recipes → Artisans previews exact tradeoffs and batches. No new asset, existing six full graphics packs unchanged. [Evidence and walkthrough](../tests/evidence/3208-frontier-artisans.md).
+
+1. **Done isolated / Blocked external:** 18,184/18,184 each source/native/bridge; first journey 47/47, exact native TLS and compatible v17 recovery/forward. Two-home native Windows remains unverified.
+2. **In progress:** cooperative Heartwood, Tideglass and Ashglass proof feeds individual crafting goals; exact internally reviewed rendered asset handoffs remain needed.
+3. **Done / Next:** four recipes, 16 catalog total, no XP faucet or new save fields; next new item/gear choices and connected quest encounters.
+4. **Blocked:** graphical display unavailable, dummy Xorg failed to bind listening sockets; no fresh screenshot or UI fit verification. Physical Windows and Steam remain open.
+5. **In progress:** same existing v17 authority, tested isolated transactions and native TLS, not measured MMO-scale.
+
+## Prior live gameplay milestone — Armor Masterworks (December 24 Pacific)
 
 **Windows launcher 0.32.07 / 3207; same dedicated Eldryth v17 realm 3207.** Rank III Sunward Vest and Stormthread Mantle earn distinct active techniques from owned armor, personal story memories and all three expedition wings. Track in I or J; safe fit, press 8. Existing prior assets and all six graphics packs remain unchanged. [Evidence and walkthrough](../tests/evidence/3207-armor-masterwork.md).
 

@@ -1,0 +1,80 @@
+{
+  "build": 3208,
+  "version": "0.32.08",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3208,
+  "sourceParentBuild": 3207,
+  "ledgerVersion": 17,
+  "sourceCommit": "70126d214e4fab9429d23a75396ce406cf494456",
+  "sourcePatch": "updates/candidates/3208-frontier-artisans.patch",
+  "sourcePatchSha256": "c59de5082b858f996c52b3224b562e07c4bcee5d3cceade2d44eb5c850637071",
+  "pack": {
+    "build": 3208,
+    "bytes": 4959176,
+    "sha256": "e61e4285184cc4fb81b51c946c33e49c8ef4da81e56fb7bdefc3f2b8c53a4948",
+    "chunkBytes": 65536,
+    "verifiedParts": 76
+  },
+  "native": {
+    "build": 3208,
+    "bytes": 4959188,
+    "sha256": "69dfb280ff627642117308f035993d6c875f942e60945acb26da4571afb11078",
+    "executableSha256": "09b4b903037c2ec22bad82ae5b5bcb369ce1736160111b8f63ae12f39a469a2b",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 955580,
+    "sha256": "def6734a2f4c59d05dcffe0db38247514d03ba2ee200db7bba344f2b64b45b77",
+    "blob": "baa472457a0cf34fe78664386d686c65b27f3722"
+  },
+  "flow": {
+    "bytes": 946896,
+    "sha256": "ddfff1acba8c35485c7342a1845ad2d739ec125d858f15321192871144000fec",
+    "blob": "b103b4534644fa96a2d98ede89aa64ae642c9776"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3208,
+    "bytes": 955580,
+    "sha256": "def6734a2f4c59d05dcffe0db38247514d03ba2ee200db7bba344f2b64b45b77"
+  },
+  "workerVersion": "418f61d4-81c3-4a5d-bda7-437715182bd8",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3208/source-chain.json",
+  "evidence": "tests/evidence/3208-frontier-artisans.md",
+  "staticCommit": "9893240e65b2f2274d7e59eec7b70c3a82b9e6c0",
+  "tests": {
+    "artisanSource": 18184,
+    "artisanNativePack": 18184,
+    "artisanEmbeddedBridge": 18184,
+    "catalogSource": 865,
+    "catalogNative": 865,
+    "catalogBridge": 865,
+    "provisionerSource": 1727,
+    "provisionerNative": 1727,
+    "provisionerBridge": 1727,
+    "masterworkNative": 10800,
+    "masterworkBridge": 10800,
+    "firstJourneySource": 47,
+    "firstJourneyNative": 47,
+    "firstJourneyEmbeddedBridge": 47,
+    "economyNative": 120,
+    "economyBridge": 120,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "exactStaticGitReadbacks": 14,
+    "verifiedSourceChainPatches": 80
+  },
+  "openGates": [
+    "Rendered equipment/quest and UI visual QA",
+    "Native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "02ed4ff3-b875-435a-8c64-182dab84957e"
+}
