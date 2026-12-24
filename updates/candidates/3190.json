@@ -1,0 +1,71 @@
+{
+  "build": 3190,
+  "version": "0.31.90",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3190,
+  "sourceParentBuild": 3189,
+  "ledgerVersion": 17,
+  "sourceCommit": "680b7365aed5e0571581d30b1de496b51d3b85ee",
+  "sourcePatch": "updates/candidates/3190-waystation-apprentice.patch",
+  "sourcePatchSha256": "c492fb007485698325bd76831c806c5a96d93f8a400926884847d3629372d3ce",
+  "pack": {
+    "build": 3190,
+    "bytes": 4889768,
+    "sha256": "4add0153384a21503994ab1e1fb7e8dfc20c88d0d86b67be252d21a790ba8080",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3190,
+    "bytes": 4889780,
+    "sha256": "f857ed193e4612cb15b26e51dfda065d80715ebe87160ec37adad7722a63aaf1",
+    "executableSha256": "d650b2329fd6902922e5afc535270a2b1ca7348176151a03e7bfdd34e33fc437",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 876716,
+    "sha256": "c58e7f83282aef78008f2b06cf418a54d2db42d856a64436172fc0634793e066",
+    "blob": "292809d5bd1aed0754f7d7178c5a07a65dc08a92"
+  },
+  "flow": {
+    "bytes": 868036,
+    "sha256": "f39423c67bf57e66ce5b9fa84febdec92f31c5f912a8b52a047b36e9aa359bba",
+    "blob": "9f33a3a8ab9669d6a479cefc0a1aa72911dd509b"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3190,
+    "bytes": 876716,
+    "sha256": "c58e7f83282aef78008f2b06cf418a54d2db42d856a64436172fc0634793e066"
+  },
+  "workerVersion": "c816b3e6-cc4d-48d4-a219-859b8824db35",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3190/source-chain.json",
+  "evidence": "tests/evidence/3190-waystation-apprentice.md",
+  "tests": {
+    "firstCommissionSource": 1133,
+    "firstCommissionNativePack": 1133,
+    "firstCommissionEmbeddedBridge": 1133,
+    "firstJourney": 47,
+    "chapterChronicle": 550,
+    "cooperativeDungeons": 146,
+    "economy": 120,
+    "fullKit": 208,
+    "hearthway": 8532,
+    "outpostTrade": 252,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered newcomer gameplay, character/weapon fit and internally reviewed asset integration",
+    "native Windows two-home",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "c77db0e8-1b4d-4a67-a9fd-974bc3ff0293"
+}

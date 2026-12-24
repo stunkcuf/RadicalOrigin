@@ -1,0 +1,462 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 788639e..b374061 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -108,10 +108,12 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		for j in range(3):
+ 			if as_>=j+2:history.append(row("threefold_accord",j+1,ta.COMMISSION+" • "+ta.NAMES[j],ta.REPORTS[j],ta.reward(j+1),"Saved",""))
+ 		if as_==ta.COMPLETE:history.append(row("threefold_accord",ta.COMPLETE,ta.COMMISSION,"Ilyra sealed the three regional ratifications.",ta.reward(4),"Saved",""))
++	var commission_reward:="Ward progress + 1 Aether + 50 XP (15 XP at forge)"
++	if build>=3190 and int(me.get("commissions",0))==0:commission_reward="+6 HP Ward + 1 Aether + 65 XP total + 1 tonic if room"
+ 	if me.get("commission_active",false):
+ 		var detail:="Deliver conduit seal to Ilyra or camp keeper" if me.seal==1 else "Forge conduit seal at Renn's forge" if me.ore==3 else "Gather Lumenstone • %d/3"%me.ore
+-		active.append(row("commission",0,"Lumen Commission",detail,"Ward progress + 1 Aether + 50 XP (15 XP at forge)","Ready" if me.seal==1 else "In progress"))
+-	else:available.append(row("commission",0,"Lumen Commission","Accept from Ilyra or a discovered camp keeper","Ward progress + 1 Aether + 50 XP (15 XP at forge)","Available"))
++		active.append(row("commission",0,"Lumen Commission",detail,commission_reward,"Ready" if me.seal==1 else "In progress"))
++	else:available.append(row("commission",0,"Lumen Commission","Accept from Ilyra or a discovered camp keeper",commission_reward,"Available"))
+ 	if me.get("commissions",0)>0:history.append(row("commission",0,"Lumen Commissions","%d completed • +%d HP ward"%[me.commissions,Sim.ward_bonus(me.commissions)],"Permanent achievements","Saved",""))
+ 	var atlas:int=me.get("atlas",0)
+ 	if atlas==Sim.Atlas.COMPLETE:history.append(row("atlas",0,"Echo Atlas","Compass equipped • +8% movement","Permanent compass","Saved",""))
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index c736beb..353605e 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -30,12 +30,82 @@ static func first_stage(frame:Dictionary,me:Dictionary,build:int)->int:
+ 	if int(frame.get("towns",0))&126:return -1
+ 	return 2
+ 
++# The first local commission used to point to a vague search even inside
++# the plaza. Make the introductory loop a short, optional apprenticeship.
++# No extra quest state: use the personal, already durable commission ledger.
++const APPRENTICE_BUILD=3190
++const APPRENTICE_RADIUS=45.
++
++static func apprentice_local(frame:Dictionary,me:Dictionary,build:int)->bool:
++	return build>=APPRENTICE_BUILD and frame.get("realm",false) and frame.get("phase","")=="outpost" and me.get("hp",0)>0 and not frame.get("hub_fault",false) and frame.get("award_state",0)!=2 and me.get("travel_lock",0.)<=.05 and me.get("p") is Vector3 and me.p.is_finite() and me.p.length()<=APPRENTICE_RADIUS
++
++static func apprentice_first(frame:Dictionary,me:Dictionary,build:int)->bool:
++	# Veterans and heroes already pursuing a regional witness are not sent
++	# back to the introduction. Explicit J story and exploration still win.
++	if not apprentice_local(frame,me,build) or not Sim.Story.valid(frame.get("story")) or frame.story!=Sim.Story.EMPTY or int(me.get("commissions",-1))!=0:return false
++	return true
++
++static func apprentice_goal(frame:Dictionary,me:Dictionary)->Dictionary:
++	var active:bool=me.get("commission_active",false)
++	var ore:int=clampi(int(me.get("ore",0)),0,3)
++	var seal:int=int(me.get("seal",0))
++	var completed:int=int(me.get("commissions",0))
++	var task:="Meet Steward Ilyra"
++	var why:="Help supply the Waystation with a Conduit Seal."
++	var progress:="1/4 • Accept your commission"
++	var point:Variant=Sim.STEWARD
++	var action:="E to accept"
++	if active and seal==1:
++		task="Deliver the seal to Ilyra"
++		why="Earn a permanent Ward, Aether and a tonic if room." if completed==0 else "Deliver the seal to strengthen your Ward."
++		progress="4/4 • Conduit Seal ready"
++		action="E to deliver"
++	elif active and ore==3:
++		task="Forge the Conduit Seal"
++		why="Renn shapes three crystals into the requested seal."
++		progress="3/4 • 3/3 Lumenstone • Forge ready"
++		point=Sim.WORKSHOP
++		action="E to forge"
++	elif active:
++		task="Gather Lumenstone (%d/3)"%ore
++		why="The seal needs three crystals from the plaza."
++		progress="2/4 • %d/3 Lumenstone"%ore
++		action="E to gather"
++		var timers:Variant=frame.get("node_cd",[])
++		var available:Array=[]
++		if timers is Array and timers.size()==Sim.LUMEN_NODES.size():
++			for i in range(Sim.LUMEN_NODES.size()):
++				if (timers[i] is int or timers[i] is float) and is_finite(float(timers[i])) and float(timers[i])<=.01:available.append(Sim.LUMEN_NODES[i])
++		point=Wayfinder.nearest(me.p,available)
++		if point==null:
++			task="Wait for Lumenstone to reform"
++			action="Veins refresh briefly • Stay in the plaza"
++	var controls:=action if point==null or me.p.distance_to(point)<=Sim.USE_REACH else "Follow the gold arrow • "+action+" when close"
++	var title_final:="YOUR FIRST COMMISSION" if completed==0 else "LUMEN COMMISSION"
++	var goal:Dictionary=Wayfinder.dest(point,task)
++	goal.apprentice=true
++	goal.onboard={"title":title_final,"task":task,"why":why,"controls":controls,"progress":progress}
++	return goal
++
++static func apprentice_receipt(old:Dictionary,now:Dictionary)->String:
++	# Only advancing authoritative snapshots, never a login or a replay.
++	if int(now.get("commissions",0))>int(old.get("commissions",0)):
++		return "First seal delivered • Ward +6 HP • Reward saved" if int(old.get("commissions",0))==0 else "Conduit Seal delivered • Commission saved"
++	if now.get("commission_active",false) and not old.get("commission_active",false):return "Commission accepted • Gather 3 Lumenstone"
++	if int(now.get("seal",0))>int(old.get("seal",0)):return "Conduit Seal forged • Return to Ilyra"
++	if int(now.get("ore",0))>int(old.get("ore",0)):return "Lumenstone gathered • %d/3"%int(now.ore)
++	return ""
++
+ static func first_goal(frame:Dictionary,me:Dictionary,build:int)->Dictionary:
+ 	var stage:=first_stage(frame,me,build)
+ 	if not frame.get("realm",false) or me.is_empty():return {}
+ 	if frame.get("phase","")!="outpost" or me.get("hp",0)<=0 or frame.get("hub_fault",false) or frame.get("award_state",0)==2:
+ 		return Wayfinder.resolve("return",frame,me)
+ 	if stage<0:return Wayfinder.resolve("story",frame,me)
++	if stage==0 and apprentice_first(frame,me,build):
++		var introduction:=apprentice_goal(frame,me)
++		introduction.first_stage=0
++		return introduction
+ 	var goal:Dictionary
+ 	match stage:
+ 		0:
+@@ -272,6 +342,8 @@ static func first_receipt(before:int,after:int)->String:
+ static func beacon_prompt(frame:Dictionary,me:Dictionary,build:int,normal:String)->String:
+ 	if build<GUIDANCE_BUILD or first_stage(frame,me,build)!=0 or me.get("hp",0)<=0 or me.get("travel_lock",0.)>.05 or frame.get("hub_fault",false) or frame.get("award_state",0)==2:return normal
+ 	var step:=first_goal(frame,me,build)
++	if step.get("apprentice",false):
++		return step.onboard.controls
+ 	if step.get("hostile",false):return "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
+ 	if step.get("p") is Vector3 and me.p.distance_to(step.p)<=Sim.Story.REACH:
+ 		var contact:=Sim.Story.prompt(frame.story,me.p,frame.get("regional_quests",false))
+@@ -283,6 +355,7 @@ static func beacon_prompt(frame:Dictionary,me:Dictionary,build:int,normal:String
+ # the target cannot flip between a nearby road junction and the forge.
+ static func first_route(frame:Dictionary,me:Dictionary,build:int,modern:=true)->Dictionary:
+ 	var goal:=first_goal(frame,me,build)
++	if goal.get("apprentice",false):return goal
+ 	if goal.get("first_stage",-1)==1 and goal.get("p") is Vector3 and me.p.distance_to(goal.p)<240.:
+ 		return goal
+ 	return Wayfinder.trail_guide(goal,frame,me,modern)
+@@ -307,7 +380,8 @@ static func cards(frame:Dictionary,me:Dictionary,stock:Array,advancement:Array,b
+ 			if build>=GUIDANCE_BUILD:
+ 				var current:=first_goal(frame,me,build)
+ 				if current.has("onboard"):guidance=current.onboard.task+" • "+current.onboard.progress
+-			result.append(row("First journey • %d/3"%(first+1),guidance,FIRST_MODE,"Track"))
++			var label_:="First commission • Waystation" if apprentice_first(frame,me,build) else "First journey • %d/3"%(first+1)
++			result.append(row(label_,guidance,FIRST_MODE,"Track"))
+ 		else:result.append(row("Follow the story","%d / 7 regional memories claimed. Resume your chosen clue."%completed,"story","Track"))
+ 	if Sim.Progress.valid(advancement) and Sim.Progress.points(advancement)>0:
+ 		var guidance:="%d unspent points. Unlock a combat technique at rank 1." if build>=Sim.Progress.MILESTONE_BUILD else "%d unspent points. Train while safe in Eldryth."
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 97350d8..8a6d573 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -493,6 +493,11 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			p.commission_active=false
+ 			p.commissions=mini(Sim.MAX_COMMISSIONS,int(p.commissions)+1)
+ 			p.aether=mini(Gear.MAX_AETHER,int(p.aether)+Gear.reward("commissions"))
++			# A first completed commission issues one field tonic when the
++			# pouch has room. The existing permanent count is the one-time
++			# receipt; persist all rewards together, no extra ledger field.
++			if int(p.commissions)==1 and int(p.supplies[2])<Supplies.LIMITS[2]:
++				p.supplies[2]+=1
+ 		"discipline_0","discipline_1","discipline_2","discipline_3":
+ 			if not Disciplines.change(p,int(operation.right(1))):return {}
+ 		"boss_mark_0","boss_mark_1","boss_mark_2","boss_mark_3","boss_mark_4":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 873c30f..828641b 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3189
+-const VERSION="0.31.89"
++const BUILD=3190
++const VERSION="0.31.90"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/first_commission_qa.gd b/game/tests/first_commission_qa.gd
+new file mode 100644
+index 0000000..7546230
+--- /dev/null
++++ b/game/tests/first_commission_qa.gd
+@@ -0,0 +1,208 @@
++extends SceneTree
++## Two actual fresh heroes, no fixture positions during the commission.
++const Journey=preload("res://realm_journey.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Log=preload("res://adventure_log.gd")
++const S=World.Sim
++const Way=Journey.Wayfinder
++const PATH="user://first-commission.json"
++var world:=World.new()
++var store:=Store.new()
++var keys:Dictionary={}
++var checks:=0
++var faults:=0
++var seq:Dictionary={1:0,2:0}
++var action_seq:Dictionary={1:0,2:0}
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String)->bool:
++	checks+=1
++	if not ok:faults+=1;push_error(label_)
++	return ok
++func p(id:int)->Dictionary:return world.players[id]
++func frame(id:int)->Dictionary:
++	var data:=world.snapshot_for(id)
++	data.story=p(id).story.duplicate()
++	data.regional_quests=true
++	return data
++func tx(id:int,op:String)->Dictionary:return store.transact(keys[id],op) if keys.has(id) else {}
++func move(id:int,delta:Vector2):
++	seq[id]+=1
++	if not world.movement(id,seq[id],delta):check(false,"authoritative movement rejected")
++func act(id:int,code:=5):
++	action_seq[id]+=1
++	check(world.action(id,action_seq[id],code),"queued E")
++	check(not world.action(id,action_seq[id],code),"replay rejected")
++func guide(id:int)->Dictionary:return Way.collision_guide(Journey.first_route(frame(id),p(id),3190),frame(id),p(id))
++func walk_stage(id:int,until:Callable)->bool:
++	for tick in range(2000):
++		if until.call():move(id,Vector2.ZERO);world.step();return true
++		var g:=guide(id)
++		if not g.has("onboard") or not g.get("apprentice",false):return false
++		var target:Variant=g.get("p")
++		if not target is Vector3:move(id,Vector2.ZERO);world.step();continue
++		var d:Vector3=target-p(id).p
++		if d.length()>(.9 if g.get("detour",false) else 2.1):move(id,Vector2(d.x,d.z).normalized())
++		else:
++			move(id,Vector2.ZERO)
++			if not g.get("detour",false) and p(id).hub_cd<=0.:act(id)
++		world.step()
++	return false
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("firstcommission-qa-"):quit(3);return
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17 ledger")
++	world.realm_transact=tx
++	for i in [1,2]:
++		var style:int=3 if i==1 else 0
++		var entry:=store.create("Apprentice "+str(i),0,style,str(i).repeat(64))
++		keys[i]=entry.hash
++		check(world.add_player(i,"Apprentice "+str(i),0,style),"fresh join")
++		check(world.personal[i].open("user://apprentice-survey-"+str(i)+".json"),"isolated survey")
++		world.apply_profile(p(i),entry.profile);p(i).regional_quests=true
++	world.step()
++	var base:=store.profiles.duplicate(true)
++	for id in [1,2]:
++		var goal:=Journey.first_goal(frame(id),p(id),3190)
++		check(goal.apprentice and goal.p==S.STEWARD and goal.onboard.task.contains("Ilyra"),"named first contact")
++		check(goal.onboard.why.contains("Seal") and goal.onboard.controls.contains("E"),"purpose and interaction")
++		check(not Journey.first_goal(frame(id),p(id),3189).get("apprentice",false),"legacy guide unaffected")
++		check(Journey.cards(frame(id),p(id),p(id).supplies,p(id).advancement,3190)[0].title.contains("First commission"),"journal recommendation")
++		check(Journey.beacon_prompt(frame(id),p(id),3190,"incidental").contains("E to accept"),"prompts agree")
++		var f:=frame(id);var copy:=p(id).duplicate(true)
++		f.story[0]=S.Story.TALK
++		check(not Journey.apprentice_first(f,copy,3190),"already pursuing story bypass")
++		f=frame(id);copy.commissions=1
++		check(not Journey.apprentice_first(f,copy,3190),"previous commission bypass")
++		copy=p(id).duplicate(true);copy.p=Vector3(500,0,500)
++		check(not Journey.apprentice_local(f,copy,3190),"no remote precision reveal")
++		copy=p(id).duplicate(true);copy.hp=0
++		check(not Journey.apprentice_local(f,copy,3190),"downed disables guided interaction")
++		copy=p(id).duplicate(true);f.hub_fault=true
++		check(not Journey.apprentice_local(f,copy,3190),"fault disables guided interaction")
++		check(Journey.apprentice_receipt(p(id),p(id)).is_empty(),"no cold/replayed receipt")
++	check(store.profiles==base,"guidance never writes")
++	var holder:=Node3D.new();var runtime:=Runtime.new(holder)
++	runtime.realm_build=3190;runtime.frame=frame(1);runtime.frame.players={0:p(1)}
++	check(runtime.current_route()==Journey.FIRST_MODE and runtime.raw_route().apprentice,"actual runtime default prologue")
++	runtime.route_mode="story";check(runtime.current_route()=="story" and not runtime.raw_route().get("apprentice",false),"explicit story overrides")
++	runtime.route_mode="free";check(runtime.current_route()=="free","explicit free exploration")
++	runtime.route_mode="commission";check(runtime.raw_route().apprentice,"explicit journal commission gets same guide")
++	runtime.free();holder.free()
++	# Cannot harvest or deliver prior to accepting; route isn't a grant.
++	check(store.transact(keys[1],"harvest").is_empty() and store.transact(keys[1],"deliver").is_empty(),"wrong order denied")
++	for id in [1,2]:
++		check(walk_stage(id,func():return p(id).commission_active),"physically walk to Ilyra and accept")
++		check(p(id).ore==0 and p(id).seal==0,"personal acceptance")
++		check(Journey.apprentice_receipt(base[keys[id]],p(id)).contains("accepted"),"accept receipt")
++	# Test flow after fresh acceptance with all combinations of personal node timers;
++	# no marker on a cooling vein, and no globally undiscovered target.
++	for mask in range(16):
++		var f:=frame(1)
++		f.node_cd=[0.,0.,0.,0.]
++		for i in range(4):
++			if mask&(1<<i):f.node_cd[i]=4.
++		var g:=Journey.apprentice_goal(f,p(1))
++		if mask==15:check(g.p==null and g.onboard.task.contains("Wait"),"all cooling finite recovery")
++		else:check(g.p in S.LUMEN_NODES and f.node_cd[S.LUMEN_NODES.find(g.p)]==0.,"only available personal deposit")
++	# Each friend earns the exact same independent progress; no shared quest grant.
++	for ore in range(1,4):
++		check(walk_stage(1,func():return p(1).ore==ore),"hero one gathers ore "+str(ore))
++		check(p(2).ore==ore-1,"other hero never receives passive credit")
++		check(walk_stage(2,func():return p(2).ore==ore),"hero two gathers ore "+str(ore))
++		var cold:=Store.new()
++		check(cold.open(PATH) and cold.profiles==store.profiles,"cold durable harvest "+str(ore))
++	for id in [1,2]:
++		check(Journey.apprentice_goal(frame(id),p(id)).p==S.WORKSHOP,"Renn forge destination")
++		check(walk_stage(id,func():return p(id).seal==1),"physical forge")
++		check(p(id).ore==0 and p(id).advancement[0]==15,"exact crafting proof and XP")
++		check(Journey.apprentice_goal(frame(id),p(id)).p==S.STEWARD,"return to Ilyra")
++	# One full delivery, other hero remains at forged stage.
++	check(walk_stage(1,func():return p(1).commissions==1),"physically deliver first seal")
++	check(p(1).aether==1 and p(1).supplies==[0,0,1] and p(1).advancement[0]==65 and S.ward_bonus(p(1).commissions)==6,"exact first reward + field tonic")
++	check(p(2).commissions==0 and p(2).seal==1 and p(2).supplies==[0,0,0],"no borrowed completion or tonic")
++	check(not Journey.first_goal(frame(1),p(1),3190).get("apprentice",false),"automatic Tidewatch transition")
++	var done:Dictionary=store.profiles[keys[1]].duplicate(true)
++	check(store.transact(keys[1],"deliver").is_empty() and store.profiles[keys[1]]==done,"duplicate delivery cannot mint tonic")
++	# Failed durable write leaves the independent pending seal/reward intact.
++	var saved:=store.profiles.duplicate(true)
++	var bytes:=FileAccess.get_file_as_bytes(PATH)
++	store.path="user://nonexistent-commission-dir/ledger.json"
++	check(store.transact(keys[2],"deliver").is_empty() and store.last_write_failed,"write failure")
++	check(store.profiles==saved and FileAccess.get_file_as_bytes(PATH)==bytes,"failed delivery entirely unchanged")
++	store.path=PATH
++	check(walk_stage(2,func():return p(2).commissions==1),"retry via physical delivery")
++	check(p(2).supplies==[0,0,1] and p(2).advancement[0]==65,"retry issues reward once")
++	var cold:=Store.new();check(cold.open(PATH) and cold.profiles==store.profiles,"cold exact two hero v17 ledger")
++	# A real new hero travels to the first regional quest after delivery using the
++	# normal collision/trail guide, not a teleported fixture.
++	var reached:=false
++	for t in range(11000):
++		if p(1).story[0]&S.Story.TALK:reached=true;break
++		var g:=guide(1)
++		if not g.get("p") is Vector3 or p(1).hp<=0:break
++		var d:Vector3=g.p-p(1).p
++		if d.length()>(1.0 if g.get("detour",false) else 2.0):move(1,Vector2(d.x,d.z).normalized())
++		else:
++			move(1,Vector2.ZERO)
++			if not g.get("trail",false) and p(1).hub_cd<=0.:act(1)
++		world.step()
++	check(reached,"physical march to Lost Wayfarer and start Broken Beacon")
++	# Continue the same character's real story, fighting and claiming the
++	# first memory, then equip a first relic from earned Aether.
++	var used_tonic:=false
++	for t in range(11000):
++		if Journey.first_stage(frame(1),p(1),3190)!=0 or p(1).hp<=0:break
++		var g:=guide(1)
++		var at:Variant=g.get("p")
++		if not at is Vector3:break
++		if p(1).hp<p(1).max_hp-5. and p(1).supplies[2]>0 and p(1).heal<=0.:
++			act(1,S.Supplies.DRINK);world.step()
++			used_tonic=p(1).supplies[2]==0
++		elif p(1).hp<65 and p(1).heal<=0.:act(1,3)
++		if g.get("hostile",false):
++			var foe:Dictionary={}
++			for e in world.zones[0].foes.values():
++				if e.get("chapter",-1)==0 and e.home==at:foe=e;break
++			var enemy:Vector3=foe.get("p",at)
++			var d:Vector3=enemy-p(1).p
++			if d.length()>4.5:move(1,Vector2(d.x,d.z).normalized())
++			else:move(1,Vector2.ZERO)
++			if p(1).power<=0.:act(1,2)
++			if p(1).basic<=0.:act(1,1)
++		else:
++			var d:Vector3=at-p(1).p
++			if d.length()>(1.0 if g.get("detour",false) else 2.0):move(1,Vector2(d.x,d.z).normalized())
++			else:
++				move(1,Vector2.ZERO)
++				if not g.get("trail",false) and p(1).hub_cd<=0.:
++					act(1,12 if S.Story.ready(int(p(1).story[0]),0) else 5)
++		world.step()
++	check(Journey.first_stage(frame(1),p(1),3190)==1,"first regional story completed via movement, combat and choice")
++	check(used_tonic and p(1).supplies[2]==0,"first earned tonic consumed after actual combat damage")
++	check(p(1).aether==3 and p(1).supplies[1]==3,"earned commission + claimed memory")
++	for t in range(4500):
++		if Journey.first_stage(frame(1),p(1),3190)!=1 or p(1).hp<=0:break
++		var g:=guide(1)
++		var at:Variant=g.get("p")
++		if not at is Vector3:break
++		var d:Vector3=at-p(1).p
++		if d.length()>(1.0 if g.get("detour",false) else 2.0):move(1,Vector2(d.x,d.z).normalized())
++		else:
++			move(1,Vector2.ZERO)
++			if not g.get("trail",false) and p(1).hub_cd<=0. and world.zones[0].can_change_relic(p(1),1):act(1,S.Gear.action_code(1))
++		if p(1).hp<65 and p(1).heal<=0.:act(1,3)
++		world.step()
++	check(Journey.first_stage(frame(1),p(1),3190)==2 and p(1).relic==1 and p(1).aether==1,"first equipment bought, onward journey active")
++	# Repeat commission no starter bonus; full first pouch doesn't consume seal
++	# without the other ordinary rewards and cannot exceed capacity.
++	var entry:=store.create("Full pouch",1,1,"3".repeat(64))
++	var copied:=store.profiles.duplicate(true);copied[entry.hash].supplies[2]=S.Supplies.LIMITS[2]
++	check(store.persist(copied),"full capacity fixture")
++	for key in [keys[2],entry.hash]:
++		for op in ["accept","harvest","harvest","harvest","craft","deliver"]:
++			check(not store.transact(key,op).is_empty(),"repeat/capacity ledger "+op)
++	check(store.profiles[keys[2]].commissions==2 and store.profiles[keys[2]].supplies[2]==1,"repeat no extra field tonic")
++	check(store.profiles[entry.hash].commissions==1 and store.profiles[entry.hash].supplies[2]==S.Supplies.LIMITS[2] and store.profiles[entry.hash].aether==1,"full pouch keeps capacity and other reward")
++	print("First Commission QA ",checks-faults,"/",checks," passed; first memory started ",reached," fixture ",ProjectSettings.globalize_path(PATH))
++	world.close();quit(0 if faults==0 else 2)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 097235d..8c94d8d 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -357,7 +357,7 @@ func objective_card(me:Dictionary):
+ 			var side:=dir.orthogonal()
+ 			draw_colored_polygon(PackedVector2Array([at+dir*15,at-dir*10+side*10,at-dir*5,at-dir*10-side*10]),GOLD)
+ 		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
+-	if mode in [Journey.FIRST_MODE,"story","pact_rendezvous"] and route.has("onboard"):
++	if mode in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and route.has("onboard"):
+ 		var tutorial:Dictionary=route.onboard
+ 		target_text(Vector2(ox,38),tutorial.title,306,12,GOLD)
+ 		target_text(Vector2(ox,62),tutorial.task,306,18,Color.WHITE)
+@@ -384,7 +384,7 @@ func exploration_hud(me:Dictionary):
+ 	var heading:String=["N","NW","W","SW","S","SE","E","NE"][posmod(roundi(trial.yaw/(PI*.25)),8)]
+ 	var x:=size.x*.5
+ 	if trial.current_route() in [Journey.FIRST_MODE,"story","commission","rescue","river","meeting","forge","tonic","armor_recipe","stormthread_recipe","weapon_recipe","set_recipe_1","set_recipe_2","set_recipe_3","set_recipe_4","kit_recipe_1","kit_recipe_2","kit_recipe_3","kit_recipe_4","party_support","pact_rendezvous","signal_shelter","regional_event","restoration_order","witness_covenant","craft_order","settlement_commission","contract","camp_journey","dispatch"]:
+-		var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard")
++		var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard")
+ 		var height:=132. if onboarding else 104.
+ 		panel(Rect2(x-200,16,400,height))
+ 		objective_card(me)
+@@ -399,7 +399,7 @@ func exploration_hud(me:Dictionary):
+ 		if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
+ 			panel(Rect2(x-181,54,362,29))
+ 			center(Vector2(x,74),trial.gear_notice,13,GOLD)
+-	var top:=18. if size.x>=970 else (156. if trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard") else 128.)
++	var top:=18. if size.x>=970 else (156. if trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard") else 128.)
+ 	var own:=Rect2(18,top,248,65)
+ 	panel(own)
+ 	text(own.position+Vector2(12,20),fit_name(me.name,""),15,GOLD)
+@@ -1405,7 +1405,7 @@ func target_card():
+ 	if stale:return
+ 	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p)
+ 	var toast:bool=trial.gear_notice_age>0 and size.x>=970
+-	var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard")
++	var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard")
+ 	if e.is_empty():
+ 		# A targetless cast carries exactly the same warning information.
+ 		# Do not show support text outside active combat or when nobody is wounded.
+@@ -1512,7 +1512,7 @@ func draw_world_hud():
+ 		role_stage=int(s.frontier_state if frontier else s.reservoir_state)
+ 		role_status=Sim.Tactics.status(trial.tactic_view,3 if frontier else 4,role_stage,trial.realm_build)
+ 	var role_lines:=0 if role_status.is_empty() else 2 if role_stage==0 else 1
+-	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir or oath_details,trial.hosting or realm,realm,quest or hearing or oath_choice or (oath_locked and phase=="victory"),role_lines,tracked and trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous"] and trial.route().has("onboard"))
++	var areas:=layout(size,roster.size(),linking or hub or wild or frontier or reservoir or oath_details,trial.hosting or realm,realm,quest or hearing or oath_choice or (oath_locked and phase=="victory"),role_lines,tracked and trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard"))
+ 	panel(areas.objective)
+ 	if tracked: objective_card(roster[who])
+ 	else: center(Vector2(size.x*.5,37),Sim.Land.title(roster[who].p,trial.modern_crossings()).to_upper() if roaming else "ELDRYTH WAYSTATION" if hub else "ASHGLASS   •   OPTIONAL EXPEDITION" if wild else "HEARTWOOD FRONTIER" if frontier else "TIDEGLASS RESERVOIR" if reservoir else "CONVERGENCE TRIAL",17,GOLD)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index fd57316..f232185 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2950,6 +2950,11 @@ func receive_local(data:Dictionary):
+ 			if frame.players.has(who) and data.players.has(who):
+ 				var old:Dictionary=frame.players[who]
+ 				var now:Dictionary=data.players[who]
++				if realm_build>=Journey.APPRENTICE_BUILD and current_route() in [Journey.FIRST_MODE,"commission"] and Journey.apprentice_local(frame,old,realm_build):
++					var commission_receipt:=Journey.apprentice_receipt(old,now)
++					if not commission_receipt.is_empty():
++						gear_notice=commission_receipt
++						gear_notice_age=5.
+ 				if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and Sim.Story.valid(frame.get("story",[])) and Sim.Story.valid(data.get("story",[])):
+ 					var before_rank:=Sim.Earned.trail_rank(old,frame.story,realm_build)
+ 					var after_rank:=Sim.Earned.trail_rank(now,data.story,realm_build)
+@@ -4348,6 +4353,9 @@ func trial_gate_prompt(me:Dictionary)->String:
+ 
+ func prompt()->String:
+ 	var normal:=witness_prompt()
++	if joined and not link_stalled and not departing and current_route()=="commission" and nearby_rescue().is_empty():
++		var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++		if Journey.apprentice_local(frame,own,realm_build):return Journey.apprentice_goal(frame,own).onboard.controls
+ 	if realm_build>=Journey.GUIDANCE_BUILD and joined and not link_stalled and not departing and current_route()==Journey.FIRST_MODE and nearby_rescue().is_empty():
+ 		var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 		if not hero.is_empty() and Journey.first_stage(frame,hero,realm_build)==0:return Journey.beacon_prompt(frame,hero,realm_build,normal)
+@@ -5007,6 +5015,8 @@ func raw_route()->Dictionary:
+ 			return Wayfinder.trail_guide(meeting.objective(),frame,me,modern_crossings()) if meeting.target.name.is_empty() else meeting.objective()
+ 		return Wayfinder.resolve("return",frame,me)
+ 	var mode:=current_route()
++	if mode=="commission" and Journey.apprentice_local(frame,me,realm_build):
++		return Journey.apprentice_goal(frame,me)
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
