@@ -1,11 +1,15 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.31.87 (3187) · Dedicated realm: 0.31.87 (3187)** · December 23, 2026
-[Latest release evidence](tests/evidence/3187-relic-mastery.md) · [Release record](updates/candidates/3187.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.88 (3188) · Dedicated realm: 0.31.88 (3188)** · December 23, 2026
+[Latest release evidence](tests/evidence/3188-ward-accords.md) · [Release record](updates/candidates/3188.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Relic Mastery (3187)
+## Current milestone — Regional Ward Accords (3188)
+
+Two new interregional quests link existing guides and fresh personal expedition victories, complementing Gaia–Relay Defense. Dusk–Astral Ward Accord pairs Ashglass and Tideglass; Lightshore Supply Accord pairs Tideglass and Heartwood. Each requires two personal claimed regional chapters, allied check-in, two distinct post-check-in victories in either order and an individual report. Each awards 7 Aether, 7 gathered material units, 2 tonics and 350 XP. Different quests can share the same Tideglass victory, without borrowing another player's story or award. J and party plans show exact remaining routes. Four-class actual Tideglass clear and all four credited; other two victories tested through controlled store receipts, exact v17 cold reward persistence verified. 296 source/native/bridge checks each, no new art.
+
+## Prior milestone — Relic Mastery (3187)
 
 Existing forged relics now grow through personal story and expedition achievements, without consuming materials or adding ledger fields. Lumen Bulwark rank II requires the Shattered Shores memory and Heartwood victory (11% less damage), rank III Dusk Wastes and Tideglass (14%). Stormglass Prism rank II Northern Relays and Heartwood (+12% signature damage), rank III Astral Vale and Tideglass (+16%). Heartroot Charm rank II Mystic Forest and Ashglass (20% shorter sustain cooldown), rank III Island of Light and Heartwood (25%). Existing rank I attunement remains a prerequisite; only the equipped owned relic applies. Inventory displays rank, effects, next precise goal and Track relic mastery; journey guidance also suggests a next mastery. No extra purchase for earned ranks. 15,549/15,549 focused checks each source/native pack/embedded bridge, real independent chapter claim actions, safe stow/refit, combat effects and cold v17 resume. Prior victory prerequisites were controlled fixtures; not entire physical runs. No new graphics.
 

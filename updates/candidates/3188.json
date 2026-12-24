@@ -1,0 +1,74 @@
+{
+  "build": 3188,
+  "version": "0.31.88",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3188,
+  "sourceParentBuild": 3187,
+  "ledgerVersion": 17,
+  "sourceCommit": "9f63ce892f7136452ec00fd8a55bb41f13802ee4",
+  "sourcePatch": "updates/candidates/3188-ward-accords.patch",
+  "sourcePatchSha256": "cccd88902167bb002db651830e13addc012c69290c89d0fd2b49b6ecfefc0d59",
+  "pack": {
+    "build": 3188,
+    "bytes": 4878792,
+    "sha256": "538fea0770ea4a3d5f540d24b213e29f39dd1cd083fb60debcf5006157e1bc72",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3188,
+    "bytes": 4878804,
+    "sha256": "4bb343810e1d8ebf27e3fc76f109a92e9666d9c688a9ae6f5c82fcede961643a",
+    "executableSha256": "3bbe9f493014a41020f27149cab5bbbaf90be8491a3fd0527eea2f4266515c2e",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 864172,
+    "sha256": "687aa30f570dccb6729581054299eab8403c2a086a9538264bc469dcc026a8f4",
+    "blob": "3b958760ddc224f736ce5811d063ba2eabd7e03e"
+  },
+  "flow": {
+    "bytes": 855484,
+    "sha256": "f95fef6489571b8d5cbd9774cf331a8c768b90acc4548254575d73ef076950e0",
+    "blob": "eaa662b6fe14d8aeb7ac9fb2e382c7ad420c80e0"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3188,
+    "bytes": 864172,
+    "sha256": "687aa30f570dccb6729581054299eab8403c2a086a9538264bc469dcc026a8f4"
+  },
+  "workerVersion": "bfbc0121-7674-459f-acef-2f38c7045ef2",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3188/source-chain.json",
+  "evidence": "tests/evidence/3188-ward-accords.md",
+  "tests": {
+    "wardSource": 296,
+    "wardNativePack": 296,
+    "wardEmbeddedBridge": 296,
+    "sharedTideglassParticipants": 4,
+    "sharedTideglassSteps": 258,
+    "alliedRelief": 167,
+    "coalitionCircuit": 98,
+    "campCircuits": 154,
+    "relicMastery": 15549,
+    "economy": 120,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered gameplay and physical full circuit traversal",
+    "native Windows two-home",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "2eee9d4f-4041-45f2-b062-12fe562855ba"
+}

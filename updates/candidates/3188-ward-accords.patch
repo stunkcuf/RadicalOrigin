@@ -1,0 +1,619 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 1731c40..788639e 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -186,7 +186,7 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 			add_repeat(history,available,active,v,"craft_order",i,Sim.CraftOrders.NAMES[i],("Q accept at Ilyra • Brew a tonic, win Ashglass, deliver to Maro" if i==Sim.CraftOrders.FIELD else "Q accept at Ilyra • "+Sim.CraftOrders.deliver_text(i)+" to "+Sim.CraftOrders.recipient(i)),Sim.CraftOrders.status(v,me,stock,i,book) if selected else "",Sim.CraftOrders.reward_text(i),Sim.CraftOrders.unlocked(me,i,book),status)
+ 	if build>=Sim.SettlementCommissions.BUILD:
+ 		var v:Dictionary=views.get("settlement_commission",{})
+-		for i in range(Sim.SettlementCommissions.limit(build>=Sim.SettlementCommissions.RELIEF_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.LEGACY_COUNT,build>=Sim.SettlementCommissions.COALITION_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.RELIEF_COUNT)):
++		for i in range(Sim.SettlementCommissions.limit(build>=Sim.SettlementCommissions.RELIEF_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.LEGACY_COUNT,build>=Sim.SettlementCommissions.COALITION_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.RELIEF_COUNT,build>=Sim.SettlementCommissions.ACCORD_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.COALITION_COUNT)):
+ 			var selected:bool=v.get("route",-1)==i
+ 			var done:bool=selected and v.stage==Sim.SettlementCommissions.REPORT
+ 			var status:="Ready" if done else "In progress"
+diff --git a/game/party_quest_plan.gd b/game/party_quest_plan.gd
+index e350213..d8b3a08 100644
+--- a/game/party_quest_plan.gd
++++ b/game/party_quest_plan.gd
+@@ -5,7 +5,7 @@ const Log=preload("res://adventure_log.gd")
+ const LIFETIME=300000
+ # Generic labels do not disclose undiscovered landmarks. Exact IDs are matched
+ # only against each recipient's own authoritative actionable rows.
+-const KINDS={"story":["Story chapter",6],"commission":["Lumen Commission",1],"atlas":["Echo Atlas",1],"contract":["Field contract",3],"camp_journey":["Camp journey",7],"restoration_order":["Restoration order",6],"witness_covenant":["Witness covenant",3],"craft_order":["Craft order",3],"settlement_commission":["Settlement commission",7],"dispatch":["Dispatch",2],"witness_trail":["Witness Trail step",8],"threefold_accord":["Threefold Accord step",5],"river":["Riverstride",1],"rescue":["Neri's call",1]}
++const KINDS={"story":["Story chapter",6],"commission":["Lumen Commission",1],"atlas":["Echo Atlas",1],"contract":["Field contract",3],"camp_journey":["Camp journey",7],"restoration_order":["Restoration order",6],"witness_covenant":["Witness covenant",3],"craft_order":["Craft order",3],"settlement_commission":["Settlement commission",9],"dispatch":["Dispatch",2],"witness_trail":["Witness Trail step",8],"threefold_accord":["Threefold Accord step",5],"river":["Riverstride",1],"rescue":["Neri's call",1]}
+ static func message(mode:String,index:int)->String:
+ 	if not KINDS.has(mode) or index<0 or index>=int(KINDS[mode][1]):return ""
+ 	return "Quest plan: %s / %d"%[KINDS[mode][0],index+1]
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 48ce02b..97350d8 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -456,9 +456,9 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			Progress.earn(p.advancement,Sim.CraftOrders.XP[i])
+ 		_ when operation.begins_with("settlement_commission_"):
+ 			var parts:=operation.split("_")
+-			if parts.size() not in [4,5] or parts[2] not in ["0","1","2","3","4","5","6"] or not parts[3].is_valid_int():return {}
++			if parts.size() not in [4,5] or parts[2] not in ["0","1","2","3","4","5","6","7","8"] or not parts[3].is_valid_int():return {}
+ 			var i:=int(parts[2])
+-			if (i==Sim.SettlementCommissions.COALITION)!=(parts.size()==5):return {}
++			if Sim.SettlementCommissions.dual(i)!=(parts.size()==5):return {}
+ 			if parts.size()==5 and not parts[4].is_valid_int():return {}
+ 			if not Sim.SettlementCommissions.award(p,i,int(parts[3]),int(parts[4]) if parts.size()==5 else -1):return {}
+ 			Progress.earn(p.advancement,Sim.SettlementCommissions.XP[i])
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 2c6bb73..fecb74f 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3187
+-const VERSION="0.31.87"
++const BUILD=3188
++const VERSION="0.31.88"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/settlement_commissions.gd b/game/settlement_commissions.gd
+index 870aaa0..540db9a 100644
+--- a/game/settlement_commissions.gd
++++ b/game/settlement_commissions.gd
+@@ -14,6 +14,10 @@ const RELIEF_ACCEPT=370636
+ const COALITION_BUILD=3178
+ const COALITION_CAPABILITY=370637
+ const COALITION_FEATURE=370638
++const ACCORD_BUILD=3188
++const ACCORD_CAPABILITY=370654
++const ACCORD_FEATURE=370655
++const COALITION_COUNT=7
+ const RELIEF_COUNT=6
+ const COALITION=6
+ const SECOND_FIGHT=4
+@@ -22,24 +26,28 @@ const LEGACY_COUNT=3
+ const CHECK_IN=3
+ # The three relief circuits use existing guides and existing credited
+ # expeditions; no new quest asset or ledger field is required.
+-const RELIEF_SOURCE=[0,2,4,1]
+-const RELIEF_ALLY=[1,3,5,2]
+-const RELIEF_PURPOSE=["Bring the Wayfarer's relief request to Gaia, then clear Heartwood.","Reconcile the relay records with the dusk witnesses, then clear Ashglass.","Coordinate light sanctuary supplies with the bridge keepers, then clear Tideglass.","Carry Gaia’s defense pledge to Relayhaven, then personally win fresh Heartwood and Ashglass victories in either order."]
++const RELIEF_SOURCE=[0,2,4,1,3,5]
++const RELIEF_ALLY=[1,3,5,2,4,0]
++const RELIEF_PURPOSE=["Bring the Wayfarer's relief request to Gaia, then clear Heartwood.","Reconcile the relay records with the dusk witnesses, then clear Ashglass.","Coordinate light sanctuary supplies with the bridge keepers, then clear Tideglass.","Carry Gaia’s defense pledge to Relayhaven, then personally win fresh Heartwood and Ashglass victories in either order.","Carry the Night Stalker’s warning to Lumina Ascendant; clear Ashglass and Tideglass to secure the passage between Dusk and Astral.","Bring the bridge keepers’ supply pledge to the Lost Wayfarer; clear Tideglass and Heartwood to protect the coast’s recovery."]
+ const Camps=preload("res://frontier_camps.gd")
+ const Story=preload("res://realm_story.gd")
+ const Gear=preload("res://realm_gear.gd")
+ const Supplies=preload("res://realm_supplies.gd")
+ const STEWARD=Vector3(-8,0,11)
+-const NAMES=["Heartwood Watch","Ashglass Road Report","Tidewatch Supply Accord","Gaia Relief Circuit","Relay-Dusk Relief Circuit","Lightbridge Relief Circuit","Gaia–Relay Defense Circuit"]
+-const SOURCES=["Steward Ilyra","Sera at Lenswatch","Tidekeeper Orin","Lost Wayfarer","Cybernetic Archivist","Lumina Ascendant","Warden of Gaia"]
+-const DESTINATIONS=["Sera at Lenswatch","Maro at Windward","Steward Ilyra","Warden of Gaia","Night Stalker","Spirit-Bound Shaman","Cybernetic Archivist"]
+-const ROUTES=["heartwood","ashglass","tideglass","heartwood","ashglass","tideglass","heartwood"]
+-const ADVENTURES=["Heartwood Frontier","Ashglass Verge","Tideglass Reservoir","Heartwood Frontier","Ashglass Verge","Tideglass Reservoir","Heartwood Frontier"]
+-const COUNTERS=["heartwood","expeditions","tidal","heartwood","expeditions","tidal","heartwood"]
+-const AETHER=[2,2,3,3,4,4,6]
+-const STOCK=[[2,0,0],[0,2,0],[0,0,1],[3,1,1],[1,4,0],[2,2,2],[4,4,2]]
+-const STOCK_TEXT=["2 Dawnleaf","2 Sunresin","1 Wayfarer tonic","3 Dawnleaf + 1 Sunresin + 1 tonic","1 Dawnleaf + 4 Sunresin","2 Dawnleaf + 2 Sunresin + 2 tonics","4 Dawnleaf + 4 Sunresin + 2 tonics"]
+-const XP=[80,100,120,160,180,220,320]
++const NAMES=["Heartwood Watch","Ashglass Road Report","Tidewatch Supply Accord","Gaia Relief Circuit","Relay-Dusk Relief Circuit","Lightbridge Relief Circuit","Gaia–Relay Defense Circuit","Dusk–Astral Ward Accord","Lightshore Supply Accord"]
++const SOURCES=["Steward Ilyra","Sera at Lenswatch","Tidekeeper Orin","Lost Wayfarer","Cybernetic Archivist","Lumina Ascendant","Warden of Gaia","Night Stalker","Spirit-Bound Shaman"]
++const DESTINATIONS=["Sera at Lenswatch","Maro at Windward","Steward Ilyra","Warden of Gaia","Night Stalker","Spirit-Bound Shaman","Cybernetic Archivist","Lumina Ascendant","Lost Wayfarer"]
++const ROUTES=["heartwood","ashglass","tideglass","heartwood","ashglass","tideglass","heartwood","ashglass","tideglass"]
++const ADVENTURES=["Heartwood Frontier","Ashglass Verge","Tideglass Reservoir","Heartwood Frontier","Ashglass Verge","Tideglass Reservoir","Heartwood Frontier","Ashglass Verge","Tideglass Reservoir"]
++const COUNTERS=["heartwood","expeditions","tidal","heartwood","expeditions","tidal","heartwood","expeditions","tidal"]
++const SECOND_FIELDS=["expeditions","tidal","heartwood"]
++const SECOND_ROUTES=["ashglass","tideglass","heartwood"]
++const SECOND_NAMES=["Ashglass","Tideglass","Heartwood"]
++const SHORT_NAMES=["Heartwood","Ashglass","Tideglass","Heartwood","Ashglass","Tideglass","Heartwood","Ashglass","Tideglass"]
++const AETHER=[2,2,3,3,4,4,6,7,7]
++const STOCK=[[2,0,0],[0,2,0],[0,0,1],[3,1,1],[1,4,0],[2,2,2],[4,4,2],[2,5,2],[5,2,2]]
++const STOCK_TEXT=["2 Dawnleaf","2 Sunresin","1 Wayfarer tonic","3 Dawnleaf + 1 Sunresin + 1 tonic","1 Dawnleaf + 4 Sunresin","2 Dawnleaf + 2 Sunresin + 2 tonics","4 Dawnleaf + 4 Sunresin + 2 tonics","2 Dawnleaf + 5 Sunresin + 2 tonics","5 Dawnleaf + 2 Sunresin + 2 tonics"]
++const XP=[80,100,120,160,180,220,320,350,350]
+ const WINDOW=108000
+ const REST=12000
+ const REACH=3.0
+@@ -48,8 +56,9 @@ const REPORT=2
+ 
+ static func valid(i:int)->bool:return i>=0 and i<NAMES.size()
+ static func relief(i:int)->bool:return valid(i) and i>=LEGACY_COUNT
+-static func limit(extended:bool,coalition:=false)->int:return NAMES.size() if coalition else RELIEF_COUNT if extended else LEGACY_COUNT
+-static func feature(extended:bool,coalition:bool)->int:return COALITION_FEATURE if coalition else RELIEF_FEATURE if extended else FEATURE
++static func dual(i:int)->bool:return valid(i) and i>=COALITION
++static func limit(extended:bool,coalition:=false,accord:=false)->int:return NAMES.size() if accord else COALITION_COUNT if coalition else RELIEF_COUNT if extended else LEGACY_COUNT
++static func feature(extended:bool,coalition:bool,accord:=false)->int:return ACCORD_FEATURE if accord else COALITION_FEATURE if coalition else RELIEF_FEATURE if extended else FEATURE
+ static func purpose(i:int)->String:return RELIEF_PURPOSE[i-LEGACY_COUNT] if relief(i) else "Win a fresh credited "+ADVENTURES[i]
+ static func contact(i:int)->String:return DESTINATIONS[i] if relief(i) else ""
+ static func checkin(i:int)->Vector3:return Story.Land.SITES[RELIEF_ALLY[i-LEGACY_COUNT]]+Story.GUIDE if relief(i) else Vector3.ZERO
+@@ -57,17 +66,19 @@ static func stage(p:Dictionary,job:Dictionary)->int:
+ 	if job.is_empty():return 0
+ 	if relief(job.route) and not job.get("checked",false):return CHECK_IN
+ 	if ready(p,job):return REPORT
+-	if job.route==COALITION:
+-		if count(p,COALITION)>int(job.get("baseline",-1)):return SECOND_FIGHT
+-		if int(job.get("second_baseline",-1))>=0 and second_count(p)>int(job.second_baseline):return FIRST_FIGHT
++	if dual(job.route):
++		if count(p,job.route)>int(job.get("baseline",-1)):return SECOND_FIGHT
++		if int(job.get("second_baseline",-1))>=0 and second_count(p,job.route)>int(job.second_baseline):return FIRST_FIGHT
+ 	return FIGHT
+ static func objective_text(i:int,stage_:int)->String:
+ 	if stage_==CHECK_IN:return "Check in with "+contact(i)+" • 7"
+ 	if stage_==REPORT:return "Deliver report to "+DESTINATIONS[i]
+-	if i==COALITION:
+-		if stage_==SECOND_FIGHT:return "Win a fresh credited Ashglass Verge • Heartwood complete"
+-		if stage_==FIRST_FIGHT:return "Win a fresh credited Heartwood Frontier • Ashglass complete"
+-		return "Win fresh Heartwood and Ashglass victories • either order"
++	if dual(i):
++		var second:String=SECOND_NAMES[i-COALITION]
++		var first:String=SHORT_NAMES[i]
++		if stage_==SECOND_FIGHT:return "Win a fresh credited "+second+" • "+first+" complete"
++		if stage_==FIRST_FIGHT:return "Win a fresh credited "+first+" • "+second+" complete"
++		return "Win fresh "+first+" and "+second+" victories • either order"
+ 	return "Win a fresh credited "+ADVENTURES[i]
+ 
+ 
+@@ -94,8 +105,8 @@ static func source_here(pos:Vector3,extended:=false)->int:
+ 		if at(pos,source(i)):return i
+ 	return -1
+ 
+-static func relief_here(pos:Vector3,coalition:=false)->int:
+-	for i in range(LEGACY_COUNT,limit(true,coalition)):
++static func relief_here(pos:Vector3,coalition:=false,accord:=false)->int:
++	for i in range(LEGACY_COUNT,limit(true,coalition,accord)):
+ 		if at(pos,source(i)):return i
+ 	return -1
+ 
+@@ -119,9 +130,9 @@ static func prune(jobs:Dictionary,tick:int):
+ 	for owner in jobs.keys():
+ 		if current(jobs,owner,tick).is_empty():jobs.erase(owner)
+ 
+-static func start(jobs:Dictionary,owner:String,tick:int,p:Dictionary,i:int,extended:=false,coalition:=false)->bool:
+-	if (i==COALITION and not coalition) or (relief(i) and not extended) or owner.is_empty() or not known(p,p.get("story",[]),i) or not current(jobs,owner,tick).is_empty() or not at(p.p,source(i)) or count(p,i)<0 or count(p,i)>=999999:return false
+-	if i==COALITION and (second_count(p)<0 or second_count(p)>=999999):return false
++static func start(jobs:Dictionary,owner:String,tick:int,p:Dictionary,i:int,extended:=false,coalition:=false,accord:=false)->bool:
++	if i<0 or i>=limit(extended,coalition,accord) or owner.is_empty() or not known(p,p.get("story",[]),i) or not current(jobs,owner,tick).is_empty() or not at(p.p,source(i)) or count(p,i)<0 or count(p,i)>=999999:return false
++	if dual(i) and (second_count(p,i)<0 or second_count(p,i)>=999999):return false
+ 	jobs[owner]={"route":i,"baseline":count(p,i),"until":tick+WINDOW,"checked":not relief(i)}
+ 	return true
+ 
+@@ -129,21 +140,22 @@ static func visit(jobs:Dictionary,owner:String,tick:int,p:Dictionary)->bool:
+ 	var job:=current(jobs,owner,tick)
+ 	if job.is_empty() or not relief(job.route) or job.get("checked",false) or not at(p.p,checkin(job.route)) or not known(p,p.get("story",[]),job.route) or count(p,job.route)<0 or count(p,job.route)>=999999:return false
+ 	# Victories acquired before the ally actually confirms are not eligible.
+-	if job.route==COALITION:
+-		if second_count(p)<0 or second_count(p)>=999999:return false
+-		job.second_baseline=second_count(p)
++	if dual(job.route):
++		if second_count(p,job.route)<0 or second_count(p,job.route)>=999999:return false
++		job.second_baseline=second_count(p,job.route)
+ 	job.baseline=count(p,job.route)
+ 	job.checked=true
+ 	return true
+ 
+-static func second_count(p:Dictionary)->int:return int(p.get("expeditions",-1))
++static func second_count(p:Dictionary,i:=COALITION)->int:return int(p.get(SECOND_FIELDS[i-COALITION],-1)) if dual(i) else -1
++static func fight_route(i:int,stage_:int)->String:return SECOND_ROUTES[i-COALITION] if dual(i) and stage_==SECOND_FIGHT else ROUTES[i]
+ 
+ static func ready(p:Dictionary,job:Dictionary)->bool:
+-	return not job.is_empty() and valid(int(job.get("route",-1))) and (not relief(job.route) or job.get("checked",false)) and int(job.get("baseline",-1))>=0 and count(p,job.route)>int(job.baseline) and (job.route!=COALITION or (int(job.get("second_baseline",-1))>=0 and second_count(p)>int(job.second_baseline)))
++	return not job.is_empty() and valid(int(job.get("route",-1))) and (not relief(job.route) or job.get("checked",false)) and int(job.get("baseline",-1))>=0 and count(p,job.route)>int(job.baseline) and (not dual(job.route) or (int(job.get("second_baseline",-1))>=0 and second_count(p,job.route)>int(job.second_baseline)))
+ 
+ static func operation(job:Dictionary)->String:
+ 	var op:="settlement_commission_%d_%d"%[job.route,job.baseline]
+-	return op+"_"+str(job.second_baseline) if job.route==COALITION else op
++	return op+"_"+str(job.second_baseline) if dual(job.route) else op
+ 
+ static func capacity(p:Dictionary,i:int)->bool:
+ 	if not valid(i) or not Supplies.valid(p.get("supplies")) or int(p.get("aether",Gear.MAX_AETHER))>Gear.MAX_AETHER-AETHER[i]:return false
+@@ -153,26 +165,26 @@ static func capacity(p:Dictionary,i:int)->bool:
+ 
+ static func award(p:Dictionary,i:int,baseline:int,second_baseline:=-1)->bool:
+ 	if not valid(i) or baseline<0 or count(p,i)<=baseline or not capacity(p,i) or not known(p,p.get("story",[]),i):return false
+-	if i==COALITION and (second_baseline<0 or second_count(p)<=second_baseline):return false
++	if dual(i) and (second_baseline<0 or second_count(p,i)<=second_baseline):return false
+ 	p.aether+=AETHER[i]
+ 	for j in range(3):p.supplies[j]+=STOCK[i][j]
+ 	return true
+ 
+ static func reward(i:int)->String:return "%d Aether + %s + %d XP"%[AETHER[i],STOCK_TEXT[i],XP[i]]
+ 
+-static func packet(p:Dictionary,job:Dictionary,rests:Array,tick:int,outdoors:bool,extended:=false,coalition:=false)->PackedInt32Array:
+-	var n:=limit(extended,coalition)
++static func packet(p:Dictionary,job:Dictionary,rests:Array,tick:int,outdoors:bool,extended:=false,coalition:=false,accord:=false)->PackedInt32Array:
++	var n:=limit(extended,coalition,accord)
+ 	var visible:=job if int(job.get("route",-1))<n else {}
+ 	var i:int=visible.get("route",-1)
+-	var raw:=PackedInt32Array([feature(extended,coalition),i+1,stage(p,visible),ceili(float(int(visible.until)-tick)/20.) if i>=0 else 0])
++	var raw:=PackedInt32Array([feature(extended,coalition,accord),i+1,stage(p,visible),ceili(float(int(visible.until)-tick)/20.) if i>=0 else 0])
+ 	for j in range(n):raw.append(ceili(float(rests[j])/20.))
+ 	raw.append(clampi(ceili(maxf(p.get("hub_cd",0.),p.get("recall_combat",0.))),0,8) if outdoors else 0)
+ 	return raw
+ 
+-static func read(raw:PackedInt32Array,extended:=false,coalition:=false)->Dictionary:
+-	var n:=limit(extended,coalition)
+-	if raw.size()!=n+5 or raw[0]!=feature(extended,coalition) or raw[1]<0 or raw[1]>n or raw[2]<0 or raw[2]>(FIRST_FIGHT if coalition else CHECK_IN if extended else REPORT) or raw[3]<0 or raw[3]>WINDOW/20:return {}
+-	if (raw[1]==0)!=(raw[2]==0) or (raw[1]==0)!=(raw[3]==0) or (raw[2]==CHECK_IN and not relief(raw[1]-1)) or (raw[2] in [SECOND_FIGHT,FIRST_FIGHT] and raw[1]-1!=COALITION):return {}
++static func read(raw:PackedInt32Array,extended:=false,coalition:=false,accord:=false)->Dictionary:
++	var n:=limit(extended,coalition,accord)
++	if raw.size()!=n+5 or raw[0]!=feature(extended,coalition,accord) or raw[1]<0 or raw[1]>n or raw[2]<0 or raw[2]>(FIRST_FIGHT if coalition or accord else CHECK_IN if extended else REPORT) or raw[3]<0 or raw[3]>WINDOW/20:return {}
++	if (raw[1]==0)!=(raw[2]==0) or (raw[1]==0)!=(raw[3]==0) or (raw[2]==CHECK_IN and not relief(raw[1]-1)) or (raw[2] in [SECOND_FIGHT,FIRST_FIGHT] and not dual(raw[1]-1)):return {}
+ 	var rests:Array=[]
+ 	for j in range(4,4+n):
+ 		if raw[j]<0 or raw[j]>REST/20:return {}
+@@ -208,6 +220,6 @@ static func hint(view:Dictionary,p:Dictionary,book:Array)->String:
+ 	i=source_here(p.p)
+ 	if i>=0 and known(p,book,i) and view.rests[i]==0:lines.append("7 Accept "+NAMES[i])
+ 	if view.rests.size()>LEGACY_COUNT:
+-		i=relief_here(p.p,view.rests.size()>RELIEF_COUNT)
++		i=relief_here(p.p,view.rests.size()>RELIEF_COUNT,view.rests.size()>COALITION_COUNT)
+ 		if i>=0 and known(p,book,i) and view.rests[i]==0:lines.append("Shift+7 Accept "+NAMES[i])
+ 	return ("Commission • wait %ds"%view.wait if view.wait>0 else " • ".join(lines)) if not lines.is_empty() else ""
+diff --git a/game/tests/ward_accord_qa.gd b/game/tests/ward_accord_qa.gd
+new file mode 100644
+index 0000000..a156a35
+--- /dev/null
++++ b/game/tests/ward_accord_qa.gd
+@@ -0,0 +1,264 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const C=S.SettlementCommissions
++var checks:=0
++var errors:=0
++var world:RefCounted
++var zone:RefCounted
++var store:RefCounted
++var host:R
++var keys:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func current(id:int)->Dictionary:return C.current(zone.settlement_jobs,keys[id],zone.tick)
++func view(id:int)->Dictionary:
++	var p:Dictionary=world.players[id]
++	return C.read(zone.settlement_packet(p,true),p.relief_circuit_view,p.coalition_circuit_view,p.ward_accord_view)
++func act(id:int,pos:Vector3,code:int)->bool:
++	var p:Dictionary=world.players[id]
++	p.p=pos;p.hub_cd=0.;p.recall_combat=0.;p.travel_lock=0.
++	var seq:int=p.last_action+1
++	var accepted:bool=world.action(id,seq,code)
++	if accepted:
++		check(not world.action(id,seq,code),"replayed queued action denied")
++		zone.step()
++	return accepted
++
++func victory(route:int,ids:Array):
++	var hashes:=ids.map(func(id):return keys[id])
++	check(store.record_heartwood(hashes) if route==0 else store.record_expedition(hashes) if route==1 else store.record_tidal(hashes),"canonical personal victory")
++	for id in ids:world.apply_profile(world.players[id],store.profiles[keys[id]])
++func guide(id:int,stage:int):
++	var p:Dictionary=world.players[id]
++	var frame:Dictionary=world.snapshot_for(id)
++	frame.story=p.story
++	var v:=view(id)
++	var i:int=current(id).route
++	check(v.stage==stage,"expected stage %d card %d actual %d"%[stage,i,v.stage])
++	var rows:=Log.rows(frame,p,p.supplies,3188,{"settlement_commission":v})
++	var plan:=Plan.parse(Plan.message("settlement_commission",i))
++	var row:=Plan.match_row(rows,plan)
++	check(not row.is_empty() and row.detail.contains(C.objective_text(i,stage)),"personal J and party plan exact objective")
++	var node:=Node3D.new()
++	var client:=R.new(node)
++	client.frame=frame;client.frame.players={0:p};client.realm_build=3188;client.settlement_view=v;client.route_mode="settlement_commission";client.supplies=p.supplies
++	var goal:=client.raw_route()
++	check(not goal.is_empty() and goal.get("p")!=null,"actual tracked route")
++	if stage in [C.FIGHT,C.FIRST_FIGHT,C.SECOND_FIGHT]:check(goal.detail.contains(C.objective_text(i,stage)),"specific remaining objective")
++	client.free();node.free()
++const K=S.Kit
++const T=S.Tactics
++func dungeon_act(s:RefCounted,id:int,code:int)->bool:
++	return s.action(id,int(s.players[id].last_action)+1,code)
++func move(s:RefCounted,p:Dictionary,delta:Vector3):
++	s.movement(p.id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.75 else Vector2.ZERO)
++
++func fight_tide():
++	var s:RefCounted=world.zones[4]
++	var dungeon:=4
++	for id in [1,2,3,4]:
++		check(world.transfer(id,dungeon),"enter Tideglass")
++		var p:Dictionary=s.players[id]
++		p.travel_lock=0.;p.tactic_view=true;p.party_view=true
++		p.p=S.Ops.npc(dungeon)+Vector3(float(id-1)*.4,0,0)
++		check(dungeon_act(s,id,T.ACTION),"Enroll")
++	var clock:=1000
++	for id in [2,3,4]:
++		check(host.party_service.command(world,1,"invite:%d"%id,clock),"Actual party invite")
++		check(host.party_service.command(world,id,"accept:%d"%host.party_service.pending[id].token,clock+400),"Actual party consent")
++		clock+=4000
++	s.focus_party_allowed=host.focus_party_allowed
++	s.step()
++	for j in range(9):s.step()
++	check(dungeon_act(s,1,5),"Start through guide")
++	s.step()
++	check(s.tactic_stage()==1 and s.tactics.enrolled.size()==4,"Actual start and enrollment")
++	var dodges:=0;var interrupts:=0;var guards:=0;var heals:=0;var boss_seen:=false;var steps:=0
++	for tick in range(2700):
++		steps+=1
++		var stage:int=s.tactic_stage()
++		if stage>=3:break
++		if stage==2:boss_seen=true
++		var mage_needs:bool=(int(s.tactics.proof.get(2,0))&(1<<(stage-1)))==0
++		if dungeon==4 and stage==1 and s.guard_mask==3:
++			for p in s.players.values():
++				var idx:int=0 if p.id<=2 else 1
++				var delta:Vector3=S.Reservoir.VALVES[idx]-p.p
++				move(s,p,delta)
++				if delta.length()<2.2 and (s.valve_mask&(1<<idx))==0:dungeon_act(s,p.id,5)
++			s.step();continue
++		for p in s.players.values():
++			if p.hp<=0:continue
++			var nearest:Dictionary=s.nearest_foe(p.p,60.)
++			if nearest.is_empty():
++				if dungeon==4 and stage==2:move(s,p,Vector3(0,0,-10)-p.p)
++				continue
++			var distance:float=p.p.distance_to(nearest.p)
++			var desired:=2.3 if p.style in [0,2] else (7.5 if p.style==1 else 5.5)
++			var dx:Vector3=nearest.p-p.p
++			move(s,p,-dx if p.style==1 and mage_needs and distance<7.2 else dx if distance>desired else Vector3.ZERO)
++			# Deliberate group coordination: leave a real target alive until
++			# the mage has executed the required long-range strike that phase.
++			var hold_damage:bool=mage_needs and p.style!=1 and s.foes.size()==1 and nearest.hp<nearest.max_hp*.6
++			if p.power<=0.:
++				if p.style in [1,2]:
++					for e in s.foes.values():
++						if s.interrupt_eligible(p,Vector2i(e.id,e.sequence)) and s.interrupt_protected_ally(p,e):
++							interrupts+=int(dungeon_act(s,p.id,K.interrupt_encode(e.id,e.sequence)));break
++				if p.style==0:
++					for a in s.players.values():
++						if not s.focus_aid_eligible(p,a.id):continue
++						if s.foes.values().any(func(e):return not e.cast.is_empty() and e.wind<.55 and S.Combat.contains(e.cast,a.p) and s.combat_line_clear(e.cast.origin,a.p)):
++							guards+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.style==3:
++					for a in s.players.values():
++						if a.hp<a.max_hp-14. and s.focus_aid_eligible(p,a.id):heals+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.queued.is_empty():
++					if p.style==3:
++						if s.players.values().any(func(a):return a.hp>0 and a.hp<a.max_hp-14. and a.p.distance_to(p.p)<8.):dungeon_act(s,p.id,K.ALTERNATE)
++					elif not hold_damage and distance<=S.Target.reach(p.style,K.ALTERNATE) and (p.style!=1 or not mage_needs or distance>=7.2):dungeon_act(s,p.id,S.Target.encode(K.ALTERNATE,nearest.id))
++			for e in s.foes.values():
++				if e.cast.is_empty() or e.wind>.28 or p.dodge>0. or p.invuln>0. or not S.Combat.contains(e.cast,p.p):continue
++				var escape:Vector3=p.p-e.cast.center
++				if e.cast.shape=="lane":escape=Vector3(e.cast.dir.z,0,-e.cast.dir.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				move(s,p,escape);dodges+=int(dungeon_act(s,p.id,4));break
++			if not hold_damage and (p.style!=1 or not mage_needs or nearest.hp>90.) and p.basic<=0. and distance<=S.Target.reach(p.style,1):dungeon_act(s,p.id,S.Target.encode(1,nearest.id))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:dungeon_act(s,p.id,3)
++		s.step()
++	var survivors:int=s.living_count()
++	print("DUNGEON ",dungeon," stage ",s.tactic_stage()," steps ",steps," survivors ",survivors," dodges ",dodges," interrupt/guard/heal intents ",interrupts,"/",guards,"/",heals," phase proof ",s.tactics.proof)
++	check(boss_seen and s.tactic_stage()==3,"Actual dungeon clear "+str(dungeon))
++	check(survivors>=2 and dodges>0,"Cooperative survival and real telegraph dodges")
++	if dungeon==4:check(s.valve_mask==3,"Both physical valves activated")
++
++	var original:Array=[]
++	for id in [1,2,3,4]:original.append(store.profiles[keys[id]].tidal)
++	host.save_realm_clear(dungeon,s)
++	check(s.award_state==1 and not host.realm_fault,"Actual authoritative durable victory")
++	for id in [1,2,3,4]:
++		check(store.profiles[keys[id]].tidal==original[id-1]+1,"Each participant receives real shared Tideglass credit")
++		check(world.transfer(id,W.HUB),"return from Tideglass")
++	s.focus_party_allowed=Callable()
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("ward-qa-"):quit(3);return
++	var path:="user://ward-accord.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"isolated V17")
++	store=Store.new();check(store.open(path),"open ledger")
++	world=W.new()
++	var node:=Node3D.new()
++	host=R.new(node);host.dedicated=true;host.sim=world;host.realm_store=store
++	for id in [1,2,3,4,5,6]:
++		var entry:Dictionary=store.create("Ward QA "+str(id),0,(id-1)%4,str(id).repeat(64))
++		keys[id]=entry.hash
++	var seed:Dictionary=store.profiles.duplicate(true)
++	for id in keys:
++		seed[keys[id]].story=book(2 if id==5 else 6)
++		seed[keys[id]].supplies=[0,0,0]
++	check(store.persist(seed),"valid seeded chapters")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	zone=world.zones[W.HUB];zone.foes.clear()
++	for id in keys:
++		var p:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,p.name,p.people,p.style),"join")
++		world.apply_profile(world.players[id],p)
++		world.players[id].commission_owner=keys[id]
++		world.players[id].settlement_view=true
++		world.players[id].relief_circuit_view=true
++		world.players[id].coalition_circuit_view=true
++		world.players[id].ward_accord_view=id!=6
++		world.players[id].p=C.STEWARD;world.players[id].travel_lock=0.
++	for mask in range(64):
++		var b:=S.Story.EMPTY.duplicate()
++		for j in range(6):
++			if mask&(1<<j):b[j]=S.Story.complete(j)|S.Story.TALK|S.Story.CLAIM
++		check(C.known(world.players[1],b,7)==((mask&24)==24),"Dusk/Astral personal claims")
++		check(C.known(world.players[1],b,8)==((mask&33)==33),"Island/Shore personal claims")
++	check(C.fight_route(7,C.SECOND_FIGHT)=="tideglass" and C.fight_route(8,C.SECOND_FIGHT)=="heartwood","specific route")
++	for id in [5,6]:
++		act(id,C.source(7),C.RELIEF_ACCEPT)
++		check(current(id).is_empty(),"unqualified or old client cannot enroll")
++	check(zone.settlement_packet(world.players[6],true).size()==12 and view(6).route==-1,"3187 exact packet")
++	act(1,C.source(7)+Vector3(0,0,10),C.RELIEF_ACCEPT)
++	check(current(1).is_empty(),"physical guide distance required")
++	for id in [1,2,3,4]:
++		var i:=7 if id<=2 else 8
++		act(id,C.source(i),C.RELIEF_ACCEPT)
++		check(current(id).get("route",-1)==i,"personal acceptance")
++		guide(id,C.CHECK_IN)
++	var raw:PackedInt32Array=zone.settlement_packet(world.players[1],true)
++	check(raw.size()==14 and C.read(raw,true,true).is_empty() and C.read(raw).is_empty(),"new feature only on negotiated format")
++	var malformed:=raw.duplicate();malformed[1]=1;malformed[2]=C.SECOND_FIGHT
++	check(C.read(malformed,true,true,true).is_empty(),"cannot spoof dual stage on ordinary route")
++	world.players[1].ward_accord_view=false
++	check(view(1).route==-1,"old client cannot see active accord")
++	act(1,C.source(7),C.CANCEL)
++	check(current(1).route==7,"old client cannot cancel hidden job")
++	world.players[1].ward_accord_view=true
++	victory(0,[1,2,3,4]);victory(1,[1,2,3,4]);victory(2,[1,2,3,4])
++	check(view(1).stage==C.CHECK_IN,"pre-check-in clears never count")
++	act(1,C.checkin(7)+Vector3(0,0,10),C.ACTION)
++	check(view(1).stage==C.CHECK_IN,"physical allied guide required")
++	for id in [1,2,3,4]:
++		act(id,C.checkin(current(id).route),C.ACTION);guide(id,C.FIGHT)
++	var baseline:Dictionary=store.profiles.duplicate(true)
++	act(1,C.destination(7),C.ACTION)
++	check(store.profiles==baseline,"old clear cannot pay")
++	victory(1,[1]);victory(0,[3])
++	guide(1,C.SECOND_FIGHT);guide(3,C.FIRST_FIGHT)
++	var one:Dictionary=store.profiles.duplicate(true)
++	for id in [1,2,3,4]:
++		act(id,C.destination(current(id).route),C.ACTION)
++		check(not current(id).is_empty(),"one victory cannot pay")
++	check(store.profiles==one,"no partial awards")
++	check(store.transact(keys[1],C.operation(current(1))).is_empty(),"store validates both baselines")
++	check(store.transact(keys[1],"settlement_commission_7_0").is_empty(),"store rejects old grammar for dual circuit")
++	fight_tide()
++	guide(1,C.REPORT);guide(2,C.FIRST_FIGHT);guide(3,C.REPORT);guide(4,C.SECOND_FIGHT)
++	victory(1,[2]);victory(0,[4])
++	for id in [1,2,3,4]:guide(id,C.REPORT)
++	var expect:Dictionary=store.profiles.duplicate(true)
++	for id in [1,2,3,4]:
++		var i:int=current(id).route
++		var p:Dictionary=expect[keys[id]]
++		p.aether+=C.AETHER[i]
++		for j in range(3):p.supplies[j]+=C.STOCK[i][j]
++		S.Progress.earn(p.advancement,C.XP[i])
++	var p:Dictionary=world.players[1]
++	var stock:Array=p.supplies.duplicate()
++	p.supplies=S.Supplies.LIMITS.duplicate()
++	act(1,C.destination(7),C.ACTION)
++	check(view(1).stage==C.REPORT,"capacity blocks and retains progress")
++	p.supplies=stock
++	act(1,C.destination(7),C.ACTION)
++	check(view(1).route==-1 and view(1).rests[7]>0 and view(2).stage==C.REPORT,"personal payout only; teammate retains report")
++	for id in [2,3,4]:act(id,C.destination(current(id).route),C.ACTION)
++	check(store.profiles==expect,"exact durable four-person rewards")
++	act(1,C.destination(7),C.ACTION);act(1,C.source(7),C.RELIEF_ACCEPT)
++	check(store.profiles==expect and current(1).is_empty(),"repeat reward guarded")
++	var cold:=Store.new()
++	check(cold.open(path) and cold.disk_version==17 and cold.profiles==expect,"cold V17 continuation")
++	zone.tick+=C.REST+1
++	act(1,C.source(7),C.RELIEF_ACCEPT);act(1,C.checkin(7),C.ACTION)
++	victory(1,[1]);victory(2,[1])
++	check(view(1).stage==C.REPORT,"repeatable after rest with new victories")
++	var final:Dictionary=store.profiles.duplicate(true)
++	store.path="user://absent-dir/no.json"
++	act(1,C.destination(7),C.ACTION)
++	check(host.realm_fault and store.profiles==final and current(1).route==7,"failed write no reward or job loss")
++	cold=Store.new();check(cold.open(path) and cold.profiles==final,"failed write preserves disk")
++	check(C.current(zone.settlement_jobs,keys[1],zone.tick+C.WINDOW).is_empty(),"expiry")
++	print("Ward accords: %d/%d checks"%[checks-errors,checks])
++	world.result_award=Callable();host.free();node.free();quit(2 if errors else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 23562be..6b8905b 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1982,7 +1982,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2017,6 +2017,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.SettlementCommissions.CAPABILITY:owner.settlement_view=Release.BUILD>=Sim.SettlementCommissions.BUILD
+ 			elif code==Sim.SettlementCommissions.RELIEF_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.RELIEF_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true
+ 			elif code==Sim.SettlementCommissions.COALITION_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.COALITION_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true;owner.coalition_circuit_view=true
++			elif code==Sim.SettlementCommissions.ACCORD_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.ACCORD_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true;owner.coalition_circuit_view=true;owner.ward_accord_view=true
+ 			elif code==Sim.CraftOrders.CAPABILITY:owner.craft_order_view=Release.BUILD>=Sim.CraftOrders.BUILD
+ 			elif code==Sim.CraftOrders.FIELD_CAPABILITY and Release.BUILD>=Sim.CraftOrders.FIELD_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true;owner.craft_order_field_view=true
+ 			elif code==Sim.CraftOrders.RELIEF_CAPABILITY and Release.BUILD>=Sim.CraftOrders.RELIEF_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true
+@@ -2558,6 +2559,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.SettlementCommissions.BUILD:send_action(Sim.SettlementCommissions.CAPABILITY)
+ 		if remote_build>=Sim.SettlementCommissions.RELIEF_BUILD:send_action(Sim.SettlementCommissions.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.SettlementCommissions.COALITION_BUILD:send_action(Sim.SettlementCommissions.COALITION_CAPABILITY)
++		if remote_build>=Sim.SettlementCommissions.ACCORD_BUILD:send_action(Sim.SettlementCommissions.ACCORD_CAPABILITY)
+ 		if remote_build>=Sim.CraftOrders.BUILD:send_action(Sim.CraftOrders.CAPABILITY)
+ 		if remote_build>=Sim.CraftOrders.RELIEF_BUILD:send_action(Sim.CraftOrders.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.CraftOrders.FIELD_BUILD:send_action(Sim.CraftOrders.FIELD_CAPABILITY)
+@@ -2653,11 +2655,12 @@ func receive_map(packet:PackedInt32Array):
+ 					gear_notice_age=3.
+ 				armor_tech_view=accepted
+ 		return
+-	if not packet.is_empty() and packet[0] in [Sim.SettlementCommissions.FEATURE,Sim.SettlementCommissions.RELIEF_FEATURE,Sim.SettlementCommissions.COALITION_FEATURE]:
+-		var coalition:bool=packet[0]==Sim.SettlementCommissions.COALITION_FEATURE
++	if not packet.is_empty() and packet[0] in [Sim.SettlementCommissions.FEATURE,Sim.SettlementCommissions.RELIEF_FEATURE,Sim.SettlementCommissions.COALITION_FEATURE,Sim.SettlementCommissions.ACCORD_FEATURE]:
++		var accord:bool=packet[0]==Sim.SettlementCommissions.ACCORD_FEATURE
++		var coalition:bool=packet[0]==Sim.SettlementCommissions.COALITION_FEATURE or accord
+ 		var extended:bool=packet[0]!=Sim.SettlementCommissions.FEATURE
+-		if realm_build>=(Sim.SettlementCommissions.COALITION_BUILD if coalition else Sim.SettlementCommissions.RELIEF_BUILD if extended else Sim.SettlementCommissions.BUILD):
+-			var accepted:=Sim.SettlementCommissions.read(packet,extended,coalition)
++		if realm_build>=(Sim.SettlementCommissions.ACCORD_BUILD if accord else Sim.SettlementCommissions.COALITION_BUILD if coalition else Sim.SettlementCommissions.RELIEF_BUILD if extended else Sim.SettlementCommissions.BUILD):
++			var accepted:=Sim.SettlementCommissions.read(packet,extended,coalition,accord)
+ 			if not accepted.is_empty():
+ 				var before:int=settlement_view.get("route",-1)
+ 				if accepted.route>=0 and before<0:
+@@ -4226,7 +4229,7 @@ func input_event(event:InputEvent):
+ 							if event.ctrl_pressed and settlement_view.route>=0:send_action(Sim.SettlementCommissions.CANCEL)
+ 							elif not event.ctrl_pressed:
+ 								var i:int=settlement_view.route
+-								if i<0 and settlement_view.rests.size()>R.LEGACY_COUNT and (event.shift_pressed or R.relief(picked)) and R.relief_here(hero.p,settlement_view.rests.size()>R.RELIEF_COUNT)>=0 and (picked<0 or not R.relief(picked) or picked==R.relief_here(hero.p,settlement_view.rests.size()>R.RELIEF_COUNT)):
++								if i<0 and settlement_view.rests.size()>R.LEGACY_COUNT and (event.shift_pressed or R.relief(picked)) and R.relief_here(hero.p,settlement_view.rests.size()>R.RELIEF_COUNT,settlement_view.rests.size()>R.COALITION_COUNT)>=0 and (picked<0 or not R.relief(picked) or picked==R.relief_here(hero.p,settlement_view.rests.size()>R.RELIEF_COUNT,settlement_view.rests.size()>R.COALITION_COUNT)):
+ 									send_action(R.RELIEF_ACCEPT)
+ 								elif not event.shift_pressed and ((i<0 and not R.relief(picked) and R.source_here(hero.p)>=0) or (i>=0 and R.at(hero.p,R.destination(i)))):
+ 									send_action(R.ACTION)
+@@ -5048,7 +5051,7 @@ func raw_route()->Dictionary:
+ 			goal=Wayfinder.dest(R.checkin(i),"Meet "+R.contact(i)+" • 7 confirm relief") if frame.phase=="outpost" else Wayfinder.resolve("return",frame,me)
+ 			detail="Allied check-in before expedition • "+R.reward(i)
+ 		elif settlement_view.stage in [R.FIGHT,R.SECOND_FIGHT,R.FIRST_FIGHT]:
+-			goal=Wayfinder.resolve("ashglass" if settlement_view.stage==R.SECOND_FIGHT else R.ROUTES[i],frame,me)
++			goal=Wayfinder.resolve(R.fight_route(i,settlement_view.stage),frame,me)
+ 			detail=R.objective_text(i,settlement_view.stage)
+ 		else:
+ 			if frame.phase!="outpost":goal=Wayfinder.resolve("return",frame,me)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 0a699d0..ac00491 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -731,8 +731,9 @@ func settlement_packet(p:Dictionary,outdoors:bool)->PackedInt32Array:
+ 	var rests:=[]
+ 	var extended:bool=p.get("relief_circuit_view",false)
+ 	var coalition:bool=p.get("coalition_circuit_view",false)
+-	for i in range(SettlementCommissions.limit(extended,coalition)):rests.append(node_wait(p,settlement_rest,i))
+-	return SettlementCommissions.packet(p,SettlementCommissions.current(settlement_jobs,commission_scope(p),tick),rests,tick,outdoors,extended,coalition)
++	var accord:bool=p.get("ward_accord_view",false)
++	for i in range(SettlementCommissions.limit(extended,coalition,accord)):rests.append(node_wait(p,settlement_rest,i))
++	return SettlementCommissions.packet(p,SettlementCommissions.current(settlement_jobs,commission_scope(p),tick),rests,tick,outdoors,extended,coalition,accord)
+ 
+ func settlement_access(p:Dictionary)->bool:
+ 	return managed and realm and phase=="outpost" and not hub_fault and realm_transact.is_valid() and p.get("settlement_view",false) and p.hp>0 and p.travel_lock<=0 and not str(p.get("commission_owner","")).is_empty()
+@@ -743,15 +744,16 @@ func settlement_use(p:Dictionary,code:int):
+ 	var job:=SettlementCommissions.current(settlement_jobs,owner,tick)
+ 	var extended:bool=p.get("relief_circuit_view",false)
+ 	var coalition:bool=p.get("coalition_circuit_view",false)
+-	if job.get("route",-1)==SettlementCommissions.COALITION and not coalition:return
++	var accord:bool=p.get("ward_accord_view",false)
++	if int(job.get("route",-1))>=SettlementCommissions.limit(extended,coalition,accord):return
+ 	if SettlementCommissions.relief(int(job.get("route",-1))) and (not extended or not relic_safe(p)):return
+ 	if code==SettlementCommissions.RELIEF_ACCEPT and (not extended or not job.is_empty() or not relic_safe(p)):return
+ 	if code==SettlementCommissions.CANCEL:
+ 		if job.is_empty():return
+ 		settlement_jobs.erase(owner)
+ 	elif job.is_empty():
+-		var i:=SettlementCommissions.relief_here(p.p,coalition) if code==SettlementCommissions.RELIEF_ACCEPT else SettlementCommissions.source_here(p.p)
+-		if i<0 or node_wait(p,settlement_rest,i)>0 or not SettlementCommissions.start(settlement_jobs,owner,tick,p,i,extended,coalition):return
++		var i:=SettlementCommissions.relief_here(p.p,coalition,accord) if code==SettlementCommissions.RELIEF_ACCEPT else SettlementCommissions.source_here(p.p)
++		if i<0 or node_wait(p,settlement_rest,i)>0 or not SettlementCommissions.start(settlement_jobs,owner,tick,p,i,extended,coalition,accord):return
+ 	elif SettlementCommissions.stage(p,job)==SettlementCommissions.CHECK_IN:
+ 		if not SettlementCommissions.visit(settlement_jobs,owner,tick,p):return
+ 	else:
