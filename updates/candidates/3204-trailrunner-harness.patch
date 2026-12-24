@@ -1,0 +1,348 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 85dfe46..a77aa71 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -288,6 +288,10 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 	var oath:Dictionary=views.get("oath",{})
+ 	if oath.get("zone",0)==2 and oath.get("choice",0)>0 and frame.get("phase","") not in Sim.RESULT_PHASES:
+ 		active.append(row("oath",2,"Convergence • "+Sim.Oaths.NAMES[oath.choice],"Defeat bound guards" if oath.locked else "All residents vote",Sim.Oaths.bonus_text(oath.choice),"In progress"))
++	if build>=Sim.Earned.TRAILRUNNER_BUILD:
++		var rank_:=Sim.Earned.trailrunner_rank(me,book,build)
++		var group:=history if rank_==2 else available
++		group.append(row(Sim.Earned.TRAILRUNNER_ROUTE,0,"Trailrunner Harness",Sim.Earned.trailrunner_status(me,book,build),"Safe road pace +12% / +20%","Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
+ 	if build>=Sim.Earned.QUARTERMASTER_BUILD:
+ 		var rank_:=Sim.Earned.quartermaster_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 4bddb4d..7d8b45d 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -344,3 +344,32 @@ static func quartermaster_status(p:Dictionary,book:Variant,build:int)->String:
+ 		0:return "Rank I • Commissions %d/2 • Trail pieces %d/2 • Gaia memory %d/1"%[mini(2,earned(p,WARD)),trail_pieces(p),int(Story.valid(book) and bool(int(book[1])&Story.CLAIM))]
+ 		1:return "Rank II • Memories %d/3 • Ashglass %d/1 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),int(earned(p,SIGIL)>0),int(earned(p,HEARTWOOD)>0),int(earned(p,TIDAL)>0)]
+ 	return "Rank II mastered • Up to 6 portable exchanges"
++
++
++# Personal travel equipment. No new save fields: the harness uses the
++# existing boot, compass and claimed-memory receipts. No party-wide aura.
++const TRAILRUNNER_BUILD=3204
++const TRAILRUNNER_ROUTE="trailrunner_harness"
++const TRAILRUNNER_SPEED=[1.,1.12,1.20]
++
++static func trailrunner_next(p:Dictionary,book:Variant)->Dictionary:
++	if not (int(p.get("glass",0))&Dial.BOOTS):return {"mode":"river","region":-1}
++	if int(p.get("atlas",0))!=Atlas.COMPLETE:return {"mode":"atlas","region":-1}
++	if not Story.valid(book) or trail_chapters(book)<1:return {"mode":"story","region":-1}
++	for region in [1,2]:
++		if not (int(book[region])&Story.CLAIM):return {"mode":"story","region":region}
++	if trail_chapters(book)<3:return {"mode":"story","region":-1}
++	return {}
++
++static func trailrunner_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<TRAILRUNNER_BUILD or trail_pieces(p)<2 or trail_chapters(book)<1:return 0
++	return 2 if trailrunner_next(p,book).is_empty() else 1
++
++static func trailrunner_status(p:Dictionary,book:Variant,build:int)->String:
++	match trailrunner_rank(p,book,build):
++		0:return "Rank I • Trail pieces %d/2 • Memories %d/1"%[trail_pieces(p),mini(1,trail_chapters(book))]
++		1:
++			var gaia:=int(Story.valid(book) and bool(int(book[1])&Story.CLAIM))
++			var relay:=int(Story.valid(book) and bool(int(book[2])&Story.CLAIM))
++			return "Rank II • Memories %d/3 • Gaia %d/1 • Relayhaven %d/1"%[mini(3,trail_chapters(book)),gaia,relay]
++	return "Rank II mastered • 20% additional safe road pace"
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index c3676bd..e007eaa 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -225,6 +225,11 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared %ds base tonic recovery."%int(Earned.tonic_recovery(me,book,build)),"route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func trailrunner_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.trailrunner_rank(me,book,build)
++	var bonus:=roundi((Earned.TRAILRUNNER_SPEED[rank_]-1.)*100.)
++	return {"id":"trailrunner","title":"Trailrunner Harness"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#c3df99"),"info":"Fitted when earned. +%d%% additional walking pace on quiet wilderness trade roads (12%% / 20%%). No benefit near enemies, in combat, towns, strong current or expeditions."%bonus,"route":Earned.TRAILRUNNER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func quartermaster_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.quartermaster_rank(me,book,build)
+ 	var info:="Portable workshop: %d exchanges per batch when safely stopped outdoors. Rank I: leaf, resin and tonic reclamation. Rank II: 10 recipes. Aether production and workshop requisitions still require a forge."%Earned.QUARTERMASTER_LIMIT[rank_]
+@@ -308,6 +313,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.QUARTERMASTER_BUILD:items.append(quartermaster_item(me,book,realm_build))
+ 	if realm_build>=Charms.WRIST_BUILD:
+ 		for item in [1,2]:items.append(wrist_item(me,item,realm_build))
++	if realm_build>=Earned.TRAILRUNNER_BUILD:items.append(trailrunner_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -852,7 +858,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE]:
++			if Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE,Earned.TRAILRUNNER_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -894,7 +900,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 			h.draw_colored_polygon([p+Vector2(-5,-14),p+Vector2(5,-14),p+Vector2(5,-5),p+Vector2(15,3),p+Vector2(12,19),p+Vector2(-12,19),p+Vector2(-15,3),p+Vector2(-5,-5)],c.darkened(.45))
+ 			h.draw_rect(Rect2(p+Vector2(-9,3),Vector2(18,12)),c)
+ 			h.draw_line(p+Vector2(-8,1),p+Vector2(-9,10),Color.WHITE,2,true)
+-		"seal","compass","earned_ward","earned_tidal":
++		"seal","compass","earned_ward","earned_tidal","trailrunner":
+ 			h.draw_circle(p,18,c,false,3,true)
+ 			h.draw_circle(p,13,c.darkened(.4),false,1.5,true)
+ 			for i in range(4):
+@@ -1166,6 +1172,11 @@ func draw(h,me:Dictionary):
+ 			h.passage(Vector2(left,391),"Now: "+Charms.wrist_effect(active,Charms.wrist_rank(me,active,h.trial.realm_build))+"  Selected: "+Charms.wrist_effect(focus.wrist,maxi(1,rank_)),580,h.CYAN)
+ 			h.armory_button(PRIMARY,"Fitted" if active==focus.wrist else "Fit wrist module" if rank_>0 else "Earn module",wrist_offer(me,focus.wrist,swap,h.trial.realm_build))
+ 			h.armory_button(SECONDARY,"Stow wrist module",wrist_offer(me,0,swap,h.trial.realm_build))
++		elif focus.get("id","")=="trailrunner":
++			var rank_:=Earned.trailrunner_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal road progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.trailrunner_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn trail pieces and memory",false)
+ 		elif focus.get("id","")=="quartermaster":
+ 			var rank_:=Earned.quartermaster_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal expedition progression",16,h.GOLD)
+@@ -1218,6 +1229,7 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(TRACK,"Track weapon technique",true)
+ 		elif Charms.wrist_mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track wrist mastery",true)
+ 		elif Gear.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track relic mastery",true)
++		elif focus.get("route","")==Earned.TRAILRUNNER_ROUTE: h.armory_button(TRACK,"Track trailrunner harness",true)
+ 		elif focus.get("route","")==Earned.QUARTERMASTER_ROUTE: h.armory_button(TRACK,"Track quartermaster kit",true)
+ 		elif focus.get("route","")==Earned.BANDOLIER_ROUTE: h.armory_button(TRACK,"Track bandolier",true)
+ 		elif focus.get("route","")==Earned.CONCORD_ROUTE: h.armory_button(TRACK,"Track technique",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 4e9c91d..4b318ff 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -234,6 +234,17 @@ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Charms.wrist_status(me,item,build)
+ 	return goal
+ 
++static func trailrunner_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.TRAILRUNNER_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var next:=Sim.Earned.trailrunner_next(me,book)
++	if next.is_empty():return dest(null,"Trailrunner Harness • Rank II mastered")
++	var goal:=resolve(next.mode,s,me,next.region,null,stock)
++	goal.detail=Sim.Earned.trailrunner_status(me,book,build)
++	return goal
++
+ static func quartermaster_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.QUARTERMASTER_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 79b71b6..c72281c 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3203
+-const VERSION="0.32.03"
++const BUILD=3204
++const VERSION="0.32.04"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/trailrunner_harness_qa.gd b/game/tests/trailrunner_harness_qa.gd
+new file mode 100644
+index 0000000..0687375
+--- /dev/null
++++ b/game/tests/trailrunner_harness_qa.gd
+@@ -0,0 +1,146 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const E=S.Earned
++const Story=S.Story
++const PATH="user://trailrunner-fixture.json"
++var world:=World.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func hub()->RefCounted:return world.zones[World.HUB]
++func rank_(id:int)->int:return E.trailrunner_rank(p(id),p(id).story,3204)
++func book(mask:int,ready:=false)->Array:
++	var b:=Story.EMPTY.duplicate()
++	for i in range(7):
++		if mask&(1<<i):b[i]=Story.complete(i)|Story.TALK|(0 if ready else Story.CLAIM)
++	return b
++func point(id:int,at:Vector3):
++	var hero:=p(id)
++	hero.p=at;hero.move=Vector2.ZERO;hero.travel_lock=0.;hero.hub_cd=0.;hero.recall_combat=0.
++func claim(id:int,region:int):
++	point(id,S.Land.SITES[region]+Story.GUIDE)
++	check(world.action(id,int(p(id).last_action)+1,Story.CHOICE+2),"real queued claim %d/%d"%[id,region])
++	world.step()
++	check(bool(p(id).story[region]&Story.CLAIM),"committed personal memory")
++func route(id:int,expected:int):
++	var frame:=world.snapshot_for(id);frame.story=p(id).story;frame.towns=127
++	var node:=Node3D.new();var client:=Runtime.new(node)
++	client.frame=frame;client.frame.players={0:p(id)};client.realm_build=3204;client.route_mode=E.TRAILRUNNER_ROUTE;client.supplies=p(id).supplies
++	var goal:=client.raw_route()
++	check(goal.get("chapter",-1)==expected,"tracked named next memory")
++	check(not str(goal.get("detail","")).is_empty(),"tracking requirement detail")
++	client.free();node.free()
++func journal(id:int,tab:int):
++	var frame:=world.snapshot_for(id);frame.realm=true;frame.story=p(id).story
++	var rows:=Log.rows(frame,p(id),p(id).supplies,3204,{})
++	var matches:Array=rows[tab].filter(func(r):return r.mode==E.TRAILRUNNER_ROUTE)
++	check(matches.size()==1,"one journal row on correct tab")
++	if matches.size()==1:check(matches[0].button==("" if tab==Log.HISTORY else "Track"),"journal track or saved")
++	var catalog:=Inv.equipment(p(id),3204,p(id).story)
++	var found:=catalog.filter(func(it):return it.id=="trailrunner")
++	check(found.size()==1 and found[0].n==int(rank_(id)>0),"equipment catalog ownership")
++	check(Inv.equipment_slice(catalog,"trailrunner",3204).any(func(it):return it.id=="trailrunner"),"equipment pagination reachable")
++	check(not Inv.equipment(p(id),3203,p(id).story).any(func(it):return it.id=="trailrunner"),"legacy equipment unchanged")
++func sample(id:int,at:Vector3,dir:Vector2,ticks:int,lock:=0.,travel:=0.)->float:
++	point(id,at);p(id).recall_combat=lock;p(id).travel_lock=travel
++	for i in range(ticks):
++		# Controlled quiet-road fixture removes spawned foes between ticks;
++		# the actual movement, collision, current and authority step run.
++		hub().foes.clear()
++		check(world.movement(id,int(p(id).last_input)+1,dir),"bounded movement")
++		world.step()
++	var delta:float=p(id).p.distance_to(at)
++	world.movement(id,int(p(id).last_input)+1,Vector2.ZERO)
++	return delta
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("trailrunner-qa-"):quit(3);return
++	for mask in range(128):
++		var b:=book(mask)
++		for boots in [0,96]:
++			for atlas in [0,S.Atlas.COMPLETE]:
++				var hero:={"glass":boots,"atlas":atlas}
++				var expect:=0 if mask==0 or boots==0 or atlas==0 else 2 if (mask&6)==6 and Story.count(mask)>=3 else 1
++				check(E.trailrunner_rank(hero,b,3204)==expect,"personal rank cross product")
++				check(E.trailrunner_rank(hero,b,3203)==0,"legacy unchanged")
++	check(E.trailrunner_rank({"glass":96,"atlas":10},[2048,2048],3204)==0,"malformed story cannot earn")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated existing v17")
++	var node:=Node3D.new();host=Runtime.new(node);host.dedicated=true;host.sim=world;host.realm_store=store
++	for id in [1,2]:
++		var entry:Dictionary=store.create("Trailrunner "+str(id),0,id-1,str(id).repeat(64))
++		keys[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		seed[keys[id]].glass=96;seed[keys[id]].atlas=S.Atlas.COMPLETE;seed[keys[id]].story=book(7,true);seed[keys[id]].supplies=[4,2,1]
++	check(store.persist(seed),"controlled earned pieces and ready personal chapter proofs")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		check(world.add_player(id,profile.name,profile.people,profile.style),"join")
++		world.personal[id].open("user://trailrunner-%d.json"%id)
++		world.apply_profile(p(id),profile);p(id).commission_owner=keys[id];p(id).party_view=true;p(id).story_choice_view=true;p(id).regional_quests=true
++		point(id,S.WORKSHOP)
++	check(host.party_service.command(world,1,"invite:2",1000),"invite")
++	check(host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"consented party")
++	check(rank_(1)==0 and rank_(2)==0,"two pieces alone not enough")
++	journal(1,Log.AVAILABLE)
++	claim(1,0)
++	check(rank_(1)==1 and rank_(2)==0,"only claimant unlocks rank I")
++	route(1,1);journal(1,Log.AVAILABLE)
++	var a:=Vector3(30,0,-1260);var b:=Vector3(-96,0,-1510)
++	var road:=a.lerp(b,.20);var heading:Vector3=(b-a).normalized();var dir:=Vector2(heading.x,heading.z)
++	var base:=S.Atlas.speed(S.Atlas.COMPLETE)*1.35
++	check(S.Land.Wild.Trails.nearest(road,10.)<.01 and S.Land.Sites.nearby(road)<0 and S.Land.Wild.River.force(road)==0.,"actual mapped dry road outside town")
++	var old:=sample(2,road,dir,40);var fast:=sample(1,road,dir,40)
++	check(absf(old-base*2.)<.02 and absf(fast-old*1.12)<.03,"measured 12% faster on same road")
++	check(not world.movement(1,int(p(1).last_input)+1,Vector2(2,0)),"no unbounded speed RPC")
++	claim(1,1)
++	check(rank_(1)==1,"two claims not mastery");route(1,2)
++	claim(1,2)
++	check(rank_(1)==2 and rank_(2)==0,"rank II independent of party")
++	journal(1,Log.HISTORY);journal(2,Log.AVAILABLE)
++	var master:=sample(1,road,dir,40)
++	check(absf(master-old*1.20)<.03,"measured 20% faster on same road")
++	var side:=road+Vector3(-heading.z,0,heading.x)*20.
++	check(absf(sample(1,side,dir,12)-sample(2,side,dir,12))<.02,"off-road unchanged")
++	check(absf(sample(1,road,dir,12,3.)-sample(2,road,dir,12,3.))<.02,"recent combat unchanged")
++	check(absf(sample(1,road,dir,12,0.,3.)-sample(2,road,dir,12,0.,3.))<.02,"travel lock unchanged")
++	point(1,road);hub().foes={999:{"hp":1.,"p":road+Vector3(23,0,0)}}
++	check(hub().trailrunner_factor(p(1))==1.,"living foe suppresses at 23m")
++	hub().foes[999].hp=0.;check(hub().trailrunner_factor(p(1))==1.2,"dead foe no suppression")
++	hub().foes.clear()
++	point(1,S.Land.SITES[1]+Vector3(0,0,50));check(hub().trailrunner_factor(p(1))==1.,"settlement excluded")
++	point(1,Vector3(188,0,-15));check(hub().trailrunner_factor(p(1))==1.,"starter basin excluded")
++	point(1,Vector3(0,0,S.Land.Wild.River.bed(0.)));check(S.Land.Wild.River.force(p(1).p)>0. and hub().trailrunner_factor(p(1))==1.,"river drift excluded")
++	point(1,road);p(1).hp=0.;check(hub().trailrunner_factor(p(1))==1.,"defeated excluded");p(1).hp=p(1).max_hp
++	var phase:String=hub().phase;hub().phase="wilds";check(hub().trailrunner_factor(p(1))==1.,"expedition excluded");hub().phase=phase
++	hub().hub_fault=true;check(hub().trailrunner_factor(p(1))==1.,"fault excluded");hub().hub_fault=false
++	# Verify no additional dodge distance, using isolated positions and zero movement.
++	for id in [1,2]:
++		point(id,road);p(id).dodge=0.;p(id).yaw=0.;hub().foes.clear()
++		check(world.action(id,int(p(id).last_action)+1,4),"queued dodge")
++		world.step()
++	check(absf(p(1).p.distance_to(road)-p(2).p.distance_to(road))<.02,"same dodge displacement")
++	var before:=store.profiles.duplicate(true);var bytes:=FileAccess.get_file_as_bytes(PATH)
++	point(2,S.Land.SITES[0]+Story.GUIDE);store.path="user://missing-dir/ledger.json"
++	check(world.action(2,int(p(2).last_action)+1,Story.CHOICE+2),"queued failed claim")
++	world.step()
++	check(rank_(2)==0 and store.profiles==before and FileAccess.get_file_as_bytes(PATH)==bytes and host.realm_fault,"failed save cannot award speed")
++	store.path=PATH
++	var cold:=Store.new();check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==before,"cold v17 exact")
++	check(E.trailrunner_rank(cold.resume("1".repeat(64)).profile,cold.profiles[keys[1]].story,3204)==2,"mastery resumes")
++	check(E.trailrunner_rank(cold.resume("2".repeat(64)).profile,cold.profiles[keys[2]].story,3204)==0,"friend resumes independently")
++	print("Trailrunner Harness QA ",checks-failures,"/",checks,"; 2 seconds road: base %.3fm, I %.3fm, II %.3fm; fixture "%[old,fast,master],ProjectSettings.globalize_path(PATH))
++	host.free();node.free();world.close();quit(2 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index bd4320c..eba8cd8 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5132,6 +5132,8 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.TRAILRUNNER_BUILD and mode==Sim.Earned.TRAILRUNNER_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.trailrunner_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.QUARTERMASTER_BUILD and mode==Sim.Earned.QUARTERMASTER_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.quartermaster_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	var exchange:=Sim.Workshop.route_selection(mode)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 98b920e..d2701f1 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -978,6 +978,19 @@ func river_use(p:Dictionary,forge:bool)->bool:
+ # Shared by the authoritative permission packet and the action validator.
+ # Do not equip during an encounter, near a living hostile, or within the
+ # same eight-second safety window as town return.
++# Boost only regular land movement on a mapped, quiet trade road.
++# River current, settlements, combat, dodge and instanced travel retain
++# their existing authoritative rules.
++func trailrunner_factor(p:Dictionary)->float:
++	if phase!="outpost" or not managed or not realm or p.hp<=0 or p.travel_lock>0. or p.recall_combat>0. or hub_fault:return 1.
++	var rank_:=Earned.trailrunner_rank(p,p.get("story",[]),preload("res://release_info.gd").BUILD)
++	if rank_==0:return 1.
++	var at:Vector3=p.p
++	if Land.Wild.edge(at)<=0. or Land.Sites.nearby(at)>=0 or Land.Wild.River.force(at)>0.:return 1.
++	if Land.Wild.Trails.nearest(at,Land.Wild.Trails.WIDTH+1.)>Land.Wild.Trails.WIDTH:return 1.
++	if not relic_safe(p):return 1.
++	return Earned.TRAILRUNNER_SPEED[rank_]
++
+ func relic_safe(p:Dictionary)->bool:
+ 	return managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and p.recall_combat<=0 and not foes.values().any(func(e):return e.hp>0 and p.p.distance_to(e.p)<Recall.SAFE_DISTANCE)
+ 
+@@ -2510,6 +2523,7 @@ func step():
+ 			if phase=="outpost":
+ 				var fitted:bool=(p.glass&Dial.BOOTS)!=0 and Land.Wild.edge(p.p)>0
+ 				if fitted: velocity*=1.35
++				if direction.length_squared()>.001:velocity*=trailrunner_factor(p)
+ 				var flow:=Land.Wild.River.velocity(p.p,velocity)
+ 				velocity=velocity.lerp(flow,.3) if fitted else flow
+ 			if velocity.length_squared()>.001: p.p=walk(p.p,velocity*TICK)
