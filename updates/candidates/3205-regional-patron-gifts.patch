@@ -1,0 +1,427 @@
+diff --git a/game/realm_journey.gd b/game/realm_journey.gd
+index 353605e..14efc6e 100644
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -249,7 +249,11 @@ static func story_card(goal:Dictionary,frame:Dictionary,me:Dictionary,build:int,
+ 		why="Save your testimony and receive 2 Aether."
+ 		if i<6 and frame.get("regional_quests",false):
+ 			controls="E • Choose 1/2/3 • Enter to claim" if near else "Follow the gold arrow • E at the guide"
+-			if near and Sim.Supplies.valid(stock) and (not story.Regional.available(stock,0) or not story.Regional.available(stock,1)):
++			if build>=story.Regional.PATRON_BUILD:
++				why="Choose a local patron gift: supplies or extra XP."
++				if near and int(me.get("aether",0))>Sim.Gear.MAX_AETHER-2:why="Spend Aether before claiming your patron gift."
++				elif near and Sim.Supplies.valid(stock) and (not story.Regional.patron_available(stock,i,0) or not story.Regional.patron_available(stock,i,1)):why="Pouch space limited. Choose the local XP gift."
++			elif near and Sim.Supplies.valid(stock) and (not story.Regional.available(stock,0) or not story.Regional.available(stock,1)):
+ 				why="Pouch space limited. Scholar's insight is available."
+ 		else:
+ 			controls="E to claim your memory" if near else "Follow the gold arrow • E at the guide"
+diff --git a/game/realm_progression.gd b/game/realm_progression.gd
+index a43b71a..b96b278 100644
+--- a/game/realm_progression.gd
++++ b/game/realm_progression.gd
+@@ -37,6 +37,10 @@ static func earn(data:Array,amount:int):
+ 	data[0]=mini(MAX_XP,int(data[0])+maxi(0,amount))
+ 
+ static func reward(op:String)->int:
++	if op.begins_with("story_patron_"):
++		var regional=preload("res://realm_regional_quests.gd")
++		var picked:=regional.patron_parse(op)
++		return regional.patron_xp(picked.x,picked.y)
+ 	if op.begins_with("story_choice_"):return 150 if op.ends_with("_2") else 75
+ 	match op:
+ 		"regional_event_0":return 100
+diff --git a/game/realm_regional_quests.gd b/game/realm_regional_quests.gd
+index ab80c2d..dbef220 100644
+--- a/game/realm_regional_quests.gd
++++ b/game/realm_regional_quests.gd
+@@ -55,3 +55,64 @@ static func next_objective(bits:int,count:int)->Vector2i:
+ 	for j in range(count):
+ 		if not (bits&(8<<j)):return Vector2i(1,j)
+ 	return Vector2i(-1,-1)
++
++# Explicit region-bound reward actions preserve original clients and save bits.
++# New clients choose one locally themed patron gift, with equal baseline Aether.
++const PATRON_BUILD=3205
++const PATRON_ACTION=370700
++const PATRON_NAMES=[
++	["Tidekeeper’s provisions","Beacon salvage","Orin’s testimony"],
++	["Warden’s herbal pack","Living resin","Elowen’s archive"],
++	["Relay repair rations","Relay polymer","Kira-9’s analysis"],
++	["Dusk field medicine","Cairn salvage","Vesper’s remembrance"],
++	["Pilgrim’s provisions","Luminous resin","Aelith’s teaching"],
++	["Bridgekeeper’s aid","Bridge sealant","Nima’s wisdom"]
++]
++const PATRON_STOCK=[
++	[[2,0,1],[0,3,0],[0,0,0]],
++	[[4,0,1],[0,4,0],[0,0,0]],
++	[[2,1,1],[0,5,0],[0,0,0]],
++	[[3,0,2],[0,5,0],[0,0,0]],
++	[[4,0,2],[0,6,0],[0,0,0]],
++	[[3,2,2],[0,7,0],[0,0,0]]
++]
++const PATRON_XP=[75,90,105,120,135,150]
++
++static func patron_action(region:int,choice:int)->int:
++	return PATRON_ACTION+region*3+choice if branch(region) and choice in range(3) else 0
++
++static func patron_decode(code:int)->Vector2i:
++	if code<PATRON_ACTION or code>=PATRON_ACTION+TITLES.size()*3:return Vector2i(-1,-1)
++	return Vector2i((code-PATRON_ACTION)/3,(code-PATRON_ACTION)%3)
++
++static func patron_operation(region:int,choice:int)->String:
++	return "story_patron_%d_%d"%[region,choice] if patron_action(region,choice)>0 else ""
++
++static func patron_parse(operation:String)->Vector2i:
++	var parts:=operation.split("_")
++	if parts.size()!=4 or parts[0]!="story" or parts[1]!="patron" or not parts[2].is_valid_int() or not parts[3].is_valid_int():return Vector2i(-1,-1)
++	var r:=int(parts[2]);var c:=int(parts[3])
++	return Vector2i(r,c) if patron_action(r,c)>0 and operation==patron_operation(r,c) else Vector2i(-1,-1)
++
++static func patron_xp(region:int,choice:int)->int:
++	return PATRON_XP[region]*(2 if choice==2 else 1) if patron_action(region,choice)>0 else 0
++
++static func patron_available(stock:Variant,region:int,choice:int)->bool:
++	if patron_action(region,choice)==0 or not Supplies.valid(stock):return false
++	for j in range(3):
++		if int(stock[j])+PATRON_STOCK[region][choice][j]>Supplies.LIMITS[j]:return false
++	return true
++
++static func patron_award(stock:Array,region:int,choice:int)->bool:
++	if not patron_available(stock,region,choice):return false
++	for j in range(3):stock[j]+=PATRON_STOCK[region][choice][j]
++	return true
++
++static func patron_detail(region:int,choice:int)->String:
++	if patron_action(region,choice)==0:return ""
++	var words:=PackedStringArray()
++	for j in range(3):
++		var amount:int=PATRON_STOCK[region][choice][j]
++		if amount>0:words.append("%d %s"%[amount,Supplies.NAMES[j]])
++	words.append("%d XP"%patron_xp(region,choice))
++	return " + ".join(words)
+diff --git a/game/realm_story.gd b/game/realm_story.gd
+index cc73125..c133eaa 100644
+--- a/game/realm_story.gd
++++ b/game/realm_story.gd
+@@ -72,7 +72,20 @@ static func use(book:Array,pos:Vector3,code:int,regional:=false)->String:
+ 			return "story_%d_%d"%[i,1<<j]
+ 	return ""
+ 
++static func patron_use(p:Dictionary,code:int)->String:
++	var picked:=Regional.patron_decode(code)
++	if picked.x<0 or not valid(p.get("story")) or p.get("hp",0.)<=0 or p.get("travel_lock",1.)>0.:return ""
++	if reward_region(p.story,p.p)!=picked.x or int(p.get("aether",999999))>999999-GIFT or not Regional.patron_available(p.get("supplies"),picked.x,picked.y):return ""
++	return Regional.patron_operation(picked.x,picked.y)
++
+ static func advance(p:Dictionary,op:String)->bool:
++	if op.begins_with("story_patron_"):
++		var picked:=Regional.patron_parse(op)
++		if picked.x<0 or not valid(p.get("story")) or (int(p.story[picked.x])&CLAIM) or not ready(p.story[picked.x],picked.x) or int(p.get("aether",999999))>999999-GIFT:return false
++		if not Regional.patron_award(p.supplies,picked.x,picked.y):return false
++		p.story[picked.x]|=TALK|CLAIM
++		p.aether+=GIFT
++		return true
+ 	var parts:=op.split("_")
+ 	if parts.size()==4 and parts[0]=="story" and parts[1]=="choice":
+ 		if not parts[2].is_valid_int() or not parts[3].is_valid_int():return false
+diff --git a/game/realm_story_pact.gd b/game/realm_story_pact.gd
+index e8ba285..d730ad7 100644
+--- a/game/realm_story_pact.gd
++++ b/game/realm_story_pact.gd
+@@ -125,6 +125,7 @@ static func objectives(world,id:int,region:int)->bool:
+ 	return bool(b&Story.TALK) and Story.ready(b,region)
+ 
+ static func claim_region(operation:String)->int:
++	if operation.begins_with("story_patron_"):return Story.Regional.patron_parse(operation).x
+ 	if operation=="story_%d_%d"%[FINALE_REGION,Story.CLAIM]:return FINALE_REGION
+ 	for r in range(6):
+ 		if operation=="story_%d_%d"%[r,Story.CLAIM]:return r
+diff --git a/game/release_info.gd b/game/release_info.gd
+index c72281c..8aac7a0 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3204
+-const VERSION="0.32.04"
++const BUILD=3205
++const VERSION="0.32.05"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/first_journey_qa.gd b/game/tests/first_journey_qa.gd
+index 1fafbd6..40f0990 100644
+--- a/game/tests/first_journey_qa.gd
++++ b/game/tests/first_journey_qa.gd
+@@ -121,7 +121,7 @@ func run():
+ 			else:
+ 				stop()
+ 				if not g.get("detour",false) and not g.get("trail",false) and player().hub_cd<=0.:
+-					if Story.ready(b,0):act(12)
++					if Story.ready(b,0):act(Story.Regional.patron_action(0,1) if "--patron-qa" in OS.get_cmdline_user_args() else 12)
+ 					else:act(5)
+ 		world.step()
+ 	stop();advance(10)
+diff --git a/game/tests/patron_gifts_qa.gd b/game/tests/patron_gifts_qa.gd
+new file mode 100644
+index 0000000..df52286
+--- /dev/null
++++ b/game/tests/patron_gifts_qa.gd
+@@ -0,0 +1,124 @@
++extends SceneTree
++## Personal choice and mixed-client compatibility through actual action queues,
++## atomic ledger and party consent. Ready chapter books are explicit fixtures.
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Story=World.Sim.Story
++const R=Story.Regional
++const Pact=Runtime.StoryPact
++var world:=World.new()
++var store:=Store.new()
++var host:Node
++var hashes:Dictionary={}
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func hero(id:int)->Dictionary:return world.players[id]
++func place(id:int,r:int):
++	hero(id).p=Story.Land.SITES[r]+Story.GUIDE
++	hero(id).move=Vector2.ZERO
++	hero(id).travel_lock=0.
++	hero(id).hub_cd=0.
++func act(id:int,code:int)->bool:
++	var result:=world.action(id,int(hero(id).last_action)+1,code)
++	world.step()
++	return result
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("patron-qa-"):quit(3);return
++	check(Store.atomic_json("user://patron-fixture.json",{"version":17,"profiles":{}}),"fresh v17 fixture")
++	check(store.open("user://patron-fixture.json"),"isolated v17 store")
++	var holder:=Node3D.new()
++	host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	for id in [2,3,4,5]:
++		var e:=store.create("Patron Hero %s"%id,0,3,str(id).repeat(64))
++		hashes[id]=e.hash
++	var fixture:=store.profiles.duplicate(true)
++	for id in hashes:
++		for r in range(6):fixture[hashes[id]].story[r]=Story.TALK|Story.complete(r)
++	check(store.persist(fixture),"ready personal story fixture")
++	host.realm_members=hashes;world.realm_transact=host.realm_transaction
++	for id in hashes:
++		var p:Dictionary=fixture[hashes[id]]
++		check(world.add_player(id,p.name,p.people,p.style),"admitted hero")
++		world.apply_profile(hero(id),p)
++		hero(id).party_view=true;hero(id).story_pact_view=true;hero(id).regional_quests=true
++		place(id,0)
++	var party=host.party_service
++	var service=host.story_pact_service
++	var now:=Time.get_ticks_msec()+1000
++	for id in [3,4]:
++		check(party.command(world,2,"invite:%d"%id,now),"party invitation")
++		check(party.command(world,id,"accept:%d"%party.pending[id].token,now+300),"party consent")
++		now+=4000
++	var gid:int=party.group(2)
++	check(party.groups[gid].members.size()==3,"three actual members")
++	for code in [R.PATRON_ACTION-1,R.PATRON_ACTION+18,-1,2147483647]:
++		check(R.patron_decode(code).x==-1,"out-of-range decode")
++	for op in ["story_patron_6_1","story_patron_1_3","story_patron_00_1","story_patron_-1_0","story_patron_0_1_extra"]:
++		check(R.patron_parse(op).x==-1 and store.transact(hashes[2],op).is_empty(),"reject malformed operation")
++	var before:=store.profiles.duplicate(true)
++	check(not act(2,R.patron_action(1,0)),"wrong guide cannot claim")
++	hero(2).regional_quests=false
++	check(not act(2,R.patron_action(0,0)),"legacy capability absent")
++	hero(2).regional_quests=true
++	hero(2).travel_lock=2.
++	check(not act(2,R.patron_action(0,0)),"travel lock rejects")
++	place(2,0);hero(2).hp=0.
++	check(not act(2,R.patron_action(0,0)),"dead hero rejected")
++	hero(2).hp=hero(2).max_hp
++	check(store.profiles==before,"denials do not pay")
++	# Full pouch / Aether and failed write: no lost claim or other profile.
++	var probe:Dictionary=before[hashes[2]].duplicate(true)
++	probe.supplies=World.Sim.Supplies.LIMITS.duplicate()
++	check(not Story.advance(probe,R.patron_operation(0,0)) and not (probe.story[0]&Story.CLAIM),"pouch rejection")
++	check(Story.advance(probe,R.patron_operation(0,2)) and probe.supplies==World.Sim.Supplies.LIMITS,"XP option at full pouch")
++	probe=before[hashes[2]].duplicate(true);probe.aether=999998
++	check(not Story.advance(probe,R.patron_operation(0,2)),"Aether capacity rejection")
++	var original_path:=store.path
++	store.path="user://missing-directory/fail.json"
++	check(store.transact(hashes[2],R.patron_operation(0,0)).is_empty() and store.profiles==before,"failed write leaves ledger and other heroes unchanged")
++	store.path=original_path
++	# A legacy player uses the same unchanged guide and old action.
++	check(act(5,12) and store.profiles[hashes[5]].supplies==[0,3,0] and store.profiles[hashes[5]].advancement[0]==75,"legacy exact payout")
++	var legacy:Dictionary=store.profiles[hashes[5]].duplicate(true)
++	for r in range(6):
++		for id in [2,3,4]:place(id,r)
++		now+=4000
++		check(service.command(world,party,2,"plan:%d:%d"%[gid,r+1],now),"party chapter proposal")
++		var token:int=service.plans[gid].token
++		for id in [2,3,4]:
++			now+=300
++			check(service.command(world,party,id,"ready:%d:%d"%[gid,token],now),"individual party confirmation")
++		check(service.plans[gid].status==Pact.ACTIVE,"all confirmed")
++		for id in [2,3,4]:
++			var choice:int=id-2
++			var code:=R.patron_action(r,choice)
++			var op:=R.patron_operation(r,choice)
++			check(R.patron_decode(code)==Vector2i(r,choice) and R.patron_parse(op)==Vector2i(r,choice),"region-bound encoding")
++			check(Pact.claim_region(op)==r and not R.patron_detail(r,choice).is_empty(),"pact and explicit reward text")
++			var base:Dictionary=store.profiles[hashes[id]].duplicate(true)
++			var other:=store.profiles.duplicate(true)
++			var expected:Array=base.supplies.duplicate()
++			for j in range(3):expected[j]+=R.PATRON_STOCK[r][choice][j]
++			check(act(id,code),"queued patron claim")
++			var got:Dictionary=store.profiles[hashes[id]]
++			check(got.supplies==expected and got.aether==base.aether+3,"personal gift plus existing +1 party Aether")
++			check(got.advancement[0]==base.advancement[0]+R.patron_xp(r,choice)+Pact.BONUS_XP,"personal XP plus party XP")
++			check(bool(got.story[r]&Story.CLAIM),"personal seal recorded")
++			for other_id in hashes:
++				if other_id!=id:check(store.profiles[hashes[other_id]]==other[hashes[other_id]],"no passive shared gift")
++			var paid:=store.profiles.duplicate(true)
++			check(not act(id,code) and store.transact(hashes[id],op).is_empty() and store.profiles==paid,"both replay paths denied")
++			check(not act(id,11) or store.profiles==paid,"old claim cannot award again")
++		check(service.plans[gid].status==Pact.COMPLETE,"party chapter complete after all personal claims")
++	check(store.profiles[hashes[5]]==legacy,"legacy profile untouched by modern party")
++	var cold:=Store.new()
++	check(cold.open(original_path) and cold.disk_version==17 and cold.profiles==store.profiles,"cold v17 readback exact")
++	for id in [2,3,4]:check(Story.valid(cold.profiles[hashes[id]].story) and Pact.finale_ready(cold.profiles[hashes[id]].story),"six seals preserved")
++	world.close();host.free();holder.free()
++	print("Regional patron gift checks: ",checks," failures: ",failures)
++	quit(0 if failures==0 else 2)
+diff --git a/game/tests/patron_recovery_qa.gd b/game/tests/patron_recovery_qa.gd
+new file mode 100644
+index 0000000..f6b8fd3
+--- /dev/null
++++ b/game/tests/patron_recovery_qa.gd
+@@ -0,0 +1,24 @@
++extends SceneTree
++## Run only on a throwaway copy of a v17 post-3205 fixture.
++const Store=preload("res://realm_store.gd")
++const Story=preload("res://realm_story.gd")
++const Release=preload("res://release_info.gd")
++func _initialize():run.call_deferred()
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("patron-recovery-"):quit(3);return
++	var path:="user://patron-fixture.json"
++	var store:=Store.new()
++	if not store.open(path) or store.disk_version!=17 or store.profiles.size()!=4:quit(4);return
++	var before:=store.profiles.duplicate(true)
++	for key in before:
++		var p:Dictionary=before[key]
++		if p.name not in ["Patron Hero 2","Patron Hero 3","Patron Hero 4"]:continue
++		for r in range(6):
++			if not (p.story[r]&Story.CLAIM):quit(5);return
++		if not store.transact(key,"story_0_"+str(Story.CLAIM)).is_empty():quit(6);return
++		var got:=store.transact(key,"gather_dawnleaf")
++		if got.is_empty() or int(got.supplies[0])!=int(p.supplies[0])+1 or got.story!=p.story or got.advancement!=p.advancement:quit(7);return
++	var cold:=Store.new()
++	if not cold.open(path) or cold.disk_version!=17 or cold.profiles!=store.profiles:quit(8);return
++	print("PASS: build ",Release.BUILD," reopened v17 with six personal seals per modern hero, denied replay, earned new compatible gathering, cold readback exact.")
++	quit(0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 0a2986f..a1cb10c 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -2100,17 +2100,20 @@ func regional_reward(r:Rect2,i:int):
+ 	var left:=r.position+Vector2(22,0)
+ 	var width:=r.size.x-44.
+ 	text(left+Vector2(0,35),Sim.Story.Regional.TITLES[i],22,GOLD)
+-	text(left+Vector2(0,59),"Chapter complete • 2 Aether + 75 XP, choose one bonus",13,CYAN)
++	var regional=Sim.Story.Regional
++	var modern:bool=trial.realm_build>=regional.PATRON_BUILD
++	var room:bool=int(trial.frame.players[trial.local_id()].aether)<=Sim.Gear.MAX_AETHER-2
++	text(left+Vector2(0,59),("Chapter complete • 2 Aether + choice of patron gift" if room else "Spend Aether before claiming this chapter") if modern else "Chapter complete • 2 Aether + 75 XP, choose one bonus",13,CYAN)
+ 	draw_line(left+Vector2(0,75),left+Vector2(width,75),Color("#466775"))
+ 	var row_height:=minf(72.,(r.size.y-152.)/3.)
+ 	for n in range(3):
+ 		var at:=left+Vector2(0,88.+n*row_height)
+-		var available:=Sim.Story.Regional.available(trial.supplies,n)
++		var available:bool=(room and regional.patron_available(trial.supplies,i,n)) if modern else regional.available(trial.supplies,n)
+ 		var box:=Rect2(at,Vector2(width,row_height-5))
+ 		draw_rect(box,Color("#203c44"))
+ 		if trial.story_choice==n:draw_rect(box,GOLD,false,1.5)
+-		text(at+Vector2(8,19),"%d   %s"%[n+1,Sim.Story.Regional.REWARD_NAMES[n]],15,CYAN if available else DIM)
+-		text(at+Vector2(8,37),Sim.Story.Regional.REWARD_DETAIL[n] if available else "Make room in your pouch",13,Color.WHITE if available else DIM)
++		text(at+Vector2(8,19),"%d   %s"%[n+1,(regional.PATRON_NAMES[i][n] if modern else regional.REWARD_NAMES[n])],15,CYAN if available else DIM)
++		text(at+Vector2(8,37),(regional.patron_detail(i,n) if modern else regional.REWARD_DETAIL[n]) if available else ("Spend Aether first" if modern and not room else "Make room in your pouch"),13,Color.WHITE if available else DIM)
+ 	text(left+Vector2(0,r.size.y-44),"1 / 2 / 3  Select    •    Enter  Claim    •    Esc  Close",13,GOLD)
+ 	text(left+Vector2(0,r.size.y-20),"Reward and memory saved together. Choose once per chapter.",11,DIM)
+ 
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index eba8cd8..043fd72 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -313,6 +313,7 @@ var route_target:=Vector3.INF
+ var journal_open:=false
+ var story_page:=false
+ var story_choice:=-1
++var story_choice_site:=-2
+ var memory_page:=false
+ var journey_page:=false
+ const Journey=preload("res://realm_journey.gd")
+@@ -1207,6 +1208,10 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 		var hub:RefCounted=sim.zones[World.HUB]
+ 		var job:Dictionary=Sim.CraftOrders.current(hub.craft_jobs,hub.commission_scope(hero),hub.tick)
+ 		if not hub.craft_order_access(hero) or not hero.get("craft_order_arms_view",false) or job.get("route",-1)!=Sim.CraftOrders.ARMS or job.get("crafted",0)!=3 or job.get("sites",[]).size()!=2 or not Sim.CraftOrders.deliver_at(hero.p,Sim.CraftOrders.ARMS):return {}
++	if operation.begins_with("story_patron_"):
++		var picked:=Sim.Story.Regional.patron_parse(operation)
++		var hero:Dictionary=sim.players[id]
++		if picked.x<0 or not hero.get("regional_quests",false) or Sim.Story.patron_use(hero,Sim.Story.Regional.patron_action(picked.x,picked.y))!=operation:return {}
+ 	var region:=StoryPact.claim_region(operation)
+ 	var now:=Time.get_ticks_msec()
+ 	var bonus:=region>=0 and story_pact_service.eligible(sim,party_service,id,region,now)
+@@ -4182,9 +4187,13 @@ func input_event(event:InputEvent):
+ 			if story_page and (can_decide() or regional_reward_site()>=0):
+ 				if event.physical_keycode in [KEY_1,KEY_2,KEY_3]:
+ 					story_choice=event.physical_keycode-KEY_1
++					story_choice_site=regional_reward_site()
+ 				elif event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and story_choice>=0:
+-					if can_decide() or Sim.Story.Regional.available(supplies,story_choice):
+-						send_action(Sim.Story.CHOICE+story_choice)
++					var site:=regional_reward_site()
++					var modern:=realm_build>=Sim.Story.Regional.PATRON_BUILD and site>=0
++					var can_claim:=Sim.Story.Regional.patron_available(supplies,site,story_choice) and int(frame.players[local_id()].aether)<=Sim.Gear.MAX_AETHER-2 if modern else Sim.Story.Regional.available(supplies,story_choice)
++					if story_choice_site==site and (can_decide() or can_claim):
++						send_action(Sim.Story.Regional.patron_action(site,story_choice) if modern else Sim.Story.CHOICE+story_choice)
+ 						story_choice=-1
+ 			elif not story_page:
+ 				if adventure_log_page:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index d2701f1..a332fc8 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1169,7 +1169,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and Recall.hearthway_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1232,6 +1232,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 	if code==Recall.ACTION and (not managed or phase!="outpost" or not realm_recall.is_valid() or p.recall_request>0):
+ 		rejected+=1;return false
+ 	if code==Recall.ACTION: p.recall_request=1.0
++	if Story.Regional.patron_decode(code).x>=0 and (not managed or not realm or phase!="outpost" or hub_fault or not p.get("regional_quests",false) or Story.patron_use(p,code).is_empty()):
++		rejected+=1;return false
+ 	if code in [11,12,13] and (not managed or phase!="outpost" or p.hp<=0 or Story.use(p.story,p.p,code,p.get("regional_quests",false)).is_empty()):
+ 		rejected+=1;return false
+ 	if code==Dial.FORGE and (not can_forge(p) or not Dial.ready(p.glass)):
+@@ -2267,6 +2269,10 @@ func perform(p:Dictionary,code:int):
+ 				p.move=Vector2.ZERO
+ 				p.invuln=2.0
+ 			return
++		if Story.Regional.patron_decode(code).x>=0:
++			if managed and realm and not hub_fault and p.get("regional_quests",false):
++				story_commit(p,Story.patron_use(p,code))
++			return
+ 		if managed and code in [5,11,12,13]:
+ 			var op:=Story.use(p.story,p.p,code,p.get("regional_quests",false))
+ 			if not op.is_empty():
