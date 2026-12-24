@@ -1,0 +1,425 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 63de1e2..6cc5c0c 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -280,6 +280,10 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 	var oath:Dictionary=views.get("oath",{})
+ 	if oath.get("zone",0)==2 and oath.get("choice",0)>0 and frame.get("phase","") not in Sim.RESULT_PHASES:
+ 		active.append(row("oath",2,"Convergence • "+Sim.Oaths.NAMES[oath.choice],"Defeat bound guards" if oath.locked else "All residents vote",Sim.Oaths.bonus_text(oath.choice),"In progress"))
++	if build>=Sim.Earned.BANDOLIER_BUILD:
++		var rank_:=Sim.Earned.bandolier_rank(me,book,build)
++		var group:=history if rank_==2 else available
++		group.append(row(Sim.Earned.BANDOLIER_ROUTE,0,"Wayfarer Tonic Bandolier",Sim.Earned.bandolier_status(me,book,build),"8s base tonic recovery" if rank_>0 else "10s base tonic recovery","Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
+ 	# Turn-in-ready first, then other active tasks. Within state keep stable
+ 	# authored order so a timer tick does not move a card under the pointer.
+ 	var ordered:Array=active.filter(func(item):return item.status=="Ready")
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 26a6b68..396205a 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -279,3 +279,31 @@ static func concord_status(p:Dictionary,book:Variant,build:int)->String:
+ 
+ static func concord_effect(p:Dictionary,book:Variant,build:int)->String:
+ 	return RoleKit.role_text(int(p.get("style",-1)),concord_rank(p,book,build))
++
++# Personal expedition-earned utility slot. No new save field or action.
++# Only successful durable tonic expenditures set this shared clock.
++const BANDOLIER_BUILD=3194
++const BANDOLIER_ROUTE="field_bandolier"
++const TONIC_RECOVERY=[12.,10.,8.]
++
++static func bandolier_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<BANDOLIER_BUILD or earned(p,WARD)<2 or trail_chapters(book)<1 or earned(p,SIGIL)<1:return 0
++	return 2 if trail_chapters(book)>=3 and earned(p,HEARTWOOD)>0 and earned(p,TIDAL)>0 else 1
++
++static func tonic_recovery(p:Dictionary,book:Variant,build:int)->float:
++	return TONIC_RECOVERY[bandolier_rank(p,book,build)]
++
++static func bandolier_next(p:Dictionary,book:Variant)->String:
++	if earned(p,WARD)<2:return "commission"
++	if trail_chapters(book)<1:return "story"
++	if earned(p,SIGIL)<1:return "ashglass"
++	if trail_chapters(book)<3:return "story"
++	if earned(p,HEARTWOOD)<1:return "heartwood"
++	if earned(p,TIDAL)<1:return "tideglass"
++	return ""
++
++static func bandolier_status(p:Dictionary,book:Variant,build:int)->String:
++	match bandolier_rank(p,book,build):
++		0:return "Rank I • Commissions %d/2 • Memories %d/1 • Ashglass %d/1"%[mini(2,earned(p,WARD)),mini(1,trail_chapters(book)),mini(1,earned(p,SIGIL))]
++		1:return "Rank II • Memories %d/3 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),mini(1,earned(p,HEARTWOOD)),mini(1,earned(p,TIDAL))]
++	return "Rank II mastered • 8s base tonic recovery"
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 89c3293..75a45bc 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -94,6 +94,7 @@ static func stacks(me:Dictionary,book:Array,trail:=false,supplies:Array=[],realm
+ 			"Harvest amber resin from wild plants or personal creature salvage. Brew at a forge." if typed else "Harvest wild amber resin. Brew at a forge.",
+ 			"Brew at a forge or recover from elite guardians. Restores up to 65 HP; press 5 when injured." if typed else "Brew at a forge. Restores up to 65 HP; press 5 when injured."]
+ 		info[2]="Brew at a forge or recover from elite guardians. Restores up to %d HP; press 5 when injured."%roundi(Earned.tonic(me,book,realm_build)+(Charms.tonic(me,book,realm_build) if realm_build>=Charms.BUILD else 0.))
++		if realm_build>=Earned.BANDOLIER_BUILD:info[2]+=" Base recovery: %ds."%int(Earned.tonic_recovery(me,book,realm_build))
+ 		for i in range(3):
+ 			var route:String="" if realm_build<Earned.TRAIL_KIT_BUILD else ["supply_leaf","supply_resin","tonic"][i]
+ 			stack(items,["dawnleaf","sunresin","tonic"][i],Sim.Supplies.NAMES[i],supplies[i],Sim.Supplies.COLORS[i],info[i],route)
+@@ -109,7 +110,9 @@ static func material_catalog(me:Dictionary,book:Array,stock:Array,build:int)->Ar
+ 		if i<2:
+ 			info+=" %d/%d carried. Plants yield up to %d."%[amount,meta.limit,Earned.trail_yield(me,book,build)]
+ 			if build>=Earned.SALVAGER_BUILD:info+=" Personal creature caches yield up to %d."%Earned.salvager_yield(me,book,i,build)
+-		elif i==2:info+=" %d/%d carried. Restores up to %d HP."%[amount,meta.limit,roundi(Earned.tonic(me,book,build)+Charms.tonic(me,book,build))]
++		elif i==2:
++			info+=" %d/%d carried. Restores up to %d HP."%[amount,meta.limit,roundi(Earned.tonic(me,book,build)+Charms.tonic(me,book,build))]
++			if build>=Earned.BANDOLIER_BUILD:info+=" Base recovery: %ds."%int(Earned.tonic_recovery(me,book,build))
+ 		else:info+=" %d carried. Select recipes to find ways to earn or spend Aether."%amount
+ 		result.append({"id":meta.id,"title":meta.name,"n":amount,"color":Sim.Supplies.COLORS[i] if i<3 else Color("#7cd1ff"),"info":info,"route":meta.route,"relic":0})
+ 	return result
+@@ -216,7 +219,12 @@ static func armguard_item(me:Dictionary,build:int=0)->Dictionary:
+ 
+ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+-	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared 12s tonic recovery.","route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / 6m. Shared %ds base tonic recovery."%int(Earned.tonic_recovery(me,book,build)),"route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
++static func bandolier_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.bandolier_rank(me,book,build)
++	var info:="Personal utility • Fitted when earned. One tonic per use: 5 self, F9 medic aid, Shift+F6 reinforced rescue. Base shared recovery: %ds (10s rank I, 8s rank II). Heal amounts unchanged."%int(Earned.tonic_recovery(me,book,build))
++	return {"id":"bandolier","title":"Wayfarer Tonic Bandolier • Rank "+str(rank_) if rank_>0 else "Wayfarer Tonic Bandolier","n":int(rank_>0),"color":Color("#e7c18a"),"info":info,"route":Earned.BANDOLIER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
+ static func concord_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.concord_rank(me,book,build)
+@@ -278,6 +286,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.SALVAGER_BUILD:items.append(salvager_item(me,book,realm_build))
+ 	if realm_build>=Earned.RESCUE_BUILD:items.append(rescue_item(me,book,realm_build))
+ 	if realm_build>=Earned.CONCORD_BUILD:items.append(concord_item(me,book,realm_build))
++	if realm_build>=Earned.BANDOLIER_BUILD:items.append(bandolier_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -804,7 +813,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if Gear.mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE]:
++			if Gear.mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -841,7 +850,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 			h.draw_colored_polygon([p+Vector2(-15,13),p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(16,-8),p+Vector2(13,14)],c.darkened(.2))
+ 			h.draw_colored_polygon([p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(5,1),p+Vector2(-4,12)],c)
+ 			h.draw_line(p+Vector2(0,-20),p+Vector2(5,1),c.lightened(.5),2,true)
+-		"tonic","medic","alchemy":
++		"tonic","medic","alchemy","bandolier":
+ 			h.draw_rect(Rect2(p+Vector2(-7,-21),Vector2(14,7)),Color("#d4b481"))
+ 			h.draw_colored_polygon([p+Vector2(-5,-14),p+Vector2(5,-14),p+Vector2(5,-5),p+Vector2(15,3),p+Vector2(12,19),p+Vector2(-12,19),p+Vector2(-15,3),p+Vector2(-5,-5)],c.darkened(.45))
+ 			h.draw_rect(Rect2(p+Vector2(-9,3),Vector2(18,12)),c)
+@@ -1108,6 +1117,11 @@ func draw(h,me:Dictionary):
+ 				h.text(Vector2(left,407),"Next upgrade",16,h.GOLD)
+ 				h.passage(Vector2(left,438),Armguard.requirement(me),580,h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn in Ashglass",false)
++		elif focus.get("id","")=="bandolier":
++			var rank_:=Earned.bandolier_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal expedition progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.bandolier_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with commissions and Ashglass",false)
+ 		elif focus.get("id","")=="concord":
+ 			var rank_:=Earned.concord_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal class progression",16,h.GOLD)
+@@ -1149,6 +1163,7 @@ func draw(h,me:Dictionary):
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
+ 		elif Gear.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track relic mastery",true)
++		elif focus.get("route","")==Earned.BANDOLIER_ROUTE: h.armory_button(TRACK,"Track bandolier",true)
+ 		elif focus.get("route","")==Earned.CONCORD_ROUTE: h.armory_button(TRACK,"Track technique",true)
+ 		elif focus.get("route","")==Earned.RESCUE_ROUTE: h.armory_button(TRACK,"Track rescue rig",true)
+ 		elif focus.get("route","")==Earned.SALVAGER_ROUTE: h.armory_button(TRACK,"Track salvage harness",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 98ce593..17a3bdd 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -225,6 +225,17 @@ static func relic_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Gear.mastery_status(me,item,book,build)
+ 	return goal
+ 
++static func bandolier_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.BANDOLIER_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.bandolier_next(me,book)
++	if mode.is_empty():return dest(null,"Wayfarer Tonic Bandolier • Rank II mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Earned.bandolier_status(me,book,build)
++	return goal
++
+ static func concord_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.CONCORD_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index e148baf..d5ea4a3 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3193
+-const VERSION="0.31.93"
++const BUILD=3194
++const VERSION="0.31.94"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/field_bandolier_qa.gd b/game/tests/field_bandolier_qa.gd
+new file mode 100644
+index 0000000..3aaf0c1
+--- /dev/null
++++ b/game/tests/field_bandolier_qa.gd
+@@ -0,0 +1,204 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const M=S.PartyExpedition
++const C=S.CraftOrders
++const PATH="user://field-bandolier.json"
++var world:=W.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var now:=0
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func trial()->Dictionary:return host.party_mission_service.plans.get(host.party_service.group(1),{})
++func status()->int:return int(trial().get("status",M.IDLE))
++func step():
++	now+=50;world.step();host.party_service.step(world,now);host.party_mission_service.step(world,host.party_service,now)
++func cmd(id:int,raw:String)->bool:
++	now+=1000
++	return host.party_mission_service.command(world,host.party_service,id,raw,now)
++func act(id:int,code:int,at:Vector3)->bool:
++	p(id).p=at;p(id).hub_cd=0.;p(id).recall_combat=0.;p(id).travel_lock=0.
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	step();return ok
++func move(id:int,delta:Vector3):
++	world.movement(id,int(p(id).last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.7 else Vector2.ZERO)
++func ready(gid:int):
++	check(cmd(1,"ready:%d:%d"%[gid,trial().token]) and status()==M.CHECK,"leader ready does not auto-ready companion")
++	check(cmd(2,"ready:%d:%d"%[gid,trial().token]) and status()==M.TRAVEL,"every member consents before travel")
++func walk_field(ids:Array):
++	for t in range(12000):
++		if ids.all(func(id):return world.zone_of(id)==W.FIELD):break
++		for id in ids:
++			if world.zone_of(id)==W.FIELD:move(id,Vector3.ZERO);continue
++			var frame:=world.snapshot_for(id)
++			var hero:=p(id)
++			var guide:=Way.collision_guide(Way.trail_guide(Way.resolve("ashglass",frame,hero),frame,hero),frame,hero)
++			if guide.get("p") is Vector3:
++				move(id,guide.p-hero.p)
++				if S.entrance(hero,W.FIELD) and hero.hub_cd<=0. and (id!=3 or status()==M.ACTIVE):world.action(id,int(hero.last_action)+1,5)
++		step()
++	for i in range(30):step()
++func battle(ids:Array):
++	var field:RefCounted=world.zones[W.FIELD]
++	for tick in range(4200):
++		if field.phase in S.RESULT_PHASES:break
++		for id in ids:
++			var hero:=p(id)
++			if hero.hp<=0:continue
++			var foe:Dictionary=field.nearest_foe(hero.p,60.)
++			if foe.is_empty():
++				var target:=Way.resolve("ashglass",world.snapshot_for(id),hero)
++				if target.get("p") is Vector3:
++					move(id,target.p-hero.p)
++					if hero.p.distance_to(target.p)<S.USE_REACH and hero.hub_cd<=0.:world.action(id,int(hero.last_action)+1,5)
++				continue
++			var distance:float=hero.p.distance_to(foe.p)
++			var desired:=2.1 if hero.style in [0,2] else 6.5
++			move(id,foe.p-hero.p if distance>desired else Vector3.ZERO)
++			if hero.power<=0. and distance<=S.Target.reach(hero.style,S.Kit.ALTERNATE):world.action(id,int(hero.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,foe.id))
++			if hero.basic<=0. and distance<=S.Target.reach(hero.style,1):world.action(id,int(hero.last_action)+1,S.Target.encode(1,foe.id))
++			if hero.hp<hero.max_hp*.5 and hero.supplies[2]>0:world.action(id,int(hero.last_action)+1,S.Supplies.DRINK)
++			if not foe.cast.is_empty() and foe.wind<.25 and hero.dodge<=0. and hero.invuln<=0. and S.Combat.contains(foe.cast,hero.p):
++				var escape:Vector3=hero.p-foe.cast.center
++				if foe.cast.shape=="lane":escape=Vector3(foe.cast.dir.z,0,-foe.cast.dir.x)
++				move(id,escape if escape.length()>.1 else Vector3.RIGHT);world.action(id,int(hero.last_action)+1,4)
++		step()
++	print("Ashglass ",field.phase," signals=",field.wild_attuned," award=",field.award_state," plan=",status()," combatants=",ids.map(func(id):return [id,p(id).hp,p(id).field_contrib,p(id).p]))
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func rank_for(id:int)->int:return S.Earned.bandolier_rank(p(id),p(id).story,3194)
++func queue(id:int,code:int)->bool:return world.action(id,int(p(id).last_action)+1,code)
++func wait_clock(id:int,ticks:int):
++	for i in range(ticks):step()
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("bandolier-qa-"):quit(3);return
++	const E=S.Earned
++	const Inv=preload("res://realm_inventory.gd")
++	for c in [0,1,2,3]:
++		for n in range(8):
++			for a in [0,1]:
++				for h in [0,1]:
++					for t in [0,1]:
++						var hero:={"commissions":c,"expeditions":a,"heartwood":h,"tidal":t}
++						var b:=book(n)
++						var expected:=0 if c<2 or n<1 or a<1 else 2 if n>=3 and h>0 and t>0 else 1
++						check(E.bandolier_rank(hero,b,3194)==expected,"receipt rank matrix")
++						check(E.tonic_recovery(hero,b,3194)==[12.,10.,8.][expected],"base clock matrix")
++						check(E.tonic_recovery(hero,b,3193)==12.,"legacy clock")
++						check((E.bandolier_next(hero,b)=="")== (expected==2),"tracking matrix")
++	now=Time.get_ticks_msec()
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var holder:=Node3D.new();host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	for zone in world.zones:zone.focus_party_allowed=host.focus_party_allowed
++	for id in range(1,5):
++		var entry:=store.create("Bandolier "+str(id),id-1,id-1,str(id).repeat(64))
++		keys[id]=entry.hash;world.add_player(id,entry.profile.name,id-1,id-1);world.personal[id].open("user://bandolier-"+str(id)+".json");host.realm_members[id]=entry.hash
++		p(id).commission_owner=entry.hash;p(id).party_view=true;p(id).party_expedition_view=true;p(id).ashglass_party_view=true
++		p(id).adventure_log_view=true
++		var next:=store.profiles.duplicate(true)
++		next[keys[id]].supplies=[10,5,12]
++		next[keys[id]].commissions=2 if id!=3 else 1
++		next[keys[id]].story=book(3 if id==2 else 1)
++		next[keys[id]].heartwood=int(id==2);next[keys[id]].tidal=int(id==2)
++		check(store.persist(next),"controlled preexisting personal receipts")
++		world.apply_profile(p(id),store.profiles[keys[id]])
++		p(id).p=C.STEWARD+Vector3(id*.4,0,0);p(id).travel_lock=0.
++		check(rank_for(id)==0,"no Ashglass receipt yet")
++	check(host.party_service.command(world,1,"invite:2",now),"leader invites nearby mage")
++	var token:int=host.party_service.pending[2].token
++	check(host.party_service.command(world,2,"accept:"+str(token),now+1000),"mage accepts party")
++	var gid:int=host.party_service.group(1)
++	check(cmd(1,"plan:%d:1"%gid),"Ashglass survey plan")
++	ready(gid)
++	p(3).p=S.WORKSHOP
++	walk_field([1,2,3])
++	check([1,2,3].all(func(id):return world.zone_of(id)==W.FIELD),"actual walking through Ashglass entrance")
++	var field:RefCounted=world.zones[W.FIELD]
++	check(status()==M.ACTIVE,"party assembled")
++	battle([1,2,3])
++	check(field.phase=="wilds_victory" and field.wild_attuned==7 and field.award_state==1 and status()==M.COMPLETE,"actual combat, three signals and durable victory")
++	check(rank_for(1)==1 and rank_for(2)==2 and rank_for(3)==0 and rank_for(4)==0,"each player's own receipts decide rank after victory")
++	for t in range(240):step()
++	check([1,2,3].all(func(id):return world.zone_of(id)==W.HUB),"return to Waystation")
++	var zone:RefCounted=world.zones[0]
++	zone.foes.clear()
++	for id in range(1,5):
++		p(id).p=Vector3(40,0,id-1);p(id).travel_lock=0.;p(id).heal=0.
++		move(id,Vector3.ZERO)
++	for id in [1,2,3]:
++		var hero:=p(id);hero.hp=1.
++		var stock:int=hero.supplies[2]
++		var old:=store.profiles.duplicate(true)
++		check(queue(id,S.Supplies.DRINK),"queue self tonic")
++		check(not world.action(id,int(hero.last_action),S.Supplies.DRINK),"duplicate blocked")
++		step()
++		var clock:=E.tonic_recovery(hero,hero.story,3194)
++		check(absf(hero.heal-clock)<.11 and hero.hp>1. and hero.supplies[2]==stock-1,"actual self heal and earned shared clock")
++		old[keys[id]].supplies[2]-=1
++		check(store.profiles==old,"only one personal tonic spent")
++		hero.hp=1.
++		queue(id,S.Supplies.DRINK)
++		step()
++		check(hero.hp==1. and hero.supplies[2]==stock-1,"cooldown blocks another drink at execution")
++	# Both members remain in the actual consensual party.
++	p(2).hp=1.
++	check(not queue(1,S.Kit.medic_encode(2)),"self use locks aid")
++	wait_clock(1,190)
++	check(p(1).heal>0.,"rank I clock not ready too early")
++	wait_clock(1,15)
++	check(p(1).heal<=0. and p(2).heal<=0. and p(3).heal>0.,"rank II and I recover before unearned hero")
++	var stock1:int=p(1).supplies[2]
++	check(queue(1,S.Kit.medic_encode(2)),"queue rank I aid")
++	step()
++	check(p(2).hp==51. and p(1).supplies[2]==stock1-1 and absf(p(1).heal-10.)<.11,"aid consumes one and shares shortened clock")
++	p(1).hp=0.
++	var stock2:int=p(2).supplies[2]
++	check(queue(2,S.Revive.reinforce_encode(1)),"queue rank II reinforced rescue")
++	step()
++	check(is_equal_approx(p(1).hp,p(1).max_hp*.75) and p(2).supplies[2]==stock2-1 and absf(p(2).heal-8.)<.11,"rank II rescue spends one and sets 8s clock")
++	p(2).hp=1.
++	queue(2,S.Supplies.DRINK);step()
++	check(p(2).hp==1. and p(2).supplies[2]==stock2-1,"rescue locks self use")
++	p(1).hp=0.
++	check(queue(2,S.Revive.encode(1)),"ordinary free rescue still available")
++	step()
++	check(p(1).hp>0. and p(2).supplies[2]==stock2-1,"ordinary rescue unchanged")
++	var cold:=Store.new();check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==store.profiles,"cold v17 exact")
++	for id in [1,2,3,4]:
++		check(E.bandolier_rank(cold.profiles[keys[id]],cold.profiles[keys[id]].story,3194)==rank_for(id),"rank rederived after reconnect")
++		var items:=Inv.equipment(p(id),3194,p(id).story)
++		check(items.size()==17 and items.back().id=="bandolier" and items.back().n==int(rank_for(id)>0),"seventeenth catalog item")
++		check(Inv.equipment(p(id),3193,p(id).story).size()==16,"old clients keep catalog")
++		check(Inv.equipment_slice(items,"bandolier",3194).back().id=="bandolier","pagination")
++		var frame:=world.snapshot_for(id);frame.realm=true;frame.story=p(id).story
++		var rows:=Log.rows(frame,p(id),p(id).supplies,3194,{})
++		var section:int=Log.HISTORY if rank_for(id)==2 else Log.AVAILABLE
++		check(rows[section].any(func(r):return r.id==E.BANDOLIER_ROUTE+":0"),"personal log row")
++		check(not Way.bandolier_route(frame,p(id),p(id).supplies,3194).is_empty(),"current route")
++		check(Way.bandolier_route(frame,p(id),p(id).supplies,3193).is_empty(),"legacy route hidden")
++	wait_clock(1,250)
++	p(2).hp=1.
++	var prev:=store.profiles.duplicate(true)
++	var bytes:=FileAccess.get_file_as_bytes(PATH)
++	store.path="user://missing/ledger.json"
++	check(queue(1,S.Kit.medic_encode(2)),"queue aid before failed durable write")
++	step()
++	check(p(2).hp==1. and p(1).heal<=0. and p(1).supplies[2]==prev[keys[1]].supplies[2] and store.profiles==prev and FileAccess.get_file_as_bytes(PATH)==bytes,"failed write gives no heal, charge, cooldown or receipt")
++	store.path=PATH
++	print("Bandolier QA ",checks," checks ",failures," failures; fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();holder.free();world.close();quit(1 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 62e8b38..7dc2193 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5045,6 +5045,8 @@ func raw_route()->Dictionary:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.BANDOLIER_BUILD and mode==Sim.Earned.BANDOLIER_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.bandolier_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.CONCORD_BUILD and mode==Sim.Earned.CONCORD_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.concord_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.RESCUE_BUILD and mode==Sim.Earned.RESCUE_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index a6a8b94..d66ca7f 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -930,7 +930,7 @@ func drink(p:Dictionary):
+ 	if result.is_empty(): return
+ 	p.supplies=result.supplies.duplicate()
+ 	heal_player(p,Earned.tonic(p,p.story)+Charms.tonic(p),p)
+-	p.heal=Supplies.RECOVERY
++	p.heal=Earned.tonic_recovery(p,p.story,preload("res://release_info.gd").BUILD)
+ 	p.action=3
+ 	p.fx=p.p
+ 	p.action_id+=1
+@@ -1906,7 +1906,7 @@ func reinforced_rescue(p:Dictionary,ally_id:int):
+ 	var result:Dictionary=realm_transact.call(p.id,"drink_tonic")
+ 	if result.is_empty():return
+ 	p.supplies=result.supplies.duplicate()
+-	p.heal=Supplies.RECOVERY
++	p.heal=Earned.tonic_recovery(p,p.story,preload("res://release_info.gd").BUILD)
+ 	finish_rescue(p,ally,rank_)
+ 
+ # Armor techniques are usable only during a real nearby reachable encounter.
+@@ -2092,7 +2092,7 @@ func field_medic(p:Dictionary,ally_id:int):
+ 	if result.is_empty():return
+ 	p.supplies=result.supplies.duplicate()
+ 	ally.hp=minf(ally.max_hp,float(ally.hp)+Kit.MEDIC_HEAL[rank_])
+-	p.heal=Supplies.RECOVERY
++	p.heal=Earned.tonic_recovery(p,p.story,preload("res://release_info.gd").BUILD)
+ 	p.action=3
+ 	p.fx=ally.p
+ 	p.action_id+=1
