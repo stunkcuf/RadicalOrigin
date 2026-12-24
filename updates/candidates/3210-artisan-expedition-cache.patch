@@ -1,0 +1,359 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 6a28d2d..3993bad 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -136,11 +136,13 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 	for j in range(zones.size()):
+ 		var z:int=zones[j];var clears:int=me.get(keys[j],0)
+ 		var title:String=ZONE_NAMES[z]
++		var reward:String=ZONE_REWARDS[z]
++		if build>=Sim.Salvage.ARTISAN_BUILD and z in [1,3,4]:reward+=" • "+Sim.Salvage.artisan_hint(me,frame.get("story",[]),build)
+ 		if clears>0:history.append(row(ZONE_ROUTES[z],0,title,"%d credited clear(s)"%clears,"Personal victory record","Saved",""))
+ 		if Sim.zone_for_phase(frame.get("phase","outpost"))==z and frame.get("phase","") not in Sim.RESULT_PHASES and not (z==3 and frame.get("frontier_state",0) in [Sim.Frontier.VICTORY,Sim.Frontier.FAILED]) and not (z==4 and frame.get("reservoir_state",0) in [Sim.Reservoir.VICTORY,Sim.Reservoir.FAILED]):
+-			active.append(row(ZONE_ROUTES[z],0,title,"Current shared adventure — finish or return",ZONE_REWARDS[z],"In progress"))
++			active.append(row(ZONE_ROUTES[z],0,title,"Current shared adventure — finish or return",reward,"In progress"))
+ 		elif Sim.zone_for_phase(frame.get("phase","outpost"))!=z:
+-			available.append(row(ZONE_ROUTES[z],0,title,"Enter the expedition route and fight",ZONE_REWARDS[z],"Available"))
++			available.append(row(ZONE_ROUTES[z],0,title,"Enter the expedition route and fight",reward,"Available"))
+ 		else:
+ 			active.append(row("return",z,"Return from "+title,"Return to Waystation to begin another adventure","", "Run ended"))
+ 	if build>=Sim.Contracts.BUILD:
+diff --git a/game/adventure_salvage.gd b/game/adventure_salvage.gd
+index c907186..4a0aebe 100644
+--- a/game/adventure_salvage.gd
++++ b/game/adventure_salvage.gd
+@@ -4,7 +4,37 @@ const BUILD=3105
+ const CAPABILITY=370354
+ const FEATURE=370355
+ const ACTION=370356
+-const NAMES=["Classic","Forge","Provisions","Training"]
++const ARTISAN_BUILD=3210
++const ARTISAN_CAPABILITY=370689
++const NAMES=["Classic","Forge","Provisions","Training","Artisan"]
++const LEGACY_COUNT=4
++const ARTISAN=4
++const Story=preload("res://realm_story.gd")
++const Release=preload("res://release_info.gd")
++
++# Different victories matter: repeated Ashglass alone never unlocks this cache.
++static func artisan_victories(p:Dictionary)->int:
++	var count:=0
++	for field in ["expeditions","heartwood","tidal"]:
++		if int(p.get(field,0))>0:count+=1
++	return count
++
++static func artisan_memory(book:Variant)->bool:
++	if not Story.valid(book):return false
++	for region in range(7):
++		if int(book[region])&Story.CLAIM:return true
++	return false
++
++static func artisan_earned(p:Dictionary,book:Variant=null,build:=Release.BUILD)->bool:
++	if book==null:book=p.get("story",[])
++	return build>=ARTISAN_BUILD and artisan_victories(p)>=2 and artisan_memory(book)
++
++static func artisan_available(p:Dictionary,context:int)->bool:
++	return context in [1,3,4] and p.get("artisan_salvage_view",false) and artisan_earned(p)
++
++static func artisan_hint(p:Dictionary,book:Variant,build:int)->String:
++	if artisan_earned(p,book,build):return "Artisan cache unlocked • Z before victory: trade 2 Aether for 1 leaf + 3 resin."
++	return "Artisan cache: %d/2 different expedition victories • %d/1 regional memory."%[mini(2,artisan_victories(p)),int(artisan_memory(book))]
+ const CLASSIC=0
+ const FORGE=1
+ const PROVISIONS=2
+@@ -25,6 +55,8 @@ static func allocate(aether:int,stock:Array,xp:int,choice:int)->Dictionary:
+ 			aether-=1;loot[0]+=2;loot[2]+=1
+ 		TRAINING:
+ 			aether-=1;xp+=35
++		ARTISAN:
++			aether-=2;loot[0]+=1;loot[1]+=3
+ 	return {"aether":aether,"stock":loot,"xp":xp}
+ static func adventure(field:String,choice:int,veteran:=false)->Dictionary:
+ 	var r:=allocate(Gear.reward(field),Supplies.adventure_reward(field),90,choice)
+@@ -32,6 +64,7 @@ static func adventure(field:String,choice:int,veteran:=false)->Dictionary:
+ 	return r
+ static func apply(p:Dictionary,field:String,choice:int)->bool:
+ 	if field not in ["expeditions","heartwood","tidal"] or not valid(choice) or not Supplies.valid(p.supplies):return false
++	if choice==ARTISAN and not artisan_earned(p):return false
+ 	var r:=adventure(field,choice)
+ 	p.aether=mini(Gear.MAX_AETHER,int(p.aether)+r.aether)
+ 	for i in range(3):p.supplies[i]=mini(Supplies.LIMITS[i],int(p.supplies[i])+int(r.stock[i]))
+@@ -39,9 +72,10 @@ static func apply(p:Dictionary,field:String,choice:int)->bool:
+ 	return true
+ static func describe(r:Dictionary)->String:
+ 	return "%d Aether • %d leaf • %d resin • %d tonic • %d XP"%[r.aether,r.stock[0],r.stock[1],r.stock[2],r.xp]
+-static func read(raw:PackedInt32Array)->Dictionary:
++static func read(raw:PackedInt32Array,modern:=false)->Dictionary:
+ 	if raw.size()!=5 or raw[0]!=FEATURE or raw[1] not in [0,1,2,3,4] or not valid(raw[3]) or raw[4] not in [0,1]:return {}
+ 	var ctx:int=raw[2]
++	if raw[3]==ARTISAN and (not modern or ctx not in [1,3,4]):return {}
+ 	if ctx==0:
+ 		if raw[3]!=0 or raw[4]!=0:return {}
+ 	elif not ((raw[1]==0 and ctx in [5,6,7]) or (raw[1]==ctx and ctx in [1,3,4])):return {}
+diff --git a/game/realm_regional_events.gd b/game/realm_regional_events.gd
+index e2a6110..63fe7e7 100644
+--- a/game/realm_regional_events.gd
++++ b/game/realm_regional_events.gd
+@@ -58,7 +58,7 @@ static func reward(i:int,choice:=0,bonus:=false)->Dictionary:
+ static func reward_text(i:int,choice:=0,bonus:=false)->String:
+ 	return Salvage.describe(reward(i,choice,bonus))
+ static func can_reward(p:Dictionary,i:int,choice:=0,bonus:=false)->bool:
+-	if i<0 or i>=3 or not Salvage.valid(choice) or not Supplies.valid(p.get("supplies")):return false
++	if i<0 or i>=3 or not Salvage.valid(choice) or choice>=Salvage.LEGACY_COUNT or not Supplies.valid(p.get("supplies")):return false
+ 	var r:=reward(i,choice,bonus)
+ 	if p.aether+r.aether>Gear.MAX_AETHER:return false
+ 	for j in range(3):
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 3920c88..5fcc1e3 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -366,6 +366,8 @@ func record_result(members:Array,field:String,maximum:int,veteran:=false,cache_c
+ 	for hash_ in members:
+ 		if seen.has(hash_) or not next.has(hash_): return false
+ 		seen[hash_]=true
++		# Eligibility must predate this victory; it cannot be earned retroactively.
++		if salvage_choices.get(hash_,0)==Sim.Salvage.ARTISAN and not Sim.Salvage.artisan_earned(next[hash_]):return false
+ 		next[hash_][field]=mini(maximum,int(next[hash_][field])+1)
+ 		if salvage_choices.get(hash_,0)!=0:
+ 			if not Sim.Salvage.apply(next[hash_],field,salvage_choices[hash_]):return false
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 520f0f8..2564b92 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3209
+-const VERSION="0.32.09"
++const BUILD=3210
++const VERSION="0.32.10"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/artisan_cache_qa.gd b/game/tests/artisan_cache_qa.gd
+new file mode 100644
+index 0000000..bb7549d
+--- /dev/null
++++ b/game/tests/artisan_cache_qa.gd
+@@ -0,0 +1,159 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const M=S.PartyExpedition
++const C=S.CraftOrders
++const A=S.Salvage
++const PATH="user://artisan-cache-v17.json"
++var world:=W.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var now:=0
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func trial()->Dictionary:return host.party_mission_service.plans.get(host.party_service.group(1),{})
++func status()->int:return int(trial().get("status",M.IDLE))
++func step():
++	now+=50;world.step();host.party_service.step(world,now);host.party_mission_service.step(world,host.party_service,now)
++func cmd(id:int,raw:String)->bool:
++	now+=1000
++	return host.party_mission_service.command(world,host.party_service,id,raw,now)
++func act(id:int,code:int,at:Vector3)->bool:
++	p(id).p=at;p(id).hub_cd=0.;p(id).recall_combat=0.;p(id).travel_lock=0.
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	step();return ok
++func move(id:int,delta:Vector3):
++	world.movement(id,int(p(id).last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.7 else Vector2.ZERO)
++func ready(gid:int):
++	check(cmd(1,"ready:%d:%d"%[gid,trial().token]) and status()==M.CHECK,"leader ready does not auto-ready companion")
++	check(cmd(2,"ready:%d:%d"%[gid,trial().token]) and status()==M.TRAVEL,"every member consents before travel")
++func walk_field(ids:Array):
++	for t in range(12000):
++		if ids.all(func(id):return world.zone_of(id)==W.FIELD):break
++		for id in ids:
++			if world.zone_of(id)==W.FIELD:move(id,Vector3.ZERO);continue
++			var frame:=world.snapshot_for(id)
++			var hero:=p(id)
++			var guide:=Way.collision_guide(Way.trail_guide(Way.resolve("ashglass",frame,hero),frame,hero),frame,hero)
++			if guide.get("p") is Vector3:
++				move(id,guide.p-hero.p)
++				if S.entrance(hero,W.FIELD) and hero.hub_cd<=0. :world.action(id,int(hero.last_action)+1,5)
++		step()
++	for i in range(30):step()
++func battle(ids:Array):
++	var field:RefCounted=world.zones[W.FIELD]
++	for tick in range(4200):
++		if field.phase in S.RESULT_PHASES:break
++		if tick==0:
++			check(field.phase=="wilds","Ashglass active")
++			for id in ids:
++				var hero:=p(id)
++				hero.hub_cd=0.
++				check(world.action(id,int(hero.last_action)+1,A.ACTION),"first reward selection accepted")
++		if tick in [8,16,24]:
++			for id in ids:
++				var hero:=p(id)
++				check(world.action(id,int(hero.last_action)+1,A.ACTION),"reward cycle action admitted")
++		if tick==32:
++			check(field.salvage_choice(p(1))==A.ARTISAN,"earned modern hero cycles to Artisan")
++			check(field.salvage_choice(p(2))==A.CLASSIC,"qualified legacy hero cycles original four only")
++			check(field.salvage_choice(p(3))==A.CLASSIC,"unearned modern hero cycles original four only")
++			var packet:PackedInt32Array=field.salvage_packet(p(1))
++			check(A.read(packet,true).get("choice",-1)==A.ARTISAN and A.read(packet).is_empty(),"legacy reader rejects new choice")
++			var bad:=PackedInt32Array([A.FEATURE,0,5,A.ARTISAN,1])
++			check(A.read(bad,true).is_empty(),"regional cache packet rejects Artisan")
++		for id in ids:
++			var hero:=p(id)
++			if hero.hp<=0:continue
++			var foe:Dictionary=field.nearest_foe(hero.p,60.)
++			if foe.is_empty():
++				var target:=Way.resolve("ashglass",world.snapshot_for(id),hero)
++				if target.get("p") is Vector3:
++					move(id,target.p-hero.p)
++					if hero.p.distance_to(target.p)<S.USE_REACH and hero.hub_cd<=0.:world.action(id,int(hero.last_action)+1,5)
++				continue
++			var distance:float=hero.p.distance_to(foe.p)
++			var desired:=2.1 if hero.style in [0,2] else 6.5
++			move(id,foe.p-hero.p if distance>desired else Vector3.ZERO)
++			if hero.power<=0. and distance<=S.Target.reach(hero.style,S.Kit.ALTERNATE):world.action(id,int(hero.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,foe.id))
++			if hero.basic<=0. and distance<=S.Target.reach(hero.style,1):world.action(id,int(hero.last_action)+1,S.Target.encode(1,foe.id))
++			if hero.hp<hero.max_hp*.5 and hero.supplies[2]>0:world.action(id,int(hero.last_action)+1,S.Supplies.DRINK)
++			if not foe.cast.is_empty() and foe.wind<.25 and hero.dodge<=0. and hero.invuln<=0. and S.Combat.contains(foe.cast,hero.p):
++				var escape:Vector3=hero.p-foe.cast.center
++				if foe.cast.shape=="lane":escape=Vector3(foe.cast.dir.z,0,-foe.cast.dir.x)
++				move(id,escape if escape.length()>.1 else Vector3.RIGHT);world.action(id,int(hero.last_action)+1,4)
++		step()
++	print("Ashglass ",field.phase," signals=",field.wild_attuned," award=",field.award_state," plan=",status()," combatants=",ids.map(func(id):return [id,p(id).hp,p(id).field_contrib,p(id).p]))
++
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("artisan-cache-qa-"):quit(3);return
++	now=Time.get_ticks_msec()
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17 ledger")
++	var holder:=Node3D.new();host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	world.zones[0].foes.clear()
++	for id in range(1,5):
++		var entry:=store.create("Artisan "+str(id),id-1,id-1,str(id).repeat(64))
++		keys[id]=entry.hash;world.add_player(id,entry.profile.name,id-1,id-1);world.personal[id].open("user://artisan-"+str(id)+".json");host.realm_members[id]=entry.hash
++		var next:=store.profiles.duplicate(true)
++		var profile:Dictionary=next[keys[id]]
++		profile.supplies=[20,20,12];profile.aether=15;profile.commissions=2;profile.expeditions=2
++		profile.heartwood=1 if id!=3 else 0
++		profile.story[0]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(0)
++		check(store.persist(next),"earned v17 fixture")
++		world.apply_profile(p(id),store.profiles[keys[id]])
++		p(id).commission_owner=entry.hash;p(id).salvage_view=true;p(id).artisan_salvage_view=id!=2
++	check(A.artisan_earned(p(1)) and A.artisan_earned(p(2)) and not A.artisan_earned(p(3)),"two different wins plus claimed memory")
++	var no_memory:=p(1).duplicate(true);no_memory.story=S.Story.EMPTY.duplicate()
++	check(not A.artisan_earned(no_memory) and not A.artisan_earned(p(1),p(1).story,3209),"memory and build required")
++	check(not A.artisan_available(p(1),5) and not S.RegionalEvents.can_reward(p(1),0,A.ARTISAN),"regional cache unchanged")
++	for field in ["expeditions","heartwood","tidal"]:
++		var standard:=A.adventure(field,A.CLASSIC)
++		var improved:=A.adventure(field,A.ARTISAN)
++		check(improved.aether==standard.aether-2 and improved.stock==[standard.stock[0]+1,standard.stock[1]+3,standard.stock[2]] and improved.xp==standard.xp,"exact Artisan trade for "+field)
++		var veteran:=A.adventure(field,A.ARTISAN,true)
++		check(veteran.aether==improved.aether+S.ExpeditionTrials.BONUS_AETHER and veteran.xp==improved.xp+S.ExpeditionTrials.BONUS_XP,"veteran remains additive")
++	var before:=store.profiles.duplicate(true)
++	check(not store.record_heartwood([keys[1],keys[3]],false,{keys[1]:A.ARTISAN,keys[3]:A.ARTISAN}) and store.profiles==before,"mixed unearned selection rejected atomically before second win")
++	check(not store.record_expedition([keys[1]],{keys[1]:5}) and store.profiles==before,"forged choice rejected")
++	check(not store.record_expedition([keys[1],keys[1]],{keys[1]:A.ARTISAN}) and store.profiles==before,"duplicate owner rejected")
++	var full:Dictionary=before[keys[1]].duplicate(true);full.supplies=[98,98,20]
++	check(A.apply(full,"expeditions",A.ARTISAN) and full.supplies==[99,99,20],"capacity never overflows")
++	check(not A.apply(before[keys[3]].duplicate(true),"expeditions",A.ARTISAN),"unearned direct application rejected")
++	var frame:=world.snapshot_for(1);frame.story=p(1).story
++	var rows:=Log.rows(frame,p(1),p(1).supplies,3210,{})
++	check(str(rows).contains("Artisan cache unlocked"),"journal shows earned reward")
++	frame=world.snapshot_for(3);frame.story=p(3).story
++	check(str(Log.rows(frame,p(3),p(3).supplies,3210,{})).contains("1/2 different expedition victories"),"journal shows remaining milestone")
++	var old_bytes:=FileAccess.get_file_as_bytes(PATH)
++	store.path="user://missing-parent/failed.json"
++	check(not store.record_expedition([keys[1],keys[2]],{keys[1]:A.ARTISAN,keys[2]:A.CLASSIC}) and store.profiles==before and FileAccess.get_file_as_bytes(PATH)==old_bytes,"failed write neither hero paid")
++	store.path=PATH
++	walk_field([1,2,3])
++	check([1,2,3].all(func(id):return world.zone_of(id)==W.FIELD) and world.zone_of(4)==W.HUB,"three heroes really walk to Ashglass; spectator remains")
++	battle([1,2,3])
++	var field:RefCounted=world.zones[W.FIELD]
++	check(field.phase=="wilds_victory" and field.award_state==1,"actual expedition victory committed")
++	var after:=store.profiles.duplicate(true)
++	check(after[keys[1]].expeditions==3 and after[keys[1]].aether==before[keys[1]].aether and after[keys[1]].supplies[0]==23 and after[keys[1]].supplies[1]==25,"Artisan reward exact")
++	for id in [2,3]:
++		check(after[keys[id]].expeditions==3 and after[keys[id]].aether==17 and after[keys[id]].supplies[0]==22 and after[keys[id]].supplies[1]==22,"classic reward independent")
++	check(after[keys[4]]==before[keys[4]],"spectator receives no reward")
++	host.save_realm_clear(W.FIELD,field)
++	check(store.profiles==after,"same encounter result replay cannot duplicate rewards")
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.profiles==after,"cold v17 reopen exact")
++	check(not cold.profiles[keys[1]].has("salvage_choice") and not cold.profiles[keys[1]].has("artisan_salvage_view"),"choice and capability not saved")
++	print("Artisan cache checks ",checks," failures ",failures)
++	holder.free();quit(1 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index e006a65..ba5cf96 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2034,7 +2034,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2068,6 +2068,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Workshop.PROVISION_CAPABILITY and Release.BUILD>=Sim.Workshop.PROVISION_BUILD:owner.workshop_view=true;owner.provision_view=true
+ 			elif code==Sim.Earned.QUARTERMASTER_CAPABILITY and Release.BUILD>=Sim.Earned.QUARTERMASTER_BUILD:owner.quartermaster_view=true
+ 			elif code==Sim.Salvage.CAPABILITY:owner.salvage_view=true
++			elif code==Sim.Salvage.ARTISAN_CAPABILITY and Release.BUILD>=Sim.Salvage.ARTISAN_BUILD:owner.salvage_view=true;owner.artisan_salvage_view=true
+ 			elif code==Sim.Orders.CAPABILITY:owner.order_view=true
+ 			elif code==Sim.ArmorTech.CAPABILITY and Release.BUILD>=Sim.ArmorTech.BUILD:Sim.ArmorTech.enable(owner)
+ 			elif code==Sim.ArmorTech.MASTERWORK_CAPABILITY and Release.BUILD>=Sim.ArmorTech.MASTERWORK_BUILD:Sim.ArmorTech.enable_masterwork(owner)
+@@ -2686,7 +2687,8 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Workshop.ARTISAN_BUILD:send_action(Sim.Workshop.ARTISAN_CAPABILITY)
+ 		elif remote_build>=Sim.Workshop.PROVISION_BUILD:send_action(Sim.Workshop.PROVISION_CAPABILITY)
+ 		if remote_build>=Sim.Earned.QUARTERMASTER_BUILD:send_action(Sim.Earned.QUARTERMASTER_CAPABILITY)
+-		if remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
++		if remote_build>=Sim.Salvage.ARTISAN_BUILD:send_action(Sim.Salvage.ARTISAN_CAPABILITY)
++		elif remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+ 		if remote_build>=Sim.Orders.BUILD:send_action(Sim.Orders.CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.BUILD:send_action(Sim.ArmorTech.CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.MASTERWORK_BUILD:send_action(Sim.ArmorTech.MASTERWORK_CAPABILITY)
+@@ -2734,7 +2736,7 @@ func receive_map(packet:PackedInt32Array):
+ 		return
+ 	if not packet.is_empty() and packet[0]==Sim.Salvage.FEATURE:
+ 		if realm_build>=Sim.Salvage.BUILD:
+-			var accepted:=Sim.Salvage.read(packet)
++			var accepted:=Sim.Salvage.read(packet,realm_build>=Sim.Salvage.ARTISAN_BUILD)
+ 			if not accepted.is_empty():salvage_view=accepted
+ 		return
+ 	if not packet.is_empty() and packet[0]==Sim.Tactics.FEATURE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 485bb56..cabcccb 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1361,11 +1361,14 @@ func salvage_available(p:Dictionary)->bool:
+ func salvage_choice(p:Dictionary)->int:
+ 	if not p.get("salvage_view",false) or salvage_context(p)==0:return Salvage.CLASSIC
+ 	if phase=="outpost" and p.get("salvage_generation",-1)!=regional_event.generation:return Salvage.CLASSIC
+-	return int(p.get("salvage_choice",0))
++	var choice:=int(p.get("salvage_choice",0))
++	if not Salvage.valid(choice) or (choice==Salvage.ARTISAN and not Salvage.artisan_available(p,salvage_context(p))):return Salvage.CLASSIC
++	return choice
+ 
+ func cycle_salvage(p:Dictionary):
+ 	if not salvage_available(p) or p.hub_cd>0:return
+-	var next:=(salvage_choice(p)+1)%Salvage.NAMES.size()
++	var count:=Salvage.NAMES.size() if Salvage.artisan_available(p,salvage_context(p)) else Salvage.LEGACY_COUNT
++	var next:=(salvage_choice(p)+1)%count
+ 	p.salvage_choice=next
+ 	if phase=="outpost":p.salvage_generation=regional_event.generation
+ 	p.hub_cd=.28
