@@ -1,0 +1,25 @@
+# 3209 — Beacon Supply Relay
+
+December 24, 2026 Pacific. Source parent is the actual 3208 live branch, not an earlier checkpoint. Original gameplay only; no changed visual/audio asset; all six full graphics pins remain unchanged.
+
+## How to play
+
+1. Unlock Gaia herbalist infusion and Relay Aether assay: two personal Lumen commissions, personally claimed Gaia and Relayhaven memories, at least two Heartwood wins and two Ashglass wins.
+2. Visit Steward Ilyra. J → Available → Beacon Supply Relay; Q accepts the tenth work order. F2 shares the advisory plan; every companion accepts their own order.
+3. At a safe forge, I → Materials → Workshop recipes → Artisans → Gaia herbalist infusion (4 Dawnleaf + 1 Sunresin for 3 tonics). A new successful commit, not pre-existing stock, provides personal proof.
+4. Go to the Warden of Gaia and Q to check in. Return to the forge and make Relay Aether assay (8 Dawnleaf + 3 Sunresin for 3 Aether).
+5. Complete a fresh personally credited Ashglass expedition; old wins, absence, or a friend's credit cannot count.
+6. Visit the Cybernetic Archivist in Relayhaven. Q delivers 2 tonics + 1 Sunresin for 10 Aether + 480 XP. Keep pouch space, and complete within 60 minutes; ten-minute same-order rest. Active proof is session-scoped, completed receipts persist in v17.
+
+## Exact tests and limitations
+
+- 67/67 new focused assertions in editable Godot source, native pack, exact embedded bridge. First attempt exposed a 30-minute order window too short for a full walk: extended only this order to 60 minutes. Final journey used 38,918 authority ticks (~32m 26s at 20 Hz). Actual represented hero walked from forge to Gaia, back to forge, then walked with two companions into Ashglass and fought real guardians, restored all three signals (mask 7), earned the consensual party receipt, returned, and walked to Relayhaven along collision-aware roads. The other order holder's individual Warden/forge/turn-in positions were controlled fixtures. Starting earned profiles and stock were isolated fixtures; overworld foes cleared to isolate traversal. No claim of real Windows hardware or unassisted newcomer experience. Third fighter received normal personal victory but no requisition proof; town spectator received neither. Both personal rewards were independently committed.
+- Regressions on each of source, native pack and embedded bridge: 18,184/18,184 artisan, 1,727/1,727 provisioner, 108/108 shelter, 74/74 Ashglass survey, 47/47 first journey, 120/120 economy. Failed writes intentionally emitted errors; verified stock, byte-identical v17 save and proof retained, retry once. Wrong-site, wrong-order, pre-existing stock, unearned and legacy, expiry, capacity, sequence replay, cold resume verified.
+- Exact 3208 and 3209 reconstructed Linux executables opened the disposable completed v17 fixture, passed supervised first checkpoint and loopback TLS WebSocket upgrade with unchanged ledger. Exact pack runners performed compatible gathering on 3208 then 3209 with preserved prior advancement, stories and receipt fields and cold exact readbacks. No live downgrade.
+- 81 exact patch recovery chain through retained 3128. Native repack: 408 entries, 401 byte-identical, seven compiled scripts replaced. 76 invite-authorized immutable R2 parts totaling 4,964,712 bytes read back exactly. Exact seven Worker modules (full content retrieval, no truncate) and eight identical inherited bindings; only build pins changed, runtime metadata and exports preserved. Fourteen exact static Git file readbacks.
+- Embedded bridge 961,116 bytes SHA-256 58f9ebd1e2f395ced9ea7899a791fd25a414c657fa31bd9f3ab01b81e5e5351d; embedded flow 952,448 bytes SHA-256 1776efc49aadf0f533e2c264267a9859a4689f393cd1409f0ab28b7beec29357. Native pack SHA-256 9ba6d413b2d31a411118c94cb6760b4801f5d526d389eeb8bf5c5485f033cf6b; rebuilt executable SHA-256 05e16334093b9ccfdd79a7b25e5604b6f54ec1b94e64938a426eeb89fb000f99. Original Linux boot pinned and unchanged.
+- No graphical display, Xvfb or graphics device available, so no fresh rendered screenshot or rendered UI/fit verification; no new art shipped. Separate physical Windows clients on external networks, Steam packaging, performance and measured MMO-scale not verified.
+
+## Live promotion
+
+Fresh authenticated 3208 heartbeat ready and unoccupied, no pre-existing promotion marker; same one container and budget-sized configuration (0.25 vCPU / 1024 MB / 4000 MB). Target-specific 10-minute marker set and verified; actual branch/channel/current deployment and occupancy checked again before publishing. Worker version ba37ad0c-5016-4306-bf59-0d40ebf30919, deployment c24eab44-483f-4b09-9256-e199d05c5d07. Fresh authenticated native heartbeat reported 3209 ready, public /health independently returned ready, and own exact marker was cleared only after target readiness. Existing lease, alarm, cron, invite and storage policy preserved. No occupied restart or new service. Launcher channel advanced together with source/bridge/native pins; static commit 11b9d578e98aa1f9da72631a11896d5b3e61afa8.

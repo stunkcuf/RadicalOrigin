@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Frontier Artisan Specializations (December 24 Pacific)
+## Current live gameplay milestone — Beacon Supply Relay (December 24 Pacific)
+
+**Windows launcher 0.32.09 / 3209; same dedicated Eldryth v17 realm 3209.** Tenth personal workshop order ties two earned artisan recipes with Gaia Warden check-in, fresh Ashglass personal victory and Relayhaven Archivist delivery. J → Available and F2 guide the route, with individual reward receipts. No new asset, unchanged graphics packs. [Evidence and walkthrough](../tests/evidence/3209-beacon-supply-relay.md).
+
+1. **Done isolated / Blocked external:** 67/67 per source/native/bridge, six regressions per surface, first journey 47/47, native TLS and v17 compatible recovery/forward. Two-home Windows remains unverified.
+2. **In progress:** actual Gaia and Relayhaven walks, real Ashglass team encounter, independent party progression; internally reviewed and rendered exact asset handoffs remain needed.
+3. **Done / Next:** tenth workshop requisition, exact ordered proof, atomic 10 Aether + 480 XP, 60-minute window only for this new long route; new item/gear choices and connected narrative encounters next.
+4. **Blocked:** no graphical display/GPU for fresh in-game screenshot or rendered fit/UI; physical Windows and Steam remain open.
+5. **In progress:** same v17 authority, isolated receipt persistence; no measured MMO scale claim.
+
+## Prior live gameplay milestone — Frontier Artisan Specializations (December 24 Pacific)
 
 **Windows launcher 0.32.08 / 3208; same dedicated Eldryth v17 realm 3208.** Four earned safe-forge recipes bring workshop catalog depth to 16. J → Available tracks personal progress and I → Materials → Workshop recipes → Artisans previews exact tradeoffs and batches. No new asset, existing six full graphics packs unchanged. [Evidence and walkthrough](../tests/evidence/3208-frontier-artisans.md).
 
