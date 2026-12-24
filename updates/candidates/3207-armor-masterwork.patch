@@ -1,0 +1,577 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 8dc646a..c174bab 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -300,6 +300,11 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		var rank_:=Sim.Earned.bandolier_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+ 		group.append(row(Sim.Earned.BANDOLIER_ROUTE,0,"Wayfarer Tonic Bandolier",Sim.Earned.bandolier_status(me,book,build),"8s base tonic recovery" if rank_>0 else "10s base tonic recovery","Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
++	if build>=Sim.ArmorTech.MASTERWORK_BUILD:
++		for item in [1,2]:
++			var rank_:=Sim.ArmorTech.rank(me,item,book,build)
++			var group:=history if rank_==3 else available
++			group.append(row(Sim.ArmorTech.mastery_key(item),item,Sim.Armor.ITEMS[item].name+" Masterwork",Sim.ArmorTech.mastery_status(me,item,book,build),Sim.ArmorTech.power(item,3)+" • 18s CD","Saved" if rank_==3 else "Available","" if rank_==3 else "Track"))
+ 	if build>=Sim.Charms.WRIST_MASTERY_BUILD:
+ 		for item in [1,2]:
+ 			var rank_:=Sim.Charms.wrist_rank(me,item,build)
+diff --git a/game/realm_armor_techniques.gd b/game/realm_armor_techniques.gd
+index a6c5b55..938e8e6 100644
+--- a/game/realm_armor_techniques.gd
++++ b/game/realm_armor_techniques.gd
+@@ -3,6 +3,10 @@ extends RefCounted
+ ## credited victories. Ownership and ranks derive from existing v14 fields.
+ ## Temporary combat clocks are never saved or accepted from a client.
+ const BUILD=3119
++const MASTERWORK_BUILD=3207
++const MASTERWORK_CAPABILITY=370683
++const Release=preload("res://release_info.gd")
++const Story=preload("res://realm_story.gd")
+ const CAPABILITY=370434
+ const FEATURE=370435
+ const ACTION=370436
+@@ -10,20 +14,69 @@ const Armor=preload("res://realm_armor.gd")
+ const NAMES=["None","Sunward Guard","Stormthread Surge"]
+ const SOURCES=["","Heartwood","Tideglass"]
+ const ROUTES=["","heartwood","tideglass"]
+-const COOLDOWN=[24.,24.,20.]
+-const GUARD_TIME=[0.,4.,5.]
+-const SURGE_TIME=[0.,5.,6.]
+-const GUARD=[1.,.70,.60]
+-const SURGE=[1.,1.20,1.27]
++const COOLDOWN=[24.,24.,20.,18.]
++const GUARD_TIME=[0.,4.,5.,6.]
++const SURGE_TIME=[0.,5.,6.,7.]
++const GUARD=[1.,.70,.60,.55]
++const SURGE=[1.,1.20,1.27,1.34]
+ const REACH=8.
++const MASTERWORK_REACH=10.
+ const COMBAT_REACH=16.
+ 
+ static func wins(p:Dictionary,item:int)->int:
+ 	return clampi(int(p.get("heartwood" if item==1 else "tidal",0)),0,999999) if item in [1,2] else 0
+ 
+-static func rank(p:Dictionary,item:int)->int:
++static func owns(p:Dictionary,item:int)->bool:
++	var armor:Variant=p.get("armor",Armor.EMPTY)
++	return Armor.valid(armor) and Armor.owns(int(armor[0]),item)
++
++static func memories(book:Variant)->int:
++	if not Story.valid(book):return 0
++	var n:=0
++	for i in range(7):n+=int(bool(int(book[i])&Story.CLAIM))
++	return n
++
++# Masterwork requires the personally owned chest, three victories in its
++# home wing, one in each other wing and three independently claimed memories.
++# No paid upgrade or mutable mastery counter is introduced.
++static func rank(p:Dictionary,item:int,book:Variant=null,build:int=Release.BUILD)->int:
+ 	var n:=wins(p,item)
+-	return 2 if n>=3 else 1 if n>=1 else 0
++	if n<3:return int(n>=1)
++	if book==null:book=p.get("story",[])
++	if build>=MASTERWORK_BUILD and owns(p,item) and int(p.get("expeditions",0))>=1 and int(p.get("heartwood",0))>=1 and int(p.get("tidal",0))>=1 and memories(book)>=3:return 3
++	return 2
++
++static func combat_rank(p:Dictionary,item:int)->int:
++	return rank(p,item,null,Release.BUILD if p.get("armor_masterwork_view",false) else MASTERWORK_BUILD-1)
++
++static func reach(p:Dictionary,ally:Dictionary)->float:
++	return MASTERWORK_REACH if combat_rank(p,1)==3 and Armor.current(p)==1 and ally.get("armor_masterwork_view",false) else REACH
++
++static func mastery_key(item:int)->String:return "armor_masterwork_%d"%item if item in [1,2] else ""
++static func mastery_item(mode_:String)->int:
++	return 1 if mode_==mastery_key(1) else 2 if mode_==mastery_key(2) else 0
++
++static func mastery_next(p:Dictionary,item:int,book:Variant,build:int)->Dictionary:
++	if build<MASTERWORK_BUILD or item not in [1,2]:return {}
++	if not owns(p,item):return {"mode":"forge","line":"Forge "+Armor.ITEMS[item].name}
++	if wins(p,item)<3:return {"mode":ROUTES[item],"line":"%s victories %d/%d"%[SOURCES[item],wins(p,item),1 if wins(p,item)<1 else 3]}
++	for j in range(3):
++		var key:String=["expeditions","heartwood","tidal"][j]
++		if int(p.get(key,0))<1:return {"mode":["ashglass","heartwood","tideglass"][j],"line":"Earn a personal %s victory"%["Ashglass","Heartwood","Tideglass"][j]}
++	if not Story.valid(book):return {"mode":"","line":"Reading your personal memories"}
++	if memories(book)<3:
++		for i in range(7):
++			if not int(book[i])&Story.CLAIM:return {"mode":"story","region":i,"line":"Personal memories %d/3"%memories(book)}
++	return {}
++
++static func mastery_status(p:Dictionary,item:int,book:Variant,build:int)->String:
++	var n:=rank(p,item,book,build) if owns(p,item) else 0
++	var next:=mastery_next(p,item,book,build)
++	return ("Rank %s"%["0","I","II","III"][n])+(" • "+next.line if not next.is_empty() else " • Masterwork earned")
++
++static func power(item:int,tier:int)->String:
++	var show:=clampi(tier,1,3)
++	return "−%d%% incoming · %ds · allies within %dm"%[roundi((1.-GUARD[show])*100.),int(GUARD_TIME[show]),10 if show==3 else 8] if item==1 else "+%d%% attack damage · %ds"%[roundi((SURGE[show]-1.)*100.),int(SURGE_TIME[show])]
+ 
+ static func mode(p:Dictionary)->int:
+ 	var item:=Armor.current(p)
+@@ -36,6 +89,11 @@ static func enable(p:Dictionary):
+ 		p.armor_tech_view=true
+ 		p.armor_tech_cd=COOLDOWN[0]
+ 
++static func enable_masterwork(p:Dictionary):
++	if Release.BUILD<MASTERWORK_BUILD:return
++	enable(p)
++	p.armor_masterwork_view=true
++
+ static func clear(p:Dictionary):
+ 	for key in ["armor_guard","armor_guard_rank","armor_surge","armor_surge_rank"]:p.erase(key)
+ 
+@@ -52,14 +110,16 @@ static func ready(p:Dictionary)->bool:
+ 	return eligible(p) and mode(p)>0 and p.get("armor_tech_cd",24.)<=.001
+ 
+ static func incoming(p:Dictionary)->float:
+-	return GUARD[clampi(int(p.get("armor_guard_rank",0)),0,2)] if eligible(p) and p.get("armor_guard",0.)>.001 else 1.
++	return GUARD[clampi(int(p.get("armor_guard_rank",0)),0,3)] if eligible(p) and p.get("armor_guard",0.)>.001 else 1.
+ 
+ static func outgoing(p:Dictionary)->float:
+-	return SURGE[clampi(int(p.get("armor_surge_rank",0)),0,2)] if eligible(p) and mode(p)==2 and p.get("armor_surge",0.)>.001 else 1.
++	return SURGE[clampi(int(p.get("armor_surge_rank",0)),0,3)] if eligible(p) and mode(p)==2 and p.get("armor_surge",0.)>.001 else 1.
+ 
+ static func grant_guard(p:Dictionary,tier:int):
+ 	# A weaker cast cannot extend a stronger cast or stack reduction.
+ 	if not eligible(p):return
++	# Older peers retain the exact prior five-second/rank-II effect.
++	tier=clampi(tier,1,3 if p.get("armor_masterwork_view",false) else 2)
+ 	var existing:int=p.get("armor_guard_rank",0) if p.get("armor_guard",0.)>.001 else 0
+ 	if tier<existing:return
+ 	p.armor_guard_rank=tier
+@@ -68,7 +128,7 @@ static func grant_guard(p:Dictionary,tier:int):
+ static func cast(p:Dictionary,allies:Array):
+ 	if not ready(p):return false
+ 	var item:=mode(p)
+-	var tier:=rank(p,item)
++	var tier:=combat_rank(p,item)
+ 	p.armor_tech_cd=COOLDOWN[tier]
+ 	if item==1:
+ 		grant_guard(p,tier)
+@@ -78,18 +138,21 @@ static func cast(p:Dictionary,allies:Array):
+ 		p.armor_surge=SURGE_TIME[tier]
+ 	return true
+ 
+-static func detail(p:Dictionary,item:int)->String:
++static func detail(p:Dictionary,item:int,book:Variant=null,build:int=Release.BUILD)->String:
+ 	if item not in [1,2]:return ""
+-	var tier:=rank(p,item)
++	var tier:=rank(p,item,book,build)
+ 	var show:=maxi(1,tier)
+-	var power:="-%d%% incoming for %ds, self + close allies"%[roundi((1.-GUARD[show])*100.),roundi(GUARD_TIME[show])] if item==1 else "+%d%% attack damage for %ds"%[roundi((SURGE[show]-1.)*100.),roundi(SURGE_TIME[show])]
+ 	var goal:="Win %s (%d/1)"%[SOURCES[item],wins(p,item)] if tier==0 else "%d/3 wins for rank II"%wins(p,item) if tier==1 else "Rank II mastered"
+-	return "%s [8] • %s • %ds cooldown • %s."%[NAMES[item],power,roundi(COOLDOWN[show]),goal]
++	if build>=MASTERWORK_BUILD and tier>=2:
++		var next:=mastery_next(p,item,book,build)
++		goal="Rank III earned" if tier==3 else "Rank III: "+str(next.get("line","complete personal proof"))
++	return "%s [8] • %s • %ds CD • %s."%[NAMES[item],power(item,show),roundi(COOLDOWN[show]),goal]
+ 
+ static func packet(zone:int,p:Dictionary,available:bool)->PackedInt32Array:
+ 	var item:=mode(p)
+-	return PackedInt32Array([FEATURE,zone,item,rank(p,item),ceili(maxf(0.,float(p.get("armor_tech_cd",24.))-.001)),ceili(float(p.get("armor_guard",0.))),ceili(float(p.get("armor_surge",0.))),int(available and ready(p))])
++	return PackedInt32Array([FEATURE,zone,item,combat_rank(p,item),ceili(maxf(0.,float(p.get("armor_tech_cd",24.))-.001)),ceili(float(p.get("armor_guard",0.))),ceili(float(p.get("armor_surge",0.))),int(available and ready(p))])
+ 
+-static func read(raw:PackedInt32Array)->Dictionary:
+-	if raw.size()!=8 or raw[0]!=FEATURE or raw[1]<0 or raw[1]>4 or raw[2]<0 or raw[2]>2 or raw[3]<0 or raw[3]>2 or (raw[2]==0)!=(raw[3]==0) or raw[4]<0 or raw[4]>24 or raw[5]<0 or raw[5]>5 or raw[6]<0 or raw[6]>6 or raw[7] not in [0,1] or (raw[7]==1 and (raw[2]==0 or raw[4]>0)) or (raw[6]>0 and raw[2]!=2):return {}
++static func read(raw:PackedInt32Array,build:int=Release.BUILD)->Dictionary:
++	var modern:=build>=MASTERWORK_BUILD
++	if raw.size()!=8 or raw[0]!=FEATURE or raw[1]<0 or raw[1]>4 or raw[2]<0 or raw[2]>2 or raw[3]<0 or raw[3]>(3 if modern else 2) or (raw[2]==0)!=(raw[3]==0) or raw[4]<0 or raw[4]>24 or raw[5]<0 or raw[5]>(6 if modern else 5) or raw[6]<0 or raw[6]>(7 if modern else 6) or raw[7] not in [0,1] or (raw[7]==1 and (raw[2]==0 or raw[4]>0)) or (raw[6]>0 and raw[2]!=2):return {}
+ 	return {"zone":raw[1],"mode":raw[2],"rank":raw[3],"cooldown":raw[4],"guard":raw[5],"surge":raw[6],"ready":raw[7]==1}
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index e007eaa..87a2911 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -205,10 +205,16 @@ static func choice_offer(me:Dictionary,stock:Array,item:int,near:bool,swap:bool)
+ 	if Weapon.tier(me)<1: return {"label":"Earn Wayfarer first","enabled":false,"detail":"Complete two commissions before forging weapon variations."}
+ 	return {"label":"Forge & equip" if near else "Visit a forge","enabled":near and swap and Choices.can_craft(me,stock,item),"detail":"Requires %d Aether + %d Sunresin; owned weapons can be swapped for free."%[Choices.COST[item],Choices.RESIN[item]]}
+ 
+-static func armor_item(me:Dictionary,item:int,realm_build:=0)->Dictionary:
++static func armor_item(me:Dictionary,item:int,realm_build:=0,book:Array=[])->Dictionary:
+ 	var a:Array=me.get("armor",Armor.EMPTY)
+ 	var data:Dictionary=Armor.ITEMS[item]
+-	return {"id":"armor"+str(item),"title":data.name,"n":1,"color":data.color,"info":"Chest • "+data.effect+". Crafted once, kept when stowed or swapped.","route":Sim.ArmorTech.ROUTES[item] if realm_build>=Sim.ArmorTech.BUILD and Armor.owns(a[0],item) and Sim.ArmorTech.rank(me,item)<2 else ("armor_recipe" if item==1 else "stormthread_recipe") if realm_build>=Earned.BUILD else "forge","relic":0,"chest":item,"status":"Equipped" if a[1]==item else "Owned" if Armor.owns(a[0],item) else "Unowned"}
++	var owned:=Armor.owns(a[0],item)
++	var rank_:=Sim.ArmorTech.rank(me,item,book,realm_build)
++	var route:String=Sim.ArmorTech.ROUTES[item] if realm_build>=Sim.ArmorTech.BUILD and owned and rank_<2 else ("armor_recipe" if item==1 else "stormthread_recipe") if realm_build>=Earned.BUILD else "forge"
++	if realm_build>=Sim.ArmorTech.MASTERWORK_BUILD and owned:route=Sim.ArmorTech.mastery_key(item) if rank_<3 else ""
++	var title:String=data.name+(" • Rank "+["","I","II","III"][rank_] if realm_build>=Sim.ArmorTech.MASTERWORK_BUILD and owned and rank_>0 else "")
++	return {"id":"armor"+str(item),"title":title,"n":1,"color":data.color,"info":"Chest • "+data.effect+". Crafted once, kept when stowed or swapped.","route":route,"relic":0,"chest":item,"status":"Equipped" if a[1]==item else "Owned" if owned else "Unowned"}
++
+ 
+ static func armor_offer(me:Dictionary,stock:Array,item:int,near:bool,swap:bool)->Dictionary:
+ 	if not me.has("armor"): return {"label":"Waiting for realm","enabled":false,"detail":"Syncing your chest equipment."}
+@@ -302,7 +308,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 		for item in [0,1,2]: items.append(choice_item(me,item,realm_build))
+ 	elif realm_build>=Weapon.BUILD: items.append(weapon_item(me))
+ 	if realm_build>=Armor.BUILD:
+-		for item in [1,2]: items.append(armor_item(me,item,realm_build))
++		for item in [1,2]: items.append(armor_item(me,item,realm_build,book))
+ 	if realm_build>=Armguard.BUILD: items.append(armguard_item(me,realm_build))
+ 	if realm_build>=Earned.MEDIC_BUILD:items.append(medic_item(me,book,realm_build))
+ 	if realm_build>=Earned.ALCHEMY_BUILD:items.append(alchemy_item(me,book,realm_build))
+@@ -326,7 +332,7 @@ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,
+ 			if Choices.owns(me.weapon_choice[0],item) and Choices.current(me)!=item: items.append(choice_item(me,item,realm_build))
+ 	if realm_build>=Armor.BUILD and me.has("armor"):
+ 		for item in [1,2]:
+-			if Armor.owns(me.armor[0],item) and me.armor[1]!=item: items.append(armor_item(me,item,realm_build))
++			if Armor.owns(me.armor[0],item) and me.armor[1]!=item: items.append(armor_item(me,item,realm_build,book))
+ 	# Currency and worn gear have their own displays. Stowed relics
+ 	# remain in the bag and in the equipment catalog.
+ 	return items.filter(func(it):
+@@ -858,7 +864,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE,Earned.TRAILRUNNER_ROUTE]:
++			if Sim.ArmorTech.mastery_item(focus.route)>0 or Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE,Earned.TRAILRUNNER_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -1112,7 +1118,7 @@ func draw(h,me:Dictionary):
+ 			else: h.text(Vector2(left,365),"Incoming damage: %s  →  %s"%["−15%" if Armor.current(me)==1 else "Base","−15%" if item==1 else "Base"],17,h.CYAN)
+ 			h.text(Vector2(left,405),"All damage bonus: +%d%%  →  +%d%%"%[current[1],current[1]-Armor.damage(me)+(8 if item==2 else 0)],17,h.CYAN)
+ 			if h.trial.realm_build>=Sim.ArmorTech.BUILD:
+-				h.passage(Vector2(left,429),Sim.ArmorTech.detail(me,item),580,h.CYAN)
++				h.passage(Vector2(left,429),Sim.ArmorTech.detail(me,item,book,h.trial.realm_build),580,h.CYAN)
+ 				h.passage(Vector2(left,480),offer.detail,580,h.DIM)
+ 			else:h.passage(Vector2(left,454),offer.detail,580,h.DIM)
+ 			h.armory_button(PRIMARY,offer.label,offer.enabled)
+@@ -1227,6 +1233,7 @@ func draw(h,me:Dictionary):
+ 			h.armory_button(TRACK,"Track trail kit",rank_<2)
+ 		elif h.trial.realm_build>=Weapon.REFINE_BUILD and focus.has("choice") and Weapon.refine_rank(me,book,h.trial.realm_build)<2:
+ 			h.armory_button(TRACK,"Track weapon technique",true)
++		elif Sim.ArmorTech.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track masterwork",true)
+ 		elif Charms.wrist_mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track wrist mastery",true)
+ 		elif Gear.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track relic mastery",true)
+ 		elif focus.get("route","")==Earned.TRAILRUNNER_ROUTE: h.armory_button(TRACK,"Track trailrunner harness",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 4b318ff..84687d6 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -225,6 +225,18 @@ static func relic_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Gear.mastery_status(me,item,book,build)
+ 	return goal
+ 
++static func armor_masterwork_route(item:int,s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.ArmorTech.MASTERWORK_BUILD or item not in [1,2] or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	var next:=Sim.ArmorTech.mastery_next(me,item,book,build)
++	if next.is_empty():return dest(null,Sim.Armor.ITEMS[item].name+" • Masterwork earned")
++	if next.mode=="":return dest(null,next.line)
++	var goal:=resolve(next.mode,s,me,int(next.get("region",-1)),null,stock)
++	if next.mode=="forge" and s.phase=="outpost" and goal.get("p") is Vector3 and me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I Inventory • Forge "+Sim.Armor.ITEMS[item].name
++	goal.detail=Sim.ArmorTech.mastery_status(me,item,book,build)
++	return goal
++
+ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Charms.WRIST_MASTERY_BUILD or item not in [1,2] or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 68cf475..bd3a929 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3206
+-const VERSION="0.32.06"
++const BUILD=3207
++const VERSION="0.32.07"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/armor_masterwork_qa.gd b/game/tests/armor_masterwork_qa.gd
+new file mode 100644
+index 0000000..d27d028
+--- /dev/null
++++ b/game/tests/armor_masterwork_qa.gd
+@@ -0,0 +1,174 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Log=preload("res://adventure_log.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const A=S.ArmorTech
++const PATH="user://armor-masterwork.json"
++var checks:=0
++var failures:=0
++var world:=W.new()
++var store:=Store.new()
++var host:R
++var keys:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func book(n:int)->Array:
++	var b:Array=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.TALK|S.Story.complete(i)|S.Story.CLAIM
++	return b
++func p(id:int)->Dictionary:return world.players[id]
++func point(id:int,at:Vector3):
++	p(id).p=at;p(id).move=Vector2.ZERO;p(id).travel_lock=0.;p(id).hub_cd=0.;p(id).recall_combat=0.
++func act(id:int,code:int)->bool:
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	world.step()
++	return ok
++func journal(id:int,item:int,tab:int):
++	var f:=world.snapshot_for(id);f.realm=true;f.story=p(id).story
++	var rows:=Log.rows(f,p(id),p(id).supplies,3207,{})
++	var matches:Array=rows[tab].filter(func(row):return row.mode==A.mastery_key(item))
++	check(matches.size()==1,"individual journal row")
++	if matches.size()==1:check(matches[0].button==("" if tab==Log.HISTORY else "Track"),"track or saved")
++func foe()->Dictionary:
++	return {"id":700,"profile":S.Combat.profile(2,0),"p":Vector3(0,0,-2),"home":Vector3(0,0,-2),"hp":5000.,"max_hp":5000.,"base_hp":5000.,"yaw":0.,"cast":{},"wind":0.,"cd":90.,"sequence":1,"alert":true,"site":0}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("armor-masterwork-qa-"):quit(3);return
++	for a in [0,1,3]:
++		for h in [0,1,2,3]:
++			for t in [0,1,2,3]:
++				for m in [0,2,3,6]:
++					for owned in [0,1,2,3]:
++						var hero={"expeditions":a,"heartwood":h,"tidal":t,"armor":[owned,0],"story":book(m)}
++						for item in [1,2]:
++							var n:int=h if item==1 else t
++							var expected:int=2 if n>=3 else int(n>0)
++							var master:bool=expected==2 and a>0 and h>0 and t>0 and m>=3 and S.Armor.owns(owned,item)
++							var before:=hero.duplicate(true)
++							check(A.rank(hero,item,null,3206)==expected,"legacy rank")
++							check(A.rank(hero,item,null,3207)==(3 if master else expected),"exact masterwork combinations")
++							check(A.rank(hero,item,[1],3207)==expected,"malformed memory cannot advance")
++							check(A.mastery_next(hero,item,hero.story,3207).is_empty()==master,"next earned goal")
++							check(A.combat_rank(hero,item)==expected,"legacy capability retains rank")
++							hero.armor_masterwork_view=true
++							check(A.combat_rank(hero,item)==(3 if master else expected),"negotiated rank")
++							hero.erase("armor_masterwork_view")
++							check(hero==before,"projection read-only")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated existing v17")
++	var node:=Node3D.new();host=R.new(node);host.dedicated=true;host.realm_store=store;host.sim=world
++	for id in range(1,5):
++		var entry:=store.create("Masterwork "+str(id),0,id-1,str(id).repeat(64));keys[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		profile.expeditions=1;profile.heartwood=2 if id==1 else 3;profile.tidal=3
++		profile.story=book(2 if id==1 else 3)
++		if id==1:profile.story[2]=S.Story.TALK|S.Story.complete(2)
++		profile.armor=[3,1 if id==1 else 2]
++		profile.supplies=[4,4,2];profile.aether=10
++	check(store.persist(seed),"controlled prior wins and memory proof")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	var hub:RefCounted=world.zones[0];hub.foes.clear()
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		check(world.add_player(id,profile.name,profile.people,profile.style),"join")
++		world.apply_profile(p(id),profile);p(id).commission_owner=keys[id]
++		p(id).regional_quests=true;p(id).party_view=true
++		if id==3:A.enable(p(id))
++		else:A.enable_masterwork(p(id))
++	check(host.party_service.command(world,1,"invite:2",1000),"invite")
++	check(host.party_service.pending.has(2) and host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"consenting friend")
++	journal(1,1,Log.AVAILABLE)
++	check(A.mastery_next(p(1),1,p(1).story,3207).mode=="heartwood","matching wing next")
++	# The host records an actual eligible personal victory transaction from a
++	# controlled completed Heartwood encounter; spectator is not awarded.
++	for id in [1,2]:world.transfer(id,W.FRONTIER)
++	var zone:RefCounted=world.zones[W.FRONTIER];zone.run_number=181;zone.frontier_state=S.Frontier.VICTORY
++	p(1).field_contrib=true;p(2).field_contrib=false
++	host.save_realm_clear(W.FRONTIER,zone)
++	check(zone.award_state==1 and p(1).heartwood==3 and p(2).heartwood==3,"committed eligible victory")
++	var saved:=store.profiles.duplicate(true)
++	host.save_realm_clear(W.FRONTIER,zone)
++	check(saved==store.profiles,"same run cannot award twice")
++	for id in [1,2]:world.transfer(id,W.HUB)
++	check(A.rank(p(1),1)==2 and A.mastery_next(p(1),1,p(1).story,3207).mode=="story","third win alone insufficient")
++	var f:=world.snapshot_for(1);f.realm=true;f.story=p(1).story
++	check(Way.armor_masterwork_route(1,f,p(1),p(1).supplies,3207).get("chapter",-1)==2,"tracks specific third memory")
++	check(Inv.armor_item(p(1),1,3207,p(1).story).route==A.mastery_key(1),"catalog tracks masterwork")
++	point(1,S.Land.SITES[2]+S.Story.GUIDE)
++	var mem_code:int=S.Story.Regional.patron_action(2,0)
++	check(act(1,mem_code) and p(1).story[2]&S.Story.CLAIM,"actual queued third personal memory")
++	check(A.rank(p(1),1)==3 and A.rank(p(1),2)==3,"both independently eligible chest ranks")
++	journal(1,1,Log.HISTORY)
++	check(Inv.armor_item(p(1),1,3207,p(1).story).title.contains("Rank III"),"catalog rank III")
++	check(A.combat_rank(p(3),2)==2 and A.rank(p(3),2)==3,"legacy peer keeps old technique")
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.profiles==store.profiles and A.rank(cold.profiles[keys[1]],1)==3,"cold v17 durable rank")
++	# Safe equip and stow are actual authority writes; active combat effects
++	# cannot appear in a save. Fail a refit without losing a rank or stock.
++	point(1,S.WORKSHOP);check(act(1,S.Armor.FIRST_ACTION+2) and S.Armor.current(p(1))==2,"free owned refit")
++	saved=store.profiles.duplicate(true)
++	store.path="user://missing-dir/ledger.json";point(1,S.WORKSHOP)
++	act(1,S.Armor.FIRST_ACTION+1)
++	check(store.profiles==saved and S.Armor.current(p(1))==2 and host.realm_fault,"failed refit cannot change loadout")
++	store.path=PATH
++	# Focused combat fixture: actual queued casts and damage, exact clocks and
++	# a mixed-version recipient at 7m and modern recipients at 9m/11m.
++	var sim:=S.new();sim.managed=true;sim.realm=true;sim.wave=1
++	for id in range(1,5):
++		sim.add_player(id,"Combat "+str(id),0,id-1)
++		var profile:Dictionary=cold.profiles[keys[id]].duplicate(true)
++		var q:Dictionary=sim.players[id];sim.apply_profile(q,profile)
++		q.travel_lock=0.;q.p=[Vector3.ZERO,Vector3(9,0,0),Vector3(0,0,7),Vector3(-11,0,0)][id-1]
++		if id==3:A.enable(q)
++		else:A.enable_masterwork(q)
++		q.armor_tech_cd=0.
++	sim.phase="wave";sim.foes={700:foe()}
++	var guard:Dictionary=sim.players[1];var surge:Dictionary=sim.players[2];var legacy:Dictionary=sim.players[3];var far:Dictionary=sim.players[4]
++	check(sim.action(1,1,A.ACTION),"queued mastered guard")
++	sim.step()
++	check(guard.armor_guard_rank==3 and surge.armor_guard_rank==3 and legacy.armor_guard_rank==2 and not far.has("armor_guard_rank"),"modern 10m / legacy 8m guard")
++	check(is_equal_approx(guard.armor_tech_cd,18.) and is_equal_approx(guard.armor_guard,6.),"masterwork cooldown and duration")
++	check(not sim.action(1,1,A.ACTION) and not sim.action(1,2,A.ACTION),"replay and cooldown denied")
++	A.enable_masterwork(guard);check(guard.armor_tech_cd>17.,"capability does not reset cooldown")
++	check(A.reach(guard,legacy)==8. and A.reach(guard,surge)==10.,"mixed-version reach bound")
++	var protected:float=surge.armor_guard
++	A.grant_guard(surge,2)
++	check(surge.armor_guard_rank==3 and surge.armor_guard==protected,"weaker guard cannot replace stronger")
++	var modern_packet:=A.packet(2,guard,false);var old_packet:=A.packet(2,legacy,false)
++	check(A.read(modern_packet,3207).rank==3 and A.read(modern_packet,3206).is_empty(),"modern-only rank")
++	check(A.read(old_packet,3206).rank==2 and A.read(old_packet,3206).guard==5,"legacy packet exact bounds")
++	var forged:=modern_packet.duplicate();forged[3]=4;check(A.read(forged,3207).is_empty(),"malformed rank rejected")
++	var before_hp:float=surge.hp;sim.hit_player(surge,20.)
++	check(is_equal_approx(before_hp-surge.hp,20.*.55),"actual modern guard damage")
++	before_hp=legacy.hp;sim.hit_player(legacy,20.)
++	check(is_equal_approx(before_hp-legacy.hp,20.*.60),"actual legacy guard damage")
++	# Damage multiplier is tested using normal target strike before and
++	# after a real queued Stormthread action.
++	surge.p=Vector3.ZERO;surge.basic=0.;surge.armor_tech_cd=0.
++	var e:Dictionary=sim.foes[700]
++	var before:float=e.hp;sim.perform(surge,S.Target.encode(1,700));var normal:float=before-e.hp
++	check(normal>0.,"baseline strike")
++	surge.basic=0.;check(sim.action(2,1,A.ACTION),"queued mastered surge");sim.step()
++	check(is_equal_approx(surge.armor_surge,7.) and is_equal_approx(surge.armor_tech_cd,18.),"master surge clocks")
++	before=e.hp;sim.perform(surge,S.Target.encode(1,700))
++	check(is_equal_approx(before-e.hp,normal*1.34),"actual empowered strike")
++	A.advance(surge,7.1,true);check(A.outgoing(surge)==1.,"surge expires")
++	A.advance(guard,6.1,true);check(A.incoming(guard)==1.,"guard expires")
++	guard.armor_tech_cd=0.;guard.p=Vector3(0,0,25)
++	check(not sim.action(1,3,A.ACTION),"no reachable foe blocks cast")
++	guard.p=Vector3.ZERO;guard.hp=0.
++	check(not sim.action(1,4,A.ACTION),"downed cannot cast")
++	guard.hp=guard.max_hp;guard.armor_tech_cd=0.;guard.p=Vector3.ZERO
++	legacy.p=Vector3(0,0,9);A.clear(legacy)
++	check(sim.action(1,5,A.ACTION),"second cast after recovery")
++	sim.step()
++	check(not legacy.has("armor_guard_rank"),"legacy recipient outside original reach excluded")
++	check(store.profiles==saved,"combat-only effects never persisted")
++	print("Armor Masterwork QA ",checks-failures,"/",checks," fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();node.free();world.close();quit(0 if failures==0 else 2)
+diff --git a/game/tests/armor_masterwork_recovery_qa.gd b/game/tests/armor_masterwork_recovery_qa.gd
+new file mode 100644
+index 0000000..c844009
+--- /dev/null
++++ b/game/tests/armor_masterwork_recovery_qa.gd
+@@ -0,0 +1,26 @@
++extends SceneTree
++const Store=preload("res://realm_store.gd")
++const Story=preload("res://realm_story.gd")
++const Release=preload("res://release_info.gd")
++const ArmorTech=preload("res://realm_armor_techniques.gd")
++func _initialize():run.call_deferred()
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("armor-recovery-qa-"):quit(3);return
++	var path:="user://armor-fixture.json"
++	var store:=Store.new()
++	if not store.open(path) or store.disk_version!=17 or store.profiles.size()!=4:quit(4);return
++	var before:=store.profiles.duplicate(true)
++	var checked:=0
++	for key in before:
++		var p:Dictionary=before[key]
++		if p.name!="Masterwork 1":continue
++		if p.heartwood!=3 or not p.story[2]&Story.CLAIM or p.armor!=[3,2]:quit(5);return
++		if ArmorTech.rank(p,1)!=(3 if Release.BUILD>=3207 else 2):quit(6);return
++		if not store.transact(key,"story_2_"+str(Story.CLAIM)).is_empty():quit(7);return
++		var got:=store.transact(key,"gather_dawnleaf")
++		if got.is_empty() or int(got.supplies[0])!=int(p.supplies[0])+1 or got.story!=p.story or got.armor!=p.armor or got.advancement!=p.advancement:quit(8);return
++		checked+=1
++	var cold:=Store.new()
++	if checked!=1 or not cold.open(path) or cold.disk_version!=17 or cold.profiles!=store.profiles:quit(9);return
++	print("PASS: build ",Release.BUILD," opened post-masterwork v17, denied memory replay, committed compatible personal gathering, preserved armor and cold readback.")
++	quit(0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index a1cb10c..8010517 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -117,7 +117,7 @@ func action_help(me:Dictionary)->String:
+ 	if hover>0:
+ 		if hover==Sim.ArmorTech.ACTION:
+ 			var tech:Dictionary=trial.armor_tech_status()
+-			var base:String=Sim.ArmorTech.detail(me,tech.get("mode",0)) if tech.get("mode",0)>0 else "Sunward Guard • received from nearby ally"
++			var base:String=Sim.ArmorTech.detail(me,tech.get("mode",0),trial.frame.get("story",[]),trial.realm_build) if tech.get("mode",0)>0 else "Sunward Guard • received from nearby ally"
+ 			var accord_ready:bool=trial.realm_build>=Sim.AccordTech.BUILD and tech.get("mode",0)>0 and int(trial.accord_view.get("stage",-1))==Sim.ThreefoldAccord.COMPLETE and int(me.get("gear_set",0))>0 and Sim.Disciplines.stage(trial.advancement,trial.realm_build)>0
+ 			if accord_ready:base+=" • "+Sim.AccordTech.detail_for(int(me.style),Sim.Disciplines.current(me))
+ 			return base+(" • Guard active" if tech.get("guard",0)>0 and tech.get("mode",0)==2 else "")
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index f34406c..99a131e 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2028,7 +2028,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2063,6 +2063,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Salvage.CAPABILITY:owner.salvage_view=true
+ 			elif code==Sim.Orders.CAPABILITY:owner.order_view=true
+ 			elif code==Sim.ArmorTech.CAPABILITY and Release.BUILD>=Sim.ArmorTech.BUILD:Sim.ArmorTech.enable(owner)
++			elif code==Sim.ArmorTech.MASTERWORK_CAPABILITY and Release.BUILD>=Sim.ArmorTech.MASTERWORK_BUILD:Sim.ArmorTech.enable_masterwork(owner)
+ 			elif code==Sim.AccordTech.CAPABILITY:Sim.AccordTech.enable(owner)
+ 			elif code==Sim.SettlementCommissions.CAPABILITY:owner.settlement_view=Release.BUILD>=Sim.SettlementCommissions.BUILD
+ 			elif code==Sim.SettlementCommissions.RELIEF_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.RELIEF_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true
+@@ -2679,6 +2680,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+ 		if remote_build>=Sim.Orders.BUILD:send_action(Sim.Orders.CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.BUILD:send_action(Sim.ArmorTech.CAPABILITY)
++		if remote_build>=Sim.ArmorTech.MASTERWORK_BUILD:send_action(Sim.ArmorTech.MASTERWORK_CAPABILITY)
+ 		if remote_build>=Sim.AccordTech.BUILD:send_action(Sim.AccordTech.CAPABILITY)
+ 		if remote_build>=Sim.SettlementCommissions.BUILD:send_action(Sim.SettlementCommissions.CAPABILITY)
+ 		if remote_build>=Sim.SettlementCommissions.RELIEF_BUILD:send_action(Sim.SettlementCommissions.RELIEF_CAPABILITY)
+@@ -2779,7 +2781,7 @@ func receive_map(packet:PackedInt32Array):
+ 		return
+ 	if not packet.is_empty() and packet[0]==Sim.ArmorTech.FEATURE:
+ 		if realm_build>=Sim.ArmorTech.BUILD:
+-			var accepted:=Sim.ArmorTech.read(packet)
++			var accepted:=Sim.ArmorTech.read(packet,realm_build)
+ 			if not accepted.is_empty():
+ 				if accepted.guard>0 and armor_tech_view.get("guard",0)==0:
+ 					gear_notice="Sunward Guard • incoming damage reduced"
+@@ -5143,6 +5145,8 @@ func raw_route()->Dictionary:
+ 		return Journey.apprentice_goal(frame,me)
+ 	if mode==Journey.FIRST_MODE:
+ 		return Journey.first_route(frame,me,realm_build,modern_crossings())
++	if realm_build>=Sim.ArmorTech.MASTERWORK_BUILD and Sim.ArmorTech.mastery_item(mode)>0:
++		return Wayfinder.trail_guide(Wayfinder.armor_masterwork_route(Sim.ArmorTech.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Charms.WRIST_MASTERY_BUILD and Sim.Charms.wrist_mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index e9183a7..0fee903 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1979,10 +1979,15 @@ func armor_tech_available(p:Dictionary)->bool:
+ func armor_tech_use(p:Dictionary):
+ 	if not armor_tech_available(p):return
+ 	var allies:Array=[]
++	var guard_allies:Array=[]
+ 	for other in players.values():
+-		if other.id!=p.id and armor_tech_space(other) and p.p.distance_to(other.p)<=ArmorTech.REACH and combat_line_clear(p.p,other.p):
+-			allies.append(other)
+-	if not ArmorTech.cast(p,allies):return
++		if other.id==p.id or not armor_tech_space(other):continue
++		var distance:float=p.p.distance_to(other.p)
++		if distance>ArmorTech.reach(p,other) or not combat_line_clear(p.p,other.p):continue
++		guard_allies.append(other)
++		if distance<=ArmorTech.REACH:allies.append(other)
++	if not ArmorTech.cast(p,guard_allies):return
++	# Rank III extends only the chest guard, not any Accord Technique.
+ 	accord_technique(p,allies)
+ 	if phase=="outpost":p.recall_combat=Recall.COMBAT_LOCK
+ 
