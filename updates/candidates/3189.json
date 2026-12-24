@@ -1,0 +1,73 @@
+{
+  "build": 3189,
+  "version": "0.31.89",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3189,
+  "sourceParentBuild": 3188,
+  "ledgerVersion": 17,
+  "sourceCommit": "c678bfb1e5e518920018a223546d6bd4ba3b9ed0",
+  "sourcePatch": "updates/candidates/3189-hearthway.patch",
+  "sourcePatchSha256": "dbbaa6da8a7963110401998c368892799b59805f452edf7d09c88428b629c39c",
+  "pack": {
+    "build": 3189,
+    "bytes": 4886312,
+    "sha256": "87600c1b88adbe83b5bd0f373fc6464cb7b6a7348c0c0008a648ac89ffc61bf0",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3189,
+    "bytes": 4886324,
+    "sha256": "86fc5f8804ef6fb807cc9ac514d4eda6038d647ad2414fb8f5faa798f3e6dd99",
+    "executableSha256": "3e5df805cb3bd816242fcb45d77601af5a87a6b31d0d7fd968d22b06756b4f2c",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 873276,
+    "sha256": "eeadf5b283f5b139d829be429e212710a15a236adea6ab77d533854c80c6e0ef",
+    "blob": "f9cf824a068fa6e8dbbb654f7cb4d4fed19ec9b0"
+  },
+  "flow": {
+    "bytes": 864596,
+    "sha256": "9c6ceb431cf77488ec40a1965fbe266d93bdb7bd817e2a4619820f52c6e5cde2",
+    "blob": "46f66e5c740c4735632658d35ca0e8b20c37cdd5"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3189,
+    "bytes": 873276,
+    "sha256": "eeadf5b283f5b139d829be429e212710a15a236adea6ab77d533854c80c6e0ef"
+  },
+  "workerVersion": "da5f6b42-178f-4f1a-bc10-74710a651b2e",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3189/source-chain.json",
+  "evidence": "tests/evidence/3189-hearthway.md",
+  "tests": {
+    "hearthwaySource": 8532,
+    "hearthwayNativePack": 8532,
+    "hearthwayEmbeddedBridge": 8532,
+    "destinationMatrix": 8192,
+    "wardAccords": 296,
+    "campCircuits": 154,
+    "outpostTrade": 252,
+    "economy": 120,
+    "relicMastery": 15549,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered gameplay and complete physical regional discovery/traversal",
+    "native Windows two-home",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "52a10e0f-c2de-475b-90ac-eef3925b4d0e"
+}

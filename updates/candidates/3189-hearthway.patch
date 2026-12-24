@@ -1,0 +1,596 @@
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 1837f1b..9c2b213 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -1069,6 +1069,9 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,328),"Echo Atlas • chart three echoes",18,h.GOLD)
+ 			h.text(Vector2(left,367),"Echoes charted  %d / 3"%Sim.Atlas.count(me.atlas),17,h.CYAN)
+ 			h.passage(Vector2(left,405),Sim.Atlas.objective(me.atlas,h.trial.frame.phase),580,h.DIM)
++			if h.trial.realm_build>=Sim.Recall.HEARTHWAY_BUILD:
++				var ready:=Sim.Recall.hearthway_unlocked(me,book,h.trial.realm_build)
++				h.passage(Vector2(left,437),"Hearthway unlocked • Shift+U at a discovered hearth" if ready else "Hearthway: earn compass and claim one regional memory",580,h.CYAN if ready else h.DIM)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if has_compass else "Earn from Cartographer Vey",false)
+ 		elif focus.has("choice"):
+ 			var item:int=focus.choice
+diff --git a/game/realm_recall.gd b/game/realm_recall.gd
+index ff1e3c5..80cde86 100644
+--- a/game/realm_recall.gd
++++ b/game/realm_recall.gd
+@@ -34,3 +34,60 @@ static func packet(code:int)->PackedInt32Array: return PackedInt32Array([FEATURE
+ 
+ static func read(value:PackedInt32Array)->bool:
+ 	return value.size()==2 and value[0]==FEATURE and value[1]>=ALREADY and value[1]<=WAYSTATION
++
++# Hearthway: an earned, chosen hearth-to-hearth journey. The client chooses
++# a bounded site ID, never a position, new discovery, inventory or reward.
++const HEARTHWAY_BUILD=3189
++const HEARTHWAY_BASE=371700
++const HEARTHWAY_FEATURE=370656
++const ATLAS=preload("res://realm_atlas.gd")
++const STORY=preload("res://realm_story.gd")
++const NO_COMPASS=-4
++const UNDISCOVERED=-5
++const NOT_AT_HEARTH=-6
++
++static func hearthway_unlocked(p:Dictionary,book:Variant,build:int)->bool:
++	if build<HEARTHWAY_BUILD or int(p.get("atlas",0))!=ATLAS.COMPLETE or not STORY.valid(book):return false
++	for i in range(7):
++		if int(book[i])&STORY.CLAIM:return true
++	return false
++
++static func hearthway_known(site:int,towns:int)->bool:
++	return site==WAYSTATION or (site>=0 and site<WAYSTATION and bool(towns&(1<<site)))
++
++static func hearthway_origin(pos:Vector3,towns:int)->int:
++	if not pos.is_finite():return -1
++	if pos.distance_squared_to(Vector3(0,0,14.4))<=36.:return WAYSTATION
++	for i in range(WAYSTATION):
++		if hearthway_known(i,towns) and pos.distance_squared_to(hearth(i,0))<=16.:return i
++	return -1
++
++static func hearthway_code(site:int)->int:
++	return HEARTHWAY_BASE+site if site>=0 and site<=WAYSTATION else 0
++
++static func hearthway_site(code:int)->int:
++	return code-HEARTHWAY_BASE if code>=HEARTHWAY_BASE and code<=HEARTHWAY_BASE+WAYSTATION else -1
++
++static func hearthway_reason(p:Dictionary,book:Variant,towns:int,site:int,build:int,foes:Dictionary)->int:
++	if build<HEARTHWAY_BUILD or p.is_empty() or float(p.get("hp",0.))<=0. or float(p.get("travel_lock",0.))>0.:return UNAVAILABLE
++	if not hearthway_unlocked(p,book,build):return NO_COMPASS
++	var origin:=hearthway_origin(p.p,towns)
++	if origin<0:return NOT_AT_HEARTH
++	if not hearthway_known(site,towns):return UNDISCOVERED
++	if origin==site:return ALREADY
++	var arrive:=hearth(site,int(p.get("slot",0)))
++	if float(p.get("recall_combat",0.))>0. or float(p.get("hub_cd",0.))>0. or foes.values().any(func(e):return e.hp>0 and (p.p.distance_squared_to(e.p)<SAFE_DISTANCE*SAFE_DISTANCE or arrive.distance_squared_to(e.p)<SAFE_DISTANCE*SAFE_DISTANCE)):return DANGER
++	return site
++
++static func hearthway_text(code:int)->String:
++	match code:
++		NO_COMPASS:return "Earn Wayfinder Compass and claim a regional memory first"
++		UNDISCOVERED:return "Visit that hearth yourself before using Hearthway"
++		NOT_AT_HEARTH:return "Stand at a settlement hearth or Waystation return circle"
++		ALREADY:return "You are already at that hearth"
++		DANGER:return "Travel blocked • wait for safety at both hearths"
++		UNAVAILABLE:return "Hearthway unavailable"
++	return "Hearthway arrived • "+label(code) if code in range(WAYSTATION+1) else "Hearthway unavailable"
++
++static func hearthway_packet(code:int)->PackedInt32Array:return PackedInt32Array([HEARTHWAY_FEATURE,code])
++static func hearthway_read(raw:PackedInt32Array)->bool:return raw.size()==2 and raw[0]==HEARTHWAY_FEATURE and raw[1]>=NOT_AT_HEARTH and raw[1]<=WAYSTATION
+diff --git a/game/realm_world.gd b/game/realm_world.gd
+index ac5a086..d7d3182 100644
+--- a/game/realm_world.gd
++++ b/game/realm_world.gd
+@@ -30,6 +30,7 @@ var capacity_denied:=0
+ var hub_fault:=false
+ var result_award:Callable
+ var recall_reply:Callable
++var hearthway_reply:Callable
+ var realm_transact:Callable:
+ 	set(value):
+ 		realm_transact=value
+@@ -59,7 +60,9 @@ func _init():
+ 		zone.capacity=Sim.REALM_CAPACITY if i==HUB else Sim.MAX_PLAYERS
+ 		zone.phase="frontier" if i==FRONTIER else "reservoir" if i==RESERVOIR else "outpost"
+ 		zone.realm_travel=request_travel
+-		if i==HUB: zone.realm_recall=request_recall
++		if i==HUB:
++			zone.realm_recall=request_recall
++			zone.realm_hearthway=request_hearthway
+ 		zones.append(zone)
+ 
+ func zone_of(id:int)->int:
+@@ -247,6 +250,28 @@ func request_recall(id:int):
+ 					hub_fault=true
+ 	if recall_reply.is_valid(): recall_reply.call(id,result)
+ 
++# The travel action must still be legal at execution, including exclusive
++# personal discovery and destination safety. Survey persistence is committed
++# before the relocation is acknowledged, with old position restored on fault.
++func request_hearthway(id:int,site:int):
++	var result:=Sim.Recall.UNAVAILABLE
++	if not hub_fault and zone_of(id)==HUB and players.has(id) and personal.has(id) and not pending_travel.has(id):
++		var p:Dictionary=players[id]
++		var zone:RefCounted=zones[HUB]
++		result=Sim.Recall.hearthway_reason(p,p.story,personal[id].towns,site,preload("res://release_info.gd").BUILD,zone.foes)
++		if result>=0:
++			var old:Vector3=p.p
++			p.p=Sim.Recall.hearth(site,p.slot)
++			if personal[id].observe({id:p},id,true):
++				p.move=Vector2.ZERO;p.fx=p.p;p.travel_lock=.5
++				Sim.Counter.clear(p);Sim.Dispatch.cancel(p);Sim.ArmorTech.clear(p)
++				p.erase("interpose_guard")
++				p.trial_opted=false
++				pending_travel.erase(id)
++			else:
++				p.p=old;hub_fault=true;result=Sim.Recall.UNAVAILABLE
++	if hearthway_reply.is_valid():hearthway_reply.call(id,result)
++
+ func has_room(destination:int)->bool:
+ 	return destination>=0 and destination<zones.size() and zones[destination].players.size()<zones[destination].capacity
+ 
+@@ -438,9 +463,11 @@ func close():
+ 		zone.story_guardian_defeat=Callable()
+ 		zone.realm_travel=Callable()
+ 		zone.realm_recall=Callable()
++		zone.realm_hearthway=Callable()
+ 		zone.realm_transact=Callable()
+ 	result_award=Callable()
+ 	recall_reply=Callable()
++	hearthway_reply=Callable()
+ 	realm_transact=Callable()
+ 	zones.clear()
+ 	players.clear()
+diff --git a/game/release_info.gd b/game/release_info.gd
+index fecb74f..873c30f 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3188
+-const VERSION="0.31.88"
++const BUILD=3189
++const VERSION="0.31.89"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/hearthway_qa.gd b/game/tests/hearthway_qa.gd
+new file mode 100644
+index 0000000..afc785f
+--- /dev/null
++++ b/game/tests/hearthway_qa.gd
+@@ -0,0 +1,161 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const H=preload("res://trial_hud.gd")
++const Store=preload("res://realm_store.gd")
++const Survey=preload("res://realm_survey.gd")
++const C=S.Recall
++var checks:=0
++var errors:=0
++var world:RefCounted
++var zone:RefCounted
++var receipts:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:errors+=1;push_error(label_)
++func act(id:int,dest:int,expected:int):
++	var p:Dictionary=world.players[id]
++	p.recall_request=0.
++	p.travel_lock=0.
++	var seq:int=p.last_action+1
++	check(world.action(id,seq,C.hearthway_code(dest)),"bounded queued action")
++	check(not world.action(id,seq,C.hearthway_code(dest)),"duplicate rejected")
++	zone.step()
++	check(receipts.get(id,-99)==expected,"receipt expected %d actual %d"%[expected,receipts.get(id,-99)])
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("hearthway-qa-"):quit(3);return
++	var path:="user://hearthway.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"fixture ledger")
++	var store:=Store.new()
++	check(store.open(path),"open v17")
++	var keys:Array=[]
++	world=W.new();zone=world.zones[W.HUB];zone.foes.clear()
++	world.hearthway_reply=func(id,code):receipts[id]=code
++	for i in range(3):
++		var entry:Dictionary=store.create("Compass QA "+str(i),0,i,str(i+1).repeat(64))
++		keys.append(entry.hash)
++		check(world.add_player(i+1,entry.name if entry.has("name") else "Compass QA "+str(i),0,i),"distinct hero")
++		check(world.personal[i+1].open("user://survey-"+str(i+1)+".json"),"personal survey")
++	for i in range(2):
++		for op in ["atlas_accept","atlas_brief","atlas_echo_0","atlas_echo_1","atlas_echo_2","atlas_claim"]:
++			check(not store.transact(keys[i],op).is_empty(),"real atlas transaction "+op)
++		check(store.transact(keys[i],"atlas_claim").is_empty(),"no duplicate compass")
++	var seed:Dictionary=store.profiles.duplicate(true)
++	seed[keys[0]].story[0]=S.Story.complete(0)|S.Story.TALK
++	check(store.persist(seed),"valid pre-memory quest fixture")
++	check(not store.transact(keys[0],"story_0_%d"%S.Story.CLAIM).is_empty(),"real personal claim")
++	check(store.transact(keys[0],"story_0_%d"%S.Story.CLAIM).is_empty(),"no duplicate memory")
++	for i in range(3):world.apply_profile(world.players[i+1],store.profiles[keys[i]])
++	var p:Dictionary=world.players[1]
++	var baseline:Dictionary=store.profiles.duplicate(true)
++	var book:Array=p.story.duplicate()
++	for mask in range(128):
++		for origin in range(8):
++			var q:Dictionary=p.duplicate(true);q.p=C.hearth(origin,0);q.travel_lock=0.;q.hub_cd=0.;q.recall_combat=0.
++			for dest in range(8):
++				var known_o:bool=origin==7 or bool(mask&(1<<origin))
++				var known_d:bool=dest==7 or bool(mask&(1<<dest))
++				var expected:int=C.NOT_AT_HEARTH if not known_o else C.UNDISCOVERED if not known_d else C.ALREADY if origin==dest else dest
++				check(C.hearthway_reason(q,book,mask,dest,3189,{})==expected,"personal route matrix")
++	for i in range(8):
++		check(C.hearthway_site(C.hearthway_code(i))==i,"bounded destination roundtrip")
++		check(C.hearthway_read(C.hearthway_packet(i)),"bounded receipt")
++		check(S.static_walk(C.hearth(i,0),Vector3(.5,0,0),"outpost").distance_to(C.hearth(i,0))>.1 or S.static_walk(C.hearth(i,0),Vector3(0,0,.5),"outpost").distance_to(C.hearth(i,0))>.1,"usable arrival")
++	for i in [-1,8,99]:check(C.hearthway_code(i)==0,"invalid site")
++	for i in [C.HEARTHWAY_BASE-1,C.HEARTHWAY_BASE+8,999999]:check(C.hearthway_site(i)==-1,"invalid action")
++	for i in range(-6,8):check(C.hearthway_read(C.hearthway_packet(i)),"result range")
++	check(not C.hearthway_read(C.hearthway_packet(8)) and not C.hearthway_read(PackedInt32Array([C.HEARTHWAY_FEATURE])),"invalid packets")
++	check(not C.hearthway_unlocked(p,book,3188) and not C.hearthway_unlocked(p,[2048,0,0,0,0,0,0,0],3189),"legacy and invalid story")
++	# First visits are controlled initial locations, then real personal survey
++	# observation. No claim of a full walk across the continent in this fixture.
++	for i in range(7):
++		p.p=C.hearth(i,0)
++		check(world.personal[1].observe({1:p},1,true),"observe personally visited hearth")
++	check(world.personal[1].towns==127 and world.personal[2].towns==0,"no inherited discovery")
++	p.p=C.hearth(7,0)
++	world.players[2].p=C.hearth(7,1);world.players[3].p=C.hearth(7,2)
++	act(2,0,C.NO_COMPASS);act(3,0,C.NO_COMPASS)
++	p.hp=p.max_hp-17.
++	var hp:float=p.hp
++	for i in range(7):
++		act(1,i,i)
++		check(p.p==C.hearth(i,p.slot),"real authority destination")
++		check(p.hp==hp,"travel no heal")
++		var cold:=Survey.new()
++		check(cold.open(world.personal[1].path),"cold survey")
++		var hero:Dictionary=p.duplicate(true);hero.p=Vector3.ZERO;cold.resume(hero)
++		check(hero.p.distance_to(C.hearth(i,p.slot))<.02 and cold.towns==127,"exact cold arrival")
++		act(1,7,7)
++		check(p.p==C.hearth(7,p.slot),"return to Waystation")
++	# Personal discovery denial even on a compass+memory holder.
++	var personal:RefCounted=world.personal[1]
++	var known:int=personal.towns;personal.towns=1
++	act(1,6,C.UNDISCOVERED);personal.towns=known
++	p.p=Vector3(0,0,40);act(1,0,C.NOT_AT_HEARTH)
++	p.p=C.hearth(7,p.slot);p.recall_combat=5.;act(1,0,C.DANGER)
++	p.recall_combat=0.;p.hub_cd=2.;act(1,0,C.DANGER);p.hub_cd=0.
++	for where in [p.p,C.hearth(0,p.slot)]:
++		zone.foes[999]={"hp":1,"p":where}
++		world.request_hearthway(1,0)
++		check(receipts[1]==C.DANGER,"danger at either endpoint")
++		zone.foes.clear()
++	p.hp=0.;world.request_hearthway(1,0);check(receipts[1]==C.UNAVAILABLE,"downed blocked");p.hp=hp
++	p.travel_lock=0.;p.recall_request=0.
++	check(world.action(1,p.last_action+1,C.hearthway_code(0)),"queue valid travel")
++	check(not world.action(1,p.last_action+1,C.hearthway_code(1)),"rate limit")
++	check(world.action(1,p.last_action+1,1),"queue later attack")
++	var actions:int=p.action_id
++	zone.step()
++	check(p.p==C.hearth(0,p.slot) and p.action_id==actions,"no queued action executes after journey")
++	p.travel_lock=0.;p.recall_request=0.;act(1,0,C.ALREADY)
++	# Exercise actual keyboard path and the real encoded client roster/map.
++	p.travel_lock=0.;p.recall_request=0.
++	p.p=C.hearth(7,p.slot)
++	var node:=Node3D.new()
++	root.add_child(node)
++	var client:=R.new(node);node.add_child(client)
++	client.sim=world;client.hosting=true;client.running=true;client.joined=true;client.wants_realm=true
++	client.set_process(false)
++	client.realm_build=3189
++	client.frame=client.Protocol.decode(client.Protocol.encode(world.snapshot_for(1)))
++	client.frame.merge(client.Protocol.decode_map(client.Protocol.encode_map(world.personal[1],p.story)),true)
++	client.action_seq=p.last_action;client.input_seq=p.last_input
++	var event:=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_U;event.shift_pressed=true
++	client.input_event(event)
++	check(client.hearthway_open and client.map_open and client.local_id()==1,"Shift+U opens actual client")
++	event=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_1
++	client.input_event(event)
++	check(client.hearthway_target==0 and p.queued.is_empty(),"selection alone never travels")
++	event=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_ENTER
++	client.input_event(event);zone.step()
++	check(not client.map_open and p.p==C.hearth(0,p.slot),"explicit Enter dispatches real queued action")
++	client.hosting=false;client.receive_map(C.hearthway_packet(0))
++	check(client.recall_wait_until==0 and client.gear_notice.contains(C.label(0)),"receipt through actual client RPC parser")
++	client.hosting=true;client.realm_build=3188
++	event=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_U;event.shift_pressed=true
++	var seq:int=client.action_seq
++	client.input_event(event)
++	check(not client.map_open and client.action_seq==seq,"legacy Shift+U never invokes U")
++	client.running=false;node.free()
++	# Existing recall remains useful and a second hero cannot inherit progress.
++	check(C.destination(C.hearth(0,0),1)==0 and C.destination(C.hearth(0,0),0)==7,"legacy U selection")
++	check(store.profiles==baseline,"travel never rewards or spends persistent items")
++	var before:=FileAccess.get_file_as_string(personal.path)
++	var save_path:String=personal.path;personal.path="user://missing-hearthway-dir/no.json"
++	p.travel_lock=0.;p.recall_request=0.
++	var old:Vector3=p.p
++	act(1,1,C.UNAVAILABLE)
++	check(world.hub_fault and p.p==old and FileAccess.get_file_as_string(save_path)==before,"write failure rolls back and preserves survey")
++	personal.path=save_path
++	for sz in [Vector2(640,360),Vector2(960,540),Vector2(1280,720),Vector2(1920,1080)]:
++		var layout:=H.hearthway_layout(sz)
++		for i in range(8):
++			check(layout.panel.encloses(layout.rows[i]) and not layout.rows[i].intersects(layout.confirm),"row geometry")
++			for j in range(i):check(not layout.rows[i].intersects(layout.rows[j]),"no overlapping rows")
++	# Preserve same actual ledger for exported native cold startup.
++	var cold_store:=Store.new();check(cold_store.open(path) and cold_store.profiles==baseline,"v17 reopen exact")
++	world.close()
++	print("HEARTHWAY: ",checks," checks, ",errors," failures; personal route matrix, real queued travel, cold survey, rollback, no economy mutation")
++	quit(1 if errors else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index db3e011..097235d 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -242,6 +242,7 @@ func controls_footer():
+ 	if not trial.advancement.is_empty(): help+="  •  K skills"
+ 	if trial.targeting_available(): help+="  •  Tab target"
+ 	if trial.recall_available(): help+="  •  U return"
++	if trial.hearthway_available() and Sim.Recall.hearthway_origin(trial.frame.get("players",{}).get(trial.local_id(),{}).get("p",Vector3.INF),int(trial.frame.get("towns",0)))>=0:help+="  •  Shift+U Hearthway"
+ 	if not is_instance_valid(trial.local_root): help+="  •  Enter chat"
+ 	if not trial.party_view.is_empty():help+="  •  F2 party"
+ 	if trial.party_view.get("gid",0)>0 and not trial.party_mission_view.is_empty():help+="  •  F3 expeditions"
+@@ -1486,7 +1487,8 @@ func draw_world_hud():
+ 	var roaming:bool=hub and roster.has(who) and roster[who].p.length()>23
+ 	var realm:bool=s.get("realm",false)
+ 	if realm and trial.map_open and roster.has(who):
+-		wayfinder(s,roster[who])
++		if trial.hearthway_open:hearthway(s,roster[who])
++		else:wayfinder(s,roster[who])
+ 		return
+ 	if realm and roster.has(who) and (trial.journal_open or trial.armory_open):
+ 		if trial.journal_open: journal(roster[who])
+@@ -1865,6 +1867,45 @@ static func wayfinder_layout(view:Vector2)->Dictionary:
+ 	var close:=Rect2(panel_rect.end-Vector2(86,h-14),Vector2(70,35))
+ 	return {"panel":panel_rect,"rows":rows,"map_area":map_area,"close":close}
+ 
++static func hearthway_layout(view:Vector2)->Dictionary:
++	var dims:=Vector2(minf(760.,view.x-24.),minf(490.,view.y-24.))
++	var r:=Rect2((view-dims)*.5,dims)
++	var rows:Array[Rect2]=[]
++	var width:=(dims.x-54.)*.5
++	var height:=(dims.y-182.)*.25
++	for i in range(8):
++		rows.append(Rect2(r.position+Vector2(20.+(i%2)*(width+14.),94.+floorf(i/2.)*height),Vector2(width,height-5.)))
++	return {"panel":r,"rows":rows,"close":Rect2(r.position+Vector2(dims.x-88.,12.),Vector2(68.,32.)),"confirm":Rect2(r.position+Vector2(dims.x-240.,dims.y-50.),Vector2(220.,34.))}
++
++func hearthway(s:Dictionary,me:Dictionary):
++	var recall=Sim.Recall
++	var a:=hearthway_layout(size)
++	var r:Rect2=a.panel
++	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.70));panel(r)
++	text(r.position+Vector2(20,34),"Hearthway travel",24,GOLD)
++	text(r.position+Vector2(20,58),"Travel between discovered hearths • no charge",15,CYAN)
++	var towns:int=s.get("towns",0)
++	var origin:int=recall.hearthway_origin(me.p,towns)
++	var unlocked:bool=recall.hearthway_unlocked(me,s.get("story",[]),trial.realm_build)
++	var instruction:="Earn Wayfinder Compass + claim one memory" if not unlocked else "Stand at a discovered hearth to travel" if origin<0 else "Departing from "+recall.label(origin)
++	text(r.position+Vector2(20,80),instruction,14,DIM if not unlocked or origin<0 else Color.WHITE)
++	for i in range(8):
++		var row:Rect2=a.rows[i]
++		var known:bool=recall.hearthway_known(i,towns)
++		var selected:bool=i==trial.hearthway_target
++		draw_rect(row,Color("#344a55") if selected else Color("#20343f"))
++		if selected:draw_rect(row,GOLD,false,1.5)
++		text(row.position+Vector2(9,19),"%d  %s"%[i+1,recall.label(i) if known else "Undiscovered hearth"],15,CYAN if known else DIM)
++		if row.size.y>=40.:text(row.position+Vector2(9,36),"Here now" if i==origin else "Previously visited" if known else "First visit on foot",12,DIM)
++	var target:int=trial.hearthway_target
++	var reason:int=trial.hearthway_reason(target) if target>=0 else recall.UNAVAILABLE
++	var message:="Select a known destination, then confirm" if target<0 else "Ready to travel to "+recall.label(target) if reason>=0 else recall.hearthway_text(reason)
++	draw_string(font,r.position+Vector2(20,r.size.y-64),message,HORIZONTAL_ALIGNMENT_LEFT,r.size.x-40.,14,CYAN if reason>=0 else GOLD)
++	draw_string(font,r.position+Vector2(20,r.size.y-27),"1–8 select • Enter confirm • Esc close",HORIZONTAL_ALIGNMENT_LEFT,r.size.x-270.,13,DIM)
++	draw_rect(a.confirm,Color("#365e59") if reason>=0 else Color("#263943"))
++	center(a.confirm.get_center()+Vector2(0,5),"Confirm journey" if target>=0 else "Choose destination",15,CYAN if reason>=0 else DIM)
++	draw_rect(a.close,Color("#314655"));center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
++
+ func wayfinder_hit(at:Vector2)->int:
+ 	var a:=wayfinder_layout(size)
+ 	for i in range(a.rows.size()):
+@@ -2050,7 +2091,7 @@ func wayfinder(s:Dictionary,me:Dictionary):
+ 	var destination:Variant=route.get("destination",route.get("p"))
+ 	if destination is Vector3: label+="   •   "+Wayfinder.bearing_hint(me.p,destination)
+ 	center(Vector2(m.get_center().x,legend_y+22),label,13,GOLD)
+-	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close"+("   •   U  Return to town" if trial.recall_available() else ""),11,DIM)
++	center(Vector2(m.get_center().x,legend_y+42),"Tab   Continent   •   M / Esc close"+("   •   U return • Shift+U Hearthway" if trial.hearthway_available() else "   •   U  Return to town" if trial.recall_available() else ""),11,DIM)
+ 
+ func passage(at:Vector2,words:String,width:float,col:Color):
+ 	draw_multiline_string(font,at,words,HORIZONTAL_ALIGNMENT_LEFT,width,16,-1,col)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 6b8905b..fd57316 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -180,6 +180,8 @@ var partner:=preload("res://travel_partner.gd").new()
+ var rally_markers:Dictionary={}
+ var rally_art:Dictionary={}
+ var map_open:=false
++var hearthway_open:=false
++var hearthway_target:=-1
+ var continent_map:=false
+ var regional_map:=false
+ var regional_center:=Vector3.ZERO
+@@ -1102,6 +1104,7 @@ func open_realm(port:int,binding:String,tls:TLSOptions=null)->String:
+ 	sim.realm_transact=realm_transaction
+ 	sim.result_award=save_realm_clear
+ 	sim.recall_reply=send_recall_result
++	sim.hearthway_reply=send_hearthway_result
+ 	multiplayer.server_relay=false
+ 	multiplayer.multiplayer_peer=peer
+ 	receive_local(sim.snapshot())
+@@ -2268,6 +2271,9 @@ func receive_hub_page(page:Array):
+ func send_recall_result(id:int,code:int):
+ 	if hosting and running and sim.players.has(id): receive_map.rpc_id(id,Sim.Recall.packet(code))
+ 
++func send_hearthway_result(id:int,code:int):
++	if hosting and running and sim.players.has(id):receive_map.rpc_id(id,Sim.Recall.hearthway_packet(code))
++
+ func counter_status()->Dictionary:
+ 	if not joined or departing or link_stalled or realm_build<Sim.Counter.BUILD or counter_view.get("zone",-1)!=current_zone() or counter_view.get("state",0)==0: return {}
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+@@ -2305,10 +2311,38 @@ func receive_combat_report(packet:PackedInt32Array):
+ func recall_available()->bool:
+ 	return joined and wants_realm and frame.get("phase","")=="outpost" and realm_build>=Sim.Recall.BUILD
+ 
++func hearthway_available()->bool:
++	return recall_available() and realm_build>=Sim.Recall.HEARTHWAY_BUILD
++
++func hearthway_toggle():
++	if not hearthway_available() or link_stalled or departing or not frame.get("players",{}).has(local_id()):return
++	if map_open and hearthway_open:
++		map_open=false;hearthway_open=false;hearthway_target=-1
++		return
++	hearthway_target=-1;map_open=true;hearthway_open=true
++	recall_confirm_until=0
++	release_drag();send_move(Vector2.ZERO)
++
++func hearthway_reason(site:int)->int:
++	if not hearthway_available() or link_stalled or departing or recall_wait_until>Time.get_ticks_msec() or frame.get("hub_fault",false):return Sim.Recall.UNAVAILABLE
++	return Sim.Recall.hearthway_reason(frame.get("players",{}).get(local_id(),{}),frame.get("story",[]),int(frame.get("towns",0)),site,realm_build,frame.get("foes",{}))
++
++func hearthway_select(site:int):
++	if not map_open or not hearthway_open or site<0 or site>Sim.Recall.WAYSTATION:return
++	if Sim.Recall.hearthway_known(site,int(frame.get("towns",0))):hearthway_target=site
++
++func hearthway_confirm():
++	if not map_open or not hearthway_open or hearthway_target<0 or hearthway_reason(hearthway_target)<0:return
++	var site:=hearthway_target
++	map_open=false;hearthway_open=false;hearthway_target=-1
++	recall_confirm_until=0;recall_wait_until=Time.get_ticks_msec()+6000
++	gear_notice="Requesting travel to "+Sim.Recall.label(site)+"…";gear_notice_age=5.
++	send_move(Vector2.ZERO);send_action(Sim.Recall.hearthway_code(site))
++
+ func return_to_town():
+ 	if not recall_available() or link_stalled or departing or not frame.players.has(local_id()): return
+ 	var me:Dictionary=frame.players[local_id()]
+-	map_open=false
++	map_open=false;hearthway_open=false;hearthway_target=-1
+ 	release_drag()
+ 	var now:=Time.get_ticks_msec()
+ 	if recall_wait_until>now: return
+@@ -2496,6 +2530,11 @@ func receive_map(packet:PackedInt32Array):
+ 				progress_notice_age=3.0
+ 		advancement=progress
+ 		return
++	if Sim.Recall.hearthway_read(packet):
++		if realm_build>=Sim.Recall.HEARTHWAY_BUILD:
++			recall_wait_until=0
++			gear_notice=Sim.Recall.hearthway_text(int(packet[1]));gear_notice_age=5.
++		return
+ 	if Sim.Recall.read(packet):
+ 		if realm_build<Sim.Recall.BUILD: return
+ 		recall_wait_until=0
+@@ -3864,7 +3903,7 @@ func select_journey(index:int):
+ 			hud.bag.charm_choice=maxi(1,Sim.Charms.first_owned(frame.players[local_id()]))
+ 		"map":
+ 			journal_open=false
+-			map_open=true
++			map_open=true;hearthway_open=false;hearthway_target=-1
+ 			regional_map=false
+ 			continent_map=false
+ 			release_drag()
+@@ -3947,7 +3986,7 @@ func input_event(event:InputEvent):
+ 				release_drag()
+ 				return
+ 			if event.physical_keycode==KEY_M:
+-				map_open=not map_open
++				map_open=not map_open;hearthway_open=false;hearthway_target=-1
+ 				regional_map=frame.phase=="outpost" and frame.players.has(local_id()) and Sim.Land.Wild.edge(frame.players[local_id()].p)>0
+ 				continent_map=false
+ 				if frame.players.has(local_id()): regional_center=Regional.centre(frame.players[local_id()].p)
+@@ -3986,9 +4025,15 @@ func input_event(event:InputEvent):
+ 				if journal_open: send_move(Vector2.ZERO)
+ 				return
+ 		if event.physical_keycode==KEY_U and not armory_open and not journal_open:
+-			return_to_town()
++			if event.shift_pressed:hearthway_toggle()
++			else:return_to_town()
+ 			return
+ 		if map_open:
++			if hearthway_open:
++				if event.physical_keycode in range(KEY_1,KEY_9):hearthway_select(event.physical_keycode-KEY_1)
++				elif event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER]:hearthway_confirm()
++				elif event.physical_keycode==KEY_ESCAPE:map_open=false;hearthway_open=false;hearthway_target=-1
++				return
+ 			if event.physical_keycode==KEY_TAB and frame.phase=="outpost":
+ 				if regional_map:
+ 					regional_map=false
+@@ -4068,6 +4113,15 @@ func input_event(event:InputEvent):
+ 				open_armory()
+ 				return
+ 	if map_open:
++		if hearthway_open:
++			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
++				var boxes:=HUD.hearthway_layout(hud.size)
++				if boxes.close.has_point(event.position):map_open=false;hearthway_open=false;hearthway_target=-1
++				elif boxes.confirm.has_point(event.position):hearthway_confirm()
++				else:
++					for i in range(boxes.rows.size()):
++						if boxes.rows[i].has_point(event.position):hearthway_select(i);break
++			return
+ 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+ 			if regional_map and frame.phase=="outpost" and frame.players.has(local_id()) and joined and not link_stalled and not departing and frame.players[local_id()].hp>0:
+ 				var point:Variant=Regional.pin(frame,hud.chart_rect(true),regional_center,event.position)
+@@ -4585,7 +4639,7 @@ func gather_crystal(own:Dictionary):
+ func render(dt:float):
+ 	if recall_wait_until>0 and Time.get_ticks_msec()>=recall_wait_until:
+ 		recall_wait_until=0
+-		gear_notice="Return not confirmed • try U again"
++		gear_notice="Travel not confirmed • try again"
+ 		gear_notice_age=4.
+ 	atlas_notice_age=maxf(0,atlas_notice_age-dt)
+ 	gear_notice_age=maxf(0,gear_notice_age-dt)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index ac00491..22522b6 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -209,6 +209,7 @@ var wild_attuned:=0
+ var managed:=false
+ var realm_travel:Callable
+ var realm_recall:Callable
++var realm_hearthway:Callable
+ 
+ func _init():
+ 	hunt_return.resize(HUNTS.size()+WildEncounters.HOMES.size()+WildEncounters.PATROL_HOMES.size()+Champions.HOMES.size())
+@@ -1120,7 +1121,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and Recall.hearthway_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1176,6 +1177,10 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if Progress.is_action(code) and not can_train(p,code-Progress.FIRST_ACTION):
+ 		rejected+=1;return false
++	if Recall.hearthway_site(code)>=0:
++		if preload("res://release_info.gd").BUILD<Recall.HEARTHWAY_BUILD or not managed or not realm or phase!="outpost" or not realm_hearthway.is_valid() or p.recall_request>0:
++			rejected+=1;return false
++		p.recall_request=1.0
+ 	if code==Recall.ACTION and (not managed or phase!="outpost" or not realm_recall.is_valid() or p.recall_request>0):
+ 		rejected+=1;return false
+ 	if code==Recall.ACTION: p.recall_request=1.0
+@@ -2068,6 +2073,10 @@ func field_medic(p:Dictionary,ally_id:int):
+ 	p.action_id+=1
+ 
+ func perform(p:Dictionary,code:int):
++	var hearthway:=Recall.hearthway_site(code)
++	if hearthway>=0:
++		if managed and realm and phase=="outpost" and realm_hearthway.is_valid():realm_hearthway.call(p.id,hearthway)
++		return
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0:
+ 		field_brew(p,field_count)
+@@ -2462,6 +2471,7 @@ func step():
+ 		for code in queued:
+ 			var before:=phase
+ 			perform_reported(p,int(code))
++			if Recall.hearthway_site(code)>=0 and p.travel_lock>0.:break
+ 			# Never replay queued input across a zone boundary or successful expedition.
+ 			if (before=="outpost" and phase!="outpost") or (before in RESULT_PHASES+WILD_PHASES and phase=="outpost") or phase=="wilds_victory" and before!="wilds_victory": return
+ 	if realm and phase in RESULT_PHASES:
