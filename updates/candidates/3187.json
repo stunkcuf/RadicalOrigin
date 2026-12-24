@@ -1,0 +1,72 @@
+{
+  "build": 3187,
+  "version": "0.31.87",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3187,
+  "sourceParentBuild": 3186,
+  "ledgerVersion": 17,
+  "sourceCommit": "eed852161fb50b92b2319ab30e07ae96dd806d88",
+  "sourcePatch": "updates/candidates/3187-relic-mastery.patch",
+  "sourcePatchSha256": "695331120e5c7854e09e046fe8233d06c9d4ed094d8e52a7a7635f113df5cb3d",
+  "pack": {
+    "build": 3187,
+    "bytes": 4876776,
+    "sha256": "cc77c1c44d58892851ea71c914787621e18c7654f0eb93dc7549e5bc3fcbe363",
+    "chunkBytes": 65536,
+    "verifiedParts": 75
+  },
+  "native": {
+    "build": 3187,
+    "bytes": 4876788,
+    "sha256": "e5193f686fd0b940a2cdb34445de22403c8fabef7e8408305ea7574baa0b5d4a",
+    "executableSha256": "5abab6d87bd53366df8820fa1b1c4ae7ec158747caa3e6617a947964b8a61db3",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 862156,
+    "sha256": "1a84feea61e63cd6fd3ef138da7206b72af938fa0dcbbecdb88a46c09348679a",
+    "blob": "dd8409542faf5e55836934339c62279d5c0df9cb"
+  },
+  "flow": {
+    "bytes": 853484,
+    "sha256": "aed14caadd2bf868dfadd28eea1da7e5f1e51486bd3c76798e427d81e49f7292",
+    "blob": "8570065b64f30ad9ae2e115d27ab87f09f3c20cd"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3187,
+    "bytes": 862156,
+    "sha256": "1a84feea61e63cd6fd3ef138da7206b72af938fa0dcbbecdb88a46c09348679a"
+  },
+  "workerVersion": "3331edd2-03e6-4bf9-ba5a-5f31942eea68",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3187/source-chain.json",
+  "evidence": "tests/evidence/3187-relic-mastery.md",
+  "tests": {
+    "relicSource": 15549,
+    "relicNativePack": 15549,
+    "relicEmbeddedBridge": 15549,
+    "fullKit": 208,
+    "weaponRefinement": 1823,
+    "expeditionKit": 3097,
+    "campCircuits": 154,
+    "economy": 120,
+    "cooperativeDungeons": 146,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "openGates": [
+    "rendered gameplay, inventory layout and actual full expedition masteries",
+    "native Windows two-home",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "0b002faa-2677-4a51-b331-d71cd6a4bc37"
+}

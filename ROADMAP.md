@@ -1,11 +1,15 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.31.86 (3186) · Dedicated realm: 0.31.86 (3186)** · December 23, 2026
-[Latest release evidence](tests/evidence/3186-camp-circuits.md) · [Release record](updates/candidates/3186.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.31.87 (3187) · Dedicated realm: 0.31.87 (3187)** · December 23, 2026
+[Latest release evidence](tests/evidence/3187-relic-mastery.md) · [Release record](updates/candidates/3187.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Camp Circuits (3186)
+## Current milestone — Relic Mastery (3187)
+
+Existing forged relics now grow through personal story and expedition achievements, without consuming materials or adding ledger fields. Lumen Bulwark rank II requires the Shattered Shores memory and Heartwood victory (11% less damage), rank III Dusk Wastes and Tideglass (14%). Stormglass Prism rank II Northern Relays and Heartwood (+12% signature damage), rank III Astral Vale and Tideglass (+16%). Heartroot Charm rank II Mystic Forest and Ashglass (20% shorter sustain cooldown), rank III Island of Light and Heartwood (25%). Existing rank I attunement remains a prerequisite; only the equipped owned relic applies. Inventory displays rank, effects, next precise goal and Track relic mastery; journey guidance also suggests a next mastery. No extra purchase for earned ranks. 15,549/15,549 focused checks each source/native pack/embedded bridge, real independent chapter claim actions, safe stow/refit, combat effects and cold v17 resume. Prior victory prerequisites were controlled fixtures; not entire physical runs. No new graphics.
+
+## Prior milestone — Camp Circuits (3186)
 
 All seven frontier camps now have individual trail expeditions. Astra's Northroad Shieldline calls for the Colossus and Northreach Breaker in order; Tor's Longwatch Supply Pact records Astra's route report and clears the same patrol, so friends on distinct jobs can fight together; Lyra's Westwind Relief Watch checks in with Nim then fights the Revenant; Nim's Dusk Witness Dispatch records the Night Stalker's witness and reports to Lyra. Y accepts/checks in/claims, J tracks discovered offers or the current personal objective, party plan supports all seven. Rewards 4–5 Aether, 6–7 supplies and 200–260 XP per circuit, plus normal earned hunt rewards. Personally credited fresh fights, no passive credit; 30-minute session jobs and 10-minute repeat rest. 154/154 each source/native pack/embedded bridge; actual Northroad approach and shared targeted authority fights; other visits positioned in isolated fixtures, not a full physical circuit. v17 unchanged, exact old seven-int packet retained.
 
