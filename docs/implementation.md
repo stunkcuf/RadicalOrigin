@@ -1,3 +1,13 @@
+## Current live gameplay milestone — Regional Patron Gifts (December 24 Pacific)
+
+**Windows launcher 0.32.05 / 3205; same dedicated Eldryth v17 realm 3205.** At each of six regional chapter guides select one of three named personal gifts, now tailored to local memory and supplies. Existing consent, claim proof, completed chapters and prior assets preserved. [Evidence and walkthrough](../tests/evidence/3205-regional-patron-gifts.md).
+
+1. **Done isolated / Blocked external:** 270/270 personal and three-member story pact assertions each on source, native pack and exact embedded bridge; new first journey 47/47 each, prior native TLS and v17 recovery/forward unchanged. Native two-home independently verified Windows still open.
+2. **In progress:** regional progression ties story rewards to actual material/XP choices. No new visual assets; exact internal QA and rendered handoffs remain needed.
+3. **Done / next:** eighteen reward options, no new ledger fields; capacity and replay, separate party choice, legacy clients supported. Next connected stories and genuine crafting/equipment depth.
+4. **Blocked:** no graphics display/GPU for actual fresh screenshot or rendered UI, independent native Windows and Steam remain open.
+5. **In progress:** existing realm and channel verified, no measured MMO-scale claim.
+
 ## Current live client milestone — Party Support Focus (December 22 Pacific)
 
 **Windows launcher 0.31.45 / 3145; same live native authority 3142.** F2 accepted party member → Focus; follow local player direction or existing gate/return route. F6 explicitly rescues the selected eligible downed member, never a different nearby traveler. Leave/removal/reconnect clears the selection. Combat Flow and Full Kit retained. [Evidence and walkthrough](../tests/evidence/3145-party-support.md).
