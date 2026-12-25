@@ -1,0 +1,451 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index e9f9dbe..a06c0a9 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -290,6 +290,11 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 	var oath:Dictionary=views.get("oath",{})
+ 	if oath.get("zone",0)==2 and oath.get("choice",0)>0 and frame.get("phase","") not in Sim.RESULT_PHASES:
+ 		active.append(row("oath",2,"Convergence • "+Sim.Oaths.NAMES[oath.choice],"Defeat bound guards" if oath.locked else "All residents vote",Sim.Oaths.bonus_text(oath.choice),"In progress"))
++	if build>=Sim.Charms.ASCENSION_BUILD:
++		for item in range(1,5):
++			var grade:=Sim.Charms.rank(me,item,book,build)
++			var group:=history if grade==4 else available
++			group.append(row(Sim.Charms.ascension_key(item),item,Sim.Charms.NAMES[item]+" Ascension",Sim.Charms.ascension_status(me,item,book,build),Sim.Charms.ASCENSION_EFFECT[item],"Saved" if grade==4 else "Available","" if grade==4 else "Track"))
+ 	if build>=Sim.Loadouts.MASTERY_BUILD:
+ 		for item in range(1,5):
+ 			var rank_:=Sim.Loadouts.mastery_rank(me,item,book,build)
+diff --git a/game/realm_charms.gd b/game/realm_charms.gd
+index b5ae773..ff6ca7b 100644
+--- a/game/realm_charms.gd
++++ b/game/realm_charms.gd
+@@ -3,6 +3,8 @@ extends RefCounted
+ ## records. Only the free selected item is recorded in the optional v14 field.
+ const BUILD=3101
+ const ATTUNEMENT_BUILD=3148
++const ASCENSION_BUILD=3215
++const ASCENSION_CAPABILITY=370728
+ const Story=preload("res://realm_story.gd")
+ const Release=preload("res://release_info.gd")
+ const FEATURE=370341
+@@ -45,10 +47,47 @@ static func change(p:Dictionary,item:int)->bool:
+ # Rank is projected from the already validated v17 book; no new save fields.
+ const SEALS=[[],[0,1],[2,6],[1,3],[4,5]]
+ const SHORT_REGIONS=["Shattered Shores","Mystic Forest","Northern Relays","Dusk Wastes","Astral Vale","Island of Light","Sanctum Prime"]
+-const TONIC=[0.,10.,15.,20.]
+-const DAMAGE=[1.,1.07,1.09,1.11]
+-const INCOMING=[1.,.92,.90,.88]
+-const BASIC=[1.,.90,.88,.86]
++const TONIC=[0.,10.,15.,20.,25.]
++const DAMAGE=[1.,1.07,1.09,1.11,1.14]
++const INCOMING=[1.,.92,.90,.88,.85]
++const BASIC=[1.,.90,.88,.86,.82]
++
++# Each ascension complements its own existing story seals with a different
++# personal regional memory and a supporting adventure. No new ledger field.
++const ASCENSION_MEMORY=[-1,2,5,4,6]
++const ASCENSION_COUNT=[0,3,2,3,3]
++const ASCENSION_OTHER=["","expeditions","heartwood","tidal","expeditions"]
++const ASCENSION_ROUTE=["","ashglass","heartwood","tideglass","ashglass"]
++const ASCENSION_NAME=["","Ashglass","Heartwood","Tideglass","Ashglass"]
++const ASCENSION_PRIMARY=["","Lumen Commissions","Convergence victories","Heartwood victories","Tideglass victories"]
++const ASCENSION_EFFECT=["","+25 HP per tonic","+14% outgoing damage","15% less incoming damage","18% shorter basic cooldown"]
++
++static func ascension_key(item:int)->String:return "charm_ascension_%d"%item if item in range(1,5) else ""
++static func ascension_item(mode:String)->int:
++	for item in range(1,5):
++		if mode==ascension_key(item):return item
++	return 0
++
++static func ascension_next(p:Dictionary,item:int,book:Variant,build:int)->Dictionary:
++	if build<ASCENSION_BUILD or item not in range(1,5):return {}
++	if not owns(p,item):return {"mode":ROUTES[item],"line":REQUIREMENTS[item]}
++	if not Story.valid(book):return {"mode":"","line":"Waiting for your personal story record."}
++	for region in SEALS[item]+[ASCENSION_MEMORY[item]]:
++		if not int(book[region])&Story.CLAIM:return {"mode":"story","region":region,"line":"Personally claim the "+SHORT_REGIONS[region]+" chapter reward."}
++	if int(p.get(FIELDS[item],0))<ASCENSION_COUNT[item]:
++		return {"mode":ROUTES[item],"line":"Personally earn %d/%d %s."%[int(p.get(FIELDS[item],0)),ASCENSION_COUNT[item],ASCENSION_PRIMARY[item]]}
++	if int(p.get(ASCENSION_OTHER[item],0))<1:
++		return {"mode":ASCENSION_ROUTE[item],"line":"Personally win "+ASCENSION_NAME[item]+"."}
++	return {}
++
++static func ascension_status(p:Dictionary,item:int,book:Variant,build:int)->String:
++	var next:=ascension_next(p,item,book,build)
++	return "Rank IV • Ascended; fit this charm to activate." if build>=ASCENSION_BUILD and item in range(1,5) and next.is_empty() else str(next.get("line","Unavailable"))
++
++# A legacy connection retains the Rank I–III combat rule. Negotiation is
++# connection-local and has no impact on durable ownership or socket choices.
++static func authority_build(p:Dictionary)->int:
++	return Release.BUILD if p.get("charm_ascension_view",false) else mini(Release.BUILD,ASCENSION_BUILD-1)
+ 
+ static func rank(p:Dictionary,item:int,book:Variant=null,build:=Release.BUILD)->int:
+ 	if item not in range(1,5) or not owns(p,item):return 0
+@@ -58,6 +97,7 @@ static func rank(p:Dictionary,item:int,book:Variant=null,build:=Release.BUILD)->
+ 	var result:=1
+ 	for region in SEALS[item]:
+ 		if int(book[region])&Story.CLAIM:result+=1
++	if result==3 and build>=ASCENSION_BUILD and ascension_next(p,item,book,build).is_empty():return 4
+ 	return result
+ 
+ static func next_region(p:Dictionary,item:int,book:Variant,build:int)->int:
+@@ -81,7 +121,9 @@ static func goal(p:Dictionary,item:int,book:Variant,build:int)->String:
+ 	if not owns(p,item) or build<ATTUNEMENT_BUILD:return REQUIREMENTS[item]
+ 	if not Story.valid(book):return "Waiting for your story record."
+ 	var required:=next_region(p,item,book,build)
+-	if required<0:return "Rank III • Both personal chapter seals attuned."
++	if required<0:
++		if build>=ASCENSION_BUILD:return ascension_status(p,item,book,build)
++		return "Rank III • Both personal chapter seals attuned."
+ 	return "Rank %s • Claim the %s chapter reward for rank %s."%[["","I","II","III"][rank(p,item,book,build)],SHORT_REGIONS[required],["","I","II","III"][rank(p,item,book,build)+1]]
+ 
+ static func tonic(p:Dictionary,book:Variant=null,build:=Release.BUILD)->float:return TONIC[rank(p,1,book,build)] if current(p)==1 else 0.
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index a3ff62e..4c01d07 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -633,7 +633,7 @@ func draw_charms(h,me:Dictionary,swap:bool):
+ 		icon(h,r.position+Vector2(32,36),it)
+ 		h.text(r.position+Vector2(62,27),it.title,17,it.color)
+ 		var grade:=Charms.rank(me,item,book,build)
+-		h.text(r.position+Vector2(62,50),it.status+(" • Rank "+["","I","II","III"][grade] if grade>0 and build>=Charms.ATTUNEMENT_BUILD else ""),13,h.CYAN if it.status=="Equipped" else h.DIM)
++		h.text(r.position+Vector2(62,50),it.status+(" • Rank "+["","I","II","III","IV"][grade] if grade>0 and build>=Charms.ATTUNEMENT_BUILD else ""),13,h.CYAN if it.status=="Equipped" else h.DIM)
+ 		h.passage(r.position+Vector2(12,72),Charms.effect(me,item,book,build),260,h.DIM)
+ 	var active:=Charms.current(me)
+ 	h.text(Vector2(386,360),"Charm slot • "+Charms.NAMES[active],18,h.GOLD)
+@@ -642,7 +642,7 @@ func draw_charms(h,me:Dictionary,swap:bool):
+ 	h.passage(Vector2(386,447),Charms.goal(me,charm_choice,book,build)+" Equip only one; free swaps outside combat in the open reach.",580,h.DIM)
+ 	h.text(Vector2(386,519),"Unlocks are permanent; your other equipment stays fitted.",14,h.DIM)
+ 	var next:=Charms.next_region(me,charm_choice,book,build)
+-	h.armory_button(TRACK,"Track chapter" if next>=0 else "Track adventure",next>=0 or not Charms.owns(me,charm_choice) or build<Charms.ATTUNEMENT_BUILD)
++	h.armory_button(TRACK,"Track ascension" if build>=Charms.ASCENSION_BUILD else "Track chapter" if next>=0 else "Track adventure",Charms.rank(me,charm_choice,book,build)<4 if build>=Charms.ASCENSION_BUILD else next>=0 or not Charms.owns(me,charm_choice) or build<Charms.ATTUNEMENT_BUILD)
+ 	h.armory_button(PRIMARY,"Equipped" if active==charm_choice else "Equip charm" if Charms.owns(me,charm_choice) else "Earn this charm",charm_offer(me,charm_choice,swap))
+ 	h.armory_button(SECONDARY,"Stow charm" if swap else "Stow when safe",charm_offer(me,0,swap))
+ 
+@@ -811,6 +811,10 @@ func click(h,at:Vector2,me:Dictionary):
+ 		if PRIMARY.has_point(p) and charm_offer(me,charm_choice,swap):h.trial.try_charm(charm_choice)
+ 		if SECONDARY.has_point(p) and charm_offer(me,0,swap):h.trial.try_charm(0)
+ 		if TRACK.has_point(p):
++			if h.trial.realm_build>=Charms.ASCENSION_BUILD and Charms.rank(me,charm_choice,h.trial.frame.get("story",[]),h.trial.realm_build)<4:
++				h.trial.track_adventure_item({"mode":Charms.ascension_key(charm_choice),"index":charm_choice})
++				h.trial.armory_open=false;h.trial.inventory_open=false
++				return
+ 			var next:=Charms.next_region(me,charm_choice,h.trial.frame.get("story",[]),h.trial.realm_build)
+ 			if next>=0:
+ 				h.trial.track_adventure_item({"mode":"story","index":next})
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index b11b199..92f6a37 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -248,6 +248,17 @@ static func armor_masterwork_route(item:int,s:Dictionary,me:Dictionary,stock:Arr
+ 	goal.detail=Sim.ArmorTech.mastery_status(me,item,book,build)
+ 	return goal
+ 
++static func charm_ascension_route(item:int,s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Charms.ASCENSION_BUILD or item not in range(1,5) or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	var next:=Sim.Charms.ascension_next(me,item,book,build)
++	if next.is_empty():return dest(null,Sim.Charms.NAMES[item]+" • Rank IV ascended")
++	if next.mode=="":return dest(null,next.line)
++	var goal:=resolve(next.mode,s,me,int(next.get("region",-1)),null,stock)
++	goal.detail=next.line
++	return goal
++
+ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Charms.WRIST_MASTERY_BUILD or item not in [1,2] or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index d59d597..d2be617 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3214
+-const VERSION="0.32.14"
++const BUILD=3215
++const VERSION="0.32.15"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/charm_ascension_qa.gd b/game/tests/charm_ascension_qa.gd
+new file mode 100644
+index 0000000..daafbb9
+--- /dev/null
++++ b/game/tests/charm_ascension_qa.gd
+@@ -0,0 +1,197 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const M=S.PartyExpedition
++const C=S.CraftOrders
++const PATH="user://charm-ascension-v17.json"
++const A=S.Charms
++const Inv=preload("res://realm_inventory.gd")
++var world:=W.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var now:=0
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func trial()->Dictionary:return host.party_mission_service.plans.get(host.party_service.group(1),{})
++func status()->int:return int(trial().get("status",M.IDLE))
++func step():
++	now+=50;world.step();host.party_service.step(world,now)
++func cmd(id:int,raw:String)->bool:
++	now+=1000
++	return host.party_mission_service.command(world,host.party_service,id,raw,now)
++func act(id:int,code:int,at:Vector3)->bool:
++	p(id).p=at;p(id).hub_cd=0.;p(id).recall_combat=0.;p(id).travel_lock=0.
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	step();return ok
++func move(id:int,delta:Vector3):
++	world.movement(id,int(p(id).last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.7 else Vector2.ZERO)
++func ready(gid:int):
++	check(cmd(1,"ready:%d:%d"%[gid,trial().token]) and status()==M.CHECK,"leader ready does not auto-ready companion")
++	check(cmd(2,"ready:%d:%d"%[gid,trial().token]) and status()==M.TRAVEL,"every member consents before travel")
++func walk_field(ids:Array):
++	for t in range(12000):
++		if ids.all(func(id):return world.zone_of(id)==W.FIELD):break
++		for id in ids:
++			if world.zone_of(id)==W.FIELD:move(id,Vector3.ZERO);continue
++			var frame:=world.snapshot_for(id)
++			var hero:=p(id)
++			var guide:=Way.collision_guide(Way.trail_guide(Way.resolve("ashglass",frame,hero),frame,hero),frame,hero)
++			if guide.get("p") is Vector3:
++				move(id,guide.p-hero.p)
++				if S.entrance(hero,W.FIELD) and hero.hub_cd<=0.:world.action(id,int(hero.last_action)+1,5)
++		step()
++	for i in range(30):step()
++func battle(ids:Array):
++	var field:RefCounted=world.zones[W.FIELD]
++	for tick in range(4200):
++		if field.phase in S.RESULT_PHASES:break
++		for id in ids:
++			var hero:=p(id)
++			if hero.hp<=0:continue
++			var foe:Dictionary=field.nearest_foe(hero.p,60.)
++			if foe.is_empty():
++				var target:=Way.resolve("ashglass",world.snapshot_for(id),hero)
++				if target.get("p") is Vector3:
++					move(id,target.p-hero.p)
++					if hero.p.distance_to(target.p)<S.USE_REACH and hero.hub_cd<=0.:world.action(id,int(hero.last_action)+1,5)
++				continue
++			var distance:float=hero.p.distance_to(foe.p)
++			var desired:=2.1 if hero.style in [0,2] else 6.5
++			move(id,foe.p-hero.p if distance>desired else Vector3.ZERO)
++			if hero.power<=0. and distance<=S.Target.reach(hero.style,S.Kit.ALTERNATE):world.action(id,int(hero.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,foe.id))
++			if hero.basic<=0. and distance<=S.Target.reach(hero.style,1):world.action(id,int(hero.last_action)+1,S.Target.encode(1,foe.id))
++			if hero.hp<hero.max_hp*.5 and hero.supplies[2]>0:world.action(id,int(hero.last_action)+1,S.Supplies.DRINK)
++			if not foe.cast.is_empty() and foe.wind<.25 and hero.dodge<=0. and hero.invuln<=0. and S.Combat.contains(foe.cast,hero.p):
++				var escape:Vector3=hero.p-foe.cast.center
++				if foe.cast.shape=="lane":escape=Vector3(foe.cast.dir.z,0,-foe.cast.dir.x)
++				move(id,escape if escape.length()>.1 else Vector3.RIGHT);world.action(id,int(hero.last_action)+1,4)
++		step()
++	print("Ashglass ",field.phase," signals=",field.wild_attuned," award=",field.award_state," plan=",status()," combatants=",ids.map(func(id):return [id,p(id).hp,p(id).field_contrib,p(id).p]))
++func book(regions:Array)->Array:
++	var b:Array=S.Story.EMPTY.duplicate()
++	for i in regions:b[i]=S.Story.TALK|S.Story.complete(i)|S.Story.CLAIM
++	return b
++func journal(id:int,item:int,tab:int):
++	var f:=world.snapshot_for(id);f.realm=true;f.story=p(id).story
++	var rows:=Log.rows(f,p(id),p(id).supplies,3215,{})
++	var matches:Array=rows[tab].filter(func(row):return row.mode==A.ascension_key(item))
++	check(matches.size()==1,"exact charm ascension journal")
++	if matches.size()==1:check(matches[0].button==("" if tab==Log.HISTORY else "Track"),"correct saved or track status")
++func foe()->Dictionary:
++	return {"id":7,"p":Vector3(2,0,0),"home":Vector3(2,0,0),"hp":10000.,"max_hp":10000.,"base_hp":10000.,"profile":S.Combat.profile(2,0),"yaw":0.,"wind":0.,"cast":{},"cd":90.,"sequence":0,"alert":true,"site":0}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("charm-ascension-qa-"):quit(3);return
++	# Independent exhaustive claim masks, repeated and supporting proofs.
++	for item in range(1,5):
++		for mask in range(128):
++			var regions:Array=[]
++			for region in range(7):
++				if mask&(1<<region):regions.append(region)
++			var b:=book(regions)
++			for n in [0,1,A.ASCENSION_COUNT[item]-1,A.ASCENSION_COUNT[item]]:
++				for other in [0,1]:
++					var hero:Dictionary={A.FIELDS[item]:n,A.ASCENSION_OTHER[item]:other,"charm":item}
++					var base:int=0 if n==0 else 1+int(A.SEALS[item][0] in regions)+int(A.SEALS[item][1] in regions)
++					var mastered:bool=base==3 and A.ASCENSION_MEMORY[item] in regions and n>=A.ASCENSION_COUNT[item] and other==1
++					var before:=hero.duplicate(true)
++					check(A.rank(hero,item,b,3215)==(4 if mastered else base),"exact independent personal rank")
++					check(A.rank(hero,item,b,3214)==base,"legacy keeps Rank III")
++					check(A.ascension_next(hero,item,b,3215).is_empty()==mastered,"next quest proof")
++					check(hero==before and A.ascension_item(A.ascension_key(item))==item,"pure plan and disjoint key")
++	check(A.ascension_item("charm_ascension_5")==0 and A.rank({"commissions":3},1,[1],3215)==1,"malformed plan")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var holder:=Node3D.new();host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	world.zones[0].foes.clear()
++	for id in range(1,5):
++		var entry:=store.create("Ascension "+str(id),id-1,id-1,str(id).repeat(64))
++		keys[id]=entry.hash;world.add_player(id,entry.profile.name,id-1,id-1);world.personal[id].open("user://ascension-"+str(id)+".json");host.realm_members[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		profile.commissions=3;profile.expeditions=0;profile.heartwood=3;profile.tidal=3;profile.clears=2
++		profile.charm=1;profile.armor=[3,2];profile.weapon_choice=[3,2 if id==3 else 1]
++		profile.story=book([0,1,2,3,4,5,6])
++		if id==1:profile.story[2]=S.Story.TALK|S.Story.complete(2)
++		profile.supplies=[9,9,8];profile.aether=10
++	check(store.persist(seed),"controlled prior personal receipts only")
++	for id in keys:
++		world.apply_profile(p(id),store.profiles[keys[id]])
++		p(id).commission_owner=keys[id];p(id).party_view=true;p(id).regional_quests=true;p(id).charm_view=true;p(id).charm_ascension_view=id!=2
++	check(A.rank(p(1),1,p(1).story,3215)==3 and A.ascension_next(p(1),1,p(1).story,3215).region==2,"ready chapter is not claimed")
++	journal(1,1,Log.AVAILABLE)
++	var f:=world.snapshot_for(1);f.realm=true;f.story=p(1).story
++	check(Way.charm_ascension_route(1,f,p(1),p(1).supplies,3215).chapter==2,"tracks exact personal chapter")
++	check(act(1,S.Story.Regional.patron_action(2,0),S.Land.SITES[2]+S.Story.GUIDE),"queued Northern Relays claim")
++	check(bool(int(p(1).story[2])&S.Story.CLAIM) and A.ascension_next(p(1),1,p(1).story,3215).mode=="ashglass","saved claim, separate co-op proof")
++	for id in keys:p(id).p=S.WORKSHOP+Vector3(id*.3,0,0);p(id).travel_lock=0.
++	check(host.party_service.command(world,1,"invite:2",1000),"invite")
++	check(host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"friend consent")
++	check(host.party_service.command(world,1,"invite:3",5000),"third invite")
++	check(host.party_service.command(world,3,"accept:%d"%host.party_service.pending[3].token,5400),"third consent")
++	now=6000;walk_field([1,2,3])
++	check([1,2,3].all(func(id):return world.zone_of(id)==W.FIELD),"three actual walked entries")
++	battle([1,2,3])
++	var field:RefCounted=world.zones[W.FIELD]
++	check(field.phase in S.RESULT_PHASES and field.award_state==1,"real cooperative victory persisted")
++	check([1,2,3].all(func(id):return A.rank(p(id),1,p(id).story,3215)==4) and A.rank(p(4),1,p(4).story,3215)==3,"individual progression and spectator exclusion")
++	check(A.tonic(p(1),p(1).story,A.authority_build(p(1)))==25. and A.tonic(p(2),p(2).story,A.authority_build(p(2)))==20.,"modern and legacy effect")
++	var saved:=store.profiles.duplicate(true);host.save_realm_clear(W.FIELD,field)
++	check(store.profiles==saved,"victory replay unchanged")
++	for id in [1,2,3]:world.transfer(id,W.HUB)
++	journal(1,1,Log.HISTORY);journal(4,1,Log.AVAILABLE)
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.profiles==store.profiles and A.rank(cold.profiles[keys[1]],1,cold.profiles[keys[1]].story,3215)==4,"cold v17 with permanent proof")
++	check(not cold.profiles[keys[1]].has("charm_ascension_view"),"negotiation never persisted")
++	check(act(1,A.FIRST_ACTION,S.WORKSHOP) and A.current(p(1))==0 and A.tonic(p(1))==0.,"stow suspends effect")
++	check(act(1,A.FIRST_ACTION+1,S.WORKSHOP) and A.current(p(1))==1,"free fit restores effect")
++	saved=store.profiles.duplicate(true);store.path="user://missing-dir/ledger.json"
++	act(1,A.FIRST_ACTION,S.WORKSHOP)
++	check(store.profiles==saved and A.current(p(1))==1 and host.realm_fault,"failed write preserves fitted choice")
++	store.path=PATH
++	# Actual simulation combat and tonic debit for all four classes.
++	for item in range(1,5):
++		for style in range(4):
++			var profile:Dictionary=cold.profiles[keys[1]].duplicate(true)
++			profile.style=style;profile.charm=item;profile.armor=[0,0];profile.weapon_choice=[0,0]
++			check(Store.valid_profile(profile,17),"unchanged profile schema")
++			var sim:=S.new();sim.managed=true;sim.realm=true;sim.wave=1
++			sim.add_player(1,"Combat",0,style);sim.phase="wave";var hero:Dictionary=sim.players[1]
++			sim.apply_profile(hero,profile);hero.p=Vector3.ZERO;hero.travel_lock=0.;hero.gear_set=0
++			sim.realm_transact=func(_id:int,op:String)->Dictionary:
++				if op!="drink_tonic" or hero.supplies[2]<=0:return {}
++				var result:=hero.duplicate(true);result.supplies[2]-=1;return result
++			sim.foes={7:foe()}
++			for modern in [false,true]:
++				hero.charm_ascension_view=modern;hero.hp=hero.max_hp;hero.invuln=0.;hero.shield=0.;hero.heal=0.;hero.power=0.;hero.basic=0.;hero.move=Vector2.ZERO;hero.p=Vector3.ZERO
++				var build:int=3215 if modern else 3214
++				var readout:=Inv.loadout_readout(hero,hero.story,hero.advancement,build)
++				var before:float=hero.hp;sim.hit_player(hero,20.)
++				check(is_equal_approx(before-hero.hp,20.*readout.incoming/100.),"incoming readout matches")
++				hero.hp=1.;hero.heal=0.;var stock:int=hero.supplies[2]
++				sim.drink(hero)
++				check(hero.supplies[2]==stock-1 and is_equal_approx(hero.hp,minf(hero.max_hp,1.+readout.tonic)),"actual tonic effect and single debit")
++				var enemy:Dictionary=sim.foes[7]
++				enemy.hp=10000.;hero.basic=0.;hero.p=Vector3.ZERO
++				sim.perform(hero,S.Target.encode(1,7))
++				check(is_equal_approx(hero.basic,readout.basic_cd),"actual basic cooldown matches")
++				check(enemy.hp<10000. and A.rank(hero,item,hero.story,A.authority_build(hero))==(4 if modern else 3),"real combat and exact capability")
++				if item==2:
++					var loss:float=10000.-enemy.hp
++					print("DAMAGE ",style," modern=",modern," loss=",loss)
++					if not modern:hero.qa_previous_loss=loss
++					else:check(is_equal_approx(loss/hero.qa_previous_loss,1.14/1.11),"actual outgoing damage ratio")
++	print("CHARM ASCENSION: ",checks-failures,"/",checks," checks passed")
++	holder.free()
++	quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 2534a5e..cfa105f 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2041,7 +2041,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2070,6 +2070,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.RegionalEvents.LINK_CAPABILITY:owner.regional_link_view=Release.BUILD>=Sim.RegionalEvents.LINK_BUILD
+ 			elif code==Sim.Charms.WRIST_CAPABILITY and Release.BUILD>=Sim.Charms.WRIST_BUILD:owner.wrist_view=true
+ 			elif code==Sim.Charms.CAPABILITY:owner.charm_view=true
++			elif code==Sim.Charms.ASCENSION_CAPABILITY and Release.BUILD>=Sim.Charms.ASCENSION_BUILD:owner.charm_view=true;owner.charm_ascension_view=true
+ 			elif code==Sim.Marks.CAPABILITY:owner.boss_mark_view=Sim.Marks.enabled()
+ 			elif code==Sim.Disciplines.CAPABILITY:owner.discipline_view=Sim.Disciplines.enabled()
+ 			elif code==Sim.Workshop.CAPABILITY:owner.workshop_view=Sim.Workshop.enabled()
+@@ -2694,6 +2695,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.RegionalEvents.BUILD:send_action(Sim.RegionalEvents.CAPABILITY)
+ 		if remote_build>=Sim.RegionalEvents.LINK_BUILD:send_action(Sim.RegionalEvents.LINK_CAPABILITY)
+ 		if remote_build>=Sim.Charms.BUILD:send_action(Sim.Charms.CAPABILITY)
++		if remote_build>=Sim.Charms.ASCENSION_BUILD:send_action(Sim.Charms.ASCENSION_CAPABILITY)
+ 		if remote_build>=Sim.Charms.WRIST_BUILD:send_action(Sim.Charms.WRIST_CAPABILITY)
+ 		if remote_build>=Sim.Marks.BUILD:send_action(Sim.Marks.CAPABILITY)
+ 		if remote_build>=Sim.Disciplines.CHOICE_BUILD:send_action(Sim.Disciplines.CAPABILITY)
+@@ -5215,6 +5217,8 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(Wayfinder.set_mastery_route(Sim.Loadouts.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.ArmorTech.MASTERWORK_BUILD and Sim.ArmorTech.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.armor_masterwork_route(Sim.ArmorTech.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Charms.ASCENSION_BUILD and Sim.Charms.ascension_item(mode)>0:
++		return Wayfinder.trail_guide(Wayfinder.charm_ascension_route(Sim.Charms.ascension_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Charms.WRIST_MASTERY_BUILD and Sim.Charms.wrist_mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 737cece..b809921 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -960,7 +960,7 @@ func drink(p:Dictionary):
+ 	var result:Dictionary=realm_transact.call(p.id,"drink_tonic")
+ 	if result.is_empty(): return
+ 	p.supplies=result.supplies.duplicate()
+-	heal_player(p,Earned.tonic(p,p.story)+Charms.tonic(p),p)
++	heal_player(p,Earned.tonic(p,p.story)+Charms.tonic(p,p.story,Charms.authority_build(p)),p)
+ 	p.heal=Earned.tonic_recovery(p,p.story,preload("res://release_info.gd").BUILD)
+ 	p.action=3
+ 	p.fx=p.p
+@@ -1725,7 +1725,7 @@ func enemy_damage(e:Dictionary,amount:float,p:Dictionary,counter_hit:=false):
+ 	var sentinel:bool=wave==3 and e.profile.id=="vault"
+ 	var minimum:=float(e.max_hp)*.5 if sentinel and alignments<2 else 0.0
+ 	var before:float=e.hp
+-	e.hp=maxf(minimum,float(e.hp)-amount*Kit.damage_multiplier(sigil_bonus(p.expeditions)+Gear.damage(p.relic)+Armor.damage(p))*Charms.damage(p)*ArmorTech.outgoing(p))
++	e.hp=maxf(minimum,float(e.hp)-amount*Kit.damage_multiplier(sigil_bonus(p.expeditions)+Gear.damage(p.relic)+Armor.damage(p))*Charms.damage(p,p.story,Charms.authority_build(p))*ArmorTech.outgoing(p))
+ 	if counter_hit and e.hp<before and managed and realm and phase=="outpost" and not hub_fault: ChampionLink.mark(e,p,players,tick)
+ 	record_damage(p,before,e.hp)
+ 	if e.hp<before: oath_credit(p)
+@@ -1810,7 +1810,7 @@ func hit_player(p:Dictionary,amount:float):
+ 	if tactic_zone()!=0 and not hub_fault:tactics.incoming(p,tactic_zone(),tactic_stage(),tick,amount)
+ 	if p.hp>0 and p.invuln<=0:
+ 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
+-		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p),Loadouts.mastered(p))*Gear.incoming_factor(p)*Charms.incoming(p)*Charms.wrist_incoming(p)*ArmorTech.incoming(p))
++		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p),Loadouts.mastered(p))*Gear.incoming_factor(p)*Charms.incoming(p,p.story,Charms.authority_build(p))*Charms.wrist_incoming(p)*ArmorTech.incoming(p))
+ 		Counter.clear(p)
+ 		if p.hp==0: p.move=Vector2.ZERO;Dispatch.cancel(p);ArmorTech.clear(p);Weapon.rhythm_clear(p)
+ 	if tactic_zone()!=0 and not hub_fault:tactics.wound(p,tactic_zone(),tactic_stage(),prior_hp-float(p.hp))
+@@ -2436,7 +2436,7 @@ func perform(p:Dictionary,code:int):
+ 				if counter:
+ 					Counter.spend(p,target,tick)
+ 					Resonance.on_hit(p,rank_)
+-			p.basic=Kit.cd(style,1)*Earned.basic(p,p.story)*Charms.basic(p)
++			p.basic=Kit.cd(style,1)*Earned.basic(p,p.story)*Charms.basic(p,p.story,Charms.authority_build(p))
+ 		2:
+ 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
+ 			var target:=attack_target(p.p,Target.reach(style,2),intent.y,RegionalEvents.access(p))
