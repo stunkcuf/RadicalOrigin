@@ -1,4 +1,4 @@
-## Candidate gameplay milestone — Two-way Camp Hearthways (3223)
+## Current live gameplay milestone — Two-way Camp Hearthways (3223)
 
 The Camp Relay Pass now supports two-way visits to personally discovered camp hearths: Rank I first three, Rank II all seven, Shift+U → Tab Camps → choose → Enter. Stand in each camp hearth ring once first; private saved visit mask is not party shared. No fee/heal or first-visit bypass; existing far-wilderness checkpoint and basin safe-start resume preserved. 2,807/2,807 focused and 24,917/24,917 regressions per source/native/embedded flow, real Waystation–Lenswatch walk and controlled exact other camp locations; no new art or v17 ledger fields. [Evidence](../tests/evidence/3223-camp-return.md).
 

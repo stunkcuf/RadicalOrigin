@@ -1,8 +1,8 @@
 {
   "build": 3223,
   "version": "0.32.23",
-  "status": "TESTED_AWAITING_PROMOTION",
-  "realmBuild": 3222,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3223,
   "sourceParentBuild": 3222,
   "ledgerVersion": 17,
   "sourceCommit": "14bf8571e0abbaa9067043aee09c6f5f8f30a240",
@@ -23,11 +23,13 @@
   },
   "bridge": {
     "bytes": 1033276,
-    "sha256": "f7dead74ec3fd31172f2535a231c5f1b2c7d91b9d3b065a53058195630459187"
+    "sha256": "f7dead74ec3fd31172f2535a231c5f1b2c7d91b9d3b065a53058195630459187",
+    "blob": "6e7385e201608fa994e8c5ce09bebf27841ed95c"
   },
   "flow": {
     "bytes": 1024460,
-    "sha256": "17c6e05493e638d2f78812eb21af5b3b1479ccb5a8b8ad145ac57a738cacf074"
+    "sha256": "17c6e05493e638d2f78812eb21af5b3b1479ccb5a8b8ad145ac57a738cacf074",
+    "blob": "961085b7239f867dd68658b5ed3dca149f62dfb7"
   },
   "plannedChannel": {
     "format": "eldryth-win64-godot48-v1",
@@ -35,8 +37,8 @@
     "bytes": 1033276,
     "sha256": "f7dead74ec3fd31172f2535a231c5f1b2c7d91b9d3b065a53058195630459187"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3223/source-chain.json",
   "evidence": "tests/evidence/3223-camp-return.md",
   "tests": {
@@ -52,6 +54,14 @@
     "addedFlowEntries": 2,
     "immutableBridgeEntries": 6,
     "verifiedSourceChainPatches": 95,
-    "verifiedCurrentWorkerModules": 7
-  }
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "verifiedTrackedFiles": 252,
+    "staticCommitReadbacks": 21
+  },
+  "workerVersion": "e873f646-7e66-4ae3-8e5b-55fcb409f5de",
+  "workerDeployment": "d6577c50-b24b-42f4-b89b-8ebbd5d15a9a",
+  "verifiedParts": 77,
+  "staticCommit": "292719505223d8f4e5bfc498b254f064f61a8487"
 }
