@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Guild Dispatch Network (3231)
+## Current live gameplay milestone — Trail Report Choices (3232)
+
+All 22 existing camp journeys offer a personal Full, Light Pack, or Field Notes report payout after completing their ordered proof. Y Full retains the original reward; Shift+Y Light retains base Aether and XP but no supplies; Ctrl+Y Notes exchanges one Aether and the supplies for 50 additional XP. A full material pouch no longer blocks every payout. One independent claim and rest, capacity and safe receiving camp enforced, no new save fields or art. 414/414 focused and 41,811/41,811 regressions per exact recovered source, native PCK harness, and Windows embedded-flow mount; consenting two-hero actual 2,031-tick Windward walk, actual Y/Shift+Y, Notes command, cold v17 persistence and native TLS recovery/forward. [Evidence](../tests/evidence/3232-trail-report-choices.md).
+
+1. **Done isolated / Blocked external:** exact native TLS, cold v17, independent Windows two-home verification open.
+2. **In progress / Next:** 22 established camp routes now allow personal report choices; new narrative encounters and exact internally reviewed assets next.
+3. **Done slice / Next:** personal reward choices, full pouches, durable XP trade-offs; wider equipment and professions next.
+4. **Blocked:** graphical capture, physical Windows performance and Steam packaging.
+5. **In progress:** authoritative persistent realm; realistic load and latency evaluation remains.
+
+## Previous live gameplay milestone — Guild Dispatch Network (3231)
 
 Four personally earned production-and-delivery routes expand the requisition ledger from 13 to 17: Tidewatch Medicine Ledger, Gaia Shelter Binding, Northern Flux Dispatch and Astral Signal Cloth. Track at Steward Ilyra, craft a specific earned Guilds recipe, check in at the named camp and deliver the exact supplies to the regional guide. 60-minute route and 10-minute independent rest; cooperative trade helps with materials but proof and reward remain personal. 20 net Aether (excluding forge input costs) and 1,000 XP across all four. 41,094/41,094 focused and 149,172/149,172 regressions per exact source/native/embedded bridge; actual UI, first full authority-walk route, all four queued crafts and durable payouts, cold v17 and native TLS recovery/forward. No new persistent field or art. [Evidence](../tests/evidence/3231-guild-dispatch.md).
 

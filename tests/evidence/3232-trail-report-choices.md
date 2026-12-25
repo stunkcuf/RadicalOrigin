@@ -1,6 +1,6 @@
 # 3232 — Trail Report Choices
 
-December 25, 2026 (Pacific). **Staged, verified, not yet live.** Parent 3231 `9b43ef79ec6106e7737c52d8dbfbf5f422134d09`.
+December 25, 2026 (Pacific). **Live: dedicated native 3232 ready; Windows channel and matching bridge advanced by this release.** Parent 3231 `9b43ef79ec6106e7737c52d8dbfbf5f422134d09`.
 
 ## Player adventure
 
@@ -33,3 +33,10 @@ No fresh in-game screenshot: the graphical display is not available (dummy Xorg 
 - Client bridge: `97f27fd009696eeeb065cdd375ce51ba28b477b86ca5e46e3d683dc4502105e5` (1066780 bytes)
 - Embedded flow: `9bc04e9e9b855fa05386f16e97a4ad0d194ea746a99f1b14da85cf47bcf0b2aa` (1057964 bytes)
 - Worker candidate version: `e6922d04-906e-4321-a0cf-7e7234063513`
+
+## Live promotion evidence
+
+Actual branch was still the verified 3231 parent. Existing same container had fresh authenticated empty occupancy and no competing promotion intent. Target-specific short-lived marker was written and read back exactly, then the exact candidate Worker version was deployed 100% with prior version checked again. Native heartbeat then reported ready build 3232 on the same instance and public `/health` returned `ready` HTTP 200. The exact owned intent was removed and verified absent; no active player interruption, invite/state change, new resource or spend expansion. The existing branch and Windows channel advance together by optimistic expected SHA; 17 static commit path contents and Git blobs were already read back exactly.
+
+- Worker deployment: `4b21abbd-86ff-44a0-944a-225a98a852a5`
+- Verified static commit: `4cd7183dc05d899620cacea16ec52ef13b84b4a0`

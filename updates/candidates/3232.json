@@ -1,8 +1,8 @@
 {
   "build": 3232,
   "version": "0.32.32",
-  "status": "STAGED_VERIFIED_PENDING_SAFE_PROMOTION",
-  "realmBuild": 3231,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3232,
   "sourceParentBuild": 3231,
   "sourceCommit": "9b43ef79ec6106e7737c52d8dbfbf5f422134d09",
   "sourcePatch": "updates/candidates/3232-trail-report-choices.patch",
@@ -36,8 +36,8 @@
     "bytes": 1066780,
     "sha256": "97f27fd009696eeeb065cdd375ce51ba28b477b86ca5e46e3d683dc4502105e5"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3232/source-chain.json",
   "evidence": "tests/evidence/3232-trail-report-choices.md",
   "tests": {
@@ -54,8 +54,11 @@
     "verifiedNonAssetNonCacheGameFiles": 276,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "e6922d04-906e-4321-a0cf-7e7234063513",
-  "verifiedParts": 77
+  "verifiedParts": 77,
+  "workerDeployment": "4b21abbd-86ff-44a0-944a-225a98a852a5",
+  "staticCommit": "4cd7183dc05d899620cacea16ec52ef13b84b4a0"
 }
