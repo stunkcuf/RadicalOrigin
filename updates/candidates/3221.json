@@ -1,0 +1,66 @@
+{
+  "build": 3221,
+  "version": "0.32.21",
+  "status": "STAGED_EXACT_QA",
+  "realmBuild": 3220,
+  "sourceParentBuild": 3220,
+  "ledgerVersion": 17,
+  "sourceCommit": "238d901545c5df418cc5eb706c560af3706935a0",
+  "sourcePatch": "updates/candidates/3221-camp-relay.patch",
+  "sourcePatchSha256": "750d1814dc2c2a8b15d049618e2bb5f373be0ddded2b9c614f6d1b50027c711d",
+  "pack": {
+    "bytes": 5002984,
+    "sha256": "58af0a6980c55255997af6d8d9cd34485d75052a4d4124879d24dc7458f7b5ef",
+    "build": 3221,
+    "chunkBytes": 65536,
+    "verifiedParts": 77
+  },
+  "native": {
+    "build": 3221,
+    "bytes": 5002996,
+    "sha256": "704c96607085d01e855a8d68133a31279da33018e03e5f170b6766bce62d65da",
+    "executableSha256": "e2d729045e488bd622be13be7a7ac90d1a97730eccab78f20d3a814c282a0bfa",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1021404,
+    "sha256": "ae6544c81a26211172915f51487fdb5ac73497bc7034e32b944097161f5087e2",
+    "blob": "43542580cef7c95439dbc43b1a7340923bdf01bd"
+  },
+  "flow": {
+    "bytes": 1012596,
+    "sha256": "b80fa6864e50b18a2272a9a0f24289bdce7fdd7ee0be64ffce4a8174a1d414af",
+    "blob": "acb266894cbd9889b790d00cb360b3f9bbf72ac4"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3221,
+    "bytes": 1021404,
+    "sha256": "ae6544c81a26211172915f51487fdb5ac73497bc7034e32b944097161f5087e2"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3221/source-chain.json",
+  "evidence": "tests/evidence/3221-camp-relay.md",
+  "tests": {
+    "campRelayPerSurface": 24350,
+    "hearthwayPerSurface": 8532,
+    "firstJourneyPerSurface": 47,
+    "legacyReliefPerSurface": 137,
+    "concordPerSurface": 637,
+    "economyPerSurface": 120,
+    "regressionsPerSurface": 9473,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 398,
+    "updatedScripts": 10,
+    "immutableFlowEntries": 93,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 93,
+    "verifiedTrackedFiles": 251,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 0,
+    "inheritedBindings": 8
+  }
+}

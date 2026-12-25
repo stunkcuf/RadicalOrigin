@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Legacy Relief Routes (3220)
+## Current staged gameplay milestone — Camp Relay Pass (3221)
+
+Earn the 24th equipment template through the Wayfinder Compass, one commission and one claimed memory. Rank I enables departures from three basin camp hearths; Rank II (two commissions and three memories) enables all seven. Shift+U at the hearth, select a personally visited settlement or Waystation, and Enter to confirm. First visits still require exploration; no new save fields, currency, heals, rewards or art. 24,350/24,350 focused and 9,473/9,473 regressions on each exact source/native/embedded launcher flow; actual player walk to Lenswatch, cold resume, replay and atomic survey rollback. Independent Windows/WAN remains open. [Evidence](../tests/evidence/3221-camp-relay.md).
+
+1. **Done isolated / Blocked external:** exact cold v17 and native TLS; two independent Windows homes unverified.
+2. **In progress / Next:** frontier hearth departures to personal discoveries; connected co-op story and exact internally reviewed asset handoffs.
+3. **Done slice / Next:** 24 equipment templates including earned relay pass; gear choices, new narrative and professions.
+4. **Blocked:** actual graphical/Windows performance and Steam verification.
+5. **In progress:** same authority, measured persistent load/soak pending.
+
+## Prior live gameplay milestone — Legacy Relief Routes (3220)
 
 Three distinct post-ending workshop requisitions join personal specialization with existing settlements. Shared forge/report leg, individually earned craft and final delivery; 137/137 focused, 21,448/21,448 regression checks on each exact surface. No new assets. [Evidence](../tests/evidence/3220-legacy-relief.md).
 
