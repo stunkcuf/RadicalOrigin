@@ -1,4 +1,4 @@
-## Current staged gameplay milestone — Homeward Caravan Stories (3222)
+## Current live gameplay milestone — Homeward Caravan Stories (3222)
 
 Three new personally earned return journeys connect Longwatch to Northroad, Westwind to Windward, and Embertrail to Pilgrim's Rest: two ordered objectives and individually claimed delivery rewards per route. 16 camp journeys total; J Track, Y at sender/receiver, consenting friends can share actual combat but must independently survey and claim. 206/206 focused and 25,054/25,054 regressions per exact source/native/embedded flow, full two-hero Longwatch walk (5,418 ticks), four real named fights, six individual payouts; remote starts for remaining routes controlled. No new ledger field or visual asset. [Evidence](../tests/evidence/3222-homeward.md).
 

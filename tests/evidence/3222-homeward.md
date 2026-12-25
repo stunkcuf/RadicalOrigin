@@ -1,6 +1,6 @@
 # Homeward Caravan Stories — build 3222
 
-Staged exact development candidate; cumulative parent 3221, unchanged v17 ledger.
+Live verified native build with matching launcher channel; cumulative parent 3221, unchanged v17 ledger.
 
 ## Player journey
 - J → Adventure Log → select a known camp journey and Track. At the sending keeper press Y; each party member chooses their own quest. Team up through existing party controls, follow the actual ordered objectives, then press Y at the receiving keeper.
@@ -16,3 +16,8 @@ Staged exact development candidate; cumulative parent 3221, unchanged v17 ledger
 - Recovered 94 pinned source patches from retained 3128 archive and matched all 252 tracked editable files. No substitute art. Existing seven Worker modules matched complete untruncated connector response.
 - Compatible 3221 and candidate native Linux executable each opened matching synthetic existing v17 ledger, supervised durable checkpoint acknowledgement and native loopback TLS WebSocket upgrade; no change to ledger. No physical Windows/WAN or MMO scale claim.
 - No new art shipped. DISPLAY unavailable; no fresh rendered screenshot, Windows physical update/performance, or Steam verification.
+
+## Promotion
+- All seven exact complete uploaded Worker modules read back untruncated; runtime exports, handlers and eight inherited bindings identical. Existing branch and client channel 3221 and private fresh empty native heartbeat verified before short-lived target-specific intent. Public health ready.
+- Existing Worker version `6c863a1d-f4c5-4143-9b28-237e21a3d5cc` and deployment `11b51d33-e8e7-49bc-abde-f05ad9712056` applied to the existing realm. Polling observed two public request timeouts during the transition; then fresh private ready native build 3222/empty and HTTP 200 ready, same existing container. Only own verified promotion intent cleared; no player interruption or intentional state wipe.
+- Exact source/bridge/channel and docs read back on staged commit `87facdae5aa4fa437f082c10d74c74676aab0ba4`; final existing branch optimistic parent update matching native and Windows content pins.
