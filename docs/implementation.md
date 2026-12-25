@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Camp Relay Pass (3221)
+## Current staged gameplay milestone — Homeward Caravan Stories (3222)
+
+Three new personally earned return journeys connect Longwatch to Northroad, Westwind to Windward, and Embertrail to Pilgrim's Rest: two ordered objectives and individually claimed delivery rewards per route. 16 camp journeys total; J Track, Y at sender/receiver, consenting friends can share actual combat but must independently survey and claim. 206/206 focused and 25,054/25,054 regressions per exact source/native/embedded flow, full two-hero Longwatch walk (5,418 ticks), four real named fights, six individual payouts; remote starts for remaining routes controlled. No new ledger field or visual asset. [Evidence](../tests/evidence/3222-homeward.md).
+
+1. **Done isolated / Blocked external:** exact v17 cold recovery and native TLS; two independent Windows networks unverified.
+2. **In progress / Next:** three new return routes using existing camps, guides, surveys and enemies; new narrative and internally reviewed exact asset handoffs next.
+3. **Done slice / Next:** 16 camp journeys, personal ordered proof and durable rewards; wider gear choices and professions.
+4. **Blocked:** actual graphical/Windows performance and Steam verification.
+5. **In progress:** same persistent authority, measured load and soak pending.
+
+## Prior live gameplay milestone — Camp Relay Pass (3221)
 
 Earn the 24th equipment template through the Wayfinder Compass, one commission and one claimed memory. Rank I enables departures from three basin camp hearths; Rank II (two commissions and three memories) enables all seven. Shift+U at the hearth, select a personally visited settlement or Waystation, and Enter to confirm. First visits still require exploration; no new save fields, currency, heals, rewards or art. 24,350/24,350 focused and 9,473/9,473 regressions on each exact source/native/embedded launcher flow; actual player walk to Lenswatch, cold resume, replay and atomic survey rollback. Independent Windows/WAN remains open. [Evidence](../tests/evidence/3221-camp-relay.md).
 
@@ -324,4 +334,3 @@ Start with the latest approved handoff, preserve earlier working integrations an
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
 | quest-heartwood-rootstones | in-game R1 | 3 | R1 withdrawn. Keep it out of the game. |
-

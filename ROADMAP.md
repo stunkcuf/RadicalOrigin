@@ -1,11 +1,15 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.32.21 (3221) · Dedicated realm: 0.32.21 (3221)** · December 25, 2026
-[Latest release evidence](tests/evidence/3221-camp-relay.md) · [Release record](updates/candidates/3221.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Staged candidate: 0.32.22 (3222); live launcher and dedicated realm: 0.32.21 (3221)** · December 25, 2026
+[Latest candidate evidence](tests/evidence/3222-homeward.md) · [Candidate record](updates/candidates/3222.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Camp Relay Pass (3221)
+## Current milestone — Homeward Caravan Stories (3222)
+
+Three new personally earned return journeys connect Longwatch to Northroad, Westwind to Windward, and Embertrail to Pilgrim's Rest: two ordered objectives and individually claimed delivery rewards per route. 16 camp journeys total; J Track, Y at sender/receiver, consenting friends can share actual combat but must independently survey and claim. 206/206 focused and 25,054/25,054 regressions per exact source/native/embedded flow, full two-hero Longwatch walk (5,418 ticks), four real named fights, six individual payouts; remote starts for remaining routes controlled. No new ledger field or visual asset. [Evidence](tests/evidence/3222-homeward.md).
+
+## Prior milestone — Camp Relay Pass (3221)
 
 Earn the 24th equipment template through the Wayfinder Compass, one commission and one claimed memory. Rank I enables departures from three basin camp hearths; Rank II (two commissions and three memories) enables all seven. Shift+U at the hearth, select a personally visited settlement or Waystation, and Enter to confirm. First visits still require exploration; no new save fields, currency, heals, rewards or art. 24,350/24,350 focused and 9,473/9,473 regressions on each exact source/native/embedded launcher flow; actual player walk to Lenswatch, cold resume, replay and atomic survey rollback. Independent Windows/WAN remains open. [Evidence](tests/evidence/3221-camp-relay.md).
 
@@ -179,9 +183,9 @@ Trailer narration works on the owner's installation. Keep this functioning; do n
 
 ## Five-category release status (numbered)
 
-1. **Done (isolated) / Blocked (external):** existing launcher and single persistent realm, exact 3221 native TLS and v17 cold resume; independent Windows on two external networks remains unverified.
-2. **In progress — next:** Camp Relay Pass reduces backtracking through seven camps without unlocking personal first visits;  The Concord of Seven connects the entire regional storyline through the Sanctum with individual endings; Frontier Relief Relay links the four distant camps; connected open-world cooperative journeys (3212 eastern/western story routes and 3214 three onward camp passages); six personal deliveries and four real simulated hunts, next new narrative encounters and exact internally reviewed rendered asset handoffs.
-3. **Done (3221 travel/progression slice) / In progress:** Camp Relay Pass adds the 24th personally earned equipment template;  Legacy Relief Routes connect the three personal endings to settlement deliveries; Legacy of the Light gives each ending a durable complementary specialization; The Concord of Seven, Relay Medic Coupler; three-page equipment catalog;  Four charm ascensions with independent progression and equip-one effects; three onward camp quests and individual report rewards; earned two-recipient Field Triage Kit, personal prerequisite journal and exact atomic tonic treatment; two original ordered story routes, individual renewed consent and durable personal patron claims; four matched set masteries, five expedition cache choices, thirteen requisitions, twenty recipes and eleven commissions retained. Next item/gear choices, connected narrative and combat/production depth.
+1. **Done (isolated) / Blocked (external):** existing launcher and single persistent realm, exact 3222 candidate native TLS and v17 cold resume; independent Windows on two external networks remains unverified.
+2. **In progress — next:** Homeward Caravan Stories link three return journeys to six existing outward passages;  Camp Relay Pass reduces backtracking through seven camps without unlocking personal first visits;  The Concord of Seven connects the entire regional storyline through the Sanctum with individual endings; Frontier Relief Relay links the four distant camps; connected open-world cooperative journeys (3212 eastern/western story routes and 3214 three onward camp passages); six personal deliveries and four real simulated hunts, next new narrative encounters and exact internally reviewed rendered asset handoffs.
+3. **Done (3222 isolated quest/progression slice) / In progress:** three homeward journeys bring the camp catalog to 16;  Camp Relay Pass adds the 24th personally earned equipment template;  Legacy Relief Routes connect the three personal endings to settlement deliveries; Legacy of the Light gives each ending a durable complementary specialization; The Concord of Seven, Relay Medic Coupler; three-page equipment catalog;  Four charm ascensions with independent progression and equip-one effects; three onward camp quests and individual report rewards; earned two-recipient Field Triage Kit, personal prerequisite journal and exact atomic tonic treatment; two original ordered story routes, individual renewed consent and durable personal patron claims; four matched set masteries, five expedition cache choices, thirteen requisitions, twenty recipes and eleven commissions retained. Next item/gear choices, connected narrative and combat/production depth.
 4. **Blocked:** native Windows hardware, visual fit/performance, clean updater testing and Steam packaging; no graphical display/GPU for fresh rendered capture.
 5. **In progress:** same authoritative v17 realm and measured isolated recovery; next realistic persistent load/soak and network-latency evidence, no MMO-scale claim.
 
@@ -217,6 +221,7 @@ The queue does not assert a release date or completion percentage. Prioritize re
 
 | Build | Player-facing improvement |
 |---|---|
+| 3222 | Homeward Caravan Stories: three personally tracked and rewarded return journeys, 16 camp journeys total. [Evidence](tests/evidence/3222-homeward.md). |
 | 3221 | Camp Relay Pass: earned departures from 3/7 camp hearths to personally known settlements. [Evidence](tests/evidence/3221-camp-relay.md). |
 | 3220 | Legacy Relief Routes: three post-ending relief requisitions, fresh personal forge proof and regional delivery. [Evidence](tests/evidence/3220-legacy-relief.md). |
 | 3219 | Legacy of the Light: four personally earned post-story forge exchanges and complementary supply trade. [Evidence](tests/evidence/3219-legacy-light.md). |
@@ -286,4 +291,3 @@ The queue does not assert a release date or completion percentage. Prioritize re
 
 | [3183](tests/evidence/3183-concord-technique.md) | Concord Technique: personal memory/expedition progression improves distinct F7 combat roles. |
 | [3212](tests/evidence/3212-three-chapter-story-routes.md) | Three-Chapter Story Routes: two original three-part cooperative stories. |
-
