@@ -1,0 +1,573 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 319b2f5..ec5a6fe 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -480,3 +480,48 @@ static func refit_status(p:Dictionary,book:Variant,build:int)->String:
+ 		0:return "Rank I • Commissions %d/2 • Ashglass %d/1 • Memories %d/1"%[mini(2,earned(p,WARD)),mini(1,earned(p,SIGIL)),mini(1,trail_chapters(book))]
+ 		1:return "Rank II • Memories %d/3 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),mini(1,earned(p,HEARTWOOD)),mini(1,earned(p,TIDAL))]
+ 	return "Rank II mastered • quiet wilderness refits"
++
++# Reversible combat effect, derived exclusively from personal v17 receipts.
++const WARD_INFUSER_BUILD=3233
++const WARD_INFUSER_CAPABILITY=370780
++const WARD_INFUSER_FEATURE=370781
++const WARD_INFUSER_ACTION=370782
++const WARD_INFUSER_ROUTE="wardfield_infuser"
++const WARD_DURATION=[0.,3.,4.]
++const WARD_INCOMING=[1.,.65,.55]
++
++static func ward_infuser_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<WARD_INFUSER_BUILD or earned(p,WARD)<2 or trail_chapters(book)<1 or earned(p,HEARTWOOD)<1:return 0
++	return 2 if trail_chapters(book)>=3 and earned(p,TIDAL)>=1 else 1
++
++static func ward_infuser_next(p:Dictionary,book:Variant,build:int)->String:
++	if build<WARD_INFUSER_BUILD:return ""
++	if earned(p,WARD)<2:return "commission"
++	if trail_chapters(book)<1:return "story"
++	if earned(p,HEARTWOOD)<1:return "heartwood"
++	if trail_chapters(book)<3:return "story"
++	if earned(p,TIDAL)<1:return "tideglass"
++	return ""
++
++static func ward_infuser_status(p:Dictionary,book:Variant,build:int)->String:
++	match ward_infuser_rank(p,book,build):
++		0:return "Rank I • Commissions %d/2 • Memories %d/1 • Heartwood %d/1"%[mini(2,earned(p,WARD)),mini(1,trail_chapters(book)),mini(1,earned(p,HEARTWOOD))]
++		1:return "Rank II • Memories %d/3 • Tideglass %d/1"%[mini(3,trail_chapters(book)),mini(1,earned(p,TIDAL))]
++	return "Rank II mastered • 45% ward for 4s"
++
++static func ward_infuser_incoming(p:Dictionary)->float:
++	return WARD_INCOMING[clampi(int(p.get("ward_infuser_rank",0)),0,2)] if p.get("ward_infuser_time",0.)>.001 and p.get("hp",0)>0 and p.get("travel_lock",0.)<=0 else 1.
++
++static func ward_infuser_clear(p:Dictionary):
++	p.erase("ward_infuser_rank")
++	p.erase("ward_infuser_time")
++
++static func ward_infuser_packet(zone:int,p:Dictionary,available:bool,build:int)->PackedInt32Array:
++	var rank_:=ward_infuser_rank(p,p.get("story",[]),build)
++	var active:=clampi(ceili(p.get("ward_infuser_time",0.)),0,int(WARD_DURATION[rank_]))
++	return PackedInt32Array([WARD_INFUSER_FEATURE,zone,rank_,active,int(available and rank_>0 and active==0)])
++
++static func ward_infuser_read(raw:PackedInt32Array,build:int)->Dictionary:
++	if build<WARD_INFUSER_BUILD or raw.size()!=5 or raw[0]!=WARD_INFUSER_FEATURE or raw[1]<0 or raw[1]>4 or raw[2]<0 or raw[2]>2 or raw[3]<0 or raw[3]>WARD_DURATION[raw[2]] or raw[4] not in [0,1]:return {}
++	if raw[4]==1 and (raw[2]==0 or raw[3]>0):return {}
++	return {"zone":raw[1],"rank":raw[2],"active":raw[3],"ready":raw[4]==1}
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 13c7ebf..26c6170 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -244,6 +244,10 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / %dm. Shared %ds base tonic recovery."%[int(6.+Earned.medic_relay_range(me,book,build)),int(Earned.tonic_recovery(me,book,build))],"route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func ward_infuser_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.ward_infuser_rank(me,book,build)
++	return {"id":"ward_infuser","title":"Wardfield Infuser"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#94dce0"),"info":"Ctrl+F9 converts one Wayfarer tonic into a short personal ward, even at full HP. Shares tonic recovery; strongest guard wins, no stacking.","route":Earned.WARD_INFUSER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func field_refit_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.refit_rank(me,book,build)
+ 	return {"id":"field_refit","title":"Field Refit Frame"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#b4c9df"),"info":"Swap a saved Adventure loadout while safe and stationary. Rank I: wilderness roads; Rank II: quiet dry wilderness. Only owned gear and earned mastery. No crafting away from a forge.","route":Earned.REFIT_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -345,6 +349,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.TRAILRUNNER_BUILD:items.append(trailrunner_item(me,book,realm_build))
+ 	if realm_build>=Earned.CAMP_RELAY_BUILD:items.append(camp_relay_item(me,book,realm_build))
+ 	if realm_build>=Earned.REFIT_BUILD:items.append(field_refit_item(me,book,realm_build))
++	if realm_build>=Earned.WARD_INFUSER_BUILD:items.append(ward_infuser_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -964,7 +969,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 			h.draw_colored_polygon([p+Vector2(-15,13),p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(16,-8),p+Vector2(13,14)],c.darkened(.2))
+ 			h.draw_colored_polygon([p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(5,1),p+Vector2(-4,12)],c)
+ 			h.draw_line(p+Vector2(0,-20),p+Vector2(5,1),c.lightened(.5),2,true)
+-		"tonic","medic","triage","medic_relay","alchemy","bandolier","quartermaster":
++		"tonic","ward_infuser","medic","triage","medic_relay","alchemy","bandolier","quartermaster":
+ 			h.draw_rect(Rect2(p+Vector2(-7,-21),Vector2(14,7)),Color("#d4b481"))
+ 			h.draw_colored_polygon([p+Vector2(-5,-14),p+Vector2(5,-14),p+Vector2(5,-5),p+Vector2(15,3),p+Vector2(12,19),p+Vector2(-12,19),p+Vector2(-15,3),p+Vector2(-5,-5)],c.darkened(.45))
+ 			h.draw_rect(Rect2(p+Vector2(-9,3),Vector2(18,12)),c)
+@@ -1292,6 +1297,13 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+ 			h.passage(Vector2(left,391),Earned.medic_status(me,book,h.trial.realm_build),580,h.CYAN)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with commissions and story",false)
++		elif focus.get("id","")=="ward_infuser":
++			var rank_:=Earned.ward_infuser_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,325),"Personal combat ward",18,h.GOLD)
++			h.text(Vector2(left,363),["Not fitted","35% reduction • 3s","45% reduction • 4s"][rank_],26,h.CYAN)
++			h.passage(Vector2(left,407),Earned.ward_infuser_status(me,book,h.trial.realm_build),580,h.DIM)
++			h.passage(Vector2(left,448),"Ctrl+F9 • 1 tonic • no healing • shares tonic recovery",580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn through personal progression",false)
+ 		elif focus.get("id","")=="field_refit":
+ 			var rank_:=Earned.refit_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,325),"Portable adventure refits",18,h.GOLD)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 4d86741..abfb599 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -443,6 +443,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Sim.Earned.recover_salvage(p,operation,preload("res://release_info.gd").BUILD):return {}
+ 		"champion_cache_0","champion_cache_1":
+ 			if not Sim.Loot.apply_alternate(p.supplies,int(operation.right(1)),Sim.Earned.salvager_rank(p,p.story,preload("res://release_info.gd").BUILD)):return {}
++		"ward_tonic":
++			if Sim.Earned.ward_infuser_rank(p,p.story,preload("res://release_info.gd").BUILD)==0 or not Supplies.change(p.supplies,"drink_tonic"):return {}
+ 		"recover_tonic","brew_tonic","drink_tonic":
+ 			if not Supplies.change(p.supplies,operation): return {}
+ 		"pass_1","pass_2","pass_3","pass_4":
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 69061c9..0787400 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -268,6 +268,17 @@ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Charms.wrist_status(me,item,build)
+ 	return goal
+ 
++static func ward_infuser_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.WARD_INFUSER_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.ward_infuser_next(me,book,build)
++	if mode.is_empty():return dest(null,"Wardfield Infuser • Rank II mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Earned.ward_infuser_status(me,book,build)
++	return goal
++
+ static func field_refit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.REFIT_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/realm_world.gd b/game/realm_world.gd
+index a4c7c50..2949129 100644
+--- a/game/realm_world.gd
++++ b/game/realm_world.gd
+@@ -49,7 +49,7 @@ var rejected:int:
+ 		return total
+ 
+ func _expedition_transaction(id:int,operation:String,location:int)->Dictionary:
+-	if operation!="drink_tonic" or zone_of(id)!=location or hub_fault or not realm_transact.is_valid(): return {}
++	if operation not in ["drink_tonic","ward_tonic"] or zone_of(id)!=location or hub_fault or not realm_transact.is_valid(): return {}
+ 	return realm_transact.call(id,operation)
+ 
+ func _init():
+@@ -240,7 +240,7 @@ func request_recall(id:int):
+ 					p.move=Vector2.ZERO
+ 					p.fx=p.p
+ 					p.travel_lock=.5
+-					Sim.Counter.clear(p)
++					Sim.Earned.ward_infuser_clear(p);Sim.Counter.clear(p)
+ 					Sim.Dispatch.cancel(p)
+ 					p.trial_opted=false
+ 					pending_travel.erase(id)
+@@ -269,7 +269,7 @@ func request_hearthway(id:int,site:int,camp_departure:=false,camp_return:=false)
+ 			p.p=Sim.Recall.camp_hearth(site) if camp_return else Sim.Recall.hearth(site,p.slot)
+ 			if personal[id].observe({id:p},id,true):
+ 				p.move=Vector2.ZERO;p.fx=p.p;p.travel_lock=.5
+-				Sim.Counter.clear(p);Sim.Dispatch.cancel(p);Sim.ArmorTech.clear(p)
++				Sim.Earned.ward_infuser_clear(p);Sim.Counter.clear(p);Sim.Dispatch.cancel(p);Sim.ArmorTech.clear(p)
+ 				p.erase("interpose_guard")
+ 				p.trial_opted=false
+ 				pending_travel.erase(id)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 99cc2b2..b340476 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3232
+-const VERSION="0.32.32"
++const BUILD=3233
++const VERSION="0.32.33"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/wardfield_infuser_qa.gd b/game/tests/wardfield_infuser_qa.gd
+new file mode 100644
+index 0000000..cf2fe5c
+--- /dev/null
++++ b/game/tests/wardfield_infuser_qa.gd
+@@ -0,0 +1,115 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const I=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func book(n:int)->Array:
++	var b:Array=S.Story.EMPTY.duplicate()
++	for j in range(n):b[j]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(j)
++	return b
++func queue(w:RefCounted,p:Dictionary)->bool:return w.action(p.id,int(p.last_action)+1,E.WARD_INFUSER_ACTION)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("wardfield-qa-"):quit(3);return
++	for commissions in range(4):
++		for memories in range(8):
++			for heartwood in range(2):
++				for tidal in range(2):
++					var p0:={"commissions":commissions,"heartwood":heartwood,"tidal":tidal}
++					var expected:=0 if commissions<2 or memories<1 or heartwood<1 else 2 if memories>=3 and tidal>0 else 1
++					check(E.ward_infuser_rank(p0,book(memories),3233)==expected,"personal rank matrix")
++					check(E.ward_infuser_rank(p0,book(memories),3232)==0,"legacy rank gate")
++	var st:=Store.new()
++	check(Store.atomic_json("user://ward-ledger.json",{"version":17,"profiles":{}}) and st.open("user://ward-ledger.json"),"isolated v17 ledger")
++	var a:=st.create("Ward Aster",0,0,"a".repeat(64))
++	var b:=st.create("Ward Briar",1,3,"b".repeat(64))
++	var key:String=a.hash;var key2:String=b.hash
++	var profile:Dictionary=a.profile.duplicate(true);var other:Dictionary=b.profile.duplicate(true)
++	profile.commissions=2;profile.heartwood=1;profile.story=book(1);profile.supplies=[4,4,4]
++	var next:=st.profiles.duplicate(true);next[key]=profile
++	check(Store.valid_profile(profile,17) and st.persist(next),"durable personal rank I fixture")
++	var world:=W.new()
++	check(world.add_player(1,profile.name,0,0) and world.add_player(2,other.name,1,3),"two independent realm heroes")
++	world.personal[1].open("user://ward-a-trail.json");world.personal[2].open("user://ward-b-trail.json")
++	var holder:=Node3D.new();root.add_child(holder)
++	var host:=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=st;host.realm_members={1:key,2:key2};world.realm_transact=host.realm_transaction
++	var p:Dictionary=world.players[1];var q:Dictionary=world.players[2]
++	p.commission_owner=key;q.commission_owner=key2
++	world.apply_profile(p,profile);world.apply_profile(q,other)
++	p.ward_infuser_view=true;q.ward_infuser_view=true
++	p.travel_lock=0.;q.travel_lock=0.;p.heal=0.;p.invuln=0.
++	var hub:RefCounted=world.zones[W.HUB];hub.foes.clear()
++	check(not queue(world,p),"safe town cannot ward")
++	p.p=Vector3(0,0,-150);q.p=p.p;p.recall_combat=10.;q.recall_combat=10.
++	check(not queue(world,q),"no shared rank credit")
++	p.ward_infuser_view=false;check(not queue(world,p),"old client cannot activate");p.ward_infuser_view=true
++	p.travel_lock=1.;check(not queue(world,p),"travel cannot ward");p.travel_lock=0.
++	p.heal=1.;check(not queue(world,p),"recovery shared");p.heal=0.
++	p.supplies[2]=0;check(not queue(world,p),"requires stock");p.supplies[2]=4
++	check(host.realm_transaction(1,"ward_tonic").is_empty(),"direct transaction without queued action blocked")
++	check(hub.ward_infuser_available(p),"personal ward ready in combat")
++	var raw:=E.ward_infuser_packet(W.HUB,p,true,3233)
++	check(E.ward_infuser_read(raw,3233).ready and E.ward_infuser_read(raw,3232).is_empty(),"wire compatibility")
++	for bad in [[E.WARD_INFUSER_FEATURE,5,1,0,1],[E.WARD_INFUSER_FEATURE,0,0,0,1],[E.WARD_INFUSER_FEATURE,0,1,4,0],[E.WARD_INFUSER_FEATURE,0,2,1,1],[E.WARD_INFUSER_FEATURE,0,3,0,0],[E.WARD_INFUSER_FEATURE,0,1,0,2],[E.WARD_INFUSER_FEATURE,0,1]]:
++		check(E.ward_infuser_read(PackedInt32Array(bad),3233).is_empty(),"malformed packet rejected")
++	var client:=R.new(holder);holder.add_child(client);client.set_process(false)
++	client.running=true;client.joined=true;client.hosting=true;client.realm_build=3233;client.sim=world
++	client.frame={"players":{1:p},"realm":true,"phase":"outpost","story":p.story}
++	client.supplies=p.supplies.duplicate();client.action_seq=int(p.last_action)
++	client.hosting=false;client.wants_realm=true;client.receive_map(raw);client.hosting=true
++	var input:=InputEventKey.new();input.pressed=true;input.physical_keycode=KEY_F9;input.ctrl_pressed=true
++	var seq:=client.action_seq
++	client.input_event(input)
++	check(client.action_seq==seq+1 and p.queued.has(E.WARD_INFUSER_ACTION),"actual Ctrl+F9 queues ward")
++	check(queue(world,p),"second sequence allowed while pending")
++	check(not world.action(1,int(p.last_action),E.WARD_INFUSER_ACTION),"sequence replay rejected")
++	var full:float=p.hp
++	world.step()
++	check(st.profiles[key].supplies==[4,4,3] and p.supplies==[4,4,3] and st.profiles[key2]==other,"one committed personal debit despite double queue")
++	check(p.hp==full and p.heal>0 and p.ward_infuser_time==3.,"full HP unchanged, ward active")
++	check(not queue(world,p),"cannot stack or reset")
++	var base:=p.duplicate(true);E.ward_infuser_clear(base)
++	hub.hit_player(base,20.);hub.hit_player(p,20.)
++	check(is_equal_approx(full-p.hp,(full-base.hp)*.65),"actual incoming damage reduced 35 percent")
++	client.hosting=false;client.receive_map(E.ward_infuser_packet(W.HUB,p,false,3233));client.hosting=true
++	check(client.ward_infuser_status().get("active",0)==3 and not client.ward_infuser_status().ready,"acknowledged active status")
++	for j in range(ceili(3./S.TICK)+2):world.step()
++	check(not p.has("ward_infuser_time") and E.ward_infuser_incoming(p)==1.,"expires on authority ticks")
++	var progressed:Dictionary=st.profiles[key].duplicate(true);progressed.story=book(3);progressed.tidal=1
++	next=st.profiles.duplicate(true);next[key]=progressed
++	check(Store.valid_profile(progressed,17) and st.persist(next),"durable Rank II proofs")
++	world.apply_profile(p,progressed);p.heal=0.;p.recall_combat=10.;p.travel_lock=0.;p.invuln=0.
++	check(E.ward_infuser_rank(p,p.story,3233)==2 and queue(world,p),"Rank II activation")
++	world.step()
++	check(p.ward_infuser_time==4. and st.profiles[key].supplies==[4,4,2],"rank II duration and debit")
++	p.armor_tech_view=true;p.armor_guard=6.;p.armor_guard_rank=2
++	var guarded:=p.duplicate(true);E.ward_infuser_clear(guarded)
++	var hp:float=p.hp
++	hub.hit_player(guarded,10.);hub.hit_player(p,10.)
++	check(is_equal_approx(hp-p.hp,(hp-guarded.hp)*.55/.60),"strongest guard, no multiplication")
++	p.travel_lock=1.;world.step()
++	check(not p.has("ward_infuser_time"),"travel clears ward")
++	p.travel_lock=0.;p.heal=0.;p.recall_combat=10.;p.hp=p.max_hp
++	var saved:Dictionary=st.profiles[key].duplicate(true)
++	var ledger_path:String=st.path;st.path="/dev/null/ledger.json"
++	check(queue(world,p),"valid pre-write queued")
++	world.step()
++	check(st.profiles[key]==saved and not p.has("ward_infuser_time") and p.supplies==saved.supplies,"failed write gives no benefit and no debit")
++	st.path=ledger_path;host.realm_fault=false;world.hub_fault=false;hub.hub_fault=false
++	var resumed:=Store.new();check(resumed.open("user://ward-ledger.json") and resumed.profiles[key]==saved and resumed.profiles[key2]==other,"cold v17 reload retains actual stock")
++	var items:=I.equipment(p,3233,p.story)
++	check(items.size()==I.equipment(p,3232,p.story).size()+1 and items.any(func(it):return it.id=="ward_infuser"),"new earned catalog item only on compatible realm")
++	check(I.ward_infuser_item(q,q.story,3233).route==E.WARD_INFUSER_ROUTE,"unearned item tracks")
++	var guide:=Way.ward_infuser_route({"phase":"outpost","story":q.story},q,q.supplies,3233)
++	check(not guide.is_empty() and guide.has("detail"),"route guides missing proof")
++	client.free();host.free();holder.free()
++	print("Wardfield Infuser QA: ",checks," checks, ",failures," failures")
++	quit(1 if failures else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 441b94c..5b12bd3 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -141,6 +141,7 @@ func action_help(me:Dictionary)->String:
+ 			var refund:=Sim.Progress.technique(trial.advancement,0 if hover==1 else 1,trial.realm_build)
+ 			if refund>0.: base+=" • −%.2fs %s on hit"%[refund,"signature" if hover==1 else "sustain"] if hover==1 else " • −%.2fs sustain on hit/heal"%refund
+ 			return base
++		if hover==Sim.Supplies.DRINK and trial.ward_infuser_status().get("rank",0)>0: return "5 • Heal | Ctrl+F9 • Ward (%s)"%("%ds active"%trial.ward_infuser_status().active if trial.ward_infuser_status().active>0 else "ready" if trial.ward_infuser_status().ready else "unavailable")
+ 		if hover==Sim.Supplies.DRINK: return "Wayfarer tonic • Restores up to %d HP"%roundi(Sim.Earned.tonic(me,trial.frame.get("story",[]),trial.realm_build)+(Sim.Charms.tonic(me,trial.frame.get("story",[]),trial.realm_build) if trial.realm_build>=Sim.Charms.BUILD else 0.))
+ 		if hover==3 and Gear.attuned(me,Gear.HEARTROOT,trial.realm_build): return ability_help(me.style,2)+" • Heartroot: "+Gear.mastery_effect(Gear.HEARTROOT,Gear.equipped_rank(me,Gear.HEARTROOT,trial.realm_build,trial.frame.get("story",[])))
+ 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index ea076bb..6c4d838 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -266,6 +266,8 @@ var witness_trail_view:=-1
+ var sent_witness_trail:Dictionary={}
+ var accord_view:Dictionary={}
+ var sent_accord:Dictionary={}
++var ward_infuser_view:Dictionary={}
++var sent_ward_infuser:Dictionary={}
+ var armor_tech_view:Dictionary={}
+ var sent_armor_tech:Dictionary={}
+ var sent_settlements:Dictionary={}
+@@ -876,6 +878,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
+ 	accord_view.clear()
++	ward_infuser_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -912,6 +915,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	sent_settlements.clear()
+ 	sent_witness_trail.clear()
+ 	sent_accord.clear()
++	sent_ward_infuser.clear()
+ 	sent_armor_tech.clear()
+ 	sent_covenants.clear()
+ 	sent_expedition_trial.clear()
+@@ -940,6 +944,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
+ 	accord_view.clear()
++	ward_infuser_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -1180,6 +1185,7 @@ func remove_member(id:int):
+ 	sent_settlements.erase(id)
+ 	sent_witness_trail.erase(id)
+ 	sent_accord.erase(id)
++	sent_ward_infuser.erase(id)
+ 	sent_armor_tech.erase(id)
+ 	sent_covenants.erase(id)
+ 	sent_expedition_trial.erase(id)
+@@ -1200,7 +1206,9 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	if not dedicated or realm_fault or not realm_members.has(id): return {}
+ 	var zone:int=sim.zone_of(id)
+ 	var field_op:bool=operation=="atlas_brief" or operation in ["atlas_echo_0","atlas_echo_1","atlas_echo_2"]
+-	if operation=="drink_tonic":
++	if operation=="ward_tonic":
++		if zone<0 or not sim.players[id].get("ward_infuser_commit",false) or not sim.zones[zone].ward_infuser_available(sim.players[id]):return {}
++	elif operation=="drink_tonic":
+ 		if zone<0: return {}
+ 	elif zone!=(World.FIELD if field_op else World.HUB): return {}
+ 	var exchange:=Sim.Workshop.route_selection(operation)
+@@ -2098,7 +2106,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2172,6 +2180,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.BuildWorkshop.CAPABILITY:owner.build_workshop_view=Release.BUILD>=Sim.BuildWorkshop.BUILD
+ 			elif code==Sim.BuildWorkshop.CUSTOM_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.CUSTOM_BUILD:owner.build_workshop_view=true;owner.custom_mastery_view=true
+ 			elif code==Sim.BuildWorkshop.ADVENTURE_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.ADVENTURE_BUILD:owner.adventure_loadout_view=true
++			elif code==Sim.Earned.WARD_INFUSER_CAPABILITY and Release.BUILD>=Sim.Earned.WARD_INFUSER_BUILD:owner.ward_infuser_view=true
+ 			elif code==Sim.Earned.REFIT_CAPABILITY and Release.BUILD>=Sim.Earned.REFIT_BUILD:owner.field_refit_view=true
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+ 			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
+@@ -2827,6 +2836,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Salvage.ARTISAN_BUILD:send_action(Sim.Salvage.ARTISAN_CAPABILITY)
+ 		elif remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+ 		if remote_build>=Sim.Orders.BUILD:send_action(Sim.Orders.CAPABILITY)
++		if remote_build>=Sim.Earned.WARD_INFUSER_BUILD and Release.BUILD>=Sim.Earned.WARD_INFUSER_BUILD:send_action(Sim.Earned.WARD_INFUSER_CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.BUILD:send_action(Sim.ArmorTech.CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.MASTERWORK_BUILD:send_action(Sim.ArmorTech.MASTERWORK_CAPABILITY)
+ 		if remote_build>=Sim.AccordTech.BUILD:send_action(Sim.AccordTech.CAPABILITY)
+@@ -2933,6 +2943,14 @@ func receive_map(packet:PackedInt32Array):
+ 				craft_order_view=accepted
+ 				craft_choice=clampi(craft_choice,0,accepted.rests.size()-1)
+ 		return
++	if not packet.is_empty() and packet[0]==Sim.Earned.WARD_INFUSER_FEATURE:
++		var accepted:=Sim.Earned.ward_infuser_read(packet,realm_build)
++		if not accepted.is_empty():
++			if accepted.active>0 and ward_infuser_view.get("active",0)==0:
++				gear_notice="Wardfield Infuser • incoming damage reduced"
++				gear_notice_age=3.
++			ward_infuser_view=accepted
++		return
+ 	if not packet.is_empty() and packet[0]==Sim.ArmorTech.FEATURE:
+ 		if realm_build>=Sim.ArmorTech.BUILD:
+ 			var accepted:=Sim.ArmorTech.read(packet,realm_build)
+@@ -3326,6 +3344,10 @@ func click_target(at:Vector2)->int:
+ 	target_id=picked
+ 	return picked
+ 
++func ward_infuser_status()->Dictionary:
++	if realm_build<Sim.Earned.WARD_INFUSER_BUILD or ward_infuser_view.get("zone",-1)!=Sim.zone_for_phase(frame.get("phase","")):return {}
++	return ward_infuser_view
++
+ func armor_tech_status()->Dictionary:
+ 	if realm_build<Sim.ArmorTech.BUILD or armor_tech_view.get("zone",-1)!=Sim.zone_for_phase(frame.get("phase","")):return {}
+ 	return armor_tech_view
+@@ -3825,6 +3847,12 @@ func _process(dt:float):
+ 						if sent_craft_orders.get(id)!=craft_packet:
+ 							receive_map.rpc_id(id,craft_packet)
+ 							sent_craft_orders[id]=craft_packet
++					if sim.players[id].get("ward_infuser_view",false):
++						var az:RefCounted=sim.zones[zone]
++						var ward_packet:=Sim.Earned.ward_infuser_packet(zone,sim.players[id],az.ward_infuser_available(sim.players[id]),Release.BUILD)
++						if sent_ward_infuser.get(id)!=ward_packet:
++							receive_map.rpc_id(id,ward_packet)
++							sent_ward_infuser[id]=ward_packet
+ 					if sim.players[id].get("armor_tech_view",false):
+ 						var az:RefCounted=sim.zones[zone]
+ 						var tech_packet:=Sim.ArmorTech.packet(zone,sim.players[id],az.armor_tech_available(sim.players[id]))
+@@ -4126,6 +4154,11 @@ func try_brew(count:=1):
+ 	elif field_brew_safe() and count<=Sim.Earned.ALCHEMY_LIMIT[field_brew_rank()]:
+ 		send_action(Sim.Earned.alchemy_code(count))
+ 
++func try_ward_infuser():
++	if not ward_infuser_status().get("ready",false) or supplies.size()!=3 or supplies[2]<=0 or not frame.get("players",{}).has(local_id()):return
++	var me:Dictionary=frame.players[local_id()]
++	if me.hp>0 and me.heal<=0:send_action(Sim.Earned.WARD_INFUSER_ACTION)
++
+ func try_tonic():
+ 	if supplies.size()!=3 or supplies[2]<=0 or not frame.get("players",{}).has(local_id()): return
+ 	var me:Dictionary=frame.players[local_id()]
+@@ -4657,7 +4690,9 @@ func input_event(event:InputEvent):
+ 				else:rescue_party_focus()
+ 			KEY_F7: aid_party_focus()
+ 			KEY_F9:
+-				if event.shift_pressed and realm_build>=Sim.Earned.TRIAGE_BUILD:triage_party_focus()
++				if event.ctrl_pressed:
++					if not event.shift_pressed:try_ward_infuser()
++				elif event.shift_pressed and realm_build>=Sim.Earned.TRIAGE_BUILD:triage_party_focus()
+ 				else:medicate_party_focus()
+ 			KEY_1,KEY_SPACE: manual_combat(1,event.physical_keycode)
+ 			KEY_2: manual_combat(2)
+@@ -5504,6 +5539,8 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.WARD_INFUSER_BUILD and mode==Sim.Earned.WARD_INFUSER_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.ward_infuser_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.REFIT_BUILD and mode==Sim.Earned.REFIT_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.field_refit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.CAMP_RELAY_BUILD and mode==Sim.Earned.CAMP_RELAY_ROUTE:
+@@ -5914,6 +5951,7 @@ func leave(reason:="",retry:=false):
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
+ 	accord_view.clear()
++	ward_infuser_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+@@ -5950,6 +5988,7 @@ func leave(reason:="",retry:=false):
+ 	sent_settlements.clear()
+ 	sent_witness_trail.clear()
+ 	sent_accord.clear()
++	sent_ward_infuser.clear()
+ 	sent_armor_tech.clear()
+ 	sent_covenants.clear()
+ 	sent_expedition_trial.clear()
+@@ -5978,6 +6017,7 @@ func leave(reason:="",retry:=false):
+ 	settlement_view.clear()
+ 	witness_trail_view=-1
+ 	accord_view.clear()
++	ward_infuser_view.clear()
+ 	armor_tech_view.clear()
+ 	covenant_view.clear()
+ 	expedition_trial_view.clear()
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 27ccefb..5722176 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -247,6 +247,7 @@ func add_player(id:int,name:String,people:int,style:int)->bool:
+ func receive_player(p:Dictionary):
+ 	p.erase("interpose_guard")
+ 	ArmorTech.clear(p)
++	Earned.ward_infuser_clear(p)
+ 	Dispatch.cancel(p)
+ 	p.erase("salvage_choice");p.erase("salvage_generation")
+ 	var used:Array=[]
+@@ -1260,7 +1261,9 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION] and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,Earned.WARD_INFUSER_ACTION,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION] and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++		rejected+=1;return false
++	if code==Earned.WARD_INFUSER_ACTION and not ward_infuser_available(p):
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1907,9 +1910,9 @@ func hit_player(p:Dictionary,amount:float):
+ 	if tactic_zone()!=0 and not hub_fault:tactics.incoming(p,tactic_zone(),tactic_stage(),tick,amount)
+ 	if p.hp>0 and p.invuln<=0:
+ 		if phase=="outpost": p.recall_combat=Recall.COMBAT_LOCK
+-		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p),Loadouts.mastered(p))*Gear.incoming_factor(p)*Charms.incoming(p,p.story,Charms.authority_build(p))*Charms.wrist_incoming(p)*ArmorTech.incoming(p))
++		p.hp=maxf(0,float(p.hp)-amount*Armor.incoming(p)*Loadouts.incoming_factor(Loadouts.active(p),Loadouts.mastered(p))*Gear.incoming_factor(p)*Charms.incoming(p,p.story,Charms.authority_build(p))*Charms.wrist_incoming(p)*minf(ArmorTech.incoming(p),Earned.ward_infuser_incoming(p) if ward_infuser_space(p) else 1.))
+ 		Counter.clear(p)
+-		if p.hp==0: p.move=Vector2.ZERO;Dispatch.cancel(p);ArmorTech.clear(p);Weapon.rhythm_clear(p)
++		if p.hp==0: p.move=Vector2.ZERO;Dispatch.cancel(p);ArmorTech.clear(p);Earned.ward_infuser_clear(p);Weapon.rhythm_clear(p)
+ 	if tactic_zone()!=0 and not hub_fault:tactics.wound(p,tactic_zone(),tactic_stage(),prior_hp-float(p.hp))
+ 	if relief_combat.is_valid() and prior_hp>p.hp:relief_combat.call(p.id,p.id,prior_hp-float(p.hp),0.,false,false)
+ 
+@@ -2292,7 +2295,38 @@ func field_triage(p:Dictionary,ids:Vector2i):
+ 	p.fx=players[ids.y if ids.x==p.id else ids.x].p
+ 	p.action_id+=1
+ 
++func ward_infuser_space(p:Dictionary)->bool:
++	if not managed or not realm or hub_fault or award_state==2 or p.hp<=0 or p.travel_lock>0:return false
++	match phase:
++		"outpost":return p.p.length()>=23. and not relic_safe(p)
++		"wilds":return p.p.distance_to(WILD_CAMP)>WILD_RETREAT_REACH
++		"frontier":return contribution_active() and not Frontier.safe(p.p)
++		"reservoir":return contribution_active() and not Reservoir.safe(p.p)
++		"wave":return true
++	return false
++
++func ward_infuser_available(p:Dictionary)->bool:
++	return p.get("ward_infuser_view",false) and ward_infuser_space(p) and realm_transact.is_valid() and p.heal<=0. and p.get("ward_infuser_time",0.)<=0. and Supplies.valid(p.supplies) and p.supplies[2]>0 and Earned.ward_infuser_rank(p,p.story,preload("res://release_info.gd").BUILD)>0
++
++func ward_infuser_use(p:Dictionary):
++	if not ward_infuser_available(p):return
++	var rank_:=Earned.ward_infuser_rank(p,p.story,preload("res://release_info.gd").BUILD)
++	p.ward_infuser_commit=true
++	var result:Dictionary=realm_transact.call(p.id,"ward_tonic")
++	p.erase("ward_infuser_commit")
++	if result.is_empty():return
++	p.supplies=result.supplies.duplicate()
++	p.heal=Earned.tonic_recovery(p,p.story,preload("res://release_info.gd").BUILD)
++	p.ward_infuser_rank=rank_
++	p.ward_infuser_time=Earned.WARD_DURATION[rank_]
++	p.action=3
++	p.fx=p.p
++	p.action_id+=1
++
+ func perform(p:Dictionary,code:int):
++	if code==Earned.WARD_INFUSER_ACTION:
++		ward_infuser_use(p)
++		return
+ 	var camp_return:=Recall.camp_return_site(code)
+ 	if camp_return>=0:
+ 		if managed and realm and phase=="outpost" and p.get("camp_return_view",false) and realm_hearthway.is_valid():realm_hearthway.call(p.id,camp_return,false,true)
+@@ -2706,6 +2740,9 @@ func step():
+ 			if not entrance(p,TRIAL_ZONE): p.trial_opted=false
+ 		if walking_across(p) and realm_travel.is_valid():
+ 			realm_travel.call(p.id,FIELD_ZONE if phase=="outpost" else HUB_ZONE)
++		if p.has("ward_infuser_time"):
++			p.ward_infuser_time=maxf(0.,float(p.ward_infuser_time)-TICK)
++			if p.ward_infuser_time<=.001 or not ward_infuser_space(p):Earned.ward_infuser_clear(p)
+ 		ArmorTech.advance(p,TICK,not (p.get("armor_guard",0.)>0. or p.get("armor_surge",0.)>0.) or armor_tech_space(p))
+ 		if p.hp<=0 or p.travel_lock>0 or hub_fault or phase!="outpost": Dispatch.cancel(p)
+ 		if p.hp<=0 or p.travel_lock>0 or hub_fault or phase not in ["wave","wilds","outpost","frontier","reservoir"]:

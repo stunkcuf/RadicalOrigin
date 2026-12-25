@@ -1,0 +1,20 @@
+# 3233 — Wardfield Infuser
+
+December 25, 2026. Candidate from verified 3232 commit 779f6f53e45f6390538e8260af72ceecd8c7b765. All changes are original gameplay logic; no new visual or audio assets. Existing v17 profiles derive the 26th earned equipment entry without schema changes.
+
+## Player flow
+1. Open I/B → Equipment pages; inspect Wardfield Infuser and Track the missing personal proof.
+2. Personally complete two Lumen Commissions, claim one regional memory and win Heartwood. Rank I fits automatically.
+3. Craft or retain a Wayfarer tonic. Enter an actual combat area; Ctrl+F9 spends one tonic to reduce incoming damage 35% for three seconds instead of healing. Full HP is allowed; the normal 5 healing tonic and medic/triage controls remain. The shared tonic recovery prevents simultaneous use; strongest guard wins instead of stacking multiplicatively.
+4. Personally claim three memories and win Tideglass to earn Rank II (45% protection for four seconds). The tooltip shows server-acknowledged active/ready status. Leaving combat space/zone, dying or expiring clears the ephemeral effect.
+
+## Executed QA
+- Wardfield Infuser: 295/295 checks on recovered source, exact native PCK harness, and mounted current embedded Windows flow. Complete personal rank matrix across commissions, memory counts, Heartwood and Tideglass; separate heroes, legacy and malformed feature packets, actual Ctrl+F9 input, duplicate queued requests and sequence replay, direct-operation guard, stock/cooldown/town/travel restrictions, one committed tonic, full HP and exact hit damage, strongest guard, timed expiration, Rank II, failed-write rollback and cold v17 ledger. Rank proofs were seeded in valid isolated v17 fixture; not a full fresh journey to earn every proof. Actual damage was driven through authoritative hit handling, not claimed as a physical combat session. No public live character modified.
+- Regressions **16,286/16,286 on each of three surfaces**: Field Refit 39, Field Triage 861, Medic Relay 4,125, Armor Masterwork 10,800, First Journey 47 (9,019 authority ticks), Trail Report Choices 414. Intentional write-fault logs and pre-existing ObjectDB cleanup warnings in triage/medic; tests exit successfully.
+- Exact candidate native→compatible previous native→candidate native ran isolated local TLS WebSocket startup and supervised checkpoint receipt against the same v17 ledger; bytes unchanged. Native release self-test assertions are not relied upon. Physical Windows/two external homes and Steam performance remain unverified.
+- Recovered 3128 archive plus 105 SHA-256/Git-blob pinned patches; independently restored and compared 277 exact non-asset code/config files. 18 missing/differing imports restored from exact prior PCK, no fabricated replacements. 399/408 native entries, 96/105 flow entries, 6/8 bridge entries byte-identical; nine changed compiled scripts, only flow and bridge loader changed in bridge. Existing six full graphics pack pins unchanged.
+- Original Linux boot verified e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728. Prior 3232 executable reconstructed exactly; new b6a361c0a9615b3ab61374b1ebc702faf475d9537cda0b6745cfc16c71e8c072. Pack 58fd1d5116899c09dc91aed418a161f506f4860b210c5ba1dfac695696c44582, bridge 41ae0795509c151d2c02824a4ea4c628245e833f98e45cfb6da0990649ccec80, embedded flow fd3d7f99909dd7d52e9d922c77ff9b455a934822e208d847a2bc9c6902af5b8b. 78/78 private immutable chunk byte readbacks. Prior Worker and candidate 7/7 complete modules compared byte-for-byte against expected, 8/8 bindings and runtime exports/containers/handlers inherited unchanged. Candidate Worker version f73290a8-ba95-479a-9fef-03f0beb23314.
+- Fresh screenshot unavailable: Xorg dummy display could not establish listening sockets; DISPLAY unset; no synthetic screenshot supplied. No new artwork shipped.
+
+## Promotion
+Staged QA complete; promotion requires current branch and runtime/version/occupancy recheck and target-specific intent. No active player interruption.

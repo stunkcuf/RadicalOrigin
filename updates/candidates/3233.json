@@ -1,0 +1,61 @@
+{
+  "build": 3233,
+  "version": "0.32.33",
+  "status": "STAGED_QA_COMPLETE",
+  "realmBuild": 3232,
+  "sourceParentBuild": 3232,
+  "sourceCommit": "779f6f53e45f6390538e8260af72ceecd8c7b765",
+  "sourcePatch": "updates/candidates/3233-wardfield-infuser.patch",
+  "sourcePatchSha256": "3001a831d98c00a4155c327141765bd42328a9076287a31808e659d93560ce5a",
+  "pack": {
+    "build": 3233,
+    "bytes": 5050248,
+    "sha256": "58fd1d5116899c09dc91aed418a161f506f4860b210c5ba1dfac695696c44582",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3233,
+    "bytes": 5050260,
+    "sha256": "32f071e83f65abdb6209a4fcc937f2f3cab0d687c0c037b8dbead3f41f527b20",
+    "executableSha256": "b6a361c0a9615b3ab61374b1ebc702faf475d9537cda0b6745cfc16c71e8c072",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1073596,
+    "sha256": "41ae0795509c151d2c02824a4ea4c628245e833f98e45cfb6da0990649ccec80",
+    "blob": "8bbf7cb7bbdc1db18526aff2785feaf72e8aa705"
+  },
+  "flow": {
+    "bytes": 1064780,
+    "sha256": "fd3d7f99909dd7d52e9d922c77ff9b455a934822e208d847a2bc9c6902af5b8b",
+    "blob": "dc8abc4d7ed4e427104cce08c75c437e4c7dd693"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3233,
+    "bytes": 1073596,
+    "sha256": "41ae0795509c151d2c02824a4ea4c628245e833f98e45cfb6da0990649ccec80"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3233/source-chain.json",
+  "evidence": "tests/evidence/3233-wardfield-infuser.md",
+  "tests": {
+    "wardfieldPerSurface": 295,
+    "regressionsPerSurface": 16286,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 399,
+    "updatedScripts": 9,
+    "immutableFlowEntries": 96,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 105,
+    "verifiedNonAssetNonCacheGameFiles": 277,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "f73290a8-ba95-479a-9fef-03f0beb23314",
+  "verifiedParts": 78
+}
