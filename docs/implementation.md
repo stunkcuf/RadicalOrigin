@@ -1,4 +1,19 @@
-## Current live gameplay milestone — Field Triage Kit (December 24 Pacific)
+## Current live gameplay milestone — Camp-to-Camp Passages (December 24 Pacific)
+
+**Windows launcher 0.32.14 / 3214; same dedicated Eldryth v17 realm 3214.** Three optional onward camp journeys connect Sera, Maro, Iven and Astra through actual landmark surveys and named wilderness hunts. J tracks each personal objective; F2 advisory planning and Y at the named source, survey and next receiving keeper. All original local routes remain available; completed personal reward receipts are durable. No new model or asset substitutions. [Evidence and walkthrough](../tests/evidence/3214-camp-passages.md).
+
+| Scope | Revision-specific QA | Status |
+|---|---|---|
+| Three onward camp expeditions, individual participation and delivery | 189/189 on each exact source/native/embedded bridge; two consenting heroes walked 15,040 movement ticks across nine segments, defeated all three actual simulated named hunts and personally delivered all six reports; mixed version, wrong-order, capacity/replay/expiry/failed write and cold v17 | Gameplay shipped; no new visual asset; rendered UI unverified |
+| Existing graphics and authority resources | Six unchanged graphics pins; 400/408 native entries byte-identical; original Linux boot; exact TLS recovery/forward; 77 immutable part readbacks and 86 pinned source patches verified | Existing art preserved; no visual QA claimed |
+
+1. **Done isolated / Blocked external:** 189 focused plus 1,688 regressions per exact surface, native TLS and cold v17; independent two-home Windows remains open.
+2. **In progress:** onward camp adventures and connected cooperative regional journeys; next exact internally reviewed rendered assets and narrative encounters.
+3. **Done / Next:** individual delivery rewards and three new optional travel/combat routes; gear choices and connected story next.
+4. **Blocked:** no display/GPU capture, physical Windows updater/performance and Steam open.
+5. **In progress:** same persistent authority; measured soak and scale remain open.
+
+## Prior live gameplay milestone — Field Triage Kit (December 24 Pacific)
 
 **Windows launcher 0.32.13 / 3213; same dedicated Eldryth v17 realm 3213.** Earn a field kit by personal commissions, memories and all three expeditions. Focus a friend in F2; Shift+F9 spends one tonic to treat two wounded party recipients (30 HP each), including a wounded donor. Existing F9 focused treatment remains available. J and I identify the personal proof, exact recipients and earned equipment. This change uses existing inventory presentation and materials, not a new model. [Evidence and walkthrough](../tests/evidence/3213-field-triage-kit.md).
 
