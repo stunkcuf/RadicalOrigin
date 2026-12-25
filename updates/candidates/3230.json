@@ -1,0 +1,61 @@
+{
+  "build": 3230,
+  "version": "0.32.30",
+  "status": "STAGED_VERIFIED_AWAITING_EMPTY_REALM",
+  "realmBuild": 3229,
+  "sourceParentBuild": 3229,
+  "sourceCommit": "d3ce66d9f61ea413b5ec22ba7982d46fff2a5557",
+  "sourcePatch": "updates/candidates/3230-guild-workshop.patch",
+  "sourcePatchSha256": "81eacc9a5991883cb682b46b8ba511ebdf46167e76835cb5c6f20635c0e57334",
+  "pack": {
+    "build": 3230,
+    "bytes": 5034600,
+    "sha256": "daf349988ebcf6a6bed0ee5fb3dca92f3c6208448a12be69e18e3d5c351a5470",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3230,
+    "bytes": 5034612,
+    "sha256": "c9c4e73ddd20b8ebb5cb856d413d262f0f0b9df601df3dcc71b1a0e66e6f7263",
+    "executableSha256": "3659229dcbdf620b1220ca2d09f944fde790ca28020f884cf14e7eb917bf2a90",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1057948,
+    "sha256": "7a40ff1d49025546d2021a5c5c6f71c3001d2a97f380ec08f9b99c7862fad6ae",
+    "blob": "4d379c5cf2d31178f3017cacbc3aa73b91215eaa"
+  },
+  "flow": {
+    "bytes": 1049132,
+    "sha256": "2759441d3ef7446173f56f7a49991cc3709bcbc7ec81c5ae4ee089da29d91eef",
+    "blob": "fb6c7b83547a7b6f6843415e5acb9e3569d6e7ff"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3230,
+    "bytes": 1057948,
+    "sha256": "7a40ff1d49025546d2021a5c5c6f71c3001d2a97f380ec08f9b99c7862fad6ae"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3230/source-chain.json",
+  "evidence": "tests/evidence/3230-guild-workshop.md",
+  "tests": {
+    "guildWorkshopPerSurface": 148592,
+    "regressionsPerSurface": 40643,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6,
+    "immutableFlowEntries": 99,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 102,
+    "verifiedNonAssetNonCacheGameFiles": 304,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "5dac95dc-2ea1-49e7-8a23-835829efaab1",
+  "verifiedParts": 77
+}

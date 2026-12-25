@@ -1,0 +1,435 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index f348e2f..6d6b681 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -335,7 +335,7 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 			var earned:bool=w.unlocked(hero,item)
+ 			var other:bool=w.other_path(hero,item)
+ 			var group:=history if other else available
+-			group.append(row(w.route(item),item,w.NAMES[item],w.REQUIREMENTS[item] if not earned else "Visit a safe forge • I Materials / "+("Legacy" if item>=w.ARTISAN_COUNT else "Artisans"),w.describe(w.COST[item])+" → "+w.describe(w.OUTPUT[item]),"Other path" if other else "Available" if earned else "Earn","" if other else "Track"))
++			group.append(row(w.route(item),item,w.NAMES[item],w.REQUIREMENTS[item] if not earned else "Visit a safe forge • I Materials / "+("Guilds" if item>=w.LEGACY_PATH_COUNT else "Legacy" if item>=w.ARTISAN_COUNT else "Artisans"),w.describe(w.COST[item])+" → "+w.describe(w.OUTPUT[item]),"Other path" if other else "Available" if earned else "Earn","" if other else "Track"))
+ 	if build>=Sim.ArmorTech.MASTERWORK_BUILD:
+ 		for item in [1,2]:
+ 			var rank_:=Sim.ArmorTech.rank(me,item,book,build)
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 9384751..13c7ebf 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -27,6 +27,7 @@ const WORKSHOP_PAGE_1=Rect2(681,321,291,34)
+ const WORKSHOP_PROVISION_0=Rect2(386,321,188,34)
+ const WORKSHOP_PROVISION_1=Rect2(580,321,188,34)
+ const WORKSHOP_PROVISION_2=Rect2(774,321,198,34)
++const WORKSHOP_GUILD_PAGES=[Rect2(386,321,93,34),Rect2(485,321,93,34),Rect2(584,321,93,34),Rect2(683,321,93,34),Rect2(782,321,93,34),Rect2(881,321,91,34)]
+ const WORKSHOP_LEGACY_PAGES=[Rect2(386,321,112,34),Rect2(504,321,112,34),Rect2(622,321,112,34),Rect2(740,321,112,34),Rect2(858,321,114,34)]
+ const WORKSHOP_ARTISAN_PAGES=[Rect2(386,321,140,34),Rect2(534,321,140,34),Rect2(682,321,140,34),Rect2(830,321,142,34)]
+ const WORKSHOP_MINUS=Rect2(752,373,32,28)
+@@ -687,7 +688,10 @@ func draw_workshop(h,me:Dictionary,stock:Array,near:bool,swap:bool):
+ 		h.text(box.position+Vector2(10,17),Workshop.NAMES[item],15,h.GOLD if item==workshop_choice else h.CYAN)
+ 		h.text(box.position+Vector2(394,17),status,14,h.CYAN if status=="Ready" else h.DIM)
+ 		h.text(box.position+Vector2(10,36),Workshop.describe(Workshop.COST[item])+" → "+Workshop.describe(Workshop.OUTPUT[item]),14,h.DIM)
+-	if h.trial.realm_build>=Workshop.LEGACY_PATH_BUILD:
++	if h.trial.realm_build>=Workshop.GUILD_BUILD:
++		for page in range(6):
++			h.armory_button(WORKSHOP_GUILD_PAGES[page],["Essentials","Expedition","Provision","Artisans","Legacy","Guilds"][page],true,workshop_choice/4==page)
++	elif h.trial.realm_build>=Workshop.LEGACY_PATH_BUILD:
+ 		for page in range(5):
+ 			h.armory_button(WORKSHOP_LEGACY_PAGES[page],["Essentials","Expedition","Provisioner","Artisans","Legacy"][page],true,workshop_choice/4==page)
+ 	elif h.trial.realm_build>=Workshop.ARTISAN_BUILD:
+@@ -804,7 +808,10 @@ func click(h,at:Vector2,me:Dictionary):
+ 		var bulk:bool=h.trial.realm_build>=Workshop.BATCH_BUILD
+ 		var modern:bool=h.trial.realm_build>=Workshop.CATALOG_BUILD
+ 		workshop_choice=clampi(workshop_choice,0,Workshop.recipe_count(h.trial.realm_build)-1)
+-		if h.trial.realm_build>=Workshop.LEGACY_PATH_BUILD:
++		if h.trial.realm_build>=Workshop.GUILD_BUILD:
++			for page in range(6):
++				if WORKSHOP_GUILD_PAGES[page].has_point(p):workshop_choice=page*4;workshop_count=1;return
++		elif h.trial.realm_build>=Workshop.LEGACY_PATH_BUILD:
+ 			for page in range(5):
+ 				if WORKSHOP_LEGACY_PAGES[page].has_point(p):workshop_choice=page*4;workshop_count=1;return
+ 		elif h.trial.realm_build>=Workshop.ARTISAN_BUILD:
+diff --git a/game/realm_workshop.gd b/game/realm_workshop.gd
+index 343de3f..f8bbde1 100644
+--- a/game/realm_workshop.gd
++++ b/game/realm_workshop.gd
+@@ -22,6 +22,13 @@ const ARTISAN_COUNT=16
+ const LEGACY_PATH_BUILD=3219
+ const LEGACY_PATH_CAPABILITY=370737
+ const LEGACY_PATH_BASE=371900
++const LEGACY_PATH_COUNT=20
++const GUILD_BUILD=3230
++const GUILD_CAPABILITY=370771
++const GUILD_BASE=374000
++const GUILD_REGIONS=[0,1,2,4]
++const GUILD_WINS=["expeditions","heartwood","expeditions","tidal"]
++const GUILD_ROUTES=["ashglass","heartwood","ashglass","tideglass"]
+ const PATH_NAMES=["Restore","Destroy","Reforge"]
+ const PROVISION_COUNT=12
+ const ARTISAN_REGIONS=[1,4,2]
+@@ -38,21 +45,21 @@ const ROUTES=["supply_leaf","supply_resin","tonic","supply_aether"]
+ const SOURCES=["Gather wild plants and eligible creature salvage.","Gather amber plants and creature salvage.","Brew at a forge or claim elite expedition loot.","Earn from hunts, commissions and adventure rewards."]
+ const USES=["Brew, exchange or refine.","Brew and forge equipment.","Recover health or reclaim materials.","Forge gear or exchange for supplies."]
+ const POTENTIAL=[10,22,20,40]
+-const NAMES=["Herbal exchange","Resin exchange","Aether salvage","Aether refinement","Tonic batch","Resin allotment","Tonic reclamation","Herbal assay","Gaia convoy tonics","Heartwood leaf press","Tideglass resin distillation","Concord supply chest","Gaia herbalist infusion","Astral resin recovery","Relay Aether assay","Concord field provisions","Core Relief Allotment","Steward’s Tonic Infusion","Freehold Resin Reclamation","Soulforge Aether Weave"]
+-const REQUIREMENTS=["Deliver one commission.","Deliver one commission.","Deliver two commissions.","Complete Ashglass or another expedition.","Complete Ashglass or another expedition.","Deliver two commissions and clear an expedition.","Clear an expedition.","Deliver two commissions and clear an expedition.","2 commissions, Gaia memory + Ashglass win.","Gaia memory + Heartwood win.","Astral memory + Tideglass win.","2 commissions, 3 memories + all 3 expeditions.","2 commissions • Gaia memory • 2 Heartwood wins","2 commissions • Astral memory • 2 Tideglass wins","2 commissions • Relay memory • 2 Ashglass wins","3 commissions • 5 memories • all 3 wings","All seven memories and personal ending","Restore the light • personal ending","Destroy the light • personal ending","Reforge the light • personal ending"]
++const NAMES=["Herbal exchange","Resin exchange","Aether salvage","Aether refinement","Tonic batch","Resin allotment","Tonic reclamation","Herbal assay","Gaia convoy tonics","Heartwood leaf press","Tideglass resin distillation","Concord supply chest","Gaia herbalist infusion","Astral resin recovery","Relay Aether assay","Concord field provisions","Core Relief Allotment","Steward’s Tonic Infusion","Freehold Resin Reclamation","Soulforge Aether Weave","Waystation Field Draught","Gaia Resin Binding","Relay Flux Smelting","Astral Fiber Recovery"]
++const REQUIREMENTS=["Deliver one commission.","Deliver one commission.","Deliver two commissions.","Complete Ashglass or another expedition.","Complete Ashglass or another expedition.","Deliver two commissions and clear an expedition.","Clear an expedition.","Deliver two commissions and clear an expedition.","2 commissions, Gaia memory + Ashglass win.","Gaia memory + Heartwood win.","Astral memory + Tideglass win.","2 commissions, 3 memories + all 3 expeditions.","2 commissions • Gaia memory • 2 Heartwood wins","2 commissions • Astral memory • 2 Tideglass wins","2 commissions • Relay memory • 2 Ashglass wins","3 commissions • 5 memories • all 3 wings","All seven memories and personal ending","Restore the light • personal ending","Destroy the light • personal ending","Reforge the light • personal ending","2 commissions • Shores memory • Ashglass","2 commissions • Gaia memory • Heartwood","2 commissions • Relay memory • Ashglass","2 commissions • Astral memory • Tideglass"]
+ # [Dawnleaf, Sunresin, tonic, Aether]. Conversion is lossy in a common
+ # positive potential: [10,22,20,40]. Even basic brewing decreases it.
+-const COST=[[0,3,0,0],[5,0,0,0],[0,0,0,2],[2,5,0,0],[3,2,0,0],[0,0,0,2],[0,0,2,0],[6,0,0,0],[4,3,0,0],[0,2,0,0],[0,0,3,0],[0,0,0,5],[4,1,0,0],[0,0,4,0],[8,3,0,0],[0,0,0,4],[0,0,0,3],[1,3,0,0],[0,0,5,0],[2,3,0,0]]
+-const OUTPUT=[[4,0,0,0],[0,2,0,0],[0,3,0,0],[0,0,0,1],[0,0,2,0],[0,3,0,0],[1,1,0,0],[0,0,0,1],[0,0,4,0],[3,0,0,0],[0,2,0,0],[5,4,2,0],[0,0,3,0],[1,3,0,0],[0,0,0,3],[0,1,6,0],[8,1,0,0],[0,0,3,0],[0,4,0,0],[0,0,0,2]]
++const COST=[[0,3,0,0],[5,0,0,0],[0,0,0,2],[2,5,0,0],[3,2,0,0],[0,0,0,2],[0,0,2,0],[6,0,0,0],[4,3,0,0],[0,2,0,0],[0,0,3,0],[0,0,0,5],[4,1,0,0],[0,0,4,0],[8,3,0,0],[0,0,0,4],[0,0,0,3],[1,3,0,0],[0,0,5,0],[2,3,0,0],[2,1,0,0],[3,0,2,0],[0,3,1,0],[0,0,2,1]]
++const OUTPUT=[[4,0,0,0],[0,2,0,0],[0,3,0,0],[0,0,0,1],[0,0,2,0],[0,3,0,0],[1,1,0,0],[0,0,0,1],[0,0,4,0],[3,0,0,0],[0,2,0,0],[5,4,2,0],[0,0,3,0],[1,3,0,0],[0,0,0,3],[0,1,6,0],[8,1,0,0],[0,0,3,0],[0,4,0,0],[0,0,0,2],[0,0,2,0],[0,3,0,0],[0,0,0,2],[5,1,0,0]]
+ const MATERIALS=["Dawnleaf","Sunresin","Wayfarer tonic","Aether"]
+ 
+ static func enabled()->bool:return Release.BUILD>=BUILD
+ static func recipe_count(build:int)->int:
+-	return NAMES.size() if build>=LEGACY_PATH_BUILD else ARTISAN_COUNT if build>=ARTISAN_BUILD else PROVISION_COUNT if build>=PROVISION_BUILD else CATALOG_COUNT if build>=CATALOG_BUILD else LEGACY_COUNT
++	return NAMES.size() if build>=GUILD_BUILD else LEGACY_PATH_COUNT if build>=LEGACY_PATH_BUILD else ARTISAN_COUNT if build>=ARTISAN_BUILD else PROVISION_COUNT if build>=PROVISION_BUILD else CATALOG_COUNT if build>=CATALOG_BUILD else LEGACY_COUNT
+ 
+ static func single_code(item:int)->int:
+ 	if item<0 or item>=recipe_count(Release.BUILD):return 0
+-	return FIRST_ACTION+item if item<LEGACY_COUNT else EXTRA_BASE+(item-LEGACY_COUNT)*BATCH_MAX if item<CATALOG_COUNT else PROVISION_BASE+(item-CATALOG_COUNT)*BATCH_MAX if item<PROVISION_COUNT else ARTISAN_BASE+(item-PROVISION_COUNT)*BATCH_MAX if item<ARTISAN_COUNT else LEGACY_PATH_BASE+(item-ARTISAN_COUNT)*BATCH_MAX
++	return FIRST_ACTION+item if item<LEGACY_COUNT else EXTRA_BASE+(item-LEGACY_COUNT)*BATCH_MAX if item<CATALOG_COUNT else PROVISION_BASE+(item-CATALOG_COUNT)*BATCH_MAX if item<PROVISION_COUNT else ARTISAN_BASE+(item-PROVISION_COUNT)*BATCH_MAX if item<ARTISAN_COUNT else LEGACY_PATH_BASE+(item-ARTISAN_COUNT)*BATCH_MAX if item<LEGACY_PATH_COUNT else GUILD_BASE+(item-LEGACY_PATH_COUNT)*BATCH_MAX
+ 
+ static func action_item(code:int)->int:
+ 	if code>=FIRST_ACTION and code<FIRST_ACTION+LEGACY_COUNT:return code-FIRST_ACTION
+@@ -64,7 +71,9 @@ static func action_item(code:int)->int:
+ 	index=code-ARTISAN_BASE
+ 	if Release.BUILD>=ARTISAN_BUILD and index>=0 and index<(ARTISAN_COUNT-PROVISION_COUNT)*BATCH_MAX and index%BATCH_MAX==0:return PROVISION_COUNT+index/BATCH_MAX
+ 	index=code-LEGACY_PATH_BASE
+-	if Release.BUILD>=LEGACY_PATH_BUILD and index>=0 and index<(NAMES.size()-ARTISAN_COUNT)*BATCH_MAX and index%BATCH_MAX==0:return ARTISAN_COUNT+index/BATCH_MAX
++	if Release.BUILD>=LEGACY_PATH_BUILD and index>=0 and index<(LEGACY_PATH_COUNT-ARTISAN_COUNT)*BATCH_MAX and index%BATCH_MAX==0:return ARTISAN_COUNT+index/BATCH_MAX
++	index=code-GUILD_BASE
++	if Release.BUILD>=GUILD_BUILD and index>=0 and index<(NAMES.size()-LEGACY_PATH_COUNT)*BATCH_MAX and index%BATCH_MAX==0:return LEGACY_PATH_COUNT+index/BATCH_MAX
+ 	return -1
+ 
+ static func is_action(code:int)->bool:return action_item(code)>=0
+@@ -89,10 +98,13 @@ static func ending(p:Dictionary)->int:
+ 	return int(book[7]) if Story.valid(book) and Story.finished(book) else 0
+ 
+ static func other_path(p:Dictionary,item:int)->bool:
+-	return item>ARTISAN_COUNT and item<NAMES.size() and ending(p)>0 and ending(p)!=item-ARTISAN_COUNT
++	return item>ARTISAN_COUNT and item<LEGACY_PATH_COUNT and ending(p)>0 and ending(p)!=item-ARTISAN_COUNT
+ 
+ static func unlock_region(p:Dictionary,item:int)->int:
+-	if item>=ARTISAN_COUNT and item<NAMES.size():
++	if item>=LEGACY_PATH_COUNT and item<NAMES.size():
++		var i:=item-LEGACY_PATH_COUNT
++		return GUILD_REGIONS[i] if not claimed(p,GUILD_REGIONS[i]) else -1
++	if item>=ARTISAN_COUNT and item<LEGACY_PATH_COUNT:
+ 		for i in range(7):
+ 			if not claimed(p,i):return i
+ 		return 6 if ending(p)==0 else -1
+@@ -108,7 +120,12 @@ static func unlock_region(p:Dictionary,item:int)->int:
+ 	return -1
+ 
+ static func unlock_route(p:Dictionary,item:int)->String:
+-	if item>=ARTISAN_COUNT and item<NAMES.size():
++	if item>=LEGACY_PATH_COUNT and item<NAMES.size():
++		var i:=item-LEGACY_PATH_COUNT
++		if int(p.get("commissions",0))<2:return "commission"
++		if unlock_region(p,item)>=0:return "story"
++		return GUILD_ROUTES[i] if int(p.get(GUILD_WINS[i],0))<1 else ""
++	if item>=ARTISAN_COUNT and item<LEGACY_PATH_COUNT:
+ 		if ending(p)==0:return "story"
+ 		return "other_path" if other_path(p,item) else ""
+ 	if item>=PROVISION_COUNT and item<NAMES.size():
+@@ -181,7 +198,10 @@ static func batch_decode(code:int)->Vector2i:
+ 				if Release.BUILD<ARTISAN_BUILD or index<0 or index>=(ARTISAN_COUNT-PROVISION_COUNT)*BATCH_MAX:
+ 					index=code-LEGACY_PATH_BASE
+ 					offset=ARTISAN_COUNT
+-					if Release.BUILD<LEGACY_PATH_BUILD or index<0 or index>=(recipe_count(Release.BUILD)-ARTISAN_COUNT)*BATCH_MAX:return Vector2i.ZERO
++					if Release.BUILD<LEGACY_PATH_BUILD or index<0 or index>=(LEGACY_PATH_COUNT-ARTISAN_COUNT)*BATCH_MAX:
++						index=code-GUILD_BASE
++						offset=LEGACY_PATH_COUNT
++						if Release.BUILD<GUILD_BUILD or index<0 or index>=(NAMES.size()-LEGACY_PATH_COUNT)*BATCH_MAX:return Vector2i.ZERO
+ 	var count:=index%BATCH_MAX+1
+ 	return Vector2i(offset+index/BATCH_MAX,count) if count>=2 else Vector2i.ZERO
+ 
+diff --git a/game/release_info.gd b/game/release_info.gd
+index af6a60d..0eeae53 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3229
+-const VERSION="0.32.29"
++const BUILD=3230
++const VERSION="0.32.30"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/guild_workshop_qa.gd b/game/tests/guild_workshop_qa.gd
+new file mode 100644
+index 0000000..1283667
+--- /dev/null
++++ b/game/tests/guild_workshop_qa.gd
+@@ -0,0 +1,187 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Inventory=preload("res://realm_inventory.gd")
++const HUD=preload("res://trial_hud.gd")
++const Log=preload("res://adventure_log.gd")
++const W=S.Workshop
++const PATH="user://guild-workshop.json"
++var checks:=0
++var failures:=0
++var store:=Store.new()
++var world:=World.new()
++var host:Node
++var keys:Dictionary={}
++var root_node:=Node3D.new()
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:
++		failures+=1;push_error(label_)
++func book(mask:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(7):
++		if mask&(1<<i):b[i]=S.Story.TALK|S.Story.complete(i)|S.Story.CLAIM
++	return b
++func hero(id:int)->Dictionary:return world.players[id]
++func place(id:int,pos:Vector3):
++	var p:=hero(id);p.p=pos;p.move=Vector2.ZERO;p.travel_lock=0.;p.hub_cd=0.;p.recall_combat=0.
++func act(id:int,item:int,count:=1)->bool:
++	var code:=W.single_code(item) if count==1 else W.batch_code(item,count)
++	return world.action(id,int(hero(id).last_action)+1,code)
++func stock(id:int,balance:Array,aether:int):
++	var next:=store.profiles.duplicate(true)
++	next[keys[id]].supplies=balance.duplicate();next[keys[id]].aether=aether
++	check(store.persist(next),"controlled stock")
++	world.apply_profile(hero(id),store.profiles[keys[id]])
++	hero(id).hub_cd=0.
++func row_for(id:int,build:int,item:int)->Array:
++	var f:=world.snapshot_for(id);f.realm=true;f.story=hero(id).story
++	var rows:=Log.rows(f,hero(id),hero(id).supplies,build,{})
++	var found:Array=[]
++	for group in rows:found.append_array(group.filter(func(r):return r.mode==W.route(item)))
++	return found
++func click(inv:RefCounted,hud:Control,rect:Rect2,p:Dictionary):
++	inv.click(hud,(rect.get_center()-Inventory.SIZE*.5)*Inventory.zoom(hud.size)+hud.size*.5,p)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("guild-workshop-qa-"):quit(3);return
++	check(W.recipe_count(3229)==20 and W.recipe_count(3230)==24 and W.recipe_count(3218)==16,"exact legacy catalog")
++	check(Inventory.recipe_page(23,3229)==[16,17,18,19] and Inventory.recipe_page(23,3230)==[20,21,22,23],"sixth page")
++	for i in range(6):
++		for j in range(6):
++			if i!=j:check(not Inventory.WORKSHOP_GUILD_PAGES[i].intersects(Inventory.WORKSHOP_GUILD_PAGES[j]),"page controls disjoint")
++		for item in range(20,24):check(not Inventory.WORKSHOP_GUILD_PAGES[i].intersects(Inventory.recipe_rect(item,true)),"no row overlap")
++	var codes:={}
++	for i in range(24):
++		var potential:=0
++		for k in range(4):potential+=(W.COST[i][k]-W.OUTPUT[i][k])*W.POTENTIAL[k]
++		check(potential>0,"all recipes lossy")
++		for n in range(1,21):
++			var code:=W.single_code(i) if n==1 else W.batch_code(i,n)
++			check(code>0 and not codes.has(code) and not S.BuildWorkshop.is_action(code) and S.Earned.alchemy_count(code)==0,"unique protocol")
++			codes[code]=true
++			check(W.action_item(code)==i if n==1 else W.batch_decode(code)==Vector2i(i,n) and W.batch_parse(W.batch_operation(i,n))==Vector2i(i,n),"bounded decoder")
++	for code in range(371980,372000):check(W.action_item(code)==-1 and W.batch_decode(code)==Vector2i.ZERO,"reserved old range")
++	for code in [373999,374080,374081]:check(W.action_item(code)==-1 and W.batch_decode(code)==Vector2i.ZERO,"new bound")
++	for mask in range(128):
++		for commissions in [0,1,2,3]:
++			for wins in range(8):
++				var p:={"story":book(mask),"commissions":commissions,"expeditions":int(bool(wins&1)),"heartwood":int(bool(wins&2)),"tidal":int(bool(wins&4)),"supplies":[63,63,7],"aether":30}
++				for item in range(20,24):
++					var index:=item-20
++					var has_memory:=bool(mask&(1<<W.GUILD_REGIONS[index]))
++					var has_win:=int(p[W.GUILD_WINS[index]])>0
++					var earned:bool=commissions>=2 and has_memory and has_win
++					check(W.unlocked(p,item)==earned and not W.other_path(p,item),"individual proof")
++					check(W.unlock_route(p,item)==("commission" if commissions<2 else "story" if not has_memory else W.GUILD_ROUTES[index] if not has_win else ""),"next goal")
++					check(S.Earned.quartermaster_limit(p,p.story,3230,item)==0,"forge only")
++					for quantity in [1,2,20]:
++						var plan:=W.plan(p,p.supplies,item,quantity)
++						var candidate:=p.duplicate(true)
++						var ok:=W.change(candidate,item,quantity)
++						check(ok==(plan.status=="Ready"),"full quantity")
++						check(W.balances(candidate,candidate.supplies)==plan.after if ok else candidate==p,"exact or unchanged")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	host=Runtime.new(root_node);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction
++	for id in [1,2,3]:
++		var entry:=store.create("Guild hero %d"%id,0,id-1,str(id).repeat(64))
++		keys[id]=entry.hash;world.add_player(id,entry.profile.name,0,id-1)
++		world.personal[id].open("user://guild-personal%d.json"%id)
++	host.realm_members=keys
++	var next:=store.profiles.duplicate(true)
++	for id in [1,2]:
++		var p:Dictionary=next[keys[id]]
++		p.commissions=2;p.story=book(7 if id==1 else 16)
++		p.expeditions=1 if id==1 else 0;p.heartwood=1 if id==1 else 0;p.tidal=1 if id==2 else 0;p.supplies=[60,60,8];p.aether=25
++	check(store.persist(next),"isolated prior-earned proof fixture")
++	world.zones[0].foes.clear()
++	for id in [1,2,3]:
++		world.apply_profile(hero(id),next[keys[id]])
++		var p:=hero(id)
++		p.workshop_view=true;p.provision_view=true;p.artisan_view=true;p.legacy_path_view=true;p.guild_workshop_view=true;p.trade_view=true
++		place(id,S.CraftOrders.STEWARD)
++		var ticks:=0
++		for t in range(600):
++			if p.p.distance_to(S.WORKSHOP)<S.USE_REACH-.25:break
++			var delta:Vector3=S.WORKSHOP-p.p
++			world.movement(id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized());world.step();ticks+=1
++		world.movement(id,int(p.last_input)+1,Vector2.ZERO);world.step()
++		check(p.p.distance_to(S.WORKSHOP)<S.USE_REACH,"physical forge approach")
++		print("Hero ",id," walked to forge, authority ticks ",ticks)
++		for item in range(20,24):
++			check(row_for(id,3229,item).is_empty(),"older log hides new row")
++			var rows:=row_for(id,3230,item)
++			check(rows.size()==1 and rows[0].status==("Available" if W.unlocked(p,item) else "Earn") and rows[0].button=="Track","new personal journal")
++	var outsider:Dictionary=store.profiles[keys[3]].duplicate(true)
++	check(not act(3,20) and host.realm_transaction(3,W.route(20)).is_empty(),"outsider denied even direct")
++	for item in range(20,24):
++		var id:=1 if item<23 else 2
++		var p:=hero(id);place(id,S.WORKSHOP)
++		p.guild_workshop_view=false
++		check(not act(id,item) and not act(id,item,2) and host.realm_transaction(id,W.route(item)).is_empty(),"legacy connection denied")
++		p.guild_workshop_view=true
++		var before:Dictionary=store.profiles[keys[id]].duplicate(true)
++		var projected:=W.plan(before,before.supplies,item,2)
++		var seq:int=p.last_action+1
++		check(projected.status=="Ready" and act(id,item,2),"actual queued craft")
++		check(not world.action(id,seq,W.batch_code(item,2)) and store.profiles[keys[id]]==before,"replay rejected before spend")
++		world.step()
++		check(W.balances(store.profiles[keys[id]],p.supplies)==projected.after,"committed exact output")
++		check(before.advancement==store.profiles[keys[id]].advancement,"no XP faucet")
++	# Actual inventory controls through the real local runtime, not a screenshot.
++	root.add_child(root_node)
++	var p1:=hero(1);place(1,S.WORKSHOP)
++	var client:=Runtime.new(root_node);root_node.add_child(client);client.set_process(false)
++	client.realm_build=3230;client.running=true;client.joined=true;client.hosting=true;client.relic_safe=true;client.sim=world
++	client.frame={"players":{client.local_id():p1},"realm":true,"phase":"outpost","story":p1.story};client.supplies=p1.supplies.duplicate();client.action_seq=int(p1.last_action)
++	var hud:=HUD.new();hud.trial=client;client.hud=hud;hud.size=Vector2(1280,720)
++	var inv:=Inventory.new();inv.category=6
++	click(inv,hud,Inventory.WORKSHOP_GUILD_PAGES[5],p1)
++	check(inv.workshop_choice==20 and inv.workshop_count==1,"actual Guilds page click")
++	click(inv,hud,Inventory.WORKSHOP_PLUS,p1)
++	check(inv.workshop_count==2,"actual quantity control")
++	click(inv,hud,Inventory.TRACK,p1)
++	check(client.route_mode==W.batch_operation(20,2),"actual Track sets exact batch target")
++	var old_seq:=client.action_seq
++	var plan:=W.plan(store.profiles[keys[1]],p1.supplies,20,2)
++	click(inv,hud,Inventory.PRIMARY,p1)
++	check(client.action_seq==old_seq+1,"actual UI queues request")
++	world.step()
++	check(W.balances(store.profiles[keys[1]],p1.supplies)==plan.after,"actual UI durable receipt")
++	client.realm_build=3229;inv.workshop_choice=23
++	click(inv,hud,Inventory.WORKSHOP_LEGACY_PAGES[4],p1)
++	check(inv.workshop_choice==16,"old realm uses old page")
++	hud.free();client.free()
++	check(store.profiles[keys[3]]==outsider,"nonparticipant unchanged")
++	# Real trade by two consenting independent identities, no XP or proof transfer.
++	place(1,Vector3.ZERO);place(2,Vector3(1,0,0))
++	var a:Array=hero(1).supplies.duplicate();var b:Array=hero(2).supplies.duplicate()
++	var trade=host.trade_service
++	check(trade.command(world,1,"invite:2",1000,host.commit_trade),"actual invitation")
++	check(trade.command(world,2,"accept:1:0",1200,host.commit_trade),"actual accept")
++	check(trade.command(world,1,"offer:1:1:0:0:2",1400,host.commit_trade),"offer two produced tonics")
++	check(trade.command(world,2,"offer:1:2:3:0:0",1600,host.commit_trade),"offer three produced leaf")
++	check(trade.command(world,1,"confirm:1:3",1800,host.commit_trade) and hero(1).supplies==a,"first consent no spend")
++	check(trade.command(world,2,"confirm:1:3",2000,host.commit_trade),"both consent")
++	var projected:=S.Trade.projection(a,b,[0,0,2],[3,0,0])
++	check(not projected.is_empty() and hero(1).supplies==projected[0] and hero(2).supplies==projected[1],"trade committed atomically")
++	check(not W.unlocked(hero(2),20) and not W.unlocked(hero(1),23),"trade cannot share recipe proof")
++	place(1,S.WORKSHOP);stock(1,[60,60,20],25)
++	check(not act(1,20),"capacity")
++	stock(1,[60,60,5],25);check(act(1,20),"queued before movement")
++	place(1,Vector3.ZERO);world.step()
++	check(hero(1).supplies==[60,60,5],"execution forge range guard")
++	place(1,S.WORKSHOP)
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==store.profiles,"cold v17 receipts")
++	var bytes:=FileAccess.get_file_as_bytes(PATH);var original:=store.profiles.duplicate(true)
++	check(act(1,20),"queued failure")
++	store.path="user://absent-guild-dir/ledger.json";world.step()
++	check(store.profiles==original and FileAccess.get_file_as_bytes(PATH)==bytes and hero(1).supplies==[60,60,5] and host.realm_fault,"failed write atomic")
++	store.path=PATH
++	print("GUILD WORKSHOP QA ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(PATH))
++	world.realm_transact=Callable();host.free();root_node.free();world.close()
++	quit(0 if failures==0 else 2)
+diff --git a/game/tests/master_provisioner_qa.gd b/game/tests/master_provisioner_qa.gd
+index 9e652a0..b2e60bc 100644
+--- a/game/tests/master_provisioner_qa.gd
++++ b/game/tests/master_provisioner_qa.gd
+@@ -153,7 +153,7 @@ func run():
+ 			check(candidate==before,"preview pure")
+ 			check(W.change(candidate,item,count)==(plan.status=="Ready"),"exact commit or refuse")
+ 			check(W.balances(candidate,candidate.supplies)==plan.after if plan.status=="Ready" else candidate==before,"atomic output")
+-	for bad in ["workshop_08","workshop_+8","workshop_16","workshop_batch_10_01","workshop_batch_010_2","workshop_batch_11_21","workshop_batch_16_2","workshop_batch_8_0"]:
++	for bad in ["workshop_08","workshop_+8","workshop_24","workshop_batch_10_01","workshop_batch_010_2","workshop_batch_11_21","workshop_batch_24_2","workshop_batch_8_0"]:
+ 		check(W.route_selection(bad)==Vector2i.ZERO,"reject noncanonical")
+ 	for bad in [371460,371499,371580,371599,371680,371699]:
+ 		check(W.action_item(bad)==-1 and W.batch_decode(bad)==Vector2i.ZERO,"reserved wire gap")
+diff --git a/game/tests/workshop_catalog_qa.gd b/game/tests/workshop_catalog_qa.gd
+index 5feff3f..5674bb5 100644
+--- a/game/tests/workshop_catalog_qa.gd
++++ b/game/tests/workshop_catalog_qa.gd
+@@ -57,7 +57,7 @@ func run():
+ 			check(W.balances(trial,trial.supplies)==projection.after if ready else trial==before,"atomic exact commit or no change")
+ 	for code in [370354,370355,370356,370357,370358,370359,371200,371230,371399,371460,371461]:
+ 		check(not W.is_action(code) and W.batch_decode(code)==Vector2i.ZERO,"no collision "+str(code))
+-	for invalid in ["workshop_20","workshop_05","workshop_+5","workshop_batch_5_01","workshop_batch_20_2","workshop_batch_5_21"]:
++	for invalid in ["workshop_24","workshop_05","workshop_+5","workshop_batch_5_01","workshop_batch_24_2","workshop_batch_5_21"]:
+ 		check(W.route_selection(invalid)==Vector2i.ZERO,"reject malformed route "+invalid)
+ 	var zero:={"commissions":0,"expeditions":0,"aether":0}
+ 	var old:=Inventory.material_catalog(zero,[],[0,0,0],3168)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 41d8f88..5f6fd2c 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1203,6 +1203,8 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	if operation=="drink_tonic":
+ 		if zone<0: return {}
+ 	elif zone!=(World.FIELD if field_op else World.HUB): return {}
++	var exchange:=Sim.Workshop.route_selection(operation)
++	if exchange.x>=Sim.Workshop.LEGACY_PATH_COUNT and not sim.zones[World.HUB].can_workshop(sim.players[id],exchange.x,exchange.y):return {}
+ 	var sweep:Dictionary={}
+ 	if operation.begins_with(Sim.Loot.SWEEP_PREFIX):
+ 		var hub:RefCounted=sim.zones[World.HUB]
+@@ -2085,7 +2087,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2124,6 +2126,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Disciplines.CAPABILITY:owner.discipline_view=Sim.Disciplines.enabled()
+ 			elif code==Sim.Workshop.CAPABILITY:owner.workshop_view=Sim.Workshop.enabled()
+ 			elif code==Sim.Workshop.ARTISAN_CAPABILITY and Release.BUILD>=Sim.Workshop.ARTISAN_BUILD:owner.workshop_view=true;owner.provision_view=true;owner.artisan_view=true
++			elif code==Sim.Workshop.GUILD_CAPABILITY and Release.BUILD>=Sim.Workshop.GUILD_BUILD:owner.workshop_view=true;owner.provision_view=true;owner.artisan_view=true;owner.legacy_path_view=true;owner.guild_workshop_view=true
+ 			elif code==Sim.Workshop.LEGACY_PATH_CAPABILITY and Release.BUILD>=Sim.Workshop.LEGACY_PATH_BUILD:owner.workshop_view=true;owner.provision_view=true;owner.artisan_view=true;owner.legacy_path_view=true
+ 			elif code==Sim.Workshop.PROVISION_CAPABILITY and Release.BUILD>=Sim.Workshop.PROVISION_BUILD:owner.workshop_view=true;owner.provision_view=true
+ 			elif code==Sim.Earned.TRIAGE_CAPABILITY and Release.BUILD>=Sim.Earned.TRIAGE_BUILD:owner.triage_view=true
+@@ -2799,7 +2802,8 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Disciplines.CHOICE_BUILD:send_action(Sim.Disciplines.CAPABILITY)
+ 		if remote_build>=Sim.Workshop.BUILD:send_action(Sim.Workshop.CAPABILITY)
+ 		if remote_build>=Sim.Workshop.ARTISAN_BUILD:send_action(Sim.Workshop.ARTISAN_CAPABILITY)
+-		if remote_build>=Sim.Workshop.LEGACY_PATH_BUILD:send_action(Sim.Workshop.LEGACY_PATH_CAPABILITY)
++		if remote_build>=Sim.Workshop.GUILD_BUILD:send_action(Sim.Workshop.GUILD_CAPABILITY)
++		elif remote_build>=Sim.Workshop.LEGACY_PATH_BUILD:send_action(Sim.Workshop.LEGACY_PATH_CAPABILITY)
+ 		elif remote_build>=Sim.Workshop.PROVISION_BUILD:send_action(Sim.Workshop.PROVISION_CAPABILITY)
+ 		if remote_build>=Sim.Earned.TRIAGE_BUILD:send_action(Sim.Earned.TRIAGE_CAPABILITY)
+ 		if remote_build>=Sim.Earned.CAMP_RELAY_BUILD:send_action(Sim.Earned.CAMP_RELAY_CAPABILITY)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 15e75c6..7bd9735 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -934,7 +934,7 @@ func can_field_workshop(p:Dictionary,item:int,count:int)->bool:
+ 	return p.get("quartermaster_view",false) and not can_forge(p) and count>0 and count<=Earned.quartermaster_limit(p,p.get("story",[]),preload("res://release_info.gd").BUILD,item) and relic_safe(p) and p.move.length_squared()<.001
+ 
+ func can_workshop(p:Dictionary,item:int,count:=1)->bool:
+-	return Workshop.enabled() and (count==1 or preload("res://release_info.gd").BUILD>=Workshop.BATCH_BUILD and count>=2 and count<=Workshop.BATCH_MAX) and p.get("workshop_view",false) and (item<Workshop.CATALOG_COUNT or p.get("provision_view",false)) and (item<Workshop.PROVISION_COUNT or p.get("artisan_view",false)) and (item<Workshop.ARTISAN_COUNT or p.get("legacy_path_view",false)) and (can_forge(p) or can_field_workshop(p,item,count)) and relic_safe(p) and p.hub_cd<=0 and Workshop.status(p,p.supplies,item,count)=="Ready"
++	return Workshop.enabled() and (count==1 or preload("res://release_info.gd").BUILD>=Workshop.BATCH_BUILD and count>=2 and count<=Workshop.BATCH_MAX) and p.get("workshop_view",false) and (item<Workshop.CATALOG_COUNT or p.get("provision_view",false)) and (item<Workshop.PROVISION_COUNT or p.get("artisan_view",false)) and (item<Workshop.ARTISAN_COUNT or p.get("legacy_path_view",false)) and (item<Workshop.LEGACY_PATH_COUNT or p.get("guild_workshop_view",false)) and (can_forge(p) or can_field_workshop(p,item,count)) and relic_safe(p) and p.hub_cd<=0 and Workshop.status(p,p.supplies,item,count)=="Ready"
+ 
+ func craft_workshop(p:Dictionary,item:int,count:=1):
+ 	if not can_workshop(p,item,count) or not realm_transact.is_valid():return
