@@ -18,8 +18,8 @@ const ENCOUNTERS_HASH="0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30
 const ENCOUNTERS_BYTES=144970692
 const SETTLEMENTS_HASH="4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98"
 const SETTLEMENTS_BYTES=24722152
-const FLOW_HASH = "2759441d3ef7446173f56f7a49991cc3709bcbc7ec81c5ae4ee089da29d91eef"
-const FLOW_BYTES = 1049132
+const FLOW_HASH = "e949f037bf1d3c9258a201e0e7cbc13dc0ed2a2374f9ac372e34d16fefe6ffe3"
+const FLOW_BYTES = 1053356
 const CACHE="user://eldryth-content"
 var status:Label
 var transfer:HTTPRequest
@@ -41,7 +41,7 @@ func _ready():
 	logo.add_theme_color_override("font_color",Color("#ffda97"))
 	box.add_child(logo)
 	status=Label.new()
-	status.text="Preparing Eldryth 0.32.30"
+	status.text="Preparing Eldryth 0.32.31"
 	status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size",20)
 	box.add_child(status)
