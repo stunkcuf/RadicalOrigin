@@ -1,0 +1,62 @@
+{
+  "build": 3229,
+  "version": "0.32.29",
+  "status": "STAGED_VERIFIED_AWAITING_EMPTY_REALM",
+  "realmBuild": 3228,
+  "sourceParentBuild": 3228,
+  "sourceCommit": "00113ddb88947380794b382d5ec62fe3d9bc7402",
+  "sourcePatch": "updates/candidates/3229-northern-relief.patch",
+  "sourcePatchSha256": "87f8c5120495551eda09c98694a5ba239345a61cb3cecb79fb7cd6b0bc53194f",
+  "pack": {
+    "build": 3229,
+    "bytes": 5034280,
+    "sha256": "8bc2e954734a82410320a6a083679732862f844eab9af97505f1777b04f63258",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3229,
+    "bytes": 5034292,
+    "sha256": "26dd11b9694cee354b6ccd43eea4c4ac5644c6dfd49a9e31e8f2c65f20b39f02",
+    "executableSha256": "ff26bace5899519882814f71c9aa833774c0b61c2af84811a18e10225c46a285",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1057628,
+    "sha256": "c7a89c99c8d4ed783664471c320f5f499e461bbf773c033050123925b1aa6189",
+    "blob": "f8ef5d09a6a2cb5d3e6d73d73631ac677f37641e"
+  },
+  "flow": {
+    "bytes": 1048812,
+    "sha256": "2269e1c61c0e74d7bfe06e53a080bc0fbb93c6178dd4ef02bdd5a16896b064e5",
+    "blob": "68ba50a94b67a45cd3ba46acf018a9344c9a05d0"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3229,
+    "bytes": 1057628,
+    "sha256": "c7a89c99c8d4ed783664471c320f5f499e461bbf773c033050123925b1aa6189"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3229/source-chain.json",
+  "evidence": "tests/evidence/3229-northern-relief.md",
+  "tests": {
+    "northernReliefPerSurface": 276,
+    "regressionsPerSurface": 1076,
+    "routeWalkTicksPerSurface": 25927,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "immutableFlowEntries": 97,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 101,
+    "verifiedNonAssetNonCacheGameFiles": 303,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "e28f3232-8766-4763-a2bd-2b1c78394b6a",
+  "verifiedParts": 77
+}
