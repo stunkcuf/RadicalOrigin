@@ -1,0 +1,402 @@
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index b9c54ac..9384751 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -279,7 +279,7 @@ static func rescue_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 
+ static func salvager_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.salvager_rank(me,book,build)
+-	return {"id":"salvager","title":"Field Salvager Harness • Rank "+str(rank_) if rank_>0 else "Field Salvager Harness","n":int(rank_>0),"color":Color("#e2bb83"),"info":"Automatically fitted utility gear. Rank I recovers up to two Dawnleaf or Sunresin from your own creature caches; Rank II recovers three. Plant yield and tonic caches are independent. Each hero earns their own rank.","route":Earned.SALVAGER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++	return {"id":"salvager","title":"Field Salvager Harness • Rank "+str(rank_) if rank_>0 else "Field Salvager Harness","n":int(rank_>0),"color":Color("#e2bb83"),"info":"Automatically fitted utility gear. Rank I recovers up to two Dawnleaf or Sunresin from your own creature caches; Rank II recovers three. Plant yield and tonic caches are independent. Each hero earns their own rank."+(" Ctrl+E while safely stationary: collect up to 2/4 nearby ordinary caches atomically; champion choice and full pouches are preserved." if build>=Sim.Loot.SWEEP_BUILD else ""),"route":Earned.SALVAGER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
+ static func alchemy_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.alchemy_rank(me,book,build)
+diff --git a/game/realm_loot.gd b/game/realm_loot.gd
+index b69bc2b..4683226 100644
+--- a/game/realm_loot.gd
++++ b/game/realm_loot.gd
+@@ -186,3 +186,55 @@ static func create(g,p:Vector3,height:Callable,kind:=RESIN,title:="")->Dictionar
+ 	light.omni_range=2.6
+ 	var label:Label3D=g.floating(root,Vector3(0,1.35,0),DESCRIPTIONS[kind] if title.is_empty() else title,tint)
+ 	return {"root":root,"label":label}
++
++# Explicit personal-cache sweep. Ordinary E and champion choices remain
++# independent. Rank I selects two, Rank II four, within the original reach.
++# No partial cache or overflow: a non-fitting cache remains available.
++const SWEEP_BUILD=3228
++const SWEEP_CAPABILITY=370764
++const SWEEP_ACTION=370765
++const SWEEP_PREFIX="loot_sweep_"
++
++static func sweep_plan(at:Vector3,cache:Dictionary,stock:Array,rank_:int,tick:=-1)->Dictionary:
++	if rank_ not in [1,2] or not S.valid(stock):return {}
++	var candidates:Array=[]
++	for id in cache:
++		var d:Dictionary=cache[id]
++		if d.get("champion",-1)>=0 or d.get("kind",-1) not in [LEAF,RESIN,TONIC] or (tick>=0 and tick>=int(d.get("expires",0))):continue
++		var gap:=at.distance_squared_to(d.p)
++		if gap<=REACH*REACH:candidates.append([gap,int(id)])
++	candidates.sort_custom(func(a,b):return a[0]<b[0] or (a[0]==b[0] and a[1]<b[1]))
++	var ids:Array=[];var counts:Array=[0,0,0];var after:=stock.duplicate()
++	for candidate in candidates:
++		if ids.size()>=rank_*2:break
++		var id:int=candidate[1];var kind:int=cache[id].kind
++		var amount:=1 if kind==TONIC else rank_+1
++		if int(after[kind])+amount>S.LIMITS[kind]:continue
++		ids.append(id);counts[kind]+=1;after[kind]+=amount
++	if ids.is_empty():return {}
++	return {"ids":ids,"counts":counts,"after":after}
++
++static func sweep_operation(counts:Array)->String:
++	return SWEEP_PREFIX+"%d_%d_%d"%counts
++
++static func sweep_counts(operation:String)->Array:
++	if not operation.begins_with(SWEEP_PREFIX):return []
++	var parts:=operation.trim_prefix(SWEEP_PREFIX).split("_")
++	if parts.size()!=3:return []
++	var counts:Array=[]
++	for raw in parts:
++		if raw.length()!=1 or not raw.is_valid_int() or int(raw)<0 or int(raw)>4:return []
++		counts.append(int(raw))
++	return counts if sweep_operation(counts)==operation and counts[0]+counts[1]+counts[2] in range(1,5) else []
++
++static func apply_sweep(stock:Array,counts:Array,rank_:int)->bool:
++	if rank_ not in [1,2] or not S.valid(stock) or counts.size()!=3:return false
++	var total:=0;var after:=stock.duplicate()
++	for kind in range(3):
++		if not counts[kind] is int or counts[kind]<0 or counts[kind]>4:return false
++		total+=counts[kind]
++		after[kind]+=counts[kind]*(1 if kind==TONIC else rank_+1)
++		if after[kind]>S.LIMITS[kind]:return false
++	if total<1 or total>rank_*2:return false
++	for kind in range(3):stock[kind]=after[kind]
++	return true
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 6653a50..8caf070 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -437,6 +437,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Sim.Earned.harvest(p,operation.trim_prefix("wild_"),preload("res://release_info.gd").BUILD):return {}
+ 		"gather_dawnleaf","gather_sunresin":
+ 			if not Sim.Earned.harvest(p,operation,preload("res://release_info.gd").BUILD,false):return {}
++		_ when operation.begins_with(Sim.Loot.SWEEP_PREFIX):
++			if preload("res://release_info.gd").BUILD<Sim.Loot.SWEEP_BUILD or not Sim.Loot.apply_sweep(p.supplies,Sim.Loot.sweep_counts(operation),Sim.Earned.salvager_rank(p,p.story,preload("res://release_info.gd").BUILD)):return {}
+ 		"recover_dawnleaf","recover_sunresin":
+ 			if not Sim.Earned.recover_salvage(p,operation,preload("res://release_info.gd").BUILD):return {}
+ 		"champion_cache_0","champion_cache_1":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 47d0b4c..e165416 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3227
+-const VERSION="0.32.27"
++const BUILD=3228
++const VERSION="0.32.28"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/salvage_sweep_qa.gd b/game/tests/salvage_sweep_qa.gd
+new file mode 100644
+index 0000000..3c41e8b
+--- /dev/null
++++ b/game/tests/salvage_sweep_qa.gd
+@@ -0,0 +1,141 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++const L=S.Loot
++var checks:=0
++var errors:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func enemy(id:int,kind:String,at:Vector3,site:int)->Dictionary:
++	return {"id":id,"profile":{"id":kind},"p":at,"home":at,"hp":90.,"max_hp":350. if kind=="mitpal" else 90.,"site":site,"contributors":{},"alert":false}
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("sweep-qa-"):quit(3);return
++	var path:="user://sweep.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"new v17")
++	var store:=Store.new();check(store.open(path),"open")
++	var world:=W.new();var node:=Node3D.new();root.add_child(node);var host:=R.new(node)
++	host.dedicated=true;host.sim=world;host.realm_store=store
++	var keys:Dictionary={}
++	for id in [1,2,3,4]:
++		var created:=store.create("Sweep QA "+str(id),id-1,id-1,str(id).repeat(64))
++		keys[id]=created.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var prof:Dictionary=seed[keys[id]]
++		prof.story=book(0 if id==1 else 3 if id==3 else 1)
++		prof.expeditions=int(id!=1)
++		prof.heartwood=int(id==3);prof.tidal=int(id==3)
++		prof.glass=96;prof.atlas=S.Atlas.COMPLETE
++		prof.supplies=[10,10,0]
++	check(store.persist(seed),"persist distinct personal progression")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction
++	var zone:RefCounted=world.zones[0];zone.foes.clear()
++	var at:=Vector3(-55,0,-24)
++	for id in keys:
++		var prof:Dictionary=store.profiles[keys[id]]
++		check(world.add_player(id,prof.name,prof.people,prof.style),"join")
++		world.apply_profile(world.players[id],prof)
++		world.players[id].p=at
++		world.players[id].travel_lock=0.
++		world.players[id].commission_owner=keys[id]
++		world.players[id].loot_sweep_view=true
++	var basic:Dictionary=world.players[1];var p:Dictionary=world.players[2];var master:Dictionary=world.players[3];var observer:Dictionary=world.players[4]
++	for i in range(5):
++		var kind:String=["forest","dusk","mitpal","forest","dusk"][i]
++		var foe:=enemy(1700+i,kind,at+Vector3(.25*i,0,0),0)
++		zone.foes[foe.id]=foe
++		for id in [1,2,3]:zone.enemy_damage(foe,32.,world.players[id])
++		if zone.foes.has(foe.id):zone.enemy_damage(foe,200.,master)
++		check(not zone.foes.has(foe.id),"authoritative mixed hunt")
++	for id in [1,2,3]:check(zone.loot_cache(world.players[id]).size()==5,"separate five caches")
++	check(zone.loot_cache(observer).is_empty(),"no observer cache")
++	check(not world.action(2,1,L.SWEEP_ACTION),"recent combat blocked")
++	for hero in [basic,p,master,observer]:hero.recall_combat=0.
++	check(not world.action(1,1,L.SWEEP_ACTION) and not world.action(4,1,L.SWEEP_ACTION),"unearned or unowned blocked")
++	p.loot_sweep_view=false
++	check(not world.action(2,1,L.SWEEP_ACTION),"legacy capability blocked");p.loot_sweep_view=true
++	p.move=Vector2(1,0)
++	check(not world.action(2,1,L.SWEEP_ACTION),"moving blocked");p.move=Vector2.ZERO
++	zone.foes[999]={"hp":1.,"p":at+Vector3(2,0,0)}
++	check(not world.action(2,1,L.SWEEP_ACTION),"living foe blocked");zone.foes.clear()
++	var expect:=store.profiles.duplicate(true)
++	check(host.realm_transaction(2,L.sweep_operation([0,2,0])).is_empty(),"forged composition blocked")
++	var seq:int=p.last_action+1
++	check(world.action(2,seq,L.SWEEP_ACTION),"queue Rank I")
++	p.move=Vector2(1,0);zone.step()
++	check(store.profiles==expect and zone.loot_cache(p).size()==5,"movement before execution retains ledger and cache")
++	p.move=Vector2.ZERO;p.p=at;zone.foes.clear();p.hub_cd=0.
++	seq=p.last_action+1
++	check(world.action(2,seq,L.SWEEP_ACTION) and not world.action(2,seq,L.SWEEP_ACTION),"sequence replay blocked")
++	expect[keys[2]].supplies=[12,12,0]
++	zone.step()
++	check(store.profiles==expect and p.supplies==[12,12,0],"Rank I exact material receipt")
++	check(zone.loot_cache(p).size()==3 and zone.loot_cache(master).size()==5 and zone.loot_cache(basic).size()==5,"personal two-cache limit")
++	# Verify a Rank II client preview, then exercise the actual local-host key path.
++	var client:=R.new(node);node.add_child(client);client.set_process(false)
++	client.realm_endpoint="fixture:local";client.realm_build=3228;client.running=true;client.joined=true;client.hosting=true
++	# Preview the master profile as a received snapshot.
++	client.sim=world
++	client.frame={"players":{client.local_id():master},"realm":true,"phase":"outpost","story":master.story};client.supplies=master.supplies.duplicate();client.relic_safe=true
++	client.near_loot=zone.loot_cache(master).duplicate(true)
++	check(client.client_sweep_plan().counts==[1,2,1],"client advertises four exact caches")
++	client.realm_build=3227;check(client.client_sweep_plan().is_empty(),"legacy UI no sweep");client.realm_build=3228
++	# Route the key to the real local player (temporarily seed local entitlement).
++	var local_profile:Dictionary=expect[keys[1]].duplicate(true)
++	local_profile.story=book(3);local_profile.expeditions=1;local_profile.heartwood=1;local_profile.tidal=1
++	expect[keys[1]]=local_profile
++	check(store.persist(expect),"local master entitlement")
++	expect=store.profiles.duplicate(true)
++	world.apply_profile(basic,local_profile);basic.p=at;basic.recall_combat=0.;basic.hub_cd=0.
++	client.frame={"players":{client.local_id():basic},"realm":true,"phase":"outpost","story":basic.story};client.supplies=basic.supplies.duplicate()
++	client.near_loot=zone.loot_cache(basic).duplicate(true)
++	client.action_seq=int(basic.last_action)
++	var ev:=InputEventKey.new();ev.physical_keycode=KEY_E;ev.pressed=true;ev.ctrl_pressed=true
++	client.input_event(ev)
++	check(client.action_seq==int(basic.last_action) and basic.queued.size()==1,"actual Ctrl+E queued")
++	expect[keys[1]].supplies=[13,16,1]
++	zone.step()
++	check(store.profiles==expect and basic.supplies==[13,16,1] and zone.loot_cache(basic).size()==1,"Rank II four-cache receipt through key")
++	check(zone.loot_cache(master).size()==5 and zone.loot_cache(observer).is_empty(),"other hero unaffected")
++	var cache:Dictionary=zone.loot_cache(master)
++	cache.clear()
++	cache[7]={"p":at,"kind":L.LEAF,"expires":zone.tick+20}
++	cache[8]={"p":at,"kind":L.RESIN,"expires":zone.tick+20}
++	cache[2]={"p":at,"kind":L.TONIC,"expires":zone.tick+20,"champion":0}
++	cache[1]={"p":at,"kind":L.TONIC,"expires":zone.tick}
++	cache[9]={"p":at+Vector3(3.01,0,0),"kind":L.RESIN,"expires":zone.tick+20}
++	cache[10]={"p":at+Vector3(3,0,0),"kind":L.TONIC,"expires":zone.tick+20}
++	var stocked:Dictionary=expect[keys[3]].duplicate(true);stocked.supplies=[98,10,0]
++	expect[keys[3]]=stocked
++	check(store.persist(expect),"near capacity fixture")
++	world.apply_profile(master,stocked);master.p=at;master.hub_cd=0.;master.recall_combat=0.
++	var plan:Dictionary=zone.loot_sweep_plan(master)
++	check(plan.ids==[8,10] and plan.after==[98,13,1],"skip full fit, champion, expired, range; exact boundary")
++	var ties:Dictionary={44:{"p":at,"kind":0},11:{"p":at,"kind":1},22:{"p":at,"kind":2}}
++	check(L.sweep_plan(at,ties,[0,0,0],1).ids==[11,22],"deterministic ID tie order")
++	for bad in ["loot_sweep_0_0_0","loot_sweep_5_0_0","loot_sweep_01_0_0","loot_sweep_2_2_1","loot_sweep_1_-1_0"]:check(L.sweep_counts(bad).is_empty(),"malformed operation")
++	var stock:=[98,10,0]
++	check(not L.apply_sweep(stock,[1,1,0],2) and stock==[98,10,0],"atomic capacity reject")
++	check(not L.apply_sweep(stock,[0,3,0],1) and stock==[98,10,0],"rank limit reject")
++	check(L.apply_sweep(stock,[0,1,1],2) and stock==[98,13,1],"exact store calculation")
++	var frozen:=store.profiles.duplicate(true);var bytes:=FileAccess.get_file_as_bytes(path);var before_cache:=cache.duplicate(true)
++	store.path="user://no-dir/test.json"
++	check(world.action(3,master.last_action+1,L.SWEEP_ACTION),"queue before failed write")
++	zone.loot_sweep_use(master)
++	check(host.realm_fault and cache==before_cache and store.profiles==frozen and FileAccess.get_file_as_bytes(path)==bytes,"failed save no cache consumed")
++	var cold:=Store.new()
++	check(cold.open(path) and cold.disk_version==17 and cold.profiles==frozen,"cold v17 resume exact")
++	print("FIELD SALVAGER SWEEP QA: %d/%d passed"%[checks-errors,checks])
++	world.realm_transact=Callable();client.free();host.free();node.free()
++	quit(2 if errors else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index cf7b498..b4459db 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1203,6 +1203,11 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	if operation=="drink_tonic":
+ 		if zone<0: return {}
+ 	elif zone!=(World.FIELD if field_op else World.HUB): return {}
++	var sweep:Dictionary={}
++	if operation.begins_with(Sim.Loot.SWEEP_PREFIX):
++		var hub:RefCounted=sim.zones[World.HUB]
++		sweep=hub.loot_sweep_plan(sim.players[id])
++		if sweep.is_empty() or operation!=Sim.Loot.sweep_operation(sweep.counts):return {}
+ 	if operation in ["camp_journey_7","camp_journey_8","camp_journey_9","camp_journey_10","camp_journey_11","camp_journey_12","camp_journey_13","camp_journey_14","camp_journey_15","camp_journey_16","camp_journey_17","camp_journey_18"]:
+ 		var hero:Dictionary=sim.players[id]
+ 		var hub:RefCounted=sim.zones[World.HUB]
+@@ -1279,7 +1284,12 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 			var profile:Dictionary=realm_store.profiles[realm_members[m]]
+ 			sim.players[m].aether=profile.aether
+ 			sim.players[m].advancement=profile.advancement.duplicate()
+-	if not updated.is_empty(): sim.players[id].advancement=updated.advancement.duplicate()
++	if not updated.is_empty():
++		sim.players[id].advancement=updated.advancement.duplicate()
++		if not sweep.is_empty():
++			var cache:Dictionary=sim.zones[World.HUB].loot_cache(sim.players[id])
++			for drop in sweep.ids:cache.erase(drop)
++			sim.players[id].supplies=updated.supplies.duplicate()
+ 	if realm_store.last_write_failed:
+ 		realm_fault=true
+ 		sim.hub_fault=true
+@@ -2075,7 +2085,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2092,6 +2102,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Contracts.CAPABILITY: owner.contract_view=true
+ 			elif code==Sim.Contracts.BOUNTY_CAPABILITY and Release.BUILD>=Sim.Contracts.BOUNTY_BUILD:owner.contract_view=true;owner.bounty_view=true
+ 			elif code==Sim.Loot.CHOICE_CAPABILITY and Release.BUILD>=Sim.Loot.CHOICE_BUILD:owner.champion_cache_view=true
++			elif code==Sim.Loot.SWEEP_CAPABILITY and Release.BUILD>=Sim.Loot.SWEEP_BUILD:owner.loot_sweep_view=true
+ 			elif code==Sim.Story.Regional.CAPABILITY:owner.regional_quests=true
+ 			elif code==Sim.CampJourneys.CAPABILITY:owner.camp_journey_view=true
+ 			elif code==Sim.CampJourneys.CIRCUIT_CAPABILITY:owner.camp_circuit_view=true;owner.camp_journey_view=true
+@@ -2740,6 +2751,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Contracts.BUILD: send_action(Sim.Contracts.CAPABILITY)
+ 		if remote_build>=Sim.Contracts.BOUNTY_BUILD:send_action(Sim.Contracts.BOUNTY_CAPABILITY)
+ 		if remote_build>=Sim.Loot.CHOICE_BUILD:send_action(Sim.Loot.CHOICE_CAPABILITY)
++		if remote_build>=Sim.Loot.SWEEP_BUILD:send_action(Sim.Loot.SWEEP_CAPABILITY)
+ 		if remote_build>=Sim.Story.Regional.BUILD:send_action(Sim.Story.Regional.CAPABILITY)
+ 		if remote_build>=Sim.CampJourneys.RELAY_BUILD and Release.BUILD>=Sim.CampJourneys.RELAY_BUILD:send_action(Sim.CampJourneys.RELAY_CAPABILITY)
+ 		elif remote_build>=Sim.CampJourneys.HOMEWARD_BUILD and Release.BUILD>=Sim.CampJourneys.HOMEWARD_BUILD:send_action(Sim.CampJourneys.HOMEWARD_CAPABILITY)
+@@ -4496,6 +4508,9 @@ func input_event(event:InputEvent):
+ 				route_mode="river" if (frame.get("ray",0)&7)==7 and not (own.glass&Sim.Dial.BOOTS) else "rescue"
+ 				g.tone(740,.2)
+ 			return
++		if event.physical_keycode==KEY_E and event.ctrl_pressed and realm_build>=Sim.Loot.SWEEP_BUILD:
++			if not map_open and not link_stalled and joined and not departing and not client_sweep_plan().is_empty():send_action(Sim.Loot.SWEEP_ACTION)
++			return
+ 		if event.physical_keycode==KEY_E and regional_reward_site()>=0:
+ 			open_story()
+ 			return
+@@ -4767,6 +4782,11 @@ func trial_gate_prompt(me:Dictionary)->String:
+ 	if ready>=Sim.MAX_PLAYERS: return "Departure full (4/4) • next run"
+ 	return "E   Join departure (%d/4)"%ready if ready>0 else "E   Ready • 8s for friends to join"
+ 
++func client_sweep_plan()->Dictionary:
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if realm_build<Sim.Loot.SWEEP_BUILD or not can_swap_relics() or me.is_empty():return {}
++	return Sim.Loot.sweep_plan(me.p,near_loot,supplies,Sim.Earned.salvager_rank(me,frame.get("story",[]),realm_build))
++
+ func prompt()->String:
+ 	var normal:=witness_prompt()
+ 	if joined and not link_stalled and not departing and current_route()=="commission" and nearby_rescue().is_empty():
+@@ -4844,17 +4864,19 @@ func base_prompt()->String:
+ 			return "Y   Accept "+Sim.CampJourneys.NAMES[onward_pick]
+ 		var expedition_hint:=Sim.CampJourneys.hint(camp_hero,camp_journey_view)
+ 		if not expedition_hint.is_empty():return expedition_hint
++		var sweep_plan:=client_sweep_plan()
++		var sweep_hint:=" • Ctrl+E collect %d caches"%sweep_plan.ids.size() if not sweep_plan.is_empty() else ""
+ 		if realm_build>=Sim.Loot.CHOICE_BUILD:
+ 			var choice_hint:=Sim.Loot.choice_hint(me.p,near_loot,supplies,Sim.Earned.salvager_rank(me,frame.get("story",[]),realm_build))
+-			if not choice_hint.is_empty():return choice_hint
++			if not choice_hint.is_empty():return choice_hint+sweep_hint
+ 		var loot_hint:=Sim.Loot.hint(me.p,near_loot,supplies)
+ 		if not loot_hint.is_empty():
+ 			if realm_build>=Sim.Earned.SALVAGER_BUILD and loot_hint.begins_with("E"):
+ 				var drop:=Sim.Loot.nearest(me.p,near_loot)
+ 				var kind:int=near_loot[drop].get("kind",Sim.Loot.RESIN)
+ 				var amount:=mini(Sim.Supplies.LIMITS[kind]-int(supplies[kind]),Sim.Earned.salvager_yield(me,frame.get("story",[]),kind,realm_build))
+-				return "E   Recover %d %s • Personal salvage"%[amount,Sim.Supplies.NAMES[kind]]
+-			return loot_hint
++				return ("E   Recover %d %s • Personal salvage"%[amount,Sim.Supplies.NAMES[kind]])+sweep_hint
++			return loot_hint+sweep_hint
+ 		var landmark_hint:=Landmarks.hint(me.p,near_landmarks,supplies)
+ 		if not landmark_hint.is_empty(): return landmark_hint
+ 		var relay_hint:=Sim.Relays.hint(me.p,near_relays,supplies)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 18c6c58..2f359bf 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -551,6 +551,21 @@ func forget_loot(owner:String):
+ 	personal_loot.erase(owner)
+ 	Relays.revoke(relay_states,owner,tick)
+ 
++func loot_sweep_plan(p:Dictionary)->Dictionary:
++	if preload("res://release_info.gd").BUILD<Loot.SWEEP_BUILD or not p.get("loot_sweep_view",false) or not relic_safe(p) or p.hub_cd>0 or p.move.length_squared()>=.001 or not realm_transact.is_valid():return {}
++	return Loot.sweep_plan(p.p,loot_cache(p),p.supplies,Earned.salvager_rank(p,p.story,preload("res://release_info.gd").BUILD),tick)
++
++func loot_sweep_use(p:Dictionary):
++	var plan:=loot_sweep_plan(p)
++	if plan.is_empty():return
++	var at:Vector3=loot_cache(p)[plan.ids[0]].p
++	var result:Dictionary=realm_transact.call(p.id,Loot.sweep_operation(plan.counts))
++	if result.is_empty():return
++	p.supplies=result.supplies.duplicate()
++	face_harvest(p,at)
++	p.hub_cd=.6
++	p.action=5;p.fx=at;p.action_id+=1
++
+ func loot_use(p:Dictionary,choose_mixed:=false)->bool:
+ 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
+ 	var cache:Dictionary=loot_cache(p)
+@@ -1222,7 +1237,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and CampJourneys.accept_route(code)<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION] and CampJourneys.accept_route(code)<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1265,6 +1280,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if code in [SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT] and (not settlement_access(p) or (code==SettlementCommissions.RELIEF_ACCEPT and not p.get("relief_circuit_view",false))):
+ 		rejected+=1;return false
++	if code==Loot.SWEEP_ACTION and loot_sweep_plan(p).is_empty():
++		rejected+=1;return false
+ 	if code==Loot.CHOICE_ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not p.get("champion_cache_view",false) or p.hp<=0 or p.travel_lock>0):
+ 		rejected+=1;return false
+ 	if code==Contracts.BOUNTY_ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not p.get("bounty_view",false) or p.hp<=0 or p.travel_lock>0 or Contracts.at(p.p)!=1 or not Contracts.known(p)):
+@@ -2319,6 +2336,9 @@ func perform(p:Dictionary,code:int):
+ 	if code in [SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT]:
+ 		settlement_use(p,code)
+ 		return
++	if code==Loot.SWEEP_ACTION:
++		loot_sweep_use(p)
++		return
+ 	if code==Loot.CHOICE_ACTION:
+ 		loot_use(p,true)
+ 		return
