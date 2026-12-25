@@ -1,0 +1,574 @@
+diff --git a/game/realm_build_workshop.gd b/game/realm_build_workshop.gd
+index 0bf056f..e62dbc9 100644
+--- a/game/realm_build_workshop.gd
++++ b/game/realm_build_workshop.gd
+@@ -10,6 +10,10 @@ const FIRST_FULL=371230
+ const FAVORITE_BUILD=3177
+ const FAVORITE_BASE=372000
+ const FAVORITE_COUNT=900
++const CUSTOM_BUILD=3224
++const CUSTOM_CAPABILITY=370756
++const CUSTOM_BASE=373000
++const CUSTOM_COUNT=512
+ const FAVORITE_RADICES=[3,3,4,5,5]
+ const Charms=preload("res://realm_charms.gd")
+ const Marks=preload("res://realm_boss_marks.gd")
+@@ -26,7 +30,7 @@ const Weapon=preload("res://realm_weapon.gd")
+ const NAMES=["Leave points unspent","Weapon focus","Signature focus","Evasion focus","Balanced mastery"]
+ 
+ static func is_action(code:int)->bool:
+-	return (code>=FIRST_ACTION and code<FIRST_PAIR+4) or full_rank(code)>0 or is_favorite(code)
++	return (code>=FIRST_ACTION and code<FIRST_PAIR+4) or full_rank(code)>0 or is_favorite(code) or is_custom(code)
+ 
+ static func full_rank(code:int)->int:
+ 	return code-FIRST_FULL+1 if code>=FIRST_FULL and code<FIRST_FULL+4 else 0
+@@ -177,3 +181,55 @@ static func favorite_slots_valid(slots:Variant)->bool:
+ 	for slot in slots:
+ 		if not slot is Array or (not slot.is_empty() and favorite_code(slot)==0):return false
+ 	return true
++
++# Exactly three bounded ranks; no transmitted XP, cost or ownership.
++# Unspent points are intentional. The existing ledger remains authoritative.
++static func is_custom(code:int)->bool:return code>=CUSTOM_BASE and code<CUSTOM_BASE+CUSTOM_COUNT
++
++static func custom_code(ranks:Array)->int:
++	if ranks.size()!=3:return 0
++	var index:=0
++	for rank_ in ranks:
++		if not Choices.integer(rank_,Progress.MAX_RANK):return 0
++		index=index*8+int(rank_)
++	return CUSTOM_BASE+index
++
++static func custom_decode(code:int)->Array:
++	if not is_custom(code):return []
++	var index:=code-CUSTOM_BASE
++	return [(index>>6)&7,(index>>3)&7,index&7]
++
++static func custom_project(data:Array,ranks:Array)->Array:
++	if not Progress.valid(data) or custom_code(ranks)==0:return []
++	var next:=[int(data[0]),int(ranks[0]),int(ranks[1]),int(ranks[2])]
++	return next if Progress.valid(next) else []
++
++static func custom_change(p:Dictionary,code:int)->bool:
++	if Release.BUILD<CUSTOM_BUILD or not p.get("advancement") is Array:return false
++	var next:=custom_project(p.advancement,custom_decode(code))
++	if next.is_empty() or next==p.advancement:return false
++	p.advancement=next
++	if next[2]==0:p.erase("discipline_choice")
++	return true
++
++static func custom_operation(code:int)->String:
++	return "build_custom_mastery_%d"%code if is_custom(code) else ""
++
++static func custom_parse(operation:String)->int:
++	if not operation.begins_with("build_custom_mastery_"):return 0
++	var raw:=operation.trim_prefix("build_custom_mastery_")
++	if raw.length()!=6 or not raw.is_valid_int():return 0
++	var code:=int(raw)
++	return code if custom_operation(code)==operation else 0
++
++# Client-only favorite plans, keyed by the same personal scope as gear
++# favorites, but stored separately so older clients cannot erase them.
++static func custom_path(endpoint:String,key:String,p:Dictionary)->String:
++	var path:=favorite_path(endpoint,key,p)
++	return path.replace("field-favorites-","mastery-plans-") if not path.is_empty() else ""
++
++static func custom_slots_valid(slots:Variant)->bool:
++	if not slots is Array or slots.size()!=3:return false
++	for slot in slots:
++		if not slot is Array or (not slot.is_empty() and custom_code(slot)==0):return false
++	return true
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 888a19d..335113d 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -418,6 +418,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 		_ when operation.begins_with("build_favorite_"):
+ 			var code:=int(operation.trim_prefix("build_favorite_"))
+ 			if operation!="build_favorite_%d"%code or not Sim.BuildWorkshop.favorite_change(p,code):return {}
++		_ when operation.begins_with("build_custom_mastery_"):
++			if not Sim.BuildWorkshop.custom_change(p,Sim.BuildWorkshop.custom_parse(operation)):return {}
+ 		"train_0","train_1","train_2":
+ 			if not Progress.train(p.advancement,int(operation.right(1))): return {}
+ 		_ when Sim.Workshop.route_item(operation)>=0:
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 468bc8f..2b3fad5 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3223
+-const VERSION="0.32.23"
++const BUILD=3224
++const VERSION="0.32.24"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/custom_mastery_qa.gd b/game/tests/custom_mastery_qa.gd
+new file mode 100644
+index 0000000..b5bb518
+--- /dev/null
++++ b/game/tests/custom_mastery_qa.gd
+@@ -0,0 +1,164 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const HUD=preload("res://trial_hud.gd")
++const I=preload("res://realm_inventory.gd")
++const B=S.BuildWorkshop
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func click(client:Node,rect:Rect2):
++	var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.pressed=true;e.position=rect.get_center()
++	client.input_event(e)
++func act(w:RefCounted,p:Dictionary,ranks:Array)->bool:
++	return w.action(p.id,int(p.last_action)+1,B.custom_code(ranks))
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("custom-mastery-qa-"):quit(3);return
++	var seen:Dictionary={}
++	for code in range(B.CUSTOM_BASE,B.CUSTOM_BASE+B.CUSTOM_COUNT):
++		var ranks:=B.custom_decode(code)
++		check(ranks.size()==3 and B.custom_code(ranks)==code and not seen.has(ranks) and B.custom_parse(B.custom_operation(code))==code,"canonical code")
++		seen[ranks]=true
++		check(not S.Gear.is_action(code) and not S.Armor.is_action(code) and not S.Choices.is_action(code) and not S.Charms.is_action(code) and not S.Marks.is_action(code) and not S.Disciplines.is_action(code) and not S.Workshop.is_action(code) and not S.Progress.is_action(code) and not S.Oaths.action(code) and not S.CraftOrders.is_action(code) and S.Supplies.batch_count(code)==0 and S.Earned.alchemy_count(code)==0 and S.Workshop.batch_decode(code)==Vector2i.ZERO and S.Target.decode(code)==Vector2i.ZERO and S.Revive.decode(code)==0 and S.Kit.focus_decode(code)==0 and S.Kit.medic_decode(code)==0 and S.Kit.interrupt_decode(code)==Vector2i.ZERO and not B.is_favorite(code) and B.full_rank(code)==0,"disjoint")
++		for level in range(1,21):
++			var stock:=[S.Progress.threshold(level),0,0,0]
++			var prior:=stock.duplicate()
++			var plan:=B.custom_project(stock,ranks)
++			var total:int=ranks[0]+ranks[1]+ranks[2]
++			check(stock==prior and (plan.is_empty() if total>level-1 else S.Progress.valid(plan) and plan[0]==stock[0] and plan.slice(1)==ranks and S.Progress.points(plan)==level-1-total),"pure level-budget projection")
++	for bad in [[],[0,0],[0,0,0,0],[-1,0,0],[8,0,0],[0,8,0],[0,0,8],[1.5,0,0],["0",0,0],[false,0,0]]:
++		check(B.custom_code(bad)==0,"malformed ranks")
++	for bad in ["build_custom_mastery_0373000","build_custom_mastery_373512","build_custom_mastery_373001x","build_custom_mastery_-1","build_custom_mastery_372999"]:
++		check(B.custom_parse(bad)==0,"malformed operation")
++	var store:=Store.new()
++	check(Store.atomic_json("user://mastery-ledger.json",{"version":17,"profiles":{}}) and store.open("user://mastery-ledger.json"),"isolated v17 realm")
++	var key:="a".repeat(64);var key2:="b".repeat(64)
++	var a:=store.create("Mastery Aster",0,0,key);var b:=store.create("Mastery Briar",1,3,key2)
++	var hash_:String=a.hash;var hash2:String=b.hash
++	var profile:Dictionary=a.profile.duplicate(true)
++	profile.advancement=[4500,3,4,2];profile.discipline_choice=2;profile.aether=50;profile.supplies=[12,50,3]
++	var peer:Dictionary=b.profile.duplicate(true);peer.advancement=[4500,0,0,0]
++	var next:=store.profiles.duplicate(true);next[hash_]=profile;next[hash2]=peer
++	check(Store.valid_profile(profile,17) and Store.valid_profile(peer,17) and store.persist(next),"eligible profiles")
++	var world:=W.new()
++	check(world.add_player(1,profile.name,0,0) and world.add_player(2,peer.name,1,3),"two independent heroes")
++	world.personal[1].open("user://mastery-a-trail.json");world.personal[2].open("user://mastery-b-trail.json")
++	var holder:=Node3D.new();root.add_child(holder)
++	var host:=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store;host.realm_members={1:hash_,2:hash2};world.realm_transact=host.realm_transaction
++	var p:Dictionary=world.players[1];var q:Dictionary=world.players[2]
++	p.commission_owner=hash_;q.commission_owner=hash2
++	world.apply_profile(p,profile);world.apply_profile(q,peer)
++	p.build_workshop_view=true;p.custom_mastery_view=true;q.build_workshop_view=true
++	var hub=world.zones[W.HUB];hub.foes.clear()
++	p.p=Vector3.ZERO;q.p=S.WORKSHOP
++	var first:=[7,2,0];var second:=[2,0,7]
++	check(not act(world,p,first),"out of range")
++	var ticks:=0
++	while p.p.distance_to(S.WORKSHOP)>S.USE_REACH and ticks<600:
++		var d:Vector3=(S.WORKSHOP-p.p).normalized()
++		world.movement(1,ticks+1,Vector2(d.x,d.z));world.step();ticks+=1
++	world.movement(1,ticks+1,Vector2.ZERO)
++	check(p.p.distance_to(S.WORKSHOP)<=S.USE_REACH,"actual walk to forge")
++	check(not act(world,q,first),"legacy client cannot request custom")
++	check(world.action(2,int(q.last_action)+1,B.FIRST_ACTION+1),"legacy preset still works");world.step()
++	var peer_after:Dictionary=store.profiles[hash2].duplicate(true)
++	check(peer_after.advancement!=peer.advancement,"legacy preset persisted")
++	check(not act(world,p,[7,7,7]) and not act(world,p,[3,4,2]),"overspend and same allocation rejected")
++	var hp:float=p.hp-12.;p.hp=hp
++	var seq:int=int(p.last_action)+1
++	check(world.action(1,seq,B.custom_code(first)) and not world.action(1,seq,B.custom_code(first)),"sequence prevents replay")
++	check(p.advancement==profile.advancement,"no optimistic state")
++	world.step()
++	var expected:=profile.duplicate(true);expected.advancement=[4500,7,2,0]
++	check(store.profiles[hash_]==expected and p.advancement==expected.advancement and p.hp<=hp and store.profiles[hash2]==peer_after,"atomic personal free allocation")
++	check(not act(world,p,second),"cooldown")
++	p.hub_cd=0.;p.recall_combat=1.
++	check(not act(world,p,second),"combat blocks")
++	p.recall_combat=0.;p.travel_lock=1.
++	check(not act(world,p,second),"travel blocks")
++	p.travel_lock=0.;p.hp=0.
++	check(not act(world,p,second),"downed blocks")
++	p.hp=hp;p.custom_mastery_view=false
++	check(not act(world,p,second),"capability required")
++	p.custom_mastery_view=true
++	check(act(world,p,second),"queue allowed")
++	p.recall_combat=1.;world.step()
++	check(p.advancement==expected.advancement,"execution revalidates safety")
++	p.recall_combat=0.;p.hub_cd=0.
++	check(act(world,p,second),"second valid")
++	world.step()
++	expected.advancement=[4500,2,0,7];expected.erase("discipline_choice")
++	check(store.profiles[hash_]==expected and p.advancement==expected.advancement and p.discipline_choice==0,"zero signature clears pin")
++	var cold:=Store.new()
++	check(cold.open(store.path) and cold.resume(key).profile==expected and cold.resume(key2).profile==peer_after,"cold v17 resume")
++	for bad in ["build_custom_mastery_0373000","build_custom_mastery_373512","build_custom_mastery_373511"]:
++		check(store.transact(hash_,bad).is_empty(),"ledger malformed/overspend")
++	# Actual combat calculations across all four classes and distributions.
++	for style in range(4):
++		for ranks in [first,second,[3,4,2],[0,0,0]]:
++			var fighter_profile:=expected.duplicate(true);fighter_profile.style=style;fighter_profile.advancement=B.custom_project(expected.advancement,ranks)
++			var sim:=S.new();sim.add_player(1,"Combat",0,style);sim.phase="wave";sim.wave=1
++			var f:Dictionary=sim.players[1];sim.apply_profile(f,fighter_profile);f.hp=f.max_hp;f.p=Vector3.ZERO;f.loadout_view=true;f.boss_mark_view=true;f.gear_set=S.Loadouts.matching(fighter_profile)
++			var readout:=I.loadout_readout(f,f.story,f.advancement,3224)
++			sim.foes={7:{"id":7,"p":Vector3(2,0,0),"home":Vector3(2,0,0),"hp":1000.,"max_hp":1000.,"profile":S.Combat.profile(2,0),"yaw":0.,"wind":0.,"cast":{},"cd":90.,"sequence":0}}
++			sim.perform(f,S.Target.encode(1,7))
++			check(is_equal_approx(1000.-sim.foes[7].hp,readout.basic) and is_equal_approx(f.basic,readout.basic_cd),"actual basic damage")
++			var remaining:float=sim.foes[7].hp
++			sim.perform(f,S.Target.encode(2,7))
++			check(is_equal_approx(remaining-sim.foes[7].hp,readout.signature) and is_equal_approx(f.power,readout.power),"actual signature cooldown")
++	# Actual controls and local plans scoped to sign-in, realm and hero.
++	var client:=R.new(holder);holder.add_child(client);client.set_process(false)
++	client.realm_endpoint="fixture:local";client.realm_key=key;client.realm_build=3224;client.running=true;client.joined=true;client.hosting=true
++	client.frame={"players":{client.local_id():p},"realm":true,"phase":"outpost"};client.advancement=expected.advancement.duplicate();client.relic_safe=true
++	var hud:=HUD.new();hud.trial=client;client.hud=hud
++	hud.size=Vector2(1280,720)
++	client.armory_open=true;client.skill_view=true
++	click(client,hud.mastery_workshop_boxes().tab)
++	check(client.mastery_workshop_open,"reallocate click")
++	click(client,hud.mastery_custom_boxes().tab)
++	check(client.mastery_custom_open and client.mastery_draft==second and client.mastery_slots_valid,"custom opens current")
++	var c:=hud.mastery_custom_boxes()
++	click(client,c.minus[2]);click(client,c.plus[0])
++	check(client.mastery_draft==[3,0,6],"actual rank clicks")
++	var saved:=client.mastery_draft.duplicate()
++	click(client,c.save[0]);click(client,c.current);click(client,c.load[0])
++	check(client.mastery_slots[0]==saved and client.mastery_draft==saved and client.advancement==expected.advancement and client.action_seq==0,"save/load preview only")
++	p.hub_cd=0.;client.sim=world;client.action_seq=int(p.last_action)
++	var old_seq:=client.action_seq
++	click(client,c.apply)
++	check(client.action_seq==old_seq+1 and p.advancement==expected.advancement,"apply click queues one real request")
++	world.step()
++	expected.advancement=B.custom_project(expected.advancement,saved)
++	check(p.advancement==expected.advancement and store.profiles[hash_]==expected,"actual UI request persisted")
++	var fresh:=R.new(holder);fresh.realm_endpoint=client.realm_endpoint;fresh.realm_key=key;fresh.frame=client.frame
++	fresh.mastery_load_slots()
++	# Not joined: local id 0. Supply matching snapshot for cold scope.
++	fresh.frame={"players":{0:p}};fresh.mastery_load_slots()
++	check(fresh.mastery_slots[0]==saved and fresh.mastery_slots_valid,"device cold load")
++	fresh.realm_key=key2;fresh.mastery_load_slots()
++	check(fresh.mastery_slots==[[],[],[]],"other identity isolated")
++	for size_ in [Vector2(1280,720),Vector2(960,540),Vector2(640,480)]:
++		hud.size=size_;var rect:Rect2=hud.skill_boxes().rect;c=hud.mastery_custom_boxes()
++		var fixed:Array=[c.tab,c.current,c.apply,hud.mastery_workshop_boxes().tab]
++		for k in ["minus","plus","load","save"]:fixed.append_array(c[k])
++		for i in range(fixed.size()):
++			check(rect.encloses(fixed[i]),"control within panel")
++			for j in range(i):check(not fixed[i].intersects(fixed[j]),"control disjoint")
++	var fpath:=B.custom_path(client.realm_endpoint,key,p)
++	check(not fpath.contains(key) and not FileAccess.get_file_as_string(fpath).contains(key),"no secret in preferences")
++	check(Store.atomic_json(fpath,{"version":1,"slots":[[99,0,0],[],[]]}),"corrupt fixture")
++	fresh.realm_key=key;fresh.mastery_load_slots()
++	check(not fresh.mastery_slots_valid,"invalid file rejected")
++	p.hub_cd=0.
++	check(act(world,p,first),"queue before failed write")
++	var freeze:=store.profiles.duplicate(true);var path:=store.path;var bytes:=FileAccess.get_file_as_bytes(path)
++	store.path="user://missing-dir/mastery.json";world.step()
++	check(store.profiles==freeze and p.advancement==expected.advancement and bytes==FileAccess.get_file_as_bytes(path) and host.realm_fault and world.hub_fault,"failed write preserves ledger and pauses authority")
++	store.path=path
++	print("CUSTOM MASTERY QA: ",checks-failures,"/",checks," passed; walk ticks ",ticks)
++	fresh.free();hud.free();client.free();host.free();holder.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index eda7bba..441b94c 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -1047,6 +1047,65 @@ func mastery_workshop_boxes()->Dictionary:
+ 		rows.append(Rect2(r.position+Vector2(18,83+i*height_),Vector2(r.size.x-36,height_-4)))
+ 	return {"tab":Rect2(r.end.x-153,r.position.y+12,135,27),"rows":rows,"apply":Rect2(r.end.x-178,r.end.y-43,160,30)}
+ 
++func mastery_custom_boxes()->Dictionary:
++	var r:Rect2=skill_boxes().rect
++	var rows:Array[Rect2]=[]
++	var minus:Array[Rect2]=[]
++	var plus:Array[Rect2]=[]
++	var loads:Array[Rect2]=[]
++	var saves:Array[Rect2]=[]
++	var rh:float=(r.size.y-240.)/3.
++	var sw:float=(r.size.x-48.)/3.
++	for i in range(3):
++		var row:=Rect2(r.position+Vector2(18,94+i*rh),Vector2(r.size.x-36,rh-5))
++		rows.append(row)
++		minus.append(Rect2(row.end.x-118,row.position.y+10,34,30))
++		plus.append(Rect2(row.end.x-42,row.position.y+10,34,30))
++		var x:=r.position.x+18+i*(sw+6)
++		loads.append(Rect2(x,r.end.y-132,sw*.55,28))
++		saves.append(Rect2(x+sw*.55+4,r.end.y-132,sw*.45-4,28))
++	return {"tab":Rect2(r.end.x-296,r.position.y+12,135,27),"rows":rows,"minus":minus,"plus":plus,"load":loads,"save":saves,"current":Rect2(r.position.x+18,r.end.y-43,145,30),"apply":Rect2(r.end.x-178,r.end.y-43,160,30)}
++
++func mastery_custom_sheet(r:Rect2,me:Dictionary,stock:Array):
++	var c:=mastery_custom_boxes()
++	var origin:=r.position+Vector2(18,0)
++	text(origin+Vector2(0,30),"Custom mastery",23,GOLD)
++	text(origin+Vector2(0,51),"Plan anywhere • apply free at a safe forge",13,DIM)
++	if not Sim.Progress.valid(stock) or trial.mastery_draft.size()!=3:
++		center(r.get_center(),"Waiting for mastery data • Copy current when ready",14,DIM)
++		armory_button(c.current,"Copy current",Sim.Progress.valid(stock))
++		return
++	var draft:Array=trial.mastery_draft
++	var plan:=Sim.BuildWorkshop.custom_project(stock,draft)
++	var valid:=not plan.is_empty()
++	text(origin+Vector2(0,76),"Level %d • %d earned points • %d unspent after apply"%[Sim.Progress.level(stock[0]),Sim.Progress.level(stock[0])-1,Sim.Progress.points(plan) if valid else 0],15,CYAN)
++	for i in range(3):
++		var row:Rect2=c.rows[i]
++		draw_rect(row,Color("#1c3544"))
++		var rank_:int=draft[i]
++		text(row.position+Vector2(10,21),"%s  %d → %d"%[Sim.Progress.NAMES[i],stock[i+1],rank_],15,GOLD)
++		text(row.position+Vector2(10,41),["+%d%% basic damage","−%d%% signature cooldown","−%d%% dodge cooldown"][i]%([3,4,4][i]*rank_),13,CYAN)
++		if row.size.y>=68 and valid:
++			var amount:=Sim.Progress.technique(plan,i,trial.realm_build)
++			text(row.position+Vector2(10,59),Sim.Progress.technique_text(i,amount) if amount>0 else "Train rank 1 to activate technique",11,DIM)
++		var next:=draft.duplicate();next[i]+=1
++		armory_button(c.minus[i],"−",rank_>0)
++		center(c.minus[i].get_center()+Vector2(37,5),str(rank_),15,GOLD)
++		armory_button(c.plus[i],"+",not Sim.BuildWorkshop.custom_project(stock,next).is_empty())
++	trial.mastery_load_slots()
++	for i in range(3):
++		var saved:Array=trial.mastery_slots[i]
++		var label:="Load %d"%(i+1) if saved.is_empty() else "%d: %d/%d/%d"%[i+1,saved[0],saved[1],saved[2]]
++		armory_button(c.load[i],label,trial.mastery_slots_valid and not Sim.BuildWorkshop.custom_project(stock,saved).is_empty())
++		armory_button(c.save[i],"Save %d"%(i+1),trial.mastery_slots_valid and valid)
++	text(Vector2(origin.x,r.end.y-90),trial.mastery_notice if not trial.mastery_notice.is_empty() else "Three personal plans • stored on this device • loading only previews",12,DIM)
++	var can_apply:bool=trial.mastery_ready() and trial.can_use_armory() and trial.can_swap_relics() and valid and plan!=stock
++	var note:="Visit a safe forge to apply." if not trial.can_use_armory() or not trial.can_swap_relics() else "Already using these ranks." if plan==stock else "Apply changes all three ranks together."
++	if valid and plan[2]==0 and Sim.Disciplines.mode(me)>0:note="Signature 0 returns the pinned discipline to Follow gear."
++	text(Vector2(origin.x,r.end.y-65),note,12,GOLD)
++	armory_button(c.current,"Copy current",true)
++	armory_button(c.apply,"Apply allocation",can_apply)
++
+ func mastery_workshop_sheet(r:Rect2,me:Dictionary,stock:Array):
+ 	var controls:=mastery_workshop_boxes()
+ 	var origin:=r.position+Vector2(18,0)
+@@ -1080,7 +1139,10 @@ func skill_sheet(me:Dictionary):
+ 	var modern:bool=trial.realm_build>=Sim.Progress.MILESTONE_BUILD
+ 	if trial.realm_build>=Sim.BuildWorkshop.BUILD:
+ 		if trial.mastery_workshop_open:
+-			mastery_workshop_sheet(r,me,trial.advancement)
++			if trial.realm_build>=Sim.BuildWorkshop.CUSTOM_BUILD and trial.mastery_custom_open:
++				mastery_custom_sheet(r,me,trial.advancement)
++			else:mastery_workshop_sheet(r,me,trial.advancement)
++			if trial.realm_build>=Sim.BuildWorkshop.CUSTOM_BUILD:armory_button(mastery_custom_boxes().tab,"Presets" if trial.mastery_custom_open else "Custom",true)
+ 			armory_button(mastery_workshop_boxes().tab,"Mastery paths",true)
+ 			return
+ 		armory_button(mastery_workshop_boxes().tab,"Reallocate",true)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 5e3881a..1ea3c5c 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -216,6 +216,12 @@ var advancement:Array=[]
+ var skill_view:=false
+ var mastery_workshop_open:=false
+ var mastery_preset:=-1
++var mastery_custom_open:=false
++var mastery_draft:Array=[]
++var mastery_scope:=""
++var mastery_slots:Array=[[],[],[]]
++var mastery_slots_valid:=false
++var mastery_notice:=""
+ var progress_notice:=""
+ var progress_notice_age:=0.0
+ var sent_maps:Dictionary={}
+@@ -964,6 +970,12 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	relic_safe=false
+ 	advancement.clear()
+ 	skill_view=false
++	mastery_custom_open=false
++	mastery_draft.clear()
++	mastery_scope=""
++	mastery_slots=[[],[],[]]
++	mastery_slots_valid=false
++	mastery_notice=""
+ 	progress_notice_age=0.0
+ 	field_report_until=0
+ 	field_report_notice=""
+@@ -1190,6 +1202,8 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 		var i:=int(operation.trim_prefix("camp_journey_"))
+ 		var job:Dictionary=c.current(hub.camp_jobs,hub.commission_scope(hero),hub.tick)
+ 		if not hero.get("camp_passage_view",false) or (i>=c.PASSAGE_COUNT and not hero.get("camp_frontier_view",false)) or (i>=c.FRONTIER_COUNT and not hero.get("camp_homeward_view",false)) or hero.hp<=0 or hero.travel_lock>0 or hero.recall_combat>0 or job.get("route",-1)!=i or job.get("stage",0)!=c.RETURN or hero.p.distance_to(c.receiver(i))>Sim.Camps.REACH or not c.can_reward(hero,i):return {}
++	if operation.begins_with("build_custom_mastery_"):
++		if not sim.zones[World.HUB].custom_mastery_allowed(sim.players[id],Sim.BuildWorkshop.custom_parse(operation)):return {}
+ 	if operation.begins_with("wrist_module_"):
+ 		if operation not in ["wrist_module_0","wrist_module_1","wrist_module_2"] or not sim.zones[World.HUB].can_change_wrist(sim.players[id],int(operation.right(1))):return {}
+ 	if operation.begins_with("settlement_commission_9_") or operation.begins_with("settlement_commission_10_"):
+@@ -2051,7 +2065,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2117,6 +2131,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.CraftOrders.RELIEF_CAPABILITY and Release.BUILD>=Sim.CraftOrders.RELIEF_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true
+ 			elif code==Sim.Covenants.CAPABILITY:owner.covenant_view=Release.BUILD>=Sim.Covenants.BUILD
+ 			elif code==Sim.BuildWorkshop.CAPABILITY:owner.build_workshop_view=Release.BUILD>=Sim.BuildWorkshop.BUILD
++			elif code==Sim.BuildWorkshop.CUSTOM_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.CUSTOM_BUILD:owner.build_workshop_view=true;owner.custom_mastery_view=true
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+ 			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
+ 			elif code==StoryPact.CAPABILITY:owner.story_pact_view=Release.BUILD>=StoryPact.BUILD
+@@ -2725,6 +2740,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Trade.OUTPOST_BUILD:send_action(Sim.Trade.OUTPOST_CAPABILITY)
+ 		if remote_build>=Sim.Party.BUILD:send_action(Sim.Party.CAPABILITY)
+ 		if remote_build>=Sim.BuildWorkshop.BUILD:send_action(Sim.BuildWorkshop.CAPABILITY)
++		if remote_build>=Sim.BuildWorkshop.CUSTOM_BUILD:send_action(Sim.BuildWorkshop.CUSTOM_CAPABILITY)
+ 		if remote_build>=StoryPact.BUILD:send_action(StoryPact.CAPABILITY)
+ 		if remote_build>=StoryPact.MENTOR_BUILD:send_action(StoryPact.MENTOR_CAPABILITY)
+ 		if remote_build>=StoryPact.JOURNEY_BUILD:send_action(StoryPact.JOURNEY_CAPABILITY)
+@@ -3851,6 +3867,8 @@ func can_fit_stride()->bool:
+ 
+ func open_armory(inventory:=false):
+ 	mastery_workshop_open=false
++	mastery_custom_open=false
++	mastery_draft.clear()
+ 	mastery_preset=-1
+ 	skill_view=false
+ 	inventory_open=inventory
+@@ -3866,6 +3884,60 @@ func try_build_mastery(preset:int):
+ 	if not projected.is_empty() and projected!=advancement:
+ 		send_action(Sim.BuildWorkshop.FIRST_ACTION+preset)
+ 
++func mastery_ready()->bool:
++	return realm_build>=Sim.BuildWorkshop.CUSTOM_BUILD and running and joined and not departing and not link_stalled and last_snapshot_age<STALL_SECONDS and Sim.Progress.valid(advancement)
++
++func mastery_copy_current():
++	mastery_draft=advancement.slice(1,4) if Sim.Progress.valid(advancement) else []
++
++func mastery_adjust(index:int,delta:int)->bool:
++	if index not in range(3) or delta not in [-1,1] or mastery_draft.size()!=3:return false
++	var next:=mastery_draft.duplicate()
++	next[index]+=delta
++	if Sim.BuildWorkshop.custom_project(advancement,next).is_empty():return false
++	mastery_draft=next
++	return true
++
++func mastery_load_slots():
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var file:=Sim.BuildWorkshop.custom_path(realm_endpoint,realm_key,me)
++	if file==mastery_scope and not file.is_empty():return
++	mastery_scope=file
++	mastery_slots=[[],[],[]]
++	mastery_slots_valid=false
++	mastery_notice=""
++	if file.is_empty():mastery_notice="Sign in to save plans.";return
++	if FileAccess.file_exists(file):
++		var data:Variant=Store.read_json(file)
++		if not data is Dictionary or data.get("version")!=1 or not Sim.BuildWorkshop.custom_slots_valid(data.get("slots")):
++			mastery_notice="Cannot read this hero's mastery plans.";return
++		for i in range(3):
++			if not data.slots[i].is_empty():mastery_slots[i]=Sim.BuildWorkshop.custom_decode(Sim.BuildWorkshop.custom_code(data.slots[i]))
++	mastery_slots_valid=true
++
++func mastery_save_slot(index:int)->bool:
++	mastery_load_slots()
++	if not mastery_ready() or not mastery_slots_valid or index not in range(3) or Sim.BuildWorkshop.custom_project(advancement,mastery_draft).is_empty():return false
++	var slots:=mastery_slots.duplicate(true)
++	slots[index]=mastery_draft.duplicate()
++	if not Store.atomic_json(mastery_scope,{"version":1,"slots":slots}):
++		mastery_notice="Could not save plan.";return false
++	mastery_slots=slots
++	mastery_notice="Saved plan %d on this device."%(index+1)
++	return true
++
++func mastery_load_slot(index:int)->bool:
++	mastery_load_slots()
++	if not mastery_ready() or not mastery_slots_valid or index not in range(3) or Sim.BuildWorkshop.custom_project(advancement,mastery_slots[index]).is_empty():return false
++	mastery_draft=mastery_slots[index].duplicate()
++	mastery_notice="Plan %d loaded for preview."%(index+1)
++	return true
++
++func try_custom_mastery():
++	if not mastery_ready() or not can_use_armory() or not can_swap_relics():return
++	var projected:=Sim.BuildWorkshop.custom_project(advancement,mastery_draft)
++	if not projected.is_empty() and projected!=advancement:send_action(Sim.BuildWorkshop.custom_code(mastery_draft))
++
+ func try_build_pair(rank_:int):
+ 	if realm_build<Sim.BuildWorkshop.BUILD or not can_swap_relics():return
+ 	var me:Dictionary=frame.players[local_id()]
+@@ -4405,7 +4477,24 @@ func input_event(event:InputEvent):
+ 					if controls.tab.has_point(event.position):
+ 						mastery_workshop_open=not mastery_workshop_open
+ 						mastery_preset=-1
++						mastery_custom_open=false
++						mastery_draft.clear()
+ 						return
++					if mastery_workshop_open and realm_build>=Sim.BuildWorkshop.CUSTOM_BUILD:
++						var custom_controls:Dictionary=hud.mastery_custom_boxes()
++						if custom_controls.tab.has_point(event.position):
++							mastery_custom_open=not mastery_custom_open
++							if mastery_custom_open:mastery_copy_current();mastery_load_slots()
++							return
++						if mastery_custom_open:
++							for i in range(3):
++								if custom_controls.minus[i].has_point(event.position):mastery_adjust(i,-1);return
++								if custom_controls.plus[i].has_point(event.position):mastery_adjust(i,1);return
++								if custom_controls.load[i].has_point(event.position):mastery_load_slot(i);return
++								if custom_controls.save[i].has_point(event.position):mastery_save_slot(i);return
++							if custom_controls.current.has_point(event.position):mastery_copy_current();return
++							if custom_controls.apply.has_point(event.position):try_custom_mastery()
++							return
+ 					if mastery_workshop_open:
+ 						for i in range(5):
+ 							if controls.rows[i].has_point(event.position):mastery_preset=i;return
+@@ -5796,6 +5885,12 @@ func leave(reason:="",retry:=false):
+ 	relic_safe=false
+ 	advancement.clear()
+ 	skill_view=false
++	mastery_custom_open=false
++	mastery_draft.clear()
++	mastery_scope=""
++	mastery_slots=[[],[],[]]
++	mastery_slots_valid=false
++	mastery_notice=""
+ 	progress_notice_age=0.0
+ 	field_report_until=0
+ 	field_report_notice=""
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 5936c90..8f2bb8c 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1037,6 +1037,8 @@ func forge_relic(p:Dictionary,item:int):
+ 
+ func can_build_workshop(p:Dictionary,code:int)->bool:
+ 	if not p.get("build_workshop_view",false) or not relic_safe(p) or not BuildWorkshop.is_action(code):return false
++	if BuildWorkshop.is_custom(code):
++		return p.hub_cd<=0 and custom_mastery_allowed(p,code)
+ 	if BuildWorkshop.is_favorite(code):
+ 		var selection:=BuildWorkshop.favorite_decode(code)
+ 		return preload("res://release_info.gd").BUILD>=BuildWorkshop.FAVORITE_BUILD and p.get("loadout_view",false) and p.get("charm_view",false) and p.get("boss_mark_view",false) and p.hub_cd<=0 and selection!=BuildWorkshop.favorite_selection(p) and not BuildWorkshop.favorite_project(p,selection).is_empty()
+@@ -1048,12 +1050,18 @@ func can_build_workshop(p:Dictionary,code:int)->bool:
+ 		return can_forge(p) and not projected.is_empty() and projected!=p.advancement
+ 	return p.get("loadout_view",false) and BuildWorkshop.pair_available(p,p.supplies,code-BuildWorkshop.FIRST_PAIR+1,can_forge(p))
+ 
++func custom_mastery_allowed(p:Dictionary,code:int)->bool:
++	if preload("res://release_info.gd").BUILD<BuildWorkshop.CUSTOM_BUILD or not p.get("custom_mastery_view",false) or not p.get("build_workshop_view",false) or not can_forge(p) or not relic_safe(p):return false
++	var projected:=BuildWorkshop.custom_project(p.advancement,BuildWorkshop.custom_decode(code))
++	return not projected.is_empty() and projected!=p.advancement
++
+ func build_workshop_action(p:Dictionary,code:int):
+ 	if not can_build_workshop(p,code) or p.hub_cd>0 or not realm_transact.is_valid():return
+ 	p.hub_cd=.30
+ 	var full:=BuildWorkshop.full_rank(code)
+ 	var favorite:=BuildWorkshop.is_favorite(code)
+-	var op:="build_favorite_%d"%code if favorite else "build_full_%d"%full if full>0 else "build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
++	var custom:=BuildWorkshop.is_custom(code)
++	var op:=BuildWorkshop.custom_operation(code) if custom else "build_favorite_%d"%code if favorite else "build_full_%d"%full if full>0 else "build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
+ 	var profile:Dictionary=realm_transact.call(p.id,op)
+ 	if profile.is_empty():return
+ 	if full>0 or favorite:
+@@ -1065,7 +1073,7 @@ func build_workshop_action(p:Dictionary,code:int):
+ 		p.action=5
+ 		p.fx=p.p
+ 		p.action_id+=1
+-	elif code<BuildWorkshop.FIRST_PAIR:
++	elif custom or code<BuildWorkshop.FIRST_PAIR:
+ 		p.advancement=profile.advancement.duplicate()
+ 		p.discipline_choice=Disciplines.mode(profile)
+ 	else:

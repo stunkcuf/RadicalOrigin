@@ -1,0 +1,62 @@
+{
+  "build": 3224,
+  "version": "0.32.24",
+  "status": "STAGED_EXACT_CANDIDATE",
+  "realmBuild": 3223,
+  "sourceParentBuild": 3223,
+  "ledgerVersion": 17,
+  "sourceCommit": "efc69452f22904a423c1349d59a6a31240233c13",
+  "sourcePatch": "updates/candidates/3224-custom-mastery.patch",
+  "sourcePatchSha256": "dc6d43340fdbd75fc74fcacad1a6cbf40f85fd3ee83d1b124d7b5f5acfd4e17f",
+  "pack": {
+    "build": 3224,
+    "bytes": 5017288,
+    "sha256": "1d648cec3c8e347201ddc67d081a3a8dec6e2f283615442f6e6bbd493b54cf29",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3224,
+    "bytes": 5017300,
+    "sha256": "4595e46dab1b08933da3cb83f1776007403f23d2ae3f3509ae28e968e8d967e1",
+    "executableSha256": "7e607cd0aac00dccc40e3ba5ba9bb167e81f626870f4cf27054e8a7c38040c0f",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1040636,
+    "sha256": "8ee202edaa02a0979efea074e91f1875b1528d2648324c2bc18c8b667df8460a",
+    "blob": "fe900d465b8aad9e8581eff7dc9f76412956c1a0"
+  },
+  "flow": {
+    "bytes": 1031820,
+    "sha256": "a782091961e3c734b06bbede67725b24db331a70d4f5fffdc99ee13069d024ec",
+    "blob": "5ef2961fd00aaf615cf5e7f58d903ed9409e19d6"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3224,
+    "bytes": 1040636,
+    "sha256": "8ee202edaa02a0979efea074e91f1875b1528d2648324c2bc18c8b667df8460a"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3224/source-chain.json",
+  "evidence": "tests/evidence/3224-custom-mastery.md",
+  "tests": {
+    "customMasteryPerSurface": 11757,
+    "regressionsPerSurface": 18847,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6,
+    "immutableFlowEntries": 99,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 96,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "verifiedTrackedFiles": 426
+  },
+  "workerVersion": "9c342dfe-1c10-444b-8411-d4504b16f1ef",
+  "verifiedParts": 77
+}

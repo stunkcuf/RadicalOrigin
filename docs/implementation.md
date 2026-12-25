@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Two-way Camp Hearthways (3223)
+## Current candidate — Custom Mastery Plans (3224)
+
+Gameplay-only progression: 512 bounded allocations, personal rank budget, three local per-hero plans, free atomic safe-forge fit; six compiled scripts, exact previous graphics. [Evidence](../tests/evidence/3224-custom-mastery.md).
+
+1. **Done isolated / Blocked external:** native TLS and v17 cold resume; independent two-home Windows unverified.
+2. **In progress / Next:** connected co-op narrative and exact internally reviewed asset handoffs.
+3. **Done candidate / Next:** custom earned mastery; wider inventory, gear, loot and crafting.
+4. **Blocked:** actual Windows graphical/performance and Steam verification.
+5. **In progress:** same realm, measured load/soak pending.
+
+## Previous live gameplay milestone — Two-way Camp Hearthways (3223)
 
 The Camp Relay Pass now supports two-way visits to personally discovered camp hearths: Rank I first three, Rank II all seven, Shift+U → Tab Camps → choose → Enter. Stand in each camp hearth ring once first; private saved visit mask is not party shared. No fee/heal or first-visit bypass; existing far-wilderness checkpoint and basin safe-start resume preserved. 2,807/2,807 focused and 24,917/24,917 regressions per source/native/embedded flow, real Waystation–Lenswatch walk and controlled exact other camp locations; no new art or v17 ledger fields. [Evidence](../tests/evidence/3223-camp-return.md).
 
