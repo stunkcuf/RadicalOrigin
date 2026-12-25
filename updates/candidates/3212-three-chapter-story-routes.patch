@@ -1,0 +1,508 @@
+diff --git a/game/party_panel.gd b/game/party_panel.gd
+index 099f714..83bd67f 100644
+--- a/game/party_panel.gd
++++ b/game/party_panel.gd
+@@ -151,7 +151,7 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 	# The leader can choose any eligible route, not just the suggested one.
+ 	# Keep the existing completed receipt visible to nonleaders. The leader
+ 	# can read their receipt on the normal completed view before proposing.
+-	if leader and p.get("choices",0)>0 and (p.status==Pact.IDLE or (p.status in [Pact.COMPLETE,Pact.FAILED] and choose_for==Vector2i(p.gid,p.token))):
++	if leader and not p.get("arc_pending",false) and p.get("choices",0)>0 and (p.status==Pact.IDLE or (p.status in [Pact.COMPLETE,Pact.FAILED] and choose_for==Vector2i(p.gid,p.token))):
+ 		draw_route_choices(hud,trial,card,ready)
+ 		return
+ 	if p.status==Pact.IDLE:
+@@ -167,14 +167,22 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 		if next>0 and (next!=p.can_plan or p.get("trail",false)):button(hud,Rect2(x+(162 if p.can_plan>0 else 0),y+118,160,30),"Plan chapter trail" if p.get("trail",false) else "Plan next chapter","pact_journey:%d:%d"%[p.gid,next],ready)
+ 		return
+ 	if painting:
+-		hud.text(Vector2(x,y),Pact.title(region)+" • "+["","Confirm","Adventure","Complete","Ended","Rendezvous"][p.status],16,hud.GOLD)
++		var arc:int=p.get("arc",0)
++		hud.target_text(Vector2(x,y),Pact.title(region)+" • "+["","Confirm","Adventure","Complete","Ended","Rendezvous"][p.status],w,16,hud.GOLD)
++
+ 		var note:="All heroes confirm before setting out." if p.status==Pact.CHECK else "Earn personal credit, then return together for normal story claims."
+ 		if p.status==Pact.COMPLETE:note="Core Access saved. Each hero chooses their own ending at the Echo (L)." if region==Pact.FINALE_REGION else "Personal claims saved. Rewards below reflect each claim."
+ 		elif p.status==Pact.FAILED:note="Pact ended; all personal story progress and earned rewards remain."
+ 		elif p.status==Pact.RENDEZVOUS:note="Travel to the guide together. Confirm only after everyone arrives."
+ 		elif region==Pact.FINALE_REGION and p.status==Pact.ACTIVE:note="Recover three core keys, defeat the Eternal Warden, return to the Echo."
+-		hud.text(Vector2(x,y+24),note,12,hud.DIM)
++		if arc>0:
++			note="%s • %d/3 • %s"%[Pact.ARC_NAMES[arc-1],p.arc_leg,note]
++			if p.status==Pact.ACTIVE:note="%s • %d/3 • %s"%[Pact.ARC_NAMES[arc-1],p.arc_leg,Pact.ARC_STEPS[region]]
++			if p.get("arc_pending",false):note="%s • %d/3 saved • 20 min to continue"%[Pact.ARC_NAMES[arc-1],p.arc_leg]
++			elif p.status==Pact.COMPLETE and p.arc_leg==3:note=Pact.ARC_NAMES[arc-1]+" • All three chapters saved"
++		hud.target_text(Vector2(x,y+24),note,w,12,hud.DIM)
+ 		if p.status in [Pact.CHECK,Pact.ACTIVE,Pact.RENDEZVOUS]:hud.target_text(Vector2(x,y+43),"%d:%02d • Pact +1 Aether / +50 XP%s"%[p.seconds/60,p.seconds%60," • Guard, heal or fight: mixed classes +1 / +35 XP" if p.get("role_mode",false) else ""],w,12,hud.CYAN)
++		elif p.get("arc_pending",false):hud.target_text(Vector2(x,y+43),"Next: "+Pact.title(Pact.arc_region(p.arc,p.arc_leg+1)),w,13,hud.CYAN)
+ 		elif next>0:hud.target_text(Vector2(x,y+43),"Next chapter: "+Pact.title(next-1),w,13,hud.CYAN)
+ 	var line_y:=y+66.
+ 	for id in p.members:
+@@ -231,6 +239,10 @@ func draw_pact(hud,trial,card:Rect2,ready:bool):
+ 		button(hud,Rect2(x,by,145,29),"Follow learner" if p.members.get(trial.local_id(),0)&Pact.MENTOR else "Track story","pact_track",ready and not p.members.get(trial.local_id(),0)&8)
+ 	if p.status in [Pact.CHECK,Pact.ACTIVE,Pact.RENDEZVOUS]:
+ 		button(hud,Rect2(x+155,by,120,29),"End pact","pact_cancel:%d:%d"%[p.gid,p.token],ready)
++	elif p.get("arc_pending",false):
++		if leader:button(hud,Rect2(x,by,155,29),"Continue story route","pact_arc_next:%d:%d"%[p.gid,p.token],ready and Pact.learners_at(p.get("choices",0),Pact.arc_region(p.arc,p.arc_leg+1))>0)
++		button(hud,Rect2(x+165,by,130,29),"End story route","pact_cancel:%d:%d"%[p.gid,p.token],ready)
++		return
+ 	elif p.can_plan>0:
+ 		button(hud,Rect2(x,by,160,29),"Propose new pact","pact_plan:%d:%d"%[p.gid,p.can_plan],ready)
+ 	if p.status in [Pact.COMPLETE,Pact.FAILED] and leader and p.get("choices",0)>0:
+@@ -250,6 +262,13 @@ func draw_route_choices(hud,trial,card:Rect2,ready:bool):
+ 	var bw:=(w-10.)/2.
+ 	var step:=minf(49.,(card.size.y-156.)/4.)
+ 	var offset:=0
++	for arc in [1,2]:
++		if not p.get("arc_offered",0)&(1<<(arc-1)):continue
++		var bx:=x+(offset%2)*(bw+10.)
++		var by:=y+43.+floori(offset/2.)*step
++		button(hud,Rect2(bx,by,bw,25.),Pact.ARC_NAMES[arc-1],"pact_arc:%d:%d"%[p.gid,arc],ready)
++		if painting:hud.target_text(Vector2(bx+4.,by+36.),["Tidewatch → Gaia → Relayhaven","Dusk → Astral → Lightbridge"][arc-1],bw-8.,11,hud.DIM)
++		offset+=1
+ 	for region in range(7):
+ 		var learners:=Pact.learners_at(choices,region)
+ 		if learners==0:continue
+diff --git a/game/realm_story_pact.gd b/game/realm_story_pact.gd
+index d730ad7..10d7402 100644
+--- a/game/realm_story_pact.gd
++++ b/game/realm_story_pact.gd
+@@ -28,6 +28,15 @@ const FINALE_REGION=6
+ const CHOICE_BUILD=3173
+ const CHOICE_CAPABILITY=370632
+ const CHOICE_FEATURE=370633
++const ARC_BUILD=3212
++const ARC_CAPABILITY=370721
++const ARC_FEATURE=370722
++# Original three-part travel stories. A new leg always requires a fresh
++# rendezvous, personal objectives and unanimous consent. No extra payout.
++const ARC_REGIONS=[[0,1,2],[3,4,5]]
++const ARC_NAMES=["Road of Three Witnesses","Lanterns Across the Divide"]
++const ARC_STEPS=["Recover the beacon testimony; return together.","Hear the Wardens’ sealed testimony; return together.","Reconcile the relay record; return together.","Restore the stolen names; return together.","Hear why the souls were bound; return together.","Carry the bridge testimony; return together."]
++const ARC_REGROUP_MS=1200000
+ const MENTOR=32
+ const ASSISTED=64
+ const ROLE_PROOF=128
+@@ -58,6 +67,7 @@ func remove(id:int):
+ 	rate.erase(id)
+ 	for pact in plans.values():
+ 		if id in pact.members and pact.status in [CHECK,ACTIVE,RENDEZVOUS]:pact.status=FAILED
++		if id in pact.members and pact.status==COMPLETE and pact.get("arc",0)>0:pact.arc_closed=true
+ 
+ static func capable(world,id:int)->bool:
+ 	return world.players.has(id) and world.players[id].get("story_pact_view",false)
+@@ -80,6 +90,25 @@ static func finale_capable(world,id:int)->bool:
+ static func choice_capable(world,id:int)->bool:
+ 	return finale_capable(world,id) and world.players[id].get("story_choice_view",false)
+ 
++static func arc_capable(world,id:int)->bool:
++	return choice_capable(world,id) and world.players[id].get("story_arc_view",false)
++
++static func arc_region(arc:int,leg:int)->int:
++	return ARC_REGIONS[arc-1][leg-1] if arc in [1,2] and leg in [1,2,3] else -1
++
++static func arc_pending(p:Dictionary,now:int)->bool:
++	return p.get("arc",0)>0 and p.get("arc_leg",0)<3 and not p.get("arc_closed",false) and p.get("status",IDLE)==COMPLETE and now<int(p.get("arc_until",0))
++
++func arc_available(world,party,id:int,now:int)->int:
++	var choices:=route_choices(world,party,id)
++	var gid:int=party.group(id)
++	if choices==0 or not party.groups.has(gid) or arc_pending(plans.get(gid,{}),now):return 0
++	if not party.groups[gid].members.all(func(m):return arc_capable(world,m)):return 0
++	var mask:=0
++	for arc in [1,2]:
++		if ARC_REGIONS[arc-1].all(func(r):return learners_at(choices,r)>0):mask|=1<<(arc-1)
++	return mask
++
+ static func finale_ready(book:Array)->bool:
+ 	if not Story.valid(book):return false
+ 	for region in range(FINALE_REGION):
+@@ -189,7 +218,7 @@ func same_roster(world,party,gid:int,pact:Dictionary)->bool:
+ 	if members.size()!=pact.members.size():return false
+ 	if pact.region==FINALE_REGION and not finale_roster(world,members):return false
+ 	for id in pact.members:
+-		if id not in members or not capable(world,id) or (not pact.get("mentors",[]).is_empty() and not mentor_capable(world,id)) or (pact.get("journey",false) and not journey_capable(world,id)) or (pact.get("role_mode",false) and not role_capable(world,id)):return false
++		if id not in members or not capable(world,id) or (not pact.get("mentors",[]).is_empty() and not mentor_capable(world,id)) or (pact.get("journey",false) and not journey_capable(world,id)) or (pact.get("role_mode",false) and not role_capable(world,id)) or (pact.get("arc",0)>0 and not arc_capable(world,id)):return false
+ 	return true
+ 
+ func step(world,party,now:int):
+@@ -199,6 +228,7 @@ func step(world,party,now:int):
+ 		var pact:Dictionary=plans[gid]
+ 		if not same_roster(world,party,gid,pact):
+ 			plans.erase(gid);continue
++		if pact.status==COMPLETE and pact.get("arc",0)>0 and not arc_pending(pact,now):pact.arc_closed=true
+ 		if pact.status not in [CHECK,ACTIVE,RENDEZVOUS]:continue
+ 		if world.hub_fault or now>=pact.until:
+ 			pact.status=FAILED;continue
+@@ -220,9 +250,24 @@ func command(world,party,id:int,message:String,now:int)->bool:
+ 	if gid<=0 or arg<=0 or party.group(id)!=gid:return false
+ 	rate[id]=now
+ 	step(world,party,now)
+-	if words[0] in ["plan","journey","route"]:
++	var old:Dictionary=plans.get(gid,{})
++	var arc:=0;var leg:=0
++	if words[0]=="arc":
++		if arg not in [1,2] or not arc_capable(world,id) or not arc_available(world,party,id,now)&(1<<(arg-1)):return false
++		arc=arg;leg=1
++		arg=arc_region(arc,leg)+1
++	elif words[0]=="arc_next":
++		if not arc_capable(world,id) or not arc_pending(old,now) or old.token!=arg or not same_roster(world,party,gid,old):return false
++		arc=int(old.arc);leg=int(old.arc_leg)+1
++		arg=arc_region(arc,leg)+1
++		if learners_at(route_choices(world,party,id),arg-1)==0:return false
++	elif words[0]=="cancel" and arc_pending(old,now) and old.token==arg:
++		old.arc_closed=true
++		return true
++	elif arc_pending(old,now) and words[0] in ["plan","journey","route"]:return false
++	if words[0] in ["plan","journey","route","arc","arc_next"]:
+ 		var journey:bool=words[0]!="plan"
+-		if words[0]=="route":
++		if words[0] in ["route","arc","arc_next"]:
+ 			if not choice_capable(world,id) or learners_at(route_choices(world,party,id),arg-1)==0:return false
+ 		elif (next_region(world,party,id) if journey else available(world,party,id))!=arg-1:return false
+ 		if next_token>Party.MAX_TOKEN:return false
+@@ -241,6 +286,8 @@ func command(world,party,id:int,message:String,now:int)->bool:
+ 		for member in members:classes[int(world.players[member].style)]=true
+ 		var role_mode:=classes.size()>1 and members.all(func(member):return role_capable(world,member))
+ 		plans[gid]={"token":next_token,"region":arg-1,"members":members,"mentors":mentors,"assists":{},"mentor_paid":{},"confirmed":{},"claims":{},"goals":goals,"resin_paid":{},"roles":{},"role_paid":{},"role_mode":role_mode,"journey":journey,"status":RENDEZVOUS if traveling else CHECK,"until":now+(TRAVEL_MS if traveling else WAIT_MS)}
++		if arc>0:
++			plans[gid].arc=arc;plans[gid].arc_leg=leg;plans[gid].arc_closed=false
+ 		next_token+=1
+ 		return true
+ 	if not plans.has(gid):return false
+@@ -355,9 +402,21 @@ func claimed(world,party,id:int,region:int,paid:bool,now:int,mentor_paid:Array=[
+ 	if paid and role_paid and pact.get("role_mode",false) and pact.roles.has(id):pact.role_paid[id]=true
+ 	if pact.claims.size()==pact.members.size()-pact.get("mentors",[]).size():
+ 		pact.status=COMPLETE
++		if pact.get("arc",0)>0:pact.arc_until=now+ARC_REGROUP_MS
+ 		for m in mentor_paid:pact.mentor_paid[m]=true
+ 
+ func packet(world,party,id:int,now:int)->PackedInt32Array:
++	var raw:=legacy_packet(world,party,id,now)
++	if not arc_capable(world,id):return raw
++	var p:Dictionary=plans.get(party.group(id),{})
++	raw[0]=ARC_FEATURE
++	raw.append(int(p.get("arc",0)))
++	raw.append(int(p.get("arc_leg",0)))
++	raw.append(int(arc_pending(p,now)))
++	raw.append(arc_available(world,party,id,now))
++	return raw
++
++func legacy_packet(world,party,id:int,now:int)->PackedInt32Array:
+ 	var gid:int=party.group(id)
+ 	var p:Dictionary=plans.get(gid,{})
+ 	var modern:=journey_capable(world,id)
+@@ -401,7 +460,20 @@ func packet(world,party,id:int,now:int)->PackedInt32Array:
+ 	if choice_view:raw.append(route_choices(world,party,id))
+ 	return raw
+ 
+-static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_view:=false,trail_view:=false,role_view:=false,finale_view:=false,choice_view:=false)->Dictionary:
++static func read(raw:PackedInt32Array,local_id:int,mentor_view:=false,journey_view:=false,trail_view:=false,role_view:=false,finale_view:=false,choice_view:=false,arc_view:=false)->Dictionary:
++	if not raw.is_empty() and raw[0]==ARC_FEATURE:
++		if not arc_view or not choice_view or raw.size()<16:return {}
++		var arc:int=raw[-4];var leg:int=raw[-3];var pending:int=raw[-2];var offered:int=raw[-1]
++		if arc not in [0,1,2] or leg not in range(4) or (arc==0)!=(leg==0) or pending not in [0,1] or offered not in range(4):return {}
++		var inner:=raw.slice(0,-4);inner[0]=CHOICE_FEATURE
++		var result:=read(inner,local_id,mentor_view,journey_view,trail_view,role_view,finale_view,choice_view)
++		if result.is_empty():return {}
++		if arc>0 and (result.region!=arc_region(arc,leg) or not result.journey or result.status==IDLE):return {}
++		if pending==1 and (arc==0 or leg==3 or result.status!=COMPLETE or offered!=0):return {}
++		for a in [1,2]:
++			if offered&(1<<(a-1)) and not ARC_REGIONS[a-1].all(func(r):return learners_at(result.choices,r)>0):return {}
++		result.arc=arc;result.arc_leg=leg;result.arc_pending=bool(pending);result.arc_offered=offered
++		return result
+ 	if not raw.is_empty() and raw[0]==CHOICE_FEATURE:
+ 		if not choice_view or not finale_view or raw.size()<12:return {}
+ 		var choices:int=raw[-1]
+diff --git a/game/release_info.gd b/game/release_info.gd
+index ff20be7..5fec25d 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3211
+-const VERSION="0.32.11"
++const BUILD=3212
++const VERSION="0.32.12"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/story_arc_qa.gd b/game/tests/story_arc_qa.gd
+new file mode 100644
+index 0000000..caccf6e
+--- /dev/null
++++ b/game/tests/story_arc_qa.gd
+@@ -0,0 +1,232 @@
++extends SceneTree
++## Two connected three-chapter party routes, with actual authority actions and
++## individual v17 claims. Ready testimony is seeded; chapter 0 guardian fought.
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const PartyPanel=preload("res://party_panel.gd")
++const Pact=Runtime.StoryPact
++const Sim=World.Sim
++const Story=Sim.Story
++const R=Story.Regional
++var w:=World.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var checks:=0
++var failures:=0
++var now:=1000
++func _initialize():run.call_deferred()
++func check(ok:bool,reason:String):
++	checks+=1
++	if not ok:failures+=1;push_error(reason)
++func hero(id:int)->Dictionary:return w.players[id]
++func place(id:int,r:int):
++	hero(id).p=Story.Land.SITES[r]+Story.GUIDE
++	hero(id).move=Vector2.ZERO;hero(id).travel_lock=0.;hero(id).hub_cd=0.
++func view(id:int)->Dictionary:return Pact.read(host.story_pact_service.packet(w,host.party_service,id,now),id,true,true,true,true,true,true,true)
++func command(id:int,op:String)->bool:
++	now+=300
++	return host.story_pact_service.command(w,host.party_service,id,op,now)
++func action(id:int,code:int)->bool:
++	var ok:=w.action(id,int(hero(id).last_action)+1,code)
++	w.step()
++	return ok
++func guardian():
++	var home:=Story.home(0,0)
++	for i in [2,3,4]:
++		hero(i).p=home+Vector3((i-3)*.6,0,3.)
++	w.step()
++	var zone:RefCounted=w.zones[World.HUB]
++	var foe:Dictionary={}
++	for f in zone.foes.values():
++		if f.get("chapter",-1)==0 and f.get("site",-1)==0:foe=f;break
++	check(not foe.is_empty(),"real regional guardian spawned")
++	if foe.is_empty():return
++	var eid:int=foe.id
++	var ticks:=0
++	for t in range(900):
++		if not zone.foes.has(eid):break
++		ticks+=1
++		for id in [2,3,4]:
++			var p:Dictionary=hero(id)
++			if p.hp<=0:continue
++			var d:Vector3=foe.p-p.p
++			var distance:=d.length()
++			var desired:=2.4 if p.style in [0,2] else 6.5
++			var direction:=Vector2(d.x,d.z).normalized() if distance>desired else Vector2.ZERO
++			if not foe.cast.is_empty() and foe.wind<=.28 and p.dodge<=0. and p.invuln<=0. and Sim.Combat.contains(foe.cast,p.p):
++				direction=-Vector2(d.x,d.z).normalized()
++				w.movement(id,int(p.last_input)+1,direction)
++				w.action(id,int(p.last_action)+1,4)
++			else:w.movement(id,int(p.last_input)+1,direction)
++			if p.power<=0. and distance<=Sim.Target.reach(p.style,2):w.action(id,int(p.last_action)+1,Sim.Target.encode(2,eid))
++			if p.basic<=0. and distance<=Sim.Target.reach(p.style,1):w.action(id,int(p.last_action)+1,Sim.Target.encode(1,eid))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:w.action(id,int(p.last_action)+1,3)
++		w.step()
++	check(not zone.foes.has(eid),"actual guardian defeated")
++	for id in [2,3,4]:
++		check(hero(id).hp>0,"guardian survivor")
++		check(bool(hero(id).story[0]&8),"personal guardian seal")
++	print("Arc guardian ticks: ",ticks)
++class MockHud:
++	var size:=Vector2(640,360)
++class MockTrial:
++	var party_view:Dictionary={}
++	var story_pact_view:Dictionary={}
++	var story_pact_open:=true
++	var party_quest_open:=false
++	var link_stalled:=false
++	var departing:=false
++	var hud:=MockHud.new()
++	var frame:Dictionary={}
++	var supplies:Array=[0,0,0]
++	var sent:=""
++	func local_id()->int:return 2
++	func story_pact_request(message:String):sent=message
++func layout():
++	var p:=PartyPanel.new();var t:=MockTrial.new()
++	t.party_view={"gid":1,"leader":2,"mode":0,"members":{2:{},3:{},4:{},5:{}}}
++	t.story_pact_view={"gid":1,"token":0,"status":Pact.IDLE,"region":-1,"choices":37449,"next_region":1,"arc_offered":3}
++	for size in [Vector2(640,360),Vector2(800,450),Vector2(1920,1080)]:
++		t.hud.size=size
++		p.draw(t.hud,t,false)
++		var bounds:=PartyPanel.bounds(size)
++		var routes:=0
++		for b in p.buttons:
++			check(bounds.encloses(b.rect),"all buttons within card")
++			for c in p.buttons:
++				if c.action!=b.action:check(not b.rect.intersects(c.rect),"click zones do not overlap")
++			if b.action.begins_with("pact_arc:"):
++				routes+=1;p.click(b.rect.get_center(),t)
++				check(t.sent==b.action.trim_prefix("pact_"),"arc selection exact")
++		check(routes==2,"both three-chapter routes visible")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("storyarc-qa-"):quit(3);return
++	layout()
++	var path:="user://story-arc.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}) and store.open(path),"disposable actual v17")
++	var root_node:=Node3D.new()
++	host=Runtime.new(root_node);host.dedicated=true;host.sim=w;host.realm_store=store
++	for id in [2,3,4,5]:
++		var e:=store.create("Arc Hero %d"%id,0,[0,1,3,2][id-2],str(id).repeat(64))
++		keys[id]=e.hash
++	var fixture:=store.profiles.duplicate(true)
++	for id in keys:
++		for r in range(6):
++			fixture[keys[id]].story[r]=Story.TALK|Story.complete(r)
++			if id==4 and r in [1,4]:fixture[keys[id]].story[r]|=Story.CLAIM
++			if id!=5 and r==0:fixture[keys[id]].story[r]&=~8
++	check(store.persist(fixture),"controlled ready testimony with one genuine guardian missing")
++	host.realm_members=keys;w.realm_transact=host.realm_transaction
++	w.zones[World.HUB].story_guardian_defeat=host.observe_story_guardian
++	for id in keys:
++		var profile:Dictionary=fixture[keys[id]]
++		check(w.add_player(id,profile.name,profile.people,profile.style),"admitted")
++		w.apply_profile(hero(id),profile)
++		for flag in ["party_view","regional_quests","story_pact_view","story_mentor_view","story_journey_view","story_trail_view","story_role_view","story_finale_view","story_choice_view","story_arc_view"]:hero(id)[flag]=true
++		place(id,0)
++	var party=host.party_service
++	var service=host.story_pact_service
++	for id in [3,4]:
++		now+=4000
++		check(party.command(w,2,"invite:%d"%id,now),"invite")
++		check(party.command(w,id,"accept:%d"%party.pending[id].token,now+300),"accept")
++	var gid:int=party.group(2)
++	check(gid>0 and view(2).arc_offered==3 and view(3).arc_offered==0 and view(5).arc_offered==0,"leader-only arcs, no outsider")
++	hero(4).story_arc_view=false
++	check(view(2).arc_offered==0 and not command(2,"arc:%d:1"%gid),"legacy roster excludes arc")
++	var old:PackedInt32Array=service.packet(w,party,4,now)
++	check(old[0]==Pact.CHOICE_FEATURE and not Pact.read(old,4,true,true,true,true,true,true).is_empty(),"legacy exact packet")
++	hero(4).story_arc_view=true
++	check(not command(3,"arc:%d:1"%gid),"nonleader cannot start")
++	check(not command(2,"arc:%d:3"%gid),"unknown arc rejected")
++	var untouched:Dictionary=store.profiles[keys[5]].duplicate(true)
++	for arc in [1,2]:
++		check(command(2,"arc:%d:%d"%[gid,arc]),"start named three-chapter route")
++		for leg in [1,2,3]:
++			var r:=Pact.arc_region(arc,leg)
++			var token:int=service.plans[gid].token
++			var state:=view(2)
++			check(state.arc==arc and state.arc_leg==leg and state.region==r,"exact ordered leg")
++			var packet:PackedInt32Array=service.packet(w,party,2,now)
++			check(Pact.read(packet,2,true,true,true,true,true,true).is_empty(),"old parser rejects new packet")
++			var bad:=packet.duplicate();bad[-3]=4
++			check(Pact.read(bad,2,true,true,true,true,true,true,true).is_empty(),"malformed leg rejected")
++			if service.plans[gid].status==Pact.RENDEZVOUS:
++				check(not command(2,"ready:%d:%d"%[gid,token]),"cannot ready before arrival")
++			for id in [2,3,4]:place(id,r)
++			service.step(w,party,now)
++			check(service.plans[gid].status==Pact.CHECK,"fresh consent at real guide")
++			for id in [2,3]:
++				check(command(id,"ready:%d:%d"%[gid,token]),"fresh confirmation")
++			check(service.plans[gid].status==Pact.CHECK,"partial consent insufficient")
++			check(command(4,"ready:%d:%d"%[gid,token]),"third consent")
++			check(service.plans[gid].status==Pact.ACTIVE,"all consent")
++			check(not command(2,"arc_next:%d:%d"%[gid,token]),"no early advance")
++			if r==0:
++				check(not action(2,R.patron_action(r,2)),"cannot claim before actual guardian")
++				guardian()
++				for id in [2,3,4]:place(id,r)
++				var good:Dictionary=store.profiles.duplicate(true)
++				var full:Dictionary=good.duplicate(true)
++				full[keys[2]].supplies=Sim.Supplies.LIMITS.duplicate()
++				check(store.persist(full),"capacity fixture")
++				w.apply_profile(hero(2),full[keys[2]])
++				check(not action(2,R.patron_action(r,0)) and store.profiles==full,"full pouch rejects personal claim with no lost arc proof")
++				check(store.persist(good),"restore capacity fixture")
++				w.apply_profile(hero(2),good[keys[2]])
++				place(2,r)
++				var real_path:=store.path
++				store.path="user://missing-parent/arc.json"
++				check(store.transact(keys[2],R.patron_operation(r,2),true).is_empty() and store.profiles==good,"failed write leaves all profiles unchanged")
++				store.path=real_path
++				check(service.plans[gid].status==Pact.ACTIVE and service.plans[gid].claims.is_empty(),"no continuation proof before committed claim")
++			for id in [2,3,4]:
++				if hero(id).story[r]&Story.CLAIM:continue
++				var before:Dictionary=store.profiles[keys[id]].duplicate(true)
++				var code:=R.patron_action(r,2)
++				check(action(id,code),"actual queued personal claim")
++				var got:Dictionary=store.profiles[keys[id]]
++				check(bool(got.story[r]&Story.CLAIM) and got.aether>=before.aether+Story.GIFT+Pact.BONUS_AETHER,"durable personal claim and ordinary pact reward")
++				var receipt:=store.profiles.duplicate(true)
++				check(not action(id,code) and receipt==store.profiles,"replay denied")
++			check(service.plans[gid].status==Pact.COMPLETE,"all personal learner claims completed")
++			state=view(2)
++			check(state.arc_pending==(leg<3),"exact continuation state")
++			if leg<3:
++				var until:int=service.plans[gid].arc_until
++				check(Pact.arc_pending(service.plans[gid],until-1) and not Pact.arc_pending(service.plans[gid],until),"exact 20 minute regroup bound")
++			if leg<3:
++				check(not command(3,"arc_next:%d:%d"%[gid,token]),"nonleader cannot continue")
++				check(not command(2,"route:%d:%d"%[gid,r+2]),"cannot silently replace arc")
++				check(not command(2,"arc_next:%d:%d"%[gid,token+1]),"wrong previous receipt denied")
++				check(command(2,"arc_next:%d:%d"%[gid,token]),"continue exact ordered fresh leg")
++				check(service.plans[gid].token!=token,"fresh token")
++			else:check(not command(2,"arc_next:%d:%d"%[gid,token]),"no fourth leg or payout")
++	for id in [2,3,4]:check(Pact.finale_ready(hero(id).story),"six original seals ready for finale")
++	check(view(2).arc_offered==0,"completed arcs not farmable")
++	check(store.profiles[keys[5]]==untouched,"outsider unchanged")
++	var cold:=Store.new()
++	check(cold.open(path) and cold.disk_version==17 and cold.profiles==store.profiles,"cold v17 exact")
++	service.reset()
++	check(view(2).arc==0 and view(2).arc_offered==0,"session route gone, earned claims remain")
++	# Controlled new unfinished party checks for cancellation, expiry and an
++	# authority fault without modifying the proven durable profiles.
++	for id in [2,3,4]:
++		for r in range(3):hero(id).story[r]=0
++		place(id,0)
++	check(command(2,"arc:%d:1"%gid),"start session-only cancellation fixture")
++	var token:int=service.plans[gid].token
++	check(command(3,"cancel:%d:%d"%[gid,token]),"any member can stop")
++	check(service.plans[gid].status==Pact.FAILED,"cancel stops remaining route")
++	check(command(2,"arc:%d:1"%gid),"restart after cancellation")
++	service.step(w,party,now+Pact.WAIT_MS+1)
++	check(service.plans[gid].status==Pact.FAILED,"expired consent stops route")
++	check(command(2,"arc:%d:1"%gid),"restart after expire")
++	service.remove(3)
++	check(service.plans[gid].status==Pact.FAILED,"disconnect stops route")
++	check(cold.profiles==store.profiles,"cancellation expiry disconnect do not rewrite ledger")
++	w.close();host.free();root_node.free()
++	print("Story arc checks: ",checks," failures: ",failures)
++	quit(0 if failures==0 else 2)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index b807d92..d39bbdf 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2034,7 +2034,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2099,6 +2099,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==StoryPact.ROLE_CAPABILITY:owner.story_role_view=Release.BUILD>=StoryPact.ROLE_BUILD
+ 			elif code==StoryPact.FINALE_CAPABILITY:owner.story_finale_view=Release.BUILD>=StoryPact.FINALE_BUILD
+ 			elif code==StoryPact.CHOICE_CAPABILITY:owner.story_choice_view=Release.BUILD>=StoryPact.CHOICE_BUILD
++			elif code==StoryPact.ARC_CAPABILITY:owner.story_arc_view=Release.BUILD>=StoryPact.ARC_BUILD
+ 			elif code==Sim.ThreefoldAccord.CAPABILITY:owner.accord_view=Release.BUILD>=Sim.ThreefoldAccord.BUILD
+ 			elif code==Sim.PartyExpedition.CIRCUIT_CAPABILITY:owner.expedition_circuit_view=Release.BUILD>=Sim.PartyExpedition.CIRCUIT_BUILD
+ 			elif code==Sim.PartyExpedition.SURVEY_CAPABILITY:owner.ashglass_party_view=Release.BUILD>=Sim.PartyExpedition.SURVEY_BUILD
+@@ -2461,9 +2462,9 @@ func receive_map(packet:PackedInt32Array):
+ 					gear_notice_age=5.
+ 				witness_trail_view=state
+ 		return
+-	if running and joined and not hosting and not packet.is_empty() and packet[0] in [StoryPact.FEATURE,StoryPact.JOURNEY_FEATURE,StoryPact.TRAIL_FEATURE,StoryPact.ROLE_FEATURE,StoryPact.FINALE_FEATURE,StoryPact.CHOICE_FEATURE]:
++	if running and joined and not hosting and not packet.is_empty() and packet[0] in [StoryPact.FEATURE,StoryPact.JOURNEY_FEATURE,StoryPact.TRAIL_FEATURE,StoryPact.ROLE_FEATURE,StoryPact.FINALE_FEATURE,StoryPact.CHOICE_FEATURE,StoryPact.ARC_FEATURE]:
+ 		if realm_build>=StoryPact.BUILD:
+-			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD,realm_build>=StoryPact.JOURNEY_BUILD,realm_build>=StoryPact.TRAIL_BUILD,realm_build>=StoryPact.ROLE_BUILD,realm_build>=StoryPact.FINALE_BUILD,realm_build>=StoryPact.CHOICE_BUILD)
++			var accepted:=StoryPact.read(packet,local_id(),realm_build>=StoryPact.MENTOR_BUILD,realm_build>=StoryPact.JOURNEY_BUILD,realm_build>=StoryPact.TRAIL_BUILD,realm_build>=StoryPact.ROLE_BUILD,realm_build>=StoryPact.FINALE_BUILD,realm_build>=StoryPact.CHOICE_BUILD,realm_build>=StoryPact.ARC_BUILD)
+ 			if not accepted.is_empty():story_pact_view=accepted
+ 		return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.PartyExpedition.CIRCUIT_FEATURE:
+@@ -2669,6 +2670,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=StoryPact.ROLE_BUILD:send_action(StoryPact.ROLE_CAPABILITY)
+ 		if remote_build>=StoryPact.FINALE_BUILD:send_action(StoryPact.FINALE_CAPABILITY)
+ 		if remote_build>=StoryPact.CHOICE_BUILD:send_action(StoryPact.CHOICE_CAPABILITY)
++		if remote_build>=StoryPact.ARC_BUILD:send_action(StoryPact.ARC_CAPABILITY)
+ 		if remote_build>=Sim.PartyExpedition.BUILD:send_action(Sim.PartyExpedition.CAPABILITY)
+ 		if remote_build>=AdventureLog.BUILD:send_action(AdventureLog.CAPABILITY)
+ 		if remote_build>=Sim.WitnessTrail.BUILD:send_action(Sim.WitnessTrail.CAPABILITY)
