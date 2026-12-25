@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Signalkeepers’ Relay (3226)
+## Current live gameplay milestone — Field Refit Frame (3227)
+
+Field Refit Frame is the 25th earned equipment template: two personal commissions, Ashglass and one claimed memory unlock free owned-only complete build refits on quiet wilderness roads; three memories, Heartwood and Tideglass unlock quiet dry off-road refits. Stop moving, then I → Favorites → Full adventure loadouts. Existing safe forge remains available; no crafting bypass, no new ledger fields or art. 39/39 focused + 53,834/53,834 regressions each on exact source/native/embedded bridge; 1,727 additional source regressions, 77 immutable parts verified, candidate→3226→candidate cold v17 and native TLS. [Evidence](../tests/evidence/3227-field-refit.md).
+
+1. **Done isolated / Blocked external:** native TLS and same v17 cold recovery; physical two-home Windows remains unverified.
+2. **In progress / Next:** road and wilderness refits reduce backtracking; next connected cooperative adventures and exact internally reviewed production assets.
+3. **Done slice / Next:** 25th earned equipment template, personal progression and complete free owned-build equip; broader item/crafting choices remain next.
+4. **Blocked:** fresh rendered game capture, physical Windows/performance and Steam verification.
+5. **In progress:** authoritative persistent realm; measured load, soak and latency pending.
+
+## Previous live gameplay milestone — Signalkeepers’ Relay (3226)
 
 Three connected personal expeditions from Lenswatch → Windward → Pilgrim’s Rest → Northroad. Nine ordered objectives, four actual named encounters and six individual deliveries in a two-player simulation; 19 camp journeys total. 274/274 focused and 54,392/54,392 regressions per exact recovered source/native/embedded flow, all three routes walked (17,247 authority ticks). Actual J Track/Y acceptance; nearby passive participant denied combat proof. No new v17 fields or art. [Evidence](../tests/evidence/3226-signal-relay.md).
 

@@ -1,8 +1,8 @@
 {
   "build": 3227,
   "version": "0.32.27",
-  "status": "STAGED_VERIFIED_NOT_DEPLOYED",
-  "realmBuild": 3226,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3227,
   "sourceParentBuild": 3226,
   "sourceCommit": "5ffbd7165553dc58264fc0b05cefc177a019eb46",
   "sourcePatch": "updates/candidates/3227-field-refit.patch",
@@ -36,8 +36,8 @@
     "bytes": 1052060,
     "sha256": "9a9c07d1ab502174b192dd765ea6dcff22e8469393828ab5d8004b719202e9e1"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3227/source-chain.json",
   "evidence": "tests/evidence/3227-field-refit.md",
   "tests": {
@@ -55,8 +55,11 @@
     "verifiedNonAssetNonCacheFiles": 301,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "1ce1dbc0-3690-468d-b20d-558b00204851",
-  "verifiedParts": 77
+  "verifiedParts": 77,
+  "workerDeployment": "80915c57-2f74-4f8e-a53c-aa398c0f4ee3",
+  "staticCommit": "0cc9f502aab9e7f93923b0532b8c1fc305b49365"
 }

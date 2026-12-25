@@ -21,3 +21,7 @@ At I → Equipment, track Field Refit Frame (also appears in J). Earn two person
 - Current release branch parent: `5ffbd7165553dc58264fc0b05cefc177a019eb46`.
 
 Release requires fresh private empty occupancy, exact promotion intent, actual native ready and matching launcher channel. No active player interruption.
+
+## Live promotion — December 25, 2026, Pacific
+- Candidate static commit `0cc9f502aab9e7f93923b0532b8c1fc305b49365`, 17 exact committed readbacks. Prior actual branch `5ffbd7165553dc58264fc0b05cefc177a019eb46` unchanged before deployment.
+- Fresh private 3226 ready, unoccupied (age 19,997ms), no competing intent; own exact expiring target marker checked. Worker deployment `80915c57-2f74-4f8e-a53c-aa398c0f4ee3` applied without an active player. New private build 3227 ready, unoccupied, same container ID in running status; public /health HTTP 200 ready. Cleared own verified exact marker only; absence verified. Final launcher channel and branch advance together after actual native readiness, using expected previous head. No hosting expansion, changes to lease, access or policy.
