@@ -1,0 +1,550 @@
+diff --git a/game/realm_build_workshop.gd b/game/realm_build_workshop.gd
+index e62dbc9..c2e9c4a 100644
+--- a/game/realm_build_workshop.gd
++++ b/game/realm_build_workshop.gd
+@@ -14,6 +14,11 @@ const CUSTOM_BUILD=3224
+ const CUSTOM_CAPABILITY=370756
+ const CUSTOM_BASE=373000
+ const CUSTOM_COUNT=512
++const ADVENTURE_BUILD=3225
++const ADVENTURE_CAPABILITY=370757
++const ADVENTURE_BASE=4000000
++const ADVENTURE_COUNT=5529600
++const ADVENTURE_RADICES=[3,3,4,5,5,3,4,8,8,8]
+ const FAVORITE_RADICES=[3,3,4,5,5]
+ const Charms=preload("res://realm_charms.gd")
+ const Marks=preload("res://realm_boss_marks.gd")
+@@ -30,7 +35,7 @@ const Weapon=preload("res://realm_weapon.gd")
+ const NAMES=["Leave points unspent","Weapon focus","Signature focus","Evasion focus","Balanced mastery"]
+ 
+ static func is_action(code:int)->bool:
+-	return (code>=FIRST_ACTION and code<FIRST_PAIR+4) or full_rank(code)>0 or is_favorite(code) or is_custom(code)
++	return (code>=FIRST_ACTION and code<FIRST_PAIR+4) or full_rank(code)>0 or is_favorite(code) or is_custom(code) or is_adventure(code)
+ 
+ static func full_rank(code:int)->int:
+ 	return code-FIRST_FULL+1 if code>=FIRST_FULL and code<FIRST_FULL+4 else 0
+@@ -233,3 +238,79 @@ static func custom_slots_valid(slots:Variant)->bool:
+ 	for slot in slots:
+ 		if not slot is Array or (not slot.is_empty() and custom_code(slot)==0):return false
+ 	return true
++
++# Full adventure profiles carry only selections. All ownership, rank budget,
++# receipts and balances are validated against the current authority ledger.
++static func is_adventure(code:int)->bool:return code>=ADVENTURE_BASE and code<ADVENTURE_BASE+ADVENTURE_COUNT
++
++static func adventure_code(selection:Array)->int:
++	if selection.size()!=ADVENTURE_RADICES.size():return 0
++	var index:=0
++	for i in range(selection.size()):
++		if not Choices.integer(selection[i],ADVENTURE_RADICES[i]-1):return 0
++		index=index*ADVENTURE_RADICES[i]+int(selection[i])
++	return ADVENTURE_BASE+index
++
++static func adventure_decode(code:int)->Array:
++	if not is_adventure(code):return []
++	var index:=code-ADVENTURE_BASE
++	var selection:Array=[]
++	for i in range(ADVENTURE_RADICES.size()-1,-1,-1):
++		selection.push_front(index%ADVENTURE_RADICES[i])
++		@warning_ignore("integer_division")
++		index/=ADVENTURE_RADICES[i]
++	return selection
++
++static func adventure_selection(p:Dictionary)->Array:
++	var gear:=favorite_selection(p)
++	var advance:Variant=p.get("advancement")
++	if gear.is_empty() or not advance is Array or not Progress.valid(advance) or not Charms.wrist_valid(p) or not Disciplines.valid(p):return []
++	return gear+[Charms.wrist_current(p),Disciplines.mode(p)]+advance.slice(1,4)
++
++static func adventure_project(p:Dictionary,selection:Array)->Dictionary:
++	if adventure_code(selection)==0 or adventure_selection(p).is_empty():return {}
++	var next:=favorite_project(p,selection.slice(0,5))
++	if next.is_empty():return {}
++	var wrist:=int(selection[5])
++	var discipline:=int(selection[6])
++	if wrist>0 and Charms.wrist_rank(p,wrist)==0:return {}
++	var ranks:=custom_project(p.advancement,selection.slice(7,10))
++	if ranks.is_empty():return {}
++	next.advancement=ranks
++	if wrist==0:next.erase("wrist_module")
++	else:next.wrist_module=wrist
++	if discipline==0:next.erase("discipline_choice")
++	else:next.discipline_choice=discipline
++	if not Disciplines.valid(next):return {}
++	return next
++
++static func adventure_change(p:Dictionary,code:int)->bool:
++	if Release.BUILD<ADVENTURE_BUILD:return false
++	var selection:=adventure_decode(code)
++	if selection==adventure_selection(p):return false
++	var next:=adventure_project(p,selection)
++	if next.is_empty():return false
++	for key in ["armor","weapon_choice","relic","charm","boss_mark","wrist_module","discipline_choice","advancement"]:
++		if next.has(key):p[key]=next[key]
++		else:p.erase(key)
++	return true
++
++static func adventure_operation(code:int)->String:
++	return "build_adventure_%d"%code if is_adventure(code) else ""
++
++static func adventure_parse(operation:String)->int:
++	if not operation.begins_with("build_adventure_"):return 0
++	var raw:=operation.trim_prefix("build_adventure_")
++	if raw.length()!=7 or not raw.is_valid_int():return 0
++	var code:=int(raw)
++	return code if adventure_operation(code)==operation else 0
++
++static func adventure_path(endpoint:String,key:String,p:Dictionary)->String:
++	var path:=favorite_path(endpoint,key,p)
++	return path.replace("field-favorites-","adventure-loadouts-") if not path.is_empty() else ""
++
++static func adventure_slots_valid(slots:Variant)->bool:
++	if not slots is Array or slots.size()!=3:return false
++	for slot in slots:
++		if not slot is Array or (not slot.is_empty() and adventure_code(slot)==0):return false
++	return true
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index f3ebbe9..8175db5 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -67,6 +67,8 @@ var selected:=""
+ var category:=0
+ var set_choice:=1
+ var favorite_choice:=0
++var full_adventure:=false
++const ADVENTURE_TOGGLE=Rect2(386,490,586,28)
+ var charm_choice:=1
+ var mark_choice:=1
+ var workshop_choice:=0
+@@ -767,6 +769,18 @@ func click(h,at:Vector2,me:Dictionary):
+ 	if CHEST_SLOT.has_point(p) and h.trial.realm_build>=Armor.BUILD: category=3;selected="armor"+str(maxi(1,Armor.current(me)));return
+ 	if ARMGUARD_SLOT.has_point(p) and h.trial.realm_build>=Armguard.BUILD: category=3;selected="armguard";return
+ 	if category==8:
++		if h.trial.realm_build>=B.ADVENTURE_BUILD:
++			if ADVENTURE_TOGGLE.has_point(p):
++				full_adventure=not full_adventure
++				if full_adventure:h.trial.load_adventures(me)
++				return
++			if full_adventure:
++				h.trial.load_adventures(me)
++				for i in range(3):
++					if favorite_rect(i).has_point(p):favorite_choice=i;return
++				if PRIMARY.has_point(p) and h.trial.adventure_valid and h.trial.adventure_ready(me):h.trial.save_adventure(favorite_choice,me)
++				if SECONDARY.has_point(p) and h.trial.adventure_valid and swap and h.trial.can_use_armory():h.trial.try_adventure(h.trial.adventure_slots[favorite_choice])
++				return
+ 		h.trial.load_favorites(me)
+ 		for i in range(3):
+ 			if favorite_rect(i).has_point(p):favorite_choice=i;return
+@@ -1075,7 +1089,8 @@ func draw(h,me:Dictionary):
+ 	var book:Array=h.trial.frame.get("story",[])
+ 	var stock:Array=h.trial.supplies
+ 	if category==8:
+-		draw_favorites(h,me,book,h.trial.can_swap_relics())
++		if full_adventure and h.trial.realm_build>=B.ADVENTURE_BUILD:draw_adventures(h,me,book)
++		else:draw_favorites(h,me,book,h.trial.can_swap_relics())
+ 		h.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+ 		return
+ 	if category==7:
+@@ -1371,8 +1386,50 @@ func draw_favorites(h,me:Dictionary,book:Array,swap:bool):
+ 			h.text(Vector2(680,452),"Signature: "+compare_value(pair,"signature",1),15)
+ 			h.text(Vector2(386,476),"Basic CD: "+compare_value(pair,"basic_cd",2)+"s",15)
+ 			h.text(Vector2(680,476),"Dodge CD: "+compare_value(pair,"dodge",2)+"s",15)
+-	h.text(Vector2(386,525),"Favorites are saved on this device. Equipped gear is saved in Eldryth.",13,h.DIM)
+-	h.text(Vector2(386,548),"Mastery, discipline and earned weapon tier stay unchanged.",13,h.DIM)
++	if h.trial.realm_build>=B.ADVENTURE_BUILD:h.armory_button(ADVENTURE_TOGGLE,"Switch to full adventure loadouts",true)
++	h.text(Vector2(386,540),"Favorites are saved on this device. Equipped gear is saved in Eldryth.",13,h.DIM)
++	h.text(Vector2(386,557),"Mastery, discipline and earned weapon tier stay unchanged.",13,h.DIM)
+ 	h.text(Vector2(386,576),h.trial.favorite_notice,13,h.CYAN)
+ 	h.armory_button(PRIMARY,"Save current gear" if selection.is_empty() else "Replace with current gear",synced and h.trial.favorite_valid)
+ 	h.armory_button(SECONDARY,"Equip favorite",synced and h.trial.favorite_valid and swap and not after.is_empty() and selection!=current)
++
++func draw_adventures(h,me:Dictionary,book:Array):
++	h.trial.load_adventures(me)
++	var synced:bool=h.trial.adventure_ready(me)
++	var p:Dictionary=h.trial.adventure_profile(me)
++	var slots:Array=h.trial.adventure_slots
++	var current:=B.adventure_selection(p) if synced else []
++	var safe:bool=h.trial.can_use_armory() and h.trial.can_swap_relics()
++	for i in range(3):
++		var rect:=favorite_rect(i)
++		var selection:Array=slots[i]
++		h.armory_button(rect,"",true,i==favorite_choice)
++		h.text(rect.position+Vector2(12,17),"Adventure %d"%(i+1)+("  •  Equipped" if synced and selection==current and not current.is_empty() else ""),14,h.GOLD)
++		if selection.is_empty():h.text(rect.position+Vector2(12,48),"Empty slot",16,h.DIM)
++		else:
++			var names:=favorite_names(selection.slice(0,5))
++			var discipline:String="Follow weapon" if selection[6]==0 else Sim.Disciplines.NAMES[me.style][selection[6]-1]
++			h.text(rect.position+Vector2(12,35)," / ".join(names.slice(0,3)),13)
++			h.text(rect.position+Vector2(12,51)," / ".join(names.slice(3)+[Charms.WRIST_NAMES[selection[5]]]),13,h.DIM)
++			h.text(rect.position+Vector2(12,67),"%s  •  Weapon %d / Signature %d / Evasion %d"%[discipline,selection[7],selection[8],selection[9]],12,h.CYAN)
++	var selection:Array=slots[favorite_choice]
++	var after:=B.adventure_project(p,selection) if synced else {}
++	var status:="Waiting for build sync" if not synced else "Save your current build to this slot" if selection.is_empty() else "Saved build needs earned gear or mastery" if after.is_empty() else "Already equipped" if selection==current else "Ready • no material cost" if safe else "Visit a safe forge to equip"
++	h.text(Vector2(386,400),status,16,h.CYAN)
++	if not after.is_empty():
++		var before:=loadout_readout(p,book,p.advancement,h.trial.realm_build)
++		var next:=loadout_readout(after,book,after.advancement,h.trial.realm_build)
++		if not before.is_empty() and not next.is_empty():
++			var pair:={"before":before,"after":next}
++			h.text(Vector2(386,428),"Health: "+compare_value(pair,"hp",0),15)
++			h.text(Vector2(680,428),"Incoming: "+compare_value(pair,"incoming",1)+"%",15)
++			h.text(Vector2(386,452),"Basic: "+compare_value(pair,"basic",1),15)
++			h.text(Vector2(680,452),"Signature CD: "+compare_value(pair,"power",2)+"s",15)
++			h.text(Vector2(386,476),"Basic CD: "+compare_value(pair,"basic_cd",2)+"s",15)
++			h.text(Vector2(680,476),"Dodge CD: "+compare_value(pair,"dodge",2)+"s",15)
++	h.armory_button(ADVENTURE_TOGGLE,"Switch to gear-only favorites",true)
++	h.text(Vector2(386,540),"Three local builds • Equipped build persists in Eldryth.",13,h.DIM)
++	h.text(Vector2(386,557),"Only earned selections change. XP, tier, materials and ownership stay.",13,h.DIM)
++	h.text(Vector2(386,576),h.trial.adventure_notice,13,h.CYAN)
++	h.armory_button(PRIMARY,"Save current build" if selection.is_empty() else "Replace with current build",synced and h.trial.adventure_valid)
++	h.armory_button(SECONDARY,"Equip full build",synced and h.trial.adventure_valid and safe and not after.is_empty() and selection!=current)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 335113d..a98fd5e 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -418,6 +418,8 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 		_ when operation.begins_with("build_favorite_"):
+ 			var code:=int(operation.trim_prefix("build_favorite_"))
+ 			if operation!="build_favorite_%d"%code or not Sim.BuildWorkshop.favorite_change(p,code):return {}
++		_ when operation.begins_with("build_adventure_"):
++			if not Sim.BuildWorkshop.adventure_change(p,Sim.BuildWorkshop.adventure_parse(operation)):return {}
+ 		_ when operation.begins_with("build_custom_mastery_"):
+ 			if not Sim.BuildWorkshop.custom_change(p,Sim.BuildWorkshop.custom_parse(operation)):return {}
+ 		"train_0","train_1","train_2":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 2b3fad5..1f82825 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3224
+-const VERSION="0.32.24"
++const BUILD=3225
++const VERSION="0.32.25"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/adventure_loadouts_qa.gd b/game/tests/adventure_loadouts_qa.gd
+new file mode 100644
+index 0000000..4d1e2ec
+--- /dev/null
++++ b/game/tests/adventure_loadouts_qa.gd
+@@ -0,0 +1,147 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const HUD=preload("res://trial_hud.gd")
++const I=preload("res://realm_inventory.gd")
++const B=S.BuildWorkshop
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func act(w:RefCounted,p:Dictionary,selection:Array)->bool:
++	return w.action(p.id,int(p.last_action)+1,B.adventure_code(selection))
++func click(inv:RefCounted,hud:Control,rect:Rect2,p:Dictionary):
++	inv.click(hud,(rect.get_center()-I.SIZE*.5)*I.zoom(hud.size)+hud.size*.5,p)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("adventure-loadout-qa-"):quit(3);return
++	var store:=Store.new()
++	check(Store.atomic_json("user://adventure-ledger.json",{"version":17,"profiles":{}}) and store.open("user://adventure-ledger.json"),"isolated v17 realm")
++	var key:="a".repeat(64);var key2:="b".repeat(64)
++	var a:=store.create("Adventure Aster",0,0,key);var b:=store.create("Adventure Briar",1,3,key2)
++	var hash_:String=a.hash;var hash2:String=b.hash
++	var profile:Dictionary=a.profile.duplicate(true)
++	profile.commissions=3;profile.clears=5;profile.expeditions=3;profile.heartwood=3;profile.tidal=3;profile.atlas=S.Atlas.COMPLETE
++	profile.advancement=[4500,3,4,2];profile.armor=[3,1];profile.weapon_choice=[3,1];profile.relics=7;profile.relic=1
++	profile.charm=1;profile.boss_mark=1;profile.wrist_module=1;profile.discipline_choice=2
++	profile.aether=90;profile.supplies=[12,50,3]
++	var peer:Dictionary=b.profile.duplicate(true)
++	var initial:=profile.duplicate(true)
++	for gear_code in range(B.FAVORITE_BASE,B.FAVORITE_BASE+B.FAVORITE_COUNT):
++		for wrist in range(3):
++			for discipline in range(4):
++				var selection:=B.favorite_decode(gear_code)+[wrist,discipline,3,4,2]
++				var code:=B.adventure_code(selection)
++				check(B.adventure_decode(code)==selection and B.adventure_parse(B.adventure_operation(code))==code,"canonical full selection")
++				check(not S.Gear.is_action(code) and not S.Armor.is_action(code) and not S.Choices.is_action(code) and not S.Charms.is_action(code) and not S.Charms.wrist_action(code) and not S.Marks.is_action(code) and not S.Disciplines.is_action(code) and not S.Workshop.is_action(code) and not S.Progress.is_action(code) and not S.Oaths.action(code) and not S.CraftOrders.is_action(code) and S.Supplies.batch_count(code)==0 and S.Earned.alchemy_count(code)==0 and S.Workshop.batch_decode(code)==Vector2i.ZERO and S.Target.decode(code)==Vector2i.ZERO and S.Revive.decode(code)==0 and S.Kit.focus_decode(code)==0 and S.Kit.medic_decode(code)==0 and S.Kit.interrupt_decode(code)==Vector2i.ZERO and not B.is_favorite(code) and not B.is_custom(code) and B.full_rank(code)==0,"disjoint action")
++				var projected:=B.adventure_project(profile,selection)
++				check(not projected.is_empty() and B.adventure_selection(projected)==selection and Store.valid_profile(projected,17) and profile==initial,"pure valid projection")
++				check(projected.advancement[0]==profile.advancement[0] and projected.armor[0]==profile.armor[0] and projected.weapon_choice[0]==profile.weapon_choice[0] and projected.relics==profile.relics and projected.aether==profile.aether and projected.supplies==profile.supplies,"owned only")
++	for code in range(B.CUSTOM_BASE,B.CUSTOM_BASE+B.CUSTOM_COUNT):
++		var ranks:=B.custom_decode(code)
++		for level in range(1,21):
++			var ledger:=profile.duplicate(true);ledger.advancement=[S.Progress.threshold(level),0,0,0];ledger.erase("discipline_choice")
++			var selection:=[1,2,3,4,2,2,0]+ranks
++			var projected:=B.adventure_project(ledger,selection)
++			var total:int=ranks[0]+ranks[1]+ranks[2]
++			check(B.adventure_decode(B.adventure_code(selection))==selection and (projected.is_empty() if total>level-1 else projected.advancement.slice(1)==ranks and projected.advancement[0]==ledger.advancement[0]),"level budget")
++	var first:=[2,1,2,2,4,2,3,7,2,0]
++	var second:=[1,2,1,3,2,1,0,2,0,7]
++	var empty:=[0,0,0,0,0,0,0,0,0,0]
++	for bad in [[],first.slice(0,9),first+[0],[3,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,0],[0,0,0,0,0,0,0,8,0,0],[0,0,0,0,0,0,0,0,0,1.5]]:
++		check(B.adventure_code(bad)==0,"malformed selection")
++	for op in ["build_adventure_04000000","build_adventure_9529600","build_adventure_4000000x","build_adventure_3999999","build_adventure_+4000000"]:
++		check(B.adventure_parse(op)==0,"malformed operation")
++	check(B.adventure_code(empty)==B.ADVENTURE_BASE and B.adventure_code([2,2,3,4,4,2,3,7,7,7])==B.ADVENTURE_BASE+B.ADVENTURE_COUNT-1,"encoding endpoints")
++	check(B.adventure_project(profile,[0,0,0,0,0,0,1,1,0,0]).is_empty() and B.adventure_project(peer,first).is_empty(),"unearned discipline/gear rejected")
++	check(B.adventure_project(profile,[0,0,0,0,0,0,0,7,7,7]).is_empty(),"overspend rejected")
++	var next:=store.profiles.duplicate(true);next[hash_]=profile
++	check(Store.valid_profile(profile,17) and store.persist(next),"eligible owned profile")
++	var world:=W.new()
++	check(world.add_player(1,profile.name,0,0) and world.add_player(2,peer.name,1,3),"two independent heroes")
++	world.personal[1].open("user://adventure-a-trail.json");world.personal[2].open("user://adventure-b-trail.json")
++	var holder:=Node3D.new();root.add_child(holder)
++	var host:=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store;host.realm_members={1:hash_,2:hash2};world.realm_transact=host.realm_transaction
++	var p:Dictionary=world.players[1];var q:Dictionary=world.players[2]
++	p.commission_owner=hash_;q.commission_owner=hash2
++	world.apply_profile(p,profile);world.apply_profile(q,peer)
++	for flag in ["build_workshop_view","adventure_loadout_view","loadout_view","charm_view","boss_mark_view","wrist_view","discipline_view","custom_mastery_view"]:p[flag]=true
++	var hub=world.zones[W.HUB];hub.foes.clear()
++	p.p=Vector3.ZERO;q.p=S.WORKSHOP
++	check(not act(world,p,first),"out of forge range")
++	var ticks:=0
++	while p.p.distance_to(S.WORKSHOP)>S.USE_REACH and ticks<600:
++		var d:Vector3=(S.WORKSHOP-p.p).normalized()
++		world.movement(1,ticks+1,Vector2(d.x,d.z));world.step();ticks+=1
++	world.movement(1,ticks+1,Vector2.ZERO)
++	check(p.p.distance_to(S.WORKSHOP)<=S.USE_REACH,"actual walk to forge")
++	for flag in ["build_workshop_view","adventure_loadout_view","loadout_view","charm_view","boss_mark_view","wrist_view","discipline_view","custom_mastery_view"]:
++		p[flag]=false;check(not act(world,p,first),"missing negotiated capability");p[flag]=true
++	p.discipline_cd=1.;check(not act(world,p,first),"discipline cooldown");p.discipline_cd=0.
++	var hp:float=p.hp-19.;p.hp=hp
++	var seq:int=int(p.last_action)+1
++	check(world.action(1,seq,B.adventure_code(first)) and not world.action(1,seq,B.adventure_code(first)),"sequenced request")
++	check(B.adventure_selection(p)==B.adventure_selection(profile),"no optimistic state")
++	world.step()
++	var expected:=B.adventure_project(profile,first)
++	check(store.profiles[hash_]==expected and B.adventure_selection(p)==first and p.hp<=hp and store.profiles[hash2]==peer,"atomic personal free build")
++	check(not act(world,p,second),"cooldown")
++	p.hub_cd=0.;p.discipline_cd=0.;p.recall_combat=1.
++	check(not act(world,p,second),"combat blocks")
++	p.recall_combat=0.;p.travel_lock=1.
++	check(not act(world,p,second),"travel blocks")
++	p.travel_lock=0.;p.hp=0.
++	check(not act(world,p,second),"downed blocks")
++	p.hp=hp;check(act(world,p,second),"queue safe")
++	p.recall_combat=1.;world.step()
++	check(B.adventure_selection(p)==first and store.profiles[hash_]==expected,"execution revalidates")
++	p.recall_combat=0.;p.hub_cd=0.;p.discipline_cd=0.
++	check(act(world,p,second),"second valid");world.step()
++	expected=B.adventure_project(expected,second)
++	check(store.profiles[hash_]==expected and B.adventure_selection(p)==second and not expected.has("discipline_choice"),"second build durable, pin cleared")
++	var cold:=Store.new()
++	check(cold.open(store.path) and cold.resume(key).profile==expected and cold.resume(key2).profile==peer,"cold v17 resume")
++	# Actual inventory controls, no optimistic apply. Device preferences are separate.
++	var client:=R.new(holder);holder.add_child(client);client.set_process(false)
++	client.realm_endpoint="fixture:local";client.realm_key=key;client.realm_build=3225;client.running=true;client.joined=true;client.hosting=true
++	p.gear_set=S.Loadouts.matching(p)
++	client.frame={"players":{client.local_id():p},"realm":true,"phase":"outpost","story":p.story};client.advancement=p.advancement.duplicate();client.relic_safe=true
++	var hud:=HUD.new();hud.trial=client;client.hud=hud;hud.size=Vector2(1280,720)
++	var inv:=I.new()
++	click(inv,hud,I.FAVORITE_TAB,p);click(inv,hud,I.ADVENTURE_TOGGLE,p)
++	check(inv.category==8 and inv.full_adventure and client.adventure_valid,"actual full build page")
++	click(inv,hud,I.PRIMARY,p)
++	check(client.adventure_slots[0]==second and client.favorite_slots==[[],[],[]] and client.action_seq==0,"save local only")
++	client.adventure_slots[1]=first
++	p.hub_cd=0.;p.discipline_cd=0.;client.sim=world;client.action_seq=int(p.last_action)
++	var old_seq:=client.action_seq
++	click(inv,hud,I.favorite_rect(1),p);click(inv,hud,I.SECONDARY,p)
++	check(client.action_seq==old_seq+1 and B.adventure_selection(p)==second,"apply queues one real request")
++	world.step()
++	expected=B.adventure_project(expected,first)
++	check(store.profiles[hash_]==expected and B.adventure_selection(p)==first,"actual UI request persisted")
++	var fresh:=R.new(holder);fresh.realm_endpoint=client.realm_endpoint;fresh.realm_key=key
++	fresh.load_adventures(p)
++	check(fresh.adventure_slots[0]==second and fresh.adventure_valid,"device cold reload")
++	fresh.realm_key=key2;fresh.load_adventures(p)
++	check(fresh.adventure_slots==[[],[],[]],"identity scope")
++	var fpath:=B.adventure_path(client.realm_endpoint,key,p)
++	check(fpath!=B.favorite_path(client.realm_endpoint,key,p) and fpath!=B.custom_path(client.realm_endpoint,key,p) and not fpath.contains(key) and not FileAccess.get_file_as_string(fpath).contains(key),"separate and secret-free")
++	check(Store.atomic_json(fpath,{"version":1,"slots":[[99],[],[]]}),"invalid file fixture")
++	fresh.realm_key=key;fresh.load_adventures(p);check(not fresh.adventure_valid,"invalid file rejected")
++	for size_ in [Vector2(1280,720),Vector2(960,540),Vector2(640,480)]:
++		hud.size=size_
++		for rect in [I.FAVORITE_TAB,I.ADVENTURE_TOGGLE,I.PRIMARY,I.SECONDARY,I.favorite_rect(0),I.favorite_rect(1),I.favorite_rect(2)]:
++			var screen:Vector2=(rect.get_center()-I.SIZE*.5)*I.zoom(size_)+size_*.5
++			check(Rect2(Vector2.ZERO,size_).has_point(screen),"control visible")
++	p.hub_cd=0.;p.discipline_cd=0.
++	check(act(world,p,empty),"queue before write failure")
++	var frozen:=store.profiles.duplicate(true);var path:=store.path;var bytes:=FileAccess.get_file_as_bytes(path)
++	store.path="user://missing-dir/adventure.json";world.step()
++	check(store.profiles==frozen and B.adventure_selection(p)==first and bytes==FileAccess.get_file_as_bytes(path) and host.realm_fault and world.hub_fault,"failed write preserves ledger and pauses authority")
++	store.path=path
++	print("ADVENTURE LOADOUT QA: ",checks-failures,"/",checks," passed; walk ticks ",ticks)
++	fresh.free();hud.free();client.free();host.free();holder.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 1ea3c5c..ee9f7ee 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -48,6 +48,10 @@ var favorite_scope:=""
+ var favorite_slots:Array=[[],[],[]]
+ var favorite_notice:=""
+ var favorite_valid:=false
++var adventure_scope:=""
++var adventure_slots:Array=[[],[],[]]
++var adventure_notice:=""
++var adventure_valid:=false
+ var realm_store:RefCounted
+ var realm_members:Dictionary={}
+ # A healthy client sends fresh movement intents even when standing still,
+@@ -886,6 +890,10 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	loot_pick_at=Vector3.INF
+ 	loot_pick_until=0
+ 	realm_build=-1
++	adventure_scope=""
++	adventure_slots=[[],[],[]]
++	adventure_valid=false
++	adventure_notice=""
+ 	target_id=0
+ 	reset_combat_report()
+ 	recall_confirm_until=0
+@@ -1202,6 +1210,8 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 		var i:=int(operation.trim_prefix("camp_journey_"))
+ 		var job:Dictionary=c.current(hub.camp_jobs,hub.commission_scope(hero),hub.tick)
+ 		if not hero.get("camp_passage_view",false) or (i>=c.PASSAGE_COUNT and not hero.get("camp_frontier_view",false)) or (i>=c.FRONTIER_COUNT and not hero.get("camp_homeward_view",false)) or hero.hp<=0 or hero.travel_lock>0 or hero.recall_combat>0 or job.get("route",-1)!=i or job.get("stage",0)!=c.RETURN or hero.p.distance_to(c.receiver(i))>Sim.Camps.REACH or not c.can_reward(hero,i):return {}
++	if operation.begins_with("build_adventure_"):
++		if not sim.zones[World.HUB].adventure_allowed(sim.players[id],Sim.BuildWorkshop.adventure_parse(operation)):return {}
+ 	if operation.begins_with("build_custom_mastery_"):
+ 		if not sim.zones[World.HUB].custom_mastery_allowed(sim.players[id],Sim.BuildWorkshop.custom_parse(operation)):return {}
+ 	if operation.begins_with("wrist_module_"):
+@@ -2065,7 +2075,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2132,6 +2142,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Covenants.CAPABILITY:owner.covenant_view=Release.BUILD>=Sim.Covenants.BUILD
+ 			elif code==Sim.BuildWorkshop.CAPABILITY:owner.build_workshop_view=Release.BUILD>=Sim.BuildWorkshop.BUILD
+ 			elif code==Sim.BuildWorkshop.CUSTOM_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.CUSTOM_BUILD:owner.build_workshop_view=true;owner.custom_mastery_view=true
++			elif code==Sim.BuildWorkshop.ADVENTURE_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.ADVENTURE_BUILD:owner.adventure_loadout_view=true
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+ 			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
+ 			elif code==StoryPact.CAPABILITY:owner.story_pact_view=Release.BUILD>=StoryPact.BUILD
+@@ -2741,6 +2752,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Party.BUILD:send_action(Sim.Party.CAPABILITY)
+ 		if remote_build>=Sim.BuildWorkshop.BUILD:send_action(Sim.BuildWorkshop.CAPABILITY)
+ 		if remote_build>=Sim.BuildWorkshop.CUSTOM_BUILD:send_action(Sim.BuildWorkshop.CUSTOM_CAPABILITY)
++		if remote_build>=Sim.BuildWorkshop.ADVENTURE_BUILD:send_action(Sim.BuildWorkshop.ADVENTURE_CAPABILITY)
+ 		if remote_build>=StoryPact.BUILD:send_action(StoryPact.CAPABILITY)
+ 		if remote_build>=StoryPact.MENTOR_BUILD:send_action(StoryPact.MENTOR_CAPABILITY)
+ 		if remote_build>=StoryPact.JOURNEY_BUILD:send_action(StoryPact.JOURNEY_CAPABILITY)
+@@ -3993,6 +4005,51 @@ func try_favorite(selection:Array):
+ 	if selection!=Sim.BuildWorkshop.favorite_selection(me) and not Sim.BuildWorkshop.favorite_project(me,selection).is_empty():
+ 		send_action(Sim.BuildWorkshop.favorite_code(selection))
+ 
++func adventure_profile(me:Dictionary)->Dictionary:
++	var p:=me.duplicate(true)
++	p.advancement=advancement.duplicate()
++	p.story=frame.get("story",[])
++	return p
++
++func adventure_ready(me:Dictionary)->bool:
++	return realm_build>=Sim.BuildWorkshop.ADVENTURE_BUILD and favorite_ready(me) and mastery_ready() and me.has_all(["wrist_module","discipline_choice","discipline_view"]) and not Sim.BuildWorkshop.adventure_selection(adventure_profile(me)).is_empty()
++
++func load_adventures(me:Dictionary):
++	var file:=Sim.BuildWorkshop.adventure_path(realm_endpoint,realm_key,me)
++	if file==adventure_scope and not file.is_empty():return
++	adventure_scope=file
++	adventure_slots=[[],[],[]]
++	adventure_valid=false
++	adventure_notice=""
++	if file.is_empty():return
++	if FileAccess.file_exists(file):
++		var data:Variant=Store.read_json(file)
++		if not data is Dictionary or data.get("version")!=1 or not Sim.BuildWorkshop.adventure_slots_valid(data.get("slots")):
++			adventure_notice="Cannot read this hero's adventure loadouts."
++			return
++		for i in range(3):
++			if not data.slots[i].is_empty():adventure_slots[i]=Sim.BuildWorkshop.adventure_decode(Sim.BuildWorkshop.adventure_code(data.slots[i]))
++	adventure_valid=true
++
++func save_adventure(index:int,me:Dictionary)->bool:
++	load_adventures(me)
++	if not adventure_valid or not adventure_ready(me) or index not in range(3):return false
++	var slots:=adventure_slots.duplicate(true)
++	slots[index]=Sim.BuildWorkshop.adventure_selection(adventure_profile(me))
++	if not Store.atomic_json(adventure_scope,{"version":1,"slots":slots}):
++		adventure_notice="Could not save this loadout."
++		return false
++	adventure_slots=slots
++	adventure_notice="Saved current build to Adventure %d."%(index+1)
++	return true
++
++func try_adventure(selection:Array):
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if not adventure_ready(me) or not can_use_armory() or not can_swap_relics():return
++	var p:=adventure_profile(me)
++	if selection!=Sim.BuildWorkshop.adventure_selection(p) and not Sim.BuildWorkshop.adventure_project(p,selection).is_empty():
++		send_action(Sim.BuildWorkshop.adventure_code(selection))
++
+ func try_train(index:int):
+ 	if not advancement.is_empty() and frame.get("phase","")=="outpost" and Sim.Progress.can_train(advancement,index):
+ 		send_action(Sim.Progress.FIRST_ACTION+index)
+@@ -5801,6 +5858,10 @@ func leave(reason:="",retry:=false):
+ 	loot_pick_at=Vector3.INF
+ 	loot_pick_until=0
+ 	realm_build=-1
++	adventure_scope=""
++	adventure_slots=[[],[],[]]
++	adventure_valid=false
++	adventure_notice=""
+ 	target_id=0
+ 	reset_combat_report()
+ 	recall_confirm_until=0
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 8f2bb8c..3bbf7e0 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1037,6 +1037,8 @@ func forge_relic(p:Dictionary,item:int):
+ 
+ func can_build_workshop(p:Dictionary,code:int)->bool:
+ 	if not p.get("build_workshop_view",false) or not relic_safe(p) or not BuildWorkshop.is_action(code):return false
++	if BuildWorkshop.is_adventure(code):
++		return p.hub_cd<=0 and adventure_allowed(p,code)
+ 	if BuildWorkshop.is_custom(code):
+ 		return p.hub_cd<=0 and custom_mastery_allowed(p,code)
+ 	if BuildWorkshop.is_favorite(code):
+@@ -1055,19 +1057,30 @@ func custom_mastery_allowed(p:Dictionary,code:int)->bool:
+ 	var projected:=BuildWorkshop.custom_project(p.advancement,BuildWorkshop.custom_decode(code))
+ 	return not projected.is_empty() and projected!=p.advancement
+ 
++func adventure_allowed(p:Dictionary,code:int)->bool:
++	if preload("res://release_info.gd").BUILD<BuildWorkshop.ADVENTURE_BUILD or not can_forge(p) or not relic_safe(p):return false
++	for flag in ["build_workshop_view","adventure_loadout_view","loadout_view","charm_view","boss_mark_view","wrist_view","discipline_view","custom_mastery_view"]:
++		if not p.get(flag,false):return false
++	var selection:=BuildWorkshop.adventure_decode(code)
++	if selection.is_empty() or selection==BuildWorkshop.adventure_selection(p):return false
++	if int(selection[6])!=Disciplines.mode(p) and p.get("discipline_cd",0.)>0:return false
++	return not BuildWorkshop.adventure_project(p,selection).is_empty()
++
+ func build_workshop_action(p:Dictionary,code:int):
+ 	if not can_build_workshop(p,code) or p.hub_cd>0 or not realm_transact.is_valid():return
+ 	p.hub_cd=.30
+ 	var full:=BuildWorkshop.full_rank(code)
+ 	var favorite:=BuildWorkshop.is_favorite(code)
+ 	var custom:=BuildWorkshop.is_custom(code)
+-	var op:=BuildWorkshop.custom_operation(code) if custom else "build_favorite_%d"%code if favorite else "build_full_%d"%full if full>0 else "build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
++	var adventure:=BuildWorkshop.is_adventure(code)
++	var op:=BuildWorkshop.adventure_operation(code) if adventure else BuildWorkshop.custom_operation(code) if custom else "build_favorite_%d"%code if favorite else "build_full_%d"%full if full>0 else "build_mastery_%d"%(code-BuildWorkshop.FIRST_ACTION) if code<BuildWorkshop.FIRST_PAIR else "build_pair_%d"%(code-BuildWorkshop.FIRST_PAIR+1)
+ 	var profile:Dictionary=realm_transact.call(p.id,op)
+ 	if profile.is_empty():return
+-	if full>0 or favorite:
++	if full>0 or favorite or adventure:
+ 		var old_hp:float=p.hp
+ 		var was_full:bool=old_hp>=p.max_hp
+ 		if p.armor[1]!=profile.armor[1]:ArmorTech.clear(p)
++		if adventure and Disciplines.mode(p)!=Disciplines.mode(profile):p.discipline_cd=.30
+ 		apply_profile(p,profile,false)
+ 		p.hp=p.max_hp if was_full else minf(old_hp,p.max_hp)
+ 		p.action=5
