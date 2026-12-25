@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Homeward Caravan Stories (3222)
+## Candidate gameplay milestone — Two-way Camp Hearthways (3223)
+
+The Camp Relay Pass now supports two-way visits to personally discovered camp hearths: Rank I first three, Rank II all seven, Shift+U → Tab Camps → choose → Enter. Stand in each camp hearth ring once first; private saved visit mask is not party shared. No fee/heal or first-visit bypass; existing far-wilderness checkpoint and basin safe-start resume preserved. 2,807/2,807 focused and 24,917/24,917 regressions per source/native/embedded flow, real Waystation–Lenswatch walk and controlled exact other camp locations; no new art or v17 ledger fields. [Evidence](../tests/evidence/3223-camp-return.md).
+
+1. **Done isolated / Blocked external:** exact cold v17 and local TLS; independent two-home Windows still unverified.
+2. **In progress / Next:** personal camp return network; connected co-op narrative and exact internally reviewed assets.
+3. **Done slice / Next:** earned travel, private exploration proof; wider equipment/loot/crafting choice.
+4. **Blocked:** rendered Windows performance and Steam verification.
+5. **In progress:** same realm; measured persistent multiplayer scale pending.
+
+## Prior live gameplay milestone — Homeward Caravan Stories (3222)
 
 Three new personally earned return journeys connect Longwatch to Northroad, Westwind to Windward, and Embertrail to Pilgrim's Rest: two ordered objectives and individually claimed delivery rewards per route. 16 camp journeys total; J Track, Y at sender/receiver, consenting friends can share actual combat but must independently survey and claim. 206/206 focused and 25,054/25,054 regressions per exact source/native/embedded flow, full two-hero Longwatch walk (5,418 ticks), four real named fights, six individual payouts; remote starts for remaining routes controlled. No new ledger field or visual asset. [Evidence](../tests/evidence/3222-homeward.md).
 

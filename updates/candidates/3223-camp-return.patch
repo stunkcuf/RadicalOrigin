@@ -1,0 +1,646 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 0f1eda1..1f5fb9a 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -451,6 +451,6 @@ static func camp_relay_next(p:Dictionary,book:Variant,build:int)->String:
+ 
+ static func camp_relay_status(p:Dictionary,book:Variant,build:int)->String:
+ 	var rank_:=camp_relay_rank(p,book,build)
+-	if rank_==2:return "Rank II • all seven camp hearths can depart"
++	if rank_==2:return "Rank II • all seven camp hearths, return after your first visit" if build>=3223 else "Rank II • all seven camp hearths can depart"
+ 	if rank_==1:return "Rank I • three basin camps; Rank II: commissions %d/2 • memories %d/3"%[mini(2,earned(p,WARD)),mini(3,trail_chapters(book))]
+ 	return "Rank I: compass %d/1 • commission %d/1 • memory %d/1"%[int(int(p.get("atlas",0))==Atlas.COMPLETE),mini(1,earned(p,WARD)),mini(1,trail_chapters(book))]
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 5c0bb50..f3ebbe9 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -243,7 +243,7 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 
+ static func camp_relay_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.camp_relay_rank(me,book,build)
+-	return {"id":"camp_relay","title":"Camp Relay Pass"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#8dd6d2"),"info":"Fitted when earned. Shift+U at the first three camp hearths (Rank I), or all seven (Rank II), to travel to a personally discovered settlement or Waystation. First visits still require exploration.","route":Earned.CAMP_RELAY_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++	return {"id":"camp_relay","title":"Camp Relay Pass"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#8dd6d2"),"info":"Fitted when earned. Shift+U then Tab for personally visited camps; Rank I covers three basin camps, Rank II all seven. First stand at each camp hearth on foot." if build>=3223 else "Fitted when earned. Shift+U at the first three camp hearths (Rank I), or all seven (Rank II), to travel to a personally discovered settlement or Waystation. First visits still require exploration.","route":Earned.CAMP_RELAY_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
+ static func trailrunner_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.trailrunner_rank(me,book,build)
+diff --git a/game/realm_recall.gd b/game/realm_recall.gd
+index 7c852ff..db86b0b 100644
+--- a/game/realm_recall.gd
++++ b/game/realm_recall.gd
+@@ -124,3 +124,41 @@ static func camp_hearthway_reason(p:Dictionary,book:Variant,towns:int,site:int,b
+ 	var arrive:=hearth(site,int(p.get("slot",0)))
+ 	if float(p.get("recall_combat",0.))>0. or float(p.get("hub_cd",0.))>0. or foes.values().any(func(e):return e.hp>0 and (p.p.distance_squared_to(e.p)<SAFE_DISTANCE*SAFE_DISTANCE or arrive.distance_squared_to(e.p)<SAFE_DISTANCE*SAFE_DISTANCE)):return DANGER
+ 	return site
++
++# Two-way camp travel: precise personal hearth presence, not coarse fog or
++# another party member's survey. Older profiles start with zero camp visits.
++const CAMP_RETURN_BUILD=3223
++const CAMP_RETURN_CAPABILITY=370752
++const CAMP_RETURN_FEATURE=370753
++const CAMP_RETURN_RECEIPT=370754
++const CAMP_RETURN_BASE=371760
++
++static func camp_return_code(camp:int)->int:
++	return CAMP_RETURN_BASE+camp if camp in range(7) else 0
++
++static func camp_return_site(code:int)->int:
++	return code-CAMP_RETURN_BASE if code>=CAMP_RETURN_BASE and code<CAMP_RETURN_BASE+7 else -1
++
++static func camp_return_known(camp:int,mask:int)->bool:
++	return camp in range(7) and mask in range(128) and bool(mask&(1<<camp))
++
++static func camp_hearth(camp:int)->Vector3:
++	return Camps.POINTS[camp]+Camps.REST_OFFSET
++
++static func camp_return_reason(p:Dictionary,book:Variant,towns:int,mask:int,camp:int,build:int,foes:Dictionary)->int:
++	if build<CAMP_RETURN_BUILD or p.is_empty() or float(p.get("hp",0.))<=0. or float(p.get("travel_lock",0.))>0. or not p.get("p") is Vector3 or not p.p.is_finite():return UNAVAILABLE
++	if not hearthway_unlocked(p,book,build) or not Earned.camp_relay_allows(p,book,build,camp):return NO_COMPASS
++	var origin:=departure_origin(p,book,towns,build)
++	if origin<0:return NOT_AT_HEARTH
++	if not camp_return_known(camp,mask):return UNDISCOVERED
++	if origin==CAMP_ORIGIN_BASE+camp:return ALREADY
++	var arrive:=camp_hearth(camp)
++	if float(p.get("recall_combat",0.))>0. or float(p.get("hub_cd",0.))>0. or foes.values().any(func(e):return e.hp>0 and (p.p.distance_squared_to(e.p)<SAFE_DISTANCE*SAFE_DISTANCE or arrive.distance_squared_to(e.p)<SAFE_DISTANCE*SAFE_DISTANCE)):return DANGER
++	return CAMP_ORIGIN_BASE+camp
++
++static func camp_return_packet(mask:int)->PackedInt32Array:return PackedInt32Array([CAMP_RETURN_FEATURE,mask])
++static func camp_return_read(raw:PackedInt32Array)->int:
++	return raw[1] if raw.size()==2 and raw[0]==CAMP_RETURN_FEATURE and raw[1] in range(128) else -1
++static func camp_return_receipt(code:int)->PackedInt32Array:return PackedInt32Array([CAMP_RETURN_RECEIPT,code])
++static func camp_return_result(raw:PackedInt32Array)->int:
++	return raw[1] if raw.size()==2 and raw[0]==CAMP_RETURN_RECEIPT and raw[1] in range(CAMP_ORIGIN_BASE,CAMP_ORIGIN_BASE+7) else -1
+diff --git a/game/realm_survey.gd b/game/realm_survey.gd
+index 3476fff..4cd258f 100644
+--- a/game/realm_survey.gd
++++ b/game/realm_survey.gd
+@@ -12,6 +12,7 @@ var path:=""
+ var rows:=blank()
+ var provinces:=0
+ var towns:=0
++var camp_hearths:=0
+ var broad:=blank()
+ 
+ static func blank()->PackedInt32Array:
+@@ -36,6 +37,8 @@ func restore(old:Variant)->bool:
+ 		if not Store.integer(value,0,LIMIT-1): return false
+ 	if not Store.integer(old.get("provinces",0),0,2047): return false
+ 	if not Store.integer(old.get("towns",0),0,127): return false
++	var visits:Variant=old.get("camp_hearths",0)
++	if not Store.integer(visits,0,127):return false
+ 	var camp:Variant=old.get("trail",[])
+ 	if not camp is Array: return false
+ 	if not camp.is_empty():
+@@ -44,6 +47,7 @@ func restore(old:Variant)->bool:
+ 		if (Land.Wild.edge(pos)<=0 and (pos!=Land.SITES[0]+Land.Sites.REST or not (int(old.get("towns",0))&1))) or not seen(PackedInt32Array(outer),outer_cell(pos)): return false
+ 	trail=camp.duplicate()
+ 	towns=int(old.get("towns",0))
++	camp_hearths=int(visits)
+ 	provinces=int(old.get("provinces",0))
+ 	rows=PackedInt32Array(old.rows)
+ 	broad=PackedInt32Array(outer)
+@@ -57,12 +61,15 @@ func open(file:String)->bool:
+ 		rows=blank()
+ 		broad=blank()
+ 		towns=0
++		camp_hearths=0
+ 		provinces=0
+ 	path=file
+ 	return true
+ 
+ func record()->Dictionary:
+-	return {"version":VERSION,"rows":Array(rows),"broad":Array(broad),"provinces":provinces,"towns":towns}
++	var result:={"version":VERSION,"rows":Array(rows),"broad":Array(broad),"provinces":provinces,"towns":towns}
++	if camp_hearths>0:result.camp_hearths=camp_hearths
++	return result
+ 
+ static func outer_cell(p:Vector3)->Vector2i:
+ 	var uv:=Land.Wild.uv(p)
+@@ -102,6 +109,7 @@ func observe(residents:Dictionary,owner:=0,flush:=false)->bool:
+ 	var outside:=broad.duplicate()
+ 	var found:=provinces
+ 	var visited:=towns
++	var hearths:=camp_hearths
+ 	for hero in residents.values():
+ 		if hero.hp<=0: continue
+ 		var p:Vector3=hero.p
+@@ -112,13 +120,16 @@ func observe(residents:Dictionary,owner:=0,flush:=false)->bool:
+ 		# sight increases with progress but never requires it to explore.
+ 		reveal(outside,outer_cell(p),0)
+ 		found|=1<<Land.Wild.province(p)
++		var hearth:=preload("res://frontier_camps.gd").rest(p)
++		if hearth>=0:hearths|=1<<hearth
+ 		var site:=Land.Sites.nearby(p)
+ 		if site>=0: visited|=1<<site
+ 		if Land.Wild.edge(p)<=0: reveal(next,cell(p),1+clampi(rank,0,2))
+ 	var camp:=checkpoint(residents[owner],flush) if owner!=0 else []
+-	if visited==towns and next==rows and found==provinces and outside==broad and camp==trail: return true
++	if hearths==camp_hearths and visited==towns and next==rows and found==provinces and outside==broad and camp==trail: return true
+ 	if not path.is_empty():
+ 		var data:={"version":VERSION,"rows":Array(next),"broad":Array(outside),"provinces":found,"towns":visited}
++		if hearths>0:data.camp_hearths=hearths
+ 		if not camp.is_empty():
+ 			# Rounding to centimetres can move a position over a cell edge.
+ 			var exact:=Vector3(camp[0]*.01,0,camp[1]*.01)
+@@ -129,6 +140,7 @@ func observe(residents:Dictionary,owner:=0,flush:=false)->bool:
+ 	trail=camp
+ 	provinces=found
+ 	towns=visited
++	camp_hearths=hearths
+ 	rows=next
+ 	broad=outside
+ 	return true
+diff --git a/game/realm_world.gd b/game/realm_world.gd
+index 2bde567..a4c7c50 100644
+--- a/game/realm_world.gd
++++ b/game/realm_world.gd
+@@ -253,18 +253,20 @@ func request_recall(id:int):
+ # The travel action must still be legal at execution, including exclusive
+ # personal discovery and destination safety. Survey persistence is committed
+ # before the relocation is acknowledged, with old position restored on fault.
+-func request_hearthway(id:int,site:int,camp_departure:=false):
++func request_hearthway(id:int,site:int,camp_departure:=false,camp_return:=false):
+ 	var result:=Sim.Recall.UNAVAILABLE
+ 	if not hub_fault and zone_of(id)==HUB and players.has(id) and personal.has(id) and not pending_travel.has(id):
+ 		var p:Dictionary=players[id]
+ 		var zone:RefCounted=zones[HUB]
+ 		var build:=int(preload("res://release_info.gd").BUILD)
+-		if camp_departure:
++		if camp_return:
++			if p.get("camp_return_view",false):result=Sim.Recall.camp_return_reason(p,p.story,personal[id].towns,personal[id].camp_hearths,site,build,zone.foes)
++		elif camp_departure:
+ 			if p.get("camp_relay_view",false):result=Sim.Recall.camp_hearthway_reason(p,p.story,personal[id].towns,site,build,zone.foes)
+ 		else:result=Sim.Recall.hearthway_reason(p,p.story,personal[id].towns,site,build,zone.foes)
+ 		if result>=0:
+ 			var old:Vector3=p.p
+-			p.p=Sim.Recall.hearth(site,p.slot)
++			p.p=Sim.Recall.camp_hearth(site) if camp_return else Sim.Recall.hearth(site,p.slot)
+ 			if personal[id].observe({id:p},id,true):
+ 				p.move=Vector2.ZERO;p.fx=p.p;p.travel_lock=.5
+ 				Sim.Counter.clear(p);Sim.Dispatch.cancel(p);Sim.ArmorTech.clear(p)
+@@ -443,6 +445,7 @@ func snapshot_for(id:int)->Dictionary:
+ 	result.broad=personal[id].broad.duplicate()
+ 	result.provinces=personal[id].provinces
+ 	result.towns=personal[id].towns
++	result.camp_hearths=personal[id].camp_hearths
+ 	result.reservoir_state=zones[RESERVOIR].reservoir_state
+ 	result.field_open=not hub_fault and zones[FIELD].phase not in Sim.RESULT_PHASES
+ 	result.hub_fault=hub_fault
+diff --git a/game/release_info.gd b/game/release_info.gd
+index ae85871..468bc8f 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3222
+-const VERSION="0.32.22"
++const BUILD=3223
++const VERSION="0.32.23"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/camp_return_qa.gd b/game/tests/camp_return_qa.gd
+new file mode 100644
+index 0000000..d7746ac
+--- /dev/null
++++ b/game/tests/camp_return_qa.gd
+@@ -0,0 +1,162 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Survey=preload("res://realm_survey.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Inv=preload("res://realm_inventory.gd")
++const C=S.Recall
++const E=S.Earned
++const Camps=S.Camps
++var checks:=0
++var errors:=0
++var world:RefCounted
++var zone:RefCounted
++var receipts:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:errors+=1;push_error(label_)
++func p(id:int)->Dictionary:return world.players[id]
++func at(camp:int)->Vector3:return Camps.POINTS[camp]+Camps.REST_OFFSET
++func stand(id:int,pos:Vector3):
++	p(id).p=pos;p(id).move=Vector2.ZERO;p(id).travel_lock=0.;p(id).hub_cd=0.;p(id).recall_combat=0.;p(id).recall_request=0.
++func travel(id:int,goal_at:Vector3)->bool:
++	var hero:=p(id)
++	for i in range(28000):
++		if hero.p.distance_to(goal_at)<=2.0:
++			world.movement(id,int(hero.last_input)+1,Vector2.ZERO)
++			world.step()
++			return true
++		var frame:Dictionary=world.snapshot_for(id)
++		var goal:=Way.collision_guide(Way.trail_guide(Way.dest(goal_at,"Camp relay walk"),frame,hero,true),frame,hero)
++		if not goal.get("p") is Vector3:return false
++		var direction:Vector3=goal.p-hero.p
++		world.movement(id,int(hero.last_input)+1,Vector2(direction.x,direction.z).normalized())
++		world.step()
++	return false
++func act(id:int,dest:int,expected:int):
++	var hero:=p(id)
++	hero.recall_request=0.;hero.travel_lock=0.
++	var seq:int=hero.last_action+1
++	check(world.action(id,seq,C.camp_return_code(dest)),"bounded queued action")
++	check(not world.action(id,seq,C.camp_return_code(dest)),"duplicate rejected")
++	zone.step()
++	check(receipts.get(id,-99)==expected,"receipt expected %d actual %d"%[expected,receipts.get(id,-99)])
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("camp-return-qa-"):quit(3);return
++	var path:="user://camp-relay.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}),"fixture ledger")
++	var store:=Store.new()
++	check(store.open(path),"open v17")
++	var keys:Array=[]
++	world=W.new();zone=world.zones[W.HUB];zone.foes.clear()
++	world.hearthway_reply=func(id,code):receipts[id]=code
++	for i in range(3):
++		var entry:Dictionary=store.create("Relay QA "+str(i),0,i,str(i+1).repeat(64))
++		keys.append(entry.hash)
++		check(world.add_player(i+1,"Relay QA "+str(i),0,i),"distinct hero")
++		check(world.personal[i+1].open("user://survey-"+str(i+1)+".json"),"personal survey")
++	for i in range(2):
++		for op in ["atlas_accept","atlas_brief","atlas_echo_0","atlas_echo_1","atlas_echo_2","atlas_claim"]:
++			check(not store.transact(keys[i],op).is_empty(),"real atlas transaction "+op)
++		for j in range(i+1):
++			for op in ["accept","harvest","harvest","harvest","craft","deliver"]:
++				check(not store.transact(keys[i],op).is_empty(),"real commission transaction "+op)
++		var seed:Dictionary=store.profiles.duplicate(true)
++		for j in range(1 if i==0 else 3):seed[keys[i]].story[j]=S.Story.complete(j)|S.Story.TALK
++		check(store.persist(seed),"valid pre-memory quest fixture")
++		for j in range(1 if i==0 else 3):
++			check(not store.transact(keys[i],"story_%d_%d"%[j,S.Story.CLAIM]).is_empty(),"real personal claim")
++			check(store.transact(keys[i],"story_%d_%d"%[j,S.Story.CLAIM]).is_empty(),"no duplicate memory")
++	for i in range(3):
++		world.apply_profile(p(i+1),store.profiles[keys[i]])
++		p(i+1).camp_relay_view=true;p(i+1).camp_return_view=true
++	var baseline:Dictionary=store.profiles.duplicate(true)
++
++	for id in range(1,4):
++		var hero:=p(id)
++		var rank_:int=[1,2,0][id-1]
++		stand(id,C.hearth(7,hero.slot))
++		for mask in range(128):
++			for camp in range(7):
++				var allows:bool=rank_==2 or (rank_==1 and camp<3)
++				var expected:int=C.NO_COMPASS if not allows else C.CAMP_ORIGIN_BASE+camp if C.camp_return_known(camp,mask) else C.UNDISCOVERED
++				check(C.camp_return_reason(hero,hero.story,0,mask,camp,3223,{})==expected,"personal camp and rank matrix")
++	for i in range(7):
++		check(C.camp_return_site(C.camp_return_code(i))==i and C.hearthway_site(C.camp_return_code(i))==-1 and C.camp_hearthway_site(C.camp_return_code(i))==-1,"distinct code")
++		check(C.camp_return_result(C.camp_return_receipt(8+i))==8+i,"arrival receipt")
++	for i in [-1,7,99]:check(C.camp_return_code(i)==0,"invalid camp")
++	check(C.camp_return_read(C.camp_return_packet(127))==127 and C.camp_return_read(C.camp_return_packet(128))==-1,"visit packet bounds")
++	var personal:RefCounted=world.personal[1]
++	var old_record:Dictionary=personal.record()
++	check(not old_record.has("camp_hearths") and Survey.new().restore(old_record),"legacy record remains exact")
++	var bad:=old_record.duplicate();bad.camp_hearths=128
++	check(not Survey.new().restore(bad),"invalid mask rejected")
++	stand(1,C.hearth(7,p(1).slot))
++	act(1,0,C.UNDISCOVERED)
++	check(travel(1,at(0)),"walk from Waystation to actual Lenswatch hearth")
++	check(Camps.rest(p(1).p)==0 and personal.camp_hearths==1,"precise personal visit committed")
++	check(world.personal[2].camp_hearths==0,"no party credit")
++	stand(1,C.hearth(7,p(1).slot))
++	var hp:float=p(1).hp
++	act(1,0,8)
++	check(p(1).p==at(0) and p(1).hp==hp,"personal return no heal")
++	var cold:=Survey.new();check(cold.open(personal.path) and cold.camp_hearths==1,"cold personal discovery")
++	check(cold.trail.is_empty(),"basin retains existing safe-start resume")
++	stand(2,C.hearth(7,p(2).slot));act(2,0,C.UNDISCOVERED)
++	stand(2,at(1)+Vector3(12,0,0));check(world.personal[2].observe({2:p(2)},2,true) and world.personal[2].camp_hearths==0,"nearby area not precise hearth")
++	for i in range(7):
++		stand(2,at(i));check(world.personal[2].observe({2:p(2)},2,true),"controlled exact visit")
++	check(world.personal[2].camp_hearths==127 and personal.camp_hearths==1,"all independent discoveries")
++	stand(2,at(0));act(2,6,14);check(p(2).p==at(6),"camp-to-camp")
++	var far_cold:=Survey.new();check(far_cold.open(world.personal[2].path) and far_cold.camp_hearths==127,"cold far camp discovery")
++	var hero:Dictionary=p(2).duplicate(true);hero.p=Vector3.ZERO;far_cold.resume(hero)
++	check(hero.p.distance_to(at(6))<.02,"cold far camp arrival")
++	stand(2,at(6));act(2,6,C.ALREADY)
++	stand(2,C.hearth(7,p(2).slot));p(2).camp_return_view=false
++	check(not world.action(2,p(2).last_action+1,C.camp_return_code(0)),"legacy rejected")
++	world.request_hearthway(2,0,false,true);check(receipts[2]==C.UNAVAILABLE,"direct bypass rejected")
++	p(2).camp_return_view=true
++	for pos in [p(2).p,at(0)]:
++		zone.foes[999]={"hp":1,"p":pos}
++		world.request_hearthway(2,0,false,true);check(receipts[2]==C.DANGER,"danger both ends")
++		zone.foes.clear()
++	stand(2,C.hearth(7,p(2).slot));p(2).hp=0.;world.request_hearthway(2,0,false,true);check(receipts[2]==C.UNAVAILABLE,"downed rejected");p(2).hp=p(2).max_hp
++	stand(1,C.hearth(7,p(1).slot))
++	var node:=Node3D.new();root.add_child(node)
++	var client:=R.new(node);node.add_child(client)
++	client.sim=world;client.hosting=true;client.running=true;client.joined=true;client.wants_realm=true;client.set_process(false);client.realm_build=3223
++	client.frame=client.Protocol.decode(client.Protocol.encode(world.snapshot_for(1)))
++	client.frame.merge(client.Protocol.decode_map(client.Protocol.encode_map(world.personal[1],p(1).story)),true)
++	client.action_seq=p(1).last_action;client.input_seq=p(1).last_input
++	client.hosting=false;client.receive_map(C.camp_return_packet(1));client.hosting=true
++	check(client.camp_hearth_mask==1,"real visit receipt")
++	var event:=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_U;event.shift_pressed=true
++	client.input_event(event);check(client.hearthway_open,"Shift+U opens")
++	event=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_TAB
++	client.input_event(event);check(client.camp_return_page,"Tab camp page")
++	event=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_2
++	client.input_event(event);check(client.hearthway_target==-1,"unknown selection rejected")
++	event=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_1
++	client.input_event(event);check(client.hearthway_target==8 and p(1).queued.is_empty(),"known selection noncommitting")
++	event=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_ENTER
++	client.input_event(event);zone.step()
++	check(not client.map_open and p(1).p==at(0),"Enter dispatches exact travel")
++	client.hosting=false;client.receive_map(C.camp_return_receipt(8));check(client.recall_wait_until==0 and client.gear_notice.contains(Camps.NAMES[0]),"receipt parser")
++	client.running=false;node.free()
++	check(store.profiles==baseline,"no currency or progress change")
++	stand(2,C.hearth(7,p(2).slot))
++	var save_path:String=world.personal[2].path
++	var before:=FileAccess.get_file_as_string(save_path)
++	world.personal[2].path="user://missing-return-dir/no.json"
++	var prior:Vector3=p(2).p
++	act(2,0,C.UNAVAILABLE)
++	check(world.hub_fault and p(2).p==prior and FileAccess.get_file_as_string(save_path)==before,"write failure rollback")
++	world.personal[2].path=save_path
++	var cold_store:=Store.new()
++	check(cold_store.open(path) and cold_store.profiles==baseline,"unchanged v17 reopen")
++	world.close()
++	print("CAMP RETURN: ",checks," checks, ",errors," failures; exact personal visits, walk, return, cold resume and rollback")
++	quit(1 if errors else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 79d67c8..eda7bba 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -1878,7 +1878,7 @@ static func hearthway_layout(view:Vector2)->Dictionary:
+ 	var height:=(dims.y-182.)*.25
+ 	for i in range(8):
+ 		rows.append(Rect2(r.position+Vector2(20.+(i%2)*(width+14.),94.+floorf(i/2.)*height),Vector2(width,height-5.)))
+-	return {"panel":r,"rows":rows,"close":Rect2(r.position+Vector2(dims.x-88.,12.),Vector2(68.,32.)),"confirm":Rect2(r.position+Vector2(dims.x-240.,dims.y-50.),Vector2(220.,34.))}
++	return {"panel":r,"rows":rows,"close":Rect2(r.position+Vector2(dims.x-88.,12.),Vector2(68.,32.)),"confirm":Rect2(r.position+Vector2(dims.x-240.,dims.y-50.),Vector2(220.,34.)),"page":Rect2(r.position+Vector2(dims.x-222.,12.),Vector2(126.,32.))}
+ 
+ func hearthway(s:Dictionary,me:Dictionary):
+ 	var recall=Sim.Recall
+@@ -1886,7 +1886,7 @@ func hearthway(s:Dictionary,me:Dictionary):
+ 	var r:Rect2=a.panel
+ 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.70));panel(r)
+ 	text(r.position+Vector2(20,34),"Hearthway travel",24,GOLD)
+-	text(r.position+Vector2(20,58),"Camp Relay Pass: depart camps to visited hearths • no charge" if trial.realm_build>=Sim.Earned.CAMP_RELAY_BUILD else "Travel between discovered hearths • no charge",15,CYAN)
++	text(r.position+Vector2(20,58),"Camp Relay Pass: return to personally visited camps • no charge" if trial.camp_return_available() else "Camp Relay Pass: depart camps to visited hearths • no charge" if trial.realm_build>=Sim.Earned.CAMP_RELAY_BUILD else "Travel between discovered hearths • no charge",15,CYAN)
+ 	var towns:int=s.get("towns",0)
+ 	var origin:int=recall.departure_origin(me,s.get("story",[]),towns,trial.realm_build) if trial.realm_build>=Sim.Earned.CAMP_RELAY_BUILD else recall.hearthway_origin(me.p,towns)
+ 	var unlocked:bool=recall.hearthway_unlocked(me,s.get("story",[]),trial.realm_build)
+@@ -1894,22 +1894,25 @@ func hearthway(s:Dictionary,me:Dictionary):
+ 	if origin<0 and trial.realm_build>=Sim.Earned.CAMP_RELAY_BUILD and Sim.Camps.rest(me.p)>=0:
+ 		instruction=Sim.Earned.camp_relay_status(me,s.get("story",[]),trial.realm_build)
+ 	text(r.position+Vector2(20,80),instruction,14,DIM if not unlocked or origin<0 else Color.WHITE)
+-	for i in range(8):
++	for i in range(7 if trial.camp_return_page else 8):
+ 		var row:Rect2=a.rows[i]
+-		var known:bool=recall.hearthway_known(i,towns)
+-		var selected:bool=i==trial.hearthway_target
++		var site:int=trial.hearthway_index(i)
++		var known:bool=recall.camp_return_known(i,trial.camp_hearth_mask) if trial.camp_return_page else recall.hearthway_known(i,towns)
++		var selected:bool=site==trial.hearthway_target
+ 		draw_rect(row,Color("#344a55") if selected else Color("#20343f"))
+ 		if selected:draw_rect(row,GOLD,false,1.5)
+-		text(row.position+Vector2(9,19),"%d  %s"%[i+1,recall.label(i) if known else "Undiscovered hearth"],15,CYAN if known else DIM)
+-		if row.size.y>=40.:text(row.position+Vector2(9,36),"Here now" if i==origin else "Previously visited" if known else "First visit on foot",12,DIM)
++		text(row.position+Vector2(9,19),"%d  %s"%[i+1,recall.departure_label(site) if known else "Undiscovered hearth"],15,CYAN if known else DIM)
++		if row.size.y>=40.:text(row.position+Vector2(9,36),"Here now" if site==origin else "Previously visited" if known else "First visit on foot",12,DIM)
+ 	var target:int=trial.hearthway_target
+ 	var reason:int=trial.hearthway_reason(target) if target>=0 else recall.UNAVAILABLE
+-	var message:="Select a known destination, then confirm" if target<0 else "Ready to travel to "+recall.label(target) if reason>=0 else "Earn the required Camp Relay Pass rank" if reason==recall.NOT_AT_HEARTH and trial.camp_hearthway_departure() else recall.hearthway_text(reason)
++	var message:="Select a known destination, then confirm" if target<0 else "Ready to travel to "+recall.departure_label(target) if reason>=0 else "Earn the required Camp Relay Pass rank" if reason==recall.NOT_AT_HEARTH and trial.camp_hearthway_departure() else recall.hearthway_text(reason)
+ 	draw_string(font,r.position+Vector2(20,r.size.y-64),message,HORIZONTAL_ALIGNMENT_LEFT,r.size.x-40.,14,CYAN if reason>=0 else GOLD)
+ 	draw_string(font,r.position+Vector2(20,r.size.y-27),"1–8 select • Enter confirm • Esc close",HORIZONTAL_ALIGNMENT_LEFT,r.size.x-270.,13,DIM)
+ 	draw_rect(a.confirm,Color("#365e59") if reason>=0 else Color("#263943"))
+ 	center(a.confirm.get_center()+Vector2(0,5),"Confirm journey" if target>=0 else "Choose destination",15,CYAN if reason>=0 else DIM)
+ 	draw_rect(a.close,Color("#314655"));center(a.close.get_center()+Vector2(0,5),"Close",14,CYAN)
++	if trial.camp_return_available():
++		draw_rect(a.page,Color("#314655"));center(a.page.get_center()+Vector2(0,5),"Tab • Towns" if trial.camp_return_page else "Tab • Camps",14,CYAN)
+ 
+ func wayfinder_hit(at:Vector2)->int:
+ 	var a:=wayfinder_layout(size)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index fd6b558..5e3881a 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -182,6 +182,9 @@ var rally_art:Dictionary={}
+ var map_open:=false
+ var hearthway_open:=false
+ var hearthway_target:=-1
++var camp_return_page:=false
++var camp_hearth_mask:=-1
++var sent_camp_hearths:Dictionary={}
+ var continent_map:=false
+ var regional_map:=false
+ var regional_center:=Vector3.ZERO
+@@ -936,7 +939,7 @@ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:
+ 	regional_event_view.clear()
+ 	loot_pick_at=Vector3.INF
+ 	loot_pick_until=0
+-	sent_maps.clear()
++	sent_maps.clear();sent_camp_hearths.clear();camp_hearth_mask=-1;camp_return_page=false
+ 	sent_progress.clear()
+ 	sent_relic_safety.clear()
+ 	sent_armor.clear()
+@@ -1131,7 +1134,7 @@ func remove_member(id:int):
+ 	social_notice_sent.erase(id)
+ 	sim.remove_player(id)
+ 	realm_members.erase(id)
+-	sent_maps.erase(id)
++	sent_maps.erase(id);sent_camp_hearths.erase(id)
+ 	sent_progress.erase(id)
+ 	sent_relic_safety.erase(id)
+ 	sent_armor.erase(id)
+@@ -2048,7 +2051,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2088,6 +2091,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Workshop.PROVISION_CAPABILITY and Release.BUILD>=Sim.Workshop.PROVISION_BUILD:owner.workshop_view=true;owner.provision_view=true
+ 			elif code==Sim.Earned.TRIAGE_CAPABILITY and Release.BUILD>=Sim.Earned.TRIAGE_BUILD:owner.triage_view=true
+ 			elif code==Sim.Earned.CAMP_RELAY_CAPABILITY and Release.BUILD>=Sim.Earned.CAMP_RELAY_BUILD:owner.camp_relay_view=true
++			elif code==Sim.Recall.CAMP_RETURN_CAPABILITY and Release.BUILD>=Sim.Recall.CAMP_RETURN_BUILD:owner.camp_return_view=true
+ 			elif code==Sim.Earned.MEDIC_RELAY_CAPABILITY and Release.BUILD>=Sim.Earned.MEDIC_RELAY_BUILD:owner.medic_relay_view=true
+ 			elif code==Sim.Earned.QUARTERMASTER_CAPABILITY and Release.BUILD>=Sim.Earned.QUARTERMASTER_BUILD:owner.quartermaster_view=true
+ 			elif code==Sim.Salvage.CAPABILITY:owner.salvage_view=true
+@@ -2363,7 +2367,7 @@ func send_recall_result(id:int,code:int):
+ 	if hosting and running and sim.players.has(id): receive_map.rpc_id(id,Sim.Recall.packet(code))
+ 
+ func send_hearthway_result(id:int,code:int):
+-	if hosting and running and sim.players.has(id):receive_map.rpc_id(id,Sim.Recall.hearthway_packet(code))
++	if hosting and running and sim.players.has(id):receive_map.rpc_id(id,Sim.Recall.camp_return_receipt(code) if code>=Sim.Recall.CAMP_ORIGIN_BASE else Sim.Recall.hearthway_packet(code))
+ 
+ func counter_status()->Dictionary:
+ 	if not joined or departing or link_stalled or realm_build<Sim.Counter.BUILD or counter_view.get("zone",-1)!=current_zone() or counter_view.get("state",0)==0: return {}
+@@ -2417,7 +2421,7 @@ func hearthway_toggle():
+ 	if map_open and hearthway_open:
+ 		map_open=false;hearthway_open=false;hearthway_target=-1
+ 		return
+-	hearthway_target=-1;map_open=true;hearthway_open=true
++	hearthway_target=-1;camp_return_page=false;map_open=true;hearthway_open=true
+ 	recall_confirm_until=0
+ 	release_drag();send_move(Vector2.ZERO)
+ 
+@@ -2425,22 +2429,38 @@ func camp_hearthway_departure()->bool:
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	return realm_build>=Sim.Earned.CAMP_RELAY_BUILD and Release.BUILD>=Sim.Earned.CAMP_RELAY_BUILD and not me.is_empty() and Sim.Camps.rest(me.p)>=0
+ 
++func camp_return_available()->bool:
++	return hearthway_available() and realm_build>=Sim.Recall.CAMP_RETURN_BUILD and camp_hearth_mask>=0
++
++func hearthway_flip():
++	if camp_return_available() and hearthway_open:
++		camp_return_page=not camp_return_page
++		hearthway_target=-1
++
++func hearthway_index(row:int)->int:
++	return row+Sim.Recall.CAMP_ORIGIN_BASE if camp_return_page else row
++
+ func hearthway_reason(site:int)->int:
+ 	if not hearthway_available() or link_stalled or departing or recall_wait_until>Time.get_ticks_msec() or frame.get("hub_fault",false):return Sim.Recall.UNAVAILABLE
++	if site>=Sim.Recall.CAMP_ORIGIN_BASE:
++		if not camp_return_available():return Sim.Recall.UNAVAILABLE
++		return Sim.Recall.camp_return_reason(frame.get("players",{}).get(local_id(),{}),frame.get("story",[]),int(frame.get("towns",0)),camp_hearth_mask,site-Sim.Recall.CAMP_ORIGIN_BASE,realm_build,frame.get("foes",{}))
+ 	if camp_hearthway_departure():return Sim.Recall.camp_hearthway_reason(frame.get("players",{}).get(local_id(),{}),frame.get("story",[]),int(frame.get("towns",0)),site,realm_build,frame.get("foes",{}))
+ 	return Sim.Recall.hearthway_reason(frame.get("players",{}).get(local_id(),{}),frame.get("story",[]),int(frame.get("towns",0)),site,realm_build,frame.get("foes",{}))
+ 
+ func hearthway_select(site:int):
+-	if not map_open or not hearthway_open or site<0 or site>Sim.Recall.WAYSTATION:return
+-	if Sim.Recall.hearthway_known(site,int(frame.get("towns",0))):hearthway_target=site
++	if not map_open or not hearthway_open or site<0:return
++	if site>=Sim.Recall.CAMP_ORIGIN_BASE:
++		if camp_return_available() and Sim.Recall.camp_return_known(site-Sim.Recall.CAMP_ORIGIN_BASE,camp_hearth_mask):hearthway_target=site
++	elif Sim.Recall.hearthway_known(site,int(frame.get("towns",0))):hearthway_target=site
+ 
+ func hearthway_confirm():
+ 	if not map_open or not hearthway_open or hearthway_target<0 or hearthway_reason(hearthway_target)<0:return
+ 	var site:=hearthway_target
+ 	map_open=false;hearthway_open=false;hearthway_target=-1
+ 	recall_confirm_until=0;recall_wait_until=Time.get_ticks_msec()+6000
+-	gear_notice="Requesting travel to "+Sim.Recall.label(site)+"…";gear_notice_age=5.
+-	send_move(Vector2.ZERO);send_action(Sim.Recall.camp_hearthway_code(site) if camp_hearthway_departure() else Sim.Recall.hearthway_code(site))
++	gear_notice="Requesting travel to "+Sim.Recall.departure_label(site)+"…";gear_notice_age=5.
++	send_move(Vector2.ZERO);send_action(Sim.Recall.camp_return_code(site-Sim.Recall.CAMP_ORIGIN_BASE) if site>=Sim.Recall.CAMP_ORIGIN_BASE else Sim.Recall.camp_hearthway_code(site) if camp_hearthway_departure() else Sim.Recall.hearthway_code(site))
+ 
+ func return_to_town():
+ 	if not recall_available() or link_stalled or departing or not frame.players.has(local_id()): return
+@@ -2468,6 +2488,16 @@ func return_to_town():
+ 
+ @rpc("authority","call_remote","reliable",0)
+ func receive_map(packet:PackedInt32Array):
++	if running and joined and not hosting and realm_build>=Sim.Recall.CAMP_RETURN_BUILD:
++		var visits:=Sim.Recall.camp_return_read(packet)
++		if visits>=0:
++			camp_hearth_mask=visits
++			return
++		var arrived:=Sim.Recall.camp_return_result(packet)
++		if arrived>=0:
++			recall_wait_until=0
++			gear_notice="Hearthway arrived • "+Sim.Recall.departure_label(arrived);gear_notice_age=5.
++			return
+ 	if running and joined and not hosting and not packet.is_empty() and packet[0]==Sim.ThreefoldAccord.FEATURE:
+ 		if realm_build>=Sim.ThreefoldAccord.BUILD:
+ 			var state:Dictionary=Sim.ThreefoldAccord.read(packet)
+@@ -2727,6 +2757,7 @@ func receive_map(packet:PackedInt32Array):
+ 		elif remote_build>=Sim.Workshop.PROVISION_BUILD:send_action(Sim.Workshop.PROVISION_CAPABILITY)
+ 		if remote_build>=Sim.Earned.TRIAGE_BUILD:send_action(Sim.Earned.TRIAGE_CAPABILITY)
+ 		if remote_build>=Sim.Earned.CAMP_RELAY_BUILD:send_action(Sim.Earned.CAMP_RELAY_CAPABILITY)
++		if remote_build>=Sim.Recall.CAMP_RETURN_BUILD:send_action(Sim.Recall.CAMP_RETURN_CAPABILITY)
+ 		if remote_build>=Sim.Earned.MEDIC_RELAY_BUILD:send_action(Sim.Earned.MEDIC_RELAY_CAPABILITY)
+ 		if remote_build>=Sim.Earned.QUARTERMASTER_BUILD:send_action(Sim.Earned.QUARTERMASTER_CAPABILITY)
+ 		if remote_build>=Sim.Salvage.ARTISAN_BUILD:send_action(Sim.Salvage.ARTISAN_CAPABILITY)
+@@ -3565,6 +3596,11 @@ func _process(dt:float):
+ 						continue
+ 					var zone:int=sim.zone_of(id)
+ 					if zone==World.HUB:
++						if sim.players[id].get("camp_return_view",false):
++							var camps:int=sim.personal[id].camp_hearths
++							if sent_camp_hearths.get(id,-1)!=camps:
++								receive_map.rpc_id(id,Sim.Recall.camp_return_packet(camps))
++								sent_camp_hearths[id]=camps
+ 						var own:=Protocol.encode_map(sim.personal[id],sim.players[id].story)
+ 						if sent_maps.get(id)!=own:
+ 							receive_map.rpc_id(id,own)
+@@ -4241,7 +4277,8 @@ func input_event(event:InputEvent):
+ 			return
+ 		if map_open:
+ 			if hearthway_open:
+-				if event.physical_keycode in range(KEY_1,KEY_9):hearthway_select(event.physical_keycode-KEY_1)
++				if event.physical_keycode==KEY_TAB:hearthway_flip()
++				elif event.physical_keycode in range(KEY_1,KEY_9):hearthway_select(hearthway_index(event.physical_keycode-KEY_1))
+ 				elif event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER]:hearthway_confirm()
+ 				elif event.physical_keycode==KEY_ESCAPE:map_open=false;hearthway_open=false;hearthway_target=-1
+ 				return
+@@ -4333,9 +4370,10 @@ func input_event(event:InputEvent):
+ 				var boxes:=HUD.hearthway_layout(hud.size)
+ 				if boxes.close.has_point(event.position):map_open=false;hearthway_open=false;hearthway_target=-1
+ 				elif boxes.confirm.has_point(event.position):hearthway_confirm()
++				elif boxes.page.has_point(event.position):hearthway_flip()
+ 				else:
+ 					for i in range(boxes.rows.size()):
+-						if boxes.rows[i].has_point(event.position):hearthway_select(i);break
++						if boxes.rows[i].has_point(event.position):hearthway_select(hearthway_index(i));break
+ 			return
+ 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and is_instance_valid(hud):
+ 			if regional_map and frame.phase=="outpost" and frame.players.has(local_id()) and joined and not link_stalled and not departing and frame.players[local_id()].hp>0:
+@@ -5733,7 +5771,7 @@ func leave(reason:="",retry:=false):
+ 	regional_event_view.clear()
+ 	loot_pick_at=Vector3.INF
+ 	loot_pick_until=0
+-	sent_maps.clear()
++	sent_maps.clear();sent_camp_hearths.clear();camp_hearth_mask=-1;camp_return_page=false
+ 	sent_progress.clear()
+ 	sent_relic_safety.clear()
+ 	sent_armor.clear()
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index d76d255..5936c90 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1189,7 +1189,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and CampJourneys.accept_route(code)<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION] and CampJourneys.accept_route(code)<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	var field_count:=Earned.alchemy_count(code)
+ 	if field_count>0 and not can_field_brew(p,field_count):
+@@ -1254,7 +1254,9 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if Progress.is_action(code) and not can_train(p,code-Progress.FIRST_ACTION):
+ 		rejected+=1;return false
+-	if Recall.hearthway_site(code)>=0 or Recall.camp_hearthway_site(code)>=0:
++	if Recall.hearthway_site(code)>=0 or Recall.camp_hearthway_site(code)>=0 or Recall.camp_return_site(code)>=0:
++		if Recall.camp_return_site(code)>=0 and (preload("res://release_info.gd").BUILD<Recall.CAMP_RETURN_BUILD or not p.get("camp_return_view",false)):
++			rejected+=1;return false
+ 		if Recall.camp_hearthway_site(code)>=0 and (preload("res://release_info.gd").BUILD<Earned.CAMP_RELAY_BUILD or not p.get("camp_relay_view",false)):
+ 			rejected+=1;return false
+ 		if preload("res://release_info.gd").BUILD<Recall.HEARTHWAY_BUILD or not managed or not realm or phase!="outpost" or not realm_hearthway.is_valid() or p.recall_request>0:
+@@ -2211,6 +2213,10 @@ func field_triage(p:Dictionary,ids:Vector2i):
+ 	p.action_id+=1
+ 
+ func perform(p:Dictionary,code:int):
++	var camp_return:=Recall.camp_return_site(code)
++	if camp_return>=0:
++		if managed and realm and phase=="outpost" and p.get("camp_return_view",false) and realm_hearthway.is_valid():realm_hearthway.call(p.id,camp_return,false,true)
++		return
+ 	var camp_hearthway:=Recall.camp_hearthway_site(code)
+ 	if camp_hearthway>=0:
+ 		if managed and realm and phase=="outpost" and p.get("camp_relay_view",false) and realm_hearthway.is_valid():realm_hearthway.call(p.id,camp_hearthway,true)
+@@ -2628,7 +2634,7 @@ func step():
+ 		for code in queued:
+ 			var before:=phase
+ 			perform_reported(p,int(code))
+-			if (Recall.hearthway_site(code)>=0 or Recall.camp_hearthway_site(code)>=0) and p.travel_lock>0.:break
++			if (Recall.hearthway_site(code)>=0 or Recall.camp_hearthway_site(code)>=0 or Recall.camp_return_site(code)>=0) and p.travel_lock>0.:break
+ 			# Never replay queued input across a zone boundary or successful expedition.
+ 			if (before=="outpost" and phase!="outpost") or (before in RESULT_PHASES+WILD_PHASES and phase=="outpost") or phase=="wilds_victory" and before!="wilds_victory": return
+ 	if realm and phase in RESULT_PHASES:

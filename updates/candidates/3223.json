@@ -1,0 +1,57 @@
+{
+  "build": 3223,
+  "version": "0.32.23",
+  "status": "TESTED_AWAITING_PROMOTION",
+  "realmBuild": 3222,
+  "sourceParentBuild": 3222,
+  "ledgerVersion": 17,
+  "sourceCommit": "14bf8571e0abbaa9067043aee09c6f5f8f30a240",
+  "sourcePatch": "updates/candidates/3223-camp-return.patch",
+  "sourcePatchSha256": "66bbc1fb55689ffa78da29985b55f3e9588b9fdd049d7cc29b86b00d3837913b",
+  "pack": {
+    "build": 3223,
+    "bytes": 5009928,
+    "sha256": "64971223f9a86dedd1033baf738594e1c9935ac5723a2c0ac39c4054a0eb3446",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3223,
+    "bytes": 5009940,
+    "sha256": "adf8f2929cf7f8fb2e8301deb2516f64a9c422623ee68ae8633862ac62c6a5a0",
+    "executableSha256": "a68b4d0efb8c583551f53710e43d1b541424fa6ec699d75095af32b62e9295d1",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1033276,
+    "sha256": "f7dead74ec3fd31172f2535a231c5f1b2c7d91b9d3b065a53058195630459187"
+  },
+  "flow": {
+    "bytes": 1024460,
+    "sha256": "17c6e05493e638d2f78812eb21af5b3b1479ccb5a8b8ad145ac57a738cacf074"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3223,
+    "bytes": 1033276,
+    "sha256": "f7dead74ec3fd31172f2535a231c5f1b2c7d91b9d3b065a53058195630459187"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3223/source-chain.json",
+  "evidence": "tests/evidence/3223-camp-return.md",
+  "tests": {
+    "campReturnPerSurface": 2807,
+    "regressionsPerSurface": 24917,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "priorSurveyNonwritingRead": true,
+    "immutableResources": 399,
+    "updatedScripts": 9,
+    "immutableFlowEntries": 95,
+    "addedFlowEntries": 2,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 95,
+    "verifiedCurrentWorkerModules": 7
+  }
+}
