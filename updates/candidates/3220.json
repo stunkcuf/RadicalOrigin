@@ -1,0 +1,66 @@
+{
+  "build": 3220,
+  "version": "0.32.20",
+  "status": "STAGED_VERIFIED",
+  "realmBuild": 3219,
+  "sourceParentBuild": 3219,
+  "ledgerVersion": 17,
+  "sourceCommit": "b5002e528e657b551f533cfa8b9bfacb7a7f208e",
+  "sourcePatch": "updates/candidates/3220-legacy-relief.patch",
+  "sourcePatchSha256": "22827f8e27ba3f0f9c07b1bbfb158d492468f65f2e82f7f1c1721c5c69b47f32",
+  "pack": {
+    "build": 3220,
+    "bytes": 4998312,
+    "sha256": "882d42b12778b950658d6f17bb97349f1136c85a6bd3f3dafca8e73569176263",
+    "chunkBytes": 65536,
+    "verifiedParts": 77
+  },
+  "native": {
+    "build": 3220,
+    "bytes": 4998324,
+    "sha256": "3f851bad7fc5f72000a453e2861a3f6bd72d3e282f111ac54b7e533a23d0a04a",
+    "executableSha256": "d7b128fccff3147908e139e3135b17de71527c08257e7a325d36e8aa2915abed",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1016732,
+    "sha256": "652b9c9d83000305e596413e24eeff2b68d197ce890c75ce5ea517660fb82967",
+    "blob": "b67db94794b5b152f583920cb226d04746130667"
+  },
+  "flow": {
+    "bytes": 1007924,
+    "sha256": "fa4afffcd33d427c2dc943f0d0e506b3efd4dc0b522a04171f12785af1bcd81a",
+    "blob": "b15f1a844d9bf6eb5fcf516aa850099efc77e0e6"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3220,
+    "bytes": 1016732,
+    "sha256": "652b9c9d83000305e596413e24eeff2b68d197ce890c75ce5ea517660fb82967"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3220/source-chain.json",
+  "evidence": "tests/evidence/3220-legacy-relief.md",
+  "tests": {
+    "legacyReliefPerSurface": 137,
+    "legacyPathPerSurface": 19385,
+    "concordPerSurface": 637,
+    "firstJourneyPerSurface": 47,
+    "economyPerSurface": 120,
+    "workshopBatchPerSurface": 327,
+    "workshopCatalogPerSurface": 865,
+    "beaconRelayPerSurface": 67,
+    "regressionsPerSurface": 21448,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "immutableFlowEntries": 96,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 92,
+    "verifiedTrackedFiles": 250,
+    "verifiedCurrentWorkerModules": 7
+  }
+}

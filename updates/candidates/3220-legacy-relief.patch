@@ -1,0 +1,608 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 48409f7..cf61e8a 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -182,12 +182,13 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 			add_repeat(history,available,active,v,"witness_covenant",i,Sim.Covenants.NAMES[i],"C accept from "+Sim.Story.Lore.REGIONS[Sim.Covenants.SOURCE[i]].npc,detail,Sim.Covenants.stock_text(i)+" → "+Sim.Covenants.reward_text(i),Sim.Covenants.known(book,i),status)
+ 	if build>=Sim.CraftOrders.BUILD:
+ 		var v:Dictionary=views.get("craft_order",{})
+-		for i in range(Sim.CraftOrders.limit(build>=Sim.CraftOrders.RELIEF_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.LEGACY_COUNT,build>=Sim.CraftOrders.FIELD_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.RELIEF_COUNT,build>=Sim.CraftOrders.ARMS_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.FIELD_COUNT,build>=Sim.CraftOrders.CONVOY_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.ARMS_COUNT,build>=Sim.CraftOrders.SURVEY_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.CONVOY_COUNT,build>=Sim.CraftOrders.SHELTER_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.SURVEY_COUNT,build>=Sim.CraftOrders.ARTISAN_RELAY_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.SHELTER_COUNT)):
++		for i in range(Sim.CraftOrders.limit(build>=Sim.CraftOrders.RELIEF_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.LEGACY_COUNT,build>=Sim.CraftOrders.FIELD_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.RELIEF_COUNT,build>=Sim.CraftOrders.ARMS_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.FIELD_COUNT,build>=Sim.CraftOrders.CONVOY_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.ARMS_COUNT,build>=Sim.CraftOrders.SURVEY_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.CONVOY_COUNT,build>=Sim.CraftOrders.SHELTER_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.SURVEY_COUNT,build>=Sim.CraftOrders.ARTISAN_RELAY_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.SHELTER_COUNT,build>=Sim.CraftOrders.LEGACY_RELIEF_BUILD and v.get("rests",[]).size()>Sim.CraftOrders.ARTISAN_COUNT)):
+ 			var selected:bool=v.get("route",-1)==i
+ 			var plan:=Sim.CraftOrders.plan(i,v.get("crafted",0),stock) if selected else {}
+ 			var status:="Ready" if plan.get("done",false) else "In progress"
++			if Sim.CraftOrders.legacy_route(i) and selected and v.crafted==3 and not Sim.CraftOrders.can_reward(hero,i,book):status="Needs space" if Sim.CraftOrders.stock_ready(stock,i) else "In progress"
+ 			if status=="Ready" and not Sim.CraftOrders.can_reward(hero,i,book):status="Needs space"
+-			add_repeat(history,available,active,v,"craft_order",i,Sim.CraftOrders.NAMES[i],("Q at Ilyra • Gaia infusion, Warden, Relay assay, fresh Ashglass, Archivist" if i==Sim.CraftOrders.ARTISAN_RELAY else "Q accept at Ilyra • Recover three personal shelter caches, deliver supplies to Gaia" if i==Sim.CraftOrders.SHELTER else "Q accept at Ilyra • Gather two basin samples, brew at forge, deliver to Maro" if i==Sim.CraftOrders.SURVEY else "Q accept at Ilyra • Brew 2 tonics, clear Heartwood and Tideglass, report to Gaia" if i==Sim.CraftOrders.CONVOY else "Q accept at Ilyra • Brew a tonic, master two hunt sites, return to Ilyra" if i==Sim.CraftOrders.ARMS else "Q accept at Ilyra • Brew a tonic, win Ashglass, deliver to Maro" if i==Sim.CraftOrders.FIELD else "Q accept at Ilyra • "+Sim.CraftOrders.deliver_text(i)+" to "+Sim.CraftOrders.recipient(i)),Sim.CraftOrders.status(v,me,stock,i,book) if selected else "",Sim.CraftOrders.reward_text(i),Sim.CraftOrders.unlocked(me,i,book),status)
++			add_repeat(history,available,active,v,"craft_order",i,Sim.CraftOrders.NAMES[i],("Q at Ilyra • Forge relief, report, forge ending specialty, deliver to "+Sim.CraftOrders.recipient(i) if Sim.CraftOrders.legacy_route(i) else "Q at Ilyra • Gaia infusion, Warden, Relay assay, fresh Ashglass, Archivist" if i==Sim.CraftOrders.ARTISAN_RELAY else "Q accept at Ilyra • Recover three personal shelter caches, deliver supplies to Gaia" if i==Sim.CraftOrders.SHELTER else "Q accept at Ilyra • Gather two basin samples, brew at forge, deliver to Maro" if i==Sim.CraftOrders.SURVEY else "Q accept at Ilyra • Brew 2 tonics, clear Heartwood and Tideglass, report to Gaia" if i==Sim.CraftOrders.CONVOY else "Q accept at Ilyra • Brew a tonic, master two hunt sites, return to Ilyra" if i==Sim.CraftOrders.ARMS else "Q accept at Ilyra • Brew a tonic, win Ashglass, deliver to Maro" if i==Sim.CraftOrders.FIELD else "Q accept at Ilyra • "+Sim.CraftOrders.deliver_text(i)+" to "+Sim.CraftOrders.recipient(i)),Sim.CraftOrders.status(v,me,stock,i,book) if selected else "",Sim.CraftOrders.reward_text(i),Sim.CraftOrders.unlocked(me,i,book),status)
+ 	if build>=Sim.SettlementCommissions.BUILD:
+ 		var v:Dictionary=views.get("settlement_commission",{})
+ 		for i in range(Sim.SettlementCommissions.limit(build>=Sim.SettlementCommissions.RELIEF_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.LEGACY_COUNT,build>=Sim.SettlementCommissions.COALITION_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.RELIEF_COUNT,build>=Sim.SettlementCommissions.ACCORD_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.COALITION_COUNT,build>=Sim.SettlementCommissions.ENVOY_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.ACCORD_COUNT,build>=Sim.SettlementCommissions.CONCORD_BUILD and v.get("rests",[]).size()>Sim.SettlementCommissions.CONCORD)):
+diff --git a/game/craft_orders.gd b/game/craft_orders.gd
+index 47120d0..ad7a1bc 100644
+--- a/game/craft_orders.gd
++++ b/game/craft_orders.gd
+@@ -38,6 +38,16 @@ const ARTISAN_RELAY_FEATURE=370686
+ const ARTISAN_RELAY_ACCEPT=370687
+ const ARTISAN_RELAY_VISIT=370688
+ const ARTISAN_RELAY=9
++const ARTISAN_COUNT=10
++# Personal post-finale relief routes; no story choice or receipt is shared.
++const LEGACY_RELIEF_BUILD=3220
++const LEGACY_RELIEF_CAPABILITY=370738
++const LEGACY_RELIEF_FEATURE=370739
++const LEGACY_RELIEF_FIRST=370740
++const LEGACY_RELIEF_VISIT=370743
++const LEGACY_RELIEF_REGIONS=[1,3,2]
++const LEGACY_RELIEF_DONATION=[[6,1,2,0],[6,3,0,0],[6,1,0,1]]
++const LEGACY_RELIEF_PURPOSE=["Help Gaia replenish medicine without surrendering personal choice.","Carry supplies to the free settlements of Dusk, beyond the old Order.","Help the Archivist build a voluntary relay network from reforged light."]
+ const SHELTER_COUNT=9
+ const SHELTER=8
+ const SURVEY_COUNT=8
+@@ -62,25 +72,36 @@ const Camps=preload("res://frontier_camps.gd")
+ const Gear=preload("res://realm_gear.gd")
+ const STEWARD=Vector3(-8,0,11)
+ const REACH=2.7
+-const NAMES=["First Aid Requisition","Resin Refinery Requisition","Expedition Provisions","Tidewatch Relief Requisition","Wayfarer Field Trial","Wayfarer Arms Trial","Gaia Expedition Convoy","Basin Herbal Survey","Northroad Shelter Relief","Beacon Supply Relay"]
+-const RECIPES=["Brew tonic","Resin exchange","Tonic batch","Brew tonic / Resin exchange","Brew tonic","Brew tonic","Brew tonic","Brew tonic","Shelter caches","Artisan infusion / Aether assay"]
+-const REQUIRED=["Available now","Deliver one Lumen commission","Win any expedition","Deliver one Lumen commission + claim Tidewatch memory","Claim Tidewatch memory","Complete two Lumen commissions + claim Tidewatch memory","Two commissions, Gaia memory, Ashglass victory","One Lumen commission + Tidewatch memory","One Lumen commission + Tidewatch memory","Earn Gaia herbalist infusion and Relay Aether assay"]
+-const ACTIONS=[Supplies.BREW,Workshop.FIRST_ACTION+1,Workshop.FIRST_ACTION+4,Workshop.FIRST_ACTION+1,Supplies.BREW,Supplies.BREW,Supplies.BREW,Supplies.BREW,0,0]
+-const INPUTS=[[2,1],[5,0],[3,2],[9,2],[2,1],[2,1],[2,1],[2,1],[0,0],[0,0]]
+-const PRODUCT=[2,1,2,1,2,2,2,2,2,2]
+-const YIELD=[1,2,2,2,1,1,1,1,1,1]
+-const BATCHES=[2,2,2,3,2,3,4,3,3,4]
+-const AETHER=[2,3,4,5,5,6,9,6,8,10]
+-const XP=[80,110,160,200,200,240,400,260,360,480]
++const NAMES=["First Aid Requisition","Resin Refinery Requisition","Expedition Provisions","Tidewatch Relief Requisition","Wayfarer Field Trial","Wayfarer Arms Trial","Gaia Expedition Convoy","Basin Herbal Survey","Northroad Shelter Relief","Beacon Supply Relay","Gaia Renewal Convoy","Dusk Freehold Relief","Relay Soulforge Accord"]
++const RECIPES=["Brew tonic","Resin exchange","Tonic batch","Brew tonic / Resin exchange","Brew tonic","Brew tonic","Brew tonic","Brew tonic","Shelter caches","Artisan infusion / Aether assay","Core Relief / Steward infusion","Core Relief / Freehold reclamation","Core Relief / Soulforge weave"]
++const REQUIRED=["Available now","Deliver one Lumen commission","Win any expedition","Deliver one Lumen commission + claim Tidewatch memory","Claim Tidewatch memory","Complete two Lumen commissions + claim Tidewatch memory","Two commissions, Gaia memory, Ashglass victory","One Lumen commission + Tidewatch memory","One Lumen commission + Tidewatch memory","Earn Gaia herbalist infusion and Relay Aether assay","All seven memories and Restore ending","All seven memories and Destroy ending","All seven memories and Reforge ending"]
++const ACTIONS=[Supplies.BREW,Workshop.FIRST_ACTION+1,Workshop.FIRST_ACTION+4,Workshop.FIRST_ACTION+1,Supplies.BREW,Supplies.BREW,Supplies.BREW,Supplies.BREW,0,0,0,0,0]
++const INPUTS=[[2,1],[5,0],[3,2],[9,2],[2,1],[2,1],[2,1],[2,1],[0,0],[0,0],[0,0],[0,0],[0,0]]
++const PRODUCT=[2,1,2,1,2,2,2,2,2,2,2,1,0]
++const YIELD=[1,2,2,2,1,1,1,1,1,1,1,1,1]
++const BATCHES=[2,2,2,3,2,3,4,3,3,4,3,3,3]
++const AETHER=[2,3,4,5,5,6,9,6,8,10,6,6,7]
++const XP=[80,110,160,200,200,240,400,260,360,480,360,360,360]
+ const WINDOW=36000 # 30 minutes, same authority clock as field orders.
+ const ARTISAN_WINDOW=72000 # 60 minutes for the long cross-settlement expedition.
+ const REST=12000 # 10 minutes per recipe, independently.
+-static func is_action(code:int)->bool:return (code>=FIRST_ACTION and code<=CANCEL) or code in [RELIEF_ACCEPT,FIELD_ACCEPT,ARMS_ACCEPT,CONVOY_ACCEPT,SURVEY_ACCEPT,SHELTER_ACCEPT,ARTISAN_RELAY_ACCEPT,ARTISAN_RELAY_VISIT]
++static func is_action(code:int)->bool:return (code>=FIRST_ACTION and code<=CANCEL) or legacy_accept(code)>=0 or code==LEGACY_RELIEF_VISIT or code in [RELIEF_ACCEPT,FIELD_ACCEPT,ARMS_ACCEPT,CONVOY_ACCEPT,SURVEY_ACCEPT,SHELTER_ACCEPT,ARTISAN_RELAY_ACCEPT,ARTISAN_RELAY_VISIT]
++static func legacy_route(i:int)->bool:return i>=ARTISAN_COUNT and i<NAMES.size()
++static func legacy_accept(code:int)->int:return ARTISAN_COUNT+code-LEGACY_RELIEF_FIRST if code>=LEGACY_RELIEF_FIRST and code<LEGACY_RELIEF_FIRST+3 else -1
++static func legacy_recipe(i:int)->int:return 17+i-ARTISAN_COUNT
++static func legacy_visit(jobs:Dictionary,owner:String,tick:int,p:Dictionary)->bool:
++	var job:=current(jobs,owner,tick)
++	var i:int=job.get("route",-1)
++	if not legacy_route(i) or job.crafted!=1 or not at(p.p) or not unlocked(p,i):return false
++	job.crafted=2
++	return true
+ static func valid(i:int)->bool:return i>=0 and i<NAMES.size()
+-static func limit(extended:bool,field:=false,arms:=false,convoy:=false,survey:=false,shelter:=false,artisan:=false)->int:return NAMES.size() if artisan else SHELTER_COUNT if shelter else SURVEY_COUNT if survey else CONVOY_COUNT if convoy else ARMS_COUNT if arms else FIELD_COUNT if field else RELIEF_COUNT if extended else LEGACY_COUNT
+-static func accept_code(i:int)->int:return ARTISAN_RELAY_ACCEPT if i==ARTISAN_RELAY else SHELTER_ACCEPT if i==SHELTER else SURVEY_ACCEPT if i==SURVEY else CONVOY_ACCEPT if i==CONVOY else ARMS_ACCEPT if i==ARMS else FIELD_ACCEPT if i==FIELD else RELIEF_ACCEPT if i==RELIEF else FIRST_ACTION+i if i in range(LEGACY_COUNT) else 0
++static func limit(extended:bool,field:=false,arms:=false,convoy:=false,survey:=false,shelter:=false,artisan:=false,legacy:=false)->int:return NAMES.size() if legacy else ARTISAN_COUNT if artisan else SHELTER_COUNT if shelter else SURVEY_COUNT if survey else CONVOY_COUNT if convoy else ARMS_COUNT if arms else FIELD_COUNT if field else RELIEF_COUNT if extended else LEGACY_COUNT
++static func accept_code(i:int)->int:return LEGACY_RELIEF_FIRST+i-ARTISAN_COUNT if legacy_route(i) else ARTISAN_RELAY_ACCEPT if i==ARTISAN_RELAY else SHELTER_ACCEPT if i==SHELTER else SURVEY_ACCEPT if i==SURVEY else CONVOY_ACCEPT if i==CONVOY else ARMS_ACCEPT if i==ARMS else FIELD_ACCEPT if i==FIELD else RELIEF_ACCEPT if i==RELIEF else FIRST_ACTION+i if i in range(LEGACY_COUNT) else 0
+ static func unlocked(p:Dictionary,i:int,book:Variant=null)->bool:
+ 	if not valid(i):return false
++	if legacy_route(i):
++		return Workshop.ending(Workshop.hero(p,p.get("story",[]) if book==null else book))==i-ARTISAN_COUNT+1
+ 	if i==ARTISAN_RELAY:
+ 		var b:Variant=p.get("story",[]) if book==null else book
+ 		var hero:=Workshop.hero(p,b)
+@@ -98,11 +119,12 @@ static func unlocked(p:Dictionary,i:int,book:Variant=null)->bool:
+ 		var b:Variant=p.get("story",[]) if book==null else book
+ 		return int(p.get("commissions",0))>=1 and Story.valid(b) and bool(int(b[0])&Story.CLAIM)
+ 	return i==0 or Workshop.unlocked(p,1 if i==1 else 4)
+-static func destination(i:int)->Vector3:return Story.Land.SITES[2]+Story.GUIDE if i==ARTISAN_RELAY else Story.Land.SITES[1]+Story.GUIDE if i in [CONVOY,SHELTER] else Camps.POINTS[1]+Camps.KEEPER_OFFSET if i in [FIELD,SURVEY] else Story.Land.SITES[0]+Story.GUIDE if i==RELIEF else STEWARD
+-static func recipient(i:int)->String:return "Cybernetic Archivist" if i==ARTISAN_RELAY else "Warden of Gaia" if i in [CONVOY,SHELTER] else "Maro at Windward Camp" if i in [FIELD,SURVEY] else "Lost Wayfarer" if i==RELIEF else "Steward Ilyra"
++static func destination(i:int)->Vector3:return Story.Land.SITES[LEGACY_RELIEF_REGIONS[i-ARTISAN_COUNT]]+Story.GUIDE if legacy_route(i) else Story.Land.SITES[2]+Story.GUIDE if i==ARTISAN_RELAY else Story.Land.SITES[1]+Story.GUIDE if i in [CONVOY,SHELTER] else Camps.POINTS[1]+Camps.KEEPER_OFFSET if i in [FIELD,SURVEY] else Story.Land.SITES[0]+Story.GUIDE if i==RELIEF else STEWARD
++static func recipient(i:int)->String:return str(Story.Lore.REGIONS[LEGACY_RELIEF_REGIONS[i-ARTISAN_COUNT]].npc) if legacy_route(i) else "Cybernetic Archivist" if i==ARTISAN_RELAY else "Warden of Gaia" if i in [CONVOY,SHELTER] else "Maro at Windward Camp" if i in [FIELD,SURVEY] else "Lost Wayfarer" if i==RELIEF else "Steward Ilyra"
+ static func deliver_at(pos:Vector3,i:int)->bool:return pos.distance_squared_to(destination(i))<=REACH*REACH
+ static func action_at(pos:Vector3,code:int,job:Dictionary)->bool:
+ 	if code==CANCEL:return true
++	if code==LEGACY_RELIEF_VISIT:return legacy_route(job.get("route",-1)) and job.get("crafted",-1)==1 and at(pos)
+ 	if code==ARTISAN_RELAY_VISIT:return job.get("route",-1)==ARTISAN_RELAY and job.get("crafted",-1)==1 and pos.distance_squared_to(artisan_warden())<=REACH*REACH
+ 	if code==DELIVER:return not job.is_empty() and deliver_at(pos,int(job.route))
+ 	return at(pos)
+@@ -116,11 +138,17 @@ static func prune(jobs:Dictionary,tick:int):
+ 		if int(jobs[owner].until)<=tick:jobs.erase(owner)
+ static func start(jobs:Dictionary,owner:String,i:int,tick:int,p:Dictionary)->bool:
+ 	if owner.is_empty() or not unlocked(p,i) or (i in [FIELD,ARTISAN_RELAY] and int(p.get("expeditions",999999))>=999999) or (i==CONVOY and not convoy_baselines_valid(p)) or not current(jobs,owner,tick).is_empty():return false
+-	jobs[owner]={"route":i,"crafted":0,"until":tick+(ARTISAN_WINDOW if i==ARTISAN_RELAY else WINDOW)}
++	jobs[owner]={"route":i,"crafted":0,"until":tick+(ARTISAN_WINDOW if i==ARTISAN_RELAY or legacy_route(i) else WINDOW)}
+ 	return true
+ static func credit(jobs:Dictionary,owner:String,tick:int,code:int,p:Dictionary={})->bool:
+ 	var job:=current(jobs,owner,tick)
+ 	if job.is_empty() or job.crafted>=BATCHES[job.route]:return false
++	if legacy_route(job.route):
++		if not unlocked(p,job.route):return false
++		if job.crafted==0 and code==Workshop.single_code(16) or job.crafted==2 and code==Workshop.single_code(legacy_recipe(job.route)):
++			job.crafted+=1
++			return true
++		return false
+ 	if job.route==ARTISAN_RELAY:
+ 		if not unlocked(p,ARTISAN_RELAY):return false
+ 		if job.crafted==0 and code==Workshop.single_code(12):
+@@ -209,23 +237,37 @@ static func progress(job:Dictionary,p:Dictionary)->int:
+ 	return int(job.get("crafted",0))
+ static func amount(i:int)->int:return 1 if i in [FIELD,ARMS,SURVEY,SHELTER] else 2 if i in [RELIEF,CONVOY,ARTISAN_RELAY] else BATCHES[i]*YIELD[i]
+ static func stock_ready(stock:Variant,i:int)->bool:
++	if legacy_route(i):
++		if not Supplies.valid(stock):return false
++		return range(3).all(func(k):return int(stock[k])>=LEGACY_RELIEF_DONATION[i-ARTISAN_COUNT][k])
+ 	return valid(i) and Supplies.valid(stock) and int(stock[PRODUCT[i]])>=amount(i) and (i!=RELIEF or int(stock[2])>=2) and (i!=SHELTER or (int(stock[0])>=1 and int(stock[1])>=1)) and (i!=ARTISAN_RELAY or int(stock[1])>=1)
+ static func can_reward(p:Dictionary,i:int,book:Variant=null)->bool:
++	if legacy_route(i):
++		var debit:int=LEGACY_RELIEF_DONATION[i-ARTISAN_COUNT][3]
++		var aether:int=p.get("aether",-1)
++		return unlocked(p,i,book) and stock_ready(p.get("supplies",[]),i) and aether>=debit and aether<=Gear.MAX_AETHER-AETHER[i]+debit
+ 	return unlocked(p,i,book) and stock_ready(p.get("supplies",[]),i) and int(p.get("aether",Gear.MAX_AETHER))<=Gear.MAX_AETHER-AETHER[i]
+ static func award(p:Dictionary,i:int)->bool:
+ 	if not can_reward(p,i):return false
++	if legacy_route(i):
++		var costs:Array=LEGACY_RELIEF_DONATION[i-ARTISAN_COUNT]
++		for k in range(3):p.supplies[k]-=costs[k]
++		p.aether+=AETHER[i]-costs[3]
++		return true
+ 	p.supplies[PRODUCT[i]]-=amount(i)
+ 	if i==RELIEF:p.supplies[2]-=2
+ 	if i==SHELTER:p.supplies[0]-=1;p.supplies[1]-=1
+ 	if i==ARTISAN_RELAY:p.supplies[1]-=1
+ 	p.aether+=AETHER[i]
+ 	return true
+-static func reward_text(i:int)->String:return "%d Aether + %d XP"%[AETHER[i],XP[i]]
+-static func deliver_text(i:int)->String:return "2 tonics + 1 Sunresin" if i==ARTISAN_RELAY else "1 Dawnleaf + 1 Sunresin + 1 tonic" if i==SHELTER else "2 tonics + 2 Sunresin" if i==RELIEF else "%d %s"%[amount(i),Supplies.NAMES[PRODUCT[i]]]
++static func reward_text(i:int)->String:return "%d Aether + %d XP%s"%[AETHER[i],XP[i]," (gross)" if legacy_route(i) and LEGACY_RELIEF_DONATION[i-ARTISAN_COUNT][3]>0 else ""]
++static func deliver_text(i:int)->String:return Workshop.describe(LEGACY_RELIEF_DONATION[i-ARTISAN_COUNT]) if legacy_route(i) else "2 tonics + 1 Sunresin" if i==ARTISAN_RELAY else "1 Dawnleaf + 1 Sunresin + 1 tonic" if i==SHELTER else "2 tonics + 2 Sunresin" if i==RELIEF else "%d %s"%[amount(i),Supplies.NAMES[PRODUCT[i]]]
+ # Remaining real crafts, increasing only when output was spent or traded.
+ # A player with full pre-existing output must make room before doing proof.
+ static func plan(i:int,crafted:int,stock:Array)->Dictionary:
+ 	if not valid(i) or not Supplies.valid(stock) or crafted<0 or crafted>BATCHES[i]:return {}
++	if legacy_route(i):
++		return {"done":crafted==3 and stock_ready(stock,i),"room":0,"need":[0,0],"legacy_recipe":16 if crafted==0 else legacy_recipe(i) if crafted==2 else -1}
+ 	if i==RELIEF:return relief_plan(crafted,stock)
+ 	if i==ARTISAN_RELAY:
+ 		if crafted==1:return {"remaining":0,"need":[0,0],"room":0,"done":false,"artisan_visit":true}
+@@ -272,24 +314,26 @@ static func relief_plan(crafted:int,stock:Array)->Dictionary:
+ 	var room:=maxi(0,int(stock[product])+remaining*yield_-Supplies.LIMITS[product])
+ 	return {"remaining":remaining,"need":need,"room":room,"done":crafted==3 and stock_ready(stock,RELIEF),"product":product,"recipe":"Brew tonic" if product==2 else "Resin exchange"}
+ 
+-static func packet(job:Dictionary,rests:Array,tick:int,outdoors:bool,wait:int,extended:=false,field:=false,p:Dictionary={},arms:=false,convoy:=false,survey:=false,shelter:=false,artisan:=false)->PackedInt32Array:
++static func packet(job:Dictionary,rests:Array,tick:int,outdoors:bool,wait:int,extended:=false,field:=false,p:Dictionary={},arms:=false,convoy:=false,survey:=false,shelter:=false,artisan:=false,legacy:=false)->PackedInt32Array:
++	artisan=artisan or legacy
+ 	shelter=shelter or artisan
+ 	survey=survey or shelter
+ 	convoy=convoy or survey
+ 	var i:int=job.get("route",-1) if outdoors else -1
+-	if i>=limit(extended,field,arms,convoy,survey,shelter,artisan):i=-1
+-	var result:=PackedInt32Array([ARTISAN_RELAY_FEATURE if artisan else SHELTER_FEATURE if shelter else SURVEY_FEATURE if survey else CONVOY_FEATURE if convoy else ARMS_FEATURE if arms else FIELD_FEATURE if field else RELIEF_FEATURE if extended else FEATURE,i+1,progress(job,p) if i>=0 else 0,ceili(float(int(job.until)-tick)/20.) if i>=0 else 0])
+-	for j in range(limit(extended,field,arms,convoy,survey,shelter,artisan)):result.append(ceili(float(rests[j])/20.) if outdoors else 0)
++	if i>=limit(extended,field,arms,convoy,survey,shelter,artisan,legacy):i=-1
++	var result:=PackedInt32Array([LEGACY_RELIEF_FEATURE if legacy else ARTISAN_RELAY_FEATURE if artisan else SHELTER_FEATURE if shelter else SURVEY_FEATURE if survey else CONVOY_FEATURE if convoy else ARMS_FEATURE if arms else FIELD_FEATURE if field else RELIEF_FEATURE if extended else FEATURE,i+1,progress(job,p) if i>=0 else 0,ceili(float(int(job.until)-tick)/20.) if i>=0 else 0])
++	for j in range(limit(extended,field,arms,convoy,survey,shelter,artisan,legacy)):result.append(ceili(float(rests[j])/20.) if outdoors else 0)
+ 	result.append(clampi(wait,0,8) if outdoors else 0)
+ 	if arms or convoy:result.append(int(job.sites[0])+1 if i==ARMS and progress(job,p)>=2 else 0)
+ 	if convoy:result.append(convoy_mask(job,p) if i==CONVOY else 0)
+ 	return result
+-static func read(raw:PackedInt32Array,extended:=false,field:=false,arms:=false,convoy:=false,survey:=false,shelter:=false,artisan:=false)->Dictionary:
++static func read(raw:PackedInt32Array,extended:=false,field:=false,arms:=false,convoy:=false,survey:=false,shelter:=false,artisan:=false,legacy:=false)->Dictionary:
++	artisan=artisan or legacy
+ 	shelter=shelter or artisan
+ 	survey=survey or shelter
+ 	convoy=convoy or survey
+-	var n:=limit(extended,field,arms,convoy,survey,shelter,artisan)
+-	if raw.size()!=n+5+int(arms or convoy)+int(convoy) or raw[0]!=(ARTISAN_RELAY_FEATURE if artisan else SHELTER_FEATURE if shelter else SURVEY_FEATURE if survey else CONVOY_FEATURE if convoy else ARMS_FEATURE if arms else FIELD_FEATURE if field else RELIEF_FEATURE if extended else FEATURE) or raw[1]<0 or raw[1]>n or raw[2]<0 or raw[2]>(4 if raw[1] in [CONVOY+1,ARTISAN_RELAY+1] else 3 if raw[1] in [RELIEF+1,ARMS+1,SURVEY+1,SHELTER+1] else 2) or raw[3]<0 or raw[3]>(ARTISAN_WINDOW if artisan and raw[1]==ARTISAN_RELAY+1 else WINDOW)/20:return {}
++	var n:=limit(extended,field,arms,convoy,survey,shelter,artisan,legacy)
++	if raw.size()!=n+5+int(arms or convoy)+int(convoy) or raw[0]!=(LEGACY_RELIEF_FEATURE if legacy else ARTISAN_RELAY_FEATURE if artisan else SHELTER_FEATURE if shelter else SURVEY_FEATURE if survey else CONVOY_FEATURE if convoy else ARMS_FEATURE if arms else FIELD_FEATURE if field else RELIEF_FEATURE if extended else FEATURE) or raw[1]<0 or raw[1]>n or raw[2]<0 or raw[2]>(4 if raw[1] in [CONVOY+1,ARTISAN_RELAY+1] else 3 if raw[1] in [RELIEF+1,ARMS+1,SURVEY+1,SHELTER+1] or legacy and legacy_route(raw[1]-1) else 2) or raw[3]<0 or raw[3]>(ARTISAN_WINDOW if artisan and raw[1]==ARTISAN_RELAY+1 or legacy and legacy_route(raw[1]-1) else WINDOW)/20:return {}
+ 	if (raw[1]==0)!=(raw[3]==0) or (raw[1]==0 and raw[2]!=0):return {}
+ 	var rests:Array=[]
+ 	for j in range(4,4+n):
+@@ -312,6 +356,7 @@ static func status(view:Dictionary,me:Dictionary,stock:Array,choice:int,book:Var
+ 	if view.route<0:
+ 		if not unlocked(me,choice,book):return REQUIRED[choice]
+ 		if view.rests[choice]>0:return "Resting %ds • choose another order"%view.rests[choice]
++		if legacy_route(choice):return LEGACY_RELIEF_PURPOSE[choice-ARTISAN_COUNT]+" Forge Core Relief, Q report to Ilyra, forge your ending specialty, deliver to "+recipient(choice)+" • "+reward_text(choice)
+ 		if choice==ARTISAN_RELAY:return "Ilyra needs medicine and Aether for the beacon network. Forge Gaia infusion, report to Gaia, forge Relay assay, win fresh Ashglass and deliver to the Archivist • "+reward_text(choice)
+ 		if choice==SHELTER:return "Ilyra needs the northern supply route restored. Recover your own fresh cache at all three signal shelters, then bring one of each supply to Gaia • "+reward_text(choice)
+ 		if choice==SURVEY:return "Gather fresh samples from two basin groves, brew at Lumen forge, deliver tonic to Maro • "+reward_text(choice)
+@@ -321,6 +366,15 @@ static func status(view:Dictionary,me:Dictionary,stock:Array,choice:int,book:Var
+ 		if choice==RELIEF:return "Aid Tidewatch: brew 2 tonics, then exchange resin, deliver to the Lost Wayfarer • "+reward_text(choice)
+ 		return "%d leaf + %d resin • %s"%[BATCHES[choice]*INPUTS[choice][0],BATCHES[choice]*INPUTS[choice][1],reward_text(choice)]
+ 	var i:int=view.route
++	if legacy_route(i):
++		match int(view.crafted):
++			0:return "Forge Core Relief Allotment • I Materials / Legacy"
++			1:return "Relief allotment committed • Q check in with Ilyra for "+recipient(i)
++			2:return "Forge "+Workshop.NAMES[legacy_recipe(i)]+" • I Materials / Legacy"
++			3:
++				if not stock_ready(stock,i) or int(me.get("aether",0))<LEGACY_RELIEF_DONATION[i-ARTISAN_COUNT][3]:return "Replenish "+deliver_text(i)+" before delivery"
++				if not can_reward(Workshop.hero(me,me.get("story",[]) if book==null else book),i):return "Spend some Aether before delivery"
++				return "Q deliver "+deliver_text(i)+" to "+recipient(i)+" • "+reward_text(i)
+ 	var p:=plan(i,view.crafted,stock)
+ 	if p.is_empty():return "Reading supplies"
+ 	if i==ARTISAN_RELAY:
+diff --git a/game/party_quest_plan.gd b/game/party_quest_plan.gd
+index 11d957e..6bba5f7 100644
+--- a/game/party_quest_plan.gd
++++ b/game/party_quest_plan.gd
+@@ -9,6 +9,7 @@ const KINDS={"story":["Story chapter",6],"commission":["Lumen Commission",1],"at
+ static func message(mode:String,index:int)->String:
+ 	if mode=="settlement_commission" and index==10:return "Quest plan: Last Light Concord / 1"
+ 	if mode=="settlement_commission" and index==9:return "Quest plan: Waystation Council Envoy / 1"
++	if mode=="craft_order" and index in [10,11,12]:return "Quest plan: Legacy Relief / %d"%(index-9)
+ 	if mode=="craft_order" and index==9:return "Quest plan: Beacon Supply Relay / 1"
+ 	if mode=="craft_order" and index==8:return "Quest plan: Northroad Shelter Relief / 1"
+ 	if mode=="craft_order" and index==7:return "Quest plan: Basin Herbal Survey / 1"
+@@ -19,6 +20,7 @@ static func message(mode:String,index:int)->String:
+ static func parse(body:String)->Dictionary:
+ 	if body=="Quest plan: Last Light Concord / 1":return {"mode":"settlement_commission","index":10}
+ 	if body=="Quest plan: Waystation Council Envoy / 1":return {"mode":"settlement_commission","index":9}
++	if body in ["Quest plan: Legacy Relief / 1","Quest plan: Legacy Relief / 2","Quest plan: Legacy Relief / 3"]:return {"mode":"craft_order","index":9+int(body.right(1))}
+ 	if body=="Quest plan: Beacon Supply Relay / 1":return {"mode":"craft_order","index":9}
+ 	if body=="Quest plan: Northroad Shelter Relief / 1":return {"mode":"craft_order","index":8}
+ 	if body=="Quest plan: Basin Herbal Survey / 1":return {"mode":"craft_order","index":7}
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 87c318c..1909fb6 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -476,6 +476,10 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not baseline.is_valid_int() or str(int(baseline))!=baseline or int(baseline)<0 or int(baseline)>=int(p.expeditions):return {}
+ 			if not Sim.CraftOrders.award(p,Sim.CraftOrders.FIELD):return {}
+ 			Progress.earn(p.advancement,Sim.CraftOrders.XP[Sim.CraftOrders.FIELD])
++		"craft_order_10","craft_order_11","craft_order_12":
++			var i:=int(operation.trim_prefix("craft_order_"))
++			if not Sim.CraftOrders.award(p,i):return {}
++			Progress.earn(p.advancement,Sim.CraftOrders.XP[i])
+ 		"craft_order_0","craft_order_1","craft_order_2","craft_order_3","craft_order_5","craft_order_7","craft_order_8":
+ 			var i:=int(operation.right(1))
+ 			if not Sim.CraftOrders.award(p,i):return {}
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 1bc982e..5cfc1bd 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3219
+-const VERSION="0.32.19"
++const BUILD=3220
++const VERSION="0.32.20"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/legacy_relief_qa.gd b/game/tests/legacy_relief_qa.gd
+new file mode 100644
+index 0000000..30b12c9
+--- /dev/null
++++ b/game/tests/legacy_relief_qa.gd
+@@ -0,0 +1,165 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const M=S.PartyExpedition
++const C=S.CraftOrders
++const PATH="user://legacy-relief-fixture.json"
++var world:=W.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var now:=0
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func trial()->Dictionary:return host.party_mission_service.plans.get(host.party_service.group(1),{})
++func status()->int:return int(trial().get("status",M.IDLE))
++func step():
++	now+=50;world.step();host.party_service.step(world,now);host.party_mission_service.step(world,host.party_service,now)
++func cmd(id:int,raw:String)->bool:
++	now+=1000
++	return host.party_mission_service.command(world,host.party_service,id,raw,now)
++func act(id:int,code:int,at:Vector3)->bool:
++	p(id).p=at;p(id).hub_cd=0.;p(id).recall_combat=0.;p(id).travel_lock=0.
++	var ok:=world.action(id,int(p(id).last_action)+1,code)
++	step();return ok
++func move(id:int,delta:Vector3):
++	world.movement(id,int(p(id).last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.7 else Vector2.ZERO)
++func point(id:int,at:Vector3):
++	p(id).p=at;p(id).move=Vector2.ZERO;p(id).travel_lock=0.;p(id).hub_cd=0.;p(id).recall_combat=0.
++func travel(id:int,at:Vector3,reach:=2.0)->bool:
++	var hero:=p(id)
++	for i in range(28000):
++		if hero.p.distance_to(at)<=reach:
++			world.movement(id,int(hero.last_input)+1,Vector2.ZERO)
++			world.step()
++			return true
++		var frame:=world.snapshot_for(id)
++		var goal:=Way.collision_guide(Way.trail_guide(Way.dest(at,"Trial route"),frame,hero,true),frame,hero)
++		if not goal.get("p") is Vector3:return false
++		var direction:Vector3=goal.p-hero.p
++		world.movement(id,int(hero.last_input)+1,Vector2(direction.x,direction.z).normalized())
++		world.step()
++		if i%4000==3999:print("walk progress ",id," ",hero.p," target ",at," guide ",goal.get("p"))
++	return false
++
++func job(id:int)->Dictionary:return C.current(world.zones[0].craft_jobs,keys[id],world.zones[0].tick)
++func proof(id:int)->int:return C.progress(job(id),p(id))
++func reset_fault():
++	store.path=PATH;host.realm_fault=false;world.hub_fault=false;world.zones[0].hub_fault=false
++func stock(id:int,stocks:Array,aether:int):
++	var next:=store.profiles.duplicate(true)
++	next[keys[id]].supplies=stocks.duplicate();next[keys[id]].aether=aether
++	check(store.persist(next),"controlled stock")
++	world.apply_profile(p(id),next[keys[id]])
++func route_goal(id:int)->Dictionary:
++	var node:=Node3D.new();var client:=Runtime.new(node)
++	var frame:=world.snapshot_for(id);frame.realm=true;frame.phase="outpost";frame.story=p(id).story
++	client.frame=frame;client.frame.players={0:p(id)};client.realm_build=3220;client.craft_order_view=C.read(world.zones[0].craft_order_packet(p(id),true),true,true,true,true,true,true,true,true);client.route_mode="craft_order";client.supplies=p(id).supplies
++	var goal:=client.raw_route()
++	client.free();node.free()
++	return goal
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("legacy-relief-qa-"):quit(3);return
++	now=Time.get_ticks_msec()
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var holder:=Node3D.new();host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	var hub:RefCounted=world.zones[0];hub.foes.clear()
++	for id in range(1,6):
++		var entry:=store.create("Relief "+str(id),0,(id-1)%4,str(id).repeat(64))
++		keys[id]=entry.hash;world.add_player(id,entry.profile.name,0,(id-1)%4);world.personal[id].open("user://relief-"+str(id)+".json");host.realm_members[id]=entry.hash
++		var next:=store.profiles.duplicate(true)
++		var profile:Dictionary=next[keys[id]]
++		profile.supplies=[60,60,10];profile.aether=50;profile.commissions=3
++		if id!=5:
++			for region in range(7):profile.story[region]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(region)
++		check(store.persist(next),"controlled seals, no ending")
++		world.apply_profile(p(id),store.profiles[keys[id]])
++		p(id).commission_owner=entry.hash;p(id).party_view=true;p(id).regional_quests=true
++		p(id).craft_order_view=true;p(id).craft_order_relief_view=true;p(id).craft_order_field_view=true;p(id).craft_order_arms_view=true;p(id).craft_order_convoy_view=true;p(id).craft_order_survey_view=true;p(id).craft_order_shelter_view=true;p(id).craft_order_artisan_view=true;p(id).craft_order_legacy_view=id!=4;p(id).relay_view=true
++		p(id).workshop_view=true;p(id).provision_view=true;p(id).artisan_view=true;p(id).legacy_path_view=true;p(id).adventure_log_view=true
++		check(not act(id,C.accept_code(10),C.STEWARD),"no ending denies")
++		if id!=5:
++			var ending:=id if id<4 else 1
++			check(act(id,10+ending,S.Story.Land.SITES[6]+S.Story.GUIDE),"actual ending queued")
++			check(S.Workshop.ending(store.profiles[keys[id]])==ending,"personal ending committed")
++		point(id,C.STEWARD)
++	check(host.party_service.command(world,1,"invite:2",now),"invite")
++	check(host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,now+1000),"consent")
++	check(not act(4,C.accept_code(10),C.STEWARD) and job(4).is_empty(),"old client denied")
++	check(not act(5,C.accept_code(10),C.STEWARD) and job(5).is_empty(),"unfinished denied")
++	var old:PackedInt32Array=hub.craft_order_packet(p(4),true)
++	check(old.size()==17 and C.read(old,true,true,true,true,true,true,true).route==-1,"unchanged ten rows")
++	for id in [1,2,3]:
++		var route:int=9+id
++		for j in range(10,13):check(C.unlocked(p(id),j)==(route==j),"exclusive ending gate")
++		check(not act(id,C.accept_code(10+id%3),C.STEWARD),"wrong ending denied")
++		check(act(id,C.accept_code(route),C.STEWARD) and proof(id)==0,"accept personal relief")
++		check(host.realm_transaction(id,"craft_order_"+str(route)).is_empty(),"premature reward denied")
++		check(not act(id,C.LEGACY_RELIEF_VISIT,C.STEWARD),"early check-in denied")
++		check(act(id,S.Workshop.single_code(C.legacy_recipe(route)),S.WORKSHOP) and proof(id)==0,"wrong sequence no proof")
++		var raw:PackedInt32Array=hub.craft_order_packet(p(id),true)
++		var cv:=C.read(raw,true,true,true,true,true,true,true,true)
++		check(raw.size()==20 and cv.route==route and C.read(raw,true,true,true,true,true,true,true).is_empty(),"strict 13-row packet")
++		var bad:=raw.duplicate();bad[2]=4
++		check(C.read(bad,true,true,true,true,true,true,true,true).is_empty(),"malformed crafted")
++		bad=raw.duplicate();bad[3]=3601
++		check(C.read(bad,true,true,true,true,true,true,true,true).is_empty(),"malformed expiry")
++		var frame:=world.snapshot_for(id);frame.realm=true;frame.phase="outpost";frame.story=p(id).story
++		var rows:=Log.rows(frame,p(id),p(id).supplies,3220,{"craft_order":cv})
++		check(Plan.match_row(rows,Plan.parse(Plan.message("craft_order",route))).get("id","")=="craft_order:"+str(route),"journal F2 plan")
++		var saved:=store.profiles.duplicate(true);var bytes:=FileAccess.get_file_as_bytes(PATH)
++		store.path="user://missing-dir/ledger.json"
++		act(id,S.Workshop.single_code(16),S.WORKSHOP)
++		check(proof(id)==0 and store.profiles==saved and FileAccess.get_file_as_bytes(PATH)==bytes and host.realm_fault,"failed craft leaves proof")
++		reset_fault()
++		check(act(id,S.Workshop.batch_code(16,2),S.WORKSHOP) and proof(id)==1,"committed batch credits once")
++		check(act(id,S.Workshop.single_code(16),S.WORKSHOP) and proof(id)==1,"repeat does not advance")
++		if id==1:check(job(2).is_empty(),"party friend receives no passive proof")
++		check(not act(id,C.LEGACY_RELIEF_VISIT,S.WORKSHOP),"wrong site denied")
++		check("Ilyra" in str(route_goal(id).get("detail","")),"active report guide")
++		check(travel(id,C.STEWARD),"walk forge to Ilyra")
++		check(act(id,C.LEGACY_RELIEF_VISIT,C.STEWARD) and proof(id)==2,"Ilyra committed check-in")
++		check(not act(id,C.LEGACY_RELIEF_VISIT,C.STEWARD),"repeat check-in denied")
++		check(S.Workshop.NAMES[C.legacy_recipe(route)] in str(route_goal(id).get("detail","")),"personal specialty guide")
++		check(travel(id,S.WORKSHOP),"walk Ilyra to forge")
++		check(act(id,S.Workshop.single_code(C.legacy_recipe(route)),S.WORKSHOP) and proof(id)==3,"personal specialty committed")
++		check(host.realm_transaction(id,"craft_order_"+str(route)).is_empty(),"wrong delivery location")
++		check(C.recipient(route) in str(route_goal(id).get("line","")) and route_goal(id).get("destination")==C.destination(route),"personal delivery guide")
++		if id==1:check(travel(id,C.destination(route)),"actual route Gaia")
++		else:
++			point(id,C.destination(route)+Vector3(15,0,0))
++			check(travel(id,C.destination(route)),"regional approach")
++		stock(id,[60,60,10],S.Gear.MAX_AETHER)
++		act(id,C.DELIVER,C.destination(route))
++		check(proof(id)==3,"capacity failure keeps proof")
++		stock(id,[0,60,10],20)
++		act(id,C.DELIVER,C.destination(route))
++		check(proof(id)==3,"donation scarcity keeps proof")
++		stock(id,[60,60,10],20)
++		saved=store.profiles.duplicate(true);bytes=FileAccess.get_file_as_bytes(PATH)
++		store.path="user://missing-dir/ledger.json";act(id,C.DELIVER,C.destination(route))
++		check(proof(id)==3 and store.profiles==saved and FileAccess.get_file_as_bytes(PATH)==bytes and host.realm_fault,"failed delivery preserves proof")
++		reset_fault()
++		var prior:Dictionary=store.profiles[keys[id]].duplicate(true)
++		var seq:int=p(id).last_action+1
++		check(act(id,C.DELIVER,C.destination(route)) and job(id).is_empty(),"delivery committed")
++		var after:Dictionary=store.profiles[keys[id]];var cost:Array=C.LEGACY_RELIEF_DONATION[id-1]
++		check(after.aether==prior.aether+6 and after.supplies==[prior.supplies[0]-cost[0],prior.supplies[1]-cost[1],prior.supplies[2]-cost[2]] and after.advancement[0]==prior.advancement[0]+360,"exact reward and costs")
++		check(not world.action(id,seq,C.DELIVER) and host.realm_transaction(id,"craft_order_"+str(route)).is_empty(),"replay denied")
++		act(id,C.accept_code(route),C.STEWARD);check(job(id).is_empty(),"route rest enforced")
++		var fake:Dictionary={}
++		check(C.start(fake,"owner",route,10,p(id)) and C.current(fake,"owner",10+C.ARTISAN_WINDOW).is_empty(),"expiry")
++	var cold:=Store.new();check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==store.profiles,"v17 cold resume")
++	print("Legacy Relief Routes ",checks-failures,"/",checks," checks")
++	host.free();holder.free();world.close();quit(2 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 8780734..d0e2e2d 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1196,6 +1196,13 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 		var job:Dictionary=c.current(hub.settlement_jobs,hub.commission_scope(hero),hub.tick)
+ 		var route:int=c.CONCORD if operation.begins_with("settlement_commission_10_") else c.ENVOY
+ 		if not hub.settlement_access(hero) or not hero.get("concord_view" if route==c.CONCORD else "envoy_view",false) or not hub.relic_safe(hero) or job.get("route",-1)!=route or not c.ready(hero,job) or operation!=c.operation(job) or not c.at(hero.p,c.destination(route)):return {}
++	if operation in ["craft_order_10","craft_order_11","craft_order_12"]:
++		var hero:Dictionary=sim.players[id]
++		var hub:RefCounted=sim.zones[World.HUB]
++		var c=Sim.CraftOrders
++		var i:=int(operation.trim_prefix("craft_order_"))
++		var job:Dictionary=c.current(hub.craft_jobs,hub.commission_scope(hero),hub.tick)
++		if not hub.craft_order_access(hero) or not hero.get("craft_order_legacy_view",false) or not hub.relic_safe(hero) or job.get("route",-1)!=i or c.progress(job,hero)!=3 or not c.deliver_at(hero.p,i) or not c.can_reward(hero,i):return {}
+ 	if operation.begins_with("craft_order_artisan_"):
+ 		var hero:Dictionary=sim.players[id]
+ 		var hub:RefCounted=sim.zones[World.HUB]
+@@ -2041,7 +2048,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2094,6 +2101,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.SettlementCommissions.ENVOY_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.ENVOY_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true;owner.coalition_circuit_view=true;owner.ward_accord_view=true;owner.envoy_view=true
+ 			elif code==Sim.SettlementCommissions.CONCORD_CAPABILITY and Release.BUILD>=Sim.SettlementCommissions.CONCORD_BUILD:owner.settlement_view=true;owner.relief_circuit_view=true;owner.coalition_circuit_view=true;owner.ward_accord_view=true;owner.envoy_view=true;owner.concord_view=true
+ 			elif code==Sim.CraftOrders.CAPABILITY:owner.craft_order_view=Release.BUILD>=Sim.CraftOrders.BUILD
++			elif code==Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY and Release.BUILD>=Sim.CraftOrders.LEGACY_RELIEF_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true;owner.craft_order_field_view=true;owner.craft_order_arms_view=true;owner.craft_order_convoy_view=true;owner.craft_order_survey_view=true;owner.craft_order_shelter_view=true;owner.craft_order_artisan_view=true;owner.craft_order_legacy_view=true
+ 			elif code==Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY and Release.BUILD>=Sim.CraftOrders.ARTISAN_RELAY_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true;owner.craft_order_field_view=true;owner.craft_order_arms_view=true;owner.craft_order_convoy_view=true;owner.craft_order_survey_view=true;owner.craft_order_shelter_view=true;owner.craft_order_artisan_view=true
+ 			elif code==Sim.CraftOrders.SHELTER_CAPABILITY and Release.BUILD>=Sim.CraftOrders.SHELTER_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true;owner.craft_order_field_view=true;owner.craft_order_arms_view=true;owner.craft_order_convoy_view=true;owner.craft_order_survey_view=true;owner.craft_order_shelter_view=true
+ 			elif code==Sim.CraftOrders.SURVEY_CAPABILITY and Release.BUILD>=Sim.CraftOrders.SURVEY_BUILD:owner.craft_order_view=true;owner.craft_order_relief_view=true;owner.craft_order_field_view=true;owner.craft_order_arms_view=true;owner.craft_order_convoy_view=true;owner.craft_order_survey_view=true
+@@ -2728,7 +2736,8 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.CraftOrders.RELIEF_BUILD:send_action(Sim.CraftOrders.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.CraftOrders.FIELD_BUILD:send_action(Sim.CraftOrders.FIELD_CAPABILITY)
+ 		if remote_build>=Sim.CraftOrders.ARMS_BUILD:send_action(Sim.CraftOrders.ARMS_CAPABILITY)
+-		if remote_build>=Sim.CraftOrders.ARTISAN_RELAY_BUILD:send_action(Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY)
++		if remote_build>=Sim.CraftOrders.LEGACY_RELIEF_BUILD:send_action(Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY)
++		elif remote_build>=Sim.CraftOrders.ARTISAN_RELAY_BUILD:send_action(Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY)
+ 		elif remote_build>=Sim.CraftOrders.SHELTER_BUILD:send_action(Sim.CraftOrders.SHELTER_CAPABILITY)
+ 		elif remote_build>=Sim.CraftOrders.SURVEY_BUILD:send_action(Sim.CraftOrders.SURVEY_CAPABILITY)
+ 		elif remote_build>=Sim.CraftOrders.CONVOY_BUILD:send_action(Sim.CraftOrders.CONVOY_CAPABILITY)
+@@ -2791,16 +2800,17 @@ func receive_map(packet:PackedInt32Array):
+ 						gear_notice_age=5.
+ 				order_view=accepted
+ 		return
+-	if not packet.is_empty() and packet[0] in [Sim.CraftOrders.FEATURE,Sim.CraftOrders.RELIEF_FEATURE,Sim.CraftOrders.FIELD_FEATURE,Sim.CraftOrders.ARMS_FEATURE,Sim.CraftOrders.CONVOY_FEATURE,Sim.CraftOrders.SURVEY_FEATURE,Sim.CraftOrders.SHELTER_FEATURE,Sim.CraftOrders.ARTISAN_RELAY_FEATURE]:
+-		var artisan:bool=packet[0]==Sim.CraftOrders.ARTISAN_RELAY_FEATURE
++	if not packet.is_empty() and packet[0] in [Sim.CraftOrders.FEATURE,Sim.CraftOrders.RELIEF_FEATURE,Sim.CraftOrders.FIELD_FEATURE,Sim.CraftOrders.ARMS_FEATURE,Sim.CraftOrders.CONVOY_FEATURE,Sim.CraftOrders.SURVEY_FEATURE,Sim.CraftOrders.SHELTER_FEATURE,Sim.CraftOrders.ARTISAN_RELAY_FEATURE,Sim.CraftOrders.LEGACY_RELIEF_FEATURE]:
++		var legacy:bool=packet[0]==Sim.CraftOrders.LEGACY_RELIEF_FEATURE
++		var artisan:bool=packet[0]==Sim.CraftOrders.ARTISAN_RELAY_FEATURE or legacy
+ 		var shelter:bool=packet[0]==Sim.CraftOrders.SHELTER_FEATURE or artisan
+ 		var survey:bool=packet[0]==Sim.CraftOrders.SURVEY_FEATURE or shelter
+ 		var convoy:bool=packet[0]==Sim.CraftOrders.CONVOY_FEATURE or survey
+ 		var arms:bool=packet[0]==Sim.CraftOrders.ARMS_FEATURE or convoy
+ 		var field:bool=packet[0]==Sim.CraftOrders.FIELD_FEATURE or arms
+ 		var extended:bool=packet[0]==Sim.CraftOrders.RELIEF_FEATURE or field
+-		if realm_build>=(Sim.CraftOrders.ARTISAN_RELAY_BUILD if artisan else Sim.CraftOrders.SHELTER_BUILD if shelter else Sim.CraftOrders.SURVEY_BUILD if survey else Sim.CraftOrders.CONVOY_BUILD if convoy else Sim.CraftOrders.ARMS_BUILD if arms else Sim.CraftOrders.FIELD_BUILD if field else Sim.CraftOrders.RELIEF_BUILD if extended else Sim.CraftOrders.BUILD):
+-			var accepted:=Sim.CraftOrders.read(packet,extended,field,arms,convoy,survey,shelter,artisan)
++		if realm_build>=(Sim.CraftOrders.LEGACY_RELIEF_BUILD if legacy else Sim.CraftOrders.ARTISAN_RELAY_BUILD if artisan else Sim.CraftOrders.SHELTER_BUILD if shelter else Sim.CraftOrders.SURVEY_BUILD if survey else Sim.CraftOrders.CONVOY_BUILD if convoy else Sim.CraftOrders.ARMS_BUILD if arms else Sim.CraftOrders.FIELD_BUILD if field else Sim.CraftOrders.RELIEF_BUILD if extended else Sim.CraftOrders.BUILD):
++			var accepted:=Sim.CraftOrders.read(packet,extended,field,arms,convoy,survey,shelter,artisan,legacy)
+ 			if not accepted.is_empty():
+ 				var before:int=craft_order_view.get("route",-1)
+ 				if accepted.route>=0 and before<0:
+@@ -4469,6 +4479,7 @@ func input_event(event:InputEvent):
+ 							if craft_order_view.route>=0:send_action(Sim.CraftOrders.CANCEL)
+ 						elif event.shift_pressed and craft_order_view.route<0:
+ 							craft_choice=(craft_choice+1)%craft_order_view.rests.size()
++						elif Sim.CraftOrders.legacy_route(craft_order_view.route) and craft_order_view.crafted==1 and Sim.CraftOrders.at(hero.p):send_action(Sim.CraftOrders.LEGACY_RELIEF_VISIT)
+ 						elif craft_order_view.route==Sim.CraftOrders.ARTISAN_RELAY and craft_order_view.crafted==1 and hero.p.distance_squared_to(Sim.CraftOrders.artisan_warden())<=Sim.CraftOrders.REACH*Sim.CraftOrders.REACH:send_action(Sim.CraftOrders.ARTISAN_RELAY_VISIT)
+ 						elif craft_order_view.route>=0 and Sim.CraftOrders.deliver_at(hero.p,craft_order_view.route):send_action(Sim.CraftOrders.DELIVER)
+ 						elif craft_order_view.route<0 and Sim.CraftOrders.at(hero.p) and craft_choice<craft_order_view.rests.size() and Sim.CraftOrders.unlocked(hero,craft_choice,frame.get("story",[])) and craft_order_view.rests[craft_choice]==0:send_action(Sim.CraftOrders.accept_code(craft_choice))
+@@ -5408,7 +5419,27 @@ func raw_route()->Dictionary:
+ 		else:
+ 			var plan:=Sim.CraftOrders.plan(i,craft_order_view.crafted,supplies)
+ 			if plan.is_empty():return Wayfinder.dest(null,"Reading supplies")
+-			if i==Sim.CraftOrders.ARTISAN_RELAY and plan.get("artisan_visit",false):
++			if Sim.CraftOrders.legacy_route(i):
++				var legacy_item:int=plan.legacy_recipe
++				var c=Sim.CraftOrders
++				if legacy_item>=0:goal=Wayfinder.workshop_route(legacy_item,frame,me,supplies)
++				elif craft_order_view.crafted==1:
++					goal=Wayfinder.dest(c.STEWARD,"Report relief to Steward Ilyra")
++					if c.at(me.p):goal.line="Q Check in with Ilyra"
++				else:
++					var donation:Array=c.LEGACY_RELIEF_DONATION[i-c.ARTISAN_COUNT]
++					if not c.stock_ready(supplies,i):
++						var missing:=[maxi(0,donation[0]-int(supplies[0])),maxi(0,donation[1]-int(supplies[1]))]
++						var nearby:=Wayfinder.missing_supply(frame,me.p,missing)
++						if missing!=[0,0] and not nearby.is_empty():goal=Wayfinder.dest(nearby.p,"Gather "+Sim.Supplies.NAMES[nearby.kind]);goal.approximate=true
++						elif missing!=[0,0]:goal=Wayfinder.dest(null,"Gather missing Dawnleaf / Sunresin or trade")
++						else:goal=Wayfinder.resolve("tonic",frame,me,-1,null,supplies)
++					elif int(me.aether)<donation[3]:goal=Wayfinder.resolve("supply_aether",frame,me)
++					elif int(me.aether)>Gear.MAX_AETHER-c.AETHER[i]+donation[3]:goal=Wayfinder.dest(null,"Spend some Aether before delivery")
++					else:
++						goal=Wayfinder.dest(c.destination(i),"Deliver to "+c.recipient(i))
++						if c.deliver_at(me.p,i):goal.line="Q Deliver "+c.deliver_text(i) if craft_order_view.wait==0 else "Wait %ds before delivery"%craft_order_view.wait
++			elif i==Sim.CraftOrders.ARTISAN_RELAY and plan.get("artisan_visit",false):
+ 				goal=Wayfinder.dest(Sim.CraftOrders.artisan_warden(),"Speak to Warden of Gaia")
+ 				if me.p.distance_to(goal.p)<=Sim.CraftOrders.REACH:goal.line="Q Check in with Warden of Gaia"
+ 			elif i==Sim.CraftOrders.ARTISAN_RELAY and craft_order_view.crafted==2 and int(me.aether)>Gear.MAX_AETHER-3:goal=Wayfinder.dest(null,"Make room for 3 Aether before assay")
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 3b1b57d..8300048 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -809,8 +809,9 @@ func craft_order_packet(p:Dictionary,outdoors:bool)->PackedInt32Array:
+ 	var survey:bool=p.get("craft_order_survey_view",false)
+ 	var shelter:bool=p.get("craft_order_shelter_view",false)
+ 	var artisan:bool=p.get("craft_order_artisan_view",false)
+-	for i in range(CraftOrders.limit(extended,field,arms,convoy,survey,shelter,artisan)):rests.append(node_wait(p,craft_rest,i))
+-	return CraftOrders.packet(CraftOrders.current(craft_jobs,commission_scope(p),tick),rests,tick,outdoors,ceili(maxf(p.recall_combat,p.hub_cd)),extended,field,p,arms,convoy,survey,shelter,artisan)
++	var legacy:bool=p.get("craft_order_legacy_view",false)
++	for i in range(CraftOrders.limit(extended,field,arms,convoy,survey,shelter,artisan,legacy)):rests.append(node_wait(p,craft_rest,i))
++	return CraftOrders.packet(CraftOrders.current(craft_jobs,commission_scope(p),tick),rests,tick,outdoors,ceili(maxf(p.recall_combat,p.hub_cd)),extended,field,p,arms,convoy,survey,shelter,artisan,legacy)
+ 
+ func craft_order_access(p:Dictionary)->bool:
+ 	return managed and realm and phase=="outpost" and not hub_fault and realm_transact.is_valid() and p.get("craft_order_view",false) and p.hp>0 and p.travel_lock<=0 and not str(p.get("commission_owner","")).is_empty()
+@@ -820,6 +821,7 @@ func craft_order_use(p:Dictionary,code:int):
+ 	var owner:=commission_scope(p)
+ 	var job:=CraftOrders.current(craft_jobs,owner,tick)
+ 	var modern:bool=p.get("craft_order_relief_view",false)
++	if (CraftOrders.legacy_accept(code)>=0 or code==CraftOrders.LEGACY_RELIEF_VISIT or CraftOrders.legacy_route(job.get("route",-1))) and not p.get("craft_order_legacy_view",false):return
+ 	if (code in [CraftOrders.ARTISAN_RELAY_ACCEPT,CraftOrders.ARTISAN_RELAY_VISIT] or job.get("route",-1)==CraftOrders.ARTISAN_RELAY) and not p.get("craft_order_artisan_view",false):return
+ 	if (code==CraftOrders.SHELTER_ACCEPT or job.get("route",-1)==CraftOrders.SHELTER) and (not p.get("craft_order_shelter_view",false) or not p.get("relay_view",false)):return
+ 	if (code==CraftOrders.SURVEY_ACCEPT or job.get("route",-1)==CraftOrders.SURVEY) and not p.get("craft_order_survey_view",false):return
+@@ -831,6 +833,8 @@ func craft_order_use(p:Dictionary,code:int):
+ 	if code==CraftOrders.CANCEL:
+ 		if job.is_empty():return
+ 		craft_jobs.erase(owner)
++	elif code==CraftOrders.LEGACY_RELIEF_VISIT:
++		if not CraftOrders.legacy_visit(craft_jobs,owner,tick,p):return
+ 	elif code==CraftOrders.ARTISAN_RELAY_VISIT:
+ 		CraftOrders.artisan_visit(craft_jobs,owner,tick,p)
+ 	elif code==CraftOrders.DELIVER:
+@@ -840,13 +844,14 @@ func craft_order_use(p:Dictionary,code:int):
+ 		p.aether=awarded.aether;p.supplies=awarded.supplies.duplicate();p.advancement=awarded.advancement.duplicate()
+ 		craft_jobs.erase(owner);reserve_node(p,craft_rest,job.route,CraftOrders.REST)
+ 	else:
+-		var i:=CraftOrders.ARTISAN_RELAY if code==CraftOrders.ARTISAN_RELAY_ACCEPT else CraftOrders.SHELTER if code==CraftOrders.SHELTER_ACCEPT else CraftOrders.SURVEY if code==CraftOrders.SURVEY_ACCEPT else CraftOrders.CONVOY if code==CraftOrders.CONVOY_ACCEPT else CraftOrders.ARMS if code==CraftOrders.ARMS_ACCEPT else CraftOrders.FIELD if code==CraftOrders.FIELD_ACCEPT else CraftOrders.RELIEF if code==CraftOrders.RELIEF_ACCEPT else code-CraftOrders.FIRST_ACTION
++		var i:=CraftOrders.legacy_accept(code) if CraftOrders.legacy_accept(code)>=0 else CraftOrders.ARTISAN_RELAY if code==CraftOrders.ARTISAN_RELAY_ACCEPT else CraftOrders.SHELTER if code==CraftOrders.SHELTER_ACCEPT else CraftOrders.SURVEY if code==CraftOrders.SURVEY_ACCEPT else CraftOrders.CONVOY if code==CraftOrders.CONVOY_ACCEPT else CraftOrders.ARMS if code==CraftOrders.ARMS_ACCEPT else CraftOrders.FIELD if code==CraftOrders.FIELD_ACCEPT else CraftOrders.RELIEF if code==CraftOrders.RELIEF_ACCEPT else code-CraftOrders.FIRST_ACTION
+ 		if not CraftOrders.valid(i) or node_wait(p,craft_rest,i)>0 or not CraftOrders.start(craft_jobs,owner,i,tick,p):return
+ 	p.hub_cd=.6;p.action=5;p.fx=p.p;p.action_id+=1
+ 
+ func credit_craft_order(p:Dictionary,code:int):
+ 	if craft_order_access(p):
+ 		var job:=CraftOrders.current(craft_jobs,commission_scope(p),tick)
++		if CraftOrders.legacy_route(job.get("route",-1)) and not p.get("craft_order_legacy_view",false):return
+ 		if job.get("route",-1)==CraftOrders.ARTISAN_RELAY and not p.get("craft_order_artisan_view",false):return
+ 		if job.get("route",-1)==CraftOrders.SURVEY and not p.get("craft_order_survey_view",false):return
+ 		if job.get("route",-1)==CraftOrders.CONVOY and not p.get("craft_order_convoy_view",false):return
+@@ -1209,6 +1214,10 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if code==Ops.ACTION and not operation_available(p):
+ 		rejected+=1;return false
++	if CraftOrders.is_action(code) and (CraftOrders.legacy_accept(code)>=0 or code==CraftOrders.LEGACY_RELIEF_VISIT):
++		var legacy_job:=CraftOrders.current(craft_jobs,commission_scope(p),tick)
++		var i:=CraftOrders.legacy_accept(code) if code!=CraftOrders.LEGACY_RELIEF_VISIT else int(legacy_job.get("route",-1))
++		if not p.get("craft_order_legacy_view",false) or not CraftOrders.legacy_route(i) or not CraftOrders.unlocked(p,i):return false
+ 	if CraftOrders.is_action(code) and (not craft_order_access(p) or not CraftOrders.action_at(p.p,code,CraftOrders.current(craft_jobs,commission_scope(p),tick)) or (code in [CraftOrders.ARTISAN_RELAY_ACCEPT,CraftOrders.ARTISAN_RELAY_VISIT] and (not p.get("craft_order_artisan_view",false) or not CraftOrders.unlocked(p,CraftOrders.ARTISAN_RELAY) or p.expeditions>=MAX_EXPEDITIONS)) or (code==CraftOrders.SHELTER_ACCEPT and (not p.get("craft_order_shelter_view",false) or not p.get("relay_view",false) or not CraftOrders.unlocked(p,CraftOrders.SHELTER))) or (code==CraftOrders.SURVEY_ACCEPT and (not p.get("craft_order_survey_view",false) or not CraftOrders.unlocked(p,CraftOrders.SURVEY))) or (code==CraftOrders.CONVOY_ACCEPT and (not p.get("craft_order_convoy_view",false) or not CraftOrders.unlocked(p,CraftOrders.CONVOY) or not CraftOrders.convoy_baselines_valid(p))) or (code==CraftOrders.ARMS_ACCEPT and (not p.get("craft_order_arms_view",false) or not CraftOrders.unlocked(p,CraftOrders.ARMS))) or (code==CraftOrders.FIELD_ACCEPT and (not p.get("craft_order_field_view",false) or not CraftOrders.unlocked(p,CraftOrders.FIELD) or p.expeditions>=MAX_EXPEDITIONS)) or (code==CraftOrders.RELIEF_ACCEPT and (not p.get("craft_order_relief_view",false) or not CraftOrders.unlocked(p,CraftOrders.RELIEF)))):
+ 		rejected+=1;return false
+ 	if code==WitnessTrail.ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not WitnessTrail.can_use(p)):
