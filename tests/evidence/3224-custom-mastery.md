@@ -1,6 +1,6 @@
 # 3224 — Custom Mastery Plans
 
-**Candidate verified in isolation.** Dec 25, 2026 Pacific. Parent live 3223, exact source branch `efc69452f22904a423c1349d59a6a31240233c13`.
+**Live verified on the existing realm; matching launcher channel publication.** Dec 25, 2026 Pacific. Parent live 3223, exact source branch `efc69452f22904a423c1349d59a6a31240233c13`.
 
 ## Player journey
 1. Earn mastery XP through quests, combat and other existing activities. Each level after 1 provides one point.
@@ -16,3 +16,7 @@
 - Native 402 of 408 resource entries byte-identical, six changed compiled scripts. Overlay 99 of 105 entries unchanged; bridge six of eight unchanged, exact embedded flow hash. All six graphics packs and private media routes unchanged. No new art shipped. No graphical display/GPU, so no fresh screenshot or visual QA claim; headless layout geometry only. No independent physical Windows/WAN, Steam or measured MMO scale evidence.
 - Recovered all 96 pinned source patches over retained archive; 426 tracked files compared, zero differences. Raw missing editable art not substituted.
 - Native pack SHA-256 `1d648cec3c8e347201ddc67d081a3a8dec6e2f283615442f6e6bbd493b54cf29`, original runtime executable reconstruction `7e607cd0aac00dccc40e3ba5ba9bb167e81f626870f4cf27054e8a7c38040c0f`; 77 immutable private chunks, 5,017,288 exact readback bytes. Windows bridge `8ee202edaa02a0979efea074e91f1875b1528d2648324c2bc18c8b667df8460a`, embedded flow `a782091961e3c734b06bbede67725b24db331a70d4f5fffdc99ee13069d024ec`. Exact prior/current seven Worker modules read back; inherited exports, containers, compatibility, entry points and eight bindings verified. First uploaded version was not eligible (metadata omitted declarative export); strict corrected version uses identical code and explicit existing export; no deployment of rejected version.
+
+## Promotion
+
+Verified prior branch SHA, actual public HTTP 200, fresh native 3223 ready/empty, no competing intent, same container and active Worker. Target-specific private intent readback, strict version 9c342dfe-1c10-444b-8411-d4504b16f1ef deployed as f4304cf6-a1e3-40ea-bee0-3eb40e611201. Actual fresh native 3224 ready, empty, same container, then public ready HTTP 200. Cleared only own exact intent. Static commit dfe6b3116ffacab478196803dccb5f79678f7358 read back 19/19 files exactly; matching build, channel, bridge and flow pins published together through expected-head branch update. Existing state retained.

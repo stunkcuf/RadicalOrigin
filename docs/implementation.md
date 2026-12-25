@@ -1,10 +1,10 @@
-## Current candidate — Custom Mastery Plans (3224)
+## Current live gameplay milestone — Custom Mastery Plans (3224)
 
 Gameplay-only progression: 512 bounded allocations, personal rank budget, three local per-hero plans, free atomic safe-forge fit; six compiled scripts, exact previous graphics. [Evidence](../tests/evidence/3224-custom-mastery.md).
 
 1. **Done isolated / Blocked external:** native TLS and v17 cold resume; independent two-home Windows unverified.
 2. **In progress / Next:** connected co-op narrative and exact internally reviewed asset handoffs.
-3. **Done candidate / Next:** custom earned mastery; wider inventory, gear, loot and crafting.
+3. **Done slice / Next:** custom earned mastery; wider inventory, gear, loot and crafting.
 4. **Blocked:** actual Windows graphical/performance and Steam verification.
 5. **In progress:** same realm, measured load/soak pending.
 

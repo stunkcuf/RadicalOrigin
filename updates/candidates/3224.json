@@ -1,8 +1,8 @@
 {
   "build": 3224,
   "version": "0.32.24",
-  "status": "STAGED_EXACT_CANDIDATE",
-  "realmBuild": 3223,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3224,
   "sourceParentBuild": 3223,
   "ledgerVersion": 17,
   "sourceCommit": "efc69452f22904a423c1349d59a6a31240233c13",
@@ -37,8 +37,8 @@
     "bytes": 1040636,
     "sha256": "8ee202edaa02a0979efea074e91f1875b1528d2648324c2bc18c8b667df8460a"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3224/source-chain.json",
   "evidence": "tests/evidence/3224-custom-mastery.md",
   "tests": {
@@ -55,8 +55,11 @@
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
     "inheritedBindings": 8,
-    "verifiedTrackedFiles": 426
+    "verifiedTrackedFiles": 426,
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "9c342dfe-1c10-444b-8411-d4504b16f1ef",
-  "verifiedParts": 77
+  "verifiedParts": 77,
+  "workerDeployment": "f4304cf6-a1e3-40ea-bee0-3eb40e611201",
+  "staticCommit": "dfe6b3116ffacab478196803dccb5f79678f7358"
 }
