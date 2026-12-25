@@ -1,8 +1,8 @@
 {
   "build": 3229,
   "version": "0.32.29",
-  "status": "STAGED_VERIFIED_AWAITING_EMPTY_REALM",
-  "realmBuild": 3228,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3229,
   "sourceParentBuild": 3228,
   "sourceCommit": "00113ddb88947380794b382d5ec62fe3d9bc7402",
   "sourcePatch": "updates/candidates/3229-northern-relief.patch",
@@ -36,8 +36,8 @@
     "bytes": 1057628,
     "sha256": "c7a89c99c8d4ed783664471c320f5f499e461bbf773c033050123925b1aa6189"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3229/source-chain.json",
   "evidence": "tests/evidence/3229-northern-relief.md",
   "tests": {
@@ -55,8 +55,11 @@
     "verifiedNonAssetNonCacheGameFiles": 303,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "e28f3232-8766-4763-a2bd-2b1c78394b6a",
-  "verifiedParts": 77
+  "verifiedParts": 77,
+  "workerDeployment": "7f5660d8-8603-4b82-9d28-280c8d06b6bc",
+  "staticCommit": "68ad115f4f28aaaf6720b16a135787dee8772a15"
 }

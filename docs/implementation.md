@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Field Salvager Sweep (3228)
+## Current live gameplay milestone — Northern Relief Network (3229)
+
+Three connected personal camp stories from Northroad → Longwatch → Westwind → Embertrail. Nine ordered objectives, three named hunts, six individually earned report rewards and 22 camp journeys total (18 Aether + 1,100 XP and supplies per hero, excluding normal combat rewards). 276/276 focused and 1,076/1,076 regressions per exact source/native/embedded bridge, 25,927 authority-walk ticks across all three routes; actual J Track/Y, nearby passive observer denied, legacy 19-row packet retained, cold v17 and exact native TLS recovery/forward. No new persistent fields or art. [Evidence](../tests/evidence/3229-northern-relief.md).
+
+1. **Done isolated / Blocked external:** native TLS and v17 cold recovery; independent Windows on two external networks unverified.
+2. **In progress / Next:** three onward camp stories, more connected co-op adventures and exact internally reviewed assets next.
+3. **Done slice / Next:** 22 personally earned camp journeys, nine new objectives and six individual report rewards; broader gear, crafting, story and combat depth next.
+4. **Blocked:** graphical capture, physical Windows performance, Steam packaging.
+5. **In progress:** authoritative persistent realm; measured load, soak and latency pending.
+
+## Previous live gameplay milestone — Field Salvager Sweep (3228)
 
 Field Salvager Harness now offers explicit Ctrl+E collection of up to two (Rank I) or four (Rank II) nearby personal ordinary caches after a hunt. Stop moving and wait for combat safety; only fully fitting caches within 3m are selected. E remains single-cache; Shift+E remains champion choice. 47/47 focused plus 9,008/9,008 regressions per recovered source, exact native and embedded bridge; 601 extra source checks; 77 immutable parts; cold v17 candidate→3227→candidate TLS. No new persistent fields or art. [Evidence](../tests/evidence/3228-salvage-sweep.md).
 

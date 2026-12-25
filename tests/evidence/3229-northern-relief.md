@@ -1,6 +1,6 @@
 # 3229 — Northern Relief Network
 
-Status: staged exact candidate, not yet live. Parent 00113ddb88947380794b382d5ec62fe3d9bc7402 (3228 Field Salvager Sweep).
+Status: LIVE — dedicated realm 3229 ready; matching Windows channel publication in this commit. Parent 00113ddb88947380794b382d5ec62fe3d9bc7402 (3228 Field Salvager Sweep).
  
 ## Player-facing change
 Three personal connected three-stage camp journeys: Astra’s Signal Ledger at Northroad → Tor at Longwatch (northern supply fork, Northreach Breaker, high trail), Tor’s Relief Line at Longwatch → Lyra at Westwind (Mystic Forest relief junction, Timberback Wanderer, western approach), Lyra’s Last Lantern at Westwind → Nim at Embertrail (Westwind Revenant, missing caravan trail junction, lantern bend). J → Available, select and Track, reach the named sender and Y, follow each objective, give Y at the recipient. F2 advisory plan; friends accept, survey, contribute to hunts and claim individually. Rewards per hero 5/6/7 Aether, 320/360/420 XP, supplies [3,3,1]/[4,3,1]/[3,4,2] in leaf/resin/tonic order; normal combat rewards separate. 22 total camp journeys. No art or durable schema change.
@@ -16,4 +16,7 @@ Three personal connected three-stage camp journeys: Astra’s Signal Ledger at N
 - Source patch SHA-256 87f8c5120495551eda09c98694a5ba239345a61cb3cecb79fb7cd6b0bc53194f
 - Native PCK 8bc2e954734a82410320a6a083679732862f844eab9af97505f1777b04f63258; executable ff26bace5899519882814f71c9aa833774c0b61c2af84811a18e10225c46a285; appended segment 26dd11b9694cee354b6ccd43eea4c4ac5644c6dfd49a9e31e8f2c65f20b39f02
 - Windows embedded bridge c7a89c99c8d4ed783664471c320f5f499e461bbf773c033050123925b1aa6189; flow 2269e1c61c0e74d7bfe06e53a080bc0fbb93c6178dd4ef02bdd5a16896b064e5
-- Candidate Worker version e28f3232-8766-4763-a2bd-2b1c78394b6a, uploaded but not deployed.
+- Candidate Worker version e28f3232-8766-4763-a2bd-2b1c78394b6a, deployed at 100%; deployment 7f5660d8-8603-4b82-9d28-280c8d06b6bc.
+
+## Safe promotion
+Actual branch compared identical to parent and prior Worker version verified, fresh private 3228 heartbeat ready/unoccupied (age 1,466 ms at deploy), target-specific marker confirmed. New exact version applied; fresh private 3229 ready/unoccupied (age 9,961 ms) and same running container identity; public /health HTTP 200 ready. Own marker cleared and absence verified. Static candidate commit 68ad115f4f28aaaf6720b16a135787dee8772a15: all 17 files byte-for-byte read back. Final optimistic branch advance keeps exact client/authority pins together. Existing lease/cron/budget/access and v17 realm unchanged. 
