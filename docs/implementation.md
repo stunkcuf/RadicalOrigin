@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Field Refit Frame (3227)
+## Current live gameplay milestone — Field Salvager Sweep (3228)
+
+Field Salvager Harness now offers explicit Ctrl+E collection of up to two (Rank I) or four (Rank II) nearby personal ordinary caches after a hunt. Stop moving and wait for combat safety; only fully fitting caches within 3m are selected. E remains single-cache; Shift+E remains champion choice. 47/47 focused plus 9,008/9,008 regressions per recovered source, exact native and embedded bridge; 601 extra source checks; 77 immutable parts; cold v17 candidate→3227→candidate TLS. No new persistent fields or art. [Evidence](../tests/evidence/3228-salvage-sweep.md).
+
+1. **Done isolated / Blocked external:** native TLS and v17 recovery; independent Windows on two homes unverified.
+2. **In progress / Next:** personal multi-cache collection supports group hunts; next connected co-op adventures and exact internally reviewed assets.
+3. **Done slice / Next:** durable whole-cache salvage and earned equipment progression; broader gear, crafting and story remain next.
+4. **Blocked:** graphical capture, native Windows performance and Steam packaging.
+5. **In progress:** authoritative persistent realm; measured load, soak and latency pending.
+
+## Previous live gameplay milestone — Field Refit Frame (3227)
 
 Field Refit Frame is the 25th earned equipment template: two personal commissions, Ashglass and one claimed memory unlock free owned-only complete build refits on quiet wilderness roads; three memories, Heartwood and Tideglass unlock quiet dry off-road refits. Stop moving, then I → Favorites → Full adventure loadouts. Existing safe forge remains available; no crafting bypass, no new ledger fields or art. 39/39 focused + 53,834/53,834 regressions each on exact source/native/embedded bridge; 1,727 additional source regressions, 77 immutable parts verified, candidate→3226→candidate cold v17 and native TLS. [Evidence](../tests/evidence/3227-field-refit.md).
 

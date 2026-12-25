@@ -19,3 +19,8 @@ Earn Field Salvager Harness I with one Ashglass win and one personal claimed mem
 - Native executable SHA-256: `9a6a7af817a44a9952e0065231f404911a2367f31dbb67ae0354c956586a76df`
 - Embedded flow SHA-256: `a790f437f302c42f64cb9a26da74c49d822081e4e9cef85b475fbdbba4e4ee72` (1,047,596 bytes)
 - Launcher bridge SHA-256: `b5a06400d565689c1f71084508dab4360199f215d1d988e6160a2f263b21ef49` (1,056,412 bytes)
+
+## Live promotion
+- Exact Worker candidate 0293b979-cf3b-45f3-8c6a-7f8d638ad65d; all seven module readbacks verified, same eight bindings, runtime, exports, container declaration and handlers. Deployment 56ef0c37-1ccd-4b04-9dd8-8360dc5abb23.
+- Fresh 3227 private occupancy empty (heartbeat age 14.4s), exact branch head and own target-specific promotion intent verified immediately before deployment. Alarm-driven graceful same-container restart; at 09:13 Pacific public ready HTTP 200 and fresh private native 3228 ready, empty, then exact marker cleared. No active player interrupted.
+- Static commit f39615e767767a39aa2ee99147225ea60cfefd94, all 17 full readbacks exact. Existing Windows channel advanced atomically with roadmap, evidence and candidate record using expected-parent lease; no new branch, service, access, asset or policy. Final readback verified separately.

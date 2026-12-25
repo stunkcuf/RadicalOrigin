@@ -1,8 +1,8 @@
 {
   "build": 3228,
   "version": "0.32.28",
-  "status": "STAGED_VERIFIED_NOT_PROMOTED",
-  "realmBuild": 3227,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3228,
   "sourceParentBuild": 3227,
   "sourceCommit": "f1c4eef0560b20a5b69aa9084eaa771d9071e9dd",
   "sourcePatch": "updates/candidates/3228-salvage-sweep.patch",
@@ -36,8 +36,8 @@
     "bytes": 1056412,
     "sha256": "b5a06400d565689c1f71084508dab4360199f215d1d988e6160a2f263b21ef49"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3228/source-chain.json",
   "evidence": "tests/evidence/3228-salvage-sweep.md",
   "tests": {
@@ -55,8 +55,11 @@
     "verifiedNonAssetNonCacheFiles": 302,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "0293b979-cf3b-45f3-8c6a-7f8d638ad65d",
-  "verifiedParts": 77
+  "verifiedParts": 77,
+  "workerDeployment": "56ef0c37-1ccd-4b04-9dd8-8360dc5abb23",
+  "staticCommit": "f39615e767767a39aa2ee99147225ea60cfefd94"
 }
