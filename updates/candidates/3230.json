@@ -1,8 +1,8 @@
 {
   "build": 3230,
   "version": "0.32.30",
-  "status": "STAGED_VERIFIED_AWAITING_EMPTY_REALM",
-  "realmBuild": 3229,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3230,
   "sourceParentBuild": 3229,
   "sourceCommit": "d3ce66d9f61ea413b5ec22ba7982d46fff2a5557",
   "sourcePatch": "updates/candidates/3230-guild-workshop.patch",
@@ -36,8 +36,8 @@
     "bytes": 1057948,
     "sha256": "7a40ff1d49025546d2021a5c5c6f71c3001d2a97f380ec08f9b99c7862fad6ae"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3230/source-chain.json",
   "evidence": "tests/evidence/3230-guild-workshop.md",
   "tests": {
@@ -54,8 +54,11 @@
     "verifiedNonAssetNonCacheGameFiles": 304,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "5dac95dc-2ea1-49e7-8a23-835829efaab1",
-  "verifiedParts": 77
+  "verifiedParts": 77,
+  "workerDeployment": "58deb40e-6912-482c-aae1-a5fe8ed66b1c",
+  "staticCommit": "93b7191036d0568e1dcfd037fa3a1248975f4c61"
 }

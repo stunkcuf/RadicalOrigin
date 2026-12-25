@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Northern Relief Network (3229)
+## Current live gameplay milestone — Regional Guild Workshop (3230)
+
+Four original forge conversions expand the material workshop from 20 to 24 recipes on the sixth Guilds page. Two personal commissions, a specific claimed regional memory and a matching expedition victory unlock each recipe. Waystation Field Draught (tonics), Gaia Resin Binding (Sunresin), Relay Flux Smelting (Aether), Astral Fiber Recovery (Dawnleaf + Sunresin). Exact quantity 1–20, personal prerequisites, Track, forge-only atomic exchanges and mutual material trade; strictly lossy, no XP faucet, new persistent field, art or player-guild system. 148,592/148,592 focused and 40,643/40,643 regression checks per exact source/native/embedded bridge; actual UI clicks, two specialists’ transactions, consented trade, cold v17 and native TLS recovery/forward. [Evidence](../tests/evidence/3230-guild-workshop.md).
+
+1. **Done isolated / Blocked external:** exact native TLS and v17 cold recovery; two independent Windows homes remain unverified.
+2. **In progress / Next:** complementary regional supply professions support co-op; next connected adventures and exact internally reviewed production assets.
+3. **Done slice / Next:** 24 recipes, four new personally earned guild-workshop conversions, durable trade; wider equipment, professions and story next.
+4. **Blocked:** graphical capture, native Windows performance, Steam packaging.
+5. **In progress:** authoritative persistent realm; measured load, soak and latency pending.
+
+## Previous live gameplay milestone — Northern Relief Network (3229)
 
 Three connected personal camp stories from Northroad → Longwatch → Westwind → Embertrail. Nine ordered objectives, three named hunts, six individually earned report rewards and 22 camp journeys total (18 Aether + 1,100 XP and supplies per hero, excluding normal combat rewards). 276/276 focused and 1,076/1,076 regressions per exact source/native/embedded bridge, 25,927 authority-walk ticks across all three routes; actual J Track/Y, nearby passive observer denied, legacy 19-row packet retained, cold v17 and exact native TLS recovery/forward. No new persistent fields or art. [Evidence](../tests/evidence/3229-northern-relief.md).
 

@@ -1,6 +1,6 @@
 # 3230 — Regional Guild Workshop
 
-Status: staged exact candidate, not yet live. Parent d3ce66d9f61ea413b5ec22ba7982d46fff2a5557 (3229 Northern Relief Network).
+Status: LIVE — dedicated realm 3230 ready; matching Windows channel publication in this commit. Parent d3ce66d9f61ea413b5ec22ba7982d46fff2a5557 (3229 Northern Relief Network).
 
 ## Gameplay
 Four distinct earned regional forging recipes expand the material workshop from 20 to 24, on a sixth **Guilds** page; this is a recipe category, not a new player-guild system. I → Materials → Workshop recipes → Guilds; select, preview exact quantity 1–20, Track to personal missing proof/material or closest known safe forge, then Make exchanges. No new currency, equipment art, XP faucet or save field. Existing personal two commissions + region memory + one matching expedition victory required, without needing the campaign ending.
@@ -22,4 +22,7 @@ Original supplies, cap and forge-only rules preserved, strictly lossy potential 
 Source patch 81eacc9a5991883cb682b46b8ba511ebdf46167e76835cb5c6f20635c0e57334
 Native PCK daf349988ebcf6a6bed0ee5fb3dca92f3c6208448a12be69e18e3d5c351a5470; executable 3659229dcbdf620b1220ca2d09f944fde790ca28020f884cf14e7eb917bf2a90; appended c9c4e73ddd20b8ebb5cb856d413d262f0f0b9df601df3dcc71b1a0e66e6f7263
 Windows bridge 7a40ff1d49025546d2021a5c5c6f71c3001d2a97f380ec08f9b99c7862fad6ae; embedded flow 2759441d3ef7446173f56f7a49991cc3709bcbc7ec81c5ae4ee089da29d91eef
-Candidate Worker 5dac95dc-2ea1-49e7-8a23-835829efaab1, uploaded not deployed.
+Candidate Worker 5dac95dc-2ea1-49e7-8a23-835829efaab1, deployed at 100%; deployment 58deb40e-6912-482c-aae1-a5fe8ed66b1c.
+
+## Safe promotion
+Prior 3229 branch/channel and fresh empty native realm rechecked before applying the target-specific private intent. Deployment 58deb40e-6912-482c-aae1-a5fe8ed66b1c at 100%; public health returned ready HTTP 200. Authenticated native heartbeat reported build 3230, ready, empty, age 478ms; same existing running container; exact own intent cleared and absence read back. Verified staged commit 93b7191036d0568e1dcfd037fa3a1248975f4c61, all 17 exact file readbacks; matching launcher channel and branch publication via optimistic expected previous SHA d3ce66d9f61ea413b5ec22ba7982d46fff2a5557. Existing leases, bindings, identities, persistent realm and private routes unchanged.
