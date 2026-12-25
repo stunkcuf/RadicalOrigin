@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Wardfield Infuser (3233)
+## Current live gameplay milestone — Basin Cartography Circuit (3234)
+
+Three connected original map reports Windward → Lenswatch → Pilgrim’s Rest → Windward expand the personal camp catalog to 25. Nine ordered objectives, three named existing patrol encounters, six personally earned rewards across two consenting heroes, and personal Full/Light Pack/Field Notes options. Full reports yield 11 Aether + 650 XP and supplies per hero excluding encounter rewards. 256/256 focused and 1,499/1,499 regressions per exact recovered source, native PCK and Windows embedded-flow harness; 13,070 authority ticks, all three routes actually walked, exact legacy 22-row packet, capacity, failed-write, replay and cold v17, candidate→3233→candidate native TLS and unchanged ledger bytes. No new art or persistent fields. [Evidence](../tests/evidence/3234-basin-cartography.md).
+
+1. **Done isolated / Blocked external:** exact native TLS, cold v17; independent Windows two-home verification remains open.
+2. **In progress / Next:** 25 camp routes, connected first-three-camp cartography adventure; exact internally QA-verified game-ready art and deeper narrative next.
+3. **Done slice / Next:** three new report rewards with ordered active proof; 26 equipment templates retained, broader gear, class and production choices next.
+4. **Blocked:** graphical capture in this runtime, physical Windows performance and Steam packaging.
+5. **In progress:** same authoritative persistent realm; realistic load and latency evidence remains.
+
+## Previous live gameplay milestone — Wardfield Infuser (3233)
 
 The 26th earned equipment template adds a tactical personal tonic choice: Ctrl+F9 spends one Wayfarer tonic for 35% damage reduction over 3s (Rank I: two commissions, one memory, Heartwood); 45% over 4s at Rank II (three memories and Tideglass). Shared tonic recovery, no healing, no guard stacking, actual authoritative acknowledgement and Track guidance. 295/295 focused and 16,286/16,286 regressions per exact recovered source/native/embedded bridge; independent two-hero fixture, exact hit damage, transactional spend/replay/cold v17, native TLS recovery/forward. No new save fields or art. [Evidence](../tests/evidence/3233-wardfield-infuser.md).
 

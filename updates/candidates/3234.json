@@ -1,8 +1,8 @@
 {
   "build": 3234,
   "version": "0.32.34",
-  "status": "VERIFIED_STAGED",
-  "realmBuild": 3233,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3234,
   "sourceParentBuild": 3233,
   "sourceCommit": "02d31eb012c742b146a0296aeadac226b076c3e1",
   "sourcePatch": "updates/candidates/3234-basin-cartography.patch",
@@ -36,8 +36,8 @@
     "bytes": 1074972,
     "sha256": "5dd91ef590d2e0d7b6c5e8511f8b2402785912609b3c635950b2148dd1fc7345"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3234/source-chain.json",
   "evidence": "tests/evidence/3234-basin-cartography.md",
   "tests": {
@@ -54,8 +54,11 @@
     "verifiedNonAssetNonCacheGameFiles": 278,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "5a9642a5-301a-43fc-ac96-a26512ee6672",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "cf5d55a4-382a-4984-b684-555d0d68e607",
+  "staticCommit": "722c3d3a334e80916bc6f97f6ba90a700570776b"
 }
