@@ -1,4 +1,13 @@
-## Current live gameplay milestone — Earned Artisan Expedition Cache (December 24 Pacific)
+## Current live gameplay milestone — Matched Set Mastery (December 24 Pacific)
+
+**Windows launcher 0.32.11 / 3211; same dedicated Eldryth v17 realm 3211.** Four existing matched chest/main-hand sets have rank II specializations unlocked by personal owned equipment, two specific claimed chapter memories and two matching expedition wins. J tracks prerequisites; I Sets shows earned effects; active matching pair required, free refit and legacy compatibility maintained. This is progression and authority code only, not new art. [Evidence and walkthrough](../tests/evidence/3211-matched-set-mastery.md).
+
+| Scope | Revision-specific QA | Status |
+|---|---|---|
+| Owned set mastery, journal and existing waypoint targets | 443/443 checks on each exact source/native/embedded bridge, actual three-hero Ashglass clear and queued personal chapter claim, four class/pair combat comparisons, legacy, spectator, failed write and cold v17 | Gameplay shipped; no new asset; rendered UI unverified |
+| Existing graphics and authority resources | Six original graphics pins and 401/408 native entries byte-identical; original Linux boot, seven compiled scripts, exact TLS and compatible recovery/forward | Existing art preserved; no new visual asset QA claimed |
+
+## Prior live gameplay milestone — Earned Artisan Expedition Cache (December 24 Pacific)
 
 **Windows launcher 0.32.10 / 3210; same dedicated Eldryth v17 realm 3210.** Fifth personal selectable expedition reward; two distinct expedition victories and one claimed regional memory unlock the Artisan cache. Existing receipts qualify. J displays qualification, Z cycles personal choices, and Artisan trades 2 Aether for 1 additional leaf + 3 resin with normal XP. No new art, unchanged graphics packs. [Evidence and walkthrough](../tests/evidence/3210-artisan-expedition-cache.md).
 
