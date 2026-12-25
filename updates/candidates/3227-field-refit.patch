@@ -1,0 +1,379 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 2a91230..5cded14 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -309,6 +309,10 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		var earned:=Sim.Earned.triage_ready(me,book,build)
+ 		var group:=history if earned else available
+ 		group.append(row(Sim.Earned.TRIAGE_ROUTE,0,"Field Triage Kit",Sim.Earned.triage_status(me,book,build),"Shift+F9 • 30 HP each, 1 tonic","Saved" if earned else "Available","" if earned else "Track"))
++	if build>=Sim.Earned.REFIT_BUILD:
++		var rank_:=Sim.Earned.refit_rank(me,book,build)
++		var group:=history if rank_==2 else available
++		group.append(row(Sim.Earned.REFIT_ROUTE,0,"Field Refit Frame",Sim.Earned.refit_status(me,book,build),"Full loadout refits • roads / quiet wilderness","Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
+ 	if build>=Sim.Earned.CAMP_RELAY_BUILD:
+ 		var rank_:=Sim.Earned.camp_relay_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 1f5fb9a..319b2f5 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -454,3 +454,29 @@ static func camp_relay_status(p:Dictionary,book:Variant,build:int)->String:
+ 	if rank_==2:return "Rank II • all seven camp hearths, return after your first visit" if build>=3223 else "Rank II • all seven camp hearths can depart"
+ 	if rank_==1:return "Rank I • three basin camps; Rank II: commissions %d/2 • memories %d/3"%[mini(2,earned(p,WARD)),mini(3,trail_chapters(book))]
+ 	return "Rank I: compass %d/1 • commission %d/1 • memory %d/1"%[int(int(p.get("atlas",0))==Atlas.COMPLETE),mini(1,earned(p,WARD)),mini(1,trail_chapters(book))]
++
++# A portable refit frame only exchanges existing full-build selections.
++# No new save record, portable crafting, or ownership granted.
++const REFIT_BUILD=3227
++const REFIT_CAPABILITY=370763
++const REFIT_ROUTE="field_refit_frame"
++
++static func refit_next(p:Dictionary,book:Variant,build:int)->String:
++	if build<REFIT_BUILD:return ""
++	if earned(p,WARD)<2:return "commission"
++	if earned(p,SIGIL)<1:return "ashglass"
++	if trail_chapters(book)<1:return "story"
++	if trail_chapters(book)<3:return "story"
++	if earned(p,HEARTWOOD)<1:return "heartwood"
++	if earned(p,TIDAL)<1:return "tideglass"
++	return ""
++
++static func refit_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<REFIT_BUILD or earned(p,WARD)<2 or earned(p,SIGIL)<1 or trail_chapters(book)<1:return 0
++	return 2 if refit_next(p,book,build).is_empty() else 1
++
++static func refit_status(p:Dictionary,book:Variant,build:int)->String:
++	match refit_rank(p,book,build):
++		0:return "Rank I • Commissions %d/2 • Ashglass %d/1 • Memories %d/1"%[mini(2,earned(p,WARD)),mini(1,earned(p,SIGIL)),mini(1,trail_chapters(book))]
++		1:return "Rank II • Memories %d/3 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),mini(1,earned(p,HEARTWOOD)),mini(1,earned(p,TIDAL))]
++	return "Rank II mastered • quiet wilderness refits"
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 8175db5..b9c54ac 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -243,6 +243,10 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / %dm. Shared %ds base tonic recovery."%[int(6.+Earned.medic_relay_range(me,book,build)),int(Earned.tonic_recovery(me,book,build))],"route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func field_refit_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.refit_rank(me,book,build)
++	return {"id":"field_refit","title":"Field Refit Frame"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#b4c9df"),"info":"Swap a saved Adventure loadout while safe and stationary. Rank I: wilderness roads; Rank II: quiet dry wilderness. Only owned gear and earned mastery. No crafting away from a forge.","route":Earned.REFIT_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func camp_relay_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.camp_relay_rank(me,book,build)
+ 	return {"id":"camp_relay","title":"Camp Relay Pass"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#8dd6d2"),"info":"Fitted when earned. Shift+U then Tab for personally visited camps; Rank I covers three basin camps, Rank II all seven. First stand at each camp hearth on foot." if build>=3223 else "Fitted when earned. Shift+U at the first three camp hearths (Rank I), or all seven (Rank II), to travel to a personally discovered settlement or Waystation. First visits still require exploration.","route":Earned.CAMP_RELAY_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -339,6 +343,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 		for item in [1,2]:items.append(wrist_item(me,item,realm_build))
+ 	if realm_build>=Earned.TRAILRUNNER_BUILD:items.append(trailrunner_item(me,book,realm_build))
+ 	if realm_build>=Earned.CAMP_RELAY_BUILD:items.append(camp_relay_item(me,book,realm_build))
++	if realm_build>=Earned.REFIT_BUILD:items.append(field_refit_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -779,7 +784,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				for i in range(3):
+ 					if favorite_rect(i).has_point(p):favorite_choice=i;return
+ 				if PRIMARY.has_point(p) and h.trial.adventure_valid and h.trial.adventure_ready(me):h.trial.save_adventure(favorite_choice,me)
+-				if SECONDARY.has_point(p) and h.trial.adventure_valid and swap and h.trial.can_use_armory():h.trial.try_adventure(h.trial.adventure_slots[favorite_choice])
++				if SECONDARY.has_point(p) and h.trial.adventure_valid and swap and h.trial.can_refit_adventure():h.trial.try_adventure(h.trial.adventure_slots[favorite_choice])
+ 				return
+ 		h.trial.load_favorites(me)
+ 		for i in range(3):
+@@ -915,7 +920,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if Sim.ArmorTech.mastery_item(focus.route)>0 or Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.TRIAGE_ROUTE,Earned.MEDIC_RELAY_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE,Earned.TRAILRUNNER_ROUTE,Earned.CAMP_RELAY_ROUTE]:
++			if Sim.ArmorTech.mastery_item(focus.route)>0 or Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.TRIAGE_ROUTE,Earned.MEDIC_RELAY_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE,Earned.TRAILRUNNER_ROUTE,Earned.CAMP_RELAY_ROUTE,Earned.REFIT_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -1280,6 +1285,13 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+ 			h.passage(Vector2(left,391),Earned.medic_status(me,book,h.trial.realm_build),580,h.CYAN)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with commissions and story",false)
++		elif focus.get("id","")=="field_refit":
++			var rank_:=Earned.refit_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,325),"Portable adventure refits",18,h.GOLD)
++			h.text(Vector2(left,363),["Forge only","Wilderness roads","Quiet wilderness"][rank_],26,h.CYAN)
++			h.passage(Vector2(left,407),Earned.refit_status(me,book,h.trial.realm_build),580,h.DIM)
++			h.passage(Vector2(left,448),"I • Favorites • Adventure loadouts. Stop moving before equipping.",580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn through personal progression",false)
+ 		elif focus.get("id","")=="camp_relay":
+ 			var rank_:=Earned.camp_relay_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,325),"Camp departure access",18,h.GOLD)
+@@ -1305,6 +1317,7 @@ func draw(h,me:Dictionary):
+ 		elif Sim.ArmorTech.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track masterwork",true)
+ 		elif Charms.wrist_mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track wrist mastery",true)
+ 		elif Gear.mastery_item(focus.get("route",""))>0: h.armory_button(TRACK,"Track relic mastery",true)
++		elif focus.get("route","")==Earned.REFIT_ROUTE: h.armory_button(TRACK,"Track refit frame",true)
+ 		elif focus.get("route","")==Earned.CAMP_RELAY_ROUTE: h.armory_button(TRACK,"Track camp relay pass",true)
+ 		elif focus.get("route","")==Earned.TRAILRUNNER_ROUTE: h.armory_button(TRACK,"Track trailrunner harness",true)
+ 		elif focus.get("route","")==Earned.QUARTERMASTER_ROUTE: h.armory_button(TRACK,"Track quartermaster kit",true)
+@@ -1399,7 +1412,7 @@ func draw_adventures(h,me:Dictionary,book:Array):
+ 	var p:Dictionary=h.trial.adventure_profile(me)
+ 	var slots:Array=h.trial.adventure_slots
+ 	var current:=B.adventure_selection(p) if synced else []
+-	var safe:bool=h.trial.can_use_armory() and h.trial.can_swap_relics()
++	var safe:bool=h.trial.can_refit_adventure()
+ 	for i in range(3):
+ 		var rect:=favorite_rect(i)
+ 		var selection:Array=slots[i]
+@@ -1414,7 +1427,7 @@ func draw_adventures(h,me:Dictionary,book:Array):
+ 			h.text(rect.position+Vector2(12,67),"%s  •  Weapon %d / Signature %d / Evasion %d"%[discipline,selection[7],selection[8],selection[9]],12,h.CYAN)
+ 	var selection:Array=slots[favorite_choice]
+ 	var after:=B.adventure_project(p,selection) if synced else {}
+-	var status:="Waiting for build sync" if not synced else "Save your current build to this slot" if selection.is_empty() else "Saved build needs earned gear or mastery" if after.is_empty() else "Already equipped" if selection==current else "Ready • no material cost" if safe else "Visit a safe forge to equip"
++	var status:="Waiting for build sync" if not synced else "Save your current build to this slot" if selection.is_empty() else "Saved build needs earned gear or mastery" if after.is_empty() else "Already equipped" if selection==current else ("Ready • no material cost" if h.trial.can_use_armory() else "Field refit • stop moving • no material cost") if safe else "Visit a safe forge or earned field-refit ground"
+ 	h.text(Vector2(386,400),status,16,h.CYAN)
+ 	if not after.is_empty():
+ 		var before:=loadout_readout(p,book,p.advancement,h.trial.realm_build)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index ee2e68a..69061c9 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -268,6 +268,17 @@ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Charms.wrist_status(me,item,build)
+ 	return goal
+ 
++static func field_refit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.REFIT_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
++	var mode:=Sim.Earned.refit_next(me,book,build)
++	if mode.is_empty():return dest(null,"Field Refit Frame • quiet wilderness refits mastered")
++	var goal:=resolve(mode,s,me,-1,null,stock)
++	goal.detail=Sim.Earned.refit_status(me,book,build)
++	return goal
++
+ static func camp_relay_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.CAMP_RELAY_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 712df45..47d0b4c 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3226
+-const VERSION="0.32.26"
++const BUILD=3227
++const VERSION="0.32.27"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/field_refit_qa.gd b/game/tests/field_refit_qa.gd
+new file mode 100644
+index 0000000..914d6a6
+--- /dev/null
++++ b/game/tests/field_refit_qa.gd
+@@ -0,0 +1,127 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const HUD=preload("res://trial_hud.gd")
++const I=preload("res://realm_inventory.gd")
++const B=S.BuildWorkshop
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func act(w:RefCounted,p:Dictionary,selection:Array)->bool:
++	return w.action(p.id,int(p.last_action)+1,B.adventure_code(selection))
++func click(inv:RefCounted,hud:Control,rect:Rect2,p:Dictionary):
++	inv.click(hud,(rect.get_center()-I.SIZE*.5)*I.zoom(hud.size)+hud.size*.5,p)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("field-refit-qa-"):quit(3);return
++	var store:=Store.new()
++	check(Store.atomic_json("user://refit-ledger.json",{"version":17,"profiles":{}}) and store.open("user://refit-ledger.json"),"isolated v17 realm")
++	var key:="a".repeat(64);var key2:="b".repeat(64)
++	var a:=store.create("Refit Aster",0,0,key);var b:=store.create("Refit Briar",1,3,key2)
++	var hash_:String=a.hash;var hash2:String=b.hash
++	var profile:Dictionary=a.profile.duplicate(true)
++	profile.commissions=2;profile.expeditions=1;profile.advancement=[4500,3,4,2]
++	profile.armor=[3,1];profile.weapon_choice=[3,1];profile.relics=7;profile.relic=1
++	profile.charm=1;profile.aether=90;profile.supplies=[12,50,3]
++	profile.story[0]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(0)
++	var peer:Dictionary=b.profile.duplicate(true)
++	var next:=store.profiles.duplicate(true);next[hash_]=profile
++	check(Store.valid_profile(profile,17) and store.persist(next),"valid earned Rank I fixture")
++	check(S.Earned.refit_rank(profile,profile.story,3226)==0 and S.Earned.refit_rank(profile,profile.story,3227)==1 and S.Earned.refit_rank(peer,peer.story,3227)==0,"version and individual rank")
++	for field in ["commissions","expeditions","story"]:
++		var locked:=profile.duplicate(true)
++		locked[field]=S.Story.EMPTY.duplicate() if field=="story" else 0
++		check(S.Earned.refit_rank(locked,locked.story,3227)==0,"each requirement matters")
++	var world:=W.new()
++	check(world.add_player(1,profile.name,0,0) and world.add_player(2,peer.name,1,3),"two independent heroes")
++	world.personal[1].open("user://refit-a-trail.json");world.personal[2].open("user://refit-b-trail.json")
++	var holder:=Node3D.new();root.add_child(holder)
++	var host:=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store;host.realm_members={1:hash_,2:hash2};world.realm_transact=host.realm_transaction
++	var p:Dictionary=world.players[1];var q:Dictionary=world.players[2]
++	p.commission_owner=hash_;q.commission_owner=hash2
++	world.apply_profile(p,profile);world.apply_profile(q,peer)
++	for hero in [p,q]:
++		for flag in ["build_workshop_view","adventure_loadout_view","loadout_view","charm_view","boss_mark_view","wrist_view","discipline_view","custom_mastery_view","field_refit_view"]:hero[flag]=true
++	var hub=world.zones[W.HUB];hub.foes.clear()
++	var road:=Vector3(30,0,-1260).lerp(Vector3(-96,0,-1510),.20);var wild:=road+Vector3(18,0,-9)
++	check(S.refit_terrain(road,1) and not S.refit_terrain(wild,1) and S.refit_terrain(wild,2),"road and wilderness geography")
++	check(not S.refit_terrain(Vector3.ZERO,2) and not S.refit_terrain(S.WORKSHOP,2),"settlement stays forge-only")
++	check(not S.refit_terrain(Vector3(0,0,S.Land.Wild.River.bed(0.)),2),"river stays excluded")
++	var first:=[2,1,2,1,0,0,0,7,2,0]
++	var second:=[1,2,1,1,0,0,0,2,0,7]
++	check(not B.adventure_project(profile,first).is_empty() and not B.adventure_project(profile,second).is_empty(),"owned choices")
++	p.p=road+Vector3(10,0,-5);q.p=road
++	var ticks:=0
++	while p.p.distance_to(road)>1.0 and ticks<500:
++		var dir:Vector3=(road-p.p).normalized()
++		world.movement(1,ticks+1,Vector2(dir.x,dir.z));world.step();ticks+=1
++	world.movement(1,ticks+1,Vector2.ZERO)
++	check(S.refit_terrain(p.p,1) and not hub.can_forge(p),"actual road approach, not forge")
++	hub.foes.clear()
++	check(not hub.can_field_refit(q),"unearned companion cannot refit")
++	p.field_refit_view=false;check(not act(world,p,first),"legacy capability blocked");p.field_refit_view=true
++	p.move=Vector2(1,0);check(not act(world,p,first),"moving blocked");p.move=Vector2.ZERO
++	hub.foes={999:{"hp":1.,"p":road+Vector3(12,0,0)}};check(not act(world,p,first),"near living foe blocked");hub.foes.clear()
++	p.recall_combat=1.;check(not act(world,p,first),"combat blocked");p.recall_combat=0.
++	p.travel_lock=1.;check(not act(world,p,first),"travel blocked");p.travel_lock=0.
++	var hp:float=p.hp-10.;p.hp=hp
++	check(hub.can_field_refit(p) and host.realm_transaction(1,"build_adventure_1").is_empty(),"valid location, malformed direct request blocked")
++	check(act(world,p,first),"queue road refit")
++	check(B.adventure_selection(p)==B.adventure_selection(profile),"no optimistic equip")
++	p.move=Vector2(1,0);world.step()
++	check(store.profiles[hash_]==profile,"moving before execution blocks");p.move=Vector2.ZERO;p.p=road
++	hub.foes.clear();p.hub_cd=0.
++	var seq:int=int(p.last_action)+1
++	check(world.action(1,seq,B.adventure_code(first)) and not world.action(1,seq,B.adventure_code(first)),"sequence replay rejected")
++	world.step()
++	var expected:=B.adventure_project(profile,first)
++	check(store.profiles[hash_]==expected and B.adventure_selection(p)==first and p.hp<=hp and store.profiles[hash2]==peer,"atomic free personal refit")
++	p.hub_cd=0.;p.p=wild
++	check(not act(world,p,second) and host.realm_transaction(1,B.adventure_operation(B.adventure_code(second))).is_empty(),"rank I off-road bypass rejected")
++	# Individually durable chapter and expedition records upgrade Rank II.
++	var progressed:=expected.duplicate(true)
++	for j in [1,2]:progressed.story[j]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(j)
++	progressed.heartwood=1;progressed.tidal=1
++	next=store.profiles.duplicate(true);next[hash_]=progressed
++	check(Store.valid_profile(progressed,17) and store.persist(next),"durable Rank II fixture")
++	world.apply_profile(p,progressed);p.p=wild;p.hub_cd=0.;p.recall_combat=0.
++	hub.foes.clear()
++	check(S.Earned.refit_rank(p,p.story,3227)==2 and hub.can_field_refit(p),"rank II off-road access")
++	check(not hub.can_forge(p) and not hub.can_build_workshop(p,B.CUSTOM_BASE),"no portable crafting/mastery bypass")
++	var client:=R.new(holder);holder.add_child(client);client.set_process(false)
++	client.realm_endpoint="fixture:local";client.realm_key=key;client.realm_build=3227;client.running=true;client.joined=true;client.hosting=true
++	p.gear_set=S.Loadouts.matching(p)
++	client.frame={"players":{client.local_id():p},"realm":true,"phase":"outpost","story":p.story};client.advancement=p.advancement.duplicate();client.relic_safe=true
++	var hud:=HUD.new();hud.trial=client;client.hud=hud;hud.size=Vector2(1280,720)
++	var inv:=I.new()
++	check(not client.can_use_armory() and client.can_refit_adventure(),"client safe field access")
++	client.realm_build=3226;check(not client.can_refit_adventure(),"old authority does not advertise");client.realm_build=3227
++	click(inv,hud,I.FAVORITE_TAB,p);click(inv,hud,I.ADVENTURE_TOGGLE,p)
++	check(inv.category==8 and inv.full_adventure and client.adventure_valid,"actual full build page")
++	client.adventure_slots[1]=second
++	client.sim=world;client.action_seq=int(p.last_action)
++	var old_seq:=client.action_seq
++	click(inv,hud,I.favorite_rect(1),p);click(inv,hud,I.SECONDARY,p)
++	check(client.action_seq==old_seq+1 and B.adventure_selection(p)==first,"actual UI queues field request")
++	world.step()
++	expected=B.adventure_project(progressed,second)
++	check(store.profiles[hash_]==expected and B.adventure_selection(p)==second,"actual UI persists")
++	var cold:=Store.new()
++	check(cold.open(store.path) and cold.resume(key).profile==expected and cold.resume(key2).profile==peer,"cold v17 resume")
++	var items:=I.equipment(p,3227,p.story)
++	check(items.any(func(item):return item.id=="field_refit" and item.status=="Fitted"),"earned equipment catalog")
++	check(not I.equipment(p,3226,p.story).any(func(item):return item.id=="field_refit"),"legacy catalog unchanged")
++	var rows:=preload("res://adventure_log.gd").rows(client.frame,p,p.supplies,3227,{})
++	check(rows.any(func(group):return group.any(func(item):return item.mode==S.Earned.REFIT_ROUTE)),"journal contains refit")
++	p.hub_cd=0.;p.discipline_cd=0.;p.p=wild;p.move=Vector2.ZERO;hub.foes.clear()
++	check(act(world,p,first),"queue before write failure")
++	var frozen:=store.profiles.duplicate(true);var path:=store.path;var bytes:=FileAccess.get_file_as_bytes(path)
++	store.path="user://missing-dir/refit.json";world.step()
++	check(store.profiles==frozen and B.adventure_selection(p)==second and bytes==FileAccess.get_file_as_bytes(path) and host.realm_fault and world.hub_fault,"failed write preserves ledger and pauses authority")
++	store.path=path
++	print("FIELD REFIT QA: ",checks-failures,"/",checks," passed; walk ticks ",ticks)
++	hud.free();client.free();host.free();holder.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index a12a57c..cf7b498 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2075,7 +2075,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2144,6 +2144,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.BuildWorkshop.CAPABILITY:owner.build_workshop_view=Release.BUILD>=Sim.BuildWorkshop.BUILD
+ 			elif code==Sim.BuildWorkshop.CUSTOM_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.CUSTOM_BUILD:owner.build_workshop_view=true;owner.custom_mastery_view=true
+ 			elif code==Sim.BuildWorkshop.ADVENTURE_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.ADVENTURE_BUILD:owner.adventure_loadout_view=true
++			elif code==Sim.Earned.REFIT_CAPABILITY and Release.BUILD>=Sim.Earned.REFIT_BUILD:owner.field_refit_view=true
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+ 			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
+ 			elif code==StoryPact.CAPABILITY:owner.story_pact_view=Release.BUILD>=StoryPact.BUILD
+@@ -2755,6 +2756,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.BuildWorkshop.BUILD:send_action(Sim.BuildWorkshop.CAPABILITY)
+ 		if remote_build>=Sim.BuildWorkshop.CUSTOM_BUILD:send_action(Sim.BuildWorkshop.CUSTOM_CAPABILITY)
+ 		if remote_build>=Sim.BuildWorkshop.ADVENTURE_BUILD:send_action(Sim.BuildWorkshop.ADVENTURE_CAPABILITY)
++		if remote_build>=Sim.Earned.REFIT_BUILD:send_action(Sim.Earned.REFIT_CAPABILITY)
+ 		if remote_build>=StoryPact.BUILD:send_action(StoryPact.CAPABILITY)
+ 		if remote_build>=StoryPact.MENTOR_BUILD:send_action(StoryPact.MENTOR_CAPABILITY)
+ 		if remote_build>=StoryPact.JOURNEY_BUILD:send_action(StoryPact.JOURNEY_CAPABILITY)
+@@ -4046,9 +4048,15 @@ func save_adventure(index:int,me:Dictionary)->bool:
+ 	adventure_notice="Saved current build to Adventure %d."%(index+1)
+ 	return true
+ 
++func can_refit_adventure()->bool:
++	if not can_swap_relics():return false
++	if can_use_armory():return true
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	return realm_build>=Sim.Earned.REFIT_BUILD and Sim.refit_terrain(me.p,Sim.Earned.refit_rank(me,frame.get("story",[]),realm_build))
++
+ func try_adventure(selection:Array):
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+-	if not adventure_ready(me) or not can_use_armory() or not can_swap_relics():return
++	if not adventure_ready(me) or not can_refit_adventure():return
+ 	var p:=adventure_profile(me)
+ 	if selection!=Sim.BuildWorkshop.adventure_selection(p) and not Sim.BuildWorkshop.adventure_project(p,selection).is_empty():
+ 		send_action(Sim.BuildWorkshop.adventure_code(selection))
+@@ -5440,6 +5448,8 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.REFIT_BUILD and mode==Sim.Earned.REFIT_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.field_refit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.CAMP_RELAY_BUILD and mode==Sim.Earned.CAMP_RELAY_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.camp_relay_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.TRAILRUNNER_BUILD and mode==Sim.Earned.TRAILRUNNER_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 1d00834..18c6c58 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1059,8 +1059,18 @@ func custom_mastery_allowed(p:Dictionary,code:int)->bool:
+ 	var projected:=BuildWorkshop.custom_project(p.advancement,BuildWorkshop.custom_decode(code))
+ 	return not projected.is_empty() and projected!=p.advancement
+ 
++# Shared geographic rule for authority and client presentation. Rank I uses
++# a mapped road; Rank II permits quiet dry wilderness. No settlement, river,
++# instanced expedition or portable crafting authorization is implied.
++static func refit_terrain(at:Vector3,rank_:int)->bool:
++	if rank_<=0 or Land.Wild.edge(at)<=0. or Land.Sites.nearby(at)>=0 or Land.Wild.River.force(at)>0.:return false
++	return rank_>=2 or Land.Wild.Trails.nearest(at,Land.Wild.Trails.WIDTH+1.)<=Land.Wild.Trails.WIDTH
++
++func can_field_refit(p:Dictionary)->bool:
++	return p.get("field_refit_view",false) and relic_safe(p) and p.move.length_squared()<.001 and refit_terrain(p.p,Earned.refit_rank(p,p.get("story",[]),preload("res://release_info.gd").BUILD))
++
+ func adventure_allowed(p:Dictionary,code:int)->bool:
+-	if preload("res://release_info.gd").BUILD<BuildWorkshop.ADVENTURE_BUILD or not can_forge(p) or not relic_safe(p):return false
++	if preload("res://release_info.gd").BUILD<BuildWorkshop.ADVENTURE_BUILD or not (can_forge(p) or can_field_refit(p)) or not relic_safe(p):return false
+ 	for flag in ["build_workshop_view","adventure_loadout_view","loadout_view","charm_view","boss_mark_view","wrist_view","discipline_view","custom_mastery_view"]:
+ 		if not p.get(flag,false):return false
+ 	var selection:=BuildWorkshop.adventure_decode(code)
