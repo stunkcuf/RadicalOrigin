@@ -18,8 +18,8 @@ const ENCOUNTERS_HASH="0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30
 const ENCOUNTERS_BYTES=144970692
 const SETTLEMENTS_HASH="4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98"
 const SETTLEMENTS_BYTES=24722152
-const FLOW_HASH = "b8f05594e4697aa35d4974e2f941b9a8c53cda58a14cd30a47fc36e67e25e1d1"
-const FLOW_BYTES = 994804
+const FLOW_HASH = "84f2f5e284d048197e0c806b4c3fae87fa9d4c9ed928fe2a997e600ad22c11e9"
+const FLOW_BYTES = 995124
 const CACHE="user://eldryth-content"
 var status:Label
 var transfer:HTTPRequest
@@ -108,7 +108,7 @@ func start():
 
 
 func install_flow()->String:
-	var target:=CACHE.path_join("3214-%s.pck"%FLOW_HASH)
+	var target:=CACHE.path_join("3216-%s.pck"%FLOW_HASH)
 	if check(target,FLOW_HASH,FLOW_BYTES):return target
 	var bytes:=FileAccess.get_file_as_bytes("res://flow.bin")
 	if bytes.size()!=FLOW_BYTES:
