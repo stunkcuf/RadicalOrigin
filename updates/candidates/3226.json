@@ -1,0 +1,64 @@
+{
+  "build": 3226,
+  "version": "0.32.26",
+  "status": "STAGED_VERIFIED_PENDING_EMPTY_SAFE_PROMOTION",
+  "realmBuild": 3225,
+  "sourceParentBuild": 3225,
+  "sourceCommit": "a2259d1672fe7457a88e022b3188ab883b922a1b",
+  "sourcePatch": "updates/candidates/3226-signal-relay.patch",
+  "sourcePatchSha256": "f076c156f8cbb4100b15a5f282f28d9cbd2e0187b719b411531beda6a34dc951",
+  "pack": {
+    "build": 3226,
+    "bytes": 5026760,
+    "sha256": "dc109997bff6a233cf0cbaa82b21b7ea467f2678bfe0f91324aedfcc6ac1f6c8",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3226,
+    "bytes": 5026772,
+    "sha256": "4c777fc619d67055e93fe0f8a0e032a473a612718933b6cba348313b23f35413",
+    "executableSha256": "457bb45b9e448480d74d987f329c49858f446af9c5856e4361cbc47266b460c4",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1050108,
+    "sha256": "279aef37b9088013d3b495f8d5f049482076ec74281b34f5e631aa3ac5c287f8",
+    "blob": "7b2a5f422f478b644f7b59a2da92d2b1dd86a2c3"
+  },
+  "flow": {
+    "bytes": 1041292,
+    "sha256": "8252343a438c9eab7354fa2057d630bcb646df42bc4a086aafe65037bc675061",
+    "blob": "856fa72ee5733ce889ba731ad71c1999ead7c7b5"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3226,
+    "bytes": 1050108,
+    "sha256": "279aef37b9088013d3b495f8d5f049482076ec74281b34f5e631aa3ac5c287f8"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3226/source-chain.json",
+  "evidence": "tests/evidence/3226-signal-relay.md",
+  "tests": {
+    "signalRelayPerSurface": 274,
+    "regressionsPerSurface": 54392,
+    "fullyWalkedAuthorityTicksPerSurface": 17247,
+    "actualNamedFights": 4,
+    "personalDeliveries": 6,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "immutableFlowEntries": 97,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 98,
+    "verifiedNonAssetNonCacheFiles": 300,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "81017783-77e2-449e-9eea-b71b8de2b951",
+  "verifiedParts": 77
+}
