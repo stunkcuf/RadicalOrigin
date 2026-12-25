@@ -1,4 +1,19 @@
-## Current live gameplay milestone — Three-Chapter Story Routes (December 24 Pacific)
+## Current live gameplay milestone — Field Triage Kit (December 24 Pacific)
+
+**Windows launcher 0.32.13 / 3213; same dedicated Eldryth v17 realm 3213.** Earn a field kit by personal commissions, memories and all three expeditions. Focus a friend in F2; Shift+F9 spends one tonic to treat two wounded party recipients (30 HP each), including a wounded donor. Existing F9 focused treatment remains available. J and I identify the personal proof, exact recipients and earned equipment. This change uses existing inventory presentation and materials, not a new model. [Evidence and walkthrough](../tests/evidence/3213-field-triage-kit.md).
+
+| Scope | Revision-specific QA | Status |
+|---|---|---|
+| Earned triage template and transactional single-tonic split | 861/861 on each exact source/native/embedded bridge; actual three-player Ashglass victory, queued personal aid, two-person and three-person variants, exact HP/cost/cooldown, fresh forge brew, stale recipient, failed write and cold v17 | Gameplay shipped; no new visual asset; rendered UI unverified |
+| Existing graphics and authority resources | Six unchanged graphics pins; 399/408 native entries byte-identical, original Linux boot; exact TLS recovery/forward; 77 immutable part readbacks and 85 source patches verified | Existing art preserved; no visual QA claimed |
+
+1. **Done isolated / Blocked external:** 861 focused plus 2,647 regressions per exact surface, native TLS and cold v17; independent two-home Windows remains open.
+2. **In progress:** connected cooperative story routes and earned combat support; next exact internally reviewed rendered assets and narrative encounters.
+3. **Done / Next:** optional split tonic and individual kit progression; further item templates and connected narrative next.
+4. **Blocked:** no graphical display/GPU capture, physical Windows updater/performance and Steam open.
+5. **In progress:** same persistent authority, measured soak/scale remains open.
+
+## Prior live gameplay milestone — Three-Chapter Story Routes (December 24 Pacific)
 
 **Windows launcher 0.32.12 / 3212; same dedicated Eldryth v17 realm 3212.** F2 Story pact now offers Road of Three Witnesses and Lanterns Across the Divide: three sequential guide stories, personal claims, renewed consent, and explicit continuation. Original five peoples, existing models and graphics unchanged; no new asset or owner-review gate. [Evidence and walkthrough](../tests/evidence/3212-three-chapter-story-routes.md).
 

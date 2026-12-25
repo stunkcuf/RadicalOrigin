@@ -1,0 +1,71 @@
+{
+  "build": 3213,
+  "version": "0.32.13",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3213,
+  "sourceParentBuild": 3212,
+  "ledgerVersion": 17,
+  "sourceCommit": "fa16dd48c0675c66d3ff8838a1aa9ce9a625472f",
+  "sourcePatch": "updates/candidates/3213-field-triage-kit.patch",
+  "sourcePatchSha256": "cfbc63a4a4458e8eba766f67a438896eabf614c1e085bc8ffb88e6a27332b6f3",
+  "pack": {
+    "build": 3213,
+    "bytes": 4980936,
+    "sha256": "02edfbb0e7360bc593a716e62af5afc00b567dc1dcefde46fa35acf460b45f6c",
+    "chunkBytes": 65536,
+    "verifiedParts": 77
+  },
+  "native": {
+    "build": 3213,
+    "bytes": 4980948,
+    "sha256": "693ae0d89f9629389809b1df5642cb84cf7c0727ee3eb2027f373b87e66ab92b",
+    "executableSha256": "bcb4375d8575bd958ec713c1f266706e58fabbb1db843048ca95537a148a3c6a",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 998044,
+    "sha256": "a08139e8425ef411fe05d5635b3210e0bf2ede91d898a6a861912cbb14369089",
+    "blob": "3a66dd2a727051a4396eccc9beb29ba8951ab571"
+  },
+  "flow": {
+    "bytes": 989348,
+    "sha256": "e0c51cab6f34c189fbafdc76ce53e6a1d38d7624915323718501e614efd91ef6",
+    "blob": "e23b3c1260351272cd0f5a993f44674717258193"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3213,
+    "bytes": 998044,
+    "sha256": "a08139e8425ef411fe05d5635b3210e0bf2ede91d898a6a861912cbb14369089"
+  },
+  "workerVersion": "69ce2d44-7b8b-4c59-8d1f-95439c7a0a22",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3213/source-chain.json",
+  "evidence": "tests/evidence/3213-field-triage-kit.md",
+  "staticCommit": "8d71dc39ccf9f76623856230e5e8db3dfe3dbb43",
+  "tests": {
+    "triagePerSurface": 861,
+    "fieldMedicPerSurface": 432,
+    "bandolierPerSurface": 1099,
+    "firstJourneyPerSurface": 47,
+    "economyPerSurface": 120,
+    "storyArcPerSurface": 506,
+    "setMasteryPerSurface": 443,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 399,
+    "updatedScripts": 9,
+    "verifiedSourceChainPatches": 85,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "exactStaticGitReadbacks": 14
+  },
+  "openGates": [
+    "Rendered game UI visual QA",
+    "Native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "0b4e46ee-b0c3-4896-a7e6-4abf65316fea"
+}
