@@ -1,4 +1,8 @@
-## Current live gameplay milestone — Camp-to-Camp Passages (December 24 Pacific)
+## Current live gameplay milestone — Charm Ascensions (December 24 Pacific)
+
+Four old socket charms earn Rank IV from distinct personal memories and expedition/commission receipts, with no new fee or v17 field. Wayfarer Knot +25 HP per tonic; Sentinel Seal +14% outgoing damage; Heartwood Brooch 15% less damage taken; Tideglass Loop 18% shorter basic attack cooldown. J → Available or I → Equipment → Charm socket → Track ascension shows the personal next proof; completed ranks enter History. Only the equipped charm applies. 16,559/16,559 focused checks and 2,166 regression checks per exact source/native/embedded bridge; actual three-hero Ashglass fight, individual patron receipt, excluded spectator, fit/stow, legacy, failed persistence/replay and cold v17. 401/408 exact native resources retained; 87 pinned patches independently restored. Existing six graphics packs retained; no new art. Rendered, independent Windows and WAN gates remain open. [Evidence](../tests/evidence/3215-charm-ascensions.md).
+
+## Prior live gameplay milestone — Camp-to-Camp Passages (December 24 Pacific)
 
 **Windows launcher 0.32.14 / 3214; same dedicated Eldryth v17 realm 3214.** Three optional onward camp journeys connect Sera, Maro, Iven and Astra through actual landmark surveys and named wilderness hunts. J tracks each personal objective; F2 advisory planning and Y at the named source, survey and next receiving keeper. All original local routes remain available; completed personal reward receipts are durable. No new model or asset substitutions. [Evidence and walkthrough](../tests/evidence/3214-camp-passages.md).
 
