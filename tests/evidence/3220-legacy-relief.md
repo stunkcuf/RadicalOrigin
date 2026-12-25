@@ -1,5 +1,5 @@
 # 3220 — Legacy Relief Routes (Dec 25 Pacific)
-Status: verified staged candidate; not live until the realm and launcher channel are both confirmed.
+Status: native heartbeat 3220 ready, fresh empty before promotion, same container and public health ready. Final branch publication pairs launcher 3220 with native 3220.
 
 ## Play
 Claim the seven regional memories and choose your personal ending at the Echo. Select the corresponding requisition in J (or Shift+Q cycle near Ilyra); Q accept at Steward Ilyra. Forge Core Relief Allotment from I / Materials / Workshop / Legacy; Q report to Ilyra, then forge the matching personal ending recipe, follow the trail to the appropriate guide and Q deliver. A friend may travel with you and choose a different ending and delivery; F2 planning is advisory and every receipt is personal. No new art.
@@ -17,3 +17,6 @@ Claim the seven regional memories and choose your personal ending at the Echo. S
 - Regression per surface: Legacy of the Light 19,385; Concord 637; first journey 47 (9,019 ticks); economy 120; batch workshop 327; catalog 865; Beacon Supply Relay 67 (actual group Ashglass result and route). Total 21,448 regression checks per surface. Intentional fault injection logs errors; all checks passed.
 - Exact original Linux boot plus native pack 401/408 unchanged resources, 7 updated compiled scripts; 96/103 unchanged flow entries and 6/8 bridge entries. 92 pinned code patches restored, tracked 250 code/test/project files compared. 77 immutable R2 parts exact byte readback. 3219 recovery and 3220 candidate both opened a fresh isolated resulting v17 fixture, supervised checkpoint and verified loopback TLS WebSocket upgrade with unchanged ledger.
 - No graphics display/hardware, fresh screenshot or independent physical Windows/two-home network test. Source/pack fixtures are not live player accounts. No Steam or scale claim. No new art included.
+
+## Live change
+Uploaded strict inherited runtime with all eight existing bindings and all seven complete modules; byte-exact readback matches. Worker bcaa3c62-27d1-4010-958c-f0a7ffa1dc20, deployment 6bb41041-0d41-4530-bad6-87831d0db204. Fresh private empty 3219 checked before target-specific intent and deployment; same container reported 3220 ready, public health ready, own marker cleared. Existing lease/cron/DO, invites, immutable pack and state unchanged. No active player interrupted according to observed occupancy.

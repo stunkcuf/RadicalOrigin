@@ -1,8 +1,14 @@
-## Staged gameplay milestone — Legacy Relief Routes (3220)
+## Current live gameplay milestone — Legacy Relief Routes (3220)
 
 Three distinct post-ending workshop requisitions join personal specialization with existing settlements. Shared forge/report leg, individually earned craft and final delivery; 137/137 focused, 21,448/21,448 regression checks on each exact surface. No new assets. [Evidence](../tests/evidence/3220-legacy-relief.md).
 
-## Current live gameplay milestone — Legacy of the Light (December 25 Pacific)
+1. **Done isolated / Blocked external:** exact v17 cold resume, native TLS and existing launcher channel 3220; independent two-home Windows remains open.
+2. **In progress / Next:** three personal ending relief routes using existing regional guides; next meaningful narrative and internally reviewed exact asset handoffs.
+3. **Done slice / In progress:** thirteen requisitions, twenty forge recipes, personal craft proof, six net Aether and 360 XP; gear choices and broader professions next.
+4. **Blocked:** graphical/physical Windows and Steam verification.
+5. **In progress:** same persistent authority, measured scale and realistic soak remain open.
+
+## Prior live gameplay milestone — Legacy of the Light (December 25 Pacific)
 
 Four personally earned forge recipes expand the workshop from 16 to 20. Claim all seven memories and choose an ending at the Echo. Every completed ending earns Core Relief Allotment; Restore earns Steward’s Tonic Infusion, Destroy earns Freehold Resin Reclamation, and Reforge earns Soulforge Aether Weave. J tracks prerequisites, I → Materials → Workshop → Legacy shows exact costs, capacity and quantity 1–20; O offers consent-based complementary supply trade. Each exchange is strictly lossy; no new XP, currency, asset, save fields or story credit. 19,385/19,385 focused and 20,900/20,900 regressions per exact source/native/embedded bridge. Three controlled endgame heroes use actual personal ending choices and walked forge approaches; two trade crafted supplies through the normal transactional system; first journey 9,019 ticks. Legacy access, failed-write, capacity, replay, range and cold v17 verified; 401 of 408 native resources and 96 of 103 flow entries preserved, 91 source patches recovered. Graphical, independent Windows/WAN and Steam gates remain open. [Evidence](../tests/evidence/3219-legacy-light.md).
 
