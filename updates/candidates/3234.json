@@ -1,0 +1,61 @@
+{
+  "build": 3234,
+  "version": "0.32.34",
+  "status": "VERIFIED_STAGED",
+  "realmBuild": 3233,
+  "sourceParentBuild": 3233,
+  "sourceCommit": "02d31eb012c742b146a0296aeadac226b076c3e1",
+  "sourcePatch": "updates/candidates/3234-basin-cartography.patch",
+  "sourcePatchSha256": "7d2d46502614680b4b61cc03d4104cbf733adc15d656085451d2fac95c3ab03e",
+  "pack": {
+    "build": 3234,
+    "bytes": 5051624,
+    "sha256": "ce3e9f98710200519cb31a1400b62c532faa40081715dea8cb17838dce822667",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3234,
+    "bytes": 5051636,
+    "sha256": "c5b4882b5f264340efce340e0c2e8e0d9788165968888ad00b9b3c917c5802fa",
+    "executableSha256": "4c484d64c4965635f02c29ec3d0faaa1fa0b1e485ca17b22f695d069bd9407dd",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1074972,
+    "sha256": "5dd91ef590d2e0d7b6c5e8511f8b2402785912609b3c635950b2148dd1fc7345",
+    "blob": "6110039a95460132426c1569e1c11a137bbbd5b0"
+  },
+  "flow": {
+    "bytes": 1066156,
+    "sha256": "ea3eb12376866af970f461bfce1160003ff977730f7ba66584e62bb068a12f1b",
+    "blob": "54f87529a60c3dbb920ee7dbc799e74e5d655079"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3234,
+    "bytes": 1074972,
+    "sha256": "5dd91ef590d2e0d7b6c5e8511f8b2402785912609b3c635950b2148dd1fc7345"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3234/source-chain.json",
+  "evidence": "tests/evidence/3234-basin-cartography.md",
+  "tests": {
+    "cartographyPerSurface": 256,
+    "regressionsPerSurface": 1499,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "immutableFlowEntries": 97,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 106,
+    "verifiedNonAssetNonCacheGameFiles": 278,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "5a9642a5-301a-43fc-ac96-a26512ee6672",
+  "verifiedParts": 78
+}
