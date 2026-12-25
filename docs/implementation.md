@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Full Adventure Loadouts (3225)
+## Current live gameplay milestone — Signalkeepers’ Relay (3226)
+
+Three connected personal expeditions from Lenswatch → Windward → Pilgrim’s Rest → Northroad. Nine ordered objectives, four actual named encounters and six individual deliveries in a two-player simulation; 19 camp journeys total. 274/274 focused and 54,392/54,392 regressions per exact recovered source/native/embedded flow, all three routes walked (17,247 authority ticks). Actual J Track/Y acceptance; nearby passive participant denied combat proof. No new v17 fields or art. [Evidence](../tests/evidence/3226-signal-relay.md).
+
+1. **Done isolated / Blocked external:** native TLS and v17 cold resume; independent two-home Windows unverified.
+2. **In progress / Next:** nine ordered camp objectives across four camps; further connected co-op narrative and exact internally reviewed asset handoffs.
+3. **Done slice / Next:** personal camp report rewards, 19 routes; wider gear, inventory, loot and crafting progression.
+4. **Blocked:** rendered Windows/performance and Steam verification (no fresh graphical display).
+5. **In progress:** persistent realm, measured load/soak and latency pending.
+
+## Previous live gameplay milestone — Full Adventure Loadouts (3225)
 
 Three local hero/device adventure builds, seven selection fields plus three ranks encoded in one bounded action (five gear slots, wrist, discipline and three mastery ranks), free atomic safe-forge fit, no new assets or v17 fields. 53,513/53,513 focused and 27,797/27,797 regression checks per exact recovered source/native/embedded flow dependency harness. [Evidence](../tests/evidence/3225-adventure-loadouts.md).
 

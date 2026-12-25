@@ -1,6 +1,6 @@
 # 3226 — Signalkeepers' Relay
 
-Staged, verified, December 25, 2026. Source parent a2259d1672fe7457a88e022b3188ab883b922a1b; Worker version 81017783-77e2-449e-9eea-b71b8de2b951 uploaded but not yet deployed. Launcher unchanged. No graphical asset, save schema or audio changes.
+**Live, verified December 25, 2026.** Source parent a2259d1672fe7457a88e022b3188ab883b922a1b; static exact candidate f6b926e280f9f22fd45fcfd4d882fcb51cacd518; Worker version 81017783-77e2-449e-9eea-b71b8de2b951, deployment 49d4b584-0418-475a-905b-903d2e8b5133. Existing realm and launcher channel advanced coherently.  No graphical asset, save schema or audio changes.
 
 ## Player-facing route
 
@@ -30,3 +30,7 @@ Total turn-ins per hero: 13 Aether, 8 Dawnleaf, 8 Sunresin, 3 tonics, 780 XP, pl
 - Native tail 4c777fc619d67055e93fe0f8a0e032a473a612718933b6cba348313b23f35413, 5026772 bytes; executable 457bb45b9e448480d74d987f329c49858f446af9c5856e4361cbc47266b460c4
 - Windows launcher bridge 279aef37b9088013d3b495f8d5f049482076ec74281b34f5e631aa3ac5c287f8, 1050108 bytes, embedded flow 8252343a438c9eab7354fa2057d630bcb646df42bc4a086aafe65037bc675061, 1041292 bytes.
 - [Code recovery and export scripts](../release3226/source-chain.json) · [Candidate record](../../updates/candidates/3226.json)
+
+## Live promotion
+
+Actual branch parent and active 3225 worker rechecked; fresh authenticated native readiness empty (27916 ms old immediately at deploy), own short-lived intent matched exactly. First stale heartbeat was rejected and waited for refreshed proof. Deployed existing Worker only. Fresh private native build 3226 ready, occupied false, 5787 ms old, public /health HTTP 200 ready, same running container. Cleared only own exact marker and confirmed absent. Exact static inputs read back from f6b926e280f9f22fd45fcfd4d882fcb51cacd518 (17/17). Existing launcher channel pins build 3226, exact embedded bridge above. No active-player interruption, no new infrastructure, services, spend or save wipe. Physical Windows/WAN and graphical QA remain blocked.

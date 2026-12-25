@@ -1,8 +1,8 @@
 {
   "build": 3226,
   "version": "0.32.26",
-  "status": "STAGED_VERIFIED_PENDING_EMPTY_SAFE_PROMOTION",
-  "realmBuild": 3225,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3226,
   "sourceParentBuild": 3225,
   "sourceCommit": "a2259d1672fe7457a88e022b3188ab883b922a1b",
   "sourcePatch": "updates/candidates/3226-signal-relay.patch",
@@ -36,8 +36,8 @@
     "bytes": 1050108,
     "sha256": "279aef37b9088013d3b495f8d5f049482076ec74281b34f5e631aa3ac5c287f8"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3226/source-chain.json",
   "evidence": "tests/evidence/3226-signal-relay.md",
   "tests": {
@@ -57,8 +57,11 @@
     "verifiedNonAssetNonCacheFiles": 300,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "81017783-77e2-449e-9eea-b71b8de2b951",
-  "verifiedParts": 77
+  "verifiedParts": 77,
+  "workerDeployment": "49d4b584-0418-475a-905b-903d2e8b5133",
+  "staticCommit": "f6b926e280f9f22fd45fcfd4d882fcb51cacd518"
 }
