@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Regional Guild Workshop (3230)
+## Current live gameplay milestone — Guild Dispatch Network (3231)
+
+Four personally earned production-and-delivery routes expand the requisition ledger from 13 to 17: Tidewatch Medicine Ledger, Gaia Shelter Binding, Northern Flux Dispatch and Astral Signal Cloth. Track at Steward Ilyra, craft a specific earned Guilds recipe, check in at the named camp and deliver the exact supplies to the regional guide. 60-minute route and 10-minute independent rest; cooperative trade helps with materials but proof and reward remain personal. 20 net Aether (excluding forge input costs) and 1,000 XP across all four. 41,094/41,094 focused and 149,172/149,172 regressions per exact source/native/embedded bridge; actual UI, first full authority-walk route, all four queued crafts and durable payouts, cold v17 and native TLS recovery/forward. No new persistent field or art. [Evidence](../tests/evidence/3231-guild-dispatch.md).
+
+1. **Done isolated / Blocked external:** exact native TLS and cold v17 recovery; independent two-home Windows remains unverified.
+2. **In progress / Next:** connected regional craft/camp/guide dispatches; new narrative encounters and exact internally reviewed asset handoffs.
+3. **Done slice / Next:** 17 requisitions with personal earned craft proof and durable XP and material rewards; wider gear and professions next.
+4. **Blocked:** graphical capture, physical Windows performance and Steam packaging.
+5. **In progress:** authoritative persistent realm; realistic load and latency tests remain.
+
+## Previous live gameplay milestone — Regional Guild Workshop (3230)
 
 Four original forge conversions expand the material workshop from 20 to 24 recipes on the sixth Guilds page. Two personal commissions, a specific claimed regional memory and a matching expedition victory unlock each recipe. Waystation Field Draught (tonics), Gaia Resin Binding (Sunresin), Relay Flux Smelting (Aether), Astral Fiber Recovery (Dawnleaf + Sunresin). Exact quantity 1–20, personal prerequisites, Track, forge-only atomic exchanges and mutual material trade; strictly lossy, no XP faucet, new persistent field, art or player-guild system. 148,592/148,592 focused and 40,643/40,643 regression checks per exact source/native/embedded bridge; actual UI clicks, two specialists’ transactions, consented trade, cold v17 and native TLS recovery/forward. [Evidence](../tests/evidence/3230-guild-workshop.md).
 
