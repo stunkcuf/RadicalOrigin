@@ -1,8 +1,8 @@
 {
   "build": 3221,
   "version": "0.32.21",
-  "status": "STAGED_EXACT_QA",
-  "realmBuild": 3220,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3221,
   "sourceParentBuild": 3220,
   "ledgerVersion": 17,
   "sourceCommit": "238d901545c5df418cc5eb706c560af3706935a0",
@@ -38,8 +38,8 @@
     "bytes": 1021404,
     "sha256": "ae6544c81a26211172915f51487fdb5ac73497bc7034e32b944097161f5087e2"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3221/source-chain.json",
   "evidence": "tests/evidence/3221-camp-relay.md",
   "tests": {
@@ -60,7 +60,10 @@
     "verifiedSourceChainPatches": 93,
     "verifiedTrackedFiles": 251,
     "verifiedCurrentWorkerModules": 7,
-    "verifiedWorkerModules": 0,
+    "verifiedWorkerModules": 7,
     "inheritedBindings": 8
-  }
+  },
+  "workerVersion": "2a857b0e-563e-41e2-8492-9cfecbdc1337",
+  "deployment": "66306335-39cc-4613-85f3-cd214febac69",
+  "staticCommit": "bf0153c2b491451941b5f14dcad043319947a17b"
 }

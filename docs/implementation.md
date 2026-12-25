@@ -1,4 +1,4 @@
-## Current staged gameplay milestone — Camp Relay Pass (3221)
+## Current live gameplay milestone — Camp Relay Pass (3221)
 
 Earn the 24th equipment template through the Wayfinder Compass, one commission and one claimed memory. Rank I enables departures from three basin camp hearths; Rank II (two commissions and three memories) enables all seven. Shift+U at the hearth, select a personally visited settlement or Waystation, and Enter to confirm. First visits still require exploration; no new save fields, currency, heals, rewards or art. 24,350/24,350 focused and 9,473/9,473 regressions on each exact source/native/embedded launcher flow; actual player walk to Lenswatch, cold resume, replay and atomic survey rollback. Independent Windows/WAN remains open. [Evidence](../tests/evidence/3221-camp-relay.md).
 
