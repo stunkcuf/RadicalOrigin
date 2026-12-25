@@ -1,4 +1,8 @@
-## Current live gameplay milestone — Frontier Relief Relay (December 24 Pacific)
+## Current live gameplay milestone — Relay Medic Coupler (December 24 Pacific)
+
+The twenty-third equipment template expands both F9 focused medic aid and Shift+F9 split tonic reach from 6m to 8m at Rank I and 10m at Rank II. Earn Rank I with three Lumen Commissions, three personally claimed memories and a personal win in each of Ashglass, Heartwood and Tideglass; Rank II needs four memories and two personal wins in each expedition. J tracks the next proof; I → Equipment cycles three pages. Neither healing amount (65 focused, 30+30 split), tonic count, class abilities, rescue, line of sight, consent nor cooldown changes. Both actual actions require the donor's personal proof and negotiated capability; legacy donors remain at original range. 4,125/4,125 focused checks and 18,630 regressions per exact source/native/embedded bridge; three heroes walked into actual Ashglass and won the missing Rank I proof, then executed 7.5m aid and split; controlled durable Rank II proof tested actual 9.5m split. Capacity, donor debit, queue revalidation, legacy and failed-write/cold v17 checks. 400/408 unchanged native resources, 95/103 flow resources and 6/8 bridge entries; 89 pinned patches independently restored. No new assets or save fields. Rendered UI, independent Windows/WAN and Steam remain open. [Evidence](../tests/evidence/3217-medic-relay.md).
+
+## Prior live gameplay milestone — Frontier Relief Relay (December 24 Pacific)
 
 Three onward relief adventures extend the existing seven-camp network from Northroad → Longwatch → Westwind → Embertrail. Astra’s Broken Supply Line clears Northroad Colossus and Northreach Breaker; The Ironbough Dispatch records Astra’s tally and defeats Ironbough Colossus; Names Beyond Westwind defeats Westwind Revenant and surveys the original trail junction before delivering the missing caravan record to Nim. Each hero accepts and personally earns both steps and deliveries. Combined per hero: 16 Aether, 10 Dawnleaf, 10 Sunresin, 3 tonics, 1,020 XP plus normal hunt rewards. J chooses the known sender, Y records and receives, F2 shares advisory plans. 194/194 focused checks on each exact source/native/embedded bridge, two consenting heroes actually walked all nine legs (27,290 ticks), fought four named encounters, independently delivered six reports; older packets, remote/replay, capacity, expiry, failure and cold v17 verified. Initial Dusk-guide return failed full route navigation; revised the route to the actual onward junction and retested the exact revision. No new assets or save fields. [Evidence](../tests/evidence/3216-frontier-relay.md).
 
@@ -286,3 +290,4 @@ Start with the latest approved handoff, preserve earlier working integrations an
 | Entry | Latest stage | Approved records | Game status or next test |
 |---|---|---:|---|
 | quest-heartwood-rootstones | in-game R1 | 3 | R1 withdrawn. Keep it out of the game. |
+
