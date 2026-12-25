@@ -1,0 +1,76 @@
+{
+  "build": 3218,
+  "version": "0.32.18",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3218,
+  "sourceParentBuild": 3217,
+  "ledgerVersion": 17,
+  "sourceCommit": "7fa84de90c33066a205cd7c353373469e91bb1a4",
+  "sourcePatch": "updates/candidates/3218-concord.patch",
+  "sourcePatchSha256": "8e51049a3b0af7c7873be7c9d56d63011f845ec5228b2af938d06103084c90f4",
+  "pack": {
+    "build": 3218,
+    "bytes": 4991528,
+    "sha256": "2356824cdc9f2697d19aea628996a0fcd563c8e69a44837aa4f94a136aa40405",
+    "chunkBytes": 65536,
+    "verifiedParts": 77
+  },
+  "native": {
+    "build": 3218,
+    "bytes": 4991540,
+    "sha256": "44cf3f66fd06d1b8cb09ebf07e56d8bc19814903d8f5a76801eb8fc23a7caf65",
+    "executableSha256": "12715905e50bddf8b90accfee67361e874d70219741e3c190a4145ce8e8ff3c4",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1009948,
+    "sha256": "3ff805319f9d195f1fe49bed4d275ec537cf9b0bb8bfe2144cde0d4d76057491",
+    "blob": "a802e1d8d7c6fde7013e924388b5aa179c3b6d9e"
+  },
+  "flow": {
+    "bytes": 1001140,
+    "sha256": "b792f4453fcd5b899dae8e52c8189b29ba9b3d364b4de8d4317125dd2e66450b",
+    "blob": "8cbd7e03adbf54dd3a78dba4c1b47a65de8662e9"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3218,
+    "bytes": 1009948,
+    "sha256": "3ff805319f9d195f1fe49bed4d275ec537cf9b0bb8bfe2144cde0d4d76057491"
+  },
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "workerVersion": "ed495801-b7e9-4a37-93d0-7530bcf5085d",
+  "deployment": "ad944f2d-2899-4a78-add8-5b8c10c96026",
+  "staticCommit": "21f1e89f6cc0036054f5a09bbf13e8260a5a5781",
+  "sourceChain": "tests/release3218/source-chain.json",
+  "evidence": "tests/evidence/3218-concord.md",
+  "tests": {
+    "concordPerSurface": 637,
+    "storyArcPerSurface": 506,
+    "sanctumPerSurface": 74,
+    "choiceJourneyPerSurface": 373,
+    "storyJourneyPerSurface": 95,
+    "storyRolePerSurface": 69,
+    "firstJourneyPerSurface": 47,
+    "frontierRelayPerSurface": 194,
+    "medicRelayPerSurface": 4125,
+    "regressionsPerSurface": 5483,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 404,
+    "updatedScripts": 4,
+    "immutableFlowEntries": 99,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 90,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "exactStaticGitReadbacks": 15
+  },
+  "openGates": [
+    "Rendered game UI visual QA",
+    "Native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ]
+}
