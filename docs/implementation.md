@@ -1,4 +1,19 @@
-## Current live gameplay milestone — Matched Set Mastery (December 24 Pacific)
+## Current live gameplay milestone — Three-Chapter Story Routes (December 24 Pacific)
+
+**Windows launcher 0.32.12 / 3212; same dedicated Eldryth v17 realm 3212.** F2 Story pact now offers Road of Three Witnesses and Lanterns Across the Divide: three sequential guide stories, personal claims, renewed consent, and explicit continuation. Original five peoples, existing models and graphics unchanged; no new asset or owner-review gate. [Evidence and walkthrough](../tests/evidence/3212-three-chapter-story-routes.md).
+
+| Scope | Revision-specific QA | Status |
+|---|---|---|
+| Two cooperative routes and independently saved memory rewards | 506/506 on exact source/native/embedded bridge; both routes completed through actual queued claims, three heroes defeat real regional guardian, controlled ready testimony and later guide visits, packet and click bounds, capacity/failure/replay/cold v17 | Gameplay shipped; no new asset; rendered UI unverified |
+| Existing graphics and native resources | Six unchanged graphics pins, 404/408 native resource entries byte-identical, original Linux boot, exact TLS/compatible recovery-forward, 76 part readbacks and 84 verified code patches | Existing art preserved; no visual QA claimed |
+
+1. **Done isolated / Blocked external:** 506 focused plus 1,524 regression checks per exact surface, same realm, native TLS and cold v17; independent physical two-home Windows open.
+2. **In progress:** connected cooperative story, exact rendered game-ready handoffs next.
+3. **Done / Next:** two three-part routes and existing personal mentor/learner rewards; wider gear choices and new connected narrative encounters next.
+4. **Blocked:** no display/GPU rendered capture; clean physical Windows patch and Steam open.
+5. **In progress:** same persistent authority; no measured MMO-scale claim.
+
+## Prior live gameplay milestone — Matched Set Mastery (December 24 Pacific)
 
 **Windows launcher 0.32.11 / 3211; same dedicated Eldryth v17 realm 3211.** Four existing matched chest/main-hand sets have rank II specializations unlocked by personal owned equipment, two specific claimed chapter memories and two matching expedition wins. J tracks prerequisites; I Sets shows earned effects; active matching pair required, free refit and legacy compatibility maintained. This is progression and authority code only, not new art. [Evidence and walkthrough](../tests/evidence/3211-matched-set-mastery.md).
 

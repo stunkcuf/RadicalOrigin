@@ -1,0 +1,72 @@
+{
+  "build": 3212,
+  "version": "0.32.12",
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3212,
+  "sourceParentBuild": 3211,
+  "ledgerVersion": 17,
+  "sourceCommit": "dab8c19099ad57185ca7ee1fcc445a43ea0d30da",
+  "sourcePatch": "updates/candidates/3212-three-chapter-story-routes.patch",
+  "sourcePatchSha256": "bf65360d089531e78055050be15526d4b10e5b70564373c08579f4be7f5b5fe1",
+  "pack": {
+    "build": 3212,
+    "bytes": 4975208,
+    "sha256": "c4ad992892d75d78cb33549d92b5919a790610e0750e9b65d2bc505ec78d689c",
+    "chunkBytes": 65536,
+    "verifiedParts": 76
+  },
+  "native": {
+    "build": 3212,
+    "bytes": 4975220,
+    "sha256": "f7ca7b89c2efbf317aaa62b05a81e4b650b3e73a46ccccfed5492f0461dc6168",
+    "executableSha256": "352fd876d13578a881942426f94a09453cb682f7fab2a6d0a5df4c84ad760d7f",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 992300,
+    "sha256": "ab225b23382fde18d23955aac1f99f623145d08c7287d9a5571975c59eb22b2f",
+    "blob": "4735271f562e719ab709a73090724333794ea1c0"
+  },
+  "flow": {
+    "bytes": 983620,
+    "sha256": "a49821cc481590835e9c0f41c8d000a0923707b802a5a7f251c6021bb115dd2a",
+    "blob": "09e6302baf8aef4d51a1445c06cf643c72a83d0b"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3212,
+    "bytes": 992300,
+    "sha256": "ab225b23382fde18d23955aac1f99f623145d08c7287d9a5571975c59eb22b2f"
+  },
+  "workerVersion": "343ae16f-f1ce-4fb8-a36a-53c8f3873b90",
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
+  "sourceChain": "tests/release3212/source-chain.json",
+  "evidence": "tests/evidence/3212-three-chapter-story-routes.md",
+  "staticCommit": "d47dae7429d1498fc741f9159e1085ac358b30ae",
+  "tests": {
+    "storyArcPerSurface": 506,
+    "choiceJourneyPerSurface": 373,
+    "storyRolePerSurface": 69,
+    "storyJourneyPerSurface": 95,
+    "patronGiftsPerSurface": 270,
+    "firstJourneyPerSurface": 47,
+    "economyPerSurface": 120,
+    "chapterChroniclePerSurface": 550,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 404,
+    "updatedScripts": 4,
+    "verifiedSourceChainPatches": 84,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "exactStaticGitReadbacks": 14
+  },
+  "openGates": [
+    "Rendered game UI visual QA",
+    "Native Windows two-home and reconnect",
+    "Steam and measured scale"
+  ],
+  "deploymentId": "bd7e2716-37f9-40b9-9540-28bf309d105f"
+}
