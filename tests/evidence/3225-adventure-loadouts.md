@@ -20,4 +20,9 @@ Equip earned chest, weapon, relic, charm, boss mark, wrist module; choose discip
 - Native executable: 83a31f2f952a5099d1e9525399214a5cc90c2083da0415b661b06aead2b2855a
 - Windows bridge: 7f4db9f0d974322a2a2ee0f74154334dc87b6c6d566e5590c7e67e8ac2586524
 - Embedded flow: cd03be96f08c2e9ed0fb0d3b3c3aba584f2a5d249024a4af3100a40deed5907a
-- Uploaded but not yet deployed Worker: 35ccabab-9ec0-4e0c-8c80-f4887fc5599b
+- Deployed Worker: 35ccabab-9ec0-4e0c-8c80-f4887fc5599b
+
+## Live promotion
+- Exact static commit: f55f8b916d0365341984b1f428b9cd8feef9b09d; 17/17 byte-verified file readbacks.
+- Fresh private heartbeat at 3224: ready, occupied false, no prior intent; branch confirmed exact parent. Set and verified target-specific short-lived intent; current build/occupancy/ref checked again before deployment. Deployment ab5545e6-749c-44d0-89b6-942350bd491c; fresh 3225 native heartbeat ready, occupied false; public health HTTP 200. Cleared only the matching intent. Same existing Durable Object/container configuration, invites and v17 policy; no new service or access change. Container API temporarily returned no instances during transition; native heartbeat and HTTP ready directly verified.
+- Launcher channel advanced atomically with exact pins, source patch, evidence and roadmap on existing branch after native readiness.

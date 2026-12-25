@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Custom Mastery Plans (3224)
+## Current live gameplay milestone — Full Adventure Loadouts (3225)
+
+Three local hero/device adventure builds, seven selection fields plus three ranks encoded in one bounded action (five gear slots, wrist, discipline and three mastery ranks), free atomic safe-forge fit, no new assets or v17 fields. 53,513/53,513 focused and 27,797/27,797 regression checks per exact recovered source/native/embedded flow dependency harness. [Evidence](../tests/evidence/3225-adventure-loadouts.md).
+
+1. **Done isolated / Blocked external:** native TLS and v17 cold resume; independent two-home Windows unverified.
+2. **In progress / Next:** connected co-op narrative and exact internally reviewed asset handoffs.
+3. **Done slice / Next:** whole earned builds; wider loot, crafting, equipment progression and narrative.
+4. **Blocked:** rendered Windows/performance and Steam verification.
+5. **In progress:** persistent realm, measured load/soak and latency pending.
+
+## Previous live gameplay milestone — Custom Mastery Plans (3224)
 
 Gameplay-only progression: 512 bounded allocations, personal rank budget, three local per-hero plans, free atomic safe-forge fit; six compiled scripts, exact previous graphics. [Evidence](../tests/evidence/3224-custom-mastery.md).
 

@@ -1,11 +1,15 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.32.24 (3224) · Dedicated realm: 0.32.24 (3224)** · December 25, 2026
-[Latest release evidence](tests/evidence/3224-custom-mastery.md) · [Release record](updates/candidates/3224.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.32.25 (3225) · Dedicated realm: 0.32.25 (3225)** · December 25, 2026
+[Latest release evidence](tests/evidence/3225-adventure-loadouts.md) · [Release record](updates/candidates/3225.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Custom Mastery Plans (3224)
+## Current milestone — Full Adventure Loadouts (3225)
+
+Three independent full build slots in I/B → Favorites → Full adventure loadouts. Save earned chest, weapon, relic, charm, mark, wrist module, class discipline and all three mastery allocations; preview stats and fit once at a safe forge. Gear-only favorites and mastery-only plans remain separate. No new ledger fields or art. 53,513 focused and 27,797 regressions each on exact recovered source, native and embedded-flow dependency harness. [Evidence](tests/evidence/3225-adventure-loadouts.md).
+
+## Prior milestone — Custom Mastery Plans (3224)
 
 Choose independent ranks 0–7 across Weapon, Signature and Evasion with earned XP; K → Reallocate → Custom. Three local hero/device plans, explicit free safe-forge Apply, personal atomic v17 save and existing presets preserved. 11,757 focused + 18,847 regressions per exact source/native/embedded flow. [Evidence](tests/evidence/3224-custom-mastery.md).
 
@@ -191,9 +195,9 @@ Trailer narration works on the owner's installation. Keep this functioning; do n
 
 ## Five-category release status (numbered)
 
-1. **Done (isolated) / Blocked (external):** existing launcher and single persistent realm, exact 3224 native TLS and v17 cold resume; independent Windows on two external networks remains unverified.
+1. **Done (isolated) / Blocked (external):** existing launcher and single persistent realm, exact 3225 native TLS and v17 cold resume; independent Windows on two external networks remains unverified.
 2. **In progress — next:** Two-way Camp Hearthways enables earned returns to seven personally visited camps; Homeward Caravan Stories link three return journeys to six existing outward passages;  Camp Relay Pass reduces backtracking through seven camps without unlocking personal first visits;  The Concord of Seven connects the entire regional storyline through the Sanctum with individual endings; Frontier Relief Relay links the four distant camps; connected open-world cooperative journeys (3212 eastern/western story routes and 3214 three onward camp passages); six personal deliveries and four real simulated hunts, next new narrative encounters and exact internally reviewed rendered asset handoffs.
-3. **Done (3224 progression slice) / In progress:** custom mastery allocation with three local plans; personal hearth discovery and two-way rank-gated travel; three homeward journeys bring the camp catalog to 16;  Camp Relay Pass adds the 24th personally earned equipment template;  Legacy Relief Routes connect the three personal endings to settlement deliveries; Legacy of the Light gives each ending a durable complementary specialization; The Concord of Seven, Relay Medic Coupler; three-page equipment catalog;  Four charm ascensions with independent progression and equip-one effects; three onward camp quests and individual report rewards; earned two-recipient Field Triage Kit, personal prerequisite journal and exact atomic tonic treatment; two original ordered story routes, individual renewed consent and durable personal patron claims; four matched set masteries, five expedition cache choices, thirteen requisitions, twenty recipes and eleven commissions retained. Next item/gear choices, connected narrative and combat/production depth.
+3. **Done (3225 progression slice) / In progress:** three full adventure loadouts with owned-only atomic safe-forge fit; custom mastery allocation with three local plans; personal hearth discovery and two-way rank-gated travel; three homeward journeys bring the camp catalog to 16;  Camp Relay Pass adds the 24th personally earned equipment template;  Legacy Relief Routes connect the three personal endings to settlement deliveries; Legacy of the Light gives each ending a durable complementary specialization; The Concord of Seven, Relay Medic Coupler; three-page equipment catalog;  Four charm ascensions with independent progression and equip-one effects; three onward camp quests and individual report rewards; earned two-recipient Field Triage Kit, personal prerequisite journal and exact atomic tonic treatment; two original ordered story routes, individual renewed consent and durable personal patron claims; four matched set masteries, five expedition cache choices, thirteen requisitions, twenty recipes and eleven commissions retained. Next item/gear choices, connected narrative and combat/production depth.
 4. **Blocked:** native Windows hardware, visual fit/performance, clean updater testing and Steam packaging; no graphical display/GPU for fresh rendered capture.
 5. **In progress:** same authoritative v17 realm and measured isolated recovery; next realistic persistent load/soak and network-latency evidence, no MMO-scale claim.
 
@@ -229,6 +233,7 @@ The queue does not assert a release date or completion percentage. Prioritize re
 
 | Build | Player-facing improvement |
 |---|---|
+| 3225 | Full Adventure Loadouts: save and swap complete personally earned equipment, wrist, discipline and mastery. [Evidence](tests/evidence/3225-adventure-loadouts.md). |
 | 3224 | Custom Mastery Plans: independently allocate earned points and save three personal plans. [Evidence](tests/evidence/3224-custom-mastery.md). |
 | 3223 | Two-way Camp Hearthways: earned return travel to personally visited camps. [Evidence](tests/evidence/3223-camp-return.md). |
 | 3222 | Homeward Caravan Stories: three personally tracked and rewarded return journeys, 16 camp journeys total. [Evidence](tests/evidence/3222-homeward.md). |
