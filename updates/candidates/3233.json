@@ -1,8 +1,8 @@
 {
   "build": 3233,
   "version": "0.32.33",
-  "status": "STAGED_QA_COMPLETE",
-  "realmBuild": 3232,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3233,
   "sourceParentBuild": 3232,
   "sourceCommit": "779f6f53e45f6390538e8260af72ceecd8c7b765",
   "sourcePatch": "updates/candidates/3233-wardfield-infuser.patch",
@@ -36,8 +36,8 @@
     "bytes": 1073596,
     "sha256": "41ae0795509c151d2c02824a4ea4c628245e833f98e45cfb6da0990649ccec80"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3233/source-chain.json",
   "evidence": "tests/evidence/3233-wardfield-infuser.md",
   "tests": {
@@ -54,8 +54,11 @@
     "verifiedNonAssetNonCacheGameFiles": 277,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "f73290a8-ba95-479a-9fef-03f0beb23314",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "2f4850a5-d66f-419f-aea9-f9c1ecf08860",
+  "staticCommit": "1f37d68a4066032c9e8ce92daf491c9d1943a30c"
 }

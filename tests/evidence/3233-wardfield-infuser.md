@@ -17,4 +17,4 @@ December 25, 2026. Candidate from verified 3232 commit 779f6f53e45f6390538e8260a
 - Fresh screenshot unavailable: Xorg dummy display could not establish listening sockets; DISPLAY unset; no synthetic screenshot supplied. No new artwork shipped.
 
 ## Promotion
-Staged QA complete; promotion requires current branch and runtime/version/occupancy recheck and target-specific intent. No active player interruption.
+Verified branch/channel 3232, fresh private empty native occupancy (7.18s at intent and 22.08s before deployment), same running container and previous exact Worker version. Target-specific intent read back, candidate deployed 100% as 2f4850a5-d66f-419f-aea9-f9c1ecf08860. Fresh actual 3233 native heartbeat 3.69s old, ready, empty; public /health ready HTTP 200. Cleared only exact own intent after verified target. Static commit 1f37d68a4066032c9e8ce92daf491c9d1943a30c read back 17/17 paths; launcher channel and branch advanced together with exact bridge/flow/native pins. No active player interruption observed. Runtime maintain lease, alarm and cron unchanged.

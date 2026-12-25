@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Trail Report Choices (3232)
+## Current live gameplay milestone — Wardfield Infuser (3233)
+
+The 26th earned equipment template adds a tactical personal tonic choice: Ctrl+F9 spends one Wayfarer tonic for 35% damage reduction over 3s (Rank I: two commissions, one memory, Heartwood); 45% over 4s at Rank II (three memories and Tideglass). Shared tonic recovery, no healing, no guard stacking, actual authoritative acknowledgement and Track guidance. 295/295 focused and 16,286/16,286 regressions per exact recovered source/native/embedded bridge; independent two-hero fixture, exact hit damage, transactional spend/replay/cold v17, native TLS recovery/forward. No new save fields or art. [Evidence](../tests/evidence/3233-wardfield-infuser.md).
+
+1. **Done isolated / Blocked external:** exact native TLS, cold v17; independent Windows two-home verification open.
+2. **In progress / Next:** connected narrative/production journeys and exact internally QA-verified game-ready art.
+3. **Done slice / Next:** 26 earned equipment templates; tactical Wardfield tonic option, broader personal equipment and quest choices next.
+4. **Blocked:** no graphical capture from this runtime, physical Windows performance and Steam packaging.
+5. **In progress:** same authoritative persistent realm; realistic load and latency evidence remains.
+
+## Previous live gameplay milestone — Trail Report Choices (3232)
 
 All 22 existing camp journeys offer a personal Full, Light Pack, or Field Notes report payout after completing their ordered proof. Y Full retains the original reward; Shift+Y Light retains base Aether and XP but no supplies; Ctrl+Y Notes exchanges one Aether and the supplies for 50 additional XP. A full material pouch no longer blocks every payout. One independent claim and rest, capacity and safe receiving camp enforced, no new save fields or art. 414/414 focused and 41,811/41,811 regressions per exact recovered source, native PCK harness, and Windows embedded-flow mount; consenting two-hero actual 2,031-tick Windward walk, actual Y/Shift+Y, Notes command, cold v17 persistence and native TLS recovery/forward. [Evidence](../tests/evidence/3232-trail-report-choices.md).
 
