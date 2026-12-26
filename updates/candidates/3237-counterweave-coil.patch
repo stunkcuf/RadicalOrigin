@@ -1,0 +1,306 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 11f1b0a..1682e83 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -566,3 +566,34 @@ static func plant_press_apply(p:Dictionary,operation:String,build:int)->bool:
+ 	for i in range(2):p.supplies[i]-=(Supplies.COST[i]-int(i==choice.x))*choice.y
+ 	p.supplies[2]+=choice.y
+ 	return true
++
++
++# Counterweave Coil: permanent personal records, fitted automatically.
++# A landed, server-acknowledged dodge counter recharges only the shared
++# signature clock. It consumes the existing counter and cannot heal,
++# create another attack, credit a quest or reduce a companion's cooldown.
++const COUNTERWEAVE_BUILD=3237
++const COUNTERWEAVE_ROUTE="counterweave"
++const COUNTERWEAVE_REFUND=[0.,.75,1.5]
++
++static func counterweave_next(p:Dictionary,book:Variant,build:int)->Dictionary:
++	if build<COUNTERWEAVE_BUILD or not Story.valid(book):return {"mode":"","line":"Reading personal progression"}
++	if int(p.get("expeditions",0))<1:return {"mode":"ashglass","line":"Win Ashglass Verge personally"}
++	if not (int(book[2])&Story.CLAIM):return {"mode":"story","region":2,"line":"Claim the Northern Relays memory"}
++	if int(p.get("tidal",0))<1:return {"mode":"tideglass","line":"Win Tideglass Reservoir personally"}
++	if not (int(book[4])&Story.CLAIM):return {"mode":"story","region":4,"line":"Claim the Astral Vale memory"}
++	return {}
++
++static func counterweave_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<COUNTERWEAVE_BUILD or not Story.valid(book) or int(p.get("expeditions",0))<1 or not (int(book[2])&Story.CLAIM):return 0
++	return 2 if int(p.get("tidal",0))>0 and bool(int(book[4])&Story.CLAIM) else 1
++
++static func counterweave_status(p:Dictionary,book:Variant,build:int)->String:
++	var rank_:=counterweave_rank(p,book,build)
++	var next:=counterweave_next(p,book,build)
++	return "Rank II mastered • up to 1.50s signature recovery per landed counter" if rank_==2 else ("Rank I • up to 0.75s • " if rank_==1 else "Rank I • ")+str(next.get("line","Waiting for progress"))
++
++static func counterweave_on_hit(p:Dictionary,build:int):
++	var rank_:=counterweave_rank(p,p.get("story",[]),build)
++	if rank_>0 and p.get("hp",0.)>0. and p.get("travel_lock",0.)<=0.:
++		p.power=maxf(0.,float(p.power)-COUNTERWEAVE_REFUND[rank_])
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 69e4b14..de29922 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -244,6 +244,10 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / %dm. Shared %ds base tonic recovery."%[int(6.+Earned.medic_relay_range(me,book,build)),int(Earned.tonic_recovery(me,book,build))],"route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func counterweave_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.counterweave_rank(me,book,build)
++	return {"id":"counterweave","title":"Counterweave Coil"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#94dce0"),"info":"Successfully dodge a warned attack and land 1 on the same foe. Recover up to 0.75s (I) or 1.50s (II) of the shared 2/6 cooldown. No extra attack, damage or healing.","route":Earned.COUNTERWEAVE_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func ward_infuser_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.ward_infuser_rank(me,book,build)
+ 	return {"id":"ward_infuser","title":"Wardfield Infuser"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#94dce0"),"info":"Ctrl+F9 converts one Wayfarer tonic into a short personal ward, even at full HP. Shares tonic recovery; strongest guard wins, no stacking.","route":Earned.WARD_INFUSER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -350,6 +354,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.CAMP_RELAY_BUILD:items.append(camp_relay_item(me,book,realm_build))
+ 	if realm_build>=Earned.REFIT_BUILD:items.append(field_refit_item(me,book,realm_build))
+ 	if realm_build>=Earned.WARD_INFUSER_BUILD:items.append(ward_infuser_item(me,book,realm_build))
++	if realm_build>=Earned.COUNTERWEAVE_BUILD:items.append(counterweave_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -974,7 +979,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 			h.draw_colored_polygon([p+Vector2(-5,-14),p+Vector2(5,-14),p+Vector2(5,-5),p+Vector2(15,3),p+Vector2(12,19),p+Vector2(-12,19),p+Vector2(-15,3),p+Vector2(-5,-5)],c.darkened(.45))
+ 			h.draw_rect(Rect2(p+Vector2(-9,3),Vector2(18,12)),c)
+ 			h.draw_line(p+Vector2(-8,1),p+Vector2(-9,10),Color.WHITE,2,true)
+-		"seal","compass","earned_ward","earned_tidal","trailrunner":
++		"seal","compass","earned_ward","earned_tidal","trailrunner","counterweave":
+ 			h.draw_circle(p,18,c,false,3,true)
+ 			h.draw_circle(p,13,c.darkened(.4),false,1.5,true)
+ 			for i in range(4):
+@@ -1297,6 +1302,13 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+ 			h.passage(Vector2(left,391),Earned.medic_status(me,book,h.trial.realm_build),580,h.CYAN)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with commissions and story",false)
++		elif focus.get("id","")=="counterweave":
++			var rank_:=Earned.counterweave_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,325),"Counterweave signature recovery",18,h.GOLD)
++			h.text(Vector2(left,363),["Not fitted","Up to 0.75s","Up to 1.50s"][rank_],26,h.CYAN)
++			h.passage(Vector2(left,407),Earned.counterweave_status(me,book,h.trial.realm_build),580,h.DIM)
++			h.passage(Vector2(left,448),"Shift through warning • 1 on that same foe • shared 2/6 recovery",580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn through personal progression",false)
+ 		elif focus.get("id","")=="ward_infuser":
+ 			var rank_:=Earned.ward_infuser_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,325),"Personal combat ward",18,h.GOLD)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 0787400..7102578 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -268,6 +268,17 @@ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Charms.wrist_status(me,item,build)
+ 	return goal
+ 
++static func counterweave_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.COUNTERWEAVE_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var book:Array=s.get("story",[])
++	var next:=Sim.Earned.counterweave_next(me,book,build)
++	if next.is_empty():return dest(null,"Counterweave Coil • Rank II mastered")
++	if next.mode=="":return dest(null,next.line)
++	var goal:=resolve(next.mode,s,me,int(next.get("region",-1)),null,stock)
++	goal.detail=next.line
++	return goal
++
+ static func ward_infuser_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.WARD_INFUSER_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 02c0001..8a97e4b 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3236
+-const VERSION="0.32.36"
++const BUILD=3237
++const VERSION="0.32.37"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/counterweave_qa.gd b/game/tests/counterweave_qa.gd
+new file mode 100644
+index 0000000..46b8adb
+--- /dev/null
++++ b/game/tests/counterweave_qa.gd
+@@ -0,0 +1,138 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const I=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++const PATH="user://counterweave.json"
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func book(northern:bool,astral:bool)->Array:
++	var b:Array=S.Story.EMPTY.duplicate()
++	if northern:b[2]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(2)
++	if astral:b[4]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(4)
++	return b
++func enemy(id:int,at:Vector3)->Dictionary:
++	return {"id":id,"profile":S.Combat.profile(1,0),"p":at,"home":at,"hp":5000.,"max_hp":5000.,"base_hp":5000.,"yaw":0.,"cast":{},"wind":0.,"cd":90.,"sequence":0,"alert":true,"site":0,"contributors":{}}
++func arena(style:int,rank_:int,cap:=true)->Dictionary:
++	var s:=S.new()
++	s.add_player(1,"Counter Aster",0,style);s.add_player(2,"Counter Briar",1,3)
++	s.managed=true;s.realm=true;s.phase="wave";s.wave=1
++	var p:Dictionary=s.players[1];var q:Dictionary=s.players[2]
++	p.p=Vector3.ZERO;q.p=Vector3(9,0,0)
++	p.counter_view=cap;q.counter_view=true
++	p.expeditions=1;p.tidal=int(rank_==2);p.story=book(rank_>0,rank_==2)
++	s.foes={701:enemy(701,Vector3(0,0,-2)),702:enemy(702,Vector3(2,0,-3.8))}
++	return {"s":s,"p":p,"q":q}
++func queue(s:RefCounted,p:Dictionary,code:int):
++	check(s.action(p.id,int(p.last_action)+1,code),"authority queues "+str(code))
++func warning(d:Dictionary):
++	var s:RefCounted=d.s;var p:Dictionary=d.p
++	var foe:Dictionary=s.foes[701]
++	foe.cast=S.Combat.cast("root",foe.p,p.p);foe.wind=.1;foe.sequence+=1
++func open_counter(d:Dictionary,cap:=true):
++	var s:RefCounted=d.s;var p:Dictionary=d.p
++	warning(d);queue(s,p,4);s.step();s.step()
++	check(S.Counter.ready(p,s.foes[701],s.tick)==cap,"actual resolution of timed dodge")
++func hit(d:Dictionary,id:=701):
++	var s:RefCounted=d.s;var p:Dictionary=d.p
++	queue(s,p,S.Target.encode(1,id));s.step()
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("counterweave-qa-"):quit(3);return
++	for ash in range(3):
++		for tidal in range(3):
++			for n in [false,true]:
++				for a in [false,true]:
++					var p0:={"expeditions":ash,"tidal":tidal}
++					var rank_:=0 if ash==0 or not n else 2 if tidal>0 and a else 1
++					check(E.counterweave_rank(p0,book(n,a),3237)==rank_,"personal proof rank matrix")
++					check(E.counterweave_rank(p0,book(n,a),3236)==0,"old realm has no coil")
++					check(E.counterweave_rank(p0,[2048],3237)==0,"malformed memory never unlocks")
++	var store:=Store.new()
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17 ledger")
++	var a:=store.create("Coil Native",0,0,"a".repeat(64));var b:=store.create("Coil Companion",1,3,"b".repeat(64))
++	var seeded:=store.profiles.duplicate(true)
++	seeded[a.hash].expeditions=1;seeded[a.hash].tidal=1;seeded[a.hash].story=book(true,true)
++	check(Store.valid_profile(seeded[a.hash],17) and store.persist(seeded),"valid personal rank II receipts")
++	var cold:=Store.new();check(cold.open(PATH) and cold.profiles==seeded,"cold personal ledger exact")
++	var world:=W.new()
++	check(world.add_player(1,"Coil Native",0,0) and world.add_player(2,"Coil Companion",1,3),"two realm residents")
++	world.apply_profile(world.players[1],cold.profiles[a.hash]);world.apply_profile(world.players[2],cold.profiles[b.hash])
++	check(E.counterweave_rank(world.players[1],world.players[1].story,3237)==2 and E.counterweave_rank(world.players[2],world.players[2].story,3237)==0,"independent recovered equipment")
++	# Drive actual world routing and derived expedition authority. The two
++	# heroes are independently recovered; the starter never gets the coil.
++	for zone in [3,4]:
++		check(world.transfer(1,zone) and world.transfer(2,zone),"expedition admission "+str(zone))
++		var z:RefCounted=world.zones[zone]
++		var owner:Dictionary=z.players[1];var companion:Dictionary=z.players[2]
++		owner.counter_view=true;companion.counter_view=true
++		owner.travel_lock=0.;companion.travel_lock=0.;owner.dodge=0.;owner.basic=0.;owner.yaw=0.
++		if zone==3:z.frontier_state=1;owner.p=S.Frontier.HOMES[0]
++		else:z.reservoir_state=S.Reservoir.PUMPS;owner.p=S.Reservoir.HOMES[0]
++		companion.p=owner.p+Vector3(1,0,0);z.countdown=60.
++		owner.power=5.;companion.power=9.
++		z.foes={701:enemy(701,owner.p+Vector3(0,0,-2))}
++		var target:Dictionary=z.foes[701]
++		target.cast=S.Combat.cast("root",target.p,owner.p);target.wind=.1;target.sequence=1
++		check(world.action(1,int(owner.last_action)+1,4),"real world Shift action")
++		world.step();world.step()
++		check(S.Counter.ready(owner,target,z.tick) and not S.Counter.ready(companion,target,z.tick),"only dodging hero earns opening")
++		var old:float=owner.power;var other_clock:float=companion.power
++		check(world.action(1,int(owner.last_action)+1,S.Target.encode(1,701)),"real world basic action")
++		world.step()
++		check(target.hp<target.max_hp and is_equal_approx(owner.power,old-S.TICK-1.5),"derived authority applies exact rank II refund")
++		check(is_equal_approx(companion.power,other_clock-S.TICK),"other player's clock unchanged")
++		check(world.transfer(1,0) and world.transfer(2,0) and not owner.has("counter"),"transfer clears counter")
++	for style in range(4):
++		for rank_ in range(3):
++			var d:=arena(style,rank_);var s:RefCounted=d.s;var p:Dictionary=d.p;var q:Dictionary=d.q
++			queue(s,p,S.Target.encode(2,701));s.step()
++			check(p.power>0.,"signature on actual shared cooldown")
++			open_counter(d)
++			var old:float=p.power;var hp:float=s.foes[701].hp;var heal:float=p.heal;var companion_hp:float=q.hp
++			q.power=9.
++			var baseline:float=S.Progress.technique(p.advancement,0)+S.Weapon.refine_basic(S.Weapon.refine_rank(p,p.story,3237),S.Choices.current(p))
++			hit(d)
++			check(s.foes[701].hp<hp and p.counter.state==S.Counter.USED,"landed counter consumes opening")
++			check(is_equal_approx(p.power,maxf(0.,old-S.TICK-baseline-E.COUNTERWEAVE_REFUND[rank_])),"exact signature-only refund class "+str(style)+" rank "+str(rank_))
++			check(is_equal_approx(q.power,9.-S.TICK) and q.hp==companion_hp and is_equal_approx(p.heal,maxf(0.,heal-S.TICK)),"no allied cooldown or extra heal")
++			check(not s.action(p.id,int(p.last_action),S.Target.encode(1,701)),"replayed input rejected")
++			p.basic=0.;var after:float=p.power;hit(d)
++			check(is_equal_approx(p.power,maxf(0.,after-S.TICK-baseline)),"second ordinary hit gets no coil")
++			check(p.power>=0.,"cooldown clamped")
++		var other:=arena(style,2)
++		other.p.power=5.;open_counter(other)
++		var old:float=other.p.power;hit(other,702)
++		check(is_equal_approx(other.p.power,old-S.TICK) and S.Counter.ready(other.p,other.s.foes[701],other.s.tick),"wrong foe no extra refund")
++		var legacy:=arena(style,2,false);legacy.p.power=5.;open_counter(legacy,false)
++		old=legacy.p.power;hit(legacy);check(is_equal_approx(legacy.p.power,old-S.TICK),"no capability no counter refund")
++		var capped:=arena(style,2);capped.p.power=.25;open_counter(capped);hit(capped);check(capped.p.power==0.,"no negative or banked refund")
++		var stale:=arena(style,2);stale.p.power=5.;open_counter(stale);stale.s.tick=int(stale.p.counter.until)
++		old=stale.p.power;hit(stale);check(is_equal_approx(stale.p.power,old-S.TICK),"expired counter no refund")
++		var missed:=arena(style,2);missed.p.power=5.;open_counter(missed)
++		missed.s.foes[701].p=Vector3(100,0,100);old=missed.p.power;hit(missed)
++		check(is_equal_approx(missed.p.power,old-S.TICK),"out-of-reach no refund")
++		var down:=arena(style,2);down.p.power=5.;open_counter(down);down.s.hit_player(down.p,99999.)
++		# Protection must expire before a real hit can down the player.
++		down.p.invuln=0.;down.s.hit_player(down.p,99999.);old=down.p.power;hit(down)
++		check(is_equal_approx(down.p.power,old-S.TICK) and down.p.hp==0.,"downed no benefit")
++	var p:Dictionary=world.players[1];var q:Dictionary=world.players[2]
++	check(I.equipment(p,3237,p.story).size()==I.equipment(p,3236,p.story).size()+1,"27th catalog entry on compatible realm only")
++	check(I.counterweave_item(p,p.story,3237).status=="Fitted" and I.counterweave_item(q,q.story,3237).route==E.COUNTERWEAVE_ROUTE,"owned and unearned track state")
++	q.expeditions=1
++	var frame:={"realm":true,"phase":"outpost","story":q.story}
++	var goal:=Way.counterweave_route(frame,q,q.supplies,3237)
++	check(goal.get("chapter",-1)==2 and goal.detail.contains("Northern Relays"),"exact regional memory guidance")
++	q.story=book(true,false);q.tidal=1;frame.story=q.story
++	goal=Way.counterweave_route(frame,q,q.supplies,3237)
++	check(goal.get("chapter",-1)==4 and goal.detail.contains("Astral Vale"),"exact rank II guidance")
++	check(Way.counterweave_route(frame,q,q.supplies,3236).is_empty(),"legacy guide stays hidden")
++	check(cold.profiles==seeded,"combat produced no durable currency or proof")
++	print("Counterweave QA: ",checks," checks, ",failures," failures")
++	quit(1 if failures else 0)
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+index 5b12bd3..163fd16 100644
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -123,7 +123,9 @@ func action_help(me:Dictionary)->String:
+ 			return base+(" • Guard active" if tech.get("guard",0)>0 and tech.get("mode",0)==2 else "")
+ 		if hover==4 and trial.realm_build>=Sim.Armguard.BUILD:
+ 			var guard:=Sim.Progress.guard(trial.advancement,Sim.Armguard.guard(me,trial.realm_build),trial.realm_build)
+-			if trial.realm_build>=Sim.Counter.BUILD: return "Dodge • %.2fs protection • evade a warned attack for a counter"%guard
++			if trial.realm_build>=Sim.Counter.BUILD:
++				var rank_:=Sim.Earned.counterweave_rank(me,trial.frame.get("story",[]),trial.realm_build)
++				return "Dodge • %.2fs protection • evade a warned attack for a counter"%guard+(" • up to %.2fs signature recovery"%Sim.Earned.COUNTERWEAVE_REFUND[rank_] if rank_>0 else "")
+ 			return "Dodge • %.2fs protection • %s"%[guard,Sim.Armguard.NAMES[Sim.Armguard.tier(me)]]
+ 		if hover in [1,2,Sim.Kit.ALTERNATE] and trial.realm_build>=Sim.Kit.BUILD:
+ 			var base:=alternate_help(me,trial.realm_build,trial.frame.get("story",[])) if hover==Sim.Kit.ALTERNATE else damage_help(me,trial.advancement,hover,trial.realm_build,trial.frame.get("story",[]))
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 4862dd2..68ce1d0 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5567,6 +5567,8 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.COUNTERWEAVE_BUILD and mode==Sim.Earned.COUNTERWEAVE_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.counterweave_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.WARD_INFUSER_BUILD and mode==Sim.Earned.WARD_INFUSER_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.ward_infuser_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.REFIT_BUILD and mode==Sim.Earned.REFIT_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 829222e..c87e80f 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -2613,6 +2613,7 @@ func perform(p:Dictionary,code:int):
+ 				if counter:
+ 					Counter.spend(p,target,tick)
+ 					Resonance.on_hit(p,rank_)
++					if award_state!=2:Earned.counterweave_on_hit(p,preload("res://release_info.gd").BUILD)
+ 			p.basic=Kit.cd(style,1)*Earned.basic(p,p.story)*Charms.basic(p,p.story,Charms.authority_build(p))
+ 		2:
+ 			if p.power>0 or (phase not in ["wave","wilds","frontier","reservoir","outpost"] and style!=3): return
