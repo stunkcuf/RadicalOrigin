@@ -1,0 +1,75 @@
+{
+  "build": 3256,
+  "version": "0.32.56",
+  "status": "STAGED_EXACT_CONTROLS_RENDER_HOLD",
+  "realmBuild": 3255,
+  "sourceParentBuild": 3255,
+  "sourceCommit": "f73413bc6c12f26d55aafa468ba4a5255486b0ed",
+  "sourcePatch": "updates/candidates/3256-mouse-combat-controls.patch",
+  "sourcePatchSha256": "a97a436b3b83316a7195f9102aa44d35a38302477b339de41ec3f7810234ec95",
+  "pack": {
+    "build": 3256,
+    "bytes": 5114200,
+    "sha256": "d808e8f8becab5207dcddb6b5e9eebead08b1d4001e6fac4e078266fa11ad6eb",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3256,
+    "bytes": 5114212,
+    "sha256": "7b75477b7df82becbcac47053a924ec19158cbdbed098dff2ac180d80086023b",
+    "executableSha256": "20e122de40017bcbdbf2f87284326d6399bf84eca33e09ce06090c2189736f4c",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1348956,
+    "sha256": "c4b99f339137a2eb94ffbefa43360c83a8f563c86adfe56eb2564a5506eff742",
+    "blob": "48c6c45a396b4554cf10540239bf6d1b4d7804b5",
+    "stagedPath": "updates/candidates/3256-bridge.pck"
+  },
+  "flow": {
+    "bytes": 1340132,
+    "sha256": "218c7fc66fe42d484798ed8571f4f5f942d79c2115038af1c7ff6cf67fdf0d70",
+    "blob": "16b04793658af89db6b6db2457f91e3e58e40f30",
+    "stagedPath": "updates/candidates/3256-flow.bin"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3256,
+    "bytes": 1348956,
+    "sha256": "c4b99f339137a2eb94ffbefa43360c83a8f563c86adfe56eb2564a5506eff742"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3256/source-chain.json",
+  "evidence": "tests/evidence/3256-mouse-combat-controls.md",
+  "verifiedParts": 79,
+  "tests": {
+    "directionalDodgePerSurface": 539,
+    "mouseCombatPerSurface": 52,
+    "combatBufferPerSurface": 33,
+    "settingsGeometryPerSurface": 42,
+    "regressionsPerSurface": 3908,
+    "crossroads": 250,
+    "guildCaravans": 238,
+    "orderForge": 2220,
+    "salvagerMastery": 865,
+    "northernEvacuation": 288,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6,
+    "newNativePreferenceEntries": 2,
+    "immutableFlowEntries": 100,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 128,
+    "verifiedRestoredCodeDataFiles": 306,
+    "renderedSettingsUX": false,
+    "physicalWindowsTwoHome": false
+  },
+  "hold": "Perform rendered Settings UX QA, fresh safety/recovery/Worker checks before any promotion. Art Terrain R2 is separate and excluded.",
+  "priorWorkerVersion": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+  "priorWorkerDeployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a"
+}

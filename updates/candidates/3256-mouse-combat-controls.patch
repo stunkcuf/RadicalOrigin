@@ -1,0 +1,979 @@
+diff --git a/game/game.gd b/game/game.gd
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -55,6 +55,8 @@
+ var field_hud: Control
+ const CAMERA_SETTINGS="user://eldryth_camera.json"
+ const BADGE_SETTINGS="user://eldryth_badges.json"
++const MouseCombatPreferences=preload("res://mouse_combat_preferences.gd")
++var mouse_combat=MouseCombatPreferences.new()
+ var show_earned_badges:=true
+ var invert_horizontal:=false
+ var invert_vertical:=false
+@@ -165,6 +167,7 @@
+ 		return
+ 	load_camera_settings()
+ 	load_badge_settings()
++	mouse_combat.load_settings()
+ 	var realm_args:PackedStringArray=[]
+ 	var realm_qa:PackedStringArray=[]
+ 	for arg in OS.get_cmdline_user_args():
+@@ -2327,9 +2330,11 @@
+ 	var during:=not state.is_empty() and is_instance_valid(hud) and hud.visible
+ 	var v:=menu("Controls & settings","Keyboard and mouse",760,during)
+ 	if not during and not legacy_saves:
+-		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Recover       Shift    Dodge\nE   Interact    M   Map    I   Bag    J   Next adventure    L   Story    T   Track\nG   Cycle ally    V   Face ally    P   Rally    Enter   Chat    Esc   Close\nU   Return to nearest discovered town (press twice, away from danger)\nF8   Copy local field report and save screenshot (share manually)",18)
++		label(v,"WASD    Move       Right drag    Orbit       Wheel    Zoom\n1    Attack       2    Signature       3    Sustain       4 / Shift    Dodge\nE   Interact    M   Map    I   Bag    J   Next adventure    L   Story    T   Track\nG   Cycle ally    V   Face ally    P   Rally    Enter   Chat    Esc   Close\nU   Return to nearest discovered town (press twice, away from danger)\nF8   Copy local field report and save screenshot (share manually)",18)
+ 	else:
+ 		label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
++	if not during and not legacy_saves:
++		button(v,"Mouse combat controls",mouse_combat_menu)
+ 	label(v,"Mouse look",17)
+ 	var axes:=HBoxContainer.new()
+ 	v.add_child(axes)
+@@ -2350,6 +2355,49 @@
+ 		var mode:=DisplayServer.window_get_mode()
+ 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN))
+ 	button(v,"Back",pause_menu if during else main_menu)
++
++func mouse_combat_menu():
++	var v:=menu("Mouse combat controls","Optional settings for shared realm heroes",680)
++	label(v,"Use WASD while attacking with your mouse. Keyboard 1–4 and the action bar still work.",18)
++	var click:=CheckButton.new()
++	click.text="Single-click an enemy to attack"
++	click.button_pressed=mouse_combat.single_click_attack
++	v.add_child(click)
++	var notice:=label(v,"",15,Color("#a1becb"))
++	click.toggled.connect(func(enabled:bool):
++		var previous:Dictionary=mouse_combat.snapshot()
++		mouse_combat.single_click_attack=enabled
++		if not mouse_combat.save_settings():
++			mouse_combat.apply(previous)
++			click.set_pressed_no_signal(mouse_combat.single_click_attack)
++			notice.text="Could not save. Previous controls retained."
++		else:notice.text="Saved")
++	for pair in [["Mouse 4  (back side button)",1],["Mouse 5  (forward side button)",2]]:
++		var row:=HBoxContainer.new()
++		v.add_child(row)
++		row.add_theme_constant_override("separation",12)
++		var binding_name:=label(row,pair[0],18)
++		# A wrapping Label in an HBox can collapse to one pixel wide,
++		# pushing every later control beyond the viewport.
++		binding_name.autowrap_mode=TextServer.AUTOWRAP_OFF
++		binding_name.custom_minimum_size.x=250
++		var slot:=OptionButton.new()
++		slot.custom_minimum_size.x=200
++		slot.size_flags_horizontal=Control.SIZE_EXPAND_FILL
++		row.add_child(slot)
++		for choice:String in MouseCombatPreferences.LABELS:slot.add_item(choice)
++		var index:int=pair[1]
++		slot.select(mouse_combat.side_back if index==1 else mouse_combat.side_forward)
++		slot.item_selected.connect(func(i:int):
++			var previous:Dictionary=mouse_combat.snapshot()
++			if index==1:mouse_combat.side_back=i
++			else:mouse_combat.side_forward=i
++			if not mouse_combat.save_settings():
++				mouse_combat.apply(previous)
++				slot.select(mouse_combat.side_back if index==1 else mouse_combat.side_forward)
++				notice.text="Could not save. Previous controls retained."
++			else:notice.text="Saved")
++	button(v,"Back",settings)
+ 
+ func journal():
+ 	if delve.active: delve.details_menu("journal");return
+diff --git a/game/combat_input.gd b/game/combat_input.gd
+--- a/game/combat_input.gd
++++ b/game/combat_input.gd
+@@ -5,6 +5,27 @@
+ const BUFFER_WINDOW:=.24
+ const REPEAT_GAP_MS:=340
+ const READY:=.001
++# Reserved signed action range, disjoint from targeted actions and existing
++# positive actions. Prototype: set BUILD to the actual assigned release only
++# after rebasing and validating the full release chain.
++const DIRECTIONAL_DODGE_BUILD:=3256
++const DODGE_BASE:=-20000
++const DODGE_STEPS:=256
++const DODGE_IDLE:=DODGE_BASE-DODGE_STEPS
++
++static func dodge_code(direction:Vector2)->int:
++	if not direction.is_finite():return 0
++	if direction.length_squared()<.001:return DODGE_IDLE
++	var angle:=fposmod(direction.angle(),TAU)
++	return DODGE_BASE-posmod(roundi(angle/TAU*DODGE_STEPS),DODGE_STEPS)
++
++static func is_dodge_code(code:int)->bool:
++	return code>=DODGE_IDLE and code<=DODGE_BASE
++
++static func dodge_direction(code:int)->Vector2:
++	if not is_dodge_code(code) or code==DODGE_IDLE:return Vector2.ZERO
++	return Vector2.RIGHT.rotated(float(DODGE_BASE-code)*TAU/DODGE_STEPS)
++
+ var held_key:=0
+ var held_context:=""
+ var queued_skill:=0
+diff --git a/game/mouse_combat_preferences.gd b/game/mouse_combat_preferences.gd
+new file mode 100644
+--- /dev/null
++++ b/game/mouse_combat_preferences.gd
+@@ -0,0 +1,42 @@
++extends RefCounted
++## Client-only settings. Never persist combat intent or change server rules.
++const Store=preload("res://realm_store.gd")
++const PATH="user://eldryth_mouse_combat.json"
++const LABELS=["Disabled","Basic attack","Class signature","Class sustain","Dodge"]
++var single_click_attack:=false
++var side_back:=0
++var side_forward:=0
++
++static func valid_slot(value:Variant)->int:
++	# JSON numbers can arrive as floats; require exact bounded integers.
++	if not (value is int or value is float):return 0
++	if not is_finite(float(value)) or float(value)<0. or float(value)>4. or float(value)!=floorf(float(value)):return 0
++	return int(value)
++
++func apply(raw:Variant):
++	single_click_attack=raw is Dictionary and raw.get("single_click_attack") is bool and raw.single_click_attack
++	side_back=valid_slot(raw.get("side_back",0)) if raw is Dictionary else 0
++	side_forward=valid_slot(raw.get("side_forward",0)) if raw is Dictionary else 0
++
++func snapshot()->Dictionary:
++	return {"single_click_attack":single_click_attack,"side_back":side_back,"side_forward":side_forward}
++
++func load_settings(path:=PATH):
++	apply(Store.read_json(path))
++
++func save_settings(path:=PATH)->bool:
++	return Store.atomic_json(path,snapshot())
++
++func slot_for(button:int)->int:
++	if button==MOUSE_BUTTON_XBUTTON1:return side_back
++	if button==MOUSE_BUTTON_XBUTTON2:return side_forward
++	return 0
++
++func attack_clicked_enemy(double_click:bool,picked:int)->bool:
++	return picked>0 and (single_click_attack or double_click)
++
++func binding_text(slot:int)->String:
++	var labels:Array[String]=[]
++	if side_back==slot:labels.append("MB4")
++	if side_forward==slot:labels.append("MB5")
++	return " / ".join(labels)
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -14,6 +14,7 @@
+ const BuildWorkshop=preload("res://realm_build_workshop.gd")
+ const Progress=preload("res://realm_progression.gd")
+ const Target=preload("res://realm_target.gd")
++const CombatInput=preload("res://combat_input.gd")
+ const Revive=preload("res://realm_revive.gd")
+ const Report=preload("res://realm_combat_report.gd")
+ const Kit=preload("res://realm_combat_kit.gd")
+@@ -1370,6 +1371,12 @@
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
++	if CombatInput.is_dodge_code(code):
++		if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or p.queued.size()>=4:
++			rejected+=1;return false
++		p.last_action=seq
++		p.queued.append(code)
++		return true
+ 	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,Earned.WARD_INFUSER_ACTION,Earned.PLANT_PRESS_ACTION,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,SettlementCommissions.NETWORK_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION,Loot.SORT_ACTION,Loot.MASTER_SWEEP_ACTION] and SettlementCommissions.accept_decode(code)<0 and SettlementCommissions.report_decode(code).x<0 and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and CampJourneys.cancel_decode(code)<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code,preload("res://release_info.gd").BUILD)==0 and Earned.resin_alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	if code==Earned.PLANT_PRESS_ACTION and herb_press_plan(p).is_empty():
+@@ -2463,6 +2470,11 @@
+ 	p.action_id+=1
+ 
+ func perform(p:Dictionary,code:int):
++	# Retain the direction with the reliable action, never consume a later
++	# movement packet or mutate the continuous move intent.
++	var explicit_dodge:=CombatInput.is_dodge_code(code)
++	var dodge_dir:=CombatInput.dodge_direction(code)
++	if explicit_dodge:code=4
+ 	if code==Earned.PLANT_PRESS_ACTION:
+ 		herb_press_use(p)
+ 		return
+@@ -2854,8 +2866,9 @@
+ 			if p.dodge>0: return
+ 			tactics.clear_guard(p)
+ 			counter_arm(p)
+-			var d:=Vector3(p.move.x,0,p.move.y).normalized()
++			var d:=Vector3(dodge_dir.x,0,dodge_dir.y) if explicit_dodge else Vector3(p.move.x,0,p.move.y).normalized()
+ 			if d.length_squared()<.01: d=Vector3(0,0,-1).rotated(Vector3.UP,p.yaw)
++			if explicit_dodge:p.yaw=atan2(-d.x,-d.z)
+ 			for i in range(10): p.p=walk(p.p,d*.38)
+ 			p.erase("interpose_guard")
+ 			p.invuln=Progress.guard(p.advancement,Armguard.guard(p))
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -3598,6 +3598,16 @@
+ 		return target_line_clear({"p":origin},{"p":target})
+ 	return Sim.Revive.nearest(me,frame.get("players",{}),clear)
+ 
++func send_dodge():
++	# Only deliberate UI input captures the current physical direction;
++	# programmatic/test calls to send_action(4) retain legacy semantics.
++	# Local prototype and negotiated future authorities only.
++	var code:=4
++	if (hosting and not wants_realm) or realm_build>=Sim.CombatInput.DIRECTIONAL_DODGE_BUILD:
++		code=Sim.CombatInput.dodge_code(physical_move())
++		if code==0:return
++	send_action(code)
++
+ func send_action(code:int):
+ 	if link_stalled: return
+ 	if not joined or departing or dedicated: return
+@@ -3657,6 +3667,29 @@
+ 	if code!=0:
+ 		combat_sent_tick=int(frame.get("tick",-1))
+ 		send_action(code)
++
++# Side buttons are strictly optional. Use the same bounded action route as
++# the existing hotbar. One press, no repeat; modal/menu and stale/dead guards
++# prevent a side button from issuing a hidden action.
++func mouse_combat_side(button:int):
++	if not is_instance_valid(g) or not combat_input_allowed():return
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if own.is_empty() or own.get("hp",0.)<=0. or own.get("travel_lock",0.)>0.:return
++	var slot:int=g.mouse_combat.slot_for(button)
++	if slot in [1,2]:
++		# A mouse attack never silently hits an unselected foe. A healer's
++		# signature may be cast with no foe using its normal support rules.
++		if selected_target().is_empty() and not (slot==2 and own.get("style",-1)==3):return
++		manual_combat(slot)
++	elif slot==3:send_action(3)
++	elif slot==4:send_dodge()
++
++func mouse_enemy_attack(double_click:bool,picked:int):
++	if picked<=0 or not combat_input_allowed() or selected_target().get("id",0)!=picked:return
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if own.get("travel_lock",0.)>0.:return
++	if double_click or (is_instance_valid(g) and g.mouse_combat.attack_clicked_enemy(double_click,picked)):
++		manual_combat(1)
+ 
+ func physical_move()->Vector2:
+ 	if journal_open or armory_open or chat_open or map_open or trade_open or party_open or party_mission_open: return Vector2.ZERO
+@@ -4806,7 +4839,7 @@
+ 					if hero.hp>0 and accord_view.get("ready",false) and hero.p.distance_to(Sim.ThreefoldAccord.point(int(accord_view.stage)))<=Sim.ThreefoldAccord.REACH:
+ 						meeting.clear();adventure_log_pick.clear();route_mode="threefold_accord"
+ 						send_action(Sim.ThreefoldAccord.ACTION)
+-			KEY_SHIFT: send_action(4)
++			KEY_SHIFT,KEY_4: send_dodge()
+ 			KEY_Z:
+ 				if salvage_selectable():send_action(Sim.Salvage.ACTION)
+ 			KEY_R:
+@@ -4923,23 +4956,27 @@
+ 		yaw=wrapf(yaw+turn.x,-PI,PI)
+ 		pitch=clampf(pitch+turn.y,1.35 if zone_outpost else 3.,11.0)
+ 	elif event is InputEventMouseButton and event.pressed:
+-		if event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE] and drag==0:
++		if event.button_index in [MOUSE_BUTTON_XBUTTON1,MOUSE_BUTTON_XBUTTON2]:mouse_combat_side(event.button_index)
++		elif event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE] and drag==0:
+ 			drag=event.button_index
+ 			cursor=event.position
+ 			Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+ 		elif event.button_index==MOUSE_BUTTON_WHEEL_UP: distance=clampf(distance-1,5,15)
+ 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: distance=clampf(distance+1,5,15)
+ 		elif event.button_index==MOUSE_BUTTON_LEFT:
+-			if drag==0 and is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
++			if drag!=0:return
++			if is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
+ 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
+ 			if slot==Sim.Supplies.DRINK: try_tonic()
+ 			elif slot in [1,2,Sim.Kit.ALTERNATE]:manual_combat(slot)
++			elif slot==4:send_dodge()
+ 			elif slot>0: send_action(slot)
+-			elif drag==0 and targeting_available():
++			elif is_instance_valid(hud) and hud.world_click_blocked(event.position):return
++			elif targeting_available():
+ 				var picked:=click_target(event.position)
+-				# A single click is selection only. A deliberate double click asks
+-				# for the basic attack through the normal authoritative action path.
+-				if event.double_click and picked>0: manual_combat(1)
++				# Default remains select then double-click. Opt-in single-click
++				# attack always uses the exact picked enemy and normal receipts.
++				mouse_enemy_attack(event.double_click,picked)
+ 			elif not targeting_available(): send_action(1)
+ 
+ func release_drag(restore:=true):
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -27,7 +27,9 @@
+ 	draw_string(font,at,s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,c)
+ func center(at:Vector2,s:String,px:=14,c:=Color.WHITE):
+ 	text(at-Vector2(font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x*.5,0),s,px,c)
++var world_click_regions:Array[Rect2]=[]
+ func panel(r:Rect2):
++	world_click_regions.append(r)
+ 	draw_rect(r,Color(BG,.9))
+ 	draw_rect(r,Color("#466775"),false,1)
+ func bar(r:Rect2,hp:float,maximum:float,c:Color):
+@@ -57,7 +59,7 @@
+ 	if i==1: return "Class signature • %.1f m reach"%Sim.Target.reach(style,2) if style!=3 else "Class signature • heals nearby allies and damages foe"
+ 	if i==2:
+ 		return "Restoring Light • Healer self-recovery" if style==3 else ["Brace • Time a guard against one attack","Phase Ward • Brief magical immunity","Feint • Brief evasion and faster dodge"," "][style]
+-	if i==3: return "Dodge • Move out of enemy attack zones"
++	if i==3: return "Dodge • 4 / Shift + movement, or click • evade enemy warnings"
+ 	if i==5: return alternate_help({"style":style,"expeditions":0,"relic":0},Sim.Kit.ALTERNATE_BUILD)
+ 	return "Wayfarer tonic • Restores up to 65 HP"
+ 
+@@ -66,7 +68,7 @@
+ static func field_hint(me:Dictionary,stock:Array,foes:Dictionary,targeted:bool,can_target:bool,recall:bool,mode:String,book:Array)->String:
+ 	if me.get("hp",0)<=0: return ""
+ 	if can_target and not targeted and foes.values().any(func(e):return e.hp>0 and me.p.distance_to(e.p)<=Sim.Target.SELECT_RANGE):
+-		return "Click or Tab to target • hold 1 / Space to strike"
++		return "Click or Tab to target • double-click or hold 1 / Space to strike"
+ 	if me.hp<me.max_hp*.65 and stock.size()==3 and stock[2]>0: return "Injured? Press 5 to use a Wayfarer tonic"
+ 	if Sim.Supplies.can_brew(stock): return "Supplies ready • I to view recipe and find a forge"
+ 	if stock.size()==3 and stock[0]+stock[1]>0 and stock[2]==0:
+@@ -147,7 +149,10 @@
+ 		if hover==Sim.Supplies.DRINK: return "Wayfarer tonic • Restores up to %d HP"%roundi(Sim.Earned.tonic(me,trial.frame.get("story",[]),trial.realm_build)+(Sim.Charms.tonic(me,trial.frame.get("story",[]),trial.realm_build) if trial.realm_build>=Sim.Charms.BUILD else 0.))
+ 		if hover==3 and Gear.attuned(me,Gear.HEARTROOT,trial.realm_build): return ability_help(me.style,2)+" • Heartroot: "+Gear.mastery_effect(Gear.HEARTROOT,Gear.equipped_rank(me,Gear.HEARTROOT,trial.realm_build,trial.frame.get("story",[])))
+ 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
+-	return field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
++	var hint:=field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
++	if is_instance_valid(trial.g) and trial.g.mouse_combat.single_click_attack and hint.begins_with("Click or Tab to target"):
++		return "Click an enemy to attack • Tab to select"
++	return hint
+ 
+ func action_icon(at:Vector2,style:int,i:int,c:Color):
+ 	# Original simple glyphs: blades, star/focus, two strikes, healing
+@@ -232,7 +237,7 @@
+ 		if i==0 and counter.get("state")==Sim.Counter.READY:
+ 			draw_rect(r.grow(-1),Color("#83f8d1"),false,2.)
+ 			draw_rect(Rect2(r.position+Vector2(3,3),Vector2(76*clampf(counter.seconds/3.,0.,1.),3)),Color("#83f8d1"))
+-		text(r.position+Vector2(6,14),["1","2","3","Shift","5","6"][i],11,GOLD)
++		text(r.position+Vector2(6,14),["1","2","3","4/Shift","5","6"][i],11,GOLD)
+ 		action_icon(r.position+Vector2(41,27),me.style,i,tint)
+ 		center(r.position+Vector2(41,54),ability_name(me.style,i),11,CYAN if usable and cooldown<=.01 else DIM)
+ 		if i==4: text(r.position+Vector2(57,14),"×%d"%trial.supplies[2],11,DIM)
+@@ -241,7 +246,13 @@
+ 			center(r.position+Vector2(41,46),"%.1fs"%cooldown,11,GOLD)
+ 
+ func controls_footer():
+-	var help:="WASD move  •  RMB orbit  •  E interact  •  M routes  •  I bag  •  L story"
++	var help:="WASD move  •  RMB orbit  •  Click skills  •  E interact  •  M routes  •  I bag  •  L story"
++	if is_instance_valid(trial.g):
++		if trial.g.mouse_combat.single_click_attack:help+="  •  Click enemy to attack"
++		var back:int=trial.g.mouse_combat.side_back
++		var forward:int=trial.g.mouse_combat.side_forward
++		if back>0:help+="  •  MB4 "+str(back)
++		if forward>0:help+="  •  MB5 "+str(forward)
+ 	if not trial.advancement.is_empty(): help+="  •  K skills"
+ 	if trial.targeting_available(): help+="  •  Tab target"
+ 	if trial.recall_available(): help+="  •  U return"
+@@ -396,6 +407,7 @@
+ 			target_text(Vector2(x,40+height),trial.gear_notice,350,13,GOLD)
+ 	else:
+ 		var base:=Rect2(x-110,16,220,33)
++		world_click_regions.append(base)
+ 		draw_rect(base,Color(BG,.78))
+ 		draw_line(base.position+Vector2(0,33),base.end,GOLD,1.)
+ 		center(Vector2(x,38),heading+"    •    "+name_,16,GOLD)
+@@ -430,6 +442,16 @@
+ 	panel(sign_rect)
+ 	text(sign_rect.position+Vector2(12,20),"NEARBY TRAIL SIGN",12,GOLD)
+ 	for j in rows.size(): text(sign_rect.position+Vector2(12,40+j*19),rows[j],13,Color.WHITE)
++
++# Drawn HUD panels own their pixels. Action slots and partner rows are
++# dispatched first; empty gaps/footers and informational panels must never
++# become a click on an enemy underneath them.
++func world_click_blocked(p:Vector2)->bool:
++	if not visible:return false
++	if p.y>=size.y-21:return true
++	var count:=action_count()
++	if count>0 and slot_rect(0).merge(slot_rect(count-1)).has_point(p):return true
++	return world_click_regions.any(func(r):return r.has_point(p))
+ 
+ func hot_slot(p:Vector2)->int:
+ 	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or trial.party_open or trial.party_mission_open or trial.trade_open or not trial.joined or trial.link_stalled or trial.departing: return 0
+@@ -1276,6 +1298,7 @@
+ 	armory_button(boxes.stow,"Stow relic (0)",swap and me.relic!=0)
+ 
+ func _draw():
++	world_click_regions.clear()
+ 	partner_rows.clear()
+ 	if not is_instance_valid(trial): return
+ 	draw_world_hud()
+@@ -1810,6 +1833,7 @@
+ 		opportunity_card(roster[who],s)
+ 		var c:=Vector2(size.x-120,124 if size.x>=900 else 225)
+ 		var status:=Rect2(c+Vector2(-97,131),Vector2(194,25))
++		world_click_regions.append(status)
+ 		draw_rect(status,Color(BG,.94))
+ 		var count:int=s.world_counts.reduce(func(a,b):return int(a)+int(b),0)
+ 		center(status.get_center()+Vector2(0,4),("LOCAL" if solo else "ELDRYTH  %d/%d"%[count,Sim.REALM_CAPACITY])+"    •    %d Aether"%roster[who].aether,12,DIM)
+diff --git a/game/release_info.gd b/game/release_info.gd
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3255
+-const VERSION="0.32.55"
++const BUILD=3256
++const VERSION="0.32.56"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/directional_dodge_qa.gd b/game/tests/directional_dodge_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/directional_dodge_qa.gd
+@@ -0,0 +1,147 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const I=preload("res://combat_input.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Hud=preload("res://trial_hud.gd")
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,label:String):
++	checks+=1
++	if not ok:
++		faults+=1
++		push_error(label)
++func fresh():
++	var sim:=S.new()
++	sim.add_player(1,"DodgeQA",0,0)
++	sim.phase="wave"
++	var p:Dictionary=sim.players[1]
++	p.p=Vector3(0,0,1)
++	return sim
++func button(key:int)->InputEventKey:
++	var e:=InputEventKey.new()
++	e.physical_keycode=key;e.keycode=key;e.pressed=true
++	return e
++func runtime_path():
++	var sim=fresh()
++	var t:=Runtime.new(null)
++	root.add_child(t)
++	t.set_process(false)
++	t.sim=sim;t.running=true;t.joined=true;t.hosting=true
++	t.frame={"players":sim.players,"phase":"wave","realm":false}
++	var p:Dictionary=sim.players[1]
++	var start:Vector3=p.p
++	# Key 4 and Shift both use the exact same handler and reliable action.
++	t.input_event(button(KEY_4))
++	check(p.queued.size()==1 and p.queued[0]==I.DODGE_IDLE,"key 4 sends explicit idle dodge")
++	sim.step()
++	check(p.action_id==1 and p.p.distance_to(start)>3.7,"key 4 executes real dodge")
++	p.dodge=0.;start=p.p
++	t.input_event(button(KEY_SHIFT))
++	check(p.queued.size()==1 and p.queued[0]==I.DODGE_IDLE,"Shift sends explicit idle dodge")
++	sim.step()
++	check(p.action_id==2 and p.p.distance_to(start)>3.7,"Shift executes real dodge")
++	p.p=Vector3.ZERO;p.dodge=0.;t.map_open=true
++	t.input_event(button(KEY_SHIFT))
++	check(p.queued.is_empty(),"map takes ownership of Shift")
++	t.map_open=false
++	# Input snapshot captures the actual physical WASD at the moment of
++	# the keyboard event, not the last acknowledged move packet.
++	var key:=button(KEY_A)
++	Input.parse_input_event(key);Input.flush_buffered_events()
++	t.yaw=.73
++	t.input_event(button(KEY_SHIFT))
++	var expected:=Vector2(-1,0).rotated(-t.yaw)
++	check(p.queued.size()==1 and I.dodge_direction(p.queued[0]).dot(expected)>.999,"actual A+Shift captures camera-relative strafe")
++	key=InputEventKey.new();key.physical_keycode=KEY_A;key.keycode=KEY_A;key.pressed=false
++	Input.parse_input_event(key);Input.flush_buffered_events()
++	p.queued.clear()
++	var h:=Hud.new()
++	h.trial=t;h.size=Vector2(1280,720);t.hud=h
++	var event:=InputEventMouseButton.new()
++	event.button_index=MOUSE_BUTTON_LEFT;event.pressed=true
++	event.position=h.slot_rect(3).get_center()
++	check(h.hot_slot(event.position)==4,"visible fourth slot hit")
++	t.input_event(event)
++	check(p.queued.size()==1 and p.queued[0]==I.DODGE_IDLE,"real mouse hotbar triggers same dodge")
++	sim.step()
++	check(p.action_id==3,"mouse dodge reaches authority")
++	t.journal_open=true;t.input_event(event)
++	check(p.queued.is_empty(),"journal owns click")
++	t.journal_open=false
++	t.send_action(4)
++	check(p.queued.size()==1 and p.queued[0]==4,"legacy scripted dodge retains code 4")
++
++	p.queued.clear()
++	t.wants_realm=true
++	t.realm_build=3255
++	t.send_dodge()
++	check(p.queued==[4],"older shared authority uses compatible legacy action")
++	p.queued.clear()
++	t.realm_build=-1
++	t.send_dodge()
++	check(p.queued==[4],"unreported authority uses compatible legacy action")
++	p.queued.clear()
++	t.realm_build=3256
++	t.send_dodge()
++	check(p.queued==[I.DODGE_IDLE],"3256 negotiated authority receives explicit input")
++	t.hud=null;h.free();t.free()
++func run():
++	for i in range(I.DODGE_STEPS):
++		var expected:=Vector2.RIGHT.rotated(i*TAU/I.DODGE_STEPS)
++		var code:=I.dodge_code(expected)
++		check(I.is_dodge_code(code) and I.dodge_direction(code).distance_to(expected)<.0001,"direction encoding %d"%i)
++	check(I.dodge_code(Vector2.ZERO)==I.DODGE_IDLE and I.dodge_direction(I.DODGE_IDLE)==Vector2.ZERO,"explicit stationary")
++	check(I.dodge_code(Vector2(INF,0))==0 and not I.is_dodge_code(I.DODGE_IDLE-1) and not I.is_dodge_code(I.DODGE_BASE+1),"invalid codes")
++	for yaw in [0.,.39,1.5,-2.72]:
++		for i in range(8):
++			var sim=fresh()
++			var p:Dictionary=sim.players[1]
++			var direction:=Vector2.RIGHT.rotated(yaw+i*TAU/8.)
++			var code:=I.dodge_code(direction)
++			var d:=I.dodge_direction(code)
++			var start:Vector3=p.p
++			# Direction was captured with the action; the authority only
++			# has old, opposite movement when the reliable action arrives.
++			check(sim.movement(1,1,-direction),"stale opposite move accepted")
++			check(sim.action(1,1,code),"encoded dodge queued")
++			check(not sim.action(1,1,code),"duplicate rejected")
++			var prior_move:Vector2=p.move
++			sim.step()
++			var offset:Vector3=p.p-start
++			var delta:=Vector2(offset.x,offset.z)
++			check(delta.normalized().dot(direction)>.999 and delta.length()>3.3 and delta.length()<3.82,"dodge follows captured direction %s/%d"%[yaw,i])
++			check(p.move==prior_move,"continuous move not overwritten")
++			check(p.dodge>0 and p.invuln>0 and p.action==4 and p.action_id==1,"normal cooldown/guard/action")
++			var old:Vector3=p.p
++			check(sim.action(1,2,code),"cooldown request passes sequence validation")
++			sim.step()
++			check(p.action_id==1 and p.p.distance_to(old)<.8,"cooldown prevents second dodge")
++	# Idle must choose authoritative facing, not stale client movement on the
++	# direct perform path. Normal simulation movement independently updates facing.
++	var sim=fresh()
++	var p:Dictionary=sim.players[1]
++	p.yaw=PI/2.
++	p.move=Vector2(0,1)
++	var before:Vector3=p.p
++	sim.perform(p,I.DODGE_IDLE)
++	check((p.p-before).distance_to(Vector3(-3.8,0,0))<.001,"explicit idle obeys facing")
++	sim=fresh();p=sim.players[1];p.move=Vector2(0,1);before=p.p
++	sim.perform(p,4)
++	check((p.p-before).distance_to(Vector3(0,0,3.8))<.001,"old client action 4 preserved")
++	sim=fresh();p=sim.players[1];p.p=Vector3(12,0,-4)
++	sim.perform(p,I.dodge_code(Vector2.UP))
++	check(p.p.distance_to(Vector3(12,0,-8))>=S.PILLAR_RADIUS+.55,"pillar blocks dodge")
++	sim=fresh();p=sim.players[1];p.hp=0;before=p.p
++	sim.perform(p,I.dodge_code(Vector2.LEFT))
++	check(p.p==before and p.action_id==0,"downed player cannot dodge")
++	sim=fresh();p=sim.players[1];sim.managed=true;p.travel_lock=5.;before=p.p
++	sim.perform(p,I.dodge_code(Vector2.LEFT))
++	check(p.p==before and p.action_id==0,"travel lock preserved")
++	sim=fresh();p=sim.players[1]
++	for i in range(4):check(sim.action(1,i+1,I.dodge_code(Vector2.RIGHT)),"bounded queue slot")
++	check(not sim.action(1,5,I.dodge_code(Vector2.RIGHT)),"queue capacity")
++	check(not sim.action(1,6,I.DODGE_BASE+1),"invalid neighboring code rejected")
++	runtime_path()
++	print("Directional dodge: %d/%d checks passed"%[checks-faults,checks])
++	quit(2 if faults else 0)
+diff --git a/game/tests/mouse_combat_qa.gd b/game/tests/mouse_combat_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/mouse_combat_qa.gd
+@@ -0,0 +1,156 @@
++extends SceneTree
++const Pref=preload("res://mouse_combat_preferences.gd")
++const S=preload("res://trial_sim.gd")
++const C=preload("res://combat_input.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Game=preload("res://game.gd")
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,label:String):
++	checks+=1
++	if not ok:
++		faults+=1
++		push_error(label)
++func click(button:int,position:=Vector2.ZERO,double:=false,pressed:=true)->InputEventMouseButton:
++	var e:=InputEventMouseButton.new()
++	e.button_index=button;e.position=position;e.double_click=double;e.pressed=pressed
++	return e
++func run():
++	var prefs:=Pref.new()
++	check(not prefs.single_click_attack and prefs.slot_for(MOUSE_BUTTON_XBUTTON1)==0 and prefs.slot_for(MOUSE_BUTTON_XBUTTON2)==0,"opt-in defaults")
++	for invalid in [null,{},[],true,"1",INF,NAN,-1,5,1.5]:
++		prefs.apply({"single_click_attack":"true","side_back":invalid,"side_forward":invalid})
++		check(not prefs.single_click_attack and prefs.side_back==0 and prefs.side_forward==0,"malformed prefs rejected")
++	for i in range(5):
++		prefs.apply({"single_click_attack":true,"side_back":i,"side_forward":4-i})
++		check(prefs.slot_for(MOUSE_BUTTON_XBUTTON1)==i and prefs.slot_for(MOUSE_BUTTON_XBUTTON2)==4-i,"binding roundtrip")
++		check(prefs.slot_for(MOUSE_BUTTON_LEFT)==0 and prefs.slot_for(MOUSE_BUTTON_RIGHT)==0 and prefs.slot_for(MOUSE_BUTTON_MIDDLE)==0 and prefs.slot_for(MOUSE_BUTTON_WHEEL_UP)==0,"ordinary mouse bindings unchanged")
++	prefs.apply({"single_click_attack":false,"side_back":1,"side_forward":2})
++	check(not prefs.attack_clicked_enemy(false,1) and prefs.attack_clicked_enemy(true,1) and not prefs.attack_clicked_enemy(true,0),"default deliberate double-click")
++	prefs.single_click_attack=true
++	check(prefs.attack_clicked_enemy(false,1) and not prefs.attack_clicked_enemy(false,0),"opt-in exact enemy click")
++	check(prefs.save_settings("user://qa_mouse_preferences.json"),"save independent file")
++	var reloaded:=Pref.new()
++	reloaded.load_settings("user://qa_mouse_preferences.json")
++	check(reloaded.snapshot()==prefs.snapshot(),"cold settings reload exact")
++	# Build the real settings page without entering the game or running
++	# its opening/graphics/audio setup. Test the two dropdown signal paths.
++	var g:=Game.new()
++	g.ui=CanvasLayer.new()
++	g.add_child(g.ui)
++	g.mouse_combat_menu()
++	var checks_ui:=g.overlay.find_children("*","CheckButton",true,false)
++	var dropdowns:=g.overlay.find_children("*","OptionButton",true,false)
++	check(checks_ui.size()==1 and dropdowns.size()==2,"actual menu has checkbox and side assignments")
++	if checks_ui.size()==1 and dropdowns.size()==2:
++		checks_ui[0].set_pressed_no_signal(true)
++		checks_ui[0].toggled.emit(true)
++		dropdowns[0].select(1);dropdowns[0].item_selected.emit(1)
++		dropdowns[1].select(4);dropdowns[1].item_selected.emit(4)
++		reloaded.load_settings()
++		check(reloaded.single_click_attack and reloaded.side_back==1 and reloaded.side_forward==4,"actual settings widgets save choices")
++	# Exact local server action queue, real camera hit testing over rendered
++	# coordinate anchors in headless mode (not graphical fidelity testing).
++	var sim:=S.new()
++	sim.add_player(1,"MouseQA",0,0)
++	sim.wave=1
++	sim.spawn_wave()
++	var p:Dictionary=sim.players[1]
++	var ids:Array=sim.foes.keys()
++	var e:Dictionary=sim.foes[ids[0]]
++	var other:Dictionary=sim.foes[ids[1]]
++	e.p=Vector3(0,0,0);other.p=Vector3(6,0,1);p.p=Vector3(0,0,2)
++	var cam:=Camera3D.new()
++	root.add_child(cam)
++	cam.position=Vector3(0,8,10);cam.look_at(Vector3(0,1,0));cam.current=true
++	g.cam=cam
++	var t:=Runtime.new(g)
++	root.add_child(t)
++	t.set_process(false)
++	t.running=true;t.joined=true;t.hosting=true;t.sim=sim
++	t.frame={"players":sim.players,"foes":sim.foes,"phase":"wave","realm":false,"tick":0}
++	for id in ids:
++		var n:=Node3D.new()
++		root.add_child(n);n.position=sim.foes[id].p
++		t.foe_art[id]=n
++	await process_frame
++	var pos:=cam.unproject_position(Vector3(0,float(e.profile.plate)*.52,0))
++	g.mouse_combat.apply({"single_click_attack":false,"side_back":0,"side_forward":0})
++	t.input_event(click(MOUSE_BUTTON_XBUTTON1))
++	check(p.queued.is_empty(),"disabled side button cannot attack")
++	t.input_event(click(MOUSE_BUTTON_LEFT,pos))
++	check(t.target_id==e.id and p.queued.is_empty(),"default single click selects only")
++	t.input_event(click(MOUSE_BUTTON_LEFT,pos,true))
++	check(p.queued.size()==1 and S.Target.decode(p.queued[0])==Vector2i(1,e.id),"real double-click targets exact foe")
++	sim.step()
++	check(e.hp<e.max_hp and other.hp==other.max_hp,"real double-click damage to exact foe only")
++	p.basic=0.;t.combat_input.cancel()
++	g.mouse_combat.single_click_attack=true
++	t.input_event(click(MOUSE_BUTTON_LEFT,pos))
++	check(p.queued.size()==1 and S.Target.decode(p.queued[0])==Vector2i(1,e.id),"opt-in real single click attacks")
++	p.queued.clear();t.combat_input.cancel();p.basic=0.
++	t.input_event(click(MOUSE_BUTTON_LEFT,Vector2(0,0)))
++	check(p.queued.is_empty(),"empty-ground click cannot attack")
++	g.mouse_combat.side_back=1
++	t.target_id=0
++	t.input_event(click(MOUSE_BUTTON_XBUTTON1))
++	check(p.queued.is_empty(),"side basic must own a selected foe")
++	# A drawn info panel or gap in the bar owns its pixel; the underlying
++	# foe must not receive a single-click attack. Camera capture also owns
++	# the left click, while side buttons are still available.
++	var hud:=preload("res://trial_hud.gd").new()
++	hud.trial=t;hud.size=Vector2(1280,720);t.hud=hud
++	hud.world_click_regions.append(Rect2(pos-Vector2(10,10),Vector2(20,20)))
++	t.input_event(click(MOUSE_BUTTON_LEFT,pos))
++	check(p.queued.is_empty(),"info panel prevents attacking occluded foe")
++	check(hud.world_click_blocked(hud.slot_rect(0).end+Vector2(2,-10)),"between-slot gap owns click")
++	hud.world_click_regions.clear();t.drag=MOUSE_BUTTON_RIGHT
++	t.input_event(click(MOUSE_BUTTON_LEFT,pos))
++	check(p.queued.is_empty(),"camera capture prevents left click attack")
++	t.drag=0;t.hud=null;hud.free()
++	t.target_id=e.id
++	t.input_event(click(MOUSE_BUTTON_XBUTTON1))
++	check(p.queued.size()==1 and S.Target.decode(p.queued[0])==Vector2i(1,e.id),"side basic uses exact target")
++	p.queued.clear();t.combat_input.cancel()
++	g.mouse_combat.side_forward=2;p.power=0.
++	t.input_event(click(MOUSE_BUTTON_XBUTTON2))
++	check(p.queued.size()==1 and S.Target.decode(p.queued[0])==Vector2i(2,e.id),"side signature uses exact target")
++	p.queued.clear();t.combat_input.cancel()
++	g.mouse_combat.side_back=3
++	t.input_event(click(MOUSE_BUTTON_XBUTTON1))
++	check(p.queued==[3],"side sustain same hotbar action")
++	p.queued.clear()
++	g.mouse_combat.side_forward=4
++	# Mouse dodge while holding strafe and right-button camera orbit.
++	var k:=InputEventKey.new()
++	k.physical_keycode=KEY_A;k.keycode=KEY_A;k.pressed=true
++	Input.parse_input_event(k);Input.flush_buffered_events()
++	t.drag=MOUSE_BUTTON_RIGHT;t.yaw=.73
++	t.input_event(click(MOUSE_BUTTON_XBUTTON2))
++	check(p.queued.size()==1 and C.dodge_direction(p.queued[0]).dot(Vector2(-1,0).rotated(-t.yaw))>.999,"side dodge captures actual strafe while orbiting")
++	k=InputEventKey.new();k.physical_keycode=KEY_A;k.keycode=KEY_A;k.pressed=false
++	Input.parse_input_event(k);Input.flush_buffered_events()
++	t.drag=0;p.queued.clear()
++	for modal in ["journal_open","map_open","armory_open","party_open","party_mission_open","trade_open"]:
++		t.set(modal,true)
++		t.input_event(click(MOUSE_BUTTON_XBUTTON2))
++		check(p.queued.is_empty(),modal+" owns input")
++		t.set(modal,false)
++	t.last_snapshot_age=3.
++	t.input_event(click(MOUSE_BUTTON_XBUTTON2))
++	check(p.queued.is_empty(),"stale snapshot blocks mouse action")
++	t.last_snapshot_age=0.
++	t.link_stalled=true;t.input_event(click(MOUSE_BUTTON_XBUTTON2))
++	check(p.queued.is_empty(),"stalled link blocks side button")
++	t.link_stalled=false;p.travel_lock=3.
++	t.input_event(click(MOUSE_BUTTON_XBUTTON2));check(p.queued.is_empty(),"travel lock blocks side button")
++	p.travel_lock=0.;p.hp=0.
++	t.input_event(click(MOUSE_BUTTON_XBUTTON2));check(p.queued.is_empty(),"downed player blocks side button")
++	p.hp=p.max_hp
++	t.input_event(click(MOUSE_BUTTON_XBUTTON2,Vector2.ZERO,false,false))
++	check(p.queued.is_empty(),"release never casts")
++	for n in t.foe_art.values(): n.free()
++	t.foe_art.clear();t.free();cam.free();g.free()
++	print("Mouse combat: %d/%d checks passed"%[checks-faults,checks])
++	quit(2 if faults else 0)
+diff --git a/game/tests/combat_buffer_regression_qa.gd b/game/tests/combat_buffer_regression_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/combat_buffer_regression_qa.gd
+@@ -0,0 +1,189 @@
++extends SceneTree
++## Isolated combat-control QA. Never opens a live server or creates an
++## Awakening session. Reuses a copy of an already-viewed test hero.
++var Flow
++var Release
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,label:String)->bool:
++	checks+=1
++	if not ok:
++		faults+=1
++		push_error(label)
++	return ok
++func wait_for(call:Callable,seconds:=8.)->bool:
++	var until:=Time.get_ticks_msec()+int(seconds*1000.)
++	while Time.get_ticks_msec()<until:
++		if call.call():return true
++		await process_frame
++	return false
++func delay(seconds:float):
++	await create_timer(seconds).timeout
++func key(value:int,pressed:bool):
++	var event:=InputEventKey.new()
++	event.physical_keycode=value;event.keycode=value;event.pressed=pressed
++	Input.parse_input_event(event)
++func unit():
++	var f=Flow.new()
++	var a:="outpost:1:7"
++	var b:="outpost:1:8"
++	# Immediate press and explicit held repeats only after readiness and gap.
++	check(f.press(1,KEY_1,a,0.,1000),"immediate tap")
++	check(f.poll(1200,true,a,"",0.,0.,true)==0,"repeat rate limit")
++	check(f.poll(1340,true,a,"",.05,0.,true)==0,"no repeat during cooldown")
++	check(f.poll(1360,true,a,"",0.,0.,true)==1,"held repeat")
++	check(f.poll(1361,true,a,"",0.,0.,true)==0,"no duplicate")
++	f.release(KEY_1)
++	check(f.poll(2000,true,a,"",0.,0.,false)==0,"release")
++	# No implicit selection and no auto-attack on target change.
++	check(f.press(1,KEY_SPACE,"",0.,2000),"ordinary untargeted tap")
++	check(f.held_key==0 and f.poll(2500,true,a,"",0.,0.,true)==0,"never acquire new target")
++	f.press(1,KEY_1,a,0.,3000)
++	check(f.poll(3600,true,b,"",0.,0.,true)==0 and f.held_key==0,"target switch disarms")
++	# Buffered tap is one deliberate action, not a repeating signature.
++	for skill in [1,2,370272]:
++		f.cancel()
++		check(not f.press(skill,0,a,.18,4000),"buffer near cooldown")
++		check(f.poll(4050,true,a,a,.10,.10,false)==0,"wait for accepted readiness")
++		check(f.poll(4180,true,a,a,0.,0.,false)==skill,"one buffered tap")
++		check(f.poll(4200,true,a,a,0.,0.,false)==0,"no buffered duplicate")
++	f.cancel()
++	check(f.press(2,0,a,.7,5000),"long cooldown retains immediate manual attempt")
++	check(f.queued_skill==0,"no long cooldown buffer")
++	f.press(2,0,a,.18,5100)
++	check(f.poll(5601,true,a,a,0.,0.,false)==0,"expiry")
++	f.press(2,0,a,.18,5500)
++	check(f.poll(5600,true,a,b,0.,0.,false)==0,"target mismatch")
++	f.press(1,KEY_1,a,.18,5700)
++	check(f.poll(5800,false,a,a,0.,0.,true)==0 and f.held_key==0 and f.queued_skill==0,"menu, focus, stall, death or transition clear")
++	f.press(1,KEY_1,a,0.,6000)
++	f.press(2,0,a,.18,6300)
++	check(f.poll(6380,true,a,a,0.,.1,true)==0,"explicit signature ahead of repeated strike")
++	check(f.poll(6480,true,a,a,0.,0.,true)==2,"signature priority")
++	check(f.poll(6481,true,a,"",0.,0.,true)==0,"gap after buffered signature")
++	f.cancel()
++	f.press(1,KEY_1,a,0.,7000)
++	check(f.poll(7400,true,a,"",0.,0.,true,false)==0 and f.held_key!=0,"stale snapshot no send, hold remains intentional")
++	check(f.poll(7500,true,a,"",0.,0.,true,true)==1,"fresh snapshot resumes held strike")
++	f.cancel()
++	check(f.press(1,0,a,0.,7000) and f.held_key==0,"mouse tap not hold")
++func run():
++	var args:=OS.get_cmdline_user_args()
++	if "--mount-bridge" in args:
++		if not check(OS.get_environment("XDG_DATA_HOME").contains("combat-flow-isolated"),"isolated bridge environment"):quit(3);return
++		var bridge=load("res://release_bridge.gd").new()
++		DirAccess.make_dir_recursive_absolute(bridge.CACHE)
++		var dest:String=bridge.CACHE.path_join("3143-%s.pck"%bridge.FLOW_HASH)
++		# Corrupt cache: install_flow must replace it with embedded exact bytes.
++		var f:=FileAccess.open(dest,FileAccess.WRITE)
++		f.store_string("bad cache")
++		f.close()
++		var flow:String=bridge.install_flow()
++		if not check(not flow.is_empty() and bridge.check(flow,bridge.FLOW_HASH,bridge.FLOW_BYTES),"embedded update installed and digest verified"):quit(3);return
++		check(bridge.install_flow()==flow,"verified warm cache")
++		bridge.free()
++		var base:String=args[args.find("--mount-bridge")+1]
++		if not check(ProjectSettings.load_resource_pack(base,true) and ProjectSettings.load_resource_pack(flow,true),"mounted reconstructed 3142 then exact 3143 code payload"):quit(3);return
++	Flow=load("res://combat_input.gd")
++	Release=load("res://release_info.gd")
++	if not check(Release.BUILD==3256,"client version"):quit(3);return
++	unit()
++	if "--combat-local" in OS.get_cmdline_user_args():
++		if not OS.get_environment("XDG_DATA_HOME").contains("combat-flow-isolated") or not FileAccess.file_exists("user://radical_origin_realm_keys.json"):
++			push_error("requires copied already-viewed isolated hero");quit(3);return
++		await play()
++	print("Combat Flow build ",Release.BUILD," ",checks-faults,"/",checks," checks")
++	quit(2 if faults else 0)
++func play():
++	var g=load("res://main.tscn").instantiate()
++	root.add_child(g)
++	await process_frame
++	var title_labels:=root.find_children("*","Label",true,false)
++	check(title_labels.any(func(label):return String(label.text).contains("Build 3143")),"real title identifies 3143")
++	g.legacy_saves=true
++	g.main_menu()
++	var t=g.trial
++	if not check(g.press_menu_button("Play local realm"),"local menu"):return
++	if not check(g.press_menu_button("Continue local hero"),"existing isolated hero"):return
++	if not check(await wait_for(func():return t.joined and t.player_art.has(t.local_id()),30.),"join existing hero"):return
++	var id:int=t.local_id()
++	var server=t.local_server
++	if not check(is_instance_valid(server),"isolated authority"):return
++	# Emulate the existing live authority's advertised build; its combat
++	# simulation and wire protocol are unchanged from 3142.
++	t.realm_build=3142
++	var p:Dictionary=server.sim.players[id]
++	var zone=server.sim.zones[0]
++	p.p=t.Sim.HUNTS[0]+Vector3(0,0,8.)
++	if not check(await wait_for(func():return not zone.foes.is_empty()),"hunt encounter"):return
++	var e:Dictionary={}
++	for foe in zone.foes.values():
++		if foe.hp>0:
++			e=foe;break
++	if not check(not e.is_empty(),"living foe"):return
++	# Controlled training target: increase HP so repeated hits can be
++	# observed separately, and avoid fixture death interrupting controls.
++	e.hp=1000.;e.max_hp=1000.
++	p.p=e.p+Vector3(0,0,1.1)
++	p.invuln=30.
++	p.basic=0.;p.power=0.
++	if not check(await wait_for(func():return t.frame.foes.has(e.id) and t.frame.players[id].p.distance_to(e.p)<3.),"target in reach"):return
++	t.target_id=int(e.id)
++	if not check(not t.combat_input_context(1).is_empty(),"valid selected target"):return
++	var old:float=e.hp
++	var serial:int=p.action_id
++	key(KEY_1,true)
++	if not check(await wait_for(func():return p.action_id>=serial+2,5.),"actual held basic causes repeated authoritative hits"):key(KEY_1,false);return
++	key(KEY_1,false)
++	check(e.hp<old,"real damage")
++	print("Hold two accepted strikes: ",old," -> ",e.hp)
++	await delay(.20)
++	var released:int=p.action_id
++	await delay(1.)
++	check(p.action_id==released,"release does not repeat")
++	# Put the authoritative cooldown within the final 240 ms. A real
++	# keyboard press must be deferred until the snapshot says ready.
++	# Keep the local authority in the short final window until a real
++	# client snapshot arrives, then let its normal cooldown expire.
++	var until:=Time.get_ticks_msec()+3000
++	while Time.get_ticks_msec()<until and not (float(t.frame.players[id].power)>.001 and float(t.frame.players[id].power)<=.24 and t.last_snapshot_age<.1):
++		p.power=.24
++		await process_frame
++	if not check(float(t.frame.players[id].power)>.001 and float(t.frame.players[id].power)<=.24,"acknowledged short cooldown"):return
++	serial=p.action_id
++	key(KEY_2,true);key(KEY_2,false)
++	check(await wait_for(func():return t.combat_input.queued_skill==2,.4),"real key buffered")
++	check(await wait_for(func():return p.action_id>serial,3.),"buffer fires on accepted cooldown")
++	print("Buffered signature accepted at serial ",p.action_id)
++	# Hold again and open inventory. Opening a modal must cancel before
++	# key release, and closing it while the physical key is down must
++	# never resume the hold.
++	await delay(.8)
++	key(KEY_SPACE,true)
++	await delay(.25)
++	key(KEY_I,true);key(KEY_I,false)
++	check(await wait_for(func():return t.armory_open),"bag opened")
++	check(t.combat_input.held_key==0 and t.combat_input.queued_skill==0,"bag clears held intents")
++	await delay(.2)
++	serial=p.action_id
++	await delay(.8)
++	check(p.action_id==serial,"no strikes in bag")
++	key(KEY_I,true);key(KEY_I,false)
++	await delay(.9)
++	check(p.action_id==serial,"closing bag cannot resume hold")
++	key(KEY_SPACE,false)
++	# Target clear is also a hard cancel, even while key held.
++	key(KEY_1,true)
++	await delay(.15)
++	key(KEY_X,true);key(KEY_X,false)
++	check(await wait_for(func():return t.target_id==0 and t.combat_input.held_key==0,1.),"explicit clear")
++	await delay(.2)
++	serial=p.action_id
++	await delay(.8)
++	check(p.action_id==serial,"no implicit acquisition")
++	key(KEY_1,false)
++	t.leave("QA complete")
++	await delay(.3)
++	g.queue_free()
++	await process_frame
+diff --git a/game/tests/mouse_settings_layout_qa.gd b/game/tests/mouse_settings_layout_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/mouse_settings_layout_qa.gd
+@@ -0,0 +1,44 @@
++extends SceneTree
++const Game=preload("res://game.gd")
++class MenuFixture extends Game:
++ func _ready():
++  set_process(false)
++  set_process_input(false)
++var checked:=0
++var faults:=0
++func check(ok:bool,what:String):
++ checked+=1
++ if not ok:
++  faults+=1
++  push_error(what)
++func _initialize():run.call_deferred()
++func run():
++ # The actual menu methods and Godot containers, without the opening/title
++ # startup or any audio invocation. Tests geometry, not graphical appearance.
++ for resolution in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(1024,576)]:
++  var viewport:=SubViewport.new()
++  viewport.size=resolution
++  root.add_child(viewport)
++  var g:=MenuFixture.new()
++  viewport.add_child(g)
++  g.ui=CanvasLayer.new()
++  g.add_child(g.ui)
++  g.settings()
++  for i in range(4):await process_frame
++  var found:Array=g.overlay.find_children("*","Button",true,false).filter(func(n):return n.text=="Mouse combat controls")
++  check(found.size()==1,"discoverable settings link "+str(resolution))
++  if found.size()==1:print("Settings link ",resolution," ",found[0].get_global_rect())
++  if found.size()==1:found[0].pressed.emit()
++  for i in range(6):await process_frame
++  var box:=Rect2(Vector2.ZERO,Vector2(resolution))
++  var controls:=g.overlay.find_children("*","Control",true,false)
++  for child in controls:
++   if child is Button or child is Label:
++    check(box.grow(1.).encloses(child.get_global_rect()),"control fits "+str(resolution)+" "+child.text+" rect "+str(child.get_global_rect()))
++  var options:=g.overlay.find_children("*","OptionButton",true,false)
++  check(options.size()==2,"two side-button selectors")
++  for option in options:
++   check(option.size.x>=120. and option.size.y>=30.,"mouse selector usable bounds "+str(option.size))
++  viewport.free()
++ print("Mouse settings layout: ",checked-faults,"/",checked,"; geometry only, no screenshot")
++ quit(2 if faults else 0)
