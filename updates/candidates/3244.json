@@ -1,8 +1,8 @@
 {
   "build": 3244,
   "version": "0.32.44",
-  "status": "TESTED_STAGED_PENDING_OCCUPANCY",
-  "realmBuild": 3243,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3244,
   "sourceParentBuild": 3243,
   "sourceCommit": "ce2d71f79fe1a5552f78b3154493f53bd13ceff5",
   "sourcePatch": "updates/candidates/3244-lantern-return.patch",
@@ -36,8 +36,8 @@
     "bytes": 1096956,
     "sha256": "7177fb2b4d824a9bda510ac192e2b06aafd1ef1f9c69745491e5b9c02d45aeb3"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3244/source-chain.json",
   "evidence": "tests/evidence/3244-lantern-return.md",
   "tests": {
@@ -66,8 +66,19 @@
     "verifiedRestoredFiles": 319,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 18
   },
   "workerVersion": "2b1568e2-9739-4a4c-a9f1-3b77d7443b42",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "9a91ddde-50b2-4459-8128-cf17684c0039",
+  "staticCommit": "ec39e1f20baf3afd925a5078f74195ea7fffb74a",
+  "privateNativeHeartbeat": {
+    "time": 1798276551392,
+    "build": 3244,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }

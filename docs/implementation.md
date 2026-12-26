@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Quartermaster Mastery (3243)
+## Current live gameplay milestone — Lantern Return Trail (3244)
+
+Lantern Return Trail links Northroad → Pilgrim’s Rest → Windward → Lenswatch through three optional personal camp stories (31 total): Astra’s Returning Signal, Iven’s Open Road and Maro’s Lantern Promise. Each uses two ordered survey proofs, one freshly credited named hunt and a distinct personal report; the next report is suggested on completion, never auto-accepted. Standard full reports total 13 Aether, 840 XP and eight Dawnleaf, eight Sunresin and three tonics per hero, excluding combat loot. Light/Notes retain full-pouch alternatives. 274/274 focused and 112,902/112,902 regression checks per exact recovered source, native PCK and Windows embedded-flow harness; 14,345 actual co-op authority ticks in the new route, three named hunts, six independent claims, cold v17 and exact compatible recovery/forward. No new art or save fields. [Evidence](../tests/evidence/3244-lantern-return.md).
+
+1. **Done isolated / Blocked external:** exact 3244 native Linux TLS, cold v17 and compatible 3243 recovery/forward. Two independent Windows homes remain unverified.
+2. **Done slice / In progress:** three connected Lantern Return stories, 31 personal camp journeys; next connected stories and exact internally QA-ready art.
+3. **Done slice / Next:** independent personal reports and reward choices, prior Quartermaster Rank III; broader gear slots, items and progression.
+4. **Blocked:** graphical capture, Windows hardware, clean updater and Steam packaging; no new art shipped.
+5. **In progress:** same authoritative persistent realm; larger measured cooperative scale and soak remain open.
+
+## Previous live gameplay milestone — Quartermaster Mastery (3243)
 
 Expedition Quartermaster Kit now has an earned Rank III: three personal Lumen commissions, Riverstride + Wayfinder Compass, Gaia/Relayhaven/Astral plus any fourth regional memory, and two personal victories each in Ashglass, Heartwood and Tideglass. Expand safe stationary open-world processing from 10 to 16 eligible recipes and batch cap 6 to 8. Each recipe retains its own earned prerequisite (Concord provisions still requires five memories); no outdoor Aether-producing/ending-specialty recipes, forge order proof, XP, production multiplier or shared unlock. 83,042/83,042 focused and 204,562/204,562 regression checks on each exact recovered source, native PCK and embedded Windows flow; actual player input, movement, consent, personal stock, capacity, failure/replay and cold v17. First journey 9,019 ticks per surface. No added art or v17 fields. [Evidence](../tests/evidence/3243-quartermaster-mastery.md).
 
