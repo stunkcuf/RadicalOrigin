@@ -1,0 +1,355 @@
+diff --git a/game/craft_orders.gd b/game/craft_orders.gd
+index 5eabd87..bc59d82 100644
+--- a/game/craft_orders.gd
++++ b/game/craft_orders.gd
+@@ -3,6 +3,9 @@ extends RefCounted
+ ## inventory alone, another hero's crafts, and failed writes never do.
+ ## In-flight work is realm-session scoped; only existing stock/XP is durable.
+ const BUILD=3116
++const QUICK_FORGE_BUILD=3240
++const QUICK_FORGE_BASE=375000
++const QUICK_FORGE_SPAN=17*5*25*20
+ const CAPABILITY=370405
+ const FEATURE=370406
+ const FIRST_ACTION=370407
+@@ -94,7 +97,7 @@ const XP=[80,110,160,200,200,240,400,260,360,480,360,360,360,180,240,280,300]
+ const WINDOW=36000 # 30 minutes, same authority clock as field orders.
+ const ARTISAN_WINDOW=72000 # 60 minutes for the long cross-settlement expedition.
+ const REST=12000 # 10 minutes per recipe, independently.
+-static func is_action(code:int)->bool:return (code>=FIRST_ACTION and code<=CANCEL) or guild_accept(code)>=0 or code==GUILD_VISIT or legacy_accept(code)>=0 or code==LEGACY_RELIEF_VISIT or code in [RELIEF_ACCEPT,FIELD_ACCEPT,ARMS_ACCEPT,CONVOY_ACCEPT,SURVEY_ACCEPT,SHELTER_ACCEPT,ARTISAN_RELAY_ACCEPT,ARTISAN_RELAY_VISIT]
++static func is_action(code:int)->bool:return (code>=FIRST_ACTION and code<=CANCEL) or quick_forge_action(code) or guild_accept(code)>=0 or code==GUILD_VISIT or legacy_accept(code)>=0 or code==LEGACY_RELIEF_VISIT or code in [RELIEF_ACCEPT,FIELD_ACCEPT,ARMS_ACCEPT,CONVOY_ACCEPT,SURVEY_ACCEPT,SHELTER_ACCEPT,ARTISAN_RELAY_ACCEPT,ARTISAN_RELAY_VISIT]
+ static func legacy_route(i:int)->bool:return i>=ARTISAN_COUNT and i<LEGACY_RELIEF_COUNT
+ static func guild_route(i:int)->bool:return i>=LEGACY_RELIEF_COUNT and i<NAMES.size()
+ static func guild_recipe(i:int)->int:return Workshop.LEGACY_PATH_COUNT+i-LEGACY_RELIEF_COUNT
+@@ -145,7 +148,7 @@ static func destination(i:int)->Vector3:return Story.Land.SITES[Workshop.GUILD_R
+ static func recipient(i:int)->String:return str(Story.Lore.REGIONS[Workshop.GUILD_REGIONS[i-LEGACY_RELIEF_COUNT]].npc) if guild_route(i) else str(Story.Lore.REGIONS[LEGACY_RELIEF_REGIONS[i-ARTISAN_COUNT]].npc) if legacy_route(i) else "Cybernetic Archivist" if i==ARTISAN_RELAY else "Warden of Gaia" if i in [CONVOY,SHELTER] else "Maro at Windward Camp" if i in [FIELD,SURVEY] else "Lost Wayfarer" if i==RELIEF else "Steward Ilyra"
+ static func deliver_at(pos:Vector3,i:int)->bool:return pos.distance_squared_to(destination(i))<=REACH*REACH
+ static func action_at(pos:Vector3,code:int,job:Dictionary)->bool:
+-	if code==CANCEL:return true
++	if code==CANCEL or quick_forge_action(code):return true
+ 	if code==GUILD_VISIT:return guild_route(job.get("route",-1)) and job.get("crafted",-1)==1 and pos.distance_squared_to(guild_keeper(job.route))<=REACH*REACH
+ 	if code==LEGACY_RELIEF_VISIT:return legacy_route(job.get("route",-1)) and job.get("crafted",-1)==1 and at(pos)
+ 	if code==ARTISAN_RELAY_VISIT:return job.get("route",-1)==ARTISAN_RELAY and job.get("crafted",-1)==1 and pos.distance_squared_to(artisan_warden())<=REACH*REACH
+@@ -454,3 +457,47 @@ static func status(view:Dictionary,me:Dictionary,stock:Array,choice:int,book:Var
+ 	if i==RELIEF:proof="Tonics %d/2 • Resin exchange %d/1"%[mini(view.crafted,2),int(view.crafted==3)]
+ 	if p.room>0:return "%s • Make room for %d %s"%[proof,p.room,Supplies.NAMES[p.get("product",PRODUCT[i])]]
+ 	return "%s • Missing %d leaf / %d resin"%[proof,p.need[0],p.need[1]] if p.need!=[0,0] else "%s • %d × %s remaining"%[proof,p.remaining,p.get("recipe",RECIPES[i])]
++
++# The explicit order-forge command binds the preview to its exact personal
++# route, acknowledged stage, recipe and quantity. A stale preview cannot
++# silently spend a different recipe. Normal forge actions remain available.
++static func quick_forge_action(code:int)->bool:
++	return code>=QUICK_FORGE_BASE and code<QUICK_FORGE_BASE+QUICK_FORGE_SPAN
++
++static func quick_forge_plan(view:Dictionary,p:Dictionary,stock:Array,book:Variant,build:int)->Dictionary:
++	if build<QUICK_FORGE_BUILD or not Supplies.valid(stock):return {}
++	var i:int=view.get("route",-1)
++	var stage:int=view.get("crafted",-1)
++	if not valid(i) or stage<0 or stage>BATCHES[i] or not unlocked(p,i,book):return {}
++	var plan_:=plan(i,stage,stock)
++	if plan_.is_empty() or plan_.get("done",false) or plan_.get("hunt",false) or plan_.get("survey",false) or plan_.get("shelter",false) or plan_.get("artisan_visit",false):return {}
++	var item:int=plan_.get("guild_recipe",plan_.get("legacy_recipe",plan_.get("artisan_item",-1)))
++	var count:=1
++	if item<0:
++		# No guessing a different recipe after a report; these routes use
++		# manually replenished donations once all personal proof is complete.
++		if guild_route(i) or legacy_route(i):return {}
++		count=int(plan_.get("remaining",0))
++		if i==RELIEF:item=1 if plan_.get("product",2)==1 else -1
++		elif i==1:item=1
++		elif i==2:item=4
++	if count<1 or count>20 or item>=Workshop.recipe_count(build):return {}
++	var hero:=Workshop.hero(p,book)
++	var cost:Array=[]
++	var output:Array=[]
++	if item>=0:
++		var projected:=Workshop.plan(hero,stock,item,count)
++		if projected.is_empty():return {}
++		# At a forge, a needed ordinary tonic can be prepared first. This
++		# never counts as proof of the requested named workshop exchange.
++		var missing_tonics:int=projected.missing[2]
++		if projected.status=="Missing materials" and missing_tonics>0 and missing_tonics<=Supplies.brew_capacity(stock):
++			item=-1;count=missing_tonics
++		elif projected.status!="Ready":return {}
++		else:cost=projected.cost;output=projected.output
++	if item<0:
++		if count>Supplies.brew_capacity(stock):return {}
++		cost=[count*Supplies.COST[0],count*Supplies.COST[1],0,0];output=[0,0,count,0]
++	var code:=QUICK_FORGE_BASE+((i*5+stage)*25+item+1)*20+count-1
++	if not quick_forge_action(code):return {}
++	return {"code":code,"item":item,"count":count,"label":"Brew tonic" if item<0 else Workshop.NAMES[item],"cost":Workshop.describe(cost),"output":Workshop.describe(output)}
+diff --git a/game/release_info.gd b/game/release_info.gd
+index bb71a02..48e90ca 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3239
+-const VERSION="0.32.39"
++const BUILD=3240
++const VERSION="0.32.40"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/order_forge_qa.gd b/game/tests/order_forge_qa.gd
+new file mode 100644
+index 0000000..aca5386
+--- /dev/null
++++ b/game/tests/order_forge_qa.gd
+@@ -0,0 +1,145 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const C=S.CraftOrders
++const X=S.Workshop
++const PATH="user://order-forge.json"
++var checks:=0
++var failures:=0
++var w:=W.new()
++var store:=Store.new()
++var host:R
++var keys:Dictionary={}
++var holder:=Node3D.new()
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:failures+=1;push_error(msg)
++func p(id:int)->Dictionary:return w.players[id]
++func job(id:int)->Dictionary:return C.current(w.zones[0].craft_jobs,keys[id],w.zones[0].tick)
++func view(id:int)->Dictionary:return C.read(w.zones[0].craft_order_packet(p(id),true),true,true,true,true,true,true,true,true,true)
++func point(id:int,pos:Vector3):
++	var h:=p(id);h.p=pos;h.move=Vector2.ZERO;h.hub_cd=0.;h.recall_combat=0.;h.travel_lock=0.
++func stock(id:int,sup:Array,aether:int):
++	var next:=store.profiles.duplicate(true);next[keys[id]].supplies=sup.duplicate();next[keys[id]].aether=aether
++	check(store.persist(next),"controlled stock");w.apply_profile(p(id),next[keys[id]]);p(id).hub_cd=0.
++func action(id:int,code:int)->bool:
++	p(id).hub_cd=0.
++	var seq:int=p(id).last_action+1
++	var ok:=w.action(id,seq,code)
++	if ok:check(not w.action(id,seq,code),"duplicate sequence denied");w.step()
++	return ok
++func walk(id:int,destination:Vector3)->bool:
++	var h:=p(id);var start:int=w.zones[0].tick
++	for t in range(3000):
++		if h.p.distance_to(destination)<2.0:
++			w.movement(id,int(h.last_input)+1,Vector2.ZERO);w.step()
++			print("Walk ",id," in ",w.zones[0].tick-start," ticks")
++			return true
++		var frame:=w.snapshot_for(id)
++		var d:=Way.collision_guide(Way.trail_guide(Way.dest(destination,"Forge route"),frame,h,true),frame,h)
++		if not d.get("p") is Vector3:return false
++		var delta:Vector3=d.p-h.p
++		w.movement(id,int(h.last_input)+1,Vector2(delta.x,delta.z).normalized());w.step()
++	return false
++func sync_client(client:R):
++	client.frame=client.Protocol.decode(client.Protocol.encode(w.snapshot_for(1)));client.frame.merge(client.Protocol.decode_map(client.Protocol.encode_map(w.personal[1],p(1).story)),true)
++	client.frame.players[1]=p(1);client.supplies=p(1).supplies.duplicate();client.action_seq=p(1).last_action;client.craft_order_view=view(1)
++func key(client:R,ctrl:=false,shift:=false,echo:=false):
++	var event:=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_Q;event.ctrl_pressed=ctrl;event.shift_pressed=shift;event.echo=echo
++	client.input_event(event)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("order-forge-qa-"):quit(3);return
++	var all:=S.Story.EMPTY.duplicate()
++	for region in range(7):all[region]=S.Story.TALK|S.Story.complete(region)|S.Story.CLAIM
++	var codes:={}
++	for ending in [1,2,3]:
++		all[7]=ending
++		for i in range(17):
++			for stage in range(C.BATCHES[i]+1):
++				for materials in [[60,60,8],[0,0,0],[99,99,20],[20,20,0],[3,2,1]]:
++					var h:={"story":all,"commissions":3,"expeditions":2,"heartwood":2,"tidal":2,"supplies":materials,"aether":25}
++					var v:={"route":i,"crafted":stage}
++					var c:=C.quick_forge_plan(v,h,materials,all,3240)
++					check(C.quick_forge_plan(v,h,materials,all,3239).is_empty(),"legacy no quick forge")
++					if not c.is_empty():
++						check(C.quick_forge_action(c.code) and C.is_action(c.code) and not X.is_action(c.code) and X.batch_decode(c.code)==Vector2i.ZERO and S.CampJourneys.choice_decode(c.code).x<0,"disjoint action")
++						var signature:=[i,stage,c.item,c.count]
++						check(not codes.has(c.code) or codes[c.code]==signature,"exact preview code injective");codes[c.code]=signature
++						check(c.count in range(1,21) and (c.item<0 and c.count<=S.Supplies.brew_capacity(materials) or c.item>=0 and X.status(h,materials,c.item,c.count)=="Ready"),"exact affordable batch")
++						check(not c.cost.is_empty() and not c.output.is_empty(),"explicit input output")
++					if i in [C.SURVEY,C.SHELTER] and stage<(2 if i==C.SURVEY else 3) or i==C.ARMS and stage in [1,2] or i==C.FIELD and stage==1 or i==C.CONVOY and stage in [2,3] or i==C.ARTISAN_RELAY and stage in [1,3] or C.guild_route(i) and stage>0 or C.legacy_route(i) and stage in [1,3]:
++						check(c.is_empty(),"never skip report/hunt/sample or auto spend after guild proof")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated ledger")
++	host=R.new(holder);host.dedicated=true;host.sim=w;host.realm_store=store;w.realm_transact=host.realm_transaction
++	for id in [1,2,3]:
++		var entry:=store.create("Forge hero %d"%id,0,id-1,str(id).repeat(64));keys[id]=entry.hash;w.add_player(id,entry.profile.name,0,id-1);w.personal[id].open("user://forge-personal%d.json"%id)
++	host.realm_members=keys
++	var next:=store.profiles.duplicate(true)
++	for id in [1,2]:
++		var b:=S.Story.EMPTY.duplicate();b[0]=S.Story.TALK|S.Story.complete(0)|S.Story.CLAIM
++		next[keys[id]].story=b;next[keys[id]].commissions=2;next[keys[id]].expeditions=1;next[keys[id]].supplies=[20,20,0];next[keys[id]].aether=10
++	check(store.persist(next),"controlled personally earned progression")
++	w.zones[0].foes.clear()
++	for id in [1,2,3]:
++		w.apply_profile(p(id),next[keys[id]])
++		var h:=p(id);h.commission_owner=keys[id];h.party_view=true;h.workshop_view=true;h.provision_view=true;h.artisan_view=true;h.legacy_path_view=true;h.guild_workshop_view=true
++		for flag in ["craft_order_view","craft_order_relief_view","craft_order_field_view","craft_order_arms_view","craft_order_convoy_view","craft_order_survey_view","craft_order_shelter_view","craft_order_artisan_view","craft_order_legacy_view","craft_order_guild_view"]:h[flag]=true
++		point(id,C.STEWARD)
++	var now:=Time.get_ticks_msec()
++	check(host.party_service.command(w,1,"invite:2",now),"party invite")
++	check(host.party_service.command(w,2,"accept:%d"%host.party_service.pending.get(2,{}).get("token",0),now+1000),"party consent")
++	root.add_child(holder)
++	var client:=R.new(holder);holder.add_child(client);client.sim=w;client.hosting=true;client.running=true;client.joined=true;client.wants_realm=true;client.set_process(false);client.realm_build=3240;client.relic_safe=true
++	sync_client(client)
++	client.track_adventure_item({"mode":"craft_order","index":0})
++	key(client);w.step()
++	check(job(1).get("route",-1)==0 and job(1).get("crafted",-1)==0,"actual J Track Q acceptance")
++	check(action(2,C.accept_code(1)) and job(2).route==1,"ally accepts independent resin order")
++	check(walk(1,S.WORKSHOP) and walk(2,S.WORKSHOP),"actual two player forge approaches")
++	p(1).hub_cd=0.;p(2).hub_cd=0.;sync_client(client)
++	var preview:=client.order_forge_preview()
++	check(preview.get("count",0)==2 and preview.item==-1 and client.raw_route().line.begins_with("Q Forge × 2"),"actual quest route preview")
++	var before:=store.profiles.duplicate(true)
++	var code:int=preview.code
++	check(not action(2,code) and not action(3,code),"other orders and outsider rejected")
++	client.route_mode="auto";key(client);w.step()
++	check(job(1).crafted==0 and store.profiles==before,"first Q only tracks")
++	p(1).hub_cd=0.;sync_client(client);client.realm_build=3239;key(client);w.step()
++	check(job(1).crafted==0,"old client Q no spend")
++	client.realm_build=3240;sync_client(client);key(client,false,false,true)
++	check(store.profiles==before,"held key echo no spend")
++	p(1).hub_cd=0.;p(1).move=Vector2(1,0)
++	check(not action(1,code),"moving forge denied")
++	p(1).move=Vector2.ZERO
++	p(1).recall_combat=5.;check(not action(1,code),"combat safety denied");p(1).recall_combat=0.
++	var seq:int=p(1).last_action+1;check(w.action(1,seq,code),"valid request queued")
++	point(1,Vector3(100,0,100));w.step();check(store.profiles==before and job(1).crafted==0,"execution range checked")
++	point(1,S.WORKSHOP);store.path="/dev/null/ledger";check(action(1,code),"queued failed write");check(store.profiles==before and job(1).crafted==0,"failed write retains proof and stock")
++	store.path=PATH;host.realm_fault=false;w.hub_fault=false;w.zones[0].hub_fault=false
++	p(1).hub_cd=0.;sync_client(client);key(client);w.step()
++	check(job(1).crafted==2 and p(1).supplies==[16,18,2],"actual Q exact two tonic crafts")
++	check(store.profiles[keys[2]]==before[keys[2]] and job(2).crafted==0,"other hero unchanged")
++	check(not action(1,code),"stale stage denied")
++	var c2:=C.quick_forge_plan(view(2),p(2),p(2).supplies,p(2).story,3240)
++	check(c2.item==1 and c2.count==2,"ally exact resin exchange")
++	check(action(2,c2.code) and job(2).crafted==2 and p(2).supplies==[10,24,0],"ally exact acknowledged output")
++	check(walk(1,C.STEWARD) and walk(2,C.STEWARD),"both return to steward")
++	for id in [1,2]:
++		var old:Dictionary=store.profiles[keys[id]].duplicate(true);check(action(id,C.DELIVER) and job(id).is_empty(),"personal reward")
++		check(store.profiles[keys[id]].aether==old.aether+C.AETHER[id-1] and store.profiles[keys[id]].advancement[0]==old.advancement[0]+C.XP[id-1],"exact individual durable payout")
++	# A later dispatch explicitly produces the named shipment, no auto proof for stock.
++	point(1,C.STEWARD);check(action(1,C.accept_code(13)),"accept earned guild dispatch");check(walk(1,S.WORKSHOP),"guild forge walk")
++	var actual:=C.quick_forge_plan(view(1),p(1),p(1).supplies,p(1).story,3240)
++	check(actual.item==20 and actual.count==1,"guild shipment exact")
++	stock(1,[20,20,20],10)
++	check(C.quick_forge_plan(view(1),p(1),p(1).supplies,p(1).story,3240).is_empty() and not action(1,actual.code),"full pouch denied")
++	stock(1,[20,20,0],10);check(action(1,actual.code) and job(1).crafted==1,"guild proof once")
++	check(C.quick_forge_plan(view(1),p(1),p(1).supplies,p(1).story,3240).is_empty(),"report must precede any next action")
++	var cold:=Store.new();check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==store.profiles,"cold v17 exact")
++	client.free();host.free();holder.free();w.close()
++	print("ORDER FORGE QA ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(PATH))
++	quit(2 if failures else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index db8d862..452f89e 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4244,6 +4244,17 @@ func regional_reward_site()->int:
+ 	var me:Dictionary=frame.players[local_id()]
+ 	return Sim.Story.reward_region(frame.get("story",Sim.Story.EMPTY),me.p) if me.hp>0 and me.travel_lock<=.05 else -1
+ 
++func order_forge_preview()->Dictionary:
++	if not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS or not can_use_armory() or not can_swap_relics() or craft_order_view.get("wait",1)>0 or craft_order_view.get("seconds",0)<=0:return {}
++	var me:Dictionary=frame.players[local_id()]
++	return Sim.CraftOrders.quick_forge_plan(craft_order_view,me,supplies,frame.get("story",[]),realm_build)
++
++func try_order_forge()->bool:
++	var choice:=order_forge_preview()
++	if choice.is_empty():return false
++	send_action(choice.code)
++	return true
++
+ func adventure_log_rows()->Array:
+ 	if not joined or link_stalled or departing:return [[],[],[]]
+ 	return AdventureLog.rows(frame,frame.get("players",{}).get(local_id(),{}),supplies,realm_build,{
+@@ -4783,10 +4794,13 @@ func input_event(event:InputEvent):
+ 				elif frame.get("phase","")=="outpost" and realm_build>=Sim.CraftOrders.BUILD and not craft_order_view.is_empty():
+ 					var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 					if not hero.is_empty() and hero.hp>0:
++						var already_tracking:=current_route()=="craft_order"
+ 						adventure_log_pick.clear()
+ 						meeting.clear();route_mode="craft_order"
+ 						if event.ctrl_pressed:
+ 							if craft_order_view.route>=0:send_action(Sim.CraftOrders.CANCEL)
++						elif not event.shift_pressed and not event.alt_pressed and already_tracking and realm_build>=Sim.CraftOrders.QUICK_FORGE_BUILD and craft_order_view.route>=0 and can_use_armory() and not order_forge_preview().is_empty():
++							try_order_forge()
+ 						elif event.shift_pressed and craft_order_view.route<0:
+ 							craft_choice=(craft_choice+1)%craft_order_view.rests.size()
+ 						elif Sim.CraftOrders.guild_route(craft_order_view.route) and craft_order_view.crafted==1 and Sim.CraftOrders.action_at(hero.p,Sim.CraftOrders.GUILD_VISIT,craft_order_view):send_action(Sim.CraftOrders.GUILD_VISIT)
+@@ -5810,6 +5824,10 @@ func raw_route()->Dictionary:
+ 				goal=Wayfinder.forge_route(frame,me.p)
+ 				if me.p.distance_to(goal.p)<=Sim.USE_REACH:goal.line="I Inventory • "+str(plan.get("recipe",Sim.CraftOrders.RECIPES[i]))
+ 		goal.detail=detail
++		var forge_step:=order_forge_preview()
++		if not forge_step.is_empty():
++			goal=Wayfinder.dest(me.p,"Q Forge × %d • %s"%[forge_step.count,forge_step.label])
++			goal.detail=forge_step.cost+" → "+forge_step.output
+ 		if i>=0:goal.detail+=" • %dm left"%ceili(float(craft_order_view.seconds)/60.)
+ 		return Wayfinder.trail_guide(goal,frame,me,modern_crossings())
+ 	if mode=="witness_covenant":
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 6b453be..f57c638 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -836,7 +836,29 @@ func craft_order_packet(p:Dictionary,outdoors:bool)->PackedInt32Array:
+ func craft_order_access(p:Dictionary)->bool:
+ 	return managed and realm and phase=="outpost" and not hub_fault and realm_transact.is_valid() and p.get("craft_order_view",false) and p.hp>0 and p.travel_lock<=0 and not str(p.get("commission_owner","")).is_empty()
+ 
++func quick_order_forge(p:Dictionary,code:int)->Dictionary:
++	if not craft_order_access(p) or not can_forge(p) or not relic_safe(p) or p.hub_cd>0 or p.move.length_squared()>=.001:return {}
++	var job:=CraftOrders.current(craft_jobs,commission_scope(p),tick)
++	var route:int=job.get("route",-1)
++	var flags={CraftOrders.RELIEF:"craft_order_relief_view",CraftOrders.FIELD:"craft_order_field_view",CraftOrders.ARMS:"craft_order_arms_view",CraftOrders.CONVOY:"craft_order_convoy_view",CraftOrders.SURVEY:"craft_order_survey_view",CraftOrders.SHELTER:"craft_order_shelter_view",CraftOrders.ARTISAN_RELAY:"craft_order_artisan_view"}
++	if flags.has(route) and not p.get(flags[route],false):return {}
++	if CraftOrders.guild_route(route) and not p.get("craft_order_guild_view",false) or CraftOrders.legacy_route(route) and not p.get("craft_order_legacy_view",false):return {}
++	if route==CraftOrders.SHELTER and not p.get("relay_view",false):return {}
++	var view:=job.duplicate()
++	view.crafted=CraftOrders.progress(job,p)
++	var choice:=CraftOrders.quick_forge_plan(view,p,p.supplies,p.story,preload("res://release_info.gd").BUILD)
++	if choice.get("code",-1)!=code:return {}
++	if choice.item>=0 and not can_workshop(p,choice.item,choice.count):return {}
++	if choice.item<0 and choice.count>1 and not can_brew_batch(p,choice.count):return {}
++	return choice
++
+ func craft_order_use(p:Dictionary,code:int):
++	if CraftOrders.quick_forge_action(code):
++		var choice:=quick_order_forge(p,code)
++		if choice.is_empty():return
++		if choice.item<0:brew(p,choice.count)
++		else:craft_workshop(p,choice.item,choice.count)
++		return
+ 	if not craft_order_access(p) or p.hub_cd>0 or not relic_safe(p):return
+ 	var owner:=commission_scope(p)
+ 	var job:=CraftOrders.current(craft_jobs,owner,tick)
+@@ -1318,6 +1340,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if code==Ops.ACTION and not operation_available(p):
+ 		rejected+=1;return false
++	if CraftOrders.quick_forge_action(code) and quick_order_forge(p,code).is_empty():
++		rejected+=1;return false
+ 	if CraftOrders.is_action(code) and (CraftOrders.guild_accept(code)>=0 or code==CraftOrders.GUILD_VISIT):
+ 		var guild_job:=CraftOrders.current(craft_jobs,commission_scope(p),tick)
+ 		var route:=CraftOrders.guild_accept(code) if code!=CraftOrders.GUILD_VISIT else int(guild_job.get("route",-1))
+diff --git a/game/tests/workshop_batch_qa.gd b/game/tests/workshop_batch_qa.gd
+index d2f392e..39db4c3 100644
+--- a/game/tests/workshop_batch_qa.gd
++++ b/game/tests/workshop_batch_qa.gd
+@@ -53,12 +53,12 @@ func run():
+ 		if amount<20:
+ 			var denied:=qualified.duplicate(true)
+ 			check(not Workshop.change(denied,item,amount+1) and denied==qualified,"refuse over-capacity whole batch")
+-	for op in ["workshop_batch_0_1","workshop_batch_0_02","workshop_batch_0_21","workshop_batch_20_2","workshop_batch_+1_2","workshop_batch_1_2.0","workshop_batch_1_2_extra"]:
++	for op in ["workshop_batch_0_1","workshop_batch_0_02","workshop_batch_0_21","workshop_batch_%d_2"%Workshop.NAMES.size(),"workshop_batch_+1_2","workshop_batch_1_2.0","workshop_batch_1_2_extra"]:
+ 		check(Workshop.batch_parse(op)==Vector2i.ZERO,"reject "+op)
+ 	check(Workshop.plan(qualified,[0,0,0],1,4).missing==[20,0,0,0],"scaled shortage")
+ 	check(Workshop.plan(qualified,[30,98,0],1,2).room==[0,3,0,0],"scaled overflow")
+ 	check(Workshop.capacity({"aether":9,"commissions":0},[99,99,0],0)==0,"locked recipe has no capacity")
+-	check(Workshop.plan(qualified,[0,0,0],20,3).is_empty(),"invalid recipe")
++	check(Workshop.plan(qualified,[0,0,0],Workshop.NAMES.size(),3).is_empty(),"invalid recipe")
+ 	check(Workshop.plan(qualified,[101,0,0],0,3).is_empty(),"invalid stock")
+ 	var route:=Wayfinder.workshop_route(1,{},qualified,[20,0,0],4)
+ 	check(route.p==S.WORKSHOP and route.line.contains("4") and route.detail.contains("20 Dawnleaf") and route.detail.contains("8 Sunresin"),"exact ready route")
