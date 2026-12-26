@@ -1,0 +1,73 @@
+{
+  "build": 3244,
+  "version": "0.32.44",
+  "status": "TESTED_STAGED_PENDING_OCCUPANCY",
+  "realmBuild": 3243,
+  "sourceParentBuild": 3243,
+  "sourceCommit": "ce2d71f79fe1a5552f78b3154493f53bd13ceff5",
+  "sourcePatch": "updates/candidates/3244-lantern-return.patch",
+  "sourcePatchSha256": "a9bc93e7e8cf3edda567393a3c0d2a30e2dd68375e1824aae63151a89396a34c",
+  "pack": {
+    "build": 3244,
+    "bytes": 5073608,
+    "sha256": "f91e50556b38bfb5f351ac2e283c803fe9347d6a29d479e447cef4ddc299eb30",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3244,
+    "bytes": 5073620,
+    "sha256": "63d9617246e46b23d57136f045f075cdb705c6544aa664d6161d62cff9b83b37",
+    "executableSha256": "6e2dafbb0906a0401b99d669040885a30b58c411ce1eb9785e2bf96fd6bfccfc",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1096956,
+    "sha256": "7177fb2b4d824a9bda510ac192e2b06aafd1ef1f9c69745491e5b9c02d45aeb3",
+    "blob": "500988e88bf0e7a3d1c952ed31d20b252fcaa797"
+  },
+  "flow": {
+    "bytes": 1088140,
+    "sha256": "ae3e96a34ede9c0d290e8d45dfdabbd5e00237b5d0db86c23fc8ee0c27fc0941",
+    "blob": "4331669f7457fd8800f91e4a6701d334e35d9fa1"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3244,
+    "bytes": 1096956,
+    "sha256": "7177fb2b4d824a9bda510ac192e2b06aafd1ef1f9c69745491e5b9c02d45aeb3"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3244/source-chain.json",
+  "evidence": "tests/evidence/3244-lantern-return.md",
+  "tests": {
+    "lanternReturnPerSurface": 274,
+    "lanternReturnTicks": 14345,
+    "regressionsPerSurface": 112902,
+    "homeboundCaravan": 266,
+    "campCircuits": 154,
+    "campPassages": 189,
+    "campRelay": 24350,
+    "campReturn": 2807,
+    "choiceJourney": 373,
+    "firstCommission": 1133,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "quartermasterMastery": 83042,
+    "resumableStory": 541,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "immutableFlowEntries": 97,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 116,
+    "verifiedRestoredFiles": 319,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "2b1568e2-9739-4a4c-a9f1-3b77d7443b42",
+  "verifiedParts": 78
+}

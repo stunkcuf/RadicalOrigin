@@ -1,0 +1,617 @@
+diff --git a/game/camp_journeys.gd b/game/camp_journeys.gd
+index 88a9b34..24587cf 100644
+--- a/game/camp_journeys.gd
++++ b/game/camp_journeys.gd
+@@ -45,26 +45,31 @@ const CARAVAN_BUILD=3236
+ const CARAVAN_CAPABILITY=370790
+ const CARAVAN_FEATURE=370791
+ const CARAVAN_FIRST=370792
++const LANTERN_BUILD=3244
++const LANTERN_CAPABILITY=370802
++const LANTERN_FEATURE=370803
++const LANTERN_FIRST=370804
++const CARAVAN_COUNT=28
+ # Three onward routes share the camp job slot; they never replace local routes.
+-const PASSAGE_ORIGINS=[0,1,2,3,4,5,4,5,6,0,1,2,3,4,5,1,0,2,6,5,4]
+-const PASSAGE_DESTINATIONS=[1,2,3,4,5,6,3,1,2,1,2,3,4,5,6,0,2,1,5,4,3]
++const PASSAGE_ORIGINS=[0,1,2,3,4,5,4,5,6,0,1,2,3,4,5,1,0,2,6,5,4,3,2,1]
++const PASSAGE_DESTINATIONS=[1,2,3,4,5,6,3,1,2,1,2,3,4,5,6,0,2,1,5,4,3,2,1,0]
+ const Camps=preload("res://frontier_camps.gd")
+ const Landmarks=preload("res://wilderness_landmarks.gd")
+ const Wild=preload("res://wild_encounters.gd")
+ const Gear=preload("res://realm_gear.gd")
+ const Supplies=preload("res://realm_supplies.gd")
+ const Story=preload("res://realm_story.gd")
+-const NAMES=["The Skybreak Survey","The Windward Dispatch","The Pilgrim's Test","Northroad Shieldline","Longwatch Supply Pact","Westwind Relief Watch","Dusk Witness Dispatch","The Broken Sky-Reader","The Pilgrim’s Lantern","The Northroad Promise","Astra’s Broken Supply Line","The Ironbough Dispatch","Names Beyond Westwind","The Longwatch Return","Lyra’s Windharp Ledger","Nim’s Pilgrim Roll","Sera’s Fractured Signal","Maro’s Missing Waymarks","Iven’s Northern Warning","Astra’s Signal Ledger","Tor’s Relief Line","Lyra’s Last Lantern","Maro’s Lost Bearings","Sera’s Reedlight Map","Iven’s Homeward Chart","Nim’s Returned Names","Lyra’s Water Ledger","Tor’s Homebound Wagons"]
+-const FIRST=Landmarks.POINTS+[Wild.HOMES[7],Camps.POINTS[3]+Camps.KEEPER_OFFSET,Camps.POINTS[6]+Camps.KEEPER_OFFSET,Story.Land.SITES[3]+Story.GUIDE,Landmarks.POINTS[0],Landmarks.POINTS[1],Landmarks.POINTS[2],Wild.HOMES[7],Camps.POINTS[3]+Camps.KEEPER_OFFSET,Wild.HOMES[6],Wild.PATROL_HOMES[5],Wild.HOMES[5],Vector3(-2180,0,-2690),Landmarks.POINTS[0],Landmarks.POINTS[1],Landmarks.POINTS[2],Vector3(770,0,-3040),Vector3(315,0,-1820),Wild.HOMES[6],Landmarks.POINTS[1],Landmarks.POINTS[0],Landmarks.POINTS[2],Vector3(-2500,0,-2813),Vector3(-1380,0,-2135),Vector3(885,0,-3420)]
+-const SECOND=[Wild.HOMES[0],Vector3(-100,0,-480),Wild.HOMES[2],Wild.PATROL_HOMES[5],Wild.PATROL_HOMES[5],Wild.HOMES[6],Camps.POINTS[5]+Camps.KEEPER_OFFSET,Wild.HOMES[1],Wild.HOMES[3],Wild.HOMES[4],Wild.PATROL_HOMES[5],Wild.HOMES[5],Vector3(-2180,0,-2690),Wild.HOMES[7],Landmarks.POINTS[1],Wild.HOMES[4],Wild.PATROL_HOMES[0],Wild.PATROL_HOMES[1],Wild.PATROL_HOMES[3],Wild.PATROL_HOMES[5],Wild.PATROL_HOMES[4],Vector3(-2180,0,-2690),Wild.PATROL_HOMES[6],Wild.PATROL_HOMES[7],Wild.PATROL_HOMES[2],Wild.HOMES[6],Wild.PATROL_HOMES[4],Wild.PATROL_HOMES[5]]
+-const THIRD=[Landmarks.POINTS[1],Landmarks.POINTS[2],Wild.HOMES[7],Vector3(885,0,-3420),Vector3(-1380,0,-2135),Vector3(-2500,0,-2813),Landmarks.POINTS[0],Landmarks.POINTS[2],Landmarks.POINTS[1],Vector3(-2180,0,-2690),Vector3(315,0,-1820),Vector3(770,0,-3040)]
+-const FIRST_NAMES=Landmarks.NAMES+[Wild.NAMES[7],"Astra at Northroad Camp","Nim at Embertrail Camp","Night Stalker",Landmarks.NAMES[0],Landmarks.NAMES[1],Landmarks.NAMES[2],Wild.NAMES[7],"Astra at Northroad Camp",Wild.NAMES[6],Wild.PATROL_NAMES[5],Wild.NAMES[5],"Westwind–Embertrail trail junction",Landmarks.NAMES[0],Landmarks.NAMES[1],Landmarks.NAMES[2],"Northern supply fork","Mystic Forest relief junction",Wild.NAMES[6],Landmarks.NAMES[1],Landmarks.NAMES[0],Landmarks.NAMES[2],"Embertrail lantern bend","Western relief approach","Longwatch high trail"]
+-const SECOND_NAMES=[Wild.NAMES[0],"Northbank receiver",Wild.NAMES[2],Wild.PATROL_NAMES[5],Wild.PATROL_NAMES[5],Wild.NAMES[6],"Lyra at Westwind Camp",Wild.NAMES[1],Wild.NAMES[3],Wild.NAMES[4],Wild.PATROL_NAMES[5],Wild.NAMES[5],"Westwind–Embertrail trail junction",Wild.NAMES[7],Landmarks.NAMES[1],Wild.NAMES[4],Wild.PATROL_NAMES[0],Wild.PATROL_NAMES[1],Wild.PATROL_NAMES[3],Wild.PATROL_NAMES[5],Wild.PATROL_NAMES[4],"Westwind–Embertrail trail junction",Wild.PATROL_NAMES[6],Wild.PATROL_NAMES[7],Wild.PATROL_NAMES[2],Wild.NAMES[6],Wild.PATROL_NAMES[4],Wild.PATROL_NAMES[5]]
+-const THIRD_NAMES=[Landmarks.NAMES[1],Landmarks.NAMES[2],Wild.NAMES[7],"Longwatch high trail","Western relief approach","Embertrail lantern bend",Landmarks.NAMES[0],Landmarks.NAMES[2],Landmarks.NAMES[1],"Westwind–Embertrail trail junction","Mystic Forest relief junction","Northern supply fork"]
+-const BRIEF=["Survey the lens, then clear the Rootguard.","Survey the stones and deliver the log.","Survey the arch and defeat its guardian.","Astra needs the north road cleared before supply wagons can travel.","Tor needs Astra's route report and safe passage past the Northreach patrol.","Lyra wants Embertrail's needs recorded and the Revenant driven away.","Carry the Dusk witness report to Lyra so the relief network can plan its next delivery.","Sera found a shattered sky-reader. Read the lens, defeat the Windharp Howler, then carry the reading onward to Maro.","Maro’s lantern marks a safe pilgrim trail. Survey the Windharp Stones, clear the Ridgeback Rootguard, and deliver the account to Iven.","Iven asks you to carry the pilgrimage account north. Survey the arch, clear the Hollow Howler, and deliver it to Astra.","Astra’s wagon trail is cut off. Defeat the Northroad Colossus and Northreach Breaker, then carry the safe-road report to Tor.","Tor needs Astra’s signed supply tally before the western caravan can leave. Record it, clear Ironbough Colossus, and deliver to Lyra.","Lyra fears the fallen travellers will be forgotten. Drive away the Westwind Revenant, survey the trail junction where the missing caravan last reported, and carry the names to Nim.","Tor has the relief cargo but the returning wagons are stranded. Defeat Northreach Breaker and the Northroad Colossus, then hand Astra the safe-road tally.","Lyra needs the western relief ledger carried back to Maro. Clear Ironbough Colossus, survey the Windharp Stones for the return trail, and deliver the ledger at Windward.","Nim has recorded the caravan’s missing names. Revisit the trail junction, defeat the Hollow Howler guarding the pilgrim route, then deliver the roll to Iven at Pilgrim’s Rest.","Sera found a broken signal chain at the Lens. Record its reading, defeat the Dustwake Rootling blocking the route, then survey the Windharp Stones. Carry the two readings to Maro.","Maro suspects the wind instruments point to missing waymarks. Record them, clear the Glasswind Stalker, and survey Pilgrim’s Arch for Iven.","Iven has reconstructed the warning. Record its origin at Pilgrim’s Arch, defeat Moonvale Howler and Northroad Colossus, then carry the warning to Astra.","Astra needs the warning carried to Tor before the northern relief wagons depart. Record the northern supply fork, defeat Northreach Breaker, then survey the high trail for the ledger.","Tor has the warning but the western relief line is untested. Survey the Mystic Forest junction, defeat Timberback Wanderer, then record the western approach for Lyra.","Lyra’s lanterns mark homes waiting for relief. Defeat Westwind Revenant, record the missing caravan’s trail junction and the final lantern bend, then deliver the survivors’ roll to Nim.","Maro’s chart is missing its northern bearing. Read the Windharp Stones, clear Bellroad Forager, and compare the Skybreak Lens. Carry the corrected bearing to Sera.","Sera has matched the bearings to the river. Recheck the Lens, confront Reedlight Watcher, and mark Pilgrim’s Arch for Iven.","Iven wants a safe return chart for first-time travellers. Read the Arch, defeat Brassbound Scout, and confirm Windharp’s stones. Deliver the completed basin chart to Maro.","Nim has traced three missing caravan families to the lantern bend. Record the returned names, clear Westwind Revenant, and mark the junction so Lyra can reunite the survivors.","Lyra needs a water ledger for the reunited families. Survey the western approach, defeat Timberback Wanderer, then record the Mystic Forest junction for Tor’s next supply wagon.","Tor can finally send the wagons home. Check the high trail, defeat Northreach Breaker and mark the northern fork; deliver the signed homebound tally to Astra."]
+-const REWARDS=[[2,2,0],[3,0,1],[0,4,1],[2,4,1],[3,2,1],[4,2,1],[2,2,2],[2,2,1],[3,2,1],[3,3,2],[3,3,1],[4,3,1],[3,4,1],[4,3,1],[3,4,1],[4,4,2],[2,2,1],[3,2,1],[3,4,1],[3,3,1],[4,3,1],[3,4,2],[2,2,1],[3,2,1],[3,3,1],[4,3,1],[3,4,1],[4,4,2]]
+-const AETHER=[2,2,4,5,4,4,4,3,4,5,5,5,6,5,6,7,3,4,6,5,6,7,3,4,4,6,6,7]
+-const XP=[100,100,175,260,220,220,200,160,220,280,320,340,360,340,380,420,180,240,360,320,360,420,180,220,250,360,380,420]
++const NAMES=["The Skybreak Survey","The Windward Dispatch","The Pilgrim's Test","Northroad Shieldline","Longwatch Supply Pact","Westwind Relief Watch","Dusk Witness Dispatch","The Broken Sky-Reader","The Pilgrim’s Lantern","The Northroad Promise","Astra’s Broken Supply Line","The Ironbough Dispatch","Names Beyond Westwind","The Longwatch Return","Lyra’s Windharp Ledger","Nim’s Pilgrim Roll","Sera’s Fractured Signal","Maro’s Missing Waymarks","Iven’s Northern Warning","Astra’s Signal Ledger","Tor’s Relief Line","Lyra’s Last Lantern","Maro’s Lost Bearings","Sera’s Reedlight Map","Iven’s Homeward Chart","Nim’s Returned Names","Lyra’s Water Ledger","Tor’s Homebound Wagons","Astra’s Returning Signal","Iven’s Open Road","Maro’s Lantern Promise"]
++const FIRST=Landmarks.POINTS+[Wild.HOMES[7],Camps.POINTS[3]+Camps.KEEPER_OFFSET,Camps.POINTS[6]+Camps.KEEPER_OFFSET,Story.Land.SITES[3]+Story.GUIDE,Landmarks.POINTS[0],Landmarks.POINTS[1],Landmarks.POINTS[2],Wild.HOMES[7],Camps.POINTS[3]+Camps.KEEPER_OFFSET,Wild.HOMES[6],Wild.PATROL_HOMES[5],Wild.HOMES[5],Vector3(-2180,0,-2690),Landmarks.POINTS[0],Landmarks.POINTS[1],Landmarks.POINTS[2],Vector3(770,0,-3040),Vector3(315,0,-1820),Wild.HOMES[6],Landmarks.POINTS[1],Landmarks.POINTS[0],Landmarks.POINTS[2],Vector3(-2500,0,-2813),Vector3(-1380,0,-2135),Vector3(885,0,-3420),Vector3(315,0,-1820),Landmarks.POINTS[2],Landmarks.POINTS[1]]
++const SECOND=[Wild.HOMES[0],Vector3(-100,0,-480),Wild.HOMES[2],Wild.PATROL_HOMES[5],Wild.PATROL_HOMES[5],Wild.HOMES[6],Camps.POINTS[5]+Camps.KEEPER_OFFSET,Wild.HOMES[1],Wild.HOMES[3],Wild.HOMES[4],Wild.PATROL_HOMES[5],Wild.HOMES[5],Vector3(-2180,0,-2690),Wild.HOMES[7],Landmarks.POINTS[1],Wild.HOMES[4],Wild.PATROL_HOMES[0],Wild.PATROL_HOMES[1],Wild.PATROL_HOMES[3],Wild.PATROL_HOMES[5],Wild.PATROL_HOMES[4],Vector3(-2180,0,-2690),Wild.PATROL_HOMES[6],Wild.PATROL_HOMES[7],Wild.PATROL_HOMES[2],Wild.HOMES[6],Wild.PATROL_HOMES[4],Wild.PATROL_HOMES[5],Wild.PATROL_HOMES[3],Wild.HOMES[3],Wild.PATROL_HOMES[6]]
++const THIRD=[Landmarks.POINTS[1],Landmarks.POINTS[2],Wild.HOMES[7],Vector3(885,0,-3420),Vector3(-1380,0,-2135),Vector3(-2500,0,-2813),Landmarks.POINTS[0],Landmarks.POINTS[2],Landmarks.POINTS[1],Vector3(-2180,0,-2690),Vector3(315,0,-1820),Vector3(770,0,-3040),Landmarks.POINTS[2],Landmarks.POINTS[1],Landmarks.POINTS[0]]
++const FIRST_NAMES=Landmarks.NAMES+[Wild.NAMES[7],"Astra at Northroad Camp","Nim at Embertrail Camp","Night Stalker",Landmarks.NAMES[0],Landmarks.NAMES[1],Landmarks.NAMES[2],Wild.NAMES[7],"Astra at Northroad Camp",Wild.NAMES[6],Wild.PATROL_NAMES[5],Wild.NAMES[5],"Westwind–Embertrail trail junction",Landmarks.NAMES[0],Landmarks.NAMES[1],Landmarks.NAMES[2],"Northern supply fork","Mystic Forest relief junction",Wild.NAMES[6],Landmarks.NAMES[1],Landmarks.NAMES[0],Landmarks.NAMES[2],"Embertrail lantern bend","Western relief approach","Longwatch high trail","Mystic Forest relief junction",Landmarks.NAMES[2],Landmarks.NAMES[1]]
++const SECOND_NAMES=[Wild.NAMES[0],"Northbank receiver",Wild.NAMES[2],Wild.PATROL_NAMES[5],Wild.PATROL_NAMES[5],Wild.NAMES[6],"Lyra at Westwind Camp",Wild.NAMES[1],Wild.NAMES[3],Wild.NAMES[4],Wild.PATROL_NAMES[5],Wild.NAMES[5],"Westwind–Embertrail trail junction",Wild.NAMES[7],Landmarks.NAMES[1],Wild.NAMES[4],Wild.PATROL_NAMES[0],Wild.PATROL_NAMES[1],Wild.PATROL_NAMES[3],Wild.PATROL_NAMES[5],Wild.PATROL_NAMES[4],"Westwind–Embertrail trail junction",Wild.PATROL_NAMES[6],Wild.PATROL_NAMES[7],Wild.PATROL_NAMES[2],Wild.NAMES[6],Wild.PATROL_NAMES[4],Wild.PATROL_NAMES[5],Wild.PATROL_NAMES[3],Wild.NAMES[3],Wild.PATROL_NAMES[6]]
++const THIRD_NAMES=[Landmarks.NAMES[1],Landmarks.NAMES[2],Wild.NAMES[7],"Longwatch high trail","Western relief approach","Embertrail lantern bend",Landmarks.NAMES[0],Landmarks.NAMES[2],Landmarks.NAMES[1],"Westwind–Embertrail trail junction","Mystic Forest relief junction","Northern supply fork",Landmarks.NAMES[2],Landmarks.NAMES[1],Landmarks.NAMES[0]]
++const BRIEF=["Survey the lens, then clear the Rootguard.","Survey the stones and deliver the log.","Survey the arch and defeat its guardian.","Astra needs the north road cleared before supply wagons can travel.","Tor needs Astra's route report and safe passage past the Northreach patrol.","Lyra wants Embertrail's needs recorded and the Revenant driven away.","Carry the Dusk witness report to Lyra so the relief network can plan its next delivery.","Sera found a shattered sky-reader. Read the lens, defeat the Windharp Howler, then carry the reading onward to Maro.","Maro’s lantern marks a safe pilgrim trail. Survey the Windharp Stones, clear the Ridgeback Rootguard, and deliver the account to Iven.","Iven asks you to carry the pilgrimage account north. Survey the arch, clear the Hollow Howler, and deliver it to Astra.","Astra’s wagon trail is cut off. Defeat the Northroad Colossus and Northreach Breaker, then carry the safe-road report to Tor.","Tor needs Astra’s signed supply tally before the western caravan can leave. Record it, clear Ironbough Colossus, and deliver to Lyra.","Lyra fears the fallen travellers will be forgotten. Drive away the Westwind Revenant, survey the trail junction where the missing caravan last reported, and carry the names to Nim.","Tor has the relief cargo but the returning wagons are stranded. Defeat Northreach Breaker and the Northroad Colossus, then hand Astra the safe-road tally.","Lyra needs the western relief ledger carried back to Maro. Clear Ironbough Colossus, survey the Windharp Stones for the return trail, and deliver the ledger at Windward.","Nim has recorded the caravan’s missing names. Revisit the trail junction, defeat the Hollow Howler guarding the pilgrim route, then deliver the roll to Iven at Pilgrim’s Rest.","Sera found a broken signal chain at the Lens. Record its reading, defeat the Dustwake Rootling blocking the route, then survey the Windharp Stones. Carry the two readings to Maro.","Maro suspects the wind instruments point to missing waymarks. Record them, clear the Glasswind Stalker, and survey Pilgrim’s Arch for Iven.","Iven has reconstructed the warning. Record its origin at Pilgrim’s Arch, defeat Moonvale Howler and Northroad Colossus, then carry the warning to Astra.","Astra needs the warning carried to Tor before the northern relief wagons depart. Record the northern supply fork, defeat Northreach Breaker, then survey the high trail for the ledger.","Tor has the warning but the western relief line is untested. Survey the Mystic Forest junction, defeat Timberback Wanderer, then record the western approach for Lyra.","Lyra’s lanterns mark homes waiting for relief. Defeat Westwind Revenant, record the missing caravan’s trail junction and the final lantern bend, then deliver the survivors’ roll to Nim.","Maro’s chart is missing its northern bearing. Read the Windharp Stones, clear Bellroad Forager, and compare the Skybreak Lens. Carry the corrected bearing to Sera.","Sera has matched the bearings to the river. Recheck the Lens, confront Reedlight Watcher, and mark Pilgrim’s Arch for Iven.","Iven wants a safe return chart for first-time travellers. Read the Arch, defeat Brassbound Scout, and confirm Windharp’s stones. Deliver the completed basin chart to Maro.","Nim has traced three missing caravan families to the lantern bend. Record the returned names, clear Westwind Revenant, and mark the junction so Lyra can reunite the survivors.","Lyra needs a water ledger for the reunited families. Survey the western approach, defeat Timberback Wanderer, then record the Mystic Forest junction for Tor’s next supply wagon.","Tor can finally send the wagons home. Check the high trail, defeat Northreach Breaker and mark the northern fork; deliver the signed homebound tally to Astra.","Astra received a signal from newly awakened travelers who cannot find their way south. Record the relief junction, face Moonvale Howler, and read the Pilgrim’s Arch so Iven can open a safe way home.","Iven remembers the travelers who never reached Windward. Record the Arch, clear Ridgeback Rootguard, then compare the Windharp Stones; deliver the resulting open-road account to Maro.","Maro wants returning travelers to recognize the way to their first camp. Record the stones, drive away Bellroad Forager, and compare the Skybreak Lens. Carry the lantern promise to Sera at Lenswatch."]
++const REWARDS=[[2,2,0],[3,0,1],[0,4,1],[2,4,1],[3,2,1],[4,2,1],[2,2,2],[2,2,1],[3,2,1],[3,3,2],[3,3,1],[4,3,1],[3,4,1],[4,3,1],[3,4,1],[4,4,2],[2,2,1],[3,2,1],[3,4,1],[3,3,1],[4,3,1],[3,4,2],[2,2,1],[3,2,1],[3,3,1],[4,3,1],[3,4,1],[4,4,2],[3,3,1],[3,2,1],[2,3,1]]
++const AETHER=[2,2,4,5,4,4,4,3,4,5,5,5,6,5,6,7,3,4,6,5,6,7,3,4,4,6,6,7,5,4,4]
++const XP=[100,100,175,260,220,220,200,160,220,280,320,340,360,340,380,420,180,240,360,320,360,420,180,220,250,360,380,420,320,280,240]
+ const REACH=3.
+ const WINDOW=36000 # 30 minutes
+ const REST=12000 # 10 minutes
+@@ -78,7 +83,7 @@ static func relay(i:int)->bool:return i>=HOMEWARD_COUNT and i<NAMES.size()
+ static func objective_stage(i:int,stage:int)->bool:return stage in [SURVEY,SECOND_STEP] or (relay(i) and stage==THIRD_STEP)
+ static func advance_stage(i:int,stage:int)->int:return SECOND_STEP if stage==SURVEY else THIRD_STEP if stage==SECOND_STEP and relay(i) else RETURN
+ static func patrol_index(i:int,stage:int)->int:
+-	if relay(i) and stage==SECOND_STEP:return [0,1,3,5,4,-1,6,7,2,-1,4,5][i-HOMEWARD_COUNT]
++	if relay(i) and stage==SECOND_STEP:return [0,1,3,5,4,-1,6,7,2,-1,4,5,3,-1,6][i-HOMEWARD_COUNT]
+ 	return 5 if (i in [3,4,10] and stage==SECOND_STEP) or (i==13 and stage==SURVEY) else -1
+ 
+ static func passage(i:int)->bool:return i>=CIRCUIT_COUNT and i<NAMES.size()
+@@ -86,27 +91,31 @@ static func origin(i:int)->int:return PASSAGE_ORIGINS[i-CIRCUIT_COUNT] if passag
+ static func destination(i:int)->int:return PASSAGE_DESTINATIONS[i-CIRCUIT_COUNT] if passage(i) else i
+ static func keeper(i:int)->Vector3:return Camps.POINTS[origin(i)]+Camps.KEEPER_OFFSET
+ static func receiver(i:int)->Vector3:return Camps.POINTS[destination(i)]+Camps.KEEPER_OFFSET
+-static func count(extended:bool,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false)->int:return NAMES.size() if caravan else CARTOGRAPHY_COUNT if cartography else RELIEF_COUNT if relief else RELAY_COUNT if signal_relay else HOMEWARD_COUNT if homeward else FRONTIER_COUNT if frontier else PASSAGE_COUNT if onward else CIRCUIT_COUNT if extended else LEGACY_COUNT
+-static func accept_code(i:int)->int:return CARAVAN_FIRST+i-CARTOGRAPHY_COUNT if i>=CARTOGRAPHY_COUNT and relay(i) else CARTOGRAPHY_FIRST+i-RELIEF_COUNT if i>=RELIEF_COUNT and relay(i) else RELIEF_FIRST+i-RELAY_COUNT if i>=RELAY_COUNT and relay(i) else RELAY_FIRST+i-HOMEWARD_COUNT if relay(i) else HOMEWARD_FIRST+i-FRONTIER_COUNT if i>=FRONTIER_COUNT and passage(i) else FRONTIER_FIRST+i-PASSAGE_COUNT if i>=PASSAGE_COUNT and passage(i) else PASSAGE_FIRST+i-CIRCUIT_COUNT if passage(i) else ACTION
+-static func accept_route(code:int)->int:return CARTOGRAPHY_COUNT+code-CARAVAN_FIRST if code>=CARAVAN_FIRST and code<CARAVAN_FIRST+3 else RELIEF_COUNT+code-CARTOGRAPHY_FIRST if code>=CARTOGRAPHY_FIRST and code<CARTOGRAPHY_FIRST+3 else RELAY_COUNT+code-RELIEF_FIRST if code>=RELIEF_FIRST and code<RELIEF_FIRST+3 else HOMEWARD_COUNT+code-RELAY_FIRST if code>=RELAY_FIRST and code<RELAY_FIRST+3 else FRONTIER_COUNT+code-HOMEWARD_FIRST if code>=HOMEWARD_FIRST and code<HOMEWARD_FIRST+3 else PASSAGE_COUNT+code-FRONTIER_FIRST if code>=FRONTIER_FIRST and code<FRONTIER_FIRST+3 else CIRCUIT_COUNT+code-PASSAGE_FIRST if code>=PASSAGE_FIRST and code<PASSAGE_FIRST+3 else -1
++static func count(extended:bool,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false,lantern:=false)->int:return NAMES.size() if lantern else CARAVAN_COUNT if caravan else CARTOGRAPHY_COUNT if cartography else RELIEF_COUNT if relief else RELAY_COUNT if signal_relay else HOMEWARD_COUNT if homeward else FRONTIER_COUNT if frontier else PASSAGE_COUNT if onward else CIRCUIT_COUNT if extended else LEGACY_COUNT
++static func accept_code(i:int)->int:return LANTERN_FIRST+i-CARAVAN_COUNT if i>=CARAVAN_COUNT and relay(i) else CARAVAN_FIRST+i-CARTOGRAPHY_COUNT if i>=CARTOGRAPHY_COUNT and relay(i) else CARTOGRAPHY_FIRST+i-RELIEF_COUNT if i>=RELIEF_COUNT and relay(i) else RELIEF_FIRST+i-RELAY_COUNT if i>=RELAY_COUNT and relay(i) else RELAY_FIRST+i-HOMEWARD_COUNT if relay(i) else HOMEWARD_FIRST+i-FRONTIER_COUNT if i>=FRONTIER_COUNT and passage(i) else FRONTIER_FIRST+i-PASSAGE_COUNT if i>=PASSAGE_COUNT and passage(i) else PASSAGE_FIRST+i-CIRCUIT_COUNT if passage(i) else ACTION
++static func accept_route(code:int)->int:return CARAVAN_COUNT+code-LANTERN_FIRST if code>=LANTERN_FIRST and code<LANTERN_FIRST+3 else CARTOGRAPHY_COUNT+code-CARAVAN_FIRST if code>=CARAVAN_FIRST and code<CARAVAN_FIRST+3 else RELIEF_COUNT+code-CARTOGRAPHY_FIRST if code>=CARTOGRAPHY_FIRST and code<CARTOGRAPHY_FIRST+3 else RELAY_COUNT+code-RELIEF_FIRST if code>=RELIEF_FIRST and code<RELIEF_FIRST+3 else HOMEWARD_COUNT+code-RELAY_FIRST if code>=RELAY_FIRST and code<RELAY_FIRST+3 else FRONTIER_COUNT+code-HOMEWARD_FIRST if code>=HOMEWARD_FIRST and code<HOMEWARD_FIRST+3 else PASSAGE_COUNT+code-FRONTIER_FIRST if code>=FRONTIER_FIRST and code<FRONTIER_FIRST+3 else CIRCUIT_COUNT+code-PASSAGE_FIRST if code>=PASSAGE_FIRST and code<PASSAGE_FIRST+3 else -1
+ static func fight(i:int,stage:=SECOND_STEP)->bool:return i in [3,10,12,13,14,21] if stage==SURVEY else i==18 if stage==THIRD_STEP else i not in [1,6,12,14,21]
+ static func target(i:int,stage:int)->Vector3:return FIRST[i] if stage==SURVEY else THIRD[i-HOMEWARD_COUNT] if stage==THIRD_STEP else SECOND[i]
+ static func target_name(i:int,stage:int)->String:return FIRST_NAMES[i] if stage==SURVEY else THIRD_NAMES[i-HOMEWARD_COUNT] if stage==THIRD_STEP else SECOND_NAMES[i]
++static func lantern_followup(i:int)->String:
++	if i in [CARAVAN_COUNT,CARAVAN_COUNT+1]:return "J • Next: "+NAMES[i+1]+" at "+Camps.NAMES[origin(i+1)]
++	if i==CARAVAN_COUNT+2:return "Lantern return trail complete"
++	return ""
+ static func reward_text(i:int)->String:
+ 	var words:=PackedStringArray(["%d Aether"%AETHER[i]])
+ 	for j in range(3):
+ 		if REWARDS[i][j]>0:words.append("%d %s"%[REWARDS[i][j],Supplies.NAMES[j]])
+ 	words.append("%d XP"%XP[i])
+ 	return " + ".join(words)
+-static func at(p:Vector3,extended:=false,job:Dictionary={},onward:=false,picked:=-1,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false)->Vector2i:
++static func at(p:Vector3,extended:=false,job:Dictionary={},onward:=false,picked:=-1,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false,lantern:=false)->Vector2i:
+ 	# An accepted circuit may deliberately visit a different camp keeper.
+ 	# Its active check-in takes priority over that keeper's own offer.
+ 	var route:int=job.get("route",-1)
+ 	var stage:int=job.get("stage",0)
+-	if onward and passage(route) and route<count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan) and stage==RETURN and p.distance_to(receiver(route))<=Camps.REACH:return Vector2i(route,0)
+-	if onward and passage(picked) and picked<count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan) and job.is_empty() and p.distance_to(keeper(picked))<=Camps.REACH:return Vector2i(picked,0)
++	if onward and passage(route) and route<count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern) and stage==RETURN and p.distance_to(receiver(route))<=Camps.REACH:return Vector2i(route,0)
++	if onward and passage(picked) and picked<count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern) and job.is_empty() and p.distance_to(keeper(picked))<=Camps.REACH:return Vector2i(picked,0)
+ 	if picked>=0:return Vector2i(-1,-1)
+-	if route>=0 and route<count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan) and objective_stage(route,stage) and not fight(route,stage) and p.distance_to(target(route,stage))<=REACH:
++	if route>=0 and route<count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern) and objective_stage(route,stage) and not fight(route,stage) and p.distance_to(target(route,stage))<=REACH:
+ 		return Vector2i(route,stage)
+ 	for i in range(count(extended)):
+ 		if p.distance_to(keeper(i))<=Camps.REACH:return Vector2i(i,0)
+@@ -120,8 +129,8 @@ static func current(jobs:Dictionary,owner:String,tick:int)->Dictionary:
+ static func prune(jobs:Dictionary,tick:int):
+ 	for owner in jobs.keys():
+ 		if int(jobs[owner].until)<=tick:jobs.erase(owner)
+-static func start(jobs:Dictionary,owner:String,i:int,tick:int,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false)->bool:
+-	if i<0 or i>=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan) or not current(jobs,owner,tick).is_empty():return false
++static func start(jobs:Dictionary,owner:String,i:int,tick:int,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false,lantern:=false)->bool:
++	if i<0 or i>=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern) or not current(jobs,owner,tick).is_empty():return false
+ 	jobs[owner]={"route":i,"stage":SURVEY,"until":tick+WINDOW}
+ 	return true
+ static func visit(jobs:Dictionary,owner:String,hit:Vector2i,tick:int)->bool:
+@@ -129,9 +138,9 @@ static func visit(jobs:Dictionary,owner:String,hit:Vector2i,tick:int)->bool:
+ 	if job.is_empty() or job.route!=hit.x or job.stage!=hit.y or not objective_stage(hit.x,hit.y) or fight(hit.x,hit.y):return false
+ 	job.stage=advance_stage(job.route,job.stage)
+ 	return true
+-static func credit(jobs:Dictionary,owner:String,e:Dictionary,tick:int,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false)->bool:
++static func credit(jobs:Dictionary,owner:String,e:Dictionary,tick:int,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false,lantern:=false)->bool:
+ 	var job:=current(jobs,owner,tick)
+-	if job.is_empty() or int(job.route)>=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan) or not objective_stage(job.route,job.stage) or not fight(job.route,job.stage):return false
++	if job.is_empty() or int(job.route)>=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern) or not objective_stage(job.route,job.stage) or not fight(job.route,job.stage):return false
+ 	if e.has("chapter") or e.has("wildlife") or e.has("champion") or e.has("regional_event"):return false
+ 	var patrol:=patrol_index(job.route,job.stage)
+ 	if patrol>=0:
+@@ -145,7 +154,7 @@ static func credit(jobs:Dictionary,owner:String,e:Dictionary,tick:int,extended:=
+ const CHOICE_BUILD=3232
+ const CHOICE_CAPABILITY=370779
+ const CHOICE_FIRST=374100
+-const CHOICE_COUNT=28
++const CHOICE_COUNT=31
+ const LIGHT_PACK=1
+ const FIELD_NOTES=2
+ const CHOICE_PREFIX="camp_journey_choice_"
+@@ -196,16 +205,16 @@ static func award(p:Dictionary,i:int)->bool:
+ 	p.aether+=AETHER[i]
+ 	for j in range(3):p.supplies[j]+=REWARDS[i][j]
+ 	return true
+-static func packet(job:Dictionary,rests:Array,tick:int,outdoors:bool,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false)->PackedInt32Array:
++static func packet(job:Dictionary,rests:Array,tick:int,outdoors:bool,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false,lantern:=false)->PackedInt32Array:
+ 	var route:int=job.get("route",-1) if outdoors else -1
+-	if route>=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan):route=-1
+-	var raw:=PackedInt32Array([CARAVAN_FEATURE if caravan else CARTOGRAPHY_FEATURE if cartography else RELIEF_FEATURE if relief else RELAY_FEATURE if signal_relay else HOMEWARD_FEATURE if homeward else FRONTIER_FEATURE if frontier else PASSAGE_FEATURE if onward else CIRCUIT_FEATURE if extended else FEATURE,route+1,int(job.stage) if route>=0 else 0,ceili(float(int(job.until)-tick)/20.) if route>=0 else 0])
+-	for i in range(count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan)):raw.append(ceili(float(rests[i])/20.) if outdoors else 0)
++	if route>=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern):route=-1
++	var raw:=PackedInt32Array([LANTERN_FEATURE if lantern else CARAVAN_FEATURE if caravan else CARTOGRAPHY_FEATURE if cartography else RELIEF_FEATURE if relief else RELAY_FEATURE if signal_relay else HOMEWARD_FEATURE if homeward else FRONTIER_FEATURE if frontier else PASSAGE_FEATURE if onward else CIRCUIT_FEATURE if extended else FEATURE,route+1,int(job.stage) if route>=0 else 0,ceili(float(int(job.until)-tick)/20.) if route>=0 else 0])
++	for i in range(count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern)):raw.append(ceili(float(rests[i])/20.) if outdoors else 0)
+ 	return raw
+-static func read(raw:PackedInt32Array,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false)->Dictionary:
+-	var limit:=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan)
+-	if raw.size()!=4+limit or raw[0]!=(CARAVAN_FEATURE if caravan else CARTOGRAPHY_FEATURE if cartography else RELIEF_FEATURE if relief else RELAY_FEATURE if signal_relay else HOMEWARD_FEATURE if homeward else FRONTIER_FEATURE if frontier else PASSAGE_FEATURE if onward else CIRCUIT_FEATURE if extended else FEATURE) or raw[1]<0 or raw[1]>limit or raw[2]<0 or raw[2]>THIRD_STEP or raw[3]<0 or raw[3]>WINDOW/20:return {}
+-	if raw[2]==THIRD_STEP and (not (signal_relay or relief or cartography or caravan) or not relay(raw[1]-1)):return {}
++static func read(raw:PackedInt32Array,extended:=false,onward:=false,frontier:=false,homeward:=false,signal_relay:=false,relief:=false,cartography:=false,caravan:=false,lantern:=false)->Dictionary:
++	var limit:=count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern)
++	if raw.size()!=4+limit or raw[0]!=(LANTERN_FEATURE if lantern else CARAVAN_FEATURE if caravan else CARTOGRAPHY_FEATURE if cartography else RELIEF_FEATURE if relief else RELAY_FEATURE if signal_relay else HOMEWARD_FEATURE if homeward else FRONTIER_FEATURE if frontier else PASSAGE_FEATURE if onward else CIRCUIT_FEATURE if extended else FEATURE) or raw[1]<0 or raw[1]>limit or raw[2]<0 or raw[2]>THIRD_STEP or raw[3]<0 or raw[3]>WINDOW/20:return {}
++	if raw[2]==THIRD_STEP and (not (signal_relay or relief or cartography or caravan or lantern) or not relay(raw[1]-1)):return {}
+ 	if (raw[1]==0)!=(raw[2]==0) or (raw[1]==0)!=(raw[3]==0):return {}
+ 	var rests:Array=[]
+ 	for j in range(4,4+limit):
+@@ -236,7 +245,7 @@ static func objective(view:Dictionary,pos:Vector3,build:=0)->Dictionary:
+ 	return {}
+ static func hint(p:Dictionary,view:Dictionary,build:=0)->String:
+ 	if view.is_empty():return ""
+-	var hit:=at(p.p,view.rests.size()>LEGACY_COUNT,view,view.rests.size()>CIRCUIT_COUNT,-1,view.rests.size()>PASSAGE_COUNT,view.rests.size()>FRONTIER_COUNT,view.rests.size()>HOMEWARD_COUNT,view.rests.size()>RELAY_COUNT,view.rests.size()>RELIEF_COUNT,view.rests.size()>CARTOGRAPHY_COUNT)
++	var hit:=at(p.p,view.rests.size()>LEGACY_COUNT,view,view.rests.size()>CIRCUIT_COUNT,-1,view.rests.size()>PASSAGE_COUNT,view.rests.size()>FRONTIER_COUNT,view.rests.size()>HOMEWARD_COUNT,view.rests.size()>RELAY_COUNT,view.rests.size()>RELIEF_COUNT,view.rests.size()>CARTOGRAPHY_COUNT,view.rests.size()>CARAVAN_COUNT)
+ 	if hit.x<0:return ""
+ 	var i:=hit.x
+ 	if hit.y==0:
+diff --git a/game/party_quest_plan.gd b/game/party_quest_plan.gd
+index e9ce9d8..2714122 100644
+--- a/game/party_quest_plan.gd
++++ b/game/party_quest_plan.gd
+@@ -5,7 +5,7 @@ const Log=preload("res://adventure_log.gd")
+ const LIFETIME=300000
+ # Generic labels do not disclose undiscovered landmarks. Exact IDs are matched
+ # only against each recipient's own authoritative actionable rows.
+-const KINDS={"story":["Story chapter",6],"commission":["Lumen Commission",1],"atlas":["Echo Atlas",1],"contract":["Field contract",3],"camp_journey":["Camp journey",28],"restoration_order":["Restoration order",6],"witness_covenant":["Witness covenant",3],"craft_order":["Craft order",6],"settlement_commission":["Settlement commission",9],"dispatch":["Dispatch",2],"witness_trail":["Witness Trail step",8],"threefold_accord":["Threefold Accord step",5],"river":["Riverstride",1],"rescue":["Neri's call",1]}
++const KINDS={"story":["Story chapter",6],"commission":["Lumen Commission",1],"atlas":["Echo Atlas",1],"contract":["Field contract",3],"camp_journey":["Camp journey",31],"restoration_order":["Restoration order",6],"witness_covenant":["Witness covenant",3],"craft_order":["Craft order",6],"settlement_commission":["Settlement commission",9],"dispatch":["Dispatch",2],"witness_trail":["Witness Trail step",8],"threefold_accord":["Threefold Accord step",5],"river":["Riverstride",1],"rescue":["Neri's call",1]}
+ static func message(mode:String,index:int)->String:
+ 	if mode=="story" and index==6:return "Quest plan: Sanctum finale / 1"
+ 	if mode=="craft_order" and index in range(13,17):return "Quest plan: Guild dispatch / %d"%(index-12)
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index f8c08ef..507ff39 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -516,7 +516,7 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			var pick:=Sim.CampJourneys.choice_parse(operation)
+ 			if not Sim.CampJourneys.award_choice(p,pick.x,pick.y):return {}
+ 			Progress.earn(p.advancement,Sim.CampJourneys.choice_xp(pick.x,pick.y))
+-		"camp_journey_0","camp_journey_1","camp_journey_2","camp_journey_3","camp_journey_4","camp_journey_5","camp_journey_6","camp_journey_7","camp_journey_8","camp_journey_9","camp_journey_10","camp_journey_11","camp_journey_12","camp_journey_13","camp_journey_14","camp_journey_15","camp_journey_16","camp_journey_17","camp_journey_18","camp_journey_19","camp_journey_20","camp_journey_21","camp_journey_22","camp_journey_23","camp_journey_24","camp_journey_25","camp_journey_26","camp_journey_27":
++		"camp_journey_0","camp_journey_1","camp_journey_2","camp_journey_3","camp_journey_4","camp_journey_5","camp_journey_6","camp_journey_7","camp_journey_8","camp_journey_9","camp_journey_10","camp_journey_11","camp_journey_12","camp_journey_13","camp_journey_14","camp_journey_15","camp_journey_16","camp_journey_17","camp_journey_18","camp_journey_19","camp_journey_20","camp_journey_21","camp_journey_22","camp_journey_23","camp_journey_24","camp_journey_25","camp_journey_26","camp_journey_27","camp_journey_28","camp_journey_29","camp_journey_30":
+ 			if not Sim.CampJourneys.award(p,int(operation.trim_prefix("camp_journey_"))):return {}
+ 		"contract_0","contract_1","contract_2":
+ 			if not Sim.Contracts.award(p,int(operation.right(1))):return {}
+diff --git a/game/realm_progression.gd b/game/realm_progression.gd
+index a4b6a91..6245cb3 100644
+--- a/game/realm_progression.gd
++++ b/game/realm_progression.gd
+@@ -72,6 +72,9 @@ static func reward(op:String)->int:
+ 		"camp_journey_25":return 360
+ 		"camp_journey_26":return 380
+ 		"camp_journey_27":return 420
++		"camp_journey_28":return 320
++		"camp_journey_29":return 280
++		"camp_journey_30":return 240
+ 		"contract_0": return 75
+ 		"contract_1": return 125
+ 		"contract_2": return 200
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 0020ce5..d689c1e 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -156,7 +156,7 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 			add_repeat(history,available,active,v,"contract",i,Sim.Contracts.NAMES[i],("Shift+E" if i==Sim.Contracts.BOUNTY else "E")+" accept from "+Sim.Contracts.PEOPLE[i]+(" • "+Sim.Contracts.BRIEF[i] if i==Sim.Contracts.BOUNTY else ""),detail,Sim.Contracts.SHORT_REWARD[i],i!=Sim.Contracts.BOUNTY or v.get("bounty",false),status)
+ 	if build>=Sim.CampJourneys.BUILD:
+ 		var v:Dictionary=views.get("camp_journey",{})
+-		for i in range(mini(Sim.CampJourneys.count(build>=Sim.CampJourneys.CIRCUIT_BUILD,build>=Sim.CampJourneys.PASSAGE_BUILD,build>=Sim.CampJourneys.FRONTIER_BUILD,build>=Sim.CampJourneys.HOMEWARD_BUILD,build>=Sim.CampJourneys.RELAY_BUILD,build>=Sim.CampJourneys.RELIEF_BUILD,build>=Sim.CampJourneys.CARTOGRAPHY_BUILD,build>=Sim.CampJourneys.CARAVAN_BUILD),v.get("rests",[]).size())):
++		for i in range(mini(Sim.CampJourneys.count(build>=Sim.CampJourneys.CIRCUIT_BUILD,build>=Sim.CampJourneys.PASSAGE_BUILD,build>=Sim.CampJourneys.FRONTIER_BUILD,build>=Sim.CampJourneys.HOMEWARD_BUILD,build>=Sim.CampJourneys.RELAY_BUILD,build>=Sim.CampJourneys.RELIEF_BUILD,build>=Sim.CampJourneys.CARTOGRAPHY_BUILD,build>=Sim.CampJourneys.CARAVAN_BUILD,build>=Sim.CampJourneys.LANTERN_BUILD),v.get("rests",[]).size())):
+ 			var selected:bool=v.get("route",-1)==i
+ 			var detail:String=Sim.CampJourneys.objective(v,me.p).get("line","") if selected else ""
+ 			var status:="Ready" if selected and v.stage==Sim.CampJourneys.RETURN else "In progress"
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 8c91da4..555d91c 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -915,13 +915,14 @@ func camp_journey_packet(p:Dictionary,outdoors:bool)->PackedInt32Array:
+ 	var relief:bool=p.get("camp_relief_view",false)
+ 	var cartography:bool=p.get("camp_cartography_view",false)
+ 	var caravan:bool=p.get("camp_caravan_view",false)
+-	for i in range(CampJourneys.count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan)):rests.append(node_wait(p,camp_rest,i))
+-	return CampJourneys.packet(CampJourneys.current(camp_jobs,commission_scope(p),tick),rests,tick,outdoors,extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan)
++	var lantern:bool=p.get("camp_lantern_view",false)
++	for i in range(CampJourneys.count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern)):rests.append(node_wait(p,camp_rest,i))
++	return CampJourneys.packet(CampJourneys.current(camp_jobs,commission_scope(p),tick),rests,tick,outdoors,extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern)
+ 
+ # The same guard is run on queue receipt, execution and durable receipt.
+ func camp_choice_allowed(p:Dictionary,pick:Vector2i)->bool:
+ 	if preload("res://release_info.gd").BUILD<CampJourneys.CHOICE_BUILD or not p.get("camp_choice_view",false) or not p.get("camp_journey_view",false) or not relic_safe(p) or p.hub_cd>0 or not realm_transact.is_valid():return false
+-	var n:=CampJourneys.count(p.get("camp_circuit_view",false),p.get("camp_passage_view",false),p.get("camp_frontier_view",false),p.get("camp_homeward_view",false),p.get("camp_signal_view",false),p.get("camp_relief_view",false),p.get("camp_cartography_view",false),p.get("camp_caravan_view",false))
++	var n:=CampJourneys.count(p.get("camp_circuit_view",false),p.get("camp_passage_view",false),p.get("camp_frontier_view",false),p.get("camp_homeward_view",false),p.get("camp_signal_view",false),p.get("camp_relief_view",false),p.get("camp_cartography_view",false),p.get("camp_caravan_view",false),p.get("camp_lantern_view",false))
+ 	if pick.x<0 or pick.x>=n or not CampJourneys.can_reward_choice(p,pick.x,pick.y):return false
+ 	var job:=CampJourneys.current(camp_jobs,commission_scope(p),tick)
+ 	return job.get("route",-1)==pick.x and job.get("stage",0)==CampJourneys.RETURN and p.p.distance_to(CampJourneys.receiver(pick.x))<=Camps.REACH
+@@ -946,13 +947,14 @@ func camp_journey_use(p:Dictionary,picked:=-1):
+ 	var relief:bool=p.get("camp_relief_view",false)
+ 	var cartography:bool=p.get("camp_cartography_view",false)
+ 	var caravan:bool=p.get("camp_caravan_view",false)
++	var lantern:bool=p.get("camp_lantern_view",false)
+ 	if picked>=0 and (not onward or not job.is_empty()):return
+-	if not job.is_empty() and job.route>=CampJourneys.count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan):return
+-	var hit:=CampJourneys.at(p.p,extended,job,onward,picked,frontier,homeward,signal_relay,relief,cartography,caravan)
++	if not job.is_empty() and job.route>=CampJourneys.count(extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern):return
++	var hit:=CampJourneys.at(p.p,extended,job,onward,picked,frontier,homeward,signal_relay,relief,cartography,caravan,lantern)
+ 	if hit.x<0:return
+ 	if hit.y==0:
+ 		if job.is_empty():
+-			if node_wait(p,camp_rest,hit.x)>0 or not CampJourneys.start(camp_jobs,owner,hit.x,tick,extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan):return
++			if node_wait(p,camp_rest,hit.x)>0 or not CampJourneys.start(camp_jobs,owner,hit.x,tick,extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern):return
+ 		else:
+ 			if job.route!=hit.x or job.stage!=CampJourneys.RETURN or p.p.distance_to(CampJourneys.receiver(hit.x))>Camps.REACH or not CampJourneys.can_reward(p,hit.x):return
+ 			var awarded:Dictionary=realm_transact.call(p.id,"camp_journey_"+str(hit.x))
+@@ -1383,7 +1385,7 @@ func action(id:int,seq:int,code:int)->bool:
+ 		rejected+=1;return false
+ 	if code==RegionalEvents.ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not regional_event.can_use(p)):
+ 		rejected+=1;return false
+-	if (code==CampJourneys.ACTION or CampJourneys.accept_route(code)>=0) and (not managed or phase!="outpost" or not p.get("camp_journey_view",false) or p.hp<=0 or CampJourneys.at(p.p,p.get("camp_circuit_view",false),CampJourneys.current(camp_jobs,commission_scope(p),tick),p.get("camp_passage_view",false),CampJourneys.accept_route(code),p.get("camp_frontier_view",false),p.get("camp_homeward_view",false),p.get("camp_signal_view",false),p.get("camp_relief_view",false),p.get("camp_cartography_view",false),p.get("camp_caravan_view",false)).x<0):
++	if (code==CampJourneys.ACTION or CampJourneys.accept_route(code)>=0) and (not managed or phase!="outpost" or not p.get("camp_journey_view",false) or p.hp<=0 or CampJourneys.at(p.p,p.get("camp_circuit_view",false),CampJourneys.current(camp_jobs,commission_scope(p),tick),p.get("camp_passage_view",false),CampJourneys.accept_route(code),p.get("camp_frontier_view",false),p.get("camp_homeward_view",false),p.get("camp_signal_view",false),p.get("camp_relief_view",false),p.get("camp_cartography_view",false),p.get("camp_caravan_view",false),p.get("camp_lantern_view",false)).x<0):
+ 		rejected+=1;return false
+ 	if code==ExpeditionTrials.ACTION and (not managed or phase not in ["frontier","reservoir"] or not p.get("expedition_trial_view",false) or p.hp<=0):
+ 		rejected+=1;return false
+@@ -1704,7 +1706,7 @@ func resolve_hunt(e:Dictionary):
+ 		if not profile.is_empty():
+ 			players[id].aether=profile.aether
+ 			Contracts.credit(contract_jobs,commission_scope(players[id]),e,tick)
+-			CampJourneys.credit(camp_jobs,commission_scope(players[id]),e,tick,players[id].get("camp_circuit_view",false),players[id].get("camp_passage_view",false),players[id].get("camp_frontier_view",false),players[id].get("camp_homeward_view",false),players[id].get("camp_signal_view",false),players[id].get("camp_relief_view",false),players[id].get("camp_cartography_view",false),players[id].get("camp_caravan_view",false))
++			CampJourneys.credit(camp_jobs,commission_scope(players[id]),e,tick,players[id].get("camp_circuit_view",false),players[id].get("camp_passage_view",false),players[id].get("camp_frontier_view",false),players[id].get("camp_homeward_view",false),players[id].get("camp_signal_view",false),players[id].get("camp_relief_view",false),players[id].get("camp_cartography_view",false),players[id].get("camp_caravan_view",false),players[id].get("camp_lantern_view",false))
+ 			if bonus: players[id].champion_link_receipt={"champion":e.champion,"until":tick+ChampionLink.RECEIPT}
+ 			players[id].advancement=profile.get("advancement",players[id].advancement).duplicate()
+ 			if Loot.eligible(e):
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index ac6d76f..1b65c3a 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1230,7 +1230,7 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 		var c=Sim.CampJourneys
+ 		var suffix:=operation.trim_prefix("camp_journey_")
+ 		var i:=int(suffix) if suffix.is_valid_int() else -1
+-		var n:int=c.count(hero.get("camp_circuit_view",false),hero.get("camp_passage_view",false),hero.get("camp_frontier_view",false),hero.get("camp_homeward_view",false),hero.get("camp_signal_view",false),hero.get("camp_relief_view",false),hero.get("camp_cartography_view",false),hero.get("camp_caravan_view",false))
++		var n:int=c.count(hero.get("camp_circuit_view",false),hero.get("camp_passage_view",false),hero.get("camp_frontier_view",false),hero.get("camp_homeward_view",false),hero.get("camp_signal_view",false),hero.get("camp_relief_view",false),hero.get("camp_cartography_view",false),hero.get("camp_caravan_view",false),hero.get("camp_lantern_view",false))
+ 		var job:Dictionary=c.current(hub.camp_jobs,hub.commission_scope(hero),hub.tick)
+ 		if i<0 or i>=n or str(i)!=suffix or not hero.get("camp_journey_view",false) or hero.hp<=0 or hero.travel_lock>0 or hero.recall_combat>0 or hero.hub_cd>0 or job.get("route",-1)!=i or job.get("stage",0)!=c.RETURN or hero.p.distance_to(c.receiver(i))>Sim.Camps.REACH or not c.can_reward(hero,i):return {}
+ 	if operation.begins_with("build_adventure_"):
+@@ -2114,7 +2114,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.QUARTERMASTER_MASTERY_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.SHELTERWEAVE_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY,StoryPact.RESUME_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.LANTERN_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.QUARTERMASTER_MASTERY_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.SHELTERWEAVE_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY,StoryPact.RESUME_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2139,6 +2139,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.CampJourneys.RELIEF_CAPABILITY and Release.BUILD>=Sim.CampJourneys.RELIEF_BUILD:owner.camp_relief_view=true;owner.camp_signal_view=true;owner.camp_homeward_view=true;owner.camp_frontier_view=true;owner.camp_passage_view=true;owner.camp_circuit_view=true;owner.camp_journey_view=true
+ 			elif code==Sim.CampJourneys.CARTOGRAPHY_CAPABILITY and Release.BUILD>=Sim.CampJourneys.CARTOGRAPHY_BUILD:owner.camp_cartography_view=true;owner.camp_relief_view=true;owner.camp_signal_view=true;owner.camp_homeward_view=true;owner.camp_frontier_view=true;owner.camp_passage_view=true;owner.camp_circuit_view=true;owner.camp_journey_view=true
+ 			elif code==Sim.CampJourneys.CARAVAN_CAPABILITY and Release.BUILD>=Sim.CampJourneys.CARAVAN_BUILD:owner.camp_caravan_view=true;owner.camp_cartography_view=true;owner.camp_relief_view=true;owner.camp_signal_view=true;owner.camp_homeward_view=true;owner.camp_frontier_view=true;owner.camp_passage_view=true;owner.camp_circuit_view=true;owner.camp_journey_view=true
++			elif code==Sim.CampJourneys.LANTERN_CAPABILITY and Release.BUILD>=Sim.CampJourneys.LANTERN_BUILD:owner.camp_lantern_view=true;owner.camp_caravan_view=true;owner.camp_cartography_view=true;owner.camp_relief_view=true;owner.camp_signal_view=true;owner.camp_homeward_view=true;owner.camp_frontier_view=true;owner.camp_passage_view=true;owner.camp_circuit_view=true;owner.camp_journey_view=true
+ 			elif code==Sim.CampJourneys.RELAY_CAPABILITY and Release.BUILD>=Sim.CampJourneys.RELAY_BUILD:owner.camp_signal_view=true;owner.camp_homeward_view=true;owner.camp_frontier_view=true;owner.camp_passage_view=true;owner.camp_circuit_view=true;owner.camp_journey_view=true
+ 			elif code==Sim.CampJourneys.HOMEWARD_CAPABILITY and Release.BUILD>=Sim.CampJourneys.HOMEWARD_BUILD:owner.camp_homeward_view=true;owner.camp_frontier_view=true;owner.camp_passage_view=true;owner.camp_circuit_view=true;owner.camp_journey_view=true
+ 			elif code==Sim.CampJourneys.FRONTIER_CAPABILITY:owner.camp_frontier_view=Release.BUILD>=Sim.CampJourneys.FRONTIER_BUILD;owner.camp_passage_view=true;owner.camp_circuit_view=true;owner.camp_journey_view=true
+@@ -2798,6 +2799,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.CampJourneys.RELIEF_BUILD and Release.BUILD>=Sim.CampJourneys.RELIEF_BUILD:send_action(Sim.CampJourneys.RELIEF_CAPABILITY)
+ 		if remote_build>=Sim.CampJourneys.CARTOGRAPHY_BUILD and Release.BUILD>=Sim.CampJourneys.CARTOGRAPHY_BUILD:send_action(Sim.CampJourneys.CARTOGRAPHY_CAPABILITY)
+ 		if remote_build>=Sim.CampJourneys.CARAVAN_BUILD and Release.BUILD>=Sim.CampJourneys.CARAVAN_BUILD:send_action(Sim.CampJourneys.CARAVAN_CAPABILITY)
++		if remote_build>=Sim.CampJourneys.LANTERN_BUILD and Release.BUILD>=Sim.CampJourneys.LANTERN_BUILD:send_action(Sim.CampJourneys.LANTERN_CAPABILITY)
+ 		elif remote_build>=Sim.CampJourneys.RELAY_BUILD and Release.BUILD>=Sim.CampJourneys.RELAY_BUILD:send_action(Sim.CampJourneys.RELAY_CAPABILITY)
+ 		elif remote_build>=Sim.CampJourneys.HOMEWARD_BUILD and Release.BUILD>=Sim.CampJourneys.HOMEWARD_BUILD:send_action(Sim.CampJourneys.HOMEWARD_CAPABILITY)
+ 		elif remote_build>=Sim.CampJourneys.FRONTIER_BUILD and Release.BUILD>=Sim.CampJourneys.FRONTIER_BUILD:send_action(Sim.CampJourneys.FRONTIER_CAPABILITY)
+@@ -3029,8 +3031,9 @@ func receive_map(packet:PackedInt32Array):
+ 						gear_notice_age=5.
+ 				covenant_view=accepted
+ 		return
+-	if not packet.is_empty() and packet[0] in [Sim.CampJourneys.FEATURE,Sim.CampJourneys.CIRCUIT_FEATURE,Sim.CampJourneys.PASSAGE_FEATURE,Sim.CampJourneys.FRONTIER_FEATURE,Sim.CampJourneys.HOMEWARD_FEATURE,Sim.CampJourneys.RELAY_FEATURE,Sim.CampJourneys.RELIEF_FEATURE,Sim.CampJourneys.CARTOGRAPHY_FEATURE,Sim.CampJourneys.CARAVAN_FEATURE]:
+-		var caravan:bool=packet[0]==Sim.CampJourneys.CARAVAN_FEATURE
++	if not packet.is_empty() and packet[0] in [Sim.CampJourneys.FEATURE,Sim.CampJourneys.CIRCUIT_FEATURE,Sim.CampJourneys.PASSAGE_FEATURE,Sim.CampJourneys.FRONTIER_FEATURE,Sim.CampJourneys.HOMEWARD_FEATURE,Sim.CampJourneys.RELAY_FEATURE,Sim.CampJourneys.RELIEF_FEATURE,Sim.CampJourneys.CARTOGRAPHY_FEATURE,Sim.CampJourneys.CARAVAN_FEATURE,Sim.CampJourneys.LANTERN_FEATURE]:
++		var lantern:bool=packet[0]==Sim.CampJourneys.LANTERN_FEATURE
++		var caravan:bool=lantern or packet[0]==Sim.CampJourneys.CARAVAN_FEATURE
+ 		var cartography:bool=caravan or packet[0]==Sim.CampJourneys.CARTOGRAPHY_FEATURE
+ 		var relief:bool=cartography or packet[0]==Sim.CampJourneys.RELIEF_FEATURE
+ 		var signal_relay:bool=relief or packet[0]==Sim.CampJourneys.RELAY_FEATURE
+@@ -3038,8 +3041,8 @@ func receive_map(packet:PackedInt32Array):
+ 		var frontier:bool=homeward or packet[0]==Sim.CampJourneys.FRONTIER_FEATURE
+ 		var onward:bool=frontier or packet[0]==Sim.CampJourneys.PASSAGE_FEATURE
+ 		var extended:bool=onward or packet[0]==Sim.CampJourneys.CIRCUIT_FEATURE
+-		if realm_build>=(Sim.CampJourneys.CARAVAN_BUILD if caravan else Sim.CampJourneys.CARTOGRAPHY_BUILD if cartography else Sim.CampJourneys.RELIEF_BUILD if relief else Sim.CampJourneys.RELAY_BUILD if signal_relay else Sim.CampJourneys.HOMEWARD_BUILD if homeward else Sim.CampJourneys.FRONTIER_BUILD if frontier else Sim.CampJourneys.PASSAGE_BUILD if onward else Sim.CampJourneys.CIRCUIT_BUILD if extended else Sim.CampJourneys.BUILD):
+-			var accepted:=Sim.CampJourneys.read(packet,extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan)
++		if realm_build>=(Sim.CampJourneys.LANTERN_BUILD if lantern else Sim.CampJourneys.CARAVAN_BUILD if caravan else Sim.CampJourneys.CARTOGRAPHY_BUILD if cartography else Sim.CampJourneys.RELIEF_BUILD if relief else Sim.CampJourneys.RELAY_BUILD if signal_relay else Sim.CampJourneys.HOMEWARD_BUILD if homeward else Sim.CampJourneys.FRONTIER_BUILD if frontier else Sim.CampJourneys.PASSAGE_BUILD if onward else Sim.CampJourneys.CIRCUIT_BUILD if extended else Sim.CampJourneys.BUILD):
++			var accepted:=Sim.CampJourneys.read(packet,extended,onward,frontier,homeward,signal_relay,relief,cartography,caravan,lantern)
+ 			if not accepted.is_empty():
+ 				var before:int=camp_journey_view.get("route",-1)
+ 				if accepted.route>=0 and before<0:
+@@ -3048,6 +3051,8 @@ func receive_map(packet:PackedInt32Array):
+ 					if route_mode=="camp_journey":route_mode="auto"
+ 					if before<accepted.rests.size() and accepted.rests[before]>0:
+ 						gear_notice=Sim.CampJourneys.NAMES[before]+" complete • rewards in Bag"
++						var followup:=Sim.CampJourneys.lantern_followup(before)
++						if not followup.is_empty():gear_notice=gear_notice+" • "+followup
+ 						gear_notice_age=5.
+ 				camp_journey_view=accepted
+ 		return
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 8268f3f..cb2a2ba 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3243
+-const VERSION="0.32.43"
++const BUILD=3244
++const VERSION="0.32.44"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/lantern_return_qa.gd b/game/tests/lantern_return_qa.gd
+new file mode 100644
+index 0000000..a051962
+--- /dev/null
++++ b/game/tests/lantern_return_qa.gd
+@@ -0,0 +1,245 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const C=S.CampJourneys
++var checks:=0
++var failures:=0
++var world:=W.new()
++var store:=Store.new()
++var zone:RefCounted
++var host:R
++var keys:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:failures+=1;push_error(msg)
++func player(id:int)->Dictionary:return world.players[id]
++func job(id:int)->Dictionary:return C.current(zone.camp_jobs,keys[id],zone.tick)
++func view(id:int)->Dictionary:return C.read(zone.camp_journey_packet(player(id),true),player(id).get("camp_circuit_view",false),player(id).get("camp_passage_view",false),player(id).get("camp_frontier_view",false),player(id).get("camp_homeward_view",false),player(id).get("camp_signal_view",false),player(id).get("camp_relief_view",false),player(id).get("camp_cartography_view",false),player(id).get("camp_caravan_view",false),player(id).get("camp_lantern_view",false))
++func act(id:int,code:=C.ACTION)->bool:
++	var p:=player(id)
++	p.move=Vector2.ZERO
++	var seq:int=p.last_action+1
++	var accepted:bool=world.action(id,seq,code)
++	if accepted:
++		check(not world.action(id,seq,code),"replayed action rejected")
++		zone.step()
++	for i in range(13):zone.step()
++	return accepted
++func position(id:int,pos:Vector3):
++	var p:=player(id)
++	p.p=pos;p.move=Vector2.ZERO;p.hub_cd=0.;p.travel_lock=0.;p.recall_combat=0.
++func move(id:int,delta:Vector3):
++	world.movement(id,int(player(id).last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.55 else Vector2.ZERO)
++func walk(ids:Array,destination:Vector3,combat_approach:=false)->bool:
++	var begin:int=zone.tick
++	for t in range(11000):
++		if ids.all(func(id):return player(id).p.distance_to(destination)<2.3):
++			for id in ids:move(id,Vector3.ZERO)
++			print("Walk ",destination," in ",zone.tick-begin," ticks")
++			return true
++		for id in ids:
++			var p:=player(id)
++			if p.hp<=0:return false
++			if p.p.distance_to(destination)<2.3:move(id,Vector3.ZERO);continue
++			var frame:=world.snapshot_for(id)
++			var goal:={"p":destination,"line":"Onward QA"}
++			# Combat objectives use direct guidance, not the non-hostile trade-road graph.
++			var guide:=Way.collision_guide(goal if combat_approach else Way.trail_guide(goal,frame,p),frame,p)
++			move(id,guide.get("p",destination)-p.p)
++			# Fight incidental nearby threats rather than bypassing them with teleport.
++			var foe:Dictionary=zone.nearest_foe(p.p,10.)
++			if not foe.is_empty() and not combat_approach:
++				if p.basic<=0. and p.p.distance_to(foe.p)<=S.Target.reach(p.style,1):world.action(id,int(p.last_action)+1,S.Target.encode(1,foe.id))
++				if p.power<=0. and p.p.distance_to(foe.p)<=S.Target.reach(p.style,S.Kit.ALTERNATE):world.action(id,int(p.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,foe.id))
++			if p.hp<p.max_hp*.5 and p.supplies[2]>0:world.action(id,int(p.last_action)+1,S.Supplies.DRINK)
++		zone.step()
++	print("Walk failed ",destination," positions ",ids.map(func(id):return player(id).p))
++	return false
++func hunt(route:int,stage:int,ids:Array):
++	var home:Vector3=C.target(route,stage)
++	var patrol:=C.patrol_index(route,stage)
++	zone.update_hunts()
++	var e:Dictionary={}
++	for foe in zone.foes.values():
++		if foe.home==home and (foe.get("patrol",-1)==patrol if patrol>=0 else not foe.has("patrol")) and not foe.has("wildlife") and not foe.has("chapter"):e=foe
++	check(not e.is_empty(),"actual named hunt spawns")
++	if e.is_empty():return
++	var begin:int=zone.tick
++	var opened:=false
++	for i in range(1400):
++		if not zone.foes.has(e.id):break
++		# Both players close to basic attack reach before opening together.
++		# A fast ranged solo kill is intentionally not enough for the other player.
++		if not opened:opened=ids.all(func(id):return player(id).p.distance_to(e.p)<=S.Target.reach(player(id).style,1))
++		for id in ids:
++			var p:=player(id)
++			if p.hp<=0:continue
++			var distance:float=p.p.distance_to(e.p)
++			var desired:=2.1 if p.style in [0,2] else 6.5
++			move(id,e.p-p.p if distance>desired else Vector3.ZERO)
++			if opened and e.contributors.size()>=ids.size() and p.power<=0. and distance<=S.Target.reach(p.style,S.Kit.ALTERNATE):world.action(id,int(p.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,e.id))
++			if opened and p.basic<=0. and distance<=S.Target.reach(p.style,1):world.action(id,int(p.last_action)+1,S.Target.encode(1,e.id))
++			if p.hp<p.max_hp*.5 and p.supplies[2]>0:world.action(id,int(p.last_action)+1,S.Supplies.DRINK)
++			if not e.cast.is_empty() and e.wind<.25 and p.dodge<=0. and p.invuln<=0. and S.Combat.contains(e.cast,p.p):
++				var escape:Vector3=p.p-e.cast.center
++				if e.cast.shape=="lane":escape=Vector3(e.cast.dir.z,0,-e.cast.dir.x)
++				move(id,escape if escape.length()>.1 else Vector3.RIGHT);world.action(id,int(p.last_action)+1,4)
++		zone.step()
++	for id in ids:move(id,Vector3.ZERO)
++	check(not zone.foes.has(e.id) and ids.all(func(id):return e.contributors.has(id)),"actual named hunt defeated by both contributors")
++	print(C.target_name(route,stage)," combat ",zone.tick-begin," ticks, HP ",ids.map(func(id):return player(id).hp))
++	for i in range(180):zone.step()
++func claim(id:int,route:int,choice:=0):
++	var before:Dictionary=store.profiles[keys[id]].duplicate(true)
++	check(act(id,C.choice_code(route,choice) if choice else C.ACTION),"claim queued")
++	var after:Dictionary=store.profiles[keys[id]].duplicate(true)
++	check(after.aether==before.aether+(C.choice_aether(route,choice) if choice else C.AETHER[route]) and after.advancement[0]==before.advancement[0]+(C.choice_xp(route,choice) if choice else C.XP[route]),"exact Aether and XP")
++	for j in range(3):check(after.supplies[j]==before.supplies[j]+(0 if choice else C.REWARDS[route][j]),"exact personal supplies")
++	check(job(id).is_empty() and view(id).rests[route]>0,"claim consumes job and starts personal rest")
++	check(host.realm_transaction(id,"camp_journey_"+str(route)).is_empty() and host.realm_transaction(id,C.choice_operation(route,1)).is_empty() and store.profiles[keys[id]]==after,"direct and cross-option replay rejected")
++func journal(id:int,route:int,tab:int)->Dictionary:
++	var frame:=world.snapshot_for(id);frame.story=player(id).story;frame.realm=true;frame.phase="outpost"
++	var rows:=Log.rows(frame,player(id),player(id).supplies,3244,{"camp_journey":view(id)})
++	var result:Array=rows[tab].filter(func(r):return r.id=="camp_journey:"+str(route))
++	check(result.size()==1,"one journal entry")
++	if result.is_empty():return {}
++	check(not Plan.match_row(rows,Plan.parse(Plan.message("camp_journey",route))).is_empty(),"advisory plan maps personal row")
++	return result[0]
++const PATH="user://lantern.json"
++func refresh(client:R):
++	client.frame=client.Protocol.decode(client.Protocol.encode(world.snapshot_for(1)))
++	client.frame.merge(client.Protocol.decode_map(client.Protocol.encode_map(world.personal[1],player(1).story)),true)
++	client.action_seq=player(1).last_action;client.input_seq=player(1).last_input;client.supplies=player(1).supplies.duplicate()
++	client.hosting=false;client.receive_map(zone.camp_journey_packet(player(1),true));client.hosting=true
++func press(client:R,shift:=false,ctrl:=false):
++	refresh(client)
++	var event:=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_Y;event.shift_pressed=shift;event.ctrl_pressed=ctrl
++	client.input_event(event);zone.step()
++	for i in range(13):zone.step()
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("lantern-qa-"):quit(3);return
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17 ledger")
++	var holder:=Node3D.new();host=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	zone=world.zones[W.HUB];world.realm_transact=host.realm_transaction
++	for id in range(1,5):
++		var entry:=store.create("Lantern QA "+str(id),id-1,id-1,str(id).repeat(64));keys[id]=entry.hash
++		check(world.add_player(id,entry.profile.name,entry.profile.people,entry.profile.style),"join")
++		world.personal[id].open("user://chart-%d.json"%id);host.realm_members[id]=entry.hash
++	var seeded:=store.profiles.duplicate(true)
++	for id in keys:
++		seeded[keys[id]].armor=[3,2];seeded[keys[id]].weapon_choice=[3,1];seeded[keys[id]].supplies=[1,1,7]
++	check(store.persist(seeded),"controlled gear and supplies, no quest proof")
++	for id in keys:
++		world.apply_profile(player(id),store.profiles[keys[id]])
++		var p:=player(id);p.commission_owner=keys[id];p.camp_journey_view=true;p.camp_circuit_view=true;p.camp_passage_view=true;p.camp_frontier_view=true;p.camp_homeward_view=true;p.camp_signal_view=true;p.camp_relief_view=true;p.camp_choice_view=true;p.camp_cartography_view=true;p.camp_caravan_view=true;p.camp_lantern_view=id!=4;p.party_view=true;p.adventure_log_view=true
++		position(id,C.keeper(28))
++	check(host.party_service.command(world,1,"invite:2",1000) and host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"consenting party")
++	check(view(4).rests.size()==28 and view(1).rests.size()==31,"legacy and new exact packet widths")
++	check(not act(4,C.accept_code(28)) and job(4).is_empty(),"legacy cannot accept new route")
++	check(C.read(zone.camp_journey_packet(player(1),true),true,true,true,true,true,true,true,true).is_empty(),"legacy decoder rejects modern layout")
++	check(C.read(zone.camp_journey_packet(player(4),true),true,true,true,true,true,true,true,true,true).is_empty(),"modern decoder rejects wrong layout")
++	check(C.accept_route(C.LANTERN_FIRST-1)==-1 and C.accept_route(C.LANTERN_FIRST+3)==-1 and C.choice_code(31,1)==0 and C.choice_decode(C.CHOICE_FIRST+62).x==-1,"append-only accept/reward bounds")
++	for route in range(28,31):
++		check(C.accept_route(C.accept_code(route))==route and C.relay(route)," exact route mapping")
++		check(C.lantern_followup(route).contains(C.NAMES[route+1]) if route<30 else C.lantern_followup(route)=="Lantern return trail complete","exact connected report follow-up")
++		check(C.origin(route)==[3,2,1][route-28] and C.destination(route)==[2,1,0][route-28],"closed named route chain")
++		for choice in [1,2]:
++			check(C.choice_decode(C.choice_code(route,choice))==Vector2i(route,choice) and C.choice_parse(C.choice_operation(route,choice))==Vector2i(route,choice),"new report code canonical")
++			check(not S.Workshop.is_action(C.choice_code(route,choice)) and not S.CraftOrders.is_action(C.choice_code(route,choice)),"disjoint reward opcode")
++			for bag in [S.Supplies.EMPTY,S.Supplies.LIMITS]:
++				var p:={"aether":S.Gear.MAX_AETHER-C.choice_aether(route,choice),"supplies":bag.duplicate()}
++				check(C.can_reward_choice(p,route,choice) and C.award_choice(p,route,choice) and p.aether==S.Gear.MAX_AETHER and p.supplies==bag,"exact bounded report option")
++				check(not C.can_reward_choice(p,route,choice),"cap prevents duplicate credits")
++	for route in range(13,17):
++		var label:=Plan.message("craft_order",route)
++		check(Plan.parse(label)=={"mode":"craft_order","index":route},"guild dispatch exact party plan")
++		check(not Plan.match_row([[],[{"mode":"craft_order","index":route,"button":"Track","status":"Available"}],[]],Plan.parse(label)).is_empty(),"guild personal row matches")
++	check(Plan.parse(Plan.message("story",6))=={"mode":"story","index":6},"Sanctum exact party plan")
++	check(Plan.parse("Quest plan: Guild dispatch / 5").is_empty() and Plan.parse("Quest plan: Sanctum finale / 2").is_empty(),"invalid party plans rejected")
++	var bad:PackedInt32Array=zone.camp_journey_packet(player(1),true);bad[1]=32
++	check(C.read(bad,true,true,true,true,true,true,true,true,true).is_empty(),"malformed route")
++	bad=zone.camp_journey_packet(player(1),true);bad[34]=601
++	check(C.read(bad,true,true,true,true,true,true,true,true,true).is_empty(),"malformed rest")
++	check(not act(4,C.choice_code(28,1)) and host.realm_transaction(4,C.choice_operation(28,1)).is_empty(),"legacy and forged option denied")
++	position(4,S.WORKSHOP)
++	check(act(3,C.accept_code(28)),"passive third individually accepts")
++	position(3,C.FIRST[28]);check(act(3) and job(3).stage==C.SECOND_STEP,"third individually records")
++	position(3,S.WORKSHOP)
++	var node:=Node3D.new();root.add_child(node)
++	var client:=R.new(node);node.add_child(client);client.sim=world;client.hosting=true;client.running=true;client.joined=true;client.wants_realm=true;client.set_process(false);client.realm_build=3244
++	client.realm_build=3243;refresh(client)
++	check(client.camp_journey_view.is_empty(),"previous client build rejects 31-route feature")
++	client.realm_build=3244;refresh(client)
++	check(client.camp_journey_view.rests.size()==31,"current actual decoder recognizes new feature")
++	for route in range(28,31):
++		for id in [1,2]:
++			check(player(id).p.distance_to(C.keeper(route))<S.Camps.REACH,"connected receiving camp is next sender")
++			journal(id,route,Log.AVAILABLE)
++			if id==1:
++				refresh(client)
++				client.track_adventure_item({"mode":"camp_journey","index":route})
++				check(client.adventure_log_pick.index==route and client.raw_route().p==C.keeper(route),"actual Track to named keeper")
++				press(client)
++			else:check(act(id,C.accept_code(route)),"second independent acceptance")
++			check(job(id).get("route",-1)==route and job(id).stage==C.SURVEY,"accepted correct route")
++			check(host.realm_transaction(id,"camp_journey_"+str(route)).is_empty(),"no early reward")
++			check(not C.visit(zone.camp_jobs,keys[id],Vector2i(route,C.THIRD_STEP),zone.tick),"out of order denied")
++		for stage in [C.SURVEY,C.SECOND_STEP,C.THIRD_STEP]:
++			var target:=C.target(route,stage);var fighting:=C.fight(route,stage)
++			var approach:=target+Vector3(0,0,16) if fighting else target
++			check(walk([1,2],approach,fighting),"actual full route walked to proof")
++			for id in [1,2]:
++				var goal:=C.objective(view(id),player(id).p,3244)
++				check(goal.p==target and goal.detail.contains("%d/3"%[3 if stage==C.THIRD_STEP else stage]),"exact next objective")
++				check(host.realm_transaction(id,"camp_journey_"+str(route)).is_empty(),"early claim blocked")
++			if fighting:
++				for id in [1,2]:
++					check(not C.credit(zone.camp_jobs,keys[id],{"home":target+Vector3(1,0,0),"patrol":99},zone.tick,true,true,true,true,true,true,true,true,true),"wrong patrol identity")
++				if route==28:position(3,target+Vector3(0,0,-18))
++				hunt(route,stage,[1,2])
++				if route==28:
++					check(job(3).get("stage",0)==C.SECOND_STEP and host.realm_transaction(3,"camp_journey_28").is_empty(),"passive same-site player denied")
++					position(3,S.WORKSHOP)
++			else:
++				for id in [1,2]:check(act(id),"personal survey")
++			for id in [1,2]:check(job(id).get("stage",0)==C.advance_stage(route,stage),"exact ordered proof advances")
++		check(walk([1,2],C.receiver(route)),"actual receiving camp walk")
++		if route==28:
++			var saved:Dictionary=store.profiles.duplicate(true)
++			saved[keys[1]].supplies=S.Supplies.LIMITS.duplicate();check(store.persist(saved),"full bag fixture")
++			world.apply_profile(player(1),saved[keys[1]])
++			check(not C.can_reward(player(1),route) and C.can_reward_choice(player(1),route,1),"full option blocked but light ready")
++			press(client);check(job(1).stage==C.RETURN and store.profiles==saved,"full standard retains proof")
++			store.path="/dev/null/ledger";press(client,true)
++			check(job(1).stage==C.RETURN and store.profiles==saved and host.realm_fault,"failed write retains proof")
++			store.path=PATH;host.realm_fault=false;world.hub_fault=false;zone.hub_fault=false
++			press(client,true)
++			check(job(1).is_empty() and store.profiles[keys[1]].advancement[0]==saved[keys[1]].advancement[0]+C.XP[route] and store.profiles[keys[1]].aether==saved[keys[1]].aether+C.AETHER[route] and store.profiles[keys[1]].supplies==saved[keys[1]].supplies,"actual Shift+Y claim")
++			# Replenish ordinary travel fixture for subsequent full reports.
++			saved=store.profiles.duplicate(true);saved[keys[1]].supplies=[1,1,7];check(store.persist(saved),"fixture pouch reset");world.apply_profile(player(1),saved[keys[1]])
++		elif route==29:
++			var saved:Dictionary=store.profiles[keys[1]].duplicate(true)
++			player(1).camp_lantern_view=false
++			check(view(1).route==-1 and host.realm_transaction(1,C.choice_operation(route,2)).is_empty(),"legacy cannot claim hidden route")
++			player(1).camp_lantern_view=true
++			press(client,false,true)
++			check(job(1).is_empty() and store.profiles[keys[1]].advancement[0]==saved.advancement[0]+C.choice_xp(route,2) and store.profiles[keys[1]].aether==saved.aether+C.choice_aether(route,2),"actual Ctrl+Y notes")
++		else:
++			refresh(client)
++			claim(1,route)
++		claim(2,route)
++		refresh(client)
++		check(client.gear_notice.contains(C.lantern_followup(route)),"actual client completion shows connected next route")
++		check(view(1).rests[route]>0 and view(2).rests[route]>0,"personal rest recorded")
++		check(host.realm_transaction(1,"camp_journey_"+str(route)).is_empty() and host.realm_transaction(1,C.choice_operation(route,1)).is_empty(),"cross-option replay denied")
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==store.profiles,"cold v17 retains six independent payouts")
++	client.running=false;node.free();host.free();holder.free();world.close()
++	print("LANTERN RETURN QA %d/%d; total realm ticks %d; fixture %s"%[checks-failures,checks,zone.tick,ProjectSettings.globalize_path(PATH)])
++	quit(2 if failures else 0)
+diff --git a/game/tests/lantern_return_qa.gd.uid b/game/tests/lantern_return_qa.gd.uid
+new file mode 100644
+index 0000000..8fa10db
+--- /dev/null
++++ b/game/tests/lantern_return_qa.gd.uid
+@@ -0,0 +1 @@
++uid://bryjrjafq4p78

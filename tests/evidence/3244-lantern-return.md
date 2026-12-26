@@ -1,0 +1,24 @@
+# 3244 — Lantern Return Trail
+
+December 26, 2026 (Pacific). Tested candidate staged; live promotion requires fresh private empty runtime and matching launcher publication.
+
+Lantern Return Trail links Northroad → Pilgrim’s Rest → Windward → Lenswatch through three optional personal camp stories (31 total): Astra’s Returning Signal, Iven’s Open Road and Maro’s Lantern Promise. Each uses two ordered survey proofs, one freshly credited named hunt and a distinct personal report; the next report is suggested on completion, never auto-accepted. Standard full reports total 13 Aether, 840 XP and eight Dawnleaf, eight Sunresin and three tonics per hero, excluding combat loot. Light/Notes retain full-pouch alternatives. 274/274 focused and 112,902/112,902 regression checks per exact recovered source, native PCK and Windows embedded-flow harness; 14,345 actual co-op authority ticks in the new route, three named hunts, six independent claims, cold v17 and exact compatible recovery/forward. No new art or save fields.
+
+## Player journey
+1. Open the existing launcher, Start Game, resume/create through the ordinary safeguards. In the journal (J), select **Astra’s Returning Signal** and Track. Meet Astra at Northroad Camp, press Y to accept. The route becomes available at the known camp; a friend may use the party quest-plan share and accept separately.
+2. Record the Mystic Forest relief junction with Y, fight Moonvale Howler together (each character must contribute), record Pilgrim’s Arch with Y, deliver to Iven at Pilgrim’s Rest.
+3. J Track Iven’s Open Road; Y accept. Record the Arch, defeat Ridgeback Rootguard, survey Windharp Stones and report to Maro at Windward.
+4. J Track Maro’s Lantern Promise; record Windharp Stones, defeat Bellroad Forager, recheck Skybreak Lens and report to Sera at Lenswatch. Finish each personal report with Y Full, Shift+Y Light or Ctrl+Y Notes; no forced acceptance or shared reward. Full/Light/Notes apply existing reward capacity and transaction rules.
+
+## QA — exact source / native PCK / Windows embedded-flow harness
+- 274/274 on each of three surfaces: real authority walking, two consenting players starting at Northroad, all nine ordered objectives and three real fights, individual report options, journal/party plan, actual tracked Y / alternative input and completion notice, passive third hero denied credit, old 28-route feature and old client gated, malformed bounds, wrong identity/order, full pouch, failed write, cross-option replay and cold v17. 14,345 authority ticks per surface, controlled starting armor and supplies (no seeded quest proof).
+- Regressions per surface: 266 Homebound Caravan (32,861 ticks); 154 Camp Circuits; 189 Camp Passages; 24,350 Camp Relay; 2,807 Camp Return; 373 selectable story journey; 1,133 First Commission; 47 First Journey (9,019 ticks); 83,042 Quartermaster Mastery; 541 Resumable Story. Total 112,902/112,902 each.
+- Initial source run found missing standard report XP mapping; corrected before final export, and all six personal reports now exact. A test fixture was also corrected to refresh the client before final report (simulating normal periodic delivery); final exact checks passed.
+- Native startup: exact candidate → exact 3243 recovery → candidate on isolated v17 fixture, all three supervised checkpoint and TLS WebSocket upgrades passed, ledger bytes unchanged. Headless / loopback, not independent Windows networks or Steam.
+- No GPU/display available, no fresh screenshot or visual QA claimed. No new asset shipped.
+
+## Byte identity
+- Source parent ce2d71f79fe1a5552f78b3154493f53bd13ceff5; 116 archive+patch pins; patch SHA-256 a9bc93e7e8cf3edda567393a3c0d2a30e2dd68375e1824aae63151a89396a34c, blob b1616c34300a748f90c7018995440b9b7e668807; 319 independently reconstructed GDScript/configuration/UID files match.
+- Native PCK 5073608 bytes SHA-256 f91e50556b38bfb5f351ac2e283c803fe9347d6a29d479e447cef4ddc299eb30; native embedded tail 5073620 bytes SHA-256 63d9617246e46b23d57136f045f075cdb705c6544aa664d6161d62cff9b83b37; native executable SHA-256 6e2dafbb0906a0401b99d669040885a30b58c411ce1eb9785e2bf96fd6bfccfc. 400/408 native resources preserved exactly; eight compiled scripts updated. Original Linux prefix unchanged except embedded-size field. All 78 immutable private parts exact readback.
+- Flow 1088140 bytes SHA-256 ae3e96a34ede9c0d290e8d45dfdabbd5e00237b5d0db86c23fc8ee0c27fc0941, 97/105 entries preserved; bridge 1096956 bytes SHA-256 7177fb2b4d824a9bda510ac192e2b06aafd1ef1f9c69745491e5b9c02d45aeb3, 6/8 entries retained and six full graphics pack pins unchanged.
+- Seven committed current Worker modules exact readback; seven candidate modules exact readback, only build.mjs changed. All eight bindings, same runtime exports, container, compatibility and named handlers retained. Candidate Worker 2b1568e2-9739-4a4c-a9f1-3b77d7443b42, uploaded, not yet active.
