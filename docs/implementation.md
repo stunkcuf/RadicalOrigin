@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Basin Watch Circuit (3249)
+## Current live gameplay milestone — Field Salvage Sorter (3250)
+
+Field Salvage Sorter adds the twenty-ninth earned equipment template, automatically fitted after Field Salvager Harness II, three personal Lumen commissions and two personal Ashglass victories. An ordinary personally earned raw-material cache can be collected with E for its usual 3 materials or exchanged while stationary and safe with Shift+E for 2 of the opposite material (Dawnleaf ↔ Sunresin). Ownership, exact cache, safety, capacity, rollback and legacy capability are checked by the authority; no free rewards, new art or save fields. J tracks exact personal proof and I Equipment shows status. Tracked Basin Watch survey/report guidance now takes priority over unrelated local prompts; prior 3249 underlying proximity hints confirmed correct. 1,962/1,962 focused and 1,430/1,430 regression checks per exact source/native/embedded Windows flow; 2,372 co-op authority ticks, two actual wilderness fights, 1,787 movement steps, both sorting directions and real cold v17, exact candidate→3249→candidate loopback TLS. [Evidence](../tests/evidence/3250-salvage-sorter.md).
+
+1. **Done isolated / Blocked external:** exact Linux native TLS, cold v17 and compatible 3249 recovery/forward; independent Windows homes remain unverified.
+2. **Done 3250 slice / In progress:** two actual cooperative wilderness fights with separate cache ownership and tracked Basin Watch guidance; next connected narrative and exact internally rendered-QA-ready assets.
+3. **Done 3250 slice / Next:** 29 earned equipment templates; alternative raw salvage yield, independent receipts, transactional rollback, safe stationary collection; next wider item/gear choices and production depth.
+4. **Blocked:** graphical capture, Windows hardware, clean updater and Steam packaging; no new art shipped.
+5. **In progress:** same authoritative persistent realm; larger measured cooperative scale, latency and soak remain open.
+
+## Previous live gameplay milestone — Basin Watch Circuit (3249)
 
 Basin Watch Circuit adds three connected optional personal keeper adventures (34 total): Sera’s Watch Ledger (Lenswatch → Windward), Maro’s Missing Patrol (Windward → Pilgrim’s Rest), and Iven’s Last Watch (Pilgrim’s Rest → Lenswatch). Each uses one survey and two ordered named hunts with independent contribution proof, then a report to the next keeper. The next route is suggested, never auto-accepted. All three Full reports total 16 Aether, 1,020 XP, 10 Dawnleaf, 10 Sunresin and four tonics per hero, excluding combat loot; Light/Notes retain supply-cap alternatives. 315/315 focused and 26,424/26,424 regression checks per exact recovered source, native PCK and Windows embedded-flow harness; 14,206 co-op authority ticks, six real named hunts, six independent reports, passive spectator denied, real input and cold v17, candidate→3248→candidate loopback TLS. No new art or save fields. [Evidence](../tests/evidence/3249-basin-watch.md).
 

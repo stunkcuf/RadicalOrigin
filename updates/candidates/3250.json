@@ -1,8 +1,8 @@
 {
   "build": 3250,
   "version": "0.32.50",
-  "status": "STAGED_VERIFIED_AWAITING_EMPTY_PROMOTION",
-  "realmBuild": 3249,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3250,
   "sourceParentBuild": 3249,
   "sourceCommit": "31d3995706d93927dff770cc7679e95c4d98f028",
   "sourcePatch": "updates/candidates/3250-salvage-sorter.patch",
@@ -36,8 +36,8 @@
     "bytes": 1115996,
     "sha256": "60d312b4c5719fd56976406c05ef3bc23c784d72cbc46528a4a2d58ef43809b3"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3250/source-chain.json",
   "evidence": "tests/evidence/3250-salvage-sorter.md",
   "tests": {
@@ -63,8 +63,19 @@
     "generatedPriorUidExtras": 252,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "21d5f611-f20b-437a-b5a8-5211ee65c007",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "d887aeec-49d0-4fd2-b008-658c0378da90",
+  "staticCommit": "a9f773b8bb67631003414a822cc9a7bf921ac0f4",
+  "privateNativeHeartbeat": {
+    "time": 1798294988368,
+    "build": 3250,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }

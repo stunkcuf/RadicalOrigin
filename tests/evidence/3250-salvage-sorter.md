@@ -1,6 +1,6 @@
 # Build 3250 — Field Salvage Sorter
 
-**Staged:** exact source, native and embedded Windows flow validated; dedicated realm and launcher remain 3249 until safe promotion. Parent `31d3995706d93927dff770cc7679e95c4d98f028`.
+**Live:** exact source, native and embedded Windows flow validated; dedicated realm and matching Windows launcher channel 3250. Parent `31d3995706d93927dff770cc7679e95c4d98f028`.
 
 ## Playable change
 
@@ -27,3 +27,6 @@ Focused: two consenting simulated heroes, real Rootguard and Howler combat (56 a
 
 122 pinned patches recovered from retained 3128 archive, byte-identical 332 tracked source/config files and 252 retained prior generated UID extras. Patch SHA-256: `9cf2f1ec990fc167ef6c33dee49a9f4c7dfe832bcc9265fb658de45da9c5b984`. Native PCK: 5092648 bytes, SHA-256 `94638e2dbdfe726c9797cb5a66fe307f8574c4afc251eb7c054018a3e9048e1a`; 399/408 original resources unchanged, nine changed compiled scripts. Tail 5092660 bytes SHA-256 `2ccd2da19d270e973d88c14c54f1636d58b35392aeb920574ea893f6640d7b0d`, complete Linux executable SHA-256 `921e9f1e51167a12b01e6420783ca2753515762f1fdfd5c38a6f1919fb5ebb7f`; original boot retained except PCK size. Windows bridge 1115996 bytes SHA-256 `60d312b4c5719fd56976406c05ef3bc23c784d72cbc46528a4a2d58ef43809b3`; embedded flow 1107180 bytes SHA-256 `6a5d06857d11b8781774ebfb1b7f897529c4f50ddbe7f96565b33415c13b7ece`; 96/105 flow and 6/8 bridge entries unchanged and all six existing full graphics pins unchanged. All 78 immutable R2 part readbacks matched. Full seven-module prior Worker content matched committed files; full staged Worker readback matched all seven exact modules, all eight inherited bindings, identical runtime exports/containers and handlers. No new assets; no graphical capture because display/GPU absent. No Steam or two-home Windows proof.
 
+## Live transition
+
+Current HEAD was verified before upload and promotion. Public health ready and fresh authenticated private 3249 occupancy was explicitly empty, marker absent; the existing Worker version was uploaded with inherited runtime/exports/containers/bindings. Target-specific private promotion intent was verified, then Worker deployment `d887aeec-49d0-4fd2-b008-658c0378da90` activated the exact tested version `21d5f611-f20b-437a-b5a8-5211ee65c007`. The unchanged same container and Durable Object performed the safe empty-world transition. At 2026-12-26T14:23:08.368Z private heartbeat was native build 3250, ready true, occupied false; public health independently ready. Cleared only this run's marker, verified absent. Existing realm and v17 identities/saves/lease/alarm/cron unchanged. No new services, public access changes or purchase. Launcher channel is advanced atomically only with the matching bridge pins, source patch and evidence; static commit `a9f773b8bb67631003414a822cc9a7bf921ac0f4` had 19 exact readbacks.
