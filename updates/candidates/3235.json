@@ -1,8 +1,8 @@
 {
   "build": 3235,
   "version": "0.32.35",
-  "status": "VERIFIED_STAGED",
-  "realmBuild": 3234,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3235,
   "sourceParentBuild": 3234,
   "sourceCommit": "72861e01a2a1b7e0fed22931fb4357b70901c29e",
   "sourcePatch": "updates/candidates/3235-grove-field-press.patch",
@@ -36,8 +36,8 @@
     "bytes": 1079196,
     "sha256": "f4a6ad60068a3169d624d3b45e3da31d1aaeeb0ddebbfbd2dedf6ad27631b871"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3235/source-chain.json",
   "evidence": "tests/evidence/3235-grove-field-press.md",
   "tests": {
@@ -54,8 +54,11 @@
     "verifiedNonAssetNonCacheGameFiles": 279,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "1e7301a0-3519-48d3-8a1f-3dde6e6212e4",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "1572d248-9ac6-4c93-a35b-a9005d1d3713",
+  "staticCommit": "3dcb6b6a3443a41e30024fb1fa12c32fded698c6"
 }

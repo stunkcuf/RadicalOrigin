@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Basin Cartography Circuit (3234)
+## Current live gameplay milestone — Grove Field Press (3235)
+
+Grove Lens II/III and the personally earned Field Alchemy Kit now work together: Alt+E at a fresh existing wild plant presses 1/2 tonics using one fresh unit per tonic and the remaining normal recipe from carried ingredients. No extra harvest or free supplies; personal node depletion and safe stationary authority checks, full raw pouch supported, exact 10 XP per tonic and tonic-cap limit. E remains normal raw harvest; no raw survey or forge-job credit for pressing. 74,807/74,807 focused and 3,906/3,906 regressions per exact recovered source, native PCK and Windows embedded-flow harness. Real Alt+E, two friends walked to starter plants, personal one/two-tonic receipts, normal E/legacy, full pouch, range, motion, danger, failed write/retry, exact cold v17 and candidate→3234→candidate native TLS. 26 earned equipment templates remain; no art or new save fields. [Evidence](../tests/evidence/3235-grove-field-press.md).
+
+1. **Done isolated / Blocked external:** exact native TLS, cold v17; independent Windows two-home verification remains open.
+2. **In progress / Next:** 25 camp routes and delivered cartography story; next connected narrative and exact internally QA-verified ready art.
+3. **Done slice / Next:** Grove Field Press adds a real choice at fresh plants to the existing Grove Lens and Alchemy Kit; broader item/gear and production progression next.
+4. **Blocked:** graphical capture in this runtime, physical Windows performance and Steam packaging.
+5. **In progress:** same authoritative persistent realm; realistic load and latency evidence remains.
+
+## Previous live gameplay milestone — Basin Cartography Circuit (3234)
 
 Three connected original map reports Windward → Lenswatch → Pilgrim’s Rest → Windward expand the personal camp catalog to 25. Nine ordered objectives, three named existing patrol encounters, six personally earned rewards across two consenting heroes, and personal Full/Light Pack/Field Notes options. Full reports yield 11 Aether + 650 XP and supplies per hero excluding encounter rewards. 256/256 focused and 1,499/1,499 regressions per exact recovered source, native PCK and Windows embedded-flow harness; 13,070 authority ticks, all three routes actually walked, exact legacy 22-row packet, capacity, failed-write, replay and cold v17, candidate→3233→candidate native TLS and unchanged ledger bytes. No new art or persistent fields. [Evidence](../tests/evidence/3234-basin-cartography.md).
 
