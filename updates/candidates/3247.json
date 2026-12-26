@@ -1,0 +1,67 @@
+{
+  "build": 3247,
+  "version": "0.32.47",
+  "status": "STAGED_VERIFIED_NOT_PROMOTED",
+  "realmBuild": 3246,
+  "sourceParentBuild": 3246,
+  "sourceCommit": "763bc6d94fb470a5d44e7c1fec1e8af255b4ea45",
+  "sourcePatch": "updates/candidates/3247-guild-caravans.patch",
+  "sourcePatchSha256": "5187a9f11fcd33bc835ed67cf69cf8dab98df94fc3c1a9d6eb904862d6dd1063",
+  "pack": {
+    "build": 3247,
+    "bytes": 5086248,
+    "sha256": "22f4356969be97ca83188f58954445aa4f0d61ecd75f84cae571b949b9f4d2ec",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3247,
+    "bytes": 5086260,
+    "sha256": "3500dfa91037b232c56a0a0b63a0b3078d3315903d01431f8582e39095407718",
+    "executableSha256": "e162a266c5cf4c83e3fa83ee8aec75bf1780528d5f2e854ce744273e045d23c0",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1109596,
+    "sha256": "2f6d974edacf18853af3631eb237e560d5c583c3f41a76772ecb6ff0c734a102",
+    "blob": "9c0b6237d061ac1025a14ca1ef175f54398632f3"
+  },
+  "flow": {
+    "bytes": 1100780,
+    "sha256": "94e9196bdaecb71d9dc0caa3e0a645265fcae6fc2f6c44891a026040fe277ac7",
+    "blob": "43b77cd0abe0ae0aa5e2c74ca9a704b7bc9bd208"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3247,
+    "bytes": 1109596,
+    "sha256": "2f6d974edacf18853af3631eb237e560d5c583c3f41a76772ecb6ff0c734a102"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3247/source-chain.json",
+  "evidence": "tests/evidence/3247-guild-caravans.md",
+  "tests": {
+    "guildCaravansPerSurface": 238,
+    "regressionsPerSurface": 43974,
+    "guildDispatch": 41094,
+    "orderForge": 2220,
+    "gaiaConvoy": 135,
+    "councilReports": 478,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "immutableFlowEntries": 98,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 119,
+    "verifiedRestoredFiles": 326,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "aaeed59f-f84d-44dd-a99b-86f9c169c6c0",
+  "verifiedParts": 78
+}
