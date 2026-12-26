@@ -1,6 +1,6 @@
 # Build 3247 — Guild Caravans
 
-**Status: staged, verified, not yet promoted.** Existing 3246 realm/channel retained pending fresh empty native heartbeat, absence of promotion intent and unchanged branch and Worker refs.
+**Status: live, verified native 3247 and matching launcher channel.** Fresh private ready/empty 3246 checked before intent and deployment; target-specific intent read back exactly; exact active Worker deployed; actual private ready 3247 heartbeat and public /health ready observed, then own intent cleared and absence verified. No interruption of occupied realm. Before channel publication, the exact static commit's 19 changed files were read back byte-for-byte.
 
 ## Playable change
 The 17 personal workshop requisitions expand to 20. After two Lumen commissions, the matching personal memory and earlier named expedition victory, select the exact caravan in J / crafting orders; Q accept at Ilyra, Q Forge at a safe existing forge or use I Materials / Guilds, Q report to the camp keeper, win a personally credited fresh expedition (the baseline is locked at check-in, not acceptance or forging), then Q deliver at the regional guide. Each consenting friend maintains individual proof and stock; share the exact quest plan, not progress or payout.
@@ -29,3 +29,9 @@ All three rewards total 27 Aether and 1,440 XP, excluding expedition rewards or 
 - Flow: 1100780 bytes, SHA-256 94e9196bdaecb71d9dc0caa3e0a645265fcae6fc2f6c44891a026040fe277ac7
 - Candidate Worker version: aaeed59f-f84d-44dd-a99b-86f9c169c6c0
 - Prior branch: 763bc6d94fb470a5d44e7c1fec1e8af255b4ea45
+
+## Live promotion
+- Worker deployment: 7d3bddf6-4af7-4d4a-b0c0-572896feaa50
+- Native heartbeat: build 3247, ready true, occupied false, observation age 6080 ms; public health ready; own intent cleared.
+- Immutable candidate commit: 25c3380a5c7ef80acb42116255ce8a639b49c03c
+- Channel pin: 2f6d974edacf18853af3631eb237e560d5c583c3f41a76772ecb6ff0c734a102

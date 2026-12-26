@@ -1,8 +1,8 @@
 {
   "build": 3247,
   "version": "0.32.47",
-  "status": "STAGED_VERIFIED_NOT_PROMOTED",
-  "realmBuild": 3246,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3247,
   "sourceParentBuild": 3246,
   "sourceCommit": "763bc6d94fb470a5d44e7c1fec1e8af255b4ea45",
   "sourcePatch": "updates/candidates/3247-guild-caravans.patch",
@@ -36,8 +36,8 @@
     "bytes": 1109596,
     "sha256": "2f6d974edacf18853af3631eb237e560d5c583c3f41a76772ecb6ff0c734a102"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3247/source-chain.json",
   "evidence": "tests/evidence/3247-guild-caravans.md",
   "tests": {
@@ -60,8 +60,19 @@
     "verifiedRestoredFiles": 326,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "aaeed59f-f84d-44dd-a99b-86f9c169c6c0",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "7d3bddf6-4af7-4d4a-b0c0-572896feaa50",
+  "staticCommit": "25c3380a5c7ef80acb42116255ce8a639b49c03c",
+  "privateNativeHeartbeat": {
+    "time": 1798288082284,
+    "build": 3247,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }

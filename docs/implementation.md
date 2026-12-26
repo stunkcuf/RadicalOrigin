@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Council Reports (3246)
+## Current live gameplay milestone — Guild Caravans (3247)
+
+Guild Caravans adds three optional, longer personal crafting and expedition orders (20 total): Ashglass Medical Caravan (Windward/Maro → fresh Ashglass → Lost Wayfarer), Heartwood Shelter Caravan (Longwatch/Tor → fresh Heartwood → Warden of Gaia) and Tideglass Signal Caravan (Pilgrim’s Rest/Iven → fresh Tideglass → Lumina Ascendant). J Track, Q at Ilyra, exact committed existing guild recipe, personal camp check-in locks the victory baseline, fresh personally credited named expedition, Q deliver shipment. All three total 27 Aether + 1,440 XP, excluding expedition loot and ingredient cost; individual proof, stock, cooldown, expiry and party consent remain. 238/238 focused and 43,974/43,974 regression checks per exact recovered source/native PCK/Windows embedded-flow harness; actual four-hero clears of all three expeditions, starter forge and camp walk, personal delivery, late-check-in, capacity, failure/replay, cold v17, and compatible exact native loopback recovery/forward. Existing graphics preserved; no new art or save fields. [Evidence](../tests/evidence/3247-guild-caravans.md).
+
+1. **Done isolated / Blocked external:** exact Linux native TLS, cold v17 and compatible 3246 recovery/forward; independent Windows homes remain unverified.
+2. **Done 3247 slice / In progress:** 20 personal craft orders with three new connected stories, exact party plans and independently earned expedition credit. Next connected world stories and exact internally rendered-QA-ready art.
+3. **Done 3247 slice / Next:** three personal craft-to-camp-to-expedition shipments, 27 Aether and 1,440 XP total; next wider item and gear slots, production and progression.
+4. **Blocked:** graphical capture, Windows hardware, clean updater and Steam packaging; no new art shipped.
+5. **In progress:** same authoritative persistent realm; larger measured cooperative scale and soak remain open.
+
+## Previous live gameplay milestone — Council Reports (3246)
 
 Council Reports makes all 12 existing Lumen settlement commission offers accept the exact route selected in J (including the three Council offers at Ilyra). After personal objectives, choose 7 Full (unchanged), Shift+7 Light (same Aether and XP, no supplies), or Alt+7 Research (base XP plus 20 XP per forgone Aether, no Aether or supplies). One durable report per completed job, even at both pouch caps; personal prerequisites, victory baselines, destination, safety and repeat rest remain. No new art or save fields. 478/478 focused and 1,689/1,689 regression checks per exact source, native PCK and Windows embedded-flow harness; actual four-hero Heartwood, Tideglass and Ashglass victories, personal Full/Light/Research reports, first-guide walk, full Sixfold travel regression, cold v17 and exact compatible TLS recovery/forward. No new art or persistent fields. [Evidence](../tests/evidence/3246-council-reports.md).
 
