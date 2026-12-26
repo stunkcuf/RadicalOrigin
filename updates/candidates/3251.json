@@ -1,8 +1,8 @@
 {
   "build": 3251,
   "version": "0.32.51",
-  "status": "STAGED_VERIFIED_AWAITING_EMPTY_PROMOTION",
-  "realmBuild": 3250,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3251,
   "sourceParentBuild": 3250,
   "sourceCommit": "e664b238eb6de5149064b31638eb2420aee1bf9a",
   "sourcePatch": "updates/candidates/3251-basin-repair.patch",
@@ -36,8 +36,8 @@
     "bytes": 1118492,
     "sha256": "555361a38ee494680c98a919af9678102c673249e89e141d0279d87ae09ecbb0"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3251/source-chain.json",
   "evidence": "tests/evidence/3251-basin-repair.md",
   "tests": {
@@ -63,8 +63,19 @@
     "generatedPriorUidExtras": 252,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "69a7e38a-955e-4a22-82ad-31e7b60449dd",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "23191031-f3de-428a-9c81-e59c225fcde8",
+  "staticCommit": "c95af04a4ecdfad675cffe4bd266207c0b424ff8",
+  "privateNativeHeartbeat": {
+    "time": 1798296062428,
+    "build": 3251,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }
