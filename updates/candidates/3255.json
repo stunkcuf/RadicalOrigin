@@ -1,0 +1,68 @@
+{
+  "build": 3255,
+  "version": "0.32.55",
+  "status": "STAGED_VERIFIED",
+  "realmBuild": 3254,
+  "sourceParentBuild": 3254,
+  "sourceCommit": "88e8eddc829627cf01833c6e4ee6114fa12167e2",
+  "sourcePatch": "updates/candidates/3255-crossroads-caravans.patch",
+  "sourcePatchSha256": "d93ae87967dbfdbfc2cfbe129374977ef7945beac0254925eb39898b8c9c35fe",
+  "pack": {
+    "build": 3255,
+    "bytes": 5107336,
+    "sha256": "24587db8c6bcda612de1108eadf12c95d80fc16ca167faa0326ab2c1f637f9be",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3255,
+    "bytes": 5107348,
+    "sha256": "8054f37013321304afdc532fce532dbd7a63042677df1b653fd746e329465386",
+    "executableSha256": "3389207aca3458ff4dfc16a057333f8c6150e629caa88581ab310a20a0911f10",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1130684,
+    "sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+    "blob": "b5ce547e3fb6f2fa695f5adfa1a22ed7aa92b20a"
+  },
+  "flow": {
+    "bytes": 1121868,
+    "sha256": "e4e7db55bf48556ea5fd195e7cd2adc09d352d24a8bb4198a84b5857dc458643",
+    "blob": "d3fca4541d44049fdef6b568a00086bb6d9b88e7"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3255,
+    "bytes": 1130684,
+    "sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3255/source-chain.json",
+  "evidence": "tests/evidence/3255-crossroads-caravans.md",
+  "tests": {
+    "crossroadsCaravansPerSurface": 250,
+    "regressionsPerSurface": 3658,
+    "guildCaravans": 238,
+    "orderForge": 2220,
+    "salvagerMastery": 865,
+    "northernEvacuation": 288,
+    "firstJourney": 47,
+    "firstJourneyTicks": 9019,
+    "northernAuthorityTicks": 5539,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 401,
+    "updatedScripts": 7,
+    "immutableFlowEntries": 98,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 127,
+    "verifiedRestoredArchiveGameFiles": 1738,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+  "verifiedParts": 78
+}
