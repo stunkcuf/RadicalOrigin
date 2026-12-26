@@ -1,0 +1,71 @@
+{
+  "build": 3249,
+  "version": "0.32.49",
+  "status": "STAGED_VERIFIED_AWAITING_EMPTY_PROMOTION",
+  "realmBuild": 3248,
+  "sourceParentBuild": 3248,
+  "sourceCommit": "f294d422d49d1c22e7bda5194cc2d9c20e35c699",
+  "sourcePatch": "updates/candidates/3249-basin-watch.patch",
+  "sourcePatchSha256": "e2abe4eb7ab7b8af4b1c89e0d1a7899e153c04e09259c803999389d14184349e",
+  "pack": {
+    "build": 3249,
+    "bytes": 5087816,
+    "sha256": "417c8ec852bd0be78fe540f0171772396df9496b8cc68b33ffc318e5530fab83",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3249,
+    "bytes": 5087828,
+    "sha256": "cf9571f63429f91e09a65c5f70c4d63193e108bcdcb883444790e332e1891c93",
+    "executableSha256": "84077b78b2fc730bf41deff45fa6e7148366624b5f79906a431b3daaf0c5cb77",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1111164,
+    "sha256": "3aeab03dd5d3b432b97cd6af2ccb546341e2f97dd1f3f828de3cec84abab876d",
+    "blob": "596aeae5d2c811100fd82e2c2e708c20c387939c"
+  },
+  "flow": {
+    "bytes": 1102348,
+    "sha256": "866efcecf606a7253ce62f3357eda0e86aa4031bbd812f7bc814dc3e199e1113",
+    "blob": "57d00f32f2ddac89845a241ed0c252d509660bab"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3249,
+    "bytes": 1111164,
+    "sha256": "3aeab03dd5d3b432b97cd6af2ccb546341e2f97dd1f3f828de3cec84abab876d"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3249/source-chain.json",
+  "evidence": "tests/evidence/3249-basin-watch.md",
+  "tests": {
+    "basinWatchPerSurface": 315,
+    "regressionsPerSurface": 26424,
+    "lanternReturn": 274,
+    "trailReportChoices": 414,
+    "homeboundCaravan": 266,
+    "guildCaravans": 238,
+    "wristApex": 25185,
+    "firstJourney": 47,
+    "basinWatchTicks": 14206,
+    "firstJourneyTicks": 9019,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "immutableFlowEntries": 97,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 121,
+    "verifiedRestoredFiles": 330,
+    "generatedPriorUidExtras": 252,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 0
+  },
+  "workerVersion": "02d0bc28-6dce-4ebe-b587-f79523130ef7",
+  "verifiedParts": 78
+}
