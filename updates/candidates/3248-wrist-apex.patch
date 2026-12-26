@@ -1,0 +1,421 @@
+diff --git a/game/realm_charms.gd b/game/realm_charms.gd
+index ff6ca7b..2411186 100644
+--- a/game/realm_charms.gd
++++ b/game/realm_charms.gd
+@@ -140,6 +140,7 @@ static func read(data:PackedInt32Array)->Dictionary:
+ # personal lifetime receipts; only the free, optional selection is persisted.
+ const WRIST_BUILD=3200
+ const WRIST_MASTERY_BUILD=3202
++const WRIST_APEX_BUILD=3248
+ const WRIST_ATLAS=preload("res://realm_atlas.gd")
+ const WRIST_DIAL=preload("res://sundial.gd")
+ const WRIST_CAPABILITY=370673
+@@ -150,9 +151,9 @@ const WRIST_COLORS=[Color("#8195a1"),Color("#a6e3a4"),Color("#8cdbef")]
+ const WRIST_FIELDS=["","commissions","expeditions"]
+ const WRIST_ROUTES=["","commission","ashglass"]
+ const WRIST_REQUIRE=["","Deliver one Lumen Commission; three for Rank II.","Personally win Ashglass; three wins for Rank II."]
+-const WRIST_REST=[1.,.8,.7,.6]
+-const WRIST_INCOMING=[1.,.96,.94,.92]
+-const WRIST_DODGE=[1.,1.,1.,.90]
++const WRIST_REST=[1.,.8,.7,.6,.5]
++const WRIST_INCOMING=[1.,.96,.94,.92,.90]
++const WRIST_DODGE=[1.,1.,1.,.90,.85]
+ 
+ static func wrist_rank(p:Dictionary,item:int,build:=Release.BUILD)->int:
+ 	if build<WRIST_BUILD or item not in [1,2]:return 0
+@@ -161,8 +162,10 @@ static func wrist_rank(p:Dictionary,item:int,build:=Release.BUILD)->int:
+ 	var n:=int(value)
+ 	if n<3:return 1 if n>=1 else 0
+ 	if build>=WRIST_MASTERY_BUILD:
+-		if item==1 and int(p.get("glass",0))&WRIST_DIAL.BOOTS and int(p.get("atlas",0))==WRIST_ATLAS.COMPLETE:return 3
+-		if item==2 and int(p.get("heartwood",0))>0 and int(p.get("tidal",0))>0:return 3
++		if item==1 and int(p.get("glass",0))&WRIST_DIAL.BOOTS and int(p.get("atlas",0))==WRIST_ATLAS.COMPLETE:
++			return 4 if build>=WRIST_APEX_BUILD and n>=5 and int(p.get("heartwood",0))>=2 and int(p.get("tidal",0))>=1 else 3
++		if item==2 and int(p.get("heartwood",0))>0 and int(p.get("tidal",0))>0:
++			return 4 if build>=WRIST_APEX_BUILD and n>=5 and int(p.get("heartwood",0))>=3 and int(p.get("tidal",0))>=3 and int(p.get("commissions",0))>=3 else 3
+ 	return 2
+ 
+ static func wrist_valid(p:Dictionary)->bool:
+@@ -187,7 +190,7 @@ static func wrist_incoming(p:Dictionary,build:=Release.BUILD)->float:
+ 	return WRIST_INCOMING[wrist_rank(p,2,build)] if wrist_current(p,build)==2 else 1.
+ 
+ static func wrist_yield(p:Dictionary,build:=Release.BUILD)->int:
+-	return 1 if wrist_current(p,build)==1 and wrist_rank(p,1,build)==3 else 0
++	return maxi(0,wrist_rank(p,1,build)-2) if wrist_current(p,build)==1 else 0
+ 
+ static func wrist_dodge(p:Dictionary,build:=Release.BUILD)->float:
+ 	return WRIST_DODGE[wrist_rank(p,2,build)] if wrist_current(p,build)==2 else 1.
+@@ -196,13 +199,26 @@ static func wrist_mastery_key(item:int)->String:return "wrist_mastery_%d"%item i
+ static func wrist_mastery_item(mode:String)->int:
+ 	return 1 if mode==wrist_mastery_key(1) else 2 if mode==wrist_mastery_key(2) else 0
+ 
++static func wrist_max(build:int)->int:
++	return 4 if build>=WRIST_APEX_BUILD else 3 if build>=WRIST_MASTERY_BUILD else 2
++
+ static func wrist_next(p:Dictionary,item:int,build:int)->Dictionary:
+ 	if item not in [1,2] or build<WRIST_BUILD:return {}
+ 	var r:=wrist_rank(p,item,build)
+ 	if r<2:
+ 		var count_:=int(p.get(WRIST_FIELDS[item],0))
+ 		return {"mode":WRIST_ROUTES[item],"line":("Lumen Commissions" if item==1 else "Personal Ashglass victories")+" %d/%d"%[count_,1 if r==0 else 3]}
+-	if build<WRIST_MASTERY_BUILD or r==3:return {}
++	if r>=wrist_max(build):return {}
++	if r==3:
++		var n:=int(p.get(WRIST_FIELDS[item],0))
++		if n<5:return {"mode":WRIST_ROUTES[item],"line":("Lumen Commissions" if item==1 else "Personal Ashglass victories")+" %d/5"%n}
++		var h:=int(p.get("heartwood",0))
++		var t:=int(p.get("tidal",0))
++		var h_goal:=2 if item==1 else 3
++		var t_goal:=1 if item==1 else 3
++		if h<h_goal:return {"mode":"heartwood","line":"Personal Heartwood victories %d/%d"%[h,h_goal]}
++		if t<t_goal:return {"mode":"tideglass","line":"Personal Tideglass victories %d/%d"%[t,t_goal]}
++		return {"mode":"commission","line":"Lumen Commissions %d/3"%int(p.get("commissions",0))}
+ 	if item==1:
+ 		if not (int(p.get("glass",0))&WRIST_DIAL.BOOTS):return {"mode":"river","line":"Fit Riverstride from Renn"}
+ 		return {"mode":"atlas","line":"Complete Echo Atlas for the Wayfinder Compass"}
+@@ -215,8 +231,8 @@ static func wrist_status(p:Dictionary,item:int,build:int)->String:
+ 	return ("Unowned" if r==0 else "Rank %d"%r)+(" • Next: "+str(next.line) if not next.is_empty() else " • Mastered")
+ 
+ static func wrist_effect(item:int,rank_:int)->String:
+-	if item==1:return ("Personal plant regrowth −%d%%."%roundi((1.-WRIST_REST[clampi(rank_,0,3)])*100.))+(" +1 wild plant material." if rank_==3 else "")
+-	if item==2:return ("Incoming damage −%d%%."%roundi((1.-WRIST_INCOMING[clampi(rank_,0,3)])*100.))+(" Dodge recovery −10%." if rank_==3 else "")
++	if item==1:return ("Personal plant regrowth −%d%%."%roundi((1.-WRIST_REST[clampi(rank_,0,4)])*100.))+(" +%d wild plant material."%(mini(rank_,4)-2) if rank_>=3 else "")
++	if item==2:return ("Incoming damage −%d%%."%roundi((1.-WRIST_INCOMING[clampi(rank_,0,4)])*100.))+(" Dodge recovery −%d%%."%roundi((1.-WRIST_DODGE[clampi(rank_,0,4)])*100.) if rank_>=3 else "")
+ 	return "No wrist module fitted."
+ 
+ static func wrist_packet(zone:int,p:Dictionary)->PackedInt32Array:
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 6e70b03..f463973 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -558,7 +558,7 @@ const PressCharms=preload("res://realm_charms.gd")
+ 
+ static func plant_press_rank(p:Dictionary,book:Variant,build:int)->int:
+ 	if build<PLANT_PRESS_BUILD or PressCharms.wrist_current(p,build)!=1 or alchemy_rank(p,book,build)==0:return 0
+-	return maxi(0,PressCharms.wrist_rank(p,1,build)-1)
++	return clampi(PressCharms.wrist_rank(p,1,build)-1,0,2)
+ 
+ # One fresh unit of the plant's material per tonic; no extra harvest,
+ # even when a mastered lens could have harvested four units. Exact batch
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index e322151..436831e 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -320,7 +320,7 @@ static func wrist_item(me:Dictionary,item:int,build:int)->Dictionary:
+ 	var rank_:=Charms.wrist_rank(me,item,build)
+ 	var active:=Charms.wrist_current(me,build)
+ 	var next:=Charms.wrist_next(me,item,build)
+-	return {"id":"wrist"+str(item),"wrist":item,"title":Charms.WRIST_NAMES[item]+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Charms.WRIST_COLORS[item],"info":Charms.wrist_effect(item,maxi(1,rank_))+" • Separate wrist slot, free safe swap. "+(Charms.wrist_status(me,item,build) if item>0 else "")+(" • Grove Field Press: with Field Alchemy Kit, fit Lens II/III and Alt+E at a fresh plant to press 1/2 tonics." if item==1 and build>=Earned.PLANT_PRESS_BUILD else ""),"route":Charms.wrist_mastery_key(item) if build>=Charms.WRIST_MASTERY_BUILD and not next.is_empty() else Charms.WRIST_ROUTES[item] if rank_<2 else "","relic":0,"status":"Equipped" if active==item and item>0 else "Owned" if rank_>0 else "Earn"}
++	return {"id":"wrist"+str(item),"wrist":item,"title":Charms.WRIST_NAMES[item]+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Charms.WRIST_COLORS[item],"info":Charms.wrist_effect(item,maxi(1,rank_))+" • Separate wrist slot, free safe swap. "+(Charms.wrist_status(me,item,build) if item>0 else "")+(" • Grove Field Press: with Field Alchemy Kit, fit Lens II or higher and Alt+E at a fresh plant to press up to 2 tonics." if item==1 and build>=Earned.PLANT_PRESS_BUILD else ""),"route":Charms.wrist_mastery_key(item) if build>=Charms.WRIST_MASTERY_BUILD and not next.is_empty() else Charms.WRIST_ROUTES[item] if rank_<2 else "","relic":0,"status":"Equipped" if active==item and item>0 else "Owned" if rank_>0 else "Earn"}
+ 
+ static func wrist_offer(me:Dictionary,item:int,swap:bool,build:int)->bool:
+ 	return me.has("wrist_module") and swap and item in [0,1,2] and (item==0 or Charms.wrist_rank(me,item,build)>0) and Charms.wrist_current(me,build)!=item
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 9be7404..78755dd 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -278,7 +278,7 @@ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	if build<Sim.Charms.WRIST_MASTERY_BUILD or item not in [1,2] or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+ 	var next:=Sim.Charms.wrist_next(me,item,build)
+-	if next.is_empty():return dest(null,Sim.Charms.WRIST_NAMES[item]+" • Rank III mastered")
++	if next.is_empty():return dest(null,Sim.Charms.WRIST_NAMES[item]+" • Rank %d mastered"%Sim.Charms.wrist_max(build))
+ 	var goal:=resolve(next.mode,s,me,-1,null,stock)
+ 	goal.detail=Sim.Charms.wrist_status(me,item,build)
+ 	return goal
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 1647d39..e2b42ee 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -363,8 +363,9 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 	if build>=Sim.Charms.WRIST_MASTERY_BUILD:
+ 		for item in [1,2]:
+ 			var rank_:=Sim.Charms.wrist_rank(me,item,build)
+-			var group:=history if rank_==3 else available
+-			group.append(row(Sim.Charms.wrist_mastery_key(item),item,Sim.Charms.WRIST_NAMES[item]+" Mastery",Sim.Charms.wrist_status(me,item,build),Sim.Charms.wrist_effect(item,3),"Saved" if rank_==3 else "Available","" if rank_==3 else "Track"))
++			var cap:=Sim.Charms.wrist_max(build)
++			var group:=history if rank_==cap else available
++			group.append(row(Sim.Charms.wrist_mastery_key(item),item,Sim.Charms.WRIST_NAMES[item]+(" Apex Mastery" if cap==4 else " Mastery"),Sim.Charms.wrist_status(me,item,build),Sim.Charms.wrist_effect(item,cap),"Saved" if rank_==cap else "Available","" if rank_==cap else "Track"))
+ 	# Turn-in-ready first, then other active tasks. Within state keep stable
+ 	# authored order so a timer tick does not move a card under the pointer.
+ 	var ordered:Array=active.filter(func(item):return item.status=="Ready")
+diff --git a/game/release_info.gd b/game/release_info.gd
+index f2481d8..c6ad260 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3247
+-const VERSION="0.32.47"
++const BUILD=3248
++const VERSION="0.32.48"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/wrist_apex_qa.gd b/game/tests/wrist_apex_qa.gd
+new file mode 100644
+index 0000000..7e5aa0f
+--- /dev/null
++++ b/game/tests/wrist_apex_qa.gd
+@@ -0,0 +1,252 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Log=preload("res://adventure_log.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const C=S.CraftOrders
++const X=S.Workshop
++const W=S.Charms
++const Inv=preload("res://realm_inventory.gd")
++const Plans=preload("res://party_quest_plan.gd")
++var world:=World.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var checks:=0
++var failures:=0
++const PATH="user://wrist-apex-fixture.json"
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func p(id:int)->Dictionary:return world.players[id]
++func act(id:int,code:int)->bool:
++	var seq:=int(p(id).last_action)+1
++	var ok:=world.action(id,seq,code)
++	if ok:check(not world.action(id,seq,code),"same input sequence denied")
++	world.step()
++	return ok
++func point(id:int,at:Vector3):
++	p(id).p=at;p(id).move=Vector2.ZERO;p(id).travel_lock=0.;p(id).hub_cd=0.;p(id).recall_combat=0.
++func travel(id:int,at:Vector3,reach:=2.0)->bool:
++	var hero:=p(id)
++	for i in range(42000 if "--walk-council-fourth" in OS.get_cmdline_user_args() else 30000):
++		if hero.p.distance_to(at)<=reach:
++			world.movement(id,int(hero.last_input)+1,Vector2.ZERO)
++			world.step()
++			return true
++		var frame:=world.snapshot_for(id)
++		var goal:=Way.collision_guide(Way.trail_guide(Way.dest(at,"Trial route"),frame,hero),frame,hero)
++		if not goal.get("p") is Vector3:return false
++		var direction:Vector3=goal.p-hero.p
++		world.movement(id,int(hero.last_input)+1,Vector2(direction.x,direction.z).normalized())
++		world.step()
++	print("Travel stopped at ",hero.p," remaining ",hero.p.distance_to(at))
++	return false
++const K=S.Kit
++const T=S.Tactics
++func dungeon_act(s:RefCounted,id:int,code:int)->bool:
++	return s.action(id,int(s.players[id].last_action)+1,code)
++func move(s:RefCounted,p:Dictionary,delta:Vector3):
++	s.movement(p.id,int(p.last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.75 else Vector2.ZERO)
++
++func fight(dungeon:int):
++	var s:RefCounted=world.zones[dungeon]
++	for id in [1,2,3,4]:
++		check(world.transfer(id,dungeon),"enter expedition")
++		var p:Dictionary=s.players[id]
++		p.travel_lock=0.;p.tactic_view=true;p.party_view=true
++		p.p=S.Ops.npc(dungeon)+Vector3(float(id-1)*.4,0,0)
++		check(dungeon_act(s,id,T.ACTION),"Enroll")
++	var clock:=1000
++	for id in ([2,3,4] if dungeon==3 else []):
++		check(host.party_service.command(world,1,"invite:%d"%id,clock),"Actual party invite")
++		check(host.party_service.command(world,id,"accept:%d"%host.party_service.pending[id].token,clock+400),"Actual party consent")
++		clock+=4000
++	s.focus_party_allowed=host.focus_party_allowed
++	s.step()
++	for j in range(9):s.step()
++	check(dungeon_act(s,1,5),"Start through guide")
++	s.step()
++	check(s.tactic_stage()==1 and s.tactics.enrolled.size()==4,"Actual start and enrollment")
++	var dodges:=0;var interrupts:=0;var guards:=0;var heals:=0;var boss_seen:=false;var steps:=0
++	for tick in range(2700):
++		steps+=1
++		var stage:int=s.tactic_stage()
++		if stage>=3:break
++		if stage==2:boss_seen=true
++		var mage_needs:bool=(int(s.tactics.proof.get(2,0))&(1<<(stage-1)))==0
++		if dungeon==4 and stage==1 and s.guard_mask==3:
++			for p in s.players.values():
++				var idx:int=0 if p.id<=2 else 1
++				var delta:Vector3=S.Reservoir.VALVES[idx]-p.p
++				move(s,p,delta)
++				if delta.length()<2.2 and (s.valve_mask&(1<<idx))==0:dungeon_act(s,p.id,5)
++			s.step();continue
++		for p in s.players.values():
++			if p.hp<=0:continue
++			var nearest:Dictionary=s.nearest_foe(p.p,60.)
++			if nearest.is_empty():
++				if dungeon==4 and stage==2:move(s,p,Vector3(0,0,-10)-p.p)
++				continue
++			var distance:float=p.p.distance_to(nearest.p)
++			var desired:=2.3 if p.style in [0,2] else (7.5 if p.style==1 else 5.5)
++			var dx:Vector3=nearest.p-p.p
++			move(s,p,-dx if p.style==1 and mage_needs and distance<7.2 else dx if distance>desired else Vector3.ZERO)
++			# Deliberate group coordination: leave a real target alive until
++			# the mage has executed the required long-range strike that phase.
++			var hold_damage:bool=mage_needs and p.style!=1 and s.foes.size()==1 and nearest.hp<nearest.max_hp*.6
++			if p.power<=0.:
++				if p.style in [1,2]:
++					for e in s.foes.values():
++						if s.interrupt_eligible(p,Vector2i(e.id,e.sequence)) and s.interrupt_protected_ally(p,e):
++							interrupts+=int(dungeon_act(s,p.id,K.interrupt_encode(e.id,e.sequence)));break
++				if p.style==0:
++					for a in s.players.values():
++						if not s.focus_aid_eligible(p,a.id):continue
++						if s.foes.values().any(func(e):return not e.cast.is_empty() and e.wind<.55 and S.Combat.contains(e.cast,a.p) and s.combat_line_clear(e.cast.origin,a.p)):
++							guards+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.style==3:
++					for a in s.players.values():
++						if a.hp<a.max_hp-14. and s.focus_aid_eligible(p,a.id):heals+=int(dungeon_act(s,p.id,K.focus_encode(a.id)));break
++				if p.queued.is_empty():
++					if p.style==3:
++						if s.players.values().any(func(a):return a.hp>0 and a.hp<a.max_hp-14. and a.p.distance_to(p.p)<8.):dungeon_act(s,p.id,K.ALTERNATE)
++					elif not hold_damage and distance<=S.Target.reach(p.style,K.ALTERNATE) and (p.style!=1 or not mage_needs or distance>=7.2):dungeon_act(s,p.id,S.Target.encode(K.ALTERNATE,nearest.id))
++			for e in s.foes.values():
++				if e.cast.is_empty() or e.wind>.28 or p.dodge>0. or p.invuln>0. or not S.Combat.contains(e.cast,p.p):continue
++				var escape:Vector3=p.p-e.cast.center
++				if e.cast.shape=="lane":escape=Vector3(e.cast.dir.z,0,-e.cast.dir.x)
++				if escape.length()<.1:escape=Vector3.RIGHT
++				move(s,p,escape);dodges+=int(dungeon_act(s,p.id,4));break
++			if not hold_damage and (p.style!=1 or not mage_needs or nearest.hp>90.) and p.basic<=0. and distance<=S.Target.reach(p.style,1):dungeon_act(s,p.id,S.Target.encode(1,nearest.id))
++			if p.style==3 and p.hp<p.max_hp-20. and p.heal<=0.:dungeon_act(s,p.id,3)
++		s.step()
++	var survivors:int=s.living_count()
++	print("DUNGEON ",dungeon," stage ",s.tactic_stage()," steps ",steps," survivors ",survivors," dodges ",dodges," interrupt/guard/heal intents ",interrupts,"/",guards,"/",heals," phase proof ",s.tactics.proof)
++	check(boss_seen and s.tactic_stage()==3,"Actual dungeon clear "+str(dungeon))
++	check(survivors>=2 and dodges>0,"Cooperative survival and real telegraph dodges")
++	if dungeon==4:check(s.valve_mask==3,"Both physical valves activated")
++
++	var original:Array=[]
++	var field:String="heartwood" if dungeon==3 else "tidal"
++	for id in [1,2,3,4]:original.append(store.profiles[keys[id]][field])
++	host.save_realm_clear(dungeon,s)
++	check(s.award_state==1 and not host.realm_fault,"Actual authoritative durable victory")
++	for id in [1,2,3,4]:
++		check(store.profiles[keys[id]][field]==original[id-1]+1,"Each participant receives real personal expedition credit")
++		check(world.transfer(id,World.HUB),"return from expedition")
++	s.focus_party_allowed=Callable()
++
++
++
++
++func journey_row(id:int,item:int,tab:int):
++	var frame:=world.snapshot_for(id);frame.realm=true;frame.story=p(id).story
++	var rows:=Log.rows(frame,p(id),p(id).supplies,3248,{})
++	var matches:Array=rows[tab].filter(func(r):return r.mode==W.wrist_mastery_key(item))
++	check(matches.size()==1,"unique personal wrist journal route")
++	if matches.size()==1:check(matches[0].button==("" if tab==Log.HISTORY else "Track"),"correct journal state")
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("wrist-apex-qa-"):quit(3);return
++	for n in [0,1,2,3,4,5,9]:
++		for h in [0,1,2,3]:
++			for t in [0,1,2,3]:
++				for boots in [0,96]:
++					for atlas in [0,S.Atlas.COMPLETE]:
++						for c in [0,2,3,5]:
++							var q={"commissions":c,"expeditions":n,"heartwood":h,"tidal":t,"glass":boots,"atlas":atlas}
++							var expected_g:=4 if c>=5 and h>=2 and t>=1 and boots==96 and atlas==S.Atlas.COMPLETE else W.wrist_rank(q,1,3247)
++							var expected_s:=4 if n>=5 and h>=3 and t>=3 and c>=3 else W.wrist_rank(q,2,3247)
++							for item in [1,2]:
++								var expected:=expected_g if item==1 else expected_s
++								check(W.wrist_rank(q,item,3248)==expected,"every prerequisite boundary")
++								check(W.wrist_next(q,item,3248).is_empty()==(expected==4),"finished only at IV")
++								check(W.wrist_rank(q,item,3247)<=3 and W.wrist_next(q,item,3247).is_empty()==(W.wrist_rank(q,item,3247)==3),"compatible 3247 progress")
++								q.wrist_module=item if expected>0 else 0
++								check(W.wrist_yield(q,3248)==(maxi(0,expected-2) if item==1 else 0),"fitted only yield")
++								check(is_equal_approx(W.wrist_incoming(q,3248),W.WRIST_INCOMING[expected] if item==2 else 1.),"exclusive defense")
++								check(is_equal_approx(W.wrist_dodge(q,3248),W.WRIST_DODGE[expected] if item==2 else 1.),"exclusive dodge")
++								check(W.wrist_rest(q,900,3248)==(roundi(900*W.WRIST_REST[expected]) if item==1 else 900),"exclusive rest")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17 ledger")
++	var node:=Node3D.new();host=Runtime.new(node);host.dedicated=true;host.sim=world;host.realm_store=store
++	for id in range(1,6):
++		var entry:Dictionary=store.create("Apex "+str(id),0,(id-1)%4,str(id).repeat(64))
++		keys[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		profile.commissions=5 if id==1 or id==5 else 3
++		profile.expeditions=5 if id==2 else 1
++		profile.heartwood=2 if id==2 else 1
++		profile.tidal=3 if id==2 else 1
++		profile.glass=96 if id==1 or id==5 else 0
++		profile.atlas=S.Atlas.COMPLETE if id==1 or id==5 else 0
++		profile.supplies=[20,20,5];profile.aether=25
++		for i in [0,1,4]:profile.story[i]=S.Story.TALK|S.Story.complete(i)|S.Story.CLAIM
++	check(store.persist(seed),"controlled prior personal receipts only")
++	host.realm_members=keys;world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	var hub:RefCounted=world.zones[0];hub.foes.clear()
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		check(world.add_player(id,profile.name,profile.people,profile.style),"join world")
++		world.apply_profile(p(id),profile)
++		check(world.personal[id].open("user://apex-"+str(id)+".json"),"personal trail")
++		p(id).commission_owner=keys[id];p(id).party_view=true;p(id).wrist_view=true;p(id).plant_press_view=true
++		point(id,S.WORKSHOP)
++	for id in [1,2,5]:
++		var item:=2 if id==2 else 1
++		check(act(id,W.WRIST_FIRST_ACTION+item) and W.wrist_rank(p(id),item)==3,"fit prior Rank III module")
++		journey_row(id,item,Log.AVAILABLE)
++		check(W.wrist_next(p(id),item,3248).mode=="heartwood","next personal Heartwood proof")
++		var frame:=world.snapshot_for(id);frame.realm=true
++		check(Way.wrist_mastery_route(item,frame,p(id),p(id).supplies,3248).get("p") is Vector3,"actual route guide")
++	var before_observer:Dictionary=store.profiles[keys[5]].duplicate(true)
++	fight(World.FRONTIER)
++	check(W.wrist_rank(p(1),1)==4 and W.wrist_rank(p(2),2)==4,"both modules earned from real cooperative victory")
++	check(store.profiles[keys[5]]==before_observer and W.wrist_rank(p(5),1)==3,"nonparticipant not granted")
++	check(W.wrist_rank(p(3),1)<4 and W.wrist_rank(p(4),2)<4,"other participants get only actual personal proof")
++	journey_row(1,1,Log.HISTORY);journey_row(2,2,Log.HISTORY)
++	check(Inv.wrist_item(p(1),1,3248).title.contains("Rank 4") and Inv.wrist_item(p(1),1,3248).route=="","equipment displays Rank IV")
++	check(W.wrist_effect(1,4).contains("+2") and W.wrist_effect(2,4).contains("15%"),"effects displayed")
++	check(W.wrist_rank(p(1),1,3247)==3 and W.wrist_rank(p(2),2,3247)==3,"previous build derives only rank III")
++	var cell:=Vector2i(1,-3)
++	point(1,S.WORKSHOP);check(travel(1,S.Herbs.point(cell)),"walk to grove after expedition")
++	p(1).hub_cd=0.;var prior:int=p(1).supplies[0]
++	var base:=S.Earned.trail_yield(p(1),p(1).story,3248)
++	check(act(1,5) and p(1).supplies[0]==prior+base+2,"actual Rank IV harvest")
++	check(hub.node_wait(p(1),hub.herb_return,cell) in [449,450],"actual half-time regeneration")
++	p(1).hub_cd=0.;prior=p(1).supplies[0];act(1,5)
++	check(p(1).supplies[0]==prior,"fresh input cannot harvest exhausted plant")
++	point(5,S.Herbs.point(cell));prior=p(5).supplies[0]
++	check(act(5,5) and p(5).supplies[0]==prior+S.Earned.trail_yield(p(5),p(5).story,3248)+1,"friend Rank III separate")
++	check(hub.node_wait(p(5),hub.herb_return,cell) in [539,540],"separate personal rest")
++	var cap:Dictionary=store.profiles[keys[1]].duplicate(true);cap.supplies=[98,99,0]
++	check(S.Earned.harvest(cap,"gather_dawnleaf",3248) and cap.supplies[0]==99 and not S.Earned.harvest(cap,"gather_sunresin",3248),"pouch caps")
++	check(S.Earned.plant_press_rank(p(1),p(1).story,3248)==2,"Rank IV retains valid field press recipe limit")
++	var sim:=S.new();sim.managed=true;sim.realm=true;sim.wave=1
++	sim.add_player(2,"Apex combat",0,1);sim.phase="wave"
++	var hero:Dictionary=sim.players[2];sim.apply_profile(hero,store.profiles[keys[2]])
++	hero.p=Vector3.ZERO;hero.travel_lock=0.;hero.gear_set=0;hero.loadout_view=true;hero.boss_mark_view=true;hero.charm_view=true;hero.charm_ascension_view=true;hero.set_mastery_view=true;hero.triad_view=true
++	for fit in [2,0,2]:
++		hero.wrist_module=fit;hero.hp=hero.max_hp;hero.invuln=0.;hero.dodge=0.;hero.move=Vector2.RIGHT
++		var readout:=Inv.loadout_readout(hero,hero.story,hero.advancement,3248)
++		var hp:float=hero.hp
++		sim.hit_player(hero,20.)
++		check(is_equal_approx((hp-hero.hp)/20.,readout.incoming/100.),"exact authority incoming matches equipment")
++		check(is_equal_approx((hp-hero.hp)/20.,.9 if fit==2 else 1.),"actual fitted damage")
++		sim.perform(hero,4)
++		check(is_equal_approx(hero.dodge,readout.dodge),"actual dodge matches equipment")
++		check(is_equal_approx(hero.dodge,(1.8-S.Reservoir.dodge_bonus(hero.tidal))*(.85 if fit==2 else 1.)),"actual fitted dodge")
++	point(1,S.Herbs.point(cell));check(act(1,W.WRIST_FIRST_ACTION) and W.wrist_yield(p(1))==0 and W.wrist_rank(p(1),1)==4,"stow suspends effect not earned rank")
++	point(1,S.Herbs.point(cell))
++	check(act(1,W.WRIST_FIRST_ACTION+1) and W.wrist_yield(p(1))==2,"free refit restores")
++	var cold:=Store.new();check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==store.profiles and W.wrist_rank(cold.profiles[keys[1]],1)==4 and W.wrist_rank(cold.profiles[keys[2]],2)==4,"cold v17 proof and fit")
++	var saved:=store.profiles.duplicate(true);var bytes:=FileAccess.get_file_as_bytes(PATH)
++	store.path="/dev/null/ledger";point(1,S.Herbs.point(cell));act(1,W.WRIST_FIRST_ACTION)
++	check(store.profiles==saved and W.wrist_current(p(1))==1 and FileAccess.get_file_as_bytes(PATH)==bytes and host.realm_fault,"failed stow is atomic")
++	store.path=PATH
++	print("WRIST APEX QA ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();node.free();world.close();quit(2 if failures else 0)
+diff --git a/game/tests/wrist_apex_qa.gd.uid b/game/tests/wrist_apex_qa.gd.uid
+new file mode 100644
+index 0000000..f526d1f
+--- /dev/null
++++ b/game/tests/wrist_apex_qa.gd.uid
+@@ -0,0 +1 @@
++uid://bskd3sjnldaaa
