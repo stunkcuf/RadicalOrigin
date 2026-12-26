@@ -1,11 +1,21 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.32.53 (3253) · Dedicated realm: 0.32.53 (3253)** · December 26, 2026
-[Latest release evidence](tests/evidence/3253-northern-evacuation.md) · [Release record](updates/candidates/3253.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.32.54 (3254) · Dedicated realm: 0.32.54 (3254)** · December 26, 2026
+[Latest release evidence](tests/evidence/3254-salvager-mastery.md) · [Release record](updates/candidates/3254.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Northern Evacuation Relay (3253)
+## Current milestone — Field Salvager Mastery (3254)
+
+Field Salvager Mastery adds a third earned rank of the existing Field Salvager Harness: four personal regional memories plus two personal victories each at Ashglass, Heartwood and Tideglass. In the field, safely stationary, Ctrl+Shift+E collects up to six ordinary personal caches within 5m in one transaction; ordinary Ctrl+E remains two/four within 3m, E and champion/Sorter Shift+E are unchanged. Each raw cache still yields up to three materials and tonic caches still one, with full, expired, champion, out-of-range and other players' caches left untouched. J tracks the next proof through the Equipment card. No new save fields or art. 865/865 mastery and 10,381/10,381 regression checks per exact source, native and embedded bridge, including actual personal six-cache co-op reward, physical authority movement in First Journey, failed writes and cold v17. Exact native TLS candidate→3253→candidate, 78 private chunks verified. No new art; physical Windows two-home and graphics remain unmeasured. [Evidence](tests/evidence/3254-salvager-mastery.md).
+
+1. **Single-world launch/resume — Done in isolated native TLS fixture; Blocked:** independent physical Windows two-home reconnect/progression test.
+2. **Open world/co-op — In progress:** 40 optional personal camp stories and shared hunts with separately earned salvage; Next: new meaningful settlement and exploration routes.
+3. **Combat, peoples, progression, loot, crafting and story — Done:** Field Salvager Mastery; Next: broader earned equipment, substantive cooperative stories and production art after applicable QA.
+4. **Windows performance/update/Steam — In progress:** exact embedded flow and matching launcher channel; Blocked: representative Windows GPU/performance and Steam readiness.
+5. **Authoritative persistent multiplayer — In progress:** transactional v17, native TLS recovery and private live ready heartbeat; Blocked: measured two-home Windows and larger scale.
+
+## Previous milestone — Northern Evacuation Relay (3253)
 
 Northern Evacuation Relay adds three connected optional personal camp stories (40 total): Astra’s Evacuation Signal (Northroad → Pilgrim’s Rest), Iven’s Refuge Ledger (Pilgrim’s Rest → Westwind), and Lyra’s Hearthbound Names (Westwind → Embertrail). Each requires personally credited named encounters and ordered surveys, with voluntary supplies at the receiving camp. Full reports award a total of 17 Aether, 1,220 XP, gross 8 Dawnleaf, 8 Sunresin and 2 tonics before pledges. Light reports require no supplies; Notes exchange 1 Aether for +50 XP. Ctrl+Shift+Y at a safe stationary camp keeper abandons the current personal route without reward or consumption, permitting another choice. Party plans remain advisory. No new save fields or art. 288/288 continuous-route and 288/288 targeted checks per exact source, native and embedded bridge, 23,068 continuous authority ticks and 4,449/4,449 regression checks per surface. Native TLS candidate→3252→candidate and all 78 private chunks verified. No new art; physical Windows two-home and graphics remain unmeasured. [Evidence](tests/evidence/3253-northern-evacuation.md).
 

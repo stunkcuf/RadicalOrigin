@@ -1,6 +1,6 @@
 # Build 3254 — Field Salvager Mastery
 
-**Staged:** exact source, native and embedded Windows flow verified; realm and launcher 3253 at staging. Parent `e8040917eb869a4e7fa9d9a9f4b24767c665ef50`.
+**Live:** exact source, native and embedded Windows flow verified; same realm and matching Windows launcher channel 3254. Parent `e8040917eb869a4e7fa9d9a9f4b24767c665ef50`.
 
 ## Playable change
 
@@ -19,3 +19,7 @@ Three exact native TLS loopback passes candidate → compatible 3253 → candida
 No new art or screenshot: headless tests and no graphics device. No physical Windows GPU, independent two-home WAN, Steam or scale claim. Native release assertions were not used as test evidence.
 
 [Release record](../../updates/candidates/3254.json) · [Source patch](../../updates/candidates/3254-salvager-mastery.patch) · [Recovery chain](../release3254/source-chain.json).
+
+## Live promotion
+
+Worker deployment `e0e1b972-f69b-4beb-9951-80899dbe5a5d`. Exact native heartbeat ready build 3254 at 2026-12-26T17:08:02.148Z, unoccupied; public health ready; exact promotion marker cleared. Existing app and Durable Object identity retained. All 19 static Git files verified, including exact bridge and embedded flow bytes, before promotion. Channel and docs committed as one revision with optimistic branch lease.
