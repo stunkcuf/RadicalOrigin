@@ -1,8 +1,8 @@
 {
   "build": 3255,
   "version": "0.32.55",
-  "status": "STAGED_VERIFIED",
-  "realmBuild": 3254,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3255,
   "sourceParentBuild": 3254,
   "sourceCommit": "88e8eddc829627cf01833c6e4ee6114fa12167e2",
   "sourcePatch": "updates/candidates/3255-crossroads-caravans.patch",
@@ -36,8 +36,8 @@
     "bytes": 1130684,
     "sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3255/source-chain.json",
   "evidence": "tests/evidence/3255-crossroads-caravans.md",
   "tests": {
@@ -61,8 +61,20 @@
     "verifiedRestoredArchiveGameFiles": 1738,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19,
+    "exactBinaryContentReadbacks": 2
   },
   "workerVersion": "14a12d2a-6e35-4f81-b009-ab89b153452e",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+  "staticCommit": "87660a7c9ab01a6e21d99f0ecfd60651ed709e57",
+  "privateNativeHeartbeat": {
+    "time": 1798309383092,
+    "build": 3255,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }
