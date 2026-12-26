@@ -1,0 +1,62 @@
+{
+  "build": 3236,
+  "version": "0.32.36",
+  "status": "STAGED_VERIFIED_NOT_LIVE",
+  "realmBuild": 3235,
+  "sourceParentBuild": 3235,
+  "sourceCommit": "e574dd8e648bdac80c754d8d88170980db371f3b",
+  "sourcePatch": "updates/candidates/3236-homebound-caravan.patch",
+  "sourcePatchSha256": "981abcc787db945b7b5b26ce5c6b0b6017de5ed91e4a440a6cf65b1f003abe35",
+  "pack": {
+    "build": 3236,
+    "bytes": 5056424,
+    "sha256": "a64a8602662df300ec2b17c62a0018ff68521f1eb53bbfff4184bbfb5b89028a",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3236,
+    "bytes": 5056436,
+    "sha256": "964bfefcdaa339f8d4d21498e23838ad748e3932b96e909c703638c5ea81ac2a",
+    "executableSha256": "2ff6b37a0c12bc3634659f40e111711ce7d5dacf22ddf1fe9d6d9d09f3db92c3",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1079772,
+    "sha256": "1cdd5364b4d2f1a57803eae551790da03bd2731a29dedbfe9e7d1f316226fc66",
+    "blob": "414176fd9a381d876100ca48aab142414ebc9094"
+  },
+  "flow": {
+    "bytes": 1070956,
+    "sha256": "2254b181891b8007f37b0c01fe231d93a66c8c65cded61f31bd9d7e9e662ab02",
+    "blob": "412b58108bb7e7d486ac204a6482f00ae23c5228"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3236,
+    "bytes": 1079772,
+    "sha256": "1cdd5364b4d2f1a57803eae551790da03bd2731a29dedbfe9e7d1f316226fc66"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3236/source-chain.json",
+  "evidence": "tests/evidence/3236-homebound-caravan.md",
+  "tests": {
+    "homeboundCaravanPerSurface": 266,
+    "regressionsPerSurface": 117124,
+    "authorityTicks": 32861,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 400,
+    "updatedScripts": 8,
+    "immutableFlowEntries": 97,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 108,
+    "verifiedNonAssetCodeConfigFiles": 290,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "43d5dd59-62fa-4395-a63d-6e26dade3918",
+  "verifiedParts": 78
+}
