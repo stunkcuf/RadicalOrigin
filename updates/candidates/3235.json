@@ -1,0 +1,61 @@
+{
+  "build": 3235,
+  "version": "0.32.35",
+  "status": "VERIFIED_STAGED",
+  "realmBuild": 3234,
+  "sourceParentBuild": 3234,
+  "sourceCommit": "72861e01a2a1b7e0fed22931fb4357b70901c29e",
+  "sourcePatch": "updates/candidates/3235-grove-field-press.patch",
+  "sourcePatchSha256": "20117c3ba6d464810e1d8759799c4623f79134eae0d144e50cf908c6f88edcb1",
+  "pack": {
+    "build": 3235,
+    "bytes": 5055848,
+    "sha256": "fa7dabca3d2ee7ce2ffaa8430bf91300604619660b97291f9b4cff4bd587e19a",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3235,
+    "bytes": 5055860,
+    "sha256": "f45a2dcce6ac57b61b769a552108f9e1adad032783fc306c8604e1bb741c5337",
+    "executableSha256": "47de5e560c84a6aefe81e29662de4d98d3ab077452a70cdb1cc7ef5c62709b7d",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1079196,
+    "sha256": "f4a6ad60068a3169d624d3b45e3da31d1aaeeb0ddebbfbd2dedf6ad27631b871",
+    "blob": "877bc0eaeb7446ef3fe234ff3cb4431eee828a78"
+  },
+  "flow": {
+    "bytes": 1070380,
+    "sha256": "e5a54d4892f18fcfdd69d15082dbc07592ddd63b7b203c423b09a6e32106939e",
+    "blob": "187d3081928e9a9caa6ef9fa9ea32554fb903775"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3235,
+    "bytes": 1079196,
+    "sha256": "f4a6ad60068a3169d624d3b45e3da31d1aaeeb0ddebbfbd2dedf6ad27631b871"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3235/source-chain.json",
+  "evidence": "tests/evidence/3235-grove-field-press.md",
+  "tests": {
+    "grovePressPerSurface": 74807,
+    "regressionsPerSurface": 3906,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 402,
+    "updatedScripts": 6,
+    "immutableFlowEntries": 99,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 107,
+    "verifiedNonAssetNonCacheGameFiles": 279,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "1e7301a0-3519-48d3-8a1f-3dde6e6212e4",
+  "verifiedParts": 78
+}

@@ -1,0 +1,390 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index ec5a6fe..11f1b0a 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -525,3 +525,44 @@ static func ward_infuser_read(raw:PackedInt32Array,build:int)->Dictionary:
+ 	if build<WARD_INFUSER_BUILD or raw.size()!=5 or raw[0]!=WARD_INFUSER_FEATURE or raw[1]<0 or raw[1]>4 or raw[2]<0 or raw[2]>2 or raw[3]<0 or raw[3]>WARD_DURATION[raw[2]] or raw[4] not in [0,1]:return {}
+ 	if raw[4]==1 and (raw[2]==0 or raw[3]>0):return {}
+ 	return {"zone":raw[1],"rank":raw[2],"active":raw[3],"ready":raw[4]==1}
++
++# Grove Field Press: fresh plant material is consumed on the spot, not
++# first added to a full pouch. The rest of each normal recipe is carried.
++# Existing earned Grove Lens + Alchemy Kit, no new durable field.
++const PLANT_PRESS_BUILD=3235
++const PLANT_PRESS_CAPABILITY=370788
++const PLANT_PRESS_ACTION=370789
++const PLANT_PRESS_PREFIX="plant_press_"
++const PressCharms=preload("res://realm_charms.gd")
++
++static func plant_press_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<PLANT_PRESS_BUILD or PressCharms.wrist_current(p,build)!=1 or alchemy_rank(p,book,build)==0:return 0
++	return maxi(0,PressCharms.wrist_rank(p,1,build)-1)
++
++# One fresh unit of the plant's material per tonic; no extra harvest,
++# even when a mastered lens could have harvested four units. Exact batch
++# is bounded by normal yield, rank, complementary ingredients and pouch.
++static func plant_press_count(p:Dictionary,book:Variant,stock:Array,kind:int,build:int)->int:
++	if kind not in [0,1] or not Supplies.valid(stock):return 0
++	var count:=mini(plant_press_rank(p,book,build),plant_yield(p,book,build))
++	count=mini(count,Supplies.LIMITS[2]-int(stock[2]))
++	for i in range(2):
++		var cost:int=Supplies.COST[i]-int(i==kind)
++		if cost>0:count=mini(count,int(stock[i])/cost)
++	return count
++
++static func plant_press_operation(kind:int,count:int)->String:
++	return PLANT_PRESS_PREFIX+str(kind)+"_"+str(count) if kind in [0,1] and count in [1,2] else ""
++
++static func plant_press_parse(operation:String)->Vector2i:
++	for kind in range(2):
++		for count in [1,2]:
++			if operation==plant_press_operation(kind,count):return Vector2i(kind,count)
++	return Vector2i(-1,0)
++
++static func plant_press_apply(p:Dictionary,operation:String,build:int)->bool:
++	var choice:=plant_press_parse(operation)
++	if choice.x<0 or choice.y!=plant_press_count(p,p.get("story",[]),p.get("supplies",[]),choice.x,build):return false
++	for i in range(2):p.supplies[i]-=(Supplies.COST[i]-int(i==choice.x))*choice.y
++	p.supplies[2]+=choice.y
++	return true
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 26c6170..69e4b14 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -288,7 +288,7 @@ static func salvager_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 
+ static func alchemy_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.alchemy_rank(me,book,build)
+-	return {"id":"alchemy","title":"Field Alchemy Kit • Rank "+str(rank_) if rank_>0 else "Field Alchemy Kit","n":int(rank_>0),"color":Color("#a6e3a4"),"info":"Brew personal tonics anywhere safe in the open world. Rank I: up to 3 per batch; Rank II: up to 6. Standard 2 Dawnleaf + 1 Sunresin each. Stop and leave combat first. Other recipes still need a forge.","route":Earned.ALCHEMY_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++	return {"id":"alchemy","title":"Field Alchemy Kit • Rank "+str(rank_) if rank_>0 else "Field Alchemy Kit","n":int(rank_>0),"color":Color("#a6e3a4"),"info":"Brew personal tonics anywhere safe in the open world. Rank I: up to 3 per batch; Rank II: up to 6. Standard 2 Dawnleaf + 1 Sunresin each. Stop and leave combat first. Other recipes still need a forge." + (" Grove Lens II/III + Alt+E at fresh plants: 1/2 tonics, one fresh unit per tonic and remaining ingredients from pouch. No raw harvest." if build>=Earned.PLANT_PRESS_BUILD else ""),"route":Earned.ALCHEMY_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
+ # Keep eleven equipment cells and reserve the twelfth for pagination.
+ # Selection determines the page, including shortcuts from the hero slots.
+@@ -311,7 +311,7 @@ static func wrist_item(me:Dictionary,item:int,build:int)->Dictionary:
+ 	var rank_:=Charms.wrist_rank(me,item,build)
+ 	var active:=Charms.wrist_current(me,build)
+ 	var next:=Charms.wrist_next(me,item,build)
+-	return {"id":"wrist"+str(item),"wrist":item,"title":Charms.WRIST_NAMES[item]+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Charms.WRIST_COLORS[item],"info":Charms.wrist_effect(item,maxi(1,rank_))+" • Separate wrist slot, free safe swap. "+(Charms.wrist_status(me,item,build) if item>0 else ""),"route":Charms.wrist_mastery_key(item) if build>=Charms.WRIST_MASTERY_BUILD and not next.is_empty() else Charms.WRIST_ROUTES[item] if rank_<2 else "","relic":0,"status":"Equipped" if active==item and item>0 else "Owned" if rank_>0 else "Earn"}
++	return {"id":"wrist"+str(item),"wrist":item,"title":Charms.WRIST_NAMES[item]+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Charms.WRIST_COLORS[item],"info":Charms.wrist_effect(item,maxi(1,rank_))+" • Separate wrist slot, free safe swap. "+(Charms.wrist_status(me,item,build) if item>0 else "")+(" • Grove Field Press: with Field Alchemy Kit, fit Lens II/III and Alt+E at a fresh plant to press 1/2 tonics." if item==1 and build>=Earned.PLANT_PRESS_BUILD else ""),"route":Charms.wrist_mastery_key(item) if build>=Charms.WRIST_MASTERY_BUILD and not next.is_empty() else Charms.WRIST_ROUTES[item] if rank_<2 else "","relic":0,"status":"Equipped" if active==item and item>0 else "Owned" if rank_>0 else "Earn"}
+ 
+ static func wrist_offer(me:Dictionary,item:int,swap:bool,build:int)->bool:
+ 	return me.has("wrist_module") and swap and item in [0,1,2] and (item==0 or Charms.wrist_rank(me,item,build)>0) and Charms.wrist_current(me,build)!=item
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index 0305d0b..c284794 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -433,6 +433,9 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			var count:=Supplies.batch_operation(operation)
+ 			if count<2 or not Supplies.brew_batch(p.supplies,count):return {}
+ 			Progress.earn(p.advancement,Progress.reward("brew_tonic")*count)
++		_ when operation.begins_with(Sim.Earned.PLANT_PRESS_PREFIX):
++			if not Sim.Earned.plant_press_apply(p,operation,preload("res://release_info.gd").BUILD):return {}
++			Progress.earn(p.advancement,Progress.reward("brew_tonic")*Sim.Earned.plant_press_parse(operation).y)
+ 		"wild_gather_dawnleaf","wild_gather_sunresin":
+ 			if not Sim.Earned.harvest(p,operation.trim_prefix("wild_"),preload("res://release_info.gd").BUILD):return {}
+ 		"gather_dawnleaf","gather_sunresin":
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 10bd330..3cdb0f5 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3234
+-const VERSION="0.32.34"
++const BUILD=3235
++const VERSION="0.32.35"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/grove_field_press_qa.gd b/game/tests/grove_field_press_qa.gd
+new file mode 100644
+index 0000000..c11c302
+--- /dev/null
++++ b/game/tests/grove_field_press_qa.gd
+@@ -0,0 +1,149 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Inv=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const E=S.Earned
++const H=S.Herbs
++const PATH="user://grove-press.json"
++var checks:=0
++var errors:=0
++var world:=W.new()
++var store:=Store.new()
++var host:R
++var zone:RefCounted
++var keys:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:errors+=1;push_error(msg)
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func p(id:int)->Dictionary:return world.players[id]
++func pos_at(id:int,at:Vector3):
++	p(id).p=at;p(id).hub_cd=0.;p(id).recall_combat=0.;p(id).travel_lock=0.;p(id).move=Vector2.ZERO
++func send(id:int,code:=E.PLANT_PRESS_ACTION)->bool:return world.action(id,int(p(id).last_action)+1,code)
++func walk(id:int,at:Vector3)->bool:
++	var hero:=p(id)
++	for i in range(6000):
++		if hero.p.distance_to(at)<=2.0:
++			world.movement(id,int(hero.last_input)+1,Vector2.ZERO);world.step()
++			print("Walk ",at," in ",i," ticks");return true
++		var frame:=world.snapshot_for(id)
++		var goal:=Way.collision_guide(Way.trail_guide(Way.dest(at,"Grove"),frame,hero),frame,hero)
++		if not goal.get("p") is Vector3:return false
++		var dir:Vector3=goal.p-hero.p
++		world.movement(id,int(hero.last_input)+1,Vector2(dir.x,dir.z).normalized());world.step()
++	return false
++func refresh(client:R):
++	client.frame=client.Protocol.decode(client.Protocol.encode(world.snapshot_for(1)))
++	client.frame.merge(client.Protocol.decode_map(client.Protocol.encode_map(world.personal[1],p(1).story)),true)
++	client.frame.players[1].wrist_module=p(1).wrist_module
++	client.action_seq=p(1).last_action;client.input_seq=p(1).last_input;client.supplies=p(1).supplies.duplicate()
++	client.relic_safe=zone.relic_safe(p(1))
++	client.near_herbs=H.read(H.packet(p(1),zone.node_claims(p(1),zone.herb_return),zone.tick,true)).nodes
++func press_ui(client:R,alt:=true):
++	refresh(client)
++	var event:=InputEventKey.new();event.pressed=true;event.physical_keycode=KEY_E;event.alt_pressed=alt
++	client.input_event(event);zone.step()
++func set_stock(id:int,stock:Array):
++	var next:=store.profiles.duplicate(true);next[keys[id]].supplies=stock.duplicate();check(store.persist(next),"valid fixture stock");world.apply_profile(p(id),next[keys[id]])
++func projected(before:Dictionary,id:int,kind:int,count:int)->Dictionary:
++	var next:=before.duplicate(true);var profile:Dictionary=next[keys[id]]
++	for i in range(2):profile.supplies[i]-=(S.Supplies.COST[i]-int(kind==i))*count
++	profile.supplies[2]+=count
++	S.Progress.earn(profile.advancement,10*count)
++	return next
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("grove-press-qa-"):quit(3);return
++	for c in [0,1,2,3]:
++		for n in [0,1,3,7]:
++			for glass in [0,96]:
++				for atlas in [0,S.Atlas.COMPLETE]:
++					for lens in [0,1,2]:
++						var hero:Dictionary={"commissions":c,"glass":glass,"atlas":atlas,"wrist_module":lens,"expeditions":1,"story":book(n)}
++						var rank_:int=0 if c<3 or n==0 or (glass==0 and atlas==0) or lens!=1 else 2 if glass>0 and atlas==S.Atlas.COMPLETE else 1
++						check(E.plant_press_rank(hero,hero.story,3235)==rank_ and E.plant_press_rank(hero,hero.story,3234)==0,"rank and legacy projection")
++						for a in [0,1,2,3,4,99]:
++							for b in [0,1,2,99]:
++								for t in [0,18,19,20]:
++									for kind in [0,1]:
++										var stock:=[a,b,t]
++										var expect:=mini(rank_,20-t)
++										expect=mini(expect,a if kind==0 else a/2)
++										if kind==0:expect=mini(expect,b)
++										check(E.plant_press_count(hero,hero.story,stock,kind,3235)==expect,"bounded exact recipe and output")
++										var test:=hero.duplicate(true);test.supplies=stock.duplicate()
++										if expect>0:
++											check(E.plant_press_apply(test,E.plant_press_operation(kind,expect),3235),"apply exact count")
++											check(test.supplies==[a-(2-int(kind==0))*expect,b-(1-int(kind==1))*expect,t+expect],"exact recipe conservation")
++										else:check(not E.plant_press_apply(test,E.plant_press_operation(kind,1),3235) and test.supplies==stock,"no mutation on invalid recipe")
++	for op in ["plant_press_0_0","plant_press_0_3","plant_press_1_02","plant_press_-1_1","plant_press_2_1","plant_press_1_1x","plant_press_0_1_more"]:
++		check(E.plant_press_parse(op).x<0,"forged operation rejected")
++	check(S.CampJourneys.accept_route(E.PLANT_PRESS_ACTION)<0 and S.CampJourneys.choice_decode(E.PLANT_PRESS_ACTION).x<0 and not S.CraftOrders.is_action(E.PLANT_PRESS_ACTION) and not S.Workshop.is_action(E.PLANT_PRESS_ACTION),"disjoint action")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"new isolated v17")
++	var holder:=Node3D.new();host=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store;world.realm_transact=host.realm_transaction;zone=world.zones[W.HUB]
++	for id in [1,2,3,4]:
++		var entry:=store.create("Grove QA "+str(id),id-1,id-1,str(id).repeat(64));keys[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		profile.commissions=3 if id!=3 else 1;profile.story=book(1)
++		profile.glass=96;profile.atlas=S.Atlas.COMPLETE if id==1 or id==4 else 0;profile.wrist_module=1
++		profile.supplies=[99,99,16]
++	check(store.persist(seed),"distinct earned records")
++	host.realm_members=keys
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		check(world.add_player(id,profile.name,profile.people,profile.style),"join")
++		world.apply_profile(p(id),profile);p(id).commission_owner=keys[id];p(id).plant_press_view=id!=4;p(id).wrist_view=true;p(id).party_view=true
++		pos_at(id,S.WORKSHOP)
++	zone.foes.clear()
++	check(host.party_service.command(world,1,"invite:2",1000) and host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"actual consenting friends")
++	var leaf:=Vector2i(0,0);var resin:=Vector2i(-1,0)
++	check(H.valid(leaf) and H.kind(leaf)==0 and H.valid(resin) and H.kind(resin)==1,"existing starter plants")
++	check(not send(1) and host.realm_transaction(1,E.plant_press_operation(0,2)).is_empty(),"range and forged transaction denied")
++	check(walk(1,H.point(leaf)) and walk(2,H.point(leaf)),"both actually walk to plant")
++	pos_at(3,H.point(leaf));pos_at(4,H.point(leaf))
++	check(not send(3) and not send(4) and host.realm_transaction(4,E.plant_press_operation(0,2)).is_empty(),"unearned and legacy denied")
++	var node:=Node3D.new();root.add_child(node);var client:=R.new(node);node.add_child(client);client.sim=world;client.hosting=true;client.running=true;client.joined=true;client.wants_realm=true;client.set_process(false);client.realm_build=3235
++	refresh(client)
++	check(client.client_press_count()==2 and client.base_prompt().contains("Alt+E press 2 tonics"),"actual full bag plant prompt")
++	var before:=store.profiles.duplicate(true)
++	check(host.realm_transaction(1,E.plant_press_operation(1,2)).is_empty() and host.realm_transaction(1,E.plant_press_operation(0,1)).is_empty(),"wrong materials and count")
++	press_ui(client)
++	var expect:=projected(before,1,0,2)
++	check(store.profiles==expect and p(1).supplies==[97,97,18] and zone.node_wait(p(1),zone.herb_return,leaf)>0,"actual Alt+E exact receipt and depletion")
++	check(zone.node_wait(p(2),zone.herb_return,leaf)==0 and zone.node_wait(p(3),zone.herb_return,leaf)==0,"no party or observer credit")
++	check(not world.action(1,p(1).last_action,E.PLANT_PRESS_ACTION) and not send(1),"replay and cooldown blocked")
++	p(1).hub_cd=0.;check(not send(1) and host.realm_transaction(1,E.plant_press_operation(0,2)).is_empty(),"same node cannot repeat")
++	check(send(1,5),"normal E queued");zone.step();check(store.profiles==expect,"normal E also depleted")
++	check(send(2),"other friend rank I queued");zone.step();expect=projected(expect,2,0,1);check(store.profiles==expect and p(2).supplies==[98,98,17],"independent one-tonic receipt")
++	check(walk(1,H.point(resin)),"walk to resin")
++	p(1).hub_cd=0.;p(1).recall_combat=1.;check(not send(1),"recent combat blocked");p(1).recall_combat=0.
++	p(1).travel_lock=1.;check(not send(1),"travel blocked");p(1).travel_lock=0.
++	p(1).hp=0.;check(not send(1),"downed denied");p(1).hp=p(1).max_hp
++	zone.foes[999]={"hp":1.,"p":p(1).p+Vector3.ONE};check(not send(1),"near foe denied");zone.foes.erase(999)
++	check(send(1),"queued before movement");p(1).move=Vector2.RIGHT;zone.step();p(1).move=Vector2.ZERO
++	check(store.profiles==expect and zone.node_wait(p(1),zone.herb_return,resin)==0,"movement recheck no depletion")
++	set_stock(1,[4,99,19]);p(1).hub_cd=0.
++	expect=projected(store.profiles,1,1,1);press_ui(client)
++	check(store.profiles==expect and p(1).supplies==[2,99,20],"resin press uses two carried leaf; tonic cap limits to one")
++	var before_fail:=store.profiles.duplicate(true)
++	pos_at(2,H.point(resin));store.path="/dev/null/none.json";check(send(2),"failed write queued");zone.step()
++	check(store.profiles==before_fail and host.realm_fault and zone.node_wait(p(2),zone.herb_return,resin)==0,"failed write no consumption")
++	store.path=PATH;host.realm_fault=false;world.hub_fault=false;zone.hub_fault=false
++	p(2).hub_cd=0.;check(send(2),"retry fresh node");zone.step()
++	check(store.profiles==projected(before_fail,2,1,1),"retry once exact")
++	set_stock(2,[1,99,20]);pos_at(2,H.point(Vector2i(-1,-1)));check(not send(2),"full tonic pouch")
++	set_stock(2,[1,1,0]);pos_at(2,H.point(Vector2i(-1,-1)));var ordinary:=store.profiles.duplicate(true);check(send(2,5),"old ordinary E queued");zone.step()
++	check(store.profiles[keys[2]].supplies[0]==ordinary[keys[2]].supplies[0]+E.plant_yield(p(2),p(2).story,3235),"normal E unchanged")
++	var cold:=Store.new();check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==store.profiles,"cold exact v17 ledger")
++	check(Inv.wrist_item(p(1),1,3235).info.contains("Grove Field Press") and not Inv.wrist_item(p(1),1,3234).info.contains("Grove Field Press"),"new and legacy inventory guidance")
++	check(Inv.alchemy_item(p(1),p(1).story,3235).info.contains("Alt+E"),"alchemy catalog guidance")
++	print("GROVE FIELD PRESS QA %d/%d; world ticks %d; fixture %s"%[checks-errors,checks,zone.tick,ProjectSettings.globalize_path(PATH)])
++	client.queue_free();host.free();holder.free();world.close();quit(2 if errors else 0)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index c74cb24..680e407 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1213,6 +1213,10 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	elif zone!=(World.FIELD if field_op else World.HUB): return {}
+ 	var exchange:=Sim.Workshop.route_selection(operation)
+ 	if exchange.x>=Sim.Workshop.LEGACY_PATH_COUNT and not sim.zones[World.HUB].can_workshop(sim.players[id],exchange.x,exchange.y):return {}
++	var press:Dictionary={}
++	if operation.begins_with(Sim.Earned.PLANT_PRESS_PREFIX):
++		press=sim.zones[World.HUB].herb_press_plan(sim.players[id])
++		if press.is_empty() or operation!=Sim.Earned.plant_press_operation(press.kind,press.count):return {}
+ 	var sweep:Dictionary={}
+ 	if operation.begins_with(Sim.Loot.SWEEP_PREFIX):
+ 		var hub:RefCounted=sim.zones[World.HUB]
+@@ -1307,6 +1311,10 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 			sim.players[m].advancement=profile.advancement.duplicate()
+ 	if not updated.is_empty():
+ 		sim.players[id].advancement=updated.advancement.duplicate()
++		if not press.is_empty():
++			var hub:RefCounted=sim.zones[World.HUB]
++			var hero:Dictionary=sim.players[id]
++			hub.reserve_node(hero,hub.herb_return,press.cell,Sim.Charms.wrist_rest(hero,Sim.Herbs.REST))
+ 		if not sweep.is_empty():
+ 			var cache:Dictionary=sim.zones[World.HUB].loot_cache(sim.players[id])
+ 			for drop in sweep.ids:cache.erase(drop)
+@@ -2106,7 +2114,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2182,6 +2190,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.BuildWorkshop.CUSTOM_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.CUSTOM_BUILD:owner.build_workshop_view=true;owner.custom_mastery_view=true
+ 			elif code==Sim.BuildWorkshop.ADVENTURE_CAPABILITY and Release.BUILD>=Sim.BuildWorkshop.ADVENTURE_BUILD:owner.adventure_loadout_view=true
+ 			elif code==Sim.Earned.WARD_INFUSER_CAPABILITY and Release.BUILD>=Sim.Earned.WARD_INFUSER_BUILD:owner.ward_infuser_view=true
++			elif code==Sim.Earned.PLANT_PRESS_CAPABILITY and Release.BUILD>=Sim.Earned.PLANT_PRESS_BUILD:owner.plant_press_view=true
+ 			elif code==Sim.Earned.REFIT_CAPABILITY and Release.BUILD>=Sim.Earned.REFIT_BUILD:owner.field_refit_view=true
+ 			elif code==AdventureLog.CAPABILITY:owner.adventure_log_view=Release.BUILD>=AdventureLog.BUILD
+ 			elif code==Sim.WitnessTrail.CAPABILITY:owner.witness_trail_view=Release.BUILD>=Sim.WitnessTrail.BUILD
+@@ -2839,6 +2848,7 @@ func receive_map(packet:PackedInt32Array):
+ 		elif remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+ 		if remote_build>=Sim.Orders.BUILD:send_action(Sim.Orders.CAPABILITY)
+ 		if remote_build>=Sim.Earned.WARD_INFUSER_BUILD and Release.BUILD>=Sim.Earned.WARD_INFUSER_BUILD:send_action(Sim.Earned.WARD_INFUSER_CAPABILITY)
++		if remote_build>=Sim.Earned.PLANT_PRESS_BUILD and Release.BUILD>=Sim.Earned.PLANT_PRESS_BUILD:send_action(Sim.Earned.PLANT_PRESS_CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.BUILD:send_action(Sim.ArmorTech.CAPABILITY)
+ 		if remote_build>=Sim.ArmorTech.MASTERWORK_BUILD:send_action(Sim.ArmorTech.MASTERWORK_CAPABILITY)
+ 		if remote_build>=Sim.AccordTech.BUILD:send_action(Sim.AccordTech.CAPABILITY)
+@@ -4567,6 +4577,9 @@ func input_event(event:InputEvent):
+ 				route_mode="river" if (frame.get("ray",0)&7)==7 and not (own.glass&Sim.Dial.BOOTS) else "rescue"
+ 				g.tone(740,.2)
+ 			return
++		if event.physical_keycode==KEY_E and event.alt_pressed and realm_build>=Sim.Earned.PLANT_PRESS_BUILD:
++			if not event.ctrl_pressed and not event.shift_pressed and not map_open and joined and not departing and not link_stalled and client_press_count()>0:send_action(Sim.Earned.PLANT_PRESS_ACTION)
++			return
+ 		if event.physical_keycode==KEY_E and event.ctrl_pressed and realm_build>=Sim.Loot.SWEEP_BUILD:
+ 			if not map_open and not link_stalled and joined and not departing and not client_sweep_plan().is_empty():send_action(Sim.Loot.SWEEP_ACTION)
+ 			return
+@@ -4854,6 +4867,13 @@ func trial_gate_prompt(me:Dictionary)->String:
+ 	if ready>=Sim.MAX_PLAYERS: return "Departure full (4/4) • next run"
+ 	return "E   Join departure (%d/4)"%ready if ready>0 else "E   Ready • 8s for friends to join"
+ 
++func client_press_count()->int:
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if realm_build<Sim.Earned.PLANT_PRESS_BUILD or me.is_empty() or not field_brew_safe():return 0
++	var c:Variant=Sim.Herbs.at(me.p)
++	if c==null or not near_herbs.has(c) or near_herbs[c]:return 0
++	return Sim.Earned.plant_press_count(me,frame.get("story",[]),supplies,Sim.Herbs.kind(c),realm_build)
++
+ func client_sweep_plan()->Dictionary:
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if realm_build<Sim.Loot.SWEEP_BUILD or not can_swap_relics() or me.is_empty():return {}
+@@ -4976,6 +4996,8 @@ func base_prompt()->String:
+ 				var kind:=Sim.Herbs.kind(Sim.Herbs.cell(me.p))
+ 				var amount:=mini(Sim.Supplies.LIMITS[kind]-int(supplies[kind]),Sim.Earned.plant_yield(me,frame.get("story",[]),realm_build))
+ 				if amount>1:herb_hint+=" ×%d • %s"%[amount,"Grove Lens + trail kit" if Sim.Charms.wrist_yield(me,realm_build)>0 else "Trail kit"]
++			var count:=client_press_count()
++			if count>0:herb_hint+=" • Alt+E press %d tonic%s"%[count,"s" if count>1 else ""]
+ 			return herb_hint
+ 		if camp_services:
+ 			if Sim.Camps.rest(me.p)>=0: return "E   Rest at trail hearth" if me.hp<me.max_hp else "Trail hearth   •   Fully rested"
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 270a532..1c01fac 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -935,6 +935,25 @@ func camp_journey_use(p:Dictionary,picked:=-1):
+ 	elif not CampJourneys.visit(camp_jobs,owner,hit,tick):return
+ 	p.hub_cd=.6;p.action=5;p.fx=p.p;p.action_id+=1
+ 
++func herb_press_plan(p:Dictionary)->Dictionary:
++	if not p.get("plant_press_view",false) or not relic_safe(p) or not realm_transact.is_valid() or p.hub_cd>0 or p.move.length_squared()>=.001:return {}
++	var c:Variant=Herbs.at(p.p)
++	if c==null or node_wait(p,herb_return,c)>0:return {}
++	var kind:=Herbs.kind(c)
++	var count:=Earned.plant_press_count(p,p.story,p.supplies,kind,preload("res://release_info.gd").BUILD)
++	return {"cell":c,"kind":kind,"count":count} if count>0 else {}
++
++func herb_press_use(p:Dictionary):
++	var plan:=herb_press_plan(p)
++	if plan.is_empty():return
++	var result:Dictionary=realm_transact.call(p.id,Earned.plant_press_operation(plan.kind,plan.count))
++	if result.is_empty():return
++	p.supplies=result.supplies.duplicate()
++	p.advancement=result.advancement.duplicate()
++	face_harvest(p,Herbs.point(plan.cell))
++	p.hub_cd=1.5
++	p.action=5;p.fx=Herbs.point(plan.cell);p.action_id+=1
++
+ func herb_use(p:Dictionary)->bool:
+ 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0: return false
+ 	var c:Variant=Herbs.at(p.p)
+@@ -1263,7 +1282,9 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,Earned.WARD_INFUSER_ACTION,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION] and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,Earned.WARD_INFUSER_ACTION,Earned.PLANT_PRESS_ACTION,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION] and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++		rejected+=1;return false
++	if code==Earned.PLANT_PRESS_ACTION and herb_press_plan(p).is_empty():
+ 		rejected+=1;return false
+ 	if code==Earned.WARD_INFUSER_ACTION and not ward_infuser_available(p):
+ 		rejected+=1;return false
+@@ -2326,6 +2347,9 @@ func ward_infuser_use(p:Dictionary):
+ 	p.action_id+=1
+ 
+ func perform(p:Dictionary,code:int):
++	if code==Earned.PLANT_PRESS_ACTION:
++		herb_press_use(p)
++		return
+ 	if code==Earned.WARD_INFUSER_ACTION:
+ 		ward_infuser_use(p)
+ 		return
