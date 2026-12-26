@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Resumable Story Routes (3242)
+## Current live gameplay milestone — Quartermaster Mastery (3243)
+
+Expedition Quartermaster Kit now has an earned Rank III: three personal Lumen commissions, Riverstride + Wayfinder Compass, Gaia/Relayhaven/Astral plus any fourth regional memory, and two personal victories each in Ashglass, Heartwood and Tideglass. Expand safe stationary open-world processing from 10 to 16 eligible recipes and batch cap 6 to 8. Each recipe retains its own earned prerequisite (Concord provisions still requires five memories); no outdoor Aether-producing/ending-specialty recipes, forge order proof, XP, production multiplier or shared unlock. 83,042/83,042 focused and 204,562/204,562 regression checks on each exact recovered source, native PCK and embedded Windows flow; actual player input, movement, consent, personal stock, capacity, failure/replay and cold v17. First journey 9,019 ticks per surface. No added art or v17 fields. [Evidence](../tests/evidence/3243-quartermaster-mastery.md).
+
+1. **Done isolated / Blocked external:** exact 3243 Linux native TLS, v17 cold resume and compatible 3242 recovery/forward; two independent Windows homes unverified.
+2. **In progress / Next:** resumable F2 story routes and richer connected cooperative adventures; integrate exact art only after applicable fidelity, technical and in-game QA.
+3. **Done slice / In progress:** personally earned Quartermaster Rank III, 16 portable recipes, eight-unit batches, retained recipe prerequisites and separate inventory; next equipment slots, items and progression.
+4. **Blocked:** graphical capture, Windows hardware performance, clean updater and Steam packaging. No new artwork shipped.
+5. **In progress:** same authoritative persistent realm; measured larger cooperative scale and soak remain open.
+
+## Previous live gameplay milestone — Resumable Story Routes (3242)
 
 All three existing F2 Story pact routes can start at the earliest chapter any consenting member still lacks. Skip only chapters personally claimed by every member; re-form the party after reconnect and choose the route again to pick up from durable progress. Fresh rendezvous, consent, individual objectives/rewards and separate endings remain. Legacy mixed parties retain their previous itinerary. No new art, rewards, travel permission or v17 fields. 541/541 focused checks per exact source/native/embedded-flow, actual two guardian battles with distinct learner and mentor records, cold v17 and independent endings. [Evidence](../tests/evidence/3242-resumable-story.md).
 

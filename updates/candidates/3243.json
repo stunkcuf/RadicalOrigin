@@ -1,8 +1,8 @@
 {
   "build": 3243,
   "version": "0.32.43",
-  "status": "TESTED_STAGED_PENDING_OCCUPANCY",
-  "realmBuild": 3242,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3243,
   "sourceParentBuild": 3242,
   "sourceCommit": "a6d158e69f30f0d734c25e297c880e77b0769fb9",
   "sourcePatch": "updates/candidates/3243-quartermaster-mastery.patch",
@@ -36,8 +36,8 @@
     "bytes": 1096476,
     "sha256": "a102a669ade879b3215d552c66e6d08bb6d0b502d98751e3662f6317e60a2f41"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3243/source-chain.json",
   "evidence": "tests/evidence/3243-quartermaster-mastery.md",
   "tests": {
@@ -62,8 +62,19 @@
     "verifiedSourceChainPatches": 115,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 18
   },
   "workerVersion": "db15f395-770d-4218-9711-86c79132a3b0",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "b0eb2e16-177f-449a-aad0-d96b92658d52",
+  "staticCommit": "3ed8c1acd2c514999a17a3666389818735863577",
+  "privateNativeHeartbeat": {
+    "time": 1798273192953,
+    "build": 3243,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }
