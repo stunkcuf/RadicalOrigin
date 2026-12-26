@@ -1,11 +1,21 @@
 # Radical Origins / Eldryth — Development roadmap
 
-**Current live launcher: 0.32.51 (3251) · Dedicated realm: 0.32.51 (3251)** · December 26, 2026
-[Latest release evidence](tests/evidence/3251-basin-repair.md) · [Release record](updates/candidates/3251.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
+**Current live launcher: 0.32.52 (3252) · Dedicated realm: 0.32.52 (3252)** · December 26, 2026
+[Latest release evidence](tests/evidence/3252-field-alchemy-mastery.md) · [Release record](updates/candidates/3252.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
-## Current milestone — Basin Repair Relay (3251)
+## Current milestone — Field Alchemy Mastery (3252)
+
+Field Alchemy Mastery unlocks Rank III of the existing Field Alchemy Kit after five personal Lumen commissions, four personal regional memories, Riverstride, Wayfinder Compass, and personal victories at Heartwood and Tideglass. Away from a forge, safe and stationary, a master can brew up to ten Wayfarer tonics at once with either the normal Leaf blend (2 Dawnleaf + 1 Sunresin each) or Resin blend (1 Dawnleaf + 2 Sunresin each). J tracks the missing proof; I Equipment shows mastery, and I Materials / All Items offers the recipe toggle and quantity controls. Normal forge brewing, earlier ranks, tonic strength and XP remain unchanged. No new save fields or art. 3,673/3,673 focused and 103,385/103,385 regression checks per exact source, native and embedded Windows flow, 156 actual movement steps and 243 authority ticks, cold v17 and candidate→3251→candidate native TLS. All 78 private chunks verified. No new art; physical Windows two-home and graphical verification remain unmeasured. [Evidence](tests/evidence/3252-field-alchemy-mastery.md).
+
+1. **Single-world launch/resume — Done in isolated native TLS fixture; Blocked:** independent physical Windows two-home reconnect/progression test.
+2. **Open world/co-op — In progress:** existing connected camp routes and personal party contributions; continue settlement and route expansion.
+3. **Combat, peoples, progression, loot, crafting and story — Done:** Rank III Field Alchemy; Next: broader earned gear and quest stories.
+4. **Windows performance/update/Steam — In progress:** exact embedded flow and existing channel; Blocked: representative Windows GPU/performance and Steam readiness tests.
+5. **Authoritative persistent multiplayer — In progress:** transactional v17, native TLS recovery and private live ready heartbeat; Blocked: measured external multi-home and larger scale.
+
+## Prior milestone — Basin Repair Relay (3251)
 
 Basin Repair Relay adds three connected optional personal camp stories, bringing the total to 37: Sera’s Lens Mending (Lenswatch → Pilgrim’s Rest), Iven’s Medicine Pledge (Pilgrim’s Rest → Windward), and Maro’s Shelter Stitch (Windward → Lenswatch). Each uses two ordered surveys and one personally credited named hunt, then a material donation at the receiving keeper: two Sunresin, one Wayfarer tonic, and two Dawnleaf respectively. All reward choices debit the pledge atomically; Full adds ordinary materials, Light omits the supply payout, and Notes trades one Aether for 50 extra XP. Three Full reports total 13 Aether, 840 XP and gross five Dawnleaf/five Sunresin, before the pledged materials. J tracks the exact route, party sharing is advisory, and the next route is suggested rather than accepted. Insufficient supplies, destination capacity, unsafe claims, legacy negotiation and failed writes preserve the job and stock. Existing in-flight camp jobs are session-scoped and expire normally; rewards are durable. 315/315 focused and 2,994/2,994 regression checks per exact source/native/embedded Windows flow, 12,507 authority ticks, three actual named fights, six surveys per hero, an actual camp forge tonic brew, six independent reports and cold v17, exact candidate→3250→candidate loopback TLS. No new art or save fields. [Evidence](tests/evidence/3251-basin-repair.md).
 

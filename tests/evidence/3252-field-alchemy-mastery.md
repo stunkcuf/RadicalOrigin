@@ -1,6 +1,6 @@
 # Build 3252 — Field Alchemy Mastery
 
-**Staged:** verified exact source, native and embedded Windows flow; dedicated realm and channel still 3251 until safe promotion. Parent `db4452076e098ccfa1f563ae5774f0132fbe61a6`.
+**Live:** verified exact source, native and embedded Windows flow; same dedicated realm and matching Windows launcher channel 3252. Parent `db4452076e098ccfa1f563ae5774f0132fbe61a6`.
 
 ## Playable change
 
@@ -13,3 +13,7 @@ Independent controlled v17 fixtures seeded prerequisite proof, then actually com
 Exact native TLS loopback candidate → compatible 3251 → candidate opened the same synthetic v17 checkpoint, verified supervised checkpoint and WebSocket upgrade, three passes. Verified 124 source patches and 533 byte-identical recovered files; 254 generated extras. Native 400/408 resources and flow 97/105 unchanged; bridge 6/8 unchanged; all six graphics pins unchanged. All 78 immutable R2 chunks exact readback. Seven complete Worker modules, runtime exports, container and eight bindings verified; first upload omitted exports metadata, corrected before deployment. No new policy, resource or spend. No physical Windows / two external networks or scale claim. No graphics display or GPU, so no new screenshot or graphical claim; no new art.
 
 Patch SHA-256 `5497705bbd99d208718f0674100dc7d083b9e322c15ce92cd5df981b6a212ea4`. Native and bridge pins in [candidate record](../../updates/candidates/3252.json).
+
+## Promotion
+
+Fresh private 3251 heartbeat reported empty; prior branch, existing container and Worker version confirmed. Target-specific short-lived intent verified; deployed exact Worker `90f3e0ac-dee8-4e61-b903-f4fa96379c9a`, deployment `29b11211-cdcd-475f-9f23-5d79a140c07d`. Fresh private 3252 ready heartbeat, public health ready; own exact marker cleared and verified absent. Static commit `755fe4a0e1967cb9ad1ff31a9091cf9518dff2c7` with 19 verified readbacks, including exact binary bridge and embedded flow. Launcher channel advanced only after native readiness, with expected prior ref.

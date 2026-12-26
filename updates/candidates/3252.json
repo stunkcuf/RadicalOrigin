@@ -1,8 +1,8 @@
 {
   "build": 3252,
   "version": "0.32.52",
-  "status": "STAGED_VERIFIED",
-  "realmBuild": 3251,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3252,
   "sourceParentBuild": 3251,
   "sourceCommit": "db4452076e098ccfa1f563ae5774f0132fbe61a6",
   "sourcePatch": "updates/candidates/3252-field-alchemy-mastery.patch",
@@ -36,8 +36,8 @@
     "bytes": 1122460,
     "sha256": "c60cdbe2fdc1b2fe6a8bac04ce44e78049f9e7ab3f701231fef184495f7e3ac4"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3252/source-chain.json",
   "evidence": "tests/evidence/3252-field-alchemy-mastery.md",
   "tests": {
@@ -63,8 +63,20 @@
     "generatedPriorUidExtras": 254,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19,
+    "exactBinaryContentReadbacks": 2
   },
   "workerVersion": "90f3e0ac-dee8-4e61-b903-f4fa96379c9a",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "29b11211-cdcd-475f-9f23-5d79a140c07d",
+  "staticCommit": "755fe4a0e1967cb9ad1ff31a9091cf9518dff2c7",
+  "privateNativeHeartbeat": {
+    "time": 1798298582364,
+    "build": 3252,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }
