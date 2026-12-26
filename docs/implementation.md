@@ -1,4 +1,14 @@
-## Current live gameplay milestone — The Sixfold Council (3238)
+## Current live gameplay milestone — Clear Road Wayfinding (3239)
+
+The tracked road route now continues around existing settlement obstructions instead of repeatedly seeking an unreachable road centerline near a junction. Northern Relays → Dusk Wastes through Gaia: previous 40,000-step probe stalled; same geometry reaches the guide in 14,964 steps. Two opposing authority walkers cleared the junction in 959 ticks. 290/290 focused and 9,680/9,680 regressions per exact source, native PCK and Windows embedded flow; full fourth Council leg on foot (32,173 ticks), first four legs walked, remaining two earned Hearthway plus walking, 56,546 ticks to sixth seal, three cooperative victories and personal reports. No new art, geometry, movement permissions, rewards or v17 fields. Exact candidate→3238→candidate loopback TLS and cold v17 preserved. [Evidence](../tests/evidence/3239-clear-road.md).
+
+1. **Done isolated / Blocked external:** exact 3239 native TLS loopback, cold v17 and recovery/forward; independent Windows on two home networks remains unverified.
+2. **Done slice / In progress:** Gaia junction obstruction detour and real shared-world movement; Next connected stories and exact rendered-QA-ready production assets.
+3. **Done prior slice / Next:** Council personal rewards retained and 27 earned equipment templates; broader equipment and profession depth next.
+4. **Blocked:** graphical capture, hardware performance, clean Windows update and Steam packaging; no graphical device; no new art shipped.
+5. **In progress:** same authoritative persistent realm; external network and measured load/soak remain open.
+
+## Previous live gameplay milestone — The Sixfold Council (3238)
 
 The 12th personal Lumen settlement commission connects six regional guides, six distinct original pledges, and three fresh personally credited expedition victories (Ashglass, Heartwood, Tideglass in any order after the sixth seal). Two prior commissions and first three claimed memories unlock it. J Track / 7 at Ilyra; each party member independently accepts, earns proof and reports for 18 Aether + 1,200 XP + three each Dawnleaf, Sunresin and tonics. 248/248 focused and 76,286/76,286 regressions per exact source, native PCK and Windows embedded-flow; 24,444 actual realm travel ticks, first three legs on foot and remaining three by earned Hearthway plus actual guide approaches, three real cooperative victories and three personal claims, v17 cold save and candidate→3237→candidate native TLS. No new persistent fields or art. Automatic route guidance at the Gaia junction remains a travel refinement. [Evidence](../tests/evidence/3238-sixfold-council.md).
 

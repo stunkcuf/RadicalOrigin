@@ -1,6 +1,6 @@
 # 3239 — Clear Road Wayfinding
 
-**Status: STAGED — exact Windows embedded-flow and native candidate verified; no realm or channel change yet.** December 25, 2026 Pacific. Parent build 3238, commit `8d7b690493c311e7753b512c21dda09c93c76d2f`.
+**Status: LIVE — exact Windows embedded-flow and native candidate verified; native target heartbeat ready and existing launcher channel advanced.** December 25, 2026 Pacific. Parent build 3238, commit `8d7b690493c311e7753b512c21dda09c93c76d2f`.
 
 ## Playable change
 
@@ -22,3 +22,7 @@ Exact native candidate→3238 recovery→candidate forward opened a synthetic co
 All 78 immutable private chunks (5061640 total bytes) byte-for-byte read back after GET-if-existing or PUT-if-absent. Seven complete current Worker modules compare byte-identical against committed files and new strict version `8df58df0-215e-4fb5-ae9d-b144e635347a` has seven exact full module readbacks (40,051-character multipart), identical runtime exports, compatibility, handlers, containers and all eight inherited bindings. No added services, access or policy changes.
 
 [Source patch](../../updates/candidates/3239-clear-road.patch) · [Release record](../../updates/candidates/3239.json) · [Source chain](../release3239/source-chain.json) · [Geometry probe](../release3239/route_geometry_probe.gd).
+
+## Live promotion evidence
+
+Before deployment the actual branch was unchanged from 3238, and the authenticated occupancy object reported build 3238, ready true, occupied false (age 59623 ms). A short-lived exact native-target intent was read back; Worker deployment `92334cd0-14de-458a-b4b6-c7e5452f6986` set the already strictly verified version to 100%. Native occupancy then reported build 3239, ready true, occupied false (age 1389 ms); actual public /health returned ready. Only this run's exact marker was deleted and absence read back at heartbeat age 12473 ms. Same existing account, realm, state, bindings, lease and cron; no manual stoppage. Static commit `e08193763cce63796226f30e910c61762aaa860f` had 19/19 exact file readbacks. Existing launcher channel advances only to bridge hash `fa85c1ecc74ebb692e9fa767a601f4806be4fbbf9e33ed05d581bab1be28737d`, matching the embedded flow and compiled native target. The final branch update uses the 3238 head as its expected SHA. No physical Windows or two-home claim; no graphical screenshot available.
