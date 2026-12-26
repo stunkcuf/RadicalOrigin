@@ -1,0 +1,66 @@
+{
+  "build": 3239,
+  "version": "0.32.39",
+  "status": "STAGED_VERIFIED",
+  "realmBuild": 3238,
+  "sourceParentBuild": 3238,
+  "sourceCommit": "8d7b690493c311e7753b512c21dda09c93c76d2f",
+  "sourcePatch": "updates/candidates/3239-clear-road.patch",
+  "sourcePatchSha256": "ad1380fb9611a611ce78b1642accc5cc2aba79e2cad34d85f1eebe73cfa883bc",
+  "pack": {
+    "build": 3239,
+    "bytes": 5061640,
+    "sha256": "3b610246a0a9a601e627878de1b1ded7fc0335cdb934d8d38e658a73bda3e814",
+    "chunkBytes": 65536
+  },
+  "native": {
+    "build": 3239,
+    "bytes": 5061652,
+    "sha256": "60e8009f9c7b464bcc3182cd4864969b8c33154760ab2fa9814c1dfc74c1d7df",
+    "executableSha256": "90d20c5bdf3248626ab10fa216d0e906744133478341497a0118d7c2c5fc3640",
+    "chunkBytes": 65536
+  },
+  "bridge": {
+    "bytes": 1084988,
+    "sha256": "fa85c1ecc74ebb692e9fa767a601f4806be4fbbf9e33ed05d581bab1be28737d",
+    "blob": "ffac2d0beb0d4505b4b4f3dfe6f61a1ade3a5adc"
+  },
+  "flow": {
+    "bytes": 1076172,
+    "sha256": "db18846154f67a5ee61040745464da2f53c04922157c52343321ef1987873c57",
+    "blob": "9aed978e1b33f70f85da941db04dcd10f816ba46"
+  },
+  "plannedChannel": {
+    "format": "eldryth-win64-godot48-v1",
+    "build": 3239,
+    "bytes": 1084988,
+    "sha256": "fa85c1ecc74ebb692e9fa767a601f4806be4fbbf9e33ed05d581bab1be28737d"
+  },
+  "workerDeployed": false,
+  "launcherChannelChanged": false,
+  "sourceChain": "tests/release3239/source-chain.json",
+  "evidence": "tests/evidence/3239-clear-road.md",
+  "tests": {
+    "roadJunctionPerSurface": 290,
+    "regressionsPerSurface": 9680,
+    "firstJourneyTicks": 9019,
+    "caravanTicks": 32861,
+    "councilTravelTicks": 56546,
+    "councilFourthLegTicks": 32173,
+    "opposingWalkersTicks": 959,
+    "exactPacks": true,
+    "tlsExistingV17": true,
+    "nativeRecoveryForward": true,
+    "immutableResources": 405,
+    "updatedScripts": 3,
+    "immutableFlowEntries": 102,
+    "immutableBridgeEntries": 6,
+    "verifiedSourceChainPatches": 111,
+    "verifiedNonAssetCodeConfigFiles": 283,
+    "verifiedCurrentWorkerModules": 7,
+    "verifiedWorkerModules": 7,
+    "inheritedBindings": 8
+  },
+  "workerVersion": "8df58df0-215e-4fb5-ae9d-b144e635347a",
+  "verifiedParts": 78
+}

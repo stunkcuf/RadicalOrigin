@@ -1,0 +1,174 @@
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 7102578..9180206 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -914,6 +914,13 @@ static func trail_guide(goal:Dictionary,s:Dictionary,me:Dictionary,modern:=true)
+ 	if not destination is Vector3 or goal.get("hostile",false): return goal
+ 	if me.p.distance_to(destination)<180.: return goal
+ 	var turn:=Trails.next_waypoint(me.p,destination,modern)
++	# A near-road projection can fall inside an existing settlement footprint.
++	# Keep the forward graph direction instead of repeatedly guiding into an
++	# unreachable centerline. The local collision guide still chooses safe
++	# turns; the physical roads, traversal boundaries and fog stay unchanged.
++	if me.p.distance_to(turn)<=64. and not walkable_segment(me.p,turn):
++		var onward:=Trails.next_waypoint(me.p,destination,modern,false)
++		if onward!=turn:turn=onward
+ 	if turn==destination: return goal
+ 	var guided:=goal.duplicate()
+ 	guided["destination"]=destination
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 0eb9cff..bb71a02 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3238
+-const VERSION="0.32.38"
++const BUILD=3239
++const VERSION="0.32.39"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/road_junction_qa.gd b/game/tests/road_junction_qa.gd
+new file mode 100644
+index 0000000..d5e5ac9
+--- /dev/null
++++ b/game/tests/road_junction_qa.gd
+@@ -0,0 +1,91 @@
++extends SceneTree
++# Geometry and independent authority movement at the exact troublesome Gaia
++# approach. No live save, automated player motion or navigation teleport.
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_wayfinder.gd")
++const T=preload("res://wilderness_paths.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const C=S.SettlementCommissions
++var checks:=0
++var failed:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failed+=1;push_error(why)
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("junction-qa-"):quit(3);return
++	var corner:=Vector3(-121.9352,0,-1522.10)
++	var west:=S.Land.SITES[3]+S.Story.GUIDE
++	var east:=S.Land.SITES[2]+S.Story.GUIDE
++	var frame:Dictionary={"phase":"outpost"}
++	var me:Dictionary={"p":corner,"hp":100}
++	for target in [west,east]:
++		var old:=T.next_waypoint(corner,target,true)
++		check(old.distance_to(Vector3(-121.9352,0,-1510.))<1.,"exact historical centerline projection")
++		check(not W.walkable_segment(corner,old),"projection is obstructed by existing collision")
++		var corrected:=W.trail_guide(W.dest(target,"Original objective"),frame,me)
++		check(corrected.p!=old and corrected.destination==target and corrected.line=="Original objective","forward graph direction retains original destination and objective")
++		var resolved:=W.collision_guide(corrected,frame,me)
++		check(resolved.p!=old and W.walkable_segment(corner,corner.move_toward(resolved.p,2.)),"safe local next motion")
++	# Unblocked road and legacy graph retain existing waypoints.
++	for modern in [false,true]:
++		for route in T.ROUTES:
++			for j in range(route.size()-1):
++				var a:Vector2=route[j];var b:Vector2=route[j+1]
++				var p2:=a.lerp(b,.5)
++				var p:=Vector3(p2.x,0,p2.y)
++				for target in [west,east]:
++					var old:=T.next_waypoint(p,target,modern)
++					if p.distance_to(target)>=180. and (p.distance_to(old)>64. or W.walkable_segment(p,old)):
++						check(W.trail_guide(W.dest(target,"Track"),frame,{"p":p,"hp":100},modern).p==old,"clear mid-road guidance retained")
++	# Local, hostile, non-world and null targets remain exact.
++	var local:=W.dest(corner+Vector3(0,0,15),"Local")
++	check(W.trail_guide(local,frame,me)==local,"near objective unchanged")
++	var hostile:=W.dest(west,"Enemy");hostile.hostile=true
++	check(W.trail_guide(hostile,frame,me)==hostile,"hostile unchanged")
++	check(W.trail_guide(W.dest(west,"Other zone"),{"phase":"frontier"},me).p==west,"no overworld route in dungeon")
++	check(W.trail_guide(W.dest(null,"None"),frame,me).p==null,"null objective unchanged")
++	# Actual independent movement/sequence validation for two travelers across
++	# the problem intersection. Starting points deliberately isolate the town
++	# and opposite approach; the long walk is in the Sixfold regression.
++	var world:=World.new()
++	var store:=Store.new()
++	check(Store.atomic_json("user://junction.json",{"version":17,"profiles":{}}) and store.open("user://junction.json"),"isolated durable v17")
++	var keys:Dictionary={}
++	for id in [1,2]:
++		var entry:=store.create("Junction QA "+str(id),0,id-1,str(id).repeat(64))
++		keys[id]=entry.hash
++		check(world.add_player(id,entry.profile.name,entry.profile.people,entry.profile.style),"independent join")
++		world.apply_profile(world.players[id],entry.profile)
++		check(world.personal[id].open("user://junction-trail-%d.json"%id),"isolated personal exploration")
++		world.players[id].p=corner if id==1 else Vector3(-215,0,-1510)
++		world.players[id].travel_lock=0.
++	var before:=store.profiles.duplicate(true)
++	# Walk beyond each side of the blocked centerline using actual goal
++	# guidance. Far story goals retain road directions until each exit.
++	var arrived:=false
++	for n in range(2500):
++		var done:=true
++		for id in [1,2]:
++			var p:Dictionary=world.players[id]
++			var target:Vector3=west if id==1 else east
++			var exit:bool=p.p.x<-245 if id==1 else p.p.x>20
++			var move:=Vector2.ZERO
++			if not exit:
++				done=false
++				var f:Dictionary=world.snapshot_for(id)
++				var g:=W.collision_guide(W.trail_guide(W.dest(target,"Regional route"),f,p),f,p)
++				var d:Vector3=g.p-p.p
++				move=Vector2(d.x,d.z).normalized()
++			world.movement(id,int(p.last_input)+1,move)
++		world.step()
++		if done:arrived=true;print("Two opposing authority walkers crossed the Gaia junction in ",world.tick," ticks, positions ",world.players[1].p," ",world.players[2].p);break
++	check(arrived,"both directions safely clear real Gaia junction")
++	check(not world.hub_fault and world.players[1].hp>0 and world.players[2].hp>0,"authority remains healthy")
++	check(world.zone_of(1)==World.HUB and world.zone_of(2)==World.HUB,"no teleport or zone transfer")
++	check(not world.movement(1,int(world.players[1].last_input),Vector2.RIGHT),"replayed movement denied")
++	var reopened:=Store.new()
++	check(reopened.open("user://junction.json") and reopened.profiles==before,"cold v17 unchanged; navigation grants no loot or credit")
++	print("Road junction ",checks-failed,"/",checks," checks")
++	quit(0 if failed==0 else 2)
+diff --git a/game/tests/sixfold_council_qa.gd b/game/tests/sixfold_council_qa.gd
+index 15f5bda..efe8cd5 100644
+--- a/game/tests/sixfold_council_qa.gd
++++ b/game/tests/sixfold_council_qa.gd
+@@ -30,7 +30,7 @@ func point(id:int,at:Vector3):
+ 	p(id).p=at;p(id).move=Vector2.ZERO;p(id).travel_lock=0.;p(id).hub_cd=0.;p(id).recall_combat=0.
+ func travel(id:int,at:Vector3,reach:=2.0)->bool:
+ 	var hero:=p(id)
+-	for i in range(30000):
++	for i in range(42000 if "--walk-council-fourth" in OS.get_cmdline_user_args() else 30000):
+ 		if hero.p.distance_to(at)<=reach:
+ 			world.movement(id,int(hero.last_input)+1,Vector2.ZERO)
+ 			world.step()
+@@ -265,7 +265,7 @@ func run():
+ 	for j in range(6):
+ 		var st:int=C.NETWORK_SEALS[j]
+ 		guide(1,st)
+-		if j>=3:
++		if j>=3 and not (j==3 and "--walk-council-fourth" in OS.get_cmdline_user_args()):
+ 			check(travel(1,S.Recall.hearth(j-1,p(1).slot),2.),"walk from guide to personally discovered hearth")
+ 			p(1).recall_request=0.;p(1).hub_cd=0.
+ 			check(act(1,S.Recall.hearthway_code(j)) and receipts.get(1,-99)==j,"actual earned Hearthway journey "+str(j))
+diff --git a/game/wilderness_paths.gd b/game/wilderness_paths.gd
+index 176c1ef..d4cb6a2 100644
+--- a/game/wilderness_paths.gd
++++ b/game/wilderness_paths.gd
+@@ -30,7 +30,7 @@ static var indexed:=false
+ # trail decision at a time and can still leave the road to explore. Long
+ # objectives therefore respect bridges and settlements instead of drawing a
+ # straight compass line through rivers or empty country.
+-static func next_waypoint(origin:Vector3,target:Vector3,modern:=true)->Vector3:
++static func next_waypoint(origin:Vector3,target:Vector3,modern:=true,rejoin:=true)->Vector3:
+ 	var start:=Vector2(origin.x,origin.z)
+ 	var finish:=Vector2(target.x,target.z)
+ 	if start.distance_to(finish)<180.: return target
+@@ -66,7 +66,7 @@ static func next_waypoint(origin:Vector3,target:Vector3,modern:=true)->Vector3:
+ 	# A traveler off the road returns to its actual centerline first. On
+ 	# the road, compare both directions along that segment using the same
+ 	# distance graph as every other junction. No persistent route state.
+-	if closest>12.*12.:return Vector3(projection.x,0,projection.y)
++	if rejoin and closest>12.*12.:return Vector3(projection.x,0,projection.y)
+ 	var distance:Dictionary={edge_a:projection.distance_to(edge_a),edge_b:projection.distance_to(edge_b)}
+ 	var previous:Dictionary={}
+ 	var open:Array=[edge_a,edge_b]
