@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Grove Field Press (3235)
+## Current live gameplay milestone — Homebound Caravan (3236)
+
+Three connected Homebound Caravan camp stories Embertrail → Westwind → Longwatch → Northroad add 28 total personal routes, nine ordered proof sites, three actual cooperative hunts, six independently earned reports and three personal reward options. Full reports yield 19 Aether + 1,160 XP and supplies per hero excluding combat rewards. Four guild dispatches and the Sanctum finale now support exact voluntary party quest-plan sharing. 266/266 focused and 117,124/117,124 regressions per exact source, native PCK and Windows embedded flow; 32,861 actual authority walk/combat ticks, legacy 25-route packet, capacity, failed-write, replay and cold v17, candidate→3235→candidate native TLS. No new art or persistent fields. [Evidence](../tests/evidence/3236-homebound-caravan.md).
+
+1. **Done isolated / Blocked external:** exact native TLS and cold v17; independent two-home Windows remains unverified.
+2. **In progress / Next:** 28 camp journeys, three connected western return stories and exact voluntary party plans for guild dispatches and finale. Next deeper narrative and exact rendered-QA-ready asset handoffs.
+3. **Done slice / Next:** rewards and report choices integrated with prior crafting, equipment and personal progression. Wider equipment and connected quests next.
+4. **Blocked:** graphical capture in this runtime, physical Windows performance and Steam packaging.
+5. **In progress:** same authoritative persistent realm; realistic load and latency evidence remains.
+
+## Previous live gameplay milestone — Grove Field Press (3235)
 
 Grove Lens II/III and the personally earned Field Alchemy Kit now work together: Alt+E at a fresh existing wild plant presses 1/2 tonics using one fresh unit per tonic and the remaining normal recipe from carried ingredients. No extra harvest or free supplies; personal node depletion and safe stationary authority checks, full raw pouch supported, exact 10 XP per tonic and tonic-cap limit. E remains normal raw harvest; no raw survey or forge-job credit for pressing. 74,807/74,807 focused and 3,906/3,906 regressions per exact recovered source, native PCK and Windows embedded-flow harness. Real Alt+E, two friends walked to starter plants, personal one/two-tonic receipts, normal E/legacy, full pouch, range, motion, danger, failed write/retry, exact cold v17 and candidate→3234→candidate native TLS. 26 earned equipment templates remain; no art or new save fields. [Evidence](../tests/evidence/3235-grove-field-press.md).
 

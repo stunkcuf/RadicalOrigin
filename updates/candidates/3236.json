@@ -1,8 +1,8 @@
 {
   "build": 3236,
   "version": "0.32.36",
-  "status": "STAGED_VERIFIED_NOT_LIVE",
-  "realmBuild": 3235,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3236,
   "sourceParentBuild": 3235,
   "sourceCommit": "e574dd8e648bdac80c754d8d88170980db371f3b",
   "sourcePatch": "updates/candidates/3236-homebound-caravan.patch",
@@ -36,8 +36,8 @@
     "bytes": 1079772,
     "sha256": "1cdd5364b4d2f1a57803eae551790da03bd2731a29dedbfe9e7d1f316226fc66"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3236/source-chain.json",
   "evidence": "tests/evidence/3236-homebound-caravan.md",
   "tests": {
@@ -55,8 +55,11 @@
     "verifiedNonAssetCodeConfigFiles": 290,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 17
   },
   "workerVersion": "43d5dd59-62fa-4395-a63d-6e26dade3918",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "1f7a62db-da7f-4303-b91d-dde503753f4a",
+  "staticCommit": "d0a291aacdc755cb4fea361099081e073267d834"
 }

@@ -1,6 +1,6 @@
 # Build 3236 — Homebound Caravan
 
-December 25, 2026 · **STAGED VERIFIED**, live realm and launcher remain 3235 until safe promotion.
+December 25, 2026 · **LIVE VERIFIED**, native realm and launcher coherent.
 
 ## Player journey
 
@@ -34,3 +34,6 @@ Patch 981abcc787db945b7b5b26ce5c6b0b6017de5ed91e4a440a6cf65b1f003abe35; retained
 
 No new assets. Latest Highreach MID partial has 13,543 native headless technical checks and explicit graphic_capture=false; no applicable graphical QA, not integrated. Xorg/native graphical display unavailable, no fresh screenshot. Physical Windows two-home and measured GPU/Steam/MMO-scale remain unverified.
 
+## Live promotion
+
+Prior branch e574dd8e648bdac80c754d8d88170980db371f3b and exact current 3235 version were rechecked. Fresh authenticated ready/empty heartbeat (20784 ms old) and own short-lived target-specific intent verified before deploying Worker 43d5dd59-62fa-4395-a63d-6e26dade3918, deployment 1f7a62db-da7f-4303-b91d-dde503753f4a. Confirmed fresh native build 3236 (private heartbeat age 4160 ms at readiness verification), public /health HTTP 200 ready, exact own marker cleared; same realm and container. Static commit d0a291aacdc755cb4fea361099081e073267d834; all 17 exact file readbacks verified. Existing launcher channel advanced atomically with roadmap, release record and evidence. No player interruption, new service, spend or realm reset.
