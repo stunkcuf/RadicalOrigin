@@ -1,0 +1,377 @@
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index febde39..2aefb77 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -308,6 +308,10 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 			var rank_:=Sim.Loadouts.mastery_rank(me,item,book,build)
+ 			var group:=history if rank_==2 else available
+ 			group.append(row(Sim.Loadouts.mastery_key(item),item,Sim.Loadouts.NAMES[item]+" Mastery",Sim.Loadouts.mastery_status(me,item,book,build),Sim.Loadouts.mastery_effect(item,true),"Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
++	if build>=Sim.Earned.SHELTERWEAVE_BUILD:
++		var rank_:=Sim.Earned.shelterweave_rank(me,book,build)
++		var group:=history if rank_==2 else available
++		group.append(row(Sim.Earned.SHELTERWEAVE_ROUTE,0,"Shelterweave Relay",Sim.Earned.shelterweave_status(me,book,build),"F9 ally dodge recovery • 1s / 2s","Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
+ 	if build>=Sim.Earned.MEDIC_RELAY_BUILD:
+ 		var rank_:=Sim.Earned.medic_relay_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 1682e83..4bdced0 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -597,3 +597,39 @@ static func counterweave_on_hit(p:Dictionary,build:int):
+ 	var rank_:=counterweave_rank(p,p.get("story",[]),build)
+ 	if rank_>0 and p.get("hp",0.)>0. and p.get("travel_lock",0.)<=0.:
+ 		p.power=maxf(0.,float(p.power)-COUNTERWEAVE_REFUND[rank_])
++
++# Shelterweave Relay: a personally earned support utility. The tonic debit
++# and actual HP restoration have already committed when this is called.
++# One shared budget per spent tonic: a split divides it, including self
++# doses (which do not qualify). No extra healing, attacks, or quest credit.
++const SHELTERWEAVE_BUILD=3241
++const SHELTERWEAVE_CAPABILITY=370798
++const SHELTERWEAVE_ROUTE="shelterweave"
++const SHELTERWEAVE_REFUND=[0.,1.,2.]
++
++static func shelterweave_next(p:Dictionary,book:Variant,build:int)->Dictionary:
++	if build<SHELTERWEAVE_BUILD or not Story.valid(book):return {"mode":"","line":"Reading personal progression"}
++	if earned(p,WARD)<2:return {"mode":"commission","line":"Personally deliver two Lumen Commissions"}
++	if not (int(book[1])&Story.CLAIM):return {"mode":"story","region":1,"line":"Claim the Mystic Forest memory"}
++	if earned(p,HEARTWOOD)<1:return {"mode":"heartwood","line":"Personally win Heartwood defense"}
++	if not (int(book[4])&Story.CLAIM):return {"mode":"story","region":4,"line":"Claim the Astral Vale memory"}
++	if trail_chapters(book)<3:return {"mode":"story","line":"Personally claim a third regional memory"}
++	if earned(p,TIDAL)<1:return {"mode":"tideglass","line":"Personally win Tideglass Reservoir"}
++	return {}
++
++static func shelterweave_rank(p:Dictionary,book:Variant,build:int)->int:
++	if build<SHELTERWEAVE_BUILD or not Story.valid(book) or earned(p,WARD)<2 or earned(p,HEARTWOOD)<1 or not (int(book[1])&Story.CLAIM):return 0
++	return 2 if earned(p,TIDAL)>0 and trail_chapters(book)>=3 and bool(int(book[4])&Story.CLAIM) else 1
++
++static func shelterweave_status(p:Dictionary,book:Variant,build:int)->String:
++	var rank_:=shelterweave_rank(p,book,build)
++	var next:=shelterweave_next(p,book,build)
++	return "Rank II mastered • up to 2s ally dodge recovery" if rank_==2 else ("Rank I • up to 1s • " if rank_==1 else "Rank I • ")+str(next.get("line","Waiting for progress"))
++
++static func shelterweave_on_heal(donor:Dictionary,ally:Dictionary,actual_heal:float,split:bool,build:int):
++	if donor.get("id",0)==ally.get("id",0) or actual_heal<=0. or ally.get("hp",0.)<=0. or ally.get("travel_lock",0.)>0.:return
++	# Older clients retain their normal tonic and evade rules. The same
++	# existing modern-party negotiation protects the compatible action path.
++	if not donor.get("shelterweave_view",false) or not ally.get("shelterweave_view",false):return
++	var rank_:=shelterweave_rank(donor,donor.get("story",[]),build)
++	if rank_>0:ally.dodge=maxf(0.,float(ally.dodge)-SHELTERWEAVE_REFUND[rank_]*(.5 if split else 1.))
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index de29922..227c65f 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -244,6 +244,10 @@ static func medic_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.medic_rank(me,book,build)
+ 	return {"id":"medic","title":"Field Medic Satchel • Rank "+str(rank_) if rank_>0 else "Field Medic Satchel","n":int(rank_>0),"color":Color("#7ce7da"),"info":"Automatically fitted field equipment. Focus a living injured party member in F2, then F9 to spend one of your own Wayfarer tonics. Rank I: 50 HP / 4m; Rank II: 65 HP / %dm. Shared %ds base tonic recovery."%[int(6.+Earned.medic_relay_range(me,book,build)),int(Earned.tonic_recovery(me,book,build))],"route":Earned.MEDIC_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func shelterweave_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var rank_:=Earned.shelterweave_rank(me,book,build)
++	return {"id":"shelterweave","title":"Shelterweave Relay"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#7ce7da"),"info":"F9: a successfully healed compatible teammate recovers up to 1s (I) or 2s (II) of dodge cooldown. Shift+F9 divides the refund between the two doses; no self refund or extra healing. One spent tonic.","route":Earned.SHELTERWEAVE_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++
+ static func counterweave_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.counterweave_rank(me,book,build)
+ 	return {"id":"counterweave","title":"Counterweave Coil"+(" • Rank "+str(rank_) if rank_>0 else ""),"n":int(rank_>0),"color":Color("#94dce0"),"info":"Successfully dodge a warned attack and land 1 on the same foe. Recover up to 0.75s (I) or 1.50s (II) of the shared 2/6 cooldown. No extra attack, damage or healing.","route":Earned.COUNTERWEAVE_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -355,6 +359,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.REFIT_BUILD:items.append(field_refit_item(me,book,realm_build))
+ 	if realm_build>=Earned.WARD_INFUSER_BUILD:items.append(ward_infuser_item(me,book,realm_build))
+ 	if realm_build>=Earned.COUNTERWEAVE_BUILD:items.append(counterweave_item(me,book,realm_build))
++	if realm_build>=Earned.SHELTERWEAVE_BUILD:items.append(shelterweave_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -937,7 +942,7 @@ func click(h,at:Vector2,me:Dictionary):
+ 				h.trial.adventure_log_pick.clear()
+ 		elif TRACK.has_point(p) and not focus.get("route","").is_empty():
+ 			track(h,focus.route)
+-			if Sim.ArmorTech.mastery_item(focus.route)>0 or Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.TRIAGE_ROUTE,Earned.MEDIC_RELAY_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE,Earned.TRAILRUNNER_ROUTE,Earned.CAMP_RELAY_ROUTE,Earned.REFIT_ROUTE]:
++			if Sim.ArmorTech.mastery_item(focus.route)>0 or Gear.mastery_item(focus.route)>0 or Charms.wrist_mastery_item(focus.route)>0 or focus.route in [Armguard.KIT_ROUTE,Earned.MEDIC_ROUTE,Earned.TRIAGE_ROUTE,Earned.MEDIC_RELAY_ROUTE,Earned.SHELTERWEAVE_ROUTE,Earned.ALCHEMY_ROUTE,Earned.SALVAGER_ROUTE,Earned.RESCUE_ROUTE,Earned.CONCORD_ROUTE,Earned.BANDOLIER_ROUTE,Earned.QUARTERMASTER_ROUTE,Earned.TRAILRUNNER_ROUTE,Earned.CAMP_RELAY_ROUTE,Earned.REFIT_ROUTE]:
+ 				h.trial.inventory_open=false
+ 				h.trial.adventure_log_pick.clear()
+ 	else:
+@@ -974,7 +979,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 			h.draw_colored_polygon([p+Vector2(-15,13),p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(16,-8),p+Vector2(13,14)],c.darkened(.2))
+ 			h.draw_colored_polygon([p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(5,1),p+Vector2(-4,12)],c)
+ 			h.draw_line(p+Vector2(0,-20),p+Vector2(5,1),c.lightened(.5),2,true)
+-		"tonic","ward_infuser","medic","triage","medic_relay","alchemy","bandolier","quartermaster":
++		"tonic","ward_infuser","medic","triage","medic_relay","shelterweave","alchemy","bandolier","quartermaster":
+ 			h.draw_rect(Rect2(p+Vector2(-7,-21),Vector2(14,7)),Color("#d4b481"))
+ 			h.draw_colored_polygon([p+Vector2(-5,-14),p+Vector2(5,-14),p+Vector2(5,-5),p+Vector2(15,3),p+Vector2(12,19),p+Vector2(-12,19),p+Vector2(-15,3),p+Vector2(-5,-5)],c.darkened(.45))
+ 			h.draw_rect(Rect2(p+Vector2(-9,3),Vector2(18,12)),c)
+@@ -1302,6 +1307,13 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+ 			h.passage(Vector2(left,391),Earned.medic_status(me,book,h.trial.realm_build),580,h.CYAN)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with commissions and story",false)
++		elif focus.get("id","")=="shelterweave":
++			var rank_:=Earned.shelterweave_rank(me,book,h.trial.realm_build)
++			h.text(Vector2(left,325),"Shelterweave ally evade recovery",18,h.GOLD)
++			h.text(Vector2(left,363),["Not fitted","Up to 1s","Up to 2s"][rank_],26,h.CYAN)
++			h.passage(Vector2(left,407),Earned.shelterweave_status(me,book,h.trial.realm_build),580,h.DIM)
++			h.passage(Vector2(left,448),"F2 focus • F9 ally tonic • compatible teammate • split shares recovery",580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn personal proof",false)
+ 		elif focus.get("id","")=="counterweave":
+ 			var rank_:=Earned.counterweave_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,325),"Counterweave signature recovery",18,h.GOLD)
+@@ -1358,6 +1370,7 @@ func draw(h,me:Dictionary):
+ 		elif focus.get("route","")==Earned.SALVAGER_ROUTE: h.armory_button(TRACK,"Track salvage harness",true)
+ 		elif focus.get("route","")==Earned.ALCHEMY_ROUTE: h.armory_button(TRACK,"Track alchemy kit",true)
+ 		elif focus.get("route","")==Earned.MEDIC_RELAY_ROUTE: h.armory_button(TRACK,"Track medic coupler",true)
++		elif focus.get("route","")==Earned.SHELTERWEAVE_ROUTE: h.armory_button(TRACK,"Track Shelterweave",true)
+ 		elif focus.get("route","")==Earned.TRIAGE_ROUTE: h.armory_button(TRACK,"Track triage kit",true)
+ 		elif focus.get("route","")==Earned.MEDIC_ROUTE: h.armory_button(TRACK,"Track medic satchel",true)
+ 		elif focus.get("route","")==Armguard.KIT_ROUTE: h.armory_button(TRACK,"Track expedition kit",true)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 9180206..3e78305 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -268,6 +268,16 @@ static func wrist_mastery_route(item:int,s:Dictionary,me:Dictionary,stock:Array,
+ 	goal.detail=Sim.Charms.wrist_status(me,item,build)
+ 	return goal
+ 
++static func shelterweave_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.SHELTERWEAVE_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var next:=Sim.Earned.shelterweave_next(me,s.get("story",[]),build)
++	if next.is_empty():return dest(null,"Shelterweave Relay • Rank II mastered")
++	if next.mode=="":return dest(null,next.line)
++	var goal:=resolve(next.mode,s,me,int(next.get("region",-1)),null,stock)
++	goal.detail=next.line
++	return goal
++
+ static func counterweave_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.COUNTERWEAVE_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index 48e90ca..7390255 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3240
+-const VERSION="0.32.40"
++const BUILD=3241
++const VERSION="0.32.41"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/shelterweave_qa.gd b/game/tests/shelterweave_qa.gd
+new file mode 100644
+index 0000000..961f215
+--- /dev/null
++++ b/game/tests/shelterweave_qa.gd
+@@ -0,0 +1,151 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const I=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const E=S.Earned
++const K=S.Kit
++const PATH="user://shelterweave-v17.json"
++var world:=W.new()
++var store:=Store.new()
++var host:Node
++var keys:Dictionary={}
++var checks:=0
++var failures:=0
++func _initialize():run.call_deferred()
++func check(ok:bool,why:String):
++	checks+=1
++	if not ok:failures+=1;push_error(why)
++func book(regions:Array)->Array:
++	var b:Array=S.Story.EMPTY.duplicate()
++	for i in regions:b[i]=S.Story.TALK|S.Story.CLAIM|S.Story.complete(i)
++	return b
++func p(id:int)->Dictionary:return world.players[id]
++func queue(id:int,code:int)->bool:return world.action(id,int(p(id).last_action)+1,code)
++func wound(id:int,hp:=10.,dodge:=1.7):
++	var hero:=p(id)
++	hero.p=Vector3(40+id,0,0);hero.hp=hp;hero.dodge=dodge;hero.heal=0.;hero.travel_lock=0.;hero.move=Vector2.ZERO
++func reset():
++	for id in keys:wound(id)
++func near(a:float,b:float)->bool:return absf(a-b)<.002
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("shelterweave-qa-"):quit(3);return
++	for commissions in range(4):
++		for mask in range(128):
++			for h in range(2):
++				for t in range(2):
++					var regions:Array=[]
++					for i in range(7):
++						if mask&(1<<i):regions.append(i)
++					var b:=book(regions)
++					var hero:Dictionary={"commissions":commissions,"heartwood":h,"tidal":t}
++					var rank_:int=0 if commissions<2 or h==0 or 1 not in regions else 2 if t==1 and 4 in regions and regions.size()>=3 else 1
++					check(E.shelterweave_rank(hero,b,3241)==rank_,"earned receipt rank")
++					check(E.shelterweave_rank(hero,b,3240)==0,"old build no rank")
++					check(E.shelterweave_next(hero,b,3241).is_empty()==(rank_==2),"complete route iff mastered")
++	check(E.shelterweave_rank({"commissions":3,"heartwood":1,"tidal":1},[1],3241)==0,"malformed book fail closed")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and store.open(PATH),"isolated v17")
++	var holder:=Node3D.new();host=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	world.realm_transact=host.realm_transaction;world.result_award=host.save_realm_clear
++	for z in world.zones:z.focus_party_allowed=host.focus_party_allowed
++	world.zones[0].foes.clear()
++	for id in range(1,5):
++		var entry:=store.create("Shelter "+str(id),id-1,id-1,str(id).repeat(64))
++		keys[id]=entry.hash;world.add_player(id,entry.profile.name,id-1,id-1);world.personal[id].open("user://shelter-"+str(id)+".json");host.realm_members[id]=entry.hash
++	var seed:=store.profiles.duplicate(true)
++	for id in keys:
++		var profile:Dictionary=seed[keys[id]]
++		profile.commissions=2 if id==1 else 0;profile.expeditions=1;profile.heartwood=1;profile.tidal=1
++		profile.story=book([0,1,2]) if id==1 else book([0])
++		profile.supplies=[20,20,12];profile.aether=20
++	check(store.persist(seed),"controlled prior proof and supplies")
++	for id in keys:
++		world.apply_profile(p(id),store.profiles[keys[id]])
++		p(id).commission_owner=keys[id];p(id).party_view=true;p(id).regional_quests=true;p(id).triage_view=true;p(id).shelterweave_view=id!=4
++	check(E.shelterweave_rank(p(1),p(1).story,3241)==1 and E.shelterweave_rank(p(2),p(2).story,3241)==0,"personal distinct rank")
++	var frame:=world.snapshot_for(1);frame.realm=true;frame.story=p(1).story
++	check(Way.shelterweave_route(frame,p(1),p(1).supplies,3241).detail.contains("Astral Vale"),"targeted next memory")
++	check(Log.rows(frame,p(1),p(1).supplies,3241,{})[Log.AVAILABLE].any(func(card):return card.mode==E.SHELTERWEAVE_ROUTE and card.button=="Track"),"journal tracking")
++	var items:=I.equipment(p(1),3241,p(1).story)
++	check(items.size()==I.equipment(p(1),3240,p(1).story).size()+1 and items.size()==28,"one new equipment template")
++	check(I.equipment_slice(items,"shelterweave",3241).any(func(it):return it.id=="shelterweave"),"paged equipment visible")
++	check(I.shelterweave_item(p(1),p(1).story,3241).status=="Fitted" and I.shelterweave_item(p(2),p(2).story,3241).status=="Earn","earned vs unearned")
++	var party=host.party_service
++	check(party.command(world,1,"invite:2",1000) and party.command(world,2,"accept:%d"%party.pending[2].token,1400),"second hero consent")
++	check(party.command(world,1,"invite:3",5000) and party.command(world,3,"accept:%d"%party.pending[3].token,5400),"third hero consent")
++	reset()
++	# Execute a real dodge and then an actual targeted tonic.
++	p(2).dodge=0.
++	check(queue(2,4),"second hero starts evade")
++	world.step()
++	var evade:float=p(2).dodge
++	check(evade>1.,"real evade cooldown established")
++	p(2).p=Vector3(42,0,0)
++	var ledger:=store.profiles.duplicate(true)
++	var stock:int=p(1).supplies[2]
++	check(queue(1,K.medic_encode(2)),"rank I F9 queued")
++	var seq:int=p(1).last_action
++	check(not world.action(1,seq,K.medic_encode(2)),"replay rejected")
++	check(p(2).hp==10. and p(1).supplies[2]==stock,"no optimistic mutation")
++	world.step()
++	check(near(p(2).dodge,maxf(0.,evade-S.TICK-1.)) and p(2).hp==minf(p(2).max_hp,75.),"rank I actual heal and 1s refund")
++	ledger[keys[1]].supplies[2]-=1
++	check(store.profiles==ledger and p(1).supplies[2]==stock-1,"only donor tonic debit")
++	check(not queue(1,K.medic_encode(2)),"shared cooldown")
++	reset()
++	check(queue(1,K.triage_encode(2,3)),"rank I split queued");world.step()
++	check(near(p(2).dodge,1.7-S.TICK-.5) and near(p(3).dodge,1.7-S.TICK-.5) and near(p(1).dodge,1.7-S.TICK),"split 0.5s each, no donor bonus")
++	check(p(2).hp==40. and p(3).hp==40. and p(1).supplies[2]==stock-2,"split one tonic, exact HP")
++	reset()
++	check(queue(1,K.triage_encode(1,2)),"self plus ally split");world.step()
++	check(p(1).hp==40. and p(2).hp==40. and near(p(1).dodge,1.7-S.TICK) and near(p(2).dodge,1.7-S.TICK-.5),"self dose has no refund")
++	reset()
++	p(2).shelterweave_view=false
++	check(queue(1,K.medic_encode(2)),"legacy recipient still heals");world.step()
++	check(p(2).hp==minf(p(2).max_hp,75.) and near(p(2).dodge,1.7-S.TICK),"legacy received normal heal only")
++	p(2).shelterweave_view=true
++	reset();p(1).shelterweave_view=false
++	check(queue(1,K.medic_encode(2)),"legacy donor still heals");world.step()
++	check(p(2).hp==minf(p(2).max_hp,75.) and near(p(2).dodge,1.7-S.TICK),"legacy donor grants no bonus")
++	p(1).shelterweave_view=true
++	reset()
++	check(not queue(1,K.medic_encode(4)),"nonparty denied")
++	check(not queue(1,K.medic_encode(1)),"no self focused heal")
++	p(2).hp=p(2).max_hp
++	check(not queue(1,K.medic_encode(2)),"full health denied")
++	reset();p(2).p=Vector3(49,0,0)
++	check(not queue(1,K.medic_encode(2)),"out of range denied")
++	reset();var before:=store.profiles.duplicate(true)
++	check(queue(1,K.triage_encode(2,3)),"queued then full HP");p(3).hp=p(3).max_hp;world.step()
++	check(store.profiles==before and p(2).hp==10. and near(p(2).dodge,1.7-S.TICK),"no partial debit or refund")
++	reset();check(queue(1,K.medic_encode(2)),"queued before departure");party.remove(2);world.step()
++	check(store.profiles==before and p(2).hp==10. and near(p(2).dodge,1.7-S.TICK),"membership rechecked")
++	check(party.command(world,1,"invite:2",12000) and party.command(world,2,"accept:%d"%party.pending[2].token,12400),"second rejoin")
++	var earned:=store.profiles.duplicate(true)
++	earned[keys[1]].story=book([0,1,4])
++	check(store.persist(earned),"rank II controlled prior memory proof")
++	world.apply_profile(p(1),store.profiles[keys[1]])
++	check(E.shelterweave_rank(p(1),p(1).story,3241)==2,"rank II only after new proof")
++	frame=world.snapshot_for(1);frame.realm=true;frame.story=p(1).story
++	check(Log.rows(frame,p(1),p(1).supplies,3241,{})[Log.HISTORY].any(func(card):return card.mode==E.SHELTERWEAVE_ROUTE),"rank II history")
++	reset();p(2).dodge=3.
++	check(queue(1,K.medic_encode(2)),"rank II targeted");world.step()
++	check(near(p(2).dodge,3.-S.TICK-2.),"rank II 2s cap")
++	reset();p(2).dodge=.1
++	check(queue(1,K.medic_encode(2)),"rank II short cooldown");world.step()
++	check(p(2).dodge==0.,"refund clamps to zero")
++	reset()
++	check(queue(1,K.triage_encode(2,3)),"rank II split");world.step()
++	check(near(p(2).dodge,1.7-S.TICK-1.) and near(p(3).dodge,1.7-S.TICK-1.),"rank II exact shared budget")
++	reset();before=store.profiles.duplicate(true)
++	store.path="user://missing-dir/ledger.json"
++	check(queue(1,K.triage_encode(2,3)),"queued before failed write");world.step()
++	check(host.realm_fault and store.profiles==before and p(2).hp==10. and p(3).hp==10. and near(p(2).dodge,1.7-S.TICK) and near(p(3).dodge,1.7-S.TICK),"failed debit no heal/refund")
++	var cold:=Store.new()
++	check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==before,"cold v17 exact persisted ledger")
++	check(E.shelterweave_rank(cold.profiles[keys[1]],cold.profiles[keys[1]].story,3241)==2 and not cold.profiles[keys[1]].has("shelterweave_view"),"rank derives from original receipts, transient capability not saved")
++	print("SHELTERWEAVE RELAY: ",checks-failures,"/",checks," checks passed")
++	holder.free();quit(0 if failures==0 else 1)
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 452f89e..5e099de 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2114,7 +2114,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.SHELTERWEAVE_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2163,6 +2163,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Earned.CAMP_RELAY_CAPABILITY and Release.BUILD>=Sim.Earned.CAMP_RELAY_BUILD:owner.camp_relay_view=true
+ 			elif code==Sim.Recall.CAMP_RETURN_CAPABILITY and Release.BUILD>=Sim.Recall.CAMP_RETURN_BUILD:owner.camp_return_view=true
+ 			elif code==Sim.Earned.MEDIC_RELAY_CAPABILITY and Release.BUILD>=Sim.Earned.MEDIC_RELAY_BUILD:owner.medic_relay_view=true
++			elif code==Sim.Earned.SHELTERWEAVE_CAPABILITY and Release.BUILD>=Sim.Earned.SHELTERWEAVE_BUILD:owner.shelterweave_view=true
+ 			elif code==Sim.Earned.QUARTERMASTER_CAPABILITY and Release.BUILD>=Sim.Earned.QUARTERMASTER_BUILD:owner.quartermaster_view=true
+ 			elif code==Sim.Salvage.CAPABILITY:owner.salvage_view=true
+ 			elif code==Sim.Salvage.ARTISAN_CAPABILITY and Release.BUILD>=Sim.Salvage.ARTISAN_BUILD:owner.salvage_view=true;owner.artisan_salvage_view=true
+@@ -2846,6 +2847,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Earned.CAMP_RELAY_BUILD:send_action(Sim.Earned.CAMP_RELAY_CAPABILITY)
+ 		if remote_build>=Sim.Recall.CAMP_RETURN_BUILD:send_action(Sim.Recall.CAMP_RETURN_CAPABILITY)
+ 		if remote_build>=Sim.Earned.MEDIC_RELAY_BUILD:send_action(Sim.Earned.MEDIC_RELAY_CAPABILITY)
++		if remote_build>=Sim.Earned.SHELTERWEAVE_BUILD and Release.BUILD>=Sim.Earned.SHELTERWEAVE_BUILD:send_action(Sim.Earned.SHELTERWEAVE_CAPABILITY)
+ 		if remote_build>=Sim.Earned.QUARTERMASTER_BUILD:send_action(Sim.Earned.QUARTERMASTER_CAPABILITY)
+ 		if remote_build>=Sim.Salvage.ARTISAN_BUILD:send_action(Sim.Salvage.ARTISAN_CAPABILITY)
+ 		elif remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+@@ -5586,6 +5588,8 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(Wayfinder.wrist_mastery_route(Sim.Charms.wrist_mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Gear.MASTERY_BUILD and Gear.mastery_item(mode)>0:
+ 		return Wayfinder.trail_guide(Wayfinder.relic_mastery_route(Gear.mastery_item(mode),frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.SHELTERWEAVE_BUILD and mode==Sim.Earned.SHELTERWEAVE_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.shelterweave_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.COUNTERWEAVE_BUILD and mode==Sim.Earned.COUNTERWEAVE_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.counterweave_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.WARD_INFUSER_BUILD and mode==Sim.Earned.WARD_INFUSER_ROUTE:
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index f57c638..90e85dd 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -2320,7 +2320,9 @@ func field_medic(p:Dictionary,ally_id:int):
+ 	var result:Dictionary=realm_transact.call(p.id,"drink_tonic")
+ 	if result.is_empty():return
+ 	p.supplies=result.supplies.duplicate()
++	var before_hp:float=ally.hp
+ 	ally.hp=minf(ally.max_hp,float(ally.hp)+Kit.MEDIC_HEAL[rank_])
++	Earned.shelterweave_on_heal(p,ally,ally.hp-before_hp,false,preload("res://release_info.gd").BUILD)
+ 	p.heal=Earned.tonic_recovery(p,p.story,preload("res://release_info.gd").BUILD)
+ 	p.action=3
+ 	p.fx=ally.p
+@@ -2343,7 +2345,9 @@ func field_triage(p:Dictionary,ids:Vector2i):
+ 	p.supplies=result.supplies.duplicate()
+ 	for id in [ids.x,ids.y]:
+ 		var ally:Dictionary=players[id]
++		var before_hp:float=ally.hp
+ 		ally.hp=minf(ally.max_hp,float(ally.hp)+Kit.TRIAGE_HEAL)
++		Earned.shelterweave_on_heal(p,ally,ally.hp-before_hp,true,preload("res://release_info.gd").BUILD)
+ 	p.heal=Earned.tonic_recovery(p,p.story,preload("res://release_info.gd").BUILD)
+ 	p.action=3
+ 	p.fx=players[ids.y if ids.x==p.id else ids.x].p
