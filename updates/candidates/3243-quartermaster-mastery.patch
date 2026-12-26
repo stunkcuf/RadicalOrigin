@@ -1,0 +1,340 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index 4bdced0..6e70b03 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -339,18 +339,36 @@ static func bandolier_status(p:Dictionary,book:Variant,build:int)->String:
+ const QUARTERMASTER_BUILD=3198
+ const QUARTERMASTER_ROUTE="quartermaster_kit"
+ const QUARTERMASTER_CAPABILITY=370669
+-const QUARTERMASTER_RECIPES=[[],[0,1,6],[0,1,2,4,5,6,8,9,10,11]]
+-const QUARTERMASTER_LIMIT=[0,3,6]
++const QUARTERMASTER_MASTERY_BUILD=3243
++const QUARTERMASTER_MASTERY_CAPABILITY=370801
++# Only raw supply products at Rank III. Existing ending specialties,
++# Aether production and every requisition proof remain forge-exclusive.
++const QUARTERMASTER_RECIPES=[[],[0,1,6],[0,1,2,4,5,6,8,9,10,11],[0,1,2,4,5,6,8,9,10,11,12,13,15,20,21,23]]
++const QUARTERMASTER_LIMIT=[0,3,6,8]
+ 
+ static func quartermaster_rank(p:Dictionary,book:Variant,build:int)->int:
+ 	if build<QUARTERMASTER_BUILD or earned(p,WARD)<2 or trail_pieces(p)<2 or not Story.valid(book) or not (int(book[1])&Story.CLAIM):return 0
+-	return 2 if trail_chapters(book)>=3 and earned(p,SIGIL)>0 and earned(p,HEARTWOOD)>0 and earned(p,TIDAL)>0 else 1
++	if trail_chapters(book)<3 or earned(p,SIGIL)<1 or earned(p,HEARTWOOD)<1 or earned(p,TIDAL)<1:return 1
++	if build>=QUARTERMASTER_MASTERY_BUILD and quartermaster_mastery_next(p,book).is_empty():return 3
++	return 2
++
++static func quartermaster_target(build:int)->int:return 3 if build>=QUARTERMASTER_MASTERY_BUILD else 2
++
++static func quartermaster_mastery_next(p:Dictionary,book:Variant)->Dictionary:
++	if earned(p,WARD)<3:return {"mode":"commission","region":-1,"line":"Personally deliver 3 Lumen commissions"}
++	for region in [2,4]:
++		if not Story.valid(book) or not (int(book[region])&Story.CLAIM):
++			return {"mode":"story","region":region,"line":"Claim "+("Relayhaven" if region==2 else "Astral")+" memory"}
++	if trail_chapters(book)<4:return {"mode":"story","region":-1,"line":"Claim any fourth regional memory"}
++	for proof in [["expeditions","ashglass","Ashglass"],["heartwood","heartwood","Heartwood"],["tidal","tideglass","Tideglass"]]:
++		if int(p.get(proof[0],0))<2:return {"mode":proof[1],"region":-1,"line":"Personally win "+proof[2]+" twice"}
++	return {}
+ 
+ static func quartermaster_limit(p:Dictionary,book:Variant,build:int,item:int)->int:
+ 	var rank_:=quartermaster_rank(p,book,build)
+ 	return QUARTERMASTER_LIMIT[rank_] if item in QUARTERMASTER_RECIPES[rank_] else 0
+ 
+-static func quartermaster_next(p:Dictionary,book:Variant)->String:
++static func quartermaster_next(p:Dictionary,book:Variant,build:=QUARTERMASTER_BUILD)->String:
+ 	if earned(p,WARD)<2:return "commission"
+ 	if not (int(p.get("glass",0))&Dial.BOOTS):return "river"
+ 	if int(p.get("atlas",0))!=Atlas.COMPLETE:return "atlas"
+@@ -359,13 +377,16 @@ static func quartermaster_next(p:Dictionary,book:Variant)->String:
+ 	if earned(p,HEARTWOOD)<1:return "heartwood"
+ 	if earned(p,TIDAL)<1:return "tideglass"
+ 	if trail_chapters(book)<3:return "story"
+-	return ""
++	return str(quartermaster_mastery_next(p,book).get("mode","")) if build>=QUARTERMASTER_MASTERY_BUILD else ""
+ 
+ static func quartermaster_status(p:Dictionary,book:Variant,build:int)->String:
+ 	match quartermaster_rank(p,book,build):
+ 		0:return "Rank I • Commissions %d/2 • Trail pieces %d/2 • Gaia memory %d/1"%[mini(2,earned(p,WARD)),trail_pieces(p),int(Story.valid(book) and bool(int(book[1])&Story.CLAIM))]
+ 		1:return "Rank II • Memories %d/3 • Ashglass %d/1 • Heartwood %d/1 • Tideglass %d/1"%[mini(3,trail_chapters(book)),int(earned(p,SIGIL)>0),int(earned(p,HEARTWOOD)>0),int(earned(p,TIDAL)>0)]
+-	return "Rank II mastered • Up to 6 portable exchanges"
++		2:
++			if build<QUARTERMASTER_MASTERY_BUILD:return "Rank II mastered • Up to 6 portable exchanges"
++			return "Rank III next • "+str(quartermaster_mastery_next(p,book).get("line",""))+" • 6 exchanges now"
++	return "Rank III mastered • 16 recipes • Up to 8 portable exchanges"
+ 
+ 
+ # Personal travel equipment. No new save fields: the harness uses the
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 227c65f..b298b31 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -272,7 +272,8 @@ static func trailrunner_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ static func quartermaster_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.quartermaster_rank(me,book,build)
+ 	var info:="Portable workshop: %d exchanges per batch when safely stopped outdoors. Rank I: leaf, resin and tonic reclamation. Rank II: 10 recipes. Aether production and workshop requisitions still require a forge."%Earned.QUARTERMASTER_LIMIT[rank_]
+-	return {"id":"quartermaster","title":"Expedition Quartermaster Kit • Rank "+str(rank_) if rank_>0 else "Expedition Quartermaster Kit","n":int(rank_>0),"color":Color("#bacf9d"),"info":info,"route":Earned.QUARTERMASTER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
++	if build>=Earned.QUARTERMASTER_MASTERY_BUILD:info="Portable workshop: %d exchanges per batch. Rank I/II/III: 3/10/16 recipes; batch caps 3/6/8. Rank III adds herbalist, Astral, Concord and guild supplies. Stop away from combat. Aether output, ending specialties and requisition proof require a forge."%Earned.QUARTERMASTER_LIMIT[rank_]
++	return {"id":"quartermaster","title":"Expedition Quartermaster Kit • Rank "+str(rank_) if rank_>0 else "Expedition Quartermaster Kit","n":int(rank_>0),"color":Color("#bacf9d"),"info":info,"route":Earned.QUARTERMASTER_ROUTE if rank_<Earned.quartermaster_target(build) else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
+ static func bandolier_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.bandolier_rank(me,book,build)
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 3e78305..b048639 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -338,9 +338,11 @@ static func quartermaster_route(s:Dictionary,me:Dictionary,stock:Array,build:int
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+ 	var book:Array=s.get("story",[])
+ 	if not Sim.Story.valid(book):return dest(null,"Reading your personal memories…")
+-	var mode:=Sim.Earned.quartermaster_next(me,book)
+-	if mode.is_empty():return dest(null,"Expedition Quartermaster Kit • Rank II mastered")
++	var mode:=Sim.Earned.quartermaster_next(me,book,build)
++	if mode.is_empty():return dest(null,"Expedition Quartermaster Kit • Rank "+str(Sim.Earned.quartermaster_target(build))+" mastered")
+ 	var region:=1 if mode=="story" and not (int(book[1])&Sim.Story.CLAIM) else -1
++	if build>=Sim.Earned.QUARTERMASTER_MASTERY_BUILD and Sim.Earned.quartermaster_rank(me,book,build)==2:
++		region=int(Sim.Earned.quartermaster_mastery_next(me,book).get("region",-1))
+ 	var goal:=resolve(mode,s,me,region,null,stock)
+ 	goal.detail=Sim.Earned.quartermaster_status(me,book,build)
+ 	return goal
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 2aefb77..0020ce5 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -334,8 +334,9 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 		group.append(row(Sim.Earned.TRAILRUNNER_ROUTE,0,"Trailrunner Harness",Sim.Earned.trailrunner_status(me,book,build),"Safe road pace +12% / +20%","Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
+ 	if build>=Sim.Earned.QUARTERMASTER_BUILD:
+ 		var rank_:=Sim.Earned.quartermaster_rank(me,book,build)
+-		var group:=history if rank_==2 else available
+-		group.append(row(Sim.Earned.QUARTERMASTER_ROUTE,0,"Expedition Quartermaster Kit",Sim.Earned.quartermaster_status(me,book,build),"Portable exchanges × %d"%Sim.Earned.QUARTERMASTER_LIMIT[rank_],"Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
++		var complete:=rank_==Sim.Earned.quartermaster_target(build)
++		var group:=history if complete else available
++		group.append(row(Sim.Earned.QUARTERMASTER_ROUTE,0,"Expedition Quartermaster Kit",Sim.Earned.quartermaster_status(me,book,build),"Portable exchanges × %d"%Sim.Earned.QUARTERMASTER_LIMIT[rank_],"Saved" if complete else "Available","" if complete else "Track"))
+ 	if build>=Sim.Earned.BANDOLIER_BUILD:
+ 		var rank_:=Sim.Earned.bandolier_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index 90e85dd..8c91da4 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -1001,7 +1001,9 @@ func herb_use(p:Dictionary)->bool:
+ # Stationary, safely outside combat, negotiated per connection; never a
+ # forge substitute for jobs, equipment or Aether-producing recipes.
+ func can_field_workshop(p:Dictionary,item:int,count:int)->bool:
+-	return p.get("quartermaster_view",false) and not can_forge(p) and count>0 and count<=Earned.quartermaster_limit(p,p.get("story",[]),preload("res://release_info.gd").BUILD,item) and relic_safe(p) and p.move.length_squared()<.001
++	var build:int=preload("res://release_info.gd").BUILD
++	if not p.get("quartermaster_mastery_view",false):build=mini(build,Earned.QUARTERMASTER_MASTERY_BUILD-1)
++	return p.get("quartermaster_view",false) and not can_forge(p) and count>0 and count<=Earned.quartermaster_limit(p,p.get("story",[]),build,item) and relic_safe(p) and p.move.length_squared()<.001
+ 
+ func can_workshop(p:Dictionary,item:int,count:=1)->bool:
+ 	return Workshop.enabled() and (count==1 or preload("res://release_info.gd").BUILD>=Workshop.BATCH_BUILD and count>=2 and count<=Workshop.BATCH_MAX) and p.get("workshop_view",false) and (item<Workshop.CATALOG_COUNT or p.get("provision_view",false)) and (item<Workshop.PROVISION_COUNT or p.get("artisan_view",false)) and (item<Workshop.ARTISAN_COUNT or p.get("legacy_path_view",false)) and (item<Workshop.LEGACY_PATH_COUNT or p.get("guild_workshop_view",false)) and (can_forge(p) or can_field_workshop(p,item,count)) and relic_safe(p) and p.hub_cd<=0 and Workshop.status(p,p.supplies,item,count)=="Ready"
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 55cc602..ac6d76f 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1212,7 +1212,7 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 		if zone<0: return {}
+ 	elif zone!=(World.FIELD if field_op else World.HUB): return {}
+ 	var exchange:=Sim.Workshop.route_selection(operation)
+-	if exchange.x>=Sim.Workshop.LEGACY_PATH_COUNT and not sim.zones[World.HUB].can_workshop(sim.players[id],exchange.x,exchange.y):return {}
++	if exchange!=Vector2i.ZERO and not sim.zones[World.HUB].can_workshop(sim.players[id],exchange.x,exchange.y):return {}
+ 	var press:Dictionary={}
+ 	if operation.begins_with(Sim.Earned.PLANT_PRESS_PREFIX):
+ 		press=sim.zones[World.HUB].herb_press_plan(sim.players[id])
+@@ -2114,7 +2114,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.SHELTERWEAVE_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY,StoryPact.RESUME_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.QUARTERMASTER_MASTERY_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.SHELTERWEAVE_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY,StoryPact.RESUME_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2165,6 +2165,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Earned.MEDIC_RELAY_CAPABILITY and Release.BUILD>=Sim.Earned.MEDIC_RELAY_BUILD:owner.medic_relay_view=true
+ 			elif code==Sim.Earned.SHELTERWEAVE_CAPABILITY and Release.BUILD>=Sim.Earned.SHELTERWEAVE_BUILD:owner.shelterweave_view=true
+ 			elif code==Sim.Earned.QUARTERMASTER_CAPABILITY and Release.BUILD>=Sim.Earned.QUARTERMASTER_BUILD:owner.quartermaster_view=true
++			elif code==Sim.Earned.QUARTERMASTER_MASTERY_CAPABILITY and Release.BUILD>=Sim.Earned.QUARTERMASTER_MASTERY_BUILD:owner.quartermaster_view=true;owner.quartermaster_mastery_view=true
+ 			elif code==Sim.Salvage.CAPABILITY:owner.salvage_view=true
+ 			elif code==Sim.Salvage.ARTISAN_CAPABILITY and Release.BUILD>=Sim.Salvage.ARTISAN_BUILD:owner.salvage_view=true;owner.artisan_salvage_view=true
+ 			elif code==Sim.Orders.CAPABILITY:owner.order_view=true
+@@ -2850,7 +2851,8 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Recall.CAMP_RETURN_BUILD:send_action(Sim.Recall.CAMP_RETURN_CAPABILITY)
+ 		if remote_build>=Sim.Earned.MEDIC_RELAY_BUILD:send_action(Sim.Earned.MEDIC_RELAY_CAPABILITY)
+ 		if remote_build>=Sim.Earned.SHELTERWEAVE_BUILD and Release.BUILD>=Sim.Earned.SHELTERWEAVE_BUILD:send_action(Sim.Earned.SHELTERWEAVE_CAPABILITY)
+-		if remote_build>=Sim.Earned.QUARTERMASTER_BUILD:send_action(Sim.Earned.QUARTERMASTER_CAPABILITY)
++		if remote_build>=Sim.Earned.QUARTERMASTER_MASTERY_BUILD and Release.BUILD>=Sim.Earned.QUARTERMASTER_MASTERY_BUILD:send_action(Sim.Earned.QUARTERMASTER_MASTERY_CAPABILITY)
++		elif remote_build>=Sim.Earned.QUARTERMASTER_BUILD:send_action(Sim.Earned.QUARTERMASTER_CAPABILITY)
+ 		if remote_build>=Sim.Salvage.ARTISAN_BUILD:send_action(Sim.Salvage.ARTISAN_CAPABILITY)
+ 		elif remote_build>=Sim.Salvage.BUILD:send_action(Sim.Salvage.CAPABILITY)
+ 		if remote_build>=Sim.Orders.BUILD:send_action(Sim.Orders.CAPABILITY)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index d43a970..8268f3f 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3242
+-const VERSION="0.32.42"
++const BUILD=3243
++const VERSION="0.32.43"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/quartermaster_mastery_qa.gd b/game/tests/quartermaster_mastery_qa.gd
+new file mode 100644
+index 0000000..660207e
+--- /dev/null
++++ b/game/tests/quartermaster_mastery_qa.gd
+@@ -0,0 +1,145 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const Store=preload("res://realm_store.gd")
++const World=preload("res://realm_world.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Inventory=preload("res://realm_inventory.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const Log=preload("res://adventure_log.gd")
++const W=S.Workshop
++const E=S.Earned
++const PATH="user://quartermaster-mastery.json"
++const NEW=[12,13,15,20,21,23]
++var checks:=0
++var failures:=0
++var ledger:=Store.new()
++var world:=World.new()
++var host:Runtime
++var keys:Dictionary={}
++var holder:=Node3D.new()
++func _initialize():run.call_deferred()
++func check(ok:bool,label_:String):
++	checks+=1
++	if not ok:failures+=1;push_error(label_)
++func book(bits:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(7):
++		if bits&(1<<i):b[i]=S.Story.TALK|S.Story.complete(i)|S.Story.CLAIM
++	return b
++func p(id:int)->Dictionary:return world.players[id]
++func action(id:int,item:int,n:=1,seq:=-1)->bool:
++	return world.action(id,int(p(id).last_action)+1 if seq<0 else seq,W.single_code(item) if n==1 else W.batch_code(item,n))
++func seed_stock(id:int,stock:Array,aether:int,rich:=true,memories:=127):
++	var next:=ledger.profiles.duplicate(true)
++	var h:Dictionary=next[keys[id]]
++	h.supplies=stock.duplicate();h.aether=aether;h.commissions=3 if rich else 2;h.expeditions=2 if rich else 1;h.heartwood=2 if rich else 1;h.tidal=2 if rich else 1
++	h.glass=96;h.atlas=S.Atlas.COMPLETE;h.story=book(memories)
++	check(ledger.persist(next),"controlled v17 stock/earned profile");world.apply_profile(p(id),next[keys[id]])
++func point(id:int,pos:Vector3):
++	var h:=p(id);h.p=pos;h.move=Vector2.ZERO;h.hub_cd=0.;h.recall_combat=0.;h.travel_lock=0.
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("quartermaster-mastery-qa-"):quit(3);return
++	# Independently derive all gates across partial memory and win combinations.
++	for bits in range(128):
++		var b:=book(bits)
++		for comm in [1,2,3]:
++			for a in [0,1,2]:
++				for h in [0,1,2]:
++					for t in [0,1,2]:
++						var proof:={"commissions":comm,"glass":96,"atlas":S.Atlas.COMPLETE,"expeditions":a,"heartwood":h,"tidal":t}
++						var m:=0
++						for i in range(7):m+=int(bool(bits&(1<<i)))
++						var old:=0 if comm<2 or not bits&2 else 2 if m>=3 and a>=1 and h>=1 and t>=1 else 1
++						var rank_:=3 if old==2 and comm>=3 and (bits&20)==20 and m>=4 and a==2 and h==2 and t==2 else old
++						check(E.quartermaster_rank(proof,b,3242)==old and E.quartermaster_rank(proof,b,3243)==rank_,"legacy and new rank matrix")
++						check((E.quartermaster_next(proof,b,3243)=="")== (rank_==3),"exact next objective")
++						for item in NEW:check(E.quartermaster_limit(proof,b,3243,item)==(8 if rank_==3 else 0) and E.quartermaster_limit(proof,b,3242,item)==0,"specialty whitelist negotiated")
++	check(E.QUARTERMASTER_RECIPES[3].size()==16,"16 portable recipes")
++	for i in E.QUARTERMASTER_RECIPES[3]:check(W.OUTPUT[i][3]==0 and i not in range(16,20),"no portable Aether or ending production")
++	check(Store.atomic_json(PATH,{"version":17,"profiles":{}}) and ledger.open(PATH),"isolated ledger")
++	host=Runtime.new(holder);host.dedicated=true;host.sim=world;host.realm_store=ledger;world.realm_transact=host.realm_transaction
++	for id in [1,2,3]:
++		var entry:=ledger.create("Mastery hero "+str(id),0,id-1,str(id).repeat(64))
++		keys[id]=entry.hash
++		check(world.add_player(id,entry.profile.name,0,id-1),"actual admitted fixture")
++		world.personal[id].open("user://mastery-personal"+str(id)+".json")
++	host.realm_members=keys
++	var z:RefCounted=world.zones[0];z.foes.clear()
++	for id in [1,2,3]:
++		seed_stock(id,[60,60,10],50,id!=2)
++		var hero:=p(id);hero.commission_owner=keys[id]
++		for flag in ["party_view","workshop_view","provision_view","artisan_view","legacy_path_view","guild_workshop_view","quartermaster_view"]:hero[flag]=true
++		hero.quartermaster_mastery_view=id!=3
++		for flag in ["craft_order_view","craft_order_relief_view","craft_order_field_view","craft_order_arms_view","craft_order_convoy_view","craft_order_survey_view","craft_order_shelter_view","craft_order_artisan_view","craft_order_legacy_view","craft_order_guild_view"]:hero[flag]=true
++		point(id,S.WORKSHOP)
++	var now:=Time.get_ticks_msec()
++	check(host.party_service.command(world,1,"invite:2",now),"actual co-op invite")
++	check(host.party_service.command(world,2,"accept:%d"%host.party_service.pending.get(2,{}).get("token",0),now+1000),"actual party consent")
++	# Accept a real guild order, then walk away from the forge by authority movement.
++	point(1,S.CraftOrders.STEWARD)
++	check(world.action(1,int(p(1).last_action)+1,S.CraftOrders.accept_code(13)),"personal guild order");world.step()
++	check(S.CraftOrders.current(z.craft_jobs,keys[1],z.tick).crafted==0,"fresh job")
++	point(1,S.WORKSHOP)
++	for i in range(150):
++		world.movement(1,int(p(1).last_input)+1,Vector2.RIGHT);world.step()
++		if not z.can_forge(p(1)) and p(1).p.distance_to(S.WORKSHOP)>15.:break
++	world.movement(1,int(p(1).last_input)+1,Vector2.ZERO);world.step()
++	var outdoor:Vector3=p(1).p
++	check(not z.can_forge(p(1)) and z.relic_safe(p(1)),"walked to safe field location")
++	for id in [2,3]:point(id,outdoor+Vector3(0,0,id))
++	check(not action(2,20) and not action(3,20),"ally without earned rank and old client denied")
++	check(host.realm_transaction(2,W.route(20)).is_empty() and host.realm_transaction(3,W.route(12)).is_empty(),"direct transaction blocked")
++	check(not action(1,3) and not action(1,14) and not action(1,22) and not action(1,20,9),"forge-only and batch cap")
++	check(Inventory.quartermaster_item(p(1),p(1).story,3243).title.ends_with("3") and Inventory.quartermaster_item(p(2),p(2).story,3243).route==E.QUARTERMASTER_ROUTE,"kit UI projection")
++	var frame:=world.snapshot_for(2);frame.story=p(2).story
++	check(Log.rows(frame,p(2),p(2).supplies,3243,{})[Log.AVAILABLE].any(func(row):return row.mode==E.QUARTERMASTER_ROUTE),"Rank II remains trackable in journal")
++	check(Way.quartermaster_route(frame,p(2),p(2).supplies,3243).detail.contains("3 Lumen commissions"),"guide shows next personal proof")
++	var other:Dictionary=ledger.profiles[keys[2]].duplicate(true)
++	# All six recipes execute via actual sequenced authority, exact stock and no XP.
++	for item in NEW:
++		var stock:Array=[60,60,12] if W.OUTPUT[item][2]==0 else [60,60,0]
++		seed_stock(1,stock,60);point(1,outdoor)
++		var before:Dictionary=ledger.profiles[keys[1]].duplicate(true)
++		var count:=mini(8,W.capacity(before,before.supplies,item))
++		check(count>=1,"nonempty batch")
++		var plan:=W.plan(before,before.supplies,item,count)
++		var seq:int=p(1).last_action+1
++		check(action(1,item,count,seq) and not action(1,item,count,seq),"sequence and replay")
++		world.step()
++		check(W.balances(ledger.profiles[keys[1]],p(1).supplies)==plan.after,"real exact recipe "+str(item))
++		check(ledger.profiles[keys[1]].advancement==before.advancement and ledger.profiles[keys[2]]==other,"no XP or ally stock")
++		check(S.CraftOrders.current(z.craft_jobs,keys[1],z.tick).crafted==0,"no portable order proof")
++		check(not action(1,item),"cooldown")
++	# Client action path via actual local frame, no fabricated UI screenshot.
++	seed_stock(1,[60,60,0],50);point(1,outdoor)
++	var node:=Node3D.new();root.add_child(node);var c:=Runtime.new(node);node.add_child(c)
++	c.sim=world;c.hosting=true;c.running=true;c.joined=true;c.set_process(false);c.realm_build=3243;c.relic_safe=true
++	c.frame=world.snapshot_for(1);c.frame.realm=true;c.frame.phase="outpost";c.frame.story=p(1).story;c.frame.players={1:p(1)}
++	c.supplies=p(1).supplies.duplicate();c.action_seq=p(1).last_action
++	check(c.field_workshop_limit(20)==8,"client field cap")
++	c.try_workshop(20,8);world.step()
++	check(p(1).supplies==[44,52,16],"actual client batch committed")
++	c.running=false;node.free()
++	seed_stock(1,[60,60,0],50);point(1,outdoor)
++	var before:Dictionary=ledger.profiles[keys[1]].duplicate(true)
++	check(action(1,20,2),"queued before movement")
++	world.movement(1,int(p(1).last_input)+1,Vector2.RIGHT);world.step()
++	check(ledger.profiles[keys[1]]==before,"movement invalidates queued commit")
++	point(1,outdoor);p(1).recall_combat=1.;check(not action(1,20),"combat lock");point(1,outdoor)
++	p(1).travel_lock=1.;check(not action(1,20),"travel lock");point(1,outdoor)
++	p(1).hp=0.;check(not action(1,20),"downed");p(1).hp=p(1).max_hp
++	seed_stock(1,[60,60,19],50);point(1,outdoor);check(not action(1,20),"output cap")
++	seed_stock(1,[1,0,0],50);point(1,outdoor);check(not action(1,20),"missing inputs")
++	seed_stock(1,[60,60,0],50,true,23);point(1,outdoor)
++	check(E.quartermaster_rank(p(1),p(1).story,3243)==3 and not action(1,15),"individual five-memory recipe remains locked")
++	seed_stock(1,[60,60,0],50);point(1,S.WORKSHOP)
++	check(action(1,20),"forge request")
++	world.step();check(S.CraftOrders.current(z.craft_jobs,keys[1],z.tick).crafted==1,"real forge credit unchanged")
++	point(1,outdoor);before=ledger.profiles[keys[1]].duplicate(true)
++	var bytes:=FileAccess.get_file_as_bytes(PATH)
++	check(action(1,20,2),"queue before write failure");ledger.path="/dev/null/ledger";world.step()
++	check(ledger.profiles[keys[1]]==before and FileAccess.get_file_as_bytes(PATH)==bytes and host.realm_fault,"failed write unchanged")
++	ledger.path=PATH
++	var cold:=Store.new();check(cold.open(PATH) and cold.disk_version==17 and cold.profiles==ledger.profiles and E.quartermaster_rank(cold.profiles[keys[1]],cold.profiles[keys[1]].story,3243)==3,"cold v17 exact")
++	print("QUARTERMASTER MASTERY QA ",checks-failures,"/",checks," checks; fixture ",ProjectSettings.globalize_path(PATH))
++	host.free();holder.free();world.close();quit(2 if failures else 0)
+diff --git a/game/tests/quartermaster_mastery_qa.gd.uid b/game/tests/quartermaster_mastery_qa.gd.uid
+new file mode 100644
+index 0000000..f2eba1e
+--- /dev/null
++++ b/game/tests/quartermaster_mastery_qa.gd.uid
+@@ -0,0 +1 @@
++uid://dngl36tynoiqb
