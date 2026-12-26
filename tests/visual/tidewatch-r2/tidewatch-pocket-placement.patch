@@ -1,0 +1,131 @@
+--- a/game/ground_cover.gd
++++ b/game/ground_cover.gd
+@@ -8,6 +8,17 @@
+ const RADIUS=2
+ const SAMPLES=144
+ const MAX_PATCHES=25
++# Deliberately small, coastal-only dressing pockets within Tidewatch's
++# otherwise protected 78m apron. Vector3 = x, radius, z, all in metres.
++# These are visual proposals, not gameplay destinations or spawn points.
++const TIDEWATCH_POCKETS=[
++ Vector3(149,5,-43), Vector3(136,4.5,-19), Vector3(158,4.5,-37),
++ Vector3(151,5,1), Vector3(155,5,12), Vector3(202,5,-27),
++ Vector3(204,4.5,2), Vector3(218,5,10), Vector3(145,4.5,36),
++ Vector3(201,4,21), Vector3(176,3.8,32), Vector3(177,4,-8)]
++const POCKET_ATTEMPTS=18
++const POCKET_SCALE_MAX=.9
++const ContractsOffline=preload("res://field_contracts.gd")
+ const GRASS=[Color("#789c48"),Color("#599486"),Color("#417e4e"),Color("#a36d44"),Color("#9ba9aa"),Color("#469044"),Color("#98614b"),Color("#8477a7"),Color("#54a484"),Color("#7dbbd0"),Color("#9d8956")]
+ const STONE=[Color("#8b8b73"),Color("#b8aa83"),Color("#586c64"),Color("#6d493d"),Color("#8193a1"),Color("#637b69"),Color("#78524c"),Color("#625776"),Color("#577e7c"),Color("#74778e"),Color("#9d7c58")]
+ const BLOOM=[Color("#c7a2e7"),Color("#e3a9a0"),Color("#c7e7c3"),Color("#c9a069"),Color("#d4e8ed"),Color("#ed9bc3"),Color("#d5a89a"),Color("#cba0ea"),Color("#c7e1cf"),Color("#b4c7ed"),Color("#e3c99a")]
+@@ -29,10 +40,13 @@
+ static func key_at(p:Vector3)->Vector2i:
+ 	return Vector2i(floori(p.x/CELL),floori(p.z/CELL))
+ 
+-static func protected(p:Vector3,modern:=true)->bool:
++# Keep the default behavior for the original deterministic scatter untouched.
++static func protected(p:Vector3,modern:=true,permit_pocket:=false)->bool:
+ 	if Land.Wild.Capital.clearing(p):return true
+ 	if p.x<Land.Wild.WEST+1. or p.x>Land.Wild.EAST-1. or p.z<Land.Wild.NORTH+1. or p.z>Land.Wild.SOUTH-1.:return true
+-	if p.length_squared()<31.*31. or Land.Sites.nearby(p,78.)>=0 or Sim.Camps.nearby(p,21.)>=0:return true
++	if p.length_squared()<31.*31. or Sim.Camps.nearby(p,21.)>=0:return true
++	var settlement:=Land.Sites.nearby(p,78.)
++	if settlement>=0 and (settlement!=0 or not permit_pocket or not tidewatch_pocket(p,modern)):return true
+ 	if Land.Wild.Trails.nearest(p,9.,modern)<Land.Wild.Trails.WIDTH+1. or Waymarks.clear(p,16.,modern) or Sim.FieldJobs.clear(p,5.):return true
+ 	if Sim.Landmarks.nearby(p,6.)>=0:return true
+ 	for h in Sim.HUNTS:
+@@ -47,6 +61,86 @@
+ 	if bridge>=0 and (modern or bridge==0):return true
+ 	return false
+ 
++static func tidewatch_pocket(p:Vector3,modern:=true)->bool:
++	# Never relax a global or other settlement protection.
++	if Land.Sites.nearby(p,78.)!=0 or Land.Wild.edge(p)>=0:return false
++	var at:=Vector2(p.x,p.z)
++	var inside:=false
++	for pocket in TIDEWATCH_POCKETS:
++		if at.distance_squared_to(Vector2(pocket.x,pocket.z))<=pocket.y*pocket.y:
++			inside=true;break
++	if not inside:return false
++	var town:Vector3=Land.SITES[0]
++	var local:=Vector2(p.x-town.x,p.z-town.z)
++	# No planted cover on the street, doors, fortifications or inside the
++	# current approved architecture footprint. Leave the whole town core clear.
++	if absf(local.x)<42. and local.y>=16. and local.y<=62.:return false
++	if at.distance_to(Vector2(Land.START.x,Land.START.z))<12.:return false
++	# Arrival sightline and player desire path are a real corridor, separate
++	# from the world trade graph. Preserve both, including shoulder clearance.
++	if Geometry2D.get_closest_point_to_segment(at,Vector2(Land.START.x,Land.START.z),Vector2(town.x,town.z)).distance_to(at)<8.:return false
++	if Land.Wild.Trails.nearest(p,12.,modern)<8.:return false
++	# Major quest POIs, combat space, escort and hearth use the authored
++	# gameplay positions rather than a placement screenshot approximation.
++	for point in Sim.Story.SHARDS:
++		if p.distance_to(town+point)<7.:return false
++	for point in Sim.Story.HOMES:
++		if p.distance_to(town+point)<12.:return false
++	for point in [Sim.Story.GUIDE,Land.Sites.REST,ContractsOffline.GIVER_POS]:
++		if p.distance_to(town+point)<9.:return false
++	for job in ContractsOffline.sites(0):
++		if p.distance_to(town+job.p)<8.:return false
++		var from:=Vector2(town.x+job.p.x,town.z+job.p.z)
++		var giver:=Vector2(town.x+ContractsOffline.GIVER_POS.x,town.z+ContractsOffline.GIVER_POS.z)
++		if Geometry2D.get_closest_point_to_segment(at,from,giver).distance_to(at)<7.:return false
++	for obstacle in Land.Sites.tidewatch_obstacles():
++		if local.distance_to(Vector2(obstacle.x,obstacle.z))<obstacle.y+1.2:return false
++	for rect in Land.Sites.Tidewatch.BOXES:
++		if rect.grow(1.2).has_point(local):return false
++	for point in Sim.WildEncounters.HOMES+Sim.WildEncounters.PATROL_HOMES+Sim.Champions.HOMES:
++		if p.distance_to(point)<10.:return false
++	if p.distance_to(Sim.Herbs.point(Sim.Herbs.cell(p)))<4.5:return false
++	if p.distance_to(Sim.Veins.point(Sim.Veins.cell(p)))<5.:return false
++	return true
++
++# A separate deterministic seed per authored pocket. Never consume more
++# random numbers from old terrain scatter or alter old placements.
++static func pocket_sites(k:Vector2i,height:Callable,modern:=true)->Array:
++	var result:Array=[]
++	var tile:=Rect2(Vector2(k.x*CELL,k.y*CELL),Vector2(CELL,CELL))
++	for i in range(TIDEWATCH_POCKETS.size()):
++		var pocket:Vector3=TIDEWATCH_POCKETS[i]
++		var center:=Vector2(pocket.x,pocket.z)
++		if not tile.grow(pocket.y).has_point(center):continue
++		var rng:=RandomNumberGenerator.new()
++		rng.seed=871901+i*90439
++		for n in range(POCKET_ATTEMPTS):
++			var angle:=n*2.39996323+rng.randf_range(-.14,.14)
++			var radius:=sqrt((n+.5)/POCKET_ATTEMPTS)*pocket.y*.94
++			var at:=center+Vector2(cos(angle),sin(angle))*radius
++			var p:=Vector3(at.x,0,at.y)
++			var size:=rng.randf_range(.54,POCKET_SCALE_MAX)
++			var rot:=rng.randf()*TAU
++			var shade:=rng.randf_range(-.10,.10)
++			var kind:=1 if n%5==0 else (2 if n%9==0 else 0)
++			if key_at(p)!=k or Land.Sites.nearby(p,78.)!=0 or protected(p,modern,true):continue
++			var y:float=height.call(p)
++			# The known dry basin is flat at 0m, above the water layer at -.28m.
++			# Do not lower the global .4m cutoff. Check only these authored pockets.
++			if not is_finite(y) or y<-.02:continue
++			var grade:=0.
++			var dry:=true
++			for d in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
++				var neighbor:float=height.call(p+d*.55)
++				dry=dry and is_finite(neighbor) and neighbor>=-.02
++				grade=maxf(grade,absf(neighbor-y))
++			if not dry or grade>.32:continue
++			var tint:Color=([GRASS,BLOOM,STONE][kind])[0]
++			tint=tint.darkened(-shade) if shade<0. else tint.lightened(shade)
++			p.y=y-.045
++			result.append([p,kind,size,rot,tint])
++	return result
++
+ static func zone(p:Vector3)->int:
+ 	return Land.Wild.province(p) if Land.Wild.edge(p)>=0 else (1 if p.x< -165 and p.z>= -48 and p.z<70 else 0)
+ 
+@@ -79,6 +173,7 @@
+ 		else:tint=tint.lightened(shade)
+ 		p.y=y-.065
+ 		result.append([p,kind,size,rot,tint])
++	result.append_array(pocket_sites(k,height,modern))
+ 	return result
+ 
+ static func tri(st:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,ca:Color,cb:Color,cc:Color):

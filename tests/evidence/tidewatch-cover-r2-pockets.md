@@ -1,0 +1,32 @@
+# Tidewatch route — Ground Cover R2 technical placement integration
+Dec 26, 2026 Pacific. **SOURCE-ONLY WIP / rendered fidelity and performance HOLD.** Not a new build or live visual change. Live launcher/realm 3255; staged 3256 controls candidate remains separate and unchanged. Base branch at run start 265b4b2fc5f4a86efe100104286d4a074dfa897d. Verified all 128 retained source-chain patches by SHA-256 and Git blob identity. Exact five Art source pins match restored 3256 (ground_cover.gd 92f30cad3c5ba2bcefe95a9ba2fc71ef1db67c3f, ground_cover.gdshader efd78eb5a02d26c06280ff734b4060cc492a3864, reach_art.gd 19736560dddbfb3ac655dce88334ee785bf4892e, eldryth_land.gd 365c7206638d8a0d22a85513765ed69a38ff8961, settlement_sites.gd fc82d114572ee32290498dfec45603e8f70ae1fd).
+
+Art handoff [issue #14 response](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8102209383) and original Ground Cover R2 manifest SHA-256 108fddb821ecddfcb4e7be6a79760fac4d30d6a613b2ab2218ae6ee453ca0275; 23 listed files + manifest checked. Original project-owned oatgrass, sea heather and limestone shale GLBs and exact source patch f1daa41925d9802279fb8b1db9845d303cdf2b44b6f31a17db4d95f26e057d5d; Art revision unchanged. No other asset substituted or committed. Terrain Surface R2 separately pinned, see [previous technical evidence](tidewatch-terrain-r2-integration.md).
+
+## Engineering change
+A 78 m blanket settlement exclusion left the approach sterile. Instead of lifting it globally, propose 12 small authored pockets, each with a separate deterministic seed and at most 18 samples, scale .54–.9. Only dry Tidewatch basin/apron cells, never another settlement or the core streets: preserve arrival 12 m, direct arrival sightline and world trails 8 m, existing bridge/camp/waymark/job/landmark guards, story shards 7 m / guardian homes 12 m, giver/rest/guide, escort route, building shapes and obstacles, field encounters and gatherable reserves. Ground height comes from actual Reach triangles and dry/slope samples; original .4 m height filter for general scatter is unchanged. Pockets are visual MultiMesh decoration only, no collision, geography, interaction, authority, save or quest data modification. One proposed pocket was wholly rejected by those guards; do not relax them to fill it.
+
+## Actual headless Godot 4.8 technical evidence
+- Reproduced Art-only native QA before adding pockets: 5,616/5,616; 1,715 instances, 63 groups, 25 patches, 231,087 summed potential triangles at arrival (old 45,154). Art's actual meshes 163, 124 and 248 triangles respectively. No render or GPU claims.
+- Engineering patch clean apply against exact 3256 base and after original Art R2 patch in isolated combined Terrain R2 + Ground Cover R2. 22,466/22,466 checks both before and after applying exact 3256 controls source patch. Both crossing modes, 264 distinct cells across seven destination neighborhoods, 6,725 original placement arrays retained exactly per mode, 135 new sites across 11 pockets. Actual deterministic seed, cell/height, clearance, static authority walk, geometry-only children, actual imported family, count, visibility, shadows and stream cap tested.
+- At 16 m from each actual route anchor (XZ metres), both modes:
+
+| Anchor | Prior placements | Candidate |
+|---|---:|---:|
+| Arrival (121,-52) | 141 | 141 |
+| Approach (135,-36) | 31 | 39 |
+| Approach (150,-20) | 0 | 12 |
+| Midway (165,0) | 0 | 13 |
+| Tidewatch (188,24) | 0 | 18 |
+| East (204,2) | 0 | 19 |
+| Quest guide (184,58) | 0 | 0 |
+
+- Actual streamed 25-patch arrival: 1,768 instances, 69 groups, 239,591 potential triangles (8,504 extra vs Art-only R2). Largest incremental potential count among seven sampled anchors +21,306. These are summed geometrical potential counts before culling, **not draw calls, FPS, frame time or GPU memory**. Original Art R2 still roughly 5.1x old arrival triangle potential even before pockets; additional pockets don't remedy that. Actual visual acceptance, self-shadow/lighting/wind and coverage not verified.
+- Combined 3256 Terrain R2 ground mesh 54/54 and all six full 11-level mip chains 6/6 rechecked after vegetation integration; existing geometry unchanged except intended UV2 weights, both crossing modes.
+- Actual isolated fresh first journey fixture on combined 3256 source: 47/47, 9,019 authority ticks: starter story, guardians, guide return, first equipment forge, travel to the next settlement, cold ledger resume. Not a physical Windows session; no cinematic retest or change.
+
+## Reproduction
+1. Restore exact 3256 source using existing candidate source-chain. This is not a second release patch; do not change release_info or source-chain for this WIP. Copy original game/ground_cover.gd to game/tests/tidewatch_baseline_cover.gd before applying Art patch (no class_name duplication).
+2. Apply exact Terrain Surface R2 in isolation, as documented in previous evidence, including its 6 mipmapped imports. Then verify Ground Cover R2 manifest, copy exact GLBs to game/tidewatch_cover_r2/ and apply its exact source-only patch. Copy now Art-patched game/ground_cover.gd to game/tests/tidewatch_art_r2_cover.gd.
+3. Apply tests/visual/tidewatch-r2/tidewatch-pocket-placement.patch, SHA-256 45ceb90e761eed1df5738a9275cb92eac0bfdbc3e0e77e5916ece18a5f1545d1. Copy tests/visual/tidewatch-r2/tidewatch_pockets_qa.gd (d0a1680343119769dc4245c9143220f06a03d5bda5db6711f15a6001a0c526e8) to isolated game/tests/. Run import and headless QA from isolated project. Execute first_journey_qa.gd with a fresh XDG_DATA_HOME containing firstjourney-qa- and -- --isolated-local-qa; never use live saves.
+4. Next required acceptance: actual loaded same-camera baseline/candidate road, approach, core and quest guide; near/far/day/night/lighting and wind, trail and crowd readability, moving traversal/combat, frame time, draw calls and memory on representative hardware. Art to refine near weathering detail and matched lower-detail distant variants/LOD transition preserving silhouette; no forced density or unverified release. Engineering to test scoped distance/quality budget and culling in actual engine, then render and review both controls UI and world separately before existing release pipeline. No graphics device, functioning display or usable X virtual display was available this run; no screenshot. 3255 remains live; 3256 is not promoted. Source-only QA staging, not owner approval.
