@@ -1,0 +1,82 @@
+--- a/game/region_art.gd
++++ b/game/region_art.gd
+@@ -265,28 +265,39 @@
+ 	name_plate.visibility_range_begin=6.0
+ 	name_plate.pixel_size=.00072
+ 
+-# Art-only Tidewatch R2 candidate. Reuse one shared material/mesh resource
+-# set, retaining existing wall, pier, lamp roots, collision and sign.
+-static func tidewatch_entrance_piece(parent:Node3D,kind:String)->bool:
+-	var path:="res://assets/tidewatch_entrance_r2/Tidewatch-Entrance-R2-Kit.glb"
+-	if not ResourceLoader.exists(path):return false
++# Engineering QA only: resolve the exact kit once per settlement build.
++# One mesh per kind, referenced by all matching anchors; don't retain the
++# temporary imported scene or partially replace the primitive fallback.
++const TIDEWATCH_ENTRANCE_PATH="res://assets/tidewatch_entrance_r2/Tidewatch-Entrance-R2-Kit.glb"
++const TIDEWATCH_ENTRANCE_KINDS=["EntrancePier","Wall","WallCrown","StreetLantern"]
++
++static func tidewatch_entrance_meshes(path:=TIDEWATCH_ENTRANCE_PATH)->Dictionary:
++	if not ResourceLoader.exists(path):return {}
+ 	var packed:=load(path) as PackedScene
+-	if packed==null:return false
++	if packed==null:return {}
+ 	var kit:=packed.instantiate()
+-	var piece:=kit.find_child(kind,true,false) as MeshInstance3D
+-	if piece==null or piece.mesh==null:
+-		kit.free()
+-		return false
++	var meshes:Dictionary={}
++	for kind: String in TIDEWATCH_ENTRANCE_KINDS:
++		var piece:=kit.find_child(kind,true,false) as MeshInstance3D
++		if piece==null or piece.mesh==null or not piece.transform.is_equal_approx(Transform3D.IDENTITY):
++			meshes.clear()
++			break
++		meshes[kind]=piece.mesh
++	kit.free()
++	return meshes
++
++static func tidewatch_entrance_piece(parent:Node3D,kind:String,meshes:Dictionary)->bool:
++	if not meshes.has(kind):return false
+ 	var instance:=MeshInstance3D.new()
+ 	instance.name=kind
+-	instance.mesh=piece.mesh
++	instance.mesh=meshes[kind]
+ 	instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+ 	parent.add_child(instance)
+-	kit.free()
+ 	return true
+ 
+-static func fortification(g:Node3D,index:int)->Array[Node3D]:
++static func fortification(g:Node3D,index:int,entrance_path:=TIDEWATCH_ENTRANCE_PATH)->Array[Node3D]:
+ 	var lamps:Array[Node3D]=[]
++	var entrance:Dictionary=tidewatch_entrance_meshes(entrance_path) if index==0 else {}
+ 	var wall:=color(index,"wall")
+ 	var trim:=color(index,"trim")
+ 	var roof_col:=color(index,"roof")
+@@ -298,7 +309,7 @@
+ 			if index==6 and Courts.mount(g.node(g.world,p),6,4):
+ 				g.obstacles.append(Vector3(x,1.14,g.SAFE_EDGE))
+ 				continue
+-			if index==0 and tidewatch_entrance_piece(g.node(g.world,p),"WallCrown" if i%2==0 else "Wall"):
++			if not entrance.is_empty() and tidewatch_entrance_piece(g.node(g.world,p),"WallCrown" if i%2==0 else "Wall",entrance):
+ 				g.obstacles.append(Vector3(x,1.14,g.SAFE_EDGE))
+ 				continue
+ 			g.box(g.world,p+Vector3(0,1.05,0),Vector3(2.4,2.1,.47),wall.darkened(.17))
+@@ -318,7 +329,7 @@
+ 			pier.rotation.y=PI
+ 			g.obstacles.append(Vector3(side*3.65,.55,g.SAFE_EDGE))
+ 			continue
+-		if index==0 and tidewatch_entrance_piece(pier,"EntrancePier"):
++		if not entrance.is_empty() and tidewatch_entrance_piece(pier,"EntrancePier",entrance):
+ 			g.obstacles.append(Vector3(side*3.65,.55,g.SAFE_EDGE))
+ 			continue
+ 		g.box(pier,Vector3(0,1.66,0),Vector3(.75,3.32,.96),wall)
+@@ -340,7 +351,7 @@
+ 		for z in [28,36,44,52]:
+ 			var lamp:Node3D=g.node(g.world,Vector3(side*5.9,0,z))
+ 			lamps.append(lamp)
+-			if index==0 and tidewatch_entrance_piece(lamp,"StreetLantern"):
++			if not entrance.is_empty() and tidewatch_entrance_piece(lamp,"StreetLantern",entrance):
+ 				g.obstacles.append(Vector3(side*5.9,.25,z))
+ 				continue
+ 			g.cylinder(lamp,Vector3(0,.14,0),.27,.35,.28,trim)

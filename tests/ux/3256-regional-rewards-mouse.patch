@@ -1,0 +1,159 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4334,6 +4334,39 @@
+ 	var me:Dictionary=frame.players[local_id()]
+ 	return Sim.Story.reward_region(frame.get("story",Sim.Story.EMPTY),me.p) if me.hp>0 and me.travel_lock<=.05 else -1
+ 
++# Mouse and existing Enter use exactly the same authoritative reward path.
++# Mouse selection is local; a distinct Claim press is needed to send an action.
++func confirm_story_choice():
++	if story_choice<0 or story_choice>2:return
++	var site:=regional_reward_site()
++	var modern:=realm_build>=Sim.Story.Regional.PATRON_BUILD and site>=0
++	var can_claim:=Sim.Story.Regional.patron_available(supplies,site,story_choice) and int(frame.players[local_id()].aether)<=Sim.Gear.MAX_AETHER-2 if modern else Sim.Story.Regional.available(supplies,story_choice)
++	if story_choice_site==site and (can_decide() or can_claim):
++		send_action(Sim.Story.Regional.patron_action(site,story_choice) if modern else Sim.Story.CHOICE+story_choice)
++		story_choice=-1
++
++func regional_reward_click_allowed()->bool:
++	return running and joined and not dedicated and not starting and not departing and not link_stalled and last_snapshot_age<STALL_SECONDS and intro_token.is_empty() and drag==0 and journal_open and story_page and not (map_open or armory_open or chat_open or trade_open or party_open or party_mission_open) and (DisplayServer.get_name()=="headless" or get_window().has_focus()) and regional_reward_site()>=0
++
++func regional_reward_can_pick(site:int,n:int)->bool:
++	if site<0 or n<0 or n>=3 or site!=regional_reward_site():return false
++	var modern:=realm_build>=Sim.Story.Regional.PATRON_BUILD
++	return Sim.Story.Regional.patron_available(supplies,site,n) and int(frame.players[local_id()].aether)<=Sim.Gear.MAX_AETHER-2 if modern else Sim.Story.Regional.available(supplies,n)
++
++func click_regional_reward(at:Vector2):
++	if not regional_reward_click_allowed() or not is_instance_valid(hud):return
++	var site:=regional_reward_site()
++	var hit:int=hud.regional_reward_hit(at,site)
++	if hit in range(3):
++		if regional_reward_can_pick(site,hit):
++			story_choice=hit
++			story_choice_site=site
++	elif hit==3 and story_choice_site==site and regional_reward_can_pick(site,story_choice):
++		confirm_story_choice()
++	elif hit==4:
++		journal_open=false
++		story_choice=-1
++
+ func order_forge_preview()->Dictionary:
+ 	if not running or not joined or departing or link_stalled or last_snapshot_age>=STALL_SECONDS or not can_use_armory() or not can_swap_relics() or craft_order_view.get("wait",1)>0 or craft_order_view.get("seconds",0)<=0:return {}
+ 	var me:Dictionary=frame.players[local_id()]
+@@ -4494,6 +4527,9 @@
+ 			release_drag()
+ 
+ func open_story():
++	if is_instance_valid(hud):
++		hud.reward_drawn_site=-1
++		hud.reward_drawn_boxes.clear()
+ 	map_open=false
+ 	armory_open=false
+ 	journal_open=true
+@@ -4646,12 +4682,7 @@
+ 					story_choice=event.physical_keycode-KEY_1
+ 					story_choice_site=regional_reward_site()
+ 				elif event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER] and story_choice>=0:
+-					var site:=regional_reward_site()
+-					var modern:=realm_build>=Sim.Story.Regional.PATRON_BUILD and site>=0
+-					var can_claim:=Sim.Story.Regional.patron_available(supplies,site,story_choice) and int(frame.players[local_id()].aether)<=Sim.Gear.MAX_AETHER-2 if modern else Sim.Story.Regional.available(supplies,story_choice)
+-					if story_choice_site==site and (can_decide() or can_claim):
+-						send_action(Sim.Story.Regional.patron_action(site,story_choice) if modern else Sim.Story.CHOICE+story_choice)
+-						story_choice=-1
++					confirm_story_choice()
+ 			elif not story_page:
+ 				if adventure_log_page:
+ 					if event.physical_keycode==KEY_TAB:
+@@ -4779,6 +4810,9 @@
+ 			elif item>=0: try_relic(item)
+ 		return
+ 	if journal_open:
++		if story_page and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
++			if not event.double_click:click_regional_reward(event.position)
++			return
+ 		if adventure_log_page and not story_page and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+ 			adventure_log_click(event.position)
+ 			return
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -28,6 +28,9 @@
+ func center(at:Vector2,s:String,px:=14,c:=Color.WHITE):
+ 	text(at-Vector2(font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x*.5,0),s,px,c)
+ var world_click_regions:Array[Rect2]=[]
++var reward_drawn_site:=-1
++var reward_drawn_boxes:Dictionary={}
++
+ func panel(r:Rect2):
+ 	world_click_regions.append(r)
+ 	draw_rect(r,Color(BG,.9))
+@@ -1299,6 +1302,8 @@
+ 
+ func _draw():
+ 	world_click_regions.clear()
++	reward_drawn_site=-1
++	reward_drawn_boxes.clear()
+ 	partner_rows.clear()
+ 	if not is_instance_valid(trial): return
+ 	draw_world_hud()
+@@ -2193,6 +2198,25 @@
+ func passage(at:Vector2,words:String,width:float,col:Color):
+ 	draw_multiline_string(font,at,words,HORIZONTAL_ALIGNMENT_LEFT,width,16,-1,col)
+ 
++# One layout for drawn controls and hit testing. At very short viewports
++# retain the previous keyboard-only rendering, without invisible buttons.
++static func regional_reward_layout(r:Rect2)->Dictionary:
++	if r.size.x<320. or r.size.y<300.:return {}
++	var width:=r.size.x-44.
++	var step:=minf(72.,(r.size.y-156.)/3.)
++	var rows:Array[Rect2]=[]
++	for n in range(3):rows.append(Rect2(r.position+Vector2(22,88.+n*step),Vector2(width,step-5.)))
++	var bottom:=r.end.y-62.
++	return {"rows":rows,"claim":Rect2(r.position.x+22,bottom,width*.64-4.,34.),"close":Rect2(r.position.x+22+width*.64+4.,bottom,width*.36-4.,34.)}
++
++func regional_reward_hit(at:Vector2,site:int)->int:
++	if not visible or reward_drawn_site!=site or reward_drawn_boxes.is_empty() or reward_drawn_boxes!=regional_reward_layout(journal_rect(size)):return -1
++	for n in range(3):
++		if reward_drawn_boxes.rows[n].has_point(at):return n
++	if reward_drawn_boxes.claim.has_point(at):return 3
++	if reward_drawn_boxes.close.has_point(at):return 4
++	return -1
++
+ func regional_reward(r:Rect2,i:int):
+ 	var left:=r.position+Vector2(22,0)
+ 	var width:=r.size.x-44.
+@@ -2202,17 +2226,28 @@
+ 	var room:bool=int(trial.frame.players[trial.local_id()].aether)<=Sim.Gear.MAX_AETHER-2
+ 	text(left+Vector2(0,59),("Chapter complete • 2 Aether + choice of patron gift" if room else "Spend Aether before claiming this chapter") if modern else "Chapter complete • 2 Aether + 75 XP, choose one bonus",13,CYAN)
+ 	draw_line(left+Vector2(0,75),left+Vector2(width,75),Color("#466775"))
++	var boxes:=regional_reward_layout(r)
+ 	var row_height:=minf(72.,(r.size.y-152.)/3.)
++	if not boxes.is_empty():
++		reward_drawn_site=i
++		reward_drawn_boxes=boxes
+ 	for n in range(3):
+-		var at:=left+Vector2(0,88.+n*row_height)
++		var box:Rect2=boxes.rows[n] if not boxes.is_empty() else Rect2(left+Vector2(0,88.+n*row_height),Vector2(width,row_height-5))
++		var at:=box.position
+ 		var available:bool=(room and regional.patron_available(trial.supplies,i,n)) if modern else regional.available(trial.supplies,n)
+-		var box:=Rect2(at,Vector2(width,row_height-5))
+-		draw_rect(box,Color("#203c44"))
++		draw_rect(box,Color("#203c44") if available else Color("#26333c"))
+ 		if trial.story_choice==n:draw_rect(box,GOLD,false,1.5)
+-		text(at+Vector2(8,19),"%d   %s"%[n+1,(regional.PATRON_NAMES[i][n] if modern else regional.REWARD_NAMES[n])],15,CYAN if available else DIM)
+-		text(at+Vector2(8,37),(regional.patron_detail(i,n) if modern else regional.REWARD_DETAIL[n]) if available else ("Spend Aether first" if modern and not room else "Make room in your pouch"),13,Color.WHITE if available else DIM)
+-	text(left+Vector2(0,r.size.y-44),"1 / 2 / 3  Select    •    Enter  Claim    •    Esc  Close",13,GOLD)
+-	text(left+Vector2(0,r.size.y-20),"Reward and memory saved together. Choose once per chapter.",11,DIM)
++		var name_:String="%d   %s"%[n+1,(regional.PATRON_NAMES[i][n] if modern else regional.REWARD_NAMES[n])]
++		var detail:String=(regional.patron_detail(i,n) if modern else regional.REWARD_DETAIL[n]) if available else ("Spend Aether first" if modern and not room else "Make room in your pouch")
++		target_text(at+Vector2(box.size.x*.5,19),name_,box.size.x-16,15,CYAN if available else DIM)
++		target_text(at+Vector2(box.size.x*.5,37),detail,box.size.x-16,13,Color.WHITE if available else DIM)
++	if boxes.is_empty():
++		text(left+Vector2(0,r.size.y-44),"1 / 2 / 3  Select    •    Enter  Claim    •    Esc  Close",13,GOLD)
++	else:
++		var can_claim:bool=trial.story_choice_site==i and trial.regional_reward_can_pick(i,trial.story_choice)
++		armory_button(boxes.claim,"Claim selected • Enter" if can_claim else "Select a reward",can_claim)
++		armory_button(boxes.close,"Close • Esc",true)
++	text(left+Vector2(0,r.size.y-12),"Reward and memory saved together. Choose once per chapter.",11,DIM)
+ 
+ func regional_journal(r:Rect2,book:Array,i:int,seals:int):
+ 	var left:=r.position+Vector2(22,0)
