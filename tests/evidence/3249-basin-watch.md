@@ -39,3 +39,9 @@ No GPU/display for fresh rendered screenshot; no new art shipped. Native Windows
 
 ## Promotion
 All 78 immutable R2 chunks read back byte-identical; all seven complete committed and candidate Worker modules matched; eight existing bindings and exact runtime exports/container unchanged. Candidate Worker `02d0bc28-6dce-4ebe-b587-f79523130ef7` uploaded. Promotion requires actual branch lease, fresh private native ready/empty heartbeat, absent competing intent, own short-lived target marker, actual new native ready heartbeat, marker clearance, public health and coherent exact Windows channel. No new services, identities, saves or policy changes.
+
+### Live verification (December 26, 2026 Pacific)
+- Existing branch parent `f294d422d49d1c22e7bda5194cc2d9c20e35c699`; staged exact commit `f206e67974075710c8f938502ec7a907d3b4d24c`; 19/19 exact GitHub readbacks before deployment.
+- Promotion rechecked public ready, previous 3248 private native ready/empty (26304ms old at deployment), actual active worker and latest candidate, absent competing intent. Own short-lived target-specific marker read back and rechecked against the same branch.
+- Existing Worker deployment `2c39b079-30e1-457d-9508-b0e0fae481b5`, 100% candidate `02d0bc28-6dce-4ebe-b587-f79523130ef7`; fresh private native heartbeat build 3249, ready true, occupied false, age 4140ms, public health ready. Cleared only exact own marker and confirmed absent.
+- This final commit aligns the existing Windows channel with exact candidate bridge and source/native pins, subject to final optimistic branch update and remote readbacks. No realm state wipe, alternate launcher, extra service or interruption of active players.

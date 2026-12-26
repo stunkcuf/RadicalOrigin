@@ -1,8 +1,8 @@
 {
   "build": 3249,
   "version": "0.32.49",
-  "status": "STAGED_VERIFIED_AWAITING_EMPTY_PROMOTION",
-  "realmBuild": 3248,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3249,
   "sourceParentBuild": 3248,
   "sourceCommit": "f294d422d49d1c22e7bda5194cc2d9c20e35c699",
   "sourcePatch": "updates/candidates/3249-basin-watch.patch",
@@ -36,8 +36,8 @@
     "bytes": 1111164,
     "sha256": "3aeab03dd5d3b432b97cd6af2ccb546341e2f97dd1f3f828de3cec84abab876d"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3249/source-chain.json",
   "evidence": "tests/evidence/3249-basin-watch.md",
   "tests": {
@@ -64,8 +64,18 @@
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
     "inheritedBindings": 8,
-    "staticCommitReadbacks": 0
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "02d0bc28-6dce-4ebe-b587-f79523130ef7",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "2c39b079-30e1-457d-9508-b0e0fae481b5",
+  "staticCommit": "f206e67974075710c8f938502ec7a907d3b4d24c",
+  "privateNativeHeartbeat": {
+    "time": 1798290902095,
+    "build": 3249,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }

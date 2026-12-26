@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Wrist Apex Mastery (3248)
+## Current live gameplay milestone — Basin Watch Circuit (3249)
+
+Basin Watch Circuit adds three connected optional personal keeper adventures (34 total): Sera’s Watch Ledger (Lenswatch → Windward), Maro’s Missing Patrol (Windward → Pilgrim’s Rest), and Iven’s Last Watch (Pilgrim’s Rest → Lenswatch). Each uses one survey and two ordered named hunts with independent contribution proof, then a report to the next keeper. The next route is suggested, never auto-accepted. All three Full reports total 16 Aether, 1,020 XP, 10 Dawnleaf, 10 Sunresin and four tonics per hero, excluding combat loot; Light/Notes retain supply-cap alternatives. 315/315 focused and 26,424/26,424 regression checks per exact recovered source, native PCK and Windows embedded-flow harness; 14,206 co-op authority ticks, six real named hunts, six independent reports, passive spectator denied, real input and cold v17, candidate→3248→candidate loopback TLS. No new art or save fields. [Evidence](../tests/evidence/3249-basin-watch.md).
+
+1. **Done isolated / Blocked external:** exact Linux native TLS, cold v17 and compatible 3248 recovery/forward; independent Windows homes remain unverified.
+2. **Done 3249 slice / In progress:** three linked basin camp stories, independent ordered surveys and six actual hunts; next connected narrative and exact internally rendered-QA-ready assets.
+3. **Done 3249 slice / Next:** 34 personal camp routes, three rewards per delivery and personal replay/capacity protections; next wider item/gear choices and production depth.
+4. **Blocked:** graphical capture, Windows hardware, clean updater and Steam packaging; no new art shipped.
+5. **In progress:** same authoritative persistent realm; larger measured cooperative scale, latency and soak remain open.
+
+## Previous live gameplay milestone — Wrist Apex Mastery (3248)
 
 Wrist Apex Mastery extends the existing two independently earned wrist modules to Rank IV. Grove Lens: five personal Lumen commissions, fitted Riverstride and completed Echo Atlas, two Heartwood and one Tideglass victory; +2 wild plant materials and half personal regrowth time when fitted. Sentinel Matrix: five Ashglass, three Heartwood, three Tideglass and three personal Lumen commissions; 10% lower incoming damage and 15% shorter dodge recovery when fitted. Existing Rank I–III and Field Press recipe limits remain; rank is derived from durable personal receipts and only one wrist module is fitted. J tracks the exact next requirement, I Equipment compares effects. 25,185/25,185 focused and 77,760/77,760 regression checks on each exact recovered source, native PCK and Windows embedded-flow harness, actual four-hero Heartwood victory awarding both upgrades independently, wild harvest and rest, incoming damage/dodge clocks, cold v17 and exact compatible native TLS recovery/forward. No new art, item IDs or save fields. [Evidence](../tests/evidence/3248-wrist-apex.md).
 
