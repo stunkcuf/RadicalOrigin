@@ -1,6 +1,6 @@
 # 3241 — Shelterweave Relay
 
-**Status: STAGED — exact source/native/Windows embedded-flow QA, immutable private parts and candidate Worker version verified; realm/launcher still 3240 pending empty-safe promotion.** December 25, 2026 Pacific. Parent build 3240, commit `bb36f53bb0912e765f2228d2485a01ccf0ca47fa`.
+**Status: LIVE — exact native heartbeat ready and matching Windows launcher channel advanced.** December 25, 2026 Pacific. Parent build 3240, commit `bb36f53bb0912e765f2228d2485a01ccf0ca47fa`.
 
 ## Playable change
 
@@ -27,4 +27,8 @@ Exact 3241→3240→3241 executables opened an isolated v17 ledger, completed th
 - Launcher bridge `74c8986d1a1302905742dcc737c61c35fa5c33ca4c395b013af16bfa8857e400`, 1091708 bytes
 - Embedded flow `61a98b2d893386750a34371221d2ab5fa50bcd29d0f3f1fbb6d0452eb157149f`, 1082892 bytes
 - 78/78 private immutable R2 chunks verified byte-for-byte, 5068360 total bytes.
-- Current and candidate exact seven complete Worker modules verified without truncation; only build pins changed; eight existing bindings strictly inherited; exact runtime exports, handlers, container specification, compatibility and usage model; candidate version `4062da25-6173-41f2-8919-4b3d8b70b520` uploaded without deployment. Existing private exposures, persistent realm and inactivity policy unchanged.
+- Current and candidate exact seven complete Worker modules verified without truncation; only build pins changed; eight existing bindings strictly inherited; exact runtime exports, handlers, container specification, compatibility and usage model; candidate version `4062da25-6173-41f2-8919-4b3d8b70b520` uploaded before deployment. Existing private exposures, persistent realm and inactivity policy unchanged.
+
+## Verified live promotion
+
+Exact static commit `6b9daf8ea5350a0c8c93d0e595a566a9cefa7c43`, 18/18 file-byte readbacks. Preflight actual branch HEAD unchanged; fresh native 3240 ready and empty, no intent; public health ready. Target-specific temporary private marker written/read and matched after branch/version/occupancy recheck; last old heartbeat age 7 seconds and empty. Worker deployment `96a714ea-f918-44c0-9272-16e3eead445c`, version `4062da25-6173-41f2-8919-4b3d8b70b520` at 100%. Fresh native 3241 ready and empty, public /health returned ready, own exact marker removed and missing readback confirmed. Existing channel advanced to the exact bridge, preserving the existing persistent world, invites and scope; no active player interrupted and no new services, spending or access changes.

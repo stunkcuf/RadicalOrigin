@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Order Forge (3240)
+## Current live gameplay milestone — Shelterweave Relay (3241)
+
+Shelterweave Relay is the 28th earned equipment template. Rank I: two personal Lumen Commissions, Mystic Forest memory and Heartwood victory. Rank II: also Astral Vale, any third memory and Tideglass victory. F9 committed targeted tonic refunds up to 1s/2s of the compatible recipient’s dodge cooldown; Shift+F9 splits the budget across two eligible doses, no self refund. 6,194/6,194 focused and 9,326/9,326 regressions per exact recovered source, native PCK and Windows embedded-flow harness; actual queued evade/tonic, independent personal proofs, cold v17, 9,019 first-journey ticks and candidate→3240→candidate loopback TLS. No new save fields, art, healing or rewards. [Evidence](../tests/evidence/3241-shelterweave.md).
+
+1. **Done isolated / Blocked external:** exact native TLS loopback, cold v17 and compatible recovery/forward; two independent Windows networks remain unverified.
+2. **In progress / Next:** connected cooperative journeys retained; next richer narrative and exact rendered-QA-ready production assets.
+3. **Done slice / Next:** 28th earned equipment template, two personal ranks and genuine targeted/split tonic support with durable spend; deeper equipment and professions next.
+4. **Blocked:** native graphical capture/performance, clean Windows updates and Steam; Oak R1 P2 native fidelity/LOD hold, no new art shipped.
+5. **In progress:** same persistent authority; measured load/soak and independent external Windows evidence remain open.
+
+## Previous live gameplay milestone — Order Forge (3240)
 
 The 17 existing personal requisitions now offer an explicit Q Forge action from the tracked quest card at applicable craft steps: exact quantity, ingredient and output preview, safe stationary forge, personal authority-committed craft proof and normal deliveries. Two consenting heroes actually walked to and from the forge and independently completed starter orders; an earned guild shipment was also exercised. 2,220/2,220 focused and 43,065/43,065 regression checks on each exact recovered source, native PCK and Windows embedded-flow harness, 9,019 first-journey ticks, cold v17, candidate→3239→candidate loopback TLS. No new recipes, save fields, art or rewards. [Evidence](../tests/evidence/3240-order-forge.md).
 

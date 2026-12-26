@@ -1,8 +1,8 @@
 {
   "build": 3241,
   "version": "0.32.41",
-  "status": "STAGED_EXACT_NATIVE_BRIDGE_QA",
-  "realmBuild": 3240,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3241,
   "sourceParentBuild": 3240,
   "sourceCommit": "bb36f53bb0912e765f2228d2485a01ccf0ca47fa",
   "sourcePatch": "updates/candidates/3241-shelterweave.patch",
@@ -36,8 +36,8 @@
     "bytes": 1091708,
     "sha256": "74c8986d1a1302905742dcc737c61c35fa5c33ca4c395b013af16bfa8857e400"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3241/source-chain.json",
   "evidence": "tests/evidence/3241-shelterweave.md",
   "tests": {
@@ -55,8 +55,19 @@
     "verifiedNonAssetCodeConfigFiles": 444,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 18,
+    "privateNativeHeartbeat": {
+      "time": 1798265822690,
+      "build": 3241,
+      "ready": true,
+      "occupied": false
+    },
+    "publicHealthReady": true,
+    "ownMarkerCleared": true
   },
   "workerVersion": "4062da25-6173-41f2-8919-4b3d8b70b520",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "96a714ea-f918-44c0-9272-16e3eead445c",
+  "staticCommit": "6b9daf8ea5350a0c8c93d0e595a566a9cefa7c43"
 }
