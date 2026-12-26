@@ -1,8 +1,8 @@
 {
   "build": 3245,
   "version": "0.32.45",
-  "status": "STAGED_TESTED",
-  "realmBuild": 3244,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3245,
   "sourceParentBuild": 3244,
   "sourceCommit": "438dc6cad8e3328dd7dc837f6146c6965789cf94",
   "sourcePatch": "updates/candidates/3245-attuned-triads.patch",
@@ -36,8 +36,8 @@
     "bytes": 1101084,
     "sha256": "62ec731bcaa0daaa4b504d3150a5f87b6c37022d194858a265c88fe004d81a60"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3245/source-chain.json",
   "evidence": "tests/evidence/3245-attuned-triads.md",
   "tests": {
@@ -66,8 +66,19 @@
     "verifiedRestoredFiles": 322,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "7235bcaa-3cfa-473f-ab1d-6764e989e754",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "4f23b2bc-4529-41ab-a9bc-d8c8eba51d04",
+  "staticCommit": "da8fc766a18158ee69d357fba35826ab4078e07a",
+  "privateNativeHeartbeat": {
+    "time": 1798280282232,
+    "build": 3245,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }

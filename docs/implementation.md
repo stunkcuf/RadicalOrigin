@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Lantern Return Trail (3244)
+## Current live gameplay milestone — Attuned Triads (3245)
+
+Attuned Triads connects the existing chest, main-hand and charm slots into four personally earned, mutually exclusive equipment combinations. After Set Mastery II, personally attain the complementary charm’s Rank III or IV, claim one additional named memory and earn a third victory in the set’s expedition. Fit the exact three pieces for Vanguard + Heartwood Brooch (14% less incoming damage after armor), Renewal + Wayfarer Knot (24% shorter class sustain cooldown), Pursuit + Tideglass Loop (22% shorter dodge cooldown), or Conduit + Sentinel Seal (22% shorter shared signature cooldown). Ordinary charm and mastery II stay independent; only the existing set factor is replaced, never stacked with itself. Stow/change any piece to suspend the triad; ownership/proof remain. J tracks four precise personal routes, I Sets shows active triad and baseline comparison. 526/526 focused and 176,162/176,162 regression checks per exact source, native PCK and Windows embedded-flow harness; one actual three-participant Ashglass victory, personal spectator/legacy gates, exact four-class combat/fit/readout, free refit, replay, failed write and cold v17. No new save fields, rewards, assets or currency. [Evidence](../tests/evidence/3245-attuned-triads.md).
+
+1. **Done isolated / Blocked external:** exact 3245 Linux native TLS, cold v17 and compatible 3244 recovery/forward; independent Windows homes remain unverified.
+2. **Done 3244 slice / In progress:** 31 personal camp journeys and connected stories; next expansion, exact internally rendered-QA-ready art.
+3. **Done 3245 slice / Next:** four personally earned three-slot equipment combinations with mutually exclusive charm fit and authoritative effect; next wider items/gear choices, crafting and progression.
+4. **Blocked:** graphical capture, Windows hardware, clean updater and Steam packaging; no new art shipped.
+5. **In progress:** same authoritative persistent realm; larger measured cooperative scale and soak remain open.
+
+## Previous live gameplay milestone — Lantern Return Trail (3244)
 
 Lantern Return Trail links Northroad → Pilgrim’s Rest → Windward → Lenswatch through three optional personal camp stories (31 total): Astra’s Returning Signal, Iven’s Open Road and Maro’s Lantern Promise. Each uses two ordered survey proofs, one freshly credited named hunt and a distinct personal report; the next report is suggested on completion, never auto-accepted. Standard full reports total 13 Aether, 840 XP and eight Dawnleaf, eight Sunresin and three tonics per hero, excluding combat loot. Light/Notes retain full-pouch alternatives. 274/274 focused and 112,902/112,902 regression checks per exact recovered source, native PCK and Windows embedded-flow harness; 14,345 actual co-op authority ticks in the new route, three named hunts, six independent claims, cold v17 and exact compatible recovery/forward. No new art or save fields. [Evidence](../tests/evidence/3244-lantern-return.md).
 
