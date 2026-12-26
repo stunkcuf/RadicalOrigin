@@ -1,8 +1,8 @@
 {
   "build": 3253,
   "version": "0.32.53",
-  "status": "STAGED_VERIFIED",
-  "realmBuild": 3252,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3253,
   "sourceParentBuild": 3252,
   "sourceCommit": "c6e961c4328c02b161007638fefa86ffd5575ffe",
   "sourcePatch": "updates/candidates/3253-northern-evacuation.patch",
@@ -36,8 +36,8 @@
     "bytes": 1124924,
     "sha256": "b05b5dd0f03d7192f9fcdbaa6c06b0498a52ba49388987a5245133fc9bb5a89d"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3253/source-chain.json",
   "evidence": "tests/evidence/3253-northern-evacuation.md",
   "tests": {
@@ -61,8 +61,20 @@
     "verifiedRestoredFiles": 495,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19,
+    "exactBinaryContentReadbacks": 2
   },
   "workerVersion": "678bdb73-8251-4217-b8ea-a133ddc4edc3",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "fbf1487f-23e6-4274-8ef6-a7e83e9b0286",
+  "staticCommit": "329f5819a3cf543c62bf909922898e695d51dc3e",
+  "privateNativeHeartbeat": {
+    "time": 1798302841276,
+    "build": 3253,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }
