@@ -1,6 +1,6 @@
 # 3240 — Order Forge
 
-**Status: STAGED — exact candidate, prior-compatible recovery and strict Worker candidate verified; realm/launcher promotion pending.** December 25, 2026 Pacific. Parent build 3239, commit `b7d2abf17e0a3b0f2faa80a798423292947fe173`.
+**Status: LIVE — exact native heartbeat ready and matching Windows launcher channel advanced.** December 25, 2026 Pacific. Parent build 3239, commit `b7d2abf17e0a3b0f2faa80a798423292947fe173`.
 
 ## Playable change
 
@@ -27,6 +27,9 @@ Exact candidate→3239 recovery→3240 forward executable tested on isolated v17
 - Launcher bridge `775373b66706c3c97592b8a9dff11f1f7e0c3fff590594f1e35aa476c9df3b63`, 1088508 bytes
 - Embedded flow `581a93cf9dae605721c709f2e49124580566431b93d10406cf20b73eb5b42b77`, 1079692 bytes
 - 78/78 immutable private R2 chunks byte-for-byte read back, 5,065,160 total bytes.
-- Prior and candidate complete seven Worker modules compared without truncation, only build pins changed. Strict inherited eight existing bindings, exact runtime exports, handlers, container specification, compatibility and usage model. Candidate version `48295817-0159-4129-b7cd-0f3f8911ce49` is uploaded but not yet deployed. Existing realm/invites/private media routes and lease policy unchanged.
+- Prior and candidate complete seven Worker modules compared without truncation, only build pins changed. Strict inherited eight existing bindings, exact runtime exports, handlers, container specification, compatibility and usage model. Candidate version `48295817-0159-4129-b7cd-0f3f8911ce49` uploaded with strict inheritance. Existing realm/invites/private media routes and lease policy unchanged.
 
-Release gate: verify branch, exact static commit, live version, fresh private native occupancy and absence of existing promotion intent before deployment. Never interrupt an active player.
+## Verified live promotion
+
+Exact static commit `2c3502c2fb7a067f884dad88ccb0b0588c892c2b`, 18/18 file byte readbacks. Preflight actual HEAD unchanged; fresh native 3239 ready and empty, no intent; public health ready. Target-specific temporary private marker written/read and matched after branch/version/occupancy recheck. Worker deployment `afe6179c-0435-4ea4-90d4-843d025a3af9` (version `48295817-0159-4129-b7cd-0f3f8911ce49`, 100%), fresh native 3240 ready and empty at heartbeat; public /health returned ready, own exact marker removed and missing readback confirmed. Existing channel points to the exact bridge. No active player interrupted and no new spending, services or access changes.
+

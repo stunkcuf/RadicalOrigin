@@ -1,8 +1,8 @@
 {
   "build": 3240,
   "version": "0.32.40",
-  "status": "STAGED_VERIFIED_NOT_PROMOTED",
-  "realmBuild": 3239,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3240,
   "sourceParentBuild": 3239,
   "sourceCommit": "b7d2abf17e0a3b0f2faa80a798423292947fe173",
   "sourcePatch": "updates/candidates/3240-order-forge.patch",
@@ -36,8 +36,8 @@
     "bytes": 1088508,
     "sha256": "775373b66706c3c97592b8a9dff11f1f7e0c3fff590594f1e35aa476c9df3b63"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3240/source-chain.json",
   "evidence": "tests/evidence/3240-order-forge.md",
   "tests": {
@@ -56,8 +56,19 @@
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
     "inheritedBindings": 8,
-    "staleWorkshopQaBoundaryCorrected": true
+    "staleWorkshopQaBoundaryCorrected": true,
+    "staticCommitReadbacks": 18,
+    "privateNativeHeartbeat": {
+      "time": 1798261928153,
+      "build": 3240,
+      "ready": true,
+      "occupied": false
+    },
+    "publicHealthReady": true,
+    "ownMarkerCleared": true
   },
   "workerVersion": "48295817-0159-4129-b7cd-0f3f8911ce49",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "afe6179c-0435-4ea4-90d4-843d025a3af9",
+  "staticCommit": "2c3502c2fb7a067f884dad88ccb0b0588c892c2b"
 }

@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Clear Road Wayfinding (3239)
+## Current live gameplay milestone — Order Forge (3240)
+
+The 17 existing personal requisitions now offer an explicit Q Forge action from the tracked quest card at applicable craft steps: exact quantity, ingredient and output preview, safe stationary forge, personal authority-committed craft proof and normal deliveries. Two consenting heroes actually walked to and from the forge and independently completed starter orders; an earned guild shipment was also exercised. 2,220/2,220 focused and 43,065/43,065 regression checks on each exact recovered source, native PCK and Windows embedded-flow harness, 9,019 first-journey ticks, cold v17, candidate→3239→candidate loopback TLS. No new recipes, save fields, art or rewards. [Evidence](../tests/evidence/3240-order-forge.md).
+
+1. **Done isolated / Blocked external:** exact 3240 native TLS loopback, cold v17 and compatible recovery/forward; two independent Windows networks remain unverified.
+2. **In progress / Next:** connected cooperative journeys retained; next richer narrative and exact rendered-QA-ready production assets.
+3. **Done slice / Next:** 17 tracked personal requisitions, exact explicit craft batch and independent proof/delivery; deeper equipment and professions next.
+4. **Blocked:** native graphical capture/performance, clean Windows update and Steam packaging; no new art shipped.
+5. **In progress:** same authoritative persistent realm; independent external networks and measured load/soak remain open.
+
+## Previous live gameplay milestone — Clear Road Wayfinding (3239)
 
 The tracked road route now continues around existing settlement obstructions instead of repeatedly seeking an unreachable road centerline near a junction. Northern Relays → Dusk Wastes through Gaia: previous 40,000-step probe stalled; same geometry reaches the guide in 14,964 steps. Two opposing authority walkers cleared the junction in 959 ticks. 290/290 focused and 9,680/9,680 regressions per exact source, native PCK and Windows embedded flow; full fourth Council leg on foot (32,173 ticks), first four legs walked, remaining two earned Hearthway plus walking, 56,546 ticks to sixth seal, three cooperative victories and personal reports. No new art, geometry, movement permissions, rewards or v17 fields. Exact candidate→3238→candidate loopback TLS and cold v17 preserved. [Evidence](../tests/evidence/3239-clear-road.md).
 
