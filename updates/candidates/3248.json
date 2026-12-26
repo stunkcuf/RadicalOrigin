@@ -1,8 +1,8 @@
 {
   "build": 3248,
   "version": "0.32.48",
-  "status": "STAGED_EXACT_NATIVE_AND_WINDOWS",
-  "realmBuild": 3247,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3248,
   "sourceParentBuild": 3247,
   "sourceCommit": "97ba262719ac3056dee9d8f0f191b837b981c7f8",
   "sourcePatch": "updates/candidates/3248-wrist-apex.patch",
@@ -36,8 +36,8 @@
     "bytes": 1110332,
     "sha256": "fdaac19ca7c9393a9ff97718b00fb18a4925999770fa9f2a6e851daa9e2049af"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3248/source-chain.json",
   "evidence": "tests/evidence/3248-wrist-apex.md",
   "tests": {
@@ -61,8 +61,19 @@
     "verifiedRestoredFiles": 328,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "5052b6ea-50c1-4989-88ef-c46cd674bc41",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "08cec742-72f7-4ba1-b94c-ac2ddd5ef559",
+  "staticCommit": "d904905c53536da3d2f42ac73269e9b8b88f3191",
+  "privateNativeHeartbeat": {
+    "time": 1798289046534,
+    "build": 3248,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }

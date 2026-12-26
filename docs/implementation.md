@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Guild Caravans (3247)
+## Current live gameplay milestone — Wrist Apex Mastery (3248)
+
+Wrist Apex Mastery extends the existing two independently earned wrist modules to Rank IV. Grove Lens: five personal Lumen commissions, fitted Riverstride and completed Echo Atlas, two Heartwood and one Tideglass victory; +2 wild plant materials and half personal regrowth time when fitted. Sentinel Matrix: five Ashglass, three Heartwood, three Tideglass and three personal Lumen commissions; 10% lower incoming damage and 15% shorter dodge recovery when fitted. Existing Rank I–III and Field Press recipe limits remain; rank is derived from durable personal receipts and only one wrist module is fitted. J tracks the exact next requirement, I Equipment compares effects. 25,185/25,185 focused and 77,760/77,760 regression checks on each exact recovered source, native PCK and Windows embedded-flow harness, actual four-hero Heartwood victory awarding both upgrades independently, wild harvest and rest, incoming damage/dodge clocks, cold v17 and exact compatible native TLS recovery/forward. No new art, item IDs or save fields. [Evidence](../tests/evidence/3248-wrist-apex.md).
+
+1. **Done isolated / Blocked external:** exact Linux native TLS, cold v17 and compatible 3247 recovery/forward; independent Windows homes remain unverified.
+2. **Done 3248 slice / In progress:** Heartwood cooperative credit unlocks personal wrist apex proof; next connected stories and exact internally rendered-QA-ready art.
+3. **Done 3248 slice / Next:** two earned Rank IV wrist specializations with exclusive gathering or defense, exact gear/journal guides; next wider item/gear options and story/production depth.
+4. **Blocked:** graphical capture, Windows hardware, clean updater and Steam packaging; no new art shipped.
+5. **In progress:** same persistent authoritative realm; larger measured cooperative scale and soak remain open.
+
+## Previous live gameplay milestone — Guild Caravans (3247)
 
 Guild Caravans adds three optional, longer personal crafting and expedition orders (20 total): Ashglass Medical Caravan (Windward/Maro → fresh Ashglass → Lost Wayfarer), Heartwood Shelter Caravan (Longwatch/Tor → fresh Heartwood → Warden of Gaia) and Tideglass Signal Caravan (Pilgrim’s Rest/Iven → fresh Tideglass → Lumina Ascendant). J Track, Q at Ilyra, exact committed existing guild recipe, personal camp check-in locks the victory baseline, fresh personally credited named expedition, Q deliver shipment. All three total 27 Aether + 1,440 XP, excluding expedition loot and ingredient cost; individual proof, stock, cooldown, expiry and party consent remain. 238/238 focused and 43,974/43,974 regression checks per exact recovered source/native PCK/Windows embedded-flow harness; actual four-hero clears of all three expeditions, starter forge and camp walk, personal delivery, late-check-in, capacity, failure/replay, cold v17, and compatible exact native loopback recovery/forward. Existing graphics preserved; no new art or save fields. [Evidence](../tests/evidence/3247-guild-caravans.md).
 
