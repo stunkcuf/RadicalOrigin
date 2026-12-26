@@ -1,0 +1,616 @@
+diff --git a/game/realm_earned_gear.gd b/game/realm_earned_gear.gd
+index f463973..0a613bf 100644
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -654,3 +654,22 @@ static func shelterweave_on_heal(donor:Dictionary,ally:Dictionary,actual_heal:fl
+ 	if not donor.get("shelterweave_view",false) or not ally.get("shelterweave_view",false):return
+ 	var rank_:=shelterweave_rank(donor,donor.get("story",[]),build)
+ 	if rank_>0:ally.dodge=maxf(0.,float(ally.dodge)-SHELTERWEAVE_REFUND[rank_]*(.5 if split else 1.))
++
++# Earned personal sorting tool: sacrifice one of the three ordinary material
++# cache yields to extract two of the other raw material. No free or tonic gain.
++const SORTER_BUILD=3250
++const SORTER_ROUTE="salvage_sorter"
++
++static func sorter_next(p:Dictionary,book:Variant,build:int)->Dictionary:
++	if build<SORTER_BUILD:return {}
++	if not Story.valid(book):return {"mode":"","line":"Waiting for your personal memory record."}
++	if salvager_rank(p,book,build)<2:return {"mode":salvager_next(p,book),"line":"Earn Field Salvager Harness Rank II • "+salvager_status(p,book,build)}
++	if int(p.get("commissions",0))<3:return {"mode":"commission","line":"Personally deliver Lumen Commissions %d/3"%int(p.get("commissions",0))}
++	if int(p.get("expeditions",0))<2:return {"mode":"ashglass","line":"Personally win Ashglass %d/2"%int(p.get("expeditions",0))}
++	return {}
++
++static func sorter_ready(p:Dictionary,book:Variant,build:int)->bool:
++	return build>=SORTER_BUILD and sorter_next(p,book,build).is_empty()
++
++static func sorter_status(p:Dictionary,book:Variant,build:int)->String:
++	return "Fitted • Shift+E sorts ordinary raw material cache into 2 opposite materials." if sorter_ready(p,book,build) else str(sorter_next(p,book,build).get("line","Unavailable"))
+diff --git a/game/realm_loot.gd b/game/realm_loot.gd
+index 4683226..f67d627 100644
+--- a/game/realm_loot.gd
++++ b/game/realm_loot.gd
+@@ -238,3 +238,49 @@ static func apply_sweep(stock:Array,counts:Array,rank_:int)->bool:
+ 	if total<1 or total>rank_*2:return false
+ 	for kind in range(3):stock[kind]=after[kind]
+ 	return true
++
++# Explicit sort on a personal non-champion raw-material cache. Distinct action
++# and operation prevent a legacy or champion choice from becoming a conversion.
++const SORT_BUILD=3250
++const SORT_CAPABILITY=370864
++const SORT_ACTION=370865
++const SORT_PREFIX="loot_sort_"
++const SORT_AMOUNT=2
++
++static func sort_kind(drop:Dictionary)->int:
++	var kind:int=drop.get("kind",-1)
++	return 1-kind if drop.get("champion",-1)==-1 and kind in [LEAF,RESIN] else -1
++
++static func sort_plan(at:Vector3,cache:Dictionary,stock:Array,tick:=-1)->Dictionary:
++	if not S.valid(stock):return {}
++	# Keep the same nearest-cache identity and tie-break as ordinary E.
++	var id:=nearest(at,cache)
++	if id<=0:return {}
++	var drop:Dictionary=cache[id]
++	var kind:=sort_kind(drop)
++	if kind<0 or (tick>=0 and tick>=int(drop.get("expires",0))) or stock[kind]+SORT_AMOUNT>S.LIMITS[kind]:return {}
++	return {"id":id,"kind":kind,"p":drop.p}
++
++static func sort_operation(id:int,kind:int)->String:
++	return SORT_PREFIX+"%d_%d"%[id,kind] if id>0 and kind in [LEAF,RESIN] else ""
++
++static func sort_parse(operation:String)->Vector2i:
++	if not operation.begins_with(SORT_PREFIX):return Vector2i.ZERO
++	var parts:=operation.trim_prefix(SORT_PREFIX).split("_")
++	if parts.size()!=2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():return Vector2i.ZERO
++	var id:=int(parts[0]);var kind:=int(parts[1])
++	return Vector2i(id,kind) if id>0 and id<=2147483647 and operation==sort_operation(id,kind) else Vector2i.ZERO
++
++static func apply_sort(stock:Array,kind:int)->bool:
++	if not S.valid(stock) or kind not in [LEAF,RESIN] or stock[kind]+SORT_AMOUNT>S.LIMITS[kind]:return false
++	stock[kind]+=SORT_AMOUNT
++	return true
++
++static func sort_hint(at:Vector3,cache:Dictionary,stock:Array,safe:bool)->String:
++	var id:=nearest(at,cache)
++	if id<=0 or not S.valid(stock):return ""
++	var source:int=cache[id].get("kind",-1)
++	var dest:=sort_kind(cache[id])
++	if dest<0:return ""
++	var n:=mini(3,S.LIMITS[source]-int(stock[source]))
++	return ("E  %d %s"%[n,S.NAMES[source]] if n>0 else "E  %s full"%S.NAMES[source])+" • Shift+E "+("Find safety: " if not safe else "Make room: " if stock[dest]+SORT_AMOUNT>S.LIMITS[dest] else "")+"2 "+S.NAMES[dest]
+diff --git a/game/trial_sim.gd b/game/trial_sim.gd
+index b5687b3..c45b721 100644
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -567,6 +567,20 @@ func loot_sweep_use(p:Dictionary):
+ 	p.hub_cd=.6
+ 	p.action=5;p.fx=at;p.action_id+=1
+ 
++func loot_sort_plan(p:Dictionary)->Dictionary:
++	if not p.get("loot_sort_view",false) or not relic_safe(p) or p.hub_cd>0 or p.move.length_squared()>=.001 or not realm_transact.is_valid() or not Earned.sorter_ready(p,p.story,preload("res://release_info.gd").BUILD):return {}
++	return Loot.sort_plan(p.p,loot_cache(p),p.supplies,tick)
++
++func loot_sort_use(p:Dictionary):
++	var plan:=loot_sort_plan(p)
++	if plan.is_empty():return
++	var result:Dictionary=realm_transact.call(p.id,Loot.sort_operation(plan.id,plan.kind))
++	if result.is_empty():return
++	p.supplies=result.supplies.duplicate()
++	face_harvest(p,plan.p)
++	p.hub_cd=.6
++	p.action=5;p.fx=plan.p;p.action_id+=1
++
+ func loot_use(p:Dictionary,choose_mixed:=false)->bool:
+ 	if not managed or not realm or phase!="outpost" or hub_fault or not realm_transact.is_valid() or p.hp<=0 or p.travel_lock>0: return false
+ 	var cache:Dictionary=loot_cache(p)
+@@ -1343,7 +1357,7 @@ func movement(id:int,seq:int,dir:Vector2)->bool:
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+-	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,Earned.WARD_INFUSER_ACTION,Earned.PLANT_PRESS_ACTION,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,SettlementCommissions.NETWORK_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION] and SettlementCommissions.accept_decode(code)<0 and SettlementCommissions.report_decode(code).x<0 and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
++	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,Earned.WARD_INFUSER_ACTION,Earned.PLANT_PRESS_ACTION,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,SettlementCommissions.NETWORK_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION,Loot.SORT_ACTION] and SettlementCommissions.accept_decode(code)<0 and SettlementCommissions.report_decode(code).x<0 and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+ 	if code==Earned.PLANT_PRESS_ACTION and herb_press_plan(p).is_empty():
+ 		rejected+=1;return false
+@@ -1411,6 +1425,8 @@ func action(id:int,seq:int,code:int)->bool:
+ 	var camp_pick:=CampJourneys.choice_decode(code)
+ 	if camp_pick.x>=0 and not camp_choice_allowed(p,camp_pick):
+ 		rejected+=1;return false
++	if code==Loot.SORT_ACTION and loot_sort_plan(p).is_empty():
++		rejected+=1;return false
+ 	if code==Loot.SWEEP_ACTION and loot_sweep_plan(p).is_empty():
+ 		rejected+=1;return false
+ 	if code==Loot.CHOICE_ACTION and (not managed or not realm or phase!="outpost" or hub_fault or not p.get("champion_cache_view",false) or p.hp<=0 or p.travel_lock>0):
+@@ -2505,6 +2521,9 @@ func perform(p:Dictionary,code:int):
+ 	if code in [SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,SettlementCommissions.NETWORK_ACCEPT] or SettlementCommissions.accept_decode(code)>=0 or SettlementCommissions.report_decode(code).x>=0:
+ 		settlement_use(p,code)
+ 		return
++	if code==Loot.SORT_ACTION:
++		loot_sort_use(p)
++		return
+ 	if code==Loot.SWEEP_ACTION:
+ 		loot_sweep_use(p)
+ 		return
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+index 22a6aa9..747897e 100644
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1217,6 +1217,10 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 	if operation.begins_with(Sim.Earned.PLANT_PRESS_PREFIX):
+ 		press=sim.zones[World.HUB].herb_press_plan(sim.players[id])
+ 		if press.is_empty() or operation!=Sim.Earned.plant_press_operation(press.kind,press.count):return {}
++	var sorting:Dictionary={}
++	if operation.begins_with(Sim.Loot.SORT_PREFIX):
++		sorting=sim.zones[World.HUB].loot_sort_plan(sim.players[id])
++		if sorting.is_empty() or operation!=Sim.Loot.sort_operation(sorting.id,sorting.kind):return {}
+ 	var sweep:Dictionary={}
+ 	if operation.begins_with(Sim.Loot.SWEEP_PREFIX):
+ 		var hub:RefCounted=sim.zones[World.HUB]
+@@ -1322,6 +1326,9 @@ func realm_transaction(id:int,operation:String)->Dictionary:
+ 			var hub:RefCounted=sim.zones[World.HUB]
+ 			var hero:Dictionary=sim.players[id]
+ 			hub.reserve_node(hero,hub.herb_return,press.cell,Sim.Charms.wrist_rest(hero,Sim.Herbs.REST))
++		if not sorting.is_empty():
++			sim.zones[World.HUB].loot_cache(sim.players[id]).erase(sorting.id)
++			sim.players[id].supplies=updated.supplies.duplicate()
+ 		if not sweep.is_empty():
+ 			var cache:Dictionary=sim.zones[World.HUB].loot_cache(sim.players[id])
+ 			for drop in sweep.ids:cache.erase(drop)
+@@ -2121,7 +2128,7 @@ func action_intent(seq:int,code:int):
+ 		if dedicated and realm_fault: return
+ 		var id:=multiplayer.get_remote_sender_id()
+ 		# Capability is per admitted connection, never stored as progression.
+-		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Loadouts.TRIAD_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.LANTERN_CAPABILITY,Sim.CampJourneys.WATCH_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.QUARTERMASTER_MASTERY_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.SHELTERWEAVE_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.CraftOrders.CARAVAN_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.SettlementCommissions.REPORT_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY,StoryPact.RESUME_CAPABILITY]:
++		if dedicated and code in [Protocol.EXPANDED_VIEW_ACTION,Protocol.ALTERNATE_POSE_ACTION,Sim.Relays.CAPABILITY,Sim.Counter.CAPABILITY,Sim.Weapon.RHYTHM_CAPABILITY,Sim.Loadouts.CAPABILITY,Sim.Loadouts.MASTERY_CAPABILITY,Sim.Loadouts.TRIAD_CAPABILITY,Sim.Dispatch.CAPABILITY,Sim.Resonance.CAPABILITY,Sim.ChampionLink.CAPABILITY,Sim.Contracts.CAPABILITY,Sim.Contracts.BOUNTY_CAPABILITY,Sim.Loot.CHOICE_CAPABILITY,Sim.Loot.SWEEP_CAPABILITY,Sim.Loot.SORT_CAPABILITY,Sim.Story.Regional.CAPABILITY,Sim.CampJourneys.CAPABILITY,Sim.CampJourneys.CIRCUIT_CAPABILITY,Sim.CampJourneys.PASSAGE_CAPABILITY,Sim.CampJourneys.FRONTIER_CAPABILITY,Sim.CampJourneys.HOMEWARD_CAPABILITY,Sim.CampJourneys.RELIEF_CAPABILITY,Sim.CampJourneys.CARTOGRAPHY_CAPABILITY,Sim.CampJourneys.CARAVAN_CAPABILITY,Sim.CampJourneys.LANTERN_CAPABILITY,Sim.CampJourneys.WATCH_CAPABILITY,Sim.CampJourneys.CHOICE_CAPABILITY,Sim.CampJourneys.RELAY_CAPABILITY,Sim.ExpeditionTrials.CAPABILITY,Sim.Ops.CAPABILITY,Sim.Tactics.CAPABILITY,Sim.Oaths.CAPABILITY,Sim.RegionalEvents.CAPABILITY,Sim.Charms.CAPABILITY,Sim.Charms.ASCENSION_CAPABILITY,Sim.Charms.WRIST_CAPABILITY,Sim.Workshop.CAPABILITY,Sim.Workshop.PROVISION_CAPABILITY,Sim.Workshop.ARTISAN_CAPABILITY,Sim.Workshop.LEGACY_PATH_CAPABILITY,Sim.Workshop.GUILD_CAPABILITY,Sim.Earned.QUARTERMASTER_CAPABILITY,Sim.Earned.QUARTERMASTER_MASTERY_CAPABILITY,Sim.Earned.TRIAGE_CAPABILITY,Sim.Earned.MEDIC_RELAY_CAPABILITY,Sim.Earned.SHELTERWEAVE_CAPABILITY,Sim.Earned.CAMP_RELAY_CAPABILITY,Sim.Recall.CAMP_RETURN_CAPABILITY,Sim.Salvage.CAPABILITY,Sim.Salvage.ARTISAN_CAPABILITY,Sim.Orders.CAPABILITY,Sim.Orders.WAIT_CAPABILITY,Sim.Marks.CAPABILITY,Sim.Disciplines.CAPABILITY,Sim.RegionalEvents.LINK_CAPABILITY,Sim.Covenants.CAPABILITY,Sim.Trade.CAPABILITY,Sim.Trade.OUTPOST_CAPABILITY,Sim.CraftOrders.CAPABILITY,Sim.CraftOrders.RELIEF_CAPABILITY,Sim.CraftOrders.FIELD_CAPABILITY,Sim.CraftOrders.ARMS_CAPABILITY,Sim.CraftOrders.CONVOY_CAPABILITY,Sim.CraftOrders.SURVEY_CAPABILITY,Sim.CraftOrders.SHELTER_CAPABILITY,Sim.CraftOrders.ARTISAN_RELAY_CAPABILITY,Sim.CraftOrders.LEGACY_RELIEF_CAPABILITY,Sim.CraftOrders.GUILD_CAPABILITY,Sim.CraftOrders.CARAVAN_CAPABILITY,Sim.SettlementCommissions.CAPABILITY,Sim.SettlementCommissions.RELIEF_CAPABILITY,Sim.SettlementCommissions.COALITION_CAPABILITY,Sim.SettlementCommissions.ACCORD_CAPABILITY,Sim.SettlementCommissions.ENVOY_CAPABILITY,Sim.SettlementCommissions.CONCORD_CAPABILITY,Sim.SettlementCommissions.NETWORK_CAPABILITY,Sim.SettlementCommissions.REPORT_CAPABILITY,Sim.ArmorTech.CAPABILITY,Sim.ArmorTech.MASTERWORK_CAPABILITY,Sim.AccordTech.CAPABILITY,Sim.Party.CAPABILITY,Sim.BuildWorkshop.CAPABILITY,Sim.BuildWorkshop.CUSTOM_CAPABILITY,Sim.BuildWorkshop.ADVENTURE_CAPABILITY,Sim.Earned.REFIT_CAPABILITY,Sim.Earned.WARD_INFUSER_CAPABILITY,Sim.Earned.PLANT_PRESS_CAPABILITY,Sim.PartyExpedition.CAPABILITY,Sim.PartyExpedition.TEAM_CAPABILITY,Sim.PartyExpedition.RELIEF_CAPABILITY,Sim.PartyExpedition.FORGE_CAPABILITY,Sim.PartyExpedition.SURVEY_CAPABILITY,Sim.PartyExpedition.CIRCUIT_CAPABILITY,AdventureLog.CAPABILITY,Sim.WitnessTrail.CAPABILITY,Sim.ThreefoldAccord.CAPABILITY,StoryPact.CAPABILITY,StoryPact.MENTOR_CAPABILITY,StoryPact.JOURNEY_CAPABILITY,StoryPact.TRAIL_CAPABILITY,StoryPact.ROLE_CAPABILITY,StoryPact.FINALE_CAPABILITY,StoryPact.CHOICE_CAPABILITY,StoryPact.ARC_CAPABILITY,StoryPact.PILGRIMAGE_CAPABILITY,StoryPact.RESUME_CAPABILITY]:
+ 			if not sim.players.has(id): return
+ 			var owner:Dictionary=sim.players[id]
+ 			if seq<=int(owner.last_action) or seq>int(owner.last_action)+10000: return
+@@ -2139,6 +2146,7 @@ func action_intent(seq:int,code:int):
+ 			elif code==Sim.Contracts.CAPABILITY: owner.contract_view=true
+ 			elif code==Sim.Contracts.BOUNTY_CAPABILITY and Release.BUILD>=Sim.Contracts.BOUNTY_BUILD:owner.contract_view=true;owner.bounty_view=true
+ 			elif code==Sim.Loot.CHOICE_CAPABILITY and Release.BUILD>=Sim.Loot.CHOICE_BUILD:owner.champion_cache_view=true
++			elif code==Sim.Loot.SORT_CAPABILITY and Release.BUILD>=Sim.Loot.SORT_BUILD:owner.loot_sort_view=true
+ 			elif code==Sim.Loot.SWEEP_CAPABILITY and Release.BUILD>=Sim.Loot.SWEEP_BUILD:owner.loot_sweep_view=true
+ 			elif code==Sim.Story.Regional.CAPABILITY:owner.regional_quests=true
+ 			elif code==Sim.CampJourneys.CHOICE_CAPABILITY and Release.BUILD>=Sim.CampJourneys.CHOICE_BUILD:owner.camp_choice_view=true
+@@ -2806,6 +2814,7 @@ func receive_map(packet:PackedInt32Array):
+ 		if remote_build>=Sim.Contracts.BOUNTY_BUILD:send_action(Sim.Contracts.BOUNTY_CAPABILITY)
+ 		if remote_build>=Sim.Loot.CHOICE_BUILD:send_action(Sim.Loot.CHOICE_CAPABILITY)
+ 		if remote_build>=Sim.Loot.SWEEP_BUILD:send_action(Sim.Loot.SWEEP_CAPABILITY)
++		if remote_build>=Sim.Loot.SORT_BUILD and Release.BUILD>=Sim.Loot.SORT_BUILD:send_action(Sim.Loot.SORT_CAPABILITY)
+ 		if remote_build>=Sim.Story.Regional.BUILD:send_action(Sim.Story.Regional.CAPABILITY)
+ 		if remote_build>=Sim.CampJourneys.CHOICE_BUILD and Release.BUILD>=Sim.CampJourneys.CHOICE_BUILD:send_action(Sim.CampJourneys.CHOICE_CAPABILITY)
+ 		if remote_build>=Sim.CampJourneys.RELIEF_BUILD and Release.BUILD>=Sim.CampJourneys.RELIEF_BUILD:send_action(Sim.CampJourneys.RELIEF_CAPABILITY)
+@@ -4880,6 +4889,7 @@ func input_event(event:InputEvent):
+ 				var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 				var drop:=Sim.Loot.nearest(hero.get("p",Vector3.INF),near_loot) if not hero.is_empty() else 0
+ 				if event.shift_pressed and realm_build>=Sim.Loot.CHOICE_BUILD and drop>0 and near_loot[drop].get("champion",-1)>=0:send_action(Sim.Loot.CHOICE_ACTION)
++				elif event.shift_pressed and realm_build>=Sim.Loot.SORT_BUILD and drop>0 and Sim.Loot.sort_kind(near_loot[drop])>=0 and Sim.Earned.sorter_ready(hero,frame.get("story",[]),realm_build):send_action(Sim.Loot.SORT_ACTION)
+ 				elif realm_build>=Sim.Contracts.BOUNTY_BUILD and not hero.is_empty() and frame.get("phase","")=="outpost" and contract_view.get("bounty",false) and contract_view.get("route",-1)<0 and Sim.Contracts.at(hero.p)==1 and (event.shift_pressed or AdventureLog.selected("contract",adventure_log_pick,contract_view,hero,frame.get("story",[]))==Sim.Contracts.BOUNTY):send_action(Sim.Contracts.BOUNTY_ACTION)
+ 				else:send_action(5)
+ 	elif event is InputEventMouseMotion and drag!=0:
+@@ -4997,6 +5007,14 @@ func base_prompt()->String:
+ 		if me.is_empty(): return ""
+ 		if frame.hub_fault: return "Realm storage paused • contact operator"
+ 		if me.hp<=0: return "E   Recover at Waystation  •  or wait for a revive"
++		# An explicitly tracked Basin Watch report/survey takes priority over
++		# unrelated local story prompts at the same place. Other prompts and
++		# all actions retain their existing authority/safety checks.
++		if realm_build>=Sim.CampJourneys.WATCH_BUILD and current_route()=="camp_journey" and camp_journey_view.get("route",-1)>=Sim.CampJourneys.LANTERN_COUNT:
++			var watch_hero:=me.duplicate(false)
++			watch_hero.supplies=supplies
++			var watch_hint:=Sim.CampJourneys.hint(watch_hero,camp_journey_view,realm_build)
++			if not watch_hint.is_empty():return watch_hint
+ 		if champion_link_view.get("stage",0)==Sim.ChampionLink.EARNED and realm_build>=Sim.ChampionLink.BUILD: return Sim.ChampionLink.hint(champion_link_view)
+ 		var hint:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),me.p,realm_build>=Sim.Story.Regional.BUILD)
+ 		var order_hero:=me.duplicate(false)
+@@ -5024,6 +5042,9 @@ func base_prompt()->String:
+ 		if realm_build>=Sim.Loot.CHOICE_BUILD:
+ 			var choice_hint:=Sim.Loot.choice_hint(me.p,near_loot,supplies,Sim.Earned.salvager_rank(me,frame.get("story",[]),realm_build))
+ 			if not choice_hint.is_empty():return choice_hint+sweep_hint
++		if Sim.Earned.sorter_ready(me,frame.get("story",[]),realm_build):
++			var sort_hint:=Sim.Loot.sort_hint(me.p,near_loot,supplies,can_swap_relics())
++			if not sort_hint.is_empty():return sort_hint+sweep_hint
+ 		var loot_hint:=Sim.Loot.hint(me.p,near_loot,supplies)
+ 		if not loot_hint.is_empty():
+ 			if realm_build>=Sim.Earned.SALVAGER_BUILD and loot_hint.begins_with("E"):
+@@ -5652,6 +5673,8 @@ func raw_route()->Dictionary:
+ 		return Wayfinder.trail_guide(Wayfinder.concord_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.RESCUE_BUILD and mode==Sim.Earned.RESCUE_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.rescue_kit_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
++	if realm_build>=Sim.Earned.SORTER_BUILD and mode==Sim.Earned.SORTER_ROUTE:
++		return Wayfinder.trail_guide(Wayfinder.sorter_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.SALVAGER_BUILD and mode==Sim.Earned.SALVAGER_ROUTE:
+ 		return Wayfinder.trail_guide(Wayfinder.salvager_route(frame,me,supplies,realm_build),frame,me,modern_crossings())
+ 	if realm_build>=Sim.Earned.ALCHEMY_BUILD and mode==Sim.Earned.ALCHEMY_ROUTE:
+diff --git a/game/realm_store.gd b/game/realm_store.gd
+index ea9bc65..f85e473 100644
+--- a/game/realm_store.gd
++++ b/game/realm_store.gd
+@@ -440,6 +440,9 @@ func transact(hash_:String,operation:String,pact_bonus:=false,mentor_keys:Array=
+ 			if not Sim.Earned.harvest(p,operation.trim_prefix("wild_"),preload("res://release_info.gd").BUILD):return {}
+ 		"gather_dawnleaf","gather_sunresin":
+ 			if not Sim.Earned.harvest(p,operation,preload("res://release_info.gd").BUILD,false):return {}
++		_ when operation.begins_with(Sim.Loot.SORT_PREFIX):
++			var sort:=Sim.Loot.sort_parse(operation)
++			if sort.x<=0 or not Sim.Earned.sorter_ready(p,p.story,preload("res://release_info.gd").BUILD) or not Sim.Loot.apply_sort(p.supplies,sort.y):return {}
+ 		_ when operation.begins_with(Sim.Loot.SWEEP_PREFIX):
+ 			if preload("res://release_info.gd").BUILD<Sim.Loot.SWEEP_BUILD or not Sim.Loot.apply_sweep(p.supplies,Sim.Loot.sweep_counts(operation),Sim.Earned.salvager_rank(p,p.story,preload("res://release_info.gd").BUILD)):return {}
+ 		"recover_dawnleaf","recover_sunresin":
+diff --git a/game/realm_inventory.gd b/game/realm_inventory.gd
+index 436831e..f7235d7 100644
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -291,6 +291,10 @@ static func rescue_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.rescue_rank(me,book,build)
+ 	return {"id":"rescue_rig","title":"Field Rescue Rig • Rank "+str(rank_) if rank_>0 else "Field Rescue Rig","n":int(rank_>0),"color":Color("#c6e6ed"),"info":"Focus a downed party member in F2. Shift+F6 spends one donor tonic to restore 60% HP at 4m (rank I), or 75% at 6m (rank II), with short protection. F6 remains free at 3m. Shared tonic recovery.", "route":Earned.RESCUE_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+ 
++static func sorter_item(me:Dictionary,book:Array,build:int)->Dictionary:
++	var ready:=Earned.sorter_ready(me,book,build)
++	return {"id":"salvage_sorter","title":"Field Salvage Sorter","n":int(ready),"color":Color("#e2bb83"),"info":"Trade an ordinary personal raw-material cache for 2 of the opposite material with Shift+E while safely stationary. E keeps the original cache yield of 3; no champion or tonic conversion. No free supplies.","route":"" if ready else Earned.SORTER_ROUTE,"relic":0,"status":"Fitted" if ready else "Earn"}
++
+ static func salvager_item(me:Dictionary,book:Array,build:int)->Dictionary:
+ 	var rank_:=Earned.salvager_rank(me,book,build)
+ 	return {"id":"salvager","title":"Field Salvager Harness • Rank "+str(rank_) if rank_>0 else "Field Salvager Harness","n":int(rank_>0),"color":Color("#e2bb83"),"info":"Automatically fitted utility gear. Rank I recovers up to two Dawnleaf or Sunresin from your own creature caches; Rank II recovers three. Plant yield and tonic caches are independent. Each hero earns their own rank."+(" Ctrl+E while safely stationary: collect up to 2/4 nearby ordinary caches atomically; champion choice and full pouches are preserved." if build>=Sim.Loot.SWEEP_BUILD else ""),"route":Earned.SALVAGER_ROUTE if rank_<2 else "","relic":0,"status":"Fitted" if rank_>0 else "Earn"}
+@@ -361,6 +365,7 @@ static func equipment(me:Dictionary,realm_build:=0,book:Array=[])->Array:
+ 	if realm_build>=Earned.WARD_INFUSER_BUILD:items.append(ward_infuser_item(me,book,realm_build))
+ 	if realm_build>=Earned.COUNTERWEAVE_BUILD:items.append(counterweave_item(me,book,realm_build))
+ 	if realm_build>=Earned.SHELTERWEAVE_BUILD:items.append(shelterweave_item(me,book,realm_build))
++	if realm_build>=Earned.SORTER_BUILD:items.append(sorter_item(me,book,realm_build))
+ 	return items
+ 
+ static func listed(me:Dictionary,book:Array,trail:bool,supplies:Array,which:int,realm_build:=0)->Array:
+@@ -981,7 +986,7 @@ func icon(h,p:Vector2,it:Dictionary):
+ 				var a:=p+Vector2(i*5-5,9-i*10)
+ 				h.draw_colored_polygon([a,a+Vector2(-16,-4),a+Vector2(-14,-11),a+Vector2(-4,-7)],c)
+ 				h.draw_colored_polygon([a,a+Vector2(18,-5),a+Vector2(13,-13),a+Vector2(4,-8)],c.lightened(.2))
+-		"sunresin","salvager":
++		"sunresin","salvager","salvage_sorter":
+ 			h.draw_colored_polygon([p+Vector2(-15,13),p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(16,-8),p+Vector2(13,14)],c.darkened(.2))
+ 			h.draw_colored_polygon([p+Vector2(-18,-3),p+Vector2(0,-20),p+Vector2(5,1),p+Vector2(-4,12)],c)
+ 			h.draw_line(p+Vector2(0,-20),p+Vector2(5,1),c.lightened(.5),2,true)
+@@ -1288,6 +1293,11 @@ func draw(h,me:Dictionary):
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+ 			h.passage(Vector2(left,391),Earned.rescue_status(me,book,h.trial.realm_build),580,h.CYAN)
+ 			h.armory_button(PRIMARY,"Automatically fitted" if rank_>0 else "Earn with Heartwood and story",false)
++		elif focus.get("id","")=="salvage_sorter":
++			var ready:=Earned.sorter_ready(me,book,h.trial.realm_build)
++			h.text(Vector2(left,365),"Personal crafting progression",16,h.GOLD)
++			h.passage(Vector2(left,391),Earned.sorter_status(me,book,h.trial.realm_build),580,h.CYAN)
++			h.armory_button(PRIMARY,"Automatically fitted" if ready else "Track personal proof",false)
+ 		elif focus.get("id","")=="salvager":
+ 			var rank_:=Earned.salvager_rank(me,book,h.trial.realm_build)
+ 			h.text(Vector2(left,365),"Personal progression",16,h.GOLD)
+diff --git a/game/adventure_log.gd b/game/adventure_log.gd
+index 077d8f5..0ca3d64 100644
+--- a/game/adventure_log.gd
++++ b/game/adventure_log.gd
+@@ -315,6 +315,10 @@ static func rows(frame:Dictionary,me:Dictionary,stock:Array,build:int,views:Dict
+ 			var rank_:=Sim.Loadouts.mastery_rank(me,item,book,build)
+ 			var group:=history if rank_==2 else available
+ 			group.append(row(Sim.Loadouts.mastery_key(item),item,Sim.Loadouts.NAMES[item]+" Mastery",Sim.Loadouts.mastery_status(me,item,book,build),Sim.Loadouts.mastery_effect(item,true),"Saved" if rank_==2 else "Available","" if rank_==2 else "Track"))
++	if build>=Sim.Earned.SORTER_BUILD:
++		var ready:=Sim.Earned.sorter_ready(me,book,build)
++		var group:=history if ready else available
++		group.append(row(Sim.Earned.SORTER_ROUTE,0,"Field Salvage Sorter",Sim.Earned.sorter_status(me,book,build),"Shift+E • 2 opposite raw materials","Saved" if ready else "Available","" if ready else "Track"))
+ 	if build>=Sim.Earned.SHELTERWEAVE_BUILD:
+ 		var rank_:=Sim.Earned.shelterweave_rank(me,book,build)
+ 		var group:=history if rank_==2 else available
+diff --git a/game/realm_wayfinder.gd b/game/realm_wayfinder.gd
+index 78755dd..a178745 100644
+--- a/game/realm_wayfinder.gd
++++ b/game/realm_wayfinder.gd
+@@ -395,6 +395,15 @@ static func rescue_kit_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->
+ 	goal.detail=Sim.Earned.rescue_status(me,book,build)
+ 	return goal
+ 
++static func sorter_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
++	if build<Sim.Earned.SORTER_BUILD or me.is_empty():return {}
++	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
++	var next:=Sim.Earned.sorter_next(me,s.get("story",[]),build)
++	if next.is_empty() or str(next.mode).is_empty():return dest(null,Sim.Earned.sorter_status(me,s.get("story",[]),build))
++	var goal:=resolve(next.mode,s,me,-1,null,stock)
++	goal.detail=next.line
++	return goal
++
+ static func salvager_route(s:Dictionary,me:Dictionary,stock:Array,build:int)->Dictionary:
+ 	if build<Sim.Earned.SALVAGER_BUILD or me.is_empty():return {}
+ 	if me.get("hp",0)<=0 or s.get("hub_fault",false) or s.get("award_state",0)==2:return resolve("return",s,me)
+diff --git a/game/release_info.gd b/game/release_info.gd
+index ee02971..a2701a3 100644
+--- a/game/release_info.gd
++++ b/game/release_info.gd
+@@ -1,8 +1,8 @@
+ extends RefCounted
+ ## A reliable, optional compatibility announcement, not a new save or RPC.
+ ## A legacy authority never sends this packet; never guess its build number.
+-const BUILD=3249
+-const VERSION="0.32.49"
++const BUILD=3250
++const VERSION="0.32.50"
+ const FEATURE=370151
+ 
+ static func packet()->PackedInt32Array:
+diff --git a/game/tests/basin_watch_qa.gd b/game/tests/basin_watch_qa.gd
+index 44ffdf8..75cb7c5 100644
+--- a/game/tests/basin_watch_qa.gd
++++ b/game/tests/basin_watch_qa.gd
+@@ -198,6 +198,10 @@ func run():
+ 			var target:=C.target(route,stage);var fighting:=C.fight(route,stage)
+ 			var approach:=target+Vector3(0,0,16) if fighting else target
+ 			check(walk([1,2],approach,fighting),"actual full route walked to proof")
++			if not fighting:
++				for id in [1,2]:check(C.hint(player(id),view(id),3249).contains("Y   Survey"),"actual proximity survey prompt")
++				refresh(client);client.realm_build=3250
++				check(client.witness_prompt().contains("Y   Survey"),"tracked survey HUD priority")
+ 			for id in [1,2]:
+ 				var goal:=C.objective(view(id),player(id).p,3249)
+ 				check(goal.p==target and goal.detail.contains("%d/3"%[3 if stage==C.THIRD_STEP else stage]),"exact next objective")
+@@ -221,6 +225,9 @@ func run():
+ 				for id in [1,2]:check(act(id),"personal survey")
+ 			for id in [1,2]:check(job(id).get("stage",0)==C.advance_stage(route,stage),"exact ordered proof advances")
+ 		check(walk([1,2],C.receiver(route)),"actual receiving camp walk")
++		for id in [1,2]:check(C.hint(player(id),view(id),3249).contains("Y") and C.hint(player(id),view(id),3249).contains("Light"),"actual proximity report prompt")
++		refresh(client);client.realm_build=3250
++		check(client.witness_prompt().contains("Light"),"tracked report HUD priority")
+ 		if route==31:
+ 			var saved:Dictionary=store.profiles.duplicate(true)
+ 			saved[keys[1]].supplies=S.Supplies.LIMITS.duplicate();check(store.persist(saved),"full bag fixture")
+diff --git a/game/tests/salvage_sorter_qa.gd b/game/tests/salvage_sorter_qa.gd
+new file mode 100644
+index 0000000..e2316af
+--- /dev/null
++++ b/game/tests/salvage_sorter_qa.gd
+@@ -0,0 +1,244 @@
++extends SceneTree
++const S=preload("res://trial_sim.gd")
++const W=preload("res://realm_world.gd")
++const R=preload("res://trial_runtime.gd")
++const Store=preload("res://realm_store.gd")
++const Log=preload("res://adventure_log.gd")
++const Plan=preload("res://party_quest_plan.gd")
++const Way=preload("res://realm_wayfinder.gd")
++const C=S.CampJourneys
++const L=S.Loot
++const E=S.Earned
++const Inv=preload("res://realm_inventory.gd")
++var checks:=0
++var failures:=0
++var world:=W.new()
++var store:=Store.new()
++var zone:RefCounted
++var host:R
++var keys:Dictionary={}
++func _initialize():run.call_deferred()
++func check(ok:bool,msg:String):
++	checks+=1
++	if not ok:failures+=1;push_error(msg)
++func player(id:int)->Dictionary:return world.players[id]
++func job(id:int)->Dictionary:return C.current(zone.camp_jobs,keys[id],zone.tick)
++func view(id:int)->Dictionary:return C.read(zone.camp_journey_packet(player(id),true),player(id).get("camp_circuit_view",false),player(id).get("camp_passage_view",false),player(id).get("camp_frontier_view",false),player(id).get("camp_homeward_view",false),player(id).get("camp_signal_view",false),player(id).get("camp_relief_view",false),player(id).get("camp_cartography_view",false),player(id).get("camp_caravan_view",false),player(id).get("camp_lantern_view",false),player(id).get("camp_watch_view",false))
++func act(id:int,code:=C.ACTION)->bool:
++	var p:=player(id)
++	p.move=Vector2.ZERO
++	var seq:int=p.last_action+1
++	var accepted:bool=world.action(id,seq,code)
++	if accepted:
++		check(not world.action(id,seq,code),"replayed action rejected")
++		zone.step()
++	for i in range(13):zone.step()
++	return accepted
++func position(id:int,pos:Vector3):
++	var p:=player(id)
++	p.p=pos;p.move=Vector2.ZERO;p.hub_cd=0.;p.travel_lock=0.;p.recall_combat=0.
++func move(id:int,delta:Vector3):
++	world.movement(id,int(player(id).last_input)+1,Vector2(delta.x,delta.z).normalized() if delta.length()>.55 else Vector2.ZERO)
++func walk(ids:Array,destination:Vector3,combat_approach:=false)->bool:
++	var begin:int=zone.tick
++	for t in range(11000):
++		if ids.all(func(id):return player(id).p.distance_to(destination)<2.3):
++			for id in ids:move(id,Vector3.ZERO)
++			print("Walk ",destination," in ",zone.tick-begin," ticks")
++			return true
++		for id in ids:
++			var p:=player(id)
++			if p.hp<=0:return false
++			if p.p.distance_to(destination)<2.3:move(id,Vector3.ZERO);continue
++			var frame:=world.snapshot_for(id)
++			var goal:={"p":destination,"line":"Onward QA"}
++			# Combat objectives use direct guidance, not the non-hostile trade-road graph.
++			var guide:=Way.collision_guide(goal if combat_approach else Way.trail_guide(goal,frame,p),frame,p)
++			move(id,guide.get("p",destination)-p.p)
++			# Fight incidental nearby threats rather than bypassing them with teleport.
++			var foe:Dictionary=zone.nearest_foe(p.p,10.)
++			if not foe.is_empty() and not combat_approach:
++				if p.basic<=0. and p.p.distance_to(foe.p)<=S.Target.reach(p.style,1):world.action(id,int(p.last_action)+1,S.Target.encode(1,foe.id))
++				if p.power<=0. and p.p.distance_to(foe.p)<=S.Target.reach(p.style,S.Kit.ALTERNATE):world.action(id,int(p.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,foe.id))
++			if p.hp<p.max_hp*.5 and p.supplies[2]>0:world.action(id,int(p.last_action)+1,S.Supplies.DRINK)
++		zone.step()
++	print("Walk failed ",destination," positions ",ids.map(func(id):return player(id).p))
++	return false
++func hunt(route:int,stage:int,ids:Array):
++	var home:Vector3=C.target(route,stage)
++	var patrol:=C.patrol_index(route,stage)
++	zone.update_hunts()
++	var e:Dictionary={}
++	for foe in zone.foes.values():
++		if foe.home==home and (foe.get("patrol",-1)==patrol if patrol>=0 else not foe.has("patrol")) and not foe.has("wildlife") and not foe.has("chapter"):e=foe
++	check(not e.is_empty(),"actual named hunt spawns")
++	if e.is_empty():return
++	var begin:int=zone.tick
++	var opened:=false
++	for i in range(1400):
++		if not zone.foes.has(e.id):break
++		# Both players close to basic attack reach before opening together.
++		# A fast ranged solo kill is intentionally not enough for the other player.
++		if not opened:opened=ids.all(func(id):return player(id).p.distance_to(e.p)<=S.Target.reach(player(id).style,1))
++		for id in ids:
++			var p:=player(id)
++			if p.hp<=0:continue
++			var distance:float=p.p.distance_to(e.p)
++			var desired:=2.1 if p.style in [0,2] else 6.5
++			move(id,e.p-p.p if distance>desired else Vector3.ZERO)
++			if opened and e.contributors.size()>=ids.size() and p.power<=0. and distance<=S.Target.reach(p.style,S.Kit.ALTERNATE):world.action(id,int(p.last_action)+1,S.Target.encode(S.Kit.ALTERNATE,e.id))
++			if opened and p.basic<=0. and distance<=S.Target.reach(p.style,1):world.action(id,int(p.last_action)+1,S.Target.encode(1,e.id))
++			if p.hp<p.max_hp*.5 and p.supplies[2]>0:world.action(id,int(p.last_action)+1,S.Supplies.DRINK)
++			if not e.cast.is_empty() and e.wind<.25 and p.dodge<=0. and p.invuln<=0. and S.Combat.contains(e.cast,p.p):
++				var escape:Vector3=p.p-e.cast.center
++				if e.cast.shape=="lane":escape=Vector3(e.cast.dir.z,0,-e.cast.dir.x)
++				move(id,escape if escape.length()>.1 else Vector3.RIGHT);world.action(id,int(p.last_action)+1,4)
++		zone.step()
++	for id in ids:move(id,Vector3.ZERO)
++	check(not zone.foes.has(e.id) and ids.all(func(id):return e.contributors.has(id)),"actual named hunt defeated by both contributors")
++	print(C.target_name(route,stage)," combat ",zone.tick-begin," ticks, HP ",ids.map(func(id):return player(id).hp))
++	for i in range(180):zone.step()
++
++func book(n:int)->Array:
++	var b:=S.Story.EMPTY.duplicate()
++	for i in range(n):b[i]=S.Story.complete(i)|S.Story.TALK|S.Story.CLAIM
++	return b
++func cache(id:int)->Dictionary:return zone.loot_cache(player(id))
++func ready(id:int)->bool:return E.sorter_ready(player(id),player(id).story,3250)
++func safe_at(id:int,at:Vector3):
++	# Stage test controls after an actual fight; no manufactured encounter credit.
++	position(id,at)
++func refresh(client:R):
++	client.frame=client.Protocol.decode(client.Protocol.encode(world.snapshot_for(1)))
++	client.frame.merge(client.Protocol.decode_map(client.Protocol.encode_map(world.personal[1],player(1).story)),true)
++	client.action_seq=player(1).last_action;client.supplies=player(1).supplies.duplicate()
++	client.near_loot=L.read(L.choice_packet(player(1).p,cache(1),zone.tick,true))
++	client.relic_safe=zone.relic_safe(player(1))
++func pick(client:R,shift:bool):
++	refresh(client)
++	var ev:=InputEventKey.new();ev.physical_keycode=KEY_E;ev.pressed=true;ev.shift_pressed=shift
++	client.input_event(ev)
++	zone.step()
++	for i in range(13):zone.step()
++func save_stock(id:int,stock:Array):
++	var next:=store.profiles.duplicate(true);next[keys[id]].supplies=stock
++	check(store.persist(next),"controlled pouch fixture")
++	world.apply_profile(player(id),store.profiles[keys[id]])
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("salvage-sorter-qa-"):quit(3);return
++	for memories in range(5):
++		for commissions in range(5):
++			for ash in range(4):
++				for heart in range(3):
++					for tide in range(3):
++						var p:={"commissions":commissions,"expeditions":ash,"heartwood":heart,"tidal":tide}
++						var b:=book(memories)
++						var expect:=memories>=3 and commissions>=3 and ash>=2 and heart>=1 and tide>=1
++						check(E.sorter_ready(p,b,3250)==expect and not E.sorter_ready(p,b,3249),"personal prerequisites and previous build")
++						check(E.sorter_next(p,b,3250).is_empty()==expect,"guide exact completion")
++	for kind in [0,1,2]:
++		for a in [0,97,98,99]:
++			for b in [0,97,98,99]:
++				var stock:=[a,b,20];var before:=stock.duplicate()
++				var fit:bool=kind in [0,1] and (stock[kind]+2<=99 if kind<2 else false)
++				check(L.apply_sort(stock,kind)==fit,"atomic capacity")
++				if fit:before[kind]+=2
++				check(stock==before,"exact two opposite, no other stock delta")
++	var at:=Vector3(-55,0,-24)
++	for kind in [0,1,2]:
++		var c:={8:{"p":at,"kind":kind,"expires":10}}
++		var plan:=L.sort_plan(at,c,[1,1,0],9)
++		check(plan.is_empty()==(kind==2),"only raw material")
++		if kind<2:check(plan.kind==1-kind and plan.id==8 and L.sort_parse(L.sort_operation(8,1-kind))==Vector2i(8,1-kind),"opposite exact identity")
++		check(L.sort_plan(at,c,[1,1,0],10).is_empty(),"expired")
++		c[8].champion=0
++		check(L.sort_plan(at,c,[1,1,0],9).is_empty(),"champion excluded")
++	for malformed in ["loot_sort_0_1","loot_sort_01_1","loot_sort_1_2","loot_sort_1_01","loot_sort_-1_0","loot_sort_2147483648_1","loot_sort_1_0_0"]:
++		check(L.sort_parse(malformed)==Vector2i.ZERO,"malformed operation rejected")
++	var path:="user://sorter.json"
++	check(Store.atomic_json(path,{"version":17,"profiles":{}}) and store.open(path),"isolated v17 ledger")
++	var holder:=Node3D.new();root.add_child(holder);host=R.new(holder);host.dedicated=true;host.sim=world;host.realm_store=store
++	zone=world.zones[W.HUB];world.realm_transact=host.realm_transaction
++	for id in range(1,5):
++		var entry:=store.create("Sorter QA "+str(id),id-1,id-1,str(id).repeat(64));keys[id]=entry.hash
++		check(world.add_player(id,entry.profile.name,entry.profile.people,entry.profile.style),"join")
++		world.personal[id].open("user://chart-%d.json"%id);host.realm_members[id]=entry.hash
++	var seeded:=store.profiles.duplicate(true)
++	for id in keys:
++		var p:Dictionary=seeded[keys[id]]
++		p.story=book(3);p.commissions=3 if id!=2 else 2;p.expeditions=2;p.heartwood=1;p.tidal=1;p.supplies=[0,0,7]
++	check(store.persist(seeded),"controlled prior lifetime records")
++	for id in keys:
++		world.apply_profile(player(id),store.profiles[keys[id]])
++		var p:=player(id);p.commission_owner=keys[id];p.loot_sort_view=id!=3;p.champion_cache_view=true;p.party_view=true
++		position(id,S.WORKSHOP)
++	check(ready(1) and not ready(2) and ready(3),"personal earn gates")
++	check(host.party_service.command(world,1,"invite:2",1000) and host.party_service.command(world,2,"accept:%d"%host.party_service.pending[2].token,1400),"independent party consent")
++	# Actual starter weapon combat at two authentic wilderness hunts. Start
++	# near the first encounter as a controlled arrival; walk between the hunts.
++	position(1,C.target(31,C.SECOND_STEP)+Vector3(0,0,16))
++	position(2,C.target(31,C.SECOND_STEP)+Vector3(0,0,16))
++	hunt(31,C.SECOND_STEP,[1,2])
++	check(cache(1).size()==1 and cache(2).size()==1 and cache(3).is_empty() and cache(4).is_empty(),"actual contributor-only cache")
++	var first_id:int=cache(1).keys()[0]
++	check(cache(1)[first_id].kind==L.RESIN,"real Rootguard source resin")
++	at=cache(1)[first_id].p
++	check(walk([1,2],at,true),"walk to earned cache")
++	check(host.realm_transaction(4,L.sort_operation(first_id,L.LEAF)).is_empty(),"noncontributor cannot use another cache")
++	check(not act(2,L.SORT_ACTION),"party membership does not grant sorter")
++	var client:=R.new(holder);holder.add_child(client);client.set_process(false);client.sim=world;client.running=true;client.joined=true;client.hosting=true;client.realm_build=3250;client.relic_safe=true
++	refresh(client)
++	check(client.frame.players[1].commissions==3 and client.frame.players[1].expeditions==2,"actual client proof snapshot")
++	check(E.sorter_ready(client.frame.players[1],client.frame.story,3250),"actual client sees earned tool")
++	check(Inv.equipment(client.frame.players[1],3250,client.frame.story).any(func(it):return it.id=="salvage_sorter" and it.status=="Fitted"),"inventory tool fitted")
++	var rows:=Log.rows(client.frame,client.frame.players[1],client.supplies,3250,{})
++	check(rows[Log.HISTORY].any(func(r):return r.mode==E.SORTER_ROUTE),"journal shows earned")
++	var lower:=player(2).duplicate(true)
++	check(Inv.equipment(lower,3250,lower.story).any(func(it):return it.id=="salvage_sorter" and it.route==E.SORTER_ROUTE),"unearned inventory track")
++	var field:=world.snapshot_for(2);field.story=lower.story
++	check(Way.sorter_route(field,lower,lower.supplies,3250).get("detail","").contains("2/3"),"guide exact unmet commission")
++	check(L.sort_hint(at,client.near_loot,client.supplies,true).contains("2 Dawnleaf"),"opposite prompt")
++	var before:=store.profiles.duplicate(true)
++	check(host.realm_transaction(1,L.sort_operation(first_id+1,L.LEAF)).is_empty() and host.realm_transaction(1,L.sort_operation(first_id,L.RESIN)).is_empty(),"wrong ID or kind denied")
++	player(1).loot_sort_view=false
++	check(not act(1,L.SORT_ACTION),"legacy capability denied")
++	player(1).loot_sort_view=true
++	save_stock(1,[98,0,7]);safe_at(1,at)
++	check(not act(1,L.SORT_ACTION) and cache(1).has(first_id),"capacity retains cache")
++	save_stock(1,[97,0,7]);safe_at(1,at)
++	player(1).move=Vector2.RIGHT
++	check(not world.action(1,player(1).last_action+1,L.SORT_ACTION),"moving blocked")
++	player(1).move=Vector2.ZERO;player(1).recall_combat=2.
++	check(not world.action(1,player(1).last_action+1,L.SORT_ACTION),"recent combat blocked")
++	player(1).recall_combat=0.
++	# Queue then move before execution; exact cache and ledger remain.
++	before=store.profiles.duplicate(true)
++	var seq:int=player(1).last_action+1
++	check(world.action(1,seq,L.SORT_ACTION) and not world.action(1,seq,L.SORT_ACTION),"queue and sequence replay")
++	check(world.movement(1,player(1).last_input+1,Vector2.RIGHT),"new movement input after queue");zone.step();safe_at(1,at)
++	check(store.profiles==before and cache(1).has(first_id),"moving at execution retains")
++	pick(client,true)
++	before[keys[1]].supplies=[99,0,7]
++	check(store.profiles==before and cache(1).is_empty() and cache(2).has(first_id),"actual Shift+E exact 2 opposite; other cache unaffected")
++	check(host.realm_transaction(1,L.sort_operation(first_id,L.LEAF)).is_empty(),"consumed ID cannot replay")
++	safe_at(2,cache(2)[first_id].p);check(act(2,5),"unearned ordinary E still works");check(player(2).supplies[1]==3,"normal three resin")
++	save_stock(1,[10,10,7]);save_stock(2,[10,10,7])
++	check(walk([1,2],C.target(32,C.SECOND_STEP)+Vector3(0,0,16),true),"actual walk between hunts")
++	hunt(32,C.SECOND_STEP,[1,2])
++	var second_id:int=cache(1).keys()[0]
++	check(cache(1).size()==1 and cache(1)[second_id].kind==L.LEAF,"actual Howler source leaf")
++	at=cache(1)[second_id].p
++	check(walk([1,2],at,true),"walk to second earned cache")
++	safe_at(1,at)
++	before=store.profiles.duplicate(true)
++	# Failed save retains the actual cache, then retry exactly once.
++	store.path="/dev/null/sorter.json"
++	check(act(1,L.SORT_ACTION) and cache(1).has(second_id) and store.profiles==before and host.realm_fault,"forced write preserves actual cache")
++	store.path=path;host.realm_fault=false;world.hub_fault=false;zone.hub_fault=false;safe_at(1,at)
++	pick(client,true)
++	before[keys[1]].supplies[1]+=2
++	check(store.profiles==before and cache(1).is_empty(),"actual alternate resin commits once")
++	var cold:=Store.new();check(cold.open(path) and cold.disk_version==17 and cold.profiles==store.profiles,"cold v17 preserves exact ledger")
++	client.running=false;host.free();holder.free();world.close()
++	print("SALVAGE SORTER QA %d/%d; total realm ticks %d; fixture %s"%[checks-failures,checks,zone.tick,ProjectSettings.globalize_path(path)])
++	quit(2 if failures else 0)
+diff --git a/game/tests/salvage_sorter_qa.gd.uid b/game/tests/salvage_sorter_qa.gd.uid
+new file mode 100644
+index 0000000..cde2f87
+--- /dev/null
++++ b/game/tests/salvage_sorter_qa.gd.uid
+@@ -0,0 +1 @@
++uid://bygvi6g3pfcje
