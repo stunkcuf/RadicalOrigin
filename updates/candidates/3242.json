@@ -1,8 +1,8 @@
 {
   "build": 3242,
   "version": "0.32.42",
-  "status": "STAGED_VERIFIED_WAITING_SAFE_PROMOTION",
-  "realmBuild": 3241,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3242,
   "sourceParentBuild": 3241,
   "sourceCommit": "1982f6b71d16e9e5d6dece119b616ca6f1b63f25",
   "sourcePatch": "updates/candidates/3242-resumable-story.patch",
@@ -36,8 +36,8 @@
     "bytes": 1094364,
     "sha256": "4620b83e2b4853f4ad83dec1472865895b13b3503cc9923f8364a8ad5bdd0a83"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3242/source-chain.json",
   "evidence": "tests/evidence/3242-resumable-story.md",
   "tests": {
@@ -62,8 +62,19 @@
     "verifiedCodeConfigIncludingUid": 474,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 18,
+    "privateNativeHeartbeat": {
+      "time": 1798269482958,
+      "build": 3242,
+      "ready": true,
+      "occupied": false
+    },
+    "publicHealthReady": true,
+    "ownMarkerCleared": true
   },
   "workerVersion": "1715fccd-c3d9-4e63-ac50-91b9915bb340",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "fcde1964-4aed-4caa-8b0f-0e542368ed7a",
+  "staticCommit": "e3a5f531467e6a6d046dad16883b68603cb06291"
 }

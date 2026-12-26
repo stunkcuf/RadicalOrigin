@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Shelterweave Relay (3241)
+## Current live gameplay milestone — Resumable Story Routes (3242)
+
+All three existing F2 Story pact routes can start at the earliest chapter any consenting member still lacks. Skip only chapters personally claimed by every member; re-form the party after reconnect and choose the route again to pick up from durable progress. Fresh rendezvous, consent, individual objectives/rewards and separate endings remain. Legacy mixed parties retain their previous itinerary. No new art, rewards, travel permission or v17 fields. 541/541 focused checks per exact source/native/embedded-flow, actual two guardian battles with distinct learner and mentor records, cold v17 and independent endings. [Evidence](../tests/evidence/3242-resumable-story.md).
+
+1. **Done isolated / Blocked external:** exact 3242 native TLS loopback, cold v17 and compatible recovery/forward; two-home Windows unverified.
+2. **Done slice / In progress:** all three F2 story routes resume from durable claims; next deeper connected story and exact QA-ready art.
+3. **Done slice / Next:** no repeat unearned chapter payouts; 28 earned equipment templates retained; broader equipment and profession depth next.
+4. **Blocked:** graphical capture, hardware performance, clean Windows update and Steam; Artisan hammer R1 P2 remains held pending native graphical fidelity and remaining refinement. No new art shipped.
+5. **In progress:** same persistent authority; measured load/soak and external Windows remain open.
+
+## Previous live gameplay milestone — Shelterweave Relay (3241)
 
 Shelterweave Relay is the 28th earned equipment template. Rank I: two personal Lumen Commissions, Mystic Forest memory and Heartwood victory. Rank II: also Astral Vale, any third memory and Tideglass victory. F9 committed targeted tonic refunds up to 1s/2s of the compatible recipient’s dodge cooldown; Shift+F9 splits the budget across two eligible doses, no self refund. 6,194/6,194 focused and 9,326/9,326 regressions per exact recovered source, native PCK and Windows embedded-flow harness; actual queued evade/tonic, independent personal proofs, cold v17, 9,019 first-journey ticks and candidate→3240→candidate loopback TLS. No new save fields, art, healing or rewards. [Evidence](../tests/evidence/3241-shelterweave.md).
 

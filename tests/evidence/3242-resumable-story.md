@@ -1,6 +1,6 @@
 # 3242 — Resumable Story Routes
 
-**Candidate staged; not yet live.** December 25, 2026 Pacific. Parent exact branch `1982f6b71d16e9e5d6dece119b616ca6f1b63f25` (3241). All three existing F2 Story pact routes can start at the earliest chapter any consenting member still lacks. Skip only chapters personally claimed by every member; re-form the party after reconnect and choose the route again to pick up from durable progress. Fresh rendezvous, consent, individual objectives/rewards and separate endings remain. Legacy mixed parties retain their previous itinerary. No new art, rewards, travel permission or v17 fields.
+**LIVE — native and launcher 3242.** December 25, 2026 Pacific. Parent exact branch `1982f6b71d16e9e5d6dece119b616ca6f1b63f25` (3241). All three existing F2 Story pact routes can start at the earliest chapter any consenting member still lacks. Skip only chapters personally claimed by every member; re-form the party after reconnect and choose the route again to pick up from durable progress. Fresh rendezvous, consent, individual objectives/rewards and separate endings remain. Legacy mixed parties retain their previous itinerary. No new art, rewards, travel permission or v17 fields.
 
 ## Actual gameplay and QA
 
@@ -14,8 +14,12 @@
 - Source patch SHA256 `89ea4564570a2dffc6845831d7254aa6c17980c9315fd5dc83e36b0ad35ddedb`, Git blob `b1f4c3ca693a6c786e6bfbf9ceb427a0764dc59b`.
 - Native PCK `ea122b59f9824d8b48b1ff9422d1699b9b99f8b6c976c5200616935001eaf752` (5071016 bytes); embedded tail `7c73eb6eb4ce1080bb748c5dc92cf6dd7d6b9e811dcaabc95ecee99da12416d5`; Linux executable `d2baf1b8453c3310018fcdb470b011b178ec483899a0e33176eb4221bdb29612`.
 - Windows bridge `4620b83e2b4853f4ad83dec1472865895b13b3503cc9923f8364a8ad5bdd0a83` (1094364 bytes); flow `68e412d3954697ce670db31dad85ae1ce713bf1b633fde88ccc971ade1f530f9` (1085548 bytes).
-- Worker version `1715fccd-c3d9-4e63-ac50-91b9915bb340` uploaded but not deployed.
+- Worker version `1715fccd-c3d9-4e63-ac50-91b9915bb340` deployed as `fcde1964-4aed-4caa-8b0f-0e542368ed7a`.
 
 ## Play
 
 Existing launcher Start Game → F2 Party, invite/accept at close range → leader chooses Story pact → Road of Three Witnesses, Lanterns Across the Divide or The Concord of Seven if remaining chapters eligible. Travel to indicated guide, all confirm, complete individual objectives and return to claim. Continue within the normal regroup window; if leaving or changing party, reform and choose route again. Already claimed by everyone means skip; if even one member still needs it, the chapter remains. Select individual ending at the Echo after personal Core Access. No new teleport or shared claim. 
+
+## Live promotion verification
+
+Actual fresh private native heartbeat returned build 3242 ready, empty; public /health ready. Exact own target-specific marker cleared and read absent. Same existing Worker, DO, container, R2 and invites; active version 100%. 18 exact static commit files read back before deployment. Windows channel and branch advanced together with optimistic previous head. No downgrade or wipe; no external Windows/WAN or Steam-scale claim.
