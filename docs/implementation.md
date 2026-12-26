@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Homebound Caravan (3236)
+## Current live gameplay milestone — Counterweave Coil (3237)
+
+Counterweave Coil is the 27th earned equipment template: Rank I from a personal Ashglass victory + Northern Relays memory, Rank II from Tideglass + Astral Vale memory. Dodge a real warning and land the existing same-foe counter to recover up to 0.75s/1.50s of the shared signature/alternate cooldown; actual damage required, one opening spent, no extra attack, damage, heal, trade or durable field. 373/373 focused and 78,536/78,536 regressions per exact source/native PCK/Windows embedded-flow harness, including both derived expedition authorities, all four classes, 9,019 first-journey ticks and 32,861 caravan ticks, cold v17 and candidate→3236→candidate real native TLS. No new art. [Evidence](../tests/evidence/3237-counterweave-coil.md).
+
+1. **Done isolated / Blocked external:** exact native loopback TLS and cold v17; two independent Windows networks remain unverified.
+2. **In progress / Next:** 28 existing personal camp stories; deeper connected narrative and exact rendered-QA-ready art next.
+3. **Done slice / Next:** 27th earned equipment template, actual four-class timed counter response, independent equipment proof. More equipment choice and connected story next.
+4. **Blocked:** no graphics capture device, physical Windows performance or Steam packaging confirmation.
+5. **In progress:** same authoritative persistent realm; measured load/latency/soak not MMO scale.
+
+## Previous live gameplay milestone — Homebound Caravan (3236)
 
 Three connected Homebound Caravan camp stories Embertrail → Westwind → Longwatch → Northroad add 28 total personal routes, nine ordered proof sites, three actual cooperative hunts, six independently earned reports and three personal reward options. Full reports yield 19 Aether + 1,160 XP and supplies per hero excluding combat rewards. Four guild dispatches and the Sanctum finale now support exact voluntary party quest-plan sharing. 266/266 focused and 117,124/117,124 regressions per exact source, native PCK and Windows embedded flow; 32,861 actual authority walk/combat ticks, legacy 25-route packet, capacity, failed-write, replay and cold v17, candidate→3235→candidate native TLS. No new art or persistent fields. [Evidence](../tests/evidence/3236-homebound-caravan.md).
 

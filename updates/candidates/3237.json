@@ -1,8 +1,8 @@
 {
   "build": 3237,
   "version": "0.32.37",
-  "status": "STAGED_VERIFIED_CANDIDATE",
-  "realmBuild": 3236,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3237,
   "sourceParentBuild": 3236,
   "sourceCommit": "939a112d9bd9af4256b426bf26b4e5733534ffba",
   "sourcePatch": "updates/candidates/3237-counterweave-coil.patch",
@@ -36,8 +36,8 @@
     "bytes": 1082076,
     "sha256": "c42b4fbd4fb0b900f97d282c15282f0be422f7e46e73b6710cf714b40433459a"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3237/source-chain.json",
   "evidence": "tests/evidence/3237-counterweave-coil.md",
   "tests": {
@@ -60,5 +60,7 @@
     "staticCommitReadbacks": 17
   },
   "workerVersion": "27d2bf67-96b5-4e1a-9dcc-bbd3d8257eb8",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "8c8765e4-8064-40fd-b7a3-1fd8a9b446fd",
+  "staticCommit": "1953bfc2a66795e71d99efc7842ac58ce2510b3e"
 }
