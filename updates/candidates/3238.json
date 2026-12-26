@@ -1,8 +1,8 @@
 {
   "build": 3238,
   "version": "0.32.38",
-  "status": "STAGED_VERIFIED",
-  "realmBuild": 3237,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3238,
   "sourceParentBuild": 3237,
   "sourceCommit": "2edaeaa15fea31087096356a434312c7660f113a",
   "sourcePatch": "updates/candidates/3238-sixfold-council.patch",
@@ -36,8 +36,8 @@
     "bytes": 1084764,
     "sha256": "f4cdd64e8219b02813ca7a9f7280eb8c57775cbb5294f9bbf4e3ff5e8da14fee"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3238/source-chain.json",
   "evidence": "tests/evidence/3238-sixfold-council.md",
   "tests": {
@@ -57,8 +57,11 @@
     "verifiedNonAssetCodeConfigFiles": 282,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 18
   },
   "workerVersion": "b863f191-ea36-4d5c-8074-8da3faa9b58d",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "13056833-1424-4542-8def-c7b31c6caaf0",
+  "staticCommit": "7c56badebd0285cb43e308151c5b4789dc54dcc8"
 }

@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Counterweave Coil (3237)
+## Current live gameplay milestone — The Sixfold Council (3238)
+
+The 12th personal Lumen settlement commission connects six regional guides, six distinct original pledges, and three fresh personally credited expedition victories (Ashglass, Heartwood, Tideglass in any order after the sixth seal). Two prior commissions and first three claimed memories unlock it. J Track / 7 at Ilyra; each party member independently accepts, earns proof and reports for 18 Aether + 1,200 XP + three each Dawnleaf, Sunresin and tonics. 248/248 focused and 76,286/76,286 regressions per exact source, native PCK and Windows embedded-flow; 24,444 actual realm travel ticks, first three legs on foot and remaining three by earned Hearthway plus actual guide approaches, three real cooperative victories and three personal claims, v17 cold save and candidate→3237→candidate native TLS. No new persistent fields or art. Automatic route guidance at the Gaia junction remains a travel refinement. [Evidence](../tests/evidence/3238-sixfold-council.md).
+
+1. **Done isolated / Blocked external:** exact native loopback TLS and cold v17; independent two-home Windows remains unverified.
+2. **In progress / Next:** six ordered regional pledges, shared advisory plan and three real cooperative victories; fix Gaia junction wayfinding, then exact rendered-QA-ready production assets and deeper stories.
+3. **Done slice / Next:** 12th personal commission, independent committed rewards, 27 earned equipment templates retained; broader item/gear choice and profession depth next.
+4. **Blocked:** native graphical capture, hardware performance and Steam packaging; Cutwater R1P2 retains exact LOD0, awaits native fidelity/performance checks; no new art shipped.
+5. **In progress:** same authoritative persistent world; real load/latency/soak and two external Windows networks not yet demonstrated.
+
+## Previous live gameplay milestone — Counterweave Coil (3237)
 
 Counterweave Coil is the 27th earned equipment template: Rank I from a personal Ashglass victory + Northern Relays memory, Rank II from Tideglass + Astral Vale memory. Dodge a real warning and land the existing same-foe counter to recover up to 0.75s/1.50s of the shared signature/alternate cooldown; actual damage required, one opening spent, no extra attack, damage, heal, trade or durable field. 373/373 focused and 78,536/78,536 regressions per exact source/native PCK/Windows embedded-flow harness, including both derived expedition authorities, all four classes, 9,019 first-journey ticks and 32,861 caravan ticks, cold v17 and candidate→3236→candidate real native TLS. No new art. [Evidence](../tests/evidence/3237-counterweave-coil.md).
 

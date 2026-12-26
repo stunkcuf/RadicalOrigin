@@ -1,6 +1,6 @@
 # 3238 — The Sixfold Council
 
-**Status: STAGED — exact native and Windows embedded-flow candidate verified; live promotion not yet performed.** December 25, 2026 Pacific. Parent: build 3237, exact commit `2edaeaa15fea31087096356a434312c7660f113a`.
+**Status: LIVE — exact native realm and existing Windows launcher channel aligned.** December 25, 2026 Pacific. Parent: build 3237, exact commit `2edaeaa15fea31087096356a434312c7660f113a`.
 
 ## Playable change
 
@@ -17,3 +17,7 @@ Exact native candidate→3237 recovery→candidate forward opened a synthetic co
 110 SHA-256 and Git-blob verified patches from retained 3128 archive; 282 recovered nonasset files compared byte-identical to exact candidate project. Original pinned Linux boot prefix retained except embedded-size field; 401/408 native resources byte-identical, seven changed compiled scripts; 98/105 flow and 6/8 bridge entries unchanged. Native content `e1425e730968bf35354ef2aca2e238e73c3c05fdbeaa2d84951a3851002cc066`, native tail `44550979efd2d2faedee2a5ae8f81182e65b25e072807e355efd8db97306455e`, executable `e90cbfdb66d20d589886781334ad8cc9f4d319b855aa2b2bfb578c0910657742`, bridge `f4cdd64e8219b02813ca7a9f7280eb8c57775cbb5294f9bbf4e3ff5e8da14fee`, embedded flow `91877a59d1aa96e6c43131147364d6cbba328f073d5487632b4d5a07a58d0df0`. All 78 immutable private chunks individually byte-for-byte read back; total 5061416 bytes. Seven complete current Worker modules verified against committed bytes. Strict upload `b863f191-ea36-4d5c-8074-8da3faa9b58d` validated all seven complete candidate module readbacks (40,051-character multipart), identical runtime exports, compatibility, handlers, containers and all eight inherited bindings. No new services or policy changes.
 
 [Source patch](../../updates/candidates/3238-sixfold-council.patch) · [Release record](../../updates/candidates/3238.json) · [Source chain](../release3238/source-chain.json).
+
+## Live promotion
+
+Fresh authenticated empty 3237 occupancy (age 26064ms at deployment), unchanged actual branch HEAD and no prior promotion intent. Exact target intent written and read back; Worker deployment `13056833-1424-4542-8def-c7b31c6caaf0`. Native 3238 readiness confirmed (age 4035ms), public health returned ready after the controlled transition; exact own marker cleared after a fresh target heartbeat (age 16017ms). Same authorized durable namespace and container runtime, no policy changes. Static commit `7c56badebd0285cb43e308151c5b4789dc54dcc8`, 18/18 exact readbacks including binary bridge, embedded flow and source patch. Existing Windows channel advances only after native readiness. No active players interrupted. No physical Windows/two-home or scale claim.
