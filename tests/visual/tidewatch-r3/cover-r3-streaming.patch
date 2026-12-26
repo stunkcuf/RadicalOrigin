@@ -1,0 +1,119 @@
+--- a/game/ground_cover.gd
++++ b/game/ground_cover.gd
+@@ -36,6 +36,7 @@
+ var coastal_meshes:Array[Mesh]=[]
+ var coastal_near:Array[Mesh]=[]
+ var coastal_far:Array[Mesh]=[]
++var coastal_lod_attempted:=false
+ var plant_mat:=ShaderMaterial.new()
+ var stone_mat:=StandardMaterial3D.new()
+ 
+@@ -259,25 +260,30 @@
+ 
+ # Exact same-scene kit shares one textured rock material between near/far.
+ # If anything is unavailable, retain the exact R2 path without a partial swap.
+-func ensure_coastal_lod():
+-	if not coastal_near.is_empty():return
++func ensure_coastal_lod(path:=COAST_LOD_KIT):
++	# Pack resources are immutable for a world session. Resolve once; do
++	# not re-instantiate a broken/missing kit every time a new cell streams.
++	if coastal_lod_attempted:return
++	coastal_lod_attempted=true
++	ensure_meshes()
+ 	ensure_coastal_meshes()
+-	if not ResourceLoader.exists(COAST_LOD_KIT):return
+-	var packed:=load(COAST_LOD_KIT) as PackedScene
++	for i in range(3):
++		if coastal_meshes[i]==meshes[i]:return
++	if not ResourceLoader.exists(path):return
++	var packed:=load(path) as PackedScene
+ 	if packed==null:return
+ 	var kit:=packed.instantiate()
+ 	var result:Array[Mesh]=[]
+ 	for name_:String in ["Tidewatch_Oatgrass_R3_Far","Tidewatch_SeaHeather_R3_Far","Tidewatch_Limestone_Shale_R3_Near","Tidewatch_Limestone_Shale_R3_Far"]:
+ 		var node:=kit.find_child(name_,true,false) as MeshInstance3D
+-		if node==null or node.mesh==null:
++		if node==null or node.mesh==null or node.mesh.get_surface_count()!=1 or not node.transform.is_equal_approx(Transform3D.IDENTITY):
+ 			kit.free()
+ 			return
+ 		result.append(node.mesh)
+ 	kit.free()
+-	for i in [2,3]:
+-		var mat:=result[i].surface_get_material(0) as StandardMaterial3D
+-		if mat==null or mat.albedo_texture==null or mat.normal_texture==null or mat.roughness_texture==null:return
+-		mat.vertex_color_use_as_albedo=true
++	var mat:=result[2].surface_get_material(0) as StandardMaterial3D
++	if mat==null or mat!=result[3].surface_get_material(0) or mat.albedo_texture==null or mat.normal_texture==null or mat.roughness_texture==null or not mat.normal_enabled:return
++	mat.vertex_color_use_as_albedo=true
+ 	coastal_near=[coastal_meshes[0],coastal_meshes[1],result[2]]
+ 	coastal_far=[result[0],result[1],result[3]]
+ 
+@@ -291,8 +297,9 @@
+ 	var d:=cell_range(k,p)
+ 	return d>COAST_LOD_NEAR if was_far else d>=COAST_LOD_FAR
+ 
+-func update_coastal_lod(p:Vector3):
+-	if coastal_near.is_empty():return
++func update_coastal_lod(p:Vector3)->int:
++	if coastal_near.is_empty():return 0
++	var swaps:=0
+ 	for k:Vector2i in patches.keys():
+ 		if not coastal_patch(k):continue
+ 		var patch:Node3D=patches[k]
+@@ -302,15 +309,20 @@
+ 		for child:MultiMeshInstance3D in patch.get_children():
+ 			var kind:int=child.get_meta("coastal_kind")
+ 			child.multimesh.mesh=coastal_far[kind] if far else coastal_near[kind]
++			swaps+=1
+ 		patch.set_meta("coastal_far",far)
++	return swaps
+ 
+-func make_patch(k:Vector2i)->Node3D:
++func make_patch(k:Vector2i,far_on_create:=false)->Node3D:
+ 	ensure_meshes()
+ 	var coast:=coastal_patch(k)
+ 	if coast:
+ 		ensure_coastal_meshes()
+ 		ensure_coastal_lod()
++	var tiered:=coast and not coastal_near.is_empty()
++	var far:=tiered and far_on_create
+ 	var root:=Node3D.new()
++	if tiered:root.set_meta("coastal_far",far)
+ 	root.name="Cover_%d_%d"%[k.x,k.y]
+ 	add_child(root)
+ 	root.position=Vector3(k.x*CELL,0,k.y*CELL)
+@@ -322,7 +334,7 @@
+ 		var mult:=MultiMesh.new()
+ 		mult.transform_format=MultiMesh.TRANSFORM_3D
+ 		mult.use_colors=true
+-		mult.mesh=(coastal_near[kind] if not coastal_near.is_empty() else coastal_meshes[kind]) if coast else meshes[kind]
++		mult.mesh=(coastal_far[kind] if far else coastal_near[kind]) if tiered else coastal_meshes[kind] if coast else meshes[kind]
+ 		mult.instance_count=groups[kind].size()
+ 		for i in range(mult.instance_count):
+ 			var site:Array=groups[kind][i]
+@@ -335,7 +347,7 @@
+ 			mult.set_instance_color(i,instance_tint)
+ 		var node:=MultiMeshInstance3D.new()
+ 		node.multimesh=mult
+-		node.material_override=(null if coast and not coastal_near.is_empty() else stone_mat) if kind==2 else plant_mat
++		node.material_override=(null if tiered else stone_mat) if kind==2 else plant_mat
+ 		if coast:node.set_meta("coastal_kind",kind)
+ 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 		node.visibility_range_end=56.
+@@ -362,6 +374,7 @@
+ 		pending.clear()
+ 		for cell in patches.keys():
+ 			if absi(k.x-cell.x)>RADIUS or absi(k.y-cell.y)>RADIUS:
++				patches[cell].hide()
+ 				patches[cell].queue_free()
+ 				patches.erase(cell)
+ 		for x in range(k.x-RADIUS,k.x+RADIUS+1):
+@@ -373,7 +386,7 @@
+ 	var budget:=MAX_PATCHES if immediate else 2
+ 	while budget>0 and not pending.is_empty():
+ 		var cell:Vector2i=pending.pop_back()
+-		patches[cell]=make_patch(cell)
++		patches[cell]=make_patch(cell,choose_far(cell,p,false))
+ 		budget-=1
+ 	update_coastal_lod(p)
+ 
