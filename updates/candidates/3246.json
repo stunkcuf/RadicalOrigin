@@ -1,8 +1,8 @@
 {
   "build": 3246,
   "version": "0.32.46",
-  "status": "STAGED_VERIFIED_NOT_PROMOTED",
-  "realmBuild": 3245,
+  "status": "LIVE_VERIFIED_NATIVE_HEARTBEAT",
+  "realmBuild": 3246,
   "sourceParentBuild": 3245,
   "sourceCommit": "c61d669f5dc423cb32635b570120731a87bc52b5",
   "sourcePatch": "updates/candidates/3246-council-reports.patch",
@@ -36,8 +36,8 @@
     "bytes": 1105052,
     "sha256": "4a0ca3a6f0307c7e86f4576c9ffc39b7c676109156999503e4b1f5a7580070d1"
   },
-  "workerDeployed": false,
-  "launcherChannelChanged": false,
+  "workerDeployed": true,
+  "launcherChannelChanged": true,
   "sourceChain": "tests/release3246/source-chain.json",
   "evidence": "tests/evidence/3246-council-reports.md",
   "tests": {
@@ -62,8 +62,19 @@
     "verifiedRestoredFiles": 324,
     "verifiedCurrentWorkerModules": 7,
     "verifiedWorkerModules": 7,
-    "inheritedBindings": 8
+    "inheritedBindings": 8,
+    "staticCommitReadbacks": 19
   },
   "workerVersion": "57b7115f-8840-4613-b896-f22b32ba477c",
-  "verifiedParts": 78
+  "verifiedParts": 78,
+  "workerDeployment": "95061161-e168-4c1b-bc36-9997fb2f1432",
+  "staticCommit": "46bb1ad643ac6b8dc9ad9b2aa7316c2192ff39ad",
+  "privateNativeHeartbeat": {
+    "time": 1798284361404,
+    "build": 3246,
+    "ready": true,
+    "occupied": false
+  },
+  "publicHealthReady": true,
+  "ownMarkerCleared": true
 }

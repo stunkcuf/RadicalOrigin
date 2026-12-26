@@ -1,4 +1,14 @@
-## Current live gameplay milestone — Attuned Triads (3245)
+## Current live gameplay milestone — Council Reports (3246)
+
+Council Reports makes all 12 existing Lumen settlement commission offers accept the exact route selected in J (including the three Council offers at Ilyra). After personal objectives, choose 7 Full (unchanged), Shift+7 Light (same Aether and XP, no supplies), or Alt+7 Research (base XP plus 20 XP per forgone Aether, no Aether or supplies). One durable report per completed job, even at both pouch caps; personal prerequisites, victory baselines, destination, safety and repeat rest remain. No new art or save fields. 478/478 focused and 1,689/1,689 regression checks per exact source, native PCK and Windows embedded-flow harness; actual four-hero Heartwood, Tideglass and Ashglass victories, personal Full/Light/Research reports, first-guide walk, full Sixfold travel regression, cold v17 and exact compatible TLS recovery/forward. No new art or persistent fields. [Evidence](../tests/evidence/3246-council-reports.md).
+
+1. **Done isolated / Blocked external:** exact Linux native TLS, cold v17 and compatible 3245 recovery/forward; independent Windows homes remain unverified.
+2. **Done 3246 slice / In progress:** all twelve settlement offers accept selected exact routes, with individual cooperative council proof and personal choices; next connected stories and exact internally rendered-QA-ready art.
+3. **Done 3246 slice / Next:** Full, Light and Research report payouts, including fully capped pouches; next wider item and gear slots, production and progression.
+4. **Blocked:** graphical capture, Windows hardware, clean updater and Steam packaging; no new art shipped.
+5. **In progress:** same authoritative persistent realm; larger measured cooperative scale and soak remain open.
+
+## Previous live gameplay milestone — Attuned Triads (3245)
 
 Attuned Triads connects the existing chest, main-hand and charm slots into four personally earned, mutually exclusive equipment combinations. After Set Mastery II, personally attain the complementary charm’s Rank III or IV, claim one additional named memory and earn a third victory in the set’s expedition. Fit the exact three pieces for Vanguard + Heartwood Brooch (14% less incoming damage after armor), Renewal + Wayfarer Knot (24% shorter class sustain cooldown), Pursuit + Tideglass Loop (22% shorter dodge cooldown), or Conduit + Sentinel Seal (22% shorter shared signature cooldown). Ordinary charm and mastery II stay independent; only the existing set factor is replaced, never stacked with itself. Stow/change any piece to suspend the triad; ownership/proof remain. J tracks four precise personal routes, I Sets shows active triad and baseline comparison. 526/526 focused and 176,162/176,162 regression checks per exact source, native PCK and Windows embedded-flow harness; one actual three-participant Ashglass victory, personal spectator/legacy gates, exact four-class combat/fit/readout, free refit, replay, failed write and cold v17. No new save fields, rewards, assets or currency. [Evidence](../tests/evidence/3245-attuned-triads.md).
 
