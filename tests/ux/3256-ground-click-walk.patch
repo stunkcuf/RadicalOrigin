@@ -1,0 +1,582 @@
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -1821,7 +1821,9 @@
+ func _notification(what:int):
+ 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+ 		stop_camera_drag(false)
+-		if is_instance_valid(trial): trial.release_drag(false)
++		if is_instance_valid(trial):
++			trial.release_drag(false)
++			trial.cancel_click_walk(true)
+ 
+ func panel_binding(key:int)->String:
+ 	match key:
+@@ -2334,7 +2336,11 @@
+ 	else:
+ 		label(v,"WASD / arrows — Move\nRight mouse hold + drag — Orbit   Scroll — Zoom\nTab — Select target   1 / 2 — Attack or resonance (or hotbar)\n3 — Recover health   4 — Signature (Lv.2)   5 — Tonic\n6 — Class technique (Lv.3)   7 — Mastery (Lv.5)   Shift — Dodge\nE — Interact   I / B — Pack   M — Map & travel   K — Talents\nJ — Journal   L — Field contract   Esc — Close menu / pause",19)
+ 	if not during and not legacy_saves:
+-		button(v,"Mouse combat controls",mouse_combat_menu)
++		var controls:=HBoxContainer.new()
++		v.add_child(controls)
++		controls.add_theme_constant_override("separation",10)
++		button(controls,"Mouse combat controls",mouse_combat_menu).size_flags_horizontal=Control.SIZE_EXPAND_FILL
++		button(controls,"Ground click movement",click_walk_menu).size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ 	label(v,"Mouse look",17)
+ 	var axes:=HBoxContainer.new()
+ 	v.add_child(axes)
+@@ -2356,6 +2362,25 @@
+ 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN))
+ 	button(v,"Back",pause_menu if during else main_menu)
+ 
++func click_walk_menu():
++	var v:=menu("Ground click movement","Optional starter-area controls",680)
++	label(v,"Click nearby empty ground in Shattered Shores and Tidewatch to walk there. WASD or arrows immediately cancel the destination. Enemies still use your combat settings.",18)
++	label(v,"Direct short walks only; blocked routes, UI, camera orbit and interactions are not movement clicks.",16)
++	var toggle:=CheckButton.new()
++	toggle.text="Click empty ground to walk"
++	toggle.button_pressed=mouse_combat.click_walk
++	v.add_child(toggle)
++	var notice:=label(v,"",15,Color("#a1becb"))
++	toggle.toggled.connect(func(enabled:bool):
++		var previous:Dictionary=mouse_combat.snapshot()
++		mouse_combat.click_walk=enabled
++		if not mouse_combat.save_settings():
++			mouse_combat.apply(previous)
++			toggle.set_pressed_no_signal(mouse_combat.click_walk)
++			notice.text="Could not save. Previous controls retained."
++		else:notice.text="Saved")
++	button(v,"Back",settings)
++
+ func mouse_combat_menu():
+ 	var v:=menu("Mouse combat controls","Optional settings for shared realm heroes",680)
+ 	label(v,"Use WASD while attacking with your mouse. Keyboard 1–4 and the action bar still work.",18)
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -408,6 +408,8 @@
+ var distance:=10.0
+ var yaw:=0.0
+ var drag:=0
++const ClickWalk=preload("res://ground_click_walk.gd")
++var click_walk:=ClickWalk.new()
+ var cursor:=Vector2.ZERO
+ var test_role:=""
+ var test_age:=0.0
+@@ -540,6 +542,7 @@
+ 	else: g.main_menu()
+ 
+ func lost_link(reason:String):
++	cancel_click_walk()
+ 	if departing or hosting or not peer is WebSocketMultiplayerPeer or signed_in.is_empty() or (not joined and reconnect_hero.is_empty()):
+ 		leave(reason)
+ 		return
+@@ -2109,6 +2112,7 @@
+ 			disconnect_pending[id]=0.0
+ 
+ func request_exit():
++	cancel_click_walk(true)
+ 	if not running or departing: return
+ 	if hosting or not joined:
+ 		leave()
+@@ -3331,6 +3335,7 @@
+ 		link_stalled=false
+ 		link_restored_until=Time.get_ticks_msec()+2200
+ 	if not frame.is_empty() and frame.phase!=data.phase:
++		cancel_click_walk()
+ 		target_id=0
+ 		combat_notice_until=0
+ 		combat_success_until=0
+@@ -3599,6 +3604,7 @@
+ 	return Sim.Revive.nearest(me,frame.get("players",{}),clear)
+ 
+ func send_dodge():
++	cancel_click_walk(true)
+ 	# Only deliberate UI input captures the current physical direction;
+ 	# programmatic/test calls to send_action(4) retain legacy semantics.
+ 	# Local prototype and negotiated future authorities only.
+@@ -3691,6 +3697,57 @@
+ 	if double_click or (is_instance_valid(g) and g.mouse_combat.attack_clicked_enemy(double_click,picked)):
+ 		manual_combat(1)
+ 
++func cancel_click_walk(stop:=false):
++	if not click_walk.active():return
++	click_walk.clear()
++	if stop:send_move(Vector2.ZERO)
++
++func click_walk_allowed()->bool:
++	if not is_instance_valid(g) or not g.mouse_combat.click_walk or not combat_input_allowed() or not targeting_available() or frame.get("phase","")!="outpost" or last_snapshot_age>.45 or drag!=0:return false
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	return not own.is_empty() and own.get("hp",0.)>0. and own.get("travel_lock",0.)<=0. and ClickWalk.starter_land(own.p)
++
++func click_walk_actor_blocked(at:Vector2,own:Vector3)->bool:
++	# Out-of-range, downed and other players/NPCs cannot accidentally
++	# become ground clicks. Existing enemy picking takes precedence.
++	for id in foe_art:
++		var n:Node3D=foe_art[id]
++		if not is_instance_valid(n) or not n.is_visible_in_tree() or n.global_position.distance_to(own)>36.:continue
++		var e:Dictionary=frame.get("foes",{}).get(id,{})
++		var height:float=e.get("profile",{}).get("plate",2.6)
++		if ClickWalk.body_hit(g.cam,n.global_position+Vector3.UP*.15,n.to_global(Vector3.UP*height),at):return true
++	for id in player_art:
++		if id==local_id():continue
++		var n:Node3D=player_art[id]
++		if is_instance_valid(n) and n.is_visible_in_tree() and n.global_position.distance_to(own)<=36. and ClickWalk.body_hit(g.cam,n.global_position,n.global_position+Vector3.UP*3.15,at):return true
++	if is_instance_valid(g.world):
++		for child in g.world.find_children("*","Label3D",true,false):
++			var label_:Label3D=child
++			if not label_.is_visible_in_tree() or label_.text.is_empty() or label_.global_position.distance_to(own)>36.:continue
++			var p:=label_.global_position
++			if ClickWalk.body_hit(g.cam,p-Vector3.UP*2.8,p,at,.5):return true
++	return false
++
++func begin_click_walk(at:Vector2):
++	cancel_click_walk(true)
++	if not click_walk_allowed() or ClickWalk.held() or not is_instance_valid(g.cam):return
++	var own:Vector3=frame.players[local_id()].p
++	if click_walk_actor_blocked(at,own):return
++	var dest:=ClickWalk.ground_at(g.cam,at,modern_crossings())
++	if not dest.is_finite() or not ClickWalk.geometry_clear(g.cam.global_position,dest):return
++	click_walk.begin(own,dest,Time.get_ticks_msec())
++
++func player_move()->Vector2:
++	var manual:=physical_move()
++	if ClickWalk.held():
++		cancel_click_walk()
++		return manual
++	if not click_walk_allowed():
++		cancel_click_walk()
++		return manual
++	if not click_walk.active():return manual
++	return click_walk.intent(frame.players[local_id()].p,Time.get_ticks_msec())
++
+ func physical_move()->Vector2:
+ 	if journal_open or armory_open or chat_open or map_open or trade_open or party_open or party_mission_open: return Vector2.ZERO
+ 	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+@@ -3758,7 +3815,7 @@
+ 		if not dedicated: send_accum+=delta
+ 		if not dedicated and send_accum>=Sim.TICK:
+ 			send_accum=fmod(send_accum,Sim.TICK)
+-			if test_role.is_empty(): send_move(physical_move())
++			if test_role.is_empty(): send_move(player_move())
+ 			else: bot_input()
+ 		if hosting:
+ 			sim_accum+=delta
+@@ -4543,7 +4600,9 @@
+ 	send_move(Vector2.ZERO)
+ 
+ func input_event(event:InputEvent):
++	if event is InputEventMouseButton and event.pressed and event.button_index not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:cancel_click_walk(true)
+ 	if event is InputEventKey:
++		if event.pressed and not event.echo:cancel_click_walk(true)
+ 		if not event.pressed:combat_input.release(event.physical_keycode)
+ 		elif not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_M,KEY_I,KEY_B,KEY_K,KEY_J,KEY_L,KEY_O,KEY_F2,KEY_F3,KEY_TAB,KEY_X,KEY_U,KEY_T]:
+ 			combat_input.cancel()
+@@ -5011,6 +5070,7 @@
+ 				# Default remains select then double-click. Opt-in single-click
+ 				# attack always uses the exact picked enemy and normal receipts.
+ 				mouse_enemy_attack(event.double_click,picked)
++				if picked==0 and not event.double_click:begin_click_walk(event.position)
+ 			elif not targeting_available(): send_action(1)
+ 
+ func release_drag(restore:=true):
+@@ -6121,6 +6181,7 @@
+ 		warnings.erase(id)
+ 
+ func leave(reason:="",retry:=false):
++	cancel_click_walk(true)
+ 	combat_input.cancel()
+ 	combat_sent_tick=-1
+ 	if not running: return
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -252,6 +252,7 @@
+ 	var help:="WASD move  •  RMB orbit  •  Click skills  •  E interact  •  M routes  •  I bag  •  L story"
+ 	if is_instance_valid(trial.g):
+ 		if trial.g.mouse_combat.single_click_attack:help+="  •  Click enemy to attack"
++		if trial.g.mouse_combat.click_walk and trial.frame.get("phase","")=="outpost":help+="  •  Click ground to walk"
+ 		var back:int=trial.g.mouse_combat.side_back
+ 		var forward:int=trial.g.mouse_combat.side_forward
+ 		if back>0:help+="  •  MB4 "+str(back)
+@@ -1306,6 +1307,13 @@
+ 	reward_drawn_boxes.clear()
+ 	partner_rows.clear()
+ 	if not is_instance_valid(trial): return
++	if trial.click_walk.active() and trial.click_walk_allowed() and is_instance_valid(trial.g.cam):
++		var p:Vector3=trial.click_walk.destination
++		p.y=trial.realm_height(p)+.12
++		if not trial.g.cam.is_position_behind(p):
++			var at:Vector2=trial.g.cam.unproject_position(p)
++			draw_arc(at,9.,0.,TAU,24,Color(CYAN,.85),2.,true)
++			draw_circle(at,2.,CYAN)
+ 	draw_world_hud()
+ 	if trial.party_mission_open:
+ 		trial.party_mission_controls.draw(self,trial)
+--- a/game/mouse_combat_preferences.gd
++++ b/game/mouse_combat_preferences.gd
+@@ -4,6 +4,7 @@
+ const PATH="user://eldryth_mouse_combat.json"
+ const LABELS=["Disabled","Basic attack","Class signature","Class sustain","Dodge"]
+ var single_click_attack:=false
++var click_walk:=false
+ var side_back:=0
+ var side_forward:=0
+ 
+@@ -14,12 +15,13 @@
+ 	return int(value)
+ 
+ func apply(raw:Variant):
++	click_walk=raw is Dictionary and raw.get("click_walk") is bool and raw.click_walk
+ 	single_click_attack=raw is Dictionary and raw.get("single_click_attack") is bool and raw.single_click_attack
+ 	side_back=valid_slot(raw.get("side_back",0)) if raw is Dictionary else 0
+ 	side_forward=valid_slot(raw.get("side_forward",0)) if raw is Dictionary else 0
+ 
+ func snapshot()->Dictionary:
+-	return {"single_click_attack":single_click_attack,"side_back":side_back,"side_forward":side_forward}
++	return {"click_walk":click_walk,"single_click_attack":single_click_attack,"side_back":side_back,"side_forward":side_forward}
+ 
+ func load_settings(path:=PATH):
+ 	apply(Store.read_json(path))
+--- /dev/null
++++ b/game/ground_click_walk.gd
+@@ -0,0 +1,107 @@
++extends RefCounted
++## Local, opt-in direct walking on the existing starter land; never a
++## teleport, automatic interaction, auto-attack, or route/pathfinder.
++const Sim=preload("res://trial_sim.gd")
++const Reach=preload("res://reach_art.gd")
++const MAX_DISTANCE=18.
++const STOP_DISTANCE=.5
++const STEP=.45
++const MAX_MS=9000
++const KEYS=[KEY_W,KEY_A,KEY_S,KEY_D,KEY_UP,KEY_LEFT,KEY_DOWN,KEY_RIGHT]
++var destination:=Vector3.INF
++var expires:=0
++var progressed_at:=0
++var last_progress:=INF
++
++func clear():
++	destination=Vector3.INF
++	expires=0
++	progressed_at=0
++	last_progress=INF
++
++func active()->bool:return destination.is_finite()
++
++static func held()->bool:
++	for key in KEYS:
++		if Input.is_physical_key_pressed(key):return true
++	return false
++
++static func starter_land(p:Vector3)->bool:
++	# Initial town route, arrival overlook and Tidewatch streets only.
++	# Excludes sea, river, Verge portal and other region transition gates.
++	return p.is_finite() and p.x>=-25. and p.x<=245. and p.z>=-100. and p.z<=95. and Sim.Land.Wild.edge(p)<0.
++
++static func geometry_clear(a:Vector3,b:Vector3)->bool:
++	if not a.is_finite() or not b.is_finite():return false
++	var start:=Vector3(a.x,0,a.z)
++	var end:=Vector3(b.x,0,b.z)
++	var length:=start.distance_to(end)
++	if length>52.:return false
++	var count:=maxi(1,ceili(length/STEP))
++	var previous:=start
++	for i in range(1,count+1):
++		var next:=start.lerp(end,float(i)/count)
++		var actual:=Sim.static_walk(previous,next-previous,"outpost")
++		if actual.distance_to(next)>.015:return false
++		previous=next
++	return true
++
++static func ground_at(cam:Camera3D,at:Vector2,modern:bool)->Vector3:
++	if not is_instance_valid(cam) or not cam.is_inside_tree() or not at.is_finite():return Vector3.INF
++	if not cam.get_viewport().get_visible_rect().has_point(at):return Vector3.INF
++	var origin:=cam.project_ray_origin(at)
++	var ray:=cam.project_ray_normal(at)
++	if ray.y>=-.025:return Vector3.INF
++	# The actual basin mesh interpolates its 2-m triangles. Find the
++	# FIRST ray/ground intersection, not an arbitrary point at y=0.
++	var above:=origin.y-Reach.cover_height(origin,modern)
++	if above<=0.:return Vector3.INF
++	var previous:=0.
++	for i in range(1,161):
++		var d:=float(i)*.3
++		var point:=origin+ray*d
++		if point.y<=Reach.cover_height(point,modern):
++			var lo:=previous
++			var hi:=d
++			for _j in range(9):
++				var mid:=(lo+hi)*.5
++				var candidate:=origin+ray*mid
++				if candidate.y>Reach.cover_height(candidate,modern):lo=mid
++				else:hi=mid
++			var hit:=origin+ray*hi
++			return Vector3(hit.x,0,hit.z)
++		previous=d
++	return Vector3.INF
++
++static func body_hit(cam:Camera3D,a:Vector3,b:Vector3,at:Vector2,radius_scale:=.34)->bool:
++	if cam.is_position_behind(a) or cam.is_position_behind(b):return false
++	var foot:=cam.unproject_position(a)
++	var head:=cam.unproject_position(b)
++	var near:=Geometry2D.get_closest_point_to_segment(at,foot,head)
++	return near.distance_to(at)<=clampf(foot.distance_to(head)*radius_scale,13.,72.)
++
++func begin(from:Vector3,to:Vector3,now:int)->bool:
++	clear()
++	if not starter_land(from) or not starter_land(to) or from.distance_to(to)>MAX_DISTANCE or from.distance_to(to)<=STOP_DISTANCE or not geometry_clear(from,to):return false
++	destination=to
++	expires=now+MAX_MS
++	progressed_at=now
++	last_progress=from.distance_to(to)
++	return true
++
++func intent(from:Vector3,now:int)->Vector2:
++	if not active():return Vector2.ZERO
++	if not starter_land(from) or now>=expires:clear();return Vector2.ZERO
++	var delta:=destination-from
++	delta.y=0.
++	var remaining:=delta.length()
++	if remaining<=STOP_DISTANCE or remaining>MAX_DISTANCE+.5:clear();return Vector2.ZERO
++	if remaining<last_progress-.07:
++		progressed_at=now;last_progress=remaining
++	elif now-progressed_at>=1000:
++		clear();return Vector2.ZERO
++	# Verify the immediate segment again after any dynamic displacement,
++	# and brake near the destination using ordinary movement magnitude.
++	if not geometry_clear(from,from+delta.limit_length(1.2)):clear();return Vector2.ZERO
++	var v:=delta.normalized()*minf(1.,remaining/1.1)
++	return Vector2(v.x,v.z)
+--- /dev/null
++++ b/game/tests/ground_click_walk_qa.gd
+@@ -0,0 +1,193 @@
++extends SceneTree
++const Walk=preload("res://ground_click_walk.gd")
++const S=preload("res://trial_sim.gd")
++const R=preload("res://trial_runtime.gd")
++const G=preload("res://game.gd")
++const P=preload("res://mouse_combat_preferences.gd")
++const H=preload("res://trial_hud.gd")
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func ck(ok:bool,why:String):
++	checks+=1
++	if not ok:faults+=1;push_error(why)
++func click(at:Vector2,button:=MOUSE_BUTTON_LEFT,double:=false)->InputEventMouseButton:
++	var e:=InputEventMouseButton.new()
++	e.pressed=true;e.position=at;e.button_index=button;e.double_click=double
++	return e
++func key(k:Key,pressed:bool)->InputEventKey:
++	var e:=InputEventKey.new();e.physical_keycode=k;e.pressed=pressed;return e
++func run():
++	if not OS.get_environment("XDG_DATA_HOME").contains("clickwalk-qa-"):quit(3);return
++	var p:=P.new()
++	ck(not p.click_walk,"default off")
++	for bad in [null,1,"true",[],{}]:
++		p.apply({"click_walk":bad})
++		ck(not p.click_walk,"strict bool only")
++	p.click_walk=true
++	ck(p.save_settings("user://clickwalk-test.json"),"isolated save")
++	var cold:=P.new();cold.load_settings("user://clickwalk-test.json")
++	ck(cold.click_walk and cold.snapshot()==p.snapshot(),"cold preferences exact")
++	var g:=G.new();g.ui=CanvasLayer.new();g.add_child(g.ui);g.click_walk_menu()
++	var controls:=g.overlay.find_children("*","CheckButton",true,false)
++	ck(controls.size()==1,"actual title option")
++	controls[0].set_pressed_no_signal(true);controls[0].toggled.emit(true);cold.load_settings()
++	ck(cold.click_walk,"widget persisted")
++	var sim:=S.new();sim.phase="outpost"
++	ck(sim.add_player(1,"Click QA",0,0),"actual player")
++	var own:Dictionary=sim.players[1]
++	own.p=Vector3(121,0,-52)
++	var cam:=Camera3D.new();root.add_child(cam)
++	cam.position=Vector3(121,Walk.Reach.cover_height(own.p)+8,-39)
++	cam.look_at(Vector3(121,Walk.Reach.cover_height(own.p)+1,-56))
++	cam.current=true
++	g.cam=cam
++	g.world=Node3D.new();root.add_child(g.world)
++	var t:=R.new(g);root.add_child(t);t.set_process(false)
++	t.sim=sim;t.hosting=true;t.joined=true;t.running=true
++	t.frame={"players":sim.players,"foes":sim.foes,"phase":"outpost","tick":0,"realm":false}
++	await process_frame
++	var dest:=Vector3(126,0,-56)
++	var event_pos:=cam.unproject_position(Vector3(dest.x,Walk.Reach.cover_height(dest),dest.z))
++	var resolved:=Walk.ground_at(cam,event_pos,true)
++	ck(resolved.distance_to(dest)<.08,"actual camera and exact mesh pick")
++	ck(Walk.geometry_clear(own.p,dest),"expected dry walking path")
++	g.mouse_combat.click_walk=false
++	t.input_event(click(event_pos))
++	ck(not t.click_walk.active() and own.queued.is_empty(),"default unchanged ground selection")
++	g.mouse_combat.click_walk=true
++	t.input_event(click(event_pos))
++	ck(t.click_walk.active() and t.click_walk.destination.distance_to(dest)<.08,"actual left click starts walking")
++	ck(own.queued.is_empty(),"no action/quest on ground")
++	var prior:Vector3=own.p
++	var steps:=0
++	while t.click_walk.active() and steps<120:
++		var dir:=t.player_move()
++		ck(dir.is_finite() and dir.length()<=1.001,"bounded ordinary movement")
++		t.send_move(dir)
++		sim.step()
++		t.frame.tick=sim.tick
++		steps+=1
++	ck(own.p.distance_to(dest)<=.65 and own.p.distance_to(prior)>5. and not t.click_walk.active(),"authoritative walk arrives and stops")
++	ck(own.last_input==t.input_seq and own.queued.is_empty() and own.last_action==0,"movement sequences only")
++	t.send_move(t.player_move());var stopped:Vector3=own.p;sim.step()
++	ck(own.p.distance_to(stopped)<.01,"zero movement after arrival")
++	# Start again near the original position, check input ownership paths.
++	own.p=Vector3(121,0,-52)
++	t.input_event(click(event_pos));ck(t.click_walk.active(),"re-arm from original spot")
++	var a:=key(KEY_A,true);Input.parse_input_event(a);await process_frame;t.input_event(a)
++	ck(not t.click_walk.active() and t.player_move().length()>.9,"physical A cancels and overrides")
++	Input.parse_input_event(key(KEY_A,false));await process_frame
++	t.input_event(click(event_pos));ck(t.click_walk.active(),"re-arm before opposite keys")
++	Input.parse_input_event(key(KEY_A,true));Input.parse_input_event(key(KEY_D,true));await process_frame
++	ck(t.player_move()==Vector2.ZERO and not t.click_walk.active(),"opposed movement keys cancel")
++	Input.parse_input_event(key(KEY_A,false));Input.parse_input_event(key(KEY_D,false));await process_frame
++	for gate in ["map_open","journal_open","armory_open","chat_open","trade_open","party_open","party_mission_open","departing","link_stalled","starting"]:
++		t.input_event(click(event_pos));ck(t.click_walk.active(),"re-arm before "+gate)
++		t.set(gate,true)
++		ck(t.player_move()==Vector2.ZERO and not t.click_walk.active(),"gate cancels "+gate)
++		t.set(gate,false)
++	t.input_event(click(event_pos));own.travel_lock=1.
++	ck(t.player_move()==Vector2.ZERO and not t.click_walk.active(),"travel lock cancels")
++	own.travel_lock=0.
++	t.input_event(click(event_pos));own.hp=0.
++	ck(t.player_move()==Vector2.ZERO and not t.click_walk.active(),"downed cancels")
++	own.hp=own.max_hp
++	t.input_event(click(event_pos));t.last_snapshot_age=.46
++	ck(t.player_move()==Vector2.ZERO and not t.click_walk.active(),"stale snapshot cancels")
++	t.last_snapshot_age=0.
++	t.input_event(click(event_pos));t.frame.phase="wave"
++	ck(t.player_move()==Vector2.ZERO and not t.click_walk.active(),"new phase clears")
++	t.frame.phase="outpost"
++	t.input_event(click(event_pos));t.input_event(click(event_pos,MOUSE_BUTTON_RIGHT))
++	ck(not t.click_walk.active() and t.drag==MOUSE_BUTTON_RIGHT,"camera takes ownership")
++	t.release_drag(false)
++	t.input_event(click(event_pos,MOUSE_BUTTON_LEFT,true))
++	ck(not t.click_walk.active(),"double-click empty ground cannot create destination")
++	t.input_event(click(event_pos))
++	t.cancel_click_walk(true)
++	ck(not t.click_walk.active() and own.move==Vector2.ZERO,"explicit focus stop")
++	var hud:=H.new();hud.trial=t;hud.size=Vector2(1280,720);t.hud=hud
++	hud.world_click_regions.append(Rect2(event_pos-Vector2(8,8),Vector2(16,16)))
++	t.input_event(click(event_pos));ck(not t.click_walk.active(),"actual HUD-owned pixel blocked")
++	hud.world_click_regions.clear()
++	# NPC plate and body block; other players block; sky and far ground reject.
++	var npc:=Node3D.new();g.world.add_child(npc);npc.position=Vector3(dest.x,Walk.Reach.cover_height(dest),dest.z)
++	var label:=Label3D.new();label.text="Tidewatch guide";label.position=Vector3(0,2.8,0);npc.add_child(label)
++	t.input_event(click(event_pos));ck(not t.click_walk.active() and own.queued.is_empty(),"NPC body does not start movement or interact")
++	npc.free()
++	var ally:=Node3D.new();g.world.add_child(ally);ally.position=Vector3(dest.x,Walk.Reach.cover_height(dest),dest.z);t.player_art[2]=ally
++	t.input_event(click(event_pos));ck(not t.click_walk.active(),"player body blocked")
++	t.player_art.clear();ally.free()
++	# Real foe selection retains priority, including single-click attack
++	# and out-of-range body rejection (no second movement dispatch).
++	sim.wave=1;sim.spawn_wave();sim.phase="outpost"
++	var id:int=sim.foes.keys()[0]
++	var target:Dictionary=sim.foes[id]
++	target.p=dest;target.home=dest
++	var enemy:=Node3D.new();g.world.add_child(enemy);enemy.position=Vector3(dest.x,Walk.Reach.cover_height(dest),dest.z)
++	t.foe_art[id]=enemy
++	var enemy_at:=cam.unproject_position(enemy.position+Vector3.UP*float(target.profile.plate)*.5)
++	g.mouse_combat.single_click_attack=false
++	t.input_event(click(enemy_at))
++	ck(t.target_id==id and not t.click_walk.active() and own.queued.is_empty(),"exact foe selection has priority")
++	g.mouse_combat.single_click_attack=true
++	t.input_event(click(enemy_at))
++	ck(t.target_id==id and not t.click_walk.active() and own.queued.size()==1 and S.Target.decode(own.queued[0])==Vector2i(1,id),"exact optional foe attack never starts walking")
++	own.queued.clear();t.combat_input.cancel();target.hp=0.
++	t.input_event(click(enemy_at))
++	ck(not t.click_walk.active() and own.queued.is_empty(),"downed foe body not ground")
++	t.foe_art.clear();sim.foes.clear();enemy.free()
++	hud.free();t.hud=null
++	var c:=Walk.new()
++	ck(not c.begin(Vector3(-80,0,0),Vector3(-70,0,0),0),"outside starter slice")
++	ck(not c.begin(Vector3(121,0,-52),Vector3(150,0,-52),0),"long destination rejected")
++	ck(not c.begin(Vector3(9,0,-8),Vector3(16,0,-8),0),"pillar blocks direct route")
++	ck(not c.begin(Vector3(166,0,51),Vector3(179,0,51),0),"real Tidewatch cottage collision refuses straight path")
++	ck(not c.begin(Vector3(121,0,-52),Vector3(121,0,-52),0),"already at point")
++	ck(c.begin(Vector3(121,0,-52),dest,0),"local valid destination")
++	ck(c.intent(Vector3(121,0,-52),999).length()>.8,"initial bounded movement")
++	ck(c.intent(Vector3(121,0,-52),1000)==Vector2.ZERO and not c.active(),"no progress timeout")
++	ck(c.begin(Vector3(121,0,-52),dest,100),"expiry valid start")
++	ck(c.intent(Vector3(121,0,-52),9100)==Vector2.ZERO and not c.active(),"absolute expiry")
++	ck(c.begin(Vector3(121,0,-52),dest,100),"displacement valid start")
++	ck(c.intent(Vector3(100,0,-52),150)==Vector2.ZERO and not c.active(),"unexpected displacement cancels")
++	ck(not Walk.ground_at(cam,Vector2(-1,-1),true).is_finite(),"off-screen pick refused")
++	ck(t.click_walk.destination==Vector3.INF,"no destination persisted")
++	# Actual managed two-member authority, fresh v17 profile and cold reload.
++	# No hosted realm or physical clients: local client intent is routed
++	# through the same World.movement sequence and managed zone.
++	var ledger:=Store.new()
++	ck(Store.atomic_json("user://clickwalk-realm.json",{"version":17,"profiles":{}}) and ledger.open("user://clickwalk-realm.json"),"isolated v17 ledger")
++	var entry:=ledger.create("New Walker",0,0)
++	var friend:=ledger.create("Other Walker",1,1)
++	var w:=World.new()
++	ck(w.add_player(1,"New Walker",0,0) and w.add_player(2,"Other Walker",1,1),"two actual managed members")
++	w.apply_profile(w.players[1],entry.profile)
++	w.apply_profile(w.players[2],friend.profile)
++	ck(w.personal[1].open("user://clickwalk-survey-one.json") and w.personal[2].open("user://clickwalk-survey-two.json"),"isolated personal surveys")
++	var me:Dictionary=w.players[1];var other:Dictionary=w.players[2]
++	var first:Vector3=me.p;var other_before:Vector3=other.p
++	var goal:=first+Vector3(4,0,3)
++	var initial_ledger:=ledger.profiles.duplicate(true)
++	t.sim=w;t.input_seq=0;t.action_seq=0;t.realm_build=3256
++	t.frame=w.snapshot_for(1)
++	cam.position=first+Vector3(0,Walk.Reach.cover_height(first)+8,12)
++	cam.look_at(first+Vector3(2,Walk.Reach.cover_height(first)+1,-1))
++	var pos:=cam.unproject_position(Vector3(goal.x,Walk.Reach.cover_height(goal),goal.z))
++	t.input_event(click(pos));ck(t.click_walk.active(),"fresh managed hub click drives same routine")
++	var managed_steps:=0
++	while t.click_walk.active() and managed_steps<120:
++		t.send_move(t.player_move());w.step();t.frame=w.snapshot_for(1);managed_steps+=1
++	ck(me.p.distance_to(goal)<=.65 and not t.click_walk.active(),"managed authority arrives")
++	ck(other.p==other_before and other.last_input==0 and me.last_action==0,"other hero and action queues untouched")
++	ck(ledger.profiles==initial_ledger,"movement grants no gear, reward or progression")
++	var reopened:=Store.new()
++	ck(reopened.open("user://clickwalk-realm.json") and reopened.profiles==initial_ledger,"cold v17 unchanged")
++	w.close()
++	print("Ground click walk: ",checks-faults,"/",checks," checks; authority walk ",steps," ticks; managed two-member walk ",managed_steps," ticks. Render and physical Windows unverified.")
++	t.free();g.world.free();cam.free();g.free()
++	await process_frame
++	quit(2 if faults else 0)
+--- /dev/null
++++ b/game/tests/ground_click_layout_qa.gd
+@@ -0,0 +1,36 @@
++extends SceneTree
++const Game=preload("res://game.gd")
++class Fixture extends Game:
++ func _ready():
++  set_process(false)
++  set_process_input(false)
++var checks:=0
++var fail:=0
++func ck(ok:bool,what:String):
++ checks+=1
++ if not ok:fail+=1;push_error(what)
++func _initialize():run.call_deferred()
++func run():
++ for resolution in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(1024,576)]:
++  var viewport:=SubViewport.new();viewport.size=resolution;root.add_child(viewport)
++  var g:=Fixture.new();viewport.add_child(g);g.ui=CanvasLayer.new();g.add_child(g.ui);g.settings()
++  for _i in range(4):await process_frame
++  var frame:=Rect2(Vector2.ZERO,Vector2(resolution))
++  var buttons:=g.overlay.find_children("*","Button",true,false)
++  var links:=buttons.filter(func(n):return n.text in ["Ground click movement","Mouse combat controls"])
++  ck(links.size()==2,"both discoverable")
++  for link in links:
++   ck(frame.encloses(link.get_global_rect()) and link.size.x>=180. and link.size.y>=32.,"title link extent at "+str(resolution)+" "+link.text)
++  if links.size()==2:ck(not links[0].get_global_rect().intersects(links[1].get_global_rect()),"separate nonoverlapping links")
++  var move:=links.filter(func(n):return n.text=="Ground click movement")
++  if move.size()==1:move[0].pressed.emit()
++  for _i in range(6):await process_frame
++  var child_controls:=g.overlay.find_children("*","Control",true,false)
++  for child in child_controls:
++   if child is Button or child is Label:
++    ck(frame.grow(1).encloses(child.get_global_rect()),"click walk control fits "+str(resolution)+" "+child.text)
++  var toggle:=g.overlay.find_children("*","CheckButton",true,false)
++  ck(toggle.size()==1 and toggle[0].size.x>=200. and toggle[0].size.y>=25.,"usable toggle rectangle")
++  viewport.free()
++ print("Ground click layout: ",checks-fail,"/",checks,"; layout geometry only, not rendered appearance")
++ quit(2 if fail else 0)

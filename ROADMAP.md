@@ -11,7 +11,11 @@ Mouse combat options: persistent optional single-click exact-enemy basic attack,
 
 ## Next UX slice — Clickable chapter reward cards (source-only WIP)
 
-Existing E at a completed regional guide opens the page; choose a card and click Claim or Close, while retaining number key/Enter/Esc paths. Same actual personal v17 authority reward and capacity/replay guards. 120/120 isolated fixture checks; mouse combat 52/52. Not part of 3256 immutable candidate, not live; needs rendered usability and release QA. Optional ground click-to-move/manual override and contextual quest interaction still next. [Evidence](tests/evidence/3256-regional-rewards-mouse-prototype.md).
+Existing E at a completed regional guide opens the page; choose a card and click Claim or Close, while retaining number key/Enter/Esc paths. Same actual personal v17 authority reward and capacity/replay guards. 120/120 isolated fixture checks; mouse combat 52/52. Not part of 3256 immutable candidate, not live; needs rendered usability and release QA. Optional ground click-to-move/manual override now in independent source WIP below; natural contextual NPC interaction still next. [Evidence](tests/evidence/3256-regional-rewards-mouse-prototype.md).
+
+## Next UX slice — Optional ground click walking (source-only WIP)
+
+From title Settings, opt in to nearby empty-ground click movement in the starter route, max 18m, cyan destination marker, existing authoritative walk/collision, WASD/arrows immediately override and cancel. Existing attack selection, 1–4, mouse controls, Shift and UI ownership retained. No long paths, auto-attack, auto-interact, save or authority changes. 101/101 real input/authority checks (managed two-member and cold v17), 36/36 layout checks, 539/539 dodge, 52/52 mouse, 33/33 buffer, 42/42 previous layout, 120/120 reward and 47/47 first journey. Not live; not part of immutable 3256. Actual native render, movement feel, physical Windows and release QA remain; next in-adventure options and a natural contextual NPC accept/turn-in flow. [Evidence](tests/evidence/3256-ground-click-walk-prototype.md).
 
 ## Active starter-world visual benchmark (Tidewatch / Shattered Shores)
 
@@ -21,7 +25,7 @@ Art/Development [shared tracker](https://github.com/stunkcuf/RadicalOrigin/issue
 
 1. **Single-world launch/resume — Done:** isolated exact native TLS and v17 recovery. **Blocked:** independently verified physical Windows two-home launch, reconnect and progression.
 2. **Open world/co-op — In progress:** arrival-to-Tidewatch surface, bounded vegetation pockets and south-gate/street R2 and Ground Cover R3 technical QA complete in isolation; actual graphical fidelity, LOD, day/night, social activity and natural quest route handoffs next.
-3. **Combat, peoples, progression, loot, crafting, story — In progress:** staged mouse/directional dodge controls, clickable chapter reward source prototype (120/120), existing co-op progression preserved. **Next:** optional click-to-move/manual override, in-adventure bindings, organic quest flow, motion/character/creature presentation.
+3. **Combat, peoples, progression, loot, crafting, story — In progress:** staged mouse/directional dodge controls, clickable chapter reward source prototype (120/120) and optional ground click walking (101/101) with manual override, existing co-op progression preserved. **Next:** graphical validation, in-adventure bindings, organic contextual quest flow, motion/character/creature presentation.
 4. **Windows performance, updates & Steam — In progress:** staged exact embedded bridge/flow and geometry checks; **Blocked:** rendered settings QA and graphical performance measurements; Steam onboarding and release readiness remain.
 5. **Authoritative persistent multiplayer measured scale — Done:** isolated authority/replay/transaction and recovery regression; **In progress:** physical WAN evidence and measured concurrency capacity; no MMO-scale claim.
 

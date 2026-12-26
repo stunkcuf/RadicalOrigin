@@ -1,0 +1,35 @@
+# Optional ground click walking — isolated source WIP
+
+December 26, 2026 Pacific. **Not live, not 3256 immutable candidate, no new release number.** Increment over exact staged 3256 plus [previous clickable regional reward cards](3256-regional-rewards-mouse-prototype.md); independent of visual WIP. Owner requested an alternative to always using WASD/1–4 and better first-hour controls.
+
+## Player experience (proposed, source-tested)
+1. From title Settings > Ground click movement, enable **Click empty ground to walk**. Off by default. It shares the existing settings row with Mouse combat controls; saved atomically in the existing local mouse preferences file with strict boolean handling. Keyboard and mouse combat options are retained.
+2. In the initial Shattered Shores / Tidewatch route, click nearby unoccupied visible ground. The camera ray hits the actual interpolated starter terrain, not an arbitrary horizontal plane. A small cyan marker identifies the current local destination. Walk there via existing ordinary movement intent, with normal authoritative speed and collision. Direct short walks (max 18 m), only from/to initial dry land; no automatic long-distance routes, crossing navigation or pathfinding.
+3. WASD or arrows immediately cancel the destination, including opposing keys. Deliberate new click, combat skill, interaction, camera orbit, panel, focus loss, travel, death, stale snapshot, phase change, leave/reconnect, no progress or timeout stops the previous destination. Wheel zoom retains it. Click enemy retains exact target/basic-attack settings, mouse side buttons, 1–4 and Shift retain their earlier behaviors. A click on a player, NPC body/label or downed enemy is not a ground click; actual HUD ownership and hotbar gap checked first. No automatic interaction, attacks or quest acceptance on walking. Conservative body/label projection and horizontal collision check may refuse some otherwise visible points near buildings; tune after actual rendered UX review.
+4. This prototype enables **short, direct walks**, not a full replacement for WASD, no auto play, and title-only setting (in-adventure accessible bindings and contextual mouse interaction next). Destination is ephemeral; no realm save/schema or authority change. No new client input protocol.
+
+## Test results
+Actual headless Godot 4.8, disposable data dirs, exact final source (not physical Windows / graphical QA):
+- **101/101** [focused checks](../ux/ground-click-walk.log) using real camera projection, actual runtime input/normal movement dispatch and real authority steps. Direct route reaches within stop threshold in 23 ticks, then zero movement; managed two-member World fresh v17 route arrives in 18 ticks, other member untouched, cold ledger equal profile records. Actual settings signal and persisted bool; legacy/default no movement; keyboard override/opposing inputs, modal, stale/dead/travel/phase, camera orbit, focus cancellation, real HUD-owned pixel, NPC/player/downed foe, exact enemy selection/attack intent, actual Tidewatch cottage + original pillar collision, range/expiry/no progress/displacement. No actual hardware input, renderer, destination marker screenshot, or physical WAN test.
+- **36/36** [new settings layout](../ux/ground-click-layout.log) at 1024×576, 1280×720, 1920×1080; both title options retain separate bounds, new page/toggle fits. Layout geometry only, not visible text/fidelity review.
+- **539/539** [directional dodge](../ux/ground-click-dodge-regression.log), **52/52** [mouse combat](../ux/ground-click-mouse-regression.log), **33/33** [buffer](../ux/ground-click-buffer-regression.log), **42/42** [existing settings layout](../ux/ground-click-settings-regression.log), **120/120** [prior reward UX](../ux/ground-click-reward-regression.log).
+- **47/47**, 9,019 authority ticks [isolated first journey](../ux/ground-click-first-journey.log) normal movement, story/combat/reward, forge, second settlement, cold personal ledger and survey. Automated fixture, not physical human 15–30-minute playtest; click movement independently exercised above. No Awakening media retest.
+
+## Exact source and replay
+[Incremental patch](../ux/3256-ground-click-walk.patch) SHA256 `b28d5aef3b67d48b47f8dad63d1d6d5be5bb0a8ddca656190d35fb56f42d1d36` 28,986 bytes; includes 4 existing client files, one new helper and two tests. First restore exact staged 3256 via pinned source chain, apply regional-rewards-mouse patch SHA256 `376bad89cff15fde095e5b7e7e3f330633bfd2ff332c81fb6c81ec9cbbd53c3c`, then this patch (git apply --check and byte-identical reconstruction from exact prior reward source in independent directory).
+
+| File under game/ | Before SHA-256 | After SHA-256 |
+|---|---|---|
+| game.gd | 4dfee1e5db9449d7c1af89b302707ab589b68a01a5d7baa9deba43f57ce95dc7 | 1e61b62d34d7918a46135af9ecda25daf332ba3003ac7a9df62199ae4eb5967e |
+| trial_runtime.gd | ab396fec74112605cc530d2ad432ebfeeacdce505ed8e782714f339d511f83e6 | 5bffb0e97f4e71c985748e2d189c07e47dba162ee1cb26329990292ce5eb4ec8 |
+| trial_hud.gd | 0cd2c2fd522edc3ea554ea37d3431759df42db05df960ada8870c5a4c09e2bea | bb3901645b056fc3b98a6dafb2aee4b0a5bc9125590e0199278e36050154faab |
+| mouse_combat_preferences.gd | 7497150918791cf04de3377e8e5abeb91e89507215fd2cee11b477c626886409 | 47142287580a22e80567a5f873c0be6df6cc9aa4fa7bebda1ff2be95745ea100 |
+| ground_click_walk.gd | new | 04002fc415ad39148e0b3a1cc7c5cf85b1fceb13fda61e42e263a73e37f7c443 |
+| tests/ground_click_walk_qa.gd | new | 31478d482c79f1009e9d4cf70f26bbc9daa2771f255a3b8cd6f91197765bb78c |
+| tests/ground_click_layout_qa.gd | new | f2dfe88101674d123fc4710d1daa2021cd2f3b3ab53d951fe03ac2de1feb0d36 |
+
+From game: `XDG_DATA_HOME="$(mktemp -d /tmp/clickwalk-qa-XXXXXX)" godot --headless --path . --script tests/ground_click_walk_qa.gd`; separate disposable dirs for layout and mouse/dodge/buffer fixtures, plus reward-qa- and firstjourney-qa- prefixed dirs with `-- --isolated-local-qa` for prior reward and first journey.
+
+48-m camera ray cap, 0.3-m sampling plus bounded refinement; collision check steps <=0.45m on exact shared authority geometry. Max 9-second session, stops after 1s without confirmed progress, within 0.5m destination stop, travel/death/stale guard. Existing ordinary unreliable ordered bounded movement messages only, no new RPC or save field. Physical key snapshots, not stale mouse/last movement, own WASD overrides. Local setting not enabled on a user's account. No active server/launcher mutation. 
+
+**Remaining:** actual player-camera UI/ground picking accuracy in fully loaded world (especially billboards, roof/wall occlusion, movement feel and accessibility), actual two-home Windows and native/exact bridge/pack/recovery verification; new source is not release-ready. Recheck actual branch and stage coherent cumulative candidate after rendered QA. Existing 3256 immutable candidate remains render HOLD; live 3255 unchanged. Keep art WIP separate. Next natural single contextual NPC interaction/accept/turn-in and in-adventure preferences. No new art.
