@@ -1,0 +1,286 @@
+--- a/game/realm_avatar.gd
++++ b/game/realm_avatar.gd
+@@ -7,6 +7,17 @@
+ const BONES=[56,46,27,68,74]
+ const WALK=[1.10,1.65,1.13647,1.12,1.15]
+ const RUN=[1.85,3.10,2.123125,1.90,1.92]
++# R1 is a slow, in-place, original PAX-only clip library. The authority
++# still defines movement and facing; never use these clips as root motion.
++const DIRECTIONAL_PATH="res://assets/animations/PAX-Directional-Locomotion-R1.tres"
++const DIR_LIB=&"directional_r1"
++const DIR_CLIPS=["WalkBack_R1","StrafeLeft_R1","StrafeRight_R1"]
++const DIR_AXES=[Vector2(0,-1),Vector2(-1,0),Vector2(1,0)]
++const DIR_SPEEDS=[.84,.70,.70]
++const DIR_LENGTHS=[1.,.88,.88]
++# Deliberately narrow playback range until actual contact-at-speed QA.
++const DIR_MIN_RATE=.55
++const DIR_MAX_RATE=1.5
+ const GESTURE=["Inspect","Strike","Strike","Inspect","Inspect"]
+ const DISTANCES=[4.5,14.,32.]
+ const REVISION=["pax:in-game:1","ux13:in-game:2","mitpal:in-game:3","swathern:in-game:1","actorian:in-game:1"]
+@@ -29,6 +40,8 @@
+ var badge_box:AABB
+ var equipped:=Vector3i.ZERO
+ var down:=false
++var directional_ready:=false
++var directional_index:=-1
+ 
+ static func create(g:Node3D,pos:Vector3,people:int,job:int,primary:=true)->Node3D:
+ 	var actor:Node3D=load("res://realm_avatar.gd").new()
+@@ -116,10 +129,62 @@
+ 	var fit:Dictionary=Kit.Fits.FIT[path]
+ 	var depth:float=fit.depth[4]
+ 	badge_box=AABB(Vector3(-fit.x[4],fit.waist,fit.center_blender_y[4]-depth),Vector3(2.*fit.x[4],fit.top-fit.waist,depth*2.))
++	install_directional_locomotion()
+ 	anim.play("Idle")
+ 	anim.advance(0.)
+ 	return true
+ 
++# Optional presentation extension. The full original rig, LOD, gear and
++# pose install above is mandatory; absence of the optional library is safe.
++func install_directional_locomotion()->bool:
++	if race!=0 or not ResourceLoader.exists(DIRECTIONAL_PATH,"AnimationLibrary"):return false
++	return accept_directional_library(load(DIRECTIONAL_PATH) as AnimationLibrary)
++
++func accept_directional_library(lib:AnimationLibrary)->bool:
++	if race!=0 or lib==null or not is_instance_valid(anim) or not is_instance_valid(bones):return false
++	if bones.get_bone_count()!=BONES[0] or lib.get_animation_list().size()!=DIR_CLIPS.size():return false
++	if anim.has_animation_library(DIR_LIB):return directional_ready and anim.get_animation_library(DIR_LIB)==lib
++	var base:=anim.get_node_or_null(anim.root_node)
++	if base==null:return false
++	for i in DIR_CLIPS.size():
++		if not lib.has_animation(DIR_CLIPS[i]):return false
++		var a:=lib.get_animation(DIR_CLIPS[i])
++		if a==null or a.get_track_count()!=57 or a.loop_mode!=Animation.LOOP_LINEAR or not is_equal_approx(a.length,DIR_LENGTHS[i]):return false
++		for track in a.get_track_count():
++			var path:=a.track_get_path(track)
++			if path.get_subname_count()!=1 or base.get_node_or_null(NodePath(path.get_concatenated_names()))!=bones:return false
++			if bones.find_bone(path.get_subname(0))<0:return false
++			if a.track_get_type(track) not in [Animation.TYPE_POSITION_3D,Animation.TYPE_ROTATION_3D,Animation.TYPE_SCALE_3D]:return false
++			if not a.track_is_enabled(track) or a.track_get_key_count(track)<2:return false
++	if anim.add_animation_library(DIR_LIB,lib)!=OK:return false
++	directional_ready=true
++	return true
++
++func choose_directional(delta:Vector3,raw_speed:float)->int:
++	if not directional_ready or down or gesture>0. or pose.elapsed<pose.duration or raw_speed<.1:
++		directional_index=-1
++		return -1
++	# The original model points +Z with -X its left. Translate the actual
++	# interpolated displacement (parent space) through the BODY world basis.
++	var parent:=get_parent_node_3d()
++	var world_delta:=parent.global_basis*delta if parent!=null else delta
++	world_delta.y=0.
++	var local:=body.global_basis.inverse()*world_delta
++	var v:=Vector2(local.x,local.z).normalized()
++	for i in DIR_AXES.size():
++		var nominal:float=DIR_SPEEDS[i]
++		var minimum:float=nominal*DIR_MIN_RATE
++		var maximum:float=nominal*DIR_MAX_RATE
++		var alignment:float=v.dot(DIR_AXES[i])
++		# A small angular hysteresis avoids direction thrashing near the
++		# threshold; diagonals are not claimed as independently authored.
++		var threshold:=.65 if i==directional_index else .80
++		if alignment>=threshold and raw_speed>=minimum and raw_speed<=maximum and speed>=minimum and speed<=maximum:
++			directional_index=i
++			return i
++	directional_index=-1
++	return -1
++
+ # These source tiles contain very low linear values. Sample them as data
+ # and convert to the current renderer's working space once. Keep the source
+ # tiles, vertex-painted areas, normals, UVs and the three distant meshes.
+@@ -196,9 +261,14 @@
+ 
+ func move_pose(dt:float):
+ 	if not is_instance_valid(anim):return
+-	var d:=Vector2(position.x-prior.x,position.z-prior.z).length()
++	var displacement:=position-prior
++	var d:=Vector2(displacement.x,displacement.z).length()
+ 	prior=position
+-	speed=lerpf(speed,d/maxf(dt,.001) if d<3. else 0.,minf(dt*10.,1.))
++	var raw_speed:=d/maxf(dt,.001) if d<3. else 0.
++	speed=lerpf(speed,raw_speed,minf(dt*10.,1.))
++	if directional_ready and d>=3.:
++		speed=0.
++		directional_index=-1
+ 	if down:
+ 		pose.elapsed=pose.duration
+ 		gesture=0.
+@@ -213,8 +283,14 @@
+ 		if speed>.1:
+ 			clip="Walk" if speed<(WALK[race]+RUN[race])*.5 else "Run"
+ 			rate=clampf(speed/(WALK[race] if clip=="Walk" else RUN[race]),.55,3.25)
++		var selected:=choose_directional(displacement,raw_speed)
++		if selected>=0:
++			clip=str(DIR_LIB)+"/"+DIR_CLIPS[selected]
++			rate=clampf(speed/DIR_SPEEDS[selected],DIR_MIN_RATE,DIR_MAX_RATE)
+ 		if anim.current_animation!=clip:anim.play(clip,.10)
+ 		anim.speed_scale=rate
++	else:
++		directional_index=-1
+ 
+ func _process(delta:float):
+ 	move_pose(delta)
+--- a/game/tests/tidewatch_entrance_r3_capture.gd
++++ b/game/tests/tidewatch_entrance_r3_capture.gd
+@@ -185,10 +185,18 @@
+  var import_cfg:=ConfigFile.new()
+  var remap_path: String = ""
+  if import_cfg.load("res://assets/pax-rig-v1.glb.import")==OK:remap_path=import_cfg.get_value("remap","path","")
+- var rig_present:=not remap_path.is_empty() and FileAccess.file_exists(remap_path) and ResourceLoader.exists("res://lods/pax-rig-v1.res")
++ var rig_present:=not remap_path.is_empty() and FileAccess.file_exists(remap_path)
++ var lod_present:=ResourceLoader.exists("res://lods/pax-rig-v1.res","MeshLibrary")
+  var unavailable_imports:=missing_imports("res://assets")
+  var avatar_status:="BLOCKED_EXACT_IMPORTED_RIG_NOT_RESTORED"
+- if rig_present:
++ var gear_ready:=true
++ for missing in unavailable_imports:
++  if str(missing).begins_with("res://assets/review_gear/"):gear_ready=false
++ if rig_present and not lod_present:
++  avatar_status="BLOCKED_EXACT_PAX_LOD_LIBRARY_NOT_RESTORED"
++ elif rig_present and not gear_ready:
++  avatar_status="BLOCKED_EXACT_PAX_EQUIPMENT_NOT_RESTORED"
++ elif rig_present:
+   avatar=Avatar.create(g,at,0,0,true)
+   avatar.rotation.y=PI
+   avatar.hide()
+--- /dev/null
++++ b/game/tests/pax_directional_locomotion_qa.gd
+@@ -0,0 +1,136 @@
++extends SceneTree
++## Exact recovered source body, not a full equipped/LOD avatar. Exercise the
++## production presenter and modifier; no substitute mesh or save fixture.
++const Avatar=preload("res://realm_avatar.gd")
++const Sim=preload("res://trial_sim.gd")
++var checks:=0
++var faults:=0
++var a:Node3D
++var stage:Node3D
++func _initialize():run.call_deferred()
++func ck(pass_:bool,label:String):
++	checks+=1
++	if not pass_:faults+=1;push_error(label)
++func fixture(people:int):
++	a=Avatar.new()
++	stage.add_child(a)
++	a.set_process(false)
++	a.race=people
++	var packed=load("res://assets/"+Avatar.Kit.RIGS[people]+".glb") as PackedScene
++	if packed==null:ck(false,"exact rig missing "+str(people));return false
++	a.body=packed.instantiate()
++	a.add_child(a.body)
++	a.body.rotation.y=PI
++	a.bones=a.body.find_children("*","Skeleton3D",true,false)[0]
++	a.anim=a.body.find_children("*","AnimationPlayer",true,false)[0]
++	a.anim.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
++	a.pose=Avatar.Pose.new()
++	a.bones.add_child(a.pose)
++	var kit:=Avatar.Kit.new()
++	var mount:Transform3D=kit.mount_transform(people,a.bones)
++	kit.free()
++	a.pose.configure(a.bones,people,mount)
++	# Gear assets are unavailable: deliberately test unarmed modifier.
++	a.pose.armed=false
++	a.anim.play("Idle")
++	a.anim.advance(0.)
++	ck(a.bones.get_bone_count()==Avatar.BONES[people],"exact rig bone count "+str(people))
++	for clip in ["Idle","Walk","Run",Avatar.GESTURE[people]]:ck(a.anim.has_animation(clip),"original "+str(people)+":"+clip)
++	return true
++func reset_motion():
++	a.position=Vector3.ZERO;a.prior=a.position;a.speed=0.
++	a.directional_index=-1;a.gesture=0.;a.down=false
++	a.pose.elapsed=a.pose.duration
++	a.anim.play("Idle");a.anim.advance(0.)
++func motion(local:Vector3,rate:float,frames:=18):
++	for f in frames:
++		var step:Vector3=stage.global_basis.inverse()*(a.body.global_basis*local.normalized()*rate/60.)
++		a.position+=step
++		a.move_pose(1./60.)
++		a.anim.advance(1./60.)
++func expect(clip:String,label:String):
++	ck(a.anim.current_animation==clip,label+" got "+str(a.anim.current_animation))
++func run():
++	stage=Node3D.new()
++	root.add_child(stage)
++	stage.rotation.y=.37
++	if not fixture(0):quit(2);return
++	var original:PackedStringArray=a.anim.get_animation_list()
++	ck(not a.accept_directional_library(AnimationLibrary.new()),"reject empty library")
++	var malformed:=load(Avatar.DIRECTIONAL_PATH).duplicate(true) as AnimationLibrary
++	malformed.get_animation("WalkBack_R1").track_set_path(0,NodePath("PAX_Rig/Skeleton3D:MissingBone"))
++	ck(not a.accept_directional_library(malformed),"reject actual-size incompatible bone path")
++	ck(not a.anim.has_animation_library(Avatar.DIR_LIB),"reject before mount")
++	ck(a.install_directional_locomotion(),"exact R1 accepted")
++	ck(a.install_directional_locomotion(),"exact repeated install idempotent")
++	for clip in original:ck(a.anim.has_animation(clip),"original retained: "+str(clip))
++	for name in Avatar.DIR_CLIPS:
++		var k:="directional_r1/"+str(name)
++		ck(a.anim.has_animation(k),"namespaced "+k)
++		var an:Animation=a.anim.get_animation(k)
++		ck(an.get_track_count()==57,"57 tracks "+k)
++		a.anim.play(k);a.anim.advance(0.)
++		var b:int=a.bones.find_bone("Foot.L")
++		var q:Quaternion=a.bones.get_bone_pose_rotation(b)
++		a.anim.advance(an.length*.32)
++		ck(absf(q.dot(a.bones.get_bone_pose_rotation(b)))<.99999,"live bone rotation changes "+k)
++		ck(a.bones.get_bone_pose_position(a.bones.find_bone("Root")).length()<.001,"no root translation "+k)
++	var dirs=[Vector3(0,0,1),Vector3(0,0,-1),Vector3(-1,0,0),Vector3(1,0,0),Vector3(1,0,1),Vector3(-1,0,1),Vector3(1,0,-1),Vector3(-1,0,-1)]
++	var want=["Walk","directional_r1/WalkBack_R1","directional_r1/StrafeLeft_R1","directional_r1/StrafeRight_R1","Walk","Walk","Walk","Walk"]
++	for yaw in [0.,PI/2.,PI,PI*1.5]:
++		a.rotation.y=yaw
++		for i in dirs.size():
++			reset_motion()
++			motion(dirs[i],.8)
++			expect(want[i],"signed actual body basis yaw %.2f dir %d"%[yaw,i])
++			ck(a.position.length()>.20 and a.position.length()<.26,"no animation root motion")
++			if i in [1,2,3]:
++				var nominal:float=Avatar.DIR_SPEEDS[i-1]
++				ck(absf(a.anim.speed_scale-a.speed/nominal)<.001,"nominal playback rate")
++		reset_motion();motion(Vector3.LEFT,.8);motion(Vector3(-.71,0,.70),.8,1)
++		expect("directional_r1/StrafeLeft_R1","hysteresis holds small turn")
++		motion(Vector3(0,0,1),.8,1);expect("Walk","forward exit")
++		reset_motion();motion(Vector3.LEFT,5.6);expect("Run","standard authority-speed fallback")
++		reset_motion();motion(Vector3.LEFT,.2);expect("Walk","too slow fallback")
++		reset_motion();motion(Vector3.LEFT,.8);motion(Vector3.ZERO,0.,45);expect("Idle","settle idle")
++	# Sustained WASD input really turns the authoritative avatar toward the
++	# direction of travel. Do not claim independent body-facing strafe.
++	stage.rotation.y=0.
++	for direction in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2(-1,-1).normalized(),Vector2(1,-1).normalized(),Vector2(-1,1).normalized(),Vector2(1,1).normalized()]:
++		var sim:=Sim.new()
++		sim.add_player(1,"MotionQA",0,0)
++		sim.phase="wave"
++		var player:Dictionary=sim.players[1]
++		player.p=Vector3(0,0,1)
++		reset_motion()
++		a.position=player.p;a.prior=a.position
++		sim.movement(1,1,direction)
++		sim.step()
++		var movement:Vector3=player.p-a.position
++		ck(movement.length()>.10,"actual authority movement")
++		a.rotation.y=player.yaw
++		var local:Vector3=a.body.global_basis.inverse()*movement
++		ck(local.z>0.10 and absf(local.x)<.0001,"authority faces travel")
++		a.position=player.p
++		a.move_pose(Sim.TICK);a.anim.advance(Sim.TICK)
++		ck(a.directional_index==-1,"no false strafe claim during actual standard movement")
++	reset_motion();motion(Vector3.LEFT,.8)
++	a.on_action(4,71);motion(Vector3.LEFT,.8,1)
++	expect("Walk","dodge additive pose takes priority")
++	ck(a.pose.elapsed<a.pose.duration and a.pose.skill==4,"dodge modifier active")
++	motion(Vector3.LEFT,.8,30);expect("directional_r1/StrafeLeft_R1","after dodge return")
++	a.on_action(1,72);motion(Vector3.LEFT,.8,1);expect("Walk","combat presentation priority")
++	ck(a.pose.skill==1 and a.pose.elapsed<a.pose.duration,"strike modifier active")
++	reset_motion();a.on_action(5,73);a.move_pose(1./60.);expect(Avatar.GESTURE[0],"stationary inspect")
++	reset_motion();motion(Vector3.LEFT,.8);a.down=true;a.move_pose(1./60.);expect("Idle","downed reset")
++	reset_motion();motion(Vector3.LEFT,.8);a.position+=Vector3(20,0,0);a.move_pose(1./60.);expect("Idle","teleport no directional continuation")
++	a.free()
++	for p in range(1,5):
++		if not fixture(p):continue
++		ck(not a.install_directional_locomotion(),"non-PAX rig rejected "+str(p))
++		ck(not a.anim.has_animation_library(Avatar.DIR_LIB),"no alien mount")
++		motion(Vector3.LEFT,.8);expect("Walk","old movement retained "+str(p))
++		a.free()
++	stage.free()
++	print("PAX directional presentation: %d/%d passed (exact rig fixture; no gear or LOD)"%[checks-faults,checks])
++	quit(2 if faults else 0)
