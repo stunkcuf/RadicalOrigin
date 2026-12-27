@@ -1,3 +1,7 @@
+## PAX Causal Contact R1 — exact wire-selection and resume recovery HOLD (Dec 27)
+
+[Art handoff](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8120059594) · [Development evidence](../tests/evidence/tidewatch-pax-causal-contact-r1-evaluation.md). All 25 handoff files verified; exact independent 28,636/28,636 Art checks, byte-identical report/keys/traces; inspected actual offline side skin evidence (not gameplay). New source-only 10,557/10,557 actual compact codec and native conditional pose tests, 104 cases and 44 guard/diagnostic records, byte-identical rerun. Remote roster has no direction; actual distinct stationary targets, fresh local receipts and context guard the conditional R2 pose. 56 straight plus 6 flat guide-area stops; 6 slope/6 turn/6 boundary rejected; 12 resume and 12 authority dodge cancellations. Raw Art solver nonfinite target/yaw/dt acceptance reproduced and blocked by test caller; request guard hardening. Generic resume blend rejected: 221.25mm nominal planted drift/5.94m/s peak despite exact endpoint, no equipped dodge pose acceptance. Need Art phase-aware recovery and Development actual animation state/gear/LOD/terrain/camera/performance/Windows tests before mount. Five source dependencies exact from 128-patch chain, cumulative WIP pins 48/307, no release/pack mutations. [Test and report](../tests/visual/tidewatch-pax-causal-contact-r1/README.md). Live 3255, immutable 3256 HOLD; forecast unchanged.
+
 
 ## Eroded Coastal Slopes R1 / native silhouette placement — Development HOLD (Dec 27)
 
