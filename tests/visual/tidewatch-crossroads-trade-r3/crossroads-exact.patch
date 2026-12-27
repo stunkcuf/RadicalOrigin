@@ -1,0 +1,285 @@
+--- a/game/ground_cover.gd
++++ b/game/ground_cover.gd
+@@ -22,6 +22,13 @@
+  Vector3(151,5,1), Vector3(155,5,12), Vector3(202,5,-27),
+  Vector3(204,4.5,2), Vector3(218,5,10), Vector3(145,4.5,36),
+  Vector3(201,4,21), Vector3(176,3.8,32), Vector3(177,4,-8)]
++# R3 turn-to-town visual groups; asymmetric pockets, not a second path.
++# Keep the original R2 seed and pocket list unchanged.
++const TURN_POCKETS=[
++ Vector3(124,5.4,9),Vector3(137,5.1,11),Vector3(136,4.8,38),
++ Vector3(153,4.8,36),Vector3(163,5.8,10),Vector3(166,5.1,36),
++ Vector3(177,5.4,10),Vector3(197,5.0,10),Vector3(206,5.0,35)]
++const TURN_ATTEMPTS=17
+ const POCKET_ATTEMPTS=18
+ const POCKET_SCALE_MAX=.9
+ const ContractsOffline=preload("res://field_contracts.gd")
+@@ -76,7 +83,7 @@
+ 	if Land.Sites.nearby(p,78.)!=0 or Land.Wild.edge(p)>=0:return false
+ 	var at:=Vector2(p.x,p.z)
+ 	var inside:=false
+-	for pocket in TIDEWATCH_POCKETS:
++	for pocket in TIDEWATCH_POCKETS + TURN_POCKETS:
+ 		if at.distance_squared_to(Vector2(pocket.x,pocket.z))<=pocket.y*pocket.y:
+ 			inside=true;break
+ 	if not inside:return false
+@@ -271,6 +278,54 @@
+ 		if result.size()>=24:break
+ 	return result
+ 
++# Independent seed, positive clearance, unchanged R2 root sequence.
++# Candidate roots are considered only in an exact R3 coastal kit patch.
++static func turn_sites(k:Vector2i,height:Callable,modern:=true)->Array:
++	if not modern:return []
++	var result:Array=[]
++	var tile:=Rect2(Vector2(k.x*CELL,k.y*CELL),Vector2(CELL,CELL))
++	var nearby:Dictionary={}
++	for i in range(TURN_POCKETS.size()):
++		var pocket:Vector3=TURN_POCKETS[i]
++		var center:=Vector2(pocket.x,pocket.z)
++		if not tile.grow(pocket.y).has_point(center):continue
++		var rng:=RandomNumberGenerator.new()
++		rng.seed=3812371+i*109139
++		for n in range(TURN_ATTEMPTS):
++			var angle:=n*2.39996323+rng.randf_range(-.13,.13)
++			var radius:=sqrt((n+.5)/TURN_ATTEMPTS)*pocket.y*.92
++			var at:=center+Vector2(cos(angle),sin(angle))*radius
++			var p:=Vector3(at.x,0,at.y)
++			var kind:=2 if n%7==0 else (1 if n%9==0 else 0)
++			var size:=rng.randf_range(.72,1.32) if kind==0 else (rng.randf_range(.67,1.15) if kind==1 else rng.randf_range(.62,.82))
++			var rot:=rng.randf()*TAU
++			var shade:=rng.randf_range(-.13,.08)
++			if key_at(p)!=k:continue
++			var d:=east_distance(at)
++			if d<8.8 or d>23. or Land.Wild.Trails.nearest(p,26.,modern)<8.8 or protected(p,modern,true):continue
++			var y:float=height.call(p)
++			if not is_finite(y) or y<-.02:continue
++			var dry:=true
++			for off in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
++				var neighbor:float=height.call(p+off*.60)
++				if not is_finite(neighbor) or neighbor<-.02 or absf(neighbor-y)>.32:dry=false
++			if not dry:continue
++			p.y=y-.045
++			# Exact original seeded roots in same and immediately adjacent cells.
++			var clear:=true
++			for dx in range(-1,2):
++				for dz in range(-1,2):
++					var nk:=k+Vector2i(dx,dz)
++					if not Rect2(Vector2(nk.x*CELL,nk.y*CELL),Vector2(CELL,CELL)).grow(.92).has_point(at):continue
++					if not nearby.has(nk):nearby[nk]=sites(nk,height,modern)
++					for old in nearby[nk]:
++						if p.distance_squared_to(old[0])<.81:clear=false;break
++			if not clear:continue
++			var tint:Color=([GRASS,BLOOM,STONE][kind])[0]
++			tint=tint.darkened(-shade) if shade<0. else tint.lightened(shade)
++			result.append([p,kind,size,rot,tint])
++	return result
++
+ static func coastal_patch(k:Vector2i)->bool:
+ 	var p:=Vector2((k.x+.5)*CELL,(k.y+.5)*CELL)
+ 	var a:=Vector2(121.,-52.)
+@@ -382,6 +437,8 @@
+ 				if (site[0] as Vector3).distance_squared_to(old[0])<.64:
+ 					clear=false;break
+ 			if clear:placements.append(site)
++	if tiered:
++		placements.append_array(turn_sites(k,sampler,modern_crossings))
+ 	for placement in placements:
+ 		groups[placement[1]].append(placement)
+ 	for kind in range(groups.size()):
+--- a/game/reach_art.gd
++++ b/game/reach_art.gd
+@@ -146,7 +146,8 @@
+ 	return result
+ 
+ const TIDEWATCH_EAST_SHADER="res://tidewatch_east_connector_r2/Tidewatch-East-Connector-R2.gdshader"
+-static func ground(g:Node,modern:=true,street_path:=TIDEWATCH_STREET_DIR,east_path:=TIDEWATCH_EAST_SHADER):
++const TIDEWATCH_CROSSROADS_SHADER="res://tidewatch_crossroads_r3/Tidewatch-Crossroads-R3.gdshader"
++static func ground(g:Node,modern:=true,street_path:=TIDEWATCH_STREET_DIR,east_path:=TIDEWATCH_EAST_SHADER,crossroads_path:=TIDEWATCH_CROSSROADS_SHADER):
+ 	var land:=MeshInstance3D.new()
+ 	land.name="BasinGround"
+ 	land.mesh=ground_mesh(modern)
+@@ -159,7 +160,13 @@
+ 	if not street.is_empty() and not east_path.is_empty() and ResourceLoader.exists(east_path):
+ 		var eastern:=load(east_path) as Shader
+ 		if eastern!=null:mat.shader=eastern
+-	g.world.set_meta("tidewatch_east_surface",mat.shader.resource_path==east_path)
++	var has_east:=mat.shader.resource_path==east_path
++	# Optional R3, only for the modern route and complete exact R2 material set.
++	if modern and has_east and not crossroads_path.is_empty() and ResourceLoader.exists(crossroads_path):
++		var crossroads:=load(crossroads_path) as Shader
++		if crossroads!=null:mat.shader=crossroads
++	g.world.set_meta("tidewatch_east_surface",has_east)
++	g.world.set_meta("tidewatch_crossroads_surface",has_east and mat.shader.resource_path==crossroads_path)
+ 	mat.set_shader_parameter("trail_albedo",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Albedo.png"))
+ 	mat.set_shader_parameter("trail_normal",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Normal.png"))
+ 	mat.set_shader_parameter("trail_roughness",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Roughness.png"))
+--- /dev/null
++++ b/game/tidewatch_crossroads_r3/Tidewatch-Crossroads-R3.gdshader
+@@ -0,0 +1,166 @@
++shader_type spatial;
++render_mode specular_disabled;
++varying vec3 ground;
++// Basin vertices are already in portable global land coordinates; never use
++// re-based scene/world coordinates to anchor the new texture or corridor.
++varying vec3 land_position;
++varying float authored_road;
++uniform sampler2D paving_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D paving_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D paving_roughness : repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D trail_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D trail_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D trail_roughness : repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D meadow_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D meadow_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D meadow_roughness : repeat_enable, filter_linear_mipmap_anisotropic;
++float corridor_distance(vec2 p) {
++ vec2 a=vec2(121.,-52.);
++ vec2 b=vec2(188.,24.);
++ vec2 v=b-a;
++ return length(p-(a+v*clamp(dot(p-a,v)/dot(v,v),0.,1.)));
++}
++// Exact authored east road graph; no synthetic navigable footprint.
++float segment_distance(vec2 p,vec2 a,vec2 b){
++ vec2 v=b-a;
++ return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));
++}
++float east_distance(vec2 p){
++ float d=segment_distance(p,vec2(14.,24.),vec2(26.,24.));
++ d=min(d,segment_distance(p,vec2(26.,24.),vec2(82.,17.)));
++ d=min(d,segment_distance(p,vec2(82.,17.),vec2(134.,24.)));
++ d=min(d,segment_distance(p,vec2(134.,24.),vec2(188.,24.)));
++ return min(d,segment_distance(p,vec2(188.,24.),vec2(188.,46.)));
++}
++float grain(vec2 p) {
++	vec2 v=fract(p*vec2(0.1071,0.1032));
++	v+=dot(v,v.yx+19.9);
++	return fract(v.x*v.y);
++}
++float patch(vec2 p) {
++	vec2 grid=floor(p);
++	vec2 f=smoothstep(vec2(0.),vec2(1.),fract(p));
++	return mix(mix(grain(grid),grain(grid+vec2(1.,0.)),f.x),mix(grain(grid+vec2(0.,1.)),grain(grid+vec2(1.)),f.x),f.y);
++}
++// Only the visual street footprint and its existing gate/trade connections.
++// Coordinates match original stable Tidewatch town origin (188,24).
++float street_weight(vec2 q){
++ float edge=min(7.-abs(q.x),9.5-abs(q.y-39.));
++ float irregular=(patch(q*.53)-.5)*.88;
++ float plaza=smoothstep(0.,1.85,edge+irregular)*smoothstep(0.,.55,edge);
++ // Sparse worn flags taper into the existing gate approach, not a new road.
++ float gate=max(0.,1.-smoothstep(1.2,2.62,abs(q.x)));
++ gate *= smoothstep(21.2,26.5,q.y)*(1.-smoothstep(30.,33.5,q.y))*.65;
++ // Existing trade cottage thresholds (local +/-15.6,39); material only.
++ float cross=1.-smoothstep(.7,2.25,abs(q.y-39.));
++ cross*=smoothstep(4.8,7.5,abs(q.x))*(1.-smoothstep(12.5,15.2,abs(q.x)))*.48;
++ return max(plaza,max(gate,cross));
++}
++void vertex(){
++	ground=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
++	land_position=VERTEX;
++	authored_road=UV2.x;
++}
++void fragment(){
++	vec2 p=ground.xz;
++	float broad=patch(p*.12);
++	float soil=patch(p*.61);
++	float fine=patch(p*5.2);
++	float slope=smoothstep(.26,.66,1.-abs((INV_VIEW_MATRIX*vec4(NORMAL,0.)).y));
++	vec3 stone=mix(COLOR.rgb,vec3(.29,.28,.245),slope*.58);
++	// Retain the vertex-painted road/shore/snow palette. Noise only varies
++	// local luminance, so navigation and biome colors remain recognizable.
++	float variation=.72+broad*.22+soil*.20+fine*.10;
++	vec3 base=stone*variation;
++	float sandy=smoothstep(.015,.12,base.r-base.g);
++	float flecks=smoothstep(.65,.91,fine)*(.09+.07*sandy);
++	ALBEDO=base*(1.-flecks);
++	ROUGHNESS=.96;
++ vec3 ground_map=vec3(.5,.5,1.);
++ float ground_depth=0.;
++ // The untouched baseline executes identically outside this one corridor.
++ float region=1.-smoothstep(44.,76.,corridor_distance(land_position.xz));
++ // Restrict the new PBR window to within 30m of the existing road.
++ // Preserve the previous north corridor and street logic unchanged.
++ float east=0.;
++ float east_d=1000.;
++ if(land_position.x> -16. && land_position.x<218. && land_position.z> -13. && land_position.z<76.){
++  east_d=east_distance(land_position.xz);
++  east=1.-smoothstep(14.,30.,east_d);
++ }
++ region=max(region,east);
++ float exposed=smoothstep(-.23,.12,land_position.y);
++ float near_detail=1.-smoothstep(50.,110.,length(VERTEX));
++ float weight=region*exposed*near_detail;
++ // Replace the late dry basin's flat beige shoulders with the retained
++ // weathered material palette. Width stays strictly native UV2.
++ vec2 local_ground=land_position.xz;
++ float broken_edge=(patch(local_ground*.087+vec2(4.,15.))-.5)*9.;
++ float late=smoothstep(112.,130.,land_position.x)*(1.-smoothstep(201.,214.,land_position.x))*(1.-smoothstep(15.,39.,east_d+broken_edge))*smoothstep(-.15,-.06,land_position.y);
++ float late_near=1.-smoothstep(90.,155.,length(VERTEX));
++ float late_detail=late*late_near;
++ weight=max(weight,late_detail*.95);
++ if(weight>.001) {
++  vec2 p2=land_position.xz;
++  float edge_noise=(patch(p2*1.2)-.5)*.30;
++  float road=smoothstep(.16,.82,clamp(authored_road+edge_noise,0.,1.));
++  // Low-frequency, stable coordinate warp breaks conspicuous tile repetition
++  // without extra texture fetches or moving the authored route mask.
++  vec2 warp=(vec2(patch(p2*.16+vec2(7.,11.)),patch(p2*.16+vec2(13.,2.)))-.5)*1.4;
++  vec2 t=(p2+warp)/3.2; vec2 m=(p2+warp)/2.8;
++  vec3 ta=texture(trail_albedo,t).rgb;
++  vec3 ma=texture(meadow_albedo,m).rgb;
++  vec3 authored=mix(ma,ta,road);
++  // Salt-stressed meadow in irregular patches, not an artificial green stripe.
++  float verge=late_detail*(1.-road)*smoothstep(.22,.82,patch(p2*.14))* .75;
++  authored=mix(authored,ma*vec3(.79,1.02,.72),verge);
++  // Patches of dry scoured ground break the continuous green shoulder at
++  // broad irregular scale. This is only colour variation, no second trail.
++  float dry_patch=late_detail*(1.-road)*smoothstep(.34,.82,patch(p2*.105+vec2(9.4,2.1)))*.62;
++  authored=mix(authored,ta*vec3(.94,.92,.86),dry_patch);
++  // Discontinuous subtle compacted foot wear, strictly within existing UV2
++  // trail. No new texture fetch, rut geometry, painted line or width change.
++  float compact=east*road*(1.-smoothstep(.55,2.6,east_d))*(.38+.62*patch(p2*.72));
++  authored*=1.-compact*.075;
++  // Authored colour is blended with the existing vertex-painted palette.
++  // Gentle broad breakup conceals the periodic map without changing the routes.
++  float macro=.88+.22*patch(p2*.22);
++  ALBEDO=mix(ALBEDO,authored*macro,max(weight*.70,late_detail*.79));
++  ROUGHNESS=mix(.96,mix(texture(meadow_roughness,m).r,texture(trail_roughness,t).r,road)-compact*.035,weight);
++  vec3 tn=texture(trail_normal,t).rgb;
++  vec3 mn=texture(meadow_normal,m).rgb;
++  ground_map=normalize(mix(mn*2.-1.,tn*2.-1.,road))*.5+.5;
++  ground_depth=weight*.65;
++  NORMAL_MAP=ground_map;
++  NORMAL_MAP_DEPTH=ground_depth;
++ }
++ // Large-scale footprint is local, landmarks and all other regions keep R2.
++ vec2 q=land_position.xz-vec2(188.,24.);
++ if((abs(q.x)<16. && q.y>20. && q.y<50.) || (abs(q.x)<18. && q.y>-5. && q.y<24.)){
++  float existing=(abs(q.x)<16. && q.y>20. && q.y<50.)?street_weight(q):0.;
++  // Weathered embedded flags on the *existing* junction and route, not
++  // new paving geometry, navigation, or signage. UV2 limits the footprint.
++  float approach_d=min(segment_distance(q,vec2(-15.,0.),vec2(0.,0.)),segment_distance(q,vec2(0.,0.),vec2(0.,22.)));
++  float apron=(1.-smoothstep(.65,2.8,approach_d))*smoothstep(.22,.85,authored_road);
++  apron*=smoothstep(-16.,-8.,q.x)*(1.-smoothstep(18.,23.,q.y));
++  apron*=.46*smoothstep(.12,.75,patch(q*.42));
++  float stone_mask=max(existing,apron)*smoothstep(-.12,-.05,land_position.y);
++  if(stone_mask>.001){
++   // 5.6m periodic material. Low frequency world-stable warp avoids repeat.
++   vec2 warp=(vec2(patch(q*.17+vec2(9.,2.)),patch(q*.17+vec2(2.,18.)))-.5)*.24;
++   vec2 uv=(q+warp)/5.6;
++   float scuff=patch(q*.31);
++   // Warmer worn footfall around the EXISTING rest point, no new obstacle.
++   float wear=(1.-smoothstep(2.,7.,length(q-vec2(0.,43.))))*.10;
++   vec3 flag=texture(paving_albedo,uv).rgb*(.88+.20*scuff+wear);
++   ALBEDO=mix(ALBEDO,flag,stone_mask);
++   float detail=1.-smoothstep(36.,85.,length(VERTEX));
++   if(detail>.001){
++    ROUGHNESS=mix(ROUGHNESS,texture(paving_roughness,uv).r,stone_mask*detail);
++    vec3 pn=texture(paving_normal,uv).rgb;
++    NORMAL_MAP=normalize(mix(ground_map*2.-1.,pn*2.-1.,stone_mask*detail))*.5+.5;
++    NORMAL_MAP_DEPTH=mix(ground_depth,.82,stone_mask*detail);
++   }
++  }
++ }
++}

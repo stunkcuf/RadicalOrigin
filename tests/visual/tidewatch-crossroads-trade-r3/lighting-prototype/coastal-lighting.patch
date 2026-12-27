@@ -1,0 +1,54 @@
+--- a/game/realm_vista.gd
++++ b/game/realm_vista.gd
+@@ -5,7 +5,7 @@
+ const INK=Color("#182637")
+ const LIGHT=Color("#59d6e4")
+ 
+-static func environment(g:Node,tidal:bool):
++static func environment(g:Node,tidal:bool,coastal_day:=false):
+ 	var scene:Node3D=g.world.get_parent() if g.world.name=="Windreach" else g.world
+ 	for child in scene.get_children():
+ 		if child is WorldEnvironment:
+@@ -23,6 +23,31 @@
+ 			child.light_color=Color("#a6d9ff" if tidal else "#ffd4ac")
+ 			child.light_energy=.93
+ 			child.rotation_degrees=Vector3(-39,36,0)
++	# Independent graphical candidate: only the coastal outpost opts in.
++	# Existing light and environment; no extra drawables, lights or renderer switch.
++	if coastal_day and not tidal:
++		for child in scene.get_children():
++			if child is WorldEnvironment:
++				var env:Environment=child.environment
++				env.fog_density=.0027
++				env.fog_light_color=Color("#a7b9bc")
++				env.ambient_light_color=Color("#b6c8d9")
++				env.ambient_light_energy=.42
++				var sky:ProceduralSkyMaterial=env.sky.sky_material
++				sky.sky_top_color=Color("#426e8c")
++				sky.sky_horizon_color=Color("#c1caca")
++				sky.ground_horizon_color=sky.sky_horizon_color
++				sky.ground_bottom_color=Color("#535c59")
++			if child is DirectionalLight3D:
++				child.light_color=Color("#ffe5c3")
++				child.light_energy=1.02
++				child.rotation_degrees=Vector3(-47,36,0)
++				# Keep the existing four splits and 100m cap; concentrate the
++				# first cascade in the player-facing contact/shadow range.
++				child.directional_shadow_split_1=.065
++				child.directional_shadow_split_2=.18
++				child.directional_shadow_split_3=.45
++				child.directional_shadow_blend_splits=true
+ 	var rng:=RandomNumberGenerator.new()
+ 	rng.seed=431 if tidal else 657
+ 	for i in range(40 if tidal else 0):
+--- a/game/realm_outpost.gd
++++ b/game/realm_outpost.gd
+@@ -70,7 +70,7 @@
+ 	var champions:Array=[] if story else Sim.Champions.art(g,Reach.height_at)
+ 	var camps:Array=[] if story else Sim.Camps.art(g,Reach.height_at)
+ 	var field_deposits:Array=[] if story else Sim.FieldJobs.art(g,Reach.height_at)
+-	Vista.environment(g,false)
++	Vista.environment(g,false,true)
+ 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
+ 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
+ 	# Original central avenue and plaza with continuous open sight lines.

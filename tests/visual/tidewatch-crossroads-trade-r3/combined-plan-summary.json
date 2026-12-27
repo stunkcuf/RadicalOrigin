@@ -1,0 +1,1219 @@
+{
+  "status": "HEADLESS_PLAN_ONLY",
+  "checks": 207,
+  "failures": 0,
+  "camera_rows": 54,
+  "prior_camera_rows_and_opening_trace_equal": true,
+  "lighting_prototype_checks": 207,
+  "lighting_prototype_failures": 0,
+  "lighting_camera_rows_and_opening_trace_equal": true,
+  "renderer": "gl_compatibility",
+  "display": "headless",
+  "avatar_fixture_status": "BLOCKED_EXACT_IMPORTED_RIG_NOT_RESTORED",
+  "missing_glb_imports": [
+    "res://assets/actorian-rig-v1.glb.import",
+    "res://assets/astral_r2/astral-motion-r1.glb.import",
+    "res://assets/courts/ashen_hearth_house-far.glb.import",
+    "res://assets/courts/ashen_hearth_house.glb.import",
+    "res://assets/courts/ashen_remembrance_monument-far.glb.import",
+    "res://assets/courts/ashen_remembrance_monument.glb.import",
+    "res://assets/courts/ashen_residence_a-far.glb.import",
+    "res://assets/courts/ashen_residence_a.glb.import",
+    "res://assets/courts/ashen_residence_a_compact-far.glb.import",
+    "res://assets/courts/ashen_residence_a_compact.glb.import",
+    "res://assets/courts/ashen_residence_b-far.glb.import",
+    "res://assets/courts/ashen_residence_b.glb.import",
+    "res://assets/courts/threshold_gate_pier.glb.import",
+    "res://assets/courts/threshold_guardhouse_a-far.glb.import",
+    "res://assets/courts/threshold_guardhouse_a.glb.import",
+    "res://assets/courts/threshold_guardhouse_b-far.glb.import",
+    "res://assets/courts/threshold_guardhouse_b.glb.import",
+    "res://assets/courts/threshold_ring_spire-far.glb.import",
+    "res://assets/courts/threshold_ring_spire.glb.import",
+    "res://assets/courts/threshold_settlement_house-far.glb.import",
+    "res://assets/courts/threshold_settlement_house.glb.import",
+    "res://assets/courts/threshold_wall_panel.glb.import",
+    "res://assets/encounters/brassbound-scout-r3.glb.import",
+    "res://assets/encounters/forest.glb.import",
+    "res://assets/encounters/mitpal-r4.glb.import",
+    "res://assets/encounters/pilgrims-breaker-r3.glb.import",
+    "res://assets/encounters/shore.glb.import",
+    "res://assets/encounters/tideglass-r2.glb.import",
+    "res://assets/encounters/vault-motion-far.glb.import",
+    "res://assets/encounters/vault-motion.glb.import",
+    "res://assets/encounters/warden-r2.glb.import",
+    "res://assets/field_kit/echo_active_crystal.glb.import",
+    "res://assets/field_kit/echo_pylon_base-far.glb.import",
+    "res://assets/field_kit/echo_pylon_base.glb.import",
+    "res://assets/field_kit/echo_saved_crystal.glb.import",
+    "res://assets/field_kit/ground_terminal-far.glb.import",
+    "res://assets/field_kit/ground_terminal.glb.import",
+    "res://assets/field_kit/lumenstone-active-r2.glb.import",
+    "res://assets/field_kit/lumenstone-reforming-r2.glb.import",
+    "res://assets/field_kit/return_terminal-far.glb.import",
+    "res://assets/field_kit/return_terminal.glb.import",
+    "res://assets/field_kit/source_terminal-far.glb.import",
+    "res://assets/field_kit/source_terminal.glb.import",
+    "res://assets/field_kit/stone-of-hearths-r2.glb.import",
+    "res://assets/field_kit/stone-of-oaths-r2.glb.import",
+    "res://assets/field_kit/stone-of-rain-r2.glb.import",
+    "res://assets/field_kit/survey_desk-far.glb.import",
+    "res://assets/field_kit/survey_desk.glb.import",
+    "res://assets/field_kit/survey_frame-far.glb.import",
+    "res://assets/field_kit/survey_frame.glb.import",
+    "res://assets/field_kit/survey_tripod-far.glb.import",
+    "res://assets/field_kit/survey_tripod.glb.import",
+    "res://assets/mitpal-rig-v2.glb.import",
+    "res://assets/pax-rig-v1.glb.import",
+    "res://assets/review_gear/astral-focus.glb.import",
+    "res://assets/review_gear/dawn-censer.glb.import",
+    "res://assets/review_gear/stormthread-mantle.glb.import",
+    "res://assets/review_gear/sunward-vest.glb.import",
+    "res://assets/review_gear/vanguard.glb.import",
+    "res://assets/review_gear/veilblade.glb.import",
+    "res://assets/stonewake_r2/stonewake_craft_hall_a.glb.import",
+    "res://assets/stonewake_r2/stonewake_craft_hall_b.glb.import",
+    "res://assets/stonewake_r2/stonewake_spirit_well.glb.import",
+    "res://assets/stonewake_r2/stonewake_trade_hall.glb.import",
+    "res://assets/swathern-rig-v1.glb.import",
+    "res://assets/ux13-rig-v1.glb.import",
+    "res://assets/wilderness_r2/pilgrims-arch.glb.import",
+    "res://assets/wilderness_r2/skybreak-lens.glb.import",
+    "res://assets/wilderness_r2/waymark-blade.glb.import",
+    "res://assets/wilderness_r2/waymark-post.glb.import",
+    "res://assets/wilderness_r2/waymark-three.glb.import",
+    "res://assets/wilderness_r2/waymark-two.glb.import",
+    "res://assets/wilderness_r2/windharp-stones.glb.import"
+  ],
+  "opening_trace": {
+    "build_reference": 3255,
+    "checks": 954,
+    "commission_distance_m": 56.0000037848949,
+    "commission_ticks": 206,
+    "direct_ticks": 239,
+    "failures": [],
+    "graph_reference_distances": [
+      {
+        "nearest_walk_m": 3.85989356040955,
+        "point": [
+          14.0,
+          0.0,
+          24.0
+        ],
+        "reference": "east_plaza"
+      },
+      {
+        "nearest_walk_m": 14.616828918457,
+        "point": [
+          82.0,
+          0.0,
+          17.0
+        ],
+        "reference": "authored_crest"
+      },
+      {
+        "nearest_walk_m": 15.4917650222778,
+        "point": [
+          134.0,
+          0.0,
+          24.0
+        ],
+        "reference": "authored_turn"
+      },
+      {
+        "nearest_walk_m": 34.6562538146973,
+        "point": [
+          188.0,
+          0.0,
+          24.0
+        ],
+        "reference": "authored_crossroads"
+      },
+      {
+        "nearest_walk_m": 13.5031719207764,
+        "point": [
+          188.0,
+          0.0,
+          46.0
+        ],
+        "reference": "authored_entry"
+      }
+    ],
+    "longest_zero_road_approx_m": 133.0,
+    "max_sample_grade": 0.443542326674412,
+    "quest_started": true,
+    "state": "HEADLESS_AUTHORITY_TRACE_ONLY",
+    "ticks": 912,
+    "trail_ticks": 467,
+    "walk_to_tidewatch_distance_m": 197.400413364172,
+    "zero_road_outside_plaza_samples": 138
+  },
+  "camera_rows_exact": [
+    {
+      "actual_avatar_visible": false,
+      "camera": "offline_campaign_north_arrival",
+      "cover_cells": 25,
+      "eye": [
+        121.0,
+        13.8000001907349,
+        -52.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.0,
+        47.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "authored_road_crest",
+      "cover_cells": 25,
+      "eye": [
+        82.0,
+        1.59664106369019,
+        17.0
+      ],
+      "far": 220.0,
+      "focus": [
+        134.0,
+        1.5,
+        24.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "authored_road_turn",
+      "cover_cells": 25,
+      "eye": [
+        134.0,
+        2.0866391658783,
+        24.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        2.0,
+        24.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "authored_crossroads",
+      "cover_cells": 25,
+      "eye": [
+        188.0,
+        1.79999995231628,
+        24.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        2.0,
+        46.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "south_gate",
+      "cover_cells": 25,
+      "eye": [
+        187.600006103516,
+        2.0,
+        36.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        2.09999990463257,
+        48.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "gate_contact",
+      "cover_cells": 25,
+      "eye": [
+        185.399993896484,
+        0.550000011920929,
+        44.0999984741211
+      ],
+      "far": 220.0,
+      "focus": [
+        184.350006103516,
+        0.200000002980232,
+        46.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "gate_roof",
+      "cover_cells": 25,
+      "eye": [
+        187.399993896484,
+        3.90000009536743,
+        43.0
+      ],
+      "far": 220.0,
+      "focus": [
+        184.350006103516,
+        3.65000009536743,
+        46.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "lantern_contact",
+      "cover_cells": 25,
+      "eye": [
+        184.0,
+        0.620000004768372,
+        53.2000007629395
+      ],
+      "far": 220.0,
+      "focus": [
+        182.100006103516,
+        0.300000011920929,
+        52.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "street",
+      "cover_cells": 25,
+      "eye": [
+        190.5,
+        2.0,
+        54.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.60000002384186,
+        67.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "hearth_approach",
+      "cover_cells": 25,
+      "eye": [
+        189.0,
+        2.09999990463257,
+        58.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.70000004768372,
+        67.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "hearth_close",
+      "cover_cells": 25,
+      "eye": [
+        191.0,
+        1.79999995231628,
+        61.0
+      ],
+      "far": 220.0,
+      "focus": [
+        187.0,
+        1.25,
+        69.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "merchant_close",
+      "cover_cells": 25,
+      "eye": [
+        175.300003051758,
+        1.54999995231628,
+        63.7000007629395
+      ],
+      "far": 220.0,
+      "focus": [
+        171.75,
+        1.10000002384186,
+        62.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "merchant_far",
+      "cover_cells": 25,
+      "eye": [
+        96.0,
+        4.0,
+        59.0
+      ],
+      "far": 220.0,
+      "focus": [
+        169.0,
+        2.5,
+        62.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "player_rest_thirdperson",
+      "cover_cells": 25,
+      "eye": [
+        187.0,
+        5.19999980926514,
+        55.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.5,
+        65.5
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "player_feet_close",
+      "cover_cells": 25,
+      "eye": [
+        190.800003051758,
+        1.5,
+        62.7999992370605
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        0.519999980926514,
+        65.0
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_spawn",
+      "cover_cells": 25,
+      "eye": [
+        -3.5,
+        5.19999980926514,
+        23.0
+      ],
+      "far": 220.0,
+      "focus": [
+        -4.5,
+        1.5,
+        12.5
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_steward",
+      "cover_cells": 25,
+      "eye": [
+        2.9765625,
+        5.19999980926514,
+        16.12060546875
+      ],
+      "far": 220.0,
+      "focus": [
+        -6.63587951660156,
+        1.5,
+        11.7794981002808
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_gather",
+      "cover_cells": 25,
+      "eye": [
+        -5.0556640625,
+        5.19999980926514,
+        13.822265625
+      ],
+      "far": 220.0,
+      "focus": [
+        -6.88578701019287,
+        1.5,
+        3.4347550868988
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_forge",
+      "cover_cells": 25,
+      "eye": [
+        3.7119140625,
+        5.19999980926514,
+        -0.1904296875
+      ],
+      "far": 220.0,
+      "focus": [
+        7.59819507598877,
+        1.5,
+        9.61506175994873
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_return",
+      "cover_cells": 25,
+      "eye": [
+        3.6455078125,
+        5.19999980926514,
+        8.587890625
+      ],
+      "far": 220.0,
+      "focus": [
+        -6.65874338150024,
+        1.5,
+        10.8381748199463
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_departure",
+      "cover_cells": 25,
+      "eye": [
+        -15.0732421875,
+        5.19999980926514,
+        6.130859375
+      ],
+      "far": 220.0,
+      "focus": [
+        -5.74422597885132,
+        1.5,
+        11.05246925354
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_guide",
+      "cover_cells": 25,
+      "eye": [
+        172.2275390625,
+        5.19999980926514,
+        59.95654296875
+      ],
+      "far": 220.0,
+      "focus": [
+        182.612228393555,
+        1.5,
+        58.1123809814453
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_east_exit",
+      "cover_cells": 25,
+      "eye": [
+        5.2900390625,
+        5.19999980926514,
+        19.12744140625
+      ],
+      "far": 220.0,
+      "focus": [
+        15.7558879852295,
+        1.5,
+        20.4390716552734
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_quarter",
+      "cover_cells": 25,
+      "eye": [
+        30.158203125,
+        6.5802001953125,
+        24.67919921875
+      ],
+      "far": 220.0,
+      "focus": [
+        40.6237716674805,
+        2.88020038604736,
+        25.9908409118652
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_mid",
+      "cover_cells": 25,
+      "eye": [
+        79.0634765625,
+        7.51968860626221,
+        32.61669921875
+      ],
+      "far": 220.0,
+      "focus": [
+        89.563362121582,
+        3.81968903541565,
+        31.6166915893555
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_three_quarter",
+      "cover_cells": 25,
+      "eye": [
+        126.9912109375,
+        5.20238447189331,
+        38.95849609375
+      ],
+      "far": 220.0,
+      "focus": [
+        137.111526489258,
+        1.50238454341888,
+        41.929443359375
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_approach",
+      "cover_cells": 25,
+      "eye": [
+        158.4296875,
+        5.19999980926514,
+        50.5341796875
+      ],
+      "far": 220.0,
+      "focus": [
+        167.720642089844,
+        1.5,
+        55.5265502929688
+      ],
+      "fov": 64.0,
+      "lighting": "day",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "offline_campaign_north_arrival",
+      "cover_cells": 25,
+      "eye": [
+        121.0,
+        13.8000001907349,
+        -52.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.0,
+        47.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "authored_road_crest",
+      "cover_cells": 25,
+      "eye": [
+        82.0,
+        1.59664106369019,
+        17.0
+      ],
+      "far": 220.0,
+      "focus": [
+        134.0,
+        1.5,
+        24.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "authored_road_turn",
+      "cover_cells": 25,
+      "eye": [
+        134.0,
+        2.0866391658783,
+        24.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        2.0,
+        24.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "authored_crossroads",
+      "cover_cells": 25,
+      "eye": [
+        188.0,
+        1.79999995231628,
+        24.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        2.0,
+        46.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "south_gate",
+      "cover_cells": 25,
+      "eye": [
+        187.600006103516,
+        2.0,
+        36.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        2.09999990463257,
+        48.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "gate_contact",
+      "cover_cells": 25,
+      "eye": [
+        185.399993896484,
+        0.550000011920929,
+        44.0999984741211
+      ],
+      "far": 220.0,
+      "focus": [
+        184.350006103516,
+        0.200000002980232,
+        46.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "gate_roof",
+      "cover_cells": 25,
+      "eye": [
+        187.399993896484,
+        3.90000009536743,
+        43.0
+      ],
+      "far": 220.0,
+      "focus": [
+        184.350006103516,
+        3.65000009536743,
+        46.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "lantern_contact",
+      "cover_cells": 25,
+      "eye": [
+        184.0,
+        0.620000004768372,
+        53.2000007629395
+      ],
+      "far": 220.0,
+      "focus": [
+        182.100006103516,
+        0.300000011920929,
+        52.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "street",
+      "cover_cells": 25,
+      "eye": [
+        190.5,
+        2.0,
+        54.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.60000002384186,
+        67.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "hearth_approach",
+      "cover_cells": 25,
+      "eye": [
+        189.0,
+        2.09999990463257,
+        58.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.70000004768372,
+        67.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "hearth_close",
+      "cover_cells": 25,
+      "eye": [
+        191.0,
+        1.79999995231628,
+        61.0
+      ],
+      "far": 220.0,
+      "focus": [
+        187.0,
+        1.25,
+        69.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "merchant_close",
+      "cover_cells": 25,
+      "eye": [
+        175.300003051758,
+        1.54999995231628,
+        63.7000007629395
+      ],
+      "far": 220.0,
+      "focus": [
+        171.75,
+        1.10000002384186,
+        62.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "merchant_far",
+      "cover_cells": 25,
+      "eye": [
+        96.0,
+        4.0,
+        59.0
+      ],
+      "far": 220.0,
+      "focus": [
+        169.0,
+        2.5,
+        62.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "player_rest_thirdperson",
+      "cover_cells": 25,
+      "eye": [
+        187.0,
+        5.19999980926514,
+        55.0
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        1.5,
+        65.5
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "player_feet_close",
+      "cover_cells": 25,
+      "eye": [
+        190.800003051758,
+        1.5,
+        62.7999992370605
+      ],
+      "far": 220.0,
+      "focus": [
+        188.0,
+        0.519999980926514,
+        65.0
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_spawn",
+      "cover_cells": 25,
+      "eye": [
+        -3.5,
+        5.19999980926514,
+        23.0
+      ],
+      "far": 220.0,
+      "focus": [
+        -4.5,
+        1.5,
+        12.5
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_steward",
+      "cover_cells": 25,
+      "eye": [
+        2.9765625,
+        5.19999980926514,
+        16.12060546875
+      ],
+      "far": 220.0,
+      "focus": [
+        -6.63587951660156,
+        1.5,
+        11.7794981002808
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_gather",
+      "cover_cells": 25,
+      "eye": [
+        -5.0556640625,
+        5.19999980926514,
+        13.822265625
+      ],
+      "far": 220.0,
+      "focus": [
+        -6.88578701019287,
+        1.5,
+        3.4347550868988
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_forge",
+      "cover_cells": 25,
+      "eye": [
+        3.7119140625,
+        5.19999980926514,
+        -0.1904296875
+      ],
+      "far": 220.0,
+      "focus": [
+        7.59819507598877,
+        1.5,
+        9.61506175994873
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_return",
+      "cover_cells": 25,
+      "eye": [
+        3.6455078125,
+        5.19999980926514,
+        8.587890625
+      ],
+      "far": 220.0,
+      "focus": [
+        -6.65874338150024,
+        1.5,
+        10.8381748199463
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_departure",
+      "cover_cells": 25,
+      "eye": [
+        -15.0732421875,
+        5.19999980926514,
+        6.130859375
+      ],
+      "far": 220.0,
+      "focus": [
+        -5.74422597885132,
+        1.5,
+        11.05246925354
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_guide",
+      "cover_cells": 25,
+      "eye": [
+        172.2275390625,
+        5.19999980926514,
+        59.95654296875
+      ],
+      "far": 220.0,
+      "focus": [
+        182.612228393555,
+        1.5,
+        58.1123809814453
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_east_exit",
+      "cover_cells": 25,
+      "eye": [
+        5.2900390625,
+        5.19999980926514,
+        19.12744140625
+      ],
+      "far": 220.0,
+      "focus": [
+        15.7558879852295,
+        1.5,
+        20.4390716552734
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_quarter",
+      "cover_cells": 25,
+      "eye": [
+        30.158203125,
+        6.5802001953125,
+        24.67919921875
+      ],
+      "far": 220.0,
+      "focus": [
+        40.6237716674805,
+        2.88020038604736,
+        25.9908409118652
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_mid",
+      "cover_cells": 25,
+      "eye": [
+        79.0634765625,
+        7.51968860626221,
+        32.61669921875
+      ],
+      "far": 220.0,
+      "focus": [
+        89.563362121582,
+        3.81968903541565,
+        31.6166915893555
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_three_quarter",
+      "cover_cells": 25,
+      "eye": [
+        126.9912109375,
+        5.20238447189331,
+        38.95849609375
+      ],
+      "far": 220.0,
+      "focus": [
+        137.111526489258,
+        1.50238454341888,
+        41.929443359375
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    },
+    {
+      "actual_avatar_visible": false,
+      "camera": "shared_route_approach",
+      "cover_cells": 25,
+      "eye": [
+        158.4296875,
+        5.19999980926514,
+        50.5341796875
+      ],
+      "far": 220.0,
+      "focus": [
+        167.720642089844,
+        1.5,
+        55.5265502929688
+      ],
+      "fov": 64.0,
+      "lighting": "night_diagnostic",
+      "visible_hearth_nodes": 2
+    }
+  ],
+  "source_pins": {
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit.glb": "5c0bf454d50e6d9b07a0f386bed5cf26a30ca44f164ad512810c2cde8297f0aa",
+    "game.gd": "1e61b62d34d7918a46135af9ecda25daf332ba3003ac7a9df62199ae4eb5967e",
+    "ground_cover.gd": "37333a1368f90db9bfcb2eb7ab45dcf36cb891a263467bc778cfbd8b35e4daa8",
+    "project.godot": "0c4288b341c3021788c820be0819ae282e3829b69d77f3ddcf616474843cef79",
+    "reach_art.gd": "1ededbd9b25270c63e7ca1b0bbceb30f2080e7319ae812bf8a29d69a3f007d98",
+    "realm_journey.gd": "0bf7b12210e81b77a3439ae2f034ac6be3163402b5fed1d74c645ee4b3558fe7",
+    "realm_outpost.gd": "63ec8d292a1e9dded48356466226468dcddfc29d832e6b26294de8efb17e0c5e",
+    "realm_vista.gd": "00221f00abfe97c5216d5ebcf77b82de162d949c7c51f7c246cfb0a002477f20",
+    "realm_wayfinder.gd": "c3295235fefac863bd23b826f20392fd6e8544acc522ee0c5539189a69273247",
+    "region_art.gd": "c49ad2f23f380aaba331bb7d11a6c240609190dd906c5386c28207b7092e3dd5",
+    "res://assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV.glb": "43bdf7549aa1a9a4111c1225253aa9d38ccd1941262da780460506739032da62",
+    "tests/tidewatch_entrance_r3_capture.gd": "f4ddf711db837fbc363abf18eda4f244b92dca9eb9c5aa5a65c915f447fbbf08",
+    "tests/tidewatch_opening_route_probe.gd": "3970c9f9b244df390d85b9111c5aeaeb1a63a073a310331e874c333ce1f6d1c8",
+    "tidewatch_art.gd": "45180ce52711f44bd7c4e3f5bda3a93f0488132608c4976d0098428597673eb4",
+    "tidewatch_hearth_art.gd": "b615d8e28e8c03b7fbcb611ae0b8167565a860364de57ef4eae9e93f64d02d70",
+    "trial_runtime.gd": "fa6718a85bc32770f88498e17bf8dbe994c63ff41624b8bae5da3d916d27bae6",
+    "trial_sim.gd": "57eca91d496e5d6ce5e290e902eb8840c4c9c084cb2c9f3b3d14c486e3309009",
+    "wilderness_paths.gd": "0dfd29b13dfbec8606030af5365ea32f129b1adcd60f3154a686348cabf89b5b"
+  },
+  "lighting_prototype_source_pins": {
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit.glb": "5c0bf454d50e6d9b07a0f386bed5cf26a30ca44f164ad512810c2cde8297f0aa",
+    "game.gd": "1e61b62d34d7918a46135af9ecda25daf332ba3003ac7a9df62199ae4eb5967e",
+    "ground_cover.gd": "37333a1368f90db9bfcb2eb7ab45dcf36cb891a263467bc778cfbd8b35e4daa8",
+    "project.godot": "0c4288b341c3021788c820be0819ae282e3829b69d77f3ddcf616474843cef79",
+    "reach_art.gd": "1ededbd9b25270c63e7ca1b0bbceb30f2080e7319ae812bf8a29d69a3f007d98",
+    "realm_journey.gd": "0bf7b12210e81b77a3439ae2f034ac6be3163402b5fed1d74c645ee4b3558fe7",
+    "realm_outpost.gd": "4a28ec7fc0b499a69dd36419cafa791f801f5a8cefcaeb14e995d00054a6f249",
+    "realm_vista.gd": "33c27246174ca1bd22f56e5015684108de032eebf2ca1474e6958d338c010239",
+    "realm_wayfinder.gd": "c3295235fefac863bd23b826f20392fd6e8544acc522ee0c5539189a69273247",
+    "region_art.gd": "c49ad2f23f380aaba331bb7d11a6c240609190dd906c5386c28207b7092e3dd5",
+    "res://assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV.glb": "43bdf7549aa1a9a4111c1225253aa9d38ccd1941262da780460506739032da62",
+    "tests/tidewatch_entrance_r3_capture.gd": "f4ddf711db837fbc363abf18eda4f244b92dca9eb9c5aa5a65c915f447fbbf08",
+    "tests/tidewatch_opening_route_probe.gd": "3970c9f9b244df390d85b9111c5aeaeb1a63a073a310331e874c333ce1f6d1c8",
+    "tidewatch_art.gd": "45180ce52711f44bd7c4e3f5bda3a93f0488132608c4976d0098428597673eb4",
+    "tidewatch_hearth_art.gd": "b615d8e28e8c03b7fbcb611ae0b8167565a860364de57ef4eae9e93f64d02d70",
+    "trial_runtime.gd": "fa6718a85bc32770f88498e17bf8dbe994c63ff41624b8bae5da3d916d27bae6",
+    "trial_sim.gd": "57eca91d496e5d6ce5e290e902eb8840c4c9c084cb2c9f3b3d14c486e3309009",
+    "wilderness_paths.gd": "0dfd29b13dfbec8606030af5365ea32f129b1adcd60f3154a686348cabf89b5b"
+  }
+}

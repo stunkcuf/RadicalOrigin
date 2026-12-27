@@ -1,0 +1,151 @@
+--- a/game/tidewatch_art.gd
++++ b/game/tidewatch_art.gd
+@@ -1,6 +1,7 @@
+ extends Node3D
+ ## Exact approved Tidewatch R1 original GLBs and reviewed distant derivatives.
+ ## One active model per anchor; distant assets are not new concept variants.
++const FrontageArt=preload("res://tidewatch_trade_frontage_art.gd")
+ const HearthArt=preload("res://tidewatch_hearth_art.gd")
+ const MODELS=["tidewatch_cottage_a","tidewatch_trade_cottage","tidewatch_cottage_b","tidewatch_signal_tower"]
+ const PREFIX="res://assets/tidewatch_r1/"
+@@ -12,6 +13,7 @@
+ var asset_index:=-1
+ var model:Node3D
+ var distant:=false
++var trade_frontage_path:String=FrontageArt.PATH
+ var hearth_kit_path:String=HearthArt.PATH
+ const SIGNAL_R3="res://assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-"
+ var signal_r2_prefix:String=SIGNAL_R3
+@@ -86,6 +88,7 @@
+ 	if revised:model.set_meta("source_review_key","architecture-tidewatch:in-game:1")
+ 	model.set_meta("review_asset",asset)
+ 	if asset_index==1 and not use_far:HearthArt.replace_sacks(model,hearth_kit_path)
++	if asset_index==1:FrontageArt.replace(model,use_far,trade_frontage_path)
+ 	for mesh in model.find_children("*","MeshInstance3D",true,false):
+ 		mesh.visibility_range_end=DRAW_DISTANCE
+ 		mesh.visibility_range_end_margin=12.
+--- /dev/null
++++ b/game/tidewatch_trade_frontage_art.gd
+@@ -0,0 +1,122 @@
++extends RefCounted
++## Original cottage frontage R3: only exact source surfaces. Atomic fallback.
++const PATH="res://assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit.glb"
++const KINDS=["TradeFrontageNear","TradeFrontageFar"]
++const CLOTH=["Canvas","Teal cloth","Ochre edge"]
++# Hashes of exact, native root-local imported vertex and index arrays (Godot 4.8).
++const PINS_NEAR=[
++["9edbc746ffc9a687d3e37d542cda746194b9b4f499136c90c4c94651ca1e16bc","270f37112edf837adf89bf694f8f5cbaf8919413c221eee185239040f100c06c"],
++["271076b15be0ce92efb010073f39b8d5aea82e5a53958e02e9ba222b2b6f5ff1","a508e988917e8def39ba364bcfbde43387fcff96201d90bf29205e0dc81be331"],
++["52ab4a0147c475a019b73bcd964c0ce20ae3afd426db6db3e0735ad1683a029b","e20cd085178409fe1d4cef15af4fbde7156183cfdab1aa95881d63528f54470a"]]
++const PINS_FAR=[
++["36608bfe9dec0f9fe0d6c906bb53492e1de97e3ddcff8e664303932ae8498f31","06177d96afdd4fa95218a7e4e53a89ab6d29d03e04543e801c094409f3df74d2"],
++["ac5dcc97182caad40ee52384091775eb65dc354085c5660ccfe6be3a6fba3886","713957ee2715871591d05e1a9633b8d9502417e2539ffab50dc0e023c303ddab"],
++["4da427aec50e717714e22b2790ccc27a92d5eb1caf462474405f4142350abe8a","a815fa9f50053076541c904be8ec502057231bd125126a4917bfc0ad33ace0e2"]]
++static var _cache:Dictionary={}
++static var _wood_cache:Dictionary={}
++static func digest(data:Variant)->String:
++	var ctx:=HashingContext.new()
++	ctx.start(HashingContext.HASH_SHA256)
++	ctx.update(var_to_bytes(data))
++	return ctx.finish().hex_encode()
++static func kit(path:String=PATH)->Dictionary:
++	if path==PATH and not _cache.is_empty():return _cache
++	if not ResourceLoader.exists(path,"PackedScene"):return {}
++	var packed:=load(path) as PackedScene
++	if packed==null:return {}
++	var root:=packed.instantiate() as Node3D
++	if root==null:return {}
++	var result:Dictionary={}
++	for node in root.find_children("*","MeshInstance3D",true,false):
++		var mi:=node as MeshInstance3D
++		var key:=String(mi.name)
++		if key not in KINDS or result.has(key) or mi.mesh==null or mi.get_parent()!=root or not mi.transform.is_equal_approx(Transform3D.IDENTITY):
++			root.free()
++			return {}
++		var bounds:=mi.mesh.get_aabb()
++		var end:=bounds.end
++		if bounds.position.x< -1.56 or end.x>1.56 or bounds.position.y<-.051 or end.y>3.30 or bounds.position.z<2.47 or end.z>3.39 or mi.mesh.get_surface_count()!=6:
++			root.free()
++			return {}
++		result[key]=mi.mesh
++	root.free()
++	if result.size()!=2:return {}
++	if path==PATH:_cache=result
++	return result
++static func source(model:Node3D,mat:String)->MeshInstance3D:
++	var node:=model.get_node_or_null("Surface | "+mat) as MeshInstance3D
++	if node==null or not node.mesh is ArrayMesh or not node.transform.is_equal_approx(Transform3D.IDENTITY) or node.mesh.get_surface_count()!=1:return null
++	var m:=node.mesh.surface_get_material(0)
++	if m==null or m.resource_name!=mat:return null
++	return node
++static func crate_id(i:int,far:bool)->int:
++	var start:=1441 if far else 3624
++	var stride:=24 if far else 48
++	if i<start or i>=start+3*stride:return -1
++	return floori(float(i-start)/stride)
++static func cut(ids:PackedInt32Array,far:bool)->Dictionary:
++	var kept:=PackedInt32Array()
++	var removed:=[0,0,0]
++	if ids.size()%3!=0:return {}
++	for i in range(0,ids.size(),3):
++		var a:=crate_id(ids[i],far)
++		var b:=crate_id(ids[i+1],far)
++		var c:=crate_id(ids[i+2],far)
++		if a!=b or b!=c:return {}
++		if a<0:
++			kept.append(ids[i]);kept.append(ids[i+1]);kept.append(ids[i+2])
++		else:removed[a]+=1
++	return {"indices":kept,"removed":removed}
++static func trimmed_mesh(original:ArrayMesh,far:bool)->ArrayMesh:
++	if _wood_cache.has(original):return _wood_cache[original]
++	var a:=original.surface_get_arrays(0)
++	var vh:=digest(a[Mesh.ARRAY_VERTEX])
++	var ih:=digest(a[Mesh.ARRAY_INDEX])
++	if far:
++		if vh!="f0f6de4e0ae82e4d94c868a06e962c69ad328007eb0c9369265bec6d16c732b7" or ih!="660675ed19f53738b5b1424ce66970a7fa7d13e405b7d87707da2a73884138e0":return null
++	else:
++		if vh!="bace7a1c059a8d1055bfed61c2b63f50b8681fc05d4c9210eb428a798b7f0225" or ih not in ["0c6caba8e5027b88c07b406d46a73bbf85e8750efe2256ae7dffd806bb4dc341","846af4cfde0fb37671eb6ffd0751e125263a48635f4b52ebd87466c20c99add8"]:return null
++	var result:=cut(a[Mesh.ARRAY_INDEX],far)
++	if result.is_empty() or result.removed!=([12,12,12] if far else [28,28,28]):return null
++	var lods:Dictionary={}
++	var encoded:Array=original.get("_surfaces")[0].get("lods",[])
++	for k in range(0,encoded.size(),2):
++		var bytes:PackedByteArray=encoded[k+1]
++		if bytes.size()%6!=0:return null
++		var indices:=PackedInt32Array()
++		for j in range(0,bytes.size(),2):indices.append(bytes.decode_u16(j))
++		var reduced:=cut(indices,far)
++		if reduced.is_empty():return null
++		if not reduced.indices.is_empty():lods[encoded[k]]=reduced.indices
++	a[Mesh.ARRAY_INDEX]=result.indices
++	var mesh:=ArrayMesh.new()
++	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],lods)
++	mesh.surface_set_material(0,original.surface_get_material(0))
++	mesh.resource_name="Original remaining Tidewatch driftwood R3"
++	_wood_cache[original]=mesh
++	return mesh
++static func replace(model:Node3D,far:bool,path:String=PATH)->bool:
++	if model.has_node("TradeFrontageR3"):return false
++	var candidate:=kit(path)
++	if candidate.is_empty():return false
++	var cloth:Array[MeshInstance3D]=[]
++	for i in range(3):
++		var node:=source(model,CLOTH[i])
++		if node==null:return false
++		var arrays:=node.mesh.surface_get_arrays(0)
++		var pins:Array=(PINS_FAR if far else PINS_NEAR)[i]
++		if digest(arrays[Mesh.ARRAY_VERTEX])!=pins[0] or digest(arrays[Mesh.ARRAY_INDEX])!=pins[1]:return false
++		cloth.append(node)
++	var wood:=source(model,"Weathered driftwood")
++	if wood==null:return false
++	var trimmed:=trimmed_mesh(wood.mesh,far)
++	if trimmed==null:return false
++	# Commit only after both exact source and replacement are intact.
++	var node:=MeshInstance3D.new()
++	node.name="TradeFrontageR3"
++	node.mesh=candidate[KINDS[int(far)]]
++	node.set_meta("internal_qa_revision","Trade Frontage R3")
++	model.add_child(node)
++	wood.mesh=trimmed
++	for old in cloth:old.hide()
++	return true
