@@ -1,0 +1,136 @@
+--- a/game/realm_outpost.gd
++++ b/game/realm_outpost.gd
+@@ -8,21 +8,29 @@
+ const RayArt=preload("res://sky_ray_art.gd")
+ const DialArt=preload("res://sundial_art.gd")
+ const GearArt=preload("res://realm_gear_art.gd")
++const WaystationArt=preload("res://waystation_frontage_art.gd")
+ const AtlasArt=preload("res://realm_atlas_art.gd")
+ const STONE=Color("#546778")
+ const BRASS=Color("#b49a68")
+ const LIGHT=Color("#7fded2")
+ const GOLD=Color("#efc880")
+ 
+-static func lamp(g:Node,p:Vector3):
++static func lamp(g:Node,p:Vector3,kit:Dictionary={}):
+ 	var n:Node3D=g.node(g.world,p)
++	if kit.has("SurveyLamp"):
++		WaystationArt.mount(n,"SurveyLamp",kit)
++		return
+ 	g.cylinder(n,Vector3(0,1.0,0),.13,.29,2.0,STONE)
+ 	g.box(n,Vector3(0,2.0,0),Vector3(.78,.17,.78),BRASS)
+ 	g.RegionArt.gem(g,n,Vector3(0,2.34,0),.23,.55,LIGHT)
+ 	g.box(n,Vector3(0,2.72,0),Vector3(.8,.10,.8),STONE)
+ 
+-static func shelter(g:Node,p:Vector3,color:Color)->Node3D:
++static func shelter(g:Node,p:Vector3,color:Color,kit:Dictionary={},kind:String="")->Node3D:
+ 	var n:Node3D=g.node(g.world,p)
++	if kit.has(kind) and kit.has("ShelterDeck"):
++		WaystationArt.mount(g.world,"ShelterDeck",kit,p)
++		WaystationArt.mount(n,kind,kit)
++		return n
+ 	g.box(g.world,p+Vector3(0,.06,0),Vector3(6,.12,4),STONE)
+ 	for x in [-2.7,2.7]:
+ 		for z in [-1.65,1.65]:
+@@ -51,7 +59,8 @@
+ 
+ const Reach=preload("res://reach_art.gd")
+ 
+-static func create(g:Node,story:=false,modern:=true)->Dictionary:
++static func create(g:Node,story:=false,modern:=true,waystation_path:=WaystationArt.PATH)->Dictionary:
++	var waystation:Dictionary={} if story else WaystationArt.meshes(waystation_path)
+ 	Reach.create(g,modern)
+ 	var posts:=Reach.towns(g)
+ 	var landmarks:=preload("res://wilderness_landmarks.gd").art(g,Reach.height_at)
+@@ -65,21 +74,27 @@
+ 	var floor:MeshInstance3D=g.box(g.world,Vector3(0,-.24,0),Vector3(34,.48,40),Color("#687568"))
+ 	g.ground_surface(floor,Color("#687568"),Color("#879381"),1.4,true)
+ 	# Original central avenue and plaza with continuous open sight lines.
+-	var avenue:MeshInstance3D=g.box(g.world,Vector3(0,.035,-1),Vector3(4,.07,36),STONE)
+-	g.ground_surface(avenue,Color("#61667c"),Color("#9398a4"),.68,true)
+-	g.box(g.world,Vector3(0,.042,11),Vector3(26,.08,5),Color("#909b98"))
++	if waystation.is_empty():
++		var avenue:MeshInstance3D=g.box(g.world,Vector3(0,.035,-1),Vector3(4,.07,36),STONE)
++		g.ground_surface(avenue,Color("#61667c"),Color("#9398a4"),.68,true)
++		g.box(g.world,Vector3(0,.042,11),Vector3(26,.08,5),Color("#909b98"))
++		g.box(g.world,Vector3(0,.055,14.4),Vector3(13.8,.10,5.4),Color("#79888b"))
++	else:
++		WaystationArt.mount(g.world,"CentralAvenue",waystation,Vector3(0,0,-1))
++		WaystationArt.mount(g.world,"CrossPlaza",waystation,Vector3(0,0,11))
++		WaystationArt.mount(g.world,"ArrivalDeck",waystation,Vector3(0,0,14.4))
+ 	# Eight inlaid arrival stations match authoritative spawn slots.
+-	g.box(g.world,Vector3(0,.055,14.4),Vector3(13.8,.10,5.4),Color("#79888b"))
+ 	for slot in range(Sim.REALM_CAPACITY):
+ 		var p:=Sim.arrival_position(slot)
+-		g.box(g.world,p+Vector3(0,.115,0),Vector3(2.48,.04,2.30),Color("#9aaca3"))
++		if waystation.is_empty():g.box(g.world,p+Vector3(0,.115,0),Vector3(2.48,.04,2.30),Color("#9aaca3"))
++		else:WaystationArt.mount(g.world,"ArrivalTile",waystation,p)
+ 		g.ring(g.world,p+Vector3(0,.151,0),.84,BRASS)
+ 		g.box(g.world,p+Vector3(0,.148,-.84),Vector3(.46,.035,.16),LIGHT,true)
+ 	for z in range(-16,17,2):
+ 		g.box(g.world,Vector3(-2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
+ 		g.box(g.world,Vector3(2.15,.08,z),Vector3(.16,.10,1.6),BRASS)
+ 	for side in [-1,1]:
+-		for z in [-16,-2,15]: lamp(g,Vector3(side*14.8,0,z))
++		for z in [-16,-2,15]: lamp(g,Vector3(side*14.8,0,z),waystation)
+ 	# Four collision-matched columns mark the settlement's survey corners.
+ 	for p in Sim.PILLARS:
+ 		var n:Node3D=g.node(g.world,p)
+@@ -88,8 +103,8 @@
+ 		g.ring(n,Vector3(0,2.5,0),.65,BRASS)
+ 		g.RegionArt.gem(g,n,Vector3(0,3.05,0),.30,.86,LIGHT)
+ 	# The named steward and actual workshop have matching server interact points.
+-	var covers:=[shelter(g,Sim.STEWARD+Vector3(-1.6,0,1.0),Color("#4e676a")),
+-		shelter(g,Sim.WORKSHOP+Vector3(1.8,0,1.0),Color("#5a677f"))]
++	var covers:=[shelter(g,Sim.STEWARD+Vector3(-1.6,0,1.0),Color("#4e676a"),waystation,"StewardShelter"),
++		shelter(g,Sim.WORKSHOP+Vector3(1.8,0,1.0),Color("#5a677f"),waystation,"ForgeShelter")]
+ 	if story: return {}
+ 	var contracts:=Sim.Contracts.art(g)
+ 	var steward:Node3D=g.FactionArt.create(g,Sim.STEWARD,3,"Cleric",0)
+@@ -99,13 +114,15 @@
+ 	var artisan:Node3D=g.FactionArt.create(g,Sim.WORKSHOP+Vector3(2,0,1.6),1,"Warrior",0)
+ 	g.floating(artisan,Vector3(0,3.4,0),"Artificer Renn",GOLD).pixel_size=.005
+ 	var forge:Node3D=g.node(g.world,Sim.WORKSHOP)
+-	g.box(forge,Vector3(0,.38,0),Vector3(1.7,.76,1.05),STONE)
+-	g.box(forge,Vector3(0,.85,0),Vector3(2.1,.18,1.3),BRASS)
+-	g.cylinder(forge,Vector3(0,1.02,0),.56,.68,.25,Color("#283e50"))
+-	g.RegionArt.gem(g,forge,Vector3(0,1.42,0),.26,.60,LIGHT)
++	if waystation.is_empty():
++		g.box(forge,Vector3(0,.38,0),Vector3(1.7,.76,1.05),STONE)
++		g.box(forge,Vector3(0,.85,0),Vector3(2.1,.18,1.3),BRASS)
++		g.cylinder(forge,Vector3(0,1.02,0),.56,.68,.25,Color("#283e50"))
++		g.RegionArt.gem(g,forge,Vector3(0,1.42,0),.26,.60,LIGHT)
++	else:WaystationArt.mount(forge,"ConduitForge",waystation)
+ 	g.ring(g.world,Sim.WORKSHOP+Vector3(0,.11,0),Sim.USE_REACH,Color("#adbd85"))
+ 	g.floating(forge,Vector3(0,2.65,0),"Conduit forge",GOLD).pixel_size=.0052
+-	GearArt.display(g,forge)
++	GearArt.display(g,forge,waystation)
+ 	# Each gate routes to an independently simulated destination.
+ 	var gate:Node3D=g.node(g.world,Sim.TRIAL_GATE)
+ 	g.ring(gate,Vector3(0,.13,0),Sim.GATE_REACH,LIGHT)
+--- a/game/realm_gear_art.gd
++++ b/game/realm_gear_art.gd
+@@ -1,6 +1,7 @@
+ extends RefCounted
+ ## Original solid relic models used both on Renn's display rack and heroes.
+ const Gear=preload("res://realm_gear.gd")
++const WaystationArt=preload("res://waystation_frontage_art.gd")
+ const BULWARK_ASSET=preload("res://assets/equipment/lumen_bulwark.glb")
+ const METAL=Color("#4c5c6c")
+ const BRASS=Color("#c8ac74")
+@@ -36,10 +37,12 @@
+ 			g.ring(n,Vector3(0,-.37,0),.15,BRASS)
+ 	return n
+ 
+-static func display(g:Node3D,forge:Node3D):
++static func display(g:Node3D,forge:Node3D,waystation:Dictionary={}):
+ 	var rack:Node3D=g.node(forge,Vector3(-2.15,0,1.65))
+-	g.box(rack,Vector3(0,.53,0),Vector3(3.0,1.06,.66),METAL)
+-	g.box(rack,Vector3(0,1.10,0),Vector3(3.13,.14,.83),BRASS)
++	if waystation.is_empty():
++		g.box(rack,Vector3(0,.53,0),Vector3(3.0,1.06,.66),METAL)
++		g.box(rack,Vector3(0,1.10,0),Vector3(3.13,.14,.83),BRASS)
++	else:WaystationArt.mount(rack,"RelicRack",waystation)
+ 	for item in range(1,4):
+ 		var base:=Vector3((item-2)*1.0,1.18,0)
+ 		g.cylinder(rack,base,.37,.39,.15,Color("#303e49"))

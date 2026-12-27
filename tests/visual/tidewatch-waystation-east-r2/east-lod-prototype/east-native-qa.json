@@ -1,0 +1,923 @@
+{
+  "R3_far_mesh_count": 3,
+  "R3_near_mesh_count": 3,
+  "baseline_shader": "res://tidewatch_street_r2/Tidewatch-Street-R2.gdshader",
+  "bindings": [
+    {
+      "path": "res://tidewatch_street_r2/Tidewatch-Street-R2-Albedo.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "uniform": "paving_albedo"
+    },
+    {
+      "path": "res://tidewatch_street_r2/Tidewatch-Street-R2-Normal.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "uniform": "paving_normal"
+    },
+    {
+      "path": "res://tidewatch_street_r2/Tidewatch-Street-R2-Roughness.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "uniform": "paving_roughness"
+    },
+    {
+      "path": "res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Albedo.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "uniform": "trail_albedo"
+    },
+    {
+      "path": "res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Normal.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "uniform": "trail_normal"
+    },
+    {
+      "path": "res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Roughness.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "uniform": "trail_roughness"
+    },
+    {
+      "path": "res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Albedo.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "uniform": "meadow_albedo"
+    },
+    {
+      "path": "res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Normal.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "uniform": "meadow_normal"
+    },
+    {
+      "path": "res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Roughness.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "uniform": "meadow_roughness"
+    }
+  ],
+  "cameras": [
+    {
+      "counts": [
+        1380,
+        1420
+      ],
+      "eye": [
+        7.86328125,
+        5.2164454460144,
+        22.4423828125
+      ],
+      "focus": [
+        18.3993339538574,
+        1.51644575595856,
+        22.9239692687988
+      ],
+      "groups": [
+        63,
+        63
+      ],
+      "name": "shared_east_exit",
+      "triangles": [
+        36319,
+        48414
+      ]
+    },
+    {
+      "counts": [
+        1423,
+        1466
+      ],
+      "eye": [
+        37.83984375,
+        7.1269645690918,
+        22.75244140625
+      ],
+      "focus": [
+        48.1724166870117,
+        3.42696475982666,
+        20.6361255645752
+      ],
+      "groups": [
+        62,
+        62
+      ],
+      "name": "shared_route_quarter",
+      "triangles": [
+        44122,
+        69735
+      ]
+    },
+    {
+      "counts": [
+        1528,
+        1583
+      ],
+      "eye": [
+        94.666015625,
+        8.53915786743164,
+        20.3447265625
+      ],
+      "focus": [
+        105.210487365723,
+        4.8391580581665,
+        20.5876140594482
+      ],
+      "groups": [
+        69,
+        69
+      ],
+      "name": "shared_route_mid",
+      "triangles": [
+        62231,
+        86244
+      ]
+    },
+    {
+      "counts": [
+        546,
+        558
+      ],
+      "eye": [
+        151.927734375,
+        5.19999980926514,
+        24.7255859375
+      ],
+      "focus": [
+        162.434783935547,
+        1.5,
+        23.8053855895996
+      ],
+      "groups": [
+        40,
+        40
+      ],
+      "name": "shared_route_three_quarter",
+      "triangles": [
+        24876,
+        27613
+      ]
+    },
+    {
+      "counts": [
+        155,
+        155
+      ],
+      "eye": [
+        184.669921875,
+        5.19999980926514,
+        29.51416015625
+      ],
+      "focus": [
+        187.123352050781,
+        1.5,
+        39.7720756530762
+      ],
+      "groups": [
+        29,
+        29
+      ],
+      "name": "shared_route_approach",
+      "triangles": [
+        13301,
+        13301
+      ]
+    },
+    {
+      "counts": [
+        1528,
+        1583
+      ],
+      "eye": [
+        82.0,
+        1.59664106369019,
+        17.0
+      ],
+      "focus": [
+        134.0,
+        1.5,
+        24.0
+      ],
+      "groups": [
+        69,
+        69
+      ],
+      "name": "authored_road_crest",
+      "triangles": [
+        72803,
+        89204
+      ]
+    },
+    {
+      "counts": [
+        934,
+        949
+      ],
+      "eye": [
+        134.0,
+        2.0866391658783,
+        24.0
+      ],
+      "focus": [
+        188.0,
+        2.0,
+        24.0
+      ],
+      "groups": [
+        49,
+        49
+      ],
+      "name": "authored_road_turn",
+      "triangles": [
+        43254,
+        46981
+      ]
+    },
+    {
+      "counts": [
+        155,
+        155
+      ],
+      "eye": [
+        188.0,
+        1.79999995231628,
+        24.0
+      ],
+      "focus": [
+        188.0,
+        2.0,
+        46.0
+      ],
+      "groups": [
+        29,
+        29
+      ],
+      "name": "authored_crossroads",
+      "triangles": [
+        11265,
+        11265
+      ]
+    }
+  ],
+  "candidate_shader": "res://tidewatch_east_connector_r2/Tidewatch-East-Connector-R2.gdshader",
+  "cells": [
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        0,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        -1,
+        0
+      ],
+      "east": false
+    },
+    {
+      "additions": 9,
+      "baseline": 55,
+      "candidate": 64,
+      "cell": [
+        1,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 4,
+      "candidate": 4,
+      "cell": [
+        0,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 1,
+      "candidate": 1,
+      "cell": [
+        0,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 1,
+      "candidate": 1,
+      "cell": [
+        -1,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 3,
+      "baseline": 56,
+      "candidate": 59,
+      "cell": [
+        1,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 41,
+      "candidate": 41,
+      "cell": [
+        1,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 85,
+      "candidate": 85,
+      "cell": [
+        -1,
+        1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 83,
+      "candidate": 83,
+      "cell": [
+        -2,
+        0
+      ],
+      "east": false
+    },
+    {
+      "additions": 10,
+      "baseline": 72,
+      "candidate": 82,
+      "cell": [
+        2,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 3,
+      "candidate": 3,
+      "cell": [
+        0,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 92,
+      "candidate": 92,
+      "cell": [
+        0,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 101,
+      "candidate": 101,
+      "cell": [
+        -2,
+        1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 99,
+      "candidate": 99,
+      "cell": [
+        -1,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 68,
+      "candidate": 68,
+      "cell": [
+        -1,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 17,
+      "candidate": 17,
+      "cell": [
+        1,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 118,
+      "candidate": 118,
+      "cell": [
+        1,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 67,
+      "candidate": 67,
+      "cell": [
+        -2,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 92,
+      "candidate": 92,
+      "cell": [
+        2,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 18,
+      "baseline": 104,
+      "candidate": 122,
+      "cell": [
+        2,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 67,
+      "candidate": 67,
+      "cell": [
+        -2,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 71,
+      "candidate": 71,
+      "cell": [
+        -2,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 27,
+      "candidate": 27,
+      "cell": [
+        2,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 56,
+      "candidate": 56,
+      "cell": [
+        2,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 3,
+      "baseline": 8,
+      "candidate": 11,
+      "cell": [
+        3,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 94,
+      "candidate": 94,
+      "cell": [
+        3,
+        1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 96,
+      "candidate": 96,
+      "cell": [
+        3,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 120,
+      "candidate": 120,
+      "cell": [
+        3,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 114,
+      "candidate": 114,
+      "cell": [
+        3,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 6,
+      "baseline": 61,
+      "candidate": 67,
+      "cell": [
+        4,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 6,
+      "baseline": 63,
+      "candidate": 69,
+      "cell": [
+        4,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 71,
+      "candidate": 71,
+      "cell": [
+        4,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        5,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 6,
+      "candidate": 6,
+      "cell": [
+        5,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 16,
+      "candidate": 16,
+      "cell": [
+        5,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 113,
+      "candidate": 113,
+      "cell": [
+        4,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 93,
+      "candidate": 93,
+      "cell": [
+        4,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 7,
+      "candidate": 7,
+      "cell": [
+        5,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 28,
+      "candidate": 28,
+      "cell": [
+        5,
+        -2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 9,
+      "candidate": 9,
+      "cell": [
+        6,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 7,
+      "candidate": 7,
+      "cell": [
+        7,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        6,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 10,
+      "candidate": 10,
+      "cell": [
+        6,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        7,
+        2
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        7,
+        0
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        8,
+        1
+      ],
+      "east": true
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        6,
+        3
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        6,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        8,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 31,
+      "candidate": 31,
+      "cell": [
+        8,
+        0
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 24,
+      "candidate": 24,
+      "cell": [
+        5,
+        3
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        7,
+        3
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 16,
+      "candidate": 16,
+      "cell": [
+        7,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 108,
+      "candidate": 108,
+      "cell": [
+        4,
+        3
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 4,
+      "candidate": 4,
+      "cell": [
+        8,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        8,
+        3
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        9,
+        1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        9,
+        2
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 3,
+      "candidate": 3,
+      "cell": [
+        9,
+        0
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 22,
+      "candidate": 22,
+      "cell": [
+        9,
+        3
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 0,
+      "candidate": 0,
+      "cell": [
+        9,
+        -1
+      ],
+      "east": false
+    },
+    {
+      "additions": 0,
+      "baseline": 105,
+      "candidate": 105,
+      "cell": [
+        3,
+        3
+      ],
+      "east": false
+    }
+  ],
+  "checks": 4363,
+  "crop_triangles": 22436,
+  "crop_vertices": 11440,
+  "failures": [],
+  "fallback_shader": "res://tidewatch_street_r2/Tidewatch-Street-R2.gdshader",
+  "geometry_sha256": "41686baff3e55154e6610441b2cc1a7fd6715936083c1915635239097d1ba608",
+  "ground_native_indices": 691200,
+  "ground_native_vertices": 115881,
+  "status": "HEADLESS_TECHNICAL_ONLY"
+}

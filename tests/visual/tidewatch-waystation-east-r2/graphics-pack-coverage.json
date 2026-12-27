@@ -1,0 +1,418 @@
+{
+  "status": "BLOCKED_PACK_OR_IMPORT_COVERAGE",
+  "packs": [
+    {
+      "build": 3138,
+      "bytes": 143991700,
+      "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+      "filename": "3138-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck",
+      "status": "ABSENT"
+    },
+    {
+      "build": 3137,
+      "bytes": 97020536,
+      "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+      "filename": "3137-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck",
+      "status": "ABSENT"
+    },
+    {
+      "build": 3138,
+      "bytes": 52369928,
+      "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+      "filename": "3138-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "status": "ABSENT"
+    },
+    {
+      "build": 3140,
+      "bytes": 82105100,
+      "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+      "filename": "3140-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      "status": "ABSENT"
+    },
+    {
+      "build": 3141,
+      "bytes": 144970692,
+      "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+      "filename": "3141-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck",
+      "status": "ABSENT"
+    },
+    {
+      "build": 3142,
+      "bytes": 24722152,
+      "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+      "filename": "3142-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck",
+      "status": "ABSENT"
+    }
+  ],
+  "unresolved_imports": [
+    {
+      "import": "assets/actorian-rig-v1.glb.import",
+      "target": ".godot/imported/actorian-rig-v1.glb-248854dd2d6f07040b0d881f41f80f5b.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/astral_r2/astral-motion-r1.glb.import",
+      "target": ".godot/imported/astral-motion-r1.glb-c75f5cc5be232c0101d771750ee7fa5d.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_hearth_house-far.glb.import",
+      "target": ".godot/imported/ashen_hearth_house-far.glb-7f8676cce8124755ef47db376238310a.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_hearth_house.glb.import",
+      "target": ".godot/imported/ashen_hearth_house.glb-712a92d30da201172d2a5bf59b8758fa.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_remembrance_monument-far.glb.import",
+      "target": ".godot/imported/ashen_remembrance_monument-far.glb-4b5418aaa5e753b531955e102e9e5712.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_remembrance_monument.glb.import",
+      "target": ".godot/imported/ashen_remembrance_monument.glb-c2721361f566d9f5bdfc897eb8219285.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_residence_a-far.glb.import",
+      "target": ".godot/imported/ashen_residence_a-far.glb-7a8807b52ff94706061bb82c02ce1694.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_residence_a.glb.import",
+      "target": ".godot/imported/ashen_residence_a.glb-ce00a28943471c5f9abb350056d8dbd2.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_residence_a_compact-far.glb.import",
+      "target": ".godot/imported/ashen_residence_a_compact-far.glb-cc3b15c6720df2677ee4abc017fe7179.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_residence_a_compact.glb.import",
+      "target": ".godot/imported/ashen_residence_a_compact.glb-06b234cbcca1bf5f0a913909b45543a2.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_residence_b-far.glb.import",
+      "target": ".godot/imported/ashen_residence_b-far.glb-6aa1d249508ad8e34dce7e8e79c07f99.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/ashen_residence_b.glb.import",
+      "target": ".godot/imported/ashen_residence_b.glb-ad88e7afa9ae1f1c821c98ab1fd15c6f.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_gate_pier.glb.import",
+      "target": ".godot/imported/threshold_gate_pier.glb-72e3db202121d63fee8338a687df69ed.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_guardhouse_a-far.glb.import",
+      "target": ".godot/imported/threshold_guardhouse_a-far.glb-67aeaef3fe41ae48378645dbbc07805e.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_guardhouse_a.glb.import",
+      "target": ".godot/imported/threshold_guardhouse_a.glb-487206c97c6aca8a00041eb28c4c824b.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_guardhouse_b-far.glb.import",
+      "target": ".godot/imported/threshold_guardhouse_b-far.glb-fe96bf651d634a6f1451ee5e48b94610.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_guardhouse_b.glb.import",
+      "target": ".godot/imported/threshold_guardhouse_b.glb-32c374251edf6fa44ec5ee6db33ba21f.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_ring_spire-far.glb.import",
+      "target": ".godot/imported/threshold_ring_spire-far.glb-7636b7f85ff616383099bfe0b473a947.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_ring_spire.glb.import",
+      "target": ".godot/imported/threshold_ring_spire.glb-1cdaa915d8e15f96de0106ad7223201a.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_settlement_house-far.glb.import",
+      "target": ".godot/imported/threshold_settlement_house-far.glb-b7341891e84bc83b70ce1f8e399e08e4.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_settlement_house.glb.import",
+      "target": ".godot/imported/threshold_settlement_house.glb-50b2f0bdda2507ad15687eaa24ee697b.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/courts/threshold_wall_panel.glb.import",
+      "target": ".godot/imported/threshold_wall_panel.glb-28b164ae5dd12332330eed6ac6f1c817.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/brassbound-scout-r3.glb.import",
+      "target": ".godot/imported/brassbound-scout-r3.glb-82e7c2c1da3878893e34bd346997f56e.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/forest.glb.import",
+      "target": ".godot/imported/forest.glb-a9ccb2f88d6e690de6af806e002b2340.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/mitpal-r4.glb.import",
+      "target": ".godot/imported/mitpal-r4.glb-986d96b45ff8b5f6f413514531ecce3a.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/pilgrims-breaker-r3.glb.import",
+      "target": ".godot/imported/pilgrims-breaker-r3.glb-bfdcdfbcbff7a87ff612a9532dcf2637.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/shore.glb.import",
+      "target": ".godot/imported/shore.glb-d6328f2455eabb6690a9bc59e8b820cb.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/tideglass-r2.glb.import",
+      "target": ".godot/imported/tideglass-r2.glb-19ba732cf38ac6c5bc387ba643dcf417.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/vault-motion-far.glb.import",
+      "target": ".godot/imported/vault-motion-far.glb-a4abd353fdc9496b424f922cede058fd.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/vault-motion.glb.import",
+      "target": ".godot/imported/vault-motion.glb-fc54b9cdbe1cac23153ce8b2118708f5.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/encounters/warden-r2.glb.import",
+      "target": ".godot/imported/warden-r2.glb-f80fd60421f41009cfbd26370c8f912a.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/echo_active_crystal.glb.import",
+      "target": ".godot/imported/echo_active_crystal.glb-38b1ce06fdae440df866f799486daba9.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/echo_pylon_base-far.glb.import",
+      "target": ".godot/imported/echo_pylon_base-far.glb-e098743b21d804fcbcf90c33a73a4a97.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/echo_pylon_base.glb.import",
+      "target": ".godot/imported/echo_pylon_base.glb-b41c9cb6a4dc4a0bf6cdb4ed733a9591.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/echo_saved_crystal.glb.import",
+      "target": ".godot/imported/echo_saved_crystal.glb-000e2601262a3ead2a2730f47bb88519.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/ground_terminal-far.glb.import",
+      "target": ".godot/imported/ground_terminal-far.glb-e335c194ef9924c9030a082cadb7fb93.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/ground_terminal.glb.import",
+      "target": ".godot/imported/ground_terminal.glb-f02510562e720ca0dccd7540b7ee4d4a.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/lumenstone-active-r2.glb.import",
+      "target": ".godot/imported/lumenstone-active-r2.glb-72f12e15a1c0dbbae1449f8b7330e629.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/lumenstone-reforming-r2.glb.import",
+      "target": ".godot/imported/lumenstone-reforming-r2.glb-a9098712e059baedc02c4b2feb14a76b.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/return_terminal-far.glb.import",
+      "target": ".godot/imported/return_terminal-far.glb-dad4a14e98d657340943c71d1331feba.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/return_terminal.glb.import",
+      "target": ".godot/imported/return_terminal.glb-62774ed1c97434feb8070c54f45b0cef.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/source_terminal-far.glb.import",
+      "target": ".godot/imported/source_terminal-far.glb-525883df2aa5f244bd84ada22c9a29db.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/source_terminal.glb.import",
+      "target": ".godot/imported/source_terminal.glb-3e1b1d1eb0f51c6db1900f79e4ca86d1.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/stone-of-hearths-r2.glb.import",
+      "target": ".godot/imported/stone-of-hearths-r2.glb-6698b413d1f778077725688c04dbcf65.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/stone-of-oaths-r2.glb.import",
+      "target": ".godot/imported/stone-of-oaths-r2.glb-da90094d8b8c9fadfc5b4c9797bc8e65.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/stone-of-rain-r2.glb.import",
+      "target": ".godot/imported/stone-of-rain-r2.glb-aca4d9e3cc7b2e7587441e472e7ba9df.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/survey_desk-far.glb.import",
+      "target": ".godot/imported/survey_desk-far.glb-49463c785ffbd3f024706ba988180d4e.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/survey_desk.glb.import",
+      "target": ".godot/imported/survey_desk.glb-9d374cb831a4fd64304c8d9072e57f4e.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/survey_frame-far.glb.import",
+      "target": ".godot/imported/survey_frame-far.glb-5331c2ed024d35d247e707edf69593ef.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/survey_frame.glb.import",
+      "target": ".godot/imported/survey_frame.glb-78a4a3eb4edd3e81fb4457fef70e1a2a.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/survey_tripod-far.glb.import",
+      "target": ".godot/imported/survey_tripod-far.glb-fc224f13d081852ef5edae613c10dc3d.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/field_kit/survey_tripod.glb.import",
+      "target": ".godot/imported/survey_tripod.glb-8dad74029861eb56bb3046350cf6a553.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/mitpal-rig-v2.glb.import",
+      "target": ".godot/imported/mitpal-rig-v2.glb-765886ad16813cc0439a357c181e7b8f.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/pax-rig-v1.glb.import",
+      "target": ".godot/imported/pax-rig-v1.glb-472f87102d4468ec2b741b932c967833.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/review_gear/astral-focus.glb.import",
+      "target": ".godot/imported/astral-focus.glb-3af3ca0599fc5564bc8dbe4dc00cc8fa.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/review_gear/dawn-censer.glb.import",
+      "target": ".godot/imported/dawn-censer.glb-6e449637878df96a7e86b5b6618873b3.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/review_gear/stormthread-mantle.glb.import",
+      "target": ".godot/imported/stormthread-mantle.glb-c00e2d36e9b95d8d09c4b069acea12d3.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/review_gear/sunward-vest.glb.import",
+      "target": ".godot/imported/sunward-vest.glb-aab541cf024e2d3b41bb47ba925ca526.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/review_gear/vanguard.glb.import",
+      "target": ".godot/imported/vanguard.glb-44822d1397523a45cc691779456b4340.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/review_gear/veilblade.glb.import",
+      "target": ".godot/imported/veilblade.glb-e2ff000d0ec513734f7905092ecc9993.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/stonewake_r2/stonewake_craft_hall_a.glb.import",
+      "target": ".godot/imported/stonewake_craft_hall_a.glb-395acf60fa5915eae3206ef81ca34e4d.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/stonewake_r2/stonewake_craft_hall_b.glb.import",
+      "target": ".godot/imported/stonewake_craft_hall_b.glb-5a21828a56d028ab2a6d8a3891560880.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/stonewake_r2/stonewake_spirit_well.glb.import",
+      "target": ".godot/imported/stonewake_spirit_well.glb-f9873c92b743aec8b51cb47e06d3c88d.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/stonewake_r2/stonewake_trade_hall.glb.import",
+      "target": ".godot/imported/stonewake_trade_hall.glb-d382a2023e26b1f13dbc3e0346e60d03.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/swathern-rig-v1.glb.import",
+      "target": ".godot/imported/swathern-rig-v1.glb-7970b474fc3e376f83389eae87f72c26.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/ux13-rig-v1.glb.import",
+      "target": ".godot/imported/ux13-rig-v1.glb-7b081b8518915793eecdcfa6b163117d.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/wilderness_r2/pilgrims-arch.glb.import",
+      "target": ".godot/imported/pilgrims-arch.glb-0c4020b091fe74236aa00958cfcaf3b0.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/wilderness_r2/skybreak-lens.glb.import",
+      "target": ".godot/imported/skybreak-lens.glb-ce421c27fb17482bf8e2c91df21de2f9.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/wilderness_r2/waymark-blade.glb.import",
+      "target": ".godot/imported/waymark-blade.glb-0c0b03d4e101b451bd8d1a9d856c0c1e.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/wilderness_r2/waymark-post.glb.import",
+      "target": ".godot/imported/waymark-post.glb-37d4c56c91c8163478023ee581f5f55b.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/wilderness_r2/waymark-three.glb.import",
+      "target": ".godot/imported/waymark-three.glb-031c491948b19adec49d3c0fee46aa9a.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/wilderness_r2/waymark-two.glb.import",
+      "target": ".godot/imported/waymark-two.glb-604b33604f7ae6b3087d8072c57548c2.scn",
+      "verified_pack_build": null
+    },
+    {
+      "import": "assets/wilderness_r2/windharp-stones.glb.import",
+      "target": ".godot/imported/windharp-stones.glb-a855ba2313d084356c539fbadd10f22a.scn",
+      "verified_pack_build": null
+    }
+  ],
+  "verified_pack_count": 0,
+  "covered_import_targets": 0,
+  "unresolved_count": 73,
+  "required_graphics_bytes": 545180108
+}

@@ -1,0 +1,21 @@
+--- a/game/ground_cover.gd
++++ b/game/ground_cover.gd
+@@ -12,6 +12,9 @@
+ # center distance. A near patch contains all its original placements.
+ const COAST_LOD_NEAR=14.
+ const COAST_LOD_FAR=19.
++# Experimental east-only cell budget; original Tidewatch near/far unchanged.
++const EAST_LOD_NEAR=6.
++const EAST_LOD_FAR=9.
+ const COAST_LOD_KIT="res://tidewatch_cover_r3/Tidewatch-Cover-R3-Kit.glb"
+ # Deliberately small, coastal-only dressing pockets within Tidewatch's
+ # otherwise protected 78m apron. Vector3 = x, radius, z, all in metres.
+@@ -337,6 +340,8 @@
+ 
+ static func choose_far(k:Vector2i,p:Vector3,was_far:bool)->bool:
+ 	var d:=cell_range(k,p)
++	if east_patch(k) and not coastal_patch(k):
++		return d>EAST_LOD_NEAR if was_far else d>=EAST_LOD_FAR
+ 	return d>COAST_LOD_NEAR if was_far else d>=COAST_LOD_FAR
+ 
+ func update_coastal_lod(p:Vector3)->int:
