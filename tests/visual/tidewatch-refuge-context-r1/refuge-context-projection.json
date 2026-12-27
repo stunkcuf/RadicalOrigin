@@ -1,0 +1,1791 @@
+{
+  "status": "SOURCE ONLY: design-test envelopes, no mesh authored or mounted, no native render or performance claim",
+  "inputs_sha256": {
+    "Tidewatch-Signal-Tower-R3-Native-QA.json.gz": "ad74e3f2d3ab7669848d2350b6890f895828881673dced2302697cae1c441620",
+    "Tidewatch-Crossroads-R3-Context-Sample.json.gz": "0e50fd9da11232ce93ea73c2fd7d8886ea592342173f7c8a53a75de314b2f4ee",
+    "Tidewatch-Native-Profile-P1-Raw-Z-ID.npz": "c926e286a5cd1ad9959f7a87e57b6315051679527942b03373b6eced0d1037b1",
+    "refuge-envelope-qa.json": "87c1c24697ce4f41fa38101773571b03f14dfc0b5b761523cd3b97d95a09c8dd",
+    "Tidewatch-Native-Profile-P1-Native-Scatter.json.gz": "a47835f691faf5a338aa20d911940145184b51d766495c1c1eff00f3d4ddc489"
+  },
+  "actual_horizon_pivot": [
+    237,
+    24,
+    26
+  ],
+  "actual_horizon_mesh_aabb": [
+    [
+      231.87389614852682,
+      15.026902184961182,
+      19.58618719191132
+    ],
+    [
+      242.12610382437563,
+      31.97938232259501,
+      32.413812792753816
+    ]
+  ],
+  "actual_capital_center_and_base_y": [
+    12500,
+    24.25,
+    -3500
+  ],
+  "actual_tower_anchor": [
+    176.5,
+    0.0,
+    55.0
+  ],
+  "actual_tower_near_far_aabb": {
+    "new_far": [
+      [
+        -1.93118166923523,
+        0.0,
+        -1.93118166923523
+      ],
+      [
+        3.86236333847046,
+        6.72499990463257,
+        3.86236333847046
+      ]
+    ],
+    "new_near": [
+      [
+        -1.89999997615814,
+        0.0,
+        -1.89999997615814
+      ],
+      [
+        3.79999995231628,
+        6.72499990463257,
+        3.79999995231628
+      ]
+    ],
+    "old_far": [
+      [
+        -1.93118166923523,
+        0.0,
+        -1.93118166923523
+      ],
+      [
+        3.86236333847046,
+        6.72499990463257,
+        3.86236333847046
+      ]
+    ],
+    "old_near": [
+      [
+        -1.89999997615814,
+        0.0,
+        -1.89999997615814
+      ],
+      [
+        3.79999995231628,
+        6.72499990463257,
+        3.79999995231628
+      ]
+    ]
+  },
+  "cottage": [
+    {
+      "index": 0,
+      "variant": 0,
+      "anchor": [
+        171.0,
+        0.0,
+        51.0
+      ],
+      "near_aabb": [
+        [
+          167.69171994326325,
+          0.0,
+          47.36339994726548
+        ],
+        [
+          174.32310022996435,
+          6.902700261282944,
+          54.63660005273895
+        ]
+      ],
+      "far_aabb": [
+        [
+          167.691719943266,
+          0.0,
+          47.37289980135808
+        ],
+        [
+          174.32310022996435,
+          6.902700261282944,
+          54.627100198646325
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 0,
+        "samples": 600,
+        "world_max": [
+          174.073101043701,
+          54.2383995056152
+        ],
+        "world_min": [
+          168.10359954834,
+          47.7616004943848
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 6.902700261282944
+    },
+    {
+      "index": 1,
+      "variant": 1,
+      "anchor": [
+        169.0,
+        0.0,
+        63.0
+      ],
+      "near_aabb": [
+        [
+          166.09799989647445,
+          0.0,
+          59.41000005676363
+        ],
+        [
+          172.39000017090945,
+          6.49500036239624,
+          66.58999994324063
+        ]
+      ],
+      "far_aabb": [
+        [
+          166.09799989647445,
+          0.0,
+          59.41000005676363
+        ],
+        [
+          172.39000017090945,
+          6.49500036239624,
+          66.58999994324063
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 1,
+        "samples": 575,
+        "world_max": [
+          172.140001296997,
+          66.2099990844727
+        ],
+        "world_min": [
+          166.489999771118,
+          59.7900009155273
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 6.49500036239624
+    },
+    {
+      "index": 2,
+      "variant": 2,
+      "anchor": [
+        171.0,
+        0.0,
+        75.0
+      ],
+      "near_aabb": [
+        [
+          168.09799991381564,
+          0.0,
+          71.80999991371243
+        ],
+        [
+          173.91500023830156,
+          6.9350004196167,
+          78.19000008629145
+        ]
+      ],
+      "far_aabb": [
+        [
+          168.09799991381806,
+          0.0,
+          71.8183331191614
+        ],
+        [
+          173.91500023830156,
+          6.9350004196167,
+          78.18166688084247
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 2,
+        "samples": 483,
+        "world_max": [
+          173.664999961853,
+          77.810001373291
+        ],
+        "world_min": [
+          168.489999771118,
+          72.189998626709
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 6.9350004196167
+    },
+    {
+      "index": 3,
+      "variant": 1,
+      "anchor": [
+        158.0,
+        0.0,
+        57.0
+      ],
+      "near_aabb": [
+        [
+          154.5756400300558,
+          0.0,
+          52.76380025528408
+        ],
+        [
+          162.00020002386054,
+          7.66410008695122,
+          61.23619974472095
+        ]
+      ],
+      "far_aabb": [
+        [
+          154.5756400300558,
+          0.0,
+          52.76380025528408
+        ],
+        [
+          162.00020002386054,
+          7.66410008695122,
+          61.23619974472095
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 3,
+        "samples": 868,
+        "world_max": [
+          161.750200271606,
+          60.8328018188477
+        ],
+        "world_min": [
+          154.993198394775,
+          53.167200088501
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 7.66410008695122
+    },
+    {
+      "index": 4,
+      "variant": 2,
+      "anchor": [
+        158.0,
+        0.0,
+        71.0
+      ],
+      "near_aabb": [
+        [
+          154.57564005051842,
+          0.0,
+          67.23580006550284
+        ],
+        [
+          161.43970012829797,
+          8.18330013139244,
+          74.76419993450173
+        ]
+      ],
+      "far_aabb": [
+        [
+          154.57564005052126,
+          0.0,
+          67.24563324749552
+        ],
+        [
+          161.43970012829797,
+          8.18330013139244,
+          74.75436675250904
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 4,
+        "samples": 675,
+        "world_max": [
+          161.189701080322,
+          74.3608016967773
+        ],
+        "world_min": [
+          154.993198394775,
+          67.6391983032227
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 8.18330013139244
+    },
+    {
+      "index": 5,
+      "variant": 0,
+      "anchor": [
+        205.0,
+        0.0,
+        51.0
+      ],
+      "near_aabb": [
+        [
+          201.6768997700403,
+          0.0,
+          47.36339994726548
+        ],
+        [
+          208.30828005674158,
+          6.902700261282944,
+          54.63660005273895
+        ]
+      ],
+      "far_aabb": [
+        [
+          201.6768997700403,
+          0.0,
+          47.37289980135808
+        ],
+        [
+          208.30828005673882,
+          6.902700261282944,
+          54.627100198646325
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 5,
+        "samples": 600,
+        "world_max": [
+          207.89640045166,
+          54.2383995056152
+        ],
+        "world_min": [
+          201.926899909973,
+          47.7616004943848
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 6.902700261282944
+    },
+    {
+      "index": 6,
+      "variant": 1,
+      "anchor": [
+        207.0,
+        0.0,
+        63.0
+      ],
+      "near_aabb": [
+        [
+          203.60999982909516,
+          0.0,
+          59.41000005676363
+        ],
+        [
+          209.90200010353036,
+          6.49500036239624,
+          66.58999994324063
+        ]
+      ],
+      "far_aabb": [
+        [
+          203.60999982909516,
+          0.0,
+          59.41000005676363
+        ],
+        [
+          209.90200010353036,
+          6.49500036239624,
+          66.58999994324063
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 6,
+        "samples": 575,
+        "world_max": [
+          209.510000228882,
+          66.2099990844727
+        ],
+        "world_min": [
+          203.859999656677,
+          59.7900009155273
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 6.49500036239624
+    },
+    {
+      "index": 7,
+      "variant": 2,
+      "anchor": [
+        205.0,
+        0.0,
+        75.0
+      ],
+      "near_aabb": [
+        [
+          202.08499976170256,
+          0.0,
+          71.80999991371243
+        ],
+        [
+          207.90200008618862,
+          6.9350004196167,
+          78.19000008629145
+        ]
+      ],
+      "far_aabb": [
+        [
+          202.08499976170256,
+          0.0,
+          71.8183331191614
+        ],
+        [
+          207.90200008618618,
+          6.9350004196167,
+          78.18166688084247
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 7,
+        "samples": 483,
+        "world_max": [
+          207.510000228882,
+          77.810001373291
+        ],
+        "world_min": [
+          202.335000038147,
+          72.189998626709
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 6.9350004196167
+    },
+    {
+      "index": 8,
+      "variant": 1,
+      "anchor": [
+        218.0,
+        0.0,
+        57.0
+      ],
+      "near_aabb": [
+        [
+          213.99979997614489,
+          0.0,
+          52.76380025528408
+        ],
+        [
+          221.42435996994985,
+          7.66410008695122,
+          61.23619974472095
+        ]
+      ],
+      "far_aabb": [
+        [
+          213.99979997614489,
+          0.0,
+          52.76380025528408
+        ],
+        [
+          221.42435996994985,
+          7.66410008695122,
+          61.23619974472095
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 8,
+        "samples": 868,
+        "world_max": [
+          221.006801605225,
+          60.8328018188477
+        ],
+        "world_min": [
+          214.249799728394,
+          53.167200088501
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 7.66410008695122
+    },
+    {
+      "index": 9,
+      "variant": 2,
+      "anchor": [
+        218.0,
+        0.0,
+        71.0
+      ],
+      "near_aabb": [
+        [
+          214.56029987170686,
+          0.0,
+          67.23580006550284
+        ],
+        [
+          221.4243599494866,
+          8.18330013139244,
+          74.76419993450173
+        ]
+      ],
+      "far_aabb": [
+        [
+          214.56029987170686,
+          0.0,
+          67.24563324749552
+        ],
+        [
+          221.42435994948374,
+          8.18330013139244,
+          74.75436675250904
+        ]
+      ],
+      "new_walk_height_geometry_bound_existing_collision_core": {
+        "index": 9,
+        "samples": 675,
+        "world_max": [
+          221.006801605225,
+          74.3608016967773
+        ],
+        "world_min": [
+          214.810298919678,
+          67.6391983032227
+        ]
+      },
+      "roof_hard_height_cap_for_no_scale_trial": 8.18330013139244
+    }
+  ],
+  "camera": [
+    {
+      "name": "shared_east_exit",
+      "eye": [
+        7.86328125,
+        5.2164454460144,
+        22.4423828125
+      ],
+      "focus": [
+        18.3993339538574,
+        1.51644575595856,
+        22.9239692687988
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12979.269718145732,
+      "existing_horizon_aabb_projection": {
+        "pixels": 1895,
+        "bbox_pixel_xyxy": [
+          603,
+          77,
+          638,
+          129
+        ]
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 4185,
+        "bbox_pixel_xyxy": [
+          687,
+          145,
+          827,
+          179
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 426,
+        "bbox_pixel_xyxy": [
+          720,
+          152,
+          737,
+          177
+        ]
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 371,
+            "bbox_pixel_xyxy": [
+              618,
+              103,
+              623,
+              172
+            ]
+          }
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 770,
+            "bbox_pixel_xyxy": [
+              616,
+              103,
+              626,
+              172
+            ]
+          }
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 1175,
+            "bbox_pixel_xyxy": [
+              613,
+              102,
+              629,
+              172
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared_route_quarter",
+      "eye": [
+        37.83984375,
+        7.1269645690918,
+        22.75244140625
+      ],
+      "focus": [
+        48.1724166870117,
+        3.42696475982666,
+        20.6361255645752
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12950.502450553844,
+      "existing_horizon_aabb_projection": {
+        "pixels": 2753,
+        "bbox_pixel_xyxy": [
+          756,
+          68,
+          804,
+          131
+        ]
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 8613,
+        "bbox_pixel_xyxy": [
+          856,
+          151,
+          1077,
+          200
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 784,
+        "bbox_pixel_xyxy": [
+          904,
+          160,
+          931,
+          192
+        ]
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 533,
+            "bbox_pixel_xyxy": [
+              771,
+              100,
+              782,
+              180
+            ]
+          },
+          "radial_distance_stricter_bound": {
+            "pixels": 323,
+            "bbox_pixel_xyxy": [
+              771,
+              119,
+              781,
+              174
+            ]
+          },
+          "actual_baseline_camera_axis_depth_upper_bound": {
+            "pixels": 340,
+            "bbox_pixel_xyxy": [
+              771,
+              119,
+              781,
+              177
+            ]
+          },
+          "new_sky_pixels_camera_axis": 314,
+          "existing_ground_pixels_camera_axis": 24,
+          "existing_vegetation_pixels_camera_axis": 2,
+          "existing_settlement_horizon_pixels_camera_axis": 0,
+          "potential_visible_pixels_not_a_render": true
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 1090,
+            "bbox_pixel_xyxy": [
+              767,
+              99,
+              786,
+              181
+            ]
+          },
+          "radial_distance_stricter_bound": {
+            "pixels": 718,
+            "bbox_pixel_xyxy": [
+              768,
+              99,
+              786,
+              175
+            ]
+          },
+          "actual_baseline_camera_axis_depth_upper_bound": {
+            "pixels": 886,
+            "bbox_pixel_xyxy": [
+              768,
+              99,
+              786,
+              177
+            ]
+          },
+          "new_sky_pixels_camera_axis": 696,
+          "existing_ground_pixels_camera_axis": 51,
+          "existing_vegetation_pixels_camera_axis": 2,
+          "existing_settlement_horizon_pixels_camera_axis": 137,
+          "potential_visible_pixels_not_a_render": true
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 1645,
+            "bbox_pixel_xyxy": [
+              764,
+              99,
+              789,
+              181
+            ]
+          },
+          "radial_distance_stricter_bound": {
+            "pixels": 1220,
+            "bbox_pixel_xyxy": [
+              765,
+              99,
+              789,
+              176
+            ]
+          },
+          "actual_baseline_camera_axis_depth_upper_bound": {
+            "pixels": 1556,
+            "bbox_pixel_xyxy": [
+              764,
+              99,
+              789,
+              178
+            ]
+          },
+          "new_sky_pixels_camera_axis": 1173,
+          "existing_ground_pixels_camera_axis": 83,
+          "existing_vegetation_pixels_camera_axis": 2,
+          "existing_settlement_horizon_pixels_camera_axis": 298,
+          "potential_visible_pixels_not_a_render": true
+        }
+      ],
+      "raw_baseline_settlement_or_horizon_pixels": 547,
+      "raw_baseline_id4_inside_existing_horizon_AABB": 430,
+      "raw_baseline_id4_inside_existing_cottages_AABB": 117
+    },
+    {
+      "name": "shared_route_mid",
+      "eye": [
+        94.666015625,
+        8.53915786743164,
+        20.3447265625
+      ],
+      "focus": [
+        105.210487365723,
+        4.8391580581665,
+        20.5876140594482
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12895.169060089373,
+      "existing_horizon_aabb_projection": {
+        "pixels": 5257,
+        "bbox_pixel_xyxy": [
+          621,
+          40,
+          681,
+          128
+        ]
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 27288,
+        "bbox_pixel_xyxy": [
+          767,
+          160,
+          1167,
+          244
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 2036,
+        "bbox_pixel_xyxy": [
+          855,
+          172,
+          900,
+          223
+        ]
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 991,
+            "bbox_pixel_xyxy": [
+              646,
+              84,
+              654,
+              195
+            ]
+          }
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 2061,
+            "bbox_pixel_xyxy": [
+              641,
+              84,
+              659,
+              195
+            ]
+          }
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 3086,
+            "bbox_pixel_xyxy": [
+              637,
+              83,
+              664,
+              196
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared_route_three_quarter",
+      "eye": [
+        151.927734375,
+        5.19999980926514,
+        24.7255859375
+      ],
+      "focus": [
+        162.434783935547,
+        1.5,
+        23.8053855895996
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12841.298300240791,
+      "existing_horizon_aabb_projection": {
+        "pixels": 8806,
+        "bbox_pixel_xyxy": [
+          655,
+          0,
+          762,
+          84
+        ]
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 29676,
+        "bbox_pixel_xyxy": [
+          939,
+          124,
+          1279,
+          226
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 0,
+        "bbox_pixel_xyxy": null
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 2994,
+            "bbox_pixel_xyxy": [
+              694,
+              0,
+              715,
+              196
+            ]
+          }
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 6067,
+            "bbox_pixel_xyxy": [
+              687,
+              0,
+              723,
+              197
+            ]
+          }
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 9213,
+            "bbox_pixel_xyxy": [
+              680,
+              0,
+              732,
+              197
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared_route_approach",
+      "eye": [
+        184.669921875,
+        5.19999980926514,
+        29.51416015625
+      ],
+      "focus": [
+        187.123352050781,
+        1.5,
+        39.7720756530762
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12811.135314343575,
+      "existing_horizon_aabb_projection": {
+        "pixels": 0,
+        "bbox_pixel_xyxy": null
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 152242,
+        "bbox_pixel_xyxy": [
+          29,
+          80,
+          1279,
+          365
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 28188,
+        "bbox_pixel_xyxy": [
+          922,
+          109,
+          1104,
+          307
+        ]
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 0,
+            "bbox_pixel_xyxy": null
+          }
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 0,
+            "bbox_pixel_xyxy": null
+          }
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 0,
+            "bbox_pixel_xyxy": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "authored_road_crest",
+      "eye": [
+        82.0,
+        1.59664106369019,
+        17.0
+      ],
+      "focus": [
+        134.0,
+        1.5,
+        24.0
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12906.45288894943,
+      "existing_horizon_aabb_projection": {
+        "pixels": 3424,
+        "bbox_pixel_xyxy": [
+          572,
+          241,
+          621,
+          310
+        ]
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 14158,
+        "bbox_pixel_xyxy": [
+          699,
+          311,
+          983,
+          370
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 1233,
+        "bbox_pixel_xyxy": [
+          771,
+          328,
+          801,
+          367
+        ]
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 720,
+            "bbox_pixel_xyxy": [
+              592,
+              275,
+              599,
+              364
+            ]
+          }
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 1449,
+            "bbox_pixel_xyxy": [
+              588,
+              274,
+              603,
+              364
+            ]
+          }
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 2093,
+            "bbox_pixel_xyxy": [
+              585,
+              274,
+              607,
+              364
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "authored_road_turn",
+      "eye": [
+        134.0,
+        2.0866391658783,
+        24.0
+      ],
+      "focus": [
+        188.0,
+        2.0,
+        24.0
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12858.344497429032,
+      "existing_horizon_aabb_projection": {
+        "pixels": 8103,
+        "bbox_pixel_xyxy": [
+          614,
+          183,
+          689,
+          289
+        ]
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 44749,
+        "bbox_pixel_xyxy": [
+          821,
+          235,
+          1279,
+          404
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 8384,
+        "bbox_pixel_xyxy": [
+          1018,
+          293,
+          1106,
+          388
+        ]
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 1496,
+            "bbox_pixel_xyxy": [
+              646,
+              235,
+              656,
+              370
+            ]
+          }
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 3151,
+            "bbox_pixel_xyxy": [
+              640,
+              234,
+              662,
+              370
+            ]
+          }
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 4830,
+            "bbox_pixel_xyxy": [
+              634,
+              233,
+              668,
+              370
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "authored_crossroads",
+      "eye": [
+        188.0,
+        1.79999995231628,
+        24.0
+      ],
+      "focus": [
+        188.0,
+        2.0,
+        46.0
+      ],
+      "fov": 64,
+      "clip": 220,
+      "capital_distance_m": 12806.42120197919,
+      "existing_horizon_aabb_projection": {
+        "pixels": 0,
+        "bbox_pixel_xyxy": null
+      },
+      "existing_cottages_aabb_union_projection": {
+        "pixels": 141150,
+        "bbox_pixel_xyxy": [
+          0,
+          240,
+          1279,
+          409
+        ]
+      },
+      "existing_tower_aabb_projection": {
+        "pixels": 12732,
+        "bbox_pixel_xyxy": [
+          808,
+          268,
+          904,
+          400
+        ]
+      },
+      "projections_are_unoccluded_upper_bounds": true,
+      "support_test_only": [
+        {
+          "half_size_m": 1,
+          "box": [
+            [
+              236,
+              0.0,
+              25
+            ],
+            [
+              238,
+              24.0,
+              27
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 0,
+            "bbox_pixel_xyxy": null
+          }
+        },
+        {
+          "half_size_m": 2,
+          "box": [
+            [
+              235,
+              0.0,
+              24
+            ],
+            [
+              239,
+              24.0,
+              28
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 0,
+            "bbox_pixel_xyxy": null
+          }
+        },
+        {
+          "half_size_m": 3,
+          "box": [
+            [
+              234,
+              0.0,
+              23
+            ],
+            [
+              240,
+              24.0,
+              29
+            ]
+          ],
+          "unoccluded_projection": {
+            "pixels": 0,
+            "bbox_pixel_xyxy": null
+          }
+        }
+      ]
+    }
+  ],
+  "social_pads": [
+    {
+      "blocked_player": 0,
+      "blocked_wide": 0,
+      "center": [
+        176.0,
+        0.0,
+        63.0
+      ],
+      "nearest_protected_nonself": 7.21110248565674,
+      "samples": 289,
+      "size_xz": [
+        4,
+        4
+      ],
+      "terrain_max": 0.0,
+      "terrain_min": 0.0,
+      "near_mesh_aabb_intersections_at_walk_height": [],
+      "legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "blocked_player": 0,
+      "blocked_wide": 0,
+      "center": [
+        200.0,
+        0.0,
+        63.0
+      ],
+      "nearest_protected_nonself": 5.38516473770142,
+      "samples": 289,
+      "size_xz": [
+        4,
+        4
+      ],
+      "terrain_max": 0.0,
+      "terrain_min": 0.0,
+      "near_mesh_aabb_intersections_at_walk_height": [],
+      "legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "blocked_player": 4,
+      "blocked_wide": 50,
+      "center": [
+        165.0,
+        0.0,
+        57.0
+      ],
+      "nearest_protected_nonself": 11.6726179122925,
+      "samples": 289,
+      "size_xz": [
+        4,
+        4
+      ],
+      "terrain_max": 0.0,
+      "terrain_min": 0.0,
+      "near_mesh_aabb_intersections_at_walk_height": [],
+      "legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "blocked_player": 4,
+      "blocked_wide": 50,
+      "center": [
+        211.0,
+        0.0,
+        57.0
+      ],
+      "nearest_protected_nonself": 12.5299644470215,
+      "samples": 289,
+      "size_xz": [
+        4,
+        4
+      ],
+      "terrain_max": 0.0,
+      "terrain_min": 0.0,
+      "near_mesh_aabb_intersections_at_walk_height": [],
+      "legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "blocked_player": 0,
+      "blocked_wide": 0,
+      "center": [
+        188.0,
+        0.0,
+        62.0
+      ],
+      "nearest_protected_nonself": 5.0,
+      "samples": 289,
+      "size_xz": [
+        4,
+        4
+      ],
+      "terrain_max": 0.0,
+      "terrain_min": 0.0,
+      "near_mesh_aabb_intersections_at_walk_height": [],
+      "legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "blocked_player": 0,
+      "blocked_wide": 0,
+      "center": [
+        188.0,
+        0.0,
+        74.0
+      ],
+      "nearest_protected_nonself": 7.0,
+      "samples": 289,
+      "size_xz": [
+        4,
+        4
+      ],
+      "terrain_max": 0.0,
+      "terrain_min": 0.0,
+      "near_mesh_aabb_intersections_at_walk_height": [],
+      "legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    }
+  ],
+  "horizon_support": [
+    {
+      "center": [
+        237.0,
+        0.0,
+        26.0
+      ],
+      "current_crossing_8": 8,
+      "current_passable_samples": 81,
+      "diagonal_or_cardinal_escape": 8,
+      "half_size": 1.0,
+      "min_clearance": {
+        "foe": 152.59423828125,
+        "herb": 9999.0,
+        "protected": 16.0312194824219,
+        "road": 48.0,
+        "vein": 9999.0
+      },
+      "reserved_samples": 0,
+      "samples": 81,
+      "terrain": [
+        0.0,
+        0.0
+      ],
+      "test_only_rejected_crossing_8": 8,
+      "native_legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "nearest_native_legacy_root_center_m": {
+        "0": 43.29084963952772,
+        "1": 42.11806679337491,
+        "2": 149.77570441582534,
+        "3": 5.121073956399967
+      },
+      "nearest_macro_root_center_m": 108.17999418899112
+    },
+    {
+      "center": [
+        237.0,
+        0.0,
+        26.0
+      ],
+      "current_crossing_8": 8,
+      "current_passable_samples": 289,
+      "diagonal_or_cardinal_escape": 8,
+      "half_size": 2.0,
+      "min_clearance": {
+        "foe": 151.462860107422,
+        "herb": 9999.0,
+        "protected": 15.0,
+        "road": 47.0,
+        "vein": 9999.0
+      },
+      "reserved_samples": 0,
+      "samples": 289,
+      "terrain": [
+        0.0,
+        0.0163591329878494
+      ],
+      "test_only_rejected_crossing_8": 8,
+      "native_legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "nearest_native_legacy_root_center_m": {
+        "0": 43.29084963952772,
+        "1": 42.11806679337491,
+        "2": 149.77570441582534,
+        "3": 5.121073956399967
+      },
+      "nearest_macro_root_center_m": 108.17999418899112
+    },
+    {
+      "center": [
+        237.0,
+        0.0,
+        26.0
+      ],
+      "current_crossing_8": 8,
+      "current_passable_samples": 625,
+      "diagonal_or_cardinal_escape": 8,
+      "half_size": 3.0,
+      "min_clearance": {
+        "foe": 150.336288452148,
+        "herb": 9999.0,
+        "protected": 14.0,
+        "road": 46.0,
+        "vein": 9999.0
+      },
+      "reserved_samples": 0,
+      "samples": 625,
+      "terrain": [
+        0.0,
+        0.0342995943734787
+      ],
+      "test_only_rejected_crossing_8": 8,
+      "native_legacy_root_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "nearest_native_legacy_root_center_m": {
+        "0": 43.29084963952772,
+        "1": 42.11806679337491,
+        "2": 149.77570441582534,
+        "3": 5.121073956399967
+      },
+      "nearest_macro_root_center_m": 108.17999418899112
+    }
+  ],
+  "limits": [
+    "Exact native trace geometry and camera metadata; only quarter has a matched actual Blender raw Z/ID pass, treated as offline baseline, no new candidate image.",
+    "AABB ray intersections are permissive upper bounds; do not treat them as actual candidate geometry, visual fidelity, or native GPU measurements.",
+    "Other cameras only unoccluded projection, not first-hit evidence.",
+    "Support tests are hypothetical new shared collision; current authority explicitly permits passage; no positive production approval.",
+    "4x4 pads must remain walkable; static low-AABB intersections and actual runtime character/quest occupancy need visual verification. No fixture placement authorized here."
+  ]
+}
