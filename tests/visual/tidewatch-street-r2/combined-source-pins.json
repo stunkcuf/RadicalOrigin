@@ -1,0 +1,148 @@
+{
+  "status": "combined isolated source only; graphical hold; not part of immutable 3256",
+  "base_commit": "37959e34cf7b72ebb52f775a31a1280134eaa77c",
+  "files": {
+    "game.gd": {
+      "bytes": 255490,
+      "sha256": "1e61b62d34d7918a46135af9ecda25daf332ba3003ac7a9df62199ae4eb5967e"
+    },
+    "ground_click_walk.gd": {
+      "bytes": 4002,
+      "sha256": "04002fc415ad39148e0b3a1cc7c5cf85b1fceb13fda61e42e263a73e37f7c443"
+    },
+    "ground_cover.gd": {
+      "bytes": 17494,
+      "sha256": "c48de1e4876fe8723c4816e84a65b5d6fc7b1900f9857d77f1d4c11adad6e908"
+    },
+    "mouse_combat_preferences.gd": {
+      "bytes": 1784,
+      "sha256": "47142287580a22e80567a5f873c0be6df6cc9aa4fa7bebda1ff2be95745ea100"
+    },
+    "reach_art.gd": {
+      "bytes": 16248,
+      "sha256": "da9103b907420581b428ce975c94ea04b8e2aa7a592a2b674125c90e96e5a6fe"
+    },
+    "region_art.gd": {
+      "bytes": 23261,
+      "sha256": "465aa69daab17730463b6cb3847c5e696ceec5c81b6338fd00eab3b6ca0c0759"
+    },
+    "release_info.gd": {
+      "bytes": 793,
+      "sha256": "4dfed82b8776a9c39db7aca99c63507d9eb00b52360259dd2ed93a9b445d81b0"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Albedo.png": {
+      "bytes": 2885610,
+      "sha256": "3b2b15bfb7423ebf09ef79646f4f4cd73727477d175e115c7eb08a2dcab13fba"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Albedo.png.import": {
+      "bytes": 1106,
+      "sha256": "b56e636cfc5e9824576a277bda35e3cf198254fac590aba26414e7983ca281bb"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Normal.png": {
+      "bytes": 4404667,
+      "sha256": "094b9ad766ee842ac508914c226a064fb98bb02b0e26c11df6164fbb9c058952"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Normal.png.import": {
+      "bytes": 1105,
+      "sha256": "abc26220fd3f9b424f40b063e7fc578c2aa943525e8f5e66ed153e5e9867c574"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Roughness.png": {
+      "bytes": 1109624,
+      "sha256": "5a587b23e62b06725258417e2db8039195bcc9d22db51d7931eb8f5eee036ddb"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Roughness.png.import": {
+      "bytes": 1114,
+      "sha256": "29d95d99ddd408ef8cddcd91c625319ffcd7d5046348220aa4f93e420dc889f2"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2.gdshader": {
+      "bytes": 5634,
+      "sha256": "248009c572bf835ed432cd17f923c035fd2c1e07ed8f9ba5c99fcd4c5daa5bfb"
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2.gdshader.uid": {
+      "bytes": 20,
+      "sha256": "10800b66091df6dab2acc7c3a87aab8fe053b02ccc390e27c34a95bd18f7363d"
+    },
+    "trial_hud.gd": {
+      "bytes": 142086,
+      "sha256": "381c047f96368ebb2ce87f6bf2e76688a8a49f8ce1b5c39f32f260871568a635"
+    },
+    "trial_runtime.gd": {
+      "bytes": 402638,
+      "sha256": "fa6718a85bc32770f88498e17bf8dbe994c63ff41624b8bae5da3d916d27bae6"
+    }
+  },
+  "evidence": {
+    "tests/ux/3256-contextual-contact.patch": {
+      "bytes": 11032,
+      "sha256": "03d4814ebcd501338ea16e04a34f4047b022baa700ec737e8fac95f30cfa3e14"
+    },
+    "tests/ux/contact-combat_buffer_regression_qa.log": {
+      "bytes": 107,
+      "sha256": "1a4b55e5030093b3d190d8801c5f3b02b3d7c289d2ff0f25dcf94b3b54ea211b"
+    },
+    "tests/ux/contact-contextual_contact_qa.log": {
+      "bytes": 128,
+      "sha256": "1a76792433977133155ead69d770a86540f06f876a2d2ffc82c4fa8291e4abe1"
+    },
+    "tests/ux/contact-directional_dodge_qa.log": {
+      "bytes": 112,
+      "sha256": "7736e44556dd549bf511a98d54c968928e42886b105513404d76f525ce9b99a6"
+    },
+    "tests/ux/contact-first_journey_qa.log": {
+      "bytes": 12397,
+      "sha256": "e2e674fa2e21e6878e6d5d477075d6cefec31a57627fe55f5968df6cfd642f41"
+    },
+    "tests/ux/contact-ground_click_layout_qa.log": {
+      "bytes": 145,
+      "sha256": "35c7922751268915bafe9802d33ad1d86a0c1353b3ff93634f7dc30f0d22ab9a"
+    },
+    "tests/ux/contact-ground_click_walk_qa.log": {
+      "bytes": 205,
+      "sha256": "89ff3dcc2e1ff05438d1d04ca27397a6c9c654de5f0c930805c667dcf62975cd"
+    },
+    "tests/ux/contact-mouse_combat_qa.log": {
+      "bytes": 105,
+      "sha256": "483b23cd2a0274bbb1d28a9f0684458f1282b2a4db66fb07a22e48b5b3eec104"
+    },
+    "tests/ux/contact-mouse_settings_layout_qa.log": {
+      "bytes": 323,
+      "sha256": "80f4249f9fbe1aa9701356cd173bf31eb8671cadc58cf8df0d14a891ece9d7bd"
+    },
+    "tests/ux/contact-regional_reward_mouse_qa.log": {
+      "bytes": 116,
+      "sha256": "16e2332ef24a115113ce7437bd3dd0d0e9f77d6fd96e025877b222d1fbd2ec32"
+    },
+    "tests/ux/contextual_contact_qa.gd": {
+      "bytes": 9762,
+      "sha256": "d3b998e4e601bc477568428d1957b4f55168a111268aa6ef6185324d5f3b3ae2"
+    },
+    "tests/visual/tidewatch-street-r2/art-native.json": {
+      "bytes": 17883,
+      "sha256": "f609df64c4dfe41c34781a11442d8cecd4ebda826649b7b46946b361cf14dcc3"
+    },
+    "tests/visual/tidewatch-street-r2/art-native.log": {
+      "bytes": 103,
+      "sha256": "1a66b105e1ca6bfdf44661e4d4e23492a80507954b4065d5d18b6d8e85556170"
+    },
+    "tests/visual/tidewatch-street-r2/cover-regression.log": {
+      "bytes": 179,
+      "sha256": "7b7017ac8a1389c7923d48bff8ee146f737a2c98e0d2dbc2baa9b5224d8e3cb1"
+    },
+    "tests/visual/tidewatch-street-r2/entrance-regression.log": {
+      "bytes": 632,
+      "sha256": "e6f8e1e4a82655f55af72b66f68bf4c3dd45d2c7af35650192db9ff07450cf21"
+    },
+    "tests/visual/tidewatch-street-r2/runtime.log": {
+      "bytes": 966,
+      "sha256": "65438c3cee35bed3ce423f0bc72bc40eabea44cb0d1dcb02dcb3c071374d90ee"
+    },
+    "tests/visual/tidewatch-street-r2/street-r2-engineering.patch": {
+      "bytes": 2878,
+      "sha256": "86e82aaa8cfccc8690f45597ea0febf0b07ad8cd0b885d34a57ec6e4ab32a43c"
+    },
+    "tests/visual/tidewatch-street-r2/tidewatch_street_runtime_qa.gd": {
+      "bytes": 8005,
+      "sha256": "5f43dd5615acbc27884c1d394a187d0d34c6910411bcbb776eeed51121a4367d"
+    }
+  }
+}

@@ -1,0 +1,229 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -329,6 +329,10 @@
+ var story_page:=false
+ var story_choice:=-1
+ var story_choice_site:=-2
++# Presentation only. Never change tracked route or durable story from a read.
++var story_contact_site:=-1
++var story_contact_sent:Dictionary={}
++var story_contact_sent_ms:=-10000
+ var memory_page:=false
+ var journey_page:=false
+ const Journey=preload("res://realm_journey.gd")
+@@ -4583,7 +4587,73 @@
+ 			journal_open=false
+ 			release_drag()
+ 
++# A visible, exact story contact can be used with the mouse as well as E/L.
++# Recompute on click; a stale painted prompt cannot accept a different quest,
++# open a different region, target a foe, or acquire a ground destination.
++func story_contact(note:String)->Dictionary:
++	if not combat_input_allowed() or drag!=0 or frame.get("phase","")!="outpost" or not frame.get("realm",false) or not danger.is_empty() or frame.get("award_state",0)==2:return {}
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var book:Array=frame.get("story",[])
++	if me.is_empty() or me.hp<=0 or me.get("travel_lock",0.)>.05 or not Sim.Story.valid(book) or not nearby_rescue().is_empty():return {}
++	# The original plaza apprenticeship is the first task for new heroes.
++	# Use the exact hub contact, current progress and existing E operation.
++	if me.p.length()<23. and Journey.apprentice_local(frame,me,realm_build) and Sim.Loot.nearest(me.p,near_loot)==0:
++		var goal:=Journey.apprentice_goal(frame,me)
++		var hub:=Sim.hub_context(me.p)
++		var op:=""
++		var label:=""
++		if note==goal.onboard.controls and goal.p is Vector3 and me.p.distance_to(goal.p)<=Sim.USE_REACH:
++			match hub.get("kind",""):
++				"steward":
++					if not me.commission_active and note=="E to accept":op="accept";label="Accept commission"
++					elif me.commission_active and me.seal==1 and note=="E to deliver":op="deliver";label="Deliver seal"
++				"workshop":
++					if me.commission_active and me.ore==3 and me.seal==0 and note=="E to forge":op="craft";label="Forge conduit seal"
++				"ore":
++					if me.commission_active and me.ore<3 and me.seal==0 and note=="E to gather" and frame.get("node_cd",[]).size()>hub.index and frame.node_cd[hub.index]<=.01:op="harvest";label="Gather Lumenstone"
++		if not op.is_empty():
++			return {"site":-1,"mode":"interact","op":op,"note":note,"label":"E  •  "+label+"  ·  Click","book":book.duplicate(),"build":realm_build,"hero":local_id(),"state":[me.commission_active,me.ore,me.seal,me.commissions,hub.get("index",-1)]}
++	var site:=Sim.Land.Sites.nearby(me.p)
++	if site<0:return {}
++	var regional:=realm_build>=Sim.Story.Regional.BUILD
++	var contact:=Sim.Story.prompt(book,me.p,regional)
++	# Do not replace compound, unrelated or higher-priority HUD instructions.
++	if contact.is_empty() or note!=contact:return {}
++	var mode:=""
++	var op:=""
++	if contact.begins_with("E   "):
++		if regional_reward_site()==site:
++			mode="reward"
++		else:
++			# E can have another service at the current location; leave that
++			# interaction to its existing keyboard path rather than mislabel it.
++			if can_use_armory():return {}
++			op=Sim.Story.use(book,me.p,5,regional)
++			if op.is_empty():return {}
++			mode="interact"
++	elif contact.begins_with("L   "):
++		mode="read"
++	else:return {}
++	return {"site":site,"mode":mode,"op":op,"note":contact,"label":contact.left(1)+"  •  "+contact.substr(4)+"  ·  Click","book":book.duplicate(),"build":realm_build,"hero":local_id()}
++
++func click_story_contact(drawn:Dictionary):
++	if drawn.is_empty():return
++	var current:=story_contact(prompt())
++	if current.is_empty() or current!=drawn:return
++	if current.mode=="interact":
++		# Suppress a repeated press on the same acknowledged state until
++		# progress is received; allow a deliberate retry after packet delay.
++		var now:=Time.get_ticks_msec()
++		if story_contact_sent==current and now-story_contact_sent_ms<1300:return
++		story_contact_sent=current.duplicate(true)
++		story_contact_sent_ms=now
++		send_action(5)
++	else:
++		open_story()
++		story_contact_site=current.site
++
+ func open_story():
++	story_contact_site=-1
+ 	if is_instance_valid(hud):
+ 		hud.reward_drawn_site=-1
+ 		hud.reward_drawn_boxes.clear()
+@@ -4870,7 +4940,12 @@
+ 		return
+ 	if journal_open:
+ 		if story_page and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+-			if not event.double_click:click_regional_reward(event.position)
++			if not event.double_click:
++				if is_instance_valid(hud) and regional_reward_site()<0 and hud.story_close_hit(event.position):
++					journal_open=false
++					story_contact_site=-1
++					story_choice=-1
++				else:click_regional_reward(event.position)
+ 			return
+ 		if adventure_log_page and not story_page and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+ 			adventure_log_click(event.position)
+@@ -5059,6 +5134,10 @@
+ 		elif event.button_index==MOUSE_BUTTON_LEFT:
+ 			if drag!=0:return
+ 			if is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
++			if is_instance_valid(hud) and hud.story_contact_hit(event.position):
++				if not event.double_click and not event.shift_pressed and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed and hud.story_contact_drawn_size==hud.size:
++					click_story_contact(hud.story_contact_drawn)
++				return
+ 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
+ 			if slot==Sim.Supplies.DRINK: try_tonic()
+ 			elif slot in [1,2,Sim.Kit.ALTERNATE]:manual_combat(slot)
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -30,6 +30,12 @@
+ var world_click_regions:Array[Rect2]=[]
+ var reward_drawn_site:=-1
+ var reward_drawn_boxes:Dictionary={}
++var story_contact_drawn:Dictionary={}
++var story_contact_drawn_rect:=Rect2()
++var story_contact_drawn_size:=Vector2.ZERO
++var story_close_drawn:=Rect2()
++var story_close_drawn_size:=Vector2.ZERO
++
+ 
+ func panel(r:Rect2):
+ 	world_click_regions.append(r)
+@@ -267,8 +273,34 @@
+ 	draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))
+ 	target_text(Vector2(size.x*.5,size.y-6),help,size.x-16,12,DIM)
+ 
++static func contact_rect(view:Vector2,label_width:float)->Rect2:
++	# The same existing prompt lane, taller than the old 32px strip.
++	# Keep at least 8px separation from the hotbar and every viewport edge.
++	if view.x<380. or view.y<320.:return Rect2()
++	var width:=minf(view.x-24.,maxf(264.,label_width+40.))
++	return Rect2(view.x*.5-width*.5,view.y-133,width,42.)
++
++func story_contact_hit(at:Vector2)->bool:
++	# An old painted contact still owns its pixels until the next redraw;
++	# the runtime separately rejects a changed site/state/layout.
++	return visible and not story_contact_drawn.is_empty() and story_contact_drawn_rect.has_point(at)
++
+ func action_prompt(note:String):
+ 	if note.is_empty(): return
++	var contact:Dictionary=trial.story_contact(note)
++	if not contact.is_empty():
++		var label:String=contact.label
++		var w:=font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
++		var r:=contact_rect(size,w)
++		if r.has_area() and w<=r.size.x-20.:
++			story_contact_drawn=contact
++			story_contact_drawn_rect=r
++			story_contact_drawn_size=size
++			panel(r)
++			draw_rect(r.grow(-2),Color("#23454b") if r.has_point(get_local_mouse_position()) else Color("#243b40"))
++			draw_rect(r,Color(GOLD,.85),false,1.5)
++			center(Vector2(r.get_center().x,r.position.y+26),label,14,Color.WHITE)
++			return
+ 	var width:=minf(size.x-20,maxf(384.,font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+24.))
+ 	panel(Rect2(size.x*.5-width*.5,size.y-125,width,32))
+ 	center(Vector2(size.x*.5,size.y-104),note,12 if width<font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+22 else 14,GOLD)
+@@ -918,6 +950,15 @@
+ 		armory_button(button,"%d  %s"%[i+1,item.button],true)
+ 	text(Vector2(x,r.end.y-13),"Choose any route • suggestions do not grant rewards",12,DIM)
+ 
++static func story_close_rect(r:Rect2)->Rect2:
++	# The established full-height story card has a reserved footer.
++	# Very compact legacy cards keep their original keyboard close.
++	if r.size.x<400. or r.size.y<440.:return Rect2()
++	return Rect2(r.end.x-130,r.end.y-42,108,30)
++
++func story_close_hit(at:Vector2)->bool:
++	return visible and story_close_drawn_size==size and story_close_drawn.has_area() and story_close_drawn==story_close_rect(journal_rect(size)) and story_close_drawn.has_point(at)
++
+ func journal(me:Dictionary):
+ 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.48))
+ 	if trial.adventure_log_page and not trial.story_page:
+@@ -933,6 +974,12 @@
+ 	var y:=r.position.y
+ 	if trial.story_page:
+ 		story(me,r)
++		if trial.regional_reward_site()<0:
++			var close:=story_close_rect(r)
++			if close.has_area():
++				story_close_drawn=close
++				story_close_drawn_size=size
++				armory_button(close,"Close • Esc",true)
+ 		return
+ 	if trial.memory_page:
+ 		memory(me,r)
+@@ -1303,6 +1350,11 @@
+ 
+ func _draw():
+ 	world_click_regions.clear()
++	story_contact_drawn.clear()
++	story_contact_drawn_rect=Rect2()
++	story_contact_drawn_size=Vector2.ZERO
++	story_close_drawn=Rect2()
++	story_close_drawn_size=Vector2.ZERO
+ 	reward_drawn_site=-1
+ 	reward_drawn_boxes.clear()
+ 	partner_rows.clear()
+@@ -2276,7 +2328,7 @@
+ 		draw_string(font,at+Vector2(14,18),detail,HORIZONTAL_ALIGNMENT_LEFT,width-18.,12,DIM)
+ 	var footer_y:=r.size.y-66.
+ 	text(left+Vector2(0,footer_y),"Guardians %d/%d • %s"%[Sim.Story.count((bits>>3)&127),Sim.Story.Lore.REGIONS[i].count,"Memory claimed" if bits&Sim.Story.CLAIM else "Return to the guide when complete"],13,CYAN)
+-	text(left+Vector2(0,r.size.y-25),"T  Track story     •     L / Esc  Close",13,GOLD)
++	text(left+Vector2(0,r.size.y-25),"T  Track story" if story_close_rect(r).has_area() else "T  Track story     •     L / Esc  Close",13,GOLD)
+ 
+ func story(me:Dictionary,r:Rect2):
+ 	var book:Array=trial.frame.get("story",Sim.Story.EMPTY)
+@@ -2286,7 +2338,7 @@
+ 		var active:Dictionary=trial.raw_route()
+ 		if trial.current_route() in ["story",Journey.FIRST_MODE,"pact_rendezvous"] and active.has("chapter"):
+ 			preferred=int(active.chapter)
+-	var i:=Wayfinder.chapter(trial.frame,me.p,preferred)
++	var i:=local_chapter if local_chapter>=0 and trial.story_contact_site==local_chapter else Wayfinder.chapter(trial.frame,me.p,preferred)
+ 	var seals:=0
+ 	for j in range(7):
+ 		if book[j]&Sim.Story.CLAIM: seals+=1
+@@ -2335,4 +2387,6 @@
+ 		text(left+Vector2(0,316),clue,15,GOLD)
+ 		text(left+Vector2(0,353),region.reward+("    •    Claimed" if book[i]&Sim.Story.CLAIM else "    •    2 Aether at the guide"),15,DIM)
+ 	draw_line(left+Vector2(0,399),left+Vector2(width,399),Color("#466775"))
+-	text(left+Vector2(0,427),"L / Esc   Close      T   Track story      World stays live" if not finale else "L / Esc   Close      World stays live",14,DIM)
++	var footer:="T  Track story • World stays live" if not finale else "World stays live"
++	if not story_close_rect(r).has_area():footer="L / Esc   Close      "+footer
++	text(left+Vector2(0,427),footer,14,DIM)

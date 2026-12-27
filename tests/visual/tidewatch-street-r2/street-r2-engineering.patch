@@ -1,0 +1,42 @@
+--- a/game/reach_art.gd
++++ b/game/reach_art.gd
+@@ -136,7 +136,9 @@
+ 		var tp:String=path+"Tidewatch-Street-R2-"+suffix+".png"
+ 		if not ResourceLoader.exists(tp):return {}
+ 		var tex:=load(tp) as Texture2D
+-		if tex==null:return {}
++		# A malformed or reduced-resolution map is not the authored kit.
++		# Use metadata only: do not decode three large mip chains on entry.
++		if tex==null or tex.get_width()!=2048 or tex.get_height()!=2048:return {}
+ 		result[suffix.to_lower()]=tex
+ 	return result
+ 
+@@ -144,24 +146,18 @@
+ 	var land:=MeshInstance3D.new()
+ 	land.name="BasinGround"
+ 	land.mesh=ground_mesh(modern)
++	var street:=tidewatch_street_resources(street_path)
+ 	var mat:=ShaderMaterial.new()
+-	mat.shader=preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2.gdshader")
++	# Select the complete shader before binding maps; never change the shader
++	# of an already bound material or expose a partially installed plaza.
++	mat.shader=preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2.gdshader") if street.is_empty() else street.shader
+ 	mat.set_shader_parameter("trail_albedo",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Albedo.png"))
+ 	mat.set_shader_parameter("trail_normal",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Normal.png"))
+ 	mat.set_shader_parameter("trail_roughness",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Roughness.png"))
+ 	mat.set_shader_parameter("meadow_albedo",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Albedo.png"))
+ 	mat.set_shader_parameter("meadow_normal",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Normal.png"))
+ 	mat.set_shader_parameter("meadow_roughness",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Roughness.png"))
+-	var street:=tidewatch_street_resources(street_path)
+ 	if not street.is_empty():
+-		mat.shader=street.shader
+-		# Reapply all exact R2 bindings after changing shader.
+-		mat.set_shader_parameter("trail_albedo",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Albedo.png"))
+-		mat.set_shader_parameter("trail_normal",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Normal.png"))
+-		mat.set_shader_parameter("trail_roughness",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Trail-Roughness.png"))
+-		mat.set_shader_parameter("meadow_albedo",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Albedo.png"))
+-		mat.set_shader_parameter("meadow_normal",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Normal.png"))
+-		mat.set_shader_parameter("meadow_roughness",preload("res://tidewatch_surface_r2/Tidewatch-Surface-R2-Meadow-Roughness.png"))
+ 		for suffix in ["albedo","normal","roughness"]:
+ 			mat.set_shader_parameter("paving_"+suffix,street[suffix])
+ 	# Flag is attached to the current world owner; no mutable cross-world state.
