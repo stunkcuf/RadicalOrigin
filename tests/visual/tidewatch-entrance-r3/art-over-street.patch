@@ -1,0 +1,69 @@
+--- a/game/region_art.gd
++++ b/game/region_art.gd
+@@ -269,6 +269,7 @@
+ # One mesh per kind, referenced by all matching anchors; don't retain the
+ # temporary imported scene or partially replace the primitive fallback.
+ const TIDEWATCH_ENTRANCE_PATH="res://assets/tidewatch_entrance_r2/Tidewatch-Entrance-R2-Kit.glb"
++const TIDEWATCH_ENTRANCE_R3_PATH="res://assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV.glb"
+ const TIDEWATCH_ENTRANCE_KINDS=["EntrancePier","Wall","WallCrown","StreetLantern"]
+ 
+ static func tidewatch_entrance_meshes(path:=TIDEWATCH_ENTRANCE_PATH)->Dictionary:
+@@ -286,6 +287,45 @@
+ 	kit.free()
+ 	return meshes
+ 
++# Art R3: exact Entrance R2 four-piece surface UV/contact derivative.
++# Resolve all four, validate the original envelopes and material sets, then
++# atomically select. Preserve original materials, roots and fallback.
++static func tidewatch_entrance_r3(original:Dictionary,path:=TIDEWATCH_ENTRANCE_R3_PATH)->Dictionary:
++	if original.size()!=TIDEWATCH_ENTRANCE_KINDS.size() or not ResourceLoader.exists(path):return original
++	var packed:=load(path) as PackedScene
++	if packed==null:return original
++	var kit:=packed.instantiate()
++	var corrected:Dictionary={}
++	for kind in TIDEWATCH_ENTRANCE_KINDS:
++		var piece:=kit.find_child(kind,true,false) as MeshInstance3D
++		if piece==null or piece.mesh==null or not piece.transform.is_equal_approx(Transform3D.IDENTITY):break
++		var mesh:=piece.mesh
++		var before:Mesh=original[kind]
++		var box:=before.get_aabb()
++		var after:=mesh.get_aabb()
++		var lower:=Vector3.UP*.060
++		if mesh.get_surface_count()!=before.get_surface_count() or not after.position.is_equal_approx(box.position-lower) or not after.end.is_equal_approx(box.end):break
++		var mats:Dictionary={}
++		for i in before.get_surface_count():
++			var mat:=before.surface_get_material(i)
++			if mat!=null:mats[mat.resource_name]=mat
++		var names:Dictionary={}
++		for i in mesh.get_surface_count():
++			var mat:=mesh.surface_get_material(i)
++			if mat!=null and mats.has(mat.resource_name):names[mat.resource_name]=true
++		if mats.size()!=before.get_surface_count() or names.size()!=mats.size():break
++		corrected[kind]={"mesh":mesh,"mats":mats}
++	kit.free()
++	if corrected.size()!=4:return original
++	var result:=original.duplicate()
++	for kind in corrected:
++		var mesh:Mesh=corrected[kind].mesh
++		var mats:Dictionary=corrected[kind].mats
++		for i in mesh.get_surface_count():
++			mesh.surface_set_material(i,mats[mesh.surface_get_material(i).resource_name])
++		result[kind]=mesh
++	return result
++
+ static func tidewatch_entrance_piece(parent:Node3D,kind:String,meshes:Dictionary)->bool:
+ 	if not meshes.has(kind):return false
+ 	var instance:=MeshInstance3D.new()
+@@ -295,9 +335,11 @@
+ 	parent.add_child(instance)
+ 	return true
+ 
+-static func fortification(g:Node3D,index:int,entrance_path:=TIDEWATCH_ENTRANCE_PATH,street_on_terrain:=false)->Array[Node3D]:
++static func fortification(g:Node3D,index:int,entrance_path:=TIDEWATCH_ENTRANCE_PATH,street_on_terrain:=false,r3_path:=TIDEWATCH_ENTRANCE_R3_PATH)->Array[Node3D]:
+ 	var lamps:Array[Node3D]=[]
+ 	var entrance:Dictionary=tidewatch_entrance_meshes(entrance_path) if index==0 else {}
++	if index==0 and street_on_terrain:
++		entrance=tidewatch_entrance_r3(entrance,r3_path)
+ 	var wall:=color(index,"wall")
+ 	var trim:=color(index,"trim")
+ 	var roof_col:=color(index,"roof")

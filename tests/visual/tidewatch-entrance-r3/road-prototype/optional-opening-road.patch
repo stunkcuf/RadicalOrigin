@@ -1,0 +1,59 @@
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -354,12 +354,56 @@
+ 		if contact.begins_with("E"):return contact
+ 	return "Follow the gold arrow • WASD move • T restores quest tracking"
+ 
++# Source-only opening route prototype, intentionally disabled for any
++# published build. The visual benchmark must prove it before assigning a build.
++const SCENIC_OPENING_BUILD=2147483647
++# Existing trade graph and settlement main street, not new markers or roads.
++const OPENING_ROAD=[Vector3(14,0,24),Vector3(26,0,24),Vector3(82,0,17),Vector3(134,0,24),Vector3(188,0,24),Vector3(188,0,46),Vector3(188,0,58)]
++static func opening_road(goal:Dictionary,frame:Dictionary,me:Dictionary,build:int)->Dictionary:
++	if build<SCENIC_OPENING_BUILD or goal.get("first_stage",-1)!=0 or goal.get("apprentice",false) or goal.get("hostile",false) or goal.get("approximate",false):return goal
++	if frame.get("phase","")!="outpost" or not frame.get("realm",false) or frame.get("award_state",0)==2 or me.get("travel_lock",0.)>.05:return goal
++	if not Sim.Story.valid(frame.get("story")) or int(frame.story[0])!=0 or int(me.get("commissions",0))<=0 or not me.get("p") is Vector3 or me.get("hp",0)<=0 or frame.get("hub_fault",false):return goal
++	if not me.p.is_finite():return goal
++	var destination:Vector3=Sim.Land.SITES[0]+Sim.Story.GUIDE
++	if goal.get("p")!=destination:return goal
++	var origin:Vector3=me.p
++	origin.y=0
++	if origin.distance_to(destination)<=Sim.Story.REACH:return goal
++	var line:=OPENING_ROAD.duplicate();line.append(destination)
++	var closest:=INF
++	var projection:=Vector3.ZERO
++	var turn_index:=0
++	for i in range(line.size()-1):
++		var a:Vector3=line[i];var b:Vector3=line[i+1]
++		var at:=Geometry2D.get_closest_point_to_segment(Vector2(origin.x,origin.z),Vector2(a.x,a.z),Vector2(b.x,b.z))
++		var point:=Vector3(at.x,0,at.y)
++		var gap:=origin.distance_squared_to(point)
++		if gap<closest:
++			closest=gap;projection=point;turn_index=i+1
++	# Wanderers beyond this opening corridor retain the normal guide.
++	if closest>36.*36.:return goal
++	if turn_index==1 and projection==line[0] and origin.distance_to(projection)>4.:
++		turn_index=0
++	elif origin.distance_to(line[turn_index])<4. and turn_index<line.size()-1:
++		turn_index+=1
++	var turn:Vector3=line[turn_index]
++	if closest>7.*7. and origin.distance_to(turn)>8. and Wayfinder.walkable_segment(origin,projection):
++		turn=projection
++	if turn==destination:return goal
++	var result:=goal.duplicate(true)
++	result.p=turn;result.destination=destination;result.trail=true
++	result.detail="Trade road to Tidewatch • "+Wayfinder.bearing_hint(origin,destination)
++	if result.has("onboard"):result.onboard.controls="Follow the road • E to speak at Tidewatch"
++	return result
++
+ # The short Tidewatch-to-Waystation return straddles the road graph's 180m
+ # cutoff. Use bounded local collision guidance for that local basin leg so
+ # the target cannot flip between a nearby road junction and the forge.
+ static func first_route(frame:Dictionary,me:Dictionary,build:int,modern:=true)->Dictionary:
+ 	var goal:=first_goal(frame,me,build)
+ 	if goal.get("apprentice",false):return goal
++	var scenic:=opening_road(goal,frame,me,build)
++	if scenic!=goal:return scenic
+ 	if goal.get("first_stage",-1)==1 and goal.get("p") is Vector3 and me.p.distance_to(goal.p)<240.:
+ 		return goal
+ 	return Wayfinder.trail_guide(goal,frame,me,modern)
