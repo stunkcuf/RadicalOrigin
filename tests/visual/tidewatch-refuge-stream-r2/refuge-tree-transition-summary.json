@@ -1,0 +1,111 @@
+{
+  "status": "Offline CPU exact triangle silhouette projection; alpha base/box-mip4 approximate; no runtime render or performance proof",
+  "summary": {
+    "60": {
+      "base_alpha": {
+        "views": 184,
+        "changed_fraction_min_median_max": [
+          0.438255033557047,
+          0.535501328363791,
+          0.6955926635641938
+        ],
+        "changed_pixels_min_median_max": [
+          400,
+          1224.5,
+          2573
+        ],
+        "views_over_half_changed": 143
+      },
+      "box_mip4": {
+        "views": 184,
+        "changed_fraction_min_median_max": [
+          0.4393837910247823,
+          0.5327119534773594,
+          0.6960918283684067
+        ],
+        "changed_pixels_min_median_max": [
+          398,
+          1220.0,
+          2575
+        ],
+        "views_over_half_changed": 136
+      }
+    },
+    "68": {
+      "base_alpha": {
+        "views": 184,
+        "changed_fraction_min_median_max": [
+          0.43838158871566446,
+          0.5359595664439745,
+          0.6865935620799434
+        ],
+        "changed_pixels_min_median_max": [
+          295,
+          959.0,
+          1989
+        ],
+        "views_over_half_changed": 139
+      },
+      "box_mip4": {
+        "views": 184,
+        "changed_fraction_min_median_max": [
+          0.43471810089020774,
+          0.5342731699436906,
+          0.6862190812720848
+        ],
+        "changed_pixels_min_median_max": [
+          298,
+          956.5,
+          1984
+        ],
+        "views_over_half_changed": 137
+      }
+    }
+  },
+  "atlas_alpha_mips": {
+    "0": {
+      "size": 1024,
+      "coverage_above_cutoff": 0.40594959259033203
+    },
+    "1": {
+      "size": 512,
+      "coverage_above_cutoff": 0.40663909912109375
+    },
+    "2": {
+      "size": 256,
+      "coverage_above_cutoff": 0.4069671630859375
+    },
+    "3": {
+      "size": 128,
+      "coverage_above_cutoff": 0.40948486328125
+    },
+    "4": {
+      "size": 64,
+      "coverage_above_cutoff": 0.4111328125
+    },
+    "5": {
+      "size": 32,
+      "coverage_above_cutoff": 0.4111328125
+    },
+    "6": {
+      "size": 16,
+      "coverage_above_cutoff": 0.42578125
+    },
+    "7": {
+      "size": 8,
+      "coverage_above_cutoff": 0.359375
+    },
+    "8": {
+      "size": 4,
+      "coverage_above_cutoff": 0.1875
+    },
+    "9": {
+      "size": 2,
+      "coverage_above_cutoff": 0.0
+    },
+    "10": {
+      "size": 1,
+      "coverage_above_cutoff": 0.0
+    }
+  }
+}

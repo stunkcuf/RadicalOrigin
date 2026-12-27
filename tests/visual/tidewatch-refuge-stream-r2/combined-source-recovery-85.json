@@ -1,0 +1,2154 @@
+{
+  "base_pin_manifest": "tests/visual/tidewatch-vegetation-detail/combined-source-pins.json",
+  "note": "Exact bytes only. Scratch paths identify audited provenance, not durable release paths. Generated import metadata never counted unless exact. Six full graphics packs not recovered.",
+  "total": 307,
+  "previous_exact_union": 53,
+  "verified_exact": 85,
+  "missing": 222,
+  "new_exact": [
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit.glb",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-albedo.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-normal.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-roughness.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-albedo.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-normal.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-roughness.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-albedo.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-normal.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-roughness.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-albedo.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-normal.png",
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-roughness.png",
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-AO-Bark-Roughness.png",
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-Albedo.png",
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-Normal.png",
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-AO-Leaf-Roughness.png",
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-Albedo.png",
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-Normal.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit.glb",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-albedo.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-normal.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-roughness.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-albedo.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-normal.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-roughness.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-albedo.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-normal.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-roughness.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-albedo.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-normal.png",
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-roughness.png"
+  ],
+  "full_graphics_packs_recovered": 0,
+  "files": {
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV.glb": {
+      "bytes": 5402644,
+      "sha256": "43bdf7549aa1a9a4111c1225253aa9d38ccd1941262da780460506739032da62",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV.glb.import": {
+      "bytes": 1292,
+      "sha256": "9056ed04e84ea122147f5d10dfd10c6f43fb6c14cd487403a57ae1ea03d94e36",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_bronze-albedo.png": {
+      "bytes": 241219,
+      "sha256": "42cf3b54e076dc25ad9dff207d68e8be1a5bdd8c088e31fa58d5a07de096c054",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_bronze-albedo.png.import": {
+      "bytes": 1242,
+      "sha256": "c7c5d56398c574a0cc1da864dbcfc6113ed1c25966d2daf0e0ced4ce752e02ca",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_bronze-normal.png": {
+      "bytes": 93119,
+      "sha256": "eb590e6a43d2a2a81a70223bda0e281db98801cbee7be52347f2d1edd0623a95",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_bronze-normal.png.import": {
+      "bytes": 1242,
+      "sha256": "9986d539492990a0c62cf1ef1d4aebbe7edb35c6e7bd2efcdd59c776a46d1e14",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_bronze-roughness.png": {
+      "bytes": 145919,
+      "sha256": "05e2063263a9780a919b142ce2138033ee57a30308a8b6adc7a9878df5b7aee9",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_bronze-roughness.png.import": {
+      "bytes": 1251,
+      "sha256": "769480be5fc7a7fcf0af00d22e394760aa6dac4d8a461f2b97a1435eefbe507f",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_limestone-albedo.png": {
+      "bytes": 906718,
+      "sha256": "458bbe228a4427ba09c7bbce3cf28fd87fd03797b7627f3cc9de8c3e247598e8",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_limestone-albedo.png.import": {
+      "bytes": 1251,
+      "sha256": "ae870e5e41de396747783acdfbd3510abf652bc07a315f31798d87e1e20dd2f6",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_limestone-normal.png": {
+      "bytes": 378084,
+      "sha256": "2fd31c43a36085aac1911c4912ff2787136f8af631283fa5f441fdce79446a27",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_limestone-normal.png.import": {
+      "bytes": 1251,
+      "sha256": "a21f4d42c9ab43ec934be4d16e1ee42ad7bad8abdf5d770f2d42316ea749d352",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_limestone-roughness.png": {
+      "bytes": 265271,
+      "sha256": "340e6e2697fd76901be56dbb9d3941dbcfa8502a58eee14b34c270af9974ff71",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_limestone-roughness.png.import": {
+      "bytes": 1259,
+      "sha256": "4829fe6f65df3e48d8afded1b5d89a138a2364e204fb47885a643e762c765c1c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_slate-albedo.png": {
+      "bytes": 228308,
+      "sha256": "19ffd5a33af2dc551d716493a62a659864e32a6ab9b9e461d4d598ce0fc383c6",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_slate-albedo.png.import": {
+      "bytes": 1239,
+      "sha256": "8896af36cd5a2e7d64bdd8bdb069961d2acc55e9fab702ea7c72e0776bd302bb",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_slate-normal.png": {
+      "bytes": 145062,
+      "sha256": "5fc2cd6b51bfeb0268ce71a7de47792dc69ac971b098dc03393aa1afb1fb8280",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_slate-normal.png.import": {
+      "bytes": 1238,
+      "sha256": "65e53e99086808b54860f5554c5d74d8d6b8cd642eb8ab9fb5e27f5aba1dce74",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_slate-roughness.png": {
+      "bytes": 157164,
+      "sha256": "b8ea74d9bcd2f93d3579601eaab9675283456b3865350dfa1d495c7d5aa0a0ae",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_slate-roughness.png.import": {
+      "bytes": 1248,
+      "sha256": "0748134a982f02b94601fb4b83f3f0b0de085531d9bbf17c7c75557d637ea602",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_stone-albedo.png": {
+      "bytes": 880608,
+      "sha256": "23cb1370ce805632d0616ce4df7828eaee7582f9dfb72c517d77117bddb1523b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_stone-albedo.png.import": {
+      "bytes": 1238,
+      "sha256": "24d7c8974294b71e15e6a208d2097f1a9745550f5dffe0c8e14a282747368174",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_stone-normal.png": {
+      "bytes": 406934,
+      "sha256": "83d850b9d6c81a3765da8eb2c31a4c32d170f4db7b9b1ccaf48863a516a7f745",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_stone-normal.png.import": {
+      "bytes": 1239,
+      "sha256": "9cfe86515d5ea926aefe988cda73201dd0a44c5c7e7c9f0b623ec9109510729a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_stone-roughness.png": {
+      "bytes": 269943,
+      "sha256": "9d3bb79e49e1a9d0ab9ca89e93ef14f0ebbb30d70636ce1f54bc63d9ffc36d25",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_stone-roughness.png.import": {
+      "bytes": 1247,
+      "sha256": "4460dd9ddcd6d5b37fe4b37dd42cb996555a20af14c809ce36503365972f17bf",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_wood-albedo.png": {
+      "bytes": 214000,
+      "sha256": "fe30392ad276e6ad09c64307ea58488b961bc5f7a6dcf10b16678de0f9541df5",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_wood-albedo.png.import": {
+      "bytes": 1236,
+      "sha256": "35d42ba19a7296a90c5590258f48c96c5e529ed2208a0a7d3f475faa2abdf540",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_wood-normal.png": {
+      "bytes": 170009,
+      "sha256": "460cb5a9d0ce21167c853fe58ec173bef9a69728802d5ece349cc796e1f9d04a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_wood-normal.png.import": {
+      "bytes": 1236,
+      "sha256": "7fce4e3f98c85a4deb8c67e2153270de31b6378d47f9137a70626d7fd7f501c1",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_wood-roughness.png": {
+      "bytes": 91787,
+      "sha256": "f142db4e71612013c1eb3ecb3afdb0272c4802c19174c37704148c59b1e7c067",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_entrance_r3/Tidewatch-Entrance-R3-Contact-UV_wood-roughness.png.import": {
+      "bytes": 1245,
+      "sha256": "cf50f38b155758934faf8d16de2afd3caa8de30538a8571dd2d7c30de5777bfd",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit.glb": {
+      "bytes": 2894592,
+      "sha256": "5c0bf454d50e6d9b07a0f386bed5cf26a30ca44f164ad512810c2cde8297f0aa",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit.glb.import": {
+      "bytes": 1263,
+      "sha256": "993e97be778cb9ae4d9487dd351dc77f5dcde7d90b2401b6a7a5dbd3013c4256",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-albedo.png": {
+      "bytes": 241219,
+      "sha256": "42cf3b54e076dc25ad9dff207d68e8be1a5bdd8c088e31fa58d5a07de096c054",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-albedo.png.import": {
+      "bytes": 1213,
+      "sha256": "6e5d00fa6c543e385664b6c74da71e78c621dbff0f040d65a5439a8706bf2688",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-normal.png": {
+      "bytes": 93119,
+      "sha256": "eb590e6a43d2a2a81a70223bda0e281db98801cbee7be52347f2d1edd0623a95",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-normal.png.import": {
+      "bytes": 1213,
+      "sha256": "d4fda2658253c18bcff7a330131b3e06d19b20d3095923d895f9971c054c23e3",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-roughness.png": {
+      "bytes": 145919,
+      "sha256": "05e2063263a9780a919b142ce2138033ee57a30308a8b6adc7a9878df5b7aee9",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_bronze-roughness.png.import": {
+      "bytes": 1222,
+      "sha256": "2be70fd6e896ffc8cc74f66bc1312c550dbaeffa8e138f7e6456b579f889cfd5",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-albedo.png": {
+      "bytes": 232082,
+      "sha256": "2e2264da32c27e98be41a4a8c6f42fa7d1843f39bd7e1d0193c5a2aebade0cd4",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-albedo.png.import": {
+      "bytes": 1213,
+      "sha256": "fa2a3a6b2ad21eafad9222d756a67a15e40d6b8d9f20f3695512b956be938edb",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-normal.png": {
+      "bytes": 263469,
+      "sha256": "4649e00af8d37ea1e7239238388e0878f6a9c47bab0adb80f470f6b578244dfa",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-normal.png.import": {
+      "bytes": 1213,
+      "sha256": "65aba86ccb322d99ab698552a3c2282185873f7d46ea3df9a57b06d15f6ea754",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-roughness.png": {
+      "bytes": 187999,
+      "sha256": "a446abe92be520903fcd7f35b9225dc422d9b22c09d88ea3d66ccb42e7ce4724",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_burlap-roughness.png.import": {
+      "bytes": 1222,
+      "sha256": "42a848e9bdde6e9accdf4a7284b5cd34121f64a77a6fe44005ad79dc66d83c70",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-albedo.png": {
+      "bytes": 311682,
+      "sha256": "9bc4d5eb371f2347fc5658cdb39f078ef4b8cbcf3c7a148a0a541045db64996d",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-albedo.png.import": {
+      "bytes": 1222,
+      "sha256": "a07d72af9610974ec4940efa51846b680df735dfab9988ae28676e369504f85e",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-normal.png": {
+      "bytes": 168378,
+      "sha256": "6f378ec3e0dab1a2d598e600222df296cb564188ca29ed52854827ea4a76ac78",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-normal.png.import": {
+      "bytes": 1222,
+      "sha256": "0b8aaf4c3b193125c23ce6283f8d50f2ca8aa5ea1d75fd0d9a4301638632f8b1",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-roughness.png": {
+      "bytes": 101950,
+      "sha256": "8114a411907a56a1dbcea32826c5353d9d525883ef6ee2f1e8fc286b1abab0c8",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_limestone-roughness.png.import": {
+      "bytes": 1230,
+      "sha256": "9f419d22f1d2dd579ed2d1c07c06aca3f82890568149804591dc5770bec90f26",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-albedo.png": {
+      "bytes": 228308,
+      "sha256": "19ffd5a33af2dc551d716493a62a659864e32a6ab9b9e461d4d598ce0fc383c6",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-albedo.png.import": {
+      "bytes": 1209,
+      "sha256": "83a01cf345a2dfc81a1b322e0d9c256995c6112e907ff9e498c863fcfd3fcab8",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-normal.png": {
+      "bytes": 145062,
+      "sha256": "5fc2cd6b51bfeb0268ce71a7de47792dc69ac971b098dc03393aa1afb1fb8280",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-normal.png.import": {
+      "bytes": 1210,
+      "sha256": "f60c8b82d0e02729764b511eeebc120dbf36fe3cbbe107d83b15f3c056acfa9a",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-roughness.png": {
+      "bytes": 157164,
+      "sha256": "b8ea74d9bcd2f93d3579601eaab9675283456b3865350dfa1d495c7d5aa0a0ae",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_hearth_r2/Tidewatch-Hearth-R2-Kit_slate-roughness.png.import": {
+      "bytes": 1219,
+      "sha256": "82ec827e164b9d1a1ae68d6df888da9fc800c4c18aedd7fbb599bcb9c5527fd6",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit.glb": {
+      "bytes": 14312756,
+      "sha256": "9f488df036b182265faede440445469d054733ae32b68a251dd3c04bb37f364c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit.glb.import": {
+      "bytes": 1274,
+      "sha256": "124c1852b3732f0464b692ed536ccedadd21ca177952712b60759acbbf5f6e07",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_bronze-albedo.png": {
+      "bytes": 242748,
+      "sha256": "512a532715f287d7e784b1af01bbc31744112d6c0b7ebe763260ebf328760768",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_bronze-albedo.png.import": {
+      "bytes": 1225,
+      "sha256": "d045ebb24f612b005d52d69c1c081971723b9fc306e0e877ac825de656aca92b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_bronze-normal.png": {
+      "bytes": 93119,
+      "sha256": "eb590e6a43d2a2a81a70223bda0e281db98801cbee7be52347f2d1edd0623a95",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_bronze-normal.png.import": {
+      "bytes": 1224,
+      "sha256": "9c64f18219598baa24bef6f1ae85ccfa02dd2015548a4879da037d5d0ce0fa4b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_bronze-roughness.png": {
+      "bytes": 145919,
+      "sha256": "05e2063263a9780a919b142ce2138033ee57a30308a8b6adc7a9878df5b7aee9",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_bronze-roughness.png.import": {
+      "bytes": 1234,
+      "sha256": "87665056865cda90af9842c43d4b4d7e49aed558a76a7b88d94c550141c40813",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_forge-albedo.png": {
+      "bytes": 243368,
+      "sha256": "3b069ffe5ca6ec3fbd2f8bab00b441acc6aa66ee5829c5d39af612db1f4bd32e",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_forge-albedo.png.import": {
+      "bytes": 1221,
+      "sha256": "72925dd965744a4aba1f6e8598b67bda7e4ba725b597dcd514087d0b0c77c31b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_paving-albedo.png": {
+      "bytes": 3215433,
+      "sha256": "098694d92e60ca5632289a4e104770ed15d71fc3ca7afcb1c995a1e4113abd6d",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_paving-albedo.png.import": {
+      "bytes": 1225,
+      "sha256": "e8ef966cd7fd412a7d660968535402bde18b1bea11079e11d2244f7fb6511f48",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_paving-normal.png": {
+      "bytes": 4404667,
+      "sha256": "094b9ad766ee842ac508914c226a064fb98bb02b0e26c11df6164fbb9c058952",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_paving-normal.png.import": {
+      "bytes": 1225,
+      "sha256": "6c6c23ba45a3a3a0637716a7e35cd2f98790d7521e9c31796aa5d6d4fbbc7af4",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_paving-roughness.png": {
+      "bytes": 2267793,
+      "sha256": "f9d4cc72c0956025a284cf948229f2507211baf49a1474e8d176b049b930ff51",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_paving-roughness.png.import": {
+      "bytes": 1233,
+      "sha256": "d9e17a4fbb5f919424f5bf0ee1b91db2691a8cd8649133405ae90c0323d94ea1",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_slate-normal.png": {
+      "bytes": 145062,
+      "sha256": "5fc2cd6b51bfeb0268ce71a7de47792dc69ac971b098dc03393aa1afb1fb8280",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_slate-normal.png.import": {
+      "bytes": 1222,
+      "sha256": "59eeb673bfa8386d91a5d4f440a23161a244534a937f0fa04f7c498114aa33d8",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_slate-roughness.png": {
+      "bytes": 157164,
+      "sha256": "b8ea74d9bcd2f93d3579601eaab9675283456b3865350dfa1d495c7d5aa0a0ae",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_slate-roughness.png.import": {
+      "bytes": 1231,
+      "sha256": "8648122f80e5800adbe60b76a8d460568cec9da268127be09ef76c74ab79595f",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_steward-albedo.png": {
+      "bytes": 245276,
+      "sha256": "aecea871cb213e3918dd4648a0037bc464850bde50d01ecec33b1692c49e9d2a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_steward-albedo.png.import": {
+      "bytes": 1227,
+      "sha256": "5600cbf11e0f298b0ffaecb38020038eb146c067ebbf286dc7d5c069f80db034",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_stone-albedo.png": {
+      "bytes": 976103,
+      "sha256": "714f283c6d5c0cb892e58bf01ff0f15a02b6e4af90ddad32646cfea9e990bc9c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_stone-albedo.png.import": {
+      "bytes": 1222,
+      "sha256": "0c68610defc415fb7435c916b7f2d75b0dbfd19b9deb9744b005d9b7f0d431e4",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_stone-normal.png": {
+      "bytes": 406934,
+      "sha256": "83d850b9d6c81a3765da8eb2c31a4c32d170f4db7b9b1ccaf48863a516a7f745",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_stone-normal.png.import": {
+      "bytes": 1222,
+      "sha256": "0b5aaa0c31d0ab961d947e90fa61f08f2c19e8187070982e39ba4613398e774c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_stone-roughness.png": {
+      "bytes": 269943,
+      "sha256": "9d3bb79e49e1a9d0ab9ca89e93ef14f0ebbb30d70636ce1f54bc63d9ffc36d25",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/waystation_frontage_r2/Waystation-Frontage-R2-Kit_stone-roughness.png.import": {
+      "bytes": 1229,
+      "sha256": "5482737d7216019b8c779c72b6f942e9fb6c295b6c07b98a5c0a61c64d96557e",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "game.gd": {
+      "bytes": 257022,
+      "sha256": "5b20d9cb2a52f79f12624c68141a987d668765703850f10e4df6cb302108962c",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "ground_click_walk.gd": {
+      "bytes": 4002,
+      "sha256": "04002fc415ad39148e0b3a1cc7c5cf85b1fceb13fda61e42e263a73e37f7c443",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "ground_cover.gd": {
+      "bytes": 22745,
+      "sha256": "3a32cd4ec24760441fba171a3ff9dcc2123a8955022f8b2d45906746a21f0121",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "mouse_combat_preferences.gd": {
+      "bytes": 1784,
+      "sha256": "47142287580a22e80567a5f873c0be6df6cc9aa4fa7bebda1ff2be95745ea100",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "project.godot": {
+      "bytes": 461,
+      "sha256": "0c4288b341c3021788c820be0819ae282e3829b69d77f3ddcf616474843cef79",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "reach_art.gd": {
+      "bytes": 18871,
+      "sha256": "d8ef6c309c0c8d574878b8e2b2a5beb3bdb89e56973fb8a642774d1ae73bf428",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "realm_gear_art.gd": {
+      "bytes": 3386,
+      "sha256": "cb456c96d88a1f1070b06efefe6e2d5bf1bc33efa29f882c32d1e7f1fad8e3bf",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "realm_journey.gd": {
+      "bytes": 31940,
+      "sha256": "0bf7b12210e81b77a3439ae2f034ac6be3163402b5fed1d74c645ee4b3558fe7",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "realm_outpost.gd": {
+      "bytes": 17350,
+      "sha256": "96b78a6c6efafc646cd99ea4334a5a48fb1523c6dba10ee76a64660023d5f599",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "realm_vista.gd": {
+      "bytes": 6626,
+      "sha256": "00221f00abfe97c5216d5ebcf77b82de162d949c7c51f7c246cfb0a002477f20",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "realm_wayfinder.gd": {
+      "bytes": 62416,
+      "sha256": "c3295235fefac863bd23b826f20392fd6e8544acc522ee0c5539189a69273247",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "region_art.gd": {
+      "bytes": 25358,
+      "sha256": "c49ad2f23f380aaba331bb7d11a6c240609190dd906c5386c28207b7092e3dd5",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "release_info.gd": {
+      "bytes": 793,
+      "sha256": "4dfed82b8776a9c39db7aca99c63507d9eb00b52360259dd2ed93a9b445d81b0",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "settlement_sites.gd": {
+      "bytes": 11809,
+      "sha256": "1a4fff4450151be172722fe58002ab4260f944e1fc610b34b390177df63c962d",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/east_baseline_cover.gd": {
+      "bytes": 17494,
+      "sha256": "c48de1e4876fe8723c4816e84a65b5d6fc7b1900f9857d77f1d4c11adad6e908",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/east_baseline_reach.gd": {
+      "bytes": 16734,
+      "sha256": "1678cd0eddebc185b86903145dd69e42fda7726c955b3ce9c720a43332c32839",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/east_connector_r2_qa.gd": {
+      "bytes": 11795,
+      "sha256": "1f906993ae32ade2d7776804f5e56a5c24320b6e383c89afb58b678afb64ce21",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_baseline_probe.gd": {
+      "bytes": 17297,
+      "sha256": "2f202c62b5f5a4d520fed8487e463cec9206d08adf0ccc9358bb104e3e609b5b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_candidate_probe.gd": {
+      "bytes": 18329,
+      "sha256": "5f77dbe0b98d6124cc8d7aaa06f4f55bec9e6489aba1fd6dd678582ab7ce7f33",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_missing_helper.gd": {
+      "bytes": 6891,
+      "sha256": "476d0ce7386e65b9f15543cc934bd221b7b987626a2f5213cb362f4389b1fb9b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_missing_probe.gd": {
+      "bytes": 18336,
+      "sha256": "d53db2e431d86dcaad5d50e58d4159f6d7eb9bef0b1056c5bd14f01bf8dbbd27",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_r2_fallback_qa.gd": {
+      "bytes": 791,
+      "sha256": "a69afcf8653a4301965e0394e0cfd671ad105f496186bc1eb0564c26f441b4b3",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_r2_native_qa.gd": {
+      "bytes": 6793,
+      "sha256": "cd5d07fcf13250ff015fbbfffd708c09fe3802600e2ff08a2f44de5537f5f185",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_route_budget_qa.gd": {
+      "bytes": 4871,
+      "sha256": "8959736708d463f6b9e7a4f8220e1453fed654c31bd5c17420f4ba79f41bf09c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/macro_tree_route_camera_pins.json": {
+      "bytes": 4600,
+      "sha256": "a0f37b7629d2aa40283b6b405b8932664c2851301d9e0a0f24c2394e7beb6515",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_benchmark_capture.gd": {
+      "bytes": 12908,
+      "sha256": "36f19de67cfc41425e571df1243430739315fc4f983cabe547a82077b12795b2",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_entrance_r3_capture.gd": {
+      "bytes": 16132,
+      "sha256": "d75857f2163ad4da1e8864735b4f403ff9e15f0db0b66f116d0ccddc13cc00d5",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_entrance_r3_qa.gd": {
+      "bytes": 13542,
+      "sha256": "86f66dbce240559f767ec24ffc9e3e8adc51715d118277225456db2b4917637a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_hearth_baseline_reach.gd": {
+      "bytes": 16248,
+      "sha256": "da9103b907420581b428ce975c94ea04b8e2aa7a592a2b674125c90e96e5a6fe",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_hearth_r2_native_qa.gd": {
+      "bytes": 11432,
+      "sha256": "3d778b32118077e0b138c9978584282feedeba9170c52b157ea106d83da18563",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_lantern_baseline_region.gd": {
+      "bytes": 23261,
+      "sha256": "465aa69daab17730463b6cb3847c5e696ceec5c81b6338fd00eab3b6ca0c0759",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_opening_route_probe.gd": {
+      "bytes": 8405,
+      "sha256": "3970c9f9b244df390d85b9111c5aeaeb1a63a073a310331e874c333ce1f6d1c8",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/waystation_frontage_baseline_gear.gd": {
+      "bytes": 3213,
+      "sha256": "550ea002311dafc5e36d00a3b00fc2c8773137b6b5f6a36a0f91a7b141e27857",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/waystation_frontage_baseline_outpost.gd": {
+      "bytes": 15860,
+      "sha256": "dba42643bc8df3c29c12c4d4f35a16a203e3d48c77705fa4b0a82316129308aa",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/waystation_frontage_r2_native_qa.gd": {
+      "bytes": 11355,
+      "sha256": "aabd741558b9226699875c5cbe1b1d6350059ba844ef2d726d423dea5da5303d",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/waystation_frontage_r2_sample.gd": {
+      "bytes": 7214,
+      "sha256": "f29e0cde95b559df24338fc866e9b6d439e4d245992ed74a36042b089b5f4d4f",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_art.gd": {
+      "bytes": 4719,
+      "sha256": "45180ce52711f44bd7c4e3f5bda3a93f0488132608c4976d0098428597673eb4",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_east_connector_r2/Tidewatch-East-Connector-R2.gdshader": {
+      "bytes": 6817,
+      "sha256": "b24621b9bab16436e28d5f7a66e939335faa8a5ebe69326f70f9355a86fbf38e",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_hearth_art.gd": {
+      "bytes": 5079,
+      "sha256": "b615d8e28e8c03b7fbcb611ae0b8167565a860364de57ef4eae9e93f64d02d70",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_tree_art.gd": {
+      "bytes": 7163,
+      "sha256": "351bff4b6a9eb1c68cfadb4316977a6b8c37b62337b1b8e7abfbd3082ef970a3",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch-Macro-Trees-R2.gdshader": {
+      "bytes": 2115,
+      "sha256": "9a905a5ba5f47c1b53159bba7b1e00b9fbed1372b4ce5c4ee8471442bc933140",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2.glb": {
+      "bytes": 8548956,
+      "sha256": "ae186260f89d27213f45a4f792ec43aa538149156aa7485047860a2b26a6274f",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2.glb.import": {
+      "bytes": 1270,
+      "sha256": "48fd4a8c16af98f64162fafc3204b639c93da4b8d29d400c701a3b4faaef0bcf",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-AO-Bark-Roughness.png": {
+      "bytes": 293485,
+      "sha256": "d2038797e2979b98cdb12e04a340bf400b3d60523cebd9edede1eedeb2288f2b",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-AO-Bark-Roughness.png.import": {
+      "bytes": 1247,
+      "sha256": "b1d5e443fa5ac214465d19d2d4fb2440151c22a6d06f1a42659403ba3667f162",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-Albedo.png": {
+      "bytes": 278096,
+      "sha256": "8eb79701ddc5edee390042cb686a8e37a3db49911b31308e2e2b6e8a97247a08",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-Albedo.png.import": {
+      "bytes": 1214,
+      "sha256": "5a3725ac843f82c4ffe547bfc3dcc9777fcd626d2f43d7feae6aa2f0507ef29c",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-Normal.png": {
+      "bytes": 694567,
+      "sha256": "344a3acc462eb52c0a2e603d0f59477a3671944cc5c30a5f0cafcf37d6b23f9f",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Bark-Normal.png.import": {
+      "bytes": 1214,
+      "sha256": "1ea1b77cb08a66441ee361b11acb211f50ba5ffea39f96485ab31a648773035b",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-AO-Leaf-Roughness.png": {
+      "bytes": 181167,
+      "sha256": "f3eebc7b47b25c64851d406952334067c679d287d48dbac1399d2083ef15cb35",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-AO-Leaf-Roughness.png.import": {
+      "bytes": 1247,
+      "sha256": "6158596c2c954692f3aad002bc0a922ebacbe4b8a2171759dfc317d52d3d9900",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-Albedo.png": {
+      "bytes": 125886,
+      "sha256": "f33c2816dbc54a2cdfb7a53b30d1a6503830d30fe1b37dd4124c77a8bf719255",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-Albedo.png.import": {
+      "bytes": 1214,
+      "sha256": "693dacfba425c8e2f72f3a365076d844e312b522d55b43afd8e09bf278e3ef0b",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-Normal.png": {
+      "bytes": 140387,
+      "sha256": "bded8acd2a3eee5f02930750da6ed1b9b0ba6045791770dfe54d334bcdeb0347",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_macro_trees_r2/Tidewatch_Coastal_Trees_R2_Leaf-Normal.png.import": {
+      "bytes": 1214,
+      "sha256": "22c7e3516db5023ef5b9fba93c32570eb10a811ca961d253f418fed31107a8d8",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_sites.gd": {
+      "bytes": 3378,
+      "sha256": "11be26a7f70e462766599243c76d94581111affee0f76bd1abe3ffe98c6eb2d7",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Albedo.png": {
+      "bytes": 2885610,
+      "sha256": "3b2b15bfb7423ebf09ef79646f4f4cd73727477d175e115c7eb08a2dcab13fba",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Albedo.png.import": {
+      "bytes": 1106,
+      "sha256": "b56e636cfc5e9824576a277bda35e3cf198254fac590aba26414e7983ca281bb",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Normal.png": {
+      "bytes": 4404667,
+      "sha256": "094b9ad766ee842ac508914c226a064fb98bb02b0e26c11df6164fbb9c058952",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Normal.png.import": {
+      "bytes": 1105,
+      "sha256": "abc26220fd3f9b424f40b063e7fc578c2aa943525e8f5e66ed153e5e9867c574",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Roughness.png": {
+      "bytes": 1109624,
+      "sha256": "5a587b23e62b06725258417e2db8039195bcc9d22db51d7931eb8f5eee036ddb",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2-Roughness.png.import": {
+      "bytes": 1114,
+      "sha256": "29d95d99ddd408ef8cddcd91c625319ffcd7d5046348220aa4f93e420dc889f2",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2.gdshader": {
+      "bytes": 5634,
+      "sha256": "248009c572bf835ed432cd17f923c035fd2c1e07ed8f9ba5c99fcd4c5daa5bfb",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_street_r2/Tidewatch-Street-R2.gdshader.uid": {
+      "bytes": 20,
+      "sha256": "10800b66091df6dab2acc7c3a87aab8fe053b02ccc390e27c34a95bd18f7363d",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "trial_hud.gd": {
+      "bytes": 146883,
+      "sha256": "6594f41d4c97aea44ffeadcce025a53ba870e135b4cf5cb267f73014264d19ea",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "trial_runtime.gd": {
+      "bytes": 404458,
+      "sha256": "bdd224922bd686357d2a6071821c0283d73b088211527192dceb73a61d3c6679",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "trial_sim.gd": {
+      "bytes": 157767,
+      "sha256": "57eca91d496e5d6ce5e290e902eb8840c4c9c084cb2c9f3b3d14c486e3309009",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "waystation_frontage_art.gd": {
+      "bytes": 4577,
+      "sha256": "da8fb61dbaabe1e3b2f90aa843b717f364fdceca6ec3e52316bd3daea399c49e",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "wilderness_paths.gd": {
+      "bytes": 7245,
+      "sha256": "0dfd29b13dfbec8606030af5365ea32f129b1adcd60f3154a686348cabf89b5b",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_signal_tower_r3_native_qa.gd": {
+      "bytes": 10463,
+      "sha256": "bbb74e1cc2ba0274d7dcdb4f9bd4683896a01dc031d8d36d43b49f2e878cdf15",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_landmark_placement_qa.gd": {
+      "bytes": 4694,
+      "sha256": "a5a61ab79413cf97ad63bd7d00ac9ae508890b0d98efc436c852fe409675aeba",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far.glb": {
+      "bytes": 2108196,
+      "sha256": "c229bad8456c66cb9c4c8ad07cd4d69eb2b2c06a5492eb320d5178959b362fc1",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far.glb.import": {
+      "bytes": 1287,
+      "sha256": "607ea44f2ee2d0c5c1068784d6e2c3d717d8bdc80cb81e891c29b540ec7883a3",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Paint-Albedo.png": {
+      "bytes": 49491,
+      "sha256": "9d77dd763b8777af35dba871089aa852b83807642bbdb7d509a136026d6267a2",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Paint-Albedo.png.import": {
+      "bytes": 1246,
+      "sha256": "7997ac17ff14fe8e8f4e29721478972e8e69973af6deabdd8764eb27ace1e360",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Paint-Normal.png": {
+      "bytes": 15381,
+      "sha256": "fe0a15f64f08cf10fb31b0e28053749f4e93231db016b3b580eddd180536ccd7",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Paint-Normal.png.import": {
+      "bytes": 1246,
+      "sha256": "e3c97447d2d6c8d918043bc920d20c5f3741f47e5fe82e8c92531529c2fca26a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Paint-Roughness.png": {
+      "bytes": 41839,
+      "sha256": "62c0c000e06abfc4f5b824c4cd2f8b6bd55069707b5cadcd94bfa87b4da0942b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Paint-Roughness.png.import": {
+      "bytes": 1255,
+      "sha256": "3e48f739c057870eda7cb324be0e660528809097e709e84ed73147b7c8d52604",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Pennant-Albedo.png": {
+      "bytes": 61847,
+      "sha256": "793d059ebc3ba8ef315499c1aa7b23999182a2f99740a23228aaed0e52dd58f3",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Pennant-Albedo.png.import": {
+      "bytes": 1251,
+      "sha256": "e2bb2650b530d5eeabd5b70ba5217a43f92d3d76b9a1f917aa16918732e66692",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Pennant-Normal.png": {
+      "bytes": 17721,
+      "sha256": "2c1f93e461e2f7552b1c24d8ca3149cf3205abc4408d81a3bb493f357932b10c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Pennant-Normal.png.import": {
+      "bytes": 1252,
+      "sha256": "aa02aac4331dfbd45614aaf267a4750161cea9306bde801ddbd23883d7ca41a2",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Pennant-Roughness.png": {
+      "bytes": 38374,
+      "sha256": "1a44f1f75412c72e91284d271e760c0c9990aa3d635c6caa655499acc5392ff6",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Pennant-Roughness.png.import": {
+      "bytes": 1261,
+      "sha256": "57f0079494920b5e109dda2fa42ba1ce497d88d9302ff3a767e701a7caa01526",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Shaft-Albedo.png": {
+      "bytes": 271419,
+      "sha256": "83bfaaa9f36ac811085424543a26106af44b66e95bcd73bb4de3275851519974",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Shaft-Albedo.png.import": {
+      "bytes": 1246,
+      "sha256": "6b6428ee878edfd9de47f72bd9de44367e069617e0667de99de31af615a78e3a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Shaft-Normal.png": {
+      "bytes": 116080,
+      "sha256": "ad18a0a3bd2143b0c48df379f62dabca0bf396871306e6cee0a35e052f1d3133",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Shaft-Normal.png.import": {
+      "bytes": 1246,
+      "sha256": "49cc4b04720420ae19f384030f3927f2e37d1ec7ff7793aa7d15bf27a0249692",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Shaft-Roughness.png": {
+      "bytes": 143201,
+      "sha256": "49ddcb39f3d16623a456d441a2e698dceff9c203e03ef28f096cb4c675b1ba54",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Shaft-Roughness.png.import": {
+      "bytes": 1255,
+      "sha256": "67d2d6deb6115791005729529a643a2d0527c43acaacf2333e3bdecf09d6369e",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_bronze-albedo.png": {
+      "bytes": 83369,
+      "sha256": "8a85cb046024c5dfa3680924073773308cf3353202453ee669e5c1fdd4abf857",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_bronze-albedo.png.import": {
+      "bytes": 1327,
+      "sha256": "752ca5d2784a2d04e6fb15493294468de838db0e594bc68aa75ecec79fb5be83",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_bronze-normal.png": {
+      "bytes": 37453,
+      "sha256": "abadb492450e143e990696538e5279b94f443481f17c3de13e602138b281d4e5",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_bronze-normal.png.import": {
+      "bytes": 1326,
+      "sha256": "3463e5e0e2d1f0839e191c15166ef928a4ce85f9392d1b8ceeda2a725eb2c351",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_bronze-roughness.png": {
+      "bytes": 49283,
+      "sha256": "2ef2bf0cf1743e87f9097a8488b3af17224a76c15eba8e9eac9c5e4e32d39317",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_bronze-roughness.png.import": {
+      "bytes": 1336,
+      "sha256": "3e4cd8d1c4436578b3a03704ece3c888e920194b70ee8650d403098fe941800b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_slate-albedo.png": {
+      "bytes": 79635,
+      "sha256": "a0eadfd6ed87786a17b4ac38d50f7aa8d156b2050f6bbe91ca42c813724d30fd",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_slate-albedo.png.import": {
+      "bytes": 1324,
+      "sha256": "3995c6e01e1b122359072cf75bb3a3912db0614be1037e87f44b7de230118752",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_slate-normal.png": {
+      "bytes": 59871,
+      "sha256": "12b53cf7d6e587f63b7d8ad4090040f8157a6f026846d95003ffdaa9bcd4fbdf",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_slate-normal.png.import": {
+      "bytes": 1324,
+      "sha256": "bbff26d947706e5a665d0d62a520e13a9df65267d8e71d03293b97bded889862",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_slate-roughness.png": {
+      "bytes": 52876,
+      "sha256": "a3deabd39d6448ce97e0e29b0df171dd5a0f4bb2c43521a9995660d3e17d81dd",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_slate-roughness.png.import": {
+      "bytes": 1333,
+      "sha256": "f755bff43a2af0285b5dfc60c9d44004ad41d0c6f0ae8c84d180e57ce8640662",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_stone-albedo.png": {
+      "bytes": 296860,
+      "sha256": "b13e73c2466b0f754f09c6b1e28258cbb5397f602979a04c67d5a63a4092c6eb",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_stone-albedo.png.import": {
+      "bytes": 1324,
+      "sha256": "3a03c098fc351145941c959777b0b0e131d6afaeeb30a08ce72441fec69701d4",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_stone-normal.png": {
+      "bytes": 166586,
+      "sha256": "d3325d1246e290a2c7abca3315eff94a405af793c1c3d61b49c2d27dbbca0e47",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_stone-normal.png.import": {
+      "bytes": 1323,
+      "sha256": "eb8057afb20ee6e7a471b20954899826d49a1a435917429085de401ec451b1c8",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_stone-roughness.png": {
+      "bytes": 103056,
+      "sha256": "f3ffef2ca5c81d302af4074f24924437d1ba7d81597c7031137187a9b330905e",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_stone-roughness.png.import": {
+      "bytes": 1332,
+      "sha256": "b1c902f716bb5b60cbd718d507f8b96be6bbdc49510ceddb5f377cfc6d2dddb4",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_wood-albedo.png": {
+      "bytes": 74379,
+      "sha256": "69b9a44fb8b3dbb7182bad04c50434aab17798dd01bff5f0576317200df10950",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_wood-albedo.png.import": {
+      "bytes": 1320,
+      "sha256": "ecf8681cd4737836ce2ac42bcd73011343e39da2620852b4d72599cc121dabc3",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_wood-normal.png": {
+      "bytes": 67888,
+      "sha256": "30b18974cb2717bddb717a5b54f79bb33eeebec249c7eadc16f51ab4e498e663",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_wood-normal.png.import": {
+      "bytes": 1321,
+      "sha256": "4297bb715c947b18bbef5c1c90719a6af93e35ee8ec956b23fba43f586688fb7",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_wood-roughness.png": {
+      "bytes": 32968,
+      "sha256": "0f56e0b21b206d7e942f1da3f9489325df0f226f7d433a81a064eb56619aee42",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Far_Far-Tidewatch-Entrance-R2-Kit_wood-roughness.png.import": {
+      "bytes": 1330,
+      "sha256": "3fef7c0b1d7904d647fff1523483d3aacf7389ed315315b1de50f77bb8ef5ac8",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near.glb": {
+      "bytes": 5825184,
+      "sha256": "1d288552a490d196e310a494da55b25805e0c3db1095eb6aded7cd85307a9107",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near.glb.import": {
+      "bytes": 1290,
+      "sha256": "8941b793c5a5d8f00213f0d86d7b072f2af0a551bd288e32345e12a09d19b812",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Paint-Albedo.png": {
+      "bytes": 114098,
+      "sha256": "845a672cb67098caa8a44bc6d282697b9d763fd500279358621935b3e3ca74da",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Paint-Albedo.png.import": {
+      "bytes": 1237,
+      "sha256": "194b6a1671a75236f2542d0b814ca0bf92d34be00d1a52ba5e6f017c0691a84a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Paint-Normal.png": {
+      "bytes": 35132,
+      "sha256": "99f500213199e589523cb2aa7666bdda70059a8833cd22a38d7956a990cd7946",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Paint-Normal.png.import": {
+      "bytes": 1237,
+      "sha256": "3e035667ac1eaf1d95187cd483bd2bd9fb4786cadba4eed01a61bd51d256fcc4",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Paint-Roughness.png": {
+      "bytes": 115421,
+      "sha256": "075135c1dbb20ddf77fd02741ae33dcf18cb1ffb89bed7daf053b5afe1cc9219",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Paint-Roughness.png.import": {
+      "bytes": 1246,
+      "sha256": "8020dc13220353ae599f3c3dc3c149e3326622aa9d0d8017aeece4a02571b6f2",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Pennant-Albedo.png": {
+      "bytes": 321129,
+      "sha256": "ee9fff2be985565262d96f935153e1171af2387ff0a3d9698bd57e78ee7276fb",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Pennant-Albedo.png.import": {
+      "bytes": 1243,
+      "sha256": "0105e0a6a9f60fd8cc60c3e61cbda6f5ae22f4bdd48ae95db25ab726045133a7",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Pennant-Normal.png": {
+      "bytes": 46791,
+      "sha256": "7e236aaa96dc66fd70df358474616bb957ff093299745df71f018ea9a99612d6",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Pennant-Normal.png.import": {
+      "bytes": 1242,
+      "sha256": "85eac9557d4861184c81ba6bd46cdb1e2cc6086d7cc9359983b83962165c18c1",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Pennant-Roughness.png": {
+      "bytes": 102443,
+      "sha256": "278c8af28f7d321e1a0034bc981dfad687a43798e6489d8b6fdb008deefd987b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Pennant-Roughness.png.import": {
+      "bytes": 1252,
+      "sha256": "e2026fdc47d9cf1d483135ad93be71112aa67b8201026849aa7efc688a885ded",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Shaft-Albedo.png": {
+      "bytes": 790927,
+      "sha256": "c9986669844080b379c98478e072a9e2f11a585627d14b99b7bb2b1e652c0a0c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Shaft-Albedo.png.import": {
+      "bytes": 1236,
+      "sha256": "cb34907d3b9cf41f98bc260619700a702797d421984e48d2700d16f456063b01",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Shaft-Normal.png": {
+      "bytes": 284846,
+      "sha256": "b4ec95070d38f4f795f94abbe7865a24bc96870987dc77cb15e0a17595889bce",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Shaft-Normal.png.import": {
+      "bytes": 1236,
+      "sha256": "e370da90d8e69567ad407d7dac36054e72c490bf983add0b2d9fa3c2c6ec0fb2",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Shaft-Roughness.png": {
+      "bytes": 377053,
+      "sha256": "ce97b70ae9b4b6fc9f735560ab46c0b3dfaadf9ef6d4c8e9c819dd83b519bdb3",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Shaft-Roughness.png.import": {
+      "bytes": 1245,
+      "sha256": "d4f24c2cbecee0374a73156ae1820a21c5b3c6d20339dd759ce91cde1b4a5620",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_bronze-albedo.png": {
+      "bytes": 241219,
+      "sha256": "42cf3b54e076dc25ad9dff207d68e8be1a5bdd8c088e31fa58d5a07de096c054",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_bronze-albedo.png.import": {
+      "bytes": 1318,
+      "sha256": "f6976e3cc6186bc80342f9f04b1bcdecc51f37fe6a58fd13cfbaf0dae012f55a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_bronze-normal.png": {
+      "bytes": 93119,
+      "sha256": "eb590e6a43d2a2a81a70223bda0e281db98801cbee7be52347f2d1edd0623a95",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_bronze-normal.png.import": {
+      "bytes": 1318,
+      "sha256": "75fb82ed9713ae2d16f299513f7793d0c904edb822654634a74dd294fedf689c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_bronze-roughness.png": {
+      "bytes": 145919,
+      "sha256": "05e2063263a9780a919b142ce2138033ee57a30308a8b6adc7a9878df5b7aee9",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_bronze-roughness.png.import": {
+      "bytes": 1327,
+      "sha256": "659e7b4c2a3c4a2e56578749d893d7972064f1e245d22927e566c4ebf31c6ef3",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_slate-albedo.png": {
+      "bytes": 228308,
+      "sha256": "19ffd5a33af2dc551d716493a62a659864e32a6ab9b9e461d4d598ce0fc383c6",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_slate-albedo.png.import": {
+      "bytes": 1315,
+      "sha256": "45eefad2927c8fecf742e71d12bfa6249d2c53e3083afda8f24febc5c34f6bb2",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_slate-normal.png": {
+      "bytes": 145062,
+      "sha256": "5fc2cd6b51bfeb0268ce71a7de47792dc69ac971b098dc03393aa1afb1fb8280",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_slate-normal.png.import": {
+      "bytes": 1315,
+      "sha256": "ecaf644968341fb2a48a02efed5d5a5571317c84366bf892413778840d72658a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_slate-roughness.png": {
+      "bytes": 157164,
+      "sha256": "b8ea74d9bcd2f93d3579601eaab9675283456b3865350dfa1d495c7d5aa0a0ae",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_slate-roughness.png.import": {
+      "bytes": 1324,
+      "sha256": "0c2528fd6e91641e84055db7b62b01aed23ca99a4fa77f11e18a206c9d896e83",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_stone-albedo.png": {
+      "bytes": 880608,
+      "sha256": "23cb1370ce805632d0616ce4df7828eaee7582f9dfb72c517d77117bddb1523b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_stone-albedo.png.import": {
+      "bytes": 1315,
+      "sha256": "2765d3c369bdd7ffa9aabdd2316ae01e5903554ff9636f940a9f6705f693b80d",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_stone-normal.png": {
+      "bytes": 406934,
+      "sha256": "83d850b9d6c81a3765da8eb2c31a4c32d170f4db7b9b1ccaf48863a516a7f745",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_stone-normal.png.import": {
+      "bytes": 1315,
+      "sha256": "7e468c2c41aa25bb9bdb7e9ca08f467de470d141c7bfd9a8ae2d588da7279dcf",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_stone-roughness.png": {
+      "bytes": 269943,
+      "sha256": "9d3bb79e49e1a9d0ab9ca89e93ef14f0ebbb30d70636ce1f54bc63d9ffc36d25",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_stone-roughness.png.import": {
+      "bytes": 1324,
+      "sha256": "639d9a251414c2e93403c727886449f26224bf3f6f6e373f9bc40c6bce10485c",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_wood-albedo.png": {
+      "bytes": 214000,
+      "sha256": "fe30392ad276e6ad09c64307ea58488b961bc5f7a6dcf10b16678de0f9541df5",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_wood-albedo.png.import": {
+      "bytes": 1312,
+      "sha256": "e01bcebfa865e7aaec73caa9971c05fd4c260dac7f856e8b15dcfd847f880bb0",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_wood-normal.png": {
+      "bytes": 170009,
+      "sha256": "460cb5a9d0ce21167c853fe58ec173bef9a69728802d5ece349cc796e1f9d04a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_wood-normal.png.import": {
+      "bytes": 1311,
+      "sha256": "92148c2a482d63aa593356f1b3d8e7289e253a2f9442d43a701c323ed77649c2",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_wood-roughness.png": {
+      "bytes": 91787,
+      "sha256": "f142db4e71612013c1eb3ecb3afdb0272c4802c19174c37704148c59b1e7c067",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-Near_Tidewatch-Entrance-R2-Kit_wood-roughness.png.import": {
+      "bytes": 1321,
+      "sha256": "4833e78a003883db2982fff2c33aed3fd778f2b4539874bb753d127de1756814",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit.glb": {
+      "bytes": 4731280,
+      "sha256": "d9c6d25f6a1118b67753cd8393e395ac8f3df6edde1caec271b0790fa2285e2d",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit.glb.import": {
+      "bytes": 1296,
+      "sha256": "2572282a9c63906c7cb908cc1e277899437760c27de2c1c5afcabc7f59075709",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-albedo.png": {
+      "bytes": 241219,
+      "sha256": "42cf3b54e076dc25ad9dff207d68e8be1a5bdd8c088e31fa58d5a07de096c054",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-albedo.png.import": {
+      "bytes": 1317,
+      "sha256": "4415310cf987f09fac597a7dc5105f5f3c8fe877a4e0084a343eea37a10fbaf7",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-normal.png": {
+      "bytes": 93119,
+      "sha256": "eb590e6a43d2a2a81a70223bda0e281db98801cbee7be52347f2d1edd0623a95",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-normal.png.import": {
+      "bytes": 1316,
+      "sha256": "1e0dc34f2f4024e6a3b70ef741dd0abf17c6153ecd06bde44929ec43fa84fbf3",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-roughness.png": {
+      "bytes": 145919,
+      "sha256": "05e2063263a9780a919b142ce2138033ee57a30308a8b6adc7a9878df5b7aee9",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_bronze-roughness.png.import": {
+      "bytes": 1326,
+      "sha256": "4d4e613a891e78966b3c04c22870bce50f04960069ab3df049538a6f0bbf104a",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-albedo.png": {
+      "bytes": 232082,
+      "sha256": "2e2264da32c27e98be41a4a8c6f42fa7d1843f39bd7e1d0193c5a2aebade0cd4",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-albedo.png.import": {
+      "bytes": 1317,
+      "sha256": "42857fa831d69da71b7b416e2a1e43db8a82f3065558e828e22780da46395f11",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-normal.png": {
+      "bytes": 263469,
+      "sha256": "4649e00af8d37ea1e7239238388e0878f6a9c47bab0adb80f470f6b578244dfa",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-normal.png.import": {
+      "bytes": 1317,
+      "sha256": "b7e84230efd532d3eadf659febd02e9540250624fc157aba3a80c5659dc66c2e",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-roughness.png": {
+      "bytes": 187999,
+      "sha256": "a446abe92be520903fcd7f35b9225dc422d9b22c09d88ea3d66ccb42e7ce4724",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_Tidewatch-Hearth-R2-Kit_burlap-roughness.png.import": {
+      "bytes": 1326,
+      "sha256": "dcabdb2e42f04fb9ea21d16903620e1a07975a973fce3432cae5d7805e589504",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-albedo.png": {
+      "bytes": 627397,
+      "sha256": "6a2ad48f0657d85cda52ec505e8b3fb3a49467d57deb9a1c06ec2a630a802a5a",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-albedo.png.import": {
+      "bytes": 1245,
+      "sha256": "36b1b8aea8a8bcffb7ee33a31bff36f6a141a2afd97fce763bf657ffe6aed5b1",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-normal.png": {
+      "bytes": 1141322,
+      "sha256": "d901154149a56caa10abe675ae473f52c5a91b2b74aa1a9e3fdd7cbf24e2b415",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-normal.png.import": {
+      "bytes": 1244,
+      "sha256": "58ddb9138166f9b8ccad4fd2a190c06af24a6ff0f317a54240ceb0ec0bff6c37",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-roughness.png": {
+      "bytes": 577876,
+      "sha256": "a021b5e6ff632765792a9da84a15400e9ea98b50a598882f076d547b22631383",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_canvas-roughness.png.import": {
+      "bytes": 1254,
+      "sha256": "5ef88ba95104567c81abd0f72816e12e4ea256ad63bd4a57554d426cb2cc2c97",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-albedo.png": {
+      "bytes": 115187,
+      "sha256": "9de41f1d08aa8d92f1e040bd47e340b6262434a249c612774c64969d454e2093",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-albedo.png.import": {
+      "bytes": 1239,
+      "sha256": "394b9423f6d648274496095db728aab04ba1f0bb738ac10151517a4c5f85e9fb",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-normal.png": {
+      "bytes": 140625,
+      "sha256": "c78dd3cc35124fdee92900c84915449b070c7e524dc287d1714d40c4fa6ec52f",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-normal.png.import": {
+      "bytes": 1239,
+      "sha256": "fd5aa6db996d75e88adb9e5f48f4e28be1abc9abb524c17cde461000b9e92bab",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-roughness.png": {
+      "bytes": 86855,
+      "sha256": "534896d9e62882a7fed95313a21ebb09af44f757e3ae5be2c72b2257c25bf5f4",
+      "verified_in": [
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/tidewatch_trade_frontage_r3/Tidewatch-Trade-Frontage-R3-Kit_wood-roughness.png.import": {
+      "bytes": 1248,
+      "sha256": "39544f4779ae2b2db9e8ebd4ef85f09dbd4dd77b6caff4f63cdf2c276477b7c3",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "tests/crossroads_baseline_cover.gd": {
+      "bytes": 19826,
+      "sha256": "7453df4c4f6e5f2f5ebf77ae18de6b34f7f83f23141283283c15b29b0e624ac5",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/crossroads_baseline_cover.gd.uid": {
+      "bytes": 20,
+      "sha256": "22cee0cbb06840e5d62f870a46b81d1f1150ee5fa20384f92da33cd26e11f04a",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/crossroads_baseline_reach.gd": {
+      "bytes": 18227,
+      "sha256": "a57cb13acf3d08eed0d2d552e827e1ab1dc503c11a0a2d2590513f2f1f001aa1",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/crossroads_baseline_reach.gd.uid": {
+      "bytes": 19,
+      "sha256": "16d441c237c1e6452606401d1e09ca76e543aaae47c582e7090a695bd17f0289",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_crossroads_r3_fallback_qa.gd": {
+      "bytes": 2476,
+      "sha256": "2865f0a9a9055143192f3d5f577c0f6f07818b4df4d8495355c14e3f23393759",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_crossroads_r3_fallback_qa.gd.uid": {
+      "bytes": 20,
+      "sha256": "2e3229733b10b7af215262e389a9b985eab283bffef4f1cd99925ca313cfae2b",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_crossroads_r3_qa.gd": {
+      "bytes": 13006,
+      "sha256": "740ebed75b969291b1dda78b87b6bd5c0a69e2de7b26b8c6b8688f4de3b42fd0",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_crossroads_r3_qa.gd.uid": {
+      "bytes": 20,
+      "sha256": "fbd6e5a94b184b5a0e42992dfe5ffa2b65b9ea68c4e12b88568708e7855aa233",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_trade_frontage_r3_qa.gd": {
+      "bytes": 8513,
+      "sha256": "4ad0acd78fb725dbb9580637109893a9d1de43a55fe48702622959e477796ef0",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_trade_frontage_r3_qa.gd.uid": {
+      "bytes": 20,
+      "sha256": "65a9603e34a09f61619a617472d4547b405fddadf2bdbfe9298a910565c619e1",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_crossroads_r3/Tidewatch-Crossroads-R3.gdshader": {
+      "bytes": 8474,
+      "sha256": "bdc9aa11991d74391316f38caac3673939fef6dcb52affbf62400658c01694e2",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_crossroads_r3/Tidewatch-Crossroads-R3.gdshader.uid": {
+      "bytes": 20,
+      "sha256": "93b9c2f28b2808becc43f3f0c287903401e93da7a13515eb1a2c9228566a75bd",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_trade_frontage_art.gd": {
+      "bytes": 5969,
+      "sha256": "cfccb2f7d4b4a166de951c8f4cf2de1a08b667a27521a4108883554102b57633",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_trade_frontage_art.gd.uid": {
+      "bytes": 19,
+      "sha256": "96369eee948d2224a79b2126c6a5aa5d1e9d41b14dd7eaf53ff242eafc9f3070",
+      "verified_in": [],
+      "nonmatching_candidates": [
+        "recovery10/native"
+      ]
+    },
+    "assets/pax-rig-v1.glb": {
+      "bytes": 49345936,
+      "sha256": "b77b548f50ba11fd5cca49d4a534eb73d07ec18b0fcf379ff74432272b9fd562",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/pax-rig-v1.glb.import": {
+      "bytes": 1203,
+      "sha256": "361b51c9ccaac31c80247a6613d26cc2260a40acd4d78c540dff0d822a06e25f",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/mitpal-rig-v2.glb": {
+      "bytes": 26740008,
+      "sha256": "97a8773d5b6d9a191965f80082813438ba986a3347cdb78803ba0f0a5c9df186",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/mitpal-rig-v2.glb.import": {
+      "bytes": 1213,
+      "sha256": "86d3706e62b9f54aa8115c473cdb940ab67ff21a8af79df9d1b2ada22679a79c",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/ux13-rig-v1.glb": {
+      "bytes": 4435040,
+      "sha256": "faafa36fb972771c8651a2d8c3deb20d0b0e7dfe94bf61218f3ceaf49c59380b",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/ux13-rig-v1.glb.import": {
+      "bytes": 1206,
+      "sha256": "998434d907a758594158a4d136987ab96b5de76e7c70e2daf2a14ba3036c6bf5",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/swathern-rig-v1.glb": {
+      "bytes": 10200276,
+      "sha256": "5a74b4b152838f3c9eb94f5b8753b5c84bfc27135163864dab262096d94d2ba9",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/swathern-rig-v1.glb.import": {
+      "bytes": 1218,
+      "sha256": "589c84a7e77139f765ab6b80da8d79f6039e1d907a433a5039004dc54ede0cff",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/actorian-rig-v1.glb": {
+      "bytes": 33147736,
+      "sha256": "2acfc591df76981f50c3ed4eb5c19fd4cc0227ed822482a3033255f32131fd2c",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/actorian-rig-v1.glb.import": {
+      "bytes": 1219,
+      "sha256": "caffd5aaeed3521bdb69f30d3d21227175e5d4fd7089f13886d9b3338a817cad",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "assets/animations/PAX-Directional-Locomotion-R1.tres": {
+      "bytes": 639383,
+      "sha256": "b0b7e532b5fe6ee3975b4efe18fa7e84504320c3188e436949492c70a0f68c25",
+      "verified_in": [],
+      "nonmatching_candidates": []
+    },
+    "realm_avatar.gd": {
+      "bytes": 12056,
+      "sha256": "9581aa60bd32106f9c134157ad864e07e5e686ae7553f71d4220beb5473139f3",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/pax_directional_locomotion_qa.gd": {
+      "bytes": 6879,
+      "sha256": "8a641bd11d8b53db8d156cdaab5107a0b478fcebbe2f92b2a9c516ea0a656f74",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "realm_story_art.gd": {
+      "bytes": 3951,
+      "sha256": "fdaa9480bf1b145aeed713ab3e8250538e14070cb676b8a4d956fbb09ab19d66",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_daily_life_motion_r1.gd": {
+      "bytes": 6321,
+      "sha256": "61f356264240255b9dc2b475c2a8eb4e4284efdd5535d55035c2af1615be5ceb",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tidewatch_daily_life_presenter.gd": {
+      "bytes": 5192,
+      "sha256": "1c19e47eba8b7845e6cc2c8a1fca46bdcea37e245b765e1cc8330a9d935113da",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_daily_life_motion_r1_qa.gd": {
+      "bytes": 13857,
+      "sha256": "3717bc491bf8b0b8e768cc5b39f4aef89fe288e852988655e47ee2ed869a6150",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/tidewatch_daily_life_integration_qa.gd": {
+      "bytes": 9059,
+      "sha256": "e9cd26247eca6e1790794647ae62bde5eb8f45fdc7acff7f71a7827b8e0b3f48",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/adventure_controls_qa.gd": {
+      "bytes": 8843,
+      "sha256": "5081227b2e9a346240291f8ff959949421fbc9c2276a5192b44117cb0f34eefe",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "ground_detail_preferences.gd": {
+      "bytes": 1102,
+      "sha256": "2dbd292c634a9ff20166484d0f831c2a976152dce255fb8fbed547ad677130dd",
+      "verified_in": [
+        "recovery07/combined-pins",
+        "recovery10/native"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/vegetation_detail_qa.gd": {
+      "bytes": 9874,
+      "sha256": "e2e416538b6e399bc5fc0e4393d03309c2747538b808bc8413df0e26798536f8",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    },
+    "tests/vegetation_detail_layout_qa.gd": {
+      "bytes": 3356,
+      "sha256": "c15ce5aebdb7852afe45601ee7ac82da8a31219b2af4c8a30e25001b814a9773",
+      "verified_in": [
+        "recovery07/combined-pins"
+      ],
+      "nonmatching_candidates": []
+    }
+  }
+}

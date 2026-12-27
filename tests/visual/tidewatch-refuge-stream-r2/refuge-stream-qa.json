@@ -1,0 +1,168 @@
+{
+	"checks": 163673,
+	"failures": [],
+	"far_draw": {
+		"far": 23,
+		"near": 0,
+		"surface_submissions_upper_bound": 4,
+		"triangles": 22542
+	},
+	"initial_draw": {
+		"far": 0,
+		"near": 23,
+		"surface_submissions_upper_bound": 2,
+		"triangles": 6624
+	},
+	"macro_roots": 32,
+	"min_extra_radial_clearance": 3.50070422160377,
+	"selected_counts": [
+		23,
+		69
+	],
+	"source_counts": [
+		875,
+		2622,
+		35,
+		13850
+	],
+	"status": "ISOLATED GODOT HEADLESS TEST ONLY; NO PRODUCTION MOUNT; source pre-upload and candidate write traces only; dummy MultiMesh readback unavailable; no visual or GPU evidence",
+	"transitions": {
+		"camera_samples": 1288,
+		"elapsed_cpu_test_usec": 340319,
+		"exact_cameras": [
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "shared_east_exit"
+			},
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "shared_route_quarter"
+			},
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "shared_route_mid"
+			},
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "shared_route_three_quarter"
+			},
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "shared_route_approach"
+			},
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "authored_road_crest"
+			},
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "authored_road_turn"
+			},
+			{
+				"draw": {
+					"far": 23,
+					"near": 0,
+					"surface_submissions_upper_bound": 4,
+					"triangles": 22542
+				},
+				"name": "authored_crossroads"
+			}
+		],
+		"rows_touched": 29996,
+		"updates": 790
+	},
+	"wind_max_vector_local": 0.18659046063505,
+	"workfront": [
+		{
+			"anchor": [
+				169.0,
+				0.0,
+				63.0
+			],
+			"far": false,
+			"r3_mounted": true,
+			"r3_triangles": 7790,
+			"role": "Mending",
+			"role_triangles": 1704,
+			"vertices_inside_collision": 4013,
+			"vertices_outside_collision": 0
+		},
+		{
+			"anchor": [
+				169.0,
+				0.0,
+				63.0
+			],
+			"far": true,
+			"r3_mounted": true,
+			"r3_triangles": 2568,
+			"role": "Mending",
+			"role_triangles": 680,
+			"vertices_inside_collision": 1549,
+			"vertices_outside_collision": 0
+		},
+		{
+			"anchor": [
+				207.0,
+				0.0,
+				63.0
+			],
+			"far": false,
+			"r3_mounted": true,
+			"r3_triangles": 7790,
+			"role": "Provisions",
+			"role_triangles": 2240,
+			"vertices_inside_collision": 5429,
+			"vertices_outside_collision": 0
+		},
+		{
+			"anchor": [
+				207.0,
+				0.0,
+				63.0
+			],
+			"far": true,
+			"r3_mounted": true,
+			"r3_triangles": 2568,
+			"role": "Provisions",
+			"role_triangles": 1292,
+			"vertices_inside_collision": 3073,
+			"vertices_outside_collision": 0
+		}
+	]
+}

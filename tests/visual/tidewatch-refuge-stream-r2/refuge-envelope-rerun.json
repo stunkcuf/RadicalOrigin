@@ -1,0 +1,520 @@
+{
+	"checks": 19300,
+	"current_collision_rects": [
+		{
+			"index": 0,
+			"samples": 600,
+			"world_max": [
+				174.073101043701,
+				54.2383995056152
+			],
+			"world_min": [
+				168.10359954834,
+				47.7616004943848
+			]
+		},
+		{
+			"index": 1,
+			"samples": 575,
+			"world_max": [
+				172.140001296997,
+				66.2099990844727
+			],
+			"world_min": [
+				166.489999771118,
+				59.7900009155273
+			]
+		},
+		{
+			"index": 2,
+			"samples": 483,
+			"world_max": [
+				173.664999961853,
+				77.810001373291
+			],
+			"world_min": [
+				168.489999771118,
+				72.189998626709
+			]
+		},
+		{
+			"index": 3,
+			"samples": 868,
+			"world_max": [
+				161.750200271606,
+				60.8328018188477
+			],
+			"world_min": [
+				154.993198394775,
+				53.167200088501
+			]
+		},
+		{
+			"index": 4,
+			"samples": 675,
+			"world_max": [
+				161.189701080322,
+				74.3608016967773
+			],
+			"world_min": [
+				154.993198394775,
+				67.6391983032227
+			]
+		},
+		{
+			"index": 5,
+			"samples": 600,
+			"world_max": [
+				207.89640045166,
+				54.2383995056152
+			],
+			"world_min": [
+				201.926899909973,
+				47.7616004943848
+			]
+		},
+		{
+			"index": 6,
+			"samples": 575,
+			"world_max": [
+				209.510000228882,
+				66.2099990844727
+			],
+			"world_min": [
+				203.859999656677,
+				59.7900009155273
+			]
+		},
+		{
+			"index": 7,
+			"samples": 483,
+			"world_max": [
+				207.510000228882,
+				77.810001373291
+			],
+			"world_min": [
+				202.335000038147,
+				72.189998626709
+			]
+		},
+		{
+			"index": 8,
+			"samples": 868,
+			"world_max": [
+				221.006801605225,
+				60.8328018188477
+			],
+			"world_min": [
+				214.249799728394,
+				53.167200088501
+			]
+		},
+		{
+			"index": 9,
+			"samples": 675,
+			"world_max": [
+				221.006801605225,
+				74.3608016967773
+			],
+			"world_min": [
+				214.810298919678,
+				67.6391983032227
+			]
+		}
+	],
+	"failures": [],
+	"horizon": [
+		{
+			"center": [
+				237.0,
+				0.0,
+				26.0
+			],
+			"current_crossing_8": 8,
+			"current_passable_samples": 81,
+			"diagonal_or_cardinal_escape": 8,
+			"half_size": 1.0,
+			"min_clearance": {
+				"foe": 152.59423828125,
+				"herb": 9999.0,
+				"protected": 16.0312194824219,
+				"road": 48.0,
+				"vein": 9999.0
+			},
+			"reserved_samples": 0,
+			"samples": 81,
+			"terrain": [
+				0.0,
+				0.0
+			],
+			"test_only_rejected_crossing_8": 8
+		},
+		{
+			"center": [
+				237.0,
+				0.0,
+				26.0
+			],
+			"current_crossing_8": 8,
+			"current_passable_samples": 289,
+			"diagonal_or_cardinal_escape": 8,
+			"half_size": 2.0,
+			"min_clearance": {
+				"foe": 151.462860107422,
+				"herb": 9999.0,
+				"protected": 15.0,
+				"road": 47.0,
+				"vein": 9999.0
+			},
+			"reserved_samples": 0,
+			"samples": 289,
+			"terrain": [
+				0.0,
+				0.0163591329878494
+			],
+			"test_only_rejected_crossing_8": 8
+		},
+		{
+			"center": [
+				237.0,
+				0.0,
+				26.0
+			],
+			"current_crossing_8": 8,
+			"current_passable_samples": 625,
+			"diagonal_or_cardinal_escape": 8,
+			"half_size": 3.0,
+			"min_clearance": {
+				"foe": 150.336288452148,
+				"herb": 9999.0,
+				"protected": 14.0,
+				"road": 46.0,
+				"vein": 9999.0
+			},
+			"reserved_samples": 0,
+			"samples": 625,
+			"terrain": [
+				0.0,
+				0.0342995943734787
+			],
+			"test_only_rejected_crossing_8": 8
+		}
+	],
+	"pads": [
+		{
+			"blocked_player": 0,
+			"blocked_wide": 0,
+			"center": [
+				176.0,
+				0.0,
+				63.0
+			],
+			"nearest_protected_nonself": 7.21110248565674,
+			"samples": 289,
+			"size_xz": [
+				4,
+				4
+			],
+			"terrain_max": 0.0,
+			"terrain_min": 0.0
+		},
+		{
+			"blocked_player": 0,
+			"blocked_wide": 0,
+			"center": [
+				200.0,
+				0.0,
+				63.0
+			],
+			"nearest_protected_nonself": 5.38516473770142,
+			"samples": 289,
+			"size_xz": [
+				4,
+				4
+			],
+			"terrain_max": 0.0,
+			"terrain_min": 0.0
+		},
+		{
+			"blocked_player": 4,
+			"blocked_wide": 50,
+			"center": [
+				165.0,
+				0.0,
+				57.0
+			],
+			"nearest_protected_nonself": 11.6726179122925,
+			"samples": 289,
+			"size_xz": [
+				4,
+				4
+			],
+			"terrain_max": 0.0,
+			"terrain_min": 0.0
+		},
+		{
+			"blocked_player": 4,
+			"blocked_wide": 50,
+			"center": [
+				211.0,
+				0.0,
+				57.0
+			],
+			"nearest_protected_nonself": 12.5299644470215,
+			"samples": 289,
+			"size_xz": [
+				4,
+				4
+			],
+			"terrain_max": 0.0,
+			"terrain_min": 0.0
+		},
+		{
+			"blocked_player": 0,
+			"blocked_wide": 0,
+			"center": [
+				188.0,
+				0.0,
+				62.0
+			],
+			"nearest_protected_nonself": 5.0,
+			"samples": 289,
+			"size_xz": [
+				4,
+				4
+			],
+			"terrain_max": 0.0,
+			"terrain_min": 0.0
+		},
+		{
+			"blocked_player": 0,
+			"blocked_wide": 0,
+			"center": [
+				188.0,
+				0.0,
+				74.0
+			],
+			"nearest_protected_nonself": 7.0,
+			"samples": 289,
+			"size_xz": [
+				4,
+				4
+			],
+			"terrain_max": 0.0,
+			"terrain_min": 0.0
+		}
+	],
+	"path_graph": [
+		{
+			"baseline_reachable_cells": 7037,
+			"edges_tested": 7036,
+			"hypothetical_support": [
+				{
+					"half_size": 1.0,
+					"reachable_cells": 7028,
+					"removed_cells": 9,
+					"target_steps": {
+						"bench": 50,
+						"contract_giver": 37,
+						"east_inner_trade_front": 49,
+						"east_outer_trade_front": 54,
+						"entrance": 0,
+						"escort_start": 0,
+						"rest": 41,
+						"signal_tower": 38,
+						"story_guide": 34,
+						"west_inner_trade_front": 49,
+						"west_outer_trade_front": 54
+					}
+				},
+				{
+					"half_size": 2.0,
+					"reachable_cells": 7012,
+					"removed_cells": 25,
+					"target_steps": {
+						"bench": 50,
+						"contract_giver": 37,
+						"east_inner_trade_front": 49,
+						"east_outer_trade_front": 54,
+						"entrance": 0,
+						"escort_start": 0,
+						"rest": 41,
+						"signal_tower": 38,
+						"story_guide": 34,
+						"west_inner_trade_front": 49,
+						"west_outer_trade_front": 54
+					}
+				},
+				{
+					"half_size": 3.0,
+					"reachable_cells": 6988,
+					"removed_cells": 49,
+					"target_steps": {
+						"bench": 50,
+						"contract_giver": 37,
+						"east_inner_trade_front": 49,
+						"east_outer_trade_front": 54,
+						"entrance": 0,
+						"escort_start": 0,
+						"rest": 41,
+						"signal_tower": 38,
+						"story_guide": 34,
+						"west_inner_trade_front": 49,
+						"west_outer_trade_front": 54
+					}
+				}
+			],
+			"radius": 0.55,
+			"target_steps": {
+				"bench": 50,
+				"contract_giver": 37,
+				"east_inner_trade_front": 49,
+				"east_outer_trade_front": 54,
+				"entrance": 0,
+				"escort_start": 0,
+				"rest": 41,
+				"signal_tower": 38,
+				"story_guide": 34,
+				"west_inner_trade_front": 49,
+				"west_outer_trade_front": 54
+			}
+		},
+		{
+			"baseline_reachable_cells": 6759,
+			"edges_tested": 6758,
+			"hypothetical_support": [
+				{
+					"half_size": 1.0,
+					"reachable_cells": 6738,
+					"removed_cells": 21,
+					"target_steps": {
+						"bench": 50,
+						"contract_giver": 37,
+						"east_inner_trade_front": 49,
+						"east_outer_trade_front": 54,
+						"entrance": 0,
+						"escort_start": 0,
+						"rest": 41,
+						"signal_tower": 38,
+						"story_guide": 34,
+						"west_inner_trade_front": 49,
+						"west_outer_trade_front": 54
+					}
+				},
+				{
+					"half_size": 2.0,
+					"reachable_cells": 6714,
+					"removed_cells": 45,
+					"target_steps": {
+						"bench": 50,
+						"contract_giver": 37,
+						"east_inner_trade_front": 49,
+						"east_outer_trade_front": 54,
+						"entrance": 0,
+						"escort_start": 0,
+						"rest": 41,
+						"signal_tower": 38,
+						"story_guide": 34,
+						"west_inner_trade_front": 49,
+						"west_outer_trade_front": 54
+					}
+				},
+				{
+					"half_size": 3.0,
+					"reachable_cells": 6682,
+					"removed_cells": 77,
+					"target_steps": {
+						"bench": 50,
+						"contract_giver": 37,
+						"east_inner_trade_front": 49,
+						"east_outer_trade_front": 54,
+						"entrance": 0,
+						"escort_start": 0,
+						"rest": 41,
+						"signal_tower": 38,
+						"story_guide": 34,
+						"west_inner_trade_front": 49,
+						"west_outer_trade_front": 54
+					}
+				}
+			],
+			"radius": 1.1,
+			"target_steps": {
+				"bench": 50,
+				"contract_giver": 37,
+				"east_inner_trade_front": 49,
+				"east_outer_trade_front": 54,
+				"entrance": 0,
+				"escort_start": 0,
+				"rest": 41,
+				"signal_tower": 38,
+				"story_guide": 34,
+				"west_inner_trade_front": 49,
+				"west_outer_trade_front": 54
+			}
+		}
+	],
+	"protected_points": {
+		"bench": [
+			198.0,
+			0.0,
+			68.0
+		],
+		"contract_giver": [
+			180.0,
+			0.0,
+			57.0
+		],
+		"east_inner_trade_front": [
+			200.0,
+			0.0,
+			63.0
+		],
+		"east_outer_trade_front": [
+			211.0,
+			0.0,
+			57.0
+		],
+		"entrance": [
+			188.0,
+			0.0,
+			24.0
+		],
+		"escort_start": [
+			188.0,
+			0.0,
+			26.0
+		],
+		"rest": [
+			188.0,
+			0.0,
+			67.0
+		],
+		"signal_tower": [
+			176.5,
+			0.0,
+			55.0
+		],
+		"story_guide": [
+			184.0,
+			0.0,
+			58.0
+		],
+		"west_inner_trade_front": [
+			176.0,
+			0.0,
+			63.0
+		],
+		"west_outer_trade_front": [
+			165.0,
+			0.0,
+			57.0
+		]
+	},
+	"status": "ISOLATED_SOURCE_ONLY_NO_ART_MOUNT",
+	"town": [
+		188.0,
+		0.0,
+		24.0
+	]
+}

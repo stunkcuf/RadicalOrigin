@@ -1,0 +1,18 @@
+--- recovery10/native/reach_art.gd	2026-12-27 04:07:45.333370280 -0800
++++ recovery10/native/reach_stream_trace.gd	2026-12-27 10:08:21.575542501 -0800
+@@ -17,6 +17,7 @@
+ static var cached_ground:ArrayMesh
+ static var cached_legacy_ground:ArrayMesh
+ static var cached_scatter:Array[MultiMesh]=[]
++static var test_scatter_rows:Array=[[],[],[],[]]
+ static var cached_tree_plan:Dictionary={}
+ 
+ static func height_at(p:Vector3,modern:=true)->float:
+@@ -267,6 +268,7 @@
+ 			if skip.has(entry[0]):continue
+ 			mm.set_instance_transform(dst,Transform3D(b,entry[0]))
+ 			mm.set_instance_color(dst,entry[2])
++			test_scatter_rows[k].append({"transform":Transform3D(b,entry[0]),"color":entry[2]})
+ 			dst+=1
+ 		cached_scatter.append(mm)
+ 
