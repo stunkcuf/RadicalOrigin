@@ -1,0 +1,462 @@
+diff --git a/game/game.gd b/game/game.gd
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -1859,6 +1859,13 @@
+ 			get_viewport().set_input_as_handled()
+ 		return
+ 	if is_instance_valid(trial) and trial.running:
++		# Allow the native controls panel to receive its own GUI events.
++		# Only close commands reach the adventure input dispatcher.
++		if trial.controls_open:
++			if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:
++				trial.input_event(event)
++				get_viewport().set_input_as_handled()
++			return
+ 		# Native LineEdit gets ordinary keys, IME and clipboard input;
+ 		# only chat commands are intercepted before Godot GUI dispatch.
+ 		if trial.chat_open and not trial.chat_command_event(event): return
+@@ -1879,6 +1886,7 @@
+ 				get_viewport().set_input_as_handled()
+ 
+ func _unhandled_input(event):
++	if is_instance_valid(trial) and trial.controls_open:return
+ 	if not active: return
+ 	if event is InputEventKey and event.pressed and not event.echo:
+ 		match event.physical_keycode:
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -415,6 +415,8 @@
+ var drag:=0
+ const ClickWalk=preload("res://ground_click_walk.gd")
+ var click_walk:=ClickWalk.new()
++var controls_open:=false
++var controls_release_guard:=false
+ var cursor:=Vector2.ZERO
+ var test_role:=""
+ var test_age:=0.0
+@@ -2117,6 +2119,7 @@
+ 			disconnect_pending[id]=0.0
+ 
+ func request_exit():
++	close_adventure_controls()
+ 	cancel_click_walk(true)
+ 	if not running or departing: return
+ 	if hosting or not joined:
+@@ -3361,6 +3364,7 @@
+ 	last_snapshot_age=0
+ 
+ func send_move(dir:Vector2):
++	if controls_open:dir=Vector2.ZERO
+ 	if link_stalled: return
+ 	if not joined or departing or dedicated: return
+ 	input_seq+=1
+@@ -3620,6 +3624,7 @@
+ 	send_action(code)
+ 
+ func send_action(code:int):
++	if controls_open:return
+ 	if link_stalled: return
+ 	if not joined or departing or dedicated: return
+ 	if code==Sim.Kit.ALTERNATE and not alternate_available(): return
+@@ -3643,7 +3648,7 @@
+ # The controller is active only during deliberate gameplay on a fresh,
+ # acknowledged snapshot. A menu, focus loss, death or transition clears it.
+ func combat_input_allowed()->bool:
+-	return running and joined and not dedicated and not starting and not departing and not link_stalled and last_snapshot_age<STALL_SECONDS and intro_token.is_empty() and not (journal_open or armory_open or chat_open or map_open or trade_open or party_open or party_mission_open) and (DisplayServer.get_name()=="headless" or get_window().has_focus()) and frame.get("phase","") in ["wave","wilds","frontier","reservoir","outpost"] and not frame.get("hub_fault",false)
++	return running and joined and not dedicated and not starting and not departing and not controls_open and not link_stalled and last_snapshot_age<STALL_SECONDS and intro_token.is_empty() and not (journal_open or armory_open or chat_open or map_open or trade_open or party_open or party_mission_open) and (DisplayServer.get_name()=="headless" or get_window().has_focus()) and frame.get("phase","") in ["wave","wilds","frontier","reservoir","outpost"] and not frame.get("hub_fault",false)
+ 
+ func combat_input_context(skill:int)->String:
+ 	if not combat_input_allowed() or skill not in [1,2,Sim.Kit.ALTERNATE]:return ""
+@@ -3754,6 +3759,10 @@
+ 	return click_walk.intent(frame.players[local_id()].p,Time.get_ticks_msec())
+ 
+ func physical_move()->Vector2:
++	if controls_open:return Vector2.ZERO
++	if controls_release_guard:
++		if ClickWalk.held():return Vector2.ZERO
++		controls_release_guard=false
+ 	if journal_open or armory_open or chat_open or map_open or trade_open or party_open or party_mission_open: return Vector2.ZERO
+ 	var direction:=Vector3(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),0,float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+ 	direction=direction.normalized().rotated(Vector3.UP,yaw)
+@@ -4670,7 +4679,29 @@
+ 	release_drag()
+ 	send_move(Vector2.ZERO)
+ 
++# The shared realm remains live. Only local input and settings change.
++func open_adventure_controls():
++	if not combat_input_allowed() or not is_instance_valid(hud) or not is_instance_valid(g):return
++	if not frame.get("players",{}).has(local_id()):return
++	controls_open=true
++	controls_release_guard=true
++	combat_input.cancel()
++	cancel_click_walk()
++	release_drag()
++	send_move(Vector2.ZERO)
++	hud.open_adventure_controls()
++
++func close_adventure_controls():
++	if not controls_open:return
++	controls_open=false
++	controls_release_guard=true
++	combat_input.cancel()
++	if is_instance_valid(hud):hud.close_adventure_controls()
++
+ func input_event(event:InputEvent):
++	if controls_open:
++		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:close_adventure_controls()
++		return
+ 	if event is InputEventMouseButton and event.pressed and event.button_index not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:cancel_click_walk(true)
+ 	if event is InputEventKey:
+ 		if event.pressed and not event.echo:cancel_click_walk(true)
+@@ -4712,6 +4743,8 @@
+ 						chat_panel.field.grab_focus()
+ 		return
+ 	if event is InputEventKey and event.pressed and not event.echo:
++		if event.physical_keycode==KEY_F1 and not (event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
++			open_adventure_controls();return
+ 		if event.physical_keycode==KEY_F8:
+ 			save_field_report()
+ 			return
+@@ -5134,6 +5167,10 @@
+ 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: distance=clampf(distance+1,5,15)
+ 		elif event.button_index==MOUSE_BUTTON_LEFT:
+ 			if drag!=0:return
++			if is_instance_valid(hud) and hud.controls_button_hit(event.position):
++				if not event.double_click and not event.shift_pressed and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed and hud.controls_drawn_size==hud.size:
++					open_adventure_controls()
++				return
+ 			if is_instance_valid(hud) and frame.get("realm",false) and hud.select_partner(event.position): return
+ 			if is_instance_valid(hud) and hud.story_contact_hit(event.position):
+ 				if not event.double_click and not event.shift_pressed and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed and hud.story_contact_drawn_size==hud.size:
+@@ -6261,6 +6298,8 @@
+ 		warnings.erase(id)
+ 
+ func leave(reason:="",retry:=false):
++	close_adventure_controls()
++	controls_release_guard=false
+ 	cancel_click_walk(true)
+ 	combat_input.cancel()
+ 	combat_sent_tick=-1
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -35,6 +35,9 @@
+ var story_contact_drawn_size:=Vector2.ZERO
+ var story_close_drawn:=Rect2()
+ var story_close_drawn_size:=Vector2.ZERO
++var controls_drawn:=Rect2()
++var controls_drawn_size:=Vector2.ZERO
++var adventure_controls:Control
+ 
+ 
+ func panel(r:Rect2):
+@@ -254,8 +257,16 @@
+ 			draw_rect(Rect2(r.position+Vector2(2,36),Vector2(78,12)),Color("#101c2aee"))
+ 			center(r.position+Vector2(41,46),"%.1fs"%cooldown,11,GOLD)
+ 
++static func controls_button_rect(view:Vector2,slots:int)->Rect2:
++	var button:=Rect2(view.x-142.,view.y-66.,124.,40.)
++	if view.y<330. or slots<=0 or button.position.x<action_rect(view,slots-1,slots).end.x+8.:return Rect2()
++	return button
++
++func controls_button_hit(at:Vector2)->bool:
++	return controls_drawn.has_area() and controls_drawn.has_point(at)
++
+ func controls_footer():
+-	var help:="WASD move  •  RMB orbit  •  Click skills  •  E interact  •  M routes  •  I bag  •  L story"
++	var help:="F1 controls  •  WASD move  •  RMB orbit  •  Click skills  •  E interact  •  M routes  •  I bag  •  L story"
+ 	if is_instance_valid(trial.g):
+ 		if trial.g.mouse_combat.single_click_attack:help+="  •  Click enemy to attack"
+ 		if trial.g.mouse_combat.click_walk and trial.frame.get("phase","")=="outpost":help+="  •  Click ground to walk"
+@@ -272,6 +283,110 @@
+ 	if trial.party_view.get("gid",0)>0 and not trial.party_mission_view.is_empty():help+="  •  F3 expeditions"
+ 	draw_rect(Rect2(0,size.y-21,size.x,21),Color(BG,.84))
+ 	target_text(Vector2(size.x*.5,size.y-6),help,size.x-16,12,DIM)
++	if trial.combat_input_allowed():
++		controls_drawn=controls_button_rect(size,action_count())
++		controls_drawn_size=size
++		if controls_drawn.has_area():
++			panel(controls_drawn)
++			center(controls_drawn.get_center()+Vector2(0,5),"Controls · F1",13,CYAN)
++
++# Real Godot controls, not painted hitboxes. The runtime owns the modal,
++# cancels automation, and hands its GUI events to this child while open.
++func close_adventure_controls():
++	if is_instance_valid(adventure_controls):
++		remove_child(adventure_controls)
++		adventure_controls.queue_free()
++	adventure_controls=null
++
++func open_adventure_controls():
++	close_adventure_controls()
++	var overlay:=Control.new()
++	adventure_controls=overlay
++	add_child(overlay)
++	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	overlay.theme=trial.g.theme_for()
++	var dim:=ColorRect.new()
++	overlay.add_child(dim)
++	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	dim.color=Color(0.025,.055,.09,.83)
++	var center_box:=CenterContainer.new()
++	overlay.add_child(center_box)
++	center_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	var box:=PanelContainer.new()
++	center_box.add_child(box)
++	var style:=StyleBoxFlat.new()
++	style.bg_color=Color("#101d2d")
++	style.border_color=Color("#597785")
++	style.set_border_width_all(1)
++	style.set_corner_radius_all(8)
++	style.content_margin_left=18;style.content_margin_right=18
++	style.content_margin_top=16;style.content_margin_bottom=16
++	box.add_theme_stylebox_override("panel",style)
++	var shell:=VBoxContainer.new()
++	box.add_child(shell)
++	shell.add_theme_constant_override("separation",8)
++	var scroll:=ScrollContainer.new()
++	shell.add_child(scroll)
++	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
++	scroll.follow_focus=true
++	var update_size:=func():
++		scroll.custom_minimum_size=Vector2(maxf(180.,minf(520.,overlay.size.x-64.)),maxf(100.,minf(310.,overlay.size.y-126.)))
++	overlay.resized.connect(update_size)
++	update_size.call()
++	var v:=VBoxContainer.new()
++	scroll.add_child(v)
++	v.size_flags_horizontal=Control.SIZE_EXPAND_FILL
++	v.add_theme_constant_override("separation",8)
++	var prefs=trial.g.mouse_combat
++	trial.g.label(v,"Adventure controls",24)
++	trial.g.label(v,"The world stays live. Movement and combat input stop while this panel is open.",15,DIM)
++	var single:=CheckButton.new()
++	single.text="Single-click an enemy to attack"
++	single.add_theme_font_size_override("font_size",16)
++	single.custom_minimum_size.y=40
++	single.button_pressed=prefs.single_click_attack
++	v.add_child(single)
++	var walk:=CheckButton.new()
++	walk.text="Click empty ground to walk (starter area)"
++	walk.add_theme_font_size_override("font_size",16)
++	walk.custom_minimum_size.y=40
++	walk.button_pressed=prefs.click_walk
++	v.add_child(walk)
++	var choices:Array[OptionButton]=[]
++	for pair in [["Mouse 4 (back)",prefs.side_back],["Mouse 5 (forward)",prefs.side_forward]]:
++		var row:=HBoxContainer.new()
++		v.add_child(row)
++		var label_:Label=trial.g.label(row,pair[0],16)
++		label_.custom_minimum_size.x=150
++		label_.autowrap_mode=TextServer.AUTOWRAP_OFF
++		var option:=OptionButton.new()
++		row.add_child(option)
++		option.size_flags_horizontal=Control.SIZE_EXPAND_FILL
++		option.add_theme_font_size_override("font_size",16)
++		for choice:String in prefs.LABELS:option.add_item(choice)
++		option.select(pair[1])
++		choices.append(option)
++	var notice:Label=trial.g.label(v,"",14,DIM)
++	var persist:=func():
++		var old:Dictionary=prefs.snapshot()
++		prefs.single_click_attack=single.button_pressed
++		prefs.click_walk=walk.button_pressed
++		prefs.side_back=choices[0].selected
++		prefs.side_forward=choices[1].selected
++		if prefs.save_settings():notice.text="Saved"
++		else:
++			prefs.apply(old)
++			single.set_pressed_no_signal(prefs.single_click_attack)
++			walk.set_pressed_no_signal(prefs.click_walk)
++			choices[0].select(prefs.side_back)
++			choices[1].select(prefs.side_forward)
++			notice.text="Could not save. Previous controls retained."
++	single.toggled.connect(func(_enabled:bool):persist.call())
++	walk.toggled.connect(func(_enabled:bool):persist.call())
++	for option in choices:option.item_selected.connect(func(_i:int):persist.call())
++	var close:Button=trial.g.button(shell,"Done · Esc",trial.close_adventure_controls)
++	close.custom_minimum_size.y=42
++	close.grab_focus()
+ 
+ static func contact_rect(view:Vector2,label_width:float)->Rect2:
+ 	# The same existing prompt lane, taller than the old 32px strip.
+@@ -490,7 +605,7 @@
+ 	return world_click_regions.any(func(r):return r.has_point(p))
+ 
+ func hot_slot(p:Vector2)->int:
+-	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or trial.party_open or trial.party_mission_open or trial.trade_open or not trial.joined or trial.link_stalled or trial.departing: return 0
++	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or trial.party_open or trial.party_mission_open or trial.trade_open or trial.controls_open or not trial.joined or trial.link_stalled or trial.departing: return 0
+ 	if not trial.frame.get("players",{}).has(trial.local_id()): return 0
+ 	var indices:=action_indices()
+ 	for slot in range(indices.size()):
+@@ -1350,6 +1465,8 @@
+ 
+ func _draw():
+ 	world_click_regions.clear()
++	controls_drawn=Rect2()
++	controls_drawn_size=Vector2.ZERO
+ 	story_contact_drawn.clear()
+ 	story_contact_drawn_rect=Rect2()
+ 	story_contact_drawn_size=Vector2.ZERO
+diff --git a/game/tests/adventure_controls_qa.gd b/game/tests/adventure_controls_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/adventure_controls_qa.gd
+@@ -0,0 +1,157 @@
++extends SceneTree
++const Game=preload("res://game.gd")
++const HUD=preload("res://trial_hud.gd")
++const Runtime=preload("res://trial_runtime.gd")
++const Sim=preload("res://trial_sim.gd")
++const Pref=preload("res://mouse_combat_preferences.gd")
++class FixtureGame extends Game:
++	func _ready():
++		set_process(false)
++class FixtureHUD extends HUD:
++	# Isolated UI test without a loaded art world.
++	func _draw():pass
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func ck(ok:bool,what:String):
++	checks+=1
++	if not ok:
++		faults+=1
++		printerr(what)
++func key(code:int,pressed:=true)->InputEventKey:
++	var e:=InputEventKey.new()
++	e.physical_keycode=code;e.keycode=code;e.pressed=pressed
++	return e
++func mouse(button:int,p:=Vector2.ZERO,pressed:=true)->InputEventMouseButton:
++	var e:=InputEventMouseButton.new()
++	e.button_index=button;e.position=p;e.global_position=p;e.pressed=pressed
++	return e
++func layout_frames():
++	for i in 8:await process_frame
++func run():
++	if not OS.get_cmdline_user_args().has("--isolated-local-qa") or not OS.get_environment("XDG_DATA_HOME").contains("adventure-controls-qa-"):
++		quit(3);return
++	for dimensions in [Vector2i(1024,576),Vector2i(1280,720),Vector2i(1920,1080),Vector2i(800,450)]:
++		var viewport:=SubViewport.new()
++		viewport.size=dimensions
++		root.add_child(viewport)
++		var g:=FixtureGame.new()
++		viewport.add_child(g)
++		var t:=Runtime.new(g)
++		g.add_child(t);g.trial=t
++		t.set_process(false)
++		var h:=FixtureHUD.new()
++		viewport.add_child(h);t.hud=h;h.trial=t
++		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++		var sim:=Sim.new()
++		ck(sim.add_player(1,"ControlsQA",0,0),"isolated player")
++		sim.phase="wave"
++		var p:Dictionary=sim.players[1]
++		t.running=true;t.joined=true;t.hosting=true;t.sim=sim
++		t.frame={"players":sim.players,"foes":{},"phase":"wave","realm":true,"tick":0}
++		g.mouse_combat.apply({"single_click_attack":false,"click_walk":false,"side_back":0,"side_forward":0})
++		# Stale modal/drag states must not open or steal input.
++		t.map_open=true;t.input_event(key(KEY_F1))
++		ck(not t.controls_open,"map retains input")
++		t.map_open=false;t.journal_open=true;t.input_event(key(KEY_F1))
++		ck(not t.controls_open,"journal retains input")
++		t.journal_open=false;t.link_stalled=true;t.input_event(key(KEY_F1))
++		ck(not t.controls_open,"stalled link does not open")
++		t.link_stalled=false
++		# Click destinations and buffered action state are abandoned upon opening.
++		t.click_walk.destination=Vector3(1,0,1)
++		t.combat_input.held_key=KEY_1
++		p.move=Vector2.RIGHT
++		t.input_event(key(KEY_F1))
++		ck(t.controls_open and is_instance_valid(h.adventure_controls),"F1 opens actual native overlay")
++		ck(not t.click_walk.active() and t.combat_input.held_key==0 and p.move==Vector2.ZERO,"open stops movement and buffered action")
++		await layout_frames()
++		var overlay:Control=h.adventure_controls
++		var toggles:=overlay.find_children("*","CheckButton",true,false)
++		var options:=overlay.find_children("*","OptionButton",true,false)
++		var close:=overlay.find_children("*","Button",true,false).filter(func(b):return b.text=="Done · Esc")
++		ck(toggles.size()==2 and options.size()==2 and close.size()==1,"actual widgets")
++		var view:=Rect2(Vector2.ZERO,Vector2(dimensions))
++		var scroll:ScrollContainer=overlay.find_children("*","ScrollContainer",true,false)[0]
++		for widget in toggles+options:
++			ck(scroll.get_global_rect().grow(1.).encloses(widget.get_global_rect()),"native controls visible inside scroll bounds")
++		for control in toggles+options+close:
++			ck(view.grow(1.).encloses(control.get_global_rect()),"widget inside viewport "+str(dimensions)+" "+str(control.get_global_rect()))
++			ck(control.size.y>=28.,"usable widget height")
++		print("controls layout ",dimensions," ",toggles[0].get_global_rect()," ",options[0].get_global_rect()," ",close[0].get_global_rect())
++		# Exercise actual GUI propagation through Game._input, not just calling
++		# a handler. SubViewport events reach the native toggle.
++		var at:Vector2=toggles[0].get_global_rect().get_center()
++		var motion:=InputEventMouseMotion.new()
++		motion.position=at;motion.global_position=at
++		viewport.push_input(motion,true)
++		viewport.push_input(mouse(MOUSE_BUTTON_LEFT,at,true),true)
++		viewport.push_input(mouse(MOUSE_BUTTON_LEFT,at,false),true)
++		await layout_frames()
++		ck(g.mouse_combat.single_click_attack and toggles[0].button_pressed,"real GUI click saves single-click choice")
++		toggles[1].set_pressed_no_signal(true);toggles[1].toggled.emit(true)
++		options[0].select(1);options[0].item_selected.emit(1)
++		options[1].select(4);options[1].item_selected.emit(4)
++		var saved:=Pref.new();saved.load_settings()
++		ck(saved.snapshot()=={"single_click_attack":true,"click_walk":true,"side_back":1,"side_forward":4},"persist all choices through existing profile JSON")
++		# Deliberate isolated disk failure: the temp path is a directory.
++		var temp:=ProjectSettings.globalize_path(Pref.PATH+".tmp")
++		ck(DirAccess.make_dir_absolute(temp)==OK,"isolated failure fixture")
++		toggles[0].set_pressed_no_signal(false);toggles[0].toggled.emit(false)
++		ck(toggles[0].button_pressed and g.mouse_combat.single_click_attack,"save failure restores UI and in-memory values")
++		ck(DirAccess.remove_absolute(temp)==OK,"cleanup failure fixture")
++		saved.load_settings()
++		ck(saved.snapshot()==g.mouse_combat.snapshot(),"prior file intact on failure")
++		var seq:=t.action_seq
++		for k in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_SHIFT,KEY_E,KEY_M,KEY_F2,KEY_F3]:
++			t.input_event(key(k))
++			ck(t.controls_open and t.action_seq==seq and not t.map_open and not t.party_open and not t.party_mission_open,"modal owns "+str(k))
++		for button in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE,MOUSE_BUTTON_XBUTTON1,MOUSE_BUTTON_XBUTTON2,MOUSE_BUTTON_WHEEL_UP]:
++			t.input_event(mouse(button))
++			ck(t.action_seq==seq and t.drag==0,"modal owns mouse "+str(button))
++		t.send_action(1);t.send_dodge();t.send_move(Vector2.RIGHT)
++		ck(t.action_seq==seq and p.queued.is_empty() and p.move==Vector2.ZERO and t.player_move()==Vector2.ZERO,"direct local sends cannot leak through modal")
++		# Closing is consumed without requesting network departure.
++		Input.parse_input_event(key(KEY_W));Input.flush_buffered_events()
++		ck(Input.is_physical_key_pressed(KEY_W) and t.physical_move()==Vector2.ZERO,"real held key cannot walk in settings")
++		t.input_event(key(KEY_ESCAPE))
++		ck(t.physical_move()==Vector2.ZERO and t.controls_release_guard,"held movement cannot resume on close")
++		Input.parse_input_event(key(KEY_W,false));Input.flush_buffered_events()
++		ck(t.physical_move()==Vector2.ZERO and not t.controls_release_guard,"release clears guard")
++		Input.parse_input_event(key(KEY_W));Input.flush_buffered_events()
++		ck(t.physical_move().length()>.99,"fresh movement works")
++		Input.parse_input_event(key(KEY_W,false));Input.flush_buffered_events()
++		ck(not t.controls_open and not is_instance_valid(h.adventure_controls) and t.running and t.joined and not t.departing,"Esc closes only settings")
++		# All visible button areas exclude hotbar. Stale geometry stays
++		# owned but cannot accidentally start movement/combat or open.
++		for slots in range(4,8):
++			var r:=HUD.controls_button_rect(Vector2(dimensions),slots)
++			if r.has_area():
++				ck(view.encloses(r) and r.size.y>=40. and not r.intersects(HUD.action_rect(Vector2(dimensions),slots-1,slots)),"controls button fits")
++		h.controls_drawn=HUD.controls_button_rect(Vector2(dimensions),4)
++		h.controls_drawn_size=h.size+Vector2.ONE
++		if h.controls_drawn.has_area():
++			t.input_event(mouse(MOUSE_BUTTON_LEFT,h.controls_drawn.get_center()))
++			ck(not t.controls_open and t.action_seq==seq,"stale button click consumed")
++			h.controls_drawn_size=h.size
++			t.input_event(mouse(MOUSE_BUTTON_LEFT,h.controls_drawn.get_center()))
++			ck(t.controls_open,"actual mouse hit opens settings")
++		else:t.input_event(key(KEY_F1))
++		ck(t.controls_open,"reopen during same session")
++		await layout_frames()
++		close=h.adventure_controls.find_children("*","Button",true,false).filter(func(b):return b.text=="Done · Esc")
++		var close_at:Vector2=close[0].get_global_rect().get_center()
++		var close_motion:=InputEventMouseMotion.new()
++		close_motion.position=close_at;close_motion.global_position=close_at
++		viewport.push_input(close_motion,true)
++		viewport.push_input(mouse(MOUSE_BUTTON_LEFT,close_at,true),true)
++		viewport.push_input(mouse(MOUSE_BUTTON_LEFT,close_at,false),true)
++		await layout_frames()
++		ck(not t.controls_open and t.joined and not t.departing,"Done returns to adventure")
++		# Normal input is restored, not a permanent modal or changed server.
++		t.send_action(3)
++		ck(t.action_seq==seq+1 and p.queued==[3],"legitimate sustain resumes")
++		t.running=false;t.joined=false
++		viewport.free()
++	print("Adventure controls: %d/%d checks (native headless layout/input only)"%[checks-faults,checks])
++	quit(2 if faults else 0)
