@@ -1,0 +1,104 @@
+--- a/game/reach_art.gd
++++ b/game/reach_art.gd
+@@ -6,6 +6,7 @@
+ const Coast=preload("res://starfall_coast.gd")
+ const Waymarks=preload("res://trail_waymarks.gd")
+ const GroundCover=preload("res://ground_cover.gd")
++const MacroTreeArt=preload("res://tidewatch_macro_tree_art.gd")
+ const CapitalArt=preload("res://capital_beacon_art.gd")
+ const HearthArt=preload("res://tidewatch_hearth_art.gd")
+ const BRASS=Color("#bb8645")
+@@ -16,6 +17,7 @@
+ static var cached_ground:ArrayMesh
+ static var cached_legacy_ground:ArrayMesh
+ static var cached_scatter:Array[MultiMesh]=[]
++static var cached_tree_plan:Dictionary={}
+ 
+ static func height_at(p:Vector3,modern:=true)->float:
+ 	p.y=0
+@@ -176,6 +178,7 @@
+ 	var rng:=RandomNumberGenerator.new()
+ 	rng.seed=3187
+ 	var batch:=[[],[],[],[]]
++	var tree_requests:Array=[]
+ 	for i in range(6100):
+ 		var p:=Vector3(rng.randf_range(-95,95),0,rng.randf_range(-87,87))
+ 		if i>=4100:
+@@ -193,10 +196,15 @@
+ 			if kind==1:
+ 				batch[2].append([p+Vector3.UP*2*size,Vector3(1,5,1)*size,c])
+ 			else:
+-				batch[0].append([p+Vector3.UP*2*size,Vector3(.28,4.6,.28)*size,Color("#6c5045")])
++				var trunk_entry:=[p+Vector3.UP*2*size,Vector3(.28,4.6,.28)*size,Color("#6c5045")]
++				batch[0].append(trunk_entry)
++				var crowns:Array=[]
+ 				for j in range(3):
+ 					var off:=Vector3(cos(j*2.),4.4+j*.72,sin(j*2.))*size
+-					batch[1].append([p+off,Vector3(2.52-j*.36,1.7,2.52-j*.36)*size,c.darkened(.30-j*.14)])
++					var entry:=[p+off,Vector3(2.52-j*.36,1.7,2.52-j*.36)*size,c.darkened(.30-j*.14)]
++					batch[1].append(entry)
++					crowns.append(entry)
++				tree_requests.append([p,size,c,false,trunk_entry,crowns])
+ 		else:
+ 			var tint:=c.lightened(.37) if i%5==0 else c.darkened(.27)
+ 			batch[3].append([p,Vector3(.13,.53,.14)*size,tint])
+@@ -216,15 +224,22 @@
+ 			if region in [2,3,6]:
+ 				batch[2].append([p+Vector3.UP*2.8*size,Vector3(1.4,6.4,1.4)*size,c])
+ 			else:
+-				batch[0].append([p+Vector3.UP*2.6*size,Vector3(.43,5.8,.43)*size,Color("#684542")])
++				var trunk_entry:=[p+Vector3.UP*2.6*size,Vector3(.43,5.8,.43)*size,Color("#684542")]
++				batch[0].append(trunk_entry)
++				var crowns:Array=[]
+ 				for j in range(3):
+ 					var off:=Vector3(cos(j*2.),4.4+j*1.22,sin(j*2.))*size
+-					batch[1].append([p+off,Vector3(3.-j*.54,2.,3.-j*.54)*size,c.darkened(.34-j*.16)])
++					var entry:=[p+off,Vector3(3.-j*.54,2.,3.-j*.54)*size,c.darkened(.34-j*.16)]
++					batch[1].append(entry)
++					crowns.append(entry)
++				tree_requests.append([p,size,c,true,trunk_entry,crowns])
+ 		else:
+ 			batch[3].append([p,Vector3(.21,.85,.21)*size,c.lightened(.33)])
+ 	for k in range(4):
+ 		# Clear only the immediate caravan stops; preserve the rest of the forest.
+ 		batch[k]=batch[k].filter(func(entry):return Sim.Camps.nearby(entry[0],22.)<0 and not Sim.FieldJobs.clear(entry[0],6.) and Land.Wild.Trails.nearest(entry[0],10.)>Land.Wild.Trails.WIDTH+1.5 and not Waymarks.clear(entry[0]))
++	cached_tree_plan=MacroTreeArt.plan(tree_requests,batch,func(p):return cover_height(p))
++	for k in range(4):
+ 		var shape:=CylinderMesh.new()
+ 		shape.height=1
+ 		shape.top_radius=[.68,.66,.025,.02][k]
+@@ -234,12 +249,18 @@
+ 		mm.transform_format=MultiMesh.TRANSFORM_3D
+ 		mm.use_colors=true
+ 		mm.mesh=shape
+-		mm.instance_count=batch[k].size()
+-		for j in range(mm.instance_count):
++		var skip:Dictionary=cached_tree_plan.skip[k] if k<2 else {}
++		mm.instance_count=batch[k].size()-skip.size()
++		var dst:=0
++		for j in range(batch[k].size()):
+ 			var entry:Array=batch[k][j]
++			# Consume the original RNG draw even for a replaced crown. All
++			# remaining macro/grass/crystal transforms stay exactly identical.
+ 			var b:=Basis(Vector3.FORWARD,rng.randf_range(-.23,.23) if k!=0 else 0).scaled_local(entry[1])
+-			mm.set_instance_transform(j,Transform3D(b,entry[0]))
+-			mm.set_instance_color(j,entry[2])
++			if skip.has(entry[0]):continue
++			mm.set_instance_transform(dst,Transform3D(b,entry[0]))
++			mm.set_instance_color(dst,entry[2])
++			dst+=1
+ 		cached_scatter.append(mm)
+ 
+ static func scatter(g:Node):
+@@ -253,6 +274,11 @@
+ 		n.material_override=mat
+ 		if k==3: n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 		g.world.add_child(n)
++	if not cached_tree_plan.roots.is_empty():
++		var tree_art:=MacroTreeArt.new()
++		tree_art.name="TidewatchOrganicCanopiesR2"
++		g.world.add_child(tree_art)
++		tree_art.mount(cached_tree_plan)
+ 
+ static func create(g:Node,modern:=true):
+ 	ground(g,modern)

@@ -1,0 +1,60 @@
+--- a/game/tidewatch_macro_tree_art.gd
++++ b/game/tidewatch_macro_tree_art.gd
+@@ -14,6 +14,13 @@
+ const PAD = 3.0
+ var cells: Array = []
+ var elapsed := 0.0
++# Prototype only. Normal quality remains the exact Art tier.
++const BUDGET_NEAR=14.0
++const BUDGET_MID=31.0
++const CAMERA_CUT=12.0
++var camera_sampled:=false
++var last_camera:=Vector3.ZERO
++var budget_profile:=false
+ 
+ static func route_distance(p:Vector3)->float:
+ 	var point:=Vector2(p.x,p.z)
+@@ -148,21 +155,36 @@
+ 	set_process(not cells.is_empty())
+ 
+ func update_for_camera(pos:Vector3)->void:
++	var near_limit:=BUDGET_NEAR if budget_profile else NEAR
++	var mid_limit:=BUDGET_MID if budget_profile else MID
+ 	for cell in cells:
+ 		var d:float=cell.center.distance_to(pos)
+ 		var lod:int=cell.lod
+-		if lod==0 and d>NEAR+PAD:lod=1 if d<MID+PAD else 2
++		if lod==0 and d>near_limit+PAD:lod=1 if d<mid_limit+PAD else 2
+ 		elif lod==1:
+-			if d<NEAR-PAD:lod=0
+-			elif d>MID+PAD:lod=2
+-		elif lod==2 and d<MID-PAD:lod=0 if d<NEAR-PAD else 1
++			if d<near_limit-PAD:lod=0
++			elif d>mid_limit+PAD:lod=2
++		elif lod==2 and d<mid_limit-PAD:lod=0 if d<near_limit-PAD else 1
+ 		if lod!=cell.lod:
+ 			cell.mm.mesh=cell.meshes[lod]
+ 			cell.lod=lod
+ 
+-func _process(delta:float)->void:
++func set_budget_profile(enabled:bool)->void:
++	if budget_profile==enabled:return
++	budget_profile=enabled
++	camera_sampled=false
++
++# Make first camera and teleport/cut settle on the next processing tick,
++# instead of presenting a far-only canopy for .2s after every scene arrival.
++func sample_camera(pos:Vector3,delta:float)->bool:
+ 	elapsed+=delta
+-	if elapsed<.20:return
++	if camera_sampled and last_camera.distance_to(pos)<CAMERA_CUT and elapsed<.20:return false
+ 	elapsed=0.
++	camera_sampled=true
++	last_camera=pos
++	update_for_camera(pos)
++	return true
++
++func _process(delta:float)->void:
+ 	var camera:=get_viewport().get_camera_3d()
+-	if camera!=null:update_for_camera(camera.global_position)
++	if camera!=null:sample_camera(camera.global_position,delta)
