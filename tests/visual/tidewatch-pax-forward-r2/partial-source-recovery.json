@@ -1,0 +1,284 @@
+{
+  "status": "PARTIAL SOURCE RECOVERY ONLY; no production source/pack or release",
+  "head": "76dfe1cc21a63685391496d9ce1065c737243477",
+  "archive_sha256": "884937b85e7c04d8e978f855b7fef1d553550a4db729f3eddb893f2518996baa",
+  "release_chain": "tests/release3256/source-chain.json",
+  "release_chain_blob": "64b93aac973fa8cf3eab5de6526302e5bc2fa611",
+  "current_pins": "tests/visual/tidewatch-vegetation-detail/combined-source-pins.json",
+  "current_pins_blob": "1fbb0be5815e5de1ece0dfa7b742ce6c82a0ec01",
+  "exact_sim_sha256": "57eca91d496e5d6ce5e290e902eb8840c4c9c084cb2c9f3b3d14c486e3309009",
+  "art_trace_runtime_sha256": "fa6718a85bc32770f88498e17bf8dbe994c63ff41624b8bae5da3d916d27bae6",
+  "applied_patches": [
+    {
+      "path": "tests/ux/3256-regional-rewards-mouse.patch",
+      "bytes": 8869,
+      "sha256": "376bad89cff15fde095e5b7e7e3f330633bfd2ff332c81fb6c81ec9cbbd53c3c",
+      "gitBlob": "9ed92e3a1aeb62a479d2690198b76248c1077d29",
+      "includes": [
+        "game/**"
+      ]
+    },
+    {
+      "path": "tests/ux/3256-ground-click-walk.patch",
+      "bytes": 28986,
+      "sha256": "b28d5aef3b67d48b47f8dad63d1d6d5de5bb0a8ddca656190d35fb56f42d1d36",
+      "gitBlob": "da7a91460841b78100c8f42025a18c4789a6b246",
+      "includes": [
+        "game/**"
+      ]
+    },
+    {
+      "path": "tests/ux/3256-contextual-contact.patch",
+      "bytes": 11032,
+      "sha256": "03d4814ebcd501338ea16e04a34f4047b022baa700ec737e8fac95f30cfa3e14",
+      "gitBlob": "50caef1b215f8ba654549b12278e4a1bb541d601",
+      "includes": [
+        "game/**"
+      ]
+    },
+    {
+      "path": "tests/visual/tidewatch-pax-locomotion-r1/pax-locomotion-r1-prototype.patch",
+      "bytes": 13955,
+      "sha256": "0ff32950605a17e11367515192d7e29f71ae55a86badf42801f2f4bc7f5bafcd",
+      "gitBlob": "f3ef2aec845029fd7938f20f5cee595ac773c346",
+      "includes": [
+        "game/realm_avatar.gd",
+        "game/tests/pax_directional_locomotion_qa.gd"
+      ]
+    },
+    {
+      "path": "tests/visual/tidewatch-daily-life-r1/daily-life-r1-prototype.patch",
+      "bytes": 42599,
+      "sha256": "93a77268937da6145c4b692aa82ae2fe687c7cc6f47c91b99c8705dc66e68aa0",
+      "gitBlob": "6e5f205575542fc182dfb1c2e1f086f8044db565",
+      "includes": [
+        "game/trial_runtime.gd",
+        "game/realm_story_art.gd",
+        "game/tidewatch_daily_life*",
+        "game/tests/*daily_life*"
+      ]
+    },
+    {
+      "path": "tests/visual/tidewatch-forward-motion-r1/adventure-controls-prototype.patch",
+      "bytes": 23117,
+      "sha256": "5f5f55fbd8f0cad4c2c78d311731ca67258309f7b13f5985873cdea72db6dc0e",
+      "gitBlob": "d7bf53ada8627c042c74bba4886bd1738f5a1411",
+      "includes": [
+        "game/**"
+      ]
+    },
+    {
+      "path": "tests/visual/tidewatch-vegetation-detail/vegetation-detail-prototype.patch",
+      "bytes": 23314,
+      "sha256": "26ce52717feb31f03f66d2c0030dc617276fa0fba6e583611bbfc2a9c0c84fbf",
+      "gitBlob": "cfe91cf88357e971392083f18f7dcbc7bfd96d63",
+      "includes": [
+        "game/game.gd",
+        "game/ground_detail_preferences.gd",
+        "game/tests/*vegetation_detail*"
+      ]
+    }
+  ],
+  "ordered_pins_chain": [
+    "tests/visual/tidewatch-street-r2/combined-source-pins.json",
+    "tests/visual/tidewatch-hearth-r2/combined-source-pins.json",
+    "tests/visual/tidewatch-entrance-r3/combined-source-pins.json",
+    "tests/visual/tidewatch-waystation-east-r2/combined-source-pins.json",
+    "tests/visual/tidewatch-macro-trees-r2/combined-source-pins.json",
+    "tests/visual/tidewatch-signal-tower-r3/combined-source-pins.json",
+    "tests/visual/tidewatch-crossroads-trade-r3/combined-source-pins.json",
+    "tests/visual/tidewatch-pax-locomotion-r1/combined-source-pins.json",
+    "tests/visual/tidewatch-daily-life-r1/combined-source-pins.json",
+    "tests/visual/tidewatch-forward-motion-r1/combined-source-pins.json",
+    "tests/visual/tidewatch-vegetation-detail/combined-source-pins.json"
+  ],
+  "all_repo_wip_patch_inventory": [
+    {
+      "path": "tests/ux/3256-contextual-contact.patch",
+      "bytes": 11032,
+      "sha256": "03d4814ebcd501338ea16e04a34f4047b022baa700ec737e8fac95f30cfa3e14",
+      "gitBlob": "50caef1b215f8ba654549b12278e4a1bb541d601"
+    },
+    {
+      "path": "tests/ux/3256-ground-click-walk.patch",
+      "bytes": 28986,
+      "sha256": "b28d5aef3b67d48b47f8dad63d1d6d5de5bb0a8ddca656190d35fb56f42d1d36",
+      "gitBlob": "da7a91460841b78100c8f42025a18c4789a6b246"
+    },
+    {
+      "path": "tests/ux/3256-regional-rewards-mouse.patch",
+      "bytes": 8869,
+      "sha256": "376bad89cff15fde095e5b7e7e3f330633bfd2ff332c81fb6c81ec9cbbd53c3c",
+      "gitBlob": "9ed92e3a1aeb62a479d2690198b76248c1077d29"
+    },
+    {
+      "path": "tests/visual/tidewatch-crossroads-trade-r3/crossroads-exact.patch",
+      "bytes": 14333,
+      "sha256": "0d1ac4bc84f0301b8765feaa100ca69e361aa0fd3feaf8399eb5803d17803609",
+      "gitBlob": "5a92b5a281801e25ad362cc1f561cf8e160289ca"
+    },
+    {
+      "path": "tests/visual/tidewatch-crossroads-trade-r3/lighting-prototype/coastal-lighting.patch",
+      "bytes": 2397,
+      "sha256": "14dccdde0c762bed139e777c16bc572e87cace94448ec7cd76e55539522895e7",
+      "gitBlob": "26a513bccb013c77954dde328743a2440fa9f009"
+    },
+    {
+      "path": "tests/visual/tidewatch-crossroads-trade-r3/trade-frontage-exact.patch",
+      "bytes": 7435,
+      "sha256": "3ff1f181f18f91b00e14d88f009782106e3e2c46c403e26af79ba2a65bce3e31",
+      "gitBlob": "75c875fafe76832329917169fa974e2f8e914cea"
+    },
+    {
+      "path": "tests/visual/tidewatch-daily-life-r1/daily-life-r1-prototype.patch",
+      "bytes": 42599,
+      "sha256": "93a77268937da6145c4b692aa82ae2fe687c7cc6f47c91b99c8705dc66e68aa0",
+      "gitBlob": "6e5f205575542fc182dfb1c2e1f086f8044db565"
+    },
+    {
+      "path": "tests/visual/tidewatch-entrance-r3/art-over-street.patch",
+      "bytes": 3378,
+      "sha256": "b4053f098c1c96adaea8f72fd7b9b7181433d67e3c3b865ffdb577e17fc9940a",
+      "gitBlob": "6b9f050e1d0de3df68db8a59f09bc3fe6f987efd"
+    },
+    {
+      "path": "tests/visual/tidewatch-entrance-r3/road-prototype/optional-opening-road.patch",
+      "bytes": 3394,
+      "sha256": "620582794fe012da6f87fceb643ea8355697eadbc116bb7a36aa959af1dbfa98",
+      "gitBlob": "2915856b43de02119284405e5f3112c711379378"
+    },
+    {
+      "path": "tests/visual/tidewatch-forward-motion-r1/adventure-controls-prototype.patch",
+      "bytes": 23117,
+      "sha256": "5f5f55fbd8f0cad4c2c78d311731ca67258309f7b13f5985873cdea72db6dc0e",
+      "gitBlob": "d7bf53ada8627c042c74bba4886bd1738f5a1411"
+    },
+    {
+      "path": "tests/visual/tidewatch-hearth-r2/art-over-street.patch",
+      "bytes": 3211,
+      "sha256": "2abb4bb4cec9449dc94339779058c3f9ff5908e9a3796c139b902bcf4573c206",
+      "gitBlob": "943e12bb6947ce902574526dc35daf839311be6a"
+    },
+    {
+      "path": "tests/visual/tidewatch-macro-trees-r2/budget-prototype/macro-tree-budget-prototype.patch",
+      "bytes": 2004,
+      "sha256": "c6e20eed0c35a764dc4bd6336c19d9b1c7facb677b81abf43311dec5814b2ae9",
+      "gitBlob": "48d4e34c75269aeb949299cc152ab63f31540e7f"
+    },
+    {
+      "path": "tests/visual/tidewatch-macro-trees-r2/macro-trees-exact.patch",
+      "bytes": 4430,
+      "sha256": "d182255d7742ae50a5f6d455be715f60adeea1f644c3e709a7bbc8d10cc3da94",
+      "gitBlob": "97ee781022e67adde3fb4e28d756868e3ebc02b4"
+    },
+    {
+      "path": "tests/visual/tidewatch-pax-locomotion-r1/pax-locomotion-r1-prototype.patch",
+      "bytes": 13955,
+      "sha256": "0ff32950605a17e11367515192d7e29f71ae55a86badf42801f2f4bc7f5bafcd",
+      "gitBlob": "f3ef2aec845029fd7938f20f5cee595ac773c346"
+    },
+    {
+      "path": "tests/visual/tidewatch-r2/entrance-shared-kit.patch",
+      "bytes": 3687,
+      "sha256": "0b270133cdd27fe15be45d0e3edd72cf1cdc1db45142ea281fb11e0040476a8a",
+      "gitBlob": "e14a7cf96a854d709e9225fa0da9c9b6055cefd2"
+    },
+    {
+      "path": "tests/visual/tidewatch-r2/tidewatch-pocket-placement.patch",
+      "bytes": 7037,
+      "sha256": "45ceb90e761eed1df5738a9275cb92eac0bfdbc3e0e77e5916ece18a5f1545d1",
+      "gitBlob": "7ddf5921d0cf7e4adf5eab52bba2fe75c2e6f684"
+    },
+    {
+      "path": "tests/visual/tidewatch-r3/cover-r3-streaming.patch",
+      "bytes": 4857,
+      "sha256": "09eb103ca5826e1c12f1a6760aec8cb5f7356ebeda9a4c77aaf8df439d65e38b",
+      "gitBlob": "0fe220ef172c0a261e14f587e093062eab448423"
+    },
+    {
+      "path": "tests/visual/tidewatch-signal-tower-r3/dry-apron-prototype/dry-apron-prototype.patch",
+      "bytes": 998,
+      "sha256": "4d213564d26a171a0d6b76fa3828b3de40474e1a1adc1067e6c484954d2bb56d",
+      "gitBlob": "332bcf299fb08d90e2dca8d26bbd12fe414101ed"
+    },
+    {
+      "path": "tests/visual/tidewatch-signal-tower-r3/tower-exact.patch",
+      "bytes": 3052,
+      "sha256": "4e303e0aca3771b5baf8309b389ccf5d0a08222b786db1e1f17f6bae777c4fd5",
+      "gitBlob": "c9515f6c544d9018ee482842528cadf0aa8858b6"
+    },
+    {
+      "path": "tests/visual/tidewatch-street-r2/street-r2-engineering.patch",
+      "bytes": 2878,
+      "sha256": "86e82aaa8cfccc8690f45597ea0febf0b07ad8cd0b885d34a57ec6e4ab32a43c",
+      "gitBlob": "ec876479695f7a096a259fefc0e81aaaacefbb8b"
+    },
+    {
+      "path": "tests/visual/tidewatch-vegetation-detail/vegetation-detail-prototype.patch",
+      "bytes": 23314,
+      "sha256": "26ce52717feb31f03f66d2c0030dc617276fa0fba6e583611bbfc2a9c0c84fbf",
+      "gitBlob": "cfe91cf88357e971392083f18f7dcbc7bfd96d63"
+    },
+    {
+      "path": "tests/visual/tidewatch-waystation-east-r2/east-exact.patch",
+      "bytes": 12490,
+      "sha256": "1252244bf8653d8fedcceead01be85478b0e979a45ad4092431d3e76d8db2847",
+      "gitBlob": "982f00783569ca570f295cdb1d9c2391e586b26b"
+    },
+    {
+      "path": "tests/visual/tidewatch-waystation-east-r2/east-lod-prototype/east-cell-lod-prototype.patch",
+      "bytes": 858,
+      "sha256": "cad1530f920e3edc775b5c3c12ded0bfc278f278a33bcd4e43fc30dadfb4ef0f",
+      "gitBlob": "5db634bc249b2ea01e46ebd3491c4d2639ee5632"
+    },
+    {
+      "path": "tests/visual/tidewatch-waystation-east-r2/waystation-exact.patch",
+      "bytes": 6807,
+      "sha256": "8c3f2222e7a113dd7f4ecbd508c4b35b994a61169bae2eb2c43d7e2469bee97a",
+      "gitBlob": "b7769560f6c0661043c8824c4aafe688dd742370"
+    }
+  ],
+  "verified_subset": [
+    "game.gd",
+    "ground_click_walk.gd",
+    "mouse_combat_preferences.gd",
+    "project.godot",
+    "realm_journey.gd",
+    "realm_vista.gd",
+    "realm_wayfinder.gd",
+    "release_info.gd",
+    "settlement_sites.gd",
+    "tidewatch_sites.gd",
+    "trial_hud.gd",
+    "trial_runtime.gd",
+    "trial_sim.gd",
+    "wilderness_paths.gd",
+    "assets/pax-rig-v1.glb.import",
+    "assets/mitpal-rig-v2.glb.import",
+    "assets/ux13-rig-v1.glb.import",
+    "assets/swathern-rig-v1.glb.import",
+    "assets/actorian-rig-v1.glb.import",
+    "realm_avatar.gd",
+    "tests/pax_directional_locomotion_qa.gd",
+    "realm_story_art.gd",
+    "tidewatch_daily_life_motion_r1.gd",
+    "tidewatch_daily_life_presenter.gd",
+    "tests/tidewatch_daily_life_motion_r1_qa.gd",
+    "tests/tidewatch_daily_life_integration_qa.gd",
+    "tests/adventure_controls_qa.gd",
+    "ground_detail_preferences.gd",
+    "tests/vegetation_detail_qa.gd",
+    "tests/vegetation_detail_layout_qa.gd"
+  ],
+  "missing_count": 271,
+  "different_count": 6,
+  "different": [
+    "ground_cover.gd",
+    "reach_art.gd",
+    "realm_gear_art.gd",
+    "realm_outpost.gd",
+    "region_art.gd",
+    "tidewatch_art.gd"
+  ],
+  "scope_note": "Only selected code hunks applied, independent prototypes NOT stacked. Remaining 277 exact WIP pins and complete graphics packs require original Art manifests and exact imports. Not a runnable cumulative build."
+}
