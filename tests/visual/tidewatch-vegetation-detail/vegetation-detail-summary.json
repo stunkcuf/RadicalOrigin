@@ -1,0 +1,53 @@
+{
+  "profiles": {
+    "high": {
+      "pre_cull_peak": 325505,
+      "pre_cull_mean": 139069.4,
+      "range_envelope_peak": 126599,
+      "range_envelope_mean": 50671.8,
+      "range_envelope_groups_max": 73,
+      "reduced_pre_cull_rows_vs_high": 0,
+      "equal_pre_cull_rows_vs_high": 35
+    },
+    "balanced": {
+      "pre_cull_peak": 270127,
+      "pre_cull_mean": 132557.4,
+      "range_envelope_peak": 123194,
+      "range_envelope_mean": 48257.37142857143,
+      "range_envelope_groups_max": 73,
+      "reduced_pre_cull_rows_vs_high": 19,
+      "equal_pre_cull_rows_vs_high": 16
+    },
+    "low": {
+      "pre_cull_peak": 250037,
+      "pre_cull_mean": 125141.22857142857,
+      "range_envelope_peak": 116561,
+      "range_envelope_mean": 43542.62857142857,
+      "range_envelope_groups_max": 67,
+      "reduced_pre_cull_rows_vs_high": 21,
+      "equal_pre_cull_rows_vs_high": 14
+    }
+  },
+  "scope": "actual headless Outpost native MultiMesh source geometry estimates, before Godot culling/shadows/implicit LOD. Raw range envelope is generous min-cell horizontal-distance estimate only, not GPU submitted triangles or frame rate.",
+  "legacy_comparator": {
+    "previous_exit": 2,
+    "current_exit": 2,
+    "checks": 3864,
+    "passing": 3808,
+    "inherited_failures": 56,
+    "raw_log_exact": true,
+    "native_budget_json_exact": true,
+    "raw_log_sha256": "df78e8929847fcc17cd555ab6f316ee57930c7c5dc9108aaa9612ac93878e617",
+    "budget_json_sha256": "8915a9e8b1015cf77eaf7f623a32e9d2a901bbc36f55d1f835a85d3ade775c69"
+  },
+  "regression": {
+    "first_journey": 47,
+    "context_contact": 145,
+    "adventure_controls": 226,
+    "ground_click_walk": 101,
+    "directional_dodge": 539,
+    "mouse_settings_layout": 42,
+    "ground_click_layout": 36,
+    "total": 1136
+  }
+}

@@ -1,0 +1,463 @@
+diff --git a/game/game.gd b/game/game.gd
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -57,6 +57,8 @@
+ const BADGE_SETTINGS="user://eldryth_badges.json"
+ const MouseCombatPreferences=preload("res://mouse_combat_preferences.gd")
+ var mouse_combat=MouseCombatPreferences.new()
++const GroundDetailPreferences=preload("res://ground_detail_preferences.gd")
++var ground_detail=GroundDetailPreferences.new()
+ var show_earned_badges:=true
+ var invert_horizontal:=false
+ var invert_vertical:=false
+@@ -168,6 +170,7 @@
+ 	load_camera_settings()
+ 	load_badge_settings()
+ 	mouse_combat.load_settings()
++	ground_detail.load_settings()
+ 	var realm_args:PackedStringArray=[]
+ 	var realm_qa:PackedStringArray=[]
+ 	for arg in OS.get_cmdline_user_args():
+@@ -2349,6 +2352,7 @@
+ 		controls.add_theme_constant_override("separation",10)
+ 		button(controls,"Mouse combat controls",mouse_combat_menu).size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ 		button(controls,"Ground click movement",click_walk_menu).size_flags_horizontal=Control.SIZE_EXPAND_FILL
++		button(controls,"Vegetation detail",ground_detail_menu).size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ 	label(v,"Mouse look",17)
+ 	var axes:=HBoxContainer.new()
+ 	v.add_child(axes)
+@@ -2369,6 +2373,22 @@
+ 		var mode:=DisplayServer.window_get_mode()
+ 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN))
+ 	button(v,"Back",pause_menu if during else main_menu)
++
++func ground_detail_menu():
++	var v:=menu("Vegetation detail","Local graphics preference",680)
++	label(v,"High preserves the original foliage draw distances and detail. Balanced and Low use simpler distant trees and ground cover earlier.",18)
++	label(v,"Roads, landmarks, gatherable resources and character collision are unchanged. Applies when you enter the world; this is not a full graphics preset.",16)
++	var choice:=OptionButton.new()
++	v.add_child(choice)
++	for item:String in ground_detail.LABELS:choice.add_item(item)
++	choice.select(ground_detail.profile)
++	var notice:=label(v,"",15,Color("#a1becb"))
++	choice.item_selected.connect(func(i:int):
++		if ground_detail.select_profile(i):notice.text="Saved for next world entry"
++		else:
++			choice.select(ground_detail.profile)
++			notice.text="Could not save. Previous detail retained.")
++	button(v,"Back",settings)
+ 
+ func click_walk_menu():
+ 	var v:=menu("Ground click movement","Optional starter-area controls",680)
+diff --git a/game/ground_cover.gd b/game/ground_cover.gd
+--- a/game/ground_cover.gd
++++ b/game/ground_cover.gd
+@@ -1,6 +1,7 @@
+ extends Node3D
+ ## Client-only, camera-streamed natural ground cover. No colliders, markers,
+ ## RPCs, resource IDs, saved state or changes to authoritative geography.
++const Detail=preload("res://ground_detail_preferences.gd")
+ const Land=preload("res://eldryth_land.gd")
+ const Sim=preload("res://trial_sim.gd")
+ const Waymarks=preload("res://trail_waymarks.gd")
+@@ -35,6 +36,7 @@
+ const GRASS=[Color("#789c48"),Color("#599486"),Color("#417e4e"),Color("#a36d44"),Color("#9ba9aa"),Color("#469044"),Color("#98614b"),Color("#8477a7"),Color("#54a484"),Color("#7dbbd0"),Color("#9d8956")]
+ const STONE=[Color("#8b8b73"),Color("#b8aa83"),Color("#586c64"),Color("#6d493d"),Color("#8193a1"),Color("#637b69"),Color("#78524c"),Color("#625776"),Color("#577e7c"),Color("#74778e"),Color("#9d7c58")]
+ const BLOOM=[Color("#c7a2e7"),Color("#e3a9a0"),Color("#c7e7c3"),Color("#c9a069"),Color("#d4e8ed"),Color("#ed9bc3"),Color("#d5a89a"),Color("#cba0ea"),Color("#c7e1cf"),Color("#b4c7ed"),Color("#e3c99a")]
++var detail_profile:=Detail.HIGH
+ var sampler:Callable
+ var modern_crossings:=true
+ var patches:Dictionary={}
+@@ -49,6 +51,7 @@
+ var stone_mat:=StandardMaterial3D.new()
+ 
+ func _ready():
++	detail_profile=Detail.validated(detail_profile)
+ 	name="NaturalGroundCover"
+ 	plant_mat.shader=preload("res://ground_cover.gdshader")
+ 	stone_mat.vertex_color_use_as_albedo=true
+@@ -390,9 +393,10 @@
+ 	var closest:=q.clamp(lo,lo+Vector2(CELL,CELL))
+ 	return q.distance_to(closest)
+ 
+-static func choose_far(k:Vector2i,p:Vector3,was_far:bool)->bool:
++static func choose_far(k:Vector2i,p:Vector3,was_far:bool,profile:=Detail.HIGH)->bool:
+ 	var d:=cell_range(k,p)
+-	return d>COAST_LOD_NEAR if was_far else d>=COAST_LOD_FAR
++	var q:=Detail.validated(profile)
++	return d>Detail.COVER_NEAR[q] if was_far else d>=Detail.COVER_FAR[q]
+ 
+ func update_coastal_lod(p:Vector3)->int:
+ 	if coastal_near.is_empty():return 0
+@@ -401,7 +405,7 @@
+ 		if not (coastal_patch(k) or east_patch(k)):continue
+ 		var patch:Node3D=patches[k]
+ 		var was_far:bool=patch.get_meta("coastal_far",false)
+-		var far:=choose_far(k,p,was_far)
++		var far:=choose_far(k,p,was_far,detail_profile)
+ 		if far==was_far:continue
+ 		for child:MultiMeshInstance3D in patch.get_children():
+ 			var kind:int=child.get_meta("coastal_kind")
+@@ -462,8 +466,8 @@
+ 		node.material_override=(null if tiered else stone_mat) if kind==2 else plant_mat
+ 		if coast:node.set_meta("coastal_kind",kind)
+ 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-		node.visibility_range_end=56.
+-		node.visibility_range_end_margin=12.
++		node.visibility_range_end=Detail.COVER_END[detail_profile]
++		node.visibility_range_end_margin=Detail.COVER_MARGIN[detail_profile]
+ 		root.add_child(node)
+ 	return root
+ 
+@@ -498,7 +502,7 @@
+ 	var budget:=MAX_PATCHES if immediate else 2
+ 	while budget>0 and not pending.is_empty():
+ 		var cell:Vector2i=pending.pop_back()
+-		patches[cell]=make_patch(cell,choose_far(cell,p,false))
++		patches[cell]=make_patch(cell,choose_far(cell,p,false,detail_profile))
+ 		budget-=1
+ 	update_coastal_lod(p)
+ 
+diff --git a/game/reach_art.gd b/game/reach_art.gd
+--- a/game/reach_art.gd
++++ b/game/reach_art.gd
+@@ -284,6 +284,7 @@
+ 	if not cached_tree_plan.roots.is_empty():
+ 		var tree_art:=MacroTreeArt.new()
+ 		tree_art.name="TidewatchOrganicCanopiesR2"
++		tree_art.detail_profile=g.ground_detail.profile
+ 		g.world.add_child(tree_art)
+ 		tree_art.mount(cached_tree_plan)
+ 
+@@ -299,6 +300,7 @@
+ 	scatter(g)
+ 	var cover:=GroundCover.new()
+ 	cover.modern_crossings=modern
++	cover.detail_profile=g.ground_detail.profile
+ 	cover.sampler=func(p:Vector3): return cover_height(p,modern)
+ 	cover.name="NaturalGroundCover"
+ 	g.world.add_child(cover)
+diff --git a/game/tidewatch_macro_tree_art.gd b/game/tidewatch_macro_tree_art.gd
+--- a/game/tidewatch_macro_tree_art.gd
++++ b/game/tidewatch_macro_tree_art.gd
+@@ -2,6 +2,7 @@
+ ## Original Sunvale/Tidewatch macro-tree R2 candidate: bounded, exact retained roots.
+ ## No collision, navigation, quest, world layout, or gameplay modifications.
+ ## All-or-nothing resource guard, followed by whole-tree eligibility.
++const Detail=preload("res://ground_detail_preferences.gd")
+ const SHADER = preload("res://tidewatch_macro_trees_r2/Tidewatch-Macro-Trees-R2.gdshader")
+ const DIR = "res://tidewatch_macro_trees_r2/"
+ const POINTS = [Vector2(14,24),Vector2(26,24),Vector2(82,17),Vector2(134,24),Vector2(188,24),Vector2(188,46)]
+@@ -12,6 +13,7 @@
+ const NEAR = 20.0
+ const MID = 43.0
+ const PAD = 3.0
++var detail_profile:=Detail.HIGH
+ var cells: Array = []
+ var elapsed := 0.0
+ 
+@@ -148,14 +150,17 @@
+ 	set_process(not cells.is_empty())
+ 
+ func update_for_camera(pos:Vector3)->void:
++	var quality:=Detail.validated(detail_profile)
++	var near_limit:float=Detail.TREE_NEAR[quality]
++	var mid_limit:float=Detail.TREE_MID[quality]
+ 	for cell in cells:
+ 		var d:float=cell.center.distance_to(pos)
+ 		var lod:int=cell.lod
+-		if lod==0 and d>NEAR+PAD:lod=1 if d<MID+PAD else 2
++		if lod==0 and d>near_limit+PAD:lod=1 if d<mid_limit+PAD else 2
+ 		elif lod==1:
+-			if d<NEAR-PAD:lod=0
+-			elif d>MID+PAD:lod=2
+-		elif lod==2 and d<MID-PAD:lod=0 if d<NEAR-PAD else 1
++			if d<near_limit-PAD:lod=0
++			elif d>mid_limit+PAD:lod=2
++		elif lod==2 and d<mid_limit-PAD:lod=0 if d<near_limit-PAD else 1
+ 		if lod!=cell.lod:
+ 			cell.mm.mesh=cell.meshes[lod]
+ 			cell.lod=lod
+@@ -165,4 +170,4 @@
+ 	if elapsed<.20:return
+ 	elapsed=0.
+ 	var camera:=get_viewport().get_camera_3d()
+-	if camera!=null:update_for_camera(camera.global_position)
++	if camera!=null:update_for_camera(to_local(camera.global_position))
+diff --git a/game/ground_detail_preferences.gd b/game/ground_detail_preferences.gd
+new file mode 100644
+--- /dev/null
++++ b/game/ground_detail_preferences.gd
+@@ -0,0 +1,33 @@
++extends RefCounted
++## Local presentation only. This setting never enters a realm request or save.
++const Store=preload("res://realm_store.gd")
++const PATH="user://eldryth_ground_detail.json"
++const LOW=0
++const BALANCED=1
++const HIGH=2
++const LABELS=["Low","Balanced","High (default)"]
++# Preserve existing high-detail authoring precisely. Lower profiles use the
++# authored LODs earlier and bound only cosmetic ground-cover visibility.
++const COVER_NEAR=[10.,12.,14.]
++const COVER_FAR=[15.,17.,19.]
++const COVER_END=[40.,48.,56.]
++const COVER_MARGIN=[8.,10.,12.]
++const TREE_NEAR=[14.,17.,20.]
++const TREE_MID=[31.,37.,43.]
++var profile:=HIGH
++
++static func validated(value:Variant)->int:
++	if not Store.integer(value,LOW,HIGH):return HIGH
++	return int(value)
++
++func apply(raw:Variant):
++	profile=validated(raw.get("profile")) if raw is Dictionary else HIGH
++
++func load_settings(path:=PATH):
++	apply(Store.read_json(path))
++
++func select_profile(value:Variant,path:=PATH)->bool:
++	if not Store.integer(value,LOW,HIGH):return false
++	if not Store.atomic_json(path,{"profile":value}):return false
++	profile=int(value)
++	return true
+diff --git a/game/tests/vegetation_detail_qa.gd b/game/tests/vegetation_detail_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/vegetation_detail_qa.gd
+@@ -0,0 +1,173 @@
++extends SceneTree
++const Game=preload("res://game.gd")
++const Detail=preload("res://ground_detail_preferences.gd")
++const Cover=preload("res://ground_cover.gd")
++const Outpost=preload("res://realm_outpost.gd")
++const Store=preload("res://realm_store.gd")
++const Reach=Outpost.Reach
++class FixtureGame extends Game:
++	func _ready():
++		set_process(false)
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func ck(ok:bool,why:String):
++	checks+=1
++	if not ok:
++		faults+=1
++		if faults<=20:printerr(why)
++func tris(m:Mesh)->int:
++	var result:=0
++	for i in m.get_surface_count():
++		var a:=m.surface_get_arrays(i)
++		result+=int(a[Mesh.ARRAY_INDEX].size()/3) if a[Mesh.ARRAY_INDEX]!=null and not a[Mesh.ARRAY_INDEX].is_empty() else int(a[Mesh.ARRAY_VERTEX].size()/3)
++	return result
++func budget(tree:Node,cover:Node,eye:Vector3,profile:int)->Dictionary:
++	var tree_tri:=0
++	var cover_tri:=0
++	var groups:=0
++	var count:=0
++	var potential_range_tri:=0
++	var potential_range_groups:=0
++	var trees:Array=[]
++	var ground:Dictionary={}
++	for cell in tree.cells:
++		ck(cell.mm.instance_count==cell.rows and cell.mm.mesh==cell.meshes[cell.lod],"tree count/tier unchanged")
++		ck(cell.mm.custom_aabb==cell.custom_bounds,"tree native CPU bounds")
++		tree_tri+=tris(cell.mm.mesh)*cell.rows
++		trees.append([cell.center,cell.rows,cell.items,cell.custom_bounds])
++	for k in cover.patches:
++		var patch:Node3D=cover.patches[k]
++		var entries:Array=[]
++		for n:MultiMeshInstance3D in patch.get_children():
++			var mm:=n.multimesh
++			var subtotal:=mm.instance_count*tris(mm.mesh)
++			count+=mm.instance_count
++			groups+=1
++			cover_tri+=subtotal
++			entries.append([mm.instance_count,n.get_meta("coastal_kind",-1),n.cast_shadow])
++			ck(n.visibility_range_end==Detail.COVER_END[profile] and n.visibility_range_end_margin==Detail.COVER_MARGIN[profile],"exact profile cull properties")
++			ck(n.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"no ground shadows")
++			if Cover.cell_range(k,eye)<=12.:ck(not patch.get_meta("coastal_far",false) or Cover.cell_range(k,eye)>Detail.COVER_NEAR[profile],"closest cell stays near")
++			# Generous cell-AABB horizontal distance envelope including the
++			# original margin and 2m for small rooted foliage; not Godot culling.
++			if Cover.cell_range(k,eye)<=n.visibility_range_end+n.visibility_range_end_margin+2.:
++				potential_range_tri+=subtotal
++				potential_range_groups+=1
++		ground[k]=entries
++	return {"tree_tri":tree_tri,"cover_tri":cover_tri,"total_pre_cull":tree_tri+cover_tri,"groups":groups,"count":count,"range_envelope_tri":potential_range_tri,"range_envelope_groups":potential_range_groups,"tree_rows":trees,"ground_counts":ground}
++func settle_frames():
++	for i in 8:await process_frame
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("vegetation-detail-qa-"):
++		quit(3);return
++	var pref:=Detail.new()
++	pref.load_settings()
++	ck(pref.profile==Detail.HIGH,"missing prefs keep exact high")
++	for value in [null,-1,3,1.2,"1",true,INF,NAN,{},[]]:
++		pref.apply({"profile":value})
++		ck(pref.profile==Detail.HIGH,"invalid input defaults high")
++		ck(not pref.select_profile(value),"reject invalid writes")
++	for level in [Detail.LOW,Detail.BALANCED,Detail.HIGH]:
++		ck(pref.select_profile(level),"save valid profile")
++		var loaded:=Detail.new();loaded.load_settings()
++		ck(loaded.profile==level,"cold local profile")
++	ck(pref.select_profile(Detail.BALANCED),"save balanced before failure")
++	var temp:=ProjectSettings.globalize_path(Detail.PATH+".tmp")
++	ck(DirAccess.make_dir_absolute(temp)==OK,"isolated temp path blocked")
++	ck(not pref.select_profile(Detail.LOW) and pref.profile==Detail.BALANCED,"failed save retains in-memory preference")
++	ck(DirAccess.remove_absolute(temp)==OK,"cleanup")
++	pref.load_settings()
++	ck(pref.profile==Detail.BALANCED,"failed save retains on disk")
++	# Native GUI control layout and actual option selection signal. No art world.
++	for dimensions in [Vector2i(800,450),Vector2i(1024,576),Vector2i(1280,720),Vector2i(1920,1080)]:
++		var viewport:=SubViewport.new();viewport.size=dimensions;root.add_child(viewport)
++		var ui_game:=FixtureGame.new();viewport.add_child(ui_game)
++		ui_game.ui=CanvasLayer.new();ui_game.add_child(ui_game.ui)
++		ui_game.ground_detail.load_settings()
++		ui_game.ground_detail_menu()
++		await settle_frames()
++		var buttons:=ui_game.overlay.find_children("*","OptionButton",true,false)
++		ck(buttons.size()==1,"one real profile choice")
++		var option:OptionButton=buttons[0]
++		var back:=ui_game.overlay.find_children("*","Button",true,false).filter(func(b):return b.text=="Back")
++		ck(back.size()==1 and option.item_count==3,"three profiles and back")
++		ck(option.selected==ui_game.ground_detail.profile,"menu reflects saved choice")
++		var view:=Rect2(Vector2.ZERO,Vector2(dimensions))
++		for widget in [option,back[0]]:ck(view.grow(1.).encloses(widget.get_global_rect()) and widget.size.y>=30.,"native layout in viewport "+str(dimensions))
++		var expected:=Detail.LOW if option.selected!=Detail.LOW else Detail.HIGH
++		option.select(expected);option.item_selected.emit(expected)
++		ck(ui_game.ground_detail.profile==expected,"native option commits preference")
++		pref.load_settings();ck(pref.profile==expected,"saved from native menu")
++		viewport.queue_free();await process_frame
++	var pins=JSON.parse_string(FileAccess.get_file_as_string("res://tests/macro_tree_route_camera_pins.json"))
++	var data:Dictionary={}
++	var baseline:Array=[]
++	for profile in [Detail.HIGH,Detail.BALANCED,Detail.LOW]:
++		# Read saved profile in a new game before actual original Outpost mount.
++		ck(pref.select_profile(profile),"persist before scene entry")
++		var g:=Game.new();g.ground_detail.load_settings()
++		var scene:=Node3D.new();scene.process_mode=Node.PROCESS_MODE_DISABLED;root.add_child(scene);g.world=scene;g.atmosphere(0)
++		var world:=g.node(scene,Vector3.ZERO);world.name="Windreach";g.world=world
++		Outpost.create(g,false,true)
++		var tree:=world.get_node_or_null("TidewatchOrganicCanopiesR2")
++		var cover:=world.get_node_or_null("NaturalGroundCover")
++		ck(tree!=null and cover!=null,"actual Outpost mounts both vegetation families")
++		if tree==null or cover==null:quit(2);return
++		tree.set_process(false);cover.set_process(false)
++		ck(tree.detail_profile==profile and cover.detail_profile==profile,"saved profile applied on actual mount")
++		ck(tree.cells.size()==20 and Reach.cached_tree_plan.roots.size()==32,"twenty batches, exact thirty-two retained tree roots")
++		var rows:Array=[]
++		for i in pins.size():
++			var p:Dictionary=pins[i]
++			var eye:=Vector3(p.eye[0],p.eye[1],p.eye[2])
++			tree.update_for_camera(Vector3(2000,0,2000));tree.update_for_camera(eye)
++			# Reset through same distant camera for deterministic approach.
++			cover.follow(Vector3(2000,0,2000),true);cover.follow(eye,true)
++			ck(cover.patches.size()==25,"stream cap unchanged")
++			var row:=budget(tree,cover,eye,profile)
++			if profile==Detail.HIGH:
++				if p.has("expect_art_triangles"):ck(row.tree_tri==int(p.expect_art_triangles),"High retains exact Art tree budget")
++				baseline.append(row.duplicate(true))
++			else:
++				var b:Dictionary=baseline[i]
++				ck(row.tree_rows==b.tree_rows and row.ground_counts==b.ground_counts,"same root records, native batch/instance counts and shadow modes")
++				ck(row.total_pre_cull<=b.total_pre_cull,"earlier tiers never increase combined potential triangles")
++				ck(row.range_envelope_tri<=b.range_envelope_tri and row.range_envelope_groups<=b.range_envelope_groups,"bounded range envelope")
++				if profile==Detail.LOW:
++					var medium:Dictionary=data[str(Detail.BALANCED)][i]
++					ck(row.total_pre_cull<=medium.total_pre_cull and row.range_envelope_tri<=medium.range_envelope_tri,"Low no greater than Balanced")
++			row.erase("tree_rows");row.erase("ground_counts");row.name=p.name
++			rows.append(row)
++			await process_frame
++		# Camera at a known tree center and offset world: actual camera transform path.
++		var first:Dictionary=tree.cells[0]
++		var center:Vector3=first.center
++		tree.update_for_camera(center+Vector3(1000,0,0))
++		ck(first.lod==2,"distant tree far")
++		world.position=Vector3(1500,0,-900)
++		var camera:=Camera3D.new();scene.add_child(camera);camera.global_position=tree.to_global(center);camera.make_current()
++		tree.elapsed=.21;tree._process(.001)
++		ck(first.lod==0,"translated world uses local camera, preserves nearby detail")
++		# A translated view at exact same local coordinates must select same LOD.
++		world.position=Vector3.ZERO;camera.global_position=center;tree.elapsed=.21;tree._process(.001)
++		ck(first.lod==0,"origin mount same nearby detail")
++		# Missing package/legacy fallback must remain safe: no new tier fabricated.
++		cover.set_crossings(false,func(p:Vector3):return Reach.cover_height(p,false))
++		cover.follow(Vector3(188,0,24),true);ck(cover.patches.size()==25,"legacy crossings preserved")
++		data[str(profile)]=rows
++		scene.free();g.world=null;g.free()
++		await process_frame
++	# Direct exact thresholds, no tier churn in hysteresis band.
++	var k:=Vector2i(0,0)
++	for q in [Detail.LOW,Detail.BALANCED,Detail.HIGH]:
++		var near_:float=Detail.COVER_NEAR[q];var far_:float=Detail.COVER_FAR[q]
++		ck(not Cover.choose_far(k,Vector3(-near_,0,12),true,q),"near returns")
++		ck(not Cover.choose_far(k,Vector3(-near_-1,0,12),false,q),"near retains in band")
++		ck(Cover.choose_far(k,Vector3(-near_-1,0,12),true,q),"far retains in band")
++		ck(Cover.choose_far(k,Vector3(-far_,0,12),false,q),"far entry boundary")
++	var result={"status":"HEADLESS_CPU_NATIVE_SCENE_GEOMETRY_ONLY","checks":checks,"faults":faults,"rows":data,"gpu_verified":false}
++	var f:=FileAccess.open("user://vegetation-detail-result.json",FileAccess.WRITE)
++	f.store_string(JSON.stringify(result,"  "));f.close()
++	print("Vegetation detail ",checks-faults,"/",checks," checks; ",pins.size()," camera poses x three profiles; no GPU render")
++	quit(0 if faults==0 else 2)
+diff --git a/game/tests/vegetation_detail_layout_qa.gd b/game/tests/vegetation_detail_layout_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/vegetation_detail_layout_qa.gd
+@@ -0,0 +1,56 @@
++extends SceneTree
++const Game=preload("res://game.gd")
++const Detail=preload("res://ground_detail_preferences.gd")
++class Fixture extends Game:
++	func _ready():
++		set_process(false)
++		set_process_input(false)
++var checks:=0
++var faults:=0
++func _initialize():run.call_deferred()
++func ck(ok:bool,what:String):
++	checks+=1
++	if not ok:faults+=1;printerr(what)
++func frames():
++	for i in 8:await process_frame
++func run():
++	if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("vegetation-layout-qa-"):quit(3);return
++	for dimensions in [Vector2i(1024,576),Vector2i(1280,720),Vector2i(1920,1080)]:
++		var viewport:=SubViewport.new();viewport.size=dimensions;root.add_child(viewport)
++		var g:=Fixture.new();viewport.add_child(g);g.ui=CanvasLayer.new();g.add_child(g.ui)
++		ck(g.ground_detail.select_profile(Detail.HIGH),"fixture starts on High")
++		g.settings();await frames()
++		var links:=g.overlay.find_children("*","Button",true,false).filter(func(b):return b.text in ["Vegetation detail","Mouse combat controls","Ground click movement"])
++		ck(links.size()==3,"all three existing/new controls discoverable")
++		var view:=Rect2(Vector2.ZERO,Vector2(dimensions))
++		for i in links.size():
++			var b:Button=links[i]
++			ck(view.grow(1.).encloses(b.get_global_rect()) and b.size.x>=150. and b.size.y>=32.,"native title button fits "+str(dimensions)+" "+b.text)
++			for j in range(i):ck(not b.get_global_rect().intersects(links[j].get_global_rect()),"links independent")
++		var actual:=links.filter(func(b):return b.text=="Vegetation detail")
++		if actual.size()!=1:quit(2);return
++		var at:Vector2=actual[0].get_global_rect().get_center()
++		var movement:=InputEventMouseMotion.new();movement.position=at;movement.global_position=at;viewport.push_input(movement,true)
++		for pressed in [true,false]:
++			var ev:=InputEventMouseButton.new();ev.button_index=MOUSE_BUTTON_LEFT;ev.position=at;ev.global_position=at;ev.pressed=pressed;viewport.push_input(ev,true)
++		await frames()
++		var options:=g.overlay.find_children("*","OptionButton",true,false)
++		ck(options.size()==1,"actual mouse click opens detail menu")
++		if options.size()!=1:quit(2);return
++		var choice:OptionButton=options[0]
++		ck(choice.selected==Detail.HIGH,"current High displayed")
++		choice.select(Detail.LOW);choice.item_selected.emit(Detail.LOW)
++		ck(g.ground_detail.profile==Detail.LOW,"select Low")
++		var temp:=ProjectSettings.globalize_path(Detail.PATH+".tmp")
++		ck(DirAccess.make_dir_absolute(temp)==OK,"fixture write blocked")
++		choice.select(Detail.BALANCED);choice.item_selected.emit(Detail.BALANCED)
++		ck(choice.selected==Detail.LOW and g.ground_detail.profile==Detail.LOW,"save failure restores native UI")
++		ck(DirAccess.remove_absolute(temp)==OK,"remove blocker")
++		var p:=Detail.new();p.load_settings();ck(p.profile==Detail.LOW,"prior disk unchanged")
++		var back:=g.overlay.find_children("*","Button",true,false).filter(func(b):return b.text=="Back")
++		ck(back.size()==1,"Back present")
++		back[0].pressed.emit();await frames()
++		ck(g.overlay.find_children("*","Button",true,false).any(func(b):return b.text=="Vegetation detail"),"Back returns to actual settings")
++		viewport.queue_free();await process_frame
++	print("Vegetation detail settings navigation ",checks-faults,"/",checks,"; native GUI layout/input, no screenshot")
++	quit(0 if faults==0 else 2)
