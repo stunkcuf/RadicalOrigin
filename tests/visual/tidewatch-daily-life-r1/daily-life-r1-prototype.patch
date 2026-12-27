@@ -1,0 +1,754 @@
+diff --git a/game/realm_outpost.gd b/game/realm_outpost.gd
+--- a/game/realm_outpost.gd
++++ b/game/realm_outpost.gd
+@@ -1,6 +1,7 @@
+ extends RefCounted
+ const Props=preload("res://field_object.gd")
+ const StoryArt=preload("res://realm_story_art.gd")
++const DailyLife=preload("res://tidewatch_daily_life_presenter.gd")
+ ## Original Eldryth waystation architecture and interactive object presentation.
+ ## No imported assets beyond existing tracked faction character rigs.
+ const Vista=preload("res://realm_vista.gd")
+@@ -197,12 +198,14 @@
+ 		var label:Label3D=g.floating(n,Vector3(0,2.25,0),"Lumenstone "+str(i+1),LIGHT)
+ 		label.pixel_size=.005
+ 		deposits.append({"root":n,"crystals":vein.crystals,"spent":vein.spent,"label":label})
+-	return {"loot":{},"provisions":{},"herbs":{},"local_veins":{},"field_deposits":field_deposits,"camps":camps,"landmarks":landmarks,"relays":relays,"dispatches":dispatches,"contracts":contracts,"champions":champions,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
+-
+-static func update(g:Node,art:Dictionary,frame:Dictionary,who:int,sampler:=Callable()):
++	return {"loot":{},"provisions":{},"herbs":{},"local_veins":{},"field_deposits":field_deposits,"camps":camps,"landmarks":landmarks,"relays":relays,"dispatches":dispatches,"contracts":contracts,"champions":champions,"hearth_posts":posts,"covers":covers,"story":StoryArt.new(),"daily_life":DailyLife.new(),"ilyra_motion":DailyLife.bind(steward,DailyLife.Motion.ILYRA),"renn_motion":DailyLife.bind(artisan,DailyLife.Motion.RENN),"dial":DialArt.create(g,Reach.height_at),"portals":[arch,ash_portal,forest_portal,tide_portal],"artisan":artisan,"reservoir_label":reservoir_label,"frontier_label":frontier_label,"atlas":AtlasArt.cartographer(g),"deposits":deposits,"steward":steward,"steward_label":steward_label,"wild_gate":wild,"trial_label":trial_label,"wild_label":wild_label,"trial_ready":trial_ready,"trial_busy":trial_busy,"wild_open":wild_open,"wild_closed":wild_closed}
++
++static func update(g:Node,art:Dictionary,frame:Dictionary,who:int,sampler:=Callable(),allow_receipts:=false):
+ 	if not sampler.is_valid(): sampler=Reach.height_at
+ 	if art.is_empty() or frame.get("phase","")!="outpost": return
+-	art.story.update(g,frame,who)
++	var presenter:DailyLife=art.daily_life
++	presenter.observe(frame,who,g.clock,allow_receipts)
++	art.story.update(g,frame,who,presenter)
+ 	var counts:Array=frame.world_counts
+ 	var open:Array=[counts[2]==0,frame.field_open and counts[1]<Sim.MAX_PLAYERS,counts[3]<Sim.MAX_PLAYERS,Sim.Reservoir.admitted(frame.reservoir_state) and counts[4]<Sim.MAX_PLAYERS]
+ 	for i in range(4):
+@@ -295,6 +298,9 @@
+ 		DialArt.update(art.dial,me,g.clock)
+ 		RayArt.update(g,art,me.p,frame.get("ray",0),sampler)
+ 		AtlasArt.update_hub(g,art.atlas,me.atlas)
+-		g.animate_actor(art.steward,false,false)
+-		g.animate_actor(art.artisan,false,false)
++		if not presenter.pose(art.ilyra_motion,me,g.clock):g.animate_actor(art.steward,false,false)
++		if not presenter.pose(art.renn_motion,me,g.clock):g.animate_actor(art.artisan,false,false)
+ 		art.steward_label.text="Steward Ilyra • "+("✓" if me.seal==1 else "!" if not me.commission_active else "Commission")
++	else:
++		DailyLife.release(art.ilyra_motion)
++		DailyLife.release(art.renn_motion)
+diff --git a/game/realm_story_art.gd b/game/realm_story_art.gd
+--- a/game/realm_story_art.gd
++++ b/game/realm_story_art.gd
+@@ -8,6 +8,8 @@
+ var shards:Array[Node3D]=[]
+ var witnesses:Array[Dictionary]=[]
+ var regional:=false
++var daily_life:Dictionary={}
++const DailyLife=preload("res://tidewatch_daily_life_presenter.gd")
+ 
+ func build(g:Node):
+ 	var site:Vector3=Story.Land.SITES[index]
+@@ -16,6 +18,7 @@
+ 	guide.reparent(root,false)
+ 	guide.position=Story.GUIDE
+ 	guide.rotation.y=PI
++	if index==0:daily_life=DailyLife.bind(guide,DailyLife.Motion.WAYFARER)
+ 	var gold:=Color("#ffd892")
+ 	g.ring(root,Story.GUIDE+Vector3.UP*.07,1.18,gold)
+ 	plate=g.floating(guide,Vector3.UP*3.15,"",gold)
+@@ -56,17 +59,22 @@
+ 			Vista.readable_label(label);label.visibility_range_end=22.
+ 			witnesses.append({"actor":actor,"label":label})
+ 
+-func update(g:Node,frame:Dictionary,who:int):
+-	if not frame.players.has(who): return
++func update(g:Node,frame:Dictionary,who:int,presenter:DailyLife=null):
++	if not frame.players.has(who):
++		DailyLife.release(daily_life)
++		return
+ 	var i:=Story.Land.Sites.nearby(frame.players[who].p,115.)
+ 	var enhanced:bool=frame.get("regional_quests",false)
+ 	if index!=i or regional!=enhanced:
++		DailyLife.release(daily_life);daily_life={}
+ 		if is_instance_valid(root): root.queue_free()
+ 		shards.clear();witnesses.clear()
+ 		regional=enhanced
+ 		index=i
+ 		if i>=0: build(g)
+ 	if i<0: return
++	if presenter!=null:presenter.pose(daily_life,frame.players[who],g.clock)
++	else:DailyLife.release(daily_life)
+ 	var book:Array=frame.get("story",Story.EMPTY)
+ 	var bits:int=book[i]
+ 	var marker:="✓" if bits&Story.CLAIM else "?" if Story.ready(bits,i) else "!" if not (bits&Story.TALK) else "◆"
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -12,6 +12,7 @@
+ const Protocol=preload("res://trial_protocol.gd")
+ const Store=preload("res://realm_store.gd")
+ const Outpost=preload("res://realm_outpost.gd")
++const DailyLife=preload("res://tidewatch_daily_life_presenter.gd")
+ const Wilds=preload("res://realm_wilds.gd")
+ const World=preload("res://realm_world.gd")
+ const VERSION=25
+@@ -5583,7 +5584,7 @@
+ 		var desired_reservoir:bool=frame.phase=="reservoir"
+ 		if desired!=zone_outpost or desired_wild!=zone_wilds or desired_frontier!=zone_frontier or desired_reservoir!=zone_reservoir: switch_zone(desired,desired_wild,desired_frontier,desired_reservoir)
+ 		if desired:
+-			Outpost.update(g,outpost_art,frame,local_id(),realm_height)
++			Outpost.update(g,outpost_art,frame,local_id(),realm_height,joined and not departing and not link_stalled and Time.get_ticks_msec()>=link_restored_until and last_snapshot_age<=DailyLife.MAX_RECEIPT_GAP)
+ 			Landmarks.animate(outpost_art.get("landmarks",[]),g.clock)
+ 			Sim.Relays.update(outpost_art.get("relays",[]),near_relays)
+ 			Sim.RegionalEvents.present(outpost_art.get("relays",[]),regional_event_view,current_route()=="regional_event" and realm_build>=Sim.RegionalEvents.BUILD)
+diff --git a/game/tidewatch_daily_life_motion_r1.gd b/game/tidewatch_daily_life_motion_r1.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tidewatch_daily_life_motion_r1.gd
+@@ -0,0 +1,127 @@
++extends RefCounted
++## INTERNAL QA candidate. Original visual-only daily-life curves for exactly
++## three existing stationary FactionArt actors. No input, quest, AI, collision,
++## player rig, root, authority or inventory edits. Legacy visual rigs face -Z.
++const WAYFARER:=0
++const ILYRA:=1
++const RENN:=2
++const PEOPLE:=[0,3,1]
++const ART_ROLE:=[5,-1,-1]
++const HEAD:=["Cowl","Head","Head"]
++const STYLE:=["Cleric","Cleric","Warrior"]
++const PERIOD:=[14.4,12.8,16.2]
++const ACK_SECONDS:=[2.8,3.2,2.6]
++const PHASE:=[1.7,4.4,8.0]
++const NECK_Y:=[1.735,1.675,1.715]
++# Original guide cowl has a measured 10mm air gap to torso. Seat it 17mm
++# into its existing collar only when this visual motion is in use.
++const HEAD_SEAT_M:=[.017,0.,0.]
++const PARTS:=["Rig","Rig/ArmL","Rig/ArmR","Rig/LegL","Rig/LegR"]
++# All angles are radians. Curves are composed around captured exact rest pivots.
++# Capturing must occur immediately following FactionArt.create, before gait.
++static func capture(actor:Node3D,role:int)->Dictionary:
++	if not is_instance_valid(actor) or role<0 or role>=PEOPLE.size():return {}
++	if not actor.get_meta("authored_people",false) or actor.has_meta("anim"):return {}
++	if int(actor.get_meta("people",-2))!=PEOPLE[role] or int(actor.get_meta("art_role",-2))!=ART_ROLE[role]:return {}
++	var parts:Array[String]=[]
++	for p in PARTS:parts.append(p)
++	parts.append("Rig/"+HEAD[role])
++	if role==WAYFARER:parts.append("Rig/PaxMantle")
++	var nodes:Dictionary={}
++	var rest:Dictionary={}
++	for p in parts:
++		var n:=actor.get_node_or_null(p) as Node3D
++		if not is_instance_valid(n):return {}
++		nodes[p]=n;rest[p]=n.transform
++	var weapon:=actor.get_node_or_null("Rig/ArmR/ClassWeapon") as Node3D
++	if not is_instance_valid(weapon) or String(weapon.get_meta("style",""))!=STYLE[role]:return {}
++	if not (nodes["Rig/"+HEAD[role]] is MeshInstance3D):return {}
++	if role==ILYRA and (nodes["Rig/LegL"].visible or nodes["Rig/LegR"].visible):return {}
++	return {"actor":actor,"role":role,"nodes":nodes,"rest":rest}
++static func valid(s:Dictionary)->bool:
++	if s.is_empty() or not is_instance_valid(s.get("actor")):return false
++	if not s.has("nodes") or not s.has("rest"):return false
++	for p in s.nodes:
++		if not is_instance_valid(s.nodes[p]):return false
++	return true
++static func restore(s:Dictionary)->bool:
++	if not valid(s):return false
++	for p in s.nodes:s.nodes[p].transform=s.rest[p]
++	return true
++# Compact C1 ease pulse with zero derivative at start, peak dwell and exit.
++static func pulse(t:float,start:float,rise:float,hold:float,fall:float)->float:
++	return smoothstep(start,start+rise,t)*(1.-smoothstep(start+rise+hold,start+rise+hold+fall,t))
++static func curves(role:int,clock:float,ack_elapsed:float=-1.)->Dictionary:
++	var p:float=fposmod(clock+PHASE[role],PERIOD[role])
++	var a:float=TAU*p/PERIOD[role]
++	var ack:=0.
++	var nod:=0.
++	if ack_elapsed>=0. and ack_elapsed<=ACK_SECONDS[role]:
++		ack=pulse(ack_elapsed,.10,.62,.52,ACK_SECONDS[role]-1.24)
++		nod=pulse(ack_elapsed,.14,.31,.13,.49)
++	var idle:=1.-ack*.8
++	var left:=Vector3.ZERO
++	var right:=Vector3.ZERO
++	var head:=Vector3.ZERO
++	var mantle:=Vector3.ZERO
++	var hover:=0.
++	match role:
++		WAYFARER:
++			# Patient attention, glance along shore, then a low open indication.
++			# With the right-hand censer, never point or swing the weapon.
++			var glance:=pulse(p,1.8,1.3,1.0,1.6)
++			var look_back:=pulse(p,8.4,1.2,.65,1.5)
++			left=Vector3((.025+.065*glance+.016*sin(a*2.))*idle+.43*ack, .025*ack,(-.035-.07*glance)*idle-.25*ack)
++			right=Vector3.ZERO
++			head=Vector3(.025*sin(a*2.)*idle+.105*nod, (.25*glance-.19*look_back)*idle-.055*ack, .014*sin(a))
++			mantle=Vector3(.026*sin(a*2.+.4),0,.012*sin(a+.5))
++		ILYRA:
++			# Ethereal greeting: float and drift, not planted or fake walking.
++			var survey:=pulse(p,2.1,1.4,.9,1.8)
++			hover=.065+.047*sin(a*2.)+.015*sin(a)
++			left=Vector3(.035*sin(a*2.-.3)+.34*ack,.03*ack,-.075-.045*survey-.19*ack)
++			right=Vector3.ZERO
++			head=Vector3(.025*cos(a*2.)+.065*nod,.17*survey*idle-.045*ack,.021*sin(a))
++		RENN:
++			# Deliberate three-beat observation of work area, not a tool strike.
++			# Forge is ~2.56m away. Never imply a hand or weapon meets the forge.
++			var inspect:=pulse(p,2.0,1.5,1.4,1.4)
++			var second:=pulse(p,9.3,1.1,.7,1.6)
++			left=Vector3((.025+.22*inspect+.06*second)*idle+.30*ack, .045*inspect*idle,(-.035-.095*inspect)*idle-.16*ack)
++			right=Vector3.ZERO
++			head=Vector3((.115*inspect+.042*second)*idle+.093*nod,(.31*inspect+.16*second)*idle-.055*ack,.012*sin(a))
++	return {"left":left,"right":right,"head":head,"mantle":mantle,"hover":hover}
++# For exact rest transform, q rotates a point about the real neck/shoulder
++# pivot without introducing a new joint, changing vertex data or detaching.
++static func rotate_rest(rest:Transform3D,angles:Vector3,pivot:Vector3)->Transform3D:
++	var q:=Basis.from_euler(angles)
++	return Transform3D(q*rest.basis,pivot+q*(rest.origin-pivot))
++# weight is a caller-smoothed render blend 0..1. ack_elapsed is a
++# *visual* event elapsed time from an already-authoritative interaction.
++# Negative means no acknowledgement; no automatic events or proximity polling.
++# Call only while the exact actor is stationary and not animated by another
++# controller; restore prior to handing off to that controller.
++static func apply(s:Dictionary,clock:float,ack_elapsed:float=-1.,weight:float=1.)->bool:
++	if not valid(s) or not is_finite(clock) or not is_finite(ack_elapsed) or not is_finite(weight):return false
++	var role:int=s.role
++	weight=clampf(weight,0.,1.)
++	var k:=curves(role,clock,ack_elapsed)
++	var nodes:Dictionary=s.nodes
++	var rest:Dictionary=s.rest
++	var rig:Transform3D=rest["Rig"]
++	rig.origin.y+=float(k.hover)*weight
++	nodes["Rig"].transform=rig
++	for pair in [["Rig/ArmL","left"],["Rig/ArmR","right"]]:
++		var path:String=pair[0]
++		var pose:Transform3D=rest[path]
++		nodes[path].transform=rotate_rest(pose,Vector3(k[pair[1]])*weight,pose.origin)
++	var hp:String="Rig/"+HEAD[role]
++	var head_pose:=rotate_rest(rest[hp],Vector3(k.head)*weight,Vector3(0,NECK_Y[role],0))
++	head_pose.origin.y-=HEAD_SEAT_M[role]*weight
++	nodes[hp].transform=head_pose
++	if role==WAYFARER:
++		var mp:="Rig/PaxMantle"
++		nodes[mp].transform=rotate_rest(rest[mp],Vector3(k.mantle)*weight,rest[mp].origin)
++	# No leg pose for grounded actors = exact original boot/hip contact.
++	for lp in ["Rig/LegL","Rig/LegR"]:nodes[lp].transform=rest[lp]
++	return true
+diff --git a/game/tidewatch_daily_life_presenter.gd b/game/tidewatch_daily_life_presenter.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tidewatch_daily_life_presenter.gd
+@@ -0,0 +1,105 @@
++extends RefCounted
++## Local presentation only. One observer for the local avatar and three
++## exact stationary actors. Never issues actions or modifies gameplay state.
++const Motion=preload("res://tidewatch_daily_life_motion_r1.gd")
++const Sim=preload("res://trial_sim.gd")
++const Story=Sim.Story
++const ENTER_M:=48.
++const EXIT_M:=56.
++const BLEND_SECONDS:=.40
++const MAX_RECEIPT_TICKS:=16
++const MAX_RECEIPT_GAP:=.8
++var previous:Dictionary={}
++var acknowledgements:Dictionary={}
++var last_snapshot_time:=-1.
++
++func reset_receipts():
++	previous.clear()
++	acknowledgements.clear()
++	last_snapshot_time=-1.
++
++static func bind(actor:Node3D,role:int)->Dictionary:
++	var motion:=Motion.capture(actor,role)
++	if motion.is_empty():return {}
++	return {"motion":motion,"anchor":actor.global_transform,"owned":false,"weight":0.,"clock":-1.}
++
++static func release(state:Dictionary):
++	if state.is_empty():return
++	if state.owned:Motion.restore(state.motion)
++	state.owned=false
++	state.weight=0.
++	state.clock=-1.
++
++static func snapshot(frame:Dictionary,who:int)->Dictionary:
++	var p:Dictionary=frame.get("players",{}).get(who,{})
++	if not frame.get("realm",false) or frame.get("phase","")!="outpost" or frame.get("hub_fault",false) or p.is_empty() or p.get("hp",0.)<=0. or p.get("travel_lock",1.)>0. or not Story.valid(frame.get("story")):return {}
++	return {"tick":int(frame.get("tick",-1)),"who":who,"identity":[p.id,p.name,p.people,p.style],"p":p.p,"story":frame.story.duplicate(),"regional":bool(frame.get("regional_quests",false)),"active":p.commission_active,"ore":p.ore,"seal":p.seal,"commissions":p.commissions,"action":p.action,"action_id":p.action_id,"fx":p.fx}
++
++static func receipt_role(old:Dictionary,now:Dictionary)->int:
++	# Hub commission success publishes its own local action counter and
++	# target point only AFTER the durable transaction succeeds.
++	if now.action==5 and now.action_id==old.action_id+1:
++		var k:String=Sim.hub_context(now.p).get("kind","")
++		if k==Sim.hub_context(old.p).get("kind",""):
++			if k=="steward" and now.fx.distance_to(Sim.STEWARD)<.05:
++				if (not old.active and now.active and old.ore==0 and now.ore==0 and old.seal==0 and now.seal==0 and now.commissions==old.commissions) or (old.active and not now.active and old.seal==1 and now.seal==0 and old.ore==0 and now.ore==0 and now.commissions==old.commissions+1):
++					return Motion.ILYRA
++			if k=="workshop" and now.fx.distance_to(Sim.WORKSHOP)<.05 and old.active and now.active and old.ore==3 and now.ore==0 and old.seal==0 and now.seal==1 and now.commissions==old.commissions:
++				return Motion.RENN
++	# Story commits intentionally do not emit an action counter. Require
++	# exact personal story receipt, identical other chapters and contact
++	# on both successive authority snapshots. Includes regional reward
++	# choices (the authority owns selection validation and commit).
++	var guide:Vector3=Story.Land.SITES[0]+Story.GUIDE
++	if old.p.distance_to(guide)>Story.REACH or now.p.distance_to(guide)>Story.REACH:return -1
++	if old.story.slice(1)!=now.story.slice(1):return -1
++	var before:int=old.story[0]
++	var after:int=now.story[0]
++	if not (before&Story.TALK) and after==(before|Story.TALK) and Story.use(old.story,old.p,5,old.regional)=="story_0_1024":return Motion.WAYFARER
++	if not (before&Story.CLAIM) and Story.ready(before,0) and after==(before|Story.TALK|Story.CLAIM):return Motion.WAYFARER
++	return -1
++
++func observe(frame:Dictionary,who:int,clock:float,allow_receipts:bool):
++	if not allow_receipts or not is_finite(clock):
++		reset_receipts()
++		return
++	var now:=snapshot(frame,who)
++	if now.is_empty() or now.tick<0:
++		reset_receipts()
++		return
++	if not previous.is_empty():
++		if now.who==previous.who and now.identity==previous.identity and now.regional==previous.regional:
++			if now.tick==previous.tick:
++				if clock-last_snapshot_time>MAX_RECEIPT_GAP:reset_receipts()
++				return
++			var gap:int=now.tick-previous.tick
++			if gap<0:return # receive_local also rejects stale authority frames
++			var elapsed:=clock-last_snapshot_time
++			if gap>0 and gap<=MAX_RECEIPT_TICKS and elapsed>=0. and elapsed<=MAX_RECEIPT_GAP:
++				var role:=receipt_role(previous,now)
++				if role>=0:acknowledgements[role]=clock
++			else:acknowledgements.clear()
++		else:acknowledgements.clear()
++	previous=now
++	last_snapshot_time=clock
++
++func elapsed(role:int,clock:float)->float:
++	if not acknowledgements.has(role):return -1.
++	var age:float=clock-float(acknowledgements[role])
++	return age if age>=0. and age<=Motion.ACK_SECONDS[role] else -1.
++
++func pose(state:Dictionary,observer:Dictionary,clock:float)->bool:
++	if state.is_empty():return false
++	var m:Dictionary=state.motion
++	if not Motion.valid(m) or m.actor.has_meta("anim") or not m.actor.global_transform.is_equal_approx(state.anchor) or observer.is_empty() or not is_finite(clock):
++		release(state)
++		return false
++	var distance:float=observer.p.distance_to(state.anchor.origin)
++	if distance>(EXIT_M if state.owned else ENTER_M):
++		release(state)
++		return false
++	var dt:=clampf(clock-float(state.clock),0.,.10) if state.clock>=0. else 0.
++	state.clock=clock
++	state.weight=move_toward(float(state.weight),1.,dt/BLEND_SECONDS)
++	state.owned=Motion.apply(m,clock,elapsed(m.role,clock),state.weight)
++	return state.owned
+diff --git a/game/tests/tidewatch_daily_life_motion_r1_qa.gd b/game/tests/tidewatch_daily_life_motion_r1_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/tidewatch_daily_life_motion_r1_qa.gd
+@@ -0,0 +1,235 @@
++extends SceneTree
++const G=preload("res://game.gd")
++const FA=preload("res://faction_art.gd")
++const M=preload("res://tidewatch_daily_life_motion_r1.gd")
++const Story=preload("res://realm_story.gd")
++const SA=preload("res://realm_story_art.gd")
++const Out=preload("res://realm_outpost.gd")
++const Sim=preload("res://trial_sim.gd")
++const Reach=preload("res://reach_art.gd")
++var checks:=0
++var errors:Array=[]
++var meshes:Dictionary={}
++var mats:Dictionary={}
++var actor_names:=["Lost Wayfarer","Steward Ilyra","Artificer Renn"]
++func _initialize():run.call_deferred()
++func ck(ok:bool,msg:String):
++ checks+=1
++ if not ok and not errors.has(msg):errors.append(msg);printerr("FAIL: "+msg)
++func xyz(v:Vector3)->Array:return [v.x,v.y,v.z]
++func xy(v:Vector2)->Array:return [v.x,v.y]
++func rgba(c:Color)->Array:return [c.r,c.g,c.b,c.a]
++func xform(t:Transform3D)->Array:return [xyz(t.basis.x),xyz(t.basis.y),xyz(t.basis.z),xyz(t.origin)]
++func mat(m:Material)->String:
++ if m==null:return ""
++ var id:=str(m.get_instance_id())
++ if mats.has(id):return id
++ if m is StandardMaterial3D:
++  mats[id]={"name":m.resource_name,"color":rgba(m.albedo_color),"roughness":m.roughness,"metallic":m.metallic,"emission":rgba(m.emission),"emission_strength":m.emission_energy_multiplier if m.emission_enabled else 0.,"albedo":m.albedo_texture.resource_path if m.albedo_texture else "","normal":m.normal_texture.resource_path if m.normal_texture else "","rough_map":m.roughness_texture.resource_path if m.roughness_texture else "","transparency":int(m.transparency)}
++ elif m is ShaderMaterial:
++  var c:Variant=m.get_shader_parameter("base_color");mats[id]={"name":m.resource_name,"shader":m.shader.resource_path,"color":rgba(c) if c is Color else [.44,.47,.43,1.],"roughness":.86,"metallic":0.}
++ else:mats[id]={"color":[.4,.4,.4,1.],"roughness":.85,"metallic":0.}
++ return id
++func mesh_record(m:Mesh)->String:
++ var id:=str(m.get_instance_id())
++ if meshes.has(id):return id
++ var data:Array=[]
++ for i in m.get_surface_count():
++  if m is ArrayMesh and m.surface_get_primitive_type(i)!=Mesh.PRIMITIVE_TRIANGLES:continue
++  var arr:=m.surface_get_arrays(i)
++  var v:Variant=arr[Mesh.ARRAY_VERTEX];var ind:Variant=arr[Mesh.ARRAY_INDEX]
++  if v==null or v.is_empty():continue
++  var u:Variant=arr[Mesh.ARRAY_TEX_UV];var norm:Variant=arr[Mesh.ARRAY_NORMAL]
++  var ix:Array=Array(ind) if ind!=null and ind.size()>0 else range(v.size())
++  data.append({"v":Array(v).map(xyz),"i":ix,"uv":Array(u).map(xy) if u!=null else [],"n":Array(norm).map(xyz) if norm!=null else [],"lod_levels":m.get("_surfaces")[i].get("lods",[]).size()/2 if m is ArrayMesh else 0})
++ meshes[id]=data
++ return id
++func row(n:MeshInstance3D)->Dictionary:
++ var mm:Array=[]
++ for i in n.mesh.get_surface_count():mm.append(mat(n.get_active_material(i)))
++ return {"name":String(n.name),"mesh":mesh_record(n.mesh),"mats":mm,"xf":xform(n.global_transform)}
++func actor_rows(actor:Node3D)->Array:
++ var a:Array=[]
++ for n:MeshInstance3D in actor.find_children("*","MeshInstance3D",true,false):
++  if not n.is_visible_in_tree() or n.mesh==null:continue
++  var r:=row(n);r["path"]=String(actor.get_path_to(n));a.append(r)
++ return a
++func context_rows(world:Node3D,actor:Node3D,other:Array)->Array:
++ var res:Array=[]
++ for n:MeshInstance3D in world.find_children("*","MeshInstance3D",true,false):
++  if n.mesh==null or not n.is_visible_in_tree() or actor.is_ancestor_of(n):continue
++  var skip:=false
++  for a in other:
++   if a!=actor and a.is_ancestor_of(n):skip=true
++  if skip:continue
++  var b:=n.global_transform*n.mesh.get_aabb()
++  if b.size.x>35. or b.size.z>35. or b.size.y>18.:continue
++  var p:=actor.global_position
++  if b.position.x>p.x+16. or b.end.x<p.x-16. or b.position.z>p.z+16. or b.end.z<p.z-16.:continue
++  res.append(row(n))
++ return res
++func measure_mesh(actor:Node3D)->Dictionary:
++ var tris:=0;var surfaces:=0;var verts:=0;var uv:=0;var lods:=0;var material_ids:Array=[]
++ for n:MeshInstance3D in actor.find_children("*","MeshInstance3D",true,false):
++  if n.mesh==null or not n.is_visible_in_tree():continue
++  for si in n.mesh.get_surface_count():
++   var a:=n.mesh.surface_get_arrays(si);var ix:Variant=a[Mesh.ARRAY_INDEX];var v:Variant=a[Mesh.ARRAY_VERTEX]
++   tris+=int((ix.size() if ix!=null and ix.size()>0 else v.size())/3)
++   verts+=v.size();surfaces+=1
++   if a[Mesh.ARRAY_TEX_UV]!=null and a[Mesh.ARRAY_TEX_UV].size()==v.size():uv+=1
++   if n.mesh is ArrayMesh:lods+=int(n.mesh.get("_surfaces")[si].get("lods",[]).size()/2)
++   material_ids.append(n.get_active_material(si).get_instance_id())
++ return {"triangles":tris,"surface_count":surfaces,"vertices":verts,"uv_surface_count":uv,"import_lod_levels_total":lods,"material_ids":material_ids}
++func state_xf(s:Dictionary)->Dictionary:
++ var rows:Dictionary={}
++ for p in s.nodes:rows[p]=s.nodes[p].transform
++ return rows
++func test_actor(g:Node3D,actor:Node3D,role:int)->Dictionary:
++ var orig:=actor.global_transform
++ var s:=M.capture(actor,role)
++ ck(not s.is_empty(),actor_names[role]+" exact native capture")
++ if s.is_empty():return {}
++ ck(M.capture(actor,(role+1)%3).is_empty(),"mismatched role guard")
++ var rest:=state_xf(s)
++ var original_mesh:=measure_mesh(actor)
++ var collision_count:=actor.find_children("*","CollisionObject3D",true,false).size()
++ var weapon:=actor.get_node("Rig/ArmR/ClassWeapon") as Node3D
++ var weapon_rest:=weapon.transform
++ var feet:Array=[(s.nodes["Rig/LegL"] as Node3D).global_transform,(s.nodes["Rig/LegR"] as Node3D).global_transform]
++ var baseline:Array=[]
++ if role!=0:
++  g.clock=1.18;g.animate_actor(actor,false,false)
++ baseline=actor_rows(actor)
++ M.restore(s)
++ var idle_frames:Array=[];var ack_frames:Array=[]
++ var max_arm:=0.;var max_head:=0.;var max_weap:=0.;var max_hover:=0.;var max_ground_delta:=0.;var max_leg_origin:=0.;var max_pivot_delta:=0.;var max_seam:=0.
++ var head_path:String="Rig/"+M.HEAD[role]
++ var neck:=Vector3(0,M.NECK_Y[role],0)
++ var neck_local:Vector3=(rest[head_path] as Transform3D).affine_inverse()*neck
++ for clip in ["idle","ack"]:
++  var length:float=M.PERIOD[role] if clip=="idle" else M.ACK_SECONDS[role]
++  var sample_count:=ceili(length*60.)
++  for i in range(sample_count+1):
++   var t:=minf(i/60.,length)
++   var clock:=t if clip=="idle" else 1.18+t
++   var ack:float=-1. if clip=="idle" else t
++   ck(M.apply(s,clock,ack),"native pose application")
++   ck(actor.global_transform.is_equal_approx(orig),"unchanged authority root")
++   ck(weapon.transform.is_equal_approx(weapon_rest),"exact right hand weapon attachment")
++   ck(s.nodes["Rig/LegL"].transform.is_equal_approx(rest["Rig/LegL"]) and s.nodes["Rig/LegR"].transform.is_equal_approx(rest["Rig/LegR"]),"unchanged leg pivots and scales")
++   for p in s.nodes:
++    var trans:Transform3D=s.nodes[p].transform
++    ck(trans.is_finite() and absf(trans.basis.determinant()-float(rest[p].basis.determinant()))<.0001,"finite unit rig transform")
++   if role!=1:
++    max_ground_delta=maxf(max_ground_delta,s.nodes["Rig/LegL"].global_position.distance_to(feet[0].origin))
++    max_ground_delta=maxf(max_ground_delta,s.nodes["Rig/LegR"].global_position.distance_to(feet[1].origin))
++   max_hover=maxf(max_hover,absf(s.nodes["Rig"].position.y))
++   max_arm=maxf(max_arm,s.nodes["Rig/ArmL"].quaternion.get_angle())
++   max_head=maxf(max_head,s.nodes[head_path].quaternion.get_angle())
++   max_weap=maxf(max_weap,s.nodes["Rig/ArmR"].quaternion.get_angle())
++   for p in ["Rig/ArmL","Rig/ArmR"]:
++    max_pivot_delta=maxf(max_pivot_delta,s.nodes[p].position.distance_to(rest[p].origin))
++   max_pivot_delta=maxf(max_pivot_delta,(s.nodes[head_path].transform*neck_local).distance_to(neck-Vector3.UP*M.HEAD_SEAT_M[role]))
++   # Persist exact 12fps evaluated native scene poses for editable Blender file.
++   if i%5==0 or i==sample_count:
++    var f:Dictionary={"t":t,"nodes":{}}
++    for p in s.nodes:f.nodes[p]=xform(s.nodes[p].transform)
++    if clip=="idle":idle_frames.append(f)
++    else:ack_frames.append(f)
++  if clip=="idle":
++   M.apply(s,0.);var st:=state_xf(s);M.apply(s,length)
++   for p in s.nodes:
++    var old:Transform3D=st[p];var new:Transform3D=s.nodes[p].transform
++    max_seam=maxf(max_seam,old.origin.distance_to(new.origin))
++    ck(old.is_equal_approx(new),"idle loop exact closure")
++  else:
++   for t in [0.,length]:
++    M.apply(s,1.18+t,-1.);var st:=state_xf(s);M.apply(s,1.18+t,t)
++    for p in s.nodes:ck(s.nodes[p].transform.is_equal_approx(st[p]),"ack seamlessly returns to idle")
++ ck(max_ground_delta<.000002,"grounded exact feet")
++ ck(max_pivot_delta<.000002,"neck & shoulder pivots fixed")
++ ck(max_weap<.05,"passive weapon angular bound")
++ ck(max_arm>.25 and max_arm<.60,"gesture readable without attack raise")
++ ck(max_head>.1 and max_head<.40,"subtle head turn")
++ ck(role!=1 or (not s.nodes["Rig/LegL"].visible and not s.nodes["Rig/LegR"].visible),"ethereal invisible legs unchanged")
++ M.apply(s,1.18,0.98)
++ var peak:=actor_rows(actor)
++ var after:=measure_mesh(actor)
++ ck(after==original_mesh,"exact geometry, UV, materials and LOD unchanged")
++ ck(actor.find_children("*","CollisionObject3D",true,false).size()==collision_count,"collision unchanged")
++ var weight_zero:=M.apply(s,2.,1.,0.)
++ ck(weight_zero and state_xf(s)==rest,"zero weight exact rest")
++ ck(not M.apply(s,NAN),"nonfinite clock rejected")
++ M.apply(s,2.,1.)
++ ck(M.restore(s) and state_xf(s)==rest,"restore exact original")
++ var base_nodes:Dictionary={}
++ for p in rest:base_nodes[p]=xform(rest[p])
++ # Render source: actual original meshes in captured rest and real native poses.
++ var base_rows:=actor_rows(actor)
++ return {"name":actor_names[role],"role":role,"root":xform(orig),"idle_seconds":M.PERIOD[role],"ack_seconds":M.ACK_SECONDS[role],"mesh":original_mesh,"collision_count":collision_count,"max_arm_rad":max_arm,"max_head_rad":max_head,"max_passive_arm_rad":max_weap,"max_hover_m":max_hover,"max_ground_delta_m":max_ground_delta,"max_pivot_error_m":max_pivot_delta,"max_loop_origin_seam_m":max_seam,"rest_nodes":base_nodes,"idle":idle_frames,"ack":ack_frames,"original_rows":baseline,"rest_rows":base_rows,"peak_rows":peak}
++func run():
++ if not "--isolated-local-qa" in OS.get_cmdline_user_args():quit(3);return
++ var args:=OS.get_cmdline_user_args()
++ var out:=args[-1]
++ var g:=G.new();var scene:=Node3D.new();root.add_child(scene);g.world=scene;g.atmosphere(0)
++ var w:=g.node(scene,Vector3.ZERO);w.name="Windreach";g.world=w
++ var art:=Out.create(g,false,true)
++ var story:=SA.new();story.index=0;story.regional=false;story.build(g)
++ var guide:=story.plate.get_parent() as Node3D
++ var actors:Array=[guide,art.steward,art.artisan]
++ ck(guide.global_position.is_equal_approx(Story.Land.SITES[0]+Story.GUIDE),"exact original Wayfarer anchor")
++ ck(art.steward.global_position.is_equal_approx(Sim.STEWARD),"exact original Steward anchor")
++ ck(art.artisan.global_position.is_equal_approx(Sim.WORKSHOP+Vector3(2,0,1.6)),"exact original Renn anchor")
++ var roles:Array=[]
++ for i in 3:
++  var actor:Node3D=actors[i]
++  var rr:=test_actor(g,actor,i)
++  if rr.is_empty():continue
++  rr["context"]=context_rows(w,actor,actors)
++  var ground:Array=[]
++  var p:=actor.global_position
++  for zi in range(-18,19,2):
++   for xi in range(-18,19,2):
++    var pos:=p+Vector3(xi,0,zi)
++    ground.append([pos.x,Reach.cover_height(pos,true)-.045,pos.z])
++  rr["ground"]=ground
++  # Same default shared camera offset and FOV from game.gd, at sampled
++  # approach player positions in front of actual source NPCs.
++  var facing:=actor.basis*Vector3.FORWARD
++  var player:=actor.global_position+facing*3.2
++  player.y=Reach.height_at(player,true)
++  var yaw:float=actor.rotation.y+PI
++  if i==0:
++   # Direct sampled view has an original beacon ring/gem in foreground.
++   # Also sample a real 35-degree approach offset, without moving anything.
++   yaw+=deg_to_rad(35.)
++   player=actor.global_position-float(3.2)*Vector3.FORWARD.rotated(Vector3.UP,yaw)
++   player.y=Reach.height_at(player,true)
++  var eye:=player+Vector3(1.35,g.camera_pitch,g.camera_dist).rotated(Vector3.UP,yaw)
++  var aim:=player+Vector3(.30,1.4,-1.7).rotated(Vector3.UP,yaw)
++  rr["camera"]={"player":xyz(player),"eye":xyz(eye),"aim":xyz(aim),"fov_vertical":g.cam.fov,"status":"sample of exact default camera formula, not actual player capture"}
++  roles.append(rr)
++ # Isolated representative 24 actor pose evaluation CPU only, no draw/FPS.
++ var states:Array=[];var baselines:Array=[]
++ for i in 24:
++  var role:=i%3
++  var n:=FA.create(g,Vector3(8000+i*3,0,8000),M.PEOPLE[role],M.STYLE[role],1 if role==0 else 0,M.ART_ROLE[role])
++  states.append(M.capture(n,role));baselines.append(n)
++ var cpu:Array=[];var base_cpu:Array=[]
++ for i in 260:
++  var u:=Time.get_ticks_usec()
++  for j in 24:
++   M.apply(states[j],float(i)/60.+j*.73,-1. if j%4 else fposmod(i/60.,M.ACK_SECONDS[j%3]))
++  var v:=Time.get_ticks_usec()
++  g.clock=float(i)/60.
++  for n in baselines:g.animate_actor(n,false,false)
++  var t:=Time.get_ticks_usec()
++  if i>=60:cpu.append((v-u)/1000.);base_cpu.append((t-v)/1000.)
++ cpu.sort();base_cpu.sort()
++ var pins:Dictionary={}
++ for p in ["faction_art.gd","player_gait.gd","realm_story_art.gd","realm_outpost.gd","realm_story.gd","trial_sim.gd","game.gd","assets/peoples/pax.glb","assets/peoples/swathern.glb","assets/peoples/ux13.glb","assets/equipment/dawn_censer.glb","assets/equipment/vanguard.glb","tidewatch_daily_life_motion_r1.gd"]:
++  pins[p]=FileAccess.get_sha256("res://"+p)
++ var file:=FileAccess.open(out,FileAccess.WRITE)
++ file.store_string(JSON.stringify({"status":"INTERNAL_NATIVE_TECH_QA_NOT_FRAMEBUFFER","checks":checks,"failures":errors,"roles":roles,"meshes":meshes,"materials":mats,"pins":pins,"cpu_24":{"candidate_median_ms":cpu[100],"candidate_p95_ms":cpu[190],"candidate_max_ms":cpu[-1],"gait_median_ms":base_cpu[100],"gait_p95_ms":base_cpu[190],"gait_max_ms":base_cpu[-1]}}));file.close()
++ print("DAILY LIFE MOTIONS INTERNAL QA: ",checks," checks; failures ",errors,"; 3 actual actor anchors; native pose export")
++ scene.free();g.world=null;g.free();quit(0 if errors.is_empty() else 1)
+diff --git a/game/tests/tidewatch_daily_life_integration_qa.gd b/game/tests/tidewatch_daily_life_integration_qa.gd
+new file mode 100644
+--- /dev/null
++++ b/game/tests/tidewatch_daily_life_integration_qa.gd
+@@ -0,0 +1,160 @@
++extends SceneTree
++## Exact source scene and actual isolated v17 authority receipts. The tests
++## move fixture avatars to the genuine anchors; they do not simulate a human
++## physical Windows playthrough or claim to test visual fidelity.
++const World=preload("res://realm_world.gd")
++const Store=preload("res://realm_store.gd")
++const G=preload("res://game.gd")
++const Out=preload("res://realm_outpost.gd")
++const Daily=preload("res://tidewatch_daily_life_presenter.gd")
++const Motion=Daily.Motion
++const Protocol=preload("res://trial_protocol.gd")
++const S=World.Sim
++const Story=S.Story
++var w:=World.new()
++var ledger:=Store.new()
++var ids:Dictionary={}
++var g:G
++var art:Dictionary
++var seq:Dictionary={1:0,2:0}
++var checks:=0
++var failures:=0
++var deny_operation:=""
++func _initialize():run.call_deferred()
++func ck(ok:bool,msg:String):
++ checks+=1
++ if not ok:failures+=1;push_error(msg)
++func tx(id:int,op:String)->Dictionary:
++ return ledger.transact(ids[id],op) if ids.has(id) and op!=deny_operation else {}
++func frame_for(who:=1)->Dictionary:
++ var raw:=w.snapshot_for(who)
++ var f:=Protocol.decode(Protocol.encode(raw,true),true,true)
++ var map:=Protocol.decode_map(Protocol.encode_map(w.personal[who],w.players[who].story))
++ assert(not f.is_empty() and not map.is_empty())
++ f.merge(map,true)
++ f.regional_quests=true
++ return f
++func step(n:=1):
++ for i in n:w.step()
++ g.clock+=n*S.TICK
++func present(who:=1,allow:=true):
++ Out.update(g,art,frame_for(who),who,Callable(),allow)
++func at(pos:Vector3,who:=1):
++ w.players[who].p=pos
++ w.players[who].move=Vector2.ZERO
++ w.players[who].travel_lock=0.
++ step();present()
++func use(who:=1,code:=5):
++ seq[who]+=1
++ ck(w.action(who,seq[who],code),"queued authority action")
++ step(2);present()
++func settle(n:=8):
++ for i in n:step(2);present()
++func active(role:int)->bool:
++ return art.daily_life.elapsed(role,g.clock)>=0.
++func exact_root(s:Dictionary):
++ ck(not s.is_empty() and s.motion.actor.global_transform.is_equal_approx(s.anchor),"exact original root")
++ for path in ["Rig/LegL","Rig/LegR"]:ck(s.motion.nodes[path].transform.is_equal_approx(s.motion.rest[path]),"exact leg rest "+path)
++ ck(s.motion.nodes["Rig/ArmR"].transform.is_equal_approx(s.motion.rest["Rig/ArmR"]),"right weapon pose unchanged")
++func run():
++ if not "--isolated-local-qa" in OS.get_cmdline_user_args() or not OS.get_environment("XDG_DATA_HOME").contains("daily-life-qa-"):quit(3);return
++ ck(Store.atomic_json("user://daily-life.json",{"version":17,"profiles":{}}) and ledger.open("user://daily-life.json"),"isolated v17 ledger")
++ w.realm_transact=tx
++ for i in [1,2]:
++  var entry:=ledger.create("Daily "+str(i),0,0)
++  ids[i]=entry.hash
++  ck(w.add_player(i,"Daily "+str(i),0,0),"admitted")
++  w.apply_profile(w.players[i],entry.profile);w.players[i].regional_quests=true
++ var stage:=Node3D.new();root.add_child(stage);g=G.new();g.world=stage;g.atmosphere(0)
++ art=Out.create(g,false,true)
++ var presenter:Daily=art.daily_life
++ ck(not art.ilyra_motion.is_empty() and not art.renn_motion.is_empty(),"exact named stationary actors captured")
++ at(S.STEWARD);settle()
++ ck(not active(Motion.ILYRA) and not active(Motion.RENN) and not active(Motion.WAYFARER),"no proximity acknowledgement")
++ ck(art.ilyra_motion.owned and art.renn_motion.owned and art.ilyra_motion.weight==1.,"near pose blended in")
++ exact_root(art.ilyra_motion);exact_root(art.renn_motion)
++ ck(not art.ilyra_motion.motion.nodes["Rig/LegL"].visible and not art.ilyra_motion.motion.nodes["Rig/LegR"].visible,"Swathern hidden legs remain hidden")
++ # Failed write must not produce a visual acknowledgement.
++ deny_operation="accept"
++ use();ck(not w.players[1].commission_active and not active(Motion.ILYRA),"failed write no gesture")
++ deny_operation="";settle()
++ var before:=frame_for()
++ use();ck(w.players[1].commission_active and active(Motion.ILYRA),"confirmed actual local accept")
++ var stamp:float=presenter.acknowledgements[Motion.ILYRA]
++ present();present();ck(presenter.acknowledgements[Motion.ILYRA]==stamp,"same tick does not replay")
++ presenter.observe(before,1,g.clock,true);present();ck(presenter.acknowledgements[Motion.ILYRA]==stamp,"stale frame cannot rewind or replay")
++ for i in range(S.LUMEN_NODES.size()):
++  if w.players[1].ore>=3:break
++  at(S.LUMEN_NODES[i]);settle(4);use()
++ ck(w.players[1].ore==3,"actual three ore")
++ at(S.WORKSHOP);settle(4)
++ use();ck(w.players[1].seal==1 and active(Motion.RENN),"confirmed actual workshop craft")
++ exact_root(art.renn_motion)
++ at(S.STEWARD);settle(4);use()
++ ck(w.players[1].commissions==1 and active(Motion.ILYRA) and not w.players[1].commission_active,"confirmed actual steward delivery")
++ ck(ledger.profiles[ids[2]].commissions==0,"partner ledger unchanged")
++ # Another player's action is not this client's acknowledgement.
++ presenter.reset_receipts();at(S.STEWARD,2);settle(4);use(2)
++ ck(w.players[2].commission_active and not active(Motion.ILYRA),"no acknowledgement from partner-only action")
++ # Reconnect/resume snapshots establish a baseline, no retroactive event.
++ present(1,false);present()
++ ck(not active(Motion.ILYRA) and not active(Motion.RENN),"reconnect baseline no receipt")
++ var guide:Vector3=Story.Land.SITES[0]+Story.GUIDE
++ at(guide);settle()
++ ck(art.story.index==0 and not art.story.daily_life.is_empty() and art.story.daily_life.owned,"actual Wayfarer guide near")
++ exact_root(art.story.daily_life)
++ ck(not art.ilyra_motion.owned and not art.renn_motion.owned,"far named actors relinquish candidate")
++ ck(not active(Motion.WAYFARER),"guide proximity no ack")
++ var old_map:Array=w.players[1].story.duplicate()
++ seq[1]+=1;ck(w.action(1,seq[1],5),"guide input queued")
++ step(2)
++ var before_map:=frame_for();before_map.story=old_map
++ Out.update(g,art,before_map,1,Callable(),true)
++ ck(not active(Motion.WAYFARER),"snapshot before personal map receipt no gesture")
++ present();ck(not active(Motion.WAYFARER),"same tick late map awaits next frame")
++ step();present()
++ ck(bool(w.players[1].story[0]&Story.TALK) and active(Motion.WAYFARER),"committed delayed-map guide talk only")
++ var stat:float=presenter.acknowledgements[Motion.WAYFARER]
++ settle(8);ck(not art.story.daily_life.motion.nodes["Rig/ArmL"].transform.is_equal_approx(art.story.daily_life.motion.rest["Rig/ArmL"]),"actual acknowledgement arm moves");ck(presenter.acknowledgements[Motion.WAYFARER]==stat,"no story reread retrigger")
++ exact_root(art.story.daily_life)
++ # Confirm source-level reward receipt using actual authoritative action.
++ # Seed completion bits only; this test does not claim to fight the guardian.
++ for bit in range(10):
++  if Story.complete(0)&(1<<bit) and not w.players[1].story[0]&(1<<bit):
++   ck(not ledger.transact(ids[1],"story_0_"+str(1<<bit)).is_empty(),"seed other reward prerequisites")
++ w.apply_profile(w.players[1],ledger.profiles[ids[1]]);settle()
++ use(1,Story.CHOICE)
++ ck(bool(w.players[1].story[0]&Story.CLAIM) and active(Motion.WAYFARER),"authoritative reward completion")
++ # Exit/reenter exact visual controller; former story node is not reused.
++ var old:Dictionary=art.story.daily_life
++ at(Story.Land.SITES[1]+Story.GUIDE)
++ ck(art.story.index==1 and art.story.daily_life.is_empty() and not old.owned,"region switch releases exact old pose")
++ at(guide)
++ ck(not art.story.daily_life.is_empty() and art.story.daily_life.motion.actor!=old.motion.actor,"rebuilt unique guide")
++ present(1,false);present();ck(not active(Motion.WAYFARER),"resume completed story no replay")
++ var real:=frame_for()
++ presenter.observe(real,1,g.clock+1.,true);ck(presenter.previous.is_empty(),"same-tick stale timeout")
++ var bad:=real.duplicate(true);bad.players[1].hp=0.
++ presenter.observe(bad,1,g.clock,true);ck(presenter.previous.is_empty(),"downed resets receipt")
++ bad=real.duplicate(true);bad.players[1].travel_lock=3.
++ presenter.observe(bad,1,g.clock,true);ck(presenter.previous.is_empty(),"travel resets receipt")
++ bad=real.duplicate(true);bad.hub_fault=true
++ presenter.observe(bad,1,g.clock,true);ck(presenter.previous.is_empty(),"hub fault resets receipt")
++ bad=real.duplicate(true);bad.phase="wave"
++ presenter.observe(bad,1,g.clock,true);ck(presenter.previous.is_empty(),"phase resets receipt")
++ # A deliberately displaced static actor must fall back rather than take its root.
++ var state:Dictionary=art.story.daily_life
++ var actor:Node3D=state.motion.actor
++ actor.position.x+=.2
++ ck(not presenter.pose(state,real.players[1],g.clock) and not state.owned,"displaced stationary rig rejected")
++ ck(is_equal_approx(actor.global_position.x,guide.x+.2),"root displacement never overwritten")
++ actor.position.x-=.2
++ present();settle()
++ exact_root(state)
++ var wrong:=Motion.capture(art.steward,Motion.RENN)
++ ck(wrong.is_empty(),"wrong original rig rejected")
++ var cold:=Store.new();ck(cold.open("user://daily-life.json"),"actual v17 reload")
++ ck(cold.profiles[ids[1]].story==w.players[1].story and cold.profiles[ids[1]].commissions==1 and cold.profiles[ids[2]]==ledger.profiles[ids[2]],"ledger receipts intact and isolated")
++ w.close();stage.free();g.world=null;g.free()
++ print("Daily-life integration: ",checks," checks; failures ",failures)
++ quit(0 if failures==0 else 1)
