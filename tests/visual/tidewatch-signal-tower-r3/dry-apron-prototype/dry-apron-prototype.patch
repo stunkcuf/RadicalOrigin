@@ -1,0 +1,17 @@
+--- a/game/tidewatch_east_connector_r2/Tidewatch-East-Connector-R2.gdshader
++++ b/game/tidewatch_east_connector_r2/Tidewatch-East-Connector-R2.gdshader
+@@ -90,6 +90,14 @@
+  }
+  region=max(region,east);
+  float exposed=smoothstep(-.23,.12,land_position.y);
++ // Engineering visual-only dry-apron experiment. Ground mesh is seated at
++ // -.045m while the original basin water is -.28m. The old broad exposure
++ // band substantially attenuates PBR on the dry level road near Tidewatch.
++ // Fade only into the later authored east road; keep every submerged pixel,
++ // previous coastal/north approach and the original street logic unchanged.
++ float dry_apron_window=east*smoothstep(108.,132.,land_position.x)*(1.-smoothstep(188.,210.,land_position.x));
++ float dry_apron=smoothstep(-.19,-.075,land_position.y);
++ exposed=mix(exposed,max(exposed,dry_apron),dry_apron_window);
+  float near_detail=1.-smoothstep(50.,110.,length(VERTEX));
+  float weight=region*exposed*near_detail;
+  if(weight>.001) {

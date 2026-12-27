@@ -1,0 +1,8137 @@
+{
+  "status": "native source triangle point projection only, no renders or visibility with vegetation/actors; candidate envelopes only, no placement change",
+  "camera_count": 16,
+  "existing_tower": [
+    {
+      "camera": "art_shared_east_exit",
+      "distance": 171.8300109142336,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "town_hit": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "art_shared_route_quarter",
+      "distance": 142.53889851721473,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "town_hit": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "art_shared_route_mid",
+      "distance": 89.27881155571325,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "art_shared_route_three_quarter",
+      "distance": 39.336705286406634,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "art_shared_route_approach",
+      "distance": 27.263815837135418,
+      "visible": 4,
+      "clear_in_frame": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "camera": "art_authored_road_crest",
+      "distance": 101.86657578757746,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "town_hit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "art_authored_road_turn",
+      "distance": 52.64602608942651,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "art_authored_crossroads",
+      "distance": 33.11329038057587,
+      "visible": 4,
+      "clear_in_frame": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "camera": "actual_authored_road_crest",
+      "distance": 101.86657578757746,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "town_hit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "actual_authored_road_turn",
+      "distance": 52.64602608942651,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "actual_authored_crossroads",
+      "distance": 33.11329038057587,
+      "visible": 4,
+      "clear_in_frame": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "camera": "actual_shared_east_exit",
+      "distance": 175.0049461652403,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "town_hit": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "actual_shared_route_quarter",
+      "distance": 149.59469077220086,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "town_hit": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "actual_shared_route_mid",
+      "distance": 100.25684001695618,
+      "visible": 1,
+      "clear_in_frame": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "town_hit": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "actual_shared_route_three_quarter",
+      "distance": 52.302149537115106,
+      "visible": 0,
+      "clear_in_frame": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "camera": "actual_shared_route_approach",
+      "distance": 19.326658866124568,
+      "visible": 1,
+      "clear_in_frame": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "ground_hit": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "town_hit": [
+        false,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "candidate_height_probes_m": [
+    1.4,
+    2.8,
+    4.2
+  ],
+  "radius_m": 1.25,
+  "candidates": [
+    {
+      "cover_root_margin_m": 1.1832503080368,
+      "macro_canopy_margin_m": 67.2865616520508,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 14.0,
+      "root": [
+        202.0,
+        0.0,
+        0.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 195.49920055184532,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 165.88256121105178,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 109.57832503648045,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 56.085883988661635,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 34.61874139196479,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 121.20870126639532,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 72.1412091873194,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 27.843132004649522,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 121.20870126639532,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 72.1412091873194,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 27.843132004649522,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 197.7061145862683,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 173.7295745171728,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 127.41186592920043,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 84.68262902569069,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 66.92619402037256,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 1.1209716796875,
+      "macro_canopy_margin_m": 71.1333176334961,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 18.0,
+      "root": [
+        206.0,
+        0.0,
+        2.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 199.25677312242271,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 169.58565858678423,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 113.15786444852411,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 58.88380222132069,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 35.20001761276173,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 124.91416758192908,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 75.315032118486,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 28.482275187006017,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 124.91416758192908,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 75.315032118486,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 28.482275187006017,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 201.5065201592089,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 177.42035576574324,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 130.79300046327228,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 87.3806842890793,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 68.15820733633295,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 1.04545104503632,
+      "macro_canopy_margin_m": 71.0458161076172,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 18.0,
+      "root": [
+        206.0,
+        0.0,
+        4.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 199.06152843759298,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 169.3525489406296,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 112.85089002883653,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 58.14120587233818,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 33.65983659071648,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 124.6898121848223,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 74.75529454833669,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 26.967387708644278,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 124.6898121848223,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 74.75529454833669,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 26.967387708644278,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 201.3463878520016,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 177.1758049034007,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 130.33933471255153,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 86.5537405457023,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 66.74881653297346,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.921936273574829,
+      "macro_canopy_margin_m": 67.0478226383789,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 14.0,
+      "root": [
+        202.0,
+        0.0,
+        4.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 195.08049198705297,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 165.38139128296248,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 108.90661828052764,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 54.44099278383534,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 31.278490601589713,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 120.71267233677773,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 70.910888183752,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 24.479379073586376,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 120.71267233677773,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 70.910888183752,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 24.479379073586376,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 197.35928712261975,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 173.2066149665419,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 126.44702442450176,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 82.91851234768235,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 63.95969049762945,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.913941383361816,
+      "macro_canopy_margin_m": 66.2949768742188,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 12.0,
+      "root": [
+        200.0,
+        0.0,
+        20.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 192.2230351152292,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 162.3400315162232,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 105.6801036988541,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 48.58306168604045,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 18.776861740283866,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 118.04892741014744,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 66.15401773897469,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 12.776540996229715,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 118.04892741014744,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 66.15401773897469,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 12.776540996229715,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 194.78133957029524,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 170.03361404636408,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 121.8251596225531,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 75.60934240358628,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 51.840785184568254,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.841236233711243,
+      "macro_canopy_margin_m": 68.2605225285157,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 14.0,
+      "root": [
+        202.0,
+        0.0,
+        20.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 194.22214627562593,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 164.33784243955603,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 107.67367484812877,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 50.56286132419339,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 20.4423787586899,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 120.04811228289374,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 68.14949789256394,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 14.671059942224304,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 120.04811228289374,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 68.14949789256394,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 14.671059942224304,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 196.78061410756055,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 172.03138403549482,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 123.81080571101435,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 77.542296941429,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 53.45791109417343,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.70499861240387,
+      "macro_canopy_margin_m": 69.1366135319336,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 16.0,
+      "root": [
+        204.0,
+        0.0,
+        2.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 197.26812910391948,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 167.60266994685182,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 111.19067563896964,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 57.05272212208294,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 34.02529834459554,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 122.92904157556204,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 73.40540894926325,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 27.26242835530868,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 122.92904157556204,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 73.40540894926325,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 27.26242835530868,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 199.51450529453658,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 175.43835228519134,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 128.85287298479435,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 85.57656706469213,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 66.77769071555673,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.691960155963898,
+      "macro_canopy_margin_m": 71.2722565373047,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 18.0,
+      "root": [
+        206.0,
+        0.0,
+        0.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 199.47188064088292,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 169.8420011773835,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 113.49925635351342,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 59.68420651889084,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 36.78447879967495,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 125.17008134009605,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 75.92334333397454,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 30.053951484427778,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 125.17008134009605,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 75.92334333397454,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 30.053951484427778,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 201.68635906351886,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 177.68708292084122,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 131.275571859583,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 88.2452150045698,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 69.59653688261041,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.653319954872131,
+      "macro_canopy_margin_m": 69.0467926701172,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 16.0,
+      "root": [
+        204.0,
+        0.0,
+        4.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 197.07091421341366,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 167.36679840305348,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 110.87825504940344,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 56.285973010951956,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 32.42937382703737,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 122.70105648561572,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 72.83099658118498,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 25.67566941344156,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 122.70105648561572,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 72.83099658118498,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 25.67566941344156,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 199.3527728859036,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 175.19103474683828,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 128.3923521069715,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 84.73201783389057,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 65.33852813273766,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.424970090389252,
+      "macro_canopy_margin_m": 69.2792221745117,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 16.0,
+      "root": [
+        204.0,
+        0.0,
+        0.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 197.48540272995024,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 167.86204079224802,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 111.53808880961049,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 57.87845406789656,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 35.66199052301674,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 123.18907931584789,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 74.02941349901792,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 28.9005190235113,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 123.18907931584789,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 74.02941349901792,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 28.9005190235113,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 199.69613814129872,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 175.70808817302037,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 129.34268310697186,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 86.45913956865839,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 68.2451221410919,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.37116938829422,
+      "macro_canopy_margin_m": 66.6959931095703,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 12.0,
+      "root": [
+        200.0,
+        0.0,
+        22.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 192.20802714158594,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 162.31844031736918,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 105.69250404617424,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 48.429449088747766,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 17.84695761716086,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 118.11667648002233,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 66.06325804112736,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 12.297967304735307,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 118.11667648002233,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 66.06325804112736,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 12.297967304735307,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 194.8005659108147,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 169.99033239803052,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 121.63429911084104,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 75.13280691101424,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 50.68856172552691,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.245351284742355,
+      "macro_canopy_margin_m": 68.6510330875977,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 14.0,
+      "root": [
+        202.0,
+        0.0,
+        22.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 194.20729278958768,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 164.3165137533758,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 107.68584563001099,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 50.41528142874551,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 19.591687234353657,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 120.11473374522487,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 68.06139921430191,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 14.256226703736813,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 120.11473374522487,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 68.06139921430191,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 14.256226703736813,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 196.79964512905926,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 171.98860513502893,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 123.6230108593685,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 77.07771293037794,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 52.341298606383006,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.204613953828812,
+      "macro_canopy_margin_m": 67.1400849064453,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 14.0,
+      "root": [
+        202.0,
+        0.0,
+        2.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 6,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 195.27971703472085,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 165.6200904127073,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 109.22467858295833,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 55.23335983841298,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 32.930238610413014,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 120.94440566924236,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 71.50072770964347,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 26.13885995655393,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 120.94440566924236,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 71.50072770964347,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 26.13885995655393,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 197.522651812833,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 173.4567619467252,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 126.91460429235693,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 83.78134442898222,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 65.42918864927603,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.442156136035919,
+      "macro_canopy_margin_m": 43.913208390035,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 10.0,
+      "root": [
+        176.0,
+        0.0,
+        34.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 5,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 168.61419278981424,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 138.80032411098088,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 82.91321199935844,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 26.315940540661128,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 11.060302999409014,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 95.53820839164958,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 43.22446139639657,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 15.723867203342142,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 95.53820839164958,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 43.22446139639657,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 15.723867203342142,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 171.43547987631865,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 146.28740915589046,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 97.2375895111327,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 49.532947550875164,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 24.68065998514933,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 1.09748506546021,
+      "macro_canopy_margin_m": 18.2163998325928,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 10.0,
+      "root": [
+        152.0,
+        0.0,
+        14.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 4,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 144.47795272172374,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 114.71678224899505,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 58.31259329296337,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 11.919874749325677,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 36.538376519609294,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 70.08244618081093,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 20.696716237330435,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 37.40641655957355,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 70.08244618081093,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 20.696716237330435,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 37.40641655957355,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 146.8916038842032,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 122.48578609901192,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 75.64961108747052,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 35.71317490545681,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 37.458339055576815,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 1.07073366641998,
+      "macro_canopy_margin_m": 23.9786431034668,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 10.0,
+      "root": [
+        158.0,
+        0.0,
+        14.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 4,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 150.46434610119647,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 120.68911303246595,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 64.22122973791889,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 13.377241925733864,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 31.289197755595076,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 76.0759440472891,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 26.083597585620304,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 31.67396406874799,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 76.0759440472891,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 26.083597585620304,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 31.67396406874799,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 152.88447541501282,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 128.45570971659026,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 81.44999655577368,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 40.14394512971726,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 36.90489012045086,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.966338932514191,
+      "macro_canopy_margin_m": 20.1254250248535,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 10.0,
+      "root": [
+        154.0,
+        0.0,
+        14.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 4,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 146.47329346218936,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 116.70724379644712,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 60.280133328075486,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 12.09844934442476,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 34.761663815023816,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 72.0801585922663,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 22.457828546156843,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 35.485771794176024,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 72.0801585922663,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 22.457828546156843,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 35.485771794176024,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 148.8891639288221,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 124.4754392793731,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 77.57969935128354,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 37.14116339154914,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 37.16730303374932,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.6310675740242,
+      "macro_canopy_margin_m": 22.0469643314942,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 10.0,
+      "root": [
+        156.0,
+        0.0,
+        14.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 4,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 148.46875958483872,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 118.69802601376041,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 62.24974226091668,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 12.596092213048136,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 33.01050717103171,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 74.07799445642587,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 24.25601086346593,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 33.57439500316184,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 74.07799445642587,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 24.25601086346593,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 33.57439500316184,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 150.8867886170743,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 126.46541887525183,
+          "visible": 1,
+          "clear_in_frame": [
+            false,
+            false,
+            true
+          ],
+          "ground_hit": [
+            true,
+            true,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 79.51324320630836,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 38.6199582382963,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 36.98228852846388,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.531131267547607,
+      "macro_canopy_margin_m": 18.0652527674815,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 10.0,
+      "root": [
+        144.0,
+        0.0,
+        34.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 4,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 136.72598878838156,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 106.99196219021943,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 51.89629778751618,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 13.262870222527699,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 41.245670105342406,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 64.30823635185668,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 14.295246168169937,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 45.15794503549003,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 64.30823635185668,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 14.295246168169937,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 45.15794503549003,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 139.60188487417946,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 114.41211071185997,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 65.38510009119466,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 18.46484208104013,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 22.55293722118144,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.865901529788971,
+      "macro_canopy_margin_m": 16.4647030696055,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 12.0,
+      "root": [
+        144.0,
+        0.0,
+        36.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 2,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 136.9095558349038,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 107.22066129104196,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 52.45804816994774,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 14.73096679751916,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 41.510825838734355,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 64.86562466118909,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 15.759253250347152,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 45.64252402999136,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 64.86562466118909,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 15.759253250347152,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 45.64252402999136,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 139.8290974539944,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 114.5923831703831,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 65.45795992131548,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 18.030984684779426,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 21.1305054022035,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.844191312789917,
+      "macro_canopy_margin_m": 15.2822480067393,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 12.0,
+      "root": [
+        142.0,
+        0.0,
+        36.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 2,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 134.9210124625169,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 105.24081709435909,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 50.58172476597212,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 15.896928014230042,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 43.47215602329537,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 62.95672531736591,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 14.572373279894297,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 47.57352204565412,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 62.95672531736591,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 14.572373279894297,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 47.57352204565412,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 137.84533597858385,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 112.6057151887412,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 63.47439187034834,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 16.15800892600169,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 22.543668923947394,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.727207958698273,
+      "macro_canopy_margin_m": 14.9349942073008,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 14.0,
+      "root": [
+        144.0,
+        0.0,
+        38.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 2,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 137.12205128155225,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 107.48609417996052,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 53.089244782258454,
+          "visible": 2,
+          "clear_in_frame": [
+            false,
+            true,
+            true
+          ],
+          "ground_hit": [
+            true,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 16.31254238430086,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 41.86994173854002,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 65.47938043908374,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 17.330725980424976,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 46.20865719568508,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 65.47938043908374,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 17.330725980424976,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 46.20865719568508,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 140.0844985327558,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 114.80721877910335,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 65.59175039732926,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 17.812423314298094,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 19.80811802778223,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "cover_root_margin_m": 0.544838666915894,
+      "macro_canopy_margin_m": 16.3214344844004,
+      "old_scatter_aabb_margin_m": 999.0,
+      "road_axis_m": 14.0,
+      "root": [
+        146.0,
+        0.0,
+        38.0
+      ],
+      "terrain_span_m": 0.0,
+      "route_views_at_least_two": 2,
+      "approach_views_at_least_two": 0,
+      "footprint_has_cover_roots": true,
+      "views": [
+        {
+          "camera": "art_shared_east_exit",
+          "distance": 139.1078855516848,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_quarter",
+          "distance": 109.46187037988773,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_mid",
+          "distance": 54.952741961166566,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_three_quarter",
+          "distance": 15.43982194002288,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_shared_route_approach",
+          "distance": 39.93009308389772,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_crest",
+          "distance": 67.3761772638242,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_road_turn",
+          "distance": 18.556779435251617,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "art_authored_crossroads",
+          "distance": 44.30846420074091,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_crest",
+          "distance": 67.3761772638242,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_road_turn",
+          "distance": 18.556779435251617,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_authored_crossroads",
+          "distance": 44.30846420074091,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_east_exit",
+          "distance": 142.06514904410463,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_quarter",
+          "distance": 116.7906874339427,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_mid",
+          "distance": 67.57235983695955,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            true,
+            true,
+            true
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_three_quarter",
+          "distance": 19.731132268011137,
+          "visible": 3,
+          "clear_in_frame": [
+            true,
+            true,
+            true
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "camera": "actual_shared_route_approach",
+          "distance": 18.40224958537818,
+          "visible": 0,
+          "clear_in_frame": [
+            false,
+            false,
+            false
+          ],
+          "ground_hit": [
+            false,
+            false,
+            false
+          ],
+          "town_hit": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    }
+  ],
+  "raw_full_report": {
+    "bytes": 378542,
+    "sha256": "3e2e04c17fc9ae35d4e5f2c7b09058c27fef08fb12db49010bf8598c84a9a4e4"
+  }
+}

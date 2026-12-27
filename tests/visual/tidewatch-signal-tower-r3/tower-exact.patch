@@ -1,0 +1,69 @@
+--- a/game/tidewatch_art.gd
++++ b/game/tidewatch_art.gd
+@@ -13,6 +13,45 @@
+ var model:Node3D
+ var distant:=false
+ var hearth_kit_path:String=HearthArt.PATH
++const SIGNAL_R3="res://assets/tidewatch_signal_tower_r3/Tidewatch-Signal-Tower-R3-"
++var signal_r2_prefix:String=SIGNAL_R3
++var signal_pair:Dictionary={}
++var signal_pair_checked:=false
++
++# Only the existing signal tower uses the revised near/far pair. Never mount
++# a partial or malformed pair. Exact original R1 remains the fallback.
++func check_signal_pair()->Dictionary:
++	if signal_pair_checked:return signal_pair
++	signal_pair_checked=true
++	if asset_index!=3:return signal_pair
++	var pair:Dictionary={}
++	for suffix in ["Near","Far"]:
++		var path:String=signal_r2_prefix+suffix+".glb"
++		if not ResourceLoader.exists(path):return signal_pair
++		var candidate:=ResourceLoader.load(path) as PackedScene
++		if candidate==null:return signal_pair
++		var root:=candidate.instantiate() as Node3D
++		if root==null:return signal_pair
++		var meshes:=root.find_children("*","MeshInstance3D",true,false)
++		var valid:=meshes.size()==9
++		var bounds:=AABB()
++		var first:=true
++		for m:MeshInstance3D in meshes:
++			if m.mesh==null:
++				valid=false
++				continue
++			var box:=m.get_aabb()
++			var t:=m.transform
++			var world_box:=t*box
++			bounds=world_box if first else bounds.merge(world_box)
++			first=false
++		valid=valid and not first and bounds.position.y>=-.001 and bounds.end.y<=6.731 and bounds.position.x>=-1.94 and bounds.end.x<=1.94 and bounds.position.z>=-1.94 and bounds.end.z<=1.94 and bounds.size.y>=6.70
++		valid=valid and root.find_children("*Painted wave teal*","MeshInstance3D",true,false).size()==1 and root.find_children("*Teal cloth*","MeshInstance3D",true,false).size()==1
++		root.free()
++		if not valid:return signal_pair
++		pair[suffix]=candidate
++	signal_pair=pair
++	return signal_pair
+ 
+ static func mount(parent:Node3D,index:int)->Node3D:
+ 	if index<0 or index>=MODELS.size():return null
+@@ -30,7 +69,9 @@
+ func change_model(use_far:bool):
+ 	if is_instance_valid(model) and distant==use_far:return
+ 	var asset:String=MODELS[asset_index]+("-far" if use_far else "")
+-	var scene:=load(PREFIX+asset+".glb") as PackedScene
++	var pair:=check_signal_pair() if asset_index==3 else {}
++	var revised:=pair.size()==2
++	var scene:=pair["Far" if use_far else "Near"] as PackedScene if revised else load(PREFIX+asset+".glb") as PackedScene
+ 	if scene==null:
+ 		push_error("Approved Tidewatch model cannot load: "+asset)
+ 		return
+@@ -41,7 +82,8 @@
+ 	model=replacement
+ 	add_child(model)
+ 	model.name="ApprovedTidewatch"
+-	model.set_meta("review_key","architecture-tidewatch:in-game:1")
++	model.set_meta("review_key","architecture-tidewatch:internal-qa:3" if revised else "architecture-tidewatch:in-game:1")
++	if revised:model.set_meta("source_review_key","architecture-tidewatch:in-game:1")
+ 	model.set_meta("review_asset",asset)
+ 	if asset_index==1 and not use_far:HearthArt.replace_sacks(model,hearth_kit_path)
+ 	for mesh in model.find_children("*","MeshInstance3D",true,false):
