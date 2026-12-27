@@ -1,0 +1,73 @@
+--- a/game/reach_art.gd
++++ b/game/reach_art.gd
+@@ -7,6 +7,7 @@
+ const Waymarks=preload("res://trail_waymarks.gd")
+ const GroundCover=preload("res://ground_cover.gd")
+ const CapitalArt=preload("res://capital_beacon_art.gd")
++const HearthArt=preload("res://tidewatch_hearth_art.gd")
+ const BRASS=Color("#bb8645")
+ const STONE=Color("#354758")
+ const LIGHTS=[Color.WHITE,Color("#ffa265"),Color("#dbafff"),Color("#a7ff88"),Color("#73ecff")]
+@@ -307,11 +308,12 @@
+ 
+ # All seven skylines stay anchored in the terrain. Both clients use the
+ # same kits, including the settlement foundations and signature monuments.
+-static func towns(g:Node)->Array[Node3D]:
++static func towns(g:Node,hearth_path:String=HearthArt.PATH)->Array[Node3D]:
+ 	var posts:Array[Node3D]=[]
+ 	var lamps:Array[Node3D]=[]
+ 	var parent:Node3D=g.world
+ 	var saved:Array[Vector3]=g.obstacles
++	var hearth:=HearthArt.meshes(hearth_path)
+ 	for i in range(Land.SITES.size()):
+ 		var town:Node3D=g.node(parent,Land.SITES[i])
+ 		town.name="Town"+str(i)
+@@ -323,13 +325,21 @@
+ 		for side in [-1,1]:
+ 			var post:Node3D=g.node(town,Land.Sites.REST+Vector3(3*side,0,0))
+ 			posts.append(post)
++			if i==0 and not hearth.is_empty():
++				HearthArt.mount(post,"HearthBeacon",hearth)
++				continue
+ 			g.cylinder(post,Vector3.UP*1.1,.18,.39,2.2,STONE)
+ 			for y in [.28,2.2]:
+ 				g.cylinder(post,Vector3.UP*y,.44,.51,.22,BRASS)
+ 			g.RegionArt.gem(g,post,Vector3.UP*2.96,.41,1.35,Color("#ffd893"))
+ 			var hoop:Node3D=g.ring(post,Vector3.UP*3,.85,BRASS)
+ 			hoop.rotation.x=PI*.5
+-		g.ring(town,Land.Sites.REST+Vector3.UP*.09,2.8,Color("#ffcb74"))
++		if i==0 and not hearth.is_empty():
++			var ground_y:float=-.042 if parent.get_meta("tidewatch_street_terrain",false) else .058
++			var inlay:Node3D=g.node(town,Land.Sites.REST+Vector3.UP*ground_y)
++			HearthArt.mount(inlay,"HearthInlay",hearth)
++		else:
++			g.ring(town,Land.Sites.REST+Vector3.UP*.09,2.8,Color("#ffcb74"))
+ 		town.set_meta("colliders",g.obstacles)
+ 		for child in town.find_children("*","GeometryInstance3D",true,false):
+ 			if child.visibility_range_end==0: child.visibility_range_end=242.
+--- a/game/tidewatch_art.gd
++++ b/game/tidewatch_art.gd
+@@ -1,6 +1,7 @@
+ extends Node3D
+ ## Exact approved Tidewatch R1 original GLBs and reviewed distant derivatives.
+ ## One active model per anchor; distant assets are not new concept variants.
++const HearthArt=preload("res://tidewatch_hearth_art.gd")
+ const MODELS=["tidewatch_cottage_a","tidewatch_trade_cottage","tidewatch_cottage_b","tidewatch_signal_tower"]
+ const PREFIX="res://assets/tidewatch_r1/"
+ const DRAW_DISTANCE=242.
+@@ -11,6 +12,7 @@
+ var asset_index:=-1
+ var model:Node3D
+ var distant:=false
++var hearth_kit_path:String=HearthArt.PATH
+ 
+ static func mount(parent:Node3D,index:int)->Node3D:
+ 	if index<0 or index>=MODELS.size():return null
+@@ -41,6 +43,7 @@
+ 	model.name="ApprovedTidewatch"
+ 	model.set_meta("review_key","architecture-tidewatch:in-game:1")
+ 	model.set_meta("review_asset",asset)
++	if asset_index==1 and not use_far:HearthArt.replace_sacks(model,hearth_kit_path)
+ 	for mesh in model.find_children("*","MeshInstance3D",true,false):
+ 		mesh.visibility_range_end=DRAW_DISTANCE
+ 		mesh.visibility_range_end_margin=12.
