@@ -1,0 +1,115 @@
+{
+  "status": "Exact source recovery, not mounted or live; independent Art archive verification",
+  "archive_bytes": 161901798,
+  "archive_sha256": "e1acd41eac64da643b8528943ca554f3abd8f4c9e0ece7b3154fe575a79fa9ca",
+  "release_gear_pin_table_sha256": "f8e02b3bddd3e0ca1514b849f55ec3a99af52cf43cd1bd6e51de6d818b6f02de",
+  "gear_and_lod_exact": {
+    "assets/review_gear/astral-focus.glb": {
+      "bytes": 1079984,
+      "sha256": "8b403951858045e3497c0dc8c83fee5f8aa502f4bb46e15e6bff436cfa4062cf"
+    },
+    "assets/review_gear/dawn-censer.glb": {
+      "bytes": 1331292,
+      "sha256": "32a62e64ab5853835b3f49da2c8df67dbd33e1928f69351bbad7725d2bdb80a2"
+    },
+    "assets/review_gear/stormthread-mantle.glb": {
+      "bytes": 921100,
+      "sha256": "04cc969b4379bafc9a162bb72f7e316d5c9340d9f9edefbe1d00794a208d0924"
+    },
+    "assets/review_gear/sunward-vest.glb": {
+      "bytes": 1289024,
+      "sha256": "a48cb613b39b76f13bd0e233e95c077d3a138b1dbd7dfd8bd2318e14f7bfadcd"
+    },
+    "assets/review_gear/vanguard.glb": {
+      "bytes": 1009256,
+      "sha256": "af3f3786a57af670c9f57fb3496716e91402e7568d84b04c1481d1fbea457249"
+    },
+    "assets/review_gear/veilblade.glb": {
+      "bytes": 999952,
+      "sha256": "670df364855c5d3cd04adec7e643edcf0afeb65b764ae705894271ae0a87cf90"
+    },
+    "lods/actorian-rig-v1.res": {
+      "bytes": 5170439,
+      "sha256": "100d4dff7dafb99775dfdd7386e82b3921a86a78e4e8395bbe7329949ddd7f34"
+    },
+    "lods/mitpal-rig-v2.res": {
+      "bytes": 5401210,
+      "sha256": "e88f3c142e764125c4179dfd6d29b4b46faab52e4fd8fdcb472bfd5e9e78ff9f"
+    },
+    "lods/pax-rig-v1.res": {
+      "bytes": 3312042,
+      "sha256": "f7f329e1f65a734719d52d291337a913df0ac30d9e3ee630a3bb8f2537cfdccf"
+    },
+    "lods/swathern-rig-v1.res": {
+      "bytes": 857845,
+      "sha256": "5eff186ab48ec216c13190270418342e41fd532aef26d4f0d39f3a624db11949"
+    },
+    "lods/ux13-rig-v1.res": {
+      "bytes": 300193,
+      "sha256": "d05944509516f9b3cb700681c2d44dfe4c39d600174e3a9252536bfb275c71a6"
+    }
+  },
+  "combined_source_pin_matches": {
+    "realm_vista.gd": {
+      "bytes": 6626,
+      "sha256": "00221f00abfe97c5216d5ebcf77b82de162d949c7c51f7c246cfb0a002477f20"
+    },
+    "assets/pax-rig-v1.glb": {
+      "bytes": 49345936,
+      "sha256": "b77b548f50ba11fd5cca49d4a534eb73d07ec18b0fcf379ff74432272b9fd562"
+    },
+    "assets/pax-rig-v1.glb.import": {
+      "bytes": 1203,
+      "sha256": "361b51c9ccaac31c80247a6613d26cc2260a40acd4d78c540dff0d822a06e25f"
+    },
+    "assets/mitpal-rig-v2.glb": {
+      "bytes": 26740008,
+      "sha256": "97a8773d5b6d9a191965f80082813438ba986a3347cdb78803ba0f0a5c9df186"
+    },
+    "assets/mitpal-rig-v2.glb.import": {
+      "bytes": 1213,
+      "sha256": "86d3706e62b9f54aa8115c473cdb940ab67ff21a8af79df9d1b2ada22679a79c"
+    },
+    "assets/ux13-rig-v1.glb": {
+      "bytes": 4435040,
+      "sha256": "faafa36fb972771c8651a2d8c3deb20d0b0e7dfe94bf61218f3ceaf49c59380b"
+    },
+    "assets/ux13-rig-v1.glb.import": {
+      "bytes": 1206,
+      "sha256": "998434d907a758594158a4d136987ab96b5de76e7c70e2daf2a14ba3036c6bf5"
+    },
+    "assets/swathern-rig-v1.glb": {
+      "bytes": 10200276,
+      "sha256": "5a74b4b152838f3c9eb94f5b8753b5c84bfc27135163864dab262096d94d2ba9"
+    },
+    "assets/swathern-rig-v1.glb.import": {
+      "bytes": 1218,
+      "sha256": "589c84a7e77139f765ab6b80da8d79f6039e1d907a433a5039004dc54ede0cff"
+    },
+    "assets/actorian-rig-v1.glb": {
+      "bytes": 33147736,
+      "sha256": "2acfc591df76981f50c3ed4eb5c19fd4cc0227ed822482a3033255f32131fd2c"
+    },
+    "assets/actorian-rig-v1.glb.import": {
+      "bytes": 1219,
+      "sha256": "caffd5aaeed3521bdb69f30d3d21227175e5d4fd7089f13886d9b3338a817cad"
+    }
+  },
+  "already_recovered_combined_matches": [
+    "realm_vista.gd",
+    "assets/pax-rig-v1.glb",
+    "assets/pax-rig-v1.glb.import",
+    "assets/mitpal-rig-v2.glb",
+    "assets/mitpal-rig-v2.glb.import",
+    "assets/ux13-rig-v1.glb",
+    "assets/ux13-rig-v1.glb.import",
+    "assets/swathern-rig-v1.glb",
+    "assets/swathern-rig-v1.glb.import",
+    "assets/actorian-rig-v1.glb",
+    "assets/actorian-rig-v1.glb.import"
+  ],
+  "newly_recovered_combined_matches": [],
+  "combined_prior_verified": 53,
+  "combined_recovered_after": 53,
+  "combined_missing_after": 254
+}
