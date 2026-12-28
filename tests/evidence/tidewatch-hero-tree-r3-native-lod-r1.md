@@ -1,0 +1,27 @@
+# Tidewatch five-root Hero Macro Trees R3 — scoped native binding and LOD diagnostic R1
+**December 27, 2026 Pacific — isolated QA, HOLD. Not a game build, live art or owner approval.**
+
+## Current release and input
+- At start: branch `947990acffdb189b9a0933585bcaf1fbb7dfa1d0`; channel and fresh authenticated ready native realm **3255**; 23:59:52 UTC observed zero occupants, no promotion intent; active container, public /health ready. Exact staged 3256 remains controls-render HOLD. No live action. 3128 base archive plus 128 patches matched 129/129 SHA-256 pins and source-chain blob. No production scene, release byte, pack, v17 save, collision, route, authority, settings, or audio change.
+- [Art's independently written R3 handoff](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8132959303): exact manifest and 5 supports checked; 117/117 source/QA members; 54/54 prior private Dev QA members; native editor import and independent material/envelope replay **78/78**, original two-surface vertex/index budgets and imported PBR image pins. Art's actual offline route pair and original concept board inspected: fuller foliage and bark/roots, small local improvement with obvious remaining polygonal terrain and sparse cover. Not in-game captures.
+- R3 GLB SHA `2a30b293b5d001ee5759e6c6e6871d7c67ae1ec92137931c9de112667d69cb34`; R2 GLB `ae186260f89d27213f45a4f792ec43aa538149156aa7485047860a2b26a6274f`. Only four exact new meshes, A/B Near/Mid; no new Far, unchanged per variant Near 16,472 / Mid 6,200 / Far 2,182 triangles.
+
+## Actual isolated native scope
+Test-only adapter calls original macro planner and uses same 32 roots / 20 cells / source order, center, bounds, thresholds (+/-3m) and source wind material. Only selected A13/A2/A1/B18/B26 can use R3 Near/Mid: four hero cells. Mixed cell 11 (B18 and B19) uses two mutually exclusive split batches only in Near/Mid, original single two-row batch in Far. Other 27 use exact original resources; all Far references unchanged. Source placement data/transforms/tints retained, all ten root-tier AABBs including scaled .16m guard and minimum road clearance verified before any binding. Missing model and malformed reference fail closed to original 20 cells. Native **29,949/29,949** assertions over 312 source-planner steps, all profiles and stationary checks as well as original camera presets. Identical total triangle submissions before visibility/culling; +0/+2 potential surface submissions only, not measured draws. Headless dummy renderer cannot prove actual GPU per-instance buffers, shader compile, collision or player experience.
+ 
+## Actual software raster, residual defect
+Real surfaceless Mesa llvmpipe GLES 3.2, 512px square, 64-degree diagnostic perspective aimed at original cell canopy. Original native mesh vertex/index arrays, exact root instance transform, source vertex shader wind (0.085) and near-camera reveal math, depth-tested ID/surface mask; no world/terrain/PBR/light/shadow/actor/actual Godot rendering. At each real native hysteresis switch, outgoing and incoming tier rasterized at identical camera/time, isolating tier jump. 312 samples, 468 root-sample observations, **72 transition root pairs (60 hero, 12 ordinary)**, 360 adjacent half-meter/0.2s root observations within clips (not entire journey); every same-frame Far observation exact. On the 15 hero samples per switch direction:
+
+| Outward/inward tier | R2 signed area change (%) | R3 signed area change (%) |
+| --- | ---: | ---: |
+| Near → Mid | -2.62 to -1.24 | -8.40 to -5.80 |
+| Mid → Far | -8.95 to -2.62 | -13.45 to -6.42 |
+| Far → Mid | +3.39 to +7.46 | +6.31 to +13.30 |
+| Mid → Near | +1.04 to +4.06 | +5.11 to +10.51 |
+
+Near→Mid median mask IoU improves .728→.757 but signed area step grows; Mid→Far median IoU drops .815→.801. Within .5m/.2s adjacent hero observations, same-tier median absolute area change 4.45→4.41%; at actual switch 8.52→13.49% despite improved mask overlap (.703→.719). Software masks inspected (shared nearest-neighbor crop to see pixels). Specific worst: A1 High cell1 23.25m Near→Mid -1.97→-8.40%; B18 High cell11 46.25m Mid→Far -8.95→-13.45% (788→682 R3 pixels, R2 749→682), B26 Low cell17 27.75m Far→Mid +7.28→+13.30%; A1 Low10.75m Mid→Near +3.50→+10.51%. These are reproducible diagnostic risks, not perceived native game pop or a GPU measurement. Same-camera/time source renders and raw masks support targeted matching, not broad Far redesign.
+ 
+## Next acceptance
+Art: retain R3 editable and source originality; reconcile Near/Mid coverage with exact Far, specifically A1/A2 in cell1 and B18/B26; preserve bark and branch contours and detail, five root IDs, original 27, Far, budgets/pivots/material/clearance/LOD thresholds. Review exact raw masks/cameras in new archive for R4 only if actual improved. Engineering: retain test-only scope, no production shader/crossfade or thresholds chosen; actual loaded Godot viewport native same-camera day/night/traversal/wind/shadows, frame/draw/memory and physical Windows/two-home remain necessary, plus verified full production pack/source availability (160/307 historical exact, 147 missing, 0/6 full packs). No screenshot available because full graphical loaded world still blocked; only software masks and Art offline renders. No forecast change, no promotion or new spend.
+ 
+[Reproduction with exact archive](../visual/tidewatch-hero-tree-r3-native-lod-r1/README.md) · [Shared issue #14](https://github.com/stunkcuf/RadicalOrigin/issues/14).
