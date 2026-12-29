@@ -1,0 +1,182 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -5783,7 +5783,14 @@
+ 		var target:Vector3=p.p
+ 		if zone_outpost: target.y=realm_height(target)
+ 		var moving:=n.position.distance_to(target)>.09
+-		n.position=target if n.position.distance_to(target)>4.0 else n.position.lerp(target,minf(1,dt*14))
++		# An accepted action4 receipt may displace up to 3.8m in one server tick.
++		# The player actor is presentation only; retain true snapshot position,
++		# combat queries, click/interaction reach, cooldowns and immediate action.
++		if not n.has_meta("dodge_display"):
++			n.set_meta("dodge_display",preload("res://realm_dodge_presentation.gd").new())
++		var display_driver:RefCounted=n.get_meta("dodge_display")
++		var unsafe:bool=link_stalled or last_snapshot_age>.35 or departing or not joined or frame.get("hub_fault",false)
++		n.position=display_driver.step(n.position,target,p,int(frame.get("tick",-1)),String(frame.phase),unsafe,dt,realm_height)
+ 		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
+ 		n.rotation.z=1.20 if p.hp<=0 else 0.0
+ 		if n.has_method("on_action"):n.down=p.hp<=0
+@@ -6398,7 +6405,13 @@
+ 				1: g.SkillFX.restoration(g,from,"phase")
+ 				2: g.SkillFX.trail(g,from+Vector3(0,0,.7).rotated(Vector3.UP,float(p.yaw)),from,Color("#c6a8f1"),"feint")
+ 				3: g.SkillFX.restoration(g,from,"recovery")
+-		4: g.SkillFX.trail(g,target,from,Color("#8ee6e1"),"dodge")
++		4:
++			var dodge_end:Vector3=from
++			var display_driver:RefCounted=n.get_meta("dodge_display",null)
++			if zone_outpost and display_driver!=null and display_driver.active_serial==int(p.action_id):
++				dodge_end=p.p
++				dodge_end.y=realm_height(dodge_end)
++			g.SkillFX.trail(g,target,dodge_end,Color("#8ee6e1"),"dodge")
+ 		5: g.SkillFX.restoration(g,from if zone_outpost else target,"recovery")
+ 
+ func clear_warning(id:int):
+--- /dev/null
++++ b/realm_dodge_presentation.gd
+@@ -0,0 +1,116 @@
++extends RefCounted
++## WIP: visual displacement of an already accepted starter-region dodge.
++## Does not consume input, predict success, modify a packet, or participate in Sim.
++## Receipt origin is the server's p.fx just before the ten 0.38m collision steps.
++const Sim=preload("res://trial_sim.gd")
++const SHORT_DISTANCE=.65
++const MAX_DISTANCE=3.801
++const PATH_STEP=.19
++const SKIP_DISTANCE=4.
++const MAX_TICK_GAP=1
++var prior:Dictionary={}
++var flight:Dictionary={}
++var last_reason:=""
++var active_serial:=-1
++var last_serial:=-1
++var starts:=0
++var finishes:=0
++var cancels:=0
++var peak_step:=0.
++var last_step:=0.
++var last_intended_position:=Vector3.ZERO
++var ordinary_speed:=0.
++
++static func xz(p:Vector3)->Vector3:return Vector3(p.x,0,p.z)
++static func grounded(p:Vector3,ground:Callable)->Vector3:
++ return Vector3(p.x,float(ground.call(p)),p.z)
++
++# A straight visual dash only if the exact current server geometry permits
++# each small piece in both directions; corner/slide/height cases fall back.
++# This is not new authority. No prediction, navigation or geometry modification.
++static func clear_segment(from:Vector3,to:Vector3,zone:String,ground:Callable)->bool:
++ if not from.is_finite() or not to.is_finite():return false
++ var a=xz(from);var b=xz(to)
++ var count=maxi(1,ceili(a.distance_to(b)/PATH_STEP))
++ var old=a;var old_y=float(ground.call(a))
++ if not is_finite(old_y):return false
++ for i in range(1,count+1):
++  var at=a.lerp(b,float(i)/float(count))
++  var dy=float(ground.call(at))
++  if not is_finite(dy) or absf(dy-old_y)>.16:return false
++  if xz(Sim.static_walk(old,at-old,zone,.55)).distance_to(at)>.006:return false
++  if xz(Sim.static_walk(at,old-at,zone,.55)).distance_to(old)>.006:return false
++  old=at;old_y=dy
++ return true
++
++func stop(reason:String):
++ if not flight.is_empty():cancels+=1
++ flight={};active_serial=-1;last_serial=-1;last_reason=reason
++ ordinary_speed=0.
++
++func fallback(display:Vector3,target:Vector3,dt:float)->Vector3:
++ return target if display.distance_to(target)>SKIP_DISTANCE else display.lerp(target,minf(1.,dt*14.))
++
++func step(display:Vector3,target:Vector3,p:Dictionary,tick:int,zone:String,unsafe:bool,dt:float,ground:Callable)->Vector3:
++ var old=prior
++ var serial=int(p.get("action_id",-1))
++ var action=int(p.get("action",0))
++ var pos:Vector3=p.get("p",Vector3.INF)
++ var receipt:Vector3=p.get("fx",Vector3.INF)
++ var hp=float(p.get("hp",0.))
++ var travel=float(p.get("travel_lock",0.))
++ var new_tick=old.is_empty() or tick>int(old.tick)
++ if new_tick:prior={"tick":tick,"p":pos,"serial":serial,"hp":hp,"zone":zone,"travel":travel}
++ if unsafe or zone!="outpost" or hp<=0. or travel>0. or not display.is_finite() or not target.is_finite() or not pos.is_finite() or not is_finite(dt) or dt<=0.:
++  stop("invalid/stale/travel/down");prior={}
++  return fallback(display,target,dt)
++ if old.is_empty() or old.zone!=zone or tick<int(old.tick):
++  stop("new actor/phase");return fallback(display,target,dt)
++
++ if new_tick:
++  var gap=tick-int(old.tick)
++  var changed_serial=serial!=int(old.serial)
++  ordinary_speed=0. if changed_serial and action==4 else xz(pos-old.p).length()/maxf(.05,float(gap)*Sim.TICK)
++  if ordinary_speed>11.2:ordinary_speed=0.
++  # Do not reconstruct an old/stale/merged receipt as a new dodge.
++  if gap>MAX_TICK_GAP or float(old.hp)<=0. or float(old.travel)>0.:
++   stop("packet gap/down/travel")
++   return fallback(display,target,dt)
++  if changed_serial:
++   if not flight.is_empty():stop("new accepted action")
++   var source_distance=xz(receipt-pos).length()
++   if action==4 and serial==int(old.serial)+1 and float(p.get("dodge",0.))>0. and receipt.is_finite() and source_distance>=SHORT_DISTANCE and source_distance<=MAX_DISTANCE and xz(receipt-old.p).length()<=.56 and xz(display-receipt).length()<=.86 and xz(display-target).length()<=4.66 and clear_segment(display,receipt,zone,ground) and clear_segment(receipt,target,zone,ground) and clear_segment(display,target,zone,ground):
++    var duration=clampf(.185+source_distance*.024,.20,.278)
++    flight={"serial":serial,"age":0.,"duration":duration,"start":xz(display),"end":xz(target),"origin":xz(receipt),"tail":Vector3.ZERO,"tail_goal":Vector3.ZERO}
++    starts+=1;active_serial=serial;last_serial=serial;last_reason="accepted";ordinary_speed=0.
++   else:
++    last_reason="receipt unsupported"
++  elif not flight.is_empty():
++   # Subsequent regular accepted motion can continue while the render traverses
++   # the receipt; follow only small valid increments, never an unverified path.
++   if xz(pos-old.p).length()>.56 or not clear_segment(old.p,pos,zone,ground):
++    stop("unexpected displacement")
++   else:
++    flight.tail_goal=xz(target)-flight.end
++    if flight.tail_goal.length()>1.95:stop("continuation envelope")
++
++ if flight.is_empty():return fallback(display,target,dt)
++ # Start movement immediately (no anticipation delay to authority). C1 ease
++ # ramps the visible dash without teleporting. Cap duration, not simulation.
++ flight.age=minf(float(flight.duration),float(flight.age)+dt)
++ var u=clampf(float(flight.age)/float(flight.duration),0.,1.)
++ var q=.15*u+.85*smoothstep(0.,1.,u)
++ flight.tail=(flight.tail as Vector3).lerp(flight.tail_goal,minf(1.,dt*14.))
++ var next=(flight.start as Vector3).lerp(flight.end,q)+flight.tail
++ if not clear_segment(display,next,zone,ground):
++  stop("path/collision changed");return fallback(display,target,dt)
++ next=grounded(next,ground)
++ last_step=xz(next-display).length()
++ peak_step=maxf(peak_step,last_step)
++ last_intended_position=next
++ if u>=1.:
++  finishes+=1;flight={};active_serial=-1;last_reason="settled"
++ return next
++
++func diagnostic()->Dictionary:
++ return {"starts":starts,"finishes":finishes,"cancels":cancels,"active_serial":active_serial,"last_serial":last_serial,"reason":last_reason,"progress":float(flight.age)/float(flight.duration) if not flight.is_empty() else -1.,"peak_step":peak_step,"ordinary_speed":ordinary_speed}
+--- a/realm_avatar.gd
++++ b/realm_avatar.gd
+@@ -203,7 +203,14 @@
+ 	if not is_instance_valid(anim):return
+ 	var d:=Vector2(position.x-prior.x,position.z-prior.z).length()
+ 	prior=position
+-	speed=lerpf(speed,d/maxf(dt,.001) if d<3. else 0.,minf(dt*10.,1.))
++	var display_driver:RefCounted=get_meta("dodge_display",null)
++	# An accepted guarded dodge is an action, not a 19m/s locomotion input.
++	# Do not accelerate the normal gait clock using the transient visual path.
++	# Reuse the existing Run clip at bounded cadence only during the short dash.
++	var guarded_dodge:bool=display_driver!=null and pose.skill==4 and pose.elapsed<pose.duration and int(display_driver.last_serial)==pose.previous_action
++	var dash_traversing:bool=guarded_dodge and int(display_driver.active_serial)==pose.previous_action
++	var measured_speed:float=float(display_driver.ordinary_speed) if guarded_dodge else (d/maxf(dt,.001) if d<3. else 0.)
++	speed=lerpf(speed,measured_speed,minf(dt*10.,1.))
+ 	if down:
+ 		pose.elapsed=pose.duration
+ 		gesture=0.
+@@ -215,7 +222,10 @@
+ 	if gesture<=0.:
+ 		var clip:="Idle"
+ 		var rate:=1.
+-		if speed>.1:
++		if dash_traversing and not down:
++			clip="Run"
++			rate=1.35
++		elif speed>.1:
+ 			clip="Walk" if speed<(WALK[race]+RUN[race])*.5 else "Run"
+ 			rate=clampf(speed/(WALK[race] if clip=="Walk" else RUN[race]),.55,3.25)
+ 		if anim.current_animation!=clip:anim.play(clip,.10)
