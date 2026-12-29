@@ -1,0 +1,110 @@
+{
+  "build": 3257,
+  "version": "0.32.57",
+  "status": "STAGED_EXACT_NATIVE_R2_HOLD",
+  "decision": "DIR-20261228-2255-R05",
+  "asOfPacific": "2026-12-28T23:22:24.871-08:00",
+  "realmBuild": 3255,
+  "launcherBuild": 3255,
+  "sourceParentBuild": 3256,
+  "sourceParentFrozenRecordBlob": "a6a09a331ded65107a28c4aaff3562049b5f7aea",
+  "basePublishedSourceCommit": "f73413bc6c12f26d55aafa468ba4a5255486b0ed",
+  "sourcePatchSha256": "02d35da50c8f61d4fd842f08a570d7b0171790f7499760621d4cc2e447fbf3bd",
+  "recoveryArchive": {
+    "libraryFileId": "libfile_fde3_f-9ec0c0f85bd481918061297228efdbc5_7a2058fbeb108191b2ceecee6a6463f7",
+    "version": 0,
+    "sha256": "b392a2299407d3534b4e1b87f8ecda532a82bb5474ff8395a831a328d37d8bdc",
+    "purpose": "Exact frozen internal recovery, not a player installer or alternate distribution"
+  },
+  "client": {
+    "bridgeBytes": 1379772,
+    "bridgeSha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+    "flowBytes": 1370964,
+    "flowSha256": "07ad13747cb07001f57ef6ac76369958693d13141cdd59156fdc732af0e8548a",
+    "graphicsPackPins": "six existing unchanged pins, verified with embedded flow mount; see prior build evidence"
+  },
+  "native": {
+    "packBytes": 5142492,
+    "packSha256": "27950e0a11ae708e23893655965dc424420d5b2e41084ab6e8c04022ae31e2b0",
+    "tailBytes": 5142504,
+    "tailSha256": "ec5959546a0f193abd951023ba36daa61f8654f153eb2bcc6f94bd6a217dc0d3",
+    "executableBytes": 80970480,
+    "executableSha256": "7e0483da79e347233564e25c95d8a0b3792104580141b9c759449d84756138a1",
+    "chunkBytes": 65536,
+    "parts": 79,
+    "finalPartBytes": 30684,
+    "r2Stage": "PASS: all 79 candidate keys absent before write, immutable exact new objects; full individual GET byte-for-byte readback; subsequent prefix listing matches 79 exact keys/sizes; no tail object needed (existing host constructs footer). Existing bucket private; no route/access change.",
+    "r2Publication": "Existing deployed Worker still uses 3255 pins; staged 3257 not served as a player update."
+  },
+  "priorAcceptanceEvidence": "tests/evidence/dir-r04-3257-native-candidate-hold.md",
+  "stageAndLocalWorkerEvidence": {
+    "libraryFileId": "libfile_fde3_f-6f1fb0cbafa081918b7f137614f1b8ef_7a2058fbeb108191b2ceecee6a6463f7",
+    "version": 0,
+    "sha256": "ce1e62f8d345f9a403b8195fcdcf9748a84bc239b0c6d4818bde1be8e1828f73",
+    "bytes": 30125,
+    "contents": "Per-part SHA256 pins, 79 complete-byte comparison receipts, after-listing, exact current/local proposed seven module sets, SHA256/Git-blob records"
+  },
+  "worker": {
+    "currentVersion": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "currentDeployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+    "compatibilityDate": "2026-12-18",
+    "compatibilityFlags": [],
+    "bindingsCount": 8,
+    "exactCurrentModules": "PASS: retrieve all seven complete deployed modules and compare with committed files; no truncation.",
+    "localCandidatePins": "PASS: build.mjs alone changes pack/native build, lengths and hashes; other six modules byte-identical. All seven syntax checked, exact 79 part keys/sizes/hashes + boundary rejection + native footer/exe/checkpoint identity checked.",
+    "candidateBuildModuleSha256": "4a367e9d82da2b75b36a82dd078116e450899a6082835c63f1b1a03cda54713d",
+    "candidateWorkerVersion": null,
+    "candidateWorkerUploadReadback": "PENDING: no version uploaded. After prerequisite QA revalidate latest seven complete modules, inherited exports, container and all bindings; upload exact candidate, full module + metadata readback before promotion. No overwrite under same number.",
+    "promotion": "HOLD; no intent written, no apply/deployment, no launcher/channel/source advance."
+  },
+  "lastObservedRealm": {
+    "publicHealth": "ready (23:05 Pacific, public only)",
+    "privateAuthenticatedHeartbeatPacific": "2026-12-28T23:21:51.701-08:00",
+    "privateProbeObservedPacific": "2026-12-28T23:22:24.871-08:00",
+    "build": 3255,
+    "ready": true,
+    "occupied": false,
+    "intentAtInitialProbe": "absent",
+    "warning": "Historical observation, not promotion permission. Occupancy/intent/HEAD/version must be checked fresh immediately before any promotion.",
+    "intentAtLatestProbe": "absent",
+    "container": "same existing container metadata confirmed"
+  },
+  "releaseGates": [
+    {
+      "gate": "Exact candidate identity, source/bridge/native/compatible recovery, isolated v17 persistence and native TLS receipts",
+      "status": "PASS_PRIOR",
+      "evidence": "tests/evidence/dir-r04-3257-native-candidate-hold.md"
+    },
+    {
+      "gate": "Exact private immutable R2 native pack staging and readback",
+      "status": "PASS",
+      "evidence": "stageAndLocalWorkerEvidence"
+    },
+    {
+      "gate": "Exact seven proposed modules with local candidate pin/range and unchanged runtime structure",
+      "status": "PASS_LOCAL_ONLY",
+      "evidence": "stageAndLocalWorkerEvidence"
+    },
+    {
+      "gate": "Physical Windows approved launcher Start Game update/sign-in/resume, actual short/common viewport controls, camera feel, target GPU performance",
+      "status": "BLOCKED_UNAVAILABLE",
+      "dependency": "No independently accessible authorized physical Windows/test GPU; use only existing approved launcher, authorized native tester/hardware route, not private alternate install or new service."
+    },
+    {
+      "gate": "Independent two-home native Windows reconnect and earned progression on existing single realm",
+      "status": "BLOCKED_UNAVAILABLE",
+      "dependency": "Need two external networks and authorized testers on existing launcher; loopback and isolated fixtures do not qualify."
+    },
+    {
+      "gate": "Exact candidate Worker upload/version readback with inherited exports/container/compatibility/bindings",
+      "status": "PENDING",
+      "dependency": "After physical prerequisite evidence and branch/version reconciliation, with no service/access changes."
+    },
+    {
+      "gate": "Fresh authenticated empty occupancy/absent intent; exact branch/channel/version; short-lived target intent; existing realm promotion; native target-ready/public health; exact marker clear; coherent launcher/channel/source/evidence transaction and remote byte readback",
+      "status": "PENDING_NOT_AUTHORIZED_BY_HISTORICAL_EMPTY",
+      "dependency": "Never use stale heartbeat; if unknown or occupied, keep existing players connected; do not downgrade v17. Preserve current exact recovery."
+    }
+  ],
+  "nextAction": "Keep exact 3257 frozen. No repeat proof cycle or new numbered controls variant. When existing authorized physical Windows and two-network route can be exercised, record actual QA and only then carry out remaining safe release gates. Independent grounded stop/turn binding and Art R5 composition continue without blocking control delivery."
+}
