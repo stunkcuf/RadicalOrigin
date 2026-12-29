@@ -1,0 +1,27 @@
+{
+  "phase": "post",
+  "commit": "a10ffbf6dc78190eec9f5c797234e0545bd1f678",
+  "checks": [
+    {
+      "scope": "immutable-published",
+      "url": "https://raw.githubusercontent.com/stunkcuf/RadicalOrigin/a10ffbf6dc78190eec9f5c797234e0545bd1f678/updates/windows/game.pck",
+      "http": 200,
+      "build": 3255,
+      "bytes": 1130684,
+      "sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+      "manifestSha256": "0eea03568bd24ecee227b38dd9efc3a688bf59f0f64ddf3498050f0228d2821c",
+      "exactBytes": true
+    },
+    {
+      "scope": "ordinary-published",
+      "url": "https://raw.githubusercontent.com/stunkcuf/RadicalOrigin/playable-eldryth-campaign/updates/windows/game.pck",
+      "http": 200,
+      "build": 3255,
+      "bytes": 1130684,
+      "sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+      "manifestSha256": "0eea03568bd24ecee227b38dd9efc3a688bf59f0f64ddf3498050f0228d2821c",
+      "exactBytes": true
+    }
+  ],
+  "scope": "public-byte-delivery-only; not promotion or native gameplay"
+}
