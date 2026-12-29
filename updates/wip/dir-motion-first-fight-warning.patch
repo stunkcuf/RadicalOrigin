@@ -1,0 +1,144 @@
+--- a/game/battle_sense.gd
++++ b/game/battle_sense.gd
+@@ -39,7 +39,7 @@
+ 	var key:String="" if best<0 else KEYS[best]
+ 	var advice:String="Move clear" if best<0 else key+"   Move" if me.dodge>0 else key+"   + Shift"
+ 	return {"name":threat.cast.name,"seconds":threat.wind,"fraction":threat.wind/threat.cast.duration,
+-		"direction":best,"advice":advice}
++		"direction":best,"advice":advice,"id":int(threat.get("id",-1)),"sequence":int(threat.get("sequence",-1))}
+ 
+ # Two feather-shaped chevrons drawn as one original, reusable ground mesh.
+ static func vane()->MeshInstance3D:
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -34,6 +34,12 @@
+ var field_deferred_plates:=false
+ var field_target_card_drawn:=Rect2()
+ var field_target_side:=false
++# One actually drawn urgent outpost strip owns a single receipt identity.
++# Clear each draw, never infer coverage merely from a nonempty danger field.
++var urgent_cast_drawn:Dictionary={}
++var urgent_cast_rect:=Rect2()
++var target_cast_drawn:Dictionary={}
++var coalesce_urgent_cast:=true
+ var field_plates_drawn:Dictionary={}
+ var field_plates_occluded:Array[int]=[]
+ var reward_drawn_site:=-1
+@@ -1527,6 +1533,9 @@
+ 	field_deferred_plates=false
+ 	field_target_card_drawn=Rect2()
+ 	field_target_side=false
++	urgent_cast_drawn.clear()
++	urgent_cast_rect=Rect2()
++	target_cast_drawn.clear()
+ 	field_plates_drawn.clear()
+ 	field_plates_occluded.clear()
+ 	controls_drawn=Rect2()
+@@ -1677,16 +1686,21 @@
+ 
+ # Any acknowledged dangerous cast matters, even when a different creature
+ # is selected. Prefer earliest impact and use foe ID to make ties stable.
+-static func nearest_danger(foes:Dictionary,at:Vector3,stale:bool=false)->Dictionary:
++static func same_urgent_receipt(foe:Dictionary,covered:Dictionary,tick:int)->bool:
++	return not covered.is_empty() and tick>=0 and int(covered.get("tick",-1))==tick and int(covered.get("id",-1))>=0 and int(covered.get("sequence",-1))>=0 and int(foe.get("id",-2))==int(covered.id) and int(foe.get("sequence",-2))==int(covered.sequence) and not foe.get("cast",{}).is_empty() and float(foe.get("wind",0.))>0.
++
++static func nearest_danger(foes:Dictionary,at:Vector3,stale:bool=false,covered:Dictionary={},tick:int=-1)->Dictionary:
+ 	if stale:return {}
+ 	var danger:Dictionary={}
+ 	for e in foes.values():
++		if same_urgent_receipt(e,covered,tick):continue
+ 		var readout:=CastReadout.describe(e,at)
+ 		if readout.is_empty() or not readout.inside:continue
+ 		var id:int=e.id
+ 		if danger.is_empty() or readout.seconds<danger.seconds or (is_equal_approx(readout.seconds,danger.seconds) and id<danger.id):
+ 			danger=readout
+ 			danger["id"]=id
++			danger["sequence"]=int(e.get("sequence",-1))
+ 	return danger
+ 
+ static func counter_rect(view:Vector2)->Rect2:
+@@ -1765,6 +1779,7 @@
+ 	center(at,line,px,color)
+ 
+ func target_cast(r:Rect2,readout:Dictionary):
++	target_cast_drawn=readout.duplicate()
+ 	var w:=r.size.x
+ 	var accent:=Color("#ffab86") if readout.inside else Color("#efcb90")
+ 	var row:=Rect2(r.position+Vector2(7,72),Vector2(w-14,43))
+@@ -1783,7 +1798,9 @@
+ 	if me.is_empty() or me.hp<=0:return
+ 	var stale:bool=trial.link_stalled or trial.departing or trial.last_snapshot_age>.45
+ 	if stale:return
+-	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p)
++	var tick:=int(trial.frame.get("tick",-1))
++	var covered:=urgent_cast_drawn if coalesce_urgent_cast and trial.frame.get("phase","")=="outpost" else {}
++	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p,false,covered,tick)
+ 	var toast:bool=trial.gear_notice_age>0 and size.x>=970
+ 	var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard")
+ 	if e.is_empty():
+@@ -1796,7 +1813,7 @@
+ 			var copy:=danger.duplicate()
+ 			copy.name="Danger • "+copy.name
+ 			target_cast(Rect2(r0.position-Vector2(0,72),Vector2(r0.size.x,120)),copy)
+-		elif nearby>0 and trial.combat_input_allowed() and not (trial.frame.phase=="outpost" and me.p.length()<23.) and not (trial.frame.phase=="frontier" and Sim.Frontier.safe(me.p)) and not (trial.frame.phase=="reservoir" and Sim.Reservoir.safe(me.p)):
++		elif covered.is_empty() and nearby>0 and trial.combat_input_allowed() and not (trial.frame.phase=="outpost" and me.p.length()<23.) and not (trial.frame.phase=="frontier" and Sim.Frontier.safe(me.p)) and not (trial.frame.phase=="reservoir" and Sim.Reservoir.safe(me.p)):
+ 			var r0:=field_target_rect(false,toast,onboarding,29.)
+ 			panel(r0)
+ 			var choice0:=combat_choice(me,{},roster,true,trial.alternate_available())
+@@ -1807,10 +1824,15 @@
+ 	var choice:=combat_choice(me,e,roster,clear,trial.alternate_available())
+ 	var accent:=Color("#ffd18a") if e.max_hp>=320 else Color("#e9a0ac")
+ 	var readout:=CastReadout.describe(e,me.p,trial.link_stalled or trial.departing)
++	if same_urgent_receipt(e,covered,tick):readout={}
++	if not readout.is_empty():
++		readout["id"]=int(e.get("id",-1))
++		readout["sequence"]=int(e.get("sequence",-1))
+ 	if not danger.is_empty() and (readout.is_empty() or not readout.inside or danger.seconds<readout.seconds):
+ 		readout=danger.duplicate()
+ 		readout.name="Danger • "+readout.name
+-	var r:=field_target_rect(not readout.is_empty(),toast,onboarding)
++	var compact_warning:=not covered.is_empty() and readout.is_empty()
++	var r:=field_target_rect(not readout.is_empty(),toast,onboarding,73. if compact_warning else 0.)
+ 	var w:=r.size.x
+ 	panel(r)
+ 	draw_rect(Rect2(r.position,Vector2(3,r.size.y)),accent)
+@@ -1829,7 +1851,7 @@
+ 		status="F7 "+Sim.Kit.interrupt_name(me.style)+" • shares 2 / 6 cooldown"
+ 	target_text(r.position+Vector2(w*.5,66),status,w-14,12,GOLD)
+ 	if not readout.is_empty():target_cast(r,readout)
+-	else:
++	elif not compact_warning:
+ 		var hint:String=choice.hint if not choice.hint.is_empty() else "Hold 1 / Space • X clear"
+ 		if trial.combat_input.queued_skill!=0: hint="Attack buffered"
+ 		elif trial.combat_input.held_key!=0: hint="Hold to keep striking • release to stop"
+@@ -2193,11 +2215,28 @@
+ 		if not trial.danger.is_empty() and not trial.link_stalled and me.hp>0:
+ 			var hit:Dictionary=trial.danger
+ 			var r:Rect2=areas.prompt
++			# A warning panel must own its pixels just like other HUD panels.
++			# Keep the established strip and advice; suppress only a duplicate
++			# receipt after this strip was actually painted in a fresh outpost.
++			if hub:
++				world_click_regions.append(r)
++				urgent_cast_rect=r
++				var f:Dictionary=s.get("foes",{}).get(int(hit.get("id",-1)),{})
++				var tick:=int(s.get("tick",-1))
++				var cover:Dictionary={"id":int(hit.get("id",-1)),"sequence":int(hit.get("sequence",-1)),"tick":tick}
++				if trial.last_snapshot_age<=.20 and not trial.departing and not s.get("hub_fault",false) and Rect2(Vector2.ZERO,size).encloses(r) and same_urgent_receipt(f,cover,tick):
++					urgent_cast_drawn=cover
+ 			draw_rect(r,Color("#381f2b"))
+ 			draw_rect(r,Color("#ff8c77"),false,1)
+ 			draw_rect(Rect2(r.position.x,r.end.y-4,r.size.x*clampf(hit.fraction,0,1),4),Color("#ff805d"))
+-			text(r.position+Vector2(11,20),"%s   %.1fs"%[hit.name,hit.seconds],14,Color("#ffcead"))
+-			center(r.position+Vector2(331,20),hit.advice,15,Color("#80ffe4"))
++			# Fit both strings in distinct columns at short/common resolutions.
++			if hub:
++				var left_w:=r.size.x*.55
++				target_text(r.position+Vector2(left_w*.5,20),"%s  %.1fs"%[hit.name,hit.seconds],left_w-14,14,Color("#ffcead"))
++				target_text(r.position+Vector2(left_w+(r.size.x-left_w)*.5,20),hit.advice,r.size.x-left_w-14,15,Color("#80ffe4"))
++			else:
++				text(r.position+Vector2(11,20),"%s   %.1fs"%[hit.name,hit.seconds],14,Color("#ffcead"))
++				center(r.position+Vector2(331,20),hit.advice,15,Color("#80ffe4"))
+ 		else:
+ 			action_prompt(contextual_action_note(prompt,me,tracked))
+ 		controls_footer()
