@@ -3,6 +3,10 @@
 **Current live launcher: 0.32.55 (3255) · Dedicated realm: 0.32.55 (3255)** · December 26, 2026
 [Latest release evidence](tests/evidence/3255-crossroads-caravans.md) · [Release record](updates/candidates/3255.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
+## Director R02 — rear encounter camera trial (Dec 28 16:09 Pacific)
+
+**In progress / HOLD; live 3255, frozen 3256 unchanged.** Real W fixture crosses first enemy; a default-OFF source camera clearance trial increases avatar visibility while preserving enemy, but high angle causes quest/nameplate overlap and is not accepted. Partial source rendering (exact native R3 subset, missing approved PAX import), not full-pack or Windows evidence. Next restore six exact packs and PAX, validate low-angle bounded clearance, smooth return and HUD exclusion; R4 creature body stays HOLD until exact poses and silhouette validated. [Issue acknowledgement](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8168737859) · [Local trial evidence](tests/evidence/dir-r02-combat-camera-hold.md).
+
 This is the active development checklist, not a release log. Work down the priority queue. Art creation and internal revision-specific review are delegated; integrate exact game-ready handoffs only after applicable technical, fidelity and rendered QA. Retain historical design decisions as archive. A feature is not done just because it has been designed, coded, or tested in isolation.
 
 ## Director R02 — actual full-pack camera trial and first-session HUD cleanup, Dec 28 Pacific
