@@ -1,0 +1,139 @@
+--- a/reach_art.gd
++++ b/reach_art.gd
+@@ -196,17 +196,130 @@
+ 			mm.set_instance_color(j,entry[2])
+ 		cached_scatter.append(mm)
+ 
+-static func scatter(g:Node):
++# R10 source-only WIP. Keep stock until native moving-camera and real target
++# frame-time gates pass. Never change generated placement, mesh or shader.
++const R10_GROUNDCOVER_SPATIAL_WIP:=false
++const R10_GROUNDCOVER_CELL:=128.
++const R10_GROUNDCOVER_COUNT:=13850
++const R10_GROUNDCOVER_STRIDE:=16
++const R10_GROUNDCOVER_SHADER_SHA:="d90cddc7ee9b273f711364a8753bd8c18f15b792f3797a48af117e7b569da1fe"
++const R10_GROUNDCOVER_TRANSFORM_SHA:="107df4fc31c57087bae9f34b724df5c3739c2351fe9e3d74935dab5a7068018e"
++const R10_GROUNDCOVER_MESH_HASHES:={0:"c13e4e0c38037b8eb5b7dc33cac446edcc1a935478c06086828a972249e2d1a3",1:"a6c119c23cfd429a4dcee65b3e0eb9aef4933e219594f17b4d2285c9fb5b89e4",2:"47134ab366ae0c3d7a93d2b7d5265cdf522b7a4043ea63317a53a24ff223af02",4:"9099b389a2d0d5d13d733bfcc617e8bce0d87fb4b5a9a79ab55b630ee503b397",12:"493ff144d7922c74c27411a909f114c9c5b9902ebecaa4384711bd2cc740b0ac"}
++static var cached_groundcover_spatial:Array[MultiMesh]=[]
++
++static func spatial_digest(bytes:PackedByteArray)->String:
++	var ctx:=HashingContext.new()
++	ctx.start(HashingContext.HASH_SHA256)
++	ctx.update(bytes)
++	return ctx.finish().hex_encode()
++
++static func spatial_transform_digest(raw:PackedFloat32Array,count:int)->String:
++	if raw.size()!=count*R10_GROUNDCOVER_STRIDE:return ""
++	var transforms:=PackedFloat32Array()
++	for i in count:transforms.append_array(raw.slice(i*R10_GROUNDCOVER_STRIDE,i*R10_GROUNDCOVER_STRIDE+12))
++	return spatial_digest(transforms.to_byte_array())
++
++# Godot's 3D transform buffer is three rows of four floats, followed by RGBA.
++# No decomposition or color conversion: preserve the originating backend's
++# exact raw values. Cell identity is source order, never a generated node path.
++static func groundcover_spatial_plan(raw:PackedFloat32Array,count:int,mesh_bounds:AABB)->Array:
++	if count!=R10_GROUNDCOVER_COUNT or raw.size()!=count*R10_GROUNDCOVER_STRIDE or not mesh_bounds.position.is_finite() or not mesh_bounds.size.is_finite() or not mesh_bounds.has_volume():return []
++	# The shader scales vertices toward the instance origin; cull bounds remain
++	# conservative only for a mesh whose local bounds include that origin.
++	if not mesh_bounds.has_point(Vector3.ZERO):return []
++	if spatial_transform_digest(raw,count)!=R10_GROUNDCOVER_TRANSFORM_SHA:return []
++	var groups:Dictionary={}
++	for i in count:
++		var at=i*R10_GROUNDCOVER_STRIDE
++		for j in R10_GROUNDCOVER_STRIDE:
++			if not is_finite(raw[at+j]):return []
++		var p:=Vector3(raw[at+3],raw[at+7],raw[at+11])
++		var cell:=Vector2i(floori(p.x/R10_GROUNDCOVER_CELL),floori(p.z/R10_GROUNDCOVER_CELL))
++		if not groups.has(cell):groups[cell]=PackedInt32Array()
++		var slots:PackedInt32Array=groups[cell]
++		slots.append(i);groups[cell]=slots
++	# Exact native R1 source envelope. If future data changes, keep stock
++	# pending a new bounded validation instead of silently retuning partition.
++	if groups.size()!=42:return []
++	var keys:=groups.keys()
++	keys.sort_custom(func(a,b):return a.x<b.x if a.x!=b.x else a.y<b.y)
++	var result:Array=[]
++	var restored:=PackedFloat32Array()
++	restored.resize(raw.size())
++	var seen:=PackedByteArray()
++	seen.resize(count)
++	var filled:=0
++	for cell in keys:
++		var slots:PackedInt32Array=groups[cell]
++		var buf:=PackedFloat32Array()
++		var bound:=AABB()
++		for index in slots:
++			if seen[index]!=0:return []
++			seen[index]=1;filled+=1
++			var at:=index*R10_GROUNDCOVER_STRIDE
++			var x:=Transform3D(Basis(Vector3(raw[at],raw[at+4],raw[at+8]),Vector3(raw[at+1],raw[at+5],raw[at+9]),Vector3(raw[at+2],raw[at+6],raw[at+10])),Vector3(raw[at+3],raw[at+7],raw[at+11]))
++			# Reject degenerate/no-volume transforms and invalid bounds: no empty
++			# invisibility success on Dummy or unsupported backends.
++			if absf(x.basis.determinant())<.000001:return []
++			var b:=x*mesh_bounds
++			if not b.position.is_finite() or not b.size.is_finite() or not b.has_volume():return []
++			bound=b if buf.is_empty() else bound.merge(b)
++			buf.append_array(raw.slice(at,at+R10_GROUNDCOVER_STRIDE))
++			for j in R10_GROUNDCOVER_STRIDE:restored[at+j]=raw[at+j]
++		# Same conservative .5m native bounds margin as exact Art R1.
++		result.append({"cell":cell,"indices":slots,"buffer":buf,"aabb":bound.grow(.5)})
++	if filled!=count or restored.to_byte_array()!=raw.to_byte_array():return []
++	return result
++
++static func groundcover_spatial_batches(mm:MultiMesh,shader:Shader)->Array[MultiMesh]:
++	# Category 3 only, exact stock native mesh/flags. Headless/dummy cannot
++	# read a real buffer; missing or changed backend data fails to original.
++	if mm==null or shader==null or shader.code.sha256_text()!=R10_GROUNDCOVER_SHADER_SHA:return []
++	if mm.transform_format!=MultiMesh.TRANSFORM_3D or not mm.use_colors or mm.use_custom_data or mm.instance_count!=R10_GROUNDCOVER_COUNT or mm.visible_instance_count not in [-1,R10_GROUNDCOVER_COUNT]:return []
++	if not mm.mesh is CylinderMesh or mm.mesh.get_surface_count()!=1 or mm.mesh.get_faces().size()!=216:return []
++	var shape:=mm.mesh as CylinderMesh
++	if not is_equal_approx(shape.height,1.) or shape.radial_segments!=6 or not is_equal_approx(shape.top_radius,.02) or not is_equal_approx(shape.bottom_radius,1.):return []
++	var arrays:=shape.surface_get_arrays(0)
++	for i in R10_GROUNDCOVER_MESH_HASHES:
++		if arrays[i]==null or spatial_digest(arrays[i].to_byte_array())!=R10_GROUNDCOVER_MESH_HASHES[i]:return []
++	var raw:=mm.buffer
++	var plan:=groundcover_spatial_plan(raw,mm.instance_count,shape.get_aabb())
++	if plan.is_empty():return []
++	var groups:Array[MultiMesh]=[]
++	for cell in plan:
++		var split:=MultiMesh.new()
++		split.transform_format=mm.transform_format
++		split.use_colors=mm.use_colors
++		split.use_custom_data=mm.use_custom_data
++		split.mesh=shape
++		split.instance_count=cell.indices.size()
++		split.custom_aabb=cell.aabb
++		split.buffer=cell.buffer
++		# Fail closed before creating any draw node, not after a partial mount.
++		if split.buffer.to_byte_array()!=cell.buffer.to_byte_array():return []
++		groups.append(split)
++	return groups
++
++static func scatter_instance(g:Node,mm:MultiMesh,mat:ShaderMaterial,no_shadow:bool):
++	var n:=MultiMeshInstance3D.new()
++	n.multimesh=mm
++	n.material_override=mat
++	if no_shadow:n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	g.world.add_child(n)
++
++static func scatter(g:Node,spatial_wip:=R10_GROUNDCOVER_SPATIAL_WIP):
+ 	if cached_scatter.is_empty(): vegetation()
+ 	for k in range(cached_scatter.size()):
+ 		var mm:=cached_scatter[k]
+-		var n:=MultiMeshInstance3D.new()
+-		n.multimesh=mm
+ 		var mat:=ShaderMaterial.new()
+ 		mat.shader=preload("res://leaves.gdshader")
+-		n.material_override=mat
+-		if k==3: n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-		g.world.add_child(n)
++		if k==3 and spatial_wip:
++			if cached_groundcover_spatial.is_empty():
++				cached_groundcover_spatial=groundcover_spatial_batches(mm,mat.shader)
++			if not cached_groundcover_spatial.is_empty():
++				for cell in cached_groundcover_spatial:scatter_instance(g,cell,mat,true)
++				continue
++		scatter_instance(g,mm,mat,k==3)
+ 
+ static func create(g:Node,modern:=true):
+ 	ground(g,modern)
