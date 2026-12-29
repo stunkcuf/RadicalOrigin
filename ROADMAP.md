@@ -3,6 +3,12 @@
 **Current live launcher: 0.32.55 (3255) · Dedicated realm: 0.32.55 (3255)** · December 26, 2026
 [Latest release evidence](tests/evidence/3255-crossroads-caravans.md) · [Release record](updates/candidates/3255.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
+## Same-build 3255 launcher delivery repair — Dec 29 Pacific (R09A follow-through)
+
+**This commit restores the already-approved exact 3255 bridge at the existing ordinary launcher path (same build, manifest, native and realm); 3256/3257 remain frozen HOLD.** [Exact repair evidence](tests/evidence/dir-r09a-3255-delivery-repair.md) · [Direct coordination](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8200464756) · [Prior diagnosis](tests/evidence/dir-r09a-same-launcher-candidate-access-hold.md).
+
+The original 3255 staging commit placed the correct bridge at repository root, not the fixed `updates/windows/game.pck` URL. Fresh public downloads of original and current root match approved release digest and blob b5ce547e3fb6f2fa695f5adfa1a22ed7aa92b20a; stale path re-observed. Exact unchanged boot install source with actual fetched bytes in disposable Linux profile verified cold install, warm skip, same-build corrupt-cache repair, embedded 3255 flow and six exact pinned packs/main PackedScene. Only production file restored is the existing game.pck path; no Worker, channel, native, launcher code, R2, new release or realm restart. Advance under fresh branch/ready/empty/intent-absent checks, exact readback and optimistic lease; actual public-path and realm post-readbacks recorded on issue #14. Physical Windows/hosted login not verified by this diagnostic. No new gameplay footage or motion accepted. Art #8198582887 source seams retained HOLD, do not splice R2 into legacy stop/turn/C by speed or phase; no Art mount. Exact 3257 ordinary candidate isolation still unavailable.
+
 ## Director R09A — same-launcher delivery (Dec 29 Pacific, 12:00 regular run)
 
 **3255 live last authenticated ready/empty 11:57:51.962 PT; 3256/3257 frozen HOLD. Existing cold/repair delivery defect reproduced; exact 3255 same-byte repair recovered/source-tested, NOT live in read-only R09A.** [Director](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8197196759) · [Direct Dev coordination](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8198207184) · [Exact evidence](tests/evidence/dir-r09a-same-launcher-candidate-access-hold.md).
