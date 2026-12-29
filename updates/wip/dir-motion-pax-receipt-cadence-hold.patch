@@ -1,0 +1,142 @@
+--- a/game/realm_avatar.gd
++++ b/game/realm_avatar.gd
+@@ -4,6 +4,7 @@
+ const Kit=preload("res://approved_gear_presenter.gd")
+ const SkinBinding=preload("res://roster_skin_binding.gd")
+ const Pose=preload("res://gear_combat_pose.gd")
++const MotionReceipt=preload("res://realm_locomotion_receipt.gd")
+ const LAYER=1<<10
+ const BONES=[56,46,27,68,74]
+ const WALK=[1.10,1.65,1.13647,1.12,1.15]
+@@ -30,6 +31,8 @@
+ var badge_box:AABB
+ var equipped:=Vector3i.ZERO
+ var down:=false
++var motion_receipt:RefCounted
++var using_accepted_motion:=false
+ 
+ static func create(g:Node3D,pos:Vector3,people:int,job:int,primary:=true)->Node3D:
+ 	var actor:Node3D=load("res://realm_avatar.gd").new()
+@@ -199,6 +202,13 @@
+ 	for m:MeshInstance3D in meshes:m.mesh=tiers[race][m.name][lv]
+ 	detail=lv
+ 
++# Only the original bound PAX receives the prospective ordinary gait sampler.
++# R1/R2 art is intentionally not imported; legacy animations remain in use.
++func observe_locomotion(p:Dictionary,tick:int,phase:String,unsafe:bool,dt:float,dodge_active:bool):
++	if race!=0 or not is_instance_valid(bones) or bones.get_bone_count()!=BONES[0]:return
++	if motion_receipt==null:motion_receipt=MotionReceipt.new()
++	motion_receipt.observe(p,tick,phase,unsafe,dt,dodge_active)
++
+ func move_pose(dt:float):
+ 	if not is_instance_valid(anim):return
+ 	var d:=Vector2(position.x-prior.x,position.z-prior.z).length()
+@@ -210,6 +220,12 @@
+ 	var guarded_dodge:bool=display_driver!=null and pose.skill==4 and pose.elapsed<pose.duration and int(display_driver.last_serial)==pose.previous_action
+ 	var dash_traversing:bool=guarded_dodge and int(display_driver.active_serial)==pose.previous_action
+ 	var measured_speed:float=float(display_driver.ordinary_speed) if guarded_dodge else (d/maxf(dt,.001) if d<3. else 0.)
++	# Cadence uses an accepted direction-facing speed for ordinary fresh PAX
++	# locomotion, not the sub-frame movement of the smoothed root. Other rigs,
++	# active actions/dodge, gaps/travel/down and variable envelopes are stock.
++	var current_action:bool=pose.duration>0. and pose.elapsed<pose.duration
++	using_accepted_motion=motion_receipt!=null and motion_receipt.usable_for_stock() and not guarded_dodge and not current_action and gesture<=0. and not down
++	if using_accepted_motion:measured_speed=float(motion_receipt.speed)
+ 	speed=lerpf(speed,measured_speed,minf(dt*10.,1.))
+ 	if down:
+ 		pose.elapsed=pose.duration
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5796,6 +5796,8 @@
+ 		var display_driver:RefCounted=n.get_meta("dodge_display")
+ 		var unsafe:bool=link_stalled or last_snapshot_age>.35 or departing or not joined or frame.get("hub_fault",false)
+ 		n.position=display_driver.step(n.position,target,p,int(frame.get("tick",-1)),String(frame.phase),unsafe,dt,realm_height)
++		if n.has_method("observe_locomotion"):
++			n.observe_locomotion(p,int(frame.get("tick",-1)),String(frame.phase),unsafe or last_snapshot_age>.15,dt,int(display_driver.active_serial)>=0)
+ 		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
+ 		n.rotation.z=1.20 if p.hp<=0 else 0.0
+ 		if n.has_method("on_action"):n.down=p.hp<=0
+--- /dev/null
++++ b/game/realm_locomotion_receipt.gd
+@@ -0,0 +1,82 @@
++extends RefCounted
++## Prospective PAX presentation-only input for a reusable locomotion library.
++## Samples *received* positions, not local keys, frame interpolation or the
++## simulated authority. Does not change actor transform, packet or action.
++const TICK=.05
++const MAX_SPEED=11.2
++const MAX_AGE=.15
++const STOP_SPEED=.03
++const SPEED_TOLERANCE=.055
++const BASE_SPEED=5.6
++const ATLAS_SPEED=6.048
++const Atlas=preload("res://realm_atlas.gd")
++
++var prior:Dictionary={}
++var age:=0.0
++var valid:=false
++var velocity:=Vector3.ZERO
++var relative:=Vector3.ZERO
++var speed:=0.0
++var family:="fallback"
++var reason:="cold"
++var alignment:=0.0
++var observed_tick:=-1
++
++func clear_sample(why:String):
++ valid=false;velocity=Vector3.ZERO;relative=Vector3.ZERO;speed=0.;family="fallback";reason=why;alignment=0.
++
++func reset(why:String):
++ prior={};age=0.;observed_tick=-1;clear_sample(why)
++
++func observe(p:Dictionary,tick:int,zone:String,unsafe:bool,dt:float,dodge_active:bool):
++ var pos:Vector3=p.get("p",Vector3.INF)
++ var yaw:=float(p.get("yaw",INF))
++ var serial:=int(p.get("action_id",-1))
++ var action:=int(p.get("action",0))
++ var hp:=float(p.get("hp",0.))
++ var travel:=float(p.get("travel_lock",0.))
++ var atlas:=int(p.get("atlas",-1))
++ if unsafe or zone!="outpost" or tick<0 or not pos.is_finite() or not is_finite(yaw) or not is_finite(hp) or hp<=0. or not is_finite(travel) or travel>0. or not is_finite(dt) or dt<=0. or serial<0:
++  reset("invalid/stale/travel/down");return
++ var current={"tick":tick,"pos":Vector3(pos.x,0.,pos.z),"yaw":yaw,"serial":serial,"action":action,"atlas":atlas}
++ if prior.is_empty():
++  prior=current;observed_tick=tick;age=0.;clear_sample("new actor/phase");return
++ if tick==int(prior.tick):
++  if current!=prior:
++   reset("same tick changed");return
++  # No extrapolation. Keep a recent accepted sample across renderer frames
++  # only; stale/repeated snapshots cannot sustain a new gait.
++  age+=dt
++  if age>MAX_AGE or dodge_active:clear_sample("stale/dodge repeat")
++  return
++ var old=prior
++ prior=current;observed_tick=tick;age=0.
++ if tick!=int(old.tick)+1 or serial<int(old.serial) or serial>int(old.serial)+1 or atlas!=int(old.atlas):
++  clear_sample("gap/serial/progression");return
++ if dodge_active or (serial!=int(old.serial) and action==4):
++  clear_sample("dodge receipt");return
++ var delta:Vector3=current.pos-old.pos
++ var sample:=delta/TICK
++ if not sample.is_finite() or sample.length()>MAX_SPEED:
++  clear_sample("discontinuity");return
++ # Basic/signature receipt may face the target instead of motion. Do not
++ # classify that one receipt as strafing; legacy additive action retains it.
++ if serial!=int(old.serial):
++  clear_sample("new action receipt");return
++ valid=true;velocity=sample;speed=sample.length()
++ relative=velocity.rotated(Vector3.UP,-yaw)
++ alignment=1. if speed<=STOP_SPEED else -relative.z/speed
++ if speed<=STOP_SPEED:
++  family="idle";reason="accepted stop"
++ elif alignment>=.985 and absf(speed-Atlas.speed(atlas))<=SPEED_TOLERANCE:
++  family="forward";reason="accepted direction-facing gait"
++ else:
++  # Collision, current, boosts, partial speed, face-to-target or unsupported
++  # envelope must not silently select a new authored clip.
++  family="variable";reason="not exact ordinary forward cadence"
++
++func usable_for_stock()->bool:
++ return valid and family in ["idle","forward"]
++
++func diagnostic()->Dictionary:
++ return {"valid":valid,"tick":observed_tick,"family":family,"reason":reason,"speed":speed,"velocity":velocity,"relative":relative,"alignment":alignment,"age":age}
