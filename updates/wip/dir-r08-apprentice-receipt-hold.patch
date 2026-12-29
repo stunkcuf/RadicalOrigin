@@ -1,0 +1,61 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -360,6 +360,7 @@
+ var seal_seen:=-1
+ var gear_notice:=""
+ var gear_notice_age:=0.0
++var apprentice_notice_receipt:Dictionary={}
+ var combat_notice:=""
+ var combat_notice_until:=0
+ var combat_success_until:=0
+@@ -3325,6 +3326,8 @@
+ 					if not commission_receipt.is_empty():
+ 						gear_notice=commission_receipt
+ 						gear_notice_age=5.
++						if int(now.action)==5 and int(now.action_id)==int(old.action_id)+1:
++							apprentice_notice_receipt={"owner":who,"action":int(now.action_id),"tick":int(data.tick),"text":commission_receipt,"delivered":int(now.commissions)>int(old.commissions)}
+ 				if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and Sim.Story.valid(frame.get("story",[])) and Sim.Story.valid(data.get("story",[])):
+ 					var before_rank:=Sim.Earned.trail_rank(old,frame.story,realm_build)
+ 					var after_rank:=Sim.Earned.trail_rank(now,data.story,realm_build)
+@@ -5664,6 +5667,11 @@
+ 	gear_notice_age=maxf(0,gear_notice_age-dt)
+ 	progress_notice_age=maxf(0,progress_notice_age-dt)
+ 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	# A fresh accepted apprentice receipt takes precedence over its generic bag delta
++	# during the first render; never replay it or override unrelated feedback.
++	var apprentice_feedback:=apprentice_notice_receipt
++	apprentice_notice_receipt={}
++	var apprentice_priority:bool=not apprentice_feedback.is_empty() and frame.get("phase","")=="outpost" and not own.is_empty() and apprentice_feedback.owner==local_id() and int(frame.get("tick",-1))>=int(apprentice_feedback.tick) and int(own.get("action_id",-1))==int(apprentice_feedback.action) and gear_notice_age>0. and gear_notice==apprentice_feedback.text
+ 	if frame.get("realm",false) and not own.is_empty():
+ 		var stage:int=own.atlas
+ 		if atlas_stage_seen>=0 and stage>atlas_stage_seen:
+@@ -5673,11 +5681,13 @@
+ 		if armory_open and inventory_open and is_instance_valid(hud): hud.bag.prepare(hud,own)
+ 		if ore_seen>=0 and own.ore>ore_seen:
+ 			gather_crystal(own)
+-			gear_notice="+%d Lumenstone   •   I   Inventory"%(own.ore-ore_seen)
+-			gear_notice_age=4.
++			if not apprentice_priority:
++				gear_notice="+%d Lumenstone   •   I   Inventory"%(own.ore-ore_seen)
++				gear_notice_age=4.
+ 		if seal_seen>=0 and own.seal>seal_seen:
+-			gear_notice="+1 Conduit Seal   •   Deliver to a keeper" if field_mask>=0 else "+1 Conduit Seal   •   Return to Ilyra"
+-			gear_notice_age=4.
++			if not apprentice_priority:
++				gear_notice="+1 Conduit Seal   •   Deliver to a keeper" if field_mask>=0 else "+1 Conduit Seal   •   Return to Ilyra"
++				gear_notice_age=4.
+ 		ore_seen=own.ore
+ 		seal_seen=own.seal
+ 		if aether_seen>=0:
+@@ -5712,7 +5722,10 @@
+ 			if charm_unlocks_seen>=0:
+ 				for item in range(1,5):
+ 					if (unlocked&(1<<(item-1))) and not (charm_unlocks_seen&(1<<(item-1))):
+-						gear_notice=Sim.Charms.NAMES[item]+" earned • I > Charm slot"
++						if apprentice_priority and apprentice_feedback.delivered and apprentice_feedback.text.begins_with("First seal delivered") and Sim.Charms.NAMES[item]=="Wayfarer Knot":
++							gear_notice="Seal saved • Ward +6 HP • Wayfarer Knot earned"
++						else:
++							gear_notice=Sim.Charms.NAMES[item]+" earned • I > Charm slot"
+ 						gear_notice_age=6.
+ 			charm_unlocks_seen=unlocked
+ 		if realm_build>=Sim.Marks.BUILD:
