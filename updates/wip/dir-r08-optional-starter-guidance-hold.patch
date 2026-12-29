@@ -1,0 +1,186 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -324,6 +324,8 @@
+ var loot_pick_until:=0
+ var my_map:Dictionary={}
+ var route_mode:="auto"
++# Directions are a per-session presentation choice, not quest or save state.
++var starter_quest_directions:=false
+ var story_chapter:=-1
+ var story_clue:Variant=null
+ var route_art:Node3D
+@@ -4790,6 +4792,12 @@
+ 	if controls_open:
+ 		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:close_adventure_controls()
+ 		return
++	# An explicit presentation shortcut never retracks, cancels an attack,
++	# moves the hero or sends a game command. Modal/stale input cannot toggle it.
++	if event is InputEventKey and event.physical_keycode==KEY_T and event.shift_pressed:
++		if event.pressed and not event.echo and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed) and combat_input_allowed() and optional_starter_directions():
++			set_starter_quest_directions(not starter_quest_directions)
++		return
+ 	if event is InputEventMouseButton and event.pressed and event.button_index not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:cancel_click_walk(true)
+ 	if event is InputEventKey:
+ 		if event.pressed and not event.echo:cancel_click_walk(true)
+@@ -5341,13 +5349,13 @@
+ 	var normal:=witness_prompt()
+ 	if joined and not link_stalled and not departing and current_route()=="commission" and nearby_rescue().is_empty():
+ 		var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+-		if Journey.apprentice_local(frame,own,realm_build):return Journey.apprentice_goal(frame,own).onboard.controls
++		if Journey.apprentice_local(frame,own,realm_build):return starter_direction_note(Journey.apprentice_goal(frame,own).onboard.controls)
+ 	if realm_build>=Journey.GUIDANCE_BUILD and joined and not link_stalled and not departing and current_route()==Journey.FIRST_MODE and nearby_rescue().is_empty():
+ 		var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 		if not hero.is_empty() and Journey.first_stage(frame,hero,realm_build)==0:
+ 			var raw:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),hero.p,realm_build>=Sim.Story.Regional.BUILD)
+ 			if raw.begins_with("L   ") and normal==story_context_label(raw):return normal
+-			return Journey.beacon_prompt(frame,hero,realm_build,normal)
++			return starter_direction_note(Journey.beacon_prompt(frame,hero,realm_build,normal))
+ 	if frame.get("phase","")!="outpost" or accord_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if me.is_empty() or me.hp<=0:return normal
+@@ -6064,8 +6072,35 @@
+ 	if Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)>=0:return Journey.FIRST_MODE
+ 	return "story" if not frame.get("story",Sim.Story.EMPTY)[7] else "free"
+ 
++# Scope the choice to the acknowledged first journey and its explicit
++# starter commission/story equivalents. Preserve rescue, return, party,
++# later-region directions and every actual route, collision and map target.
++func optional_starter_directions()->bool:
++	if realm_build<Journey.GUIDANCE_BUILD or not frame.get("realm",false) or frame.get("phase","")!="outpost" or frame.get("hub_fault",false) or frame.get("award_state",0)==2:return false
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if own.is_empty() or own.get("hp",0)<=0 or not nearby_rescue().is_empty():return false
++	var mode:=current_route()
++	return mode==Journey.FIRST_MODE or (mode=="commission" and Journey.apprentice_local(frame,own,realm_build)) or (mode=="story" and story_chapter in [-1,0] and Journey.first_stage(frame,own,realm_build)==0)
++
++func quest_direction_hints()->bool:
++	return not optional_starter_directions() or starter_quest_directions
++
++func set_starter_quest_directions(enabled:bool):
++	starter_quest_directions=enabled
++	if is_instance_valid(hud):hud.queue_redraw()
++
++func starter_direction_note(note:String)->String:
++	if not optional_starter_directions():return note
++	if note=="Follow the gold arrow • WASD move • T restores quest tracking":return "M map • WASD move • T restores tracking"
++	return note.replace("WASD to move • Follow the gold arrow • ","M map • ").replace("Follow the gold arrow • ","M map • ").replace("Follow the arrow • ","M map • ")
++
+ func route()->Dictionary:
+ 	var goal:=raw_route()
++	if goal.has("onboard") and optional_starter_directions():
++		goal=goal.duplicate()
++		var step:Dictionary=goal.onboard.duplicate()
++		step.controls=starter_direction_note(str(step.get("controls","")))
++		goal.onboard=step
+ 	if realm_build<3150 or frame.is_empty() or link_stalled:return goal
+ 	if not meeting.target.is_empty() and not meeting.target.name.is_empty():return goal
+ 	return Wayfinder.collision_guide(goal,frame,frame.get("players",{}).get(local_id(),{}))
+@@ -6398,6 +6433,9 @@
+ 		if is_instance_valid(route_art): route_art.hide()
+ 		return
+ 	meeting.draw_lantern(g,Vector3.ZERO,false)
++	if not quest_direction_hints():
++		if is_instance_valid(route_art):route_art.hide()
++		return
+ 	# Foes move; guide to the current objective in the HUD but avoid creating
+ 	# a misleading gold goal ring under hostile units or a live relay.
+ 	var dynamic_target:bool=frame.get("foes",{}).values().any(func(e):return e.p==target)
+@@ -6656,6 +6694,7 @@
+ 	armory_open=false
+ 	map_open=false
+ 	route_mode="auto"
++	starter_quest_directions=false
+ 	story_chapter=-1
+ 	story_clue=null
+ 	route_art=null
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -372,6 +372,15 @@
+ 	walk.custom_minimum_size.y=40
+ 	walk.button_pressed=prefs.click_walk
+ 	v.add_child(walk)
++	if trial.realm_build>=Journey.GUIDANCE_BUILD:
++		var hints:=CheckButton.new()
++		hints.name="StarterDirections"
++		hints.text="Starter quest directions (this session)"
++		hints.add_theme_font_size_override("font_size",16)
++		hints.custom_minimum_size.y=40
++		hints.button_pressed=trial.starter_quest_directions
++		v.add_child(hints)
++		hints.toggled.connect(trial.set_starter_quest_directions)
+ 	var choices:Array[OptionButton]=[]
+ 	for pair in [["Mouse 4 (back)",prefs.side_back],["Mouse 5 (forward)",prefs.side_forward]]:
+ 		var row:=HBoxContainer.new()
+@@ -428,9 +437,9 @@
+ # local interaction, combat and hovered abilities, not a second route order.
+ static func repeated_route_hint(note:String,route:Dictionary,tracked:bool)->bool:
+ 	if not tracked or not route.has("onboard"):return false
+-	if not note.begins_with("Follow the gold arrow • "):return false
++	if not (note.begins_with("Follow the gold arrow • ") or note.begins_with("M map • ")):return false
+ 	var step:Dictionary=route.onboard
+-	return note==str(step.get("controls","")) or note=="Follow the gold arrow • WASD move • T restores quest tracking"
++	return note==str(step.get("controls","")) or note in ["Follow the gold arrow • WASD move • T restores quest tracking","M map • WASD move • T restores tracking"]
+ 
+ func contextual_action_note(note:String,me:Dictionary,tracked:bool)->String:
+ 	if repeated_route_hint(note,trial.route(),tracked):
+@@ -558,8 +567,9 @@
+ 		detail=route.get("detail","Follow the tan trade trail")
+ 	var goal:String=route.get("line","Explore freely")
+ 	var target:Variant=route.get("p")
+-	var ox:=x+31 if target is Vector3 else x
+-	if target is Vector3:
++	var show_bearing:bool=target is Vector3 and trial.quest_direction_hints()
++	var ox:=x+31 if show_bearing else x
++	if show_bearing:
+ 		var d:Vector3=target-me.p
+ 		var metres:=Vector2(d.x,d.z).length()
+ 		var at:=Vector2(x-161,53)
+@@ -582,14 +592,16 @@
+ 		var reason:String=trial.gear_notice if size.x<970 and trial.gear_notice_age>0 else tutorial.why
+ 		target_text(Vector2(x,108),reason,380,13,GOLD if size.x<970 and trial.gear_notice_age>0 else Color.WHITE)
+ 		var next_action:String=tutorial.controls
+-		if route.get("trail",false):
+-			next_action="Follow the next turn • "+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
++		if route.get("trail",false) and trial.quest_direction_hints():
++			next_action=("Route hint • " if trial.optional_starter_directions() else "Follow the next turn • ")+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
++		if trial.optional_starter_directions() and (next_action.begins_with("M map • ") or next_action.begins_with("Route hint • ")):
++			next_action+=" • Shift+T hints: "+("on" if trial.starter_quest_directions else "off")
+ 		if trial.link_stalled:next_action="Connection interrupted • Waiting for realm"
+ 		target_text(Vector2(x,131),next_action,380,13,GOLD)
+ 		return
+ 	center(Vector2(ox,39),title+"   •   "+location,12,GOLD)
+ 	center(Vector2(ox,64),goal,17 if font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<316 else 14,Color.WHITE)
+-	if mode in ["party_support",Journey.FIRST_MODE]:target_text(Vector2(ox,91),detail,310 if target is Vector3 else 380,13,CYAN)
++	if mode in ["party_support",Journey.FIRST_MODE]:target_text(Vector2(ox,91),detail,310 if show_bearing else 380,13,CYAN)
+ 	else:center(Vector2(ox,91),detail,13,CYAN)
+ 
+ func exploration_hud(me:Dictionary):
+@@ -829,9 +841,10 @@
+ 	var route:Dictionary=trial.route()
+ 	var target:Variant=route.get("p")
+ 	var delta_goal:=Vector2.ZERO
++	var show_bearing:bool=trial.quest_direction_hints()
+ 	if target is Vector3:
+ 		delta_goal=offset_on_map(origin,target,radius)
+-		if Wayfinder.precision(route,origin):
++		if show_bearing and Wayfinder.precision(route,origin):
+ 			var limit:=minf(RIM,delta_goal.length())
+ 			for d in range(14,int(limit)-6,7): draw_circle(c+delta_goal.normalized()*d,1.65,AMBER)
+ 	var points:Array=[[Sim.STEWARD,"!",CYAN],[Sim.WORKSHOP,"F",CYAN],[Atlas.CARTOGRAPHER,"!",CYAN]]
+@@ -892,11 +905,13 @@
+ 		draw_arc(at,8,0,TAU,22,ALLY,2,true)
+ 		draw_circle(at,2.,ALLY)
+ 	if target is Vector3 and not Wayfinder.precision(route,origin):
+-		var angle:=delta_goal.angle()
+-		draw_arc(c,RIM-1.,angle-.24,angle+.24,18,AMBER,4.,true)
+-	elif delta_goal.length()>RIM-7:
+-		needle(c+delta_goal.normalized()*(RIM-5),delta_goal.normalized(),AMBER)
++		if show_bearing:
++			var angle:=delta_goal.angle()
++			draw_arc(c,RIM-1.,angle-.24,angle+.24,18,AMBER,4.,true)
++	elif target is Vector3 and delta_goal.length()>RIM-7:
++		if show_bearing:needle(c+delta_goal.normalized()*(RIM-5),delta_goal.normalized(),AMBER)
+ 	elif target is Vector3:
++		# A nearby known goal stays a passive local point, not a steering line.
+ 		var at:=c+delta_goal
+ 		draw_arc(at,12.,0,TAU,32,AMBER,2.2,true)
+ 		if delta_goal.length()>12: mark(at,"!" if not route.get("hostile",false) else "×",AMBER)
