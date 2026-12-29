@@ -1,0 +1,27 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -326,6 +326,8 @@
+ var route_mode:="auto"
+ # Directions are a per-session presentation choice, not quest or save state.
+ var starter_quest_directions:=false
++# Isolated R09 source candidate only. No player setting, persistence, or default mount.
++var starter_route_visual_wip:=false
+ var story_chapter:=-1
+ var story_clue:Variant=null
+ var route_art:Node3D
+@@ -1722,6 +1724,15 @@
+ func prepare_site_labels():
+ 	for child in g.world.find_children("*","Label3D",true,false):
+ 		Vista.readable_label(child)
++	# Preserve the existing fork destinations and sign geometry; only extend
++	# its world-space label read window in this default-off candidate.
++	if starter_route_visual_wip and is_instance_valid(coast_root):
++		var post:=coast_root.get_node_or_null("TrailWaymark0")
++		if is_instance_valid(post) and post.has_meta("waymark") and int(post.get_meta("waymark"))==0:
++			var directions:=post.get_node_or_null("Directions") as Label3D
++			if is_instance_valid(directions):
++				directions.visibility_range_end=36.
++				directions.pixel_size=.00080
+ 
+ func build_arena():
+ 	# Original circular sanctum in a separate training dimension. All collision
