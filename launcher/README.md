@@ -22,10 +22,36 @@ The Launch ZIP puts RadicalOrigins.exe and Eldryth.base.pck directly at the top 
 
 The launcher trusts writes to updates/windows on playable-eldryth-campaign. Treat changes there as executable releases to every tester. Never include credentials, private worlds, host configuration or developer records. Unrelated commits do not publish a patch. Use only assets covered by the distributed notices.
 
+### Current large-content bridge workflow (Dec 29 R10; supersedes the historical whole-pack example below)
+
+1. Recover exact current source chain, approved current bridge/compiled flow/native and six graphics-pack pins. Export candidate through the current release recovery/export scripts; preserve exact unchanged native resource entries and pinned original Linux boot. Verify isolated v17 upgrade/recovery, actual gameplay/authority/replay/capacity/transactional regression, native TLS startup/receipt persistence, bridge mount, actual graphics and required physical Windows/two-home evidence. Stage immutable invite-authorized R2 chunks; verify entire readbacks, exact seven Worker modules and inherited bindings, compatible current recovery, matching Windows/native hashes, private media routes and all existing release gates. No direct whole-pack equality requirement for the incremental bridge; never invoke obsolete direct-pack checks in place of bridge validation.
+2. Prepare one immutable exact candidate Git commit with verified source/evidence and **both** `updates/windows/channel.json` and `updates/windows/game.pck` together at those paths. No new remote branch, PR, alternate channel or root-only pack. Check actual parent/branch HEAD, channel, authority runtime, container and fresh authenticated occupancy/intent as required. Before any live promotion, pass the fixed-path PRE readback below against **independent expected exact bytes**, not values copied from the current network response. Keep current and candidate pairs in separate private directories.
+3. PRE: the unchanged ordinary URL must serve the exact approved current pair; the prepared immutable full commit's fixed path must serve the exact higher-build candidate pair. Both manifests must match approved bytes and advertised hash/length. The verifier checks numeric repo identity, exact fixed HTTPS URLs, rejects redirects, cache-busting, root substitutes and re-reads the channel after the pack. If candidate commit cannot be read back through that exact path, HOLD; no alternative distribution. This gate is additional to existing release/recovery/occupancy gates.
+
+```sh
+python3 -B tests/windows_feed_gate_qa.py
+python3 -B scripts/verify_windows_feed.py pre --commit "$PREPARED_FULL_SHA" \
+  --current "$APPROVED_CURRENT_CHANNEL" "$APPROVED_CURRENT_BRIDGE" \
+  --candidate "$APPROVED_CANDIDATE_CHANNEL" "$APPROVED_CANDIDATE_BRIDGE"
+```
+
+4. Only when all existing release evidence passes and the fresh authenticated realm is empty, ready and intent-absent, preserve the existing target-specific private intent/heartbeat/version/recovery policy and publish the verified candidate to the same existing Worker and launcher channel via the authorized optimistic expected-SHA branch update. No active-player interruption. Do not deploy from this script; it is read-only. 
+5. POST immediately verify exact immutable committed target and unchanged ordinary branch URL against the independently approved candidate manifest and PCK. This is required **even if Git API blob, root file and public health pass**. A stale body, different byte count/hash, different manifest or unavailable feed is incomplete promotion; hold further advancement, diagnose exact state and use only authorized compatible data-preserving recovery or forward repair. Do not claim delivery success or downgrade a build; distinguish public-byte proof from actual physical launcher and multiplayer validation. Retain both PRE/POST JSON results with exact source/manifest, candidate and recovery evidence.
+
+```sh
+python3 -B scripts/verify_windows_feed.py post --commit "$PUBLISHED_FULL_SHA" \
+  --candidate "$APPROVED_CANDIDATE_CHANNEL" "$APPROVED_CANDIDATE_BRIDGE"
+```
+
+Current 3255 same-build restoration was independently verified with POST against exact previously approved 3255 bytes, not another higher-build promotion. Never reuse a build for different bytes.
+
+### Historical whole-pack procedure (archived, not the current bridge protocol)
+
 1. Update game/release_info.gd and both export presets. Export with the same Godot 4.8 Windows target to a new pack. For example, run `godot --headless --path game --export-pack "Windows Desktop" "$D/game.pck"` with an absolute output directory.
 2. Test the candidate in temporary homes, including a restart from the previous pack using `python3 -B tests/entry_network.py "$D/game.pck" --upgrade-from "$OLD"`. Use compatible protocol and save changes for a rolling transition. Schedule host restarts with backups for incompatible upgrades.
 3. Stage a strictly higher build using `python3 -B scripts/windows_channel.py "$D/game.pck" 3015` for the release after 3014. Never reuse a build, even for rollback. The maximum pack is 64 MiB. Review both the JSON and the blob digest. For a new install ZIP, pin the exact base hash and channel build floor in launcher/boot.gd. Prepare the matching native Linux export and its separately pinned PCK tail using the hosting README. Run `node scripts/release_identity.mjs --write` to synchronize the Windows descriptor (will refuse a stale native build), then run `node scripts/release_identity.mjs` and `node tests/release_identity_qa.mjs` before exporting the launcher or staging the authority. This does not deploy anything.
 4. Run the checks below. Commit updates/windows/channel.json and updates/windows/game.pck together with verified source on the development branch. Verify the remote blob and current channel. Keep main unchanged. Different CDN cache ages can delay an update. A mismatched pack fails verification and is retried on the next launch.
+
 
 ## Checks
 

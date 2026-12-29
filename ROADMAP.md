@@ -3,6 +3,15 @@
 **Current live launcher: 0.32.55 (3255) · Dedicated realm: 0.32.55 (3255)** · December 26, 2026
 [Latest release evidence](tests/evidence/3255-crossroads-caravans.md) · [Release record](updates/candidates/3255.json) · [Complete prior roadmap and release history](ROADMAP_HISTORY_THROUGH_3150.md) · [Approved asset implementation tracker](docs/implementation.md)
 
+## Director R10 — exact ordinary feed gate, actual PAX predecessor HOLD (Dec 29 Pacific, 14:00 regular run)
+
+**3255 live, fresh authenticated ready/empty 14:01:51.737 PT; 3256/3257 frozen HOLD.** [Director decision](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8201041095) · [Exact evidence](tests/evidence/dir-r10-release-feed-seam-hold.md) · [Direct Art route scope](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8201554379).
+
+- Current exact 3255 ordinary public fixed-path readback remains 1,130,684 B with approved SHA, immutable current and advertised manifest match. Added mandatory read-only ordinary URL PRE (current + prepared exact candidate) and POST (immutable + ordinary target) in existing launcher release procedure; no release or runtime change. Synthetic stale-path / same-size corruption rejected; actual current readback passed.
+- Actual isolated frozen 3257 source/headless local + remote bound 56-bone PAX rigs received genuine accepted Vanguard basic serial 0→1, existing foe health 222→166; preceding stock idle mismatches R2 slash endpoint (modified skeleton max 72.03°, pelvis 0.0781 m). R2 never mounted or forced; stock fallback through .59s recovery retained. No safe applicable seam; both standalone R2 and Shade HOLD. No additional speculative motion variant.
+- Shared connected existing-root material/shape envelope sent to Art from arrival slab/inlays → Ilyra shelter → forge + rack base → exit/fork sign, existing anchors, reach, collision, cues, character rigs and route unchanged. Next coordinate one cohesive original source composition, not another isolated sign or cosmetic pass.
+- Separate blocked gates: physical local exact 3257 graphics engineering QA (no physical target) vs ordinary Start Game/two-home matching authority (no authorized 3257 route). No new architecture/access/spend. No qualifying footage, no new player-visible feature, no fabricated Windows/WAN acceptance, no promotion.
+
 ## Same-build 3255 launcher delivery repair — Dec 29 Pacific (R09A follow-through)
 
 **This commit restores the already-approved exact 3255 bridge at the existing ordinary launcher path (same build, manifest, native and realm); 3256/3257 remain frozen HOLD.** [Exact repair evidence](tests/evidence/dir-r09a-3255-delivery-repair.md) · [Direct coordination](https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8200464756) · [Prior diagnosis](tests/evidence/dir-r09a-same-launcher-candidate-access-hold.md).
