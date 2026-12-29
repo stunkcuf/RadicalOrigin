@@ -1,0 +1,89 @@
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -78,6 +78,46 @@
+ var brew_count:=1
+ var resin_blend:=false
+ 
++# First Commission Icons R1: isolated integration candidate. No persisted setting,
++# action-bar override, or default mount until player-facing acceptance.
++const FIRST_COMMISSION_ICON_DIR="res://assets/ui/first_commission_r1/"
++const FIRST_COMMISSION_TILE_IDS=["ore","seal","tonic","aether","dawnleaf","sunresin"]
++var first_commission_icons_enabled:=false
++var first_commission_icons_loaded:=false
++var first_commission_icons:Dictionary={}
++
++func load_first_commission_icons():
++	if first_commission_icons_loaded: return
++	first_commission_icons_loaded=true
++	for id in FIRST_COMMISSION_TILE_IDS+["charm1"]:
++		var path:String=FIRST_COMMISSION_ICON_DIR+id+".png"
++		if not ResourceLoader.exists(path,"Texture2D"): continue
++		var texture:=ResourceLoader.load(path,"Texture2D") as Texture2D
++		if texture==null or texture.get_size()!=Vector2(64,64): continue
++		var image:=texture.get_image()
++		if image==null or image.get_format()!=Image.FORMAT_RGBA8 or not image.has_mipmaps() or image.get_mipmap_count()!=6: continue
++		first_commission_icons[id]=texture
++
++func first_commission_texture(it:Dictionary,scope:String)->Texture2D:
++	if not first_commission_icons_enabled: return null
++	var id:String=it.get("id","")
++	if scope=="tile":
++		if id not in FIRST_COMMISSION_TILE_IDS: return null
++	elif scope=="charm_card":
++		if id!="charm1" or it.get("status","") not in ["Owned","Equipped"]: return null
++	elif scope=="charm_slot":
++		if id!="charm1" or it.get("status","")!="Equipped": return null
++	else: return null
++	load_first_commission_icons()
++	return first_commission_icons.get(id) as Texture2D
++
++func first_commission_icon(h,p:Vector2,it:Dictionary,scope:String):
++	var texture:=first_commission_texture(it,scope)
++	if texture==null:
++		icon(h,p,it)
++		return
++	h.draw_texture_rect(texture,Rect2(p-Vector2(18,18),Vector2(36,36)),false)
++
+ static func stack(items:Array,id:String,title:String,n:int,color:Color,info:String,route:="",relic:=0):
+ 	if n>0: items.append({"id":id,"title":title,"n":n,"color":color,"info":info,"route":route,"relic":relic})
+ 
+@@ -677,7 +717,7 @@
+ 		var it:=charm_item(me,item)
+ 		h.draw_rect(r,Color("#2b4653") if item==charm_choice else INK)
+ 		h.draw_rect(r,h.GOLD if item==charm_choice else EDGE,false,2 if item==charm_choice else 1)
+-		icon(h,r.position+Vector2(32,36),it)
++		first_commission_icon(h,r.position+Vector2(32,36),it,"charm_card")
+ 		h.text(r.position+Vector2(62,27),it.title,17,it.color)
+ 		var grade:=Charms.rank(me,item,book,build)
+ 		h.text(r.position+Vector2(62,50),it.status+(" • Rank "+["","I","II","III","IV"][grade] if grade>0 and build>=Charms.ATTUNEMENT_BUILD else ""),13,h.CYAN if it.status=="Equipped" else h.DIM)
+@@ -1050,7 +1090,9 @@
+ func slot(h,r:Rect2,label:String,it:Dictionary,caption:String,active:bool):
+ 	h.draw_rect(r,Color("#263d4a") if active else INK)
+ 	h.draw_rect(r,it.get("color",EDGE) if active else EDGE,false,1.5)
+-	if active: icon(h,r.get_center(),it)
++	if active:
++		if r==CHARM_SLOT: first_commission_icon(h,r.get_center(),it,"charm_slot")
++		else: icon(h,r.get_center(),it)
+ 	else:
+ 		h.draw_arc(r.get_center(),19,0,TAU,24,EDGE,1.5,true)
+ 		h.draw_line(r.get_center()+Vector2(-8,0),r.get_center()+Vector2(8,0),EDGE,2,true)
+@@ -1170,7 +1212,7 @@
+ 			continue
+ 		if i>=shown.size(): continue
+ 		var it:Dictionary=shown[i]
+-		icon(h,r.get_center()-Vector2(0,5),it)
++		first_commission_icon(h,r.get_center()-Vector2(0,5),it,"tile")
+ 		if category==3:
+ 			var status:String=it.status
+ 			h.center(Vector2(r.get_center().x,r.end.y-4),status,11,h.CYAN if status=="Equipped" else h.DIM)
+--- a/game/realm_avatar.gd
++++ b/game/realm_avatar.gd
+@@ -213,7 +213,7 @@
+ 	if not is_instance_valid(anim):return
+ 	var d:=Vector2(position.x-prior.x,position.z-prior.z).length()
+ 	prior=position
+-	var display_driver:RefCounted=get_meta("dodge_display",null)
++	var display_driver:RefCounted=get_meta("dodge_display") as RefCounted if has_meta("dodge_display") else null
+ 	# An accepted guarded dodge is an action, not a 19m/s locomotion input.
+ 	# Do not accelerate the normal gait clock using the transient visual path.
+ 	# Reuse the existing Run clip at bounded cadence only during the short dash.
