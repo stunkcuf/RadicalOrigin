@@ -1,0 +1,293 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5,6 +5,9 @@
+ var combat_sent_tick:=-1
+ const Feedback=preload("res://hero_feedback.gd")
+ const CreatureFeedback=preload("res://creature_feedback.gd")
++const ShoreRake=preload("res://shorebound_rake_presentation.gd")
++var shore_rake_library:AnimationLibrary
++var shore_rake_checked:=false
+ const Sim=preload("res://trial_sim.gd")
+ const Vista=preload("res://realm_vista.gd")
+ const HUD=preload("res://trial_hud.gd")
+@@ -5916,6 +5919,17 @@
+ 		n.position=at if n.position.distance_to(at)>(6.7 if charged else 5.) else n.position.lerp(at,minf(1,dt*13))
+ 		if zone_outpost: n.position.y=realm_height(n.position)
+ 		n.rotation.y=lerp_angle(n.rotation.y,float(e.yaw),minf(1,dt*12))
++		# R06: exact R1 only. If absent/mismatched, native stock remains.
++		if not shore_rake_checked and ShoreRake.matches(e):
++			shore_rake_checked=true
++			if FileAccess.file_exists(ShoreRake.LIBRARY_PATH) and FileAccess.get_sha256(ShoreRake.LIBRARY_PATH)==ShoreRake.LIBRARY_SHA:
++				shore_rake_library=ResourceLoader.load(ShoreRake.LIBRARY_PATH,"AnimationLibrary",ResourceLoader.CACHE_MODE_IGNORE) as AnimationLibrary
++		if shore_rake_library!=null and ShoreRake.matches(e) and not n.has_meta("shore_rake_checked"):
++			n.set_meta("shore_rake_checked",true)
++			var driver=ShoreRake.new()
++			if driver.install(n,shore_rake_library):n.set_meta("shore_rake_driver",driver)
++		var shore_driver=n.get_meta("shore_rake_driver",null) if n.has_meta("shore_rake_driver") else null
++		if shore_driver!=null:shore_driver.before_stock()
+ 		if not e.cast.is_empty():
+ 			if not warnings.has(id) or int(warnings[id].seq)!=int(e.sequence):
+ 				clear_warning(id)
+@@ -5963,6 +5977,9 @@
+ 				g.EnemyArt.animate(n,g.clock,"strike",0.,false,receipt.kind,remaining)
+ 			else:
+ 				g.EnemyArt.animate(n,g.clock,"move" if moving else "idle")
++		if shore_driver!=null:
++			var unsafe:bool=link_stalled or last_snapshot_age>.20 or departing or not joined or frame.get("hub_fault",false) or not zone_outpost
++			shore_driver.after_stock(n,e,int(frame.get("tick",-1)),dt,unsafe,realm_height)
+ 	if player_art.has(local_id()):
+ 		var local:Node3D=player_art[local_id()]
+ 		var bounds:=Wayfinder.extent(Wayfinder.zone(frame.phase))
+--- /dev/null
++++ b/game/shorebound_rake_presentation.gd
+@@ -0,0 +1,250 @@
++extends RefCounted
++## R06 isolated presentation candidate. No simulation, collision, combat timing,
++## root translation, packet or save changes. Keep stock if the exact asset or
++## supported stationary receipt is absent. Source asset is retained in Art R1.
++const LIBRARY_PATH="res://assets/animations/shorebound_shade_rake_r1.res"
++const LIBRARY_SHA="d35492278b7537f56f87fc82acfbe16fd78a63343030a923846a2088a9d42d9c"
++const CLIP="shore_tidal_rake_r1"
++const HOME=Vector3(156,0,28)
++const WIND=.82
++const RECOVERY=1.45
++const ENTRY=.16
++const EXIT=.15
++var body:Node3D
++var model:RefCounted
++var clip:Animation
++var parts:Dictionary={}
++var stock:Dictionary={}
++var displayed:Dictionary={}
++var origin_pose:Dictionary={}
++var rotation_tracks:Dictionary={}
++var pelvis_track:=-1
++var last_tick:=-1
++var last_seq:=-1
++var blocked_seq:=-1
++var last_phase:=-1.
++var last_at:=Vector3.ZERO
++var last_yaw:=0.
++var last_authority:=Vector3.ZERO
++var active:=false
++var exiting:=false
++var blend_age:=0.
++var status:="stock"
++var phase:=-1.
++var rendered_phase:=-1.
++var phase_from:=-1.
++var phase_to:=-1.
++var phase_age:=0.
++var phase_span:=.05
++
++static func matches(e:Dictionary)->bool:
++	var p:Dictionary=e.get("profile",{})
++	if int(e.get("chapter",-1))!=0 or p.get("id","")!="shore" or p.get("role","")!="Raker" or int(p.get("variant",-1))!=0 or p.get("attack","")!="swipe":return false
++	if e.has("site") and int(e.site)!=0:return false
++	# The compact wire has chapter/variant, not site. In chapter 0 the only
++	# other variant 0 is site 3, home 28m away, with a 12m leash.
++	# Require a conservative disjoint 10m territory even in local pictures.
++	var pos:Vector3=e.get("p",Vector3.INF)
++	return pos.is_finite() and Vector2(pos.x-HOME.x,pos.z-HOME.z).length()<=10.
++
++func install(actor:Node3D,resource:AnimationLibrary)->bool:
++	if resource==null or not resource.has_animation(CLIP):return false
++	var rig:=actor.get_node_or_null("EncounterRig") as Node3D
++	if rig==null or rig.get_meta("encounter_asset","")!="shore" or not rig.has_meta("reviewed_body"):return false
++	model=rig.get_meta("reviewed_body")
++	body=rig.get_node_or_null("ReviewedBody") as Node3D
++	if body==null or body.scene_file_path!="res://assets/encounters/shore.glb" or model.model!=body:return false
++	clip=resource.get_animation(CLIP)
++	if clip==null or absf(clip.length-(WIND+RECOVERY))>.0001 or clip.get_track_count()!=25 or clip.loop_mode!=Animation.LOOP_NONE:return false
++	var original:=body.find_children("*","MeshInstance3D",true,false)
++	if original.size()!=24:return false
++	var surfaces=0
++	for part in original:
++		if part.mesh==null or part.skin!=null:return false
++		surfaces+=part.mesh.get_surface_count()
++	if surfaces!=123:return false
++	for track in clip.get_track_count():
++		var path:=clip.track_get_path(track)
++		var part:=body.get_node_or_null(path) as MeshInstance3D
++		if part==null or path.get_subname_count()!=0 or not original.has(part):return false
++		if clip.track_get_key_count(track)<100 or absf(clip.track_get_key_time(track,0))>.0001 or absf(clip.track_get_key_time(track,clip.track_get_key_count(track)-1)-clip.length)>.0001:return false
++		parts[path]=part
++		match clip.track_get_type(track):
++			Animation.TYPE_POSITION_3D:
++				if String(path)!="Pelvis" or pelvis_track>=0:return false
++				pelvis_track=track
++			Animation.TYPE_ROTATION_3D:
++				if rotation_tracks.has(path):return false
++				rotation_tracks[path]=track
++			_:return false
++	if parts.size()!=24 or rotation_tracks.size()!=24 or pelvis_track<0:return false
++	stock=read_pose()
++	displayed=stock.duplicate()
++	return true
++
++func read_pose()->Dictionary:
++	var values:Dictionary={}
++	for path in parts:
++		values[path]=parts[path].transform
++	return values
++
++func assign_pose(values:Dictionary):
++	for path in values:
++		parts[path].transform=values[path]
++
++# Critical: restore last stock sample BEFORE EnemyArt.animate. Its stock
++# EncounterModels.sample skips repeated time/mode. Never leave an overlay in
++# the cache if a snapshot is repeated or a different mode is selected.
++func before_stock():
++	if not stock.is_empty():assign_pose(stock)
++
++func blend_pose(a:Dictionary,b:Dictionary,w:float)->Dictionary:
++	var result:Dictionary={}
++	for path in b:
++		var aa:Transform3D=a.get(path,b[path])
++		var bb:Transform3D=b[path]
++		result[path]=Transform3D(Basis(aa.basis.get_rotation_quaternion().slerp(bb.basis.get_rotation_quaternion(),w)).scaled(bb.basis.get_scale()),aa.origin.lerp(bb.origin,w))
++	return result
++
++func sample_at(t:float)->Dictionary:
++	var result:Dictionary={}
++	for path in stock:
++		var value:Transform3D=stock[path]
++		var q:=clip.rotation_track_interpolate(rotation_tracks[path],t)
++		value.basis=Basis(q).scaled(value.basis.get_scale())
++		if String(path)=="Pelvis":value.origin=clip.position_track_interpolate(pelvis_track,t)
++		result[path]=value
++	return result
++
++func flat_support(actor:Node3D,height:Callable)->bool:
++	var center:=float(height.call(actor.position))
++	# Exact first fight flat field only; sample the authored 2.85m footprint
++	# rather than assuming that root y alone proves terrain support.
++	for x in [-2.85,0.,2.85]:
++		for z in [-2.85,0.,2.85]:
++			if absf(float(height.call(actor.position+Vector3(x,0,z)))-center)>.006:return false
++	return absf(actor.position.y-center)<.006
++
++func reset(stock_now:Dictionary,why:String,seq:int):
++	active=false
++	exiting=false
++	phase=-1.
++	rendered_phase=-1.
++	phase_from=-1.
++	phase_to=-1.
++	phase_age=0.
++	blocked_seq=seq
++	blend_age=0.
++	displayed=stock_now.duplicate()
++	origin_pose.clear()
++	status=why
++
++func after_stock(actor:Node3D,e:Dictionary,tick:int,dt:float,unsafe:bool,height:Callable):
++	stock=read_pose()
++	var seq:=int(e.get("sequence",-1))
++	var at:Vector3=e.get("p",Vector3.INF)
++	var yaw:=actor.rotation.y
++	var moved:=Vector2(actor.position.x-last_at.x,actor.position.z-last_at.z).length()
++	var turned:=absf(angle_difference(last_yaw,yaw))
++	var authority_moved:=at.distance_to(last_authority)
++	var new_tick:=tick!=last_tick
++	var tick_span:=tick-last_tick
++	var discontinuity:=last_tick<0 or tick<last_tick or tick-last_tick>4 or dt<=0. or dt>.20
++	var first_observation:=last_tick<0
++	last_tick=tick
++	last_at=actor.position
++	last_yaw=yaw
++	last_authority=at
++	if not matches(e) or unsafe or not at.is_finite() or float(e.get("hp",0.))<=0. or discontinuity:
++		reset(stock,"unsafe-stock",seq)
++		last_seq=seq
++		return
++	if new_tick and seq!=last_seq and not first_observation:
++		if active or exiting:
++			# A new wind may begin before previous exit settles. Blend from the
++			# actual last presented pose, but never continue the older clip.
++			active=false
++			exiting=false
++			blend_age=0.
++		blocked_seq=-1
++		last_phase=-1.
++		rendered_phase=-1.
++		phase_from=-1.
++		phase_to=-1.
++		phase_age=0.
++	last_seq=seq
++	var eligible:=false
++	var sampled:=-1.
++	var cast:Dictionary=e.get("cast",{})
++	var receipt:Dictionary=e.get("motion_release",{})
++	# Only the exact authoritative .82/.1.45 swipe, no inferred release.
++	if seq>0 and model.last_mode=="swipe" and seq!=blocked_seq:
++		if cast.get("kind","")=="swipe" and absf(float(cast.get("duration",0.))-WIND)<.0001 and absf(float(cast.get("radius",0.))-2.95)<.0001:
++			var wind:=float(e.get("wind",-1.))
++			if wind>=0. and wind<=WIND+.0001:
++				sampled=clampf(WIND-wind,0.,WIND)
++				eligible=true
++		elif active and receipt.get("kind","")=="swipe":
++			var remaining:=float(receipt.get("remaining",0.))
++			if remaining>0. and remaining<=RECOVERY+.0001:
++				sampled=WIND+clampf(RECOVERY-remaining,0.,RECOVERY)
++				eligible=true
++	# Do not enter a late phase, reacquire after walking, or sample prediction;
++	# same packet may render several times while phase remains authoritative.
++	if eligible and sampled+0.0001<last_phase:eligible=false
++	var stable:=moved<=.005 and turned<=deg_to_rad(2.) and (not new_tick or authority_moved<=.005) and flat_support(actor,height)
++	var hurt:=float(model.last)<float(actor.get_meta("creature_hurt_until",-1.))
++	if active and (not stable or hurt or not eligible):
++		active=false
++		exiting=true
++		blend_age=0.
++		blocked_seq=seq
++		origin_pose=displayed.duplicate()
++	if not active and not exiting and eligible and stable and not hurt and sampled<=.12:
++		active=true
++		origin_pose=displayed.duplicate()
++		blend_age=0.
++		rendered_phase=-1.
++		phase_from=-1.
++		phase_to=-1.
++		phase_age=0.
++	if active:
++		phase=sampled
++		last_phase=sampled
++		# Interpolate between two received phases only. No prediction during
++		# a missing packet; the accepted release marker samples exactly .82
++		# on its first frame, so the visual cannot delay the real hit.
++		var exact_release:=cast.is_empty() and absf(sampled-WIND)<.0001
++		if rendered_phase<0. or exact_release:
++			rendered_phase=sampled
++			phase_from=sampled
++			phase_to=sampled
++			phase_age=0.
++		elif new_tick and absf(sampled-phase_to)>.0001:
++			phase_from=rendered_phase
++			phase_to=sampled
++			phase_age=0.
++			phase_span=clampf(float(tick_span)*.05,.05,.10)
++		phase_age=minf(phase_span,phase_age+dt)
++		rendered_phase=lerpf(phase_from,phase_to,phase_age/phase_span)
++		blend_age=minf(ENTRY,blend_age+dt)
++		displayed=blend_pose(origin_pose,sample_at(rendered_phase),smoothstep(0.,ENTRY,blend_age))
++		status="rake-entry" if blend_age<ENTRY else "rake-supported"
++		assign_pose(displayed)
++	elif exiting:
++		# The very first moving/turn/hurt frame releases the plant. Blend
++		# from last visual pose into *live* stock, not another fixed rake.
++		phase=-1.
++		rendered_phase=-1.
++		blend_age=minf(EXIT,blend_age+dt)
++		displayed=blend_pose(origin_pose,stock,smoothstep(0.,EXIT,blend_age))
++		status="moving-fallback" if blend_age<EXIT else "stock"
++		assign_pose(displayed)
++		if blend_age>=EXIT:
++			exiting=false
++			origin_pose.clear()
++	else:
++		phase=-1.
++		rendered_phase=-1.
++		displayed=stock.duplicate()
++		status="stock"

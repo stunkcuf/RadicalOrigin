@@ -1,0 +1,86 @@
+{
+  "unsafe-stock": {
+    "samples": 1,
+    "sole_min_m": 0.13522359353009009,
+    "sole_max_m": 0.13522565073938989,
+    "vertex_min_m": 0.13522359353009009,
+    "midpoint_vertex_min_m": 0.06872356172494494,
+    "radius_m": 2.9550230478205144,
+    "midpoint_radius_m": 2.7895828432195966,
+    "max_foot_step_m_25ms": 0.13300000977056387,
+    "max_hand_step_m_25ms": 0.8221365585269592
+  },
+  "rake-entry": {
+    "samples": 24,
+    "sole_min_m": 0.0022057569162414197,
+    "sole_max_m": 0.31591383069031603,
+    "vertex_min_m": -0.022368189500510675,
+    "midpoint_vertex_min_m": -0.026368038139417856,
+    "radius_m": 2.739878918768467,
+    "midpoint_radius_m": 2.748335640916853,
+    "max_foot_step_m_25ms": 0.082180226396385,
+    "max_hand_step_m_25ms": 0.1674303096258367
+  },
+  "moving-fallback": {
+    "samples": 5,
+    "sole_min_m": 0.011630473009446309,
+    "sole_max_m": 0.16214882132485411,
+    "vertex_min_m": 0.011630473009446309,
+    "midpoint_vertex_min_m": 0.006921337527101697,
+    "radius_m": 2.9389182259646653,
+    "midpoint_radius_m": 2.9377715446801758,
+    "max_foot_step_m_25ms": 0.23875721548117038,
+    "max_hand_step_m_25ms": 0.2024312791263088
+  },
+  "stock": {
+    "samples": 145,
+    "sole_min_m": 0.13521403296989742,
+    "sole_max_m": 0.34387492242907475,
+    "vertex_min_m": -0.029999971389771958,
+    "midpoint_vertex_min_m": -0.029999971389771958,
+    "radius_m": 3.116827968352998,
+    "midpoint_radius_m": 3.11683139515865,
+    "max_foot_step_m_25ms": 0.4788756205989879,
+    "max_hand_step_m_25ms": 0.705120265575249
+  },
+  "rake-supported": {
+    "samples": 126,
+    "sole_min_m": 0.002154638104933937,
+    "sole_max_m": 0.0022349726050732714,
+    "vertex_min_m": 0.002154638104933937,
+    "midpoint_vertex_min_m": 0.0021710630238373496,
+    "radius_m": 2.8487127598774937,
+    "midpoint_radius_m": 2.8487127598774937,
+    "max_foot_step_m_25ms": 0.003151697905885897,
+    "max_hand_step_m_25ms": 0.36018394979480955
+  },
+  "max_supported_rotation_error_deg": 2.072762276666834e-05,
+  "max_supported_position_error_m": 3.059199248174926e-05,
+  "min_separation_m": 1.12252807617188,
+  "release_events": [
+    {
+      "i": 25,
+      "seq": 1,
+      "hp": 134.0,
+      "state": "rake-supported",
+      "phase": 0.82,
+      "separation": 2.54002380371094
+    },
+    {
+      "i": 71,
+      "seq": 2,
+      "hp": 118.0,
+      "state": "rake-supported",
+      "phase": 0.82,
+      "separation": 1.12252807617188
+    },
+    {
+      "i": 117,
+      "seq": 3,
+      "hp": 102.0,
+      "state": "stock",
+      "phase": -1.0,
+      "separation": 1.12252807617188
+    }
+  ]
+}

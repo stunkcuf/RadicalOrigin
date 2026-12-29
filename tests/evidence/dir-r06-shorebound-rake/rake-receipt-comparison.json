@@ -1,0 +1,53 @@
+{
+  "headless_b_vs_stock": {
+    "samples": [
+      300,
+      300
+    ],
+    "nonmatching": {}
+  },
+  "headless_b_vs_second_recipient": {
+    "samples": [
+      300,
+      300
+    ],
+    "nonmatching": {}
+  },
+  "native_b_vs_native_stock": {
+    "samples": [
+      300,
+      300
+    ],
+    "nonmatching": {}
+  },
+  "native_b_vs_headless_b": {
+    "samples": [
+      300,
+      300
+    ],
+    "nonmatching": {}
+  },
+  "headless_b_stock_cache_matches": 300,
+  "native_b_stock_cache_matches": 300,
+  "states": {
+    "stock": 145,
+    "rake-entry": 24,
+    "rake-supported": 126,
+    "moving-fallback": 5,
+    "unsafe-stock": 1
+  },
+  "fixture_failures": {
+    "headless-stock": [],
+    "headless-b": [],
+    "headless-b-remote": [],
+    "native-stock": [],
+    "native-b": []
+  },
+  "cold_v17_identity": {
+    "headless-stock": true,
+    "headless-b": true,
+    "headless-b-remote": true,
+    "native-stock": true,
+    "native-b": true
+  }
+}
