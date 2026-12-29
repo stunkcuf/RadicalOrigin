@@ -1,0 +1,45 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -416,6 +416,8 @@
+ var pitch:=5.2
+ var distance:=10.0
+ var yaw:=0.0
++# Isolated R07 first-fight framing only; never changes input yaw or authority.
++var first_fight_shoulder:=0.0
+ var drag:=0
+ const ClickWalk=preload("res://ground_click_walk.gd")
+ var click_walk:=ClickWalk.new()
+@@ -5983,7 +5985,23 @@
+ 	if player_art.has(local_id()):
+ 		var local:Node3D=player_art[local_id()]
+ 		var bounds:=Wayfinder.extent(Wayfinder.zone(frame.phase))
+-		var target:=orbit_limit(local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw),bounds)
++		# Safe, opt-out-by-orbit/target-clear, near-only shoulder composition.
++		# Do not steer the player or change the saved camera zoom/pitch/yaw.
++		var desired_shoulder:=0.0
++		var selected:=selected_target()
++		if zone_outpost and ShoreRake.matches(selected) and not link_stalled and not departing and last_snapshot_age<=.20 and drag==0 and not (map_open or journal_open or armory_open or controls_open or chat_open or party_open or party_mission_open or trade_open):
++			var local_delta:Vector3=(selected.p-local.position).rotated(Vector3.UP,-yaw)
++			var sep:=Vector2(local_delta.x,local_delta.z).length()
++			# Only the original open first encounter field; keep manual orbit elsewhere.
++			var home_delta:Vector3=local.position-ShoreRake.HOME
++			if Vector2(home_delta.x,home_delta.z).length()<=10. and sep<=4.2 and local_delta.z<-.25 and absf(local_delta.x)<1.4:
++				var lateral:=3.0*(1.-smoothstep(2.8,4.2,sep))*(1.-smoothstep(.6,1.4,absf(local_delta.x)))
++				var check_at:=orbit_limit(local.position+Vector3(1.+lateral,pitch,distance).rotated(Vector3.UP,yaw),bounds)
++				if target_line_clear({"p":local.position},{"p":check_at}) and target_line_clear({"p":selected.p},{"p":check_at}):
++					desired_shoulder=lateral
++		first_fight_shoulder=move_toward(first_fight_shoulder,desired_shoulder,9.*minf(maxf(dt,0.),.05))
++		if drag!=0 or not zone_outpost or link_stalled or departing or last_snapshot_age>.20:first_fight_shoulder=0.
++		var target:=orbit_limit(local.position+Vector3(1.0+first_fight_shoulder,pitch,distance).rotated(Vector3.UP,yaw),bounds)
+ 		var arm:=Vector2(target.x-local.position.x,target.z-local.position.z).length()
+ 		if arm<distance:
+ 			target.y=local.position.y+maxf(3.0,pitch*arm/distance)
+@@ -5993,7 +6011,7 @@
+ 			# A returning traveler may be kilometres from the title camera.
+ 			g.cam.position=target
+ 		g.cam.position=orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
+-		var focus:=local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw)
++		var focus:=local.position+Vector3(0,1.5,-.5-first_fight_shoulder*.16).rotated(Vector3.UP,yaw)
+ 		g.cam.look_at(focus)
+ 		if zone_outpost: Outpost.clear_view(outpost_art,g.cam.position,focus)
+ 	update_wayfinder()

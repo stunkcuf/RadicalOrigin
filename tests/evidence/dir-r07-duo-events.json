@@ -1,0 +1,450 @@
+{
+  "avoided": 3,
+  "build": 3257,
+  "captures": [],
+  "cold_v17_identity": true,
+  "credit_ops": [
+    {
+      "id": 1,
+      "op": "story_0_8",
+      "success": true,
+      "tick": 123
+    }
+  ],
+  "defeat_tick": 123,
+  "dodges": 3,
+  "duo": true,
+  "events": [
+    {
+      "detail": {
+        "duo": true,
+        "eid": 1,
+        "p": [
+          149.199996948242,
+          0.0,
+          28.0
+        ]
+      },
+      "kind": "staged pre-fight",
+      "tick": 4
+    },
+    {
+      "detail": 1,
+      "kind": "click selected",
+      "tick": 4
+    },
+    {
+      "detail": {
+        "ids": [
+          1
+        ],
+        "old": [],
+        "story1": 0,
+        "story2": 0
+      },
+      "kind": "site0 unique ids",
+      "tick": 5
+    },
+    {
+      "detail": {
+        "hp": 222.0,
+        "id": 1,
+        "max": 222.0
+      },
+      "kind": "enemy hp",
+      "tick": 5
+    },
+    {
+      "detail": 150.0,
+      "kind": "hero hp",
+      "tick": 5
+    },
+    {
+      "detail": {
+        "from": -1,
+        "to": 1
+      },
+      "kind": "target changed",
+      "tick": 5
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 222.0,
+        "key": 50,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 10
+    },
+    {
+      "detail": {
+        "hp": 180.0,
+        "id": 1,
+        "max": 222.0
+      },
+      "kind": "enemy hp",
+      "tick": 11
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 180.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 13
+    },
+    {
+      "detail": {
+        "hp": 152.0,
+        "id": 1,
+        "max": 222.0
+      },
+      "kind": "enemy hp",
+      "tick": 14
+    },
+    {
+      "detail": {
+        "direction": [
+          -1.0,
+          -4.37113882867379e-08
+        ],
+        "hp": 150.0,
+        "p": [
+          151.999984741211,
+          0.0,
+          28.0
+        ],
+        "sent": true,
+        "sequence": 1
+      },
+      "kind": "Shift requested",
+      "tick": 22
+    },
+    {
+      "detail": {
+        "distance": 3.800048828125,
+        "hp": 150.0,
+        "position": [
+          148.199935913086,
+          0.0,
+          28.0
+        ],
+        "serial": 3
+      },
+      "kind": "accepted dodge",
+      "tick": 23
+    },
+    {
+      "detail": {
+        "hp_after": 150.0,
+        "hp_before": 150.0,
+        "id": 1,
+        "outside": true,
+        "position": [
+          148.199935913086,
+          0.0,
+          28.0
+        ],
+        "seq": 1
+      },
+      "kind": "cast resolved",
+      "tick": 31
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 152.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 35
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 152.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 38
+    },
+    {
+      "detail": {
+        "hp": 124.0,
+        "id": 1,
+        "max": 222.0
+      },
+      "kind": "enemy hp",
+      "tick": 39
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 124.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 54
+    },
+    {
+      "detail": {
+        "hp": 96.0,
+        "id": 1,
+        "max": 222.0
+      },
+      "kind": "enemy hp",
+      "tick": 55
+    },
+    {
+      "detail": {
+        "direction": [
+          -1.0,
+          -4.37113882867379e-08
+        ],
+        "hp": 150.0,
+        "p": [
+          150.159927368164,
+          0.0,
+          28.0
+        ],
+        "sent": true,
+        "sequence": 2
+      },
+      "kind": "Shift requested",
+      "tick": 65
+    },
+    {
+      "detail": {
+        "distance": 3.800048828125,
+        "hp": 150.0,
+        "position": [
+          146.359878540039,
+          0.0,
+          28.0
+        ],
+        "serial": 6
+      },
+      "kind": "accepted dodge",
+      "tick": 66
+    },
+    {
+      "detail": {
+        "hp_after": 150.0,
+        "hp_before": 150.0,
+        "id": 1,
+        "outside": true,
+        "position": [
+          146.359878540039,
+          0.0,
+          28.0
+        ],
+        "seq": 2
+      },
+      "kind": "cast resolved",
+      "tick": 74
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 96.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 76
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 96.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 79
+    },
+    {
+      "detail": {
+        "hp": 68.0,
+        "id": 1,
+        "max": 222.0
+      },
+      "kind": "enemy hp",
+      "tick": 80
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 68.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 95
+    },
+    {
+      "detail": {
+        "hp": 40.0,
+        "id": 1,
+        "max": 222.0
+      },
+      "kind": "enemy hp",
+      "tick": 96
+    },
+    {
+      "detail": {
+        "direction": [
+          -1.0,
+          -4.37113882867379e-08
+        ],
+        "hp": 150.0,
+        "p": [
+          147.759872436523,
+          0.0,
+          28.0
+        ],
+        "sent": true,
+        "sequence": 3
+      },
+      "kind": "Shift requested",
+      "tick": 108
+    },
+    {
+      "detail": {
+        "distance": 3.800048828125,
+        "hp": 150.0,
+        "position": [
+          143.959823608398,
+          0.0,
+          28.0
+        ],
+        "serial": 9
+      },
+      "kind": "accepted dodge",
+      "tick": 109
+    },
+    {
+      "detail": {
+        "hp_after": 150.0,
+        "hp_before": 150.0,
+        "id": 1,
+        "outside": true,
+        "position": [
+          143.959823608398,
+          0.0,
+          28.0
+        ],
+        "seq": 3
+      },
+      "kind": "cast resolved",
+      "tick": 117
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 40.0,
+        "key": 49,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 119
+    },
+    {
+      "detail": {
+        "enemy": 1,
+        "hp": 40.0,
+        "key": 50,
+        "sent": true
+      },
+      "kind": "attack key",
+      "tick": 122
+    },
+    {
+      "detail": {
+        "ids": [],
+        "old": [
+          1
+        ],
+        "story1": 8,
+        "story2": 0
+      },
+      "kind": "site0 unique ids",
+      "tick": 123
+    },
+    {
+      "detail": {
+        "from": 1,
+        "to": 0
+      },
+      "kind": "target changed",
+      "tick": 123
+    },
+    {
+      "detail": {
+        "hp": 150.0,
+        "id": 1,
+        "peer_story": 0,
+        "story": 8,
+        "target": 0
+      },
+      "kind": "personal guardian credit",
+      "tick": 123
+    },
+    {
+      "detail": {
+        "ids": [
+          3
+        ],
+        "old": [],
+        "story1": 8,
+        "story2": 0
+      },
+      "kind": "site0 unique ids",
+      "tick": 323
+    },
+    {
+      "detail": {
+        "new": 3,
+        "old": 1,
+        "target": 0,
+        "ticks_after_credit": 200
+      },
+      "kind": "replacement actual id",
+      "tick": 323
+    },
+    {
+      "detail": {
+        "expected": 3,
+        "picked": 3
+      },
+      "kind": "fresh click replacement",
+      "tick": 340
+    },
+    {
+      "detail": 0,
+      "kind": "explicit clear",
+      "tick": 340
+    }
+  ],
+  "failures": [],
+  "final_hp": 150.0,
+  "final_p": [
+    139.759841918945,
+    0.0,
+    28.0
+  ],
+  "frame_wait_ms": [],
+  "new_id": 3,
+  "old_id": 1,
+  "runtime_hash": "cf503272d53d82141d616fe5ac8a4f35c3c579c85cf4d20ec2b120bb1e0637aa",
+  "scope": "source-time exact isolated staged first combat, real accepted 20Hz authority and compact snapshot; not wall-clock or Windows/WAN",
+  "spawn_again": 323,
+  "rows_count": 379,
+  "raw_sha256": "cd2b785c44198580f561fc7b50c946c69fd139bb7c55ece07f277250b2ad17bd"
+}
