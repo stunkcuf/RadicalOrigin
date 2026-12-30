@@ -1,0 +1,1081 @@
+{
+  "classification": "offline exact geometry BVH diagnostic; native exact static camera equations, discrete samples, no engine proposal mount, full stock world or live gameplay/target GPU visual proof",
+  "native_sha256": "4dd62d2aed766882ab366b5c6a6edf2ce4e0dfebb285a301da1a49d4cceb986e",
+  "blend_sha256": "45877daeb66fda8d1c55f5cfd3561770b38b16233e300d9316dde8f9b6085471",
+  "camera_samples": 41700,
+  "route_points": 139,
+  "modes": {
+    "near": {
+      "stock_triangle_faces": 183500,
+      "stock_degenerate_skipped": 18,
+      "proposal_triangle_faces": 15680,
+      "proposal_degenerate_skipped": 120,
+      "ray_classes": {
+        "orbit_focus_all": {
+          "rays": 41700,
+          "newly_blocked": 177,
+          "proposal_hits": 188,
+          "stock_hits": 4217,
+          "new_group_hits": {
+            "A02": 37,
+            "W01": 140
+          },
+          "witnesses": [
+            {
+              "group": "A02",
+              "part": "A02 | crown3 | stock 2645",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.081481933594,
+                  0.0,
+                  43.3663330078125
+                ],
+                "stage": "",
+                "tick": 790.0
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 5.2,
+              "camera": [
+                142.0810546875,
+                5.19999980926514,
+                58.3662109375
+              ],
+              "focus": [
+                141.081481933594,
+                1.5,
+                42.8663330078125
+              ],
+              "endpoint": [
+                141.08148193359375,
+                1.5,
+                42.8663330078125
+              ],
+              "hit": [
+                142.0139923095703,
+                4.951767921447754,
+                57.32632827758789
+              ],
+              "hit_distance": 1.0712016820907593
+            },
+            {
+              "group": "A02",
+              "part": "A02 | crown1 | stock 2643",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.94807434082,
+                  0.0,
+                  43.7129745483398
+                ],
+                "stage": "",
+                "tick": 793.333333333333
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                142.9482421875,
+                3.0,
+                58.712890625
+              ],
+              "focus": [
+                141.94807434082,
+                1.5,
+                43.2129745483398
+              ],
+              "endpoint": [
+                141.9480743408203,
+                1.5,
+                43.212974548339844
+              ],
+              "hit": [
+                142.85186767578125,
+                2.8554580211639404,
+                57.219295501708984
+              ],
+              "hit_distance": 1.5036629438400269
+            },
+            {
+              "group": "A02",
+              "part": "A02 | crown2 | stock 2644",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.94807434082,
+                  0.0,
+                  43.7129745483398
+                ],
+                "stage": "",
+                "tick": 793.333333333333
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 5.2,
+              "camera": [
+                142.9482421875,
+                5.19999980926514,
+                58.712890625
+              ],
+              "focus": [
+                141.94807434082,
+                1.5,
+                43.2129745483398
+              ],
+              "endpoint": [
+                141.9480743408203,
+                1.5,
+                43.212974548339844
+              ],
+              "hit": [
+                142.94015502929688,
+                5.170080661773682,
+                58.587554931640625
+              ],
+              "hit_distance": 0.12911085784435272
+            },
+            {
+              "group": "A02",
+              "part": "A02 | crown1 | stock 2643",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  142.814682006836,
+                  0.0,
+                  44.0596160888672
+                ],
+                "stage": "",
+                "tick": 796.666666666667
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                143.814453125,
+                3.0,
+                59.0595703125
+              ],
+              "focus": [
+                142.814682006836,
+                1.5,
+                43.5596160888672
+              ],
+              "endpoint": [
+                142.81468200683594,
+                1.5,
+                43.55961608886719
+              ],
+              "hit": [
+                143.6599884033203,
+                2.768240451812744,
+                56.664730072021484
+              ],
+              "hit_distance": 2.410982847213745
+            }
+          ],
+          "group_examples": {
+            "A02": {
+              "group": "A02",
+              "part": "A02 | crown3 | stock 2645",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.081481933594,
+                  0.0,
+                  43.3663330078125
+                ],
+                "stage": "",
+                "tick": 790.0
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 5.2,
+              "camera": [
+                142.0810546875,
+                5.19999980926514,
+                58.3662109375
+              ],
+              "focus": [
+                141.081481933594,
+                1.5,
+                42.8663330078125
+              ],
+              "endpoint": [
+                141.08148193359375,
+                1.5,
+                42.8663330078125
+              ],
+              "hit": [
+                142.0139923095703,
+                4.951767921447754,
+                57.32632827758789
+              ],
+              "hit_distance": 1.0712016820907593
+            },
+            "W01": {
+              "group": "W01",
+              "part": "W01 | Shelter single restrained textile roof",
+              "point": {
+                "heading": -2.12152089220709,
+                "p": [
+                  164.29052734375,
+                  0.0,
+                  53.0848274230957
+                ],
+                "stage": "accepted R64 sample",
+                "tick": 880.0
+              },
+              "yaw_sample": 3,
+              "yaw_rad": 0.785398163397448,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                175.6044921875,
+                3.0,
+                62.984375
+              ],
+              "focus": [
+                163.936981201172,
+                1.5,
+                52.731273651123
+              ],
+              "endpoint": [
+                163.93698120117188,
+                1.5,
+                52.73127365112305
+              ],
+              "hit": [
+                175.41078186035156,
+                2.9750959873199463,
+                62.81414794921875
+              ],
+              "hit_distance": 0.2590797245502472
+            }
+          }
+        },
+        "orbit_default_10m_5_2_all_yaw": {
+          "rays": 3475,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 433,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_default_focus": {
+          "rays": 139,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 6,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_default_body": {
+          "rays": 139,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 8,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_default_face": {
+          "rays": 139,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 5,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_tower_sample": {
+          "rays": 65,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 65,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "E_Meet the Lost Wayfarer": {
+          "rays": 277,
+          "newly_blocked": 6,
+          "proposal_hits": 7,
+          "stock_hits": 15,
+          "new_group_hits": {
+            "W01": 6
+          },
+          "witnesses": [
+            {
+              "group": "W01",
+              "part": "W01 | Shelter eave beam",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 20,
+              "yaw_rad": 5.23598775598299,
+              "distance": 10.0,
+              "pitch": 3.0,
+              "camera": [
+                173.9765625,
+                3.0,
+                63.9892578125
+              ],
+              "focus": [
+                182.569961547852,
+                1.5,
+                57.8731384277344
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                175.28070068359375,
+                3.0195162296295166,
+                63.21000289916992
+              ],
+              "hit_distance": 1.5193394422531128
+            },
+            {
+              "group": "W01",
+              "part": "W01 | Shelter single restrained textile roof",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 21,
+              "yaw_rad": 5.49778714378214,
+              "distance": 10.0,
+              "pitch": 3.0,
+              "camera": [
+                175.7734375,
+                3.0,
+                65.9013671875
+              ],
+              "focus": [
+                182.490493774414,
+                1.5,
+                57.7695846557617
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                178.54214477539062,
+                3.0504837036132812,
+                63.24209976196289
+              ],
+              "hit_distance": 3.839273691177368
+            },
+            {
+              "group": "W01",
+              "part": "W01 | Shelter timber upright.003",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 21,
+              "yaw_rad": 5.49778714378214,
+              "distance": 15.0,
+              "pitch": 1.35,
+              "camera": [
+                172.2373046875,
+                1.35000002384186,
+                69.43701171875
+              ],
+              "focus": [
+                182.490493774414,
+                1.5,
+                57.7695846557617
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                174.51231384277344,
+                1.6981351375579834,
+                67.2249984741211
+              ],
+              "hit_distance": 3.192152976989746
+            },
+            {
+              "group": "W01",
+              "part": "W01 | Shelter eave beam.001",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 21,
+              "yaw_rad": 5.49778714378214,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                172.2373046875,
+                3.0,
+                69.43701171875
+              ],
+              "focus": [
+                182.490493774414,
+                1.5,
+                57.7695846557617
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                174.52774047851562,
+                3.029207944869995,
+                67.20999908447266
+              ],
+              "hit_distance": 3.1947624683380127
+            }
+          ],
+          "group_examples": {
+            "W01": {
+              "group": "W01",
+              "part": "W01 | Shelter eave beam",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 20,
+              "yaw_rad": 5.23598775598299,
+              "distance": 10.0,
+              "pitch": 3.0,
+              "camera": [
+                173.9765625,
+                3.0,
+                63.9892578125
+              ],
+              "focus": [
+                182.569961547852,
+                1.5,
+                57.8731384277344
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                175.28070068359375,
+                3.0195162296295166,
+                63.21000289916992
+              ],
+              "hit_distance": 1.5193394422531128
+            }
+          }
+        },
+        "default_E_Meet the Lost Wayfarer": {
+          "rays": 25,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 1,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "E_Speak to Tidekeeper Orin": {
+          "rays": 280,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 18,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "default_E_Speak to Tidekeeper Orin": {
+          "rays": 25,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 3,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        }
+      }
+    },
+    "far": {
+      "stock_triangle_faces": 60702,
+      "stock_degenerate_skipped": 8,
+      "proposal_triangle_faces": 7316,
+      "proposal_degenerate_skipped": 0,
+      "ray_classes": {
+        "orbit_focus_all": {
+          "rays": 41700,
+          "newly_blocked": 178,
+          "proposal_hits": 188,
+          "stock_hits": 4179,
+          "new_group_hits": {
+            "A02": 37,
+            "W01": 141
+          },
+          "witnesses": [
+            {
+              "group": "A02",
+              "part": "A02 | crown3 | stock 2645",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.081481933594,
+                  0.0,
+                  43.3663330078125
+                ],
+                "stage": "",
+                "tick": 790.0
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 5.2,
+              "camera": [
+                142.0810546875,
+                5.19999980926514,
+                58.3662109375
+              ],
+              "focus": [
+                141.081481933594,
+                1.5,
+                42.8663330078125
+              ],
+              "endpoint": [
+                141.08148193359375,
+                1.5,
+                42.8663330078125
+              ],
+              "hit": [
+                142.0139923095703,
+                4.951767921447754,
+                57.32632827758789
+              ],
+              "hit_distance": 1.0712016820907593
+            },
+            {
+              "group": "A02",
+              "part": "A02 | crown1 | stock 2643",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.94807434082,
+                  0.0,
+                  43.7129745483398
+                ],
+                "stage": "",
+                "tick": 793.333333333333
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                142.9482421875,
+                3.0,
+                58.712890625
+              ],
+              "focus": [
+                141.94807434082,
+                1.5,
+                43.2129745483398
+              ],
+              "endpoint": [
+                141.9480743408203,
+                1.5,
+                43.212974548339844
+              ],
+              "hit": [
+                142.85186767578125,
+                2.8554580211639404,
+                57.219295501708984
+              ],
+              "hit_distance": 1.5036629438400269
+            },
+            {
+              "group": "A02",
+              "part": "A02 | crown2 | stock 2644",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.94807434082,
+                  0.0,
+                  43.7129745483398
+                ],
+                "stage": "",
+                "tick": 793.333333333333
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 5.2,
+              "camera": [
+                142.9482421875,
+                5.19999980926514,
+                58.712890625
+              ],
+              "focus": [
+                141.94807434082,
+                1.5,
+                43.2129745483398
+              ],
+              "endpoint": [
+                141.9480743408203,
+                1.5,
+                43.212974548339844
+              ],
+              "hit": [
+                142.94015502929688,
+                5.170080661773682,
+                58.587554931640625
+              ],
+              "hit_distance": 0.12911085784435272
+            },
+            {
+              "group": "A02",
+              "part": "A02 | crown1 | stock 2643",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  142.814682006836,
+                  0.0,
+                  44.0596160888672
+                ],
+                "stage": "",
+                "tick": 796.666666666667
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                143.814453125,
+                3.0,
+                59.0595703125
+              ],
+              "focus": [
+                142.814682006836,
+                1.5,
+                43.5596160888672
+              ],
+              "endpoint": [
+                142.81468200683594,
+                1.5,
+                43.55961608886719
+              ],
+              "hit": [
+                143.6599884033203,
+                2.768240451812744,
+                56.664730072021484
+              ],
+              "hit_distance": 2.410982847213745
+            }
+          ],
+          "group_examples": {
+            "A02": {
+              "group": "A02",
+              "part": "A02 | crown3 | stock 2645",
+              "point": {
+                "heading": -1.95130523374672,
+                "p": [
+                  141.081481933594,
+                  0.0,
+                  43.3663330078125
+                ],
+                "stage": "",
+                "tick": 790.0
+              },
+              "yaw_sample": 0,
+              "yaw_rad": 0.0,
+              "distance": 15.0,
+              "pitch": 5.2,
+              "camera": [
+                142.0810546875,
+                5.19999980926514,
+                58.3662109375
+              ],
+              "focus": [
+                141.081481933594,
+                1.5,
+                42.8663330078125
+              ],
+              "endpoint": [
+                141.08148193359375,
+                1.5,
+                42.8663330078125
+              ],
+              "hit": [
+                142.0139923095703,
+                4.951767921447754,
+                57.32632827758789
+              ],
+              "hit_distance": 1.0712016820907593
+            },
+            "W01": {
+              "group": "W01",
+              "part": "W01 FAR | Shelter single restrained textile roof",
+              "point": {
+                "heading": -2.12152089220709,
+                "p": [
+                  164.29052734375,
+                  0.0,
+                  53.0848274230957
+                ],
+                "stage": "accepted R64 sample",
+                "tick": 880.0
+              },
+              "yaw_sample": 3,
+              "yaw_rad": 0.785398163397448,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                175.6044921875,
+                3.0,
+                62.984375
+              ],
+              "focus": [
+                163.936981201172,
+                1.5,
+                52.731273651123
+              ],
+              "endpoint": [
+                163.93698120117188,
+                1.5,
+                52.73127365112305
+              ],
+              "hit": [
+                175.41078186035156,
+                2.9750959873199463,
+                62.81414794921875
+              ],
+              "hit_distance": 0.2590797245502472
+            }
+          }
+        },
+        "orbit_default_10m_5_2_all_yaw": {
+          "rays": 3475,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 431,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_default_focus": {
+          "rays": 139,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 6,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_default_body": {
+          "rays": 139,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 8,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_default_face": {
+          "rays": 139,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 5,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "ordinary_heading_tower_sample": {
+          "rays": 65,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 65,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "E_Meet the Lost Wayfarer": {
+          "rays": 277,
+          "newly_blocked": 6,
+          "proposal_hits": 7,
+          "stock_hits": 15,
+          "new_group_hits": {
+            "W01": 6
+          },
+          "witnesses": [
+            {
+              "group": "W01",
+              "part": "W01 FAR | Shelter eave beam",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 20,
+              "yaw_rad": 5.23598775598299,
+              "distance": 10.0,
+              "pitch": 3.0,
+              "camera": [
+                173.9765625,
+                3.0,
+                63.9892578125
+              ],
+              "focus": [
+                182.569961547852,
+                1.5,
+                57.8731384277344
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                175.28070068359375,
+                3.0195162296295166,
+                63.21000289916992
+              ],
+              "hit_distance": 1.5193394422531128
+            },
+            {
+              "group": "W01",
+              "part": "W01 FAR | Shelter single restrained textile roof",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 21,
+              "yaw_rad": 5.49778714378214,
+              "distance": 10.0,
+              "pitch": 3.0,
+              "camera": [
+                175.7734375,
+                3.0,
+                65.9013671875
+              ],
+              "focus": [
+                182.490493774414,
+                1.5,
+                57.7695846557617
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                178.54214477539062,
+                3.0504837036132812,
+                63.24209976196289
+              ],
+              "hit_distance": 3.839273691177368
+            },
+            {
+              "group": "W01",
+              "part": "W01 FAR | Shelter timber upright.003",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 21,
+              "yaw_rad": 5.49778714378214,
+              "distance": 15.0,
+              "pitch": 1.35,
+              "camera": [
+                172.2373046875,
+                1.35000002384186,
+                69.43701171875
+              ],
+              "focus": [
+                182.490493774414,
+                1.5,
+                57.7695846557617
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                174.51231384277344,
+                1.6981351375579834,
+                67.2249984741211
+              ],
+              "hit_distance": 3.192152976989746
+            },
+            {
+              "group": "W01",
+              "part": "W01 FAR | Shelter eave beam.001",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 21,
+              "yaw_rad": 5.49778714378214,
+              "distance": 15.0,
+              "pitch": 3.0,
+              "camera": [
+                172.2373046875,
+                3.0,
+                69.43701171875
+              ],
+              "focus": [
+                182.490493774414,
+                1.5,
+                57.7695846557617
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                174.52774047851562,
+                3.029207944869995,
+                67.20999908447266
+              ],
+              "hit_distance": 3.1947624683380127
+            }
+          ],
+          "group_examples": {
+            "W01": {
+              "group": "W01",
+              "part": "W01 FAR | Shelter eave beam",
+              "point": {
+                "heading": 0.540419500270584,
+                "p": [
+                  182.136947631836,
+                  0.0,
+                  58.1231384277344
+                ],
+                "stage": "Meet the Lost Wayfarer",
+                "tick": 950.0
+              },
+              "yaw_sample": 20,
+              "yaw_rad": 5.23598775598299,
+              "distance": 10.0,
+              "pitch": 3.0,
+              "camera": [
+                173.9765625,
+                3.0,
+                63.9892578125
+              ],
+              "focus": [
+                182.569961547852,
+                1.5,
+                57.8731384277344
+              ],
+              "endpoint": [
+                184.0,
+                3.1500000953674316,
+                58.0
+              ],
+              "hit": [
+                175.28070068359375,
+                3.0195162296295166,
+                63.21000289916992
+              ],
+              "hit_distance": 1.5193394422531128
+            }
+          }
+        },
+        "default_E_Meet the Lost Wayfarer": {
+          "rays": 25,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 1,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "E_Speak to Tidekeeper Orin": {
+          "rays": 280,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 17,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        },
+        "default_E_Speak to Tidekeeper Orin": {
+          "rays": 25,
+          "newly_blocked": 0,
+          "proposal_hits": 0,
+          "stock_hits": 3,
+          "new_group_hits": {},
+          "witnesses": [],
+          "group_examples": {}
+        }
+      }
+    }
+  }
+}

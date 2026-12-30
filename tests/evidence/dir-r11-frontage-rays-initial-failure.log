@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/edcaec62ae97/recovery66/proposal_mesh_rays.py", line 38, in <module>
+    assert all(sum(o.name.startswith(t['id']+' | ') for o in tree_objects)==4 for t in plan['trees'])
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Blender 4.3.2
+Read blend: "/workspace/scratch/edcaec62ae97/recovery66/inspection/tidewatch_approach_r1/output/Tidewatch-Approach-and-Frontage-R1-Editable-HOLD.blend"
+
+Blender quit
