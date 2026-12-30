@@ -1,0 +1,75 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+EMBEDDED FLOW cold/warm/corrupt-repair verified 07ad13747cb07001f57ef6ac76369958693d13141cdd59156fdc732af0e8548a
+EXACT MOUNT packs/game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck:143991700
+EXACT MOUNT packs/patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck:97020536
+EXACT MOUNT packs/trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck:52369928
+EXACT MOUNT packs/field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck:82105100
+EXACT MOUNT packs/encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck:144970692
+EXACT MOUNT packs/settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck:24722152
+MAIN PACKED SCENE LOADED; changed compiled flow 07ad13747cb07001f57ef6ac76369958693d13141cdd59156fdc732af0e8548a
+Exact recovery HUD source 5bb82f4c01de23c4d861b48028b4f6099f4ce9ae0c656d02d4e3c64aae93ca95
+Exact inventory source compiled; QA-only traced draw and HUD preload redirect verified bab16967eb4ffeacc006343840202b59fe9e30507f88301a6a8129bdb3b04d50
+R06 runtime source override a5264aeac81afc6ac695052e81f00b1b6192e3fd199a94c420a9c029c6ef2898
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1602)
+     GDScript backtrace (most recent call first):
+         [0] run (gdscript://-9223371864351439321.gd:363)
+EVENT {"data":{"build":3257,"goal":{"controls":"M map • E to accept when close","progress":"1/4 • Accept your commission","task":"Meet Steward Ilyra","title":"YOUR FIRST COMMISSION","why":"Help supply the Waystation with a Conduit Seal."},"p":[-4.5,0.0,13.0]},"kind":"actual arrival","tick":1}
+EVENT {"data":{"label":[-8.0,3.40000009536743,11.0],"reach":2.7,"rest_bounds":{"max":[-6.57012557983398,2.70886015892029,11.407320022583],"meshes":5,"min":[-8.7286319732666,0.0279659107327461,10.592679977417]},"steward":[-8.0,0.0,11.0]},"kind":"Ilyra native contract","tick":1}
+EVENT {"data":{"actions":0,"route":"first_journey","story":0},"kind":"Journal toggle","tick":1}
+EVENT {"data":{"goal":[-8.0,0.0,11.0],"note":"M map • E to accept when close","p":[-4.5,0.0,13.0],"progress":"1/4 • Accept your commission","task":"Meet Steward Ilyra"},"kind":"objective","tick":1}
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1602)
+     GDScript backtrace (most recent call first):
+         [0] recovery_pair (gdscript://-9223371864351439321.gd:236)
+         [1] run (gdscript://-9223371864351439321.gd:399)
+EVENT {"data":{"expected":["Safe town","Empty"],"heal":0.0,"hp":150.0,"stock":0,"tick":6},"kind":"recovery readout Ilyra local E preserved","tick":6}
+EVENT {"data":{"after":{"action":5,"action_id":1,"fx":[-8.0,0.0,11.0],"pos":[-5.71554136276245,0.0,12.3054056167603],"state":[true,0,0,0,0,150.0,[0,0,0]]},"after_prompt":"M map • E to gather when close","before":[false,0,0,0,0,150.0,[0,0,0]],"before_prompt":"E to accept","next":{"controls":"M map • E to gather when close","progress":"2/4 • 0/3 Lumenstone","task":"Gather Lumenstone (0/3)","title":"YOUR FIRST COMMISSION","why":"The seal needs three crystals from the plaza."},"notice":"Commission accepted • Gather 3 Lumenstone","rendered_notice":"Commission accepted • Gather 3 Lumenstone"},"kind":"interaction accept","tick":7}
+EVENT {"data":{"goal":[-7.0,0.0,2.0],"note":"M map • E to gather when close","p":[-5.71554136276245,0.0,12.3054056167603],"progress":"2/4 • 0/3 Lumenstone","task":"Gather Lumenstone (0/3)"},"kind":"objective","tick":15}
+EVENT {"data":{"after":{"action":5,"action_id":2,"fx":[-7.0,0.0,2.0],"pos":[-6.68521118164062,0.0,4.52560138702393],"state":[true,1,0,0,0,150.0,[0,0,0]]},"after_prompt":"M map • E to gather when close","before":[true,0,0,0,0,150.0,[0,0,0]],"before_prompt":"E to gather","next":{"controls":"M map • E to gather when close","progress":"2/4 • 1/3 Lumenstone","task":"Gather Lumenstone (1/3)","title":"YOUR FIRST COMMISSION","why":"The seal needs three crystals from the plaza."},"notice":"Lumenstone gathered • 1/3","rendered_notice":"Lumenstone gathered • 1/3"},"kind":"interaction harvest","tick":44}
+EVENT {"data":{"goal":[-5.0,0.0,-6.0],"note":"M map • E to gather when close","p":[-6.68521118164062,0.0,4.52560138702393],"progress":"2/4 • 1/3 Lumenstone","task":"Gather Lumenstone (1/3)"},"kind":"objective","tick":52}
+EVENT {"data":{"after":{"action":5,"action_id":3,"fx":[-5.0,0.0,-6.0],"pos":[-5.40150117874146,0.0,-3.49228310585022],"state":[true,2,0,0,0,150.0,[0,0,0]]},"after_prompt":"M map • E to gather when close","before":[true,1,0,0,0,150.0,[0,0,0]],"before_prompt":"E to gather","next":{"controls":"M map • E to gather when close","progress":"2/4 • 2/3 Lumenstone","task":"Gather Lumenstone (2/3)","title":"YOUR FIRST COMMISSION","why":"The seal needs three crystals from the plaza."},"notice":"Lumenstone gathered • 2/3","rendered_notice":"Lumenstone gathered • 2/3"},"kind":"interaction harvest","tick":82}
+EVENT {"data":{"goal":[5.0,0.0,-6.0],"note":"M map • E to gather when close","p":[-5.40150117874146,0.0,-3.49228310585022],"progress":"2/4 • 2/3 Lumenstone","task":"Gather Lumenstone (2/3)"},"kind":"objective","tick":90}
+EVENT {"data":{"after":{"action":5,"action_id":4,"fx":[5.0,0.0,-6.0],"pos":[2.49232411384583,0.0,-5.39541959762573],"state":[true,3,0,0,0,150.0,[0,0,0]]},"after_prompt":"M map • E to forge when close","before":[true,2,0,0,0,150.0,[0,0,0]],"before_prompt":"E to gather","next":{"controls":"M map • E to forge when close","progress":"3/4 • 3/3 Lumenstone • Forge ready","task":"Forge the Conduit Seal","title":"YOUR FIRST COMMISSION","why":"Renn shapes three crystals into the requested seal."},"notice":"Lumenstone gathered • 3/3","rendered_notice":"Lumenstone gathered • 3/3"},"kind":"interaction harvest","tick":120}
+EVENT {"data":{"goal":[8.0,0.0,11.0],"note":"M map • E to forge when close","p":[2.49232411384583,0.0,-5.39541959762573],"progress":"3/4 • 3/3 Lumenstone • Forge ready","task":"Forge the Conduit Seal"},"kind":"objective","tick":128}
+EVENT {"data":{"after":{"action":5,"action_id":5,"fx":[8.0,0.0,11.0],"pos":[7.21797895431519,0.0,8.67205429077148],"state":[true,0,1,0,0,150.0,[0,0,0]]},"after_prompt":"M map • E to deliver when close","before":[true,3,0,0,0,150.0,[0,0,0]],"before_prompt":"E to forge","next":{"controls":"M map • E to deliver when close","progress":"4/4 • Conduit Seal ready","task":"Deliver the seal to Ilyra","title":"YOUR FIRST COMMISSION","why":"Earn a permanent Ward, Aether and a tonic if room."},"notice":"Conduit Seal forged • Return to Ilyra","rendered_notice":"Conduit Seal forged • Return to Ilyra"},"kind":"interaction craft","tick":182}
+EVENT {"data":{"goal":[-8.0,0.0,11.0],"note":"M map • E to deliver when close","p":[7.21797895431519,0.0,8.67205429077148],"progress":"4/4 • Conduit Seal ready","task":"Deliver the seal to Ilyra"},"kind":"objective","tick":190}
+EVENT {"data":{"after":{"action":5,"action_id":6,"fx":[-8.0,0.0,11.0],"pos":[-5.51391363143921,0.0,10.6196966171265],"state":[false,0,0,1,1,156.0,[0,0,1]]},"after_prompt":"M map • WASD move • T restores tracking","before":[true,0,1,0,0,150.0,[0,0,0]],"before_prompt":"E to deliver","next":{"controls":"M map • E to speak","progress":"Evidence 0/3   •   Shades 0/4","task":"Meet the Lost Wayfarer","title":"THE BROKEN BEACON • 1/3","why":"Learn why you awoke without memories."},"notice":"First seal delivered • Ward +6 HP • Reward saved","rendered_notice":"Seal saved • Ward +6 HP • Wayfarer Knot earned"},"kind":"interaction deliver","tick":237}
+EVENT {"data":{"action_seq":6,"context_note":"","controls":"M map • E to speak","directional":false,"hints":false,"journal":false,"label":"post-delivery next route","map":false,"mode":"first_journey","prompt":"M map • WASD move • T restores tracking","raw_target":[14.0,0.0,24.0],"target":[14.0,0.0,24.0],"tx_count":6,"world_guide":false},"kind":"guidance post-delivery next route","tick":245}
+EVENT {"data":{"expected":["Safe town","Full HP"],"heal":0.0,"hp":156.0,"stock":1,"tick":245},"kind":"recovery readout first earned tonic/full HP","tick":245}
+EVENT {"data":{"actions":6,"route":"first_journey","story":0},"kind":"Journal toggle","tick":246}
+EVENT {"data":{"goal":[14.0,0.0,24.0],"note":"M map • WASD move • T restores tracking","p":[-5.51391363143921,0.0,10.6196966171265],"progress":"Evidence 0/3   •   Shades 0/4","task":"Meet the Lost Wayfarer"},"kind":"objective","tick":246}
+EVENT {"data":{"p":[182.136947631836,0.0,58.1231384277344],"prompt":"E   Read the guide’s account","route":"Meet the Lost Wayfarer","story":1024},"kind":"story E","tick":950}
+EVENT {"data":{"goal":[176.136947631836,0.0,48.1231384277344],"note":"E   Read the guide’s account","p":[182.136947631836,0.0,58.1231384277344],"progress":"Evidence 0/3   •   Shades 0/4","task":"Speak to Tidekeeper Orin"},"kind":"objective","tick":950}
+EVENT {"data":{"p":[170.181396484375,0.0,40.5570793151855],"prompt":"Tab target • Hold 1 Attack • 2 Skill • Shift dodge","route":"Speak to Tidekeeper Orin","story":1025},"kind":"story E","tick":1027}
+EVENT {"data":{"goal":[156.0,0.0,28.0],"note":"Tab target • Hold 1 Attack • 2 Skill • Shift dodge","p":[170.181396484375,0.0,40.5570793151855],"progress":"Evidence 1/3   •   Shades 0/4","task":"Defeat Shorebound Shade 1/4"},"kind":"objective","tick":1027}
+EVENT {"data":{"action_seq":8,"context_note":"Tab target • Hold 1 Attack • 2 Skill • Shift dodge","controls":"Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge","directional":false,"hints":false,"journal":false,"label":"first combat guidance","map":false,"mode":"first_journey","prompt":"Tab target • Hold 1 Attack • 2 Skill • Shift dodge","raw_target":[156.0,0.0,28.0],"target":[156.0,0.0,28.0],"tx_count":8,"world_guide":false},"kind":"guidance first combat guidance","tick":1027}
+EVENT {"data":{"hp":148.0,"id":1,"name":"Shorebound Shade","p":[155.586273193359,0.0,29.1794624328613]},"kind":"first actual guardian","tick":1040}
+EVENT {"data":{"expected":["","Full HP"],"heal":0.0,"hp":156.0,"stock":1,"tick":1079},"kind":"recovery readout actual incoming warning retains strip","tick":1079}
+EVENT {"data":{"enemy_action":1,"hp_after":140.0,"hp_before":156.0,"old_cast":true,"tick":1096},"kind":"actual received Shade hit","tick":1096}
+EVENT {"data":{"expected":["",""],"heal":0.0,"hp":140.0,"stock":1,"tick":1096},"kind":"recovery readout injured before defense","tick":1096}
+EVENT {"data":{"action":3,"guard":1.25,"hp":140.0,"serial":7,"shared":8.0},"kind":"accepted Brace","tick":1097}
+EVENT {"data":{"expected":["timer","timer"],"heal":8.0,"hp":140.0,"stock":1,"tick":1097},"kind":"recovery readout shared defense/tonic cooldown","tick":1097}
+EVENT {"data":1,"kind":"target selected","tick":1098}
+EVENT {"data":{"hp":140.0,"seq":2},"kind":"real dodge avoided cast","tick":1142}
+EVENT {"data":{"hp":140.0,"story":1033,"target":0,"tick":1164},"kind":"first guardian earned","tick":1164}
+EVENT {"data":{"expected":["",""],"heal":0.0,"hp":140.0,"stock":1,"tick":1258},"kind":"recovery readout injured after natural cooldown","tick":1258}
+EVENT {"data":{"after":156.0,"before":140.0,"serial":14,"shared":12.0,"stock":0},"kind":"accepted earned tonic","tick":1259}
+EVENT {"data":{"expected":["timer","Empty"],"heal":12.0,"hp":156.0,"stock":0,"tick":1259},"kind":"recovery readout tonic consumed/empty","tick":1259}
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1602)
+     GDScript backtrace (most recent call first):
+         [0] run (gdscript://-9223371864351439321.gd:525)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1602)
+     GDScript backtrace (most recent call first):
+         [0] recovery_pair (gdscript://-9223371864351439321.gd:236)
+         [1] run (gdscript://-9223371864351439321.gd:530)
+EVENT {"data":{"expected":["Safe town","Empty"],"heal":0.0,"hp":156.0,"stock":0,"tick":1},"kind":"recovery readout cold v17 resumed spent tonic","tick":1}
+EVENT {"data":{"action_seq":17,"context_note":"","controls":"M map • E when close","directional":false,"hints":false,"journal":false,"label":"resumed v17","map":false,"mode":"first_journey","prompt":"M map • WASD move • T restores tracking","raw_target":[14.0,0.0,24.0],"target":[14.0,0.0,24.0],"tx_count":10,"world_guide":false},"kind":"guidance resumed v17","tick":1}
+R64 RECOVERY JOURNEY 1260 m 291.080339193344 guard 1164 dodges 1 avoid 1 failures []

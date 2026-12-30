@@ -1,0 +1,131 @@
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -31,6 +31,8 @@
+ # Outpost combat readability, independent of camera/authority. Switch off in
+ # isolated paired QA only; no settings or persistence change.
+ var field_combat_hud_enabled:=true
++# Isolated starter HUD candidate; no new setting or saved preference.
++var recovery_readout_enabled:=false
+ var field_deferred_plates:=false
+ var field_target_card_drawn:=Rect2()
+ var field_target_side:=false
+@@ -145,10 +147,50 @@
+ 		2: return "%s above 60%% HP, %s otherwise • %.1f m • Shares 2 cooldown"%[Sim.Kit.amount(Sim.Kit.OPENER_DAMAGE*scale),amount,reach]
+ 		_: return "Heal %d HP • %.1f m • Shares 2 cooldown"%[Sim.Kit.PULSE_HEAL,reach]+(" • Hunt assist" if realm_build>=Sim.HUNT_SUPPORT_BUILD else " • No damage")
+ 
++# 3 is class defense (self-healing only for Cleric) and 5 is the
++# consumable. Both use the same acknowledged authority heal timer.
++# Do not infer a fresh ready state from a locally ticking countdown.
++func recovery_readout_active()->bool:
++	return recovery_readout_enabled and trial.realm_build>=3257 and trial.frame.get("realm",false) and trial.frame.get("phase","")=="outpost"
++
++static func recovery_slot_state(me:Dictionary,stock:Array,skill:int,fresh:bool)->Dictionary:
++	var cd:=float(me.get("heal",0.))
++	var hp:=float(me.get("hp",0.))
++	var full:=hp>=float(me.get("max_hp",0.))
++	var healer:=int(me.get("style",-1))==3
++	if hp<=0.:return {"ready":false,"label":"Down","timer":false}
++	if not fresh or float(me.get("travel_lock",0.))>.05:return {"ready":false,"label":"Waiting","timer":false}
++	if skill==3 and me.p.length()<23.:return {"ready":false,"label":"Safe town","timer":false}
++	if skill==Sim.Supplies.DRINK and (stock.size()!=3 or int(stock[2])<=0):return {"ready":false,"label":"Empty","timer":false}
++	if cd>0.:return {"ready":false,"label":"%.1fs"%maxf(.1,cd),"timer":true}
++	if full and (skill==Sim.Supplies.DRINK or healer):return {"ready":false,"label":"Full HP","timer":false}
++	return {"ready":true,"label":"","timer":false}
++
++func recovery_slot_fresh()->bool:
++	return trial.joined and not trial.link_stalled and not trial.departing and trial.last_snapshot_age<=.45 and not trial.frame.get("hub_fault",false) and trial.frame.get("award_state",0)!=2
++
++func recovery_skill_help(me:Dictionary,skill:int)->String:
++	var state:=recovery_slot_state(me,trial.supplies,skill,recovery_slot_fresh())
++	var status:String="Ready" if state.ready else str(state.label)
++	if state.timer:status+=" recovery"
++	if skill==3:
++		var style:int=me.style
++		var effect:="Restores up to %d HP"%Sim.sustain_heal(style,me.heartwood,me.relic) if style==3 else "%.2fs defense • no healing"%Sim.sustain_window(style,me.heartwood,me.relic)
++		if style==2:effect+=" • faster dodge"
++		return "3 %s • %s • shared 3/5 timer • %s"%[Sim.sustain_name(style),effect,status]
++	var amount:=roundi(Sim.Earned.tonic(me,trial.frame.get("story",[]),trial.realm_build)+(Sim.Charms.tonic(me,trial.frame.get("story",[]),trial.realm_build) if trial.realm_build>=Sim.Charms.BUILD else 0.))
++	var line:="5 Tonic • up to %d HP • shared 3/5 timer • %s"%[amount,status]
++	if trial.ward_infuser_status().get("rank",0)>0:line+=" • Ctrl+F9 Ward"
++	return line
++
++func action_hover()->int:
++	return hot_slot(get_local_mouse_position())
++
+ func action_help(me:Dictionary)->String:
+ 	if not trial.joined or trial.link_stalled or trial.departing: return ""
+-	var hover:=hot_slot(get_local_mouse_position())
++	var hover:=action_hover()
+ 	if hover>0:
++		if recovery_readout_active() and hover in [3,Sim.Supplies.DRINK]:return recovery_skill_help(me,hover)
+ 		if hover==Sim.ArmorTech.ACTION:
+ 			var tech:Dictionary=trial.armor_tech_status()
+ 			var base:String=Sim.ArmorTech.detail(me,tech.get("mode",0),trial.frame.get("story",[]),trial.realm_build) if tech.get("mode",0)>0 else "Sunward Guard • received from nearby ally"
+@@ -182,6 +224,10 @@
+ 		if hover==3 and Gear.attuned(me,Gear.HEARTROOT,trial.realm_build): return ability_help(me.style,2)+" • Heartroot: "+Gear.mastery_effect(Gear.HEARTROOT,Gear.equipped_rank(me,Gear.HEARTROOT,trial.realm_build,trial.frame.get("story",[])))
+ 		return ability_help(me.style,4 if hover==Sim.Supplies.DRINK else hover-1)
+ 	var hint:=field_hint(me,trial.supplies,trial.frame.get("foes",{}),not trial.selected_target().is_empty(),trial.targeting_available(),trial.recall_available(),trial.current_route(),trial.frame.get("story",[]))
++	if recovery_readout_active() and hint=="Injured? Press 5 to use a Wayfarer tonic":
++		var state:=recovery_slot_state(me,trial.supplies,Sim.Supplies.DRINK,recovery_slot_fresh())
++		if state.timer:return "3 / 5 share recovery • Tonic in %s"%state.label
++		if not state.ready:return ""
+ 	if is_instance_valid(trial.g) and trial.g.mouse_combat.single_click_attack and hint.begins_with("Click or Tab to target"):
+ 		return "Click an enemy to attack • Tab to select"
+ 	return hint
+@@ -262,6 +308,10 @@
+ 			continue
+ 		var cooldown:float=cooldowns[i]
+ 		var usable:bool=trial.joined and not trial.link_stalled and not trial.departing and me.hp>0. and (i!=4 or trial.supplies[2]>0)
++		var recovery:Dictionary={}
++		if recovery_readout_active() and i in [2,4]:
++			recovery=recovery_slot_state(me,trial.supplies,3 if i==2 else Sim.Supplies.DRINK,recovery_slot_fresh())
++			usable=recovery.ready
+ 		var tint:=Color(["#edb779","#bdc9ff","#8ee5b0","#a6d8f3","#75e5d4","#dac2ff"][i]) if usable else DIM.darkened(.3)
+ 		if cooldown>.01: tint=tint.darkened(.35)
+ 		draw_rect(r,Color("#132431ee"))
+@@ -273,9 +323,15 @@
+ 		action_icon(r.position+Vector2(41,27),me.style,i,tint)
+ 		center(r.position+Vector2(41,54),ability_name(me.style,i),11,CYAN if usable and cooldown<=.01 else DIM)
+ 		if i==4: text(r.position+Vector2(57,14),"×%d"%trial.supplies[2],11,DIM)
+-		if cooldown>.01:
++		var status:=""
++		var timer:=false
++		if recovery.is_empty():
++			if cooldown>.01:status="%.1fs"%cooldown;timer=true
++		else:
++			status=recovery.label;timer=recovery.timer
++		if not status.is_empty():
+ 			draw_rect(Rect2(r.position+Vector2(2,36),Vector2(78,12)),Color("#101c2aee"))
+-			center(r.position+Vector2(41,46),"%.1fs"%cooldown,11,GOLD)
++			center(r.position+Vector2(41,46),status,11,GOLD if timer else DIM)
+ 
+ static func controls_button_rect(view:Vector2,slots:int)->Rect2:
+ 	var button:=Rect2(view.x-142.,view.y-66.,124.,40.)
+@@ -442,8 +498,16 @@
+ 	return note==str(step.get("controls","")) or note in ["Follow the gold arrow • WASD move • T restores quest tracking","M map • WASD move • T restores tracking"]
+ 
+ func contextual_action_note(note:String,me:Dictionary,tracked:bool)->String:
+-	if repeated_route_hint(note,trial.route(),tracked):
+-		if hot_slot(get_local_mouse_position())>0 or not trial.selected_target().is_empty() or not trial.danger.is_empty():return action_help(me)
++	var repeated:=repeated_route_hint(note,trial.route(),tracked)
++	# The normal first-fight instruction used to hide every hovered skill
++	# explanation. Reuse the existing strip only for an intentional 3/5
++	# hover; keep actual contacts, party instructions and danger intact.
++	if recovery_readout_active() and recovery_slot_fresh() and trial.danger.is_empty() and trial.combat_input_allowed() and trial.drag==0:
++		var hover:=action_hover()
++		if hover in [3,Sim.Supplies.DRINK] and (note.is_empty() or repeated or (note=="Tab target • Hold 1 Attack • 2 Skill • Shift dodge" and trial.current_route()==Journey.FIRST_MODE and trial.route().get("hostile",false))):
++			return recovery_skill_help(me,hover)
++	if repeated:
++		if action_hover()>0 or not trial.selected_target().is_empty() or not trial.danger.is_empty():return action_help(me)
+ 		return ""
+ 	return action_help(me) if note.is_empty() else note
+ 
+@@ -592,6 +656,8 @@
+ 		var reason:String=trial.gear_notice if size.x<970 and trial.gear_notice_age>0 else tutorial.why
+ 		target_text(Vector2(x,108),reason,380,13,GOLD if size.x<970 and trial.gear_notice_age>0 else Color.WHITE)
+ 		var next_action:String=tutorial.controls
++		if recovery_readout_active() and next_action=="Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge":
++			next_action=next_action.replace("3 Sustain","3 "+Sim.sustain_name(me.style))
+ 		if route.get("trail",false) and trial.quest_direction_hints():
+ 			next_action=("Route hint • " if trial.optional_starter_directions() else "Follow the next turn • ")+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
+ 		if trial.optional_starter_directions() and (next_action.begins_with("M map • ") or next_action.begins_with("Route hint • ")):
