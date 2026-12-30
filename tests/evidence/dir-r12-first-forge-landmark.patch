@@ -1,0 +1,17 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -6111,6 +6111,14 @@
+ 		goal=goal.duplicate()
+ 		var step:Dictionary=goal.onboard.duplicate()
+ 		step.controls=starter_direction_note(str(step.get("controls","")))
++		# Keep the known forge identity when the first relic guide replaces
++		# the route label. With optional arrows off, "nearest forge" alone
++		# does not tell a newcomer which landmark to look for on the map.
++		if goal.get("first_stage",-1)==1 and step.get("task","")=="Visit the nearest relic forge":
++			var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
++			var forge:=Wayfinder.forge_route(frame,hero.p)
++			step.task="Forge your first relic" if hero.p.distance_to(forge.p)<=Sim.USE_REACH else str(forge.line)
++			step.progress="Aether %d • 2 to forge"%int(hero.get("aether",0))
+ 		goal.onboard=step
+ 	if realm_build<3150 or frame.is_empty() or link_stalled:return goal
+ 	if not meeting.target.is_empty() and not meeting.target.name.is_empty():return goal
