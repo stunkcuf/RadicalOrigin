@@ -1,0 +1,49 @@
+diff --git a/game/renn_workspace_import.gd b/game/renn_workspace_import.gd
+new file mode 100644
+--- /dev/null
++++ b/game/renn_workspace_import.gd
+@@ -0,0 +1,44 @@
++extends RefCounted
++# Explicit local isolated intake only. Candidate import never enters the scene tree.
++const SHA="126552ff821a26072bab81416c36bdf7e6804eab918fec0df212b30335e280e0"
++const Names=["Shelter_4","Shelter_5"]
++const Pivots=[Vector3(0,3.45000004768372,0),Vector3(0,3.66000008583069,0)]
++const Bind=preload("res://renn_workspace_binding.gd")
++var failure=""
++var meshes:Array=[]
++var pins:Array=[]
++var metrics:Array=[]
++func reject(s:String)->bool:
++ failure=s;meshes.clear();pins.clear();return false
++func read_exact(path:String)->bool:
++ if not meshes.is_empty():return reject("already imported")
++ if FileAccess.get_sha256(path)!=SHA:return reject("bad exact GLB hash")
++ var doc=GLTFDocument.new();var state=GLTFState.new()
++ var err=doc.append_from_file(path,state)
++ if err!=OK:return reject("native GLTFDocument append "+str(err))
++ var tree=doc.generate_scene(state)
++ if not is_instance_valid(tree):return reject("native generate_scene")
++ var ok=read_tree(tree)
++ tree.free()
++ return ok
++func read_tree(tree:Node)->bool:
++ if not tree is Node3D or tree.transform!=Transform3D.IDENTITY or tree.get_child_count()!=2:return reject("unexpected GLB root")
++ if tree.find_children("*","MeshInstance3D",true,false).size()!=2:return reject("unexpected GLB children")
++ for i in 2:
++  var n=tree.get_child(i)
++  if not n is MeshInstance3D or str(n.name)!=Names[i] or n.get_child_count()!=0 or n.transform.basis!=Basis.IDENTITY or n.position.distance_to(Pivots[i])>.000002:return reject("unexpected GLB slot "+str(i))
++  if not n.mesh is ArrayMesh or n.mesh.get_surface_count()!=1 or n.mesh.get_faces().size()!=180:return reject("unexpected mesh "+str(i))
++  var mat=n.mesh.surface_get_material(0)
++  if not mat is StandardMaterial3D or mat.albedo_texture!=null or mat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED or mat.emission_enabled or absf(mat.roughness-.8)>.000002 or absf(mat.metallic)>.000002:return reject("unexpected material "+str(i))
++  var arrays=n.mesh.surface_get_arrays(0)
++  var q=[]
++  for p in n.mesh.get_faces():q.append([p.x,p.y,p.z])
++  var attrs=[]
++  for k in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_TANGENT,Mesh.ARRAY_INDEX]:
++   var a=arrays[k];attrs.append(Array(a) if a!=null else [])
++  var mesh:ArrayMesh=n.mesh.duplicate(true)
++  # No additional transform applied here: mesh data is already slot-local.
++  # Preserve actual stock override; candidate material not used by runtime.
++  meshes.append(mesh);pins.append(Bind.native_payload_hash(mesh))
++  metrics.append({"name":Names[i],"pivot":[n.position.x,n.position.y,n.position.z],"triangles":60,"faces":q,"vertices":attrs[0].size(),"normals":attrs[1].size(),"uv0":attrs[2].size(),"tangents":attrs[3].size(),"indices":attrs[4].size(),"albedo":mat.albedo_color.to_html(true),"roughness":mat.roughness,"metallic":mat.metallic,"native_array_sha256":pins[-1]})
++ return true
