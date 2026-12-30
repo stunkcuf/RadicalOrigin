@@ -1,0 +1,854 @@
+diff --git a/game/battle_sense.gd b/game/battle_sense.gd
+--- a/game/battle_sense.gd
++++ b/game/battle_sense.gd
+@@ -39,7 +39,7 @@
+ 	var key:String="" if best<0 else KEYS[best]
+ 	var advice:String="Move clear" if best<0 else key+"   Move" if me.dodge>0 else key+"   + Shift"
+ 	return {"name":threat.cast.name,"seconds":threat.wind,"fraction":threat.wind/threat.cast.duration,
+-		"direction":best,"advice":advice}
++		"direction":best,"advice":advice,"id":int(threat.get("id",-1)),"sequence":int(threat.get("sequence",-1))}
+ 
+ # Two feather-shaped chevrons drawn as one original, reusable ground mesh.
+ static func vane()->MeshInstance3D:
+diff --git a/game/trial_hud.gd b/game/trial_hud.gd
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -34,7 +34,14 @@
+ var field_deferred_plates:=false
+ var field_target_card_drawn:=Rect2()
+ var field_target_side:=false
++# One actually drawn urgent outpost strip owns a single receipt identity.
++# Clear each draw, never infer coverage merely from a nonempty danger field.
++var urgent_cast_drawn:Dictionary={}
++var urgent_cast_rect:=Rect2()
++var target_cast_drawn:Dictionary={}
++var coalesce_urgent_cast:=true
+ var field_plates_drawn:Dictionary={}
++var field_plate_receipts:Dictionary={}
+ var field_plates_occluded:Array[int]=[]
+ var reward_drawn_site:=-1
+ var reward_drawn_boxes:Dictionary={}
+@@ -366,6 +373,15 @@
+ 	walk.custom_minimum_size.y=40
+ 	walk.button_pressed=prefs.click_walk
+ 	v.add_child(walk)
++	if trial.realm_build>=Journey.GUIDANCE_BUILD:
++		var hints:=CheckButton.new()
++		hints.name="StarterDirections"
++		hints.text="Starter quest directions (this session)"
++		hints.add_theme_font_size_override("font_size",16)
++		hints.custom_minimum_size.y=40
++		hints.button_pressed=trial.starter_quest_directions
++		v.add_child(hints)
++		hints.toggled.connect(trial.set_starter_quest_directions)
+ 	var choices:Array[OptionButton]=[]
+ 	for pair in [["Mouse 4 (back)",prefs.side_back],["Mouse 5 (forward)",prefs.side_forward]]:
+ 		var row:=HBoxContainer.new()
+@@ -422,9 +438,9 @@
+ # local interaction, combat and hovered abilities, not a second route order.
+ static func repeated_route_hint(note:String,route:Dictionary,tracked:bool)->bool:
+ 	if not tracked or not route.has("onboard"):return false
+-	if not note.begins_with("Follow the gold arrow • "):return false
++	if not (note.begins_with("Follow the gold arrow • ") or note.begins_with("M map • ")):return false
+ 	var step:Dictionary=route.onboard
+-	return note==str(step.get("controls","")) or note=="Follow the gold arrow • WASD move • T restores quest tracking"
++	return note==str(step.get("controls","")) or note in ["Follow the gold arrow • WASD move • T restores quest tracking","M map • WASD move • T restores tracking"]
+ 
+ func contextual_action_note(note:String,me:Dictionary,tracked:bool)->String:
+ 	if repeated_route_hint(note,trial.route(),tracked):
+@@ -552,8 +568,9 @@
+ 		detail=route.get("detail","Follow the tan trade trail")
+ 	var goal:String=route.get("line","Explore freely")
+ 	var target:Variant=route.get("p")
+-	var ox:=x+31 if target is Vector3 else x
+-	if target is Vector3:
++	var show_bearing:bool=target is Vector3 and trial.quest_direction_hints()
++	var ox:=x+31 if show_bearing else x
++	if show_bearing:
+ 		var d:Vector3=target-me.p
+ 		var metres:=Vector2(d.x,d.z).length()
+ 		var at:=Vector2(x-161,53)
+@@ -576,14 +593,16 @@
+ 		var reason:String=trial.gear_notice if size.x<970 and trial.gear_notice_age>0 else tutorial.why
+ 		target_text(Vector2(x,108),reason,380,13,GOLD if size.x<970 and trial.gear_notice_age>0 else Color.WHITE)
+ 		var next_action:String=tutorial.controls
+-		if route.get("trail",false):
+-			next_action="Follow the next turn • "+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
++		if route.get("trail",false) and trial.quest_direction_hints():
++			next_action=("Route hint • " if trial.optional_starter_directions() else "Follow the next turn • ")+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
++		if trial.optional_starter_directions() and (next_action.begins_with("M map • ") or next_action.begins_with("Route hint • ")):
++			next_action+=" • Shift+T hints: "+("on" if trial.starter_quest_directions else "off")
+ 		if trial.link_stalled:next_action="Connection interrupted • Waiting for realm"
+ 		target_text(Vector2(x,131),next_action,380,13,GOLD)
+ 		return
+ 	center(Vector2(ox,39),title+"   •   "+location,12,GOLD)
+ 	center(Vector2(ox,64),goal,17 if font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<316 else 14,Color.WHITE)
+-	if mode in ["party_support",Journey.FIRST_MODE]:target_text(Vector2(ox,91),detail,310 if target is Vector3 else 380,13,CYAN)
++	if mode in ["party_support",Journey.FIRST_MODE]:target_text(Vector2(ox,91),detail,310 if show_bearing else 380,13,CYAN)
+ 	else:center(Vector2(ox,91),detail,13,CYAN)
+ 
+ func exploration_hud(me:Dictionary):
+@@ -649,6 +668,15 @@
+ 	var count:=action_count()
+ 	if count>0 and slot_rect(0).merge(slot_rect(count-1)).has_point(p):return true
+ 	return world_click_regions.any(func(r):return r.has_point(p))
++
++# The label itself is a deliberate target affordance. Return a receipt only
++# for actual field pixels, never from a predicted position/hidden label.
++func field_plate_hit(p:Vector2)->Dictionary:
++	if not visible:return {}
++	for id in field_plates_drawn:
++		if field_plate_receipts.get(id,{}).get("rect",Rect2()).has_point(p):
++			return field_plate_receipts[id]
++	return {}
+ 
+ func hot_slot(p:Vector2)->int:
+ 	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or trial.party_open or trial.party_mission_open or trial.trade_open or trial.controls_open or not trial.joined or trial.link_stalled or trial.departing: return 0
+@@ -823,9 +851,10 @@
+ 	var route:Dictionary=trial.route()
+ 	var target:Variant=route.get("p")
+ 	var delta_goal:=Vector2.ZERO
++	var show_bearing:bool=trial.quest_direction_hints()
+ 	if target is Vector3:
+ 		delta_goal=offset_on_map(origin,target,radius)
+-		if Wayfinder.precision(route,origin):
++		if show_bearing and Wayfinder.precision(route,origin):
+ 			var limit:=minf(RIM,delta_goal.length())
+ 			for d in range(14,int(limit)-6,7): draw_circle(c+delta_goal.normalized()*d,1.65,AMBER)
+ 	var points:Array=[[Sim.STEWARD,"!",CYAN],[Sim.WORKSHOP,"F",CYAN],[Atlas.CARTOGRAPHER,"!",CYAN]]
+@@ -886,11 +915,13 @@
+ 		draw_arc(at,8,0,TAU,22,ALLY,2,true)
+ 		draw_circle(at,2.,ALLY)
+ 	if target is Vector3 and not Wayfinder.precision(route,origin):
+-		var angle:=delta_goal.angle()
+-		draw_arc(c,RIM-1.,angle-.24,angle+.24,18,AMBER,4.,true)
+-	elif delta_goal.length()>RIM-7:
+-		needle(c+delta_goal.normalized()*(RIM-5),delta_goal.normalized(),AMBER)
++		if show_bearing:
++			var angle:=delta_goal.angle()
++			draw_arc(c,RIM-1.,angle-.24,angle+.24,18,AMBER,4.,true)
++	elif target is Vector3 and delta_goal.length()>RIM-7:
++		if show_bearing:needle(c+delta_goal.normalized()*(RIM-5),delta_goal.normalized(),AMBER)
+ 	elif target is Vector3:
++		# A nearby known goal stays a passive local point, not a steering line.
+ 		var at:=c+delta_goal
+ 		draw_arc(at,12.,0,TAU,32,AMBER,2.2,true)
+ 		if delta_goal.length()>12: mark(at,"!" if not route.get("hostile",false) else "×",AMBER)
+@@ -1527,7 +1558,11 @@
+ 	field_deferred_plates=false
+ 	field_target_card_drawn=Rect2()
+ 	field_target_side=false
++	urgent_cast_drawn.clear()
++	urgent_cast_rect=Rect2()
++	target_cast_drawn.clear()
+ 	field_plates_drawn.clear()
++	field_plate_receipts.clear()
+ 	field_plates_occluded.clear()
+ 	controls_drawn=Rect2()
+ 	controls_drawn_size=Vector2.ZERO
+@@ -1677,16 +1712,21 @@
+ 
+ # Any acknowledged dangerous cast matters, even when a different creature
+ # is selected. Prefer earliest impact and use foe ID to make ties stable.
+-static func nearest_danger(foes:Dictionary,at:Vector3,stale:bool=false)->Dictionary:
++static func same_urgent_receipt(foe:Dictionary,covered:Dictionary,tick:int)->bool:
++	return not covered.is_empty() and tick>=0 and int(covered.get("tick",-1))==tick and int(covered.get("id",-1))>=0 and int(covered.get("sequence",-1))>=0 and int(foe.get("id",-2))==int(covered.id) and int(foe.get("sequence",-2))==int(covered.sequence) and not foe.get("cast",{}).is_empty() and float(foe.get("wind",0.))>0.
++
++static func nearest_danger(foes:Dictionary,at:Vector3,stale:bool=false,covered:Dictionary={},tick:int=-1)->Dictionary:
+ 	if stale:return {}
+ 	var danger:Dictionary={}
+ 	for e in foes.values():
++		if same_urgent_receipt(e,covered,tick):continue
+ 		var readout:=CastReadout.describe(e,at)
+ 		if readout.is_empty() or not readout.inside:continue
+ 		var id:int=e.id
+ 		if danger.is_empty() or readout.seconds<danger.seconds or (is_equal_approx(readout.seconds,danger.seconds) and id<danger.id):
+ 			danger=readout
+ 			danger["id"]=id
++			danger["sequence"]=int(e.get("sequence",-1))
+ 	return danger
+ 
+ static func counter_rect(view:Vector2)->Rect2:
+@@ -1765,6 +1805,7 @@
+ 	center(at,line,px,color)
+ 
+ func target_cast(r:Rect2,readout:Dictionary):
++	target_cast_drawn=readout.duplicate()
+ 	var w:=r.size.x
+ 	var accent:=Color("#ffab86") if readout.inside else Color("#efcb90")
+ 	var row:=Rect2(r.position+Vector2(7,72),Vector2(w-14,43))
+@@ -1783,7 +1824,9 @@
+ 	if me.is_empty() or me.hp<=0:return
+ 	var stale:bool=trial.link_stalled or trial.departing or trial.last_snapshot_age>.45
+ 	if stale:return
+-	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p)
++	var tick:=int(trial.frame.get("tick",-1))
++	var covered:=urgent_cast_drawn if coalesce_urgent_cast and trial.frame.get("phase","")=="outpost" else {}
++	var danger:=nearest_danger(trial.frame.get("foes",{}),me.p,false,covered,tick)
+ 	var toast:bool=trial.gear_notice_age>0 and size.x>=970
+ 	var onboarding:bool=trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard")
+ 	if e.is_empty():
+@@ -1796,7 +1839,7 @@
+ 			var copy:=danger.duplicate()
+ 			copy.name="Danger • "+copy.name
+ 			target_cast(Rect2(r0.position-Vector2(0,72),Vector2(r0.size.x,120)),copy)
+-		elif nearby>0 and trial.combat_input_allowed() and not (trial.frame.phase=="outpost" and me.p.length()<23.) and not (trial.frame.phase=="frontier" and Sim.Frontier.safe(me.p)) and not (trial.frame.phase=="reservoir" and Sim.Reservoir.safe(me.p)):
++		elif covered.is_empty() and nearby>0 and trial.combat_input_allowed() and not (trial.frame.phase=="outpost" and me.p.length()<23.) and not (trial.frame.phase=="frontier" and Sim.Frontier.safe(me.p)) and not (trial.frame.phase=="reservoir" and Sim.Reservoir.safe(me.p)):
+ 			var r0:=field_target_rect(false,toast,onboarding,29.)
+ 			panel(r0)
+ 			var choice0:=combat_choice(me,{},roster,true,trial.alternate_available())
+@@ -1807,10 +1850,15 @@
+ 	var choice:=combat_choice(me,e,roster,clear,trial.alternate_available())
+ 	var accent:=Color("#ffd18a") if e.max_hp>=320 else Color("#e9a0ac")
+ 	var readout:=CastReadout.describe(e,me.p,trial.link_stalled or trial.departing)
++	if same_urgent_receipt(e,covered,tick):readout={}
++	if not readout.is_empty():
++		readout["id"]=int(e.get("id",-1))
++		readout["sequence"]=int(e.get("sequence",-1))
+ 	if not danger.is_empty() and (readout.is_empty() or not readout.inside or danger.seconds<readout.seconds):
+ 		readout=danger.duplicate()
+ 		readout.name="Danger • "+readout.name
+-	var r:=field_target_rect(not readout.is_empty(),toast,onboarding)
++	var compact_warning:=not covered.is_empty() and readout.is_empty()
++	var r:=field_target_rect(not readout.is_empty(),toast,onboarding,73. if compact_warning else 0.)
+ 	var w:=r.size.x
+ 	panel(r)
+ 	draw_rect(Rect2(r.position,Vector2(3,r.size.y)),accent)
+@@ -1829,7 +1877,7 @@
+ 		status="F7 "+Sim.Kit.interrupt_name(me.style)+" • shares 2 / 6 cooldown"
+ 	target_text(r.position+Vector2(w*.5,66),status,w-14,12,GOLD)
+ 	if not readout.is_empty():target_cast(r,readout)
+-	else:
++	elif not compact_warning:
+ 		var hint:String=choice.hint if not choice.hint.is_empty() else "Hold 1 / Space • X clear"
+ 		if trial.combat_input.queued_skill!=0: hint="Attack buffered"
+ 		elif trial.combat_input.held_key!=0: hint="Hold to keep striking • release to stop"
+@@ -2193,11 +2241,28 @@
+ 		if not trial.danger.is_empty() and not trial.link_stalled and me.hp>0:
+ 			var hit:Dictionary=trial.danger
+ 			var r:Rect2=areas.prompt
++			# A warning panel must own its pixels just like other HUD panels.
++			# Keep the established strip and advice; suppress only a duplicate
++			# receipt after this strip was actually painted in a fresh outpost.
++			if hub:
++				world_click_regions.append(r)
++				urgent_cast_rect=r
++				var f:Dictionary=s.get("foes",{}).get(int(hit.get("id",-1)),{})
++				var tick:=int(s.get("tick",-1))
++				var cover:Dictionary={"id":int(hit.get("id",-1)),"sequence":int(hit.get("sequence",-1)),"tick":tick}
++				if trial.last_snapshot_age<=.20 and not trial.departing and not s.get("hub_fault",false) and Rect2(Vector2.ZERO,size).encloses(r) and same_urgent_receipt(f,cover,tick):
++					urgent_cast_drawn=cover
+ 			draw_rect(r,Color("#381f2b"))
+ 			draw_rect(r,Color("#ff8c77"),false,1)
+ 			draw_rect(Rect2(r.position.x,r.end.y-4,r.size.x*clampf(hit.fraction,0,1),4),Color("#ff805d"))
+-			text(r.position+Vector2(11,20),"%s   %.1fs"%[hit.name,hit.seconds],14,Color("#ffcead"))
+-			center(r.position+Vector2(331,20),hit.advice,15,Color("#80ffe4"))
++			# Fit both strings in distinct columns at short/common resolutions.
++			if hub:
++				var left_w:=r.size.x*.55
++				target_text(r.position+Vector2(left_w*.5,20),"%s  %.1fs"%[hit.name,hit.seconds],left_w-14,14,Color("#ffcead"))
++				target_text(r.position+Vector2(left_w+(r.size.x-left_w)*.5,20),hit.advice,r.size.x-left_w-14,15,Color("#80ffe4"))
++			else:
++				text(r.position+Vector2(11,20),"%s   %.1fs"%[hit.name,hit.seconds],14,Color("#ffcead"))
++				center(r.position+Vector2(331,20),hit.advice,15,Color("#80ffe4"))
+ 		else:
+ 			action_prompt(contextual_action_note(prompt,me,tracked))
+ 		controls_footer()
+@@ -2244,6 +2309,7 @@
+ 				field_plates_occluded.append(id)
+ 				continue
+ 			field_plates_drawn[id]=total
++			field_plate_receipts[id]={"id":id,"actor":n.get_instance_id(),"phase":phase,"tick":int(s.get("tick",-1)),"size":size,"view":camera.get_viewport().get_visible_rect().size,"time":Time.get_ticks_msec(),"anchor":at,"rect":plate}
+ 		draw_rect(plate,Color("#0c1924d9"))
+ 		draw_rect(plate,Color(accent,.75),false,1.5 if selected else 1.)
+ 		center(at+Vector2(0,-17),creature,13,accent)
+@@ -2389,6 +2455,25 @@
+ 	dims.y=dims.x/ratio
+ 	return Rect2(m.get_center()-dims*.5,dims)
+ 
++# Reserve all four footer lines inside the existing atlas panel. A single
++# readout survives scale changes while the chart, legend and controls keep
++# their own meaning; optional world direction hints remain independent.
++func starter_atlas_footer(m:Rect2,guide:Dictionary,scale:String):
++	var mid:=m.get_center().x
++	var width:=m.size.x-12.
++	target_text(Vector2(mid,m.end.y+15),str(guide.title)+" — "+str(guide.task),width,14,GOLD)
++	target_text(Vector2(mid,m.end.y+33),str(guide.clue),width,13,Color.WHITE)
++	var legend:="● You • Allies (green) • Foes (red) • Tan trails"
++	var controls:="Tab continent • M / Esc close"+(" • U return • Shift+U Hearthway" if trial.hearthway_available() else " • U return to town" if trial.recall_available() else "")
++	if scale=="regional":
++		legend="Tan: trails • Dim: surveyed sector • Click charted ground to pin"
++		controls="H cancel pin • Tab local • M / Esc close"
++	elif scale=="continent":
++		legend="White dot: you • Gold: places you have seen"
++		controls="Tab regional • M / Esc close"+(" • U return" if trial.recall_available() else "")
++	target_text(Vector2(mid,m.end.y+50),legend,width,11,DIM)
++	target_text(Vector2(mid,m.end.y+67),controls,width,11,DIM)
++
+ func wayfinder(s:Dictionary,me:Dictionary):
+ 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.66))
+ 	var a:=wayfinder_layout(size)
+@@ -2418,6 +2503,8 @@
+ 	var m:Rect2=a.map_area
+ 	var large:bool=z==0 and trial.continent_map
+ 	var district:bool=z==0 and trial.regional_map
++	var route:Dictionary=trial.route()
++	var guide:Dictionary=trial.starter_guide_context(route) if z==0 else {}
+ 	var map:=chart_rect(large or district,ext.x/ext.y)
+ 	var anchor:=Vector2(m.get_center().x,r.position.y+73)
+ 	center(anchor,"ELDRYTH   •   48 × 36 km" if large else "REGIONAL CHART   •   2.4 × 1.8 km" if district else "SUNVALE   •   YOUR TRAIL" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
+@@ -2428,12 +2515,14 @@
+ 		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
+ 		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
+ 	if district:
+-		regional.draw(self,map,trial.regional_center,s,me,trial.route(),trial.partner.peer,trial.modern_crossings())
++		regional.draw(self,map,trial.regional_center,s,me,route,trial.partner.peer,trial.modern_crossings())
++		if not guide.is_empty():starter_atlas_footer(m,guide,"regional");return
+ 		center(Vector2(m.get_center().x,m.end.y+17),"Click charted ground to pin a walking destination.",13,GOLD)
+ 		center(Vector2(m.get_center().x,m.end.y+37),"Tan: trails   •   Dim: surveyed sector   •   Tab  Scale   •   H  Cancel pin",12,DIM)
+ 		return
+ 	if large:
+ 		draw_continent(map,s,me)
++		if not guide.is_empty():starter_atlas_footer(m,guide,"continent");return
+ 		center(Vector2(m.get_center().x,m.end.y+17),"White dot   •   You      Gold   •   Places you have seen",12,DIM)
+ 		var bearing:="Waystation  "+Sim.Land.bearing(me.p,Vector3.ZERO)
+ 		if mode=="meeting":
+@@ -2487,11 +2576,11 @@
+ 		var pos:=waypoint_at(map,ext,s.players[id].p)
+ 		draw_circle(pos,5 if id==me.id else 4,Color.WHITE if id==me.id else COLOR_SAFE())
+ 		if id==trial.partner.peer: draw_arc(pos,9,0,TAU,24,Partner.MINT,2,true)
+-	var route:Dictionary=trial.route()
+ 	if Wayfinder.precision(route,me.p) and (z!=0 or Survey.known(s.chart,route.p)):
+ 		var target:=waypoint_at(map,ext,route.p)
+ 		draw_arc(target,11,0,TAU,24,GOLD,2.0,true)
+ 		draw_circle(target,2.5,GOLD)
++	if not guide.is_empty():starter_atlas_footer(m,guide,"local");return
+ 	var legend_y:=m.end.y+17
+ 	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Tan trails" if z==0 else "● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
+ 	var label:String=route.get("line","Explore freely")
+diff --git a/game/trial_runtime.gd b/game/trial_runtime.gd
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -122,10 +122,22 @@
+ var player_art:Dictionary={}
+ var foe_art:Dictionary={}
+ var target_id:=0
++var prior_plate_click:Dictionary={}
+ var warnings:Dictionary={}
+ var relay_art:Array=[]
+ var outpost_art:Dictionary={}
+ var coast_root:Node3D
++# Client presentation only; stock near/far mesh surfaces, not realm colliders.
++# These caches are bounded by the 11 existing Tidewatch architecture streams.
++var tide_camera_town:Node3D
++var tide_camera_streams:Array[Node3D]=[]
++var tide_camera_models:Dictionary={}
++var tide_camera_triangles:Dictionary={}
++const TIDE_CAMERA_MARGIN:=.42
++const TIDE_CAMERA_RETURN_MPS:=9.
++var tide_camera_recovering:=false
++var tide_camera_previous_yaw:=0.
++var tide_camera_has_yaw:=false
+ var verge_root:Node3D
+ var zone_outpost:=false
+ var zone_wilds:=false
+@@ -321,6 +333,8 @@
+ var loot_pick_until:=0
+ var my_map:Dictionary={}
+ var route_mode:="auto"
++# Directions are a per-session presentation choice, not quest or save state.
++var starter_quest_directions:=false
+ var story_chapter:=-1
+ var story_clue:Variant=null
+ var route_art:Node3D
+@@ -357,6 +371,7 @@
+ var seal_seen:=-1
+ var gear_notice:=""
+ var gear_notice_age:=0.0
++var apprentice_notice_receipt:Dictionary={}
+ var combat_notice:=""
+ var combat_notice_until:=0
+ var combat_success_until:=0
+@@ -413,6 +428,9 @@
+ var pitch:=5.2
+ var distance:=10.0
+ var yaw:=0.0
++# Isolated R07 first-fight framing only; never changes input yaw or authority.
++var first_fight_shoulder:=0.0
++const FIRST_FIGHT_CAMERA_HOME=Vector3(156,0,28)
+ var drag:=0
+ const ClickWalk=preload("res://ground_click_walk.gd")
+ var click_walk:=ClickWalk.new()
+@@ -1659,6 +1677,7 @@
+ 	if (to_outpost or to_wilds) and (zone_outpost or zone_wilds) and is_instance_valid(coast_root) and coast_root.get_parent()==g.world:
+ 		if to_wilds!=zone_wilds: change_shore(to_wilds)
+ 		return
++	tide_camera_reset()
+ 	coast_root=null
+ 	verge_root=null
+ 	# The server controls the phase; clients rebuild only the visual scene.
+@@ -2513,7 +2532,11 @@
+ 	if me.is_empty() or not is_instance_valid(hud): return
+ 	last_combat_report=report
+ 	var now:=Time.get_ticks_msec()
+-	if report.result>=Report.COOLDOWN and now<combat_success_until: return
++	# Preserve a just-acknowledged hit against routine cooldown noise, not
++	# against a new authoritative, actionable rejection. After a dodge or
++	# moving strike, range/cover/target/safety failures must explain the
++	# current attempted action immediately; the old damage is not this result.
++	if report.result==Report.COOLDOWN and now<combat_success_until: return
+ 	var name_:=HUD.ability_name(me.style,5 if report.skill==Sim.Kit.ALTERNATE else report.skill-1)
+ 	if report.skill==Sim.Kit.ALTERNATE and Sim.Disciplines.stage(advancement,realm_build)>0: name_=Sim.Disciplines.name_for(me)
+ 	combat_notice=Report.text_for(report,name_)
+@@ -3320,6 +3343,8 @@
+ 					if not commission_receipt.is_empty():
+ 						gear_notice=commission_receipt
+ 						gear_notice_age=5.
++						if int(now.action)==5 and int(now.action_id)==int(old.action_id)+1:
++							apprentice_notice_receipt={"owner":who,"action":int(now.action_id),"tick":int(data.tick),"text":commission_receipt,"delivered":int(now.commissions)>int(old.commissions)}
+ 				if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and Sim.Story.valid(frame.get("story",[])) and Sim.Story.valid(data.get("story",[])):
+ 					var before_rank:=Sim.Earned.trail_rank(old,frame.story,realm_build)
+ 					var after_rank:=Sim.Earned.trail_rank(now,data.story,realm_build)
+@@ -3407,6 +3432,47 @@
+ 	if ordered.is_empty(): target_id=0;return
+ 	var ids:=ordered.map(func(e):return e.id)
+ 	target_id=ids[(ids.find(target_id)+1)%ids.size()]
++
++# Select only the acknowledged foe whose actual painted label was clicked.
++# No new targeting authority, damage prediction or movement is introduced.
++func valid_field_plate(receipt:Dictionary)->bool:
++	if receipt.is_empty() or not combat_input_allowed() or not targeting_available() or last_snapshot_age>.45 or not is_instance_valid(hud) or not is_instance_valid(g.cam):return false
++	if frame.get("phase","")!="outpost" or receipt.get("phase","")!=frame.phase or receipt.get("size",Vector2.ZERO)!=hud.size or receipt.get("view",Vector2.ZERO)!=g.cam.get_viewport().get_visible_rect().size:return false
++	var age:=Time.get_ticks_msec()-int(receipt.get("time",-1000))
++	var ticks:=int(frame.get("tick",-1))-int(receipt.get("tick",-1))
++	if age<0 or age>450 or ticks<0 or ticks>9:return false
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var id:=int(receipt.get("id",0))
++	var e:Dictionary=frame.get("foes",{}).get(id,{})
++	var n:Node3D=foe_art.get(id)
++	if me.is_empty() or me.hp<=0. or me.get("travel_lock",0.)>0. or e.is_empty() or e.hp<=0. or me.p.distance_to(e.p)>Sim.Target.SELECT_RANGE:return false
++	if not is_instance_valid(n) or not n.is_visible_in_tree() or n.get_instance_id()!=int(receipt.get("actor",0)):return false
++	var anchor:=n.to_global(Vector3.UP*(float(e.profile.plate)+.22))
++	if g.cam.is_position_behind(anchor):return false
++	# A changed camera or a fast-moving/replaced actor must not turn stale
++	# label pixels into an attack on an unrelated world position.
++	return g.cam.unproject_position(anchor).distance_to(receipt.get("anchor",Vector2.INF))<=28.
++
++func field_plate_click(event:InputEventMouseButton,previous:Dictionary)->bool:
++	if not is_instance_valid(hud):return false
++	var receipt:Dictionary=hud.field_plate_hit(event.position)
++	# Selected labels deliberately disappear; permit only the OS double-click
++	# continuation of the same just-clicked label, not an invisible hit zone.
++	var continuing:bool=event.double_click and not previous.is_empty() and event.position.distance_to(previous.get("click",Vector2.INF))<=8.
++	if receipt.is_empty() and continuing:receipt=previous
++	if receipt.is_empty():return false
++	if event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not valid_field_plate(receipt):return true
++	var id:=int(receipt.id)
++	# A double click must belong to the first painted identity, even if a
++	# different enemy's label has since taken its old screen position.
++	if event.double_click and (not continuing or not valid_field_plate(previous) or target_id!=id or int(previous.id)!=id or int(previous.actor)!=int(receipt.actor)):return true
++	combat_input.cancel()
++	target_id=id
++	if not event.double_click:
++		prior_plate_click=receipt.duplicate()
++		prior_plate_click["click"]=event.position
++	mouse_enemy_attack(event.double_click,id)
++	return true
+ 
+ func click_target(at:Vector2)->int:
+ 	combat_input.cancel()
+@@ -4452,12 +4518,19 @@
+ 
+ func adventure_log_rows()->Array:
+ 	if not joined or link_stalled or departing:return [[],[],[]]
+-	return AdventureLog.rows(frame,frame.get("players",{}).get(local_id(),{}),supplies,realm_build,{
++	var rows:Array=AdventureLog.rows(frame,frame.get("players",{}).get(local_id(),{}),supplies,realm_build,{
+ 		"contract":contract_view,"camp_journey":camp_journey_view,"restoration_order":order_view,
+ 		"witness_covenant":covenant_view,"craft_order":craft_order_view,"settlement_commission":settlement_view,
+ 		"dispatch":dispatch_view,"regional_event":regional_event_view,"party":party_mission_view,
+ 		"operation":operation_view,"tactic":tactic_view,"veteran":expedition_trial_view,"oath":oath_view,"witness_trail":witness_trail_view,"threefold_accord":accord_view
+ 	},party_view)
++	# First-journey guidance is not a newly accepted quest or a shareable
++	# party/reward row. Show it only in the player's explicit Adventure Log.
++	if journal_open and adventure_log_page and not story_page:
++		var guide:=starter_guide_context()
++		if not guide.is_empty():
++			rows[AdventureLog.ACTIVE].push_front({"id":"%s:%d"%[Journey.FIRST_MODE,guide.stage],"mode":Journey.FIRST_MODE,"index":guide.stage,"title":guide.title,"detail":guide.task,"reward":guide.clue,"status":"Guide","button":"Track"})
++	return rows
+ 
+ func adventure_log_switch(tab:int):
+ 	adventure_log_tab=clampi(tab,0,2)
+@@ -4779,8 +4852,17 @@
+ 	if is_instance_valid(hud):hud.close_adventure_controls()
+ 
+ func input_event(event:InputEvent):
++	var previous_plate:Dictionary=prior_plate_click
++	if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:prior_plate_click={}
++	if event is InputEventMouseMotion and drag!=0:prior_plate_click={}
+ 	if controls_open:
+ 		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:close_adventure_controls()
++		return
++	# An explicit presentation shortcut never retracks, cancels an attack,
++	# moves the hero or sends a game command. Modal/stale input cannot toggle it.
++	if event is InputEventKey and event.physical_keycode==KEY_T and event.shift_pressed:
++		if event.pressed and not event.echo and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed) and combat_input_allowed() and optional_starter_directions():
++			set_starter_quest_directions(not starter_quest_directions)
+ 		return
+ 	if event is InputEventMouseButton and event.pressed and event.button_index not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:cancel_click_walk(true)
+ 	if event is InputEventKey:
+@@ -5289,6 +5371,7 @@
+ 			elif slot==4:send_dodge()
+ 			elif slot>0: send_action(slot)
+ 			elif is_instance_valid(hud) and hud.world_click_blocked(event.position):return
++			elif field_plate_click(event,previous_plate):return
+ 			elif targeting_available():
+ 				var picked:=click_target(event.position)
+ 				# Default remains select then double-click. Opt-in single-click
+@@ -5333,13 +5416,13 @@
+ 	var normal:=witness_prompt()
+ 	if joined and not link_stalled and not departing and current_route()=="commission" and nearby_rescue().is_empty():
+ 		var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+-		if Journey.apprentice_local(frame,own,realm_build):return Journey.apprentice_goal(frame,own).onboard.controls
++		if Journey.apprentice_local(frame,own,realm_build):return starter_direction_note(Journey.apprentice_goal(frame,own).onboard.controls)
+ 	if realm_build>=Journey.GUIDANCE_BUILD and joined and not link_stalled and not departing and current_route()==Journey.FIRST_MODE and nearby_rescue().is_empty():
+ 		var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 		if not hero.is_empty() and Journey.first_stage(frame,hero,realm_build)==0:
+ 			var raw:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),hero.p,realm_build>=Sim.Story.Regional.BUILD)
+ 			if raw.begins_with("L   ") and normal==story_context_label(raw):return normal
+-			return Journey.beacon_prompt(frame,hero,realm_build,normal)
++			return starter_direction_note(Journey.beacon_prompt(frame,hero,realm_build,normal))
+ 	if frame.get("phase","")!="outpost" or accord_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	if me.is_empty() or me.hp<=0:return normal
+@@ -5617,6 +5700,131 @@
+ 		return "Step onto an open numbered relay"
+ 	return ""
+ 
++# Shorten only the visible stock cottage/tower arm in Tidewatch. The realm
++# walk/target colliders are intentionally NOT camera occluders; they describe
++# walk-height rectangles, not roof, facade or tower geometry. No scene
++# objects are mounted, hidden, repositioned or assigned a physics body here.
++func tide_camera_reset():
++	tide_camera_town=null
++	tide_camera_streams.clear()
++	tide_camera_models.clear()
++	tide_camera_triangles.clear()
++	tide_camera_has_yaw=false
++	tide_camera_recovering=false
++
++func tide_camera_in_scope(focus:Vector3,eye:Vector3)->bool:
++	if not zone_outpost or not is_instance_valid(coast_root):return false
++	# Exact authored Town0 location. Outside the stock settlement envelope the
++	# existing camera is byte-for-byte equivalent; no scene search or BVH work.
++	var site:Vector3=Sim.Land.Sites.Tidewatch.SITE
++	return not (minf(focus.x,eye.x)>site.x+46. or maxf(focus.x,eye.x)<site.x-46. or minf(focus.z,eye.z)>site.z+64. or maxf(focus.z,eye.z)<site.z+15.)
++
++func tide_camera_arm(focus:Vector3,eye:Vector3,padded:=false)->Vector3:
++	if not tide_camera_in_scope(focus,eye):return eye
++	var length:=focus.distance_to(eye)
++	if length<.025:return eye
++	var town:=coast_root.get_node_or_null("Town0") as Node3D
++	if not is_instance_valid(town):return eye
++	if not is_instance_valid(tide_camera_town) or tide_camera_town!=town:
++		tide_camera_reset()
++		tide_camera_town=town
++		for stream in town.find_children("*","Node3D",true,false):
++			if stream.has_method("stream_at") and stream.has_method("change_model"):
++				tide_camera_streams.append(stream)
++	# Cover the camera body's near-plane corners as well as its centre ray.
++	# This is a conservative sampled envelope, not a realm collision shape.
++	# Four rays share the same per-mesh transform/BVH and only the requested
++	# and final current eyes use padding (future lookahead is centre-only).
++	var ends:Array[Vector3]=[eye]
++	if padded:
++		var axis:=(eye-focus)/length
++		var right:=axis.cross(Vector3.UP).normalized()
++		if right.length_squared()<.01:right=Vector3.RIGHT
++		var up:=right.cross(axis).normalized()
++		var view:Vector2=g.cam.get_viewport().get_visible_rect().size
++		var aspect:=maxf(1.8,maxf(view.x/maxf(1.,view.y),view.y/maxf(1.,view.x)))
++		var pad:=maxf(.14,g.cam.near*tan(deg_to_rad(g.cam.fov)*.5)*aspect+.04)
++		for sx in [-1.,1.]:
++			for sy in [-1.,1.]:ends.append(eye+(right*sx+up*sy)*pad)
++	var ray_lengths:Array[float]=[]
++	for end in ends:ray_lengths.append(focus.distance_to(end))
++	var fraction:=1.
++	for stream in tide_camera_streams:
++		if not is_instance_valid(stream) or not is_instance_valid(stream.model):continue
++		# Conservative horizontal broad phase for the exact stock anchors;
++		# their entire surveyed architecture lies within 12m of each anchor.
++		var at:Vector3=stream.global_position
++		var start:=Vector2(focus.x,focus.z)
++		var finish:=Vector2(eye.x,eye.z)
++		var anchor:=Vector2(at.x,at.z)
++		if Geometry2D.get_closest_point_to_segment(anchor,start,finish).distance_squared_to(anchor)>144.:continue
++		var model:Node3D=stream.model
++		var id:=model.get_instance_id()
++		var entry:Dictionary=tide_camera_models.get(stream,{})
++		if entry.get("id",0)!=id:
++			entry={"id":id,"meshes":model.find_children("*","MeshInstance3D",true,false)}
++			tide_camera_models[stream]=entry
++		for mesh in entry.meshes:
++			if not is_instance_valid(mesh) or mesh.mesh==null or not mesh.is_visible_in_tree():continue
++			var transform:Transform3D=mesh.global_transform
++			var inverse:=transform.affine_inverse()
++			var a:=inverse*focus
++			var box:AABB=mesh.get_aabb()
++			var resource:Mesh=mesh.mesh
++			for i in ends.size():
++				var b:=inverse*ends[i]
++				if box.intersects_segment(a,b)==null:continue
++				# The Godot TriangleMesh BVH uses the exact rendered mesh triangles;
++				# keep the resource key (not a recycled instance id) until reset.
++				if not tide_camera_triangles.has(resource):
++					tide_camera_triangles[resource]=resource.generate_triangle_mesh()
++				var triangles:TriangleMesh=tide_camera_triangles[resource]
++				if triangles==null:continue
++				var hit:=triangles.intersect_segment(a,b)
++				if hit.is_empty():continue
++				var nearest:=focus.distance_to(transform*hit.position)
++				# A focus virtually on a surface has no meaningful clear
++				# arm; avoid a coincident look_at in this unsupported case.
++				if nearest<.04:continue
++				# Stay in front of the first exact surface. Never push
++				# through geometry to enforce a minimum saved zoom.
++				var clearance:=minf(TIDE_CAMERA_MARGIN,nearest*.35)
++				fraction=minf(fraction,(nearest-clearance)/ray_lengths[i])
++	return eye if fraction>=1. else focus+(eye-focus)*fraction
++
++# A hard sightline clamp alone retracts very late on a long orbit into the
++# edge of a tower. During a real right/middle drag, look a short distance
++# ahead in that SAME input direction. The weighted rays shorten the desired
++# arm progressively; they NEVER alter yaw, pitch, or the authoritative hero.
++# When drag stops, only exact collision restricts the user's requested zoom.
++func tide_camera_preview(focus:Vector3,eye:Vector3,hero:Vector3,turn:float,dt:float)->Vector3:
++	var clear:=tide_camera_arm(focus,eye,true)
++	if drag==0 or absf(turn)<.0005 or not tide_camera_in_scope(focus,eye):return clear
++	var length:=focus.distance_to(eye)
++	if length<.04:return clear
++	var limit:=focus.distance_to(clear)
++	var ahead:=minf(deg_to_rad(18.),absf(turn)*.30/maxf(dt,.01))*signf(turn)
++	for i in range(1,4):
++		var angle:=ahead*float(i)/3.
++		var future_focus:=hero+(focus-hero).rotated(Vector3.UP,angle)
++		var future_eye:=hero+(eye-hero).rotated(Vector3.UP,angle)
++		var future_clear:=tide_camera_arm(future_focus,future_eye)
++		var clipped:=future_focus.distance_to(future_clear)
++		var weight:float=[.78,.46,.18][i-1]
++		limit=minf(limit,lerpf(length,clipped,weight))
++	return focus+(eye-focus)*(limit/length)
++
++# Camera-only exact R07 target territory predicate, separated from held R06 animation.
++static func first_fight_camera_target(e:Dictionary)->bool:
++	var p:Dictionary=e.get("profile",{})
++	if int(e.get("chapter",-1))!=0 or p.get("id","")!="shore" or p.get("role","")!="Raker" or int(p.get("variant",-1))!=0 or p.get("attack","")!="swipe":return false
++	if e.has("site") and int(e.site)!=0:return false
++	# The compact wire has chapter/variant, not site. In chapter 0 the only
++	# other variant 0 is site 3, home 28m away, with a 12m leash.
++	# Require a conservative disjoint 10m territory even in local pictures.
++	var pos:Vector3=e.get("p",Vector3.INF)
++	return pos.is_finite() and Vector2(pos.x-FIRST_FIGHT_CAMERA_HOME.x,pos.z-FIRST_FIGHT_CAMERA_HOME.z).length()<=10.
++
+ func orbit_limit(pos:Vector3,bounds:Vector2)->Vector3:
+ 	if zone_outpost:
+ 		var point:=camera_inside(pos-Sim.Land.Wild.CENTER,Sim.Land.Wild.EXTENT)+Sim.Land.Wild.CENTER
+@@ -5659,6 +5867,11 @@
+ 	gear_notice_age=maxf(0,gear_notice_age-dt)
+ 	progress_notice_age=maxf(0,progress_notice_age-dt)
+ 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	# A fresh accepted apprentice receipt takes precedence over its generic bag delta
++	# during the first render; never replay it or override unrelated feedback.
++	var apprentice_feedback:=apprentice_notice_receipt
++	apprentice_notice_receipt={}
++	var apprentice_priority:bool=not apprentice_feedback.is_empty() and frame.get("phase","")=="outpost" and not own.is_empty() and apprentice_feedback.owner==local_id() and int(frame.get("tick",-1))>=int(apprentice_feedback.tick) and int(own.get("action_id",-1))==int(apprentice_feedback.action) and gear_notice_age>0. and gear_notice==apprentice_feedback.text
+ 	if frame.get("realm",false) and not own.is_empty():
+ 		var stage:int=own.atlas
+ 		if atlas_stage_seen>=0 and stage>atlas_stage_seen:
+@@ -5668,11 +5881,13 @@
+ 		if armory_open and inventory_open and is_instance_valid(hud): hud.bag.prepare(hud,own)
+ 		if ore_seen>=0 and own.ore>ore_seen:
+ 			gather_crystal(own)
+-			gear_notice="+%d Lumenstone   •   I   Inventory"%(own.ore-ore_seen)
+-			gear_notice_age=4.
++			if not apprentice_priority:
++				gear_notice="+%d Lumenstone   •   I   Inventory"%(own.ore-ore_seen)
++				gear_notice_age=4.
+ 		if seal_seen>=0 and own.seal>seal_seen:
+-			gear_notice="+1 Conduit Seal   •   Deliver to a keeper" if field_mask>=0 else "+1 Conduit Seal   •   Return to Ilyra"
+-			gear_notice_age=4.
++			if not apprentice_priority:
++				gear_notice="+1 Conduit Seal   •   Deliver to a keeper" if field_mask>=0 else "+1 Conduit Seal   •   Return to Ilyra"
++				gear_notice_age=4.
+ 		ore_seen=own.ore
+ 		seal_seen=own.seal
+ 		if aether_seen>=0:
+@@ -5707,7 +5922,10 @@
+ 			if charm_unlocks_seen>=0:
+ 				for item in range(1,5):
+ 					if (unlocked&(1<<(item-1))) and not (charm_unlocks_seen&(1<<(item-1))):
+-						gear_notice=Sim.Charms.NAMES[item]+" earned • I > Charm slot"
++						if apprentice_priority and apprentice_feedback.delivered and apprentice_feedback.text.begins_with("First seal delivered") and Sim.Charms.NAMES[item]=="Wayfarer Knot":
++							gear_notice="Seal saved • Ward +6 HP • Wayfarer Knot earned"
++						else:
++							gear_notice=Sim.Charms.NAMES[item]+" earned • I > Charm slot"
+ 						gear_notice_age=6.
+ 			charm_unlocks_seen=unlocked
+ 		if realm_build>=Sim.Marks.BUILD:
+@@ -5959,17 +6177,58 @@
+ 	if player_art.has(local_id()):
+ 		var local:Node3D=player_art[local_id()]
+ 		var bounds:=Wayfinder.extent(Wayfinder.zone(frame.phase))
+-		var target:=orbit_limit(local.position+Vector3(1.0,pitch,distance).rotated(Vector3.UP,yaw),bounds)
++		# Safe, opt-out-by-orbit/target-clear, near-only shoulder composition.
++		# Do not steer the player or change the saved camera zoom/pitch/yaw.
++		var desired_shoulder:=0.0
++		var selected:=selected_target()
++		if zone_outpost and first_fight_camera_target(selected) and not link_stalled and not departing and last_snapshot_age<=.20 and drag==0 and not (map_open or journal_open or armory_open or controls_open or chat_open or party_open or party_mission_open or trade_open):
++			var local_delta:Vector3=(selected.p-local.position).rotated(Vector3.UP,-yaw)
++			var sep:=Vector2(local_delta.x,local_delta.z).length()
++			# Only the original open first encounter field; keep manual orbit elsewhere.
++			var home_delta:Vector3=local.position-FIRST_FIGHT_CAMERA_HOME
++			if Vector2(home_delta.x,home_delta.z).length()<=10. and sep<=4.2 and local_delta.z<-.25 and absf(local_delta.x)<1.4:
++				var lateral:=3.0*(1.-smoothstep(2.8,4.2,sep))*(1.-smoothstep(.6,1.4,absf(local_delta.x)))
++				var check_at:=orbit_limit(local.position+Vector3(1.+lateral,pitch,distance).rotated(Vector3.UP,yaw),bounds)
++				if target_line_clear({"p":local.position},{"p":check_at}) and target_line_clear({"p":selected.p},{"p":check_at}):
++					desired_shoulder=lateral
++		first_fight_shoulder=move_toward(first_fight_shoulder,desired_shoulder,9.*minf(maxf(dt,0.),.05))
++		if drag!=0 or not zone_outpost or link_stalled or departing or last_snapshot_age>.20:first_fight_shoulder=0.
++		var target:=orbit_limit(local.position+Vector3(1.0+first_fight_shoulder,pitch,distance).rotated(Vector3.UP,yaw),bounds)
+ 		var arm:=Vector2(target.x-local.position.x,target.z-local.position.z).length()
+ 		if arm<distance:
+ 			target.y=local.position.y+maxf(3.0,pitch*arm/distance)
+-		# The camera cannot drift through perimeter walls on arrival or orbit.
+-		# Shortening the camera arm near the boundary prevents wall occlusion.
++		var focus:=local.position+Vector3(0,1.5,-.5-first_fight_shoulder*.16).rotated(Vector3.UP,yaw)
++		# Resolve the requested arm before smoothing, and the interpolated
++		# arm afterwards: a lerp between two clear eyes can cross a roof.
++		# Inward clearance is immediate; recovery to manual zoom uses the
++		# existing orbit smoothing. Out of Tidewatch this is a no-op.
++		var requested_arm:=focus.distance_to(target)
++		var camera_turn:=wrapf(yaw-tide_camera_previous_yaw,-PI,PI) if tide_camera_has_yaw else 0.
++		target=tide_camera_preview(focus,target,local.position,camera_turn,dt)
++		tide_camera_previous_yaw=yaw
++		tide_camera_has_yaw=true
++		var constrained:=focus.distance_to(target)<requested_arm-.01
++		if constrained:tide_camera_recovering=true
++		if not zone_outpost:tide_camera_recovering=false
++		# Retain the original perimeter and terrain guard.
+ 		if frame.phase=="outpost" and g.cam.position.distance_to(target)>55.:
+ 			# A returning traveler may be kilometres from the title camera.
+ 			g.cam.position=target
+-		g.cam.position=orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
+-		var focus:=local.position+Vector3(0,1.5,-.5).rotated(Vector3.UP,yaw)
++		var smoothed:=orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
++		if tide_camera_recovering:
++			# Leaving the edge of a tower can otherwise spring the arm
++			# outward by metres in one frame. Limit only radial extension
++			# after an architectural constraint, not normal open orbit,
++			# mouse rotation, requested zoom, or necessary inward clearance.
++			var old_arm:=focus.distance_to(g.cam.position)
++			var new_arm:=focus.distance_to(smoothed)
++			var cap:=old_arm+TIDE_CAMERA_RETURN_MPS*maxf(dt,0.)
++			if new_arm>cap and new_arm>.025:
++				smoothed=orbit_limit(focus+(smoothed-focus)*(cap/new_arm),bounds)
++		var resolved:=tide_camera_arm(focus,smoothed,true)
++		if smoothed.distance_to(resolved)>.01:tide_camera_recovering=true
++		elif not constrained and focus.distance_to(resolved)>=requested_arm-.06:tide_camera_recovering=false
++		g.cam.position=resolved
+ 		g.cam.look_at(focus)
+ 		if zone_outpost: Outpost.clear_view(outpost_art,g.cam.position,focus)
+ 	update_wayfinder()
+@@ -6007,11 +6266,67 @@
+ 	if Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)>=0:return Journey.FIRST_MODE
+ 	return "story" if not frame.get("story",Sim.Story.EMPTY)[7] else "free"
+ 
++# Scope the choice to the acknowledged first journey and its explicit
++# starter commission/story equivalents. Preserve rescue, return, party,
++# later-region directions and every actual route, collision and map target.
++func optional_starter_directions()->bool:
++	if realm_build<Journey.GUIDANCE_BUILD or not frame.get("realm",false) or frame.get("phase","")!="outpost" or frame.get("hub_fault",false) or frame.get("award_state",0)==2:return false
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if own.is_empty() or own.get("hp",0)<=0 or not nearby_rescue().is_empty():return false
++	var mode:=current_route()
++	return mode==Journey.FIRST_MODE or (mode=="commission" and Journey.apprentice_local(frame,own,realm_build)) or (mode=="story" and story_chapter in [-1,0] and Journey.first_stage(frame,own,realm_build)==0)
++
++func quest_direction_hints()->bool:
++	return not optional_starter_directions() or starter_quest_directions
++
++func set_starter_quest_directions(enabled:bool):
++	starter_quest_directions=enabled
++	if is_instance_valid(hud):hud.queue_redraw()
++
++func starter_direction_note(note:String)->String:
++	if not optional_starter_directions():return note
++	if note=="Follow the gold arrow • WASD move • T restores quest tracking":return "M map • WASD move • T restores tracking"
++	return note.replace("WASD to move • Follow the gold arrow • ","M map • ").replace("Follow the gold arrow • ","M map • ").replace("Follow the arrow • ","M map • ")
++
+ func route()->Dictionary:
+ 	var goal:=raw_route()
++	if goal.has("onboard") and optional_starter_directions():
++		goal=goal.duplicate()
++		var step:Dictionary=goal.onboard.duplicate()
++		step.controls=starter_direction_note(str(step.get("controls","")))
++		# Keep the known forge identity when the first relic guide replaces
++		# the route label. With optional arrows off, "nearest forge" alone
++		# does not tell a newcomer which landmark to look for on the map.
++		if goal.get("first_stage",-1)==1 and step.get("task","")=="Visit the nearest relic forge":
++			var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
++			var forge:=Wayfinder.forge_route(frame,hero.p)
++			step.task="Forge your first relic" if hero.p.distance_to(forge.p)<=Sim.USE_REACH else str(forge.line)
++			step.progress="Aether %d • 2 to forge"%int(hero.get("aether",0))
++		goal.onboard=step
+ 	if realm_build<3150 or frame.is_empty() or link_stalled:return goal
+ 	if not meeting.target.is_empty() and not meeting.target.name.is_empty():return goal
+ 	return Wayfinder.collision_guide(goal,frame,frame.get("players",{}).get(local_id(),{}))
++
++# Explicit M and J consult the same acknowledged, personal starter step.
++# The existing route and survey remain authoritative: no new navigation
++# target, fog reveal, world marker, acceptance, reward or saved field.
++func starter_guide_context(goal:Dictionary={})->Dictionary:
++	if not joined or link_stalled or departing or current_route()!=Journey.FIRST_MODE or not optional_starter_directions():return {}
++	if goal.is_empty():goal=route()
++	var stage:=int(goal.get("first_stage",-1))
++	if stage not in range(3) or not goal.has("onboard"):return {}
++	var step:Dictionary=goal.onboard
++	var own:Dictionary=frame.players[local_id()]
++	var destination:Variant=goal.get("destination",goal.get("p"))
++	var clue:=str(step.get("controls",""))
++	if destination is Vector3 and destination.is_finite():
++		clue=("Broad clue: " if goal.get("approximate",false) else "Destination: ")+Wayfinder.bearing_hint(own.p,destination)
++		var turn:Variant=goal.get("p")
++		# A nearer charted bend can point away from the farther destination.
++		# Never name/pin unknown terrain or give a new exact fog coordinate.
++		if (goal.get("trail",false) or goal.get("detour",false)) and turn is Vector3 and turn.is_finite() and turn.distance_to(destination)>2. and World.Survey.known(frame.get("chart",PackedInt32Array()),turn):
++			clue="Trail turn "+Wayfinder.bearing_hint(own.p,turn).get_slice(" • ",0)+" • "+clue
++	return {"stage":stage,"title":"First journey • %d/3"%(stage+1),"task":str(step.get("task",goal.get("line",""))),"clue":clue}
+ 
+ func raw_route()->Dictionary:
+ 	if frame.is_empty(): return {}
+@@ -6341,6 +6656,9 @@
+ 		if is_instance_valid(route_art): route_art.hide()
+ 		return
+ 	meeting.draw_lantern(g,Vector3.ZERO,false)
++	if not quest_direction_hints():
++		if is_instance_valid(route_art):route_art.hide()
++		return
+ 	# Foes move; guide to the current objective in the HUD but avoid creating
+ 	# a misleading gold goal ring under hostile units or a live relay.
+ 	var dynamic_target:bool=frame.get("foes",{}).values().any(func(e):return e.p==target)
+@@ -6593,6 +6911,7 @@
+ 	armory_open=false
+ 	map_open=false
+ 	route_mode="auto"
++	starter_quest_directions=false
+ 	story_chapter=-1
+ 	story_clue=null
+ 	route_art=null
+@@ -6624,6 +6943,7 @@
+ 	wild_art.clear()
+ 	frontier_art.clear()
+ 	reservoir_art.clear()
++	tide_camera_reset()
+ 	coast_root=null
+ 	verge_root=null
+ 	if is_instance_valid(hud): hud.queue_free()
