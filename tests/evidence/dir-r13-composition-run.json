@@ -1,0 +1,178 @@
+{
+  "scope": "R13 native stock source inventory and authoring mask evidence only; no rendered game/candidate/mounted art; public/private live read-only",
+  "parent": "8e12957bfdc4cdcb9ba41c231928732b66b9f490",
+  "channel_build": 3255,
+  "source_fixture_build": 3257,
+  "authenticated_private": {
+    "read_at_utc": "2026-12-30T07:20:25.767Z",
+    "heartbeat_utc": "2026-12-30T07:19:52.275Z",
+    "heartbeat_age_seconds": 33.492,
+    "build": 3255,
+    "ready": true,
+    "occupied": false,
+    "promotion_intent_present": false,
+    "deployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+    "worker_version": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "active_containers": 1,
+    "starting_containers": 0
+  },
+  "health": {
+    "http": 200,
+    "body": "ready"
+  },
+  "launcher_retry_note": "first ordinary script attempt timed out twice; independent same ordinary and immutable URLs via curl UA exact bytes HTTP200",
+  "launcher": [
+    {
+      "scope": "immutable",
+      "http_pack": 200,
+      "http_channel": 200,
+      "pack_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+      "channel_sha256": "0eea03568bd24ecee227b38dd9efc3a688bf59f0f64ddf3498050f0228d2821c",
+      "bytes": 1130684,
+      "exact_local_compare": true
+    },
+    {
+      "scope": "ordinary",
+      "http_pack": 200,
+      "http_channel": 200,
+      "pack_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+      "channel_sha256": "0eea03568bd24ecee227b38dd9efc3a688bf59f0f64ddf3498050f0228d2821c",
+      "bytes": 1130684,
+      "exact_local_compare": true
+    }
+  ],
+  "stock_inputs": {
+    "native_inventory_sha256": "20ad0e4633594378d800d4225d095a16428a353396734987df003fcbff6e65bd",
+    "r12_actual_camera_report_sha256": "6c334f7cac3ba16ea5378d2c2de30a25b75f224d9782c4ae0426cc74dec55b3a",
+    "r12_native_scatter_sha256": "8484efa1bbc338a42704f62b506ceb5a20feb92cb7c71e9eb7cd382f0cc875fa"
+  },
+  "source_sha256": "5c4ab655940e68b8ca30641b620b0165d1dea2541f7579c1205693082f394554",
+  "actual_route_mask_coverage": {
+    "active": 993,
+    "stock": 8
+  },
+  "stock_wet_samples": [
+    {
+      "tick": 324,
+      "hero": [
+        27.3167037963867,
+        -0.209774360060692,
+        22.8229675292969
+      ],
+      "native_grid_sample": [
+        -0.272793829441071,
+        1.73648719359337,
+        true
+      ]
+    },
+    {
+      "tick": 328,
+      "hero": [
+        28.4095001220703,
+        -0.248662769794464,
+        23.0683135986328
+      ],
+      "native_grid_sample": [
+        -0.268473982810974,
+        0.248070415371022,
+        true
+      ]
+    },
+    {
+      "tick": 332,
+      "hero": [
+        29.5022964477539,
+        -0.268658190965652,
+        23.3136596679688
+      ],
+      "native_grid_sample": [
+        -0.289382308721542,
+        0.496138938587867,
+        true
+      ]
+    },
+    {
+      "tick": 336,
+      "hero": [
+        30.5950927734375,
+        -0.261230856180191,
+        23.5590057373047
+      ],
+      "native_grid_sample": [
+        -0.289382308721542,
+        0.496138938587867,
+        true
+      ]
+    },
+    {
+      "tick": 2588,
+      "hero": [
+        80.9857177734375,
+        -0.137306466698647,
+        26.2734031677246
+      ],
+      "native_grid_sample": [
+        -0.255333423614502,
+        8.68243128605746,
+        false
+      ]
+    },
+    {
+      "tick": 2592,
+      "hero": [
+        79.8894653320312,
+        -0.205350428819656,
+        26.0439949035645
+      ],
+      "native_grid_sample": [
+        -0.255333423614502,
+        8.68243128605746,
+        false
+      ]
+    },
+    {
+      "tick": 2596,
+      "hero": [
+        78.793212890625,
+        -0.238885581493378,
+        25.8145866394043
+      ],
+      "native_grid_sample": [
+        -0.242474228143692,
+        8.43436175723766,
+        false
+      ]
+    },
+    {
+      "tick": 2600,
+      "hero": [
+        77.6969604492188,
+        -0.237856909632683,
+        25.5851783752441
+      ],
+      "native_grid_sample": [
+        -0.242474228143692,
+        8.43436175723766,
+        false
+      ]
+    }
+  ],
+  "native_sampled_surface": "Godot 4.8 isolated headless, true native vertex and art resources; no physical Windows/GPU or WAN test",
+  "connected_grid": {
+    "0": 3666,
+    "A": 624,
+    "P": 1950,
+    "T": 934,
+    "F": 1074,
+    "R": 917
+  },
+  "actual_camera_samples": 2461,
+  "conservative_segment_count": 45316,
+  "shade_art_hold": "#8213355815; slower software rendering, no runtime driver, rest AABB misses sampled swept extent, no mount",
+  "native_mask_check": "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nR13 Godot native image data exact mapping, stock exclusion, RGB partition, path/field flags: {\"0\":3666,\"A\":624,\"F\":1074,\"P\":1950,\"R\":917,\"T\":934}; blended family joins 1228\n",
+  "negative_mutated_hash": "PNG hash rejection for intentionally modified isolated family mask",
+  "negative_outside_guard": "outside mutation",
+  "video": "WITHHELD: no approved physical GPU/Windows real-time continuous native gameplay. No still/montage replacement.",
+  "game_change": false,
+  "promoted": false
+}
