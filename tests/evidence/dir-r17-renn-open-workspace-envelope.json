@@ -1,0 +1,2441 @@
+{
+  "scope": "Full original boom matched source camera, exact R15 native 42 context and original actor rest samples; conservative candidate solids as AABB bounds only. No asset, mesh, animation, native rendering or mount. Proposed rear-supported canopy opening within original opaque solid volumes, no route/authority edit.",
+  "source_hashes": {
+    "Exact-Artificer-Renn-Stock-Visible.glb": "b0b1352ed2779c2aa6dbf51a0bdfaeed6e6d40c26deab69386834b73170630ee",
+    "Exact-Renn-Stock-Forge-Shelter-Context.glb": "72bb3fb4a87a79046fe0c64a8797ca2fdd76d8f3b382dba70d4b2ca81df7dccd",
+    "native-context.json": "50f2ef6cb3e0642d545182e3ddab784f58a06bbef905e58ee23d48b8c8c592ae",
+    "report.json": "41f7cba3da0c680c3bd32d80de41d278e7574334ca909bf2a4ac7580a0abf6df",
+    "actual-renn-craft-geometry.json": "44046cdb243a296345dcbe233b77cc8a19acaa012caae95b8697c7b29dd25e78",
+    "dir-r15-renn-visibility.json": "5488d14bcfecf9db879f9e3c808be7d317baef9aa460da1bb4d8377d27877d1d"
+  },
+  "exact_parent_bounds": {
+    "Shelter_0": {
+      "bounds": [
+        [
+          6.870000377297405,
+          4.218847493575595e-15,
+          10.120000377297375
+        ],
+        [
+          7.330000385642055,
+          3.400000095367436,
+          10.580000385642025
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "8d27c828082914423dc4e8cf66a8d588fe176f19d98500da20c9a9ea456f4a0c"
+    },
+    "Shelter_1": {
+      "bounds": [
+        [
+          6.870000377297405,
+          4.218847493575595e-15,
+          13.419999614357925
+        ],
+        [
+          7.330000385642055,
+          3.400000095367436,
+          13.879999622702575
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "fc4da82d3832249288c1280b7f96c66e63c179592e347e67dac4d86793e22433"
+    },
+    "Shelter_2": {
+      "bounds": [
+        [
+          12.269999995827675,
+          4.218847493575595e-15,
+          10.120000377297375
+        ],
+        [
+          12.730000004172325,
+          3.400000095367436,
+          10.580000385642025
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "a360e0174f686d1516f9da3a28c48c5250ebc48f1679f40e014abdb2184914b2"
+    },
+    "Shelter_3": {
+      "bounds": [
+        [
+          12.269999995827675,
+          4.218847493575595e-15,
+          13.419999614357925
+        ],
+        [
+          12.730000004172325,
+          3.400000095367436,
+          13.879999622702575
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "296f00a23988619e2e2966a86a0b05eb78916c4b1d470fed600d6cac79ac0f59"
+    },
+    "Shelter_4": {
+      "bounds": [
+        [
+          6.6000001430511475,
+          3.330000050365929,
+          9.849999904632542
+        ],
+        [
+          13.000000238418579,
+          3.570000045001511,
+          14.150000095367405
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "a95ebad7de475bb0de96c45c8a7068353d01ecc299651abd021d41451611d6bb"
+    },
+    "Shelter_5": {
+      "bounds": [
+        [
+          6.950000286102295,
+          3.53500008583069,
+          10.100000023841831
+        ],
+        [
+          12.650000095367432,
+          3.78500008583069,
+          13.899999976158115
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "8c95a5df295c8228681f6ccbd66c7482dc823f0db2af00f08655ca83172be7a0"
+    },
+    "Shelter_6": {
+      "bounds": [
+        [
+          7.300000280141825,
+          2.8749999105930346,
+          13.834999620914436
+        ],
+        [
+          8.100000292062754,
+          3.3249998986721057,
+          13.964999616146065
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "c78a0fae427a15733242bf9e2bd28ecc2b72c75032c5f783ead985b444963cb2"
+    },
+    "Shelter_7": {
+      "bounds": [
+        [
+          9.400000184774399,
+          2.8749999105930346,
+          13.834999620914436
+        ],
+        [
+          10.200000196695328,
+          3.3249998986721057,
+          13.964999616146065
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "be355b992894850c9d1ccf320c163d7ef93780a71c8aa7cb3430d021d9486de9"
+    },
+    "Shelter_8": {
+      "bounds": [
+        [
+          11.499999612569805,
+          2.8749999105930346,
+          13.834999620914436
+        ],
+        [
+          12.299999624490734,
+          3.3249998986721057,
+          13.964999616146065
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "df058cf309c252b3b827b269934ff73a7d2c74d468ee10c6f9c85b20610e24c8"
+    },
+    "Forge_9": {
+      "bounds": [
+        [
+          7.149999976158142,
+          -4.440892098500626e-16,
+          10.475000023841828
+        ],
+        [
+          8.850000023841858,
+          0.7599999904632564,
+          11.524999976158112
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "446c8da46de62370268285ad643600a4c40ce40bf0aa6b35e244127cdf380b16"
+    },
+    "Forge_10": {
+      "bounds": [
+        [
+          6.950000047683716,
+          0.7600000202655793,
+          10.350000023841828
+        ],
+        [
+          9.049999952316284,
+          0.9400000274181367,
+          11.649999976158112
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "667587ae93fbd79aa4260926173456a1e9636233f7584b6b5be1eb2c2fd965d5"
+    },
+    "Forge_11": {
+      "bounds": [
+        [
+          7.319999992847443,
+          0.8949999809265099,
+          10.319999992847412
+        ],
+        [
+          8.680000007152557,
+          1.14499998092651,
+          11.680000007152527
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "e0f227dc92c2689de4e3691bec6a409414ddfaa003c38d975ad6da73d05e8d9e"
+    },
+    "Forge_12": {
+      "bounds": [
+        [
+          7.740000009536743,
+          1.2519999593496365,
+          10.740000009536713
+        ],
+        [
+          8.259999990463257,
+          1.5879999548196835,
+          11.259999990463227
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "42bcb90b24b31727d3ed568e6ae302874e45bb3589865025b07f4f2b58bf1fe3"
+    },
+    "Forge_13": {
+      "bounds": [
+        [
+          7.740000009536743,
+          0.924999907612799,
+          10.740000009536713
+        ],
+        [
+          8.259999990463257,
+          1.254999920725821,
+          11.259999990463227
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "79a617d1f2181ee47f36f1a48d5e272497c7f56d78002cb7ad998d426cd9bbc3"
+    },
+    "Forge_14": {
+      "bounds": [
+        [
+          4.34999990463257,
+          4.440892098500626e-16,
+          12.319999605417225
+        ],
+        [
+          7.34999990463257,
+          1.0599999427795415,
+          12.979999631643269
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "d69d444ab0447de37c2083ff55b0384e1afb0264b4c8d15dd49a48efc90f6b76"
+    },
+    "Forge_15": {
+      "bounds": [
+        [
+          4.284999847412111,
+          1.0300000235438367,
+          12.234999626874897
+        ],
+        [
+          7.414999961853029,
+          1.1700000241398831,
+          13.064999610185597
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_f64le": "ac17e4cf0d7b2368cbac41d328a2f65deae85c06c6d96f5f75e787a60e8db412"
+    },
+    "Forge_16": {
+      "bounds": [
+        [
+          4.459999918937685,
+          1.1049999445676777,
+          12.259999632835362
+        ],
+        [
+          5.239999890327455,
+          1.2549999505281422,
+          13.039999604225132
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "4652b8f2a49a5a8718d82a8e7061a24d619f24e4190cbe39856f635bf779de68"
+    },
+    "Forge_17": {
+      "bounds": [
+        [
+          4.593724838358627,
+          1.3315554575166182,
+          12.471769629995796
+        ],
+        [
+          5.106274970906513,
+          2.0665998908519794,
+          12.782599615061256
+        ]
+      ],
+      "triangles": 852,
+      "world_faces_sha256_f64le": "e60babca4e289fe2253d5e6f085af0caba166000f954743202a02852e348ab8d"
+    },
+    "Forge_18": {
+      "bounds": [
+        [
+          5.459999918937685,
+          1.1049999445676777,
+          12.259999632835362
+        ],
+        [
+          6.239999890327455,
+          1.2549999505281422,
+          13.039999604225132
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "adbb691d1add8c38011eb0892e00327aeaf709f7cb01098817c9001d7eb3396c"
+    },
+    "Forge_19": {
+      "bounds": [
+        [
+          5.6549999117851275,
+          1.5099919385867153,
+          12.454999625682804
+        ],
+        [
+          6.044999897480013,
+          1.8900079183621448,
+          12.84499961137769
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "802f280bbe3f01543053435420410b5020518632e60acd97dbae584cabcc1901"
+    },
+    "Forge_20": {
+      "bounds": [
+        [
+          5.6549999117851275,
+          1.1401549515032805,
+          12.454999625682804
+        ],
+        [
+          6.044999897480013,
+          1.5133849445080796,
+          12.84499961137769
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "b448d9cf2667946ed714dd16eec8c3c8060e154ee3bf02913e56021740bfebca"
+    },
+    "Forge_21": {
+      "bounds": [
+        [
+          5.517748313152088,
+          1.326814860777911,
+          12.595399620300505
+        ],
+        [
+          5.778629554398674,
+          1.6533596810362063,
+          12.704599616759989
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "10510adfb672a386aed84759fd1b6b48792e90be746a0eb58878748a6ec3a8e0"
+    },
+    "Forge_22": {
+      "bounds": [
+        [
+          5.512901186974026,
+          1.6162337565228058,
+          12.607099620336268
+        ],
+        [
+          5.700598886302451,
+          2.0115996261706215,
+          12.692899616724226
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "649e139c895ff99b4a291c246d70eb2399c46b5bc438bf4ff10cc16b4d74e12e"
+    },
+    "Forge_23": {
+      "bounds": [
+        [
+          5.502899936497216,
+          1.6207518791894933,
+          12.591499618351433
+        ],
+        [
+          5.619899936854844,
+          1.7168478751440068,
+          12.70849961870906
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "e013fffb8967dfba35f77450da1bb38831c4cc731f6ff4d13856d5c8d4f849d3"
+    },
+    "Forge_24": {
+      "bounds": [
+        [
+          5.502899936497216,
+          1.5272298580580927,
+          12.591499618351433
+        ],
+        [
+          5.619899936854844,
+          1.6216098540848471,
+          12.70849961870906
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "bbdd1831d9c37d0d2d6158c86226558de5061696f7ae80f454298f49eea9105a"
+    },
+    "Forge_25": {
+      "bounds": [
+        [
+          5.921370254866466,
+          1.326814860777911,
+          12.595399620300505
+        ],
+        [
+          6.182251496113052,
+          1.6533596810362063,
+          12.704599616759989
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "cf6e1cca08815ab5be0e7d28e7974b086d607e3d270f8459d3cc6981a57375a9"
+    },
+    "Forge_26": {
+      "bounds": [
+        [
+          5.999400922962688,
+          1.6162337565228058,
+          12.607099620336268
+        ],
+        [
+          6.1870986222911135,
+          2.0115996261706215,
+          12.692899616724226
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "e481e8f88353501719d052d8ff774c1c97b631c7ff428584c2322a1b01ff2ff1"
+    },
+    "Forge_27": {
+      "bounds": [
+        [
+          6.080099872410296,
+          1.6207518791894933,
+          12.591499618351433
+        ],
+        [
+          6.197099872767923,
+          1.7168478751440068,
+          12.70849961870906
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "4858bd72a0963b526a614486e716c239eb9a501aa94e7851e4a9e14c6fa2287a"
+    },
+    "Forge_28": {
+      "bounds": [
+        [
+          6.080099872410296,
+          1.5272298580580927,
+          12.591499618351433
+        ],
+        [
+          6.197099872767923,
+          1.6216098540848471,
+          12.70849961870906
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "6138f8317164af9864276dacd8b0f11ec86c5901bb33e172d0dcd29331faab9d"
+    },
+    "Forge_29": {
+      "bounds": [
+        [
+          5.5301999191522615,
+          1.5283999522686007,
+          12.330199633049938
+        ],
+        [
+          6.169799890112879,
+          1.6375999371051795,
+          12.969799604010555
+        ]
+      ],
+      "triangles": 384,
+      "world_faces_sha256_f64le": "c901a76b32d9f130815f855ca9ce575fc9674d55b28e6018b46c8b77dbca01dd"
+    },
+    "Forge_30": {
+      "bounds": [
+        [
+          5.584799911570551,
+          1.793599965339898,
+          12.384799625468228
+        ],
+        [
+          6.115199897694589,
+          1.902799961799382,
+          12.915199611592266
+        ]
+      ],
+      "triangles": 384,
+      "world_faces_sha256_f64le": "784e263184ab036a44fbbf59d8727ef14eeabd5e4cc67a044180e753e73505d0"
+    },
+    "Forge_31": {
+      "bounds": [
+        [
+          6.459999918937685,
+          1.1049999445676777,
+          12.259999632835362
+        ],
+        [
+          7.239999890327455,
+          1.2549999505281422,
+          13.039999604225132
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "a0ced625c3528698f1deac74401af2b1e8e14f5c8b1a4581620dd3d750bd8a37"
+    },
+    "Forge_32": {
+      "bounds": [
+        [
+          6.6827022775178495,
+          1.450399950146679,
+          12.513119733875898
+        ],
+        [
+          7.017297531747291,
+          1.949599906802181,
+          12.786879503184595
+        ]
+      ],
+      "triangles": 168,
+      "world_faces_sha256_f64le": "e5120ddaea659703f3890f6923aa05881131ad56ca05edca141424977729217b"
+    },
+    "Forge_33": {
+      "bounds": [
+        [
+          6.7719999063313026,
+          1.6344799317610301,
+          12.688999246388647
+        ],
+        [
+          6.927999902933838,
+          1.76551992518783,
+          12.844999242991182
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "09bbfda8ecb79de834a32354a8da4e4923f2b577ec470e083a857a6410f3989c"
+    },
+    "Forge_34": {
+      "bounds": [
+        [
+          6.7719999063313026,
+          1.5069499103486548,
+          12.688999246388647
+        ],
+        [
+          6.927999902933838,
+          1.6356499107420452,
+          12.844999242991182
+        ]
+      ],
+      "triangles": 88,
+      "world_faces_sha256_f64le": "d56fe4ebc54b03acc6cf20e3fd1a75c34e89adab0cdd9a9a67e0fb0d741d8868"
+    },
+    "Forge_35": {
+      "bounds": [
+        [
+          6.572736185770759,
+          1.3472825153520862,
+          12.587599622213814
+        ],
+        [
+          6.897284507505592,
+          1.6993380135734077,
+          12.71239961484668
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "28b7d43d50fa4292a42b8965506bcfebd3f76710f0ac5c538d2acd17b89a3be3"
+    },
+    "Forge_36": {
+      "bounds": [
+        [
+          6.570236692264098,
+          1.6414312232240915,
+          12.603199621292923
+        ],
+        [
+          6.872144870971303,
+          2.020165004892874,
+          12.696799615767572
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "c2da489ede7633386eae5f59bd92fb38b495d9084725ec45226377d93543c082"
+    },
+    "Forge_37": {
+      "bounds": [
+        [
+          6.563851018899757,
+          1.8119483543773616,
+          12.589164122713834
+        ],
+        [
+          6.824148519957811,
+          2.1184515335125824,
+          12.71083511434666
+        ]
+      ],
+      "triangles": 168,
+      "world_faces_sha256_f64le": "3be4ea1e4ab41d55109bc6dbfb68e5345148721165e09ace0e48de249b7f8f14"
+    },
+    "Forge_38": {
+      "bounds": [
+        [
+          6.802715301759548,
+          1.3472825153520862,
+          12.587599622213814
+        ],
+        [
+          7.127263623494382,
+          1.6993380135734077,
+          12.71239961484668
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "1fb8953624e1daa4c7da354115dae81aee273a424af50936e2cef9322b602b94"
+    },
+    "Forge_39": {
+      "bounds": [
+        [
+          6.827854938293838,
+          1.6414312232240915,
+          12.603199621292923
+        ],
+        [
+          7.129763117001042,
+          2.020165004892874,
+          12.696799615767572
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_f64le": "e4e427336b6ba5705c22422dfb996edc115fddae299573b68cf9ed671faedd4e"
+    },
+    "Forge_40": {
+      "bounds": [
+        [
+          6.875851289307328,
+          1.8119483543773616,
+          12.589164122713834
+        ],
+        [
+          7.136148790365382,
+          2.1184515335125824,
+          12.71083511434666
+        ]
+      ],
+      "triangles": 168,
+      "world_faces_sha256_f64le": "9f8be50cce04a78864ac7939282e05b348e80d14bdb012e269670bc0d1916b22"
+    },
+    "Forge_41": {
+      "bounds": [
+        [
+          6.678399911856653,
+          1.356799962288138,
+          12.47839962575433
+        ],
+        [
+          7.021599897408487,
+          1.465999958747622,
+          12.821599611306164
+        ]
+      ],
+      "triangles": 384,
+      "world_faces_sha256_f64le": "f0bb16d4138155af6a5bf99b935f9e48e3d4c7eb23412f4a68a8acd39c781806"
+    }
+  },
+  "concept_only_contract": {
+    "remove_front_post_meshes": [
+      "Shelter_0",
+      "Shelter_2"
+    ],
+    "rear_roof_allowed_bounds": {
+      "Shelter_4": [
+        [
+          6.6000001430511475,
+          3.330000050365929,
+          12.25
+        ],
+        [
+          13.000000238418579,
+          3.570000045001511,
+          14.150000095367405
+        ]
+      ],
+      "Shelter_5": [
+        [
+          6.950000286102295,
+          3.53500008583069,
+          12.25
+        ],
+        [
+          12.650000095367432,
+          3.78500008583069,
+          13.899999976158115
+        ]
+      ]
+    },
+    "all_other_context_meshes_exact": [
+      "Forge_10",
+      "Forge_11",
+      "Forge_12",
+      "Forge_13",
+      "Forge_14",
+      "Forge_15",
+      "Forge_16",
+      "Forge_17",
+      "Forge_18",
+      "Forge_19",
+      "Forge_20",
+      "Forge_21",
+      "Forge_22",
+      "Forge_23",
+      "Forge_24",
+      "Forge_25",
+      "Forge_26",
+      "Forge_27",
+      "Forge_28",
+      "Forge_29",
+      "Forge_30",
+      "Forge_31",
+      "Forge_32",
+      "Forge_33",
+      "Forge_34",
+      "Forge_35",
+      "Forge_36",
+      "Forge_37",
+      "Forge_38",
+      "Forge_39",
+      "Forge_40",
+      "Forge_41",
+      "Forge_9",
+      "Shelter_1",
+      "Shelter_3",
+      "Shelter_6",
+      "Shelter_7",
+      "Shelter_8"
+    ]
+  },
+  "rows": [
+    {
+      "tick": 112,
+      "eye": [
+        -0.2138671875,
+        5.19999980926514,
+        -10.3095703125
+      ],
+      "focus": [
+        4.0781569480896,
+        1.5,
+        -0.674664616584778
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 116,
+      "eye": [
+        0.1435546875,
+        5.19999980926514,
+        -9.248046875
+      ],
+      "focus": [
+        4.43481016159058,
+        1.5,
+        0.387031406164169
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 120,
+      "eye": [
+        0.5,
+        5.19999980926514,
+        -8.18603515625
+      ],
+      "focus": [
+        4.79146337509155,
+        1.5,
+        1.44872748851776
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 124,
+      "eye": [
+        0.8564453125,
+        5.19999980926514,
+        -7.12451171875
+      ],
+      "focus": [
+        5.14811658859253,
+        1.5,
+        2.51042342185974
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 128,
+      "eye": [
+        1.212890625,
+        5.19999980926514,
+        -6.06298828125
+      ],
+      "focus": [
+        5.50476980209351,
+        1.5,
+        3.57211971282959
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 132,
+      "eye": [
+        1.5703125,
+        5.19999980926514,
+        -5.0009765625
+      ],
+      "focus": [
+        5.86142301559448,
+        1.5,
+        4.63381576538086
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 136,
+      "eye": [
+        1.9267578125,
+        5.19999980926514,
+        -3.939453125
+      ],
+      "focus": [
+        6.21807622909546,
+        1.5,
+        5.69551229476929
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 140,
+      "eye": [
+        2.283203125,
+        5.19999980926514,
+        -2.8779296875
+      ],
+      "focus": [
+        6.57472944259644,
+        1.5,
+        6.75720882415771
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 144,
+      "eye": [
+        2.6396484375,
+        5.19999980926514,
+        -1.81591796875
+      ],
+      "focus": [
+        6.93138265609741,
+        1.5,
+        7.81890535354614
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 148,
+      "eye": [
+        2.99609375,
+        5.19999980926514,
+        -0.75439453125
+      ],
+      "focus": [
+        7.28803586959839,
+        1.5,
+        8.88060188293457
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 152,
+      "eye": [
+        16.3984375,
+        5.19999980926514,
+        6.255859375
+      ],
+      "focus": [
+        6.17016839981079,
+        1.5,
+        8.83234214782715
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 16,
+            "Shelter_2": 5,
+            "Shelter_4": 11
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 13,
+            "Shelter_2": 19
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "Shelter_2": 31,
+            "clear": 1
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 156,
+      "eye": [
+        15.291015625,
+        5.19999980926514,
+        6.42529296875
+      ],
+      "focus": [
+        5.06304788589478,
+        1.5,
+        9.0017032623291
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 13,
+            "Shelter_4": 19
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 27,
+            "Shelter_2": 5
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 160,
+      "eye": [
+        14.18359375,
+        5.19999980926514,
+        6.5947265625
+      ],
+      "focus": [
+        3.95592713356018,
+        1.5,
+        9.17106437683105
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "clear": 5,
+            "Shelter_4": 27
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 32
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 164,
+      "eye": [
+        13.0771484375,
+        5.19999980926514,
+        6.76416015625
+      ],
+      "focus": [
+        2.84880590438843,
+        1.5,
+        9.34042549133301
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "Shelter_4": 30,
+            "clear": 2
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "clear": 30,
+            "Shelter_4": 2
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 31,
+            "Shelter_4": 1
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "clear": 31,
+            "Shelter_4": 1
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 168,
+      "eye": [
+        11.9697265625,
+        5.19999980926514,
+        6.93359375
+      ],
+      "focus": [
+        1.7416844367981,
+        1.5,
+        9.50978660583496
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "outside": 22,
+            "clear": 10
+          },
+          "proxy": {
+            "outside": 22,
+            "clear": 10
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "clear": 29,
+            "Shelter_4": 3
+          },
+          "proxy": {
+            "clear": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 172,
+      "eye": [
+        10.8623046875,
+        5.19999980926514,
+        7.10302734375
+      ],
+      "focus": [
+        0.634562969207764,
+        1.5,
+        9.67914772033691
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    },
+    {
+      "tick": 176,
+      "eye": [
+        9.755859375,
+        5.19999980926514,
+        7.2724609375
+      ],
+      "focus": [
+        -0.472558289766312,
+        1.5,
+        9.84850692749023
+      ],
+      "body": {
+        "Head": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        },
+        "Torso": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmL": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        },
+        "ArmR": {
+          "stock": {
+            "outside": 32
+          },
+          "proxy": {
+            "outside": 32
+          },
+          "newly_blocked": []
+        }
+      }
+    }
+  ],
+  "native_identity_sha256": "9d4a228fea2b3f943939a68599ae8502b7fa0fdf4a8df434b5a95f9d2e910f9f",
+  "native_root": [
+    9.80000019073486,
+    0.0,
+    12.0
+  ],
+  "native_slots": [
+    {
+      "albedo": "b49a68ff",
+      "bounds": [
+        [
+          6.87000036239624,
+          0.0,
+          10.1200008392334
+        ],
+        [
+          7.33000040054321,
+          3.40000009536743,
+          10.5799999237061
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "000000ff",
+      "emission_enabled": false,
+      "emission_energy": 1.0,
+      "faces_sha256_native_local_f64le": "a5dc1e3728429d5b2dde663996ce1ad60ca58195a3ba3c9be19b7facf1de72c9",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "CylinderMesh",
+      "node_path": "@MeshInstance3D@2955",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_0",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          7.10000038146973,
+          1.70000004768372,
+          10.3500003814697
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_native_f64le": "f40cc0b290814621eeeb3873e005b1bbfca5f379f4093f544cb8f541271025be"
+    },
+    {
+      "albedo": "b49a68ff",
+      "bounds": [
+        [
+          6.87000036239624,
+          0.0,
+          13.4200000762939
+        ],
+        [
+          7.33000040054321,
+          3.40000009536743,
+          13.8799991607666
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "000000ff",
+      "emission_enabled": false,
+      "emission_energy": 1.0,
+      "faces_sha256_native_local_f64le": "a5dc1e3728429d5b2dde663996ce1ad60ca58195a3ba3c9be19b7facf1de72c9",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "CylinderMesh",
+      "node_path": "@MeshInstance3D@2956",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_1",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          7.10000038146973,
+          1.70000004768372,
+          13.6499996185303
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_native_f64le": "055323295e3bf2c0ffa9c39c651cac27aeb05cdaae885831f4a080ba056bd499"
+    },
+    {
+      "albedo": "b49a68ff",
+      "bounds": [
+        [
+          12.2700004577637,
+          0.0,
+          10.1200008392334
+        ],
+        [
+          12.7299995422363,
+          3.40000009536743,
+          10.5799999237061
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "000000ff",
+      "emission_enabled": false,
+      "emission_energy": 1.0,
+      "faces_sha256_native_local_f64le": "a5dc1e3728429d5b2dde663996ce1ad60ca58195a3ba3c9be19b7facf1de72c9",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "CylinderMesh",
+      "node_path": "@MeshInstance3D@2957",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_2",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          12.5,
+          1.70000004768372,
+          10.3500003814697
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_native_f64le": "24c85ab1067ecd998b577e454e0431c8b75e44b2fcc5b2617a72d6333c88b8e4"
+    },
+    {
+      "albedo": "b49a68ff",
+      "bounds": [
+        [
+          12.2700004577637,
+          0.0,
+          13.4200000762939
+        ],
+        [
+          12.7299995422363,
+          3.40000009536743,
+          13.8799991607666
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "000000ff",
+      "emission_enabled": false,
+      "emission_energy": 1.0,
+      "faces_sha256_native_local_f64le": "a5dc1e3728429d5b2dde663996ce1ad60ca58195a3ba3c9be19b7facf1de72c9",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "CylinderMesh",
+      "node_path": "@MeshInstance3D@2958",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_3",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          12.5,
+          1.70000004768372,
+          13.6499996185303
+        ]
+      ],
+      "triangles": 96,
+      "world_faces_sha256_native_f64le": "8cc81397288a12d9c680784882ff71f8005d4ec6e8ff1167d36aac5d6fc6bbac"
+    },
+    {
+      "albedo": "5a677fff",
+      "bounds": [
+        [
+          6.60000038146973,
+          3.33000016212463,
+          9.85000038146973
+        ],
+        [
+          13.0,
+          3.5699999332428,
+          14.1499996185303
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "000000ff",
+      "emission_enabled": false,
+      "emission_energy": 1.0,
+      "faces_sha256_native_local_f64le": "f1551cbc2f66505fe22b56238c76197ff6d36b83cd7e83dbd9b6a7bb51d80250",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "BoxMesh",
+      "node_path": "@MeshInstance3D@2959",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_4",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          9.80000019073486,
+          3.45000004768372,
+          12.0
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_native_f64le": "83e2363314342e46f0ae5bff1f4a16f9ed8cbe455bc037701f5d04d1d3040ccb"
+    },
+    {
+      "albedo": "546778ff",
+      "bounds": [
+        [
+          6.95000028610229,
+          3.53500008583069,
+          10.1000003814697
+        ],
+        [
+          12.6499996185303,
+          3.78500008583069,
+          13.8999996185303
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "000000ff",
+      "emission_enabled": false,
+      "emission_energy": 1.0,
+      "faces_sha256_native_local_f64le": "3a9c88562bcd7696d39d537363ea6d20a89341106d8fb117661a826518c23129",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "BoxMesh",
+      "node_path": "@MeshInstance3D@2960",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_5",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          9.80000019073486,
+          3.66000008583069,
+          12.0
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_native_f64le": "01c9da59aa3d4700ccc9d1750cb782c0d7b07c9312c819f7419f674873641e67"
+    },
+    {
+      "albedo": "7fded2ff",
+      "bounds": [
+        [
+          7.30000019073486,
+          2.875,
+          13.835000038147
+        ],
+        [
+          8.10000038146973,
+          3.32499980926514,
+          13.9649991989136
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "7fded2ff",
+      "emission_enabled": true,
+      "emission_energy": 0.680000007152557,
+      "faces_sha256_native_local_f64le": "2da01bcf781b95640c1190de2f41dc957f8efbe7105674bb95aeb91e16ca2148",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "BoxMesh",
+      "node_path": "@MeshInstance3D@2961",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_6",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          7.70000028610229,
+          3.09999990463257,
+          13.8999996185303
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_native_f64le": "adaffeee628ccc92e6001a00210d5f1bb3c91f1ec8677fb9a7543aa8cc44e752"
+    },
+    {
+      "albedo": "7fded2ff",
+      "bounds": [
+        [
+          9.40000057220459,
+          2.875,
+          13.835000038147
+        ],
+        [
+          10.1999998092651,
+          3.32499980926514,
+          13.9649991989136
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "7fded2ff",
+      "emission_enabled": true,
+      "emission_energy": 0.680000007152557,
+      "faces_sha256_native_local_f64le": "2da01bcf781b95640c1190de2f41dc957f8efbe7105674bb95aeb91e16ca2148",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "BoxMesh",
+      "node_path": "@MeshInstance3D@2962",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_7",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          9.80000019073486,
+          3.09999990463257,
+          13.8999996185303
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_native_f64le": "d4922502ff787c289a52a6312631ad175586ecd40904c9ef6f6b9f9414b29776"
+    },
+    {
+      "albedo": "7fded2ff",
+      "bounds": [
+        [
+          11.5,
+          2.875,
+          13.835000038147
+        ],
+        [
+          12.2999992370605,
+          3.32499980926514,
+          13.9649991989136
+        ]
+      ],
+      "cast_shadow": 1,
+      "children": 0,
+      "emission": "7fded2ff",
+      "emission_enabled": true,
+      "emission_energy": 0.680000007152557,
+      "faces_sha256_native_local_f64le": "2da01bcf781b95640c1190de2f41dc957f8efbe7105674bb95aeb91e16ca2148",
+      "has_albedo_texture": false,
+      "internal_lods": 0,
+      "lod_bias": 1.0,
+      "material_class": "StandardMaterial3D",
+      "native_kind": "BoxMesh",
+      "node_path": "@MeshInstance3D@2963",
+      "range": 0.0,
+      "range_margin": 0.0,
+      "roughness": 0.800000011920929,
+      "slot": "Shelter_8",
+      "surfaces": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          11.8999996185303,
+          3.09999990463257,
+          13.8999996185303
+        ]
+      ],
+      "triangles": 12,
+      "world_faces_sha256_native_f64le": "3e25ca571c221bf13ba00107c4c8863ae6a491ef2aa7b5e30060102869e74e2f"
+    }
+  ],
+  "authority_stock_verification": {
+    "cover_physics": 0,
+    "cover_shapes": 0,
+    "cover_navigation": 0,
+    "world_collision_objects": 0,
+    "world_navigation_regions": 0,
+    "hub_walk": [
+      {
+        "ask": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 0,
+        "start": [
+          6.60000038146973,
+          0.0,
+          10.3500003814697
+        ]
+      },
+      {
+        "ask": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 0,
+        "start": [
+          7.60000038146973,
+          0.0,
+          10.3500003814697
+        ]
+      },
+      {
+        "ask": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 0,
+        "start": [
+          7.10000038146973,
+          0.0,
+          9.85000038146973
+        ]
+      },
+      {
+        "ask": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          7.10000038146973,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 0,
+        "start": [
+          7.10000038146973,
+          0.0,
+          10.8500003814697
+        ]
+      },
+      {
+        "ask": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 2,
+        "start": [
+          12.0,
+          0.0,
+          10.3500003814697
+        ]
+      },
+      {
+        "ask": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 2,
+        "start": [
+          13.0,
+          0.0,
+          10.3500003814697
+        ]
+      },
+      {
+        "ask": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 2,
+        "start": [
+          12.5,
+          0.0,
+          9.85000038146973
+        ]
+      },
+      {
+        "ask": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "result": [
+          12.5,
+          0.0,
+          10.3500003814697
+        ],
+        "role": "front_post_center",
+        "slot": 2,
+        "start": [
+          12.5,
+          0.0,
+          10.8500003814697
+        ]
+      }
+    ],
+    "survey_pillar_test": {
+      "actual": [
+        12.0,
+        0.0,
+        6.0
+      ],
+      "asked": [
+        12.0,
+        0.0,
+        7.75
+      ],
+      "start": [
+        12.0,
+        0.0,
+        6.0
+      ]
+    },
+    "pillar_centers": [
+      [
+        -12.0,
+        0.0,
+        -8.0
+      ],
+      [
+        12.0,
+        0.0,
+        -8.0
+      ],
+      [
+        -12.0,
+        0.0,
+        8.0
+      ],
+      [
+        12.0,
+        0.0,
+        8.0
+      ]
+    ],
+    "pillar_radius": 1.04,
+    "player_radius_probe": 0.55,
+    "workshop": [
+      8.0,
+      0.0,
+      11.0
+    ],
+    "reach": 2.7,
+    "t150": {
+      "context": "workshop",
+      "distance": 2.45578670501709,
+      "position": [
+        7.21797895431519,
+        0.0,
+        8.67205429077148
+      ],
+      "target": [
+        8.0,
+        0.0,
+        11.0
+      ]
+    }
+  },
+  "additional_source_pins": {
+    "r84/qa/r12-final.json": "6c334f7cac3ba16ea5378d2c2de30a25b75f224d9782c4ae0426cc74dec55b3a",
+    "r84/qa/r13-envelope.json": "596e1c2c84106d0d5123d7dcd3791a3f73e2cf3aed56a67a306cad2df268cc80",
+    "r84/qa/trace.json": "2067331fddb31de370d6b03044bef8181a3c441fea004c97cd7e0fad12a799dc",
+    "r86/qa/native2/native-forge.json": "9d4a228fea2b3f943939a68599ae8502b7fa0fdf4a8df434b5a95f9d2e910f9f"
+  },
+  "subset_endpoint_proof": {
+    "actual_pose_rows": 3176,
+    "pose_endpoint_checks": 15880,
+    "static_endpoints": 68,
+    "old_solid_endpoint_hits": [],
+    "limitations": "All sampled endpoints outside exact original opaque boxes. Subset of convex closed original solid cannot create a new hit from two outside endpoints; no continuous/interpolated or all-camera visual guarantee. Existing cover clear_view logic and stock original collision/authority unchanged required."
+  },
+  "source_authoring_contract": {
+    "state": "SOURCE AUTHORING ONLY; INTERNAL QA HOLD, not mount or release",
+    "root": "outpost_art.covers[1] at [9.8,0,12]; not Town0 east; stock generated procedural 9 leaf meshes, exact actor [10,0,12.6] and forge [8,0,11]",
+    "remove_front_non_collision_decorative_supports": [
+      "Shelter_0",
+      "Shelter_2"
+    ],
+    "replace_only_two_existing_roof_slots_world_AABB_inward_m": {
+      "Shelter_4": [
+        [
+          6.6001,
+          3.3301,
+          12.25
+        ],
+        [
+          13.0,
+          3.5699,
+          14.1499
+        ]
+      ],
+      "Shelter_5": [
+        [
+          6.9501,
+          3.5351,
+          12.25
+        ],
+        [
+          12.6499,
+          3.785,
+          13.8999
+        ]
+      ]
+    },
+    "retain_exact": [
+      "Shelter_1",
+      "Shelter_3",
+      "Shelter_6",
+      "Shelter_7",
+      "Shelter_8",
+      "all 33 Forge_* and all actor",
+      "stock floor and reach ring, other covers, world, visibility AABB and camera, authority, nav, quest, persistence, labels"
+    ],
+    "geometry": "closed coherent rear-supported canopy/awning, open readable front forge; no geometry outside the two original solid subvolumes, no additional feet/supports/geometry outside; no floating roof, preserve physical visual connection of both stock rear supports and rear lights, use original material families without new texture or surface. No transparency, camera/cover hack, new collisions or renaming/moving anchors. Keep both original lower/upper material slots; source may author meaningful whole roof silhouette within actual new rear half, not simply hide it. If shape unsupported or no meaningful view improvement preserve HOLD.",
+    "budget": {
+      "stock_total_triangles": 444,
+      "removed_support_triangles": 192,
+      "other_retained_triangles": 228,
+      "replacement_roof_combined_triangle_limit": 216,
+      "each_roof_surface_limit": 1,
+      "root_max_surfaces": 7,
+      "no_new_internal_lod_or_near_far_switch": "stock native procedural cover has neither. Use same exact source mesh for all camera ranges, no new imported native internal LOD or distinct far mesh in this scope; validate import metadata, no cost increase in total geometry/draws/materials."
+    },
+    "acceptance": "Artifact original editable source + exact two localized slots, stock context and material IDs, complete geometry/closure/support and exact pins. Source camera matched T148\u2013164 actor clear and recognizable functional open workspace, whole actual first journey capture required later. No runtime mounting by Art or advance of release. Dev must compare exact actual candidate native camera/stock, full normal-speed journey, target GPU/Windows and gameplay/persistence/authority plus unchanged existing release gates."
+  }
+}
