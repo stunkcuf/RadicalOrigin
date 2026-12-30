@@ -1,0 +1,127 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -129,6 +129,13 @@
+ var relay_art:Array=[]
+ var outpost_art:Dictionary={}
+ var coast_root:Node3D
++# Client presentation only; stock near/far mesh surfaces, not realm colliders.
++# These caches are bounded by the 11 existing Tidewatch architecture streams.
++var tide_camera_town:Node3D
++var tide_camera_streams:Array[Node3D]=[]
++var tide_camera_models:Dictionary={}
++var tide_camera_triangles:Dictionary={}
++const TIDE_CAMERA_MARGIN:=.42
+ var verge_root:Node3D
+ var zone_outpost:=false
+ var zone_wilds:=false
+@@ -1669,6 +1676,7 @@
+ 	if (to_outpost or to_wilds) and (zone_outpost or zone_wilds) and is_instance_valid(coast_root) and coast_root.get_parent()==g.world:
+ 		if to_wilds!=zone_wilds: change_shore(to_wilds)
+ 		return
++	tide_camera_reset()
+ 	coast_root=null
+ 	verge_root=null
+ 	# The server controls the phase; clients rebuild only the visual scene.
+@@ -5651,6 +5659,72 @@
+ 		return "Step onto an open numbered relay"
+ 	return ""
+ 
++# Shorten only the visible stock cottage/tower arm in Tidewatch. The realm
++# walk/target colliders are intentionally NOT camera occluders; they describe
++# walk-height rectangles, not roof, facade or tower geometry. No scene
++# objects are mounted, hidden, repositioned or assigned a physics body here.
++func tide_camera_reset():
++	tide_camera_town=null
++	tide_camera_streams.clear()
++	tide_camera_models.clear()
++	tide_camera_triangles.clear()
++
++func tide_camera_arm(focus:Vector3,eye:Vector3)->Vector3:
++	if not zone_outpost or not is_instance_valid(coast_root):return eye
++	# Exact authored Town0 location. Outside the stock settlement envelope the
++	# existing camera is byte-for-byte equivalent; no scene search or BVH work.
++	var site:Vector3=Sim.Land.Sites.Tidewatch.SITE
++	if minf(focus.x,eye.x)>site.x+46. or maxf(focus.x,eye.x)<site.x-46. or minf(focus.z,eye.z)>site.z+64. or maxf(focus.z,eye.z)<site.z+15.:return eye
++	var length:=focus.distance_to(eye)
++	if length<.025:return eye
++	var town:=coast_root.get_node_or_null("Town0") as Node3D
++	if not is_instance_valid(town):return eye
++	if not is_instance_valid(tide_camera_town) or tide_camera_town!=town:
++		tide_camera_reset()
++		tide_camera_town=town
++		for stream in town.find_children("*","Node3D",true,false):
++			if stream.has_method("stream_at") and stream.has_method("change_model"):
++				tide_camera_streams.append(stream)
++	var nearest:=length
++	for stream in tide_camera_streams:
++		if not is_instance_valid(stream) or not is_instance_valid(stream.model):continue
++		# Conservative horizontal broad phase for the exact stock anchors;
++		# their entire surveyed architecture lies within 12m of each anchor.
++		var at:Vector3=stream.global_position
++		var start:=Vector2(focus.x,focus.z)
++		var finish:=Vector2(eye.x,eye.z)
++		var anchor:=Vector2(at.x,at.z)
++		if Geometry2D.get_closest_point_to_segment(anchor,start,finish).distance_squared_to(anchor)>144.:continue
++		var model:Node3D=stream.model
++		var id:=model.get_instance_id()
++		var entry:Dictionary=tide_camera_models.get(stream,{})
++		if entry.get("id",0)!=id:
++			entry={"id":id,"meshes":model.find_children("*","MeshInstance3D",true,false)}
++			tide_camera_models[stream]=entry
++		for mesh in entry.meshes:
++			if not is_instance_valid(mesh) or mesh.mesh==null or not mesh.is_visible_in_tree():continue
++			var transform:Transform3D=mesh.global_transform
++			var inverse:=transform.affine_inverse()
++			var a:=inverse*focus
++			var b:=inverse*eye
++			if mesh.get_aabb().intersects_segment(a,b)==null:continue
++			var resource:Mesh=mesh.mesh
++			# The Godot TriangleMesh BVH uses the exact rendered mesh triangles;
++			# keep the resource key (not a recycled instance id) until reset.
++			if not tide_camera_triangles.has(resource):
++				tide_camera_triangles[resource]=resource.generate_triangle_mesh()
++			var triangles:TriangleMesh=tide_camera_triangles[resource]
++			if triangles==null:continue
++			var hit:=triangles.intersect_segment(a,b)
++			if not hit.is_empty():
++				nearest=minf(nearest,focus.distance_to(transform*hit.position))
++	if nearest>=length:return eye
++	# Stay on the user's requested arm, just in front of the first surface.
++	# Limit the clearance on a very short arm, never push through the wall
++	# to satisfy a minimum zoom. Saved orbit/zoom and player position stay put.
++	var clearance:=minf(TIDE_CAMERA_MARGIN,nearest*.35)
++	return focus+(eye-focus)*((nearest-clearance)/length)
++
+ func orbit_limit(pos:Vector3,bounds:Vector2)->Vector3:
+ 	if zone_outpost:
+ 		var point:=camera_inside(pos-Sim.Land.Wild.CENTER,Sim.Land.Wild.EXTENT)+Sim.Land.Wild.CENTER
+@@ -6046,13 +6120,17 @@
+ 		var arm:=Vector2(target.x-local.position.x,target.z-local.position.z).length()
+ 		if arm<distance:
+ 			target.y=local.position.y+maxf(3.0,pitch*arm/distance)
+-		# The camera cannot drift through perimeter walls on arrival or orbit.
+-		# Shortening the camera arm near the boundary prevents wall occlusion.
++		var focus:=local.position+Vector3(0,1.5,-.5-first_fight_shoulder*.16).rotated(Vector3.UP,yaw)
++		# Resolve the requested arm before smoothing, and the interpolated
++		# arm afterwards: a lerp between two clear eyes can cross a roof.
++		# Inward clearance is immediate; recovery to manual zoom uses the
++		# existing orbit smoothing. Out of Tidewatch this is a no-op.
++		target=tide_camera_arm(focus,target)
++		# Retain the original perimeter and terrain guard.
+ 		if frame.phase=="outpost" and g.cam.position.distance_to(target)>55.:
+ 			# A returning traveler may be kilometres from the title camera.
+ 			g.cam.position=target
+-		g.cam.position=orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds)
+-		var focus:=local.position+Vector3(0,1.5,-.5-first_fight_shoulder*.16).rotated(Vector3.UP,yaw)
++		g.cam.position=tide_camera_arm(focus,orbit_limit(g.cam.position.lerp(target,minf(1,dt*9)),bounds))
+ 		g.cam.look_at(focus)
+ 		if zone_outpost: Outpost.clear_view(outpost_art,g.cam.position,focus)
+ 	update_wayfinder()
+@@ -6773,6 +6851,7 @@
+ 	wild_art.clear()
+ 	frontier_art.clear()
+ 	reservoir_art.clear()
++	tide_camera_reset()
+ 	coast_root=null
+ 	verge_root=null
+ 	if is_instance_valid(hud): hud.queue_free()

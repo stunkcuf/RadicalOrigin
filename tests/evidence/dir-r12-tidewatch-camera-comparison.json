@@ -1,0 +1,1915 @@
+{
+  "status": "CUMULATIVE SOURCE WIP/HOLD; no numbered build or integrated release",
+  "director": "DIR-20261229-1950-R12",
+  "parent_commit": "f323c1fef65153852d540a15024d837e53c1aa7b",
+  "frozen_content_build": 3257,
+  "live_build": 3255,
+  "runtime_sha256": {
+    "before": "15f549cfc7479fe0c80604d0614aff09f1136c962709687e472841b26d249f47",
+    "center": "dd521f07b13dd01bc2a8ec52eb7cfa2752db81d3c6cfc0d9fd7c0827b3cdec59",
+    "preview": "7653be98861341d314251c1ef1e0341bcb7feee9de8c27bad703077fb782b9ea",
+    "final": "5c4ab655940e68b8ca30641b620b0165d1dea2541f7579c1205693082f394554"
+  },
+  "patches": {
+    "center": {
+      "path": "dir-r12-tidewatch-camera-center-only-wip.patch",
+      "sha256": "2b38eb4be7cbd0fc53f2afeb8642f2a3a18ac1c51c9e5aa7f6965acc5d3e5063",
+      "zero_fuzz_forward_sha256": "dd521f07b13dd01bc2a8ec52eb7cfa2752db81d3c6cfc0d9fd7c0827b3cdec59",
+      "zero_fuzz_reverse_sha256": "15f549cfc7479fe0c80604d0614aff09f1136c962709687e472841b26d249f47"
+    },
+    "preview": {
+      "path": "dir-r12-tidewatch-camera-lookahead-wip.patch",
+      "sha256": "388506af76676fc21e8b43f33b6e3a6578417ca2b0ceb6229ec9b18365cfbc2a",
+      "zero_fuzz_forward_sha256": "7653be98861341d314251c1ef1e0341bcb7feee9de8c27bad703077fb782b9ea",
+      "zero_fuzz_reverse_sha256": "15f549cfc7479fe0c80604d0614aff09f1136c962709687e472841b26d249f47"
+    },
+    "final": {
+      "path": "dir-r12-tidewatch-camera-arm.patch",
+      "sha256": "e434f64609342a7913d09316ddcbb54e65f39b20a7b77fa435c93d877e7a2995",
+      "zero_fuzz_forward_sha256": "5c4ab655940e68b8ca30641b620b0165d1dea2541f7579c1205693082f394554",
+      "zero_fuzz_reverse_sha256": "15f549cfc7479fe0c80604d0614aff09f1136c962709687e472841b26d249f47"
+    }
+  },
+  "raw_gzip_and_decompressed_hashes": {
+    "before": {
+      "path": "dir-r12-tidewatch-camera-before.json.gz",
+      "gzip_sha256": "ad5f777ffc19cd91a50023e159a649993278b18580091b1ba2861fcb6a1473b2",
+      "raw_json_sha256": "9c1f5ffa07cb639430afbb9f6a17307f46ffa378216d3af99ef1209f1c119020",
+      "gzip_bytes": 217052,
+      "raw_bytes": 2072836
+    },
+    "center": {
+      "path": "dir-r12-tidewatch-camera-center.json.gz",
+      "gzip_sha256": "d7e10d9af66ac735a132abebd17cb27ace7ad2eebf35ff85a167ffa3049d90a3",
+      "raw_json_sha256": "c29f07cca6b6a818d5ad72d0832f4bd2731cf1e1c8a20af3ef083a25e80dab47",
+      "gzip_bytes": 207278,
+      "raw_bytes": 1941670
+    },
+    "preview": {
+      "path": "dir-r12-tidewatch-camera-preview.json.gz",
+      "gzip_sha256": "d6f0453398be552beb8ecd6dbdaadfcaa97ececa40f44722f12c345a2e88d642",
+      "raw_json_sha256": "44903aa09449b173fa8042d8a6bf0f94a8b98ced7a9a4d87e791e7eaf2f0214e",
+      "gzip_bytes": 208385,
+      "raw_bytes": 1940975
+    },
+    "final": {
+      "path": "dir-r12-tidewatch-camera-final.json.gz",
+      "gzip_sha256": "cd325f919a1295ee901b0d6ceffff2facdc0f372fadb0889c9846d7e402c4055",
+      "raw_json_sha256": "6c334f7cac3ba16ea5378d2c2de30a25b75f224d9782c4ae0426cc74dec55b3a",
+      "gzip_bytes": 210305,
+      "raw_bytes": 1940870
+    },
+    "before-initial": {
+      "path": "dir-r12-tidewatch-camera-before-initial.json.gz",
+      "gzip_sha256": "b3bd174fd636055ac701cce37b937b23342ccb2d6809a740ce54d70924208cb3",
+      "raw_json_sha256": "96b600becae8526161127c31142bdd738e3c39c3811e5df80faa53f9319d3a08",
+      "gzip_bytes": 37631,
+      "raw_bytes": 350615
+    },
+    "after-initial": {
+      "path": "dir-r12-tidewatch-camera-after-initial.json.gz",
+      "gzip_sha256": "6561283054ff205a0a819e41cd9aa2093e431433651eeee67fcc9806f4aec94e",
+      "raw_json_sha256": "31a63e8df5e6f7cca566dd39c11c58a47b56b70ac228e06a7e66e2559dc94860",
+      "gzip_bytes": 24471,
+      "raw_bytes": 227889
+    }
+  },
+  "logs": {
+    "path": "dir-r12-tidewatch-camera-run.log.gz",
+    "gzip_sha256": "91b3029e79052104071b2b9d10ec8a81fc410828d15cb54a593c510dc3dfe06c",
+    "raw_sha256": "ae17447292c2d05bfa5b552c7a40fbaee3c20b4de40caab2d2d37c5edd3e2e69"
+  },
+  "scripts": {
+    "dir-r12-tidewatch-camera-verifier.gd": "7cd2f0fc6480ec712a87856181e9e481448534f75a467d6bc1a9bab8821d1cb9",
+    "dir-r12-tidewatch-camera-paired.gd": "431eed884fc94dfa81e19fd3efcec8b1a05e84cc9af2efea16f36d161a895816",
+    "dir-r12-tidewatch-camera-expanded.gd": "5f5850eb5d86aca701f4cfcc0bdd6b9c178a8fbc2a9f7513dcdb3ba714e1884e"
+  },
+  "fixture_scope": {
+    "engine": "Godot 4.8.stable.official.6b1d9928d headless fixed-step; root viewport 64x64 actual, camera fov 64\u00b0, near .05m",
+    "bridge_sha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+    "embedded_flow_sha256": "07ad13747cb07001f57ef6ac76369958693d13141cdd59156fdc732af0e8548a",
+    "packs": "six pinned official full graphics packs verified by bridge",
+    "input": "actual W and runtime E/J/combat/dodge/forge plus right-button drag, actual wheel zoom, five 360\u00b0 clockwise orbits each at Wayfarer and Orin; each step .05s fixed presentation while local authority tick held at reached contact; actual mouse yaw/pitch/zoom restored; no stock eye position manually assigned",
+    "orbit_settings": [
+      [
+        10,
+        5.2
+      ],
+      [
+        15,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        15,
+        11
+      ],
+      [
+        5,
+        11
+      ]
+    ],
+    "isolated": "fresh v17 local fixture and cold key resume; existing wire encode/decode, in-memory local transport; not actual launcher UI, native Windows, live server, human, WAN, target GPU or real-time footage",
+    "body_proxy": "three vertical rays from actual hero position +1.65/.93/.22 metres, not animated silhouette or target/label raster check",
+    "clearance": "exact rendered resident stock GLB mesh BVH nearest segment; first eight actual baseline hits brute triangle crosschecked; actual 64x64 headless camera near-plane corners independently queried; no claim physical aspect/camera/raster acceptance"
+  },
+  "stats": {
+    "before": {
+      "all_render_samples": 2461,
+      "scoped_samples": 2152,
+      "out_of_scope_samples": 309,
+      "camera_center_hits": 109,
+      "hits_by_mode": {
+        "walk": 6,
+        "story_0_1024": 68,
+        "story_0_1": 35
+      },
+      "near_plane_corner_hit_samples": 110,
+      "body_head_center_foot_ray_hit_samples": [
+        110,
+        109,
+        116
+      ],
+      "min_actual_arm_m": 5.76239490509033,
+      "min_camera_ground_clearance_m": 1.29999983029263,
+      "sampled_angular_steps": {
+        "filter": "consecutive same contact, 3deg manual-turn steps, unchanged pitch/zoom, exclude zoom transitions; fixed .05 sec presentation time",
+        "count": 1200,
+        "worst_inward_radial_delta_m": -0.015279769897470707,
+        "worst_outward_radial_delta_m": 0.009450912475600148,
+        "max_eye_displacement_m": 0.7847828143047296,
+        "abs_radial_p99_m": 0.008006277084287347,
+        "worst_inward_rows": [
+          [
+            518,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              175.791015625,
+              3.00000023841858,
+              59.54443359375
+            ],
+            [
+              181.238922119141,
+              1.5,
+              58.1824989318848
+            ],
+            -1.50479637474494,
+            3.0,
+            5.0,
+            5.81244802474976,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            3.00000023841858,
+            0.05,
+            1666,
+            0.0254328455775976
+          ],
+          [
+            519,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              175.7744140625,
+              3.00000023841858,
+              59.42724609375
+            ],
+            [
+              181.239959716797,
+              1.5,
+              58.2086524963379
+            ],
+            -1.55715625376182,
+            3.0,
+            5.0,
+            5.79716825485229,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            3.00000023841858,
+            0.05,
+            1417,
+            0.145012140274048
+          ]
+        ],
+        "worst_outward_rows": [
+          [
+            1406,
+            965,
+            "story_0_1",
+            [
+              171.103302001953,
+              0.0,
+              41.692626953125
+            ],
+            [
+              181.109375,
+              10.979736328125,
+              52.8779296875
+            ],
+            [
+              170.795501708984,
+              1.5,
+              41.2985916137695
+            ],
+            0.663130401042413,
+            11.0,
+            15.0,
+            18.1747741699219,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            10.979736328125,
+            0.05,
+            7673,
+            0.0324890539050102
+          ],
+          [
+            1407,
+            965,
+            "story_0_1",
+            [
+              171.103302001953,
+              0.0,
+              41.692626953125
+            ],
+            [
+              180.8466796875,
+              10.9888553619385,
+              53.1162109375
+            ],
+            [
+              170.816558837891,
+              1.5,
+              41.2830238342285
+            ],
+            0.610770522025537,
+            11.0,
+            15.0,
+            18.1842250823975,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            10.9888553619385,
+            0.05,
+            6520,
+            0.433636903762817
+          ]
+        ]
+      },
+      "requested_clear_restore": [
+        {
+          "actual": [
+            170.8291015625,
+            5.20000076293945,
+            59.87255859375
+          ],
+          "actual_hit": {},
+          "desired": [
+            170.828125,
+            5.20000028610229,
+            59.873046875
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1024"
+        },
+        {
+          "actual": [
+            178.0458984375,
+            5.20000076293945,
+            48.95703125
+          ],
+          "actual_hit": {},
+          "desired": [
+            178.046875,
+            5.20000028610229,
+            48.95751953125
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1"
+        }
+      ],
+      "actual_orbit_probes": [
+        {
+          "authority_same": true,
+          "hits": 68,
+          "label": "story_0_1024",
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "samples": 730,
+          "world_tick": 895
+        },
+        {
+          "authority_same": true,
+          "hits": 35,
+          "label": "story_0_1",
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "samples": 730,
+          "world_tick": 965
+        }
+      ],
+      "cached_models_and_triangle_resources_peak": [
+        0,
+        0
+      ],
+      "headless_cpu_render_usec_median_scope": 2232.5,
+      "headless_cpu_render_usec_p95_scope": 10472.0,
+      "headless_cpu_render_usec_median_manual_orbit": 2009.5,
+      "failures": []
+    },
+    "center": {
+      "all_render_samples": 2461,
+      "scoped_samples": 2152,
+      "out_of_scope_samples": 309,
+      "camera_center_hits": 0,
+      "hits_by_mode": {},
+      "near_plane_corner_hit_samples": 4,
+      "body_head_center_foot_ray_hit_samples": [
+        0,
+        1,
+        8
+      ],
+      "min_actual_arm_m": 4.60187959671021,
+      "min_camera_ground_clearance_m": 1.29999983029263,
+      "sampled_angular_steps": {
+        "filter": "consecutive same contact, 3deg manual-turn steps, unchanged pitch/zoom, exclude zoom transitions; fixed .05 sec presentation time",
+        "count": 1200,
+        "worst_inward_radial_delta_m": -5.594725608825698,
+        "worst_outward_radial_delta_m": 5.64265727996825,
+        "max_eye_displacement_m": 5.669247562554564,
+        "abs_radial_p99_m": 2.545804204940803,
+        "worst_inward_rows": [
+          [
+            668,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              166.556640625,
+              10.9999485015869,
+              53.3984375
+            ],
+            [
+              181.188568115234,
+              1.5,
+              58.4363708496094
+            ],
+            -2.02839533975926,
+            11.0,
+            15.0,
+            18.1582794189453,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            10.9999485015869,
+            0.05,
+            15343,
+            0.956111192703247
+          ],
+          [
+            669,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              171.1435546875,
+              8.07535743713379,
+              54.724609375
+            ],
+            [
+              181.176391601562,
+              1.5,
+              58.459545135498
+            ],
+            -2.08075521877614,
+            11.0,
+            15.0,
+            12.5635538101196,
+            -1,
+            6.17132472991943,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            8.07535743713379,
+            0.05,
+            2438,
+            5.75966119766235
+          ]
+        ],
+        "worst_outward_rows": [
+          [
+            677,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              177.7138671875,
+              4.45490312576294,
+              55.142578125
+            ],
+            [
+              181.03938293457,
+              1.5,
+              58.6159362792969
+            ],
+            -2.49963425091115,
+            11.0,
+            15.0,
+            5.64399909973145,
+            -1,
+            6.1877269744873,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            4.45490312576294,
+            0.05,
+            2586,
+            12.5727348327637
+          ],
+          [
+            678,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              174.9482421875,
+              7.40019655227661,
+              51.16552734375
+            ],
+            [
+              181.018020629883,
+              1.5,
+              58.6310539245605
+            ],
+            -2.55199412992802,
+            11.0,
+            15.0,
+            11.2866563796997,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            7.40019655227661,
+            0.05,
+            2445,
+            6.92926406860352
+          ]
+        ]
+      },
+      "requested_clear_restore": [
+        {
+          "actual": [
+            170.8291015625,
+            5.20000076293945,
+            59.87255859375
+          ],
+          "actual_hit": {},
+          "desired": [
+            170.828125,
+            5.20000028610229,
+            59.873046875
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1024"
+        },
+        {
+          "actual": [
+            178.0458984375,
+            5.20000076293945,
+            48.95703125
+          ],
+          "actual_hit": {},
+          "desired": [
+            178.046875,
+            5.20000028610229,
+            48.95751953125
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1"
+        }
+      ],
+      "actual_orbit_probes": [
+        {
+          "authority_same": true,
+          "hits": 0,
+          "label": "story_0_1024",
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "samples": 730,
+          "world_tick": 895
+        },
+        {
+          "authority_same": true,
+          "hits": 0,
+          "label": "story_0_1",
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "samples": 730,
+          "world_tick": 965
+        }
+      ],
+      "cached_models_and_triangle_resources_peak": [
+        8,
+        27
+      ],
+      "headless_cpu_render_usec_median_scope": 3699.5,
+      "headless_cpu_render_usec_p95_scope": 15103.25,
+      "headless_cpu_render_usec_median_manual_orbit": 3395.0,
+      "failures": []
+    },
+    "preview": {
+      "all_render_samples": 2461,
+      "scoped_samples": 2152,
+      "out_of_scope_samples": 309,
+      "camera_center_hits": 0,
+      "hits_by_mode": {},
+      "near_plane_corner_hit_samples": 2,
+      "body_head_center_foot_ray_hit_samples": [
+        0,
+        0,
+        7
+      ],
+      "min_actual_arm_m": 4.65936803817749,
+      "min_camera_ground_clearance_m": 1.29999983029263,
+      "sampled_angular_steps": {
+        "filter": "consecutive same contact, 3deg manual-turn steps, unchanged pitch/zoom, exclude zoom transitions; fixed .05 sec presentation time",
+        "count": 1200,
+        "worst_inward_radial_delta_m": -2.3573036193847994,
+        "worst_outward_radial_delta_m": 5.64654159545895,
+        "max_eye_displacement_m": 5.672403905621486,
+        "abs_radial_p99_m": 1.8792526912689431,
+        "worst_inward_rows": [
+          [
+            666,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              169.8125,
+              8.66774940490723,
+              55.876953125
+            ],
+            [
+              181.209197998047,
+              1.5,
+              58.3882751464844
+            ],
+            -1.92367558172551,
+            11.0,
+            15.0,
+            13.6955499649048,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            8.66774940490723,
+            0.05,
+            3238,
+            4.61366701126099
+          ],
+          [
+            667,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              171.8642578125,
+              7.4360613822937,
+              55.92822265625
+            ],
+            [
+              181.199508666992,
+              1.5,
+              58.4125938415527
+            ],
+            -1.97603546074239,
+            11.0,
+            15.0,
+            11.33824634552,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            7.4360613822937,
+            0.05,
+            9114,
+            6.93986082077026
+          ]
+        ],
+        "worst_outward_rows": [
+          [
+            677,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              177.7236328125,
+              4.44955635070801,
+              55.14208984375
+            ],
+            [
+              181.03938293457,
+              1.5,
+              58.6159362792969
+            ],
+            -2.49963425091115,
+            11.0,
+            15.0,
+            5.63575077056885,
+            -1,
+            6.1877269744873,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            4.44955635070801,
+            0.05,
+            6399,
+            12.5804433822632
+          ],
+          [
+            678,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              174.9541015625,
+              7.39725542068481,
+              51.1650390625
+            ],
+            [
+              181.018020629883,
+              1.5,
+              58.6310539245605
+            ],
+            -2.55199412992802,
+            11.0,
+            15.0,
+            11.2822923660278,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            7.39725542068481,
+            0.05,
+            1342,
+            6.93331003189087
+          ]
+        ]
+      },
+      "requested_clear_restore": [
+        {
+          "actual": [
+            170.8291015625,
+            5.20000076293945,
+            59.87255859375
+          ],
+          "actual_hit": {},
+          "desired": [
+            170.828125,
+            5.20000028610229,
+            59.873046875
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1024"
+        },
+        {
+          "actual": [
+            178.0458984375,
+            5.20000076293945,
+            48.95703125
+          ],
+          "actual_hit": {},
+          "desired": [
+            178.046875,
+            5.20000028610229,
+            48.95751953125
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1"
+        }
+      ],
+      "actual_orbit_probes": [
+        {
+          "authority_same": true,
+          "hits": 0,
+          "label": "story_0_1024",
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "samples": 730,
+          "world_tick": 895
+        },
+        {
+          "authority_same": true,
+          "hits": 0,
+          "label": "story_0_1",
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "samples": 730,
+          "world_tick": 965
+        }
+      ],
+      "cached_models_and_triangle_resources_peak": [
+        8,
+        27
+      ],
+      "headless_cpu_render_usec_median_scope": 2424.0,
+      "headless_cpu_render_usec_p95_scope": 11929.6,
+      "headless_cpu_render_usec_median_manual_orbit": 2335.0,
+      "failures": []
+    },
+    "final": {
+      "all_render_samples": 2461,
+      "scoped_samples": 2152,
+      "out_of_scope_samples": 309,
+      "camera_center_hits": 0,
+      "hits_by_mode": {},
+      "near_plane_corner_hit_samples": 0,
+      "body_head_center_foot_ray_hit_samples": [
+        0,
+        0,
+        5
+      ],
+      "min_actual_arm_m": 4.54814672470093,
+      "min_camera_ground_clearance_m": 1.29999983029263,
+      "sampled_angular_steps": {
+        "filter": "consecutive same contact, 3deg manual-turn steps, unchanged pitch/zoom, exclude zoom transitions; fixed .05 sec presentation time",
+        "count": 1200,
+        "worst_inward_radial_delta_m": -2.3573036193847994,
+        "worst_outward_radial_delta_m": 0.44802379608150034,
+        "max_eye_displacement_m": 2.3936152721435846,
+        "abs_radial_p99_m": 1.2957849311828196,
+        "worst_inward_rows": [
+          [
+            666,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              169.8125,
+              8.66774940490723,
+              55.876953125
+            ],
+            [
+              181.209197998047,
+              1.5,
+              58.3882751464844
+            ],
+            -1.92367558172551,
+            11.0,
+            15.0,
+            13.6955499649048,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            8.66774940490723,
+            0.05,
+            4353,
+            4.61366701126099
+          ],
+          [
+            667,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              171.8642578125,
+              7.4360613822937,
+              55.92822265625
+            ],
+            [
+              181.199508666992,
+              1.5,
+              58.4125938415527
+            ],
+            -1.97603546074239,
+            11.0,
+            15.0,
+            11.33824634552,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            7.4360613822937,
+            0.05,
+            5119,
+            6.93986082077026
+          ]
+        ],
+        "worst_outward_rows": [
+          [
+            378,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              170.0810546875,
+              2.59211468696594,
+              59.64697265625
+            ],
+            [
+              181.238922119141,
+              1.5,
+              58.1824989318848
+            ],
+            -1.50479619989938,
+            2.99999995231628,
+            15.0,
+            11.3064317703247,
+            -1,
+            11.7577896118164,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            2.59211468696594,
+            0.05,
+            1742,
+            4.29782342910767
+          ],
+          [
+            379,
+            895,
+            "story_0_1024",
+            [
+              180.740005493164,
+              0.0,
+              58.2154731750488
+            ],
+            [
+              169.6005859375,
+              2.63294553756714,
+              59.3955078125
+            ],
+            [
+              181.239959716797,
+              1.5,
+              58.2086524963379
+            ],
+            -1.55715607891625,
+            2.99999995231628,
+            15.0,
+            11.7544555664062,
+            -1,
+            -1,
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            2.63294553756714,
+            0.05,
+            3534,
+            3.86325740814209
+          ]
+        ]
+      },
+      "requested_clear_restore": [
+        {
+          "actual": [
+            170.8291015625,
+            5.20000076293945,
+            59.87255859375
+          ],
+          "actual_hit": {},
+          "desired": [
+            170.828125,
+            5.20000028610229,
+            59.873046875
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1024"
+        },
+        {
+          "actual": [
+            178.0458984375,
+            5.20000076293945,
+            48.95703125
+          ],
+          "actual_hit": {},
+          "desired": [
+            178.046875,
+            5.20000028610229,
+            48.95751953125
+          ],
+          "desired_hit": {},
+          "deviation": 0.00109183019958436,
+          "label": "story_0_1"
+        }
+      ],
+      "actual_orbit_probes": [
+        {
+          "authority_same": true,
+          "hits": 0,
+          "label": "story_0_1024",
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "samples": 730,
+          "world_tick": 895
+        },
+        {
+          "authority_same": true,
+          "hits": 0,
+          "label": "story_0_1",
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "samples": 730,
+          "world_tick": 965
+        }
+      ],
+      "cached_models_and_triangle_resources_peak": [
+        8,
+        28
+      ],
+      "headless_cpu_render_usec_median_scope": 2803.0,
+      "headless_cpu_render_usec_p95_scope": 12755.15,
+      "headless_cpu_render_usec_median_manual_orbit": 3453.5,
+      "failures": []
+    }
+  },
+  "exact_comparisons": {
+    "center": {
+      "events_exact": true,
+      "transactions_exact": true,
+      "durable_exact": true,
+      "distance_exact": true,
+      "camera_inputs_focus_hero_and_requested_collision_exact": true,
+      "all_out_of_scope_positions_exact": true
+    },
+    "preview": {
+      "events_exact": true,
+      "transactions_exact": true,
+      "durable_exact": true,
+      "distance_exact": true,
+      "camera_inputs_focus_hero_and_requested_collision_exact": true,
+      "all_out_of_scope_positions_exact": true
+    },
+    "final": {
+      "events_exact": true,
+      "transactions_exact": true,
+      "durable_exact": true,
+      "distance_exact": true,
+      "camera_inputs_focus_hero_and_requested_collision_exact": true,
+      "all_out_of_scope_positions_exact": true
+    }
+  },
+  "baseline_nearest_triangle_independent_checks": [
+    {
+      "asset": "tidewatch_trade_cottage",
+      "brute": 9.91402435302734,
+      "bvh": 9.91402435302734,
+      "component": "Surface | Patinated bronze",
+      "faces": 2532,
+      "match": true
+    },
+    {
+      "asset": "tidewatch_trade_cottage",
+      "brute": 10.5994033813477,
+      "bvh": 10.5994033813477,
+      "component": "Surface | Weathered driftwood",
+      "faces": 2248,
+      "match": true
+    },
+    {
+      "asset": "tidewatch_trade_cottage",
+      "brute": 8.24825477600098,
+      "bvh": 8.24825477600098,
+      "component": "Surface | Weathered driftwood",
+      "faces": 2248,
+      "match": true
+    },
+    {
+      "asset": "tidewatch_trade_cottage",
+      "brute": 8.10785388946533,
+      "bvh": 8.10785388946533,
+      "component": "Surface | Weathered driftwood",
+      "faces": 2248,
+      "match": true
+    },
+    {
+      "asset": "tidewatch_trade_cottage",
+      "brute": 7.96679782867432,
+      "bvh": 7.96679782867432,
+      "component": "Surface | Weathered driftwood",
+      "faces": 2248,
+      "match": true
+    },
+    {
+      "asset": "tidewatch_trade_cottage",
+      "brute": 7.83454322814941,
+      "bvh": 7.83454322814941,
+      "component": "Surface | Patinated bronze",
+      "faces": 2532,
+      "match": true
+    },
+    {
+      "asset": "tidewatch_trade_cottage",
+      "brute": 8.06095218658447,
+      "bvh": 8.06095218658447,
+      "component": "Surface | Weathered driftwood",
+      "faces": 2248,
+      "match": true
+    },
+    {
+      "asset": "tidewatch_cottage_a",
+      "brute": 8.54539585113525,
+      "bvh": 8.54539585113525,
+      "component": "Surface | Teal slate",
+      "faces": 6776,
+      "match": true
+    }
+  ],
+  "stock_anchor_aabb_max_horizontal_radius_m_by_asset": {
+    "tidewatch_cottage_a": 4.91625213623047,
+    "tidewatch_cottage_b": 5.0887565612793,
+    "tidewatch_signal_tower": 2.68700242042542,
+    "tidewatch_trade_cottage": 5.75800466537476
+  },
+  "matched_default_walk_obstructions": [
+    {
+      "tick": 852,
+      "hero": [
+        169.305221557617,
+        0.0,
+        56.1357879638672
+      ],
+      "requested_yaw_pitch_zoom": [
+        -2.0344439357957,
+        5.2,
+        10.0
+      ],
+      "before_eye": [
+        159.9140625,
+        5.19999980926514,
+        52.55810546875
+      ],
+      "before_arm": 11.1773653030396,
+      "before_hit_m": 9.91402435302734,
+      "before_near_corner_hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "after_eye": [
+        161.5654296875,
+        4.57895803451538,
+        53.1962890625
+      ],
+      "after_arm": 9.30120277404785,
+      "after_hit_m": -1,
+      "after_near_corner_hits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "tick": 856,
+      "hero": [
+        170.306991577148,
+        0.0,
+        56.6366729736328
+      ],
+      "requested_yaw_pitch_zoom": [
+        -2.0344439357957,
+        5.2,
+        10.0
+      ],
+      "before_eye": [
+        160.9150390625,
+        5.19999980926514,
+        53.05908203125
+      ],
+      "before_arm": 11.178032875061,
+      "before_hit_m": 10.5994033813477,
+      "before_near_corner_hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "after_eye": [
+        161.80078125,
+        4.86689758300781,
+        53.4013671875
+      ],
+      "after_arm": 10.171724319458,
+      "after_hit_m": -1,
+      "after_near_corner_hits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "tick": 876,
+      "hero": [
+        175.431625366211,
+        0.0,
+        58.5663452148438
+      ],
+      "requested_yaw_pitch_zoom": [
+        -1.50479515383303,
+        5.2,
+        10.0
+      ],
+      "before_eye": [
+        165.51953125,
+        5.19999980926514,
+        60.2236328125
+      ],
+      "before_arm": 11.1774835586548,
+      "before_hit_m": 8.24825477600098,
+      "before_near_corner_hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "after_eye": [
+        169.1474609375,
+        3.91072583198547,
+        59.634765625
+      ],
+      "after_arm": 7.28250408172607,
+      "after_hit_m": -1,
+      "after_near_corner_hits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "tick": 880,
+      "hero": [
+        176.549179077148,
+        0.0,
+        58.4924774169922
+      ],
+      "requested_yaw_pitch_zoom": [
+        -1.50479523781207,
+        5.2,
+        10.0
+      ],
+      "before_eye": [
+        166.63671875,
+        5.19999980926514,
+        60.14990234375
+      ],
+      "before_arm": 11.1778450012207,
+      "before_hit_m": 8.10785388946533,
+      "before_near_corner_hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "after_eye": [
+        170.416015625,
+        3.85678339004517,
+        59.5361328125
+      ],
+      "after_arm": 7.1202564239502,
+      "after_hit_m": -1,
+      "after_near_corner_hits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "tick": 884,
+      "hero": [
+        177.666732788086,
+        0.0,
+        58.4186096191406
+      ],
+      "requested_yaw_pitch_zoom": [
+        -1.5047953501764,
+        5.2,
+        10.0
+      ],
+      "before_eye": [
+        167.7548828125,
+        5.19999980926514,
+        60.076171875
+      ],
+      "before_arm": 11.1772975921631,
+      "before_hit_m": 7.83454322814941,
+      "before_near_corner_hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "after_eye": [
+        171.867736816406,
+        3.73844838142395,
+        59.4082336425781
+      ],
+      "after_arm": 6.76166200637817,
+      "after_hit_m": -1,
+      "after_near_corner_hits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "tick": 888,
+      "hero": [
+        178.784286499023,
+        0.0,
+        58.3447418212891
+      ],
+      "requested_yaw_pitch_zoom": [
+        -1.50479550824441,
+        5.2,
+        10.0
+      ],
+      "before_eye": [
+        168.8720703125,
+        5.19999980926514,
+        60.001953125
+      ],
+      "before_arm": 11.1775856018066,
+      "before_hit_m": 8.06095218658447,
+      "before_near_corner_hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "after_eye": [
+        172.244140625,
+        4.00147914886475,
+        59.45458984375
+      ],
+      "after_arm": 7.55723810195923,
+      "after_hit_m": -1,
+      "after_near_corner_hits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "baseline_hits_by_asset": {
+    "tidewatch_trade_cottage": 40,
+    "tidewatch_signal_tower": 27,
+    "tidewatch_cottage_a": 42
+  },
+  "residual_foot_only_samples": [
+    [
+      1419,
+      965,
+      "story_0_1",
+      [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      [
+        172.7880859375,
+        10.9999914169312,
+        56.57568359375
+      ],
+      [
+        171.112075805664,
+        1.5,
+        41.1927032470703
+      ],
+      -0.0175480261769776,
+      11.0,
+      15.0,
+      18.1575031280518,
+      -1,
+      -1,
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true
+      ],
+      10.9999914169312,
+      0.05,
+      3766,
+      0.957430362701416
+    ],
+    [
+      1420,
+      965,
+      "story_0_1",
+      [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      [
+        172.0068359375,
+        10.9999952316284,
+        56.6435546875
+      ],
+      [
+        171.138229370117,
+        1.5,
+        41.19384765625
+      ],
+      -0.0699079051938538,
+      11.0,
+      15.0,
+      18.1575832366943,
+      -1,
+      -1,
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true
+      ],
+      10.9999952316284,
+      0.05,
+      12344,
+      0.957663416862488
+    ],
+    [
+      1421,
+      965,
+      "story_0_1",
+      [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      [
+        171.2236328125,
+        10.9999971389771,
+        56.669921875
+      ],
+      [
+        171.164276123047,
+        1.5,
+        41.196361541748
+      ],
+      -0.12226778421073,
+      11.0,
+      15.0,
+      18.1572170257568,
+      -1,
+      -1,
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true
+      ],
+      10.9999971389771,
+      0.05,
+      10205,
+      0.957590222358704
+    ],
+    [
+      1422,
+      965,
+      "story_0_1",
+      [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      [
+        170.4404296875,
+        10.9999980926514,
+        56.65576171875
+      ],
+      [
+        171.190170288086,
+        1.5,
+        41.2002296447754
+      ],
+      -0.174627663227606,
+      11.0,
+      15.0,
+      18.1572456359863,
+      -1,
+      -1,
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true
+      ],
+      10.9999980926514,
+      0.05,
+      12054,
+      0.958169043064117
+    ],
+    [
+      1423,
+      965,
+      "story_0_1",
+      [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      [
+        169.658203125,
+        10.9999990463257,
+        56.6005859375
+      ],
+      [
+        171.2158203125,
+        1.5,
+        41.205451965332
+      ],
+      -0.226987542244482,
+      11.0,
+      15.0,
+      18.1572666168213,
+      -1,
+      -1,
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true
+      ],
+      10.9999990463257,
+      0.05,
+      5992,
+      0.958460748195648
+    ]
+  ],
+  "orin_context": {
+    "role": "site 0 witness j=0; stock realm_story_art.gd witness actor root (169,0,39), yaw PI, label +3.05m; no binding/mount",
+    "receipt_row_index": 19,
+    "actual_row": {
+      "action_id": 6,
+      "actions": 8,
+      "aether": 1,
+      "armory": false,
+      "commissions": 1,
+      "directions": false,
+      "equipped": 0,
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "hp": 156.0,
+      "journal": false,
+      "label": "E contact story_0_1",
+      "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+      "notice": "Orin's testimony recorded",
+      "onboard": {
+        "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+        "progress": "Evidence 1/3   \u2022   Shades 0/4",
+        "task": "Defeat Shorebound Shade 1/4",
+        "title": "THE BROKEN BEACON \u2022 1/3",
+        "why": "Clear the guardians to uncover your memory."
+      },
+      "p": [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      "relics": 0,
+      "route": "first_journey",
+      "story": 1025,
+      "tick": 966,
+      "tx_count": 8
+    },
+    "transaction": {
+      "id": 1,
+      "ok": true,
+      "op": "story_0_1",
+      "tick": 966
+    },
+    "previous_personal_book0": 1024,
+    "new_personal_book0": 1025,
+    "operation": "story_0_1",
+    "input_code": 5,
+    "action_id_unchanged": 6,
+    "range_m": 3.4167410232727278,
+    "measured_camera_before": [
+      1707,
+      966,
+      "walk",
+      [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      [
+        178.0458984375,
+        5.20000076293945,
+        48.95703125
+      ],
+      [
+        170.795501708984,
+        1.5,
+        41.2985916137695
+      ],
+      0.663130925579087,
+      5.20000028610229,
+      10.0,
+      11.1763124465942,
+      -1,
+      -1,
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ],
+      5.20000076293945,
+      0.05,
+      9367,
+      0.00109183019958436
+    ],
+    "measured_camera_after": [
+      1707,
+      966,
+      "walk",
+      [
+        171.103302001953,
+        0.0,
+        41.692626953125
+      ],
+      [
+        178.0458984375,
+        5.20000076293945,
+        48.95703125
+      ],
+      [
+        170.795501708984,
+        1.5,
+        41.2985916137695
+      ],
+      0.663130925579087,
+      5.20000028610229,
+      10.0,
+      11.1763124465942,
+      -1,
+      -1,
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false
+      ],
+      5.20000076293945,
+      0.05,
+      3943,
+      0.00109183019958436
+    ],
+    "direct_reply": "https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8212519492"
+  },
+  "first_journey": {
+    "authority_ticks_before_cold_resume": 2850,
+    "distance_m": 751.11994150281,
+    "exact_transactions": 16,
+    "exact_events": 48,
+    "durable": [
+      [
+        3199,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      1,
+      1,
+      1,
+      1,
+      180.0,
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "cold_resume": {
+      "action_id": 0,
+      "actions": 33,
+      "aether": 1,
+      "armory": false,
+      "commissions": 1,
+      "directions": false,
+      "equipped": 1,
+      "goal": [
+        14.0,
+        0.0,
+        24.0
+      ],
+      "hp": 180.0,
+      "journal": false,
+      "label": "cold resume",
+      "note": "",
+      "notice": "",
+      "onboard": {
+        "controls": "Follow the trade trail \u2022 M to open the map",
+        "progress": "New settlement not yet reached",
+        "task": "Reach another settlement",
+        "title": "EXPLORE ELDRYTH \u2022 3/3",
+        "why": "Continue your story beyond Tidewatch."
+      },
+      "p": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "relics": 1,
+      "route": "first_journey",
+      "story": 3199,
+      "tick": 1,
+      "tx_count": 16
+    },
+    "complete": true,
+    "scope": "unchanged local scripted causal W/E/J/guardian/reward/relic receipt and cold v17 resume, not human 15\u201330 min or actual two-home"
+  },
+  "limits": [
+    "No physical Windows/GPU/ordinary launcher two-home or accepted continuous normal-speed footage; hold all release gates.",
+    "Padded sampled guard is not a complete sphere sweep or guarantee over all angles/LOD transitions; 5 high 15m/11\u00b0 Orin foot-only rays remain and max inward displacement 2.36m per .05s manual step requires human comfort/real performance inspection.",
+    "Source fixture does not render a visible image and actual root viewport is 64x64; no screenshot, clip or human-playtest claim.",
+    "Shell source compile initially failed on inferred dynamic view type in final refinement; explicit Vector2 fixed it, exact tested source hash above; compile log retained.",
+    "Art seven-tree frontage R2 and Orin articulation R1 remain HOLD; no asset/geometry/route/collision authority changes, no mount, no build/channel/service update."
+  ]
+}
