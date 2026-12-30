@@ -1,0 +1,117 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -4473,12 +4473,19 @@
+ 
+ func adventure_log_rows()->Array:
+ 	if not joined or link_stalled or departing:return [[],[],[]]
+-	return AdventureLog.rows(frame,frame.get("players",{}).get(local_id(),{}),supplies,realm_build,{
++	var rows:Array=AdventureLog.rows(frame,frame.get("players",{}).get(local_id(),{}),supplies,realm_build,{
+ 		"contract":contract_view,"camp_journey":camp_journey_view,"restoration_order":order_view,
+ 		"witness_covenant":covenant_view,"craft_order":craft_order_view,"settlement_commission":settlement_view,
+ 		"dispatch":dispatch_view,"regional_event":regional_event_view,"party":party_mission_view,
+ 		"operation":operation_view,"tactic":tactic_view,"veteran":expedition_trial_view,"oath":oath_view,"witness_trail":witness_trail_view,"threefold_accord":accord_view
+ 	},party_view)
++	# First-journey guidance is not a newly accepted quest or a shareable
++	# party/reward row. Show it only in the player's explicit Adventure Log.
++	if journal_open and adventure_log_page and not story_page:
++		var guide:=starter_guide_context()
++		if not guide.is_empty():
++			rows[AdventureLog.ACTIVE].push_front({"id":"%s:%d"%[Journey.FIRST_MODE,guide.stage],"mode":Journey.FIRST_MODE,"index":guide.stage,"title":guide.title,"detail":guide.task,"reward":guide.clue,"status":"Guide","button":"Track"})
++	return rows
+ 
+ func adventure_log_switch(tab:int):
+ 	adventure_log_tab=clampi(tab,0,2)
+@@ -6124,6 +6131,27 @@
+ 	if not meeting.target.is_empty() and not meeting.target.name.is_empty():return goal
+ 	return Wayfinder.collision_guide(goal,frame,frame.get("players",{}).get(local_id(),{}))
+ 
++# Explicit M and J consult the same acknowledged, personal starter step.
++# The existing route and survey remain authoritative: no new navigation
++# target, fog reveal, world marker, acceptance, reward or saved field.
++func starter_guide_context(goal:Dictionary={})->Dictionary:
++	if not joined or link_stalled or departing or current_route()!=Journey.FIRST_MODE or not optional_starter_directions():return {}
++	if goal.is_empty():goal=route()
++	var stage:=int(goal.get("first_stage",-1))
++	if stage not in range(3) or not goal.has("onboard"):return {}
++	var step:Dictionary=goal.onboard
++	var own:Dictionary=frame.players[local_id()]
++	var destination:Variant=goal.get("destination",goal.get("p"))
++	var clue:=str(step.get("controls",""))
++	if destination is Vector3 and destination.is_finite():
++		clue=("Broad clue: " if goal.get("approximate",false) else "Destination: ")+Wayfinder.bearing_hint(own.p,destination)
++		var turn:Variant=goal.get("p")
++		# A nearer charted bend can point away from the farther destination.
++		# Never name/pin unknown terrain or give a new exact fog coordinate.
++		if (goal.get("trail",false) or goal.get("detour",false)) and turn is Vector3 and turn.is_finite() and turn.distance_to(destination)>2. and World.Survey.known(frame.get("chart",PackedInt32Array()),turn):
++			clue="Trail turn "+Wayfinder.bearing_hint(own.p,turn).get_slice(" • ",0)+" • "+clue
++	return {"stage":stage,"title":"First journey • %d/3"%(stage+1),"task":str(step.get("task",goal.get("line",""))),"clue":clue}
++
+ func raw_route()->Dictionary:
+ 	if frame.is_empty(): return {}
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -2509,6 +2509,25 @@
+ 	dims.y=dims.x/ratio
+ 	return Rect2(m.get_center()-dims*.5,dims)
+ 
++# Reserve all four footer lines inside the existing atlas panel. A single
++# readout survives scale changes while the chart, legend and controls keep
++# their own meaning; optional world direction hints remain independent.
++func starter_atlas_footer(m:Rect2,guide:Dictionary,scale:String):
++	var mid:=m.get_center().x
++	var width:=m.size.x-12.
++	target_text(Vector2(mid,m.end.y+15),str(guide.title)+" — "+str(guide.task),width,14,GOLD)
++	target_text(Vector2(mid,m.end.y+33),str(guide.clue),width,13,Color.WHITE)
++	var legend:="● You • Allies (green) • Foes (red) • Tan trails"
++	var controls:="Tab continent • M / Esc close"+(" • U return • Shift+U Hearthway" if trial.hearthway_available() else " • U return to town" if trial.recall_available() else "")
++	if scale=="regional":
++		legend="Tan: trails • Dim: surveyed sector • Click charted ground to pin"
++		controls="H cancel pin • Tab local • M / Esc close"
++	elif scale=="continent":
++		legend="White dot: you • Gold: places you have seen"
++		controls="Tab regional • M / Esc close"+(" • U return" if trial.recall_available() else "")
++	target_text(Vector2(mid,m.end.y+50),legend,width,11,DIM)
++	target_text(Vector2(mid,m.end.y+67),controls,width,11,DIM)
++
+ func wayfinder(s:Dictionary,me:Dictionary):
+ 	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.66))
+ 	var a:=wayfinder_layout(size)
+@@ -2538,6 +2557,8 @@
+ 	var m:Rect2=a.map_area
+ 	var large:bool=z==0 and trial.continent_map
+ 	var district:bool=z==0 and trial.regional_map
++	var route:Dictionary=trial.route()
++	var guide:Dictionary=trial.starter_guide_context(route) if z==0 else {}
+ 	var map:=chart_rect(large or district,ext.x/ext.y)
+ 	var anchor:=Vector2(m.get_center().x,r.position.y+73)
+ 	center(anchor,"ELDRYTH   •   48 × 36 km" if large else "REGIONAL CHART   •   2.4 × 1.8 km" if district else "SUNVALE   •   YOUR TRAIL" if z==0 else Wayfinder.title(z).to_upper(),16,CYAN)
+@@ -2548,12 +2569,14 @@
+ 		draw_line(Vector2(map.position.x+map.size.x*offset,map.position.y),Vector2(map.position.x+map.size.x*offset,map.end.y),Color("#38515a"))
+ 		draw_line(Vector2(map.position.x,map.position.y+map.size.y*offset),Vector2(map.end.x,map.position.y+map.size.y*offset),Color("#38515a"))
+ 	if district:
+-		regional.draw(self,map,trial.regional_center,s,me,trial.route(),trial.partner.peer,trial.modern_crossings())
++		regional.draw(self,map,trial.regional_center,s,me,route,trial.partner.peer,trial.modern_crossings())
++		if not guide.is_empty():starter_atlas_footer(m,guide,"regional");return
+ 		center(Vector2(m.get_center().x,m.end.y+17),"Click charted ground to pin a walking destination.",13,GOLD)
+ 		center(Vector2(m.get_center().x,m.end.y+37),"Tan: trails   •   Dim: surveyed sector   •   Tab  Scale   •   H  Cancel pin",12,DIM)
+ 		return
+ 	if large:
+ 		draw_continent(map,s,me)
++		if not guide.is_empty():starter_atlas_footer(m,guide,"continent");return
+ 		center(Vector2(m.get_center().x,m.end.y+17),"White dot   •   You      Gold   •   Places you have seen",12,DIM)
+ 		var bearing:="Waystation  "+Sim.Land.bearing(me.p,Vector3.ZERO)
+ 		if mode=="meeting":
+@@ -2607,11 +2630,11 @@
+ 		var pos:=waypoint_at(map,ext,s.players[id].p)
+ 		draw_circle(pos,5 if id==me.id else 4,Color.WHITE if id==me.id else COLOR_SAFE())
+ 		if id==trial.partner.peer: draw_arc(pos,9,0,TAU,24,Partner.MINT,2,true)
+-	var route:Dictionary=trial.route()
+ 	if Wayfinder.precision(route,me.p) and (z!=0 or Survey.known(s.chart,route.p)):
+ 		var target:=waypoint_at(map,ext,route.p)
+ 		draw_arc(target,11,0,TAU,24,GOLD,2.0,true)
+ 		draw_circle(target,2.5,GOLD)
++	if not guide.is_empty():starter_atlas_footer(m,guide,"local");return
+ 	var legend_y:=m.end.y+17
+ 	center(Vector2(m.get_center().x,legend_y),"● You   •   Allies (green)   •   Foes (red)   •   Tan trails" if z==0 else "● You   •   Allies (green)   •   Foes (red)   •   Gold ring: target",11,DIM)
+ 	var label:String=route.get("line","Explore freely")
