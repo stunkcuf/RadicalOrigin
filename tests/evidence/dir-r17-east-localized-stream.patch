@@ -1,0 +1,331 @@
+--- a/game/tidewatch_art.gd
++++ b/game/tidewatch_art.gd
+@@ -11,6 +11,11 @@
+ var asset_index:=-1
+ var model:Node3D
+ var distant:=false
++# Isolated R17 localized group seam. Empty by default: ordinary stock load.
++# No manifest/path is auto-discovered, and no group is enabled by this script.
++var east_pair:Dictionary={}
++var east_group:RefCounted
++
+ 
+ static func mount(parent:Node3D,index:int)->Node3D:
+ 	if index<0 or index>=MODELS.size():return null
+@@ -25,26 +30,64 @@
+ 	parent.add_child(anchor)
+ 	return anchor
+ 
+-func change_model(use_far:bool):
+-	if is_instance_valid(model) and distant==use_far:return
++func east_prepare_model(use_far:bool,slots:Dictionary={}) -> Node3D:
+ 	var asset:String=MODELS[asset_index]+("-far" if use_far else "")
+ 	var scene:=load(PREFIX+asset+".glb") as PackedScene
+ 	if scene==null:
+ 		push_error("Approved Tidewatch model cannot load: "+asset)
+-		return
++		return null
+ 	var replacement:=scene.instantiate() as Node3D
+-	if replacement==null:return
++	if replacement==null:return null
++	if not slots.is_empty():
++		var applied={}
++		for mesh in replacement.find_children("*","MeshInstance3D",true,false):
++			var k=str(mesh.name)
++			if not slots.has(k):continue
++			var slot:Dictionary=slots[k]
++			if applied.has(k) or mesh.mesh==null or mesh.mesh.resource_path!=slot.stock_path or not is_instance_valid(slot.mesh) or mesh.mesh.surface_get_material(0)!=slot.stock_material:
++				replacement.free()
++				return null
++			mesh.mesh=slot.mesh
++			applied[k]=true
++		if applied.size()!=slots.size():
++			replacement.free()
++			return null
++	return replacement
++
++func east_commit_model(replacement:Node3D,use_far:bool):
++	# Caller has prepared all resources before touching live scene nodes.
+ 	unload_model()
+ 	distant=use_far
+ 	model=replacement
+ 	add_child(model)
+ 	model.name="ApprovedTidewatch"
+ 	model.set_meta("review_key","architecture-tidewatch:in-game:1")
+-	model.set_meta("review_asset",asset)
++	model.set_meta("review_asset",MODELS[asset_index]+("-far" if use_far else ""))
+ 	for mesh in model.find_children("*","MeshInstance3D",true,false):
+ 		mesh.visibility_range_end=DRAW_DISTANCE
+ 		mesh.visibility_range_end_margin=12.
+ 		mesh.lod_bias=1.
++
++func change_model(use_far:bool):
++	if not east_pair.is_empty() and (not is_instance_valid(east_group) or not east_group.valid_root(self)):
++		var invalid_group=east_group
++		if not is_instance_valid(invalid_group) or not invalid_group.rollback():
++			push_error("Tidewatch localized group identity changed; retaining current model.")
++			return
++	if is_instance_valid(model) and distant==use_far:return
++	var slots:Dictionary=east_pair.get("far" if use_far else "near",{})
++	var replacement:=east_prepare_model(use_far,slots)
++	if replacement==null and not east_pair.is_empty():
++		# No partial or silent mixed LOD group. Revert all loaded roots to
++		# stock before attempting this ordinary LOD request.
++		var group=east_group
++		if not is_instance_valid(group) or not group.rollback():
++			push_error("Tidewatch localized group rollback blocked; retaining current model.")
++			return
++		if is_instance_valid(model) and distant==use_far:return
++		replacement=east_prepare_model(use_far)
++	if replacement==null:return
++	east_commit_model(replacement,use_far)
+ 
+ func unload_model():
+ 	if not is_instance_valid(model):return
+--- /dev/null
++++ b/game/east_roof_binding.gd
+@@ -0,0 +1,244 @@
++extends RefCounted
++## Isolated source-only R17 gate. Does not load a candidate from an untrusted
++## path, activate itself, modify a common stock resource, or edit authority.
++## Exact five-root contract must be passed by Dev after verifying its file hash.
++const ROOTS={5:[Vector3(205,0,51),0],6:[Vector3(207,0,63),1],7:[Vector3(205,0,75),2],8:[Vector3(218,0,57),1],9:[Vector3(218,0,71),2]}
++const CONTRACT_SHA="6e2af15927b0a4b013f7d2a5127bb370915027068bea2ef9934a5a48722f4fc5"
++const SLOTS=["Surface | Teal slate","Surface | Salt limestone","Surface | Weathered driftwood"]
++var roots:Dictionary={}
++var pairs:Dictionary={}
++var anchors:Dictionary={}
++var active=false
++var failure=""
++func reject(message:String)->bool:
++	failure=message
++	return false
++static func vec(a:Array)->Vector3:return Vector3(a[0],a[1],a[2])
++static func transform_matches(t:Transform3D,a:Array)->bool:
++	return a.size()==4 and t.basis.x.distance_to(vec(a[0]))<0.000002 and t.basis.y.distance_to(vec(a[1]))<0.000002 and t.basis.z.distance_to(vec(a[2]))<0.000002 and t.origin.distance_to(vec(a[3]))<0.000002
++static func face_hash(mesh:Mesh)->String:
++	var bytes=PackedFloat64Array()
++	for p in mesh.get_faces():bytes.append_array(PackedFloat64Array([p.x,p.y,p.z]))
++	var h=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(bytes.to_byte_array());return h.finish().hex_encode()
++static func inside(p:Vector3,lo:Vector3,hi:Vector3)->bool:
++	return p.x>=lo.x and p.x<=hi.x and p.y>=lo.y and p.y<=hi.y and p.z>=lo.z and p.z<=hi.z
++static func vertex_key(p:Vector3)->String:
++	return PackedFloat32Array([p.x,p.y,p.z]).to_byte_array().hex_encode()
++static func corner_key(p:Vector3,uv:Vector2,normal:Vector3,tangent:PackedFloat32Array)->String:
++	var vals=PackedFloat32Array([p.x,p.y,p.z,uv.x,uv.y,normal.x,normal.y,normal.z])
++	vals.append_array(tangent)
++	return vals.to_byte_array().hex_encode()
++static func triangle_key(v:Array)->String:
++	# Cyclic rotation preserves winding but allows equivalent importer order.
++	var a=[v[0]+v[1]+v[2],v[1]+v[2]+v[0],v[2]+v[0]+v[1]]
++	a.sort();return a[0]
++static func edge(a:String,b:String)->String:
++	return a+b if a<b else b+a
++static func mask(mesh:Mesh,tf:Transform3D,lo:Vector3,hi:Vector3,lod_indices:PackedInt32Array=PackedInt32Array())->Dictionary:
++	if mesh.get_surface_count()!=1:return {}
++	if not mesh is ArrayMesh or mesh.surface_get_primitive_type(0)!=Mesh.PRIMITIVE_TRIANGLES:return {}
++	var a=mesh.surface_get_arrays(0)
++	var p:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
++	var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV]!=null else PackedVector2Array()
++	var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
++	var normals:PackedVector3Array=a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL]!=null else PackedVector3Array()
++	var tangents:PackedFloat32Array=a[Mesh.ARRAY_TANGENT] if a[Mesh.ARRAY_TANGENT]!=null else PackedFloat32Array()
++	if uv.size()!=p.size() or normals.size()!=p.size() or (not tangents.is_empty() and tangents.size()!=p.size()*4):return {}
++	if not lod_indices.is_empty():ix=lod_indices
++	if ix.is_empty():
++		ix.resize(p.size())
++		for i in p.size():ix[i]=i
++	if ix.size()%3!=0:return {}
++	var locked={};var inner_edges={};var locked_edges={};var inside_vertices={};var locked_vertices={}
++	for i in range(0,ix.size(),3):
++		var points=[];var keys=[];var pk=[];var fully=true
++		for j in range(i,i+3):
++			if ix[j]<0 or ix[j]>=p.size():return {}
++			var point=p[ix[j]]
++			if not point.is_finite() or not uv[ix[j]].is_finite():return {}
++			var tangent=tangents.slice(ix[j]*4,ix[j]*4+4) if not tangents.is_empty() else PackedFloat32Array()
++			if not normals[ix[j]].is_finite():return {}
++			for x in tangent:
++				if not is_finite(x):return {}
++			points.append(point);keys.append(corner_key(point,uv[ix[j]],normals[ix[j]],tangent));pk.append(vertex_key(point))
++			fully=fully and inside(tf*point,lo,hi)
++		var e=inner_edges if fully else locked_edges
++		for j in 3:
++			var k=edge(pk[j],pk[(j+1)%3]);e[k]=e.get(k,0)+1
++			if fully:inside_vertices[pk[j]]=true
++			else:locked_vertices[pk[j]]=true
++		if not fully:
++			var k=triangle_key(keys);locked[k]=locked.get(k,0)+1
++	var seam_edges={};var seam_vertices={}
++	for k in inner_edges:
++		if locked_edges.has(k):seam_edges[k]=inner_edges[k]
++	for k in inside_vertices:
++		if locked_vertices.has(k):seam_vertices[k]=true
++	return {"locked":locked,"seam_edges":seam_edges,"seam_vertices":seam_vertices,"tris":ix.size()/3,"vertices":p.size()}
++# Godot 4.8 pinned native ArrayMesh serialization: an alternating sequence
++# of error thresholds and binary index streams. Do not silently ignore these.
++# Fail closed if the representation is ever different or unavailable.
++static func internal_lods(mesh:Mesh)->Dictionary:
++	if not mesh is ArrayMesh or mesh.get_surface_count()!=1:return {}
++	var surfaces=mesh.get("_surfaces")
++	if not surfaces is Array or surfaces.size()!=1 or not surfaces[0] is Dictionary:return {}
++	var raw:Dictionary=surfaces[0]
++	var index_count=int(raw.get("index_count",0))
++	var index_data=raw.get("index_data",PackedByteArray())
++	var raw_lods=raw.get("lods",[])
++	if not raw_lods is Array or raw_lods.size()%2!=0:return {}
++	var levels=[]
++	if raw_lods.is_empty():return {"levels":levels}
++	if index_count<=0 or not index_data is PackedByteArray:return {}
++	var width=0
++	if index_data.size()==index_count*2:width=2
++	elif index_data.size()==index_count*4:width=4
++	else:return {}
++	var prior=0.0
++	for i in range(0,raw_lods.size(),2):
++		var threshold=raw_lods[i];var bytes=raw_lods[i+1]
++		if not threshold is float or not is_finite(threshold) or threshold<=prior or not bytes is PackedByteArray or bytes.is_empty() or bytes.size()%(width*3)!=0:return {}
++		var indices=PackedInt32Array()
++		indices.resize(bytes.size()/width)
++		for k in indices.size():
++			indices[k]=bytes.decode_u16(k*width) if width==2 else bytes.decode_u32(k*width)
++			if indices[k]<0 or indices[k]>=mesh.surface_get_array_len(0):return {}
++		levels.append({"threshold":threshold,"indices":indices})
++		prior=threshold
++	return {"levels":levels}
++static func lods_match(stock:Mesh,proposed:Mesh,world_tf:Transform3D,lo:Vector3,hi:Vector3)->bool:
++	var a=internal_lods(stock);var b=internal_lods(proposed)
++	if a.is_empty() or b.is_empty() or a.levels.size()!=b.levels.size():return false
++	for i in a.levels.size():
++		var old=a.levels[i];var new=b.levels[i]
++		if old.threshold!=new.threshold or new.indices.size()>old.indices.size():return false
++		var first=mask(stock,world_tf,lo,hi,old.indices)
++		var second=mask(proposed,world_tf,lo,hi,new.indices)
++		if first.is_empty() or second.is_empty() or first.locked!=second.locked or first.seam_edges!=second.seam_edges or first.seam_vertices!=second.seam_vertices:return false
++	return true
++static func material_matches(m:Material,slot:Dictionary)->bool:
++	if not m is StandardMaterial3D:return false
++	var expected=slot.materials[0]
++	var tex=m.albedo_texture.resource_path if m.albedo_texture!=null else ""
++	return m.resource_path==expected.material and m.resource_name==expected.material_name and tex==expected.texture
++func validate_slot(stock:MeshInstance3D,proposed:Mesh,slot:Dictionary,slab:Array,world_tf:Transform3D)->Dictionary:
++	if not is_instance_valid(proposed) or not proposed is ArrayMesh or proposed.get_blend_shape_count()!=0 or not stock.mesh is ArrayMesh or stock.mesh.resource_path!=slot.mesh or not material_matches(stock.mesh.surface_get_material(0),slot) or face_hash(stock.mesh)!=slot.faces_sha256_f64le:
++		return {}
++	var lo=vec(slab[0]);var hi=vec(slab[1])
++	var old=mask(stock.mesh,world_tf,lo,hi)
++	var new=mask(proposed,world_tf,lo,hi)
++	if old.is_empty() or new.is_empty():return {}
++	if new.tris>slot.triangles or new.vertices>slot.vertices or new.locked!=old.locked or new.seam_edges!=old.seam_edges or new.seam_vertices!=old.seam_vertices:return {}
++	# Original array channels/format, custom bounds and any generated internal
++	# LOD payload must not be silently widened. Exact stock near/far remain
++	# separate; candidate native per-mesh LOD behavior needs real proof.
++	if proposed.surface_get_format(0)!=stock.mesh.surface_get_format(0) or proposed.get_custom_aabb()!=stock.mesh.get_custom_aabb() or not lods_match(stock.mesh,proposed,world_tf,lo,hi):return {}
++	var old_box=stock.mesh.get_aabb();var new_box=proposed.get_aabb()
++	if not inside(new_box.position,old_box.position,old_box.end) or not inside(new_box.end,old_box.position,old_box.end):return {}
++	# Duplicate mesh resource only; original stock material (and its exact
++	# texture/Sampler/PBR) wins, never the proposed resource's material.
++	var local=proposed.duplicate(false) as ArrayMesh
++	if local==null:return {}
++	var m=stock.mesh.surface_get_material(0)
++	local.surface_set_material(0,m)
++	return {"stock_path":stock.mesh.resource_path,"stock_material":m,"mesh":local}
++func prepare(town:Node3D,contract_bytes:PackedByteArray,payload:Dictionary)->bool:
++	if active:return reject("active group")
++	roots={};pairs={};anchors={};failure=""
++	var h=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(contract_bytes)
++	if h.finish().hex_encode()!=CONTRACT_SHA:return reject("exact committed authoring contract pin mismatch")
++	var parsed=JSON.parse_string(contract_bytes.get_string_from_utf8())
++	if not parsed is Dictionary or not parsed.has("authoring_contract"):return reject("contract parse")
++	var contract:Dictionary=parsed.authoring_contract
++	if town.name!="Town0" or contract.groups.size()!=5 or payload.size()!=5:return reject("incomplete Town0 five-root group")
++	var streams=[]
++	for n in town.find_children("*","Node3D",true,false):
++		if n.has_method("east_prepare_model") and n.has_method("stream_at"):streams.append(n)
++	if streams.size()!=11:return reject("stock stream inventory mismatch")
++	var prepared={}
++	for group in contract.groups:
++		var i=int(group.index)
++		if not ROOTS.has(i) or prepared.has(i) or not payload.has(i) or not payload[i] is Dictionary:return reject("wrong or duplicate group index")
++		var root=streams[i]
++		if root.asset_index!=ROOTS[i][1] or root.global_position.distance_to(ROOTS[i][0])>0.000002 or not transform_matches(root.global_transform,group.anchor_transform) or not root.east_pair.is_empty() or payload[i].size()!=2:
++			return reject("anchor identity mismatch "+str(i))
++		var pair={}
++		for far in [false,true]:
++			var lod="far" if far else "near"
++			if not payload[i].has(lod) or not payload[i][lod] is Dictionary or payload[i][lod].size()!=3:return reject("missing LOD/slot "+str(i)+" "+lod)
++			var model=root.east_prepare_model(far)
++			if model==null:return reject("stock model unavailable")
++			# Detached stock model only; never changed or added to active scene.
++			# Native global transform computed from the exact anchor basis.
++			var actual={}
++			for n in model.find_children("*","MeshInstance3D",true,false):actual[str(n.name)]=n
++			var slots={}
++			for slot in group.slots[lod]:
++				var k=str(slot.name)
++				if not SLOTS.has(k) or not actual.has(k) or not payload[i][lod].has(k) or slots.has(k):
++					model.free();return reject("wrong slot "+str(i)+" "+lod+" "+k)
++				var n:MeshInstance3D=actual[k]
++				# Native imported node transform relative to the authored root.
++				var m=n.transform;var parent=n.get_parent()
++				while parent!=model:
++					if not parent is Node3D:
++						model.free();return reject("unexpected mesh parent")
++					m=parent.transform*m;parent=parent.get_parent()
++				m=root.global_transform*model.transform*m
++				if not transform_matches(m,slot.transform):
++					model.free();return reject("native slot transform mismatch")
++				if not payload[i][lod][k] is Mesh:
++					model.free();return reject("invalid candidate mesh")
++				var checked=validate_slot(n,payload[i][lod][k],slot,group.world_slab,m)
++				if checked.is_empty():
++					model.free();return reject("slot geometry/material lock "+str(i)+" "+lod+" "+k)
++				slots[k]=checked
++			model.free()
++			if slots.size()!=3:return reject("slot count")
++			pair[lod]=slots
++		prepared[i]={"root":root,"pair":pair,"anchor":group.anchor_transform}
++	for i in prepared:
++		roots[i]=prepared[i].root;pairs[i]=prepared[i].pair;anchors[i]=prepared[i].anchor
++	return true
++func valid_root(root:Node3D)->bool:
++	for i in roots:
++		if roots[i]==root:return is_instance_valid(root) and root.asset_index==ROOTS[i][1] and transform_matches(root.global_transform,anchors[i])
++	return false
++func clear_models(staged:Dictionary):
++	for m in staged.values():m.free()
++func activate()->bool:
++	if active or roots.size()!=5 or pairs.size()!=5:return reject("not fully prepared")
++	var staged={}
++	# Stage each currently loaded model BEFORE touching any active node.
++	for i in roots:
++		var root=roots[i]
++		if not is_instance_valid(root) or not valid_root(root) or not root.east_pair.is_empty():
++			clear_models(staged);return reject("root changed after prepare")
++		if is_instance_valid(root.model):
++			var m=root.east_prepare_model(root.distant,pairs[i]["far" if root.distant else "near"])
++			if m==null:
++				clear_models(staged);return reject("atomic activation failed")
++			staged[i]=m
++	for i in roots:
++		var root=roots[i];root.east_pair=pairs[i];root.east_group=self
++		if staged.has(i):root.east_commit_model(staged[i],root.distant)
++	active=true
++	return true
++func rollback()->bool:
++	if not active:return false
++	var staged={}
++	for i in roots:
++		var root=roots[i]
++		if not is_instance_valid(root):continue
++		if is_instance_valid(root.model):
++			var m=root.east_prepare_model(root.distant)
++			if m==null:
++				clear_models(staged);return reject("atomic rollback could not prepare original")
++			staged[i]=m
++	for i in roots:
++		var root=roots[i]
++		if not is_instance_valid(root):continue
++		root.east_pair={};root.east_group=null
++		if staged.has(i):root.east_commit_model(staged[i],root.distant)
++	active=false;roots={};pairs={};anchors={}
++	return true
