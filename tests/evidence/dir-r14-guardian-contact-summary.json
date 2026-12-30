@@ -1,0 +1,624 @@
+{
+  "analysis": "exact sampled segment-to-native triangles; no continuous swept volume, blade thickness or gameplay impact timing; held Art keys analyzed, not installed",
+  "art_metrics_sha256": "42f98d8d5e179566b3e736290859e84d1d946b345b1da8f86dfb3f84e3cba372",
+  "cases": [
+    {
+      "name": "PAX_Basic_R14_Continuation_Local_R1",
+      "active_frames": 35,
+      "total_frames": 151,
+      "closest": {
+        "tick": 31.0,
+        "sub": 0.0,
+        "elapsed": 0.266666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.730606079102,
+          1.6433379650116,
+          25.5468978881836
+        ],
+        "blade_tip": [
+          150.865631103516,
+          2.25597238540649,
+          25.1544094085693
+        ],
+        "center_proxy_m": 2.70880246162415,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.519999980926514,
+        "distance_m": 0.5000954569573329,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R/Hand_R/Claw4_R",
+        "triangle": 614,
+        "blade_point": [
+          150.730606079102,
+          1.6433379650116,
+          25.5468978881836
+        ],
+        "surface_point": [
+          150.55505243637347,
+          1.2487118610286077,
+          25.79898244274678
+        ]
+      },
+      "at_receipt": {
+        "tick": 26.0,
+        "sub": 0.0,
+        "elapsed": 0.0166666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.308151245117,
+          0.890947580337524,
+          26.7584171295166
+        ],
+        "blade_tip": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "center_proxy_m": 1.93519616127014,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.769999980926514,
+        "distance_m": 0.639436051182708,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R",
+        "triangle": 7249,
+        "blade_point": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "surface_point": [
+          151.4534577195229,
+          0.8049841298682547,
+          26.49256967101447
+        ]
+      },
+      "center_proxy_min": 1.93519616127014,
+      "intersect_frames": 0,
+      "within_10cm": 0,
+      "actual_local_camera_target_only_ray_counts": {
+        "blade_start": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_mid": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_tip": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Chest": {
+          "guardian_occluded": 2,
+          "outside_frustum": 0
+        },
+        "stock_Hand.R": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        }
+      },
+      "camera_fov": 64.0,
+      "viewport": [
+        64.0,
+        64.0
+      ]
+    },
+    {
+      "name": "PAX_Basic_R14_Continuation_Peer_R1",
+      "active_frames": 35,
+      "total_frames": 151,
+      "closest": {
+        "tick": 27.0,
+        "sub": 2.0,
+        "elapsed": 0.1,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.255493164062,
+          1.45104026794434,
+          27.9250221252441
+        ],
+        "blade_tip": [
+          150.411010742188,
+          2.08289623260498,
+          27.5726432800293
+        ],
+        "center_proxy_m": 2.26871991157532,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.720000028610229,
+        "distance_m": 0.004027362679527781,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/Head",
+        "triangle": 4460,
+        "blade_point": [
+          150.411010742188,
+          2.08289623260498,
+          27.5726432800293
+        ],
+        "surface_point": [
+          150.41245862050908,
+          2.085277149749765,
+          27.569735612223397
+        ]
+      },
+      "at_receipt": {
+        "tick": 26.0,
+        "sub": 0.0,
+        "elapsed": 0.0166666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.016723632812,
+          0.890997350215912,
+          28.0108776092529
+        ],
+        "blade_tip": [
+          150.378067016602,
+          1.1456241607666,
+          27.4174118041992
+        ],
+        "center_proxy_m": 2.11648368835449,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.769999980926514,
+        "distance_m": 0.717382012295372,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/Head/Jaw",
+        "triangle": 448,
+        "blade_point": [
+          150.378067016602,
+          1.1456241607666,
+          27.4174118041992
+        ],
+        "surface_point": [
+          150.55939916807077,
+          1.8393696629319358,
+          27.395668284842234
+        ]
+      },
+      "center_proxy_min": 1.89479303359985,
+      "intersect_frames": 0,
+      "within_10cm": 2,
+      "actual_local_camera_target_only_ray_counts": {
+        "blade_start": {
+          "guardian_occluded": 1,
+          "outside_frustum": 0
+        },
+        "blade_mid": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_tip": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Chest": {
+          "guardian_occluded": 2,
+          "outside_frustum": 0
+        },
+        "stock_Hand.R": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        }
+      },
+      "camera_fov": 64.0,
+      "viewport": [
+        64.0,
+        64.0
+      ]
+    },
+    {
+      "name": "PAX_Basic_R14_Stop_Local_R1",
+      "active_frames": 35,
+      "total_frames": 163,
+      "closest": {
+        "tick": 32.0,
+        "sub": 0.0,
+        "elapsed": 0.316666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.848907470703,
+          1.41567432880402,
+          26.3131923675537
+        ],
+        "blade_tip": [
+          151.252685546875,
+          1.75294327735901,
+          25.7927951812744
+        ],
+        "center_proxy_m": 2.05388283729553,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.469999998807907,
+        "distance_m": 0.0,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R",
+        "triangle": 5160,
+        "blade_point": [
+          150.97527681237136,
+          1.5212284871628114,
+          26.15032505573819
+        ],
+        "surface_point": [
+          150.97527681237136,
+          1.5212284871628114,
+          26.15032505573819
+        ]
+      },
+      "at_receipt": {
+        "tick": 26.0,
+        "sub": 0.0,
+        "elapsed": 0.0166666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.308151245117,
+          0.890947580337524,
+          26.7584171295166
+        ],
+        "blade_tip": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "center_proxy_m": 1.93519616127014,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.769999980926514,
+        "distance_m": 0.639436051182708,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R",
+        "triangle": 7249,
+        "blade_point": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "surface_point": [
+          151.4534577195229,
+          0.8049841298682547,
+          26.49256967101447
+        ]
+      },
+      "center_proxy_min": 1.92616498470306,
+      "intersect_frames": 5,
+      "within_10cm": 6,
+      "actual_local_camera_target_only_ray_counts": {
+        "blade_start": {
+          "guardian_occluded": 4,
+          "outside_frustum": 0
+        },
+        "blade_mid": {
+          "guardian_occluded": 4,
+          "outside_frustum": 0
+        },
+        "blade_tip": {
+          "guardian_occluded": 1,
+          "outside_frustum": 0
+        },
+        "stock_Chest": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Hand.R": {
+          "guardian_occluded": 2,
+          "outside_frustum": 0
+        }
+      },
+      "camera_fov": 64.0,
+      "viewport": [
+        64.0,
+        64.0
+      ]
+    },
+    {
+      "name": "PAX_Basic_R14_Stop_Peer_R1",
+      "active_frames": 35,
+      "total_frames": 163,
+      "closest": {
+        "tick": 30.0,
+        "sub": 0.0,
+        "elapsed": 0.216666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.479415893555,
+          1.53188371658325,
+          28.2475509643555
+        ],
+        "blade_tip": [
+          150.886962890625,
+          2.04129672050476,
+          27.8982677459717
+        ],
+        "center_proxy_m": 1.92597615718842,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.569999992847443,
+        "distance_m": 0.0,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/Head",
+        "triangle": 54,
+        "blade_point": [
+          150.88050260488944,
+          2.033221692136491,
+          27.903804455626336
+        ],
+        "surface_point": [
+          150.88050260488944,
+          2.033221692136491,
+          27.903804455626336
+        ]
+      },
+      "at_receipt": {
+        "tick": 26.0,
+        "sub": 0.0,
+        "elapsed": 0.0166666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.016723632812,
+          0.890997350215912,
+          28.0108776092529
+        ],
+        "blade_tip": [
+          150.378067016602,
+          1.1456241607666,
+          27.4174118041992
+        ],
+        "center_proxy_m": 2.11648368835449,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.769999980926514,
+        "distance_m": 0.717382012295372,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/Head/Jaw",
+        "triangle": 448,
+        "blade_point": [
+          150.378067016602,
+          1.1456241607666,
+          27.4174118041992
+        ],
+        "surface_point": [
+          150.55939916807077,
+          1.8393696629319358,
+          27.395668284842234
+        ]
+      },
+      "center_proxy_min": 1.73789608478546,
+      "intersect_frames": 6,
+      "within_10cm": 17,
+      "actual_local_camera_target_only_ray_counts": {
+        "blade_start": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_mid": {
+          "guardian_occluded": 3,
+          "outside_frustum": 0
+        },
+        "blade_tip": {
+          "guardian_occluded": 6,
+          "outside_frustum": 0
+        },
+        "stock_Chest": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Hand.R": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        }
+      },
+      "camera_fov": 64.0,
+      "viewport": [
+        64.0,
+        64.0
+      ]
+    },
+    {
+      "name": "PAX_Basic_R14_Interrupt_Local_R1",
+      "active_frames": 6,
+      "total_frames": 163,
+      "closest": {
+        "tick": 26.0,
+        "sub": 0.0,
+        "elapsed": 0.0166666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.308151245117,
+          0.890947580337524,
+          26.7584171295166
+        ],
+        "blade_tip": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "center_proxy_m": 1.93519616127014,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.769999980926514,
+        "distance_m": 0.639436051182708,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R",
+        "triangle": 7249,
+        "blade_point": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "surface_point": [
+          151.4534577195229,
+          0.8049841298682547,
+          26.49256967101447
+        ]
+      },
+      "at_receipt": {
+        "tick": 26.0,
+        "sub": 0.0,
+        "elapsed": 0.0166666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.308151245117,
+          0.890947580337524,
+          26.7584171295166
+        ],
+        "blade_tip": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "center_proxy_m": 1.93519616127014,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.769999980926514,
+        "distance_m": 0.639436051182708,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R",
+        "triangle": 7249,
+        "blade_point": [
+          150.916732788086,
+          1.14555537700653,
+          26.4231719970703
+        ],
+        "surface_point": [
+          151.4534577195229,
+          0.8049841298682547,
+          26.49256967101447
+        ]
+      },
+      "center_proxy_min": 1.93519616127014,
+      "intersect_frames": 0,
+      "within_10cm": 0,
+      "actual_local_camera_target_only_ray_counts": {
+        "blade_start": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_mid": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_tip": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Chest": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Hand.R": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        }
+      },
+      "camera_fov": 64.0,
+      "viewport": [
+        64.0,
+        64.0
+      ]
+    },
+    {
+      "name": "PAX_Basic_R14_Interrupt_Peer_R1",
+      "active_frames": 6,
+      "total_frames": 163,
+      "closest": {
+        "tick": 27.0,
+        "sub": 2.0,
+        "elapsed": 0.1,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.255493164062,
+          1.45104026794434,
+          27.9250221252441
+        ],
+        "blade_tip": [
+          150.411010742188,
+          2.08289623260498,
+          27.5726432800293
+        ],
+        "center_proxy_m": 2.26871991157532,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.720000028610229,
+        "distance_m": 0.004027362679527781,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/Head",
+        "triangle": 4460,
+        "blade_point": [
+          150.411010742188,
+          2.08289623260498,
+          27.5726432800293
+        ],
+        "surface_point": [
+          150.41245862050908,
+          2.085277149749765,
+          27.569735612223397
+        ]
+      },
+      "at_receipt": {
+        "tick": 26.0,
+        "sub": 0.0,
+        "elapsed": 0.0166666666666667,
+        "skill": 1.0,
+        "serial": 1.0,
+        "blade_start": [
+          150.016723632812,
+          0.890997350215912,
+          28.0108776092529
+        ],
+        "blade_tip": [
+          150.378067016602,
+          1.1456241607666,
+          27.4174118041992
+        ],
+        "center_proxy_m": 2.11648368835449,
+        "target_yaw": 1.44210064411163,
+        "cast_kind": "swipe",
+        "wind": 0.769999980926514,
+        "distance_m": 0.717382012295372,
+        "part": "EncounterRig/ReviewedBody/Pelvis/Chest/Head/Jaw",
+        "triangle": 448,
+        "blade_point": [
+          150.378067016602,
+          1.1456241607666,
+          27.4174118041992
+        ],
+        "surface_point": [
+          150.55939916807077,
+          1.8393696629319358,
+          27.395668284842234
+        ]
+      },
+      "center_proxy_min": 2.09260988235474,
+      "intersect_frames": 0,
+      "within_10cm": 2,
+      "actual_local_camera_target_only_ray_counts": {
+        "blade_start": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_mid": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "blade_tip": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Chest": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        },
+        "stock_Hand.R": {
+          "guardian_occluded": 0,
+          "outside_frustum": 0
+        }
+      },
+      "camera_fov": 64.0,
+      "viewport": [
+        64.0,
+        64.0
+      ]
+    }
+  ]
+}
