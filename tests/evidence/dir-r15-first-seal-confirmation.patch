@@ -1,0 +1,94 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -1076,6 +1076,7 @@
+ 	input_seq=0
+ 	action_seq=0
+ 	frame={}
++	apprentice_notice_receipt.clear()
+ 	hub_pages=HubPages.new()
+ 	pending.clear()
+ 	intro_sessions.clear()
+@@ -3285,10 +3286,35 @@
+ 	for id in data.get("players",{}):
+ 		if resonance_view.roster.has(id): data.players[id].resonance=resonance_view.roster[id]
+ 
++# A presentation-only confirmation for the first Tidewatch seal, not a
++# new authority receipt. If snapshots were coalesced, late or ambiguous,
++# keep the existing stock action/ordinary inventory notice instead.
++func first_seal_confirmation(data:Dictionary,who:int)->String:
++	if who!=local_id() or not wants_realm or hosting or not running or not joined or starting or departing or link_stalled or last_snapshot_age>.45:return ""
++	var gap:int=int(data.get("tick",-1))-int(frame.get("tick",-1))
++	if int(frame.get("tick",-1))<0 or gap<1 or gap>int(.45/Sim.TICK):return ""
++	var old:Dictionary=frame.get("players",{}).get(who,{})
++	var now:Dictionary=data.get("players",{}).get(who,{})
++	if not Journey.apprentice_local(frame,old,realm_build) or not Journey.apprentice_local(data,now,realm_build):return ""
++	if int(old.get("id",-1))!=who or int(now.get("id",-1))!=who or old.get("name")!=now.get("name") or old.get("people")!=now.get("people") or old.get("style")!=now.get("style"):return ""
++	if int(now.get("action",-1))!=5 or int(now.get("action_id",-1))!=int(old.get("action_id",-1))+1:return ""
++	if int(old.get("commissions",-1))!=0 or not old.get("commission_active",false):return ""
++	var at:Variant=now.get("fx")
++	if not at is Vector3 or not at.is_finite():return ""
++	if at.distance_to(Sim.WORKSHOP)<=.05 and now.p.distance_to(Sim.WORKSHOP)<=Sim.USE_REACH+.1 and int(old.get("ore",-1))==3 and int(now.get("ore",-1))==0 and int(old.get("seal",-1))==0 and int(now.get("seal",-1))==1 and now.get("commission_active",false) and int(now.get("commissions",-1))==0:return "craft"
++	if at.distance_to(Sim.STEWARD)<=.05 and now.p.distance_to(Sim.STEWARD)<=Sim.USE_REACH+.1 and int(old.get("ore",-1))==0 and int(now.get("ore",-1))==0 and int(old.get("seal",-1))==1 and int(now.get("seal",-1))==0 and not now.get("commission_active",true) and int(now.get("commissions",-1))==1 and is_equal_approx(float(now.get("max_hp",0.))-float(old.get("max_hp",0.)),6.) and not Sim.Charms.owns(old,1) and Sim.Charms.owns(now,1):return "deliver"
++	return ""
++
+ func receive_local(data:Dictionary):
+ 	if hosting and dedicated and sim.players.has(local_id()):
+ 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
+ 	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
++	# Invalidate an unrendered marker on a discontinuity, actor/zone change,
++	# or a different action; do not queue it for a later connection.
++	if not apprentice_notice_receipt.is_empty():
++		var marker_owner:Dictionary=data.get("players",{}).get(local_id(),{})
++		if link_stalled or last_snapshot_age>.45 or data.get("phase","")!="outpost" or marker_owner.is_empty() or int(marker_owner.get("action_id",-1))!=int(apprentice_notice_receipt.action) or int(data.tick)-int(apprentice_notice_receipt.tick)>int(.45/Sim.TICK):
++			apprentice_notice_receipt.clear()
+ 	hub_pages.discard_through(int(data.tick))
+ 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone():
+ 		combat_input.cancel()
+@@ -3344,7 +3370,7 @@
+ 						gear_notice=commission_receipt
+ 						gear_notice_age=5.
+ 						if int(now.action)==5 and int(now.action_id)==int(old.action_id)+1:
+-							apprentice_notice_receipt={"owner":who,"action":int(now.action_id),"tick":int(data.tick),"text":commission_receipt,"delivered":int(now.commissions)>int(old.commissions)}
++							apprentice_notice_receipt={"owner":who,"action":int(now.action_id),"tick":int(data.tick),"text":commission_receipt,"kind":first_seal_confirmation(data,who),"name":now.name,"people":now.people,"style":now.style}
+ 				if realm_build>=Sim.Earned.TRAIL_KIT_BUILD and Sim.Story.valid(frame.get("story",[])) and Sim.Story.valid(data.get("story",[])):
+ 					var before_rank:=Sim.Earned.trail_rank(old,frame.story,realm_build)
+ 					var after_rank:=Sim.Earned.trail_rank(now,data.story,realm_build)
+@@ -5872,6 +5898,9 @@
+ 	var apprentice_feedback:=apprentice_notice_receipt
+ 	apprentice_notice_receipt={}
+ 	var apprentice_priority:bool=not apprentice_feedback.is_empty() and frame.get("phase","")=="outpost" and not own.is_empty() and apprentice_feedback.owner==local_id() and int(frame.get("tick",-1))>=int(apprentice_feedback.tick) and int(own.get("action_id",-1))==int(apprentice_feedback.action) and gear_notice_age>0. and gear_notice==apprentice_feedback.text
++	var confirmed_seal:String=""
++	if apprentice_priority and not link_stalled and not departing and not starting and running and joined and last_snapshot_age<=.45 and int(frame.tick)-int(apprentice_feedback.tick)<=int(.45/Sim.TICK) and Journey.apprentice_local(frame,own,realm_build) and own.name==apprentice_feedback.name and own.people==apprentice_feedback.people and own.style==apprentice_feedback.style:
++		confirmed_seal=apprentice_feedback.kind
+ 	if frame.get("realm",false) and not own.is_empty():
+ 		var stage:int=own.atlas
+ 		if atlas_stage_seen>=0 and stage>atlas_stage_seen:
+@@ -5888,6 +5917,9 @@
+ 			if not apprentice_priority:
+ 				gear_notice="+1 Conduit Seal   •   Deliver to a keeper" if field_mask>=0 else "+1 Conduit Seal   •   Return to Ilyra"
+ 				gear_notice_age=4.
++		if confirmed_seal=="craft":
++			gear_notice="Seal forged • E at Ilyra to deliver"
++			gear_notice_age=5.
+ 		ore_seen=own.ore
+ 		seal_seen=own.seal
+ 		if aether_seen>=0:
+@@ -5922,8 +5954,8 @@
+ 			if charm_unlocks_seen>=0:
+ 				for item in range(1,5):
+ 					if (unlocked&(1<<(item-1))) and not (charm_unlocks_seen&(1<<(item-1))):
+-						if apprentice_priority and apprentice_feedback.delivered and apprentice_feedback.text.begins_with("First seal delivered") and Sim.Charms.NAMES[item]=="Wayfarer Knot":
+-							gear_notice="Seal saved • Ward +6 HP • Wayfarer Knot earned"
++						if confirmed_seal=="deliver" and Sim.Charms.NAMES[item]=="Wayfarer Knot":
++							gear_notice="Seal saved • Ward +6 HP • I: Wayfarer Knot"
+ 						else:
+ 							gear_notice=Sim.Charms.NAMES[item]+" earned • I > Charm slot"
+ 						gear_notice_age=6.
+@@ -6766,6 +6798,7 @@
+ 	peer=null
+ 	sim=null
+ 	frame={}
++	apprentice_notice_receipt.clear()
+ 	hub_pages=HubPages.new()
+ 	pending.clear()
+ 	disconnect_pending.clear()

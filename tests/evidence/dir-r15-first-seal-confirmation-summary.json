@@ -1,0 +1,3180 @@
+{
+  "status": "INTERNAL_QA_WIP_HOLD; DIAGNOSTIC ONLY; no new release, no effect mount",
+  "base_commit": "89c2ba7298ea1ce1bb702b15380e53ca88f27383",
+  "base_bridge": "7f9f30b8657fa4a5fc58e3ea73bf9b96c260773e79f9b762cf2e435d83ddd69e",
+  "base_source": "459b2c08bab9193f386421bb0eda44d8ed3c18822f280724581a1438bb97507d",
+  "patch": "731d507485ea5202f028e05181c7ad7e827fd95d8800559a97c7449e01a846c7",
+  "overlay": {
+    "status": "DIAGNOSTIC_ONLY_NO_INSTALL",
+    "base_flow": "d8623d21d13c8e4da6f827127819e6745e83e6695692f5033146624685712fd3",
+    "base_runtime": "1ea96bd0077e7ddd9dcb484192ab2562ff78469d37b7e8d6f1d7e3487f7a63c0",
+    "new_runtime": "c3ca031bf906ddaa13303df9959b8b4cc8f8d4713543dc4828771dede67006e8",
+    "overlay": "8b716e466bd95223e01d4e00e24732ba1a0585c8b475ed9a6f5d778a177e5ed0",
+    "entries": [
+      "trial_runtime.gdc",
+      "trial_runtime.gd.remap"
+    ],
+    "source": "c28b89d4280e1e1fa768bf7cc129a256d7e683cd739795f034c0d15cba0d27c4"
+  },
+  "environment": "Godot 4.8 Linux headless scripted exact compiled resources, no graphics/display, physical Windows/target GPU/WAN or human session",
+  "runs": {
+    "base": {
+      "scope": "isolated exact compiled bridge + six original full packs fixture, causal local keys/authority protocol, no normal-speed or native Windows proof",
+      "patch_active": false,
+      "late_arrival_injected": false,
+      "actual_seal_transactions": [
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "before": {
+            "action": 0,
+            "active": false,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 0
+          },
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 286.0,
+          "gap": 1,
+          "marker": {
+            "action": 1,
+            "delivered": false,
+            "owner": 1,
+            "text": "Commission accepted • Gather 3 Lumenstone",
+            "tick": 7
+          },
+          "marker_consumed": true,
+          "notice": "Commission accepted • Gather 3 Lumenstone",
+          "notice_age": 4.95,
+          "op": "accept",
+          "tick": 7,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "accept",
+            "tick": 7
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 2,
+            "delivered": false,
+            "owner": 1,
+            "text": "Lumenstone gathered • 1/3",
+            "tick": 36
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 1/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 36,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 36
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 3,
+            "delivered": false,
+            "owner": 1,
+            "text": "Lumenstone gathered • 2/3",
+            "tick": 66
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 2/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 66,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 66
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 4,
+            "delivered": false,
+            "owner": 1,
+            "text": "Lumenstone gathered • 3/3",
+            "tick": 96
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 3/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 96,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 96
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 226.0,
+          "gap": 1,
+          "marker": {
+            "action": 5,
+            "delivered": false,
+            "owner": 1,
+            "text": "Conduit Seal forged • Return to Ilyra",
+            "tick": 150
+          },
+          "marker_consumed": true,
+          "notice": "Conduit Seal forged • Return to Ilyra",
+          "notice_age": 4.95,
+          "op": "craft",
+          "tick": 150,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "craft",
+            "tick": 150
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": false,
+            "aether": 1,
+            "commissions": 1,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 156.0,
+            "id": 1,
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 0,
+            "serial": 6
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 301.0,
+          "gap": 1,
+          "marker": {
+            "action": 6,
+            "delivered": true,
+            "owner": 1,
+            "text": "First seal delivered • Ward +6 HP • Reward saved",
+            "tick": 197
+          },
+          "marker_consumed": true,
+          "notice": "Seal saved • Ward +6 HP • Wayfarer Knot earned",
+          "notice_age": 6.0,
+          "op": "deliver",
+          "tick": 197,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "deliver",
+            "tick": 197
+          },
+          "view": [
+            1024,
+            576
+          ]
+        }
+      ],
+      "route_and_tx_match_baseline_excluding_notice_text": true,
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1024",
+          "tick": 896
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1",
+          "tick": 966
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_8",
+          "tick": 1066
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_2",
+          "tick": 1238
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_16",
+          "tick": 1353
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_4",
+          "tick": 1455
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_32",
+          "tick": 1732
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_64",
+          "tick": 1993
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_patron_0_2",
+          "tick": 2199
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "relic_1",
+          "tick": 2846
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "traveled_m": 755.758694827557,
+      "lifecycle": {
+        "clear_on_leave": true,
+        "resume_marker_empty": true,
+        "resume_notice": ""
+      },
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 660,
+          "success_before_ms": -13411,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike • 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 654,
+          "success_before_ms": 654,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike • 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter • Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 635,
+          "success_before_ms": 635,
+          "tick": 1020
+        }
+      ],
+      "next_relic": true,
+      "report_sha256": "280a371ed1884cdfab1759295e00ee63836fc7c529f83c6554f254571341850b",
+      "fails": [],
+      "route_event_count": 48,
+      "route_without_notice_sha256": "0457de04d318b4de38048af99fa9f5e656fae7f3d8b85e7486b7f6efa5774b87",
+      "route_milestones": [
+        {
+          "label": "arrival",
+          "tick": 1,
+          "notice": "",
+          "story": 0,
+          "aether": 0,
+          "commissions": 0,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 0
+        },
+        {
+          "label": "earned commission receipt",
+          "tick": 197,
+          "notice": "Seal saved • Ward +6 HP • Wayfarer Knot earned",
+          "story": 0,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 6
+        },
+        {
+          "label": "claim confirm receipt",
+          "tick": 2199,
+          "notice": "Broken Beacon complete • Reward saved",
+          "story": 3199,
+          "aether": 3,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 15
+        },
+        {
+          "label": "forge relic receipt",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "earned relic and next destination",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "cold resume",
+          "tick": 1,
+          "notice": "",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        }
+      ]
+    },
+    "short": {
+      "scope": "isolated exact compiled bridge + six original full packs fixture, causal local keys/authority protocol, no normal-speed or native Windows proof",
+      "patch_active": true,
+      "late_arrival_injected": false,
+      "actual_seal_transactions": [
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "before": {
+            "action": 0,
+            "active": false,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 0
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 286.0,
+          "gap": 1,
+          "marker": {
+            "action": 1,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Commission accepted • Gather 3 Lumenstone",
+            "tick": 7
+          },
+          "marker_consumed": true,
+          "notice": "Commission accepted • Gather 3 Lumenstone",
+          "notice_age": 4.95,
+          "op": "accept",
+          "tick": 7,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "accept",
+            "tick": 7
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 2,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 1/3",
+            "tick": 36
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 1/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 36,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 36
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 3,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 2/3",
+            "tick": 66
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 2/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 66,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 66
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 4,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 3/3",
+            "tick": 96
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 3/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 96,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 96
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "classified": "craft",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 199.0,
+          "gap": 1,
+          "marker": {
+            "action": 5,
+            "kind": "craft",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Conduit Seal forged • Return to Ilyra",
+            "tick": 150
+          },
+          "marker_consumed": true,
+          "notice": "Seal forged • E at Ilyra to deliver",
+          "notice_age": 5.0,
+          "op": "craft",
+          "synthetic_negatives": {
+            "anchor": "",
+            "changed_name": "",
+            "death": "",
+            "departing": "",
+            "distant": "",
+            "duplicate_tick": "",
+            "gap": "",
+            "missing_actor": "",
+            "old_tick": "",
+            "remote": "",
+            "serial_skip": "",
+            "stale": "",
+            "stall": "",
+            "starting": "",
+            "wrong_action": "",
+            "wrong_delta": "",
+            "zone": ""
+          },
+          "tick": 150,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "craft",
+            "tick": 150
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": false,
+            "aether": 1,
+            "commissions": 1,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 156.0,
+            "id": 1,
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 0,
+            "serial": 6
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "classified": "deliver",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 264.0,
+          "gap": 1,
+          "marker": {
+            "action": 6,
+            "kind": "deliver",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "First seal delivered • Ward +6 HP • Reward saved",
+            "tick": 197
+          },
+          "marker_consumed": true,
+          "notice": "Seal saved • Ward +6 HP • I: Wayfarer Knot",
+          "notice_age": 6.0,
+          "op": "deliver",
+          "synthetic_negatives": {
+            "anchor": "",
+            "changed_name": "",
+            "death": "",
+            "departing": "",
+            "distant": "",
+            "duplicate_tick": "",
+            "gap": "",
+            "missing_actor": "",
+            "old_tick": "",
+            "remote": "",
+            "serial_skip": "",
+            "stale": "",
+            "stall": "",
+            "starting": "",
+            "wrong_action": "",
+            "wrong_delta": "",
+            "zone": ""
+          },
+          "tick": 197,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "deliver",
+            "tick": 197
+          },
+          "view": [
+            1024,
+            576
+          ]
+        }
+      ],
+      "route_and_tx_match_baseline_excluding_notice_text": true,
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1024",
+          "tick": 896
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1",
+          "tick": 966
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_8",
+          "tick": 1066
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_2",
+          "tick": 1238
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_16",
+          "tick": 1353
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_4",
+          "tick": 1455
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_32",
+          "tick": 1732
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_64",
+          "tick": 1993
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_patron_0_2",
+          "tick": 2199
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "relic_1",
+          "tick": 2846
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "traveled_m": 755.758694827557,
+      "lifecycle": {
+        "clear_on_leave": true,
+        "resume_marker_empty": true,
+        "resume_notice": ""
+      },
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 660,
+          "success_before_ms": -13516,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike • 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 653,
+          "success_before_ms": 653,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike • 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter • Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 631,
+          "success_before_ms": 631,
+          "tick": 1020
+        }
+      ],
+      "next_relic": true,
+      "report_sha256": "a801c102d14d041eccdbba74671d4db19f3d04dae8252601c2ee2416519bd104",
+      "fails": [],
+      "route_event_count": 48,
+      "route_without_notice_sha256": "0457de04d318b4de38048af99fa9f5e656fae7f3d8b85e7486b7f6efa5774b87",
+      "route_milestones": [
+        {
+          "label": "arrival",
+          "tick": 1,
+          "notice": "",
+          "story": 0,
+          "aether": 0,
+          "commissions": 0,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 0
+        },
+        {
+          "label": "earned commission receipt",
+          "tick": 197,
+          "notice": "Seal saved • Ward +6 HP • I: Wayfarer Knot",
+          "story": 0,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 6
+        },
+        {
+          "label": "claim confirm receipt",
+          "tick": 2199,
+          "notice": "Broken Beacon complete • Reward saved",
+          "story": 3199,
+          "aether": 3,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 15
+        },
+        {
+          "label": "forge relic receipt",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "earned relic and next destination",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "cold resume",
+          "tick": 1,
+          "notice": "",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        }
+      ]
+    },
+    "wide": {
+      "scope": "isolated exact compiled bridge + six original full packs fixture, causal local keys/authority protocol, no normal-speed or native Windows proof",
+      "patch_active": true,
+      "late_arrival_injected": false,
+      "actual_seal_transactions": [
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "before": {
+            "action": 0,
+            "active": false,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 0
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 286.0,
+          "gap": 1,
+          "marker": {
+            "action": 1,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Commission accepted • Gather 3 Lumenstone",
+            "tick": 7
+          },
+          "marker_consumed": true,
+          "notice": "Commission accepted • Gather 3 Lumenstone",
+          "notice_age": 4.95,
+          "op": "accept",
+          "tick": 7,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "accept",
+            "tick": 7
+          },
+          "view": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 2,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 1/3",
+            "tick": 36
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 1/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 36,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 36
+          },
+          "view": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 3,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 2/3",
+            "tick": 66
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 2/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 66,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 66
+          },
+          "view": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 4,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 3/3",
+            "tick": 96
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 3/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 96,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 96
+          },
+          "view": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "classified": "craft",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 199.0,
+          "gap": 1,
+          "marker": {
+            "action": 5,
+            "kind": "craft",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Conduit Seal forged • Return to Ilyra",
+            "tick": 150
+          },
+          "marker_consumed": true,
+          "notice": "Seal forged • E at Ilyra to deliver",
+          "notice_age": 5.0,
+          "op": "craft",
+          "synthetic_negatives": {
+            "anchor": "",
+            "changed_name": "",
+            "death": "",
+            "departing": "",
+            "distant": "",
+            "duplicate_tick": "",
+            "gap": "",
+            "missing_actor": "",
+            "old_tick": "",
+            "remote": "",
+            "serial_skip": "",
+            "stale": "",
+            "stall": "",
+            "starting": "",
+            "wrong_action": "",
+            "wrong_delta": "",
+            "zone": ""
+          },
+          "tick": 150,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "craft",
+            "tick": 150
+          },
+          "view": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": false,
+            "aether": 1,
+            "commissions": 1,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 156.0,
+            "id": 1,
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 0,
+            "serial": 6
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "classified": "deliver",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 264.0,
+          "gap": 1,
+          "marker": {
+            "action": 6,
+            "kind": "deliver",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "First seal delivered • Ward +6 HP • Reward saved",
+            "tick": 197
+          },
+          "marker_consumed": true,
+          "notice": "Seal saved • Ward +6 HP • I: Wayfarer Knot",
+          "notice_age": 6.0,
+          "op": "deliver",
+          "synthetic_negatives": {
+            "anchor": "",
+            "changed_name": "",
+            "death": "",
+            "departing": "",
+            "distant": "",
+            "duplicate_tick": "",
+            "gap": "",
+            "missing_actor": "",
+            "old_tick": "",
+            "remote": "",
+            "serial_skip": "",
+            "stale": "",
+            "stall": "",
+            "starting": "",
+            "wrong_action": "",
+            "wrong_delta": "",
+            "zone": ""
+          },
+          "tick": 197,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "deliver",
+            "tick": 197
+          },
+          "view": [
+            1920,
+            1080
+          ]
+        }
+      ],
+      "route_and_tx_match_baseline_excluding_notice_text": true,
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1024",
+          "tick": 896
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1",
+          "tick": 966
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_8",
+          "tick": 1066
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_2",
+          "tick": 1238
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_16",
+          "tick": 1353
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_4",
+          "tick": 1455
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_32",
+          "tick": 1732
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_64",
+          "tick": 1993
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_patron_0_2",
+          "tick": 2199
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "relic_1",
+          "tick": 2846
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "traveled_m": 755.758694827557,
+      "lifecycle": {
+        "clear_on_leave": true,
+        "resume_marker_empty": true,
+        "resume_notice": ""
+      },
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 660,
+          "success_before_ms": -13178,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike • 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 654,
+          "success_before_ms": 654,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike • 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter • Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 636,
+          "success_before_ms": 636,
+          "tick": 1020
+        }
+      ],
+      "next_relic": true,
+      "report_sha256": "d28d2b03f82a692adb5ca4f7e8d79c855757071b0084937929dfb9a17ab3b8c7",
+      "fails": [],
+      "route_event_count": 48,
+      "route_without_notice_sha256": "0457de04d318b4de38048af99fa9f5e656fae7f3d8b85e7486b7f6efa5774b87",
+      "route_milestones": [
+        {
+          "label": "arrival",
+          "tick": 1,
+          "notice": "",
+          "story": 0,
+          "aether": 0,
+          "commissions": 0,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 0
+        },
+        {
+          "label": "earned commission receipt",
+          "tick": 197,
+          "notice": "Seal saved • Ward +6 HP • I: Wayfarer Knot",
+          "story": 0,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 6
+        },
+        {
+          "label": "claim confirm receipt",
+          "tick": 2199,
+          "notice": "Broken Beacon complete • Reward saved",
+          "story": 3199,
+          "aether": 3,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 15
+        },
+        {
+          "label": "forge relic receipt",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "earned relic and next destination",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "cold resume",
+          "tick": 1,
+          "notice": "",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        }
+      ]
+    },
+    "uncertain": {
+      "scope": "isolated exact compiled bridge + six original full packs fixture, causal local keys/authority protocol, no normal-speed or native Windows proof",
+      "patch_active": true,
+      "late_arrival_injected": true,
+      "actual_seal_transactions": [
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "before": {
+            "action": 0,
+            "active": false,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.71554136276245,
+              0.0,
+              12.3054056167603
+            ],
+            "seal": 0,
+            "serial": 0
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 286.0,
+          "gap": 1,
+          "marker": {
+            "action": 1,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Commission accepted • Gather 3 Lumenstone",
+            "tick": 7
+          },
+          "marker_consumed": true,
+          "notice": "Commission accepted • Gather 3 Lumenstone",
+          "notice_age": 4.95,
+          "op": "accept",
+          "tick": 7,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "accept",
+            "tick": 7
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -6.68521118164062,
+              0.0,
+              4.52560138702393
+            ],
+            "seal": 0,
+            "serial": 1
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 2,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 1/3",
+            "tick": 36
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 1/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 36,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 36
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -7.0,
+              0.0,
+              2.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -5.40150117874146,
+              0.0,
+              -3.49228310585022
+            ],
+            "seal": 0,
+            "serial": 2
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 3,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 2/3",
+            "tick": 66
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 2/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 66,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 66
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              -5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              2.49232411384583,
+              0.0,
+              -5.39541959762573
+            ],
+            "seal": 0,
+            "serial": 3
+          },
+          "classified": "",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 171.0,
+          "gap": 1,
+          "marker": {
+            "action": 4,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Lumenstone gathered • 3/3",
+            "tick": 96
+          },
+          "marker_consumed": true,
+          "notice": "Lumenstone gathered • 3/3",
+          "notice_age": 4.95,
+          "op": "harvest",
+          "tick": 96,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "harvest",
+            "tick": 96
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              5.0,
+              0.0,
+              -6.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              7.21797895431519,
+              0.0,
+              8.67205429077148
+            ],
+            "seal": 0,
+            "serial": 4
+          },
+          "classified": "craft",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 226.0,
+          "gap": 1,
+          "marker": {
+            "action": 5,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "Conduit Seal forged • Return to Ilyra",
+            "tick": 150
+          },
+          "marker_consumed": true,
+          "notice": "Conduit Seal forged • Return to Ilyra",
+          "notice_age": 4.95,
+          "op": "craft",
+          "synthetic_negatives": {
+            "anchor": "",
+            "changed_name": "",
+            "death": "",
+            "departing": "",
+            "distant": "",
+            "duplicate_tick": "",
+            "gap": "",
+            "missing_actor": "",
+            "old_tick": "",
+            "remote": "",
+            "serial_skip": "",
+            "stale": "",
+            "stall": "",
+            "starting": "",
+            "wrong_action": "",
+            "wrong_delta": "",
+            "zone": ""
+          },
+          "tick": 150,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "craft",
+            "tick": 150
+          },
+          "view": [
+            1024,
+            576
+          ]
+        },
+        {
+          "after": {
+            "action": 5,
+            "active": false,
+            "aether": 1,
+            "commissions": 1,
+            "fx": [
+              -8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 156.0,
+            "id": 1,
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 0,
+            "serial": 6
+          },
+          "before": {
+            "action": 5,
+            "active": true,
+            "aether": 0,
+            "commissions": 0,
+            "fx": [
+              8.0,
+              0.0,
+              11.0
+            ],
+            "hp": 150.0,
+            "id": 1,
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -5.51391363143921,
+              0.0,
+              10.6196966171265
+            ],
+            "seal": 1,
+            "serial": 5
+          },
+          "classified": "deliver",
+          "duplicate_old_retained_marker": true,
+          "font_px13_width": 237.0,
+          "gap": 1,
+          "marker": {
+            "action": 6,
+            "kind": "",
+            "name": "Continuation QA",
+            "owner": 1,
+            "people": 0,
+            "style": 0,
+            "text": "First seal delivered • Ward +6 HP • Reward saved",
+            "tick": 197
+          },
+          "marker_consumed": true,
+          "notice": "Wayfarer Knot earned • I > Charm slot",
+          "notice_age": 6.0,
+          "op": "deliver",
+          "synthetic_negatives": {
+            "anchor": "",
+            "changed_name": "",
+            "death": "",
+            "departing": "",
+            "distant": "",
+            "duplicate_tick": "",
+            "gap": "",
+            "missing_actor": "",
+            "old_tick": "",
+            "remote": "",
+            "serial_skip": "",
+            "stale": "",
+            "stall": "",
+            "starting": "",
+            "wrong_action": "",
+            "wrong_delta": "",
+            "zone": ""
+          },
+          "tick": 197,
+          "tx": {
+            "id": 1,
+            "ok": true,
+            "op": "deliver",
+            "tick": 197
+          },
+          "view": [
+            1024,
+            576
+          ]
+        }
+      ],
+      "route_and_tx_match_baseline_excluding_notice_text": true,
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1024",
+          "tick": 896
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1",
+          "tick": 966
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_8",
+          "tick": 1066
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_2",
+          "tick": 1238
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_16",
+          "tick": 1353
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_4",
+          "tick": 1455
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_32",
+          "tick": 1732
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_64",
+          "tick": 1993
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_patron_0_2",
+          "tick": 2199
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "relic_1",
+          "tick": 2846
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "traveled_m": 755.758694827557,
+      "lifecycle": {
+        "clear_on_leave": true,
+        "resume_marker_empty": true,
+        "resume_notice": ""
+      },
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 660,
+          "success_before_ms": -13198,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike • 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike • 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 654,
+          "success_before_ms": 654,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike • 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter • Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 633,
+          "success_before_ms": 633,
+          "tick": 1020
+        }
+      ],
+      "next_relic": true,
+      "report_sha256": "5908f728f3a62c29d62f03c93c5aac7912bf0bd8f19f0fba470982fc844c7335",
+      "fails": [],
+      "route_event_count": 48,
+      "route_without_notice_sha256": "0457de04d318b4de38048af99fa9f5e656fae7f3d8b85e7486b7f6efa5774b87",
+      "route_milestones": [
+        {
+          "label": "arrival",
+          "tick": 1,
+          "notice": "",
+          "story": 0,
+          "aether": 0,
+          "commissions": 0,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 0
+        },
+        {
+          "label": "earned commission receipt",
+          "tick": 197,
+          "notice": "Wayfarer Knot earned • I > Charm slot",
+          "story": 0,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 6
+        },
+        {
+          "label": "claim confirm receipt",
+          "tick": 2199,
+          "notice": "Broken Beacon complete • Reward saved",
+          "story": 3199,
+          "aether": 3,
+          "commissions": 1,
+          "relics": 0,
+          "equipped": 0,
+          "tx_count": 15
+        },
+        {
+          "label": "forge relic receipt",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "earned relic and next destination",
+          "tick": 2846,
+          "notice": "Lumen Bulwark equipped",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        },
+        {
+          "label": "cold resume",
+          "tick": 1,
+          "notice": "",
+          "story": 3199,
+          "aether": 1,
+          "commissions": 1,
+          "relics": 1,
+          "equipped": 1,
+          "tx_count": 16
+        }
+      ]
+    }
+  }
+}
