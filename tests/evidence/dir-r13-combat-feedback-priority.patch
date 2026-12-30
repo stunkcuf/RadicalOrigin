@@ -1,0 +1,15 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -2545,7 +2545,11 @@
+ 	if me.is_empty() or not is_instance_valid(hud): return
+ 	last_combat_report=report
+ 	var now:=Time.get_ticks_msec()
+-	if report.result>=Report.COOLDOWN and now<combat_success_until: return
++	# Preserve a just-acknowledged hit against routine cooldown noise, not
++	# against a new authoritative, actionable rejection. After a dodge or
++	# moving strike, range/cover/target/safety failures must explain the
++	# current attempted action immediately; the old damage is not this result.
++	if report.result==Report.COOLDOWN and now<combat_success_until: return
+ 	var name_:=HUD.ability_name(me.style,5 if report.skill==Sim.Kit.ALTERNATE else report.skill-1)
+ 	if report.skill==Sim.Kit.ALTERNATE and Sim.Disciplines.stage(advancement,realm_build)>0: name_=Sim.Disciplines.name_for(me)
+ 	combat_notice=Report.text_for(report,name_)

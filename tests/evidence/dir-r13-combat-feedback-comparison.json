@@ -1,0 +1,929 @@
+{
+  "run": "Dec 30 2026 01:00 Pacific regular Development; DIR-20261229-2258-R13",
+  "status": "source behavioral PASS; integration and release HOLD",
+  "baseline_HEAD": "33d1c6dde67523af4f5921d690cac27e24ef5a91",
+  "baseline_runtime_sha256": "24ec52b70224b84262f195806d277da97f1f62a716847b3488208be14c227a89",
+  "candidate_runtime_sha256": "6f0c109837fab659d2f4a271de0ac82c79f93c8146e81eb91cde79093093d51f",
+  "patch_sha256": "a7d72a55a546c258ac4af76293872710f1e62f7c35394d1e987bd0dc8ee519a1",
+  "exact_unchanged_source": {
+    "battle_sense.gd": "4b631c1a4a1cb106b2b33cccb65a7b53e1bf859d2727835ffbe667eb2c8a3594",
+    "realm_avatar.gd": "fe902a9cc49869e79ad3245d9a0696fd049921ed8b9f9dc07e27373ca235fd0e",
+    "realm_dodge_presentation.gd": "c2f29b9b8e0ce2bbf7818cfa3f8cfd2b3651fa02d6880560fab54495260fb11d",
+    "realm_inventory.gd": "bab16967eb4ffeacc006343840202b59fe9e30507f88301a6a8129bdb3b04d50",
+    "realm_locomotion_receipt.gd": "fcccbb81c9fb090c7b4d6498afc7aed174367769c895e4e281138cfd2938cede",
+    "shorebound_rake_presentation.gd": "e51c782c18fac6250c10589e54bf0aead22236da80bb2abe8f32252ec238b275",
+    "trial_hud.gd": "f3afd12ae39feb42b6c8b73d93881159e11a491df07968b5fa015f233eb242c7"
+  },
+  "pairs": {
+    "1024x576": {
+      "baseline": {
+        "receipt_window_ms": 625,
+        "draw": {
+          "draws": [
+            {
+              "font_width_13": 117.0,
+              "line": "Strike • 28 damage",
+              "owned": true,
+              "rect": [
+                379.0,
+                413.0,
+                266.0,
+                29.0
+              ]
+            }
+          ],
+          "mark": "out of range Signature after hit",
+          "notice": "Strike • 28 damage",
+          "tick": 1020,
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "probe": [
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.75,
+            "before_notice": "",
+            "distance": 2.72619152069092,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              1,
+              1,
+              0,
+              280,
+              1,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 1,
+            "receipt": {
+              "damage": 28.0,
+              "hits": 1,
+              "kills": 0,
+              "result": 0,
+              "rhythm": 0,
+              "sequence": 1,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 660,
+            "success_before_ms": -26215,
+            "tick": 1017
+          },
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.7,
+            "before_notice": "Strike • 28 damage",
+            "distance": 2.44618487358093,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              2,
+              1,
+              2,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 2,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 2,
+              "rhythm": 0,
+              "sequence": 2,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 650,
+            "success_before_ms": 650,
+            "tick": 1018
+          },
+          {
+            "action": 4,
+            "action_id": 8,
+            "basic": 0.6,
+            "before_notice": "Strike • 28 damage",
+            "distance": 6.24618053436279,
+            "dodge": 1.75,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              3,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 3,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 3,
+              "rhythm": 0,
+              "sequence": 3,
+              "skill": 2,
+              "zone": 0
+            },
+            "success_after_ms": 625,
+            "success_before_ms": 625,
+            "tick": 1020
+          }
+        ]
+      },
+      "candidate": {
+        "receipt_window_ms": 552,
+        "draw": {
+          "draws": [
+            {
+              "font_width_13": 167.0,
+              "line": "Earthshatter • Move closer",
+              "owned": true,
+              "rect": [
+                379.0,
+                413.0,
+                266.0,
+                29.0
+              ]
+            }
+          ],
+          "mark": "out of range Signature after hit",
+          "notice": "Earthshatter • Move closer",
+          "tick": 1020,
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "probe": [
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.75,
+            "before_notice": "",
+            "distance": 2.72619152069092,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              1,
+              1,
+              0,
+              280,
+              1,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 1,
+            "receipt": {
+              "damage": 28.0,
+              "hits": 1,
+              "kills": 0,
+              "result": 0,
+              "rhythm": 0,
+              "sequence": 1,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 659,
+            "success_before_ms": -25529,
+            "tick": 1017
+          },
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.7,
+            "before_notice": "Strike • 28 damage",
+            "distance": 2.44618487358093,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              2,
+              1,
+              2,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 2,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 2,
+              "rhythm": 0,
+              "sequence": 2,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 640,
+            "success_before_ms": 640,
+            "tick": 1018
+          },
+          {
+            "action": 4,
+            "action_id": 8,
+            "basic": 0.6,
+            "before_notice": "Strike • 28 damage",
+            "distance": 6.24618053436279,
+            "dodge": 1.75,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Earthshatter • Move closer",
+            "packet": [
+              370242,
+              0,
+              3,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 3,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 3,
+              "rhythm": 0,
+              "sequence": 3,
+              "skill": 2,
+              "zone": 0
+            },
+            "success_after_ms": 552,
+            "success_before_ms": 552,
+            "tick": 1020
+          }
+        ]
+      },
+      "equal": {
+        "full_journey_rows": 48,
+        "accepted_transactions": 16,
+        "all_actual_combat_packets": 22,
+        "action_seam": true,
+        "durable": [
+          [
+            3199,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          1,
+          1,
+          1,
+          1,
+          180.0,
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "travel_m": 755.758694827557,
+        "cold_resume": true
+      },
+      "recovery": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0999999999999999,
+        "before_notice": "Earthshatter • Move closer",
+        "distance": 3.4461977481842,
+        "dodge": 1.25,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter • 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 385,
+        "tick": 1030
+      },
+      "actual_hit_label": {
+        "id": 400354716545,
+        "p": [
+          158.613845825195,
+          2.16000008583069,
+          30.4354572296143
+        ],
+        "text": "-28"
+      },
+      "replay": {
+        "after": "Earthshatter • Move closer",
+        "after_sequence": 3,
+        "before": "Earthshatter • Move closer",
+        "sequence": 3,
+        "tick": 1020
+      }
+    },
+    "1920x1080": {
+      "baseline": {
+        "receipt_window_ms": 621,
+        "draw": {
+          "draws": [
+            {
+              "font_width_13": 117.0,
+              "line": "Strike • 28 damage",
+              "owned": true,
+              "rect": [
+                827.0,
+                917.0,
+                266.0,
+                29.0
+              ]
+            }
+          ],
+          "mark": "out of range Signature after hit",
+          "notice": "Strike • 28 damage",
+          "tick": 1020,
+          "view": [
+            1920.0,
+            1080.0
+          ]
+        },
+        "probe": [
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.75,
+            "before_notice": "",
+            "distance": 2.72619152069092,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              1,
+              1,
+              0,
+              280,
+              1,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 1,
+            "receipt": {
+              "damage": 28.0,
+              "hits": 1,
+              "kills": 0,
+              "result": 0,
+              "rhythm": 0,
+              "sequence": 1,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 660,
+            "success_before_ms": -22329,
+            "tick": 1017
+          },
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.7,
+            "before_notice": "Strike • 28 damage",
+            "distance": 2.44618487358093,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              2,
+              1,
+              2,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 2,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 2,
+              "rhythm": 0,
+              "sequence": 2,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 651,
+            "success_before_ms": 651,
+            "tick": 1018
+          },
+          {
+            "action": 4,
+            "action_id": 8,
+            "basic": 0.6,
+            "before_notice": "Strike • 28 damage",
+            "distance": 6.24618053436279,
+            "dodge": 1.75,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              3,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 3,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 3,
+              "rhythm": 0,
+              "sequence": 3,
+              "skill": 2,
+              "zone": 0
+            },
+            "success_after_ms": 621,
+            "success_before_ms": 621,
+            "tick": 1020
+          }
+        ]
+      },
+      "candidate": {
+        "receipt_window_ms": 607,
+        "draw": {
+          "draws": [
+            {
+              "font_width_13": 167.0,
+              "line": "Earthshatter • Move closer",
+              "owned": true,
+              "rect": [
+                827.0,
+                917.0,
+                266.0,
+                29.0
+              ]
+            }
+          ],
+          "mark": "out of range Signature after hit",
+          "notice": "Earthshatter • Move closer",
+          "tick": 1020,
+          "view": [
+            1920.0,
+            1080.0
+          ]
+        },
+        "probe": [
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.75,
+            "before_notice": "",
+            "distance": 2.72619152069092,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              1,
+              1,
+              0,
+              280,
+              1,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 1,
+            "receipt": {
+              "damage": 28.0,
+              "hits": 1,
+              "kills": 0,
+              "result": 0,
+              "rhythm": 0,
+              "sequence": 1,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 660,
+            "success_before_ms": -24307,
+            "tick": 1017
+          },
+          {
+            "action": 1,
+            "action_id": 7,
+            "basic": 0.7,
+            "before_notice": "Strike • 28 damage",
+            "distance": 2.44618487358093,
+            "dodge": 0.0,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Strike • 28 damage",
+            "packet": [
+              370242,
+              0,
+              2,
+              1,
+              2,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 2,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 2,
+              "rhythm": 0,
+              "sequence": 2,
+              "skill": 1,
+              "zone": 0
+            },
+            "success_after_ms": 638,
+            "success_before_ms": 638,
+            "tick": 1018
+          },
+          {
+            "action": 4,
+            "action_id": 8,
+            "basic": 0.6,
+            "before_notice": "Strike • 28 damage",
+            "distance": 6.24618053436279,
+            "dodge": 1.75,
+            "foe_hp": 120.0,
+            "hp": 156.0,
+            "notice": "Earthshatter • Move closer",
+            "packet": [
+              370242,
+              0,
+              3,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            "power": 0.0,
+            "presented_sequence": 3,
+            "receipt": {
+              "damage": 0.0,
+              "hits": 0,
+              "kills": 0,
+              "result": 3,
+              "rhythm": 0,
+              "sequence": 3,
+              "skill": 2,
+              "zone": 0
+            },
+            "success_after_ms": 607,
+            "success_before_ms": 607,
+            "tick": 1020
+          }
+        ]
+      },
+      "equal": {
+        "full_journey_rows": 48,
+        "accepted_transactions": 16,
+        "all_actual_combat_packets": 22,
+        "action_seam": true,
+        "durable": [
+          [
+            3199,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          1,
+          1,
+          1,
+          1,
+          180.0,
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "travel_m": 755.758694827557,
+        "cold_resume": true
+      },
+      "recovery": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0999999999999999,
+        "before_notice": "Earthshatter • Move closer",
+        "distance": 3.4461977481842,
+        "dodge": 1.25,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter • 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 514,
+        "tick": 1030
+      },
+      "actual_hit_label": {
+        "id": 400354716545,
+        "p": [
+          158.613845825195,
+          2.16000008583069,
+          30.4354572296143
+        ],
+        "text": "-28"
+      },
+      "replay": {
+        "after": "Earthshatter • Move closer",
+        "after_sequence": 3,
+        "before": "Earthshatter • Move closer",
+        "sequence": 3,
+        "tick": 1020
+      }
+    }
+  },
+  "action_seam": [
+    {
+      "action_id": 6,
+      "bones": 56,
+      "display_root": [
+        160.63542175293,
+        0.0,
+        32.5813331604004
+      ],
+      "equipment": [
+        0,
+        0,
+        0
+      ],
+      "foe_hp": 148.0,
+      "foe_id": 1,
+      "foe_pos": [
+        158.115966796875,
+        0.0,
+        30.4870872497559
+      ],
+      "mark": "moving entry before Basic",
+      "move": [
+        -0.769016206264496,
+        -0.639229297637939
+      ],
+      "people": 0,
+      "pose_duration": 0.0,
+      "pose_serial": -1,
+      "pose_skill": 0,
+      "received_motion": {
+        "age": 0.0,
+        "alignment": 1.0,
+        "family": "forward",
+        "reason": "accepted direction-facing gait",
+        "relative": "(0.000115, 0.0, -5.599898)",
+        "speed": 5.59989833831787,
+        "tick": 1016,
+        "valid": true,
+        "velocity": "(-4.306335, 0.0, -3.579712)"
+      },
+      "root": [
+        160.54313659668,
+        0.0,
+        32.5046234130859
+      ],
+      "style": 0,
+      "tick": 1016,
+      "weighted_meshes": 12,
+      "yaw": 0.877299749203835
+    },
+    {
+      "action_id": 7,
+      "bones": 56,
+      "display_root": [
+        160.42008972168,
+        0.0,
+        32.4023475646973
+      ],
+      "equipment": [
+        0,
+        0,
+        0
+      ],
+      "foe_hp": 120.0,
+      "foe_id": 1,
+      "foe_pos": [
+        158.231323242188,
+        0.0,
+        30.582971572876
+      ],
+      "mark": "accepted moving Basic",
+      "move": [
+        -0.769016206264496,
+        -0.639229297637939
+      ],
+      "people": 0,
+      "pose_duration": 0.59,
+      "pose_serial": 7,
+      "pose_skill": 1,
+      "received_motion": {
+        "age": 0.0,
+        "alignment": 0.0,
+        "family": "fallback",
+        "reason": "new action receipt",
+        "relative": "(0.0, 0.0, 0.0)",
+        "speed": 0.0,
+        "tick": 1017,
+        "valid": false,
+        "velocity": "(0.0, 0.0, 0.0)"
+      },
+      "root": [
+        160.32780456543,
+        0.0,
+        32.3256378173828
+      ],
+      "style": 0,
+      "tick": 1017,
+      "weighted_meshes": 12,
+      "yaw": 0.877299401046416
+    },
+    {
+      "action_id": 8,
+      "bones": 56,
+      "display_root": [
+        161.080764770508,
+        0.0,
+        32.9419784545898
+      ],
+      "equipment": [
+        0,
+        0,
+        0
+      ],
+      "foe_hp": 120.0,
+      "foe_id": 1,
+      "foe_pos": [
+        158.231323242188,
+        0.0,
+        30.582971572876
+      ],
+      "mark": "denied Signature after backward dodge",
+      "move": [
+        0.0,
+        0.0
+      ],
+      "people": 0,
+      "pose_duration": 0.38,
+      "pose_serial": 8,
+      "pose_skill": 4,
+      "received_motion": {
+        "age": 0.0,
+        "alignment": 0.0,
+        "family": "fallback",
+        "reason": "dodge receipt",
+        "relative": "(0.0, 0.0, 0.0)",
+        "speed": 0.0,
+        "tick": 1020,
+        "valid": false,
+        "velocity": "(0.0, 0.0, 0.0)"
+      },
+      "root": [
+        163.049942016602,
+        0.0,
+        34.5573501586914
+      ],
+      "style": 0,
+      "tick": 1020,
+      "weighted_meshes": 12,
+      "yaw": -2.25801968779988
+    }
+  ],
+  "first_damage_label": "-28, native Label3D scene state only",
+  "initial_attempt_timing_inconclusive": {
+    "baseline_window_ms": 25,
+    "candidate_window_ms": -658,
+    "reason": "initial awaiting actual success paint before next input consumed different wall time during software scheduling. Preserved both; matched final probe warms HUD before the input burst, never rewrites runtime clock."
+  },
+  "test_scope": "Exact frozen 3257 bridge, embedded flow, six packs; source-only override of cumulative tested runtime/HUD; actual local key input to isolated authority, compact wire decode, same reliable receive_map with only local transport substituted. Godot 4.8 headless fixed 20Hz simulation. Actual CanvasItem drawing text/rect trace, not graphics/performance/normal-speed footage. No new Art import, release export or promotion.",
+  "qa_source_sha256": {
+    "journey": "df01e751cef797f2a140ea82be339a8f322e2fcb6ac4e426cf0be144617e8c8e",
+    "initial_journey": "966ed83294cfe2d25956052673b9425425b733ce921633553ecd8188545e50e0",
+    "verifier": "3baf4e5636d9ff5b496e73b5e16014b6bb2109654d5142bed749fe38866b26e3"
+  },
+  "unchanged_live_records_git_blob": {
+    "channel": "cf847ec51c380ac455316b5c13ee76f17b67bb6e",
+    "3255": "53e51b4a8562f329db664aa5602ee1992940a395",
+    "3256": "a6a09a331ded65107a28c4aaff3562049b5f7aea",
+    "3257": "6211522d1771070dca798d45274b11b7a4b697bf"
+  },
+  "live_start": {
+    "health": "HTTP200 ready",
+    "authenticated_read_PT": "2026-12-30 01:01:55.383",
+    "heartbeat_PT": "2026-12-30 01:01:51.664",
+    "build": 3255,
+    "ready": true,
+    "occupied": false,
+    "promotion_intent": false,
+    "same_version": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "deployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+    "container": {
+      "name": "radical-origins-eldryth",
+      "scheduling_policy": "durable_object",
+      "active": 1,
+      "starting": 0
+    },
+    "ordinary_and_immutable_channel_sha256": "0eea03568bd24ecee227b38dd9efc3a688bf59f0f64ddf3498050f0228d2821c",
+    "ordinary_and_immutable_bridge_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+    "bridgeBytes": 1130684,
+    "all_http": 200
+  },
+  "art": {
+    "decision_comment": 8212992335,
+    "surface_hold_comment": 8215626714,
+    "surface_archive_sha256": "cda74c9df6d0da55becea5530d94e7aa975206760f15ee1d75b623b105a95489",
+    "art_ack": 8215855970,
+    "dev_direct": [
+      8215875923,
+      8216143447
+    ],
+    "no_mount": true
+  }
+}
