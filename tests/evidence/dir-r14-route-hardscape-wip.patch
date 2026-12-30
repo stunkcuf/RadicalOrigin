@@ -1,0 +1,187 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -15,6 +15,8 @@
+ const Protocol=preload("res://trial_protocol.gd")
+ const Store=preload("res://realm_store.gd")
+ const Outpost=preload("res://realm_outpost.gd")
++const RouteHardscapeR14=preload("res://route_hardscape_r14.gd")
++var route_hardscape_undo:Array=[]
+ const Wilds=preload("res://realm_wilds.gd")
+ const World=preload("res://realm_world.gd")
+ const VERSION=25
+@@ -1682,6 +1684,7 @@
+ 		if to_wilds!=zone_wilds: change_shore(to_wilds)
+ 		return
+ 	tide_camera_reset()
++	route_hardscape_undo.clear()
+ 	coast_root=null
+ 	verge_root=null
+ 	# The server controls the phase; clients rebuild only the visual scene.
+@@ -1715,6 +1718,7 @@
+ 		coast_root.name="Windreach"
+ 		g.world=coast_root
+ 		outpost_art=Outpost.create(g,false,modern_crossings())
++		route_hardscape_undo=RouteHardscapeR14.apply(g.world,outpost_art)
+ 		apply_crossing_view()
+ 		verge_root=g.node(coast_root,Sim.VERGE)
+ 		verge_root.name="Ashglass"
+@@ -6975,6 +6979,7 @@
+ 	frontier_art.clear()
+ 	reservoir_art.clear()
+ 	tide_camera_reset()
++	route_hardscape_undo.clear()
+ 	coast_root=null
+ 	verge_root=null
+ 	if is_instance_valid(hud): hud.queue_free()
+--- /dev/null
++++ b/game/route_hardscape_r14.gd
+@@ -0,0 +1,149 @@
++extends RefCounted
++## Developer-owned, original bounded geometry WIP. Not a numbered release.
++## Existing nodes/materials/transforms/authority/clear-view remain unchanged.
++## Coordinates are metres, in the original node's local frame. All changes
++## are subset/addition-free versus the stock visual box unions.
++const FOUNDATION=[Vector2(-10,-20),Vector2(10,-20),Vector2(14,-18.8),Vector2(16.2,-17.1),Vector2(17,-14.8),Vector2(15.6,-10.4),Vector2(14,-6.0),Vector2(10.8,-3.5),Vector2(10,2.6),Vector2(13.7,5.4),Vector2(16.4,8.2),Vector2(16.7,13.2),Vector2(17,15.7),Vector2(15.7,18),Vector2(15.0,20),Vector2(-10,20),Vector2(-15.7,18),Vector2(-17,15.7),Vector2(-16.7,13.2),Vector2(-16.4,8.2),Vector2(-13.7,5.4),Vector2(-10,2.6),Vector2(-10.8,-3.5),Vector2(-14,-6.0),Vector2(-15.6,-10.4),Vector2(-17,-14.8),Vector2(-16.2,-17.1),Vector2(-14,-18.8)]
++# Carved/rounded apron not an independent collider. The entire spawn station
++# tiles + ring/light sit inside the retained full-width central band.
++const ARRIVAL=[Vector2(-6.1,-2.7),Vector2(6.1,-2.7),Vector2(6.9,-1.9),Vector2(6.9,1.9),Vector2(6.1,2.7),Vector2(-6.1,2.7),Vector2(-6.9,1.9),Vector2(-6.9,-1.9)]
++# Exact Town0 plaza only: compressed approach and broad occupied hearth,
++# never extending past the original 14x19 m foundation or into buildings.
++# The west entry stays full width on the measured reward approach.
++const HEARTH=[Vector2(3.8,-9.5),Vector2(4.5,-6.6),Vector2(6.5,-4.4),Vector2(7,-2.3),Vector2(7,5.9),Vector2(6.5,7.1),Vector2(4.4,9.5),Vector2(-4.4,9.5),Vector2(-6.5,7.1),Vector2(-7,5.9),Vector2(-7,-9.5)]
++# Main avenue, brass edges, plaza, pads, rings, lamp/roof light/forge,
++# settlement assets, road signs, terrain lattice and groundcover are not edited.
++
++static func rectangle_match(parent:Node3D,p:Vector3,size:Vector3)->MeshInstance3D:
++	var found:Array[MeshInstance3D]=[]
++	for n in parent.get_children():
++		if n is MeshInstance3D and n.mesh is BoxMesh and n.position.is_equal_approx(p) and n.mesh.size.is_equal_approx(size) and n.scale.is_equal_approx(Vector3.ONE) and n.rotation.is_equal_approx(Vector3.ZERO):
++			found.append(n)
++	return found[0] if found.size()==1 else null
++
++static func face(st:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,normal:Vector3):
++	if (c-a).cross(b-a).dot(normal)<0.:
++		var tmp:=b;b=c;c=tmp
++	for v in [a,b,c]:
++		st.set_normal(normal)
++		st.set_uv(Vector2(v.x,v.z)*.5 if absf(normal.y)>.35 else Vector2(v.x+v.z,v.y)*.5)
++		st.add_vertex(v)
++
++static func apron(polygons:Array,top:float,bottom:float)->ArrayMesh:
++	var st:=SurfaceTool.new()
++	st.begin(Mesh.PRIMITIVE_TRIANGLES)
++	for raw in polygons:
++		var poly:=PackedVector2Array(raw)
++		var idx:=Geometry2D.triangulate_polygon(poly)
++		if idx.size()!=3*(poly.size()-2):return null
++		for i in range(0,idx.size(),3):
++			var a:=poly[idx[i]]
++			var b:=poly[idx[i+1]]
++			var c:=poly[idx[i+2]]
++			face(st,Vector3(a.x,top,a.y),Vector3(b.x,top,b.y),Vector3(c.x,top,c.y),Vector3.UP)
++		# Only a terrain-depth edge; no new trip step or vertical blocker.
++		var clockwise:=Geometry2D.is_polygon_clockwise(poly)
++		for i in poly.size():
++			var a:=poly[i]
++			var b:=poly[(i+1)%poly.size()]
++			var d:=b-a
++			var n:=Vector3(-d.y,0,d.x).normalized() if clockwise else Vector3(d.y,0,-d.x).normalized()
++			var at:=Vector3(a.x,top,a.y);var bt:=Vector3(b.x,top,b.y)
++			var ab:=Vector3(a.x,bottom,a.y);var bb:=Vector3(b.x,bottom,b.y)
++			face(st,at,bt,bb,n);face(st,at,bb,ab,n)
++	return st.commit()
++
++static func island(center:Vector2)->Array:
++	# Middle lamp feet stay fully supported on their own less-than-1.4m paved
++	# footprint, rather than drawing masonry across the whole meadow shoulder.
++	var p=[]
++	for i in 8:
++		var angle:=TAU*float(i)/8.
++		p.append(center+Vector2(cos(angle),sin(angle))*.72)
++	return p
++
++static func roof_mesh(half_w:float,half_d:float,eave_bottom:float,eave_top:float,ridge_y:float,ridge_half:float)->ArrayMesh:
++	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
++	var rim:Array[Vector3]=[Vector3(-half_w,eave_top,-half_d),Vector3(half_w,eave_top,-half_d),Vector3(half_w,eave_top,half_d),Vector3(-half_w,eave_top,half_d)]
++	var left:=Vector3(-ridge_half,ridge_y,0)
++	var right:=Vector3(ridge_half,ridge_y,0)
++	for i in 4:
++		var a:Vector3=rim[i];var b:Vector3=rim[(i+1)%4]
++		var n:=Vector3(a.x+b.x,0,a.z+b.z).normalized()
++		face(st,a,b,Vector3(b.x,eave_bottom,b.z),n)
++		face(st,a,Vector3(b.x,eave_bottom,b.z),Vector3(a.x,eave_bottom,a.z),n)
++	var back_n:=(left-rim[0]).cross(rim[1]-rim[0]).normalized()
++	if back_n.y<0.:back_n=-back_n
++	face(st,rim[0],rim[1],right,back_n);face(st,rim[0],right,left,back_n)
++	var front_n:=(right-rim[2]).cross(rim[3]-rim[2]).normalized()
++	if front_n.y<0.:front_n=-front_n
++	face(st,rim[2],rim[3],left,front_n);face(st,rim[2],left,right,front_n)
++	var side_n:=(right-rim[1]).cross(rim[2]-rim[1]).normalized()
++	if side_n.y<0.:side_n=-side_n
++	face(st,rim[1],rim[2],right,side_n)
++	side_n=(left-rim[3]).cross(rim[0]-rim[3]).normalized()
++	if side_n.y<0.:side_n=-side_n
++	face(st,rim[3],rim[0],left,side_n)
++	# Closed lower face visible from beneath the shelter.
++	face(st,Vector3(-half_w,eave_bottom,-half_d),Vector3(half_w,eave_bottom,-half_d),Vector3(half_w,eave_bottom,half_d),Vector3.DOWN)
++	face(st,Vector3(-half_w,eave_bottom,-half_d),Vector3(half_w,eave_bottom,half_d),Vector3(-half_w,eave_bottom,half_d),Vector3.DOWN)
++	return st.commit()
++
++static func targets(world:Node3D,art:Dictionary)->Array:
++	if not is_instance_valid(world) or art.get("covers",[]).size()!=2:return []
++	var town:=world.get_node_or_null("Town0") as Node3D
++	if town==null or not town.position.is_equal_approx(Vector3(188,0,24)):return []
++	var matches=[
++		["hub_foundation",rectangle_match(world,Vector3(0,-.24,0),Vector3(34,.48,40))],
++		["arrival_apron",rectangle_match(world,Vector3(0,.055,14.4),Vector3(13.8,.10,5.4))],
++		["town0_hearth",rectangle_match(town,Vector3(0,.005,39),Vector3(14,.10,19))]
++	]
++	for i in 2:
++		var c:Node3D=art.covers[i]
++		var p:=Vector3(-9.6,0,12) if i==0 else Vector3(9.8,0,12)
++		if c.get_parent()!=world or not c.position.is_equal_approx(p) or not c.rotation.is_equal_approx(Vector3.ZERO) or not c.scale.is_equal_approx(Vector3.ONE):return []
++		matches.append(["shelter%d_lower"%i,rectangle_match(c,Vector3(0,3.45,0),Vector3(6.4,.24,4.3))])
++		matches.append(["shelter%d_upper"%i,rectangle_match(c,Vector3(0,3.66,0),Vector3(5.7,.25,3.8))])
++	var expected_colors=[Color("#687568"),Color("#79888b"),Color("#a6a092"),Color("#4e676a"),Color("#546778"),Color("#5a677f"),Color("#546778")]
++	for i in matches.size():
++		var row=matches[i]
++		var m:MeshInstance3D=row[1]
++		if m==null or m.material_override==null or m.mesh.get_surface_count()!=1 or m.mesh.get_faces().size()!=36:return []
++		if row[0] in ["hub_foundation","town0_hearth"]:
++			if not m.material_override is ShaderMaterial or m.material_override.shader.resource_path!="res://terrain_surface.gdshader":return []
++			var mat:ShaderMaterial=m.material_override
++			var base:Color=mat.get_shader_parameter("base_color")
++			if not base.is_equal_approx(expected_colors[i]) or mat.get_shader_parameter("paving")!=true or not is_equal_approx(float(mat.get_shader_parameter("detail_scale")),1.4 if i==0 else 1.7):return []
++		elif not m.material_override is StandardMaterial3D or m.material_override.emission_enabled or not m.material_override.albedo_color.is_equal_approx(expected_colors[i]):return []
++	return matches
++
++static func apply(world:Node3D,art:Dictionary)->Array:
++	var found:=targets(world,art)
++	if found.size()!=7:return []
++	var new_meshes:Array[ArrayMesh]=[
++		apron([FOUNDATION,island(Vector2(-14.8,-2)),island(Vector2(14.8,-2))],.24,.194),
++		apron([ARRIVAL],.05,-.05),
++		apron([HEARTH],.05,-.05)
++	]
++	# Main hipped canopy crest beneath the stock upper-box region; all faces
++	# contained in the old two-box UNION, with no new clear-view envelope.
++	# Existing eaves remain over exact same columns; slimmer ridge cap.
++	for i in 2:
++		new_meshes.append(roof_mesh(3.2,2.15,-.12,-.012,.27,2.40))
++		new_meshes.append(roof_mesh(2.48,.32,-.025,.025,.125,2.18))
++	for m in new_meshes:
++		if m==null or m.get_surface_count()!=1:return []
++	# Fail closed before touching any actual scene node. Return retained originals
++	# for isolated rollback; unchanged transforms, material handles and LODs.
++	var undo=[]
++	for i in found.size():
++		var n:MeshInstance3D=found[i][1]
++		undo.append({"role":found[i][0],"node":n,"mesh":n.mesh})
++	for i in found.size():
++		var n:MeshInstance3D=found[i][1]
++		n.mesh=new_meshes[i]
++	return undo
++
++static func rollback(undo:Array):
++	for row in undo:
++		if is_instance_valid(row.node):row.node.mesh=row.mesh
