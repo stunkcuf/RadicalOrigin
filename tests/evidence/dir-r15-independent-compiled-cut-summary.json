@@ -1,0 +1,4341 @@
+{
+  "scope": "Unnumbered internal diagnostic QA, no release; exact compiled resource pack, six original graphics packs, Godot 4.8 Linux --headless scripted real snapshot/input/authority, not native graphical or real-time gameplay; no source alias. Actual local transport replaced by fixture; no WAN.",
+  "base_commit": "47cccb405072d7a88801579a078115e6671a6517",
+  "director": "DIR-20261230-0450-R15",
+  "pins": {
+    "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+    "inherited_release_info": 3257,
+    "base_pins": {
+      "native.pck": {
+        "bytes": 5142492,
+        "sha256": "27950e0a11ae708e23893655965dc424420d5b2e41084ab6e8c04022ae31e2b0"
+      },
+      "native-tail.bin": {
+        "bytes": 5142504,
+        "sha256": "ec5959546a0f193abd951023ba36daa61f8654f153eb2bcc6f94bd6a217dc0d3"
+      },
+      "authority": {
+        "bytes": 80970480,
+        "sha256": "7e0483da79e347233564e25c95d8a0b3792104580141b9c759449d84756138a1"
+      },
+      "flow.bin": {
+        "bytes": 1370964,
+        "sha256": "07ad13747cb07001f57ef6ac76369958693d13141cdd59156fdc732af0e8548a"
+      },
+      "game.pck": {
+        "bytes": 1379772,
+        "sha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795"
+      },
+      "release_bridge.gd": {
+        "bytes": 7125,
+        "sha256": "1a7fcab0dd135eb5bd3d677b9bab3b885b61185435b5d5ce950980838af3eb0b"
+      }
+    },
+    "resources": {
+      "native": {
+        "unchanged": 409,
+        "changed": [
+          "battle_sense.gdc",
+          "trial_hud.gdc",
+          "trial_runtime.gdc"
+        ]
+      },
+      "flow": {
+        "unchanged": 111,
+        "changed": [
+          "trial_hud.gdc",
+          "trial_runtime.gdc"
+        ],
+        "added": [
+          "battle_sense.gd.remap",
+          "battle_sense.gdc"
+        ]
+      },
+      "bridge": {
+        "unchanged": 6,
+        "changed": [
+          "flow.bin",
+          "release_bridge.gdc"
+        ]
+      }
+    },
+    "output": {
+      "native.pck": {
+        "bytes": 5157564,
+        "sha256": "dcdc24e8405acd41125fc01ca205be0e85a2b5374417f054ca6a0b074643428b"
+      },
+      "native-tail.bin": {
+        "bytes": 5157576,
+        "sha256": "6564765a5b2172bdf7ae50922e0bf38985f58bac4c8012778ae67d0bfc8c3964"
+      },
+      "authority": {
+        "bytes": 80985552,
+        "sha256": "b9d4ec2e2def029272c82617af0e660bf3afaf484f1efd36a9a46e6432338df4"
+      },
+      "flow.bin": {
+        "bytes": 1388748,
+        "sha256": "d8623d21d13c8e4da6f827127819e6745e83e6695692f5033146624685712fd3"
+      },
+      "game.pck": {
+        "bytes": 1397596,
+        "sha256": "7f9f30b8657fa4a5fc58e3ea73bf9b96c260773e79f9b762cf2e435d83ddd69e"
+      },
+      "release_bridge.gd": {
+        "bytes": 7135,
+        "sha256": "663f628677f0f8255afd99a8fa52ba2cc8b2f25eb4b829af60bc9d08cbec66e7"
+      },
+      "three-script-raw.pck": {
+        "bytes": 434444,
+        "sha256": "ca412b27dd2e37bac5bef036f75b8f8c6bc8ef8059961e9960e874347ec5f685"
+      }
+    },
+    "compiled_scripts": {
+      "battle_sense.gdc": {
+        "bytes": 2566,
+        "sha256": "93e701182a3a59cc90ca40762c6ad1b5b3cb9ab5410d0990d3cad20544a04921"
+      },
+      "trial_hud.gdc": {
+        "bytes": 133456,
+        "sha256": "dabcd52f1eefcbf581bc7d28d8e433473309ee51b761aac07f046a4d5c684bd2"
+      },
+      "trial_runtime.gdc": {
+        "bytes": 296831,
+        "sha256": "1ea96bd0077e7ddd9dcb484192ab2562ff78469d37b7e8d6f1d7e3487f7a63c0"
+      }
+    },
+    "source": {
+      "battle_sense.gd": "4b631c1a4a1cb106b2b33cccb65a7b53e1bf859d2727835ffbe667eb2c8a3594",
+      "trial_hud.gd": "7392145ba85eab8155b28787eb467253a563e9295c4f209c33df0af59764dc1b",
+      "trial_runtime.gd": "459b2c08bab9193f386421bb0eda44d8ed3c18822f280724581a1438bb97507d"
+    }
+  },
+  "runs": {
+    "short": {
+      "settings": [
+        1024,
+        576
+      ],
+      "scope": "isolated exact compiled bridge + six original full packs fixture, causal local keys/authority protocol, no normal-speed or native Windows proof",
+      "journey_ticks_before_cold_resume": 2846,
+      "last_pre_resume_transaction_tick": 2846,
+      "travel_metres": 755.758694827557,
+      "rows": [
+        {
+          "action_id": 0,
+          "actions": 0,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "arrival",
+          "note": "M map \u2022 E to accept when close",
+          "notice": "",
+          "onboard": {
+            "controls": "M map \u2022 E to accept when close",
+            "progress": "1/4 \u2022 Accept your commission",
+            "task": "Meet Steward Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Help supply the Waystation with a Conduit Seal."
+          },
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 1,
+          "tx_count": 0
+        },
+        {
+          "action_id": 0,
+          "actions": 0,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Meet Steward Ilyra",
+          "note": "M map \u2022 E to accept when close",
+          "notice": "",
+          "onboard": {
+            "controls": "M map \u2022 E to accept when close",
+            "progress": "1/4 \u2022 Accept your commission",
+            "task": "Meet Steward Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Help supply the Waystation with a Conduit Seal."
+          },
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 1,
+          "tx_count": 0
+        },
+        {
+          "action_id": 1,
+          "actions": 1,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -7.0,
+            0.0,
+            2.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact accept",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Commission accepted \u2022 Gather 3 Lumenstone",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 0/3 Lumenstone",
+            "task": "Gather Lumenstone (0/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.71554136276245,
+            0.0,
+            12.3054056167603
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 7,
+          "tx_count": 1
+        },
+        {
+          "action_id": 1,
+          "actions": 1,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -7.0,
+            0.0,
+            2.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Gather Lumenstone (0/3)",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Commission accepted \u2022 Gather 3 Lumenstone",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 0/3 Lumenstone",
+            "task": "Gather Lumenstone (0/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.71554136276245,
+            0.0,
+            12.3054056167603
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 7,
+          "tx_count": 1
+        },
+        {
+          "action_id": 2,
+          "actions": 2,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact harvest",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 1/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 1/3 Lumenstone",
+            "task": "Gather Lumenstone (1/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -6.68521118164062,
+            0.0,
+            4.52560138702393
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 36,
+          "tx_count": 2
+        },
+        {
+          "action_id": 2,
+          "actions": 2,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Gather Lumenstone (1/3)",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 1/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 1/3 Lumenstone",
+            "task": "Gather Lumenstone (1/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -6.68521118164062,
+            0.0,
+            4.52560138702393
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 36,
+          "tx_count": 2
+        },
+        {
+          "action_id": 3,
+          "actions": 3,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact harvest",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 2/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 2/3 Lumenstone",
+            "task": "Gather Lumenstone (2/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.40150117874146,
+            0.0,
+            -3.49228310585022
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 66,
+          "tx_count": 3
+        },
+        {
+          "action_id": 3,
+          "actions": 3,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Gather Lumenstone (2/3)",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 2/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 2/3 Lumenstone",
+            "task": "Gather Lumenstone (2/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.40150117874146,
+            0.0,
+            -3.49228310585022
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 66,
+          "tx_count": 3
+        },
+        {
+          "action_id": 4,
+          "actions": 4,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact harvest",
+          "note": "M map \u2022 E to forge when close",
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "onboard": {
+            "controls": "M map \u2022 E to forge when close",
+            "progress": "3/4 \u2022 3/3 Lumenstone \u2022 Forge ready",
+            "task": "Forge the Conduit Seal",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Renn shapes three crystals into the requested seal."
+          },
+          "p": [
+            2.49232411384583,
+            0.0,
+            -5.39541959762573
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 96,
+          "tx_count": 4
+        },
+        {
+          "action_id": 4,
+          "actions": 4,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Forge the Conduit Seal",
+          "note": "M map \u2022 E to forge when close",
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "onboard": {
+            "controls": "M map \u2022 E to forge when close",
+            "progress": "3/4 \u2022 3/3 Lumenstone \u2022 Forge ready",
+            "task": "Forge the Conduit Seal",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Renn shapes three crystals into the requested seal."
+          },
+          "p": [
+            2.49232411384583,
+            0.0,
+            -5.39541959762573
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 96,
+          "tx_count": 4
+        },
+        {
+          "action_id": 5,
+          "actions": 5,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact craft",
+          "note": "M map \u2022 E to deliver when close",
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "onboard": {
+            "controls": "M map \u2022 E to deliver when close",
+            "progress": "4/4 \u2022 Conduit Seal ready",
+            "task": "Deliver the seal to Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Earn a permanent Ward, Aether and a tonic if room."
+          },
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 150,
+          "tx_count": 5
+        },
+        {
+          "action_id": 5,
+          "actions": 5,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Deliver the seal to Ilyra",
+          "note": "M map \u2022 E to deliver when close",
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "onboard": {
+            "controls": "M map \u2022 E to deliver when close",
+            "progress": "4/4 \u2022 Conduit Seal ready",
+            "task": "Deliver the seal to Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Earn a permanent Ward, Aether and a tonic if room."
+          },
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 150,
+          "tx_count": 5
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact deliver",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Meet the Lost Wayfarer",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned commission receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "J closes, tracking retained",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 7,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            176.740005493164,
+            0.0,
+            48.2154731750488
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_1024",
+          "note": "E   Read the guide\u2019s account",
+          "notice": "Quest started \u2022 Find the first witness",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Speak to Tidekeeper Orin",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1024,
+          "tick": 896,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "actions": 7,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            176.740005493164,
+            0.0,
+            48.2154731750488
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Speak to Tidekeeper Orin",
+          "note": "E   Read the guide\u2019s account",
+          "notice": "Quest started \u2022 Find the first witness",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Speak to Tidekeeper Orin",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1024,
+          "tick": 896,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "actions": 7,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            176.740005493164,
+            0.0,
+            48.2154731750488
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "E   Read the guide\u2019s account",
+          "notice": "Quest started \u2022 Find the first witness",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Speak to Tidekeeper Orin",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1024,
+          "tick": 896,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "actions": 8,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_1",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Orin's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1025,
+          "tick": 966,
+          "tx_count": 8
+        },
+        {
+          "action_id": 6,
+          "actions": 8,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 1/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Orin's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1025,
+          "tick": 966,
+          "tx_count": 8
+        },
+        {
+          "action_id": 6,
+          "actions": 8,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Orin's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1025,
+          "tick": 966,
+          "tx_count": 8
+        },
+        {
+          "action_id": 12,
+          "actions": 16,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            208.0,
+            0.0,
+            14.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Speak to Salvager Mara",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 1/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 1/3   \u2022   Shades 1/4",
+            "task": "Speak to Salvager Mara",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            160.241897583008,
+            0.0,
+            32.2412605285645
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1033,
+          "tick": 1066,
+          "tx_count": 9
+        },
+        {
+          "action_id": 12,
+          "actions": 16,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            208.0,
+            0.0,
+            14.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 1/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 1/3   \u2022   Shades 1/4",
+            "task": "Speak to Salvager Mara",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            160.241897583008,
+            0.0,
+            32.2412605285645
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1033,
+          "tick": 1066,
+          "tx_count": 9
+        },
+        {
+          "action_id": 12,
+          "actions": 17,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            188.0,
+            0.0,
+            2.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_2",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Mara's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 2/3   \u2022   Shades 1/4",
+            "task": "Defeat Shorebound Shade 2/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            204.969711303711,
+            0.0,
+            15.1573753356934
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1035,
+          "tick": 1238,
+          "tx_count": 10
+        },
+        {
+          "action_id": 12,
+          "actions": 17,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            188.0,
+            0.0,
+            2.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 2/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Mara's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 2/3   \u2022   Shades 1/4",
+            "task": "Defeat Shorebound Shade 2/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            204.969711303711,
+            0.0,
+            15.1573753356934
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1035,
+          "tick": 1238,
+          "tx_count": 10
+        },
+        {
+          "action_id": 12,
+          "actions": 17,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            188.0,
+            0.0,
+            2.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Mara's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 2/3   \u2022   Shades 1/4",
+            "task": "Defeat Shorebound Shade 2/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            204.969711303711,
+            0.0,
+            15.1573753356934
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1035,
+          "tick": 1238,
+          "tx_count": 10
+        },
+        {
+          "action_id": 17,
+          "actions": 22,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            166.0,
+            0.0,
+            -17.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Recover memory at the beacon",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 2/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 2/3   \u2022   Shades 2/4",
+            "task": "Recover memory at the beacon",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Recover a clue to your lost memory."
+          },
+          "p": [
+            189.345794677734,
+            0.0,
+            4.29892253875732
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1051,
+          "tick": 1353,
+          "tx_count": 11
+        },
+        {
+          "action_id": 17,
+          "actions": 22,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            166.0,
+            0.0,
+            -17.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 2/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 2/3   \u2022   Shades 2/4",
+            "task": "Recover memory at the beacon",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Recover a clue to your lost memory."
+          },
+          "p": [
+            189.345794677734,
+            0.0,
+            4.29892253875732
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1051,
+          "tick": 1353,
+          "tx_count": 11
+        },
+        {
+          "action_id": 17,
+          "actions": 23,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            220.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Beacon memory recovered",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 2/4",
+            "task": "Defeat Shorebound Shade 3/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            168.454132080078,
+            0.0,
+            -14.7611198425293
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1055,
+          "tick": 1455,
+          "tx_count": 12
+        },
+        {
+          "action_id": 17,
+          "actions": 23,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            220.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 3/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Beacon memory recovered",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 2/4",
+            "task": "Defeat Shorebound Shade 3/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            168.454132080078,
+            0.0,
+            -14.7611198425293
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1055,
+          "tick": 1455,
+          "tx_count": 12
+        },
+        {
+          "action_id": 17,
+          "actions": 23,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            220.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Beacon memory recovered",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 2/4",
+            "task": "Defeat Shorebound Shade 3/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            168.454132080078,
+            0.0,
+            -14.7611198425293
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1055,
+          "tick": 1455,
+          "tx_count": 12
+        },
+        {
+          "action_id": 23,
+          "actions": 29,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            0.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 4/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Shade defeated \u2022 3/4 cleared",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 3/4",
+            "task": "Defeat Shorebound Shade 4/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            216.61930847168,
+            0.0,
+            24.2423210144043
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1087,
+          "tick": 1732,
+          "tx_count": 13
+        },
+        {
+          "action_id": 23,
+          "actions": 29,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            0.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Shade defeated \u2022 3/4 cleared",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 3/4",
+            "task": "Defeat Shorebound Shade 4/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            216.61930847168,
+            0.0,
+            24.2423210144043
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1087,
+          "tick": 1732,
+          "tx_count": 13
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            171.467559814453,
+            0.0,
+            20.2954292297363
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Return to the Lost Wayfarer",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E at the Wayfarer",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            161.467559814453,
+            0.0,
+            2.29542922973633
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 1993,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            171.467559814453,
+            0.0,
+            20.2954292297363
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E at the Wayfarer",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            161.467559814453,
+            0.0,
+            2.29542922973633
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 1993,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            184.0,
+            0.0,
+            58.0
+          ],
+          "hp": 140.0,
+          "journal": true,
+          "label": "E contact ",
+          "note": "E   Choose chapter reward",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "E \u2022 Choose 1/2/3 \u2022 Enter to claim",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 2198,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            184.0,
+            0.0,
+            58.0
+          ],
+          "hp": 140.0,
+          "journal": true,
+          "label": "actual reward page E",
+          "note": "E   Choose chapter reward",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "E \u2022 Choose 1/2/3 \u2022 Enter to claim",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 2198,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            174.469650268555,
+            0.0,
+            45.0641288757324
+          ],
+          "hp": 140.0,
+          "journal": true,
+          "label": "claim confirm receipt",
+          "note": "E   Read Memory of Awakening",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "M map \u2022 E at the forge",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Waystation \u2022 Renn\u2019s forge",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2199,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            174.469650268555,
+            0.0,
+            45.0641288757324
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Waystation \u2022 Renn\u2019s forge",
+          "note": "E   Read Memory of Awakening",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "M map \u2022 E at the forge",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Waystation \u2022 Renn\u2019s forge",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2199,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            174.469650268555,
+            0.0,
+            45.0641288757324
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "E   Read Memory of Awakening",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "M map \u2022 E at the forge",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Waystation \u2022 Renn\u2019s forge",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2199,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Forge your first relic",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "E at forge \u2022 1 Bulwark / 3 Heartroot",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Forge your first relic",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            10.604513168335,
+            0.0,
+            11.5464305877686
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2841,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": true,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "E at Forge your first relic",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "E at forge \u2022 1 Bulwark / 3 Heartroot",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Forge your first relic",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2845,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": true,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "actual armory opened E",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "E at forge \u2022 1 Bulwark / 3 Heartroot",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Forge your first relic",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2845,
+          "tx_count": 15
+        },
+        {
+          "action_id": 30,
+          "actions": 37,
+          "aether": 1,
+          "armory": true,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "forge relic receipt",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Lumen Bulwark equipped",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2846,
+          "tx_count": 16
+        },
+        {
+          "action_id": 30,
+          "actions": 37,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Reach another settlement",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Lumen Bulwark equipped",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2846,
+          "tx_count": 16
+        },
+        {
+          "action_id": 30,
+          "actions": 37,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "earned relic and next destination",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Lumen Bulwark equipped",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2846,
+          "tx_count": 16
+        },
+        {
+          "action_id": 0,
+          "actions": 37,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 180.0,
+          "journal": false,
+          "label": "cold resume",
+          "note": "",
+          "notice": "",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 1,
+          "tx_count": 16
+        }
+      ],
+      "accepted_transactions": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1024",
+          "tick": 896
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1",
+          "tick": 966
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_8",
+          "tick": 1066
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_2",
+          "tick": 1238
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_16",
+          "tick": 1353
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_4",
+          "tick": 1455
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_32",
+          "tick": 1732
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_64",
+          "tick": 1993
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_patron_0_2",
+          "tick": 2199
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "relic_1",
+          "tick": 2846
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "failures": [],
+      "guide_model": {
+        "data": [
+          {
+            "guide": {
+              "clue": "Destination: NW \u2022 4 m",
+              "stage": 0,
+              "task": "Meet Steward Ilyra",
+              "title": "First journey \u2022 1/3"
+            },
+            "scale": "local"
+          },
+          {
+            "guide": {
+              "clue": "Destination: NW \u2022 4 m",
+              "stage": 0,
+              "task": "Meet Steward Ilyra",
+              "title": "First journey \u2022 1/3"
+            },
+            "scale": "continent"
+          },
+          {
+            "guide": {
+              "clue": "Destination: NW \u2022 4 m",
+              "stage": 0,
+              "task": "Meet Steward Ilyra",
+              "title": "First journey \u2022 1/3"
+            },
+            "scale": "regional"
+          }
+        ],
+        "kind": "atlas guide model and view state (not pixel evidence)",
+        "tick": 1
+      },
+      "nameplate": {
+        "data": {
+          "no_attack": true,
+          "rect": [
+            455.850524902344,
+            187.71501159668,
+            137.0,
+            38.0
+          ],
+          "selected": true,
+          "valid": true
+        },
+        "kind": "nameplate click",
+        "tick": 1016
+      },
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 659,
+          "success_before_ms": -20336,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 652,
+          "success_before_ms": 652,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter \u2022 Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 631,
+          "success_before_ms": 631,
+          "tick": 1020
+        }
+      ],
+      "combat_panel_rect": [
+        {
+          "draws": [
+            [
+              379.0,
+              413.0,
+              266.0,
+              29.0
+            ]
+          ],
+          "mark": "out of range Signature after hit",
+          "notice": "Earthshatter \u2022 Move closer",
+          "tick": 1020,
+          "view": [
+            1024.0,
+            576.0
+          ]
+        }
+      ],
+      "damage_labels": [
+        {
+          "id": 371900557578,
+          "p": [
+            158.654220581055,
+            2.16000008583069,
+            30.4690170288086
+          ],
+          "text": "-28"
+        }
+      ],
+      "corrected_signature": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0999999999999999,
+        "before_notice": "Earthshatter \u2022 Move closer",
+        "distance": 3.4461977481842,
+        "dodge": 1.25,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter \u2022 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 588,
+        "tick": 1030
+      },
+      "duplicate_checks": [
+        {
+          "after": "Earthshatter \u2022 Move closer",
+          "after_sequence": 3,
+          "before": "Earthshatter \u2022 Move closer",
+          "sequence": 3,
+          "tick": 1020
+        }
+      ]
+    },
+    "wide": {
+      "settings": [
+        1920,
+        1080
+      ],
+      "scope": "isolated exact compiled bridge + six original full packs fixture, causal local keys/authority protocol, no normal-speed or native Windows proof",
+      "journey_ticks_before_cold_resume": 2846,
+      "last_pre_resume_transaction_tick": 2846,
+      "travel_metres": 755.758694827557,
+      "rows": [
+        {
+          "action_id": 0,
+          "actions": 0,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "arrival",
+          "note": "M map \u2022 E to accept when close",
+          "notice": "",
+          "onboard": {
+            "controls": "M map \u2022 E to accept when close",
+            "progress": "1/4 \u2022 Accept your commission",
+            "task": "Meet Steward Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Help supply the Waystation with a Conduit Seal."
+          },
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 1,
+          "tx_count": 0
+        },
+        {
+          "action_id": 0,
+          "actions": 0,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Meet Steward Ilyra",
+          "note": "M map \u2022 E to accept when close",
+          "notice": "",
+          "onboard": {
+            "controls": "M map \u2022 E to accept when close",
+            "progress": "1/4 \u2022 Accept your commission",
+            "task": "Meet Steward Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Help supply the Waystation with a Conduit Seal."
+          },
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 1,
+          "tx_count": 0
+        },
+        {
+          "action_id": 1,
+          "actions": 1,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -7.0,
+            0.0,
+            2.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact accept",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Commission accepted \u2022 Gather 3 Lumenstone",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 0/3 Lumenstone",
+            "task": "Gather Lumenstone (0/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.71554136276245,
+            0.0,
+            12.3054056167603
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 7,
+          "tx_count": 1
+        },
+        {
+          "action_id": 1,
+          "actions": 1,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -7.0,
+            0.0,
+            2.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Gather Lumenstone (0/3)",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Commission accepted \u2022 Gather 3 Lumenstone",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 0/3 Lumenstone",
+            "task": "Gather Lumenstone (0/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.71554136276245,
+            0.0,
+            12.3054056167603
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 7,
+          "tx_count": 1
+        },
+        {
+          "action_id": 2,
+          "actions": 2,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact harvest",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 1/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 1/3 Lumenstone",
+            "task": "Gather Lumenstone (1/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -6.68521118164062,
+            0.0,
+            4.52560138702393
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 36,
+          "tx_count": 2
+        },
+        {
+          "action_id": 2,
+          "actions": 2,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Gather Lumenstone (1/3)",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 1/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 1/3 Lumenstone",
+            "task": "Gather Lumenstone (1/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -6.68521118164062,
+            0.0,
+            4.52560138702393
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 36,
+          "tx_count": 2
+        },
+        {
+          "action_id": 3,
+          "actions": 3,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact harvest",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 2/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 2/3 Lumenstone",
+            "task": "Gather Lumenstone (2/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.40150117874146,
+            0.0,
+            -3.49228310585022
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 66,
+          "tx_count": 3
+        },
+        {
+          "action_id": 3,
+          "actions": 3,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            5.0,
+            0.0,
+            -6.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Gather Lumenstone (2/3)",
+          "note": "M map \u2022 E to gather when close",
+          "notice": "Lumenstone gathered \u2022 2/3",
+          "onboard": {
+            "controls": "M map \u2022 E to gather when close",
+            "progress": "2/4 \u2022 2/3 Lumenstone",
+            "task": "Gather Lumenstone (2/3)",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "The seal needs three crystals from the plaza."
+          },
+          "p": [
+            -5.40150117874146,
+            0.0,
+            -3.49228310585022
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 66,
+          "tx_count": 3
+        },
+        {
+          "action_id": 4,
+          "actions": 4,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact harvest",
+          "note": "M map \u2022 E to forge when close",
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "onboard": {
+            "controls": "M map \u2022 E to forge when close",
+            "progress": "3/4 \u2022 3/3 Lumenstone \u2022 Forge ready",
+            "task": "Forge the Conduit Seal",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Renn shapes three crystals into the requested seal."
+          },
+          "p": [
+            2.49232411384583,
+            0.0,
+            -5.39541959762573
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 96,
+          "tx_count": 4
+        },
+        {
+          "action_id": 4,
+          "actions": 4,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Forge the Conduit Seal",
+          "note": "M map \u2022 E to forge when close",
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "onboard": {
+            "controls": "M map \u2022 E to forge when close",
+            "progress": "3/4 \u2022 3/3 Lumenstone \u2022 Forge ready",
+            "task": "Forge the Conduit Seal",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Renn shapes three crystals into the requested seal."
+          },
+          "p": [
+            2.49232411384583,
+            0.0,
+            -5.39541959762573
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 96,
+          "tx_count": 4
+        },
+        {
+          "action_id": 5,
+          "actions": 5,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "E contact craft",
+          "note": "M map \u2022 E to deliver when close",
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "onboard": {
+            "controls": "M map \u2022 E to deliver when close",
+            "progress": "4/4 \u2022 Conduit Seal ready",
+            "task": "Deliver the seal to Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Earn a permanent Ward, Aether and a tonic if room."
+          },
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 150,
+          "tx_count": 5
+        },
+        {
+          "action_id": 5,
+          "actions": 5,
+          "aether": 0,
+          "armory": false,
+          "commissions": 0,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 150.0,
+          "journal": false,
+          "label": "objective Deliver the seal to Ilyra",
+          "note": "M map \u2022 E to deliver when close",
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "onboard": {
+            "controls": "M map \u2022 E to deliver when close",
+            "progress": "4/4 \u2022 Conduit Seal ready",
+            "task": "Deliver the seal to Ilyra",
+            "title": "YOUR FIRST COMMISSION",
+            "why": "Earn a permanent Ward, Aether and a tonic if room."
+          },
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 150,
+          "tx_count": 5
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact deliver",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Meet the Lost Wayfarer",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned commission receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 6,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "J closes, tracking retained",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "onboard": {
+            "controls": "M map \u2022 E to speak",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Meet the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Learn why you awoke without memories."
+          },
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 0,
+          "tick": 197,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "actions": 7,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            176.740005493164,
+            0.0,
+            48.2154731750488
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_1024",
+          "note": "E   Read the guide\u2019s account",
+          "notice": "Quest started \u2022 Find the first witness",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Speak to Tidekeeper Orin",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1024,
+          "tick": 896,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "actions": 7,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            176.740005493164,
+            0.0,
+            48.2154731750488
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Speak to Tidekeeper Orin",
+          "note": "E   Read the guide\u2019s account",
+          "notice": "Quest started \u2022 Find the first witness",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Speak to Tidekeeper Orin",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1024,
+          "tick": 896,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "actions": 7,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            176.740005493164,
+            0.0,
+            48.2154731750488
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "E   Read the guide\u2019s account",
+          "notice": "Quest started \u2022 Find the first witness",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 0/3   \u2022   Shades 0/4",
+            "task": "Speak to Tidekeeper Orin",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            180.740005493164,
+            0.0,
+            58.2154731750488
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1024,
+          "tick": 896,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "actions": 8,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_1",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Orin's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1025,
+          "tick": 966,
+          "tx_count": 8
+        },
+        {
+          "action_id": 6,
+          "actions": 8,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 1/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Orin's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1025,
+          "tick": 966,
+          "tx_count": 8
+        },
+        {
+          "action_id": 6,
+          "actions": 8,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Orin's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            171.103302001953,
+            0.0,
+            41.692626953125
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1025,
+          "tick": 966,
+          "tx_count": 8
+        },
+        {
+          "action_id": 12,
+          "actions": 16,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            208.0,
+            0.0,
+            14.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Speak to Salvager Mara",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 1/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 1/3   \u2022   Shades 1/4",
+            "task": "Speak to Salvager Mara",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            160.241897583008,
+            0.0,
+            32.2412605285645
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1033,
+          "tick": 1066,
+          "tx_count": 9
+        },
+        {
+          "action_id": 12,
+          "actions": 16,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            208.0,
+            0.0,
+            14.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 1/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 1/3   \u2022   Shades 1/4",
+            "task": "Speak to Salvager Mara",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "p": [
+            160.241897583008,
+            0.0,
+            32.2412605285645
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1033,
+          "tick": 1066,
+          "tx_count": 9
+        },
+        {
+          "action_id": 12,
+          "actions": 17,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            188.0,
+            0.0,
+            2.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_2",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Mara's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 2/3   \u2022   Shades 1/4",
+            "task": "Defeat Shorebound Shade 2/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            204.969711303711,
+            0.0,
+            15.1573753356934
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1035,
+          "tick": 1238,
+          "tx_count": 10
+        },
+        {
+          "action_id": 12,
+          "actions": 17,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            188.0,
+            0.0,
+            2.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 2/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Mara's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 2/3   \u2022   Shades 1/4",
+            "task": "Defeat Shorebound Shade 2/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            204.969711303711,
+            0.0,
+            15.1573753356934
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1035,
+          "tick": 1238,
+          "tx_count": 10
+        },
+        {
+          "action_id": 12,
+          "actions": 17,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            188.0,
+            0.0,
+            2.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Mara's testimony recorded",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 2/3   \u2022   Shades 1/4",
+            "task": "Defeat Shorebound Shade 2/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            204.969711303711,
+            0.0,
+            15.1573753356934
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1035,
+          "tick": 1238,
+          "tx_count": 10
+        },
+        {
+          "action_id": 17,
+          "actions": 22,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            166.0,
+            0.0,
+            -17.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Recover memory at the beacon",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 2/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 2/3   \u2022   Shades 2/4",
+            "task": "Recover memory at the beacon",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Recover a clue to your lost memory."
+          },
+          "p": [
+            189.345794677734,
+            0.0,
+            4.29892253875732
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1051,
+          "tick": 1353,
+          "tx_count": 11
+        },
+        {
+          "action_id": 17,
+          "actions": 22,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            166.0,
+            0.0,
+            -17.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 2/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 2/3   \u2022   Shades 2/4",
+            "task": "Recover memory at the beacon",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Recover a clue to your lost memory."
+          },
+          "p": [
+            189.345794677734,
+            0.0,
+            4.29892253875732
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1051,
+          "tick": 1353,
+          "tx_count": 11
+        },
+        {
+          "action_id": 17,
+          "actions": 23,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            220.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "E contact story_0_4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Beacon memory recovered",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 2/4",
+            "task": "Defeat Shorebound Shade 3/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            168.454132080078,
+            0.0,
+            -14.7611198425293
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1055,
+          "tick": 1455,
+          "tx_count": 12
+        },
+        {
+          "action_id": 17,
+          "actions": 23,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            220.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 3/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Beacon memory recovered",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 2/4",
+            "task": "Defeat Shorebound Shade 3/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            168.454132080078,
+            0.0,
+            -14.7611198425293
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1055,
+          "tick": 1455,
+          "tx_count": 12
+        },
+        {
+          "action_id": 17,
+          "actions": 23,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            220.0,
+            0.0,
+            28.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Beacon memory recovered",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 2/4",
+            "task": "Defeat Shorebound Shade 3/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            168.454132080078,
+            0.0,
+            -14.7611198425293
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1055,
+          "tick": 1455,
+          "tx_count": 12
+        },
+        {
+          "action_id": 23,
+          "actions": 29,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            0.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "objective Defeat Shorebound Shade 4/4",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Shade defeated \u2022 3/4 cleared",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 3/4",
+            "task": "Defeat Shorebound Shade 4/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            216.61930847168,
+            0.0,
+            24.2423210144043
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1087,
+          "tick": 1732,
+          "tx_count": 13
+        },
+        {
+          "action_id": 23,
+          "actions": 29,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            156.0,
+            0.0,
+            0.0
+          ],
+          "hp": 156.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "notice": "Shade defeated \u2022 3/4 cleared",
+          "onboard": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 3/3   \u2022   Shades 3/4",
+            "task": "Defeat Shorebound Shade 4/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "p": [
+            216.61930847168,
+            0.0,
+            24.2423210144043
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1087,
+          "tick": 1732,
+          "tx_count": 13
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            171.467559814453,
+            0.0,
+            20.2954292297363
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Return to the Lost Wayfarer",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E at the Wayfarer",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            161.467559814453,
+            0.0,
+            2.29542922973633
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 1993,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            171.467559814453,
+            0.0,
+            20.2954292297363
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "M map \u2022 WASD move \u2022 T restores tracking",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "M map \u2022 E at the Wayfarer",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            161.467559814453,
+            0.0,
+            2.29542922973633
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 1993,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            184.0,
+            0.0,
+            58.0
+          ],
+          "hp": 140.0,
+          "journal": true,
+          "label": "E contact ",
+          "note": "E   Choose chapter reward",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "E \u2022 Choose 1/2/3 \u2022 Enter to claim",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 2198,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 35,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            184.0,
+            0.0,
+            58.0
+          ],
+          "hp": 140.0,
+          "journal": true,
+          "label": "actual reward page E",
+          "note": "E   Choose chapter reward",
+          "notice": "Shade defeated \u2022 4/4 cleared",
+          "onboard": {
+            "controls": "E \u2022 Choose 1/2/3 \u2022 Enter to claim",
+            "progress": "Evidence 3/3   \u2022   Shades 4/4",
+            "task": "Return to the Lost Wayfarer",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Reveal your first memory and choose a reward."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 1151,
+          "tick": 2198,
+          "tx_count": 14
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            174.469650268555,
+            0.0,
+            45.0641288757324
+          ],
+          "hp": 140.0,
+          "journal": true,
+          "label": "claim confirm receipt",
+          "note": "E   Read Memory of Awakening",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "M map \u2022 E at the forge",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Waystation \u2022 Renn\u2019s forge",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2199,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            174.469650268555,
+            0.0,
+            45.0641288757324
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Waystation \u2022 Renn\u2019s forge",
+          "note": "E   Read Memory of Awakening",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "M map \u2022 E at the forge",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Waystation \u2022 Renn\u2019s forge",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2199,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            174.469650268555,
+            0.0,
+            45.0641288757324
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "earned story receipt",
+          "note": "E   Read Memory of Awakening",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "M map \u2022 E at the forge",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Waystation \u2022 Renn\u2019s forge",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            182.469650268555,
+            0.0,
+            55.0641288757324
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2199,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Forge your first relic",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "E at forge \u2022 1 Bulwark / 3 Heartroot",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Forge your first relic",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            10.604513168335,
+            0.0,
+            11.5464305877686
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2841,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": true,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "E at Forge your first relic",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "E at forge \u2022 1 Bulwark / 3 Heartroot",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Forge your first relic",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2845,
+          "tx_count": 15
+        },
+        {
+          "action_id": 29,
+          "actions": 36,
+          "aether": 3,
+          "armory": true,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 0,
+          "goal": [
+            8.0,
+            0.0,
+            11.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "actual armory opened E",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Broken Beacon complete \u2022 Reward saved",
+          "onboard": {
+            "controls": "E at forge \u2022 1 Bulwark / 3 Heartroot",
+            "progress": "Aether 3 \u2022 2 to forge",
+            "task": "Forge your first relic",
+            "title": "FIRST EQUIPMENT \u2022 2/3",
+            "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 0,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2845,
+          "tx_count": 15
+        },
+        {
+          "action_id": 30,
+          "actions": 37,
+          "aether": 1,
+          "armory": true,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "forge relic receipt",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Lumen Bulwark equipped",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2846,
+          "tx_count": 16
+        },
+        {
+          "action_id": 30,
+          "actions": 37,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "objective Reach another settlement",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Lumen Bulwark equipped",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2846,
+          "tx_count": 16
+        },
+        {
+          "action_id": 30,
+          "actions": 37,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 140.0,
+          "journal": false,
+          "label": "earned relic and next destination",
+          "note": "E   Open relic forge  \u2022  I Inventory",
+          "notice": "Lumen Bulwark equipped",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            9.7824125289917,
+            0.0,
+            11.3739528656006
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 2846,
+          "tx_count": 16
+        },
+        {
+          "action_id": 0,
+          "actions": 37,
+          "aether": 1,
+          "armory": false,
+          "commissions": 1,
+          "directions": false,
+          "equipped": 1,
+          "goal": [
+            14.0,
+            0.0,
+            24.0
+          ],
+          "hp": 180.0,
+          "journal": false,
+          "label": "cold resume",
+          "note": "",
+          "notice": "",
+          "onboard": {
+            "controls": "Follow the trade trail \u2022 M to open the map",
+            "progress": "New settlement not yet reached",
+            "task": "Reach another settlement",
+            "title": "EXPLORE ELDRYTH \u2022 3/3",
+            "why": "Continue your story beyond Tidewatch."
+          },
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "relics": 1,
+          "route": "first_journey",
+          "story": 3199,
+          "tick": 1,
+          "tx_count": 16
+        }
+      ],
+      "accepted_transactions": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1024",
+          "tick": 896
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_1",
+          "tick": 966
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_8",
+          "tick": 1066
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_2",
+          "tick": 1238
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_16",
+          "tick": 1353
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_4",
+          "tick": 1455
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_32",
+          "tick": 1732
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_0_64",
+          "tick": 1993
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "story_patron_0_2",
+          "tick": 2199
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "relic_1",
+          "tick": 2846
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "failures": [],
+      "guide_model": {
+        "data": [
+          {
+            "guide": {
+              "clue": "Destination: NW \u2022 4 m",
+              "stage": 0,
+              "task": "Meet Steward Ilyra",
+              "title": "First journey \u2022 1/3"
+            },
+            "scale": "local"
+          },
+          {
+            "guide": {
+              "clue": "Destination: NW \u2022 4 m",
+              "stage": 0,
+              "task": "Meet Steward Ilyra",
+              "title": "First journey \u2022 1/3"
+            },
+            "scale": "continent"
+          },
+          {
+            "guide": {
+              "clue": "Destination: NW \u2022 4 m",
+              "stage": 0,
+              "task": "Meet Steward Ilyra",
+              "title": "First journey \u2022 1/3"
+            },
+            "scale": "regional"
+          }
+        ],
+        "kind": "atlas guide model and view state (not pixel evidence)",
+        "tick": 1
+      },
+      "nameplate": {
+        "data": {
+          "no_attack": true,
+          "rect": [
+            914.657287597656,
+            379.090637207031,
+            137.0,
+            38.0
+          ],
+          "selected": true,
+          "valid": true
+        },
+        "kind": "nameplate click",
+        "tick": 1016
+      },
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 659,
+          "success_before_ms": -19419,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 650,
+          "success_before_ms": 650,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter \u2022 Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 606,
+          "success_before_ms": 606,
+          "tick": 1020
+        }
+      ],
+      "combat_panel_rect": [
+        {
+          "draws": [
+            [
+              827.0,
+              917.0,
+              266.0,
+              29.0
+            ]
+          ],
+          "mark": "out of range Signature after hit",
+          "notice": "Earthshatter \u2022 Move closer",
+          "tick": 1020,
+          "view": [
+            1920.0,
+            1080.0
+          ]
+        }
+      ],
+      "damage_labels": [
+        {
+          "id": 372034775319,
+          "p": [
+            158.654220581055,
+            2.16000008583069,
+            30.4690170288086
+          ],
+          "text": "-28"
+        }
+      ],
+      "corrected_signature": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0999999999999999,
+        "before_notice": "Earthshatter \u2022 Move closer",
+        "distance": 3.4461977481842,
+        "dodge": 1.25,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter \u2022 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 567,
+        "tick": 1030
+      },
+      "duplicate_checks": [
+        {
+          "after": "Earthshatter \u2022 Move closer",
+          "after_sequence": 3,
+          "before": "Earthshatter \u2022 Move closer",
+          "sequence": 3,
+          "tick": 1020
+        }
+      ]
+    }
+  },
+  "native": {
+    "surfaces": "exact native pack + isolated corrected harness; native TLS executable loopback cut and exact 3255/3257 compatible recovery binaries with synthetic populated v17 ledger, startup checkpoint and TLS upgrade; no claims of genuine WAN or live recovery",
+    "passed": [
+      "directional_dodge",
+      "mouse_combat",
+      "mouse_settings_layout",
+      "adventure_controls",
+      "context_interact",
+      "ground_click_walk",
+      "combat_buffer_regression",
+      "first_journey",
+      "TLS isolated cut",
+      "TLS exact 3255",
+      "TLS frozen 3257"
+    ],
+    "initial_harness_fault": "four tests rejected missing required isolated XDG directory markers and combat check expected old 3256; rerun exact frozen corrected suite, not production change",
+    "reassembly": "exact full SHA-256 match bridge/flow/native pack/tail/executable from saved raw 3-script compiled pack, compiled bridge, entry order, frozen 3257 base and pinned boot"
+  },
+  "live_probe": {
+    "build": 3255,
+    "ready": true,
+    "occupied_at_heartbeat": false,
+    "heartbeat_pacific": "2026-12-30T06:04:52.381-08:00",
+    "read_pacific": "2026-12-30T06:05:32.262-08:00",
+    "intent": "absent at that time",
+    "container": "one running, same durable object scheduling",
+    "public_health_body": "ready",
+    "ordinary_launcher_feed": {
+      "build": 3255,
+      "bytes": 1130684,
+      "sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9"
+    },
+    "warning": "No inference of present occupancy from historical probe; recheck for any future promotion."
+  },
+  "remaining": "HOLD: no native graphics/video or Windows/target GPU/WAN, no human 15\u201330 min, no new numbered release, no R2/Worker/channel writes.",
+  "retained_archive": {
+    "sha256": "df4b15c0465e64ebe68ab019a60382257cb570c0b84261fc7988a52879dd3948",
+    "bytes": 476316
+  }
+}
