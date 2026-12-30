@@ -1,0 +1,176 @@
+--- /dev/null
++++ b/game/renn_workspace_binding.gd
+@@ -0,0 +1,173 @@
++extends RefCounted
++## INTERNAL QA isolated source-only seam. No auto-load, no runtime enable,
++## no user/network action or authority edit. Dev must verify the real ready
++## handoff, import and native hashes independently before calling prepare().
++const CONTRACT_SHA="4d319162993fa9355c1adfba48880e1addad6d69afdff6d17a56d73251d1cfa0"
++const AFFECTED=[0,2,4,5]
++var active=false
++var failure=""
++var receipt=[]
++var bound_root:Node3D
++static func vec(a:Array)->Vector3:return Vector3(a[0],a[1],a[2])
++static func tfmatch(t:Transform3D,a:Array)->bool:
++ return a.size()==4 and t.basis.x.distance_to(vec(a[0]))<.000002 and t.basis.y.distance_to(vec(a[1]))<.000002 and t.basis.z.distance_to(vec(a[2]))<.000002 and t.origin.distance_to(vec(a[3]))<.000002
++static func hash_bytes(b:PackedByteArray)->String:
++ var h=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(b);return h.finish().hex_encode()
++static func face_hash(mesh:Mesh)->String:
++ var b=PackedFloat64Array()
++ for p in mesh.get_faces():b.append_array(PackedFloat64Array([p.x,p.y,p.z]))
++ return hash_bytes(b.to_byte_array())
++static func native_payload_hash(mesh:Mesh)->String:
++ if not mesh is ArrayMesh or mesh.get_surface_count()!=1:return ""
++ # Exact native post-import bytes (geometry/indices/normals/UV etc), not a
++ # substitute for independently verified original source and manifest bytes.
++ return hash_bytes(var_to_bytes(mesh.surface_get_arrays(0)))
++func refuse(why:String)->bool:
++ failure=why;return false
++static func stock_matches(n:Node,m:Dictionary)->bool:
++ if not n is MeshInstance3D or n.get_child_count()!=0 or n.mesh==null:return false
++ if n.mesh.get_class()!=m.native_kind or n.mesh.get_surface_count()!=1 or not tfmatch(n.global_transform,m.transform) or face_hash(n.mesh)!=m.faces_sha256_native_local_f64le:return false
++ if n.mesh.get_faces().size()!=int(m.triangles)*3 or n.cast_shadow!=int(m.cast_shadow) or n.visibility_range_end!=float(m.range) or n.visibility_range_end_margin!=float(m.range_margin) or n.lod_bias!=float(m.lod_bias):return false
++ var mat=n.get_active_material(0)
++ return mat is StandardMaterial3D and mat==n.material_override and mat.get_class()==m.material_class and mat.albedo_color.to_html(true)==m.albedo and absf(mat.roughness-float(m.roughness))<.0000001 and mat.emission_enabled==m.emission_enabled and mat.emission.to_html(true)==m.emission and absf(mat.emission_energy_multiplier-float(m.emission_energy))<.0000001 and (mat.albedo_texture!=null)==m.has_albedo_texture
++static func pkey(p:Vector3)->String:
++ # Imported seams can repeat vertices. Quantize at 10 micrometres only for
++ # topology; exact geometry bounds and finite attributes are checked separately.
++ return str(Vector3i(roundi(p.x*100000.),roundi(p.y*100000.),roundi(p.z*100000.)))
++static func edge(a:String,b:String)->String:return a+"|"+b if a<b else b+"|"+a
++static func inside(p:Vector3,lo:Vector3,hi:Vector3)->bool:
++ return p.is_finite() and p.x>=lo.x and p.x<=hi.x and p.y>=lo.y and p.y<=hi.y and p.z>=lo.z and p.z<=hi.z
++static func candidate(mesh:Mesh,stock:MeshInstance3D,box:Array,pin:String)->Dictionary:
++ if not mesh is ArrayMesh or mesh.get_surface_count()!=1 or mesh.get_blend_shape_count()!=0 or mesh.surface_get_primitive_type(0)!=Mesh.PRIMITIVE_TRIANGLES or mesh.custom_aabb!=AABB():return {}
++ if pin.length()!=64 or native_payload_hash(mesh)!=pin:return {}
++ var s=mesh.get("_surfaces")
++ # Pinned Godot4.8 ArrayMesh serialized internal LOD data; fail closed
++ # on unknown format, no importer-generated internal levels in this scope.
++ if not s is Array or s.size()!=1 or not s[0] is Dictionary or not s[0].get("lods",[]) is Array or not s[0].get("lods",[]).is_empty():return {}
++ var a=mesh.surface_get_arrays(0)
++ var p:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
++ var n:PackedVector3Array=a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL]!=null else PackedVector3Array()
++ var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV]!=null else PackedVector2Array()
++ var tang:PackedFloat32Array=a[Mesh.ARRAY_TANGENT] if a[Mesh.ARRAY_TANGENT]!=null else PackedFloat32Array()
++ var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
++ if p.is_empty() or p.size()>648 or n.size()!=p.size() or uv.size()!=p.size() or (not tang.is_empty() and tang.size()!=p.size()*4):return {}
++ for k in [Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_CUSTOM0,Mesh.ARRAY_CUSTOM1,Mesh.ARRAY_CUSTOM2,Mesh.ARRAY_CUSTOM3]:
++  if a[k]!=null and not a[k].is_empty():return {}
++ if ix.is_empty():
++  ix.resize(p.size())
++  for i in p.size():ix[i]=i
++ if ix.size()<12 or ix.size()%3!=0 or ix.size()>648:return {}
++ var lo=vec(box[0]);var hi=vec(box[1]);var points=[]
++ for i in p.size():
++  var w=stock.global_transform*p[i]
++  if not inside(w,lo,hi) or not n[i].is_finite() or n[i].length_squared()<.25 or not uv[i].is_finite():return {}
++  points.append(w)
++ for x in tang:
++  if not is_finite(x):return {}
++ var tris=[];var edges={};var sums={};var neighbors={};var volume=0.
++ var ref:Vector3=(lo+hi)*.5
++ for i in range(0,ix.size(),3):
++  var ids=[ix[i],ix[i+1],ix[i+2]]
++  for idx in ids:
++   if idx<0 or idx>=points.size():return {}
++  var q=[points[ids[0]],points[ids[1]],points[ids[2]]]
++  if (q[1]-q[0]).cross(q[2]-q[0]).length_squared()<1.e-14:return {}
++  var keys=[pkey(q[0]),pkey(q[1]),pkey(q[2])]
++  if keys[0]==keys[1] or keys[1]==keys[2] or keys[2]==keys[0]:return {}
++  var idx=tris.size();tris.append(q);neighbors[idx]=[]
++  volume+=(q[0]-ref).dot((q[1]-ref).cross(q[2]-ref))/6.
++  for j in 3:
++   var aa=keys[j];var bb=keys[(j+1)%3];var e=edge(aa,bb)
++   if not edges.has(e):edges[e]=[]
++   edges[e].append(idx);sums[e]=sums.get(e,0)+(1 if aa<bb else -1)
++ for e in edges:
++  var pair=edges[e]
++  if pair.size()!=2 or sums[e]!=0:return {}
++  neighbors[pair[0]].append(pair[1]);neighbors[pair[1]].append(pair[0])
++ var visit={};var queue=[0]
++ while not queue.is_empty():
++  var t=queue.pop_back()
++  if visit.has(t):continue
++  visit[t]=true
++  for w in neighbors[t]:queue.append(w)
++ if visit.size()!=tris.size() or absf(volume)<.000001:return {}
++ # Source meshes prepared by Dev. Duplicate only the localized mesh; native
++ # stock material override remains the exact original pointer.
++ var copy: ArrayMesh=mesh.duplicate(true)
++ if copy==null:return {}
++ copy.surface_set_material(0,null)
++ if native_payload_hash(copy)!=pin:return {}
++ return {"mesh":copy,"triangles":tris,"count":tris.size(),"edges":edges.size(),"abs_volume":absf(volume)}
++static func vertical_hits(tris:Array,x:float,z:float)->Array:
++ var y=[]
++ for q in tris:
++  var w=Geometry3D.segment_intersects_triangle(Vector3(x,3.2,z),Vector3(x,3.9,z),q[0],q[1],q[2])
++  if w==null:continue
++  var unique=true
++  for at in y:
++   if absf(at-w.y)<.00001:unique=false
++  if unique:y.append(w.y)
++ y.sort();return y
++static func point_in_column(tris:Array,x:float,y:float,z:float)->bool:
++ var hits=vertical_hits(tris,x,z);var below=0;var above=0
++ for h in hits:
++  if h<y-.00001:below+=1
++  elif h>y+.00001:above+=1
++ return below%2==1 and above%2==1
++static func connections(lo:Array,hi:Array,nodes:Array)->bool:
++ # Conservative actual volume contact at five central points on each stock
++ # rear post top. Final imported visual and structural plausibility are separate.
++ for slot in [1,3]:
++  var p:Vector3=nodes[slot].global_position
++  for off in [Vector2.ZERO,Vector2(.05,0),Vector2(-.05,0),Vector2(0,.05),Vector2(0,-.05)]:
++   if not point_in_column(lo,p.x+off.x,3.4,p.z+off.y):return false
++ var joint=false
++ for x in [7.1,9.8,12.5]:
++  for z in [12.5,13.1,13.5]:
++   if point_in_column(lo,x,3.55,z) and point_in_column(hi,x,3.55,z):joint=true
++ if not joint:return false
++ for slot in [6,7,8]:
++  var p:Vector3=nodes[slot].global_position;var hits=vertical_hits(lo,p.x,p.z);var joined=false
++  for y in hits:
++   if y>=3.32499 and y<=3.375:joined=true
++  if not joined:return false
++ return true
++func apply_isolated(art:Dictionary,contract_bytes:PackedByteArray,meshes:Array,pins:Array)->bool:
++ failure=""
++ # Explicit isolated QA gate. Never called automatically by game or launcher.
++ if active:return refuse("already active; restore before another candidate")
++ if hash_bytes(contract_bytes)!=CONTRACT_SHA:return refuse("exact contract hash")
++ var contract=JSON.parse_string(contract_bytes.get_string_from_utf8())
++ if not contract is Dictionary:return refuse("contract parse")
++ var covers=art.get("covers",[])
++ if covers.size()!=2 or not is_instance_valid(covers[1]) or not covers[1] is Node3D:return refuse("cover root missing")
++ var root:Node3D=covers[1]
++ if root.global_position.distance_to(vec(contract.native_root))>.000002 or root.get_child_count()!=9 or not is_instance_valid(art.get("artisan")) or art.artisan.global_position.distance_to(Vector3(10,0,12.6))>.000002:return refuse("native scene identity")
++ if not root.find_children("*","CollisionObject3D",true,false).is_empty() or not root.find_children("*","CollisionShape3D",true,false).is_empty() or not root.find_children("*","NavigationRegion3D",true,false).is_empty():return refuse("unexpected collision/navigation")
++ var nodes=root.get_children()
++ for i in 9:
++  if not stock_matches(nodes[i],contract.native_slots[i]):return refuse("stock slot "+str(i))
++ if meshes.size()!=2 or pins.size()!=2:return refuse("requires exactly two pinned native meshes")
++ var bounds=contract.source_authoring_contract.replace_only_two_existing_roof_slots_world_AABB_inward_m
++ var p=candidate(meshes[0],nodes[4],bounds.Shelter_4,pins[0]);var q=candidate(meshes[1],nodes[5],bounds.Shelter_5,pins[1])
++ if p.is_empty() or q.is_empty():return refuse("candidate bounds/topology/native pin/LOD")
++ if p.count+q.count>216 or p.count+q.count+228>444:return refuse("whole group budget")
++ if not connections(p.triangles,q.triangles,nodes):return refuse("rear support/roof/cue connection")
++ # All checks complete before first mutation. Removing mesh resources from
++ # front purely decorative leaves actually removes geometry, not hidden faces.
++ # Nodes stay inert for exact rollback; no parent/children/camera edit.
++ receipt=[]
++ for i in AFFECTED:receipt.append({"node":nodes[i],"stock":nodes[i].mesh,"replacement":p.mesh if i==4 else q.mesh if i==5 else null})
++ bound_root=root
++ for row in receipt:row.node.mesh=row.replacement
++ active=true;return true
++func rollback()->bool:
++ failure=""
++ if not active:return true
++ var ok=true
++ for row in receipt:
++  if not is_instance_valid(row.node) or not is_instance_valid(bound_root) or row.node.get_parent()!=bound_root:ok=false;continue
++  row.node.mesh=row.stock
++ active=false;receipt.clear();bound_root=null
++ if not ok:failure="original group destroyed or moved; no unrelated node modified"
++ return ok
