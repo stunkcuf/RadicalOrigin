@@ -1,0 +1,4621 @@
+{
+  "scope": "exact source-time seeded authority and local-recipient compact-wire display; actual bottom20mm original skin vertices evaluated under stock modifier, not physics sole-contact solver, not target real-time graphics/WAN",
+  "cases": {
+    "continuation": {
+      "raw_json_sha256": "c3ba5fd29ca115e65e07181eff34bf60f5ef8a9707e2fb63e6ba887c7ad77df9",
+      "raw_bytes": 4054261,
+      "raw_samples": 450,
+      "cold_v17": true,
+      "sole_probe_invariance_against_first_run": true,
+      "rig": {
+        "1": {
+          "bones": [
+            "Root",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Neck",
+            "Head",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Thumb1.L",
+            "Thumb2.L",
+            "Thumb3.L",
+            "Index1.L",
+            "Index2.L",
+            "Index3.L",
+            "Middle1.L",
+            "Middle2.L",
+            "Middle3.L",
+            "Ring1.L",
+            "Ring2.L",
+            "Ring3.L",
+            "Little1.L",
+            "Little2.L",
+            "Little3.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Thumb1.R",
+            "Thumb2.R",
+            "Thumb3.R",
+            "Index1.R",
+            "Index2.R",
+            "Index3.R",
+            "Middle1.R",
+            "Middle2.R",
+            "Middle3.R",
+            "Ring1.R",
+            "Ring2.R",
+            "Ring3.R",
+            "Little1.R",
+            "Little2.R",
+            "Little3.R",
+            "TabardFront",
+            "TabardFrontTip",
+            "TabardRear",
+            "TabardRearTip",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ],
+          "clips": [
+            "Idle",
+            "Inspect",
+            "Run",
+            "Walk"
+          ],
+          "equipped": [
+            0,
+            0,
+            0
+          ],
+          "pose_script": "res://gear_combat_pose.gd",
+          "race": 0,
+          "review": "pax:in-game:1",
+          "rig": "res://assets/pax-rig-v1.glb",
+          "skin_meshes": 12,
+          "style": 0,
+          "weapon_meshes": [
+            {
+              "name": "Vanguard_Mesh",
+              "resource": "res://assets/review_gear/vanguard.glb::ArrayMesh_x0knh"
+            }
+          ],
+          "weapon_node": "ApprovedWeapon",
+          "weapon_path": "res://assets/review_gear/vanguard.glb"
+        },
+        "2": {
+          "bones": [
+            "Root",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Neck",
+            "Head",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Thumb1.L",
+            "Thumb2.L",
+            "Thumb3.L",
+            "Index1.L",
+            "Index2.L",
+            "Index3.L",
+            "Middle1.L",
+            "Middle2.L",
+            "Middle3.L",
+            "Ring1.L",
+            "Ring2.L",
+            "Ring3.L",
+            "Little1.L",
+            "Little2.L",
+            "Little3.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Thumb1.R",
+            "Thumb2.R",
+            "Thumb3.R",
+            "Index1.R",
+            "Index2.R",
+            "Index3.R",
+            "Middle1.R",
+            "Middle2.R",
+            "Middle3.R",
+            "Ring1.R",
+            "Ring2.R",
+            "Ring3.R",
+            "Little1.R",
+            "Little2.R",
+            "Little3.R",
+            "TabardFront",
+            "TabardFrontTip",
+            "TabardRear",
+            "TabardRearTip",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ],
+          "clips": [
+            "Idle",
+            "Inspect",
+            "Run",
+            "Walk"
+          ],
+          "equipped": [
+            0,
+            0,
+            0
+          ],
+          "pose_script": "res://gear_combat_pose.gd",
+          "race": 0,
+          "review": "pax:in-game:1",
+          "rig": "res://assets/pax-rig-v1.glb",
+          "skin_meshes": 12,
+          "style": 0,
+          "weapon_meshes": [
+            {
+              "name": "Vanguard_Mesh",
+              "resource": "res://assets/review_gear/vanguard.glb::ArrayMesh_x0knh"
+            }
+          ],
+          "weapon_node": "ApprovedWeapon",
+          "weapon_path": "res://assets/review_gear/vanguard.glb"
+        }
+      },
+      "events": [
+        {
+          "detail": {
+            "p1": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "p2": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "yaw": -1.5707963267949
+          },
+          "kind": "stage",
+          "stage": "seeded_idle",
+          "tick": 0
+        },
+        {
+          "detail": {
+            "hp": 150.0,
+            "id": 1
+          },
+          "kind": "hero hp",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "action": 0,
+            "basic": 0.0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "id": 1,
+            "p": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "serial": 0,
+            "yaw": 0.0
+          },
+          "kind": "action receipt",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "hp": 150.0,
+            "id": 2
+          },
+          "kind": "hero hp",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "action": 0,
+            "basic": 0.0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "id": 2,
+            "p": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "serial": 0,
+            "yaw": 0.0
+          },
+          "kind": "action receipt",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "home": [
+              156.0,
+              0.0,
+              28.0
+            ],
+            "hp": 222.0,
+            "id": 1,
+            "p": [
+              153.768630981445,
+              0.0,
+              27.7112369537354
+            ]
+          },
+          "kind": "first enemy",
+          "stage": "seeded_idle",
+          "tick": 15
+        },
+        {
+          "detail": {
+            "p1": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "p2": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "yaw": -1.5707963267949
+          },
+          "kind": "stage",
+          "stage": "approach",
+          "tick": 15
+        },
+        {
+          "detail": {
+            "expected": 1,
+            "selected": 1
+          },
+          "kind": "target selection",
+          "stage": "approach",
+          "tick": 24
+        },
+        {
+          "detail": {
+            "p1": [
+              149.999114990234,
+              0.0,
+              27.2234210968018
+            ],
+            "p2": [
+              149.931900024414,
+              0.0,
+              28.4449615478516
+            ],
+            "yaw": -1.69949174664921
+          },
+          "kind": "stage",
+          "stage": "predecessor",
+          "tick": 24
+        },
+        {
+          "detail": {
+            "p1": [
+              150.276794433594,
+              0.0,
+              27.2593555450439
+            ],
+            "p2": [
+              150.195083618164,
+              0.0,
+              28.3493995666504
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "basic",
+          "tick": 25
+        },
+        {
+          "detail": {
+            "action": 1,
+            "basic": 0.75,
+            "fx": [
+              152.429809570312,
+              0.0,
+              27.5379791259766
+            ],
+            "id": 1,
+            "p": [
+              150.312728881836,
+              0.0,
+              26.9816703796387
+            ],
+            "serial": 1,
+            "yaw": -1.82775876116477
+          },
+          "kind": "action receipt",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "action": 1,
+            "basic": 0.75,
+            "fx": [
+              152.429809570312,
+              0.0,
+              27.5379791259766
+            ],
+            "id": 2,
+            "p": [
+              150.290649414062,
+              0.0,
+              28.6125869750977
+            ],
+            "serial": 1,
+            "yaw": -1.10527020759172
+          },
+          "kind": "action receipt",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "enemy_hp_after": 166.0,
+            "enemy_hp_before": 222.0,
+            "local_after": 1,
+            "local_before": 0,
+            "peer_after": 1,
+            "peer_before": 0
+          },
+          "kind": "both Basic receipts",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "p1": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "p2": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "continuous_moving_basic",
+          "tick": 27
+        },
+        {
+          "detail": {
+            "p1": [
+              150.995483398438,
+              0.0,
+              21.7056522369385
+            ],
+            "p2": [
+              152.106399536133,
+              0.0,
+              33.6131477355957
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "release_to_idle",
+          "tick": 45
+        },
+        {
+          "detail": {
+            "clip": "Idle",
+            "id": 1,
+            "pose_duration": 0.59,
+            "pose_elapsed": 0.59,
+            "pose_skill": 1,
+            "serial": 1,
+            "speed": 4.18499488415404e-07
+          },
+          "kind": "recovery",
+          "stage": "release_to_idle",
+          "tick": 75
+        },
+        {
+          "detail": {
+            "clip": "Idle",
+            "id": 2,
+            "pose_duration": 0.59,
+            "pose_elapsed": 0.59,
+            "pose_skill": 1,
+            "serial": 1,
+            "speed": 4.18499931517701e-07
+          },
+          "kind": "recovery",
+          "stage": "release_to_idle",
+          "tick": 75
+        }
+      ],
+      "actors": {
+        "1": {
+          "predecessor": {
+            "tick": 25,
+            "sub": 2,
+            "serial": 0,
+            "action": 0,
+            "p": [
+              150.276794433594,
+              0.0,
+              27.2593555450439
+            ],
+            "yaw": -1.69949185848236,
+            "display": [
+              150.049102783203,
+              0.0,
+              27.2298908233643
+            ],
+            "display_yaw": -1.6989049911499,
+            "input": [
+              0.991730153560638,
+              0.128340572118759
+            ],
+            "authority_move": [
+              0.991730153560638,
+              0.0,
+              0.128340572118759
+            ],
+            "target_hp": 222.0,
+            "target_distance_authority": 2.17096877098083,
+            "target_distance_display": 2.46728825569153,
+            "clip": "Run",
+            "clip_phase": 0.42056027452151,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0,
+            "pose_duration": 0.0,
+            "pose_skill": 0,
+            "pose_serial": -1,
+            "speed": 5.57630809947327,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.799560546875,
+                  0.0035017654299736,
+                  27.3185787200928
+                ],
+                [
+                  150.37890625,
+                  0.0130280554294586,
+                  27.1504402160645
+                ]
+              ],
+              "max_gap_LR": [
+                0.0562017634510994,
+                0.0579757951200008
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0035017654299736,
+                0.0130280554294586
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                228,
+                80
+              ]
+            }
+          },
+          "first_basic": {
+            "tick": 26,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.312728881836,
+              0.0,
+              26.9816703796387
+            ],
+            "yaw": -1.8277587890625,
+            "display": [
+              150.110610961914,
+              0.0,
+              27.1719722747803
+            ],
+            "display_yaw": -1.72897088527679,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.18895173072815,
+            "target_distance_display": 2.40014839172363,
+            "clip": "Run",
+            "clip_phase": 0.470035765568415,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.49177932080689,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.866577148438,
+                  0.0457027330994606,
+                  27.2543506622314
+                ],
+                [
+                  150.374404907227,
+                  0.000786513090133667,
+                  27.091667175293
+                ]
+              ],
+              "max_gap_LR": [
+                0.0928424298763275,
+                0.0367092601954937
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0457027330994606,
+                0.000786513090133667
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                372
+              ]
+            }
+          },
+          "next_authority_tick": {
+            "tick": 27,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.230041503906,
+              0.0,
+              27.0026340484619
+            ],
+            "display_yaw": -1.38679397106171,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.24203372001648,
+            "target_distance_display": 2.28893303871155,
+            "clip": "Run",
+            "clip_phase": 0.606020520130793,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0666666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.0198403314553,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.200973510742,
+                  0.170558109879494,
+                  27.1879806518555
+                ],
+                [
+                  150.242965698242,
+                  0.000629261136054993,
+                  26.8386535644531
+                ]
+              ],
+              "max_gap_LR": [
+                0.189829975366592,
+                0.020602360367775
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.170558109879494,
+                0.000629261136054993
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                612
+              ]
+            }
+          },
+          "authority_yaw_change_degrees": 97.34915371649672,
+          "display_yaw_change_first_sample_degrees": 19.605293031334103,
+          "basic_source_samples_before_recovery_or_interrupt": 35,
+          "source_last_preterminal": {
+            "tick": 37,
+            "sub": 1,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.7080078125,
+              0.0,
+              23.9271335601807
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.669540405273,
+              0.0,
+              24.2242088317871
+            ],
+            "display_yaw": -0.129028588533401,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 4.00035095214844,
+            "target_distance_display": 3.75229978561401,
+            "clip": "Run",
+            "clip_phase": 0.433624865611394,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.583333333333333,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.65760569134165,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  150.755615234375,
+                  0.0066758319735527,
+                  24.4919872283936
+                ],
+                [
+                  150.591186523438,
+                  0.000981166958808899,
+                  23.8882656097412
+                ]
+              ],
+              "max_gap_LR": [
+                0.0613331198692322,
+                0.0478226542472839
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0066758319735527,
+                0.000981166958808899
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                172,
+                276
+              ]
+            }
+          },
+          "terminal": {
+            "tick": 37,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.7080078125,
+              0.0,
+              23.9271335601807
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.678512573242,
+              0.0,
+              24.1548919677734
+            ],
+            "display_yaw": -0.128950878977776,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 4.00035095214844,
+            "target_distance_display": 3.80952143669128,
+            "clip": "Run",
+            "clip_phase": 0.482396239042282,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.41362259420098,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                24209
+              ],
+              "lowest_world_LR": [
+                [
+                  150.770385742188,
+                  0.0601555332541466,
+                  24.3772945404053
+                ],
+                [
+                  150.570266723633,
+                  0.000486016273498535,
+                  23.916919708252
+                ]
+              ],
+              "max_gap_LR": [
+                0.103097915649414,
+                0.0307361967861652
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0601555332541466,
+                0.000486016273498535
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                467
+              ]
+            }
+          },
+          "authority_travel_hit_to_terminal_m": 3.0800065932480534,
+          "target_distance_range_during_basic_m": [
+            2.18895173072815,
+            4.00035095214844
+          ],
+          "LR_lowest_sole_gap_m_range": [
+            [
+              0.000293582677841187,
+              0.171428039669991
+            ],
+            [
+              0.000293999910354614,
+              0.175366327166557
+            ]
+          ],
+          "samples_with_any_bottom_vertex_within_2cm": 35,
+          "samples_with_any_bottom_vertex_below_minus_2cm": 0,
+          "idle": {
+            "tick": 75,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.995483398438,
+              0.0,
+              21.7056522369385
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.995452880859,
+              0.0,
+              21.7056560516357
+            ],
+            "display_yaw": -0.12869556248188,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 1.76885569095612,
+            "target_distance_display": 1.76887011528015,
+            "clip": "Idle",
+            "clip_phase": 1.13333333333333,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 4.18499488415404e-07,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  151.217376708984,
+                  -0.00190155208110809,
+                  21.7348461151123
+                ],
+                [
+                  150.789199829102,
+                  -0.00242829322814941,
+                  21.680477142334
+                ]
+              ],
+              "max_gap_LR": [
+                0.0173705369234085,
+                0.0174406170845032
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                -0.00190155208110809,
+                -0.00242829322814941
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                630
+              ]
+            }
+          }
+        },
+        "2": {
+          "predecessor": {
+            "tick": 25,
+            "sub": 2,
+            "serial": 0,
+            "action": 0,
+            "p": [
+              150.195083618164,
+              0.0,
+              28.3493995666504
+            ],
+            "yaw": -1.22250211238861,
+            "display": [
+              149.977966308594,
+              0.0,
+              28.4238777160645
+            ],
+            "display_yaw": -1.23990774154663,
+            "input": [
+              0.939956247806549,
+              -0.341294914484024
+            ],
+            "authority_move": [
+              0.939956247806549,
+              0.0,
+              -0.341294914484024
+            ],
+            "target_hp": 222.0,
+            "target_distance_authority": 2.37747836112976,
+            "target_distance_display": 2.66648530960083,
+            "clip": "Run",
+            "clip_phase": 0.420586635669073,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0,
+            "pose_duration": 0.0,
+            "pose_skill": 0,
+            "pose_serial": -1,
+            "speed": 5.57639600560444,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.793502807617,
+                  0.0035075768828392,
+                  28.6139602661133
+                ],
+                [
+                  150.23844909668,
+                  0.0130029171705246,
+                  28.2065238952637
+                ]
+              ],
+              "max_gap_LR": [
+                0.0562117472290993,
+                0.0579546503722668
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0035075768828392,
+                0.0130029171705246
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                228,
+                80
+              ]
+            }
+          },
+          "first_basic": {
+            "tick": 26,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.290649414062,
+              0.0,
+              28.6125869750977
+            ],
+            "yaw": -1.1052702665329,
+            "display": [
+              150.050918579102,
+              0.0,
+              28.4679107666016
+            ],
+            "display_yaw": -1.20849227905273,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.39390659332275,
+            "target_distance_display": 2.60014724731445,
+            "clip": "Run",
+            "clip_phase": 0.470128152767817,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.49910832383051,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.880294799805,
+                  0.0458070486783981,
+                  28.6606845855713
+                ],
+                [
+                  150.239669799805,
+                  0.000781238079071045,
+                  28.2671241760254
+                ]
+              ],
+              "max_gap_LR": [
+                0.0929155275225639,
+                0.0366614982485771
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0458070486783981,
+                0.000781238079071045
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                373
+              ]
+            }
+          },
+          "next_authority_tick": {
+            "tick": 27,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              150.204925537109,
+              0.0,
+              28.6088027954102
+            ],
+            "display_yaw": -1.54565846920013,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.44253444671631,
+            "target_distance_display": 2.49024271965027,
+            "clip": "Run",
+            "clip_phase": 0.606487558285395,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0666666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.03570083102082,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.148132324219,
+                  0.170582517981529,
+                  28.7871875762939
+                ],
+                [
+                  150.242752075195,
+                  0.000608325004577637,
+                  28.4489459991455
+                ]
+              ],
+              "max_gap_LR": [
+                0.189854353666306,
+                0.0205814689397812
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.170582517981529,
+                0.000608325004577637
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                612
+              ]
+            }
+          },
+          "authority_yaw_change_degrees": -96.71690615691718,
+          "display_yaw_change_first_sample_degrees": -19.318199689951413,
+          "basic_source_samples_before_recovery_or_interrupt": 35,
+          "source_last_preterminal": {
+            "tick": 37,
+            "sub": 1,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              151.341873168945,
+              0.0,
+              31.5076484680176
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              151.239608764648,
+              0.0,
+              31.2260875701904
+            ],
+            "display_yaw": -2.79296851158142,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 4.11605167388916,
+            "target_distance_display": 3.87540531158447,
+            "clip": "Run",
+            "clip_phase": 0.435545319318772,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.583333333333333,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.65783458295205,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  151.040573120117,
+                  0.00865854322910309,
+                  31.0291976928711
+                ],
+                [
+                  151.462280273438,
+                  0.000834569334983826,
+                  31.4847564697266
+                ]
+              ],
+              "max_gap_LR": [
+                0.0629454404115677,
+                0.0471338331699371
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.00865854322910309,
+                0.000834569334983826
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                140,
+                279
+              ]
+            }
+          },
+          "terminal": {
+            "tick": 37,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              151.341873168945,
+              0.0,
+              31.5076484680176
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              151.263473510742,
+              0.0,
+              31.291784286499
+            ],
+            "display_yaw": -2.79304552078247,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 4.11605167388916,
+            "target_distance_display": 3.93083143234253,
+            "clip": "Run",
+            "clip_phase": 0.484318576256434,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.41383174014372,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                24209
+              ],
+              "lowest_world_LR": [
+                [
+                  151.080703735352,
+                  0.0625069737434387,
+                  31.139310836792
+                ],
+                [
+                  151.467514038086,
+                  0.000507861375808716,
+                  31.4494743347168
+                ]
+              ],
+              "max_gap_LR": [
+                0.104794532060623,
+                0.0298765935003757
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0625069737434387,
+                0.000507861375808716
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                476
+              ]
+            }
+          },
+          "authority_travel_hit_to_terminal_m": 3.080008511452191,
+          "target_distance_range_during_basic_m": [
+            2.39390659332275,
+            4.11605167388916
+          ],
+          "LR_lowest_sole_gap_m_range": [
+            [
+              0.000296890735626221,
+              0.171713322401047
+            ],
+            [
+              0.000292710959911346,
+              0.175761371850967
+            ]
+          ],
+          "samples_with_any_bottom_vertex_within_2cm": 35,
+          "samples_with_any_bottom_vertex_below_minus_2cm": 0,
+          "idle": {
+            "tick": 75,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              152.106399536133,
+              0.0,
+              33.6131477355957
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              152.106369018555,
+              0.0,
+              33.6131401062012
+            ],
+            "display_yaw": -2.79329824447632,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 10.2122783660889,
+            "target_distance_display": 10.2122621536255,
+            "clip": "Idle",
+            "clip_phase": 1.13333333333333,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 4.18499931517701e-07,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  151.895812988281,
+                  -0.00189809501171112,
+                  33.6890983581543
+                ],
+                [
+                  152.301162719727,
+                  -0.00242826342582703,
+                  33.5408134460449
+                ]
+              ],
+              "max_gap_LR": [
+                0.0173739194869995,
+                0.0174406468868256
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                -0.00189809501171112,
+                -0.00242826342582703
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                630
+              ]
+            }
+          }
+        }
+      }
+    },
+    "stop": {
+      "raw_json_sha256": "da1a45a77f086ac530f210cff6364821344a4e89f9cac516eb85f546be73a606",
+      "raw_bytes": 4249450,
+      "raw_samples": 474,
+      "cold_v17": true,
+      "sole_probe_invariance_against_first_run": true,
+      "rig": {
+        "1": {
+          "bones": [
+            "Root",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Neck",
+            "Head",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Thumb1.L",
+            "Thumb2.L",
+            "Thumb3.L",
+            "Index1.L",
+            "Index2.L",
+            "Index3.L",
+            "Middle1.L",
+            "Middle2.L",
+            "Middle3.L",
+            "Ring1.L",
+            "Ring2.L",
+            "Ring3.L",
+            "Little1.L",
+            "Little2.L",
+            "Little3.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Thumb1.R",
+            "Thumb2.R",
+            "Thumb3.R",
+            "Index1.R",
+            "Index2.R",
+            "Index3.R",
+            "Middle1.R",
+            "Middle2.R",
+            "Middle3.R",
+            "Ring1.R",
+            "Ring2.R",
+            "Ring3.R",
+            "Little1.R",
+            "Little2.R",
+            "Little3.R",
+            "TabardFront",
+            "TabardFrontTip",
+            "TabardRear",
+            "TabardRearTip",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ],
+          "clips": [
+            "Idle",
+            "Inspect",
+            "Run",
+            "Walk"
+          ],
+          "equipped": [
+            0,
+            0,
+            0
+          ],
+          "pose_script": "res://gear_combat_pose.gd",
+          "race": 0,
+          "review": "pax:in-game:1",
+          "rig": "res://assets/pax-rig-v1.glb",
+          "skin_meshes": 12,
+          "style": 0,
+          "weapon_meshes": [
+            {
+              "name": "Vanguard_Mesh",
+              "resource": "res://assets/review_gear/vanguard.glb::ArrayMesh_x0knh"
+            }
+          ],
+          "weapon_node": "ApprovedWeapon",
+          "weapon_path": "res://assets/review_gear/vanguard.glb"
+        },
+        "2": {
+          "bones": [
+            "Root",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Neck",
+            "Head",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Thumb1.L",
+            "Thumb2.L",
+            "Thumb3.L",
+            "Index1.L",
+            "Index2.L",
+            "Index3.L",
+            "Middle1.L",
+            "Middle2.L",
+            "Middle3.L",
+            "Ring1.L",
+            "Ring2.L",
+            "Ring3.L",
+            "Little1.L",
+            "Little2.L",
+            "Little3.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Thumb1.R",
+            "Thumb2.R",
+            "Thumb3.R",
+            "Index1.R",
+            "Index2.R",
+            "Index3.R",
+            "Middle1.R",
+            "Middle2.R",
+            "Middle3.R",
+            "Ring1.R",
+            "Ring2.R",
+            "Ring3.R",
+            "Little1.R",
+            "Little2.R",
+            "Little3.R",
+            "TabardFront",
+            "TabardFrontTip",
+            "TabardRear",
+            "TabardRearTip",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ],
+          "clips": [
+            "Idle",
+            "Inspect",
+            "Run",
+            "Walk"
+          ],
+          "equipped": [
+            0,
+            0,
+            0
+          ],
+          "pose_script": "res://gear_combat_pose.gd",
+          "race": 0,
+          "review": "pax:in-game:1",
+          "rig": "res://assets/pax-rig-v1.glb",
+          "skin_meshes": 12,
+          "style": 0,
+          "weapon_meshes": [
+            {
+              "name": "Vanguard_Mesh",
+              "resource": "res://assets/review_gear/vanguard.glb::ArrayMesh_x0knh"
+            }
+          ],
+          "weapon_node": "ApprovedWeapon",
+          "weapon_path": "res://assets/review_gear/vanguard.glb"
+        }
+      },
+      "events": [
+        {
+          "detail": {
+            "p1": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "p2": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "yaw": -1.5707963267949
+          },
+          "kind": "stage",
+          "stage": "seeded_idle",
+          "tick": 0
+        },
+        {
+          "detail": {
+            "hp": 150.0,
+            "id": 1
+          },
+          "kind": "hero hp",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "action": 0,
+            "basic": 0.0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "id": 1,
+            "p": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "serial": 0,
+            "yaw": 0.0
+          },
+          "kind": "action receipt",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "hp": 150.0,
+            "id": 2
+          },
+          "kind": "hero hp",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "action": 0,
+            "basic": 0.0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "id": 2,
+            "p": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "serial": 0,
+            "yaw": 0.0
+          },
+          "kind": "action receipt",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "home": [
+              156.0,
+              0.0,
+              28.0
+            ],
+            "hp": 222.0,
+            "id": 1,
+            "p": [
+              153.768630981445,
+              0.0,
+              27.7112369537354
+            ]
+          },
+          "kind": "first enemy",
+          "stage": "seeded_idle",
+          "tick": 15
+        },
+        {
+          "detail": {
+            "p1": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "p2": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "yaw": -1.5707963267949
+          },
+          "kind": "stage",
+          "stage": "approach",
+          "tick": 15
+        },
+        {
+          "detail": {
+            "expected": 1,
+            "selected": 1
+          },
+          "kind": "target selection",
+          "stage": "approach",
+          "tick": 24
+        },
+        {
+          "detail": {
+            "p1": [
+              149.999114990234,
+              0.0,
+              27.2234210968018
+            ],
+            "p2": [
+              149.931900024414,
+              0.0,
+              28.4449615478516
+            ],
+            "yaw": -1.69949174664921
+          },
+          "kind": "stage",
+          "stage": "predecessor",
+          "tick": 24
+        },
+        {
+          "detail": {
+            "p1": [
+              150.276794433594,
+              0.0,
+              27.2593555450439
+            ],
+            "p2": [
+              150.195083618164,
+              0.0,
+              28.3493995666504
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "basic",
+          "tick": 25
+        },
+        {
+          "detail": {
+            "action": 1,
+            "basic": 0.75,
+            "fx": [
+              152.429809570312,
+              0.0,
+              27.5379791259766
+            ],
+            "id": 1,
+            "p": [
+              150.312728881836,
+              0.0,
+              26.9816703796387
+            ],
+            "serial": 1,
+            "yaw": -1.82775876116477
+          },
+          "kind": "action receipt",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "action": 1,
+            "basic": 0.75,
+            "fx": [
+              152.429809570312,
+              0.0,
+              27.5379791259766
+            ],
+            "id": 2,
+            "p": [
+              150.290649414062,
+              0.0,
+              28.6125869750977
+            ],
+            "serial": 1,
+            "yaw": -1.10527020759172
+          },
+          "kind": "action receipt",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "enemy_hp_after": 166.0,
+            "enemy_hp_before": 222.0,
+            "local_after": 1,
+            "local_before": 0,
+            "peer_after": 1,
+            "peer_before": 0
+          },
+          "kind": "both Basic receipts",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "p1": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "p2": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "natural_stop",
+          "tick": 27
+        },
+        {
+          "detail": {
+            "hp": 134.0,
+            "id": 1
+          },
+          "kind": "hero hp",
+          "stage": "natural_stop",
+          "tick": 42
+        },
+        {
+          "detail": {
+            "hp": 134.0,
+            "id": 2
+          },
+          "kind": "hero hp",
+          "stage": "natural_stop",
+          "tick": 42
+        },
+        {
+          "detail": {
+            "p1": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "p2": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "release_to_idle",
+          "tick": 49
+        },
+        {
+          "detail": {
+            "clip": "Idle",
+            "id": 1,
+            "pose_duration": 0.59,
+            "pose_elapsed": 0.59,
+            "pose_skill": 1,
+            "serial": 1,
+            "speed": 4.77982554808969e-12
+          },
+          "kind": "recovery",
+          "stage": "release_to_idle",
+          "tick": 79
+        },
+        {
+          "detail": {
+            "clip": "Idle",
+            "id": 2,
+            "pose_duration": 0.59,
+            "pose_elapsed": 0.59,
+            "pose_skill": 1,
+            "serial": 1,
+            "speed": 4.80284656597483e-12
+          },
+          "kind": "recovery",
+          "stage": "release_to_idle",
+          "tick": 79
+        }
+      ],
+      "actors": {
+        "1": {
+          "predecessor": {
+            "tick": 25,
+            "sub": 2,
+            "serial": 0,
+            "action": 0,
+            "p": [
+              150.276794433594,
+              0.0,
+              27.2593555450439
+            ],
+            "yaw": -1.69949185848236,
+            "display": [
+              150.049102783203,
+              0.0,
+              27.2298908233643
+            ],
+            "display_yaw": -1.6989049911499,
+            "input": [
+              0.991730153560638,
+              0.128340572118759
+            ],
+            "authority_move": [
+              0.991730153560638,
+              0.0,
+              0.128340572118759
+            ],
+            "target_hp": 222.0,
+            "target_distance_authority": 2.17096877098083,
+            "target_distance_display": 2.46728825569153,
+            "clip": "Run",
+            "clip_phase": 0.42056027452151,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0,
+            "pose_duration": 0.0,
+            "pose_skill": 0,
+            "pose_serial": -1,
+            "speed": 5.57630809947327,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.799560546875,
+                  0.0035017654299736,
+                  27.3185787200928
+                ],
+                [
+                  150.37890625,
+                  0.0130280554294586,
+                  27.1504402160645
+                ]
+              ],
+              "max_gap_LR": [
+                0.0562017634510994,
+                0.0579757951200008
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0035017654299736,
+                0.0130280554294586
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                228,
+                80
+              ]
+            }
+          },
+          "first_basic": {
+            "tick": 26,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.312728881836,
+              0.0,
+              26.9816703796387
+            ],
+            "yaw": -1.8277587890625,
+            "display": [
+              150.110610961914,
+              0.0,
+              27.1719722747803
+            ],
+            "display_yaw": -1.72897088527679,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.18895173072815,
+            "target_distance_display": 2.40014839172363,
+            "clip": "Run",
+            "clip_phase": 0.470035765568415,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.49177932080689,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.866577148438,
+                  0.0457027330994606,
+                  27.2543506622314
+                ],
+                [
+                  150.374404907227,
+                  0.000786513090133667,
+                  27.091667175293
+                ]
+              ],
+              "max_gap_LR": [
+                0.0928424298763275,
+                0.0367092601954937
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0457027330994606,
+                0.000786513090133667
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                372
+              ]
+            }
+          },
+          "next_authority_tick": {
+            "tick": 27,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.230041503906,
+              0.0,
+              27.0026340484619
+            ],
+            "display_yaw": -1.38679397106171,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.24203372001648,
+            "target_distance_display": 2.28893303871155,
+            "clip": "Run",
+            "clip_phase": 0.606020520130793,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0666666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.0198403314553,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.200973510742,
+                  0.170558109879494,
+                  27.1879806518555
+                ],
+                [
+                  150.242965698242,
+                  0.000629261136054993,
+                  26.8386535644531
+                ]
+              ],
+              "max_gap_LR": [
+                0.189829975366592,
+                0.020602360367775
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.170558109879494,
+                0.000629261136054993
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                612
+              ]
+            }
+          },
+          "authority_yaw_change_degrees": 97.34915371649672,
+          "display_yaw_change_first_sample_degrees": 19.605293031334103,
+          "basic_source_samples_before_recovery_or_interrupt": 35,
+          "source_last_preterminal": {
+            "tick": 37,
+            "sub": 1,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.3486328125,
+              0.0,
+              26.7040634155273
+            ],
+            "display_yaw": -0.129028588533401,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.24203372001648,
+            "target_distance_display": 2.24206280708313,
+            "clip": "Idle",
+            "clip_phase": 0.0666666666666667,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.583333333333333,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 0.0541500026406786,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                24241
+              ],
+              "lowest_world_LR": [
+                [
+                  150.55712890625,
+                  -0.0035041868686676,
+                  26.6825504302979
+                ],
+                [
+                  150.180084228516,
+                  0.00813645403832197,
+                  26.6645030975342
+                ]
+              ],
+              "max_gap_LR": [
+                0.0157108008861542,
+                0.0300766229629517
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                -0.0035041868686676,
+                0.00813645403832197
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                367
+              ]
+            }
+          },
+          "terminal": {
+            "tick": 37,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.3486328125,
+              0.0,
+              26.704044342041
+            ],
+            "display_yaw": -0.128950878977776,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.24203372001648,
+            "target_distance_display": 2.2420699596405,
+            "clip": "Idle",
+            "clip_phase": 0.0833333333333333,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 0.0453157370638467,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.563491821289,
+                  -0.00187592208385468,
+                  26.7116413116455
+                ],
+                [
+                  150.147003173828,
+                  0.00259613990783691,
+                  26.7274932861328
+                ]
+              ],
+              "max_gap_LR": [
+                0.0173627287149429,
+                0.0226357132196426
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                -0.00187592208385468,
+                0.00259613990783691
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                561
+              ]
+            }
+          },
+          "authority_travel_hit_to_terminal_m": 0.28000059938619426,
+          "target_distance_range_during_basic_m": [
+            2.18895173072815,
+            2.24203372001648
+          ],
+          "LR_lowest_sole_gap_m_range": [
+            [
+              -0.00453485548496246,
+              0.170558109879494
+            ],
+            [
+              0.000387027859687805,
+              0.0957147032022476
+            ]
+          ],
+          "samples_with_any_bottom_vertex_within_2cm": 35,
+          "samples_with_any_bottom_vertex_below_minus_2cm": 0,
+          "idle": {
+            "tick": 79,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.3486328125,
+              0.0,
+              26.7039890289307
+            ],
+            "display_yaw": -0.12869556248188,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 1.02700781822205,
+            "target_distance_display": 1.02706444263458,
+            "clip": "Idle",
+            "clip_phase": 2.18333333333333,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 4.77982554808969e-12,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.570449829102,
+                  0.000215634703636169,
+                  26.7346820831299
+                ],
+                [
+                  150.142639160156,
+                  -0.00031086802482605,
+                  26.6774349212646
+                ]
+              ],
+              "max_gap_LR": [
+                0.0194877088069916,
+                0.0195580124855042
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.000215634703636169,
+                -0.00031086802482605
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                630
+              ]
+            }
+          }
+        },
+        "2": {
+          "predecessor": {
+            "tick": 25,
+            "sub": 2,
+            "serial": 0,
+            "action": 0,
+            "p": [
+              150.195083618164,
+              0.0,
+              28.3493995666504
+            ],
+            "yaw": -1.22250211238861,
+            "display": [
+              149.977966308594,
+              0.0,
+              28.4238777160645
+            ],
+            "display_yaw": -1.23990774154663,
+            "input": [
+              0.939956247806549,
+              -0.341294914484024
+            ],
+            "authority_move": [
+              0.939956247806549,
+              0.0,
+              -0.341294914484024
+            ],
+            "target_hp": 222.0,
+            "target_distance_authority": 2.37747836112976,
+            "target_distance_display": 2.66648530960083,
+            "clip": "Run",
+            "clip_phase": 0.420586635669073,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0,
+            "pose_duration": 0.0,
+            "pose_skill": 0,
+            "pose_serial": -1,
+            "speed": 5.57639600560444,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.793502807617,
+                  0.0035075768828392,
+                  28.6139602661133
+                ],
+                [
+                  150.23844909668,
+                  0.0130029171705246,
+                  28.2065238952637
+                ]
+              ],
+              "max_gap_LR": [
+                0.0562117472290993,
+                0.0579546503722668
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0035075768828392,
+                0.0130029171705246
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                228,
+                80
+              ]
+            }
+          },
+          "first_basic": {
+            "tick": 26,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.290649414062,
+              0.0,
+              28.6125869750977
+            ],
+            "yaw": -1.1052702665329,
+            "display": [
+              150.050918579102,
+              0.0,
+              28.4679107666016
+            ],
+            "display_yaw": -1.20849227905273,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.39390659332275,
+            "target_distance_display": 2.60014724731445,
+            "clip": "Run",
+            "clip_phase": 0.470128152767817,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.49910832383051,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.880294799805,
+                  0.0458070486783981,
+                  28.6606845855713
+                ],
+                [
+                  150.239669799805,
+                  0.000781238079071045,
+                  28.2671241760254
+                ]
+              ],
+              "max_gap_LR": [
+                0.0929155275225639,
+                0.0366614982485771
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0458070486783981,
+                0.000781238079071045
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                373
+              ]
+            }
+          },
+          "next_authority_tick": {
+            "tick": 27,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              150.204925537109,
+              0.0,
+              28.6088027954102
+            ],
+            "display_yaw": -1.54565846920013,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.44253444671631,
+            "target_distance_display": 2.49024271965027,
+            "clip": "Run",
+            "clip_phase": 0.606487558285395,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0666666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.03570083102082,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.148132324219,
+                  0.170582517981529,
+                  28.7871875762939
+                ],
+                [
+                  150.242752075195,
+                  0.000608325004577637,
+                  28.4489459991455
+                ]
+              ],
+              "max_gap_LR": [
+                0.189854353666306,
+                0.0205814689397812
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.170582517981529,
+                0.000608325004577637
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                612
+              ]
+            }
+          },
+          "authority_yaw_change_degrees": -96.71690615691718,
+          "display_yaw_change_first_sample_degrees": -19.318199689951413,
+          "basic_source_samples_before_recovery_or_interrupt": 35,
+          "source_last_preterminal": {
+            "tick": 37,
+            "sub": 1,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              150.386169433594,
+              0.0,
+              28.8757038116455
+            ],
+            "display_yaw": -2.79296851158142,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.44253444671631,
+            "target_distance_display": 2.44255757331848,
+            "clip": "Idle",
+            "clip_phase": 0.0666666666666667,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.583333333333333,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 0.0543651786361373,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                24241
+              ],
+              "lowest_world_LR": [
+                [
+                  150.210845947266,
+                  -0.00349168479442596,
+                  28.9905109405518
+                ],
+                [
+                  150.549606323242,
+                  0.00820124987512827,
+                  28.8338642120361
+                ]
+              ],
+              "max_gap_LR": [
+                0.0157234072685242,
+                0.0301038026809692
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                -0.00349168479442596,
+                0.00820124987512827
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                362
+              ]
+            }
+          },
+          "terminal": {
+            "tick": 37,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              150.386184692383,
+              0.0,
+              28.8757209777832
+            ],
+            "display_yaw": -2.79304552078247,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.44253444671631,
+            "target_distance_display": 2.44255423545837,
+            "clip": "Idle",
+            "clip_phase": 0.0833333333333333,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 0.0455339907182803,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.191833496094,
+                  -0.00186654925346375,
+                  28.9676475524902
+                ],
+                [
+                  150.55451965332,
+                  0.00261706113815308,
+                  28.7623634338379
+                ]
+              ],
+              "max_gap_LR": [
+                0.0173721611499786,
+                0.0226534605026245
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                -0.00186654925346375,
+                0.00261706113815308
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                557
+              ]
+            }
+          },
+          "authority_travel_hit_to_terminal_m": 0.28000077376851057,
+          "target_distance_range_during_basic_m": [
+            2.39390659332275,
+            2.44253444671631
+          ],
+          "LR_lowest_sole_gap_m_range": [
+            [
+              -0.00466278195381165,
+              0.170582517981529
+            ],
+            [
+              0.000388950109481812,
+              0.0975925773382187
+            ]
+          ],
+          "samples_with_any_bottom_vertex_within_2cm": 35,
+          "samples_with_any_bottom_vertex_below_minus_2cm": 0,
+          "idle": {
+            "tick": 79,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              150.386184692383,
+              0.0,
+              28.8757705688477
+            ],
+            "display_yaw": -2.79329824447632,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.01043248176575,
+            "target_distance_display": 2.01045346260071,
+            "clip": "Idle",
+            "clip_phase": 2.18333333333333,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.59,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 4.80284656597483e-12,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.175033569336,
+                  0.000219017267227173,
+                  28.9503421783447
+                ],
+                [
+                  150.58137512207,
+                  -0.000311136245727539,
+                  28.8047885894775
+                ]
+              ],
+              "max_gap_LR": [
+                0.0194910019636154,
+                0.0195577442646027
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.000219017267227173,
+                -0.000311136245727539
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                630
+              ]
+            }
+          }
+        }
+      }
+    },
+    "interrupt": {
+      "raw_json_sha256": "9fadb4c6f354b89bae39a69f8bec0f3711cd7c711487aac99243e3261c3741b1",
+      "raw_bytes": 4247948,
+      "raw_samples": 474,
+      "cold_v17": true,
+      "sole_probe_invariance_against_first_run": true,
+      "rig": {
+        "1": {
+          "bones": [
+            "Root",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Neck",
+            "Head",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Thumb1.L",
+            "Thumb2.L",
+            "Thumb3.L",
+            "Index1.L",
+            "Index2.L",
+            "Index3.L",
+            "Middle1.L",
+            "Middle2.L",
+            "Middle3.L",
+            "Ring1.L",
+            "Ring2.L",
+            "Ring3.L",
+            "Little1.L",
+            "Little2.L",
+            "Little3.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Thumb1.R",
+            "Thumb2.R",
+            "Thumb3.R",
+            "Index1.R",
+            "Index2.R",
+            "Index3.R",
+            "Middle1.R",
+            "Middle2.R",
+            "Middle3.R",
+            "Ring1.R",
+            "Ring2.R",
+            "Ring3.R",
+            "Little1.R",
+            "Little2.R",
+            "Little3.R",
+            "TabardFront",
+            "TabardFrontTip",
+            "TabardRear",
+            "TabardRearTip",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ],
+          "clips": [
+            "Idle",
+            "Inspect",
+            "Run",
+            "Walk"
+          ],
+          "equipped": [
+            0,
+            0,
+            0
+          ],
+          "pose_script": "res://gear_combat_pose.gd",
+          "race": 0,
+          "review": "pax:in-game:1",
+          "rig": "res://assets/pax-rig-v1.glb",
+          "skin_meshes": 12,
+          "style": 0,
+          "weapon_meshes": [
+            {
+              "name": "Vanguard_Mesh",
+              "resource": "res://assets/review_gear/vanguard.glb::ArrayMesh_x0knh"
+            }
+          ],
+          "weapon_node": "ApprovedWeapon",
+          "weapon_path": "res://assets/review_gear/vanguard.glb"
+        },
+        "2": {
+          "bones": [
+            "Root",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Neck",
+            "Head",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Thumb1.L",
+            "Thumb2.L",
+            "Thumb3.L",
+            "Index1.L",
+            "Index2.L",
+            "Index3.L",
+            "Middle1.L",
+            "Middle2.L",
+            "Middle3.L",
+            "Ring1.L",
+            "Ring2.L",
+            "Ring3.L",
+            "Little1.L",
+            "Little2.L",
+            "Little3.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Thumb1.R",
+            "Thumb2.R",
+            "Thumb3.R",
+            "Index1.R",
+            "Index2.R",
+            "Index3.R",
+            "Middle1.R",
+            "Middle2.R",
+            "Middle3.R",
+            "Ring1.R",
+            "Ring2.R",
+            "Ring3.R",
+            "Little1.R",
+            "Little2.R",
+            "Little3.R",
+            "TabardFront",
+            "TabardFrontTip",
+            "TabardRear",
+            "TabardRearTip",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ],
+          "clips": [
+            "Idle",
+            "Inspect",
+            "Run",
+            "Walk"
+          ],
+          "equipped": [
+            0,
+            0,
+            0
+          ],
+          "pose_script": "res://gear_combat_pose.gd",
+          "race": 0,
+          "review": "pax:in-game:1",
+          "rig": "res://assets/pax-rig-v1.glb",
+          "skin_meshes": 12,
+          "style": 0,
+          "weapon_meshes": [
+            {
+              "name": "Vanguard_Mesh",
+              "resource": "res://assets/review_gear/vanguard.glb::ArrayMesh_x0knh"
+            }
+          ],
+          "weapon_node": "ApprovedWeapon",
+          "weapon_path": "res://assets/review_gear/vanguard.glb"
+        }
+      },
+      "events": [
+        {
+          "detail": {
+            "p1": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "p2": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "yaw": -1.5707963267949
+          },
+          "kind": "stage",
+          "stage": "seeded_idle",
+          "tick": 0
+        },
+        {
+          "detail": {
+            "hp": 150.0,
+            "id": 1
+          },
+          "kind": "hero hp",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "action": 0,
+            "basic": 0.0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "id": 1,
+            "p": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "serial": 0,
+            "yaw": 0.0
+          },
+          "kind": "action receipt",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "hp": 150.0,
+            "id": 2
+          },
+          "kind": "hero hp",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "action": 0,
+            "basic": 0.0,
+            "fx": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "id": 2,
+            "p": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "serial": 0,
+            "yaw": 0.0
+          },
+          "kind": "action receipt",
+          "stage": "seeded_idle",
+          "tick": 1
+        },
+        {
+          "detail": {
+            "home": [
+              156.0,
+              0.0,
+              28.0
+            ],
+            "hp": 222.0,
+            "id": 1,
+            "p": [
+              153.768630981445,
+              0.0,
+              27.7112369537354
+            ]
+          },
+          "kind": "first enemy",
+          "stage": "seeded_idle",
+          "tick": 15
+        },
+        {
+          "detail": {
+            "p1": [
+              147.5,
+              0.0,
+              26.8999996185303
+            ],
+            "p2": [
+              147.5,
+              0.0,
+              29.1000003814697
+            ],
+            "yaw": -1.5707963267949
+          },
+          "kind": "stage",
+          "stage": "approach",
+          "tick": 15
+        },
+        {
+          "detail": {
+            "expected": 1,
+            "selected": 1
+          },
+          "kind": "target selection",
+          "stage": "approach",
+          "tick": 24
+        },
+        {
+          "detail": {
+            "p1": [
+              149.999114990234,
+              0.0,
+              27.2234210968018
+            ],
+            "p2": [
+              149.931900024414,
+              0.0,
+              28.4449615478516
+            ],
+            "yaw": -1.69949174664921
+          },
+          "kind": "stage",
+          "stage": "predecessor",
+          "tick": 24
+        },
+        {
+          "detail": {
+            "p1": [
+              150.276794433594,
+              0.0,
+              27.2593555450439
+            ],
+            "p2": [
+              150.195083618164,
+              0.0,
+              28.3493995666504
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "basic",
+          "tick": 25
+        },
+        {
+          "detail": {
+            "action": 1,
+            "basic": 0.75,
+            "fx": [
+              152.429809570312,
+              0.0,
+              27.5379791259766
+            ],
+            "id": 1,
+            "p": [
+              150.312728881836,
+              0.0,
+              26.9816703796387
+            ],
+            "serial": 1,
+            "yaw": -1.82775876116477
+          },
+          "kind": "action receipt",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "action": 1,
+            "basic": 0.75,
+            "fx": [
+              152.429809570312,
+              0.0,
+              27.5379791259766
+            ],
+            "id": 2,
+            "p": [
+              150.290649414062,
+              0.0,
+              28.6125869750977
+            ],
+            "serial": 1,
+            "yaw": -1.10527020759172
+          },
+          "kind": "action receipt",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "enemy_hp_after": 166.0,
+            "enemy_hp_before": 222.0,
+            "local_after": 1,
+            "local_before": 0,
+            "peer_after": 1,
+            "peer_before": 0
+          },
+          "kind": "both Basic receipts",
+          "stage": "basic",
+          "tick": 26
+        },
+        {
+          "detail": {
+            "p1": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "p2": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "intentional_dodge_interrupt",
+          "tick": 27
+        },
+        {
+          "detail": {
+            "action": 4,
+            "basic": 0.65,
+            "fx": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "id": 1,
+            "p": [
+              146.577301025391,
+              0.0,
+              26.2388210296631
+            ],
+            "serial": 2,
+            "yaw": 1.44807790942066
+          },
+          "kind": "action receipt",
+          "stage": "intentional_dodge_interrupt",
+          "tick": 28
+        },
+        {
+          "detail": {
+            "action": 4,
+            "basic": 0.65,
+            "fx": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "id": 2,
+            "p": [
+              149.106002807617,
+              0.0,
+              25.2979125976562
+            ],
+            "serial": 2,
+            "yaw": 0.343611708660233
+          },
+          "kind": "action receipt",
+          "stage": "intentional_dodge_interrupt",
+          "tick": 28
+        },
+        {
+          "detail": {
+            "p1": [
+              146.577301025391,
+              0.0,
+              26.2388210296631
+            ],
+            "p2": [
+              149.106002807617,
+              0.0,
+              25.2979125976562
+            ],
+            "yaw": -1.69949183839416
+          },
+          "kind": "stage",
+          "stage": "release_to_idle",
+          "tick": 49
+        },
+        {
+          "detail": {
+            "clip": "Idle",
+            "id": 1,
+            "pose_duration": 0.38,
+            "pose_elapsed": 0.38,
+            "pose_skill": 4,
+            "serial": 2,
+            "speed": 2.08209647265098e-12
+          },
+          "kind": "recovery",
+          "stage": "release_to_idle",
+          "tick": 79
+        },
+        {
+          "detail": {
+            "clip": "Idle",
+            "id": 2,
+            "pose_duration": 0.38,
+            "pose_elapsed": 0.38,
+            "pose_skill": 4,
+            "serial": 2,
+            "speed": 2.08922072521124e-12
+          },
+          "kind": "recovery",
+          "stage": "release_to_idle",
+          "tick": 79
+        }
+      ],
+      "actors": {
+        "1": {
+          "predecessor": {
+            "tick": 25,
+            "sub": 2,
+            "serial": 0,
+            "action": 0,
+            "p": [
+              150.276794433594,
+              0.0,
+              27.2593555450439
+            ],
+            "yaw": -1.69949185848236,
+            "display": [
+              150.049102783203,
+              0.0,
+              27.2298908233643
+            ],
+            "display_yaw": -1.6989049911499,
+            "input": [
+              0.991730153560638,
+              0.128340572118759
+            ],
+            "authority_move": [
+              0.991730153560638,
+              0.0,
+              0.128340572118759
+            ],
+            "target_hp": 222.0,
+            "target_distance_authority": 2.17096877098083,
+            "target_distance_display": 2.46728825569153,
+            "clip": "Run",
+            "clip_phase": 0.42056027452151,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0,
+            "pose_duration": 0.0,
+            "pose_skill": 0,
+            "pose_serial": -1,
+            "speed": 5.57630809947327,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.799560546875,
+                  0.0035017654299736,
+                  27.3185787200928
+                ],
+                [
+                  150.37890625,
+                  0.0130280554294586,
+                  27.1504402160645
+                ]
+              ],
+              "max_gap_LR": [
+                0.0562017634510994,
+                0.0579757951200008
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0035017654299736,
+                0.0130280554294586
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                228,
+                80
+              ]
+            }
+          },
+          "first_basic": {
+            "tick": 26,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.312728881836,
+              0.0,
+              26.9816703796387
+            ],
+            "yaw": -1.8277587890625,
+            "display": [
+              150.110610961914,
+              0.0,
+              27.1719722747803
+            ],
+            "display_yaw": -1.72897088527679,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.18895173072815,
+            "target_distance_display": 2.40014839172363,
+            "clip": "Run",
+            "clip_phase": 0.470035765568415,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.49177932080689,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.866577148438,
+                  0.0457027330994606,
+                  27.2543506622314
+                ],
+                [
+                  150.374404907227,
+                  0.000786513090133667,
+                  27.091667175293
+                ]
+              ],
+              "max_gap_LR": [
+                0.0928424298763275,
+                0.0367092601954937
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0457027330994606,
+                0.000786513090133667
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                372
+              ]
+            }
+          },
+          "next_authority_tick": {
+            "tick": 27,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.230041503906,
+              0.0,
+              27.0026340484619
+            ],
+            "display_yaw": -1.38679397106171,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.24203372001648,
+            "target_distance_display": 2.28893303871155,
+            "clip": "Run",
+            "clip_phase": 0.606020520130793,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0666666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.0198403314553,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.200973510742,
+                  0.170558109879494,
+                  27.1879806518555
+                ],
+                [
+                  150.242965698242,
+                  0.000629261136054993,
+                  26.8386535644531
+                ]
+              ],
+              "max_gap_LR": [
+                0.189829975366592,
+                0.020602360367775
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.170558109879494,
+                0.000629261136054993
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                612
+              ]
+            }
+          },
+          "authority_yaw_change_degrees": 97.34915371649672,
+          "display_yaw_change_first_sample_degrees": 19.605293031334103,
+          "basic_source_samples_before_recovery_or_interrupt": 6,
+          "source_last_preterminal": {
+            "tick": 27,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.348663330078,
+              0.0,
+              26.7039852142334
+            ],
+            "yaw": -0.128695532679558,
+            "display": [
+              150.278945922852,
+              0.0,
+              26.879524230957
+            ],
+            "display_yaw": -0.868177831172943,
+            "input": [
+              0.128340572118759,
+              -0.991730153560638
+            ],
+            "authority_move": [
+              0.128340572118759,
+              0.0,
+              -0.991730153560638
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.24203372001648,
+            "target_distance_display": 2.26458024978638,
+            "clip": "Run",
+            "clip_phase": 0.692675640185674,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.1,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 4.68570811576053,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.516418457031,
+                  0.14878237247467,
+                  26.9102458953857
+                ],
+                [
+                  150.084899902344,
+                  0.000609263777732849,
+                  26.8332862854004
+                ]
+              ],
+              "max_gap_LR": [
+                0.168053776025772,
+                0.0204724967479706
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.14878237247467,
+                0.000609263777732849
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                614
+              ]
+            }
+          },
+          "terminal": {
+            "tick": 28,
+            "sub": 0,
+            "serial": 2,
+            "action": 4,
+            "p": [
+              146.577301025391,
+              0.0,
+              26.2388210296631
+            ],
+            "yaw": 1.448077917099,
+            "display": [
+              150.212448120117,
+              0.0,
+              26.8680152893066
+            ],
+            "display_yaw": -0.327718168497086,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 5.99497032165527,
+            "target_distance_display": 2.32826447486877,
+            "clip": "Run",
+            "clip_phase": 0.715175640583038,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.38,
+            "pose_skill": 4,
+            "pose_serial": 2,
+            "speed": 3.90475676313378,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.448516845703,
+                  0.128502026200294,
+                  26.7232131958008
+                ],
+                [
+                  150.008483886719,
+                  0.000449329614639282,
+                  26.9682731628418
+                ]
+              ],
+              "max_gap_LR": [
+                0.147946149110794,
+                0.0204307287931442
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.128502026200294,
+                0.000449329614639282
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                622
+              ]
+            }
+          },
+          "authority_travel_hit_to_terminal_m": 3.8085753803048794,
+          "target_distance_range_during_basic_m": [
+            2.18895173072815,
+            2.24203372001648
+          ],
+          "LR_lowest_sole_gap_m_range": [
+            [
+              0.0457027330994606,
+              0.170558109879494
+            ],
+            [
+              0.000387027859687805,
+              0.000786513090133667
+            ]
+          ],
+          "samples_with_any_bottom_vertex_within_2cm": 6,
+          "samples_with_any_bottom_vertex_below_minus_2cm": 0,
+          "idle": {
+            "tick": 79,
+            "sub": 2,
+            "serial": 2,
+            "action": 4,
+            "p": [
+              146.577301025391,
+              0.0,
+              26.2388210296631
+            ],
+            "yaw": 1.448077917099,
+            "display": [
+              146.577301025391,
+              0.0,
+              26.2388210296631
+            ],
+            "display_yaw": 1.44807767868042,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 3.47228860855103,
+            "target_distance_display": 3.47231864929199,
+            "clip": "Idle",
+            "clip_phase": 2.25,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.38,
+            "pose_duration": 0.38,
+            "pose_skill": 4,
+            "pose_serial": 2,
+            "speed": 2.08209647265098e-12,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  146.6064453125,
+                  0.000303402543067932,
+                  26.0168056488037
+                ],
+                [
+                  146.552185058594,
+                  -0.000223368406295776,
+                  26.4450073242188
+                ]
+              ],
+              "max_gap_LR": [
+                0.0195754766464233,
+                0.0196455121040344
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.000303402543067932,
+                -0.000223368406295776
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                630
+              ]
+            }
+          }
+        },
+        "2": {
+          "predecessor": {
+            "tick": 25,
+            "sub": 2,
+            "serial": 0,
+            "action": 0,
+            "p": [
+              150.195083618164,
+              0.0,
+              28.3493995666504
+            ],
+            "yaw": -1.22250211238861,
+            "display": [
+              149.977966308594,
+              0.0,
+              28.4238777160645
+            ],
+            "display_yaw": -1.23990774154663,
+            "input": [
+              0.939956247806549,
+              -0.341294914484024
+            ],
+            "authority_move": [
+              0.939956247806549,
+              0.0,
+              -0.341294914484024
+            ],
+            "target_hp": 222.0,
+            "target_distance_authority": 2.37747836112976,
+            "target_distance_display": 2.66648530960083,
+            "clip": "Run",
+            "clip_phase": 0.420586635669073,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0,
+            "pose_duration": 0.0,
+            "pose_skill": 0,
+            "pose_serial": -1,
+            "speed": 5.57639600560444,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                53234,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.793502807617,
+                  0.0035075768828392,
+                  28.6139602661133
+                ],
+                [
+                  150.23844909668,
+                  0.0130029171705246,
+                  28.2065238952637
+                ]
+              ],
+              "max_gap_LR": [
+                0.0562117472290993,
+                0.0579546503722668
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0035075768828392,
+                0.0130029171705246
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                228,
+                80
+              ]
+            }
+          },
+          "first_basic": {
+            "tick": 26,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.290649414062,
+              0.0,
+              28.6125869750977
+            ],
+            "yaw": -1.1052702665329,
+            "display": [
+              150.050918579102,
+              0.0,
+              28.4679107666016
+            ],
+            "display_yaw": -1.20849227905273,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.39390659332275,
+            "target_distance_display": 2.60014724731445,
+            "clip": "Run",
+            "clip_phase": 0.470128152767817,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.49910832383051,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                30004,
+                76077
+              ],
+              "lowest_world_LR": [
+                [
+                  149.880294799805,
+                  0.0458070486783981,
+                  28.6606845855713
+                ],
+                [
+                  150.239669799805,
+                  0.000781238079071045,
+                  28.2671241760254
+                ]
+              ],
+              "max_gap_LR": [
+                0.0929155275225639,
+                0.0366614982485771
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.0458070486783981,
+                0.000781238079071045
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                373
+              ]
+            }
+          },
+          "next_authority_tick": {
+            "tick": 27,
+            "sub": 0,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              150.204925537109,
+              0.0,
+              28.6088027954102
+            ],
+            "display_yaw": -1.54565846920013,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.44253444671631,
+            "target_distance_display": 2.49024271965027,
+            "clip": "Run",
+            "clip_phase": 0.606487558285395,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0666666666666667,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 5.03570083102082,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.148132324219,
+                  0.170582517981529,
+                  28.7871875762939
+                ],
+                [
+                  150.242752075195,
+                  0.000608325004577637,
+                  28.4489459991455
+                ]
+              ],
+              "max_gap_LR": [
+                0.189854353666306,
+                0.0205814689397812
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.170582517981529,
+                0.000608325004577637
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                612
+              ]
+            }
+          },
+          "authority_yaw_change_degrees": -96.71690615691718,
+          "display_yaw_change_first_sample_degrees": -19.318199689951413,
+          "basic_source_samples_before_recovery_or_interrupt": 6,
+          "source_last_preterminal": {
+            "tick": 27,
+            "sub": 2,
+            "serial": 1,
+            "action": 1,
+            "p": [
+              150.386215209961,
+              0.0,
+              28.8757743835449
+            ],
+            "yaw": -2.79329872131348,
+            "display": [
+              150.279647827148,
+              0.0,
+              28.7188549041748
+            ],
+            "display_yaw": -2.05996346473694,
+            "input": [
+              0.341294556856155,
+              0.939956367015839
+            ],
+            "authority_move": [
+              0.341294556856155,
+              0.0,
+              0.939956367015839
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 2.44253444671631,
+            "target_distance_display": 2.46554493904114,
+            "clip": "Run",
+            "clip_phase": 0.693434645732244,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.1,
+            "pose_duration": 0.59,
+            "pose_skill": 1,
+            "pose_serial": 1,
+            "speed": 4.70174107507764,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.340667724609,
+                  0.148362502455711,
+                  28.9517402648926
+                ],
+                [
+                  150.249572753906,
+                  0.000640049576759338,
+                  28.5207920074463
+                ]
+              ],
+              "max_gap_LR": [
+                0.167633965611458,
+                0.020503893494606
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.148362502455711,
+                0.000640049576759338
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                614
+              ]
+            }
+          },
+          "terminal": {
+            "tick": 28,
+            "sub": 0,
+            "serial": 2,
+            "action": 4,
+            "p": [
+              149.106002807617,
+              0.0,
+              25.2979125976562
+            ],
+            "yaw": 0.343611717224121,
+            "display": [
+              150.258560180664,
+              0.0,
+              28.6574039459229
+            ],
+            "display_yaw": -1.49912929534912,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 4.0081901550293,
+            "target_distance_display": 2.45276641845703,
+            "clip": "Run",
+            "clip_phase": 0.715934646129608,
+            "clip_length": 0.833333313465118,
+            "pose_elapsed": 0.0166666666666667,
+            "pose_duration": 0.38,
+            "pose_skill": 4,
+            "pose_serial": 2,
+            "speed": 3.9181175625647,
+            "using_receipt": false,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  150.485427856445,
+                  0.127746760845184,
+                  28.8184623718262
+                ],
+                [
+                  150.08544921875,
+                  0.000445529818534851,
+                  28.5085735321045
+                ]
+              ],
+              "max_gap_LR": [
+                0.147231817245483,
+                0.0204333066940308
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.127746760845184,
+                0.000445529818534851
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                0,
+                622
+              ]
+            }
+          },
+          "authority_travel_hit_to_terminal_m": 3.520007643546934,
+          "target_distance_range_during_basic_m": [
+            2.39390659332275,
+            2.44253444671631
+          ],
+          "LR_lowest_sole_gap_m_range": [
+            [
+              0.0458070486783981,
+              0.170582517981529
+            ],
+            [
+              0.000388950109481812,
+              0.000781238079071045
+            ]
+          ],
+          "samples_with_any_bottom_vertex_within_2cm": 6,
+          "samples_with_any_bottom_vertex_below_minus_2cm": 0,
+          "idle": {
+            "tick": 79,
+            "sub": 2,
+            "serial": 2,
+            "action": 4,
+            "p": [
+              149.106002807617,
+              0.0,
+              25.2979125976562
+            ],
+            "yaw": 0.343611717224121,
+            "display": [
+              149.106002807617,
+              0.0,
+              25.2979125976562
+            ],
+            "display_yaw": 0.343611657619476,
+            "input": [
+              0.0,
+              0.0
+            ],
+            "authority_move": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "target_hp": 166.0,
+            "target_distance_authority": 1.1206601858139,
+            "target_distance_display": 1.1206876039505,
+            "clip": "Idle",
+            "clip_phase": 2.25,
+            "clip_length": 2.43333339691162,
+            "pose_elapsed": 0.38,
+            "pose_duration": 0.38,
+            "pose_skill": 4,
+            "pose_serial": 2,
+            "speed": 2.08922072521124e-12,
+            "using_receipt": true,
+            "actual_bottom20mm_skin_vertices": {
+              "below_minus_2cm_LR": [
+                0,
+                0
+              ],
+              "candidate_counts_LR": [
+                631,
+                630
+              ],
+              "ground_range": [
+                0.0,
+                0.0
+              ],
+              "lowest_vertex_index_LR": [
+                29988,
+                42019
+              ],
+              "lowest_world_LR": [
+                [
+                  149.317413330078,
+                  0.00030381977558136,
+                  25.22412109375
+                ],
+                [
+                  148.910537719727,
+                  -0.000223368406295776,
+                  25.3681831359863
+                ]
+              ],
+              "max_gap_LR": [
+                0.0195758640766144,
+                0.0196455121040344
+              ],
+              "mesh": "PAX_Body_R2",
+              "mesh_resource": "res://assets/pax-rig-v1.glb::ArrayMesh_jnepw",
+              "min_gap_LR": [
+                0.00030381977558136,
+                -0.000223368406295776
+              ],
+              "source_vertices": 95490,
+              "within_2cm_LR": [
+                631,
+                630
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
