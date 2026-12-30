@@ -1,0 +1,138 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5,9 +5,6 @@
+ var combat_sent_tick:=-1
+ const Feedback=preload("res://hero_feedback.gd")
+ const CreatureFeedback=preload("res://creature_feedback.gd")
+-const ShoreRake=preload("res://shorebound_rake_presentation.gd")
+-var shore_rake_library:AnimationLibrary
+-var shore_rake_checked:=false
+ const Sim=preload("res://trial_sim.gd")
+ const Vista=preload("res://realm_vista.gd")
+ const HUD=preload("res://trial_hud.gd")
+@@ -338,8 +335,6 @@
+ var route_mode:="auto"
+ # Directions are a per-session presentation choice, not quest or save state.
+ var starter_quest_directions:=false
+-# Isolated R09 source candidate only. No player setting, persistence, or default mount.
+-var starter_route_visual_wip:=false
+ var story_chapter:=-1
+ var story_clue:Variant=null
+ var route_art:Node3D
+@@ -435,6 +430,7 @@
+ var yaw:=0.0
+ # Isolated R07 first-fight framing only; never changes input yaw or authority.
+ var first_fight_shoulder:=0.0
++const FIRST_FIGHT_CAMERA_HOME=Vector3(156,0,28)
+ var drag:=0
+ const ClickWalk=preload("res://ground_click_walk.gd")
+ var click_walk:=ClickWalk.new()
+@@ -1737,15 +1733,6 @@
+ func prepare_site_labels():
+ 	for child in g.world.find_children("*","Label3D",true,false):
+ 		Vista.readable_label(child)
+-	# Preserve the existing fork destinations and sign geometry; only extend
+-	# its world-space label read window in this default-off candidate.
+-	if starter_route_visual_wip and is_instance_valid(coast_root):
+-		var post:=coast_root.get_node_or_null("TrailWaymark0")
+-		if is_instance_valid(post) and post.has_meta("waymark") and int(post.get_meta("waymark"))==0:
+-			var directions:=post.get_node_or_null("Directions") as Label3D
+-			if is_instance_valid(directions):
+-				directions.visibility_range_end=36.
+-				directions.pixel_size=.00080
+ 
+ func build_arena():
+ 	# Original circular sanctum in a separate training dimension. All collision
+@@ -5827,6 +5814,17 @@
+ 		limit=minf(limit,lerpf(length,clipped,weight))
+ 	return focus+(eye-focus)*(limit/length)
+ 
++# Camera-only exact R07 target territory predicate, separated from held R06 animation.
++static func first_fight_camera_target(e:Dictionary)->bool:
++	var p:Dictionary=e.get("profile",{})
++	if int(e.get("chapter",-1))!=0 or p.get("id","")!="shore" or p.get("role","")!="Raker" or int(p.get("variant",-1))!=0 or p.get("attack","")!="swipe":return false
++	if e.has("site") and int(e.site)!=0:return false
++	# The compact wire has chapter/variant, not site. In chapter 0 the only
++	# other variant 0 is site 3, home 28m away, with a 12m leash.
++	# Require a conservative disjoint 10m territory even in local pictures.
++	var pos:Vector3=e.get("p",Vector3.INF)
++	return pos.is_finite() and Vector2(pos.x-FIRST_FIGHT_CAMERA_HOME.x,pos.z-FIRST_FIGHT_CAMERA_HOME.z).length()<=10.
++
+ func orbit_limit(pos:Vector3,bounds:Vector2)->Vector3:
+ 	if zone_outpost:
+ 		var point:=camera_inside(pos-Sim.Land.Wild.CENTER,Sim.Land.Wild.EXTENT)+Sim.Land.Wild.CENTER
+@@ -6003,16 +6001,7 @@
+ 		var target:Vector3=p.p
+ 		if zone_outpost: target.y=realm_height(target)
+ 		var moving:=n.position.distance_to(target)>.09
+-		# An accepted action4 receipt may displace up to 3.8m in one server tick.
+-		# The player actor is presentation only; retain true snapshot position,
+-		# combat queries, click/interaction reach, cooldowns and immediate action.
+-		if not n.has_meta("dodge_display"):
+-			n.set_meta("dodge_display",preload("res://realm_dodge_presentation.gd").new())
+-		var display_driver:RefCounted=n.get_meta("dodge_display")
+-		var unsafe:bool=link_stalled or last_snapshot_age>.35 or departing or not joined or frame.get("hub_fault",false)
+-		n.position=display_driver.step(n.position,target,p,int(frame.get("tick",-1)),String(frame.phase),unsafe,dt,realm_height)
+-		if n.has_method("observe_locomotion"):
+-			n.observe_locomotion(p,int(frame.get("tick",-1)),String(frame.phase),unsafe or last_snapshot_age>.15,dt,int(display_driver.active_serial)>=0)
++		n.position=target if n.position.distance_to(target)>4.0 else n.position.lerp(target,minf(1,dt*14))
+ 		n.rotation.y=lerp_angle(n.rotation.y,float(p.yaw),minf(1,dt*14))
+ 		n.rotation.z=1.20 if p.hp<=0 else 0.0
+ 		if n.has_method("on_action"):n.down=p.hp<=0
+@@ -6138,17 +6127,6 @@
+ 		n.position=at if n.position.distance_to(at)>(6.7 if charged else 5.) else n.position.lerp(at,minf(1,dt*13))
+ 		if zone_outpost: n.position.y=realm_height(n.position)
+ 		n.rotation.y=lerp_angle(n.rotation.y,float(e.yaw),minf(1,dt*12))
+-		# R06: exact R1 only. If absent/mismatched, native stock remains.
+-		if not shore_rake_checked and ShoreRake.matches(e):
+-			shore_rake_checked=true
+-			if FileAccess.file_exists(ShoreRake.LIBRARY_PATH) and FileAccess.get_sha256(ShoreRake.LIBRARY_PATH)==ShoreRake.LIBRARY_SHA:
+-				shore_rake_library=ResourceLoader.load(ShoreRake.LIBRARY_PATH,"AnimationLibrary",ResourceLoader.CACHE_MODE_IGNORE) as AnimationLibrary
+-		if shore_rake_library!=null and ShoreRake.matches(e) and not n.has_meta("shore_rake_checked"):
+-			n.set_meta("shore_rake_checked",true)
+-			var driver=ShoreRake.new()
+-			if driver.install(n,shore_rake_library):n.set_meta("shore_rake_driver",driver)
+-		var shore_driver=n.get_meta("shore_rake_driver",null) if n.has_meta("shore_rake_driver") else null
+-		if shore_driver!=null:shore_driver.before_stock()
+ 		if not e.cast.is_empty():
+ 			if not warnings.has(id) or int(warnings[id].seq)!=int(e.sequence):
+ 				clear_warning(id)
+@@ -6196,9 +6174,6 @@
+ 				g.EnemyArt.animate(n,g.clock,"strike",0.,false,receipt.kind,remaining)
+ 			else:
+ 				g.EnemyArt.animate(n,g.clock,"move" if moving else "idle")
+-		if shore_driver!=null:
+-			var unsafe:bool=link_stalled or last_snapshot_age>.20 or departing or not joined or frame.get("hub_fault",false) or not zone_outpost
+-			shore_driver.after_stock(n,e,int(frame.get("tick",-1)),dt,unsafe,realm_height)
+ 	if player_art.has(local_id()):
+ 		var local:Node3D=player_art[local_id()]
+ 		var bounds:=Wayfinder.extent(Wayfinder.zone(frame.phase))
+@@ -6206,11 +6181,11 @@
+ 		# Do not steer the player or change the saved camera zoom/pitch/yaw.
+ 		var desired_shoulder:=0.0
+ 		var selected:=selected_target()
+-		if zone_outpost and ShoreRake.matches(selected) and not link_stalled and not departing and last_snapshot_age<=.20 and drag==0 and not (map_open or journal_open or armory_open or controls_open or chat_open or party_open or party_mission_open or trade_open):
++		if zone_outpost and first_fight_camera_target(selected) and not link_stalled and not departing and last_snapshot_age<=.20 and drag==0 and not (map_open or journal_open or armory_open or controls_open or chat_open or party_open or party_mission_open or trade_open):
+ 			var local_delta:Vector3=(selected.p-local.position).rotated(Vector3.UP,-yaw)
+ 			var sep:=Vector2(local_delta.x,local_delta.z).length()
+ 			# Only the original open first encounter field; keep manual orbit elsewhere.
+-			var home_delta:Vector3=local.position-ShoreRake.HOME
++			var home_delta:Vector3=local.position-FIRST_FIGHT_CAMERA_HOME
+ 			if Vector2(home_delta.x,home_delta.z).length()<=10. and sep<=4.2 and local_delta.z<-.25 and absf(local_delta.x)<1.4:
+ 				var lateral:=3.0*(1.-smoothstep(2.8,4.2,sep))*(1.-smoothstep(.6,1.4,absf(local_delta.x)))
+ 				var check_at:=orbit_limit(local.position+Vector3(1.+lateral,pitch,distance).rotated(Vector3.UP,yaw),bounds)
+@@ -6741,13 +6716,7 @@
+ 				1: g.SkillFX.restoration(g,from,"phase")
+ 				2: g.SkillFX.trail(g,from+Vector3(0,0,.7).rotated(Vector3.UP,float(p.yaw)),from,Color("#c6a8f1"),"feint")
+ 				3: g.SkillFX.restoration(g,from,"recovery")
+-		4:
+-			var dodge_end:Vector3=from
+-			var display_driver:RefCounted=n.get_meta("dodge_display",null)
+-			if zone_outpost and display_driver!=null and display_driver.active_serial==int(p.action_id):
+-				dodge_end=p.p
+-				dodge_end.y=realm_height(dodge_end)
+-			g.SkillFX.trail(g,target,dodge_end,Color("#8ee6e1"),"dodge")
++		4: g.SkillFX.trail(g,target,from,Color("#8ee6e1"),"dodge")
+ 		5: g.SkillFX.restoration(g,from if zone_outpost else target,"recovery")
+ 
+ func clear_warning(id:int):
