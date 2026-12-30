@@ -1,0 +1,118 @@
+--- a/trial_hud.gd
++++ b/trial_hud.gd
+@@ -43,6 +43,7 @@
+ var target_cast_drawn:Dictionary={}
+ var coalesce_urgent_cast:=true
+ var field_plates_drawn:Dictionary={}
++var field_plate_receipts:Dictionary={}
+ var field_plates_occluded:Array[int]=[]
+ var reward_drawn_site:=-1
+ var reward_drawn_boxes:Dictionary={}
+@@ -734,6 +735,15 @@
+ 	if count>0 and slot_rect(0).merge(slot_rect(count-1)).has_point(p):return true
+ 	return world_click_regions.any(func(r):return r.has_point(p))
+ 
++# The label itself is a deliberate target affordance. Return a receipt only
++# for actual field pixels, never from a predicted position/hidden label.
++func field_plate_hit(p:Vector2)->Dictionary:
++	if not visible:return {}
++	for id in field_plates_drawn:
++		if field_plate_receipts.get(id,{}).get("rect",Rect2()).has_point(p):
++			return field_plate_receipts[id]
++	return {}
++
+ func hot_slot(p:Vector2)->int:
+ 	if not is_instance_valid(trial) or trial.map_open or trial.journal_open or trial.armory_open or trial.chat_open or trial.party_open or trial.party_mission_open or trial.trade_open or trial.controls_open or not trial.joined or trial.link_stalled or trial.departing: return 0
+ 	if not trial.frame.get("players",{}).has(trial.local_id()): return 0
+@@ -1618,6 +1628,7 @@
+ 	urgent_cast_rect=Rect2()
+ 	target_cast_drawn.clear()
+ 	field_plates_drawn.clear()
++	field_plate_receipts.clear()
+ 	field_plates_occluded.clear()
+ 	controls_drawn=Rect2()
+ 	controls_drawn_size=Vector2.ZERO
+@@ -2364,6 +2375,7 @@
+ 				field_plates_occluded.append(id)
+ 				continue
+ 			field_plates_drawn[id]=total
++			field_plate_receipts[id]={"id":id,"actor":n.get_instance_id(),"phase":phase,"tick":int(s.get("tick",-1)),"size":size,"view":camera.get_viewport().get_visible_rect().size,"time":Time.get_ticks_msec(),"anchor":at,"rect":plate}
+ 		draw_rect(plate,Color("#0c1924d9"))
+ 		draw_rect(plate,Color(accent,.75),false,1.5 if selected else 1.)
+ 		center(at+Vector2(0,-17),creature,13,accent)
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -125,6 +125,7 @@
+ var player_art:Dictionary={}
+ var foe_art:Dictionary={}
+ var target_id:=0
++var prior_plate_click:Dictionary={}
+ var warnings:Dictionary={}
+ var relay_art:Array=[]
+ var outpost_art:Dictionary={}
+@@ -3441,6 +3442,47 @@
+ 	var ids:=ordered.map(func(e):return e.id)
+ 	target_id=ids[(ids.find(target_id)+1)%ids.size()]
+ 
++# Select only the acknowledged foe whose actual painted label was clicked.
++# No new targeting authority, damage prediction or movement is introduced.
++func valid_field_plate(receipt:Dictionary)->bool:
++	if receipt.is_empty() or not combat_input_allowed() or not targeting_available() or last_snapshot_age>.45 or not is_instance_valid(hud) or not is_instance_valid(g.cam):return false
++	if frame.get("phase","")!="outpost" or receipt.get("phase","")!=frame.phase or receipt.get("size",Vector2.ZERO)!=hud.size or receipt.get("view",Vector2.ZERO)!=g.cam.get_viewport().get_visible_rect().size:return false
++	var age:=Time.get_ticks_msec()-int(receipt.get("time",-1000))
++	var ticks:=int(frame.get("tick",-1))-int(receipt.get("tick",-1))
++	if age<0 or age>450 or ticks<0 or ticks>9:return false
++	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var id:=int(receipt.get("id",0))
++	var e:Dictionary=frame.get("foes",{}).get(id,{})
++	var n:Node3D=foe_art.get(id)
++	if me.is_empty() or me.hp<=0. or me.get("travel_lock",0.)>0. or e.is_empty() or e.hp<=0. or me.p.distance_to(e.p)>Sim.Target.SELECT_RANGE:return false
++	if not is_instance_valid(n) or not n.is_visible_in_tree() or n.get_instance_id()!=int(receipt.get("actor",0)):return false
++	var anchor:=n.to_global(Vector3.UP*(float(e.profile.plate)+.22))
++	if g.cam.is_position_behind(anchor):return false
++	# A changed camera or a fast-moving/replaced actor must not turn stale
++	# label pixels into an attack on an unrelated world position.
++	return g.cam.unproject_position(anchor).distance_to(receipt.get("anchor",Vector2.INF))<=28.
++
++func field_plate_click(event:InputEventMouseButton,previous:Dictionary)->bool:
++	if not is_instance_valid(hud):return false
++	var receipt:Dictionary=hud.field_plate_hit(event.position)
++	# Selected labels deliberately disappear; permit only the OS double-click
++	# continuation of the same just-clicked label, not an invisible hit zone.
++	var continuing:bool=event.double_click and not previous.is_empty() and event.position.distance_to(previous.get("click",Vector2.INF))<=8.
++	if receipt.is_empty() and continuing:receipt=previous
++	if receipt.is_empty():return false
++	if event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not valid_field_plate(receipt):return true
++	var id:=int(receipt.id)
++	# A double click must belong to the first painted identity, even if a
++	# different enemy's label has since taken its old screen position.
++	if event.double_click and (not continuing or not valid_field_plate(previous) or target_id!=id or int(previous.id)!=id or int(previous.actor)!=int(receipt.actor)):return true
++	combat_input.cancel()
++	target_id=id
++	if not event.double_click:
++		prior_plate_click=receipt.duplicate()
++		prior_plate_click["click"]=event.position
++	mouse_enemy_attack(event.double_click,id)
++	return true
++
+ func click_target(at:Vector2)->int:
+ 	combat_input.cancel()
+ 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+@@ -4819,6 +4861,9 @@
+ 	if is_instance_valid(hud):hud.close_adventure_controls()
+ 
+ func input_event(event:InputEvent):
++	var previous_plate:Dictionary=prior_plate_click
++	if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:prior_plate_click={}
++	if event is InputEventMouseMotion and drag!=0:prior_plate_click={}
+ 	if controls_open:
+ 		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:close_adventure_controls()
+ 		return
+@@ -5335,6 +5380,7 @@
+ 			elif slot==4:send_dodge()
+ 			elif slot>0: send_action(slot)
+ 			elif is_instance_valid(hud) and hud.world_click_blocked(event.position):return
++			elif field_plate_click(event,previous_plate):return
+ 			elif targeting_available():
+ 				var picked:=click_target(event.position)
+ 				# Default remains select then double-click. Opt-in single-click

@@ -1,0 +1,709 @@
+{
+  "scope": "Native Godot 4.8 headless logical draw/input, exact frozen 3257 content plus cumulative source substitutions; scripted fixed 0.05s authority steps, no real-time graphics, Windows, GPU or WAN evidence; no live change.",
+  "parent_head": "0f72c0c8593ffbda2957b16af291fc158e7c02a6",
+  "director": "DIR-20261229-2258-R13",
+  "build": 3257,
+  "frozen_bridge_sha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+  "flow_sha256": "07ad13747cb07001f57ef6ac76369958693d13141cdd59156fdc732af0e8548a",
+  "code": {
+    "trial_hud.gd": {
+      "before": "c5c6b5451715c666f40d2cce6179e1daf3932ccee3ac736e7ecf68240feebfe1",
+      "source-wip": "f3afd12ae39feb42b6c8b73d93881159e11a491df07968b5fa015f233eb242c7"
+    },
+    "trial_runtime.gd": {
+      "before": "5c4ab655940e68b8ca30641b620b0165d1dea2541f7579c1205693082f394554",
+      "source-wip": "24ec52b70224b84262f195806d277da97f1f62a716847b3488208be14c227a89"
+    }
+  },
+  "patch_sha256": "19e93fc4c1f17c9e473f615be9f0ed5ce45f35f8a645d621a5a6b0a3510c6721",
+  "matched_receipt_comparison": {
+    "576": {
+      "rows": true,
+      "tx": true,
+      "durable": true,
+      "travel_m": true,
+      "next_relic": true
+    },
+    "1080": {
+      "rows": true,
+      "tx": true,
+      "durable": true,
+      "travel_m": true,
+      "next_relic": true
+    }
+  },
+  "journeys": {
+    "before576": {
+      "selected": [
+        {
+          "action_delta": 0,
+          "at": [
+            467.072448730469,
+            169.957672119141
+          ],
+          "body_distance": 69.6553802490234,
+          "body_radius": 20.4258154296875,
+          "distance": 7.45621585845947,
+          "foe": [
+            156.96240234375,
+            0.0,
+            29.5282440185547
+          ],
+          "hero": [
+            162.696350097656,
+            0.0,
+            34.2944793701172
+          ],
+          "hud": [
+            1024.0,
+            576.0
+          ],
+          "id": 1,
+          "move_delta": 0,
+          "name": "Shorebound Shade",
+          "pre_target": 0,
+          "rect": [
+            461.072448730469,
+            163.957672119141,
+            137.0,
+            43.0
+          ],
+          "selected": 0,
+          "tick": 1006,
+          "viewport": [
+            1024.0,
+            576.0
+          ],
+          "walk_active": false
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "travel_m": 751.11994150281,
+      "tx_count": 16,
+      "events": 48,
+      "next_relic": true,
+      "fails": [],
+      "report_sha256": "17c89538d3eebb33add02554d6bb8785cfc420f9a2454712dcdf78802f2e5109"
+    },
+    "after576": {
+      "selected": [
+        {
+          "action_delta": 0,
+          "at": [
+            467.072448730469,
+            169.957672119141
+          ],
+          "body_distance": 69.6553802490234,
+          "body_radius": 20.4258154296875,
+          "distance": 7.45621585845947,
+          "foe": [
+            156.96240234375,
+            0.0,
+            29.5282440185547
+          ],
+          "hero": [
+            162.696350097656,
+            0.0,
+            34.2944793701172
+          ],
+          "hud": [
+            1024.0,
+            576.0
+          ],
+          "id": 1,
+          "move_delta": 0,
+          "name": "Shorebound Shade",
+          "pre_target": 0,
+          "rect": [
+            461.072448730469,
+            163.957672119141,
+            137.0,
+            43.0
+          ],
+          "selected": 1,
+          "tick": 1006,
+          "viewport": [
+            1024.0,
+            576.0
+          ],
+          "walk_active": false
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "travel_m": 751.11994150281,
+      "tx_count": 16,
+      "events": 48,
+      "next_relic": true,
+      "fails": [],
+      "report_sha256": "1a7160c744987e3fbeb0997813db0a9f13e66be148fa3bc47ff48db7cce32f9e"
+    },
+    "before1080": {
+      "selected": [
+        {
+          "action_delta": 0,
+          "at": [
+            940.985900878906,
+            315.538543701172
+          ],
+          "body_distance": 71.0230865478516,
+          "body_radius": 31.4640101623535,
+          "distance": 11.8949241638184,
+          "foe": [
+            156.702011108398,
+            0.0,
+            29.0336647033691
+          ],
+          "hero": [
+            165.689819335938,
+            0.0,
+            36.8252334594727
+          ],
+          "hud": [
+            1920.0,
+            1080.0
+          ],
+          "id": 1,
+          "move_delta": 0,
+          "name": "Shorebound Shade",
+          "pre_target": 0,
+          "rect": [
+            934.985900878906,
+            309.538543701172,
+            137.0,
+            43.0
+          ],
+          "selected": 0,
+          "tick": 992,
+          "viewport": [
+            1920.0,
+            1080.0
+          ],
+          "walk_active": false
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "travel_m": 751.11994150281,
+      "tx_count": 16,
+      "events": 48,
+      "next_relic": true,
+      "fails": [],
+      "report_sha256": "ddea2872d273330c7c184fb6718618c839e5ac213487a91fe104fa995e56ed4f"
+    },
+    "after1080_fresh": {
+      "selected": [
+        {
+          "action_delta": 0,
+          "at": [
+            940.985900878906,
+            315.538543701172
+          ],
+          "body_distance": 71.0230865478516,
+          "body_radius": 31.4640101623535,
+          "distance": 11.8949241638184,
+          "foe": [
+            156.702011108398,
+            0.0,
+            29.0336647033691
+          ],
+          "hero": [
+            165.689819335938,
+            0.0,
+            36.8252334594727
+          ],
+          "hud": [
+            1920.0,
+            1080.0
+          ],
+          "id": 1,
+          "move_delta": 0,
+          "name": "Shorebound Shade",
+          "pre_target": 0,
+          "receipt": {
+            "actor_match": true,
+            "age_ms": 80,
+            "allowed": true,
+            "anchor_drift": 0.0,
+            "id": 1,
+            "node": true,
+            "phase": "outpost",
+            "rect": [
+              934.985900878906,
+              309.538543701172,
+              137.0,
+              38.0
+            ],
+            "size_match": true,
+            "snapshot_age": 0.0,
+            "tick_delta": 0,
+            "valid": true,
+            "view_match": true
+          },
+          "rect": [
+            934.985900878906,
+            309.538543701172,
+            137.0,
+            43.0
+          ],
+          "selected": 1,
+          "tick": 992,
+          "viewport": [
+            1920.0,
+            1080.0
+          ],
+          "walk_active": false
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "travel_m": 751.11994150281,
+      "tx_count": 16,
+      "events": 48,
+      "next_relic": true,
+      "fails": [],
+      "report_sha256": "11e20c15f497cb95a65b072c0852108a8437d4cb0e8f4902549030f6fdcb2e29"
+    },
+    "after1080_stale": {
+      "selected": [
+        {
+          "action_delta": 0,
+          "at": [
+            940.985900878906,
+            315.538543701172
+          ],
+          "body_distance": 71.0230865478516,
+          "body_radius": 31.4640101623535,
+          "distance": 11.8949241638184,
+          "foe": [
+            156.702011108398,
+            0.0,
+            29.0336647033691
+          ],
+          "hero": [
+            165.689819335938,
+            0.0,
+            36.8252334594727
+          ],
+          "hud": [
+            1920.0,
+            1080.0
+          ],
+          "id": 1,
+          "move_delta": 0,
+          "name": "Shorebound Shade",
+          "pre_target": 0,
+          "receipt": {
+            "actor_match": true,
+            "age_ms": 622,
+            "allowed": true,
+            "anchor_drift": 0.0,
+            "id": 1,
+            "node": true,
+            "phase": "outpost",
+            "rect": [
+              934.985900878906,
+              309.538543701172,
+              137.0,
+              38.0
+            ],
+            "size_match": true,
+            "snapshot_age": 0.0,
+            "tick_delta": 0,
+            "valid": false,
+            "view_match": true
+          },
+          "rect": [
+            934.985900878906,
+            309.538543701172,
+            137.0,
+            43.0
+          ],
+          "selected": 0,
+          "tick": 992,
+          "viewport": [
+            1920.0,
+            1080.0
+          ],
+          "walk_active": false
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "travel_m": 751.11994150281,
+      "tx_count": 16,
+      "events": 48,
+      "next_relic": true,
+      "fails": [],
+      "report_sha256": "434b07f6a5e1ad09b2638a6be34f4bb3600098c416ad4c74739cb98cbba7deca"
+    },
+    "guards_final": {
+      "selected": [
+        {
+          "action_delta": 0,
+          "at": [
+            467.072448730469,
+            169.957672119141
+          ],
+          "body_distance": 69.6553802490234,
+          "body_radius": 20.4258154296875,
+          "distance": 7.45621585845947,
+          "foe": [
+            156.96240234375,
+            0.0,
+            29.5282440185547
+          ],
+          "hero": [
+            162.696350097656,
+            0.0,
+            34.2944793701172
+          ],
+          "hud": [
+            1024.0,
+            576.0
+          ],
+          "id": 1,
+          "move_delta": 0,
+          "name": "Shorebound Shade",
+          "pre_target": 0,
+          "rect": [
+            461.072448730469,
+            163.957672119141,
+            137.0,
+            43.0
+          ],
+          "selected": 1,
+          "tick": 1006,
+          "viewport": [
+            1024.0,
+            576.0
+          ],
+          "walk_active": false
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "travel_m": 751.11994150281,
+      "tx_count": 16,
+      "events": 48,
+      "next_relic": true,
+      "fails": [],
+      "report_sha256": "c151da1b1839d4873b2b8c536f0d95ab8cd38eb9b14a268689881dd5a6166715"
+    },
+    "guard_first_harness_error": {
+      "selected": [
+        {
+          "action_delta": 0,
+          "at": [
+            467.072448730469,
+            169.957672119141
+          ],
+          "body_distance": 69.6553802490234,
+          "body_radius": 20.4258154296875,
+          "distance": 7.45621585845947,
+          "foe": [
+            156.96240234375,
+            0.0,
+            29.5282440185547
+          ],
+          "hero": [
+            162.696350097656,
+            0.0,
+            34.2944793701172
+          ],
+          "hud": [
+            1024.0,
+            576.0
+          ],
+          "id": 1,
+          "move_delta": 0,
+          "name": "Shorebound Shade",
+          "pre_target": 0,
+          "rect": [
+            461.072448730469,
+            163.957672119141,
+            137.0,
+            43.0
+          ],
+          "selected": 1,
+          "tick": 1006,
+          "viewport": [
+            1024.0,
+            576.0
+          ],
+          "walk_active": false
+        }
+      ],
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "travel_m": 751.11994150281,
+      "tx_count": 16,
+      "events": 48,
+      "next_relic": true,
+      "fails": [
+        "Journal guards prior painted label"
+      ],
+      "report_sha256": "ef85c53a9886632dde1fd895b686ee84d9fe27ff1c53d87a523ff5b81f2a62be"
+    }
+  },
+  "guards": [
+    {
+      "action_delta": 1,
+      "after": 1,
+      "before": 1,
+      "case": "same label double click after selected label hides",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 0,
+      "after": 0,
+      "before": 0,
+      "case": "modified label click consumed",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 0,
+      "after": 0,
+      "before": 0,
+      "case": "stale snapshot label click consumed",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 0,
+      "after": 0,
+      "before": 0,
+      "case": "old drawn label after HUD resize consumed",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 0,
+      "after": 0,
+      "before": 0,
+      "case": "painted label with departed foe consumed",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 0,
+      "after": 0,
+      "before": 0,
+      "case": "Journal guards prior painted label",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 0,
+      "after": 0,
+      "before": 0,
+      "case": "double without preceding label click consumed",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 1,
+      "after": 1,
+      "before": 0,
+      "case": "opt-in label single click same selected foe",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1006,
+      "walk_active": false
+    },
+    {
+      "action_delta": 1,
+      "after": 1,
+      "before": 0,
+      "case": "in-reach opt-in nameplate uses actual basic action",
+      "move_delta": 0,
+      "pass": true,
+      "tick": 1016,
+      "walk_active": false
+    },
+    {
+      "action_id_after": 8,
+      "action_id_before": 7,
+      "after_hp": 78.0,
+      "before_hp": 106.0,
+      "case": "actual authoritative in-range hit",
+      "player_basic_cd": 0.75,
+      "target": 1,
+      "tick": 1017
+    }
+  ],
+  "guard_initial_fixture_error": "J open legitimately emits zero movement. Initial counter included opening J itself; corrected measurement starts after J opens. Retained failed fixture evidence; no runtime change for this correction.",
+  "wide_stale_failure": "First 1920 paired frame waited two process frames; age 622ms, valid false and selected 0. Deliberate stale draw gate correctly consumed. Fresh test queues native HUD draw and immediately dispatches via deferred callback after that draw; receipt age 80ms, same tick/projection/identity, selected 1. No gate relaxation.",
+  "live_check": {
+    "public_health": "HTTP 200 ready",
+    "root_bytes": 1130684,
+    "channel_sha256": "0eea03568bd24ecee227b38dd9efc3a688bf59f0f64ddf3498050f0228d2821c",
+    "root_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+    "ordinary_immutable_http": 200,
+    "private_read": "2026-12-30T08:41:28.064Z",
+    "heartbeat": "2026-12-30T08:40:51.546Z",
+    "ready": true,
+    "occupied": false,
+    "promotion_intent": false,
+    "build": 3255,
+    "version_id": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "active_containers": 1
+  }
+}
