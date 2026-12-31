@@ -1,0 +1,992 @@
+{
+  "director": "DIR-20261231-0450-R26",
+  "state": "R110 separate source-only HOLD; R101/R106 immutable; R108/R109 separate HOLD; 3255 unchanged",
+  "base_head": "b2cba6134f53fa2de3a619c290a49cafe24244a9",
+  "source_base_sha256": {
+    "trial_runtime.gd": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c",
+    "game.gd": "767c103d7f2b6f887040f3a6ecb1708a999a8fa75a4286e3efa7bd70cb513a54"
+  },
+  "source_candidate_sha256": {
+    "trial_runtime.gd": "81f56482da265af4e57ae2b8aec587f10fad37001fa572020eefda9122ea745f",
+    "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+  },
+  "patch_sha256": "7bcca0eae57ceb37f2bbbd8da284c479a2fb515af024ebccaaa9e7a1c7e075eb",
+  "base_pins": {
+    "r101": {
+      "authority": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1",
+      "game.pck": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e",
+      "flow.bin": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+      "native.pck": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+    },
+    "r106": {
+      "authority": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "game.pck": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+      "flow.bin": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+      "native.pck": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    }
+  },
+  "pack_sha256": {
+    "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+  },
+  "source_and_log_sha256": {
+    "trial_runtime.gd": "81f56482da265af4e57ae2b8aec587f10fad37001fa572020eefda9122ea745f",
+    "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336",
+    "native_focus.py": "8f7613e42fc6233ee8a8d7fb7631a499041f4e0feeb58018e50c1e89ca04a4a0",
+    "host/verify.gd": "4cb99152f8f569200bfa3903b8ebef88367f36f5b5b23cf673ba919481a920f5",
+    "host/project.godot": "6beade47b5a910a81f17003ea837d6493f282f4fbd5e94c698e7963ccef61e65",
+    "host/tls_motion_source.txt": "ad3d42d3c9f8b391dfe914e605009cd4b58fb72d39a2f8da692e1bdff5e26b01",
+    "host/tls_motion_source.first.txt": "9b2ea7e07eaad43c218f8cec84918996a4b57dbfeae976b36a6b7b04be2f05b4",
+    "publish/tests/evidence/dir-r26-focus-interruption.patch": "7bcca0eae57ceb37f2bbbd8da284c479a2fb515af024ebccaaa9e7a1c7e075eb",
+    "patch-verify/apply.log": "cd00d3acb22c64eb7a636bd95b29ddff8d7a99577c0b5dc904951f39643d806e",
+    "patch-verify/reverse.log": "cd00d3acb22c64eb7a636bd95b29ddff8d7a99577c0b5dc904951f39643d806e",
+    "make_evidence.py": "3cbf15cf10249527ff1403f8b04cd95d2b3772f812534483125f2062ee104cbc",
+    "out/native-held/escape.json": "59d78248f22cd55ec967eb7278a54a3b8b21bd1e3f34947f402571a8343c6b1c",
+    "out/native-held/supervision.json": "93c787020fadaee7606510d99e77fd6969e8dc3ac7adff0c7d523d16e4a706ea",
+    "out/native-held/client.log": "1f1731659cb479d70a38da079bd1dede31d30324b1f47f5e42323f8a45642bb5",
+    "out/native-held/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-candidate/escape.json": "c483245e34d331c4fe9d4c4292c01c48540c70df4e2f2ecae9ce923d8c29caa6",
+    "out/native-candidate/supervision.json": "8dbfba26f72b9a5b82426ea981bf5e1b14e3e3db936a8aed2db1d9de9692dbc0",
+    "out/native-candidate/client.log": "70bb7c6d1d0a4739364fedd47af2042ceb8b498c98d2c30d467251bcffcd93d0",
+    "out/native-candidate/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-held-initial/escape.json": "fb8503c8bad9ace9874eb3304ba404420724337c7f14d48579ef15e2c68a8ff8",
+    "out/native-held-initial/supervision.json": "2c4c2b99a6170a223690d316bd11342d45ea164f1569c8a959193d6ffd0a50ff",
+    "out/native-held-initial/client.log": "39ea83085ee52ebfce602a654fc0ac54af3c838d91812f19ae784e4e26c53374",
+    "out/native-held-initial/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52"
+  },
+  "archive": {
+    "bytes": 148788,
+    "sha256": "11c211d600cae2d76ce17737412dcb3dc5c8b92dc3041510211a43a8bd5c08d2",
+    "members": 23
+  },
+  "observed_initial_live": {
+    "build": 3255,
+    "public_health": "200 ready",
+    "heartbeat_utc_ms": 1798729492032,
+    "heartbeat_pacific": "2026-12-31 07:04:52.032",
+    "ready": true,
+    "occupied_at_read": false,
+    "intent_at_read": false,
+    "active_containers": 1,
+    "worker_deployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+    "worker_version": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "channel_git_blob": "cf847ec51c380ac455316b5c13ee76f17b67bb6e",
+    "release_git_blob": "53e51b4a8562f329db664aa5602ee1992940a395",
+    "bridge_git_blob": "b5ce547e3fb6f2fa695f5adfa1a22ed7aa92b20a"
+  },
+  "runs": {
+    "held": {
+      "observation": {
+        "continued": 3.36003375053406,
+        "restarted": 3.9200394153595,
+        "resume_error": 0.0,
+        "rows": [
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold after Orin",
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 203
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W actual authority movement",
+            "p": [
+              186.5791015625,
+              0.0,
+              65.268310546875
+            ],
+            "queued": 0,
+            "seq": 11,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 212
+          },
+          {
+            "act_seq": 94,
+            "drag": 2,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W plus captured orbit",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 13,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 215
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "synthetic focus notification while W/RMB held",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 13,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 215
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "after authority settle",
+            "p": [
+              184.980590820312,
+              0.0,
+              63.3201599121094
+            ],
+            "queued": 0,
+            "seq": 20,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 221
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "W still physically held",
+            "p": [
+              182.849243164062,
+              0.0,
+              60.7226257324219
+            ],
+            "queued": 0,
+            "seq": 31,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 238
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "released W and RMB",
+            "p": [
+              182.849243164062,
+              0.0,
+              60.7226257324219
+            ],
+            "queued": 0,
+            "seq": 37,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 244
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "intentional fresh W resumes normally",
+            "p": [
+              185.335815429688,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 52,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 262
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold normal resume",
+            "p": [
+              185.335815429688,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 302
+          }
+        ],
+        "scope": "Actual local Linux headless native TLS controlled focus notification with synthetic retained W/RMB. Not physical OS focus/Windows/GPU/WAN or visual motion proof."
+      },
+      "supervision": {
+        "mode": "held",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 204,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      }
+    },
+    "candidate": {
+      "observation": {
+        "continued": 0.0,
+        "restarted": 3.64003658294678,
+        "resume_error": 0.0,
+        "rows": [
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold after Orin",
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 196
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W actual authority movement",
+            "p": [
+              186.5791015625,
+              0.0,
+              65.268310546875
+            ],
+            "queued": 0,
+            "seq": 11,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 205
+          },
+          {
+            "act_seq": 94,
+            "drag": 2,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W plus captured orbit",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 13,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 208
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": true,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "synthetic focus notification while W/RMB held",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 14,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 208
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": true,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "after authority settle",
+            "p": [
+              185.86865234375,
+              0.0,
+              64.4024658203125
+            ],
+            "queued": 0,
+            "seq": 21,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 214
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": true,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "W still physically held",
+            "p": [
+              185.86865234375,
+              0.0,
+              64.4024658203125
+            ],
+            "queued": 0,
+            "seq": 34,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 227
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "released W and RMB",
+            "p": [
+              185.86865234375,
+              0.0,
+              64.4024658203125
+            ],
+            "queued": 0,
+            "seq": 40,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 233
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "intentional fresh W resumes normally",
+            "p": [
+              188.177612304688,
+              0.0,
+              67.2164611816406
+            ],
+            "queued": 0,
+            "seq": 55,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 251
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold normal resume",
+            "p": [
+              188.177612304688,
+              0.0,
+              67.2164611816406
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 292
+          }
+        ],
+        "scope": "Actual local Linux headless native TLS controlled focus notification with synthetic retained W/RMB. Not physical OS focus/Windows/GPU/WAN or visual motion proof."
+      },
+      "supervision": {
+        "mode": "candidate",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 204,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      }
+    },
+    "held-initial": {
+      "observation": {
+        "continued": 3.36003375053406,
+        "restarted": 0.0,
+        "rows": [
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold after Orin",
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 209
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W actual authority movement",
+            "p": [
+              186.5791015625,
+              0.0,
+              65.268310546875
+            ],
+            "queued": 0,
+            "seq": 11,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 218
+          },
+          {
+            "act_seq": 94,
+            "drag": 2,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W plus captured orbit",
+            "p": [
+              186.223876953125,
+              0.0,
+              64.8353881835938
+            ],
+            "queued": 0,
+            "seq": 13,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 220
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "synthetic focus notification while W/RMB held",
+            "p": [
+              186.223876953125,
+              0.0,
+              64.8353881835938
+            ],
+            "queued": 0,
+            "seq": 13,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 220
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "after authority settle",
+            "p": [
+              184.980590820312,
+              0.0,
+              63.3201599121094
+            ],
+            "queued": 0,
+            "seq": 20,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 227
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "W still physically held",
+            "p": [
+              182.849243164062,
+              0.0,
+              60.7226257324219
+            ],
+            "queued": 0,
+            "seq": 31,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 243
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "released W and RMB",
+            "p": [
+              182.849243164062,
+              0.0,
+              60.7226257324219
+            ],
+            "queued": 0,
+            "seq": 37,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 250
+          },
+          {
+            "act_seq": 94,
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "intentional fresh W resumes normally",
+            "p": [
+              182.849243164062,
+              0.0,
+              60.7226257324219
+            ],
+            "queued": 0,
+            "seq": 53,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "tick": 266
+          }
+        ]
+      },
+      "supervision": {
+        "mode": "held",
+        "dual": false,
+        "client_exit": 9,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      }
+    }
+  },
+  "durable_exact_equal": true,
+  "limitations": [
+    "Explicit synthetic WM focus notification with W retained by Input parser and actual local acknowledged TLS motion, not verified operating-system Alt-Tab or physical Windows focus behavior",
+    "At focus loss candidate releases drag, clears click destination and combat pending state, clears plate click, stops manual movement and blocks while real native window unfocused. Only retained W and RMB tested; no active clickwalk or queued-combat state exercised; these cancellation calls are source reviewed",
+    "No physical Windows/GPU/WAN/human/qualifying in-engine video or final compiled export; no live/staging edit",
+    "Initial held trial reached an edge after focus drift; new fresh W along same heading could not move. Preserved failure and reversed fresh restart heading in both final trials."
+  ]
+}

@@ -1,0 +1,35 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -3860,8 +3860,20 @@
+ 	if not click_walk.active():return manual
+ 	return click_walk.intent(frame.players[local_id()].p,Time.get_ticks_msec())
+ 
++# Window focus loss is not a gameplay action. Stop the existing intent
++# immediately and require release of held movement before accepting it again.
++func suspend_adventure_input():
++	release_drag(false)
++	cancel_click_walk()
++	combat_input.cancel()
++	prior_plate_click={}
++	if not running or not joined or departing or dedicated:return
++	controls_release_guard=true
++	send_move(Vector2.ZERO)
++
+ func physical_move()->Vector2:
+ 	if controls_open:return Vector2.ZERO
++	if DisplayServer.get_name()!="headless" and not get_window().has_focus():return Vector2.ZERO
+ 	if controls_release_guard:
+ 		if ClickWalk.held():return Vector2.ZERO
+ 		controls_release_guard=false
+--- a/game.gd
++++ b/game.gd
+@@ -1851,8 +1851,7 @@
+ 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+ 		stop_camera_drag(false)
+ 		if is_instance_valid(trial):
+-			trial.release_drag(false)
+-			trial.cancel_click_walk(true)
++			trial.suspend_adventure_input()
+ 
+ func panel_binding(key:int)->String:
+ 	match key:
