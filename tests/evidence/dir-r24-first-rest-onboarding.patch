@@ -1,0 +1,32 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5463,6 +5463,14 @@
+ 
+ func prompt()->String:
+ 	var normal:=witness_prompt()
++	# The first-journey route used to replace the existing hearth interaction
++	# with travel/combat instructions. Keep the actual local action sovereign.
++	# Only the exact base rest result qualifies: story/rescue/service prompts
++	# still win, and no new server event or quest state is introduced.
++	if joined and not link_stalled and not departing and last_snapshot_age<=.45 and normal in ["E   Rest at the hearth","Hearth   •   Fully rested"]:
++		var resting:Dictionary=frame.get("players",{}).get(local_id(),{})
++		if not resting.is_empty() and Sim.Land.Sites.nearby(resting.p)==0 and Sim.Land.Sites.hearth(resting.p):
++			return "E   Rest at hearth • Restore full HP" if resting.hp<resting.max_hp else "Hearth • Full health • Walk on when ready"
+ 	if joined and not link_stalled and not departing and current_route()=="commission" and nearby_rescue().is_empty():
+ 		var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 		if Journey.apprentice_local(frame,own,realm_build):return starter_direction_note(Journey.apprentice_goal(frame,own).onboard.controls)
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -167,6 +167,12 @@
+ 			task="Recover a memory fragment"
+ 			why="Recover a clue to your lost memory."
+ 			controls="Follow the gold arrow • E when close"
++		# Teach the existing Tidewatch landmark as an optional service, not
++		# a route objective. Limit the explanation to the opening encounter
++		# (before the first clue) and its immediate approach; no popup or
++		# persisted tutorial flag. The task and actual E target stay intact.
++		if bits in [0,story.TALK] and me.p.distance_to(Sim.Land.SITES[0]+Sim.Land.Sites.REST)<=18.:
++			why="Lantern ring: step inside, E restores health."
+ 	elif stage==1:
+ 		title="FIRST EQUIPMENT • 2/3"
+ 		progress="Aether %d/2 • First relic not yet earned"%mini(int(me.get("aether",0)),2)
