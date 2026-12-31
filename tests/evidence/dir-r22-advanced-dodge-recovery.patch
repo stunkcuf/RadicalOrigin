@@ -1,0 +1,135 @@
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -41,6 +41,10 @@
+ const TICK=.05
+ const PURSUIT_MISS=.75
+ const PURSUIT_HIT=.30
++# One existing pursuit-hit recovery interval must remain after dodge guard.
++# This is a server-only floor; earned protection, normal cooldown and refunds
++# still apply, but refunds cannot erase the exposed interval.
++const DODGE_EXPOSED_RECOVERY=PURSUIT_HIT
+ const HUNT_SUPPORT_BUILD=3054
+ const HUNT_SUPPORT_TICKS=160 # Eight seconds from a real enemy hit.
+ const HUNT_SUPPORT_MIN=5. # Actual wound HP restored, not nominal spell power.
+@@ -240,7 +244,7 @@
+ 	players[id]={"weapon_choice":Choices.EMPTY.duplicate(),"armor":Armor.EMPTY.duplicate(),"advancement":Progress.EMPTY.duplicate(),"supplies":Supplies.EMPTY.duplicate(),"story":Story.EMPTY.duplicate(),"id":id,"name":clean_name(name),"people":people,"style":style,"slot":slot,"ready":id==leader_id,"clears":0,"ore":0,"seal":0,"commission_active":false,"commissions":0,"expeditions":0,"atlas":0,"heartwood":0,"tidal":0,"routes":0,"glass":0,"aether":0,"relics":0,"relic":0,"hub_cd":0.0,"travel_lock":0.0,"recall_combat":0.0,"recall_request":0.0,"trial_opted":false,"field_contrib":false,
+ 		"p":arrival_position(slot),"yaw":0.0,"hp":max_hp,"max_hp":max_hp,
+ 		"move":Vector2.ZERO,"last_input":0,"last_action":0,"last_input_tick":tick,"queued":[],
+-		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
++		"basic":0.0,"power":0.0,"heal":0.0,"dodge":0.0,"dodge_recovery_floor":0.0,"invuln":0.0,"action":0,"action_id":0,"hits":0,"revives":0,"fx":Vector3.ZERO}
+ 	return true
+ 
+ # A transfer keeps the exact same authoritative player dictionary (including
+@@ -279,6 +283,7 @@
+ 	p.hits=0
+ 	p.revives=0
+ 	for key in ["basic","power","heal","dodge","invuln","hub_cd"]: p[key]=0.0
++	p.dodge=float(p.dodge_recovery_floor)
+ 	players[id]=p
+ 
+ static func zone_for_phase(value:String)->int:
+@@ -1357,6 +1362,7 @@
+ 		p.queued=[]
+ 		p.hub_cd=0.0
+ 		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
++		p.dodge=float(p.dodge_recovery_floor)
+ 
+ func movement(id:int,seq:int,dir:Vector2)->bool:
+ 	if not players.has(id): rejected+=1;return false
+@@ -1647,6 +1653,7 @@
+ 		p.field_contrib=false
+ 		p.erase("salvage_choice");p.erase("salvage_generation")
+ 		for key in ["basic","power","heal","dodge","invuln","hub_cd"]: p[key]=0.0
++		p.dodge=float(p.dodge_recovery_floor)
+ 	var scale_:float=1.0+float(maxi(0,players.size()-1))*.30
+ 	for i in range(WILD_HOMES.size()):
+ 		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
+@@ -2155,6 +2162,7 @@
+ 		Counter.clear(p)
+ 		p.p=arrival_position(int(p.slot))
+ 		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
++		p.dodge=float(p.dodge_recovery_floor)
+ 		p.queued=[]
+ 		p.move=Vector2.ZERO
+ 		p.hits=0
+@@ -2280,7 +2288,7 @@
+ 			p.power=maxf(0.,float(p.power)-2.5)
+ 			p.heal=maxf(0.,float(p.heal)-2.5)
+ 		6:
+-			p.dodge=maxf(0.,float(p.dodge)-1.25)
++			p.dodge=maxf(float(p.dodge_recovery_floor),float(p.dodge)-1.25)
+ 			p.erase("interpose_guard")
+ 			p.invuln=maxf(float(p.invuln),.55)
+ 		7:
+@@ -2846,7 +2854,7 @@
+ 					elif style==1 and stance==2:
+ 						p.heal=maxf(0.,float(p.heal)-discipline)
+ 					elif style==2 and stance==0:
+-						p.dodge=maxf(0.,float(p.dodge)-discipline)
++						p.dodge=maxf(float(p.dodge_recovery_floor),float(p.dodge)-discipline)
+ 			if effective: p.heal=maxf(0.,float(p.heal)-Progress.technique(p.advancement,1)-Weapon.refine_signature(refined,weapon_choice))
+ 			p.power=Kit.cd(style,2)*Progress.factor(p.advancement,1)*Loadouts.signature_factor(Loadouts.active(p),Loadouts.mastered(p),Loadouts.triad_active(p))
+ 		3:
+@@ -2860,10 +2868,10 @@
+ 				# pressing it is a choice rather than free health regeneration.
+ 				p.erase("interpose_guard")
+ 				p.invuln=maxf(float(p.invuln),sustain_window(style,p.heartwood,p.relic))
+-				if style==2: p.dodge=maxf(0.0,float(p.dodge)-.65)
++				if style==2: p.dodge=maxf(float(p.dodge_recovery_floor),float(p.dodge)-.65)
+ 			p.heal=[8.0,7.0,6.0,10.0][style]*Loadouts.sustain_factor(Loadouts.active(p),Loadouts.mastered(p),Loadouts.triad_active(p))*Gear.sustain_factor(p)*Marks.factor(p,3)
+ 		4:
+-			if p.dodge>0: return
++			if p.dodge>0 or p.dodge_recovery_floor>0: return
+ 			tactics.clear_guard(p)
+ 			counter_arm(p)
+ 			var d:=Vector3(dodge_dir.x,0,dodge_dir.y) if explicit_dodge else Vector3(p.move.x,0,p.move.y).normalized()
+@@ -2872,7 +2880,8 @@
+ 			for i in range(10): p.p=walk(p.p,d*.38)
+ 			p.erase("interpose_guard")
+ 			p.invuln=Progress.guard(p.advancement,Armguard.guard(p))
+-			p.dodge=(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)*Loadouts.dodge_factor(Loadouts.active(p),Loadouts.mastered(p),Loadouts.triad_active(p))*Marks.factor(p,1)*Charms.wrist_dodge(p)
++			p.dodge_recovery_floor=float(p.invuln)+DODGE_EXPOSED_RECOVERY
++			p.dodge=maxf(float(p.dodge_recovery_floor),(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)*Loadouts.dodge_factor(Loadouts.active(p),Loadouts.mastered(p),Loadouts.triad_active(p))*Marks.factor(p,1)*Charms.wrist_dodge(p))
+ 		_: return
+ 	p.action=2 if code==Kit.ALTERNATE else code
+ 	p.fx=fx_at
+@@ -2890,7 +2899,7 @@
+ 				if personal_loot[id].is_empty(): personal_loot.erase(id)
+ 	for i in range(node_cd.size()): node_cd[i]=maxf(0,node_cd[i]-TICK)
+ 	for p in players.values():
+-		for key in ["basic","power","heal","dodge","invuln","hub_cd","travel_lock","recall_combat","recall_request"]: p[key]=maxf(0,float(p[key])-TICK)
++		for key in ["basic","power","heal","dodge","dodge_recovery_floor","invuln","hub_cd","travel_lock","recall_combat","recall_request"]: p[key]=maxf(0,float(p[key])-TICK)
+ 		if p.has("interpose_guard") and (p.invuln<=0. or p.hp<=0 or not Tactics.inside(tactic_zone(),tactic_stage(),p)):p.erase("interpose_guard")
+ 		if p.has("discipline_cd"):p.discipline_cd=maxf(0.,float(p.discipline_cd)-TICK)
+ 		if tick-int(p.last_input_tick)>12: p.move=Vector2.ZERO
+--- a/game/realm_world.gd
++++ b/game/realm_world.gd
+@@ -13,7 +13,7 @@
+ # Bounded same-process field return. Old authorities still understand every
+ # durable wilderness record; this transient cache never enters a save or RPC.
+ const LOCAL_RETURN_TICKS=2400 # 120 seconds of authoritative simulation
+-const RETURN_CLOCKS=["basic","power","heal","dodge","invuln","hub_cd","recall_combat","recall_request","travel_lock"]
++const RETURN_CLOCKS=["basic","power","heal","dodge","dodge_recovery_floor","invuln","hub_cd","recall_combat","recall_request","travel_lock"]
+ var local_returns:Dictionary={}
+ const ReservoirSim=preload("res://realm_reservoir_sim.gd")
+ const FrontierSim=preload("res://realm_frontier_sim.gd")
+@@ -326,7 +326,7 @@
+ 	var entering:=destination==FIELD
+ 	var local:Vector3=p.p-Sim.VERGE if entering else p.p
+ 	var movement_state:Dictionary={}
+-	for key in ["yaw","move","hp","basic","power","heal","dodge","invuln","hub_cd"]:
++	for key in ["yaw","move","hp","basic","power","heal","dodge","dodge_recovery_floor","invuln","hub_cd"]:
+ 		movement_state[key]=p[key]
+ 	if not transfer(id,destination): return false
+ 	p.merge(movement_state,true)
+--- a/game/realm_resonance.gd
++++ b/game/realm_resonance.gd
+@@ -36,7 +36,7 @@
+ 	match rank_:
+ 		Sets.VANGUARD: p.hp=minf(p.max_hp,p.hp+12.)
+ 		Sets.RENEWAL: p.heal=maxf(0.,p.heal-1.25)
+-		Sets.PURSUIT: p.dodge=maxf(0.,p.dodge-.45)
++		Sets.PURSUIT: p.dodge=maxf(float(p.get("dodge_recovery_floor",0.)),p.dodge-.45)
+ 
+ static func packet(zone:int,roster:Dictionary)->PackedInt32Array:
+ 	var data:=PackedInt32Array([FEATURE,zone,roster.size()])
