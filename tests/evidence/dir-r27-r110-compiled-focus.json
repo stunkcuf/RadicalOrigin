@@ -1,0 +1,1713 @@
+{
+  "director": "DIR-20261231-0750-R27",
+  "state": "R110 exact compiled standalone internal HOLD (R112 packaging record only); R101/R106 immutable, R108/R109/R111 separate source HOLD; build3255 unchanged",
+  "base_head": "2e2973568f259561d2bc0b1e35dff53667190925",
+  "original_R110_commit": "d9a71413c87c06e19184e4f92220fcf106162ce2",
+  "source_patch_sha256": "7bcca0eae57ceb37f2bbbd8da284c479a2fb515af024ebccaaa9e7a1c7e075eb",
+  "source_sha256": {
+    "trial_runtime.gd": "81f56482da265af4e57ae2b8aec587f10fad37001fa572020eefda9122ea745f",
+    "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+  },
+  "base_pins": {
+    "r101": {
+      "authority": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1",
+      "game.pck": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e",
+      "flow.bin": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+      "native.pck": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+    },
+    "r106": {
+      "authority": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "game.pck": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+      "flow.bin": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+      "native.pck": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    }
+  },
+  "pack_sha256": {
+    "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+  },
+  "compiled_pins": {
+    "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+    "inherited_release_info": 3257,
+    "base": {
+      "native.pck": {
+        "bytes": 5232784,
+        "sha256": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+      },
+      "flow.bin": {
+        "bytes": 1467772,
+        "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+      },
+      "game.pck": {
+        "bytes": 1476604,
+        "sha256": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "authority": {
+        "bytes": 81060772,
+        "sha256": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80"
+      }
+    },
+    "resources": {
+      "native": {
+        "unchanged": 411,
+        "changed": [
+          "game.gdc",
+          "trial_runtime.gdc"
+        ],
+        "added": []
+      },
+      "flow": {
+        "unchanged": 116,
+        "changed": [
+          "game.gdc",
+          "trial_runtime.gdc"
+        ],
+        "added": []
+      },
+      "bridge": {
+        "unchanged": 6,
+        "changed": [
+          "flow.bin",
+          "release_bridge.gdc"
+        ]
+      }
+    },
+    "output": {
+      "native.pck": {
+        "bytes": 5233744,
+        "sha256": "7020487d5b14965f16eb52b79704195fb39b2cbca0ef5c3d9f9c36df67d8c650"
+      },
+      "authority": {
+        "bytes": 81061732,
+        "sha256": "52f5c9ee4fce1982c2fbc5024a42a5cf6d7c48f3b7c03bbf0550c0655b6f734f"
+      },
+      "flow.bin": {
+        "bytes": 1468732,
+        "sha256": "9a4d7937f53aa293d40ce43a70a0035e1d5499a994aef38856687d3e3369c8d0"
+      },
+      "game.pck": {
+        "bytes": 1477564,
+        "sha256": "31876c250251256de8134e95c50bcdc2d35908a80c52fbfe0607bd91105cb18c"
+      },
+      "release_bridge.gd": {
+        "bytes": 7135,
+        "sha256": "8915b5b00ddae898240e263da7f2c0e577522db66c0d5c705ce0138986289871"
+      },
+      "compiled-changes.pck": {
+        "bytes": 519064,
+        "sha256": "7152c096b7f2fe3d43a6e337b8b66f0f69c38a2a5500bf90cb0a58d8bc245d95"
+      },
+      "bridge_compiled.gdc": {
+        "bytes": 6434,
+        "sha256": "51ba9eb6572f10058d1e387f7e346cb4bc080bf4906ee926ec1ac5441e8051e0"
+      }
+    },
+    "compiled_scripts": {
+      "game.gdc": {
+        "bytes": 215710,
+        "sha256": "bd7a8cfe60b9128f8d3910ef6dda4c7d8b99799753d859429c7264466403e1f4"
+      },
+      "trial_runtime.gdc": {
+        "bytes": 302004,
+        "sha256": "1e32f4073a2266d8edac5e096ada29d53ecba2a22c1376f42be33f944dc23af1"
+      }
+    },
+    "source": {
+      "trial_runtime.gd": "81f56482da265af4e57ae2b8aec587f10fad37001fa572020eefda9122ea745f",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336",
+      "audio/ro_lumenstone_gather_confirm_r1.pcmwav": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+    },
+    "asset": {
+      "path": "audio/ro_lumenstone_gather_confirm_r1.pcmwav",
+      "bytes": 64364,
+      "sha256": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+    }
+  },
+  "exact_reconstruction": true,
+  "archive": {
+    "bytes": 679264,
+    "sha256": "11680b0c2d65190a1192027f08214fa8a87174ba20d943faf6028c6770ae2e25",
+    "members": 46
+  },
+  "source_and_log_sha256": {
+    "build_candidate.py": "a0c9c7bfcccb32a73db11338d41e02e75befdfb067a93261bd64058b87d5100b",
+    "reconstruct_retained.py": "48358c974aa98931612b89793e144320ae54469cf275cffb6b050f1f2b165ac4",
+    "native_focus.py": "06dc49cd9f96cda1308dca6e6a8b55c91154578671d576b9566983986bde89ff",
+    "make_evidence.py": "79820d1df4989d9f65d9e64881ebc887d903953f2b2ed58da87db9988b050cbf",
+    "compile.log": "fc509975fe6355c95824e3b544795171e2c55e823191633ec60096bdb11dc332",
+    "build.log": "bb048420da2dc973843f97a868ebab91c16e1b1356f7557c9f5ff04a8db46b2e",
+    "reconstruct.log": "6b35e229a3c1618291d338bb3524fc8cfd5222943395b2abb145e8b9ecb491ed",
+    "patch-verify.log": "eda0df29eb0a26a51a9ee20b9026d20296fd459e639ff88b498532869c96b04f",
+    "health": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "health.headers": "3087ff02dfbcbdf6e87cc6fd736df8aec25ce7f35a3eb0528ba75494a8c24601",
+    "host/project.godot": "6beade47b5a910a81f17003ea837d6493f282f4fbd5e94c698e7963ccef61e65",
+    "host/verify.gd": "09e45810128c522c91b858757f7f8efd3151c9621853eedb1f9db42b71653cf4",
+    "host/tls_motion_source.txt": "1f9992aa79a399e6ae5105977fcb4fdc7171b7f1dffe96c408ab6e8fd78e82d3",
+    "host/tls_motion_source.initial.txt": "1611f5ea2339b07945e6708abd146ddfb2651b9347260cc62cada9da6fdaf230",
+    "host/tls_motion_source.parse2.txt": "708b1b91a3fad16b4c57aa5ab32c9aa8de416375c71fba40f2dabb7cdd09ff6c",
+    "host/tls_motion_source.dest-initial.txt": "f8f32c8ceaac82c744cd99b8482a2d953316702da14cf538eea522f42e2ea502",
+    "candidate-src/trial_runtime.gd": "81f56482da265af4e57ae2b8aec587f10fad37001fa572020eefda9122ea745f",
+    "candidate-src/game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336",
+    "retained/compiled-changes.pck": "7152c096b7f2fe3d43a6e337b8b66f0f69c38a2a5500bf90cb0a58d8bc245d95",
+    "retained/release_bridge.gd": "8915b5b00ddae898240e263da7f2c0e577522db66c0d5c705ce0138986289871",
+    "retained/pins.json": "78a375966bc790e35ee114eb61b8c0b57683dfca94a00b29953bb8db2755202f",
+    "retained/pack_order.json": "e1125e353a79f0af23c307e10ac5189cc807e623f8b21e53997100d034421bfd",
+    "retained/exact-r110.patch": "7bcca0eae57ceb37f2bbbd8da284c479a2fb515af024ebccaaa9e7a1c7e075eb",
+    "retained/bridge_compiled.gdc": "51ba9eb6572f10058d1e387f7e346cb4bc080bf4906ee926ec1ac5441e8051e0",
+    "retained/export_presets.cfg": "cfade889306cc9364bcd80b1f4e109f6e23af07e81b7c703c38cc9f8d25b53a5",
+    "helpers/preserve_pack.gd": "a7a8a52c48f723d64b9a07b2a432160d83e40fb426485e775c922a85326f0155",
+    "helpers/merge_flow.py": "8a685c756e2c716e258b06f6ef79630f4b60f5770448aea8ac6cc0f92c23ecc1",
+    "helpers/build_authority.py": "d091600b559f4523fd98bb6b23e6b47275ff55f1941e5a6c1b3a5b6507b9ea22",
+    "out/native-candidate/escape.json": "5b60a88b3351c5538186355b8f12e92d97a4747898a68d0f303f06f3a56518b4",
+    "out/native-candidate/supervision.json": "4ec7291188fdf77f88e0d2efdf89de4ef4448cffc927e886bc89868905e02dfa",
+    "out/native-candidate/client.log": "25a71365c55872efc7ecbed9a0aa118dd6f90bd8778259c6e3f43ee1f517a317",
+    "out/native-candidate/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-candidate-fixture-parse-failed/supervision.json": "c3e2202d0a447d61483961e81ab3fe52986d39a11cd9ab4ffd84178811949d34",
+    "out/native-candidate-fixture-parse-failed/client.log": "5c5d84a58652e212400b36121b139e1590092ca753fd8c561206054066d4f129",
+    "out/native-candidate-fixture-parse-failed/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-candidate-fixture-parse2-failed/supervision.json": "c3e2202d0a447d61483961e81ab3fe52986d39a11cd9ab4ffd84178811949d34",
+    "out/native-candidate-fixture-parse2-failed/client.log": "b84972ba876c655ef5dbf4cf559e3a5d9a4a2b9bd9614d7419ed3addc62c41dc",
+    "out/native-candidate-fixture-parse2-failed/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-candidate-initial-dest-failed/escape.json": "5666feaa7f25efe16cf87c0854f9c6243ed4e73a36ad7e4fce9c387802b50740",
+    "out/native-candidate-initial-dest-failed/supervision.json": "cbb8c10b665f8aecaa8d9c257c349bc9e76abc3ea2c1187977778ca31bdf508b",
+    "out/native-candidate-initial-dest-failed/client.log": "2881445ccea6fe0e2c26e7adf8da155bceece4c81ff820b12638d62cc311a19a",
+    "out/native-candidate-initial-dest-failed/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-held/escape.json": "d89560dc6cce814b20deb4a7d203f081e0c6b24d7c005cf94ed37db531c2cb87",
+    "out/native-held/supervision.json": "02421935ff20565503c0c28d024d748325a2e075fa680df335cab567b6c3b25a",
+    "out/native-held/client.log": "57f9ee09e58e007c550c3a5d6fa219d3b257cda5c3d4c8016ed0dff68bc06eca",
+    "out/native-held/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52"
+  },
+  "observed_initial_live": {
+    "build": 3255,
+    "public_health": "200 ready",
+    "heartbeat_utc_ms": 1798736572026,
+    "heartbeat_pacific": "2026-12-31 09:02:52.026",
+    "ready": true,
+    "occupied_at_read": false,
+    "intent_at_read": false,
+    "active_containers": 1,
+    "worker_deployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+    "worker_version": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "channel_git_blob": "cf847ec51c380ac455316b5c13ee76f17b67bb6e",
+    "release_git_blob": "53e51b4a8562f329db664aa5602ee1992940a395",
+    "bridge_git_blob": "b5ce547e3fb6f2fa695f5adfa1a22ed7aa92b20a",
+    "health_pacific": "2026-12-31 09:03:17"
+  },
+  "runs": {
+    "held": {
+      "observation": {
+        "buffer": {
+          "after_action": 96,
+          "before_action": 95,
+          "candidate": false,
+          "cleared_immediately": false
+        },
+        "click": {
+          "destination_cleared": true,
+          "distance_before": 1.95999145507812,
+          "further_after_settle": 0.0
+        },
+        "continued": 3.36003375053406,
+        "final_resume_error": 0.0,
+        "restarted": 3.9200394153595,
+        "resume_error": 0.0,
+        "rows": [
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold after Orin",
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 264
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W actual authority movement",
+            "p": [
+              186.5791015625,
+              0.0,
+              65.268310546875
+            ],
+            "queued": 0,
+            "seq": 10,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 273
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 2,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W plus captured orbit",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 12,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 276
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "synthetic focus notification while W/RMB held",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 12,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 276
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "after authority settle",
+            "p": [
+              184.980590820312,
+              0.0,
+              63.3201599121094
+            ],
+            "queued": 0,
+            "seq": 19,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 282
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "W still physically held",
+            "p": [
+              182.849243164062,
+              0.0,
+              60.7226257324219
+            ],
+            "queued": 0,
+            "seq": 29,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 304
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "released W and RMB",
+            "p": [
+              182.849243164062,
+              0.0,
+              60.7226257324219
+            ],
+            "queued": 0,
+            "seq": 35,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 310
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "intentional fresh W resumes normally",
+            "p": [
+              185.335815429688,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 50,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 328
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold normal resume",
+            "p": [
+              185.335815429688,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 373
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": true,
+            "click_dest": "(193.3358, 0.0, 63.75308)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "active validated click-walk moves on TLS",
+            "p": [
+              187.295806884766,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 10,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 381
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "focus interrupts active click-walk",
+            "p": [
+              187.295806884766,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 11,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 381
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "click after settle",
+            "p": [
+              187.575805664062,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 17,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 388
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "click remains stopped",
+            "p": [
+              187.575805664062,
+              0.0,
+              63.7530822753906
+            ],
+            "queued": 0,
+            "seq": 30,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 401
+          },
+          {
+            "act_seq": 95,
+            "aid": 1,
+            "basic_cd": 0.200000002980232,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 49,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "actual near-ready buffered Basic while held",
+            "p": [
+              158.647506713867,
+              0.0,
+              30.0219306945801
+            ],
+            "queued": 1,
+            "seq": 204,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 2,
+            "tick": 579
+          },
+          {
+            "act_seq": 95,
+            "aid": 1,
+            "basic_cd": 0.200000002980232,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 49,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "focus interrupts real buffered Basic",
+            "p": [
+              158.647506713867,
+              0.0,
+              30.0219306945801
+            ],
+            "queued": 1,
+            "seq": 204,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 2,
+            "tick": 579
+          },
+          {
+            "act_seq": 96,
+            "aid": 2,
+            "basic_cd": 0.5,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 49,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "held attack after actual cooldown",
+            "p": [
+              158.647506713867,
+              0.0,
+              30.0219306945801
+            ],
+            "queued": 0,
+            "seq": 214,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 2,
+            "tick": 589
+          },
+          {
+            "act_seq": 96,
+            "aid": 2,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "retreated toward original hearth",
+            "p": [
+              186.647109985352,
+              0.0,
+              64.5893096923828
+            ],
+            "queued": 0,
+            "seq": 380,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 755
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "final cold resume",
+            "p": [
+              186.647109985352,
+              0.0,
+              64.5893096923828
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 798
+          }
+        ],
+        "scope": "Actual local Linux headless native TLS exact compiled focus correction; synthetic focus with retained W/RMB, validated click-walk destination, actual near-ready Basic. No runtime script overrides. Not physical OS focus/Windows/GPU/WAN or visual motion proof."
+      },
+      "supervision": {
+        "mode": "held",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 5,
+            "size": 180,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 6,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 7,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 205,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      }
+    },
+    "candidate": {
+      "observation": {
+        "buffer": {
+          "after_action": 95,
+          "before_action": 95,
+          "candidate": true,
+          "cleared_immediately": true
+        },
+        "click": {
+          "destination_cleared": true,
+          "distance_before": 1.95997452735901,
+          "further_after_settle": 0.0
+        },
+        "continued": 0.0,
+        "final_resume_error": 0.0,
+        "restarted": 3.9200394153595,
+        "resume_error": 0.0,
+        "rows": [
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold after Orin",
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 309
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W actual authority movement",
+            "p": [
+              186.5791015625,
+              0.0,
+              65.268310546875
+            ],
+            "queued": 0,
+            "seq": 10,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 318
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 2,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(-0.634317, -0.773073)",
+            "mark": "held W plus captured orbit",
+            "p": [
+              186.223876953125,
+              0.0,
+              64.8353881835938
+            ],
+            "queued": 0,
+            "seq": 12,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 320
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": true,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "synthetic focus notification while W/RMB held",
+            "p": [
+              186.223876953125,
+              0.0,
+              64.8353881835938
+            ],
+            "queued": 0,
+            "seq": 13,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 320
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": true,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "after authority settle",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 18,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 326
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": true,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "W still physically held",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 31,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 340
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "released W and RMB",
+            "p": [
+              186.046264648438,
+              0.0,
+              64.6189270019531
+            ],
+            "queued": 0,
+            "seq": 37,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 346
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "intentional fresh W resumes normally",
+            "p": [
+              188.532836914062,
+              0.0,
+              67.6493835449219
+            ],
+            "queued": 0,
+            "seq": 51,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 364
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "cold normal resume",
+            "p": [
+              188.532836914062,
+              0.0,
+              67.6493835449219
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 411
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": true,
+            "click_dest": "(195.9239, 0.0, 70.71085)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "active validated click-walk moves on TLS",
+            "p": [
+              190.343612670898,
+              0.0,
+              68.3994445800781
+            ],
+            "queued": 0,
+            "seq": 10,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 419
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "focus interrupts active click-walk",
+            "p": [
+              190.343612670898,
+              0.0,
+              68.3994445800781
+            ],
+            "queued": 0,
+            "seq": 11,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 419
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "click after settle",
+            "p": [
+              190.602294921875,
+              0.0,
+              68.506591796875
+            ],
+            "queued": 0,
+            "seq": 18,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 426
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 156.0,
+            "input": "(0.0, 0.0)",
+            "mark": "click remains stopped",
+            "p": [
+              190.602294921875,
+              0.0,
+              68.506591796875
+            ],
+            "queued": 0,
+            "seq": 31,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 439
+          },
+          {
+            "act_seq": 95,
+            "aid": 1,
+            "basic_cd": 0.200000002980232,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 49,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "actual near-ready buffered Basic while held",
+            "p": [
+              159.660705566406,
+              0.0,
+              30.2550277709961
+            ],
+            "queued": 1,
+            "seq": 208,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 1,
+            "tick": 634
+          },
+          {
+            "act_seq": 95,
+            "aid": 1,
+            "basic_cd": 0.200000002980232,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "focus interrupts real buffered Basic",
+            "p": [
+              159.660705566406,
+              0.0,
+              30.2550277709961
+            ],
+            "queued": 0,
+            "seq": 209,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 1,
+            "tick": 634
+          },
+          {
+            "act_seq": 95,
+            "aid": 1,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "held attack after actual cooldown",
+            "p": [
+              159.660705566406,
+              0.0,
+              30.2550277709961
+            ],
+            "queued": 0,
+            "seq": 220,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 1,
+            "tick": 644
+          },
+          {
+            "act_seq": 95,
+            "aid": 1,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "retreated toward original hearth",
+            "p": [
+              186.692794799805,
+              0.0,
+              64.9536361694336
+            ],
+            "queued": 0,
+            "seq": 384,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 808
+          },
+          {
+            "act_seq": 94,
+            "aid": 0,
+            "basic_cd": 0.0,
+            "click_active": false,
+            "click_dest": "(inf, inf, inf)",
+            "drag": 0,
+            "guard": false,
+            "held": 0,
+            "hp": 140.0,
+            "input": "(0.0, 0.0)",
+            "mark": "final cold resume",
+            "p": [
+              186.692794799805,
+              0.0,
+              64.9536361694336
+            ],
+            "queued": 0,
+            "seq": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "target": 0,
+            "tick": 851
+          }
+        ],
+        "scope": "Actual local Linux headless native TLS exact compiled focus correction; synthetic focus with retained W/RMB, validated click-walk destination, actual near-ready Basic. No runtime script overrides. Not physical OS focus/Windows/GPU/WAN or visual motion proof."
+      },
+      "supervision": {
+        "mode": "candidate",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 5,
+            "size": 180,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 6,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 7,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 205,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "52f5c9ee4fce1982c2fbc5024a42a5cf6d7c48f3b7c03bbf0550c0655b6f734f",
+        "bridge_sha": "31876c250251256de8134e95c50bcdc2d35908a80c52fbfe0607bd91105cb18c"
+      }
+    }
+  },
+  "failed_fixture_attempts": {
+    "native-candidate-fixture-parse-failed": {
+      "mode": "candidate",
+      "dual": false,
+      "client_exit": 32,
+      "observer_exit": 0,
+      "receipts": [
+        {
+          "seq": 1,
+          "size": 0,
+          "kind": "startup"
+        }
+      ],
+      "durable": {
+        "main": {
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commissions": 1,
+          "ore": 0,
+          "aether": 1,
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "errors": [],
+      "authority_sha": "52f5c9ee4fce1982c2fbc5024a42a5cf6d7c48f3b7c03bbf0550c0655b6f734f",
+      "bridge_sha": "31876c250251256de8134e95c50bcdc2d35908a80c52fbfe0607bd91105cb18c"
+    },
+    "native-candidate-fixture-parse2-failed": {
+      "mode": "candidate",
+      "dual": false,
+      "client_exit": 32,
+      "observer_exit": 0,
+      "receipts": [
+        {
+          "seq": 1,
+          "size": 0,
+          "kind": "startup"
+        }
+      ],
+      "durable": {
+        "main": {
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commissions": 1,
+          "ore": 0,
+          "aether": 1,
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "errors": [],
+      "authority_sha": "52f5c9ee4fce1982c2fbc5024a42a5cf6d7c48f3b7c03bbf0550c0655b6f734f",
+      "bridge_sha": "31876c250251256de8134e95c50bcdc2d35908a80c52fbfe0607bd91105cb18c"
+    },
+    "native-candidate-initial-dest-failed": {
+      "mode": "candidate",
+      "dual": false,
+      "client_exit": 9,
+      "observer_exit": 0,
+      "receipts": [
+        {
+          "seq": 1,
+          "size": 0,
+          "kind": "startup"
+        },
+        {
+          "seq": 2,
+          "size": 179,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 3,
+          "size": 204,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 4,
+          "size": 204,
+          "kind": "personal_fog"
+        }
+      ],
+      "durable": {
+        "main": {
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commissions": 1,
+          "ore": 0,
+          "aether": 1,
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "errors": [],
+      "authority_sha": "52f5c9ee4fce1982c2fbc5024a42a5cf6d7c48f3b7c03bbf0550c0655b6f734f",
+      "bridge_sha": "31876c250251256de8134e95c50bcdc2d35908a80c52fbfe0607bd91105cb18c"
+    }
+  },
+  "same_durable_fields": true,
+  "limitations": [
+    "No runtime source overrides: compiled game/trial_runtime GDC mounted in exact bridge/compiled flow and Linux authority. Inherited internal release_info 3257; not new numbered build, not final Windows executable or deployable release",
+    "Explicit synthetic game focus notification, not OS-level Alt-Tab; actual held input parser, acknowledged native movement and actual queued/accepted action serials. Held simulated focus did not invoke non-headless window focus predicate. Therefore not proof of a physical Windows issue or fix",
+    "Click-walk uses prevalidated ground destination at existing controller seam and actual authority movement, not real mouse camera ray; both held and candidate cancel. Independent paths/different local target ids; no exact pose/trajectory equivalence",
+    "Actual first Basic and queued subsequent Basic during original first Shade engagement; no full encounter kill or added quest credit. Candidate suppressed second send/accept, held sent/accepted. Both sustained 16 HP loss; not balance/windup/complete attack animation or performance acceptance. No actual physical graphics/video/WAN/human play",
+    "Two fixture parse name-shadow errors and rejected initial ground proposal retained; no game source changed across attempts. No R101 duplicate run, R108/R109/R111 merge, R2 stage, Worker/channel/live or data change"
+  ]
+}
