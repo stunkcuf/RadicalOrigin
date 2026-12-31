@@ -1,0 +1,2050 @@
+{
+  "director": "DIR-20261231-0750-R27",
+  "state": "R111 exact compiled standalone default-OFF internal HOLD (R113 packaging only); R101/R106 immutable; R108/R109 independent source HOLD, R110 exact compiled HOLD; build3255 unchanged",
+  "base_head": "f12a418fbd218bcdbde168bc0bc8d4a80530d784",
+  "original_R111_commit": "2e2973568f259561d2bc0b1e35dff53667190925",
+  "source_patch_sha256": "26c923efe50f04f862f7c7a8fdd328d7de308d0bc0ad7c86373663091fafcfc2",
+  "source_sha256": {
+    "trial_runtime.gd": "c46810487e640ae9ee8398aeafaefbfb493b2ed728ac313e9e9ceb696eba2c2a",
+    "game.gd": "2835746c87f74c97736039fb5631a523f79ac3a1638c98033bb8d89b28d5e3ec"
+  },
+  "base_pins": {
+    "r101": {
+      "authority": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1",
+      "game.pck": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e",
+      "flow.bin": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+      "native.pck": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+    },
+    "r106": {
+      "authority": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "game.pck": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+      "flow.bin": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+      "native.pck": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    }
+  },
+  "pack_sha256": {
+    "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+  },
+  "compiled_pins": {
+    "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+    "inherited_release_info": 3257,
+    "base": {
+      "native.pck": {
+        "bytes": 5232784,
+        "sha256": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+      },
+      "flow.bin": {
+        "bytes": 1467772,
+        "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+      },
+      "game.pck": {
+        "bytes": 1476604,
+        "sha256": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "authority": {
+        "bytes": 81060772,
+        "sha256": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80"
+      }
+    },
+    "resources": {
+      "native": {
+        "unchanged": 411,
+        "changed": [
+          "game.gdc",
+          "trial_runtime.gdc"
+        ],
+        "added": [
+          "audio/ro_commission_delivery_confirm_r1.pcmwav",
+          "audio/ro_conduit_seal_craft_confirm_r1.pcmwav"
+        ]
+      },
+      "flow": {
+        "unchanged": 116,
+        "changed": [
+          "game.gdc",
+          "trial_runtime.gdc"
+        ],
+        "added": [
+          "audio/ro_commission_delivery_confirm_r1.pcmwav",
+          "audio/ro_conduit_seal_craft_confirm_r1.pcmwav"
+        ]
+      },
+      "bridge": {
+        "unchanged": 6,
+        "changed": [
+          "flow.bin",
+          "release_bridge.gdc"
+        ]
+      }
+    },
+    "output": {
+      "native.pck": {
+        "bytes": 5399040,
+        "sha256": "3fdad1308d81385cc6d653f49f2687ece9aabae63f20915bd65ac096761b6c40"
+      },
+      "authority": {
+        "bytes": 81227028,
+        "sha256": "1cd276cbfe49008c3484f29185e5002a9add38818bd47db43d91bc75441718f4"
+      },
+      "flow.bin": {
+        "bytes": 1634028,
+        "sha256": "41568435eda5fab7e28b34b2d4d0d58e540e1fbe77bedde573188f2ccf70f3e8"
+      },
+      "game.pck": {
+        "bytes": 1642876,
+        "sha256": "83b92acbdd692d93e4671197da0838902195e40d2f861f12378f22e16877a7e5"
+      },
+      "release_bridge.gd": {
+        "bytes": 7135,
+        "sha256": "3cb0b0f08c001b2d95adb2f868d32fbcd482576df4e80bedc4d579273eb0940c"
+      },
+      "compiled-changes.pck": {
+        "bytes": 522776,
+        "sha256": "7c47951c3c47c210f03b213ad075d2486be97fec3552b7e4379ab5c36f9659d3"
+      },
+      "bridge_compiled.gdc": {
+        "bytes": 6433,
+        "sha256": "7055c18ceb1cf6e7c2ee6422aa39c5d73b536ef2dbf18b2ce8a086cea840b43f"
+      }
+    },
+    "compiled_scripts": {
+      "game.gdc": {
+        "bytes": 217111,
+        "sha256": "f70704d408845c9f7460450070601d0a3d180f42f38937c328c5200596d74902"
+      },
+      "trial_runtime.gdc": {
+        "bytes": 304313,
+        "sha256": "c2e314d3dd59c77f3d8e5cd8713f983ea351ea9d485d954078bb06f9dfcb4f42"
+      }
+    },
+    "source": {
+      "trial_runtime.gd": "c46810487e640ae9ee8398aeafaefbfb493b2ed728ac313e9e9ceb696eba2c2a",
+      "game.gd": "2835746c87f74c97736039fb5631a523f79ac3a1638c98033bb8d89b28d5e3ec",
+      "audio/ro_lumenstone_gather_confirm_r1.pcmwav": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa",
+      "audio/ro_commission_delivery_confirm_r1.pcmwav": "26d67adf74dd2be32ad19dbe54e5d01a6d2f3baa3a3a33064c8214195c00729a",
+      "audio/ro_conduit_seal_craft_confirm_r1.pcmwav": "73e123aa445004628acc28ccd16e2f177dc8c04df4df1322c4bd70c389a21a29"
+    },
+    "asset": {
+      "path": "audio/ro_lumenstone_gather_confirm_r1.pcmwav",
+      "bytes": 64364,
+      "sha256": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+    },
+    "assets": [
+      {
+        "path": "audio/ro_lumenstone_gather_confirm_r1.pcmwav",
+        "bytes": 64364,
+        "sha256": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+      },
+      {
+        "path": "audio/ro_commission_delivery_confirm_r1.pcmwav",
+        "bytes": 73004,
+        "sha256": "26d67adf74dd2be32ad19dbe54e5d01a6d2f3baa3a3a33064c8214195c00729a"
+      },
+      {
+        "path": "audio/ro_conduit_seal_craft_confirm_r1.pcmwav",
+        "bytes": 88364,
+        "sha256": "73e123aa445004628acc28ccd16e2f177dc8c04df4df1322c4bd70c389a21a29"
+      }
+    ]
+  },
+  "exact_reconstruction": true,
+  "handoff": {
+    "title": "Radical Origins \u2014 Tidewatch Visual Handoff \u2014 First Commission Action Feedback R1",
+    "library_id": "libfile_fde3_f-7a83b74aa354819189b5f53283e188a1_7a2058fbeb108191b2ceecee6a6463f7",
+    "version": 0,
+    "bytes": 161544,
+    "sha256": "cc107d7be7ea3850934cf9a13864c9639e8574c6bb2f0cc3ebc5e665bdd7d351",
+    "all_manifest_members_verified": true,
+    "masters": {
+      "ro_conduit_seal_craft_confirm_r1": {
+        "original_member": "wav/ro_conduit_seal_craft_confirm_r1.wav",
+        "candidate_path": "res://audio/ro_conduit_seal_craft_confirm_r1.pcmwav",
+        "bytes": 88364,
+        "sha256": "73e123aa445004628acc28ccd16e2f177dc8c04df4df1322c4bd70c389a21a29",
+        "frames": 44160,
+        "rate": 48000,
+        "seconds": 0.92,
+        "gain_0_55_pcm_sha256": "d3cca893c721e32384f15184a859a14d360c23308232e52faa1b65869def696a"
+      },
+      "ro_commission_delivery_confirm_r1": {
+        "original_member": "wav/ro_commission_delivery_confirm_r1.wav",
+        "candidate_path": "res://audio/ro_commission_delivery_confirm_r1.pcmwav",
+        "bytes": 73004,
+        "sha256": "26d67adf74dd2be32ad19dbe54e5d01a6d2f3baa3a3a33064c8214195c00729a",
+        "frames": 36480,
+        "rate": 48000,
+        "seconds": 0.76,
+        "gain_0_55_pcm_sha256": "5a1f02e20c9b569640143e6db8cca6bf1d4438623c66a07e40bc638d3b0e567d"
+      }
+    }
+  },
+  "archive": {
+    "bytes": 773516,
+    "sha256": "b04be4fd0879c320f37492f98f52674d73a9fc0f2f587fe761761fdbb4edaf9c",
+    "members": 40
+  },
+  "source_and_log_sha256": {
+    "build_candidate.py": "4b4d68023361ad65c40de173e7174cf9284a43c9106b20f796fe74742171f010",
+    "reconstruct_retained.py": "f5a6d0975915d17bac8d3166a7622f27dcbcbeddafa6e30be1e4b791a8c37991",
+    "native_commission.py": "03a1151de8eeb73b5bb468b99452abd00b058586413c26cc2fd2b314dcb96e7e",
+    "make_evidence.py": "21bf13b9adb2c7375c25309fa1b32b8813aeeda801f42af766462e0a0f984939",
+    "compile.log": "fc509975fe6355c95824e3b544795171e2c55e823191633ec60096bdb11dc332",
+    "build.log": "8802e0bdf0f8d08f53e216c8c2e6c8d816e58de03fc21d3456eaae8107371ec6",
+    "reconstruct.log": "19184b2c81373cc4e7c60e836845c3e12bc021a0949d5a33f4ed3303f04277fb",
+    "patch-verify.log": "f9f8358675dc82fb8fc669ff83b383f5053d8c705f09cd36499c3f8b95d948e1",
+    "health": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "health.headers": "c756d674f835cbf1417c47c3ff9ff7378d1a543c50865f233ed97bd8a05840b2",
+    "host/project.godot": "6beade47b5a910a81f17003ea837d6493f282f4fbd5e94c698e7963ccef61e65",
+    "host/verify.gd": "09e45810128c522c91b858757f7f8efd3151c9621853eedb1f9db42b71653cf4",
+    "host/tls_motion_source.txt": "f35eca4b1c00f2fa0c60aac73d89d26708c723ed1dcb335b2b87aaeb663617e4",
+    "host/tls_motion_source.safe-dodge-initial.txt": "0ab2f970f15da617c98f9b4994591a8ae3ccb7957b37cbc8d8d52bc57f44eaef",
+    "candidate-src/trial_runtime.gd": "c46810487e640ae9ee8398aeafaefbfb493b2ed728ac313e9e9ceb696eba2c2a",
+    "candidate-src/game.gd": "2835746c87f74c97736039fb5631a523f79ac3a1638c98033bb8d89b28d5e3ec",
+    "default-safe-dodge-rejected.log": "1c053355cad99658e9b909fb783f928956e5124e87045971552fe5636b3d5282",
+    "retained/compiled-changes.pck": "7c47951c3c47c210f03b213ad075d2486be97fec3552b7e4379ab5c36f9659d3",
+    "retained/release_bridge.gd": "3cb0b0f08c001b2d95adb2f868d32fbcd482576df4e80bedc4d579273eb0940c",
+    "retained/pins.json": "dfbb060b380b37716c045143f0a8bf9903a71d9703d8f82fc8e2e28f10549885",
+    "retained/pack_order.json": "c3ff8f3fb6c659897be82d41e3cabda0d317d3c539745249824634580a13397b",
+    "retained/exact-r111.patch": "26c923efe50f04f862f7c7a8fdd328d7de308d0bc0ad7c86373663091fafcfc2",
+    "retained/bridge_compiled.gdc": "7055c18ceb1cf6e7c2ee6422aa39c5d73b536ef2dbf18b2ce8a086cea840b43f",
+    "retained/export_presets.cfg": "cfade889306cc9364bcd80b1f4e109f6e23af07e81b7c703c38cc9f8d25b53a5",
+    "retained/audio/ro_commission_delivery_confirm_r1.pcmwav": "26d67adf74dd2be32ad19dbe54e5d01a6d2f3baa3a3a33064c8214195c00729a",
+    "retained/audio/ro_conduit_seal_craft_confirm_r1.pcmwav": "73e123aa445004628acc28ccd16e2f177dc8c04df4df1322c4bd70c389a21a29",
+    "helpers/preserve_pack.gd": "a7a8a52c48f723d64b9a07b2a432160d83e40fb426485e775c922a85326f0155",
+    "helpers/merge_flow.py": "8a685c756e2c716e258b06f6ef79630f4b60f5770448aea8ac6cc0f92c23ecc1",
+    "helpers/build_authority.py": "d091600b559f4523fd98bb6b23e6b47275ff55f1941e5a6c1b3a5b6507b9ea22",
+    "out/native-candidate-starter/motion.json": "a891a8bce9deab964e368bcd443959b6054427e07d0c2ee6c8118c8cfcc991ee",
+    "out/native-candidate-starter/supervision.json": "c3fc644f457d23ec2f0f73694d947f67c7eb9e3fcf74ed748f9ea3caa15c49f8",
+    "out/native-candidate-starter/client.log": "0ffecda912960d61864539f13c5c45e95b65435332d4449c1269e8c8ad323b0a",
+    "out/native-candidate-starter/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-default-safe-dodge-rejected/motion.json": "98e8dd1eebca9b38c28d8f873ab5070ea27f15096e773f53425270f2124dea0a",
+    "out/native-default-safe-dodge-rejected/client.log": "23cc6f66701e0b79913717eaf26086fbbd7fc052d414ba6697c5062bb85b3593",
+    "out/native-default-safe-dodge-rejected/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-default-starter/motion.json": "341f6fa42490aa5890060fe57c28419ddcacbd868e2a878e0ed2d7b54aad70b8",
+    "out/native-default-starter/supervision.json": "5686d35d5b01c38c4daa1b44dde959dc25d9c4b21b09b66910a8b26f80be1da3",
+    "out/native-default-starter/client.log": "ef4c8a4c226a736363afef6cae1f555e9686406a890061c6a8bbd0af465ea6ca",
+    "out/native-default-starter/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52"
+  },
+  "observed_initial_live": {
+    "build": 3255,
+    "public_health": "200 ready",
+    "heartbeat_utc_ms": 1798739871995,
+    "heartbeat_pacific": "2026-12-31 09:57:51.995",
+    "ready": true,
+    "occupied_at_read": false,
+    "intent_at_read": false,
+    "active_containers": 1,
+    "worker_deployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+    "worker_version": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "channel_git_blob": "cf847ec51c380ac455316b5c13ee76f17b67bb6e",
+    "release_git_blob": "53e51b4a8562f329db664aa5602ee1992940a395",
+    "bridge_git_blob": "b5ce547e3fb6f2fa695f5adfa1a22ed7aa92b20a",
+    "health_pacific": "2026-12-31 09:58:40"
+  },
+  "runs": {
+    "default": {
+      "observation": {
+        "audio_driver": "Dummy",
+        "audio_events": [
+          {
+            "action": 1,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 2646,
+            "ms": 12814,
+            "ore": 0,
+            "playing": false,
+            "rate": 22050,
+            "seal": 0,
+            "sha": "387efab1b60470513afc1742514bc1f4ab980bc14ecbfcb4887e261ba71516d1",
+            "tick": 260,
+            "volume": 0.55
+          },
+          {
+            "action": 2,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 32160,
+            "ms": 14689,
+            "ore": 1,
+            "playing": true,
+            "rate": 48000,
+            "seal": 0,
+            "sha": "ef819678d99340b9431520759e7ca0d95f082dc8e45de17ae8c2381871beb601",
+            "tick": 297,
+            "volume": 0.55
+          },
+          {
+            "action": 3,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 32160,
+            "ms": 16366,
+            "ore": 2,
+            "playing": true,
+            "rate": 48000,
+            "seal": 0,
+            "sha": "ef819678d99340b9431520759e7ca0d95f082dc8e45de17ae8c2381871beb601",
+            "tick": 331,
+            "volume": 0.55
+          },
+          {
+            "action": 4,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 32160,
+            "ms": 18175,
+            "ore": 3,
+            "playing": true,
+            "rate": 48000,
+            "seal": 0,
+            "sha": "ef819678d99340b9431520759e7ca0d95f082dc8e45de17ae8c2381871beb601",
+            "tick": 367,
+            "volume": 0.55
+          },
+          {
+            "action": 5,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 2646,
+            "ms": 21127,
+            "ore": 0,
+            "playing": true,
+            "rate": 22050,
+            "seal": 1,
+            "sha": "387efab1b60470513afc1742514bc1f4ab980bc14ecbfcb4887e261ba71516d1",
+            "tick": 426,
+            "volume": 0.55
+          },
+          {
+            "action": 5,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 3087,
+            "ms": 21500,
+            "ore": 0,
+            "playing": true,
+            "rate": 22050,
+            "seal": 1,
+            "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+            "tick": 434,
+            "volume": 0.55
+          },
+          {
+            "action": 6,
+            "action_code": 5,
+            "commissions": 1,
+            "frames": 2646,
+            "ms": 23910,
+            "ore": 0,
+            "playing": true,
+            "rate": 22050,
+            "seal": 0,
+            "sha": "387efab1b60470513afc1742514bc1f4ab980bc14ecbfcb4887e261ba71516d1",
+            "tick": 482,
+            "volume": 0.55
+          },
+          {
+            "action": 6,
+            "action_code": 5,
+            "commissions": 1,
+            "frames": 3087,
+            "ms": 24333,
+            "ore": 0,
+            "playing": true,
+            "rate": 22050,
+            "seal": 0,
+            "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+            "tick": 491,
+            "volume": 0.55
+          }
+        ],
+        "default_off_before_optin": true,
+        "rapid_stock": [
+          {
+            "distance_m": 0.840000629425049,
+            "elapsed_ms": 373,
+            "initial_playing": false,
+            "input_after_ms": 141,
+            "instance_replaced": true,
+            "next_action": 5,
+            "next_stock": true,
+            "next_stream": {
+              "action": 5,
+              "action_code": 5,
+              "commissions": 0,
+              "frames": 3087,
+              "ms": 21500,
+              "ore": 0,
+              "playing": true,
+              "rate": 22050,
+              "seal": 1,
+              "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+              "tick": 434,
+              "volume": 0.55
+            },
+            "next_tick": 434,
+            "no_authority_action": true,
+            "prior_action": 5,
+            "prior_tick": 426,
+            "route_restored": true,
+            "stage": "forge",
+            "wayfinding_selected": true
+          },
+          {
+            "distance_m": 0.559999525547028,
+            "elapsed_ms": 423,
+            "initial_playing": false,
+            "input_after_ms": 198,
+            "instance_replaced": true,
+            "next_action": 6,
+            "next_stock": true,
+            "next_stream": {
+              "action": 6,
+              "action_code": 5,
+              "commissions": 1,
+              "frames": 3087,
+              "ms": 24333,
+              "ore": 0,
+              "playing": true,
+              "rate": 22050,
+              "seal": 0,
+              "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+              "tick": 491,
+              "volume": 0.55
+            },
+            "next_tick": 491,
+            "no_authority_action": true,
+            "prior_action": 6,
+            "prior_tick": 482,
+            "route_restored": true,
+            "stage": "delivery",
+            "wayfinding_selected": true
+          }
+        ],
+        "rows": [
+          {
+            "aether": 0,
+            "aid": 0,
+            "base": "",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "native fresh v17 admission",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -4.5,
+              0.0,
+              13.0
+            ],
+            "prompt": "M map \u2022 E to accept when close",
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to accept when close",
+              "progress": "1/4 \u2022 Accept your commission",
+              "task": "Meet Steward Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Help supply the Waystation with a Conduit Seal."
+            },
+            "tick": 244,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 0,
+            "base": "",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Meet Steward Ilyra",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -4.5,
+              0.0,
+              13.0
+            ],
+            "prompt": "M map \u2022 E to accept when close",
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to accept when close",
+              "progress": "1/4 \u2022 Accept your commission",
+              "task": "Meet Steward Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Help supply the Waystation with a Conduit Seal."
+            },
+            "tick": 244,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 1,
+            "base": "Ilyra waits for the forged seal \u2022 Q Orders / Shift+Q Choose",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Gather Lumenstone (0/3)",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -6.20175790786743,
+              0.0,
+              12.0275678634644
+            ],
+            "prompt": "M map \u2022 E to gather when close",
+            "seal": 0,
+            "seq": 95,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to gather when close",
+              "progress": "2/4 \u2022 0/3 Lumenstone",
+              "task": "Gather Lumenstone (0/3)",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "The seal needs three crystals from the plaza."
+            },
+            "tick": 260,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 2,
+            "base": "Reforming \u2022 5s",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Gather Lumenstone (1/3)",
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -6.84611034393311,
+              0.0,
+              3.93317842483521
+            ],
+            "prompt": "M map \u2022 E to gather when close",
+            "seal": 0,
+            "seq": 96,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to gather when close",
+              "progress": "2/4 \u2022 1/3 Lumenstone",
+              "task": "Gather Lumenstone (1/3)",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "The seal needs three crystals from the plaza."
+            },
+            "tick": 297,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 3,
+            "base": "Reforming \u2022 5s",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Gather Lumenstone (2/3)",
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              -5.41355419158936,
+              0.0,
+              -3.77482867240906
+            ],
+            "prompt": "M map \u2022 E to gather when close",
+            "seal": 0,
+            "seq": 97,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to gather when close",
+              "progress": "2/4 \u2022 2/3 Lumenstone",
+              "task": "Gather Lumenstone (2/3)",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "The seal needs three crystals from the plaza."
+            },
+            "tick": 332,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 4,
+            "base": "",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Forge the Conduit Seal",
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              2.89273262023926,
+              0.0,
+              -5.60347843170166
+            ],
+            "prompt": "M map \u2022 E to forge when close",
+            "seal": 0,
+            "seq": 98,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to forge when close",
+              "progress": "3/4 \u2022 3/3 Lumenstone \u2022 Forge ready",
+              "task": "Forge the Conduit Seal",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Renn shapes three crystals into the requested seal."
+            },
+            "tick": 367,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 5,
+            "base": "E   Open relic forge  \u2022  I Inventory",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "Renn forged seal",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              7.42650318145752,
+              0.0,
+              8.87816715240479
+            ],
+            "prompt": "M map \u2022 E to deliver when close",
+            "seal": 1,
+            "seq": 99,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to deliver when close",
+              "progress": "4/4 \u2022 Conduit Seal ready",
+              "task": "Deliver the seal to Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Earn a permanent Ward, Aether and a tonic if room."
+            },
+            "tick": 429,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 5,
+            "base": "E   Open relic forge  \u2022  I Inventory",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Deliver the seal to Ilyra",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              6.31694889068604,
+              0.0,
+              9.03078174591064
+            ],
+            "prompt": "M map \u2022 E to deliver when close",
+            "seal": 1,
+            "seq": 99,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to deliver when close",
+              "progress": "4/4 \u2022 Conduit Seal ready",
+              "task": "Deliver the seal to Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Earn a permanent Ward, Aether and a tonic if room."
+            },
+            "tick": 434,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "E   Lumen Commission \u2022 Q Orders / Shift+Q Choose",
+            "commission": 1,
+            "dodge": 0.0,
+            "hp": 156.0,
+            "mark": "Ilyra accepted seal / actual first reward",
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -6.72030878067017,
+              0.0,
+              10.8239870071411
+            ],
+            "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+            "seal": 0,
+            "seq": 100,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to speak",
+              "progress": "Evidence 0/3   \u2022   Shades 0/4",
+              "task": "Meet the Lost Wayfarer",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Learn why you awoke without memories."
+            },
+            "tick": 486,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "E   Lumen Commission \u2022 Q Orders / Shift+Q Choose",
+            "commission": 1,
+            "dodge": 0.0,
+            "hp": 156.0,
+            "mark": "cold resumed committed reward",
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -5.92041063308716,
+              0.0,
+              11.6079263687134
+            ],
+            "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "M map \u2022 E to speak",
+              "progress": "Evidence 0/3   \u2022   Shades 0/4",
+              "task": "Meet the Lost Wayfarer",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Learn why you awoke without memories."
+            },
+            "tick": 547,
+            "within": false
+          }
+        ],
+        "scope": "Scripted uninterrupted actual local TLS first commission; compiled identical default OFF vs explicit isolated opt-in; Dummy stream identity and rapid later real input action only, no physical audio or gameplay video.",
+        "selector_results": [],
+        "transitions": [
+          {
+            "action": 1,
+            "active": true,
+            "commissions": 0,
+            "fx": "(-8.0, 0.0, 11.0)",
+            "kind": "other",
+            "old_action": 0,
+            "old_active": false,
+            "old_commissions": 0,
+            "old_ore": 0,
+            "old_p": "(-6.201758, 0.0, 12.02757)",
+            "old_seal": 0,
+            "old_tick": 255,
+            "ore": 0,
+            "p": "(-6.201758, 0.0, 12.02757)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 256
+          },
+          {
+            "action": 2,
+            "active": true,
+            "commissions": 0,
+            "fx": "(-7.0, 0.0, 2.0)",
+            "kind": "other",
+            "old_action": 1,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 0,
+            "old_p": "(-6.84611, 0.0, 3.933178)",
+            "old_seal": 0,
+            "old_tick": 292,
+            "ore": 1,
+            "p": "(-6.84611, 0.0, 3.933178)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 293
+          },
+          {
+            "action": 3,
+            "active": true,
+            "commissions": 0,
+            "fx": "(-5.0, 0.0, -6.0)",
+            "kind": "other",
+            "old_action": 2,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 1,
+            "old_p": "(-5.413554, 0.0, -3.774829)",
+            "old_seal": 0,
+            "old_tick": 330,
+            "ore": 2,
+            "p": "(-5.413554, 0.0, -3.774829)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 331
+          },
+          {
+            "action": 4,
+            "active": true,
+            "commissions": 0,
+            "fx": "(5.0, 0.0, -6.0)",
+            "kind": "other",
+            "old_action": 3,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 2,
+            "old_p": "(2.892733, 0.0, -5.603478)",
+            "old_seal": 0,
+            "old_tick": 366,
+            "ore": 3,
+            "p": "(2.892733, 0.0, -5.603478)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 367
+          },
+          {
+            "action": 5,
+            "active": true,
+            "commissions": 0,
+            "fx": "(8.0, 0.0, 11.0)",
+            "kind": "craft",
+            "old_action": 4,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 3,
+            "old_p": "(7.426503, 0.0, 8.878167)",
+            "old_seal": 0,
+            "old_tick": 425,
+            "ore": 0,
+            "p": "(7.426503, 0.0, 8.878167)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 1,
+            "tick": 426
+          },
+          {
+            "action": 6,
+            "active": false,
+            "commissions": 1,
+            "fx": "(-8.0, 0.0, 11.0)",
+            "kind": "deliver",
+            "old_action": 5,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 0,
+            "old_p": "(-5.888143, 0.0, 10.70953)",
+            "old_seal": 1,
+            "old_tick": 481,
+            "ore": 0,
+            "p": "(-5.888143, 0.0, 10.70953)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 482
+          }
+        ],
+        "uninterrupted": true
+      },
+      "supervision": {
+        "mode": "default",
+        "profile": "starter",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 148,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 148,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 5,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 6,
+            "size": 154,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 7,
+            "size": 154,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 9,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 10,
+            "size": 416,
+            "kind": "ledger"
+          },
+          {
+            "seq": 11,
+            "size": 417,
+            "kind": "ledger"
+          },
+          {
+            "seq": 12,
+            "size": 158,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 13,
+            "size": 158,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": false,
+        "final_durable": {
+          "commissions": 1,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ore": 0,
+          "seal": 0,
+          "aether": 1,
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ]
+        },
+        "errors": [],
+        "authority_sha": "1cd276cbfe49008c3484f29185e5002a9add38818bd47db43d91bc75441718f4",
+        "bridge_sha": "83b92acbdd692d93e4671197da0838902195e40d2f861f12378f22e16877a7e5"
+      }
+    },
+    "candidate": {
+      "observation": {
+        "audio_driver": "Dummy",
+        "audio_events": [
+          {
+            "action": 1,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 2646,
+            "ms": 11206,
+            "ore": 0,
+            "playing": true,
+            "rate": 22050,
+            "seal": 0,
+            "sha": "387efab1b60470513afc1742514bc1f4ab980bc14ecbfcb4887e261ba71516d1",
+            "tick": 228,
+            "volume": 0.55
+          },
+          {
+            "action": 2,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 32160,
+            "ms": 13073,
+            "ore": 1,
+            "playing": true,
+            "rate": 48000,
+            "seal": 0,
+            "sha": "ef819678d99340b9431520759e7ca0d95f082dc8e45de17ae8c2381871beb601",
+            "tick": 265,
+            "volume": 0.55
+          },
+          {
+            "action": 3,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 32160,
+            "ms": 14718,
+            "ore": 2,
+            "playing": true,
+            "rate": 48000,
+            "seal": 0,
+            "sha": "ef819678d99340b9431520759e7ca0d95f082dc8e45de17ae8c2381871beb601",
+            "tick": 298,
+            "volume": 0.55
+          },
+          {
+            "action": 4,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 32160,
+            "ms": 16527,
+            "ore": 3,
+            "playing": true,
+            "rate": 48000,
+            "seal": 0,
+            "sha": "ef819678d99340b9431520759e7ca0d95f082dc8e45de17ae8c2381871beb601",
+            "tick": 334,
+            "volume": 0.55
+          },
+          {
+            "action": 5,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 44160,
+            "ms": 19540,
+            "ore": 0,
+            "playing": true,
+            "rate": 48000,
+            "seal": 1,
+            "sha": "d3cca893c721e32384f15184a859a14d360c23308232e52faa1b65869def696a",
+            "tick": 394,
+            "volume": 0.55
+          },
+          {
+            "action": 5,
+            "action_code": 5,
+            "commissions": 0,
+            "frames": 3087,
+            "ms": 19880,
+            "ore": 0,
+            "playing": true,
+            "rate": 22050,
+            "seal": 1,
+            "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+            "tick": 401,
+            "volume": 0.55
+          },
+          {
+            "action": 6,
+            "action_code": 5,
+            "commissions": 1,
+            "frames": 36480,
+            "ms": 22384,
+            "ore": 0,
+            "playing": true,
+            "rate": 48000,
+            "seal": 0,
+            "sha": "5a1f02e20c9b569640143e6db8cca6bf1d4438623c66a07e40bc638d3b0e567d",
+            "tick": 451,
+            "volume": 0.55
+          },
+          {
+            "action": 6,
+            "action_code": 5,
+            "commissions": 1,
+            "frames": 3087,
+            "ms": 22746,
+            "ore": 0,
+            "playing": true,
+            "rate": 22050,
+            "seal": 0,
+            "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+            "tick": 459,
+            "volume": 0.55
+          }
+        ],
+        "default_off_before_optin": true,
+        "rapid_stock": [
+          {
+            "distance_m": 0.560000121593475,
+            "elapsed_ms": 340,
+            "initial_playing": true,
+            "input_after_ms": 123,
+            "instance_replaced": true,
+            "next_action": 5,
+            "next_stock": true,
+            "next_stream": {
+              "action": 5,
+              "action_code": 5,
+              "commissions": 0,
+              "frames": 3087,
+              "ms": 19880,
+              "ore": 0,
+              "playing": true,
+              "rate": 22050,
+              "seal": 1,
+              "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+              "tick": 401,
+              "volume": 0.55
+            },
+            "next_tick": 401,
+            "no_authority_action": true,
+            "prior_action": 5,
+            "prior_tick": 394,
+            "route_restored": true,
+            "stage": "forge",
+            "wayfinding_selected": true
+          },
+          {
+            "distance_m": 0.559999644756317,
+            "elapsed_ms": 362,
+            "initial_playing": true,
+            "input_after_ms": 162,
+            "instance_replaced": true,
+            "next_action": 6,
+            "next_stock": true,
+            "next_stream": {
+              "action": 6,
+              "action_code": 5,
+              "commissions": 1,
+              "frames": 3087,
+              "ms": 22746,
+              "ore": 0,
+              "playing": true,
+              "rate": 22050,
+              "seal": 0,
+              "sha": "2d4cc292f29b299ecb1961478074b0c7d57869a92b5aca591ed81d585468895f",
+              "tick": 459,
+              "volume": 0.55
+            },
+            "next_tick": 459,
+            "no_authority_action": true,
+            "prior_action": 6,
+            "prior_tick": 451,
+            "route_restored": true,
+            "stage": "delivery",
+            "wayfinding_selected": true
+          }
+        ],
+        "rows": [
+          {
+            "aether": 0,
+            "aid": 0,
+            "base": "",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "native fresh v17 admission",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -4.5,
+              0.0,
+              13.0
+            ],
+            "prompt": "M map \u2022 E to accept when close",
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to accept when close",
+              "progress": "1/4 \u2022 Accept your commission",
+              "task": "Meet Steward Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Help supply the Waystation with a Conduit Seal."
+            },
+            "tick": 213,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 0,
+            "base": "",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Meet Steward Ilyra",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -4.5,
+              0.0,
+              13.0
+            ],
+            "prompt": "M map \u2022 E to accept when close",
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to accept when close",
+              "progress": "1/4 \u2022 Accept your commission",
+              "task": "Meet Steward Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Help supply the Waystation with a Conduit Seal."
+            },
+            "tick": 213,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 1,
+            "base": "Ilyra waits for the forged seal \u2022 Q Orders / Shift+Q Choose",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Gather Lumenstone (0/3)",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              -6.20175790786743,
+              0.0,
+              12.0275678634644
+            ],
+            "prompt": "M map \u2022 E to gather when close",
+            "seal": 0,
+            "seq": 95,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to gather when close",
+              "progress": "2/4 \u2022 0/3 Lumenstone",
+              "task": "Gather Lumenstone (0/3)",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "The seal needs three crystals from the plaza."
+            },
+            "tick": 228,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 2,
+            "base": "Reforming \u2022 5s",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Gather Lumenstone (1/3)",
+            "max_hp": 150.0,
+            "ore": 1,
+            "p": [
+              -6.84611034393311,
+              0.0,
+              3.93317842483521
+            ],
+            "prompt": "M map \u2022 E to gather when close",
+            "seal": 0,
+            "seq": 96,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to gather when close",
+              "progress": "2/4 \u2022 1/3 Lumenstone",
+              "task": "Gather Lumenstone (1/3)",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "The seal needs three crystals from the plaza."
+            },
+            "tick": 265,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 3,
+            "base": "Reforming \u2022 5s",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Gather Lumenstone (2/3)",
+            "max_hp": 150.0,
+            "ore": 2,
+            "p": [
+              -5.36239147186279,
+              0.0,
+              -4.05011463165283
+            ],
+            "prompt": "M map \u2022 E to gather when close",
+            "seal": 0,
+            "seq": 97,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to gather when close",
+              "progress": "2/4 \u2022 2/3 Lumenstone",
+              "task": "Gather Lumenstone (2/3)",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "The seal needs three crystals from the plaza."
+            },
+            "tick": 299,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 4,
+            "base": "",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Forge the Conduit Seal",
+            "max_hp": 150.0,
+            "ore": 3,
+            "p": [
+              3.16790342330933,
+              0.0,
+              -5.65525722503662
+            ],
+            "prompt": "M map \u2022 E to forge when close",
+            "seal": 0,
+            "seq": 98,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to forge when close",
+              "progress": "3/4 \u2022 3/3 Lumenstone \u2022 Forge ready",
+              "task": "Forge the Conduit Seal",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Renn shapes three crystals into the requested seal."
+            },
+            "tick": 335,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 5,
+            "base": "E   Open relic forge  \u2022  I Inventory",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "Renn forged seal",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              7.45887756347656,
+              0.0,
+              9.13486194610596
+            ],
+            "prompt": "M map \u2022 E to deliver when close",
+            "seal": 1,
+            "seq": 99,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to deliver when close",
+              "progress": "4/4 \u2022 Conduit Seal ready",
+              "task": "Deliver the seal to Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Earn a permanent Ward, Aether and a tonic if room."
+            },
+            "tick": 397,
+            "within": false
+          },
+          {
+            "aether": 0,
+            "aid": 5,
+            "base": "E   Open relic forge  \u2022  I Inventory",
+            "commission": 0,
+            "dodge": 0.0,
+            "hp": 150.0,
+            "mark": "objective: Deliver the seal to Ilyra",
+            "max_hp": 150.0,
+            "ore": 0,
+            "p": [
+              6.62492513656616,
+              0.0,
+              9.23547840118408
+            ],
+            "prompt": "M map \u2022 E to deliver when close",
+            "seal": 1,
+            "seq": 99,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              0
+            ],
+            "task": {
+              "controls": "M map \u2022 E to deliver when close",
+              "progress": "4/4 \u2022 Conduit Seal ready",
+              "task": "Deliver the seal to Ilyra",
+              "title": "YOUR FIRST COMMISSION",
+              "why": "Earn a permanent Ward, Aether and a tonic if room."
+            },
+            "tick": 402,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "E   Lumen Commission \u2022 Q Orders / Shift+Q Choose",
+            "commission": 1,
+            "dodge": 0.0,
+            "hp": 156.0,
+            "mark": "Ilyra accepted seal / actual first reward",
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -6.16234350204468,
+              0.0,
+              10.7782831192017
+            ],
+            "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+            "seal": 0,
+            "seq": 100,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "M map \u2022 E to speak",
+              "progress": "Evidence 0/3   \u2022   Shades 0/4",
+              "task": "Meet the Lost Wayfarer",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Learn why you awoke without memories."
+            },
+            "tick": 454,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "E   Lumen Commission \u2022 Q Orders / Shift+Q Choose",
+            "commission": 1,
+            "dodge": 0.0,
+            "hp": 156.0,
+            "mark": "cold resumed committed reward",
+            "max_hp": 156.0,
+            "ore": 0,
+            "p": [
+              -5.49136304855347,
+              0.0,
+              11.6750459671021
+            ],
+            "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "M map \u2022 E to speak",
+              "progress": "Evidence 0/3   \u2022   Shades 0/4",
+              "task": "Meet the Lost Wayfarer",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Learn why you awoke without memories."
+            },
+            "tick": 521,
+            "within": false
+          }
+        ],
+        "scope": "Scripted uninterrupted actual local TLS first commission; compiled identical default OFF vs explicit isolated opt-in; Dummy stream identity and rapid later real input action only, no physical audio or gameplay video.",
+        "selector_results": [],
+        "transitions": [
+          {
+            "action": 1,
+            "active": true,
+            "commissions": 0,
+            "fx": "(-8.0, 0.0, 11.0)",
+            "kind": "other",
+            "old_action": 0,
+            "old_active": false,
+            "old_commissions": 0,
+            "old_ore": 0,
+            "old_p": "(-6.201758, 0.0, 12.02757)",
+            "old_seal": 0,
+            "old_tick": 224,
+            "ore": 0,
+            "p": "(-6.201758, 0.0, 12.02757)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 225
+          },
+          {
+            "action": 2,
+            "active": true,
+            "commissions": 0,
+            "fx": "(-7.0, 0.0, 2.0)",
+            "kind": "other",
+            "old_action": 1,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 0,
+            "old_p": "(-6.84611, 0.0, 3.933178)",
+            "old_seal": 0,
+            "old_tick": 261,
+            "ore": 1,
+            "p": "(-6.84611, 0.0, 3.933178)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 262
+          },
+          {
+            "action": 3,
+            "active": true,
+            "commissions": 0,
+            "fx": "(-5.0, 0.0, -6.0)",
+            "kind": "other",
+            "old_action": 2,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 1,
+            "old_p": "(-5.362391, 0.0, -4.050115)",
+            "old_seal": 0,
+            "old_tick": 297,
+            "ore": 2,
+            "p": "(-5.362391, 0.0, -4.050115)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 298
+          },
+          {
+            "action": 4,
+            "active": true,
+            "commissions": 0,
+            "fx": "(5.0, 0.0, -6.0)",
+            "kind": "other",
+            "old_action": 3,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 2,
+            "old_p": "(3.167903, 0.0, -5.655257)",
+            "old_seal": 0,
+            "old_tick": 333,
+            "ore": 3,
+            "p": "(3.167903, 0.0, -5.655257)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 334
+          },
+          {
+            "action": 5,
+            "active": true,
+            "commissions": 0,
+            "fx": "(8.0, 0.0, 11.0)",
+            "kind": "craft",
+            "old_action": 4,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 3,
+            "old_p": "(7.458878, 0.0, 9.134862)",
+            "old_seal": 0,
+            "old_tick": 393,
+            "ore": 0,
+            "p": "(7.458878, 0.0, 9.134862)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 1,
+            "tick": 394
+          },
+          {
+            "action": 6,
+            "active": false,
+            "commissions": 1,
+            "fx": "(-8.0, 0.0, 11.0)",
+            "kind": "deliver",
+            "old_action": 5,
+            "old_active": true,
+            "old_commissions": 0,
+            "old_ore": 0,
+            "old_p": "(-5.606375, 0.0, 10.71121)",
+            "old_seal": 1,
+            "old_tick": 450,
+            "ore": 0,
+            "p": "(-5.606375, 0.0, 10.71121)",
+            "reliable_story": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "route": "first_journey",
+            "seal": 0,
+            "tick": 451
+          }
+        ],
+        "uninterrupted": true
+      },
+      "supervision": {
+        "mode": "candidate",
+        "profile": "starter",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 148,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 148,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 5,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 6,
+            "size": 154,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 7,
+            "size": 154,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 9,
+            "size": 415,
+            "kind": "ledger"
+          },
+          {
+            "seq": 10,
+            "size": 416,
+            "kind": "ledger"
+          },
+          {
+            "seq": 11,
+            "size": 417,
+            "kind": "ledger"
+          },
+          {
+            "seq": 12,
+            "size": 158,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 13,
+            "size": 158,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": false,
+        "final_durable": {
+          "commissions": 1,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ore": 0,
+          "seal": 0,
+          "aether": 1,
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ]
+        },
+        "errors": [],
+        "authority_sha": "1cd276cbfe49008c3484f29185e5002a9add38818bd47db43d91bc75441718f4",
+        "bridge_sha": "83b92acbdd692d93e4671197da0838902195e40d2f861f12378f22e16877a7e5"
+      }
+    }
+  },
+  "same_durable_fields": true,
+  "limitations": [
+    "Exact standalone R111 compiled game/trial_runtime GDC plus two exact raw original project masters. No runtime source override; same compiled authority and bridge bytes for default OFF and explicit isolated opt-in; no new build number or Windows executable. Exact R101/R106 and R110 preserved, no accumulated later deltas.",
+    "Actual uninterrupted scripted local TLS commission with accepted craft/reward once and fresh W motion immediately after both. Attempted Shift after craft not accepted in original safe plaza: authority suppresses combat actions inside original 23m radius; failure preserved. Corrected fixture only to exercise actual H wayfinding UI selection/clear and next stock audio; no authority action or world-state change. Rapid accepted subsequent world-action mix still unverified.",
+    "Shared single SFX player replaces current stream on new UI feedback. The next UI tone is selected promptly, so new feedback not suppressed at this seam; longer special cue is preempted before nominal completion. Sampled playback state and exact PCM with Dummy backend only, not physical listening, clipping, audibility or full perceptual mix. No new audio variants or mixer edits.",
+    "No qualifying normal-speed graphics/video, Windows GPU or WAN/human play. Only first commission, not full benchmark or first encounter; no physical or release acceptance. Prior source negative controls remain prior-proof only; not rerun. No R2 staging, Worker/channel/live or data changes."
+  ]
+}
