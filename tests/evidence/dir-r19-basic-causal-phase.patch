@@ -1,0 +1,150 @@
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -285,6 +285,7 @@
+ 	return HUB_ZONE if value=="outpost" else FIELD_ZONE if value in WILD_PHASES else FRONTIER_ZONE if value=="frontier" else RESERVOIR_ZONE if value=="reservoir" else TRIAL_ZONE
+ 
+ func remove_player(id:int):
++	if r19_phase_enabled:r19_remove(id)
+ 	# Unauthenticated local callers keep the original peer-bound cleanup.
+ 	# Authenticated heroes retain unclaimed salvage until its original expiry.
+ 	personal_loot.erase(id)
+@@ -1368,6 +1369,95 @@
+ 	p.last_input_tick=tick
+ 	return true
+ 
++# R19 experimental server clock -- disabled by default. No client RPC or
++# protocol can enable this. The positive contact path is intentionally absent
++# until an authority-owned rig/contact evaluator exists. Fail closed.
++var r19_phase_enabled:=false
++var r19_reservations:Dictionary={}
++var r19_events:Array=[]
++var r19_contact_observer:Callable
++const R19_WINDUP_TICKS=4
++const R19_CONTACT_LAST=9
++const R19_RECOVERY_TICKS=12
++
++func r19_note(p:Dictionary,r:Dictionary,event:String,reason:String=""):
++	# Bounded fixture output, not a combat receipt or durable field.
++	if r19_events.size()>=256:r19_events.pop_front()
++	var foe:Dictionary=foes.get(r.target,{})
++	r19_events.append({"tick":tick,"id":p.id,"seq":r.seq,"target":r.target,"event":event,"reason":reason,"p":[p.p.x,p.p.y,p.p.z],"yaw":p.yaw,"cooldown":p.basic,"action_id":p.action_id,"target_p":[foe.p.x,foe.p.y,foe.p.z] if not foe.is_empty() else [],"target_hp":foe.get("hp",-1.),"target_distance":p.p.distance_to(foe.p) if not foe.is_empty() else -1.,"line_clear":not foe.is_empty() and combat_line_clear(p.p,foe.p)})
++
++func r19_cancel(p:Dictionary,r:Dictionary,reason:String):
++	if r.state!="windup":return
++	r.state="recovery"
++	r19_note(p,r,"cancel",reason)
++
++func r19_remove(id:int):
++	if not r19_reservations.has(id):return
++	var r:Dictionary=r19_reservations[id]
++	var p:Dictionary=r.actor
++	r19_cancel(p,r,"departure")
++	r19_note(p,r,"retired","departure")
++	r19_reservations.erase(id)
++
++func r19_valid_actor(p:Dictionary,r:Dictionary)->bool:
++	return players.has(p.id) and is_same(players[p.id],p) and is_same(r.actor,p) and managed and realm and phase=="outpost" and not hub_fault and p.hp>0 and p.travel_lock<=0 and p.p.length()>=23. and p.people==0 and p.style==0 and Choices.current(p)==r.choice
++
++func r19_start(p:Dictionary,code:int,seq:int)->bool:
++	# Only the original first Shade and original PAX Warrior weapon choice.
++	if not r19_phase_enabled or Target.skill(code)!=1 or p.people!=0 or p.style!=0:return false
++	if r19_reservations.has(p.id):
++		var active:Dictionary=r19_reservations[p.id]
++		r19_note(p,{"seq":seq,"target":active.target},"rejected","reserved_or_recovery")
++		return true
++	var target:=attack_target(p.p,Target.reach(p.style,1),Target.decode(code).y,RegionalEvents.access(p))
++	if target.is_empty() or target.get("chapter",-1)!=0 or target.get("site",-1)!=0 or Choices.current(p)!=0:
++		# Non-first-guardian or unsupported weapon is not this experiment.
++		# A selected first guardian that is currently disallowed fails closed.
++		var selected:Dictionary=foes.get(Target.decode(code).y,{})
++		if not selected.is_empty() and selected.get("chapter",-1)==0 and selected.get("site",-1)==0:
++			r19_note(p,{"seq":seq,"target":selected.id},"rejected","start_target_invalid")
++			return true
++		return false
++	var r:Dictionary={"actor":p,"foe":target,"target":target.id,"seq":seq,"start":tick,"choice":Choices.current(p),"state":"windup"}
++	if not r19_valid_actor(p,r) or p.basic>0.:
++		r19_note(p,r,"rejected","start_actor_or_cooldown")
++		return true
++	# Same Basic cooldown formula, at start. Neither damage nor stock hit serial.
++	p.basic=Kit.cd(p.style,1)*Earned.basic(p,p.story)*Charms.basic(p,p.story,Charms.authority_build(p))
++	r19_reservations[p.id]=r
++	r19_note(p,r,"start")
++	return true
++
++func r19_advance(p:Dictionary):
++	if not r19_phase_enabled or not r19_reservations.has(p.id):return
++	var r:Dictionary=r19_reservations[p.id]
++	if not is_same(r.actor,p):
++		r19_remove(p.id)
++		return
++	var age:int=tick-int(r.start)
++	if r.state=="windup":
++		var e:Dictionary=foes.get(r.target,{})
++		if not r19_valid_actor(p,r):
++			r19_cancel(p,r,"actor_invalid")
++		elif e.is_empty() or not is_same(e,r.foe) or e.hp<=0.:
++			r19_cancel(p,r,"target_stale")
++		elif age>=R19_WINDUP_TICKS:
++			# At the real pre-foe action slot: actual unhit current roots.
++			if p.p.distance_to(e.p)>Target.reach(p.style,1):
++				r19_cancel(p,r,"range")
++			elif not combat_line_clear(p.p,e.p):
++				r19_cancel(p,r,"cover")
++			elif not foe_reachable(p.p,e,Target.reach(p.style,1)) or not RegionalEvents.access(p) and e.has("regional_event"):
++				r19_cancel(p,r,"leash_or_access")
++			else:
++				# Diagnostic-only observation cannot authorize damage.
++				# No return value is consulted. Never call perform_reported here.
++				if r19_contact_observer.is_valid():r19_contact_observer.call(p.duplicate(true),e.duplicate(true),age,int(r.seq))
++				if age>=R19_CONTACT_LAST:r19_cancel(p,r,"no_authority_contact_binding")
++	if age>=R19_RECOVERY_TICKS:
++		r19_note(p,r,"recovered")
++		r19_reservations.erase(p.id)
++
+ func action(id:int,seq:int,code:int)->bool:
+ 	if not players.has(id): rejected+=1;return false
+ 	var p:Dictionary=players[id]
+@@ -1375,7 +1465,7 @@
+ 		if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or p.queued.size()>=4:
+ 			rejected+=1;return false
+ 		p.last_action=seq
+-		p.queued.append(code)
++		p.queued.append({"code":code,"seq":seq} if r19_phase_enabled else code)
+ 		return true
+ 	if seq<=int(p.last_action) or seq>int(p.last_action)+10000 or (code not in ACTIONS and code not in [11,12,13,Recall.ACTION,Supplies.BREW,Supplies.DRINK,Earned.WARD_INFUSER_ACTION,Earned.PLANT_PRESS_ACTION,CampJourneys.ACTION,ExpeditionTrials.ACTION,RegionalEvents.ACTION,Salvage.ACTION,Orders.ACTION,Ops.ACTION,Tactics.ACTION,Covenants.ACTION,SettlementCommissions.ACTION,SettlementCommissions.CANCEL,SettlementCommissions.RELIEF_ACCEPT,SettlementCommissions.CONCORD_ACCEPT,SettlementCommissions.NETWORK_ACCEPT,ArmorTech.ACTION,WitnessTrail.ACTION,ThreefoldAccord.ACTION,Contracts.BOUNTY_ACTION,Loot.CHOICE_ACTION,Loot.SWEEP_ACTION,Loot.SORT_ACTION,Loot.MASTER_SWEEP_ACTION] and SettlementCommissions.accept_decode(code)<0 and SettlementCommissions.report_decode(code).x<0 and CampJourneys.accept_route(code)<0 and CampJourneys.choice_decode(code).x<0 and CampJourneys.cancel_decode(code)<0 and Story.Regional.patron_decode(code).x<0 and Recall.hearthway_site(code)<0 and Recall.camp_hearthway_site(code)<0 and Recall.camp_return_site(code)<0 and not CraftOrders.is_action(code) and not Oaths.action(code) and not Gear.is_action(code) and not Armor.is_action(code) and not Choices.is_action(code) and not Charms.is_action(code) and not Charms.wrist_action(code) and not Marks.is_action(code) and not Disciplines.is_action(code) and not Workshop.is_action(code) and not Progress.is_action(code) and not BuildWorkshop.is_action(code) and Supplies.batch_count(code)==0 and Earned.alchemy_count(code,preload("res://release_info.gd").BUILD)==0 and Earned.resin_alchemy_count(code)==0 and Workshop.batch_decode(code)==Vector2i.ZERO and code!=Dial.FORGE and Target.decode(code)==Vector2i.ZERO and Revive.decode(code)==0 and Revive.reinforce_decode(code)==0 and Kit.focus_decode(code)==0 and Kit.medic_decode(code)==0 and Kit.triage_decode(code)==Vector2i.ZERO and Kit.interrupt_decode(code)==Vector2i.ZERO) or p.queued.size()>=4:
+ 		rejected+=1;return false
+@@ -1513,7 +1603,7 @@
+ 	if Gear.is_action(code) and not can_change_relic(p,Gear.action_item(code)):
+ 		rejected+=1;return false
+ 	p.last_action=seq
+-	p.queued.append(code)
++	p.queued.append({"code":code,"seq":seq} if r19_phase_enabled else code)
+ 	return true
+ 
+ func walk(p:Vector3,delta:Vector3,radius:=.55)->Vector3:
+@@ -2926,12 +3016,23 @@
+ 		p.combat_receipts=[]
+ 		var queued:Array=p.queued.duplicate()
+ 		p.queued=[]
+-		for code in queued:
++		for entry in queued:
+ 			var before:=phase
+-			perform_reported(p,int(code))
++			var code:int=int(entry.code) if r19_phase_enabled else int(entry)
++			if r19_phase_enabled:
++				var seq:int=int(entry.seq)
++				if r19_start(p,code,seq):continue
++				var serial:int=p.action_id
++				perform_reported(p,code)
++				# Only successful competing action or actual equipment change cancels.
++				if r19_reservations.has(p.id):
++					var r:Dictionary=r19_reservations[p.id]
++					if p.action_id!=serial or not r19_valid_actor(p,r):r19_cancel(p,r,"accepted_competing_action")
++			else:perform_reported(p,code)
+ 			if (Recall.hearthway_site(code)>=0 or Recall.camp_hearthway_site(code)>=0 or Recall.camp_return_site(code)>=0) and p.travel_lock>0.:break
+ 			# Never replay queued input across a zone boundary or successful expedition.
+ 			if (before=="outpost" and phase!="outpost") or (before in RESULT_PHASES+WILD_PHASES and phase=="outpost") or phase=="wilds_victory" and before!="wilds_victory": return
++		r19_advance(p)
+ 	if realm and phase in RESULT_PHASES:
+ 		if award_state!=2:
+ 			countdown=maxf(0,countdown-TICK)
