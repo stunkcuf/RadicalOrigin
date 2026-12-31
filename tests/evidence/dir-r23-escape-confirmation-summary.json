@@ -1,0 +1,1551 @@
+{
+  "director": "DIR-20261230-2335-R23",
+  "cut": "R99",
+  "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+  "branch_parent": "fb1ead4acfec82d28b2929ea2ce11bbe3e20a6a4",
+  "live": 3255,
+  "inherited_isolated_label": 3257,
+  "pins": {
+    "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+    "inherited_release_info": 3257,
+    "base": {
+      "native.pck": {
+        "bytes": 5158140,
+        "sha256": "3a1a4a1bac3cfdd2f45c70c3cf591ed28e888e10b3f6c0fa5954dc3e759c4ed7"
+      },
+      "flow.bin": {
+        "bytes": 1393128,
+        "sha256": "9b80ca8cf7aff6344a84665907b681d63ca1fa769e516d13a2444a4e4b265d12"
+      },
+      "game.pck": {
+        "bytes": 1401980,
+        "sha256": "2f323552cb4971fd070e0ff698457110feed678b1233c7316d21d0ff33ef3e17"
+      },
+      "authority": {
+        "bytes": 80986128,
+        "sha256": "736a7cdb29232998f66c5d81098d87739596b95bc4cc441e8f36a5b8e1c4d401"
+      }
+    },
+    "resources": {
+      "native": {
+        "unchanged": 409,
+        "changed": [
+          "game.gdc",
+          "trial_hud.gdc",
+          "trial_runtime.gdc"
+        ]
+      },
+      "flow": {
+        "unchanged": 114,
+        "changed": [
+          "game.gdc",
+          "trial_hud.gdc",
+          "trial_runtime.gdc"
+        ],
+        "added": []
+      },
+      "bridge": {
+        "unchanged": 6,
+        "changed": [
+          "flow.bin",
+          "release_bridge.gdc"
+        ]
+      }
+    },
+    "output": {
+      "native.pck": {
+        "bytes": 5160732,
+        "sha256": "67690c78dfdb4f0c00aa15a267b6a6324ff1955c83e15cf832cb1f77525204cf"
+      },
+      "authority": {
+        "bytes": 80988720,
+        "sha256": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea"
+      },
+      "flow.bin": {
+        "bytes": 1395720,
+        "sha256": "778e627dc18f4de453616453b7a6d7606d08dda28f661a60908ff2f158adcb03"
+      },
+      "game.pck": {
+        "bytes": 1404572,
+        "sha256": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      },
+      "release_bridge.gd": {
+        "bytes": 7135,
+        "sha256": "235fb8116eb03b1e412e81906ed9ddaa6991d945fe141d85c1c10f327cd73eb7"
+      },
+      "compiled-changes.pck": {
+        "bytes": 648844,
+        "sha256": "271179a89b7b9557c6fabee950b1c9dcd58af9c9d27b9f0ac5429f77b776f275"
+      },
+      "bridge_compiled.gdc": {
+        "bytes": 6434,
+        "sha256": "57bddfcfbd49d9e14b026d8b674d90815b799a83f2c15bb79ca9ea644a9bd020"
+      }
+    },
+    "compiled_scripts": {
+      "game.gdc": {
+        "bytes": 214317,
+        "sha256": "0106a11d56367e8ad5a9b417867e7b7ccde65b19458eb46ad9f5bdba8be126c4"
+      },
+      "trial_hud.gdc": {
+        "bytes": 134836,
+        "sha256": "f5f77dfaa9e93c2cb94383b5b1671ac297a7784ec73678867b2f65058e9fbbe8"
+      },
+      "trial_runtime.gdc": {
+        "bytes": 298134,
+        "sha256": "c93c09d7ff217b83ec09adc1c25d464ce81ca668bc789ce682db6f1a82fd5d3f"
+      }
+    },
+    "source": {
+      "game.gd": "13e5a2b35a95ca4f1c8cc659366ee74dda02126af8185ad044893084dd199017",
+      "trial_runtime.gd": "87ba0a9123f8dd0ed95ce1163eb046b2afc9d1c3cb1bfea238e068aaff9b2a29",
+      "trial_hud.gd": "dbdd8aa3c8dc75e7621a99a3af89f7c33c7e225e9e1c71868085f2ccba54024a"
+    }
+  },
+  "archive": {
+    "path": "dir-r23-escape-confirmation-audit.tar.xz",
+    "sha256": "abeba5aaa8f6cd3de9afc2ebe3a3cc46e7077344b6adf5f1bd4609a81d9798f8",
+    "bytes": 683204
+  },
+  "reconstructed_all_four_exact": true,
+  "native": {
+    "native-live": {
+      "escape": {
+        "after_depart": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": -1,
+          "joined": false,
+          "journal": false,
+          "map": false,
+          "peer": 0,
+          "pos": "(0.0, 0.0, 0.0)",
+          "running": false,
+          "story": false,
+          "tick": -1
+        },
+        "after_press": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": true,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 1067859330,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 244
+        },
+        "before": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 1067859330,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 243
+        },
+        "fails": [],
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 1067859330,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 198
+        },
+        "panels": [
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "armory_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "map_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "chat_open",
+            "same_peer": true
+          }
+        ],
+        "rejoin": {
+          "position_error": 0.0,
+          "same_rank": true
+        }
+      },
+      "supervision": {
+        "mode": "live",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": true,
+        "errors": [],
+        "authority_sha": "3389207aca3458ff4dfc16a057333f8c6150e629caa88581ab310a20a0911f10",
+        "bridge_sha": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9"
+      }
+    },
+    "native-held": {
+      "escape": {
+        "after_depart": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": -1,
+          "joined": false,
+          "journal": false,
+          "map": false,
+          "peer": 0,
+          "pos": "(0.0, 0.0, 0.0)",
+          "running": false,
+          "story": false,
+          "tick": -1
+        },
+        "after_press": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": true,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 1954778562,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 294
+        },
+        "before": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 1954778562,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 294
+        },
+        "fails": [],
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 1954778562,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 243
+        },
+        "panels": [
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "armory_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "map_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "chat_open",
+            "same_peer": true
+          }
+        ],
+        "rejoin": {
+          "position_error": 0.0,
+          "same_rank": true
+        }
+      },
+      "supervision": {
+        "mode": "held",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": true,
+        "errors": [],
+        "authority_sha": "736a7cdb29232998f66c5d81098d87739596b95bc4cc441e8f36a5b8e1c4d401",
+        "bridge_sha": "2f323552cb4971fd070e0ff698457110feed678b1233c7316d21d0ff33ef3e17"
+      }
+    },
+    "native-candidate-dual": {
+      "escape": {
+        "after_press": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 26069117,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 292
+        },
+        "before": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 26069117,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 292
+        },
+        "cancel": {
+          "action_delta": 0,
+          "connected": true,
+          "held_movement_m": 0.0,
+          "same_peer": true
+        },
+        "confirm_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 186.0), S: (420.0, 36.0)]",
+              "text": "Leave Eldryth?"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 232.0), S: (420.0, 49.0)]",
+              "text": "Disconnect and return to the title? The shared realm keeps running."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 291.0), S: (420.0, 44.0)]",
+              "text": "Cancel \u00b7 Keep playing"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 345.0), S: (420.0, 44.0)]",
+              "text": "Confirm leave"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (284.0, 170.0), S: (456.0, 235.0)]",
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "early_disabled": true,
+        "fails": [],
+        "gather": {
+          "ore": 1,
+          "peer": 26069117,
+          "pos": "(-6.983397, 0.0, 2.832332)",
+          "quest_active": true
+        },
+        "gather_approach": {
+          "before": 0,
+          "context": "M map \u2022 WASD move \u2022 T restores tracking",
+          "goal": "(-7.0, 0.0, 2.0)",
+          "pos": "(-6.983397, 0.0, 2.832332)"
+        },
+        "held": {
+          "action_delta": 0,
+          "menu_open": true,
+          "motion_m": 0.0,
+          "same_peer": true,
+          "ticks": 20
+        },
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 26069117,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 234
+        },
+        "menu_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 186.0), S: (420.0, 36.0)]",
+              "text": "System menu"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 232.0), S: (420.0, 49.0)]",
+              "text": "The shared realm stays live. Enemies and other players continue."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 291.0), S: (420.0, 44.0)]",
+              "text": "Resume \u00b7 Esc"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 345.0), S: (420.0, 44.0)]",
+              "text": "Leave realm\u2026"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (284.0, 170.0), S: (456.0, 235.0)]",
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "panels": [
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "armory_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "map_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "chat_open",
+            "same_peer": true
+          }
+        ],
+        "quest": {
+          "action_delta": 0,
+          "active": true,
+          "connected": true,
+          "journal_closed": true
+        },
+        "rejoin": {
+          "hp_after": 162.0,
+          "hp_before": 162.0,
+          "new_peer": true,
+          "ore_after": 1,
+          "ore_before": 1,
+          "position_error": 0.0,
+          "quest_active": true,
+          "same_rank": true
+        },
+        "resume_move": 3.92000007629395
+      },
+      "observer": {
+        "fails": [],
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 150.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 2130652066,
+          "pos": "(-1.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 234
+        },
+        "other_depart": {
+          "connected": true,
+          "main_absent": true,
+          "same_peer": true,
+          "tick": 502
+        },
+        "other_rejoin": {
+          "connected": true,
+          "main_new_peer": true,
+          "same_peer": true
+        },
+        "while_menu": {
+          "main_visible": true,
+          "move_m": 4.75999975204468,
+          "same_peer": true,
+          "ticks": 20
+        }
+      },
+      "supervision": {
+        "mode": "candidate",
+        "dual": true,
+        "wide": false,
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 148,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 5,
+            "size": 824,
+            "kind": "ledger"
+          },
+          {
+            "seq": 6,
+            "size": 824,
+            "kind": "ledger"
+          }
+        ],
+        "ledger_unchanged": false,
+        "actual_expected_quest_state": true,
+        "errors": [],
+        "authority_sha": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea",
+        "bridge_sha": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      }
+    },
+    "native-candidate-dual-wide": {
+      "escape": {
+        "after_press": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 258232503,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 295
+        },
+        "before": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 258232503,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 295
+        },
+        "cancel": {
+          "action_delta": 0,
+          "connected": true,
+          "held_movement_m": 0.0,
+          "same_peer": true
+        },
+        "confirm_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 438.0), S: (420.0, 36.0)]",
+              "text": "Leave Eldryth?"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 484.0), S: (420.0, 49.0)]",
+              "text": "Disconnect and return to the title? The shared realm keeps running."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 543.0), S: (420.0, 44.0)]",
+              "text": "Cancel \u00b7 Keep playing"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 597.0), S: (420.0, 44.0)]",
+              "text": "Confirm leave"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (732.0, 422.0), S: (456.0, 235.0)]",
+          "view": [
+            1920.0,
+            1080.0
+          ]
+        },
+        "early_disabled": true,
+        "fails": [],
+        "gather": {
+          "ore": 1,
+          "peer": 258232503,
+          "pos": "(-6.989717, 0.0, 2.939854)",
+          "quest_active": true
+        },
+        "gather_approach": {
+          "before": 0,
+          "context": "M map \u2022 WASD move \u2022 T restores tracking",
+          "goal": "(-7.0, 0.0, 2.0)",
+          "pos": "(-6.989717, 0.0, 2.939854)"
+        },
+        "held": {
+          "action_delta": 0,
+          "menu_open": true,
+          "motion_m": 0.0,
+          "same_peer": true,
+          "ticks": 20
+        },
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 258232503,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 243
+        },
+        "menu_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 438.0), S: (420.0, 36.0)]",
+              "text": "System menu"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 484.0), S: (420.0, 49.0)]",
+              "text": "The shared realm stays live. Enemies and other players continue."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 543.0), S: (420.0, 44.0)]",
+              "text": "Resume \u00b7 Esc"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (750.0, 597.0), S: (420.0, 44.0)]",
+              "text": "Leave realm\u2026"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (732.0, 422.0), S: (456.0, 235.0)]",
+          "view": [
+            1920.0,
+            1080.0
+          ]
+        },
+        "panels": [
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "armory_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "map_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "chat_open",
+            "same_peer": true
+          }
+        ],
+        "quest": {
+          "action_delta": 0,
+          "active": true,
+          "connected": true,
+          "journal_closed": true
+        },
+        "rejoin": {
+          "hp_after": 162.0,
+          "hp_before": 162.0,
+          "new_peer": true,
+          "ore_after": 1,
+          "ore_before": 1,
+          "position_error": 0.0,
+          "quest_active": true,
+          "same_rank": true
+        },
+        "resume_move": 4.20000076293945
+      },
+      "observer": {
+        "fails": [],
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 150.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 895404507,
+          "pos": "(-1.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 243
+        },
+        "other_depart": {
+          "connected": true,
+          "main_absent": true,
+          "same_peer": true,
+          "tick": 496
+        },
+        "other_rejoin": {
+          "connected": true,
+          "main_new_peer": true,
+          "same_peer": true
+        },
+        "while_menu": {
+          "main_visible": true,
+          "move_m": 4.75999975204468,
+          "same_peer": true,
+          "ticks": 20
+        }
+      },
+      "supervision": {
+        "mode": "candidate",
+        "dual": true,
+        "wide": true,
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 148,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 5,
+            "size": 824,
+            "kind": "ledger"
+          },
+          {
+            "seq": 6,
+            "size": 824,
+            "kind": "ledger"
+          }
+        ],
+        "ledger_unchanged": false,
+        "actual_expected_quest_state": true,
+        "errors": [],
+        "authority_sha": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea",
+        "bridge_sha": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      }
+    },
+    "native-candidate-cold": {
+      "escape": {
+        "after_press": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 689300978,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 253
+        },
+        "before": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 689300978,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 253
+        },
+        "cancel": {
+          "action_delta": 0,
+          "connected": true,
+          "held_movement_m": 0.0,
+          "same_peer": true
+        },
+        "confirm_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 186.0), S: (420.0, 36.0)]",
+              "text": "Leave Eldryth?"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 232.0), S: (420.0, 49.0)]",
+              "text": "Disconnect and return to the title? The shared realm keeps running."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 291.0), S: (420.0, 44.0)]",
+              "text": "Cancel \u00b7 Keep playing"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 345.0), S: (420.0, 44.0)]",
+              "text": "Confirm leave"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (284.0, 170.0), S: (456.0, 235.0)]",
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "early_disabled": true,
+        "fails": [],
+        "gather": {
+          "ore": 1,
+          "peer": 689300978,
+          "pos": "(-6.963778, 0.0, 3.120421)",
+          "quest_active": true
+        },
+        "gather_approach": {
+          "before": 0,
+          "context": "M map \u2022 WASD move \u2022 T restores tracking",
+          "goal": "(-7.0, 0.0, 2.0)",
+          "pos": "(-6.963778, 0.0, 3.120421)"
+        },
+        "held": {
+          "action_delta": 0,
+          "menu_open": true,
+          "motion_m": 0.0,
+          "same_peer": true,
+          "ticks": 20
+        },
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 689300978,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 206
+        },
+        "menu_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 186.0), S: (420.0, 36.0)]",
+              "text": "System menu"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 232.0), S: (420.0, 49.0)]",
+              "text": "The shared realm stays live. Enemies and other players continue."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 291.0), S: (420.0, 44.0)]",
+              "text": "Resume \u00b7 Esc"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 345.0), S: (420.0, 44.0)]",
+              "text": "Leave realm\u2026"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (284.0, 170.0), S: (456.0, 235.0)]",
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "panels": [
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "armory_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "map_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "chat_open",
+            "same_peer": true
+          }
+        ],
+        "quest": {
+          "action_delta": 0,
+          "active": true,
+          "connected": true,
+          "journal_closed": true
+        },
+        "rejoin": {
+          "hp_after": 162.0,
+          "hp_before": 162.0,
+          "new_peer": true,
+          "ore_after": 1,
+          "ore_before": 1,
+          "position_error": 0.0,
+          "quest_active": true,
+          "same_rank": true
+        },
+        "resume_move": 3.92000007629395
+      },
+      "cold": {
+        "cold": {
+          "expected_position": "(-6.963778, 0.0, 3.120421)",
+          "hp": 162.0,
+          "new_peer": true,
+          "ore": 1,
+          "position": "(-6.963778, 0.0, 3.120421)",
+          "quest_active": true,
+          "same_hp": true
+        },
+        "fails": [],
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 79845979,
+          "pos": "(-6.963778, 0.0, 3.120421)",
+          "running": true,
+          "story": false,
+          "tick": 705
+        },
+        "keyboard_focus": "RealmLeave"
+      },
+      "supervision": {
+        "mode": "candidate",
+        "dual": false,
+        "wide": false,
+        "cold": true,
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 433,
+            "kind": "ledger"
+          },
+          {
+            "seq": 5,
+            "size": 433,
+            "kind": "ledger"
+          }
+        ],
+        "ledger_unchanged": false,
+        "actual_expected_quest_state": true,
+        "errors": [],
+        "authority_sha": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea",
+        "bridge_sha": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      }
+    },
+    "native-candidate-cold-panels": {
+      "escape": {
+        "after_press": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 451795815,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 240
+        },
+        "before": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 451795815,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": true,
+          "tick": 240
+        },
+        "cancel": {
+          "action_delta": 0,
+          "connected": true,
+          "held_movement_m": 0.0,
+          "same_peer": true
+        },
+        "confirm_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 186.0), S: (420.0, 36.0)]",
+              "text": "Leave Eldryth?"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 232.0), S: (420.0, 49.0)]",
+              "text": "Disconnect and return to the title? The shared realm keeps running."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 291.0), S: (420.0, 44.0)]",
+              "text": "Cancel \u00b7 Keep playing"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 345.0), S: (420.0, 44.0)]",
+              "text": "Confirm leave"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (284.0, 170.0), S: (456.0, 235.0)]",
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "early_disabled": true,
+        "fails": [],
+        "gather": {
+          "ore": 1,
+          "peer": 451795815,
+          "pos": "(-6.983398, 0.0, 2.832332)",
+          "quest_active": true
+        },
+        "gather_approach": {
+          "before": 0,
+          "context": "M map \u2022 WASD move \u2022 T restores tracking",
+          "goal": "(-7.0, 0.0, 2.0)",
+          "pos": "(-6.983398, 0.0, 2.832332)"
+        },
+        "held": {
+          "action_delta": 0,
+          "menu_open": true,
+          "motion_m": 0.0,
+          "same_peer": true,
+          "ticks": 21
+        },
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 451795815,
+          "pos": "(-4.5, 0.0, 13.0)",
+          "running": true,
+          "story": false,
+          "tick": 196
+        },
+        "menu_layout": {
+          "controls": [
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 186.0), S: (420.0, 36.0)]",
+              "text": "System menu"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 232.0), S: (420.0, 49.0)]",
+              "text": "The shared realm stays live. Enemies and other players continue."
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 291.0), S: (420.0, 44.0)]",
+              "text": "Resume \u00b7 Esc"
+            },
+            {
+              "fits": true,
+              "rect": "[P: (302.0, 345.0), S: (420.0, 44.0)]",
+              "text": "Leave realm\u2026"
+            }
+          ],
+          "fits": true,
+          "focus": "RealmResume",
+          "panel": "[P: (284.0, 170.0), S: (456.0, 235.0)]",
+          "view": [
+            1024.0,
+            576.0
+          ]
+        },
+        "panels": [
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "armory_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "map_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "journal_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "chat_open",
+            "same_peer": true
+          }
+        ],
+        "quest": {
+          "action_delta": 0,
+          "active": true,
+          "connected": true,
+          "journal_closed": true
+        },
+        "rejoin": {
+          "hp_after": 162.0,
+          "hp_before": 162.0,
+          "new_peer": true,
+          "ore_after": 1,
+          "ore_before": 1,
+          "position_error": 0.0,
+          "quest_active": true,
+          "same_rank": true
+        },
+        "resume_move": 4.20000076293945
+      },
+      "cold": {
+        "cold": {
+          "expected_position": "(-6.983398, 0.0, 2.832332)",
+          "hp": 162.0,
+          "new_peer": true,
+          "ore": 1,
+          "position": "(-6.983398, 0.0, 2.832332)",
+          "quest_active": true,
+          "same_hp": true
+        },
+        "extra_panels": [
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "party_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "party_mission_open",
+            "same_peer": true
+          },
+          {
+            "closed": true,
+            "connected": true,
+            "opened": true,
+            "panel": "trade_open",
+            "same_peer": true
+          }
+        ],
+        "fails": [],
+        "gui_cancel": {
+          "mapped": false,
+          "synthetic": true
+        },
+        "hearthway": {
+          "connected": true,
+          "nested_closed": true,
+          "parent_open": true
+        },
+        "join": {
+          "action_seq": 94,
+          "armory": false,
+          "chat": false,
+          "departing": false,
+          "hp": 162.0,
+          "joined": true,
+          "journal": false,
+          "map": false,
+          "peer": 1778454977,
+          "pos": "(-6.983398, 0.0, 2.832332)",
+          "running": true,
+          "story": false,
+          "tick": 710
+        },
+        "keyboard_focus": "RealmLeave"
+      },
+      "supervision": {
+        "mode": "candidate",
+        "dual": false,
+        "wide": false,
+        "cold": true,
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 433,
+            "kind": "ledger"
+          },
+          {
+            "seq": 5,
+            "size": 433,
+            "kind": "ledger"
+          }
+        ],
+        "ledger_unchanged": false,
+        "actual_expected_quest_state": true,
+        "errors": [],
+        "authority_sha": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea",
+        "bridge_sha": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      }
+    }
+  },
+  "fresh_source_wire": {
+    "short": {
+      "menu_combat": {
+        "action_delta": 0,
+        "foe_move": 1.3124748468399,
+        "hp_after": 156.0,
+        "hp_before": 156.0,
+        "joined": true,
+        "menu": true,
+        "pos_delta": 0.0,
+        "tick_delta": 20
+      },
+      "travel_m": 755.357762694359,
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "fails": [],
+      "next_relic": true,
+      "probe_done": true,
+      "actual_receipts": 16
+    },
+    "wide": {
+      "menu_combat": {
+        "action_delta": 0,
+        "foe_move": 1.3124748468399,
+        "hp_after": 156.0,
+        "hp_before": 156.0,
+        "joined": true,
+        "menu": true,
+        "pos_delta": 0.0,
+        "tick_delta": 20
+      },
+      "travel_m": 755.357762694359,
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "fails": [],
+      "next_relic": true,
+      "probe_done": true,
+      "actual_receipts": 16
+    }
+  },
+  "failed_fixtures_retained": [
+    "initial unrelated veteran route",
+    "initial dual approach/neutral-input interval",
+    "initial cold optional party view unavailable"
+  ],
+  "scope": "Headless Linux; local TLS actual independent clients and 20Hz isolated source-wire journey; no human, graphical, physical Windows/GPU/WAN, actual target launcher or video acceptance."
+}

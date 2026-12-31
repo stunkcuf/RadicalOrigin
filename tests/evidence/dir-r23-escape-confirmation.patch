@@ -1,0 +1,194 @@
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -1862,7 +1862,10 @@
+ 		# Allow the native controls panel to receive its own GUI events.
+ 		# Only close commands reach the adventure input dispatcher.
+ 		if trial.controls_open:
+-			if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:
++			if event is InputEventKey and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:
++				trial.input_event(event)
++				get_viewport().set_input_as_handled()
++			elif trial.system_menu_mode>0 and ((event is InputEventJoypadButton and event.is_action("ui_cancel")) or (event is InputEventKey and event.echo and event.is_action("ui_accept"))):
+ 				trial.input_event(event)
+ 				get_viewport().set_input_as_handled()
+ 			return
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -436,6 +436,10 @@
+ var click_walk:=ClickWalk.new()
+ var controls_open:=false
+ var controls_release_guard:=false
++# The same local modal gate stops movement, attack buffers and hotbar input.
++# A second, explicit choice is required before sending the existing leave RPC.
++var system_menu_mode:=0 # 0: settings/none, 1: system menu, 2: leave confirmation
++var system_confirm_after_ms:=0
+ var cursor:=Vector2.ZERO
+ var test_role:=""
+ var test_age:=0.0
+@@ -510,7 +514,7 @@
+ 		g.label(v,"Choose your permanent realm hero. Your campaign save stays separate.",17)
+ 		identity_fields(v)
+ 		g.button(v,"Enter Waystation",func(): start_local(selected_identity()))
+-	g.label(v,"M tracks an adventure. Press E at its marker. Esc leaves the realm.",16)
++	g.label(v,"M tracks an adventure. Press E at its marker. Esc opens the system menu.",16)
+ 	g.button(v,"Back to campaign title",g.main_menu)
+ 
+ func start_local(chosen:Dictionary):
+@@ -4848,15 +4852,56 @@
+ 	if not controls_open:return
+ 	controls_open=false
+ 	controls_release_guard=true
++	system_menu_mode=0
++	system_confirm_after_ms=0
+ 	combat_input.cancel()
+ 	if is_instance_valid(hud):hud.close_adventure_controls()
+ 
++# This is a local input modal, never a server pause or an automatic exit.
++# A stalled/downed player may still open the menu and deliberately leave.
++func open_system_menu():
++	if not running or not joined or starting or departing or dedicated or controls_open or not intro_token.is_empty():return
++	if not is_instance_valid(hud) or not is_instance_valid(g):return
++	controls_open=true
++	controls_release_guard=true
++	system_menu_mode=1
++	system_confirm_after_ms=0
++	combat_input.cancel()
++	cancel_click_walk()
++	release_drag()
++	send_move(Vector2.ZERO)
++	hud.open_system_menu(false)
++
++func show_leave_confirmation():
++	if not controls_open or system_menu_mode!=1 or not running or not joined or departing:return
++	system_menu_mode=2
++	system_confirm_after_ms=Time.get_ticks_msec()+350
++	hud.open_system_menu(true)
++
++func confirm_system_leave():
++	if not controls_open or system_menu_mode!=2 or not running or not joined or departing:return
++	# Prevent a rapid second click/repeat from converting the first choice into logout.
++	if Time.get_ticks_msec()<system_confirm_after_ms:return
++	request_exit()
++
++func dismiss_system_menu():
++	if system_menu_mode==2:
++		system_menu_mode=1
++		system_confirm_after_ms=0
++		hud.open_system_menu(false)
++	else:close_adventure_controls()
++
+ func input_event(event:InputEvent):
+ 	var previous_plate:Dictionary=prior_plate_click
+ 	if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:prior_plate_click={}
+ 	if event is InputEventMouseMotion and drag!=0:prior_plate_click={}
+ 	if controls_open:
+-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_F1]:close_adventure_controls()
++		if event is InputEventKey and event.pressed and not event.echo:
++			if system_menu_mode>0:
++				if event.physical_keycode==KEY_ESCAPE:dismiss_system_menu()
++			elif event.physical_keycode in [KEY_ESCAPE,KEY_F1]:close_adventure_controls()
++		elif system_menu_mode>0 and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
++			dismiss_system_menu()
+ 		return
+ 	# An explicit presentation shortcut never retracks, cancels an attack,
+ 	# moves the hero or sends a game command. Modal/stale input cannot toggle it.
+@@ -4964,7 +5009,7 @@
+ 				if event.physical_keycode==KEY_TAB:hearthway_flip()
+ 				elif event.physical_keycode in range(KEY_1,KEY_9):hearthway_select(hearthway_index(event.physical_keycode-KEY_1))
+ 				elif event.physical_keycode in [KEY_ENTER,KEY_KP_ENTER]:hearthway_confirm()
+-				elif event.physical_keycode==KEY_ESCAPE:map_open=false;hearthway_open=false;hearthway_target=-1
++				elif event.physical_keycode==KEY_ESCAPE:hearthway_open=false;hearthway_target=-1
+ 				return
+ 			if event.physical_keycode==KEY_TAB and frame.phase=="outpost":
+ 				if regional_map:
+@@ -4996,7 +5041,11 @@
+ 				KEY_0: try_relic(Gear.NONE)
+ 			return
+ 		if journal_open:
+-			if event.physical_keycode==KEY_ESCAPE: journal_open=false
++			if event.physical_keycode==KEY_ESCAPE:
++				journal_open=false
++				story_contact_site=-1
++				story_choice=-1
++				return
+ 			if story_page and (can_decide() or regional_reward_site()>=0):
+ 				if event.physical_keycode in [KEY_1,KEY_2,KEY_3]:
+ 					story_choice=event.physical_keycode-KEY_1
+@@ -5179,7 +5228,7 @@
+ 	if event is InputEventMouseButton and not event.pressed and event.button_index==drag: release_drag()
+ 	elif event is InputEventKey and event.pressed and not event.echo:
+ 		match event.physical_keycode:
+-			KEY_ESCAPE: request_exit()
++			KEY_ESCAPE: open_system_menu()
+ 			KEY_ENTER,KEY_KP_ENTER: open_chat()
+ 			KEY_G,KEY_V:
+ 				if link_stalled or not joined or departing or not frame.get("realm",false): return
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -319,6 +319,53 @@
+ 		adventure_controls.queue_free()
+ 	adventure_controls=null
+ 
++# Reuse the native modal owner/theme; the rest of the HUD stays live behind it.
++func open_system_menu(confirm:bool):
++	close_adventure_controls()
++	var overlay:=Control.new()
++	overlay.name="RealmSystemMenu"
++	adventure_controls=overlay
++	add_child(overlay)
++	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	overlay.theme=trial.g.theme_for()
++	var dim:=ColorRect.new()
++	overlay.add_child(dim)
++	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	dim.color=Color(.025,.055,.09,.76)
++	var center_box:=CenterContainer.new()
++	overlay.add_child(center_box)
++	center_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	var box:=PanelContainer.new()
++	center_box.add_child(box)
++	var style:=StyleBoxFlat.new()
++	style.bg_color=Color("#101d2d")
++	style.border_color=Color("#597785")
++	style.set_border_width_all(1)
++	style.set_corner_radius_all(8)
++	style.content_margin_left=18;style.content_margin_right=18
++	style.content_margin_top=16;style.content_margin_bottom=16
++	box.add_theme_stylebox_override("panel",style)
++	var shell:=VBoxContainer.new()
++	box.add_child(shell)
++	shell.add_theme_constant_override("separation",10)
++	var fit:=func():shell.custom_minimum_size.x=maxf(180.,minf(420.,overlay.size.x-64.))
++	overlay.resized.connect(fit)
++	fit.call()
++	trial.g.label(shell,"Leave Eldryth?" if confirm else "System menu",26)
++	trial.g.label(shell,"Disconnect and return to the title? The shared realm keeps running." if confirm else "The shared realm stays live. Enemies and other players continue.",16,DIM)
++	# Put the safe action first and focus it, even after a fast mouse click.
++	var resume:Button=trial.g.button(shell,"Cancel · Keep playing" if confirm else "Resume · Esc",trial.close_adventure_controls)
++	resume.name="RealmResume"
++	resume.custom_minimum_size.y=44
++	var leave:Button=trial.g.button(shell,"Confirm leave" if confirm else "Leave realm…",trial.confirm_system_leave if confirm else trial.show_leave_confirmation)
++	leave.name="RealmLeave"
++	leave.custom_minimum_size.y=44
++	if confirm:
++		leave.disabled=true
++		get_tree().create_timer(.35).timeout.connect(func():
++			if is_instance_valid(leave) and adventure_controls==overlay and trial.system_menu_mode==2:leave.disabled=false)
++	resume.grab_focus()
++
+ func open_adventure_controls():
+ 	close_adventure_controls()
+ 	var overlay:=Control.new()
+@@ -2181,10 +2228,10 @@
+ 		panel(link)
+ 		text(link.position+Vector2(12,20),"LOCAL REALM" if solo else "ELDRYTH   %d / %d"%[s.world_counts.reduce(func(a,b):return int(a)+int(b),0),Sim.REALM_CAPACITY] if realm else "PRIVATE TRIAL",14,GOLD)
+ 		text(link.position+Vector2(12,39),trial.Store.rank(roster[who].clears) if realm and roster.has(who) else "Hosting" if trial.hosting else "Connected" if trial.joined else "Connecting",13,CYAN)
+-		text(link.position+Vector2(12,58),"M Map  •  I Bag  •  J Journal" if realm else "Esc  Leave session",13,DIM)
++		text(link.position+Vector2(12,58),"M Map  •  I Bag  •  J Journal" if realm else "Esc  System menu",13,DIM)
+ 		if realm and roster.has(who):
+ 			text(link.position+Vector2(12,76),"◆ %d Aether shards"%roster[who].aether,13,CYAN)
+-			text(link.position+Vector2(12,95),"Esc  •  Return to title",11,DIM)
++			text(link.position+Vector2(12,95),"Esc  •  System menu",11,DIM)
+ 		elif trial.hosting: text(link.position+Vector2(12,76),"%s:%d"%[trial.host_addr,trial.host_port],13,CYAN)
+ 	if not hub and areas.radar_visible:
+ 		if wild: wild_radar(s,who,areas.radar)
