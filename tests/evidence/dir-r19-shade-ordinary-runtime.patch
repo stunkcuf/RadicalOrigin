@@ -1,0 +1,37 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -6,6 +6,8 @@
+ const Feedback=preload("res://hero_feedback.gd")
+ const CreatureFeedback=preload("res://creature_feedback.gd")
+ const ShoreRake=preload("res://shorebound_rake_presentation.gd")
++const ShoreOrdinary=preload("res://shorebound_ordinary_presentation.gd")
++var qa_shore_ordinary_enabled:=false
+ var shore_rake_library:AnimationLibrary
+ var shore_rake_checked:=false
+ const Sim=preload("res://trial_sim.gd")
+@@ -6148,7 +6150,15 @@
+ 			var driver=ShoreRake.new()
+ 			if driver.install(n,shore_rake_library):n.set_meta("shore_rake_driver",driver)
+ 		var shore_driver=n.get_meta("shore_rake_driver",null) if n.has_meta("shore_rake_driver") else null
++		var ordinary=n.get_meta("qa_shore_ordinary_driver",null) if n.has_meta("qa_shore_ordinary_driver") else null
++		if ordinary!=null:ordinary.before_stock()
+ 		if shore_driver!=null:shore_driver.before_stock()
++		if qa_shore_ordinary_enabled and shore_driver==null and ordinary==null and not n.has_meta("qa_shore_ordinary_checked") and ShoreRake.matches(e):
++			n.set_meta("qa_shore_ordinary_checked",true)
++			var candidate=ShoreOrdinary.new()
++			if candidate.install(n):
++				n.set_meta("qa_shore_ordinary_driver",candidate)
++				ordinary=candidate
+ 		if not e.cast.is_empty():
+ 			if not warnings.has(id) or int(warnings[id].seq)!=int(e.sequence):
+ 				clear_warning(id)
+@@ -6199,6 +6209,9 @@
+ 		if shore_driver!=null:
+ 			var unsafe:bool=link_stalled or last_snapshot_age>.20 or departing or not joined or frame.get("hub_fault",false) or not zone_outpost
+ 			shore_driver.after_stock(n,e,int(frame.get("tick",-1)),dt,unsafe,realm_height)
++		if ordinary!=null and qa_shore_ordinary_enabled and shore_driver==null:
++			var unsafe:bool=link_stalled or last_snapshot_age>.15 or departing or not joined or frame.get("hub_fault",false) or not zone_outpost
++			ordinary.after_stock(n,e,int(frame.get("tick",-1)),dt,unsafe,realm_height,g.clock)
+ 	if player_art.has(local_id()):
+ 		var local:Node3D=player_art[local_id()]
+ 		var bounds:=Wayfinder.extent(Wayfinder.zone(frame.phase))

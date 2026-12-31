@@ -1,0 +1,19 @@
+--- a/verify.gd
++++ b/verify.gd
+@@ -36,12 +36,13 @@
+ 	if main==null:quit(6);return
+ 	print("MAIN PACKED SCENE LOADED; changed compiled flow ",FileAccess.get_sha256(flow))
+ 	# Exact R13 runtime with targeted source-only overrides; no held PAX AnimationLibrary.
+-	for name in ["shorebound_rake_presentation","roster_skin_binding","realm_locomotion_receipt","realm_avatar","realm_dodge_presentation","trial_runtime"]:
++	for name in ["shorebound_rake_presentation","roster_skin_binding","realm_locomotion_receipt","realm_avatar","realm_dodge_presentation","shorebound_ordinary_presentation","trial_runtime"]:
+ 		var script_override=GDScript.new()
+-		script_override.source_code=FileAccess.get_file_as_string(base+"/source-wip/"+name+".gd")
++		var script_path=OS.get_environment("QA_ORDINARY_SCRIPT") if name=="shorebound_ordinary_presentation" else OS.get_environment("QA_RUNTIME") if name=="trial_runtime" else base+"/source-wip/"+name+".gd"
++		script_override.source_code=FileAccess.get_file_as_string(script_path)
+ 		if script_override.reload()!=OK:printerr("compile failure ",name);quit(20);return
+ 		script_override.take_over_path("res://"+name+".gd")
+-		print("SOURCE ",name," ",FileAccess.get_sha256(base+"/source-wip/"+name+".gd"))
++		print("SOURCE ",name," ",FileAccess.get_sha256(script_path))
+ 	var source=FileAccess.get_file_as_string(OS.get_environment("RO_QA_SCRIPT"))
+ 	source=source.replace("extends SceneTree","extends Node\nfunc quit(status:int=0):get_tree().quit(status)")
+ 	source=source.replace("func _initialize():","func _ready():")
