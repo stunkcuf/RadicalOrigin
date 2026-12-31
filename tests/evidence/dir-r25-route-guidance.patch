@@ -1,0 +1,80 @@
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -368,6 +368,23 @@
+ 	if goal.get("apprentice",false):return goal
+ 	if goal.get("first_stage",-1)==1 and goal.get("p") is Vector3 and me.p.distance_to(goal.p)<240.:
+ 		return goal
++	# The original 180m overland cutoff can abandon the existing east
++	# junction before a newcomer reaches it. Finish only this original
++	# plaza turn, from its immediate approach, then leave the existing
++	# local obstacle guide in charge; do not route through the Shade road.
++	if goal.get("first_stage",-1)==0 and frame.story[0]==0 and me.get("commissions",0)>0 and goal.get("p")==Sim.Land.SITES[0]+Sim.Story.GUIDE and me.p.distance_to(goal.p)<180.:
++		var path:Array=Sim.Land.Wild.Trails.ROUTES[7]
++		var start:Vector2=path[0]
++		var junction:Vector2=path[1]
++		var at:=Vector2(me.p.x,me.p.z)
++		var turn:=Vector3(junction.x,0,junction.y)
++		if at.x<junction.x-5. and at.distance_to(Geometry2D.get_closest_point_to_segment(at,start,junction))<=12. and Wayfinder.walkable_segment(me.p,turn):
++			var guided:=goal.duplicate()
++			guided["destination"]=goal.p
++			guided["p"]=turn
++			guided["trail"]=true
++			guided["detail"]="Existing road junction • destination "+Wayfinder.bearing_hint(me.p,goal.p)
++			return guided
+ 	return Wayfinder.trail_guide(goal,frame,me,modern)
+ 
+ static func row(title:String,detail:String,action:String,button:String)->Dictionary:
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -6379,9 +6379,13 @@
+ 	if destination is Vector3 and destination.is_finite():
+ 		clue=("Broad clue: " if goal.get("approximate",false) else "Destination: ")+Wayfinder.bearing_hint(own.p,destination)
+ 		var turn:Variant=goal.get("p")
+-		# A nearer charted bend can point away from the farther destination.
+-		# Never name/pin unknown terrain or give a new exact fog coordinate.
+-		if (goal.get("trail",false) or goal.get("detour",false)) and turn is Vector3 and turn.is_finite() and turn.distance_to(destination)>2. and World.Survey.known(frame.get("chart",PackedInt32Array()),turn):
++		# A local turn is not the objective distance or remaining path length.
++		# The existing fog guard must still win for unknown turns.
++		if stage==0 and not goal.get("hostile",false) and not goal.get("approximate",false):
++			clue="Goal "+Wayfinder.bearing_hint(own.p,destination)+" (direct)"
++			if (goal.get("trail",false) or goal.get("detour",false)) and turn is Vector3 and turn.is_finite() and turn.distance_to(destination)>2. and World.Survey.known(frame.get("chart",PackedInt32Array()),turn):
++				clue=("Local turn " if goal.get("detour",false) else "Road turn ")+Wayfinder.bearing_hint(own.p,turn)+" • "+clue
++		elif (goal.get("trail",false) or goal.get("detour",false)) and turn is Vector3 and turn.is_finite() and turn.distance_to(destination)>2. and World.Survey.known(frame.get("chart",PackedInt32Array()),turn):
+ 			clue="Trail turn "+Wayfinder.bearing_hint(own.p,turn).get_slice(" • ",0)+" • "+clue
+ 	return {"stage":stage,"title":"First journey • %d/3"%(stage+1),"task":str(step.get("task",goal.get("line",""))),"clue":clue}
+ 
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -616,6 +616,11 @@
+ 	var goal:String=route.get("line","Explore freely")
+ 	var target:Variant=route.get("p")
+ 	var show_bearing:bool=target is Vector3 and trial.quest_direction_hints()
++	# Only the opening non-hostile story leg gets explicit turn/goal
++	# labels. A waypoint is not a promise of remaining walk distance.
++	var first_travel:bool=mode==Journey.FIRST_MODE and route.get("first_stage",-1)==0 and not route.get("hostile",false) and not route.get("approximate",false) and target is Vector3 and trial.optional_starter_directions()
++	var destination:Variant=route.get("destination",target)
++	var has_turn:bool=first_travel and destination is Vector3 and target.distance_to(destination)>2.
+ 	var ox:=x+31 if show_bearing else x
+ 	if show_bearing:
+ 		var d:Vector3=target-me.p
+@@ -631,7 +636,9 @@
+ 			var dir:=Vector2(local.x,local.z).normalized()
+ 			var side:=dir.orthogonal()
+ 			draw_colored_polygon(PackedVector2Array([at+dir*15,at-dir*10+side*10,at-dir*5,at-dir*10-side*10]),GOLD)
+-		center(Vector2(at.x,94),"%d m"%roundi(metres) if metres<1000 else "%.1f km"%(metres*.001),13,GOLD)
++		var distance_label:="%.1f km"%(metres*.001) if metres>=1000. else "%d m"%roundi(metres)
++		if first_travel:distance_label=("Turn " if has_turn else "Goal ")+distance_label
++		center(Vector2(at.x,94),distance_label,13,GOLD)
+ 	if mode in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and route.has("onboard"):
+ 		var tutorial:Dictionary=route.onboard
+ 		target_text(Vector2(ox,38),tutorial.title,306,12,GOLD)
+@@ -642,6 +649,9 @@
+ 		var next_action:String=tutorial.controls
+ 		if route.get("trail",false) and trial.quest_direction_hints():
+ 			next_action=("Route hint • " if trial.optional_starter_directions() else "Follow the next turn • ")+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
++		if show_bearing and has_turn:
++			next_action="Goal "+Wayfinder.bearing_hint(me.p,destination).get_slice(" • ",1)+" direct • "+("Local turn" if route.get("detour",false) else "Road turn")
++			next_action+=" • Shift+T hints: on"
+ 		if trial.optional_starter_directions() and (next_action.begins_with("M map • ") or next_action.begins_with("Route hint • ")):
+ 			next_action+=" • Shift+T hints: "+("on" if trial.starter_quest_directions else "off")
+ 		if trial.link_stalled:next_action="Connection interrupted • Waiting for realm"

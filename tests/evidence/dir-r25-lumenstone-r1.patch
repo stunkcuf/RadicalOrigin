@@ -1,0 +1,133 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -372,6 +372,7 @@
+ var gear_notice:=""
+ var gear_notice_age:=0.0
+ var apprentice_notice_receipt:Dictionary={}
++var lumenstone_receipt:Dictionary={}
+ var combat_notice:=""
+ var combat_notice_until:=0
+ var combat_success_until:=0
+@@ -1080,6 +1081,7 @@
+ 	input_seq=0
+ 	action_seq=0
+ 	frame={}
++	lumenstone_receipt={}
+ 	hub_pages=HubPages.new()
+ 	pending.clear()
+ 	intro_sessions.clear()
+@@ -3289,10 +3291,39 @@
+ 	for id in data.get("players",{}):
+ 		if resonance_view.roster.has(id): data.players[id].resonance=resonance_view.roster[id]
+ 
++# Select an original local confirmation only for the exact committed first
++# commission ore action. A snapshot is never itself a new action or a retry.
++func first_lumenstone_receipt(before:Dictionary,after:Dictionary,who:int)->Dictionary:
++	if not running or not joined or starting or departing or link_stalled or last_snapshot_age>.45 or not wants_realm or hosting or dedicated:return {}
++	if current_route() not in [Journey.FIRST_MODE,"commission"]:return {}
++	var old:Dictionary=before.get("players",{}).get(who,{})
++	var now:Dictionary=after.get("players",{}).get(who,{})
++	# The actual native hub snapshot carries actor state, while personal
++	# story is sent on the existing reliable map channel. Require the
++	# known, already received personal story rather than assuming an
++	# absent raw snapshot field means a fresh hero.
++	if not Journey.apprentice_first(before,old,realm_build) or not Journey.apprentice_local(after,now,realm_build) or int(now.get("commissions",-1))!=0:return {}
++	if not Sim.Story.valid(my_map.get("story",[])) or my_map.story!=Sim.Story.EMPTY:return {}
++	if after.has("story") and after.story!=Sim.Story.EMPTY:return {}
++	if not old.get("commission_active",false) or not now.get("commission_active",false) or old.get("seal",-1)!=0 or now.get("seal",-1)!=0:return {}
++	if int(old.get("ore",-1)) not in [0,1,2] or int(now.get("ore",-1))!=int(old.ore)+1:return {}
++	if int(now.get("action",-1))!=5 or int(old.get("action_id",-1))<0 or int(now.get("action_id",-1))!=int(old.action_id)+1:return {}
++	var at:Variant=now.get("fx")
++	if not at is Vector3 or not at.is_finite() or now.p.distance_to(at)>Sim.USE_REACH+.05 or old.p.distance_to(at)>Sim.USE_REACH+.05:return {}
++	if not Sim.LUMEN_NODES.any(func(point):return point.distance_to(at)<=.05):return {}
++	return {"owner":who,"old_action":int(old.action_id),"action":int(now.action_id),"ore":int(now.ore)}
++
+ func receive_local(data:Dictionary):
+ 	if hosting and dedicated and sim.players.has(local_id()):
+ 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
+ 	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
++	# Keep an acknowledged new action until its first render, but discard it
++	# across any new action/actor/zone or connection discontinuity.
++	var cue_owner:=local_id()
++	var fresh_cue:=first_lumenstone_receipt(frame,data,cue_owner)
++	var cue_player:Dictionary=data.get("players",{}).get(cue_owner,{})
++	if not fresh_cue.is_empty():lumenstone_receipt=fresh_cue
++	elif not lumenstone_receipt.is_empty() and (not joined or starting or departing or link_stalled or last_snapshot_age>.45 or data.get("phase","")!="outpost" or not data.get("realm",false) or lumenstone_receipt.owner!=cue_owner or int(cue_player.get("action_id",-1))!=lumenstone_receipt.action or int(cue_player.get("ore",-1))!=lumenstone_receipt.ore):lumenstone_receipt={}
+ 	hub_pages.discard_through(int(data.tick))
+ 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone():
+ 		combat_input.cancel()
+@@ -5926,6 +5957,9 @@
+ 	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 	# A fresh accepted apprentice receipt takes precedence over its generic bag delta
+ 	# during the first render; never replay it or override unrelated feedback.
++	var mineral_feedback:=lumenstone_receipt
++	lumenstone_receipt={}
++	var mineral_ready:bool=not mineral_feedback.is_empty() and joined and not starting and not departing and not link_stalled and last_snapshot_age<=.45 and frame.get("realm",false) and frame.get("phase","")=="outpost" and mineral_feedback.owner==local_id()
+ 	var apprentice_feedback:=apprentice_notice_receipt
+ 	apprentice_notice_receipt={}
+ 	var apprentice_priority:bool=not apprentice_feedback.is_empty() and frame.get("phase","")=="outpost" and not own.is_empty() and apprentice_feedback.owner==local_id() and int(frame.get("tick",-1))>=int(apprentice_feedback.tick) and int(own.get("action_id",-1))==int(apprentice_feedback.action) and gear_notice_age>0. and gear_notice==apprentice_feedback.text
+@@ -6102,6 +6136,7 @@
+ 			var herb_pick:bool=zone_outpost and p.action==5 and p.p.distance_to(p.fx)<=Sim.Herbs.REACH and Sim.Herbs.at(p.fx)!=null
+ 			var loot_pick:bool=zone_outpost and id==local_id() and p.action==5 and Time.get_ticks_msec()<loot_pick_until and p.fx.distance_to(loot_pick_at)<.3
+ 			var harvesting:bool=zone_outpost and (p.ore>int(n.get_meta("ore",p.ore)) or herb_pick or loot_pick)
++			var exact_mineral:bool=harvesting and id==local_id() and mineral_ready and int(n.get_meta("action_id",-1))==mineral_feedback.old_action and int(n.get_meta("ore",-1))+1==mineral_feedback.ore and int(p.action_id)==mineral_feedback.action and int(p.ore)==mineral_feedback.ore and p.action==5 and not herb_pick and not loot_pick
+ 			n.set_meta("action_id",p.action_id)
+ 			var kind:="gather" if harvesting else pose_name(p)
+ 			var alternate:bool=Protocol.visual_action(p,true)==Protocol.ALTERNATE_VISUAL
+@@ -6113,7 +6148,9 @@
+ 			if n.has_meta("anim"): g.play_actor(n,g.PlayerActions.clip(kind),duration if harvesting or alternate else 0.)
+ 			if harvesting:
+ 				# A dedicated sound and crystal flight, not sword/healing FX.
+-				if id==local_id(): g.gather_sound()
++				if id==local_id():
++					if exact_mineral:g.lumenstone_confirm_sound()
++					else:g.gather_sound()
+ 			else:
+ 				play_fx(p,n)
+ 				if id==local_id(): g.tone([330,670,510,780][p.style] if alternate else 460 if p.action<=2 else 640,.16 if alternate else .12)
+@@ -6827,6 +6864,7 @@
+ 	peer=null
+ 	sim=null
+ 	frame={}
++	lumenstone_receipt={}
+ 	hub_pages=HubPages.new()
+ 	pending.clear()
+ 	disconnect_pending.clear()
+--- a/game/game.gd
++++ b/game/game.gd
+@@ -1185,6 +1185,35 @@
+ 	sfx.stream=a
+ 	sfx.play()
+ 
++# Project-owned exact R1 PCM master. Read raw master bytes (not a lossy
++# import); preserve the existing local SFX player and apply volume once.
++const LUMENSTONE_CONFIRM_PATH="res://audio/ro_lumenstone_gather_confirm_r1.pcmwav"
++const LUMENSTONE_CONFIRM_SHA="43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
++var lumenstone_pcm:=PackedByteArray()
++func lumenstone_confirm_sound():
++	if volume<=0:return
++	if lumenstone_pcm.is_empty():
++		var raw:=FileAccess.get_file_as_bytes(LUMENSTONE_CONFIRM_PATH)
++		var digest:=HashingContext.new()
++		digest.start(HashingContext.HASH_SHA256)
++		digest.update(raw)
++		if raw.size()!=64364 or digest.finish().hex_encode()!=LUMENSTONE_CONFIRM_SHA:
++			gather_sound()
++			return
++		lumenstone_pcm=raw.slice(44)
++	var samples:=lumenstone_pcm.duplicate()
++	var gain:=clampf(volume,0.,1.)
++	for offset in range(0,samples.size(),2):
++		samples.encode_s16(offset,int(float(samples.decode_s16(offset))*gain))
++	var sound:=AudioStreamWAV.new()
++	sound.format=AudioStreamWAV.FORMAT_16_BITS
++	sound.mix_rate=48000
++	sound.stereo=false
++	sound.loop_mode=AudioStreamWAV.LOOP_DISABLED
++	sound.data=samples
++	sfx.stream=sound
++	sfx.play()
++
+ func _process(dt):
+ 	clock+=dt
+ 	if is_instance_valid(trial) and trial.running: return
