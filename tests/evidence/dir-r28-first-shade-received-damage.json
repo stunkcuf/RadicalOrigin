@@ -1,0 +1,6150 @@
+{
+  "director": "DIR-20261231-1050-R28",
+  "base_head": "847148bd60753ad563147ebc37b69edf8088d25b",
+  "status": "R114 exact compiled diagnostic evidence only; no new game bytes or mount; 3255 live unchanged; R101/R106 immutable HOLD",
+  "scope": "Exact inherited 3257 R106 Linux headless Godot 4.8 local native TLS with isolated synthetic v17 save, 1024x576 gl_compatibility project; no rendered capture, no physical Windows/GPU/WAN, no human play. Only actual ordinary W/key1/Tab/ESC paths with direct controlled heading; no runtime overrides or damage/cooldown injection. Three deliberate timing offsets (.13/.025/.075): early/late/intermediate, not a new release. First attempt used nonexistent zone field => -1, do not claim explicit same-world for that attempt; later actual frame.phase outpost and socket identity. Observer samples -100 and +1000 process order on distinct accepted ticks; no visual SkeletonModifier3D render/skin proof.",
+  "live_start": {
+    "version": 3255,
+    "heartbeat_utc_ms": 1798743592474,
+    "private_ready": true,
+    "private_occupied": false,
+    "intent": false,
+    "public_ready_pt": "11:00:38",
+    "scope": "historical observation at start only"
+  },
+  "base_pins": {
+    "r101": {
+      "authority": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1",
+      "game.pck": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e",
+      "flow.bin": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+      "native.pck": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+    },
+    "r106": {
+      "authority": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "game.pck": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+      "flow.bin": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+      "native.pck": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    }
+  },
+  "pack_sha256": {
+    "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+  },
+  "source_sha256": {
+    "trial_runtime.gd": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c",
+    "realm_avatar.gd": "56f4a0d5b64106e9bc4a681233cbbc53e9bbbd6f2172f2668c85223e5c0bf284",
+    "gear_combat_pose.gd": "ea6b60e6960d345b3fedac2f7282ecf00df9b8e46ecbdb2eac5bcce37aab6f12",
+    "hero_feedback.gd": "4a916b677a722a2f7f200a17ac2e97a9160d04e8e52bfd036ed100f382181ed4",
+    "trial_protocol.gd": "653ac5f0cd7435fcf2a029d87674c90be594ffa821b8c150f2e2430ee283bb57",
+    "realm_story_art.gd": "35f2086b306bee0c09a926261063126b011e10f3e87a9ddce838b4398c4dc191",
+    "realm_story.gd": "3fff6df0d84ea1c0ee8e1fb99fed49c57391fc74b6bf5f8f9c74a7ccc7eccf25",
+    "realm_regional_quests.gd": "cdf1912f90f04d154ff5befc456922fb85cb5b4083e42c654cdedb75f4ac1de3",
+    "settlement_sites.gd": "1a4fff4450151be172722fe58002ab4260f944e1fc610b34b390177df63c962d",
+    "field_craft.gd": "2148c8f5a3ef7eaf50d2da9630a72d4c0a2ddfe523ed1247f06cb563525a6524",
+    "game.gd": "767c103d7f2b6f887040f3a6ecb1708a999a8fa75a4286e3efa7bd70cb513a54"
+  },
+  "r1_original": {
+    "artifact_sha256": "c3ec3cba089051bba7bedcbe5d6928d2d9b97c25ae83e39d4e71baa098547fac",
+    "bytes": 136425530,
+    "issue_comment": 8223732468,
+    "mount": false
+  },
+  "runs": [
+    {
+      "run": 1,
+      "timing_wind_max_s": 0.13,
+      "observations": 471,
+      "source_fixture_sha256": "eae3c866f0c9ca4419b46d1aab0a86c36e42fc2820e502adf651a350fee60784",
+      "ordinary_observed": true,
+      "resume_error_m": 0.0,
+      "attacks": 2,
+      "durable": {
+        "main": {
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commissions": 1,
+          "ore": 0,
+          "aether": 1,
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "supervision": {
+        "mode": "held",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 180,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 5,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 6,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 7,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 9,
+            "size": 205,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "hits": [
+        {
+          "previous": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.00694444444444444,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.07523396825398,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.87805390357971,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 1,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 156.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0153897071221002,
+            "story": 1025,
+            "style": 0,
+            "tick": 395,
+            "w": false,
+            "world": -1
+          },
+          "pre": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.1238450793651,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.87805390357971,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 140.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.00929879126206559,
+            "story": 1025,
+            "style": 0,
+            "tick": 396,
+            "w": false,
+            "world": -1
+          },
+          "post": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.00694444444444444,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.13078952380954,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.87805390357971,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 140.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 0.00865304186886659,
+            "story": 1025,
+            "style": 0,
+            "tick": 396,
+            "w": false,
+            "world": -1
+          },
+          "next_action": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.00666666666666667,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.36939,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.00666666666666667,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 140.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 1,
+            "speed": 4.20514043549178e-11,
+            "story": 1025,
+            "style": 0,
+            "tick": 441,
+            "w": false,
+            "world": -1
+          },
+          "first_stock_recovered_sample": null,
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": false,
+            "current_pose_busy": false,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": null,
+            "socket_local_transform_same": null,
+            "subsequent_action_tick_delta": 45,
+            "scope": "observational selector only; never actually mounted"
+          }
+        },
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.00666666666666667,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.36939,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.00666666666666667,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 140.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 1,
+            "speed": 4.20514043549178e-11,
+            "story": 1025,
+            "style": 0,
+            "tick": 441,
+            "w": false,
+            "world": -1
+          },
+          "pre": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.0,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4108397777778,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.0481164444444444,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 1,
+            "speed": 2.73681470210543e-11,
+            "story": 1025,
+            "style": 0,
+            "tick": 442,
+            "w": false,
+            "world": -1
+          },
+          "post": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.00694444444444444,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4177842222222,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.0550608888888889,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 2.54675812557033e-11,
+            "story": 1025,
+            "style": 0,
+            "tick": 442,
+            "w": false,
+            "world": -1
+          },
+          "next_action": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.006743,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.6770193333333,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.006743,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 92.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 4.43372920025702e-12,
+            "story": 1025,
+            "style": 0,
+            "tick": 487,
+            "w": false,
+            "world": -1
+          },
+          "first_stock_recovered_sample": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.00714285714285714,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.150000005960464,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.9761904761905,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 7.75109272999285e-14,
+            "story": 1025,
+            "style": 0,
+            "tick": 453,
+            "w": false,
+            "world": -1
+          },
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": false,
+            "current_pose_busy": true,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": null,
+            "socket_local_transform_same": null,
+            "subsequent_action_tick_delta": 45,
+            "scope": "observational selector only; never actually mounted"
+          }
+        },
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.006743,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.6770193333333,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.006743,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 92.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 4.43372920025702e-12,
+            "story": 1025,
+            "style": 0,
+            "tick": 487,
+            "w": false,
+            "world": -1
+          },
+          "pre": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.0,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7254983333333,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.055222,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 2.68267315394921e-12,
+            "story": 1025,
+            "style": 0,
+            "tick": 488,
+            "w": false,
+            "world": -1
+          },
+          "post": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.006553,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7320513333333,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.061775,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 2.50687758217092e-12,
+            "story": 1025,
+            "style": 0,
+            "tick": 488,
+            "w": false,
+            "world": -1
+          },
+          "next_action": null,
+          "first_stock_recovered_sample": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.00740740740740741,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.150000005960464,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 14.2639638888889,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 1.00781841387032e-14,
+            "story": 1025,
+            "style": 0,
+            "tick": 499,
+            "w": false,
+            "world": -1
+          },
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": false,
+            "current_pose_busy": true,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": null,
+            "socket_local_transform_same": null,
+            "subsequent_action_tick_delta": null,
+            "scope": "observational selector only; never actually mounted"
+          }
+        }
+      ],
+      "identity_discontinuities": [
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.00845696296296297,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 23.3065006666661,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              186.818405151367,
+              0.0,
+              64.9144134521484
+            ],
+            "people": 0,
+            "phase": "leave",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 0.000325079063939481,
+            "story": 1025,
+            "style": 0,
+            "tick": 680,
+            "w": false,
+            "world": -1
+          },
+          "post": {
+            "action": 0,
+            "actor": 555040647276,
+            "age": 0.149246031746032,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 24.2999999999994,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 1642483730,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              186.818405151367,
+              0.0,
+              64.9144134521484
+            ],
+            "people": 0,
+            "phase": "cold_resume",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 108.0,
+            "skill": 0,
+            "speed": 0.0,
+            "story": 1025,
+            "style": 0,
+            "tick": 705,
+            "w": false,
+            "world": -1
+          }
+        }
+      ],
+      "marks": [
+        {
+          "label": "cold after Orin",
+          "state": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 0.60928288888889,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 156.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "people": 0,
+            "phase": "approach",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0,
+            "story": 1025,
+            "style": 0,
+            "tick": 218,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "released movement in original encounter",
+          "state": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.04,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Walk",
+            "clock": 8.74691233333335,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.87805390357971,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 1,
+              "wind": 0.370000004768372
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 156.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.418157602274369,
+            "story": 1025,
+            "style": 0,
+            "tick": 388,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "ordinary incoming after stopping",
+          "state": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.1238450793651,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.87805390357971,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 140.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.00929879126206559,
+            "story": 1025,
+            "style": 0,
+            "tick": 396,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "deliberate one Basic intent in actual cast wind-down",
+          "state": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.26939,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.119999997317791
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 140.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 1.18366513281064e-10,
+            "story": 1025,
+            "style": 0,
+            "tick": 439,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "after Basic intent",
+          "state": {
+            "action": 0,
+            "actor": 311955565211,
+            "age": 0.0133333333333333,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.2827233333333,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.119999997317791
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 140.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 1.03110384902615e-10,
+            "story": 1025,
+            "style": 0,
+            "tick": 439,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "after whole stock recovery window",
+          "state": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.0254166666666667,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 12.1883333333334,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 2.57715106054831e-05,
+            "story": 1025,
+            "style": 0,
+            "tick": 457,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "deliberate one Basic intent in actual cast wind-down",
+          "state": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.0,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.5710226507936,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.119999997317791
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.3310258139489e-11,
+            "story": 1025,
+            "style": 0,
+            "tick": 485,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "after Basic intent",
+          "state": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.0142857142857143,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.5853083650794,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.06807339191437,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.119999997317791
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 124.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 11.86939,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.14767021712941e-11,
+            "story": 1025,
+            "style": 0,
+            "tick": 485,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "after whole stock recovery window",
+          "state": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.0296296296296296,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 14.4896825396826,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.06807339191437,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              159.744369506836,
+              0.0,
+              31.8241901397705
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 9.67217445612303e-16,
+            "story": 1025,
+            "style": 0,
+            "tick": 503,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "original hearth",
+          "state": {
+            "action": 1,
+            "actor": 311955565211,
+            "age": 0.0352849365079374,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Run",
+            "clock": 22.394610333333,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 475833774,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.1770193333333,
+            "p": [
+              186.818405151367,
+              0.0,
+              64.9144134521484
+            ],
+            "people": 0,
+            "phase": "retreat",
+            "previous_action": 2,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 2.43721503201317,
+            "story": 1025,
+            "style": 0,
+            "tick": 661,
+            "w": false,
+            "world": -1
+          }
+        },
+        {
+          "label": "cold resume after leave",
+          "state": {
+            "action": 0,
+            "actor": 555040647276,
+            "age": 0.0243212645502646,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 24.4310989999995,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "hp": 108.0,
+            "id": 1642483730,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              186.818405151367,
+              0.0,
+              64.9144134521484
+            ],
+            "people": 0,
+            "phase": "cold_resume",
+            "previous_action": -1,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "seq": 94,
+            "shown_hp": 108.0,
+            "skill": 0,
+            "speed": 0.0,
+            "story": 1025,
+            "style": 0,
+            "tick": 707,
+            "w": false,
+            "world": -1
+          }
+        }
+      ],
+      "scene": null
+    },
+    {
+      "run": 2,
+      "timing_wind_max_s": 0.025,
+      "observations": 479,
+      "source_fixture_sha256": "68d94d011456538300c043e707975010895ba5a81367de37e82d697255b2a2b4",
+      "ordinary_observed": true,
+      "resume_error_m": 0.0,
+      "attacks": 2,
+      "durable": {
+        "main": {
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commissions": 1,
+          "ore": 0,
+          "aether": 1,
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "supervision": {
+        "mode": "held",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 180,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 5,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 6,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 7,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 9,
+            "size": 205,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "hits": [
+        {
+          "previous": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.00757575757575758,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.12608309090921,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.74723243713379,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 1,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 156.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0099083868889024,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 376,
+            "w": false,
+            "world": "outpost"
+          },
+          "pre": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.18585858585871,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.74723243713379,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 140.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.00532338737808786,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 377,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.00740740740740741,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.19326599326611,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.74723243713379,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 140.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 0.00492906238711838,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 377,
+            "w": false,
+            "world": "outpost"
+          },
+          "next_action": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.010765,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.5271643333335,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.010765,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 8.49948765034565e-13,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 424,
+            "w": false,
+            "world": "outpost"
+          },
+          "first_stock_recovered_sample": null,
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": true,
+            "current_pose_busy": false,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": true,
+            "socket_local_transform_same": true,
+            "subsequent_action_tick_delta": 47,
+            "scope": "observational selector only; never actually mounted"
+          }
+        },
+        {
+          "previous": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.00694444444444444,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4387312380954,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.13971936702728,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 140.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 2.14036157202787e-12,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 422,
+            "w": false,
+            "world": "outpost"
+          },
+          "pre": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4815883809526,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 1.37207877073943e-12,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 423,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.00714285714285714,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4887312380954,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 0,
+            "speed": 1.27407314425804e-12,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 423,
+            "w": false,
+            "world": "outpost"
+          },
+          "next_action": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.010765,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.5271643333335,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.010765,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 8.49948765034565e-13,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 424,
+            "w": false,
+            "world": "outpost"
+          },
+          "first_stock_recovered_sample": null,
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": true,
+            "current_pose_busy": false,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": true,
+            "socket_local_transform_same": true,
+            "subsequent_action_tick_delta": 1,
+            "scope": "observational selector only; never actually mounted"
+          }
+        },
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.00833333333333333,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7309106666668,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 2.10569029741156e-14,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 468,
+            "w": false,
+            "world": "outpost"
+          },
+          "pre": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.0,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7892440000002,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 108.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.14518214929874e-14,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 469,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.006272,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7955160000002,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 108.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 1.07335632489473e-14,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 469,
+            "w": false,
+            "world": "outpost"
+          },
+          "next_action": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.00833333333333333,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.8439313333335,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.00833333333333333,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 108.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3439313333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 6.47828220252442e-15,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 470,
+            "w": false,
+            "world": "outpost"
+          },
+          "first_stock_recovered_sample": null,
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": true,
+            "current_pose_busy": false,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": true,
+            "socket_local_transform_same": true,
+            "subsequent_action_tick_delta": 1,
+            "scope": "observational selector only; never actually mounted"
+          }
+        }
+      ],
+      "identity_discontinuities": [
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.00694444444444444,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 23.5319444444441,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 108.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3439313333335,
+            "p": [
+              186.813110351562,
+              0.0,
+              64.9687194824219
+            ],
+            "people": 0,
+            "phase": "leave",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 0.000270670800662945,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 664,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 0,
+            "actor": 554470221932,
+            "age": 0.144164333333333,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 24.4112403333329,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 555141310595,
+            "hp": 108.0,
+            "id": 1309364471,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              186.813110351562,
+              0.0,
+              64.9687194824219
+            ],
+            "people": 0,
+            "phase": "cold_resume",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 108.0,
+            "skill": 0,
+            "speed": 0.0,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 685,
+            "w": false,
+            "world": "outpost"
+          }
+        }
+      ],
+      "marks": [
+        {
+          "label": "cold after Orin",
+          "state": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 0.594087301587301,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 156.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "people": 0,
+            "phase": "approach",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 196,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "released movement in original encounter",
+          "state": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.006001,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Walk",
+            "clock": 8.7903680000001,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.74723243713379,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 1,
+              "wind": 0.370000004768372
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 156.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.297632362126604,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 369,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "ordinary incoming after stopping",
+          "state": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.18585858585871,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.74723243713379,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 140.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.00532338737808786,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 377,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "deliberate one Basic intent in actual cast wind-down",
+          "state": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.431786793651,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.13971936702728,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 140.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 2.30009004755233e-12,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 422,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after Basic intent",
+          "state": {
+            "action": 0,
+            "actor": 311938787995,
+            "age": 0.0140873015873016,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4458740952383,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.13971936702728,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 140.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 1.9874786025973e-12,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 422,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after whole stock recovery window",
+          "state": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.0161653636363635,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 12.3525290000002,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 7.56996062794656e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 440,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "deliberate one Basic intent in actual cast wind-down",
+          "state": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.0,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7225773333335,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 2.29711668808534e-14,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 468,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after Basic intent",
+          "state": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.0166666666666667,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7392440000002,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.13971936702728,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 124.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0271643333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.9302161059606e-14,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 468,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after whole stock recovery window",
+          "state": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.0208333333333333,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 14.6402777777779,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.13971936702728,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 108.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3439313333335,
+            "p": [
+              160.051773071289,
+              0.0,
+              31.5250873565674
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 1.69953435307701e-18,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 486,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "original hearth",
+          "state": {
+            "action": 1,
+            "actor": 311938787995,
+            "age": 0.0579365079365079,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Run",
+            "clock": 22.5828519153436,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312609876657,
+            "hp": 108.0,
+            "id": 845513626,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3439313333335,
+            "p": [
+              186.813110351562,
+              0.0,
+              64.9687194824219
+            ],
+            "people": 0,
+            "phase": "retreat",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 2.81598608464919,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 644,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "cold resume after leave",
+          "state": {
+            "action": 0,
+            "actor": 554470221932,
+            "age": 0.0488491428571429,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 24.5477086666663,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 555141310595,
+            "hp": 108.0,
+            "id": 1309364471,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              186.813110351562,
+              0.0,
+              64.9687194824219
+            ],
+            "people": 0,
+            "phase": "cold_resume",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 108.0,
+            "skill": 0,
+            "speed": 0.0,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 687,
+            "w": false,
+            "world": "outpost"
+          }
+        }
+      ],
+      "scene": null
+    },
+    {
+      "run": 3,
+      "timing_wind_max_s": 0.075,
+      "observations": 474,
+      "source_fixture_sha256": "d6bb1d880076d1e6d167af51a8b0d801caa2a94275122ce8e8a8d52f75ef5ae3",
+      "ordinary_observed": true,
+      "resume_error_m": 0.0,
+      "attacks": 2,
+      "durable": {
+        "main": {
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commissions": 1,
+          "ore": 0,
+          "aether": 1,
+          "advancement": [
+            65,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "supervision": {
+        "mode": "held",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 180,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 5,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 6,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 7,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 205,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 9,
+            "size": 205,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "hits": [
+        {
+          "previous": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.00694444444444444,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.2075008888889,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.5825879573822,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 1,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 156.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0268215079497744,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 381,
+            "w": false,
+            "world": "outpost"
+          },
+          "pre": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.25631066666668,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.5825879573822,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 140.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0161972252746947,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 382,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.00694444444444444,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.26325511111112,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.5825879573822,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 140.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 0.0150724179639521,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 382,
+            "w": false,
+            "world": "outpost"
+          },
+          "next_action": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00666666666666667,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.5047916666668,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.00666666666666667,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 140.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 1,
+            "speed": 8.48457692832631e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 427,
+            "w": false,
+            "world": "outpost"
+          },
+          "first_stock_recovered_sample": null,
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": true,
+            "current_pose_busy": false,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": true,
+            "socket_local_transform_same": true,
+            "subsequent_action_tick_delta": 45,
+            "scope": "observational selector only; never actually mounted"
+          }
+        },
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00666666666666667,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.5047916666668,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.00666666666666667,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 140.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 1,
+            "speed": 8.48457692832631e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 427,
+            "w": false,
+            "world": "outpost"
+          },
+          "pre": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.0,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.5581250000001,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.06,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 1,
+            "speed": 4.88567309641396e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 428,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00666666666666667,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.5647916666667,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.0666666666666667,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 4.55996155665303e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 428,
+            "w": false,
+            "world": "outpost"
+          },
+          "next_action": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00694444444444444,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.8313484444445,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.00694444444444444,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 92.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.52585212541374e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 473,
+            "w": false,
+            "world": "outpost"
+          },
+          "first_stock_recovered_sample": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00757575757575758,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.150000005960464,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 12.1190722121213,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.42291965740307e-10,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 439,
+            "w": false,
+            "world": "outpost"
+          },
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": true,
+            "current_pose_busy": true,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": true,
+            "socket_local_transform_same": true,
+            "subsequent_action_tick_delta": 45,
+            "scope": "observational selector only; never actually mounted"
+          }
+        },
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00694444444444444,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.75,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.8313484444445,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.00694444444444444,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 92.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0199999995529652
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.52585212541374e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 473,
+            "w": false,
+            "world": "outpost"
+          },
+          "pre": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.0,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.8869961111112,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.0625921111111111,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 108.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 8.57078888063767e-09,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 474,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00694444444444444,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.699999988079071,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.8939405555556,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.0695365555555556,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 108.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 7.97559520837116e-09,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 474,
+            "w": false,
+            "world": "outpost"
+          },
+          "next_action": null,
+          "first_stock_recovered_sample": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.00714285714285714,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.150000005960464,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 14.4351190476192,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 108.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 2.9150309976717e-11,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 485,
+            "w": false,
+            "world": "outpost"
+          },
+          "facts": {
+            "adjacent_pre_post_same_actor": true,
+            "explicit_outpost": true,
+            "current_pose_busy": true,
+            "new_action_same_tick": false,
+            "position_unchanged": true,
+            "equipment_unchanged": true,
+            "socket_same": true,
+            "socket_local_transform_same": true,
+            "subsequent_action_tick_delta": null,
+            "scope": "observational selector only; never actually mounted"
+          }
+        }
+      ],
+      "identity_discontinuities": [
+        {
+          "previous": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.003447,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 23.5838036666667,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 108.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              186.812271118164,
+              0.0,
+              65.0148391723633
+            ],
+            "people": 0,
+            "phase": "leave",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 0.000373476599123847,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 668,
+            "w": false,
+            "world": "outpost"
+          },
+          "post": {
+            "action": 0,
+            "actor": 555342637164,
+            "age": 0.130838222222222,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 24.5104033333334,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 556013725827,
+            "hp": 108.0,
+            "id": 1873890839,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              186.812271118164,
+              0.0,
+              65.0148391723633
+            ],
+            "people": 0,
+            "phase": "cold_resume",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 108.0,
+            "skill": 0,
+            "speed": 0.0,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 692,
+            "w": false,
+            "world": "outpost"
+          }
+        }
+      ],
+      "marks": [
+        {
+          "label": "cold after Orin",
+          "state": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 0.602614777777777,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 156.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "people": 0,
+            "phase": "approach",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 204,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "released movement in original encounter",
+          "state": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.00666666666666667,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Walk",
+            "clock": 8.95833333333336,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 1.5825879573822,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 1,
+              "wind": 0.270000010728836
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 156.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.336817161842937,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 376,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "ordinary incoming after stopping",
+          "state": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 9.25631066666668,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 1.5825879573822,
+              "hp": 148.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 1,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 140.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "idle_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 156.0,
+            "skill": 0,
+            "speed": 0.0161972252746947,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 382,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "deliberate one Basic intent in actual cast wind-down",
+          "state": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.0,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4597916666668,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0700000002980232
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 140.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 1.35093594162972e-07,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 426,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after Basic intent",
+          "state": {
+            "action": 0,
+            "actor": 311905233563,
+            "age": 0.0125,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 11.4722916666668,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 148.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 2,
+              "wind": 0.0700000002980232
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 140.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 140.0,
+            "skill": 0,
+            "speed": 1.187346042448e-07,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 426,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after whole stock recovery window",
+          "state": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.0133333333333333,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 12.3742747777779,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 2,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 1.01051182575267e-11,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 444,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "deliberate one Basic intent in actual cast wind-down",
+          "state": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.0,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7757973333334,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0700000002980232
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 95,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 2.71364638965986e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 472,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after Basic intent",
+          "state": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.0138844444444444,
+            "aid": 1,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 13.7896817777779,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": true,
+              "distance": 0.975076913833618,
+              "hp": 120.0,
+              "id": 1,
+              "inside": true,
+              "sequence": 3,
+              "wind": 0.0700000002980232
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 124.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 12.0047916666668,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 1,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 124.0,
+            "skill": 1,
+            "speed": 2.3499499322857e-08,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 472,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "after whole stock recovery window",
+          "state": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.0212301587301587,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 14.6964285714287,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {
+              "cast": false,
+              "distance": 0.975076913833618,
+              "hp": 92.0,
+              "id": 1,
+              "inside": false,
+              "sequence": 3,
+              "wind": 0.0
+            },
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 108.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              159.747894287109,
+              0.0,
+              31.4302787780762
+            ],
+            "people": 0,
+            "phase": "attempt_busy_incoming",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 1.93955868334407e-12,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 490,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "original hearth",
+          "state": {
+            "action": 1,
+            "actor": 311905233563,
+            "age": 0.0444444444444444,
+            "aid": 2,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Run",
+            "clock": 22.6653704983166,
+            "down": false,
+            "duration": 0.59,
+            "elapsed": 0.59,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 312576322225,
+            "hp": 108.0,
+            "id": 710201153,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "strike_a",
+            "meta_until": 14.3313484444445,
+            "p": [
+              186.812271118164,
+              0.0,
+              65.0148391723633
+            ],
+            "people": 0,
+            "phase": "retreat",
+            "previous_action": 2,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 2,
+            "resolved": true,
+            "running": true,
+            "seq": 96,
+            "shown_hp": 108.0,
+            "skill": 1,
+            "speed": 3.24416226360933,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 649,
+            "w": false,
+            "world": "outpost"
+          }
+        },
+        {
+          "label": "cold resume after leave",
+          "state": {
+            "action": 0,
+            "actor": 555342637164,
+            "age": 0.0470783333333333,
+            "aid": 0,
+            "armor": [
+              0,
+              0
+            ],
+            "basic": 0.0,
+            "choice": [
+              0,
+              0
+            ],
+            "clip": "Idle",
+            "clock": 24.6644700000001,
+            "down": false,
+            "duration": 0.0,
+            "elapsed": 0.0,
+            "equipped": [
+              0,
+              0,
+              0
+            ],
+            "foe": {},
+            "gear_set": 0,
+            "gesture": 0.0,
+            "grip_local": "[X: (0.799043, 0.04574, 0.599532), Y: (0.580141, -0.320677, -0.748734), Z: (0.158009, 0.946084, -0.28277), O: (0.002288, 0.057134, -0.025913)]",
+            "grip_socket": 556013725827,
+            "hp": 108.0,
+            "id": 1873890839,
+            "invuln": 0.0,
+            "joined": true,
+            "max": 156.0,
+            "meta_kind": "interact",
+            "meta_until": 0.0,
+            "p": [
+              186.812271118164,
+              0.0,
+              65.0148391723633
+            ],
+            "people": 0,
+            "phase": "cold_resume",
+            "previous_action": -1,
+            "realm": true,
+            "relic": 0,
+            "rendered_aid": 0,
+            "resolved": true,
+            "running": true,
+            "seq": 94,
+            "shown_hp": 108.0,
+            "skill": 0,
+            "speed": 0.0,
+            "starting": false,
+            "story": 1025,
+            "style": 0,
+            "tick": 695,
+            "w": false,
+            "world": "outpost"
+          }
+        }
+      ],
+      "scene": {
+        "fragments": [
+          {
+            "bed": [
+              {
+                "collision_count": 0,
+                "mesh_count": 3,
+                "name": "@Node3D@5028"
+              },
+              {
+                "collision_count": 0,
+                "mesh_count": 10,
+                "name": "@Node3D@5043"
+              }
+            ],
+            "children": [
+              {
+                "bound_max": [
+                  0.980000019073486,
+                  0.150000020861626,
+                  0.980000019073486
+                ],
+                "bound_min": [
+                  -0.980000019073486,
+                  0.00999997556209564,
+                  -0.980000019073486
+                ],
+                "local_position": [
+                  0.0,
+                  0.0799999982118607,
+                  0.0
+                ],
+                "mesh": "TorusMesh",
+                "name": "@MeshInstance3D@5032"
+              },
+              {
+                "bound_max": [
+                  0.449999988079071,
+                  1.83120000362396,
+                  0.449999988079071
+                ],
+                "bound_min": [
+                  -0.449999988079071,
+                  0.968799948692322,
+                  -0.449999988079071
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5034"
+              },
+              {
+                "bound_max": [
+                  0.449999988079071,
+                  0.976499974727631,
+                  0.449999988079071
+                ],
+                "bound_min": [
+                  -0.449999988079071,
+                  0.129499971866608,
+                  -0.449999988079071
+                ],
+                "local_position": [
+                  0.0,
+                  -0.847000002861023,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5035"
+              },
+              {
+                "bound_max": [
+                  -0.519991755485535,
+                  1.29559993743896,
+                  0.120015256106853
+                ],
+                "bound_min": [
+                  -0.759991765022278,
+                  1.00440001487732,
+                  -0.119984738528728
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5037"
+              },
+              {
+                "bound_max": [
+                  -0.519991755485535,
+                  1.00699996948242,
+                  0.120015256106853
+                ],
+                "bound_min": [
+                  -0.759991765022278,
+                  0.720999956130981,
+                  -0.119984738528728
+                ],
+                "local_position": [
+                  0.0,
+                  -0.28600001335144,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5038"
+              },
+              {
+                "bound_max": [
+                  0.759991765022278,
+                  1.29559993743896,
+                  0.120015256106853
+                ],
+                "bound_min": [
+                  0.519991755485535,
+                  1.00440001487732,
+                  -0.119984738528728
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5040"
+              },
+              {
+                "bound_max": [
+                  0.759991765022278,
+                  1.00699996948242,
+                  0.120015256106853
+                ],
+                "bound_min": [
+                  0.519991755485535,
+                  0.720999956130981,
+                  -0.119984738528728
+                ],
+                "local_position": [
+                  0.0,
+                  -0.28600001335144,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5041"
+              },
+              {
+                "bound_max": [
+                  0.756958186626434,
+                  1.83028244972229,
+                  0.518183410167694
+                ],
+                "bound_min": [
+                  -0.756958186626434,
+                  0.24971729516983,
+                  -0.518183410167694
+                ],
+                "local_position": [
+                  0.0,
+                  1.03999996185303,
+                  0.0
+                ],
+                "mesh": "TorusMesh",
+                "name": "@MeshInstance3D@5042"
+              }
+            ],
+            "collision_count": 0,
+            "position": [
+              169.0,
+              0.0,
+              39.0
+            ],
+            "slot": 0,
+            "visible": false
+          },
+          {
+            "bed": [
+              {
+                "collision_count": 0,
+                "mesh_count": 3,
+                "name": "@Node3D@5054"
+              },
+              {
+                "collision_count": 0,
+                "mesh_count": 10,
+                "name": "@Node3D@5069"
+              }
+            ],
+            "children": [
+              {
+                "bound_max": [
+                  0.980000019073486,
+                  0.150000020861626,
+                  0.980000019073486
+                ],
+                "bound_min": [
+                  -0.980000019073486,
+                  0.00999997556209564,
+                  -0.980000019073486
+                ],
+                "local_position": [
+                  0.0,
+                  0.0799999982118607,
+                  0.0
+                ],
+                "mesh": "TorusMesh",
+                "name": "@MeshInstance3D@5058"
+              },
+              {
+                "bound_max": [
+                  0.449999988079071,
+                  1.83120000362396,
+                  0.449999988079071
+                ],
+                "bound_min": [
+                  -0.449999988079071,
+                  0.968799948692322,
+                  -0.449999988079071
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5060"
+              },
+              {
+                "bound_max": [
+                  0.449999988079071,
+                  0.976499974727631,
+                  0.449999988079071
+                ],
+                "bound_min": [
+                  -0.449999988079071,
+                  0.129499971866608,
+                  -0.449999988079071
+                ],
+                "local_position": [
+                  0.0,
+                  -0.847000002861023,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5061"
+              },
+              {
+                "bound_max": [
+                  -0.519999384880066,
+                  1.29559993743896,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  -0.759999394416809,
+                  1.00440001487732,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5063"
+              },
+              {
+                "bound_max": [
+                  -0.519999384880066,
+                  1.00699996948242,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  -0.759999394416809,
+                  0.720999956130981,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  -0.28600001335144,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5064"
+              },
+              {
+                "bound_max": [
+                  0.759999394416809,
+                  1.29559993743896,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  0.519999384880066,
+                  1.00440001487732,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5066"
+              },
+              {
+                "bound_max": [
+                  0.759999394416809,
+                  1.00699996948242,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  0.519999384880066,
+                  0.720999956130981,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  -0.28600001335144,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5067"
+              },
+              {
+                "bound_max": [
+                  0.75695812702179,
+                  1.83028244972229,
+                  0.518183410167694
+                ],
+                "bound_min": [
+                  -0.75695812702179,
+                  0.24971729516983,
+                  -0.518183410167694
+                ],
+                "local_position": [
+                  0.0,
+                  1.03999996185303,
+                  0.0
+                ],
+                "mesh": "TorusMesh",
+                "name": "@MeshInstance3D@5068"
+              }
+            ],
+            "collision_count": 0,
+            "position": [
+              208.0,
+              0.0,
+              14.0
+            ],
+            "slot": 1,
+            "visible": false
+          },
+          {
+            "bed": [
+              {
+                "collision_count": 0,
+                "mesh_count": 3,
+                "name": "@Node3D@5080"
+              }
+            ],
+            "children": [
+              {
+                "bound_max": [
+                  0.980000019073486,
+                  0.150000020861626,
+                  0.980000019073486
+                ],
+                "bound_min": [
+                  -0.980000019073486,
+                  0.00999997556209564,
+                  -0.980000019073486
+                ],
+                "local_position": [
+                  0.0,
+                  0.0799999982118607,
+                  0.0
+                ],
+                "mesh": "TorusMesh",
+                "name": "@MeshInstance3D@5084"
+              },
+              {
+                "bound_max": [
+                  0.449999988079071,
+                  1.83120000362396,
+                  0.449999988079071
+                ],
+                "bound_min": [
+                  -0.449999988079071,
+                  0.968799948692322,
+                  -0.449999988079071
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5086"
+              },
+              {
+                "bound_max": [
+                  0.449999988079071,
+                  0.976499974727631,
+                  0.449999988079071
+                ],
+                "bound_min": [
+                  -0.449999988079071,
+                  0.129499971866608,
+                  -0.449999988079071
+                ],
+                "local_position": [
+                  0.0,
+                  -0.847000002861023,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5087"
+              },
+              {
+                "bound_max": [
+                  -0.520014643669128,
+                  1.29559993743896,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  -0.760014653205872,
+                  1.00440001487732,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5089"
+              },
+              {
+                "bound_max": [
+                  -0.520014643669128,
+                  1.00699996948242,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  -0.760014653205872,
+                  0.720999956130981,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  -0.28600001335144,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5090"
+              },
+              {
+                "bound_max": [
+                  0.759999394416809,
+                  1.29559993743896,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  0.519999384880066,
+                  1.00440001487732,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5092"
+              },
+              {
+                "bound_max": [
+                  0.759999394416809,
+                  1.00699996948242,
+                  0.119999997317791
+                ],
+                "bound_min": [
+                  0.519999384880066,
+                  0.720999956130981,
+                  -0.119999997317791
+                ],
+                "local_position": [
+                  0.0,
+                  -0.28600001335144,
+                  0.0
+                ],
+                "mesh": "CylinderMesh",
+                "name": "@MeshInstance3D@5093"
+              },
+              {
+                "bound_max": [
+                  0.75695812702179,
+                  1.83028244972229,
+                  0.518183469772339
+                ],
+                "bound_min": [
+                  -0.75695812702179,
+                  0.24971729516983,
+                  -0.518183469772339
+                ],
+                "local_position": [
+                  0.0,
+                  1.03999996185303,
+                  0.0
+                ],
+                "mesh": "TorusMesh",
+                "name": "@MeshInstance3D@5094"
+              }
+            ],
+            "collision_count": 0,
+            "position": [
+              166.0,
+              0.0,
+              -17.0
+            ],
+            "slot": 2,
+            "visible": true
+          }
+        ],
+        "regional": true,
+        "root": [
+          188.0,
+          0.0,
+          24.0
+        ],
+        "site": 0,
+        "story": 1025
+      }
+    }
+  ],
+  "verdict": "INVESTIGATE/HOLD: actual adjacent idle and actual active Basic overlap; no new serial + damage in exact same accepted frame. Late hit followed by voluntary accepted Basic one authority tick later, requiring continuous immediate interruption of brace, not queue or action delay. No negative gate suite or integrated brace motion proof; preserve stock.",
+  "scene_contract": "Chapter0 regional=true three separate original existing interaction roots; first two witness slots use existing NPC actors and hide shard; third visible eight-mesh beacon. Separate sibling bed and actor roots checked; no CollisionObject3D descendants in sampled roots only, not proof of full world clearance. Exact source slot positions fixed, 3.5m reach, regional bit order, labels/rings/beds/root rotation/visibility preserved. Read-only existing approved-backlog match only; no new authoring without actual gap and camera/route clearance."
+}
