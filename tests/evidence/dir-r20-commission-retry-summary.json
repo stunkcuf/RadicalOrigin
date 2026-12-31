@@ -1,0 +1,936 @@
+{
+  "decision": "DIR-20261230-1952-R20",
+  "scope": "Retained source-time headless 20 Hz gameplay fixture only; deliberate release/repress uses actual monotonic elapsed time, not normal-speed graphical gameplay or physical Windows/GPU/WAN. No production changes. Failure injected by first local craft callback returning empty; not OS failure.",
+  "disposition": "CLOSE fixture-only rapid retry block; retain unchanged original wall-time guard and real storage fail-closed behavior. No new retry variant.",
+  "parent_head": "4a21b2c0253ebef4e13a3b777fc407a6eb6e1000",
+  "control_cut_sha256": "7f9f30b8657fa4a5fc58e3ea73bf9b96c260773e79f9b762cf2e435d83ddd69e",
+  "frozen_bridge_sha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+  "r13_runtime_sha256": "6f0c109837fab659d2f4a271de0ac82c79f93c8146e81eb91cde79093093d51f",
+  "r92_diagnostic_runtime_sha256": "dba651af8a4836438eb06ff0e2cf5bbab973abc96d09a9fa1d1d5bc7c004e90e",
+  "r92_default_off_driver_sha256": "9835807af0dd38697f84e2da0152ade534d2edfb0dffaff8f98e79b75a00d45c",
+  "r92_original_failed_fixture_sha256": "4d7b2c1356d74e0e3e2373f192942cfc1abec47fb5a445d74f1668953b98193f",
+  "r92_final_fixture_sha256": "e44e99ca46d9ad6299defa94697f956bb8141fe5ff1e41255647c5b1de7c3adb",
+  "r92_original_failed_raw_sha256": "ab8c9966b4af29e4938cef4787d0cb76e94210d633609a33a2430e0764206dc9",
+  "wall_guard_ms": 1300,
+  "server_hub_cooldown_s": 0.3,
+  "exact_scenarios": {
+    "confirmed-local": {
+      "route_sha256": "4b51d9fcede66b1934afa713be04c428676626b2944de7c5c17ce0392e06c632",
+      "log_sha256": "2b0dadf48a982d8267794c1a1271f816d7cb8c12cd92ffa92d312203b7a85f8a",
+      "observed_retry": [
+        {
+          "client_seq": 5,
+          "contact": {
+            "book": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "build": 3257,
+            "hero": 1,
+            "label": "E  \u2022  Forge conduit seal  \u00b7  Click",
+            "mode": "interact",
+            "note": "E to forge",
+            "op": "craft",
+            "site": -1,
+            "state": [
+              true,
+              3,
+              0,
+              0,
+              -1
+            ]
+          },
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "ore": 3,
+          "phase": "rejected",
+          "prompt": "E to forge",
+          "role_starts": 0,
+          "seal": 0,
+          "serial": 4,
+          "tick": 150,
+          "tx_count": 5,
+          "wall_ms_since_send": 4
+        },
+        {
+          "client_seq": 5,
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "ore": 3,
+          "phase": "early release/repress",
+          "prompt": "E to forge",
+          "role_starts": 0,
+          "seal": 0,
+          "serial": 4,
+          "tick": 158,
+          "tx_count": 5,
+          "wall_ms_since_send": 29
+        },
+        {
+          "client_seq": 6,
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "ore": 0,
+          "phase": "deliberate retry accepted",
+          "prompt": "M map \u2022 E to deliver when close",
+          "role_starts": 1,
+          "seal": 1,
+          "serial": 5,
+          "tick": 175,
+          "tx_count": 6,
+          "wall_ms_since_send": 1398
+        },
+        {
+          "client_seq": 6,
+          "ore": 0,
+          "phase": "replayed committed intent refused",
+          "role_starts": 1,
+          "seal": 1,
+          "serial": 5,
+          "tick": 176,
+          "tx_count": 6
+        }
+      ],
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          175,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          175,
+          5
+        ],
+        [
+          271,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          175,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": false,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 175
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 223
+        }
+      ],
+      "first_commission_return": true,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "route_ticks": 311,
+      "fails": [],
+      "selected_route_rows": [
+        {
+          "action_id": 4,
+          "aether": 0,
+          "commissions": 0,
+          "equipped": 0,
+          "hp": 150.0,
+          "label": "E contact craft",
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "notice_age": 2.25000000000001,
+          "ore": 3,
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "prompt": "E to forge",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Forge the Conduit Seal",
+          "tick": 150,
+          "tx_count": 5
+        },
+        {
+          "action_id": 5,
+          "aether": 0,
+          "commissions": 0,
+          "equipped": 0,
+          "hp": 150.0,
+          "label": "deliberate wall-time E retry accepted",
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "notice_age": 4.9,
+          "ore": 0,
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "prompt": "M map \u2022 E to deliver when close",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 1,
+          "story": 0,
+          "task": "Deliver the seal to Ilyra",
+          "tick": 176,
+          "tx_count": 6
+        },
+        {
+          "action_id": 6,
+          "aether": 1,
+          "commissions": 1,
+          "equipped": 0,
+          "hp": 156.0,
+          "label": "E contact deliver",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "notice_age": 6.0,
+          "ore": 0,
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Meet the Lost Wayfarer",
+          "tick": 223,
+          "tx_count": 7
+        },
+        {
+          "action_id": 0,
+          "aether": 1,
+          "commissions": 1,
+          "equipped": 0,
+          "hp": 156.0,
+          "label": "cold resume",
+          "notice": "",
+          "notice_age": 0.0,
+          "ore": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Meet the Lost Wayfarer",
+          "tick": 1,
+          "tx_count": 7
+        }
+      ]
+    },
+    "confirmed-remote": {
+      "route_sha256": "9bf1dddb2e85d250473ae1623fa0e7037d0a0581fcc0b257dc0b81ded46a6883",
+      "log_sha256": "d9e1080768982ba6d0d34578a74f4e5cbc938e4928fbd90616603361cc546b09",
+      "observed_retry": [
+        {
+          "client_seq": 5,
+          "contact": {
+            "book": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "build": 3257,
+            "hero": 1,
+            "label": "E  \u2022  Forge conduit seal  \u00b7  Click",
+            "mode": "interact",
+            "note": "E to forge",
+            "op": "craft",
+            "site": -1,
+            "state": [
+              true,
+              3,
+              0,
+              0,
+              -1
+            ]
+          },
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "ore": 3,
+          "phase": "rejected",
+          "prompt": "E to forge",
+          "role_starts": 0,
+          "seal": 0,
+          "serial": 4,
+          "tick": 150,
+          "tx_count": 5,
+          "wall_ms_since_send": 5
+        },
+        {
+          "client_seq": 5,
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "ore": 3,
+          "phase": "early release/repress",
+          "prompt": "E to forge",
+          "role_starts": 0,
+          "seal": 0,
+          "serial": 4,
+          "tick": 158,
+          "tx_count": 5,
+          "wall_ms_since_send": 31
+        },
+        {
+          "client_seq": 5,
+          "ore": 3,
+          "phase": "remote accepted during local guard",
+          "remote_ore": 0,
+          "remote_seal": 1,
+          "role_starts": 0,
+          "seal": 0,
+          "tick": 159,
+          "wall_ms_since_send": 41
+        },
+        {
+          "client_seq": 6,
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "ore": 0,
+          "phase": "deliberate retry accepted",
+          "prompt": "M map \u2022 E to deliver when close",
+          "role_starts": 1,
+          "seal": 1,
+          "serial": 5,
+          "tick": 175,
+          "tx_count": 7,
+          "wall_ms_since_send": 1386
+        },
+        {
+          "client_seq": 6,
+          "ore": 0,
+          "phase": "replayed committed intent refused",
+          "role_starts": 1,
+          "seal": 1,
+          "serial": 5,
+          "tick": 176,
+          "tx_count": 7
+        }
+      ],
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          175,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          175,
+          5
+        ],
+        [
+          271,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          175,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": false,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 2,
+          "ok": true,
+          "op": "craft",
+          "tick": 159
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 175
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 223
+        }
+      ],
+      "first_commission_return": true,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "route_ticks": 311,
+      "fails": [],
+      "selected_route_rows": [
+        {
+          "action_id": 4,
+          "aether": 0,
+          "commissions": 0,
+          "equipped": 0,
+          "hp": 150.0,
+          "label": "E contact craft",
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "notice_age": 2.25000000000001,
+          "ore": 3,
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "prompt": "E to forge",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Forge the Conduit Seal",
+          "tick": 150,
+          "tx_count": 5
+        },
+        {
+          "action_id": 5,
+          "aether": 0,
+          "commissions": 0,
+          "equipped": 0,
+          "hp": 150.0,
+          "label": "deliberate wall-time E retry accepted",
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "notice_age": 4.9,
+          "ore": 0,
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "prompt": "M map \u2022 E to deliver when close",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 1,
+          "story": 0,
+          "task": "Deliver the seal to Ilyra",
+          "tick": 176,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "aether": 1,
+          "commissions": 1,
+          "equipped": 0,
+          "hp": 156.0,
+          "label": "E contact deliver",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "notice_age": 6.0,
+          "ore": 0,
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Meet the Lost Wayfarer",
+          "tick": 223,
+          "tx_count": 8
+        },
+        {
+          "action_id": 0,
+          "aether": 1,
+          "commissions": 1,
+          "equipped": 0,
+          "hp": 156.0,
+          "label": "cold resume",
+          "notice": "",
+          "notice_age": 0.0,
+          "ore": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Meet the Lost Wayfarer",
+          "tick": 1,
+          "tx_count": 8
+        }
+      ]
+    },
+    "retry-remote": {
+      "route_sha256": "564d3bac76014826fa5447515fe0cf7d800be527914ab6d284b660214c8b6b1f",
+      "log_sha256": "eda26efbb04945a0f1cfb59eb0f0174e397f6ab71edba8da43d3b2d674d187bd",
+      "observed_retry": [
+        {
+          "client_seq": 5,
+          "contact": {
+            "book": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "build": 3257,
+            "hero": 1,
+            "label": "E  \u2022  Forge conduit seal  \u00b7  Click",
+            "mode": "interact",
+            "note": "E to forge",
+            "op": "craft",
+            "site": -1,
+            "state": [
+              true,
+              3,
+              0,
+              0,
+              -1
+            ]
+          },
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "ore": 3,
+          "phase": "rejected",
+          "prompt": "E to forge",
+          "role_starts": 0,
+          "seal": 0,
+          "serial": 4,
+          "tick": 150,
+          "tx_count": 5,
+          "wall_ms_since_send": 5
+        },
+        {
+          "client_seq": 5,
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "ore": 3,
+          "phase": "early release/repress",
+          "prompt": "E to forge",
+          "role_starts": 0,
+          "seal": 0,
+          "serial": 4,
+          "tick": 158,
+          "tx_count": 5,
+          "wall_ms_since_send": 30
+        },
+        {
+          "client_seq": 5,
+          "ore": 3,
+          "phase": "remote accepted during local guard",
+          "remote_ore": 0,
+          "remote_seal": 1,
+          "role_starts": 0,
+          "seal": 0,
+          "tick": 159,
+          "wall_ms_since_send": 39
+        },
+        {
+          "client_seq": 6,
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "ore": 0,
+          "phase": "deliberate retry accepted",
+          "prompt": "M map \u2022 E to deliver when close",
+          "role_starts": 1,
+          "seal": 1,
+          "serial": 5,
+          "tick": 172,
+          "tx_count": 7,
+          "wall_ms_since_send": 1356
+        }
+      ],
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          172,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          172,
+          5
+        ],
+        [
+          268,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          172,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": false,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 2,
+          "ok": true,
+          "op": "craft",
+          "tick": 159
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 172
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 219
+        }
+      ],
+      "first_commission_return": true,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "route_ticks": 311,
+      "fails": [
+        "quest now asks to deliver"
+      ],
+      "selected_route_rows": [
+        {
+          "action_id": 4,
+          "aether": 0,
+          "commissions": 0,
+          "equipped": 0,
+          "hp": 150.0,
+          "label": "E contact craft",
+          "notice": "Lumenstone gathered \u2022 3/3",
+          "notice_age": 2.25000000000001,
+          "ore": 3,
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "prompt": "E to forge",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Forge the Conduit Seal",
+          "tick": 150,
+          "tx_count": 5
+        },
+        {
+          "action_id": 5,
+          "aether": 0,
+          "commissions": 0,
+          "equipped": 0,
+          "hp": 150.0,
+          "label": "deliberate wall-time E retry accepted",
+          "notice": "Conduit Seal forged \u2022 Return to Ilyra",
+          "notice_age": 4.95,
+          "ore": 0,
+          "p": [
+            7.21797895431519,
+            0.0,
+            8.67205429077148
+          ],
+          "prompt": "M map \u2022 E to deliver when close",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 1,
+          "story": 0,
+          "task": "Deliver the seal to Ilyra",
+          "tick": 172,
+          "tx_count": 7
+        },
+        {
+          "action_id": 6,
+          "aether": 1,
+          "commissions": 1,
+          "equipped": 0,
+          "hp": 156.0,
+          "label": "E contact deliver",
+          "notice": "Seal saved \u2022 Ward +6 HP \u2022 Wayfarer Knot earned",
+          "notice_age": 6.0,
+          "ore": 0,
+          "p": [
+            -5.51391363143921,
+            0.0,
+            10.6196966171265
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Meet the Lost Wayfarer",
+          "tick": 219,
+          "tx_count": 8
+        },
+        {
+          "action_id": 0,
+          "aether": 1,
+          "commissions": 1,
+          "equipped": 0,
+          "hp": 156.0,
+          "label": "cold resume",
+          "notice": "",
+          "notice_age": 0.0,
+          "ore": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "relics": 0,
+          "route": "first_journey",
+          "seal": 0,
+          "story": 0,
+          "task": "Meet the Lost Wayfarer",
+          "tick": 1,
+          "tx_count": 8
+        }
+      ]
+    }
+  },
+  "source_pins": {
+    "dir-r20-commission-retry-first-assertion-fixture.gd": "88974ec239800f0a73cabe140715d7f21a06f6742d1fc930f580393525853e2b",
+    "dir-r20-commission-retry-fixture.patch": "31d195040d8d47e9e4687da7161e4286f5bbc45be30cb37a9d480c28f2e34dcd",
+    "dir-r20-commission-retry-run.sh": "a113cc89712e4141d9ba66f35e19b103dfbc96695f4810c49f14abcfe36f89e7",
+    "dir-r20-commission-retry-audit.tar.xz": "bc4e2bbac814a116e5ebd6c33b6e129e678ce789ab0e5304f3b1ad813cdc72ee",
+    "dir-r20-commission-retry-fixture.gd": "e8359018156936325c0a9ba9d00d3d111f9c183bb3c255bf59307f4599bd076e"
+  },
+  "live_build": 3255,
+  "live_pack_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+  "private_heartbeat_utc": "2026-12-31T03:55:51.517Z",
+  "private_read_utc": "2026-12-31T03:56:43.487Z",
+  "private_ready": true,
+  "private_occupied": false,
+  "promotion_intent_present": false,
+  "public_health": "ready",
+  "run_actual_release": "none"
+}

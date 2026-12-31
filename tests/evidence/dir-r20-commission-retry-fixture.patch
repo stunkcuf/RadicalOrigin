@@ -1,0 +1,132 @@
+--- a/dir-r19-renn-role-receipt-fixture.gd
++++ b/dir-r20-commission-retry-fixture.gd
+@@ -70,7 +70,7 @@
+  var row={"tick":world.tick,"kind":kind,"data":x};events.append(row);print("EVENT ",JSON.stringify(row))
+ func tx(id:int,op:String)->Dictionary:
+  if not hashes.has(id):return {}
+- if mode=="failed-write" and op=="craft" and not failed_once:
++ if mode in ["retry","retry-remote"] and id==1 and op=="craft" and not failed_once:
+   failed_once=true;txs.append({"tick":world.tick,"id":id,"op":op,"ok":false});return {}
+  var x=ledger.transact(hashes[id],op)
+  txs.append({"tick":world.tick,"id":id,"op":op,"ok":not x.is_empty()})
+@@ -151,6 +151,8 @@
+ var mode=OS.get_environment("QA_MODE")
+ var role_rows=[]
+ var failed_once=false
++var retry_checked=false
++var retry_rows=[]
+ var event_packet={}
+ var scenario_done=false
+ var remote_checked=false
+@@ -268,11 +270,11 @@
+   moving_body()
+   if world.tick%4==0:route_rows.append(state_row())
+ func record(label:String):
+- var row=state_row();row["label"]=label
++ var row=state_row();row["label"]=label;row["notice"]=t.gear_notice;row["notice_age"]=t.gear_notice_age
+  receipt_rows.append(row)
+  print("ROUTE ",JSON.stringify(row))
+ func run():
+- if OS.get_cmdline_user_args()!=PackedStringArray(["--isolated-local-qa"]) or not OS.get_environment("XDG_DATA_HOME").contains("/r92/qa/"):quit(3);return
++ if OS.get_cmdline_user_args()!=PackedStringArray(["--isolated-local-qa"]) or not OS.get_environment("XDG_DATA_HOME").contains("/r93/qa/"):quit(3);return
+  intake=Intake.new()
+  if not intake.read_exact(OS.get_environment("QA_GLB")):printerr("import ",intake.failure);quit(9);return
+  imported_pins=intake.pins
+@@ -283,7 +285,7 @@
+  need(world.add_player(1,"Renn Workspace QA",0,0),"fresh hero")
+  need(world.personal[1].open("user://r88-survey.json"),"isolated survey")
+  world.apply_profile(player(),h.profile);player().regional_quests=true;player().charm_view=true;world.realm_transact=tx
+- if mode=="remote":
++ if mode in ["remote","retry-remote"]:
+   var other=ledger.create("Renn Remote QA",0,0);hashes[2]=other.hash
+   for op in ["accept","harvest","harvest","harvest"]:need(not ledger.transact(other.hash,op).is_empty(),"remote isolated profile seed "+op)
+   need(world.add_player(2,"Renn Remote QA",0,0),"remote actor")
+@@ -305,8 +307,65 @@
+  var stuck_ticks=0
+  var prev_pos=p.p
+  while world.tick<700 and p.hp>0:
+-  if mode=="failed-write" and failed_once:
+-   record("rejected write: no receipt; preserve three unspent ore");break
++  if mode in ["retry","retry-remote"] and failed_once and not retry_checked:
++   # Same native contact and real wall clock: do NOT alter the production guard,
++   # contact fields or the acceptance state. Only the first callback rejected.
++   stop()
++   var seal_before:int=p.seal
++   var ore_before:int=p.ore
++   var raw_before=ledger.profiles[hashes[1]].duplicate(true)
++   var reject_cold=Store.new()
++   need(reject_cold.open(PATH) and reject_cold.profiles[hashes[1]]==raw_before,"actual cold read after rejected craft unchanged")
++   need(ore_before==3 and seal_before==0 and p.commissions==0 and t.renn_role_receipt.starts==0,"no spend, seal, reward or acknowledgment on rejection")
++   var guard_ms:int=t.story_contact_sent_ms
++   var guard_contact:Dictionary=t.story_contact_sent.duplicate(true)
++   var seq_before:int=t.action_seq
++   var count_before:int=txs.size()
++   var receipt_before:int=p.action_id
++   retry_rows.append({"phase":"rejected","tick":world.tick,"wall_ms_since_send":Time.get_ticks_msec()-guard_ms,"prompt":t.prompt(),"notice":t.gear_notice,"ore":p.ore,"seal":p.seal,"serial":p.action_id,"client_seq":seq_before,"tx_count":count_before,"role_starts":t.renn_role_receipt.starts,"contact":guard_contact})
++   need(t.prompt()=="E to forge" and guard_contact.get("op","")=="craft","unchanged truthful forge prompt")
++   # Fast source-time steps advance the *server* .30s cooldown, not wall time.
++   var ticks_waited=0
++   while p.hub_cd>0. and ticks_waited<10:
++    tick(true);ticks_waited+=1
++   need(p.hub_cd<=0.,"server hub cooldown naturally expired")
++   var early_age:int=Time.get_ticks_msec()-guard_ms
++   need(early_age<1300,"isolated early attempt is genuinely within wall-time guard")
++   need(t.story_contact(t.prompt())==guard_contact,"same fresh contextual contact")
++   key(KEY_E,true);key(KEY_E,false);tick(true)
++   retry_rows.append({"phase":"early release/repress","tick":world.tick,"wall_ms_since_send":early_age,"prompt":t.prompt(),"notice":t.gear_notice,"ore":p.ore,"seal":p.seal,"serial":p.action_id,"client_seq":t.action_seq,"tx_count":txs.size(),"role_starts":t.renn_role_receipt.starts})
++   need(t.action_seq==seq_before and txs.size()==count_before and p.action_id==receipt_before and ledger.profiles[hashes[1]]==raw_before,"actual 1300ms guard suppressed early E before any authority intent")
++   if mode=="retry-remote":
++    need(world.action(2,1,5),"remote ordinary accepted craft intent during local guard")
++    tick(true)
++    need(world.players[2].seal==1 and p.ore==3 and p.seal==0 and t.renn_role_receipt.starts==0,"remote accepted craft cannot satisfy local pending retry")
++    retry_rows.append({"phase":"remote accepted during local guard","tick":world.tick,"wall_ms_since_send":Time.get_ticks_msec()-guard_ms,"remote_ore":world.players[2].ore,"remote_seal":world.players[2].seal,"ore":p.ore,"seal":p.seal,"client_seq":t.action_seq,"role_starts":t.renn_role_receipt.starts})
++   # Drive accepted snapshots while waiting on REAL monotonic clock (no
++   # fake clock, no modifying guard/contact). Native fixture is still not
++   # rendered or human play. Wait at least 1350ms after first press.
++   while Time.get_ticks_msec()-guard_ms<1350:
++    await get_tree().create_timer(.05).timeout
++    tick(true)
++   var late_age:int=Time.get_ticks_msec()-guard_ms
++   need(t.story_contact(t.prompt())==guard_contact and t.last_snapshot_age<=.15 and p.hub_cd<=0.,"fresh same contact after wall timeout")
++   var prior_txs:int=txs.size()
++   key(KEY_E,true);key(KEY_E,false);tick(true)
++   retry_rows.append({"phase":"deliberate retry accepted","tick":world.tick,"wall_ms_since_send":late_age,"prompt":t.prompt(),"notice":t.gear_notice,"ore":p.ore,"seal":p.seal,"serial":p.action_id,"client_seq":t.action_seq,"tx_count":txs.size(),"role_starts":t.renn_role_receipt.starts})
++   need(t.action_seq==seq_before+1 and txs.size()==prior_txs+1 and txs[-1].op=="craft" and txs[-1].ok and txs[-1].id==1,"exactly one deliberate new authority intent and committed craft")
++   need(p.ore==0 and p.seal==1 and p.action_id==receipt_before+1 and p.commissions==0 and t.renn_role_receipt.starts==int(role_on),"one accepted seal and one local eligibility")
++   need(t.prompt()!="E to forge" and t.route().get("onboard",{}).get("task","")=="Deliver the seal to Ilyra" and t.gear_notice=="Conduit Seal forged • Return to Ilyra","correct accepted HUD notice and next task")
++   var committed_count:int=txs.size()
++   var committed_serial:int=p.action_id
++   # Replayed existing intent sequence must be refused by actual authority;
++   # exact duplicate accepted snapshot already replayed through receive in tick().
++   need(not world.action(1,t.action_seq,5),"replayed committed intent refused by sequence guard")
++   tick(true)
++   need(txs.size()==committed_count and p.ore==0 and p.seal==1 and p.action_id==committed_serial and t.renn_role_receipt.starts==int(role_on),"no duplicate spend, grant, or acknowledgment after replay")
++   retry_rows.append({"phase":"replayed committed intent refused","tick":world.tick,"ore":p.ore,"seal":p.seal,"serial":p.action_id,"client_seq":t.action_seq,"tx_count":txs.size(),"role_starts":t.renn_role_receipt.starts})
++   retry_checked=true
++   last_e=world.tick
++   record("deliberate wall-time E retry accepted")
++   continue
+   if mode=="leave-active" and t.renn_role_receipt.phase=="ack":
+    record("leave while acknowledgment pending recovery");break
+   if p.commissions>0 and world.tick>300:next_relic=true;record("first commission complete and acknowledgment window elapsed");break
+@@ -349,6 +408,11 @@
+  stop()
+  for i in 10:tick(true)
+  var expected_start=int(role_on and mode not in ["gap","failed-write"])
++ if mode in ["retry","retry-remote"]:
++  need(retry_checked and failed_once and next_relic and p.commissions==1 and p.aether==1 and p.max_hp==156. and p.ore==0 and p.seal==0,"first commission reward committed once after retry")
++  var local_crafts=txs.filter(func(x):return x.id==1 and x.op=="craft")
++  var local_delivers=txs.filter(func(x):return x.id==1 and x.op=="deliver")
++  need(local_crafts.size()==2 and not local_crafts[0].ok and local_crafts[1].ok and local_delivers.size()==1 and local_delivers[0].ok,"one rejected craft, one committed craft, one delivery")
+  if mode=="failed-write":need(failed_once and p.ore==3 and p.seal==0 and p.commissions==0,"rejected craft preserves ingredients, no grant")
+  elif mode=="leave-active":need(p.ore==0 and p.seal==1 and p.commissions==0,"leave after committed craft before delivery")
+  else:need(next_relic,"complete first commission and return")
+@@ -375,7 +439,7 @@
+   tick(true)
+   var now=player();need([now.story.duplicate(),now.commissions,now.aether,now.relics,now.relic,now.max_hp,now.supplies.duplicate(),now.ore,now.seal]==durable,"cold resumed progress")
+   need(txs.size()==before_tx,"no duplicate reward on resume");need(t.renn_role_receipt.phase=="watch" and t.renn_role_receipt.starts==expected_start,"cold resume no replay");record("cold resume");restore_world()
+- var report={"scope":"actual headless native frozen3257 + R13 isolated route, deterministic local input and authority protocol, 50ms scripted ticks, not playback/performance/human/physical Windows/WAN","candidate":candidate_on,"role_on":role_on,"mode":mode,"role_rows":role_rows,"pins":imported_pins,"first_commission_return":next_relic,"rows":receipt_rows,"route_rows":route_rows,"route_ticks":route_ticks,"travel_m":traveled,"tx":txs,"durable":durable,"fails":fails,"camera_rows":camera_rows,"newly_blocked_samples":bad_new}
++ var report={"scope":"actual headless native frozen3257 + R13 isolated route, deterministic local input and authority protocol, 50ms scripted ticks, not playback/performance/human/physical Windows/WAN","candidate":candidate_on,"role_on":role_on,"mode":mode,"role_rows":role_rows,"retry_rows":retry_rows,"pins":imported_pins,"first_commission_return":next_relic,"rows":receipt_rows,"route_rows":route_rows,"route_ticks":route_ticks,"travel_m":traveled,"tx":txs,"durable":durable,"fails":fails,"camera_rows":camera_rows,"newly_blocked_samples":bad_new}
+  var f=FileAccess.open(out+"/route.json",FileAccess.WRITE);f.store_string(JSON.stringify(report));f.close()
+  print("RENN ROUTE ",JSON.stringify({"candidate":candidate_on,"durable":durable,"first_commission_return":next_relic,"fails":fails,"events":receipt_rows.size(),"route_ticks":route_ticks,"travel_m":traveled,"camera_rows":camera_rows.size()}))
+  t.running=false;quit(0 if fails.is_empty() else 6)
