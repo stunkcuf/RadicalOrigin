@@ -1,0 +1,76 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -6399,7 +6399,33 @@
+ 		goal.onboard=step
+ 	if realm_build<3150 or frame.is_empty() or link_stalled:return goal
+ 	if not meeting.target.is_empty() and not meeting.target.name.is_empty():return goal
+-	return Wayfinder.collision_guide(goal,frame,frame.get("players",{}).get(local_id(),{}))
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	var approach:=first_guardian_approach(goal,own)
++	if not approach.is_empty():return approach
++	return Wayfinder.collision_guide(goal,frame,own)
++
++# One reproduced opening-story obstacle, not a general hostile pathfinder.
++# Keep the actual Shade territory and combat target; only the optional
++# guidance offers the existing collision-checked local turn before combat.
++func first_guardian_approach(goal:Dictionary,own:Dictionary)->Dictionary:
++	if not joined or departing or current_route()!=Journey.FIRST_MODE or frame.get("phase","")!="outpost" or own.get("hp",0)<=0:return {}
++	if goal.get("first_stage",-1)!=0 or not goal.get("hostile",false) or goal.get("dynamic",false) or goal.get("approximate",false):return {}
++	var story:Variant=frame.get("story",[])
++	if not story is Array or story.size()!=8 or int(story[0])!=(Sim.Story.TALK|1):return {}
++	var destination:=Sim.Story.home(0,0)
++	if goal.get("p")!=destination or not own.get("p") is Vector3:return {}
++	var pos:Vector3=own.p
++	if pos.distance_to(Sim.Land.SITES[0]+Sim.Land.Sites.REST)>65. or pos.distance_to(destination)<=14. or not selected_target().is_empty():return {}
++	for foe in frame.get("foes",{}).values():
++		if foe.get("hp",0)>0 and foe.get("p") is Vector3 and pos.distance_to(foe.p)<=13.:return {}
++	var neutral:=goal.duplicate()
++	neutral.hostile=false
++	var guided:=Wayfinder.collision_guide(neutral,frame,own)
++	var turn:Variant=guided.get("p")
++	if not guided.get("detour",false) or guided.get("destination")!=destination or not turn is Vector3 or not turn.is_finite() or turn.distance_to(destination)<=2. or not Wayfinder.walkable_segment(pos,turn):return {}
++	guided.hostile=true
++	guided.first_approach=true
++	return guided
+ 
+ # Explicit M and J consult the same acknowledged, personal starter step.
+ # The existing route and survey remain authoritative: no new navigation
+@@ -6418,10 +6444,10 @@
+ 		var turn:Variant=goal.get("p")
+ 		# A local turn is not the objective distance or remaining path length.
+ 		# The existing fog guard must still win for unknown turns.
+-		if stage==0 and not goal.get("hostile",false) and not goal.get("approximate",false):
+-			clue="Goal "+Wayfinder.bearing_hint(own.p,destination)+" (direct)"
++		if stage==0 and (not goal.get("hostile",false) or goal.get("first_approach",false)) and not goal.get("approximate",false):
++			clue=("Guardian area " if goal.get("first_approach",false) else "Goal ")+Wayfinder.bearing_hint(own.p,destination)+" (direct)"
+ 			if (goal.get("trail",false) or goal.get("detour",false)) and turn is Vector3 and turn.is_finite() and turn.distance_to(destination)>2. and World.Survey.known(frame.get("chart",PackedInt32Array()),turn):
+-				clue=("Local turn " if goal.get("detour",false) else "Road turn ")+Wayfinder.bearing_hint(own.p,turn)+" • "+clue
++				clue=("Approach turn " if goal.get("first_approach",false) else ("Local turn " if goal.get("detour",false) else "Road turn "))+Wayfinder.bearing_hint(own.p,turn)+" • "+clue
+ 		elif (goal.get("trail",false) or goal.get("detour",false)) and turn is Vector3 and turn.is_finite() and turn.distance_to(destination)>2. and World.Survey.known(frame.get("chart",PackedInt32Array()),turn):
+ 			clue="Trail turn "+Wayfinder.bearing_hint(own.p,turn).get_slice(" • ",0)+" • "+clue
+ 	return {"stage":stage,"title":"First journey • %d/3"%(stage+1),"task":str(step.get("task",goal.get("line",""))),"clue":clue}
+--- a/trial_hud.gd
++++ b/trial_hud.gd
+@@ -616,9 +616,9 @@
+ 	var goal:String=route.get("line","Explore freely")
+ 	var target:Variant=route.get("p")
+ 	var show_bearing:bool=target is Vector3 and trial.quest_direction_hints()
+-	# Only the opening non-hostile story leg gets explicit turn/goal
++	# Only opening travel and the bounded first-guardian approach get turn/goal
+ 	# labels. A waypoint is not a promise of remaining walk distance.
+-	var first_travel:bool=mode==Journey.FIRST_MODE and route.get("first_stage",-1)==0 and not route.get("hostile",false) and not route.get("approximate",false) and target is Vector3 and trial.optional_starter_directions()
++	var first_travel:bool=mode==Journey.FIRST_MODE and route.get("first_stage",-1)==0 and (not route.get("hostile",false) or route.get("first_approach",false)) and not route.get("approximate",false) and target is Vector3 and trial.optional_starter_directions()
+ 	var destination:Variant=route.get("destination",target)
+ 	var has_turn:bool=first_travel and destination is Vector3 and target.distance_to(destination)>2.
+ 	var ox:=x+31 if show_bearing else x
+@@ -650,8 +650,9 @@
+ 		if route.get("trail",false) and trial.quest_direction_hints():
+ 			next_action=("Route hint • " if trial.optional_starter_directions() else "Follow the next turn • ")+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
+ 		if show_bearing and has_turn:
+-			next_action="Goal "+Wayfinder.bearing_hint(me.p,destination).get_slice(" • ",1)+" direct • "+("Local turn" if route.get("detour",false) else "Road turn")
++			next_action=("Guardian " if route.get("first_approach",false) else "Goal ")+Wayfinder.bearing_hint(me.p,destination).get_slice(" • ",1)+" direct • "+("Approach turn" if route.get("first_approach",false) else ("Local turn" if route.get("detour",false) else "Road turn"))
+ 			next_action+=" • Shift+T hints: on"
++		if route.get("first_approach",false) and not show_bearing:next_action="M map • Approach guardian"
+ 		if trial.optional_starter_directions() and (next_action.begins_with("M map • ") or next_action.begins_with("Route hint • ")):
+ 			next_action+=" • Shift+T hints: "+("on" if trial.starter_quest_directions else "off")
+ 		if trial.link_stalled:next_action="Connection interrupted • Waiting for realm"

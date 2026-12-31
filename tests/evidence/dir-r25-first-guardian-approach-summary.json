@@ -1,0 +1,2155 @@
+{
+  "status": "R105 UNNUMBERED INTERNAL HOLD; no production release/staging; native Linux local TLS scripted, no physical GPU/Windows/WAN/video",
+  "inherited_release_info": 3257,
+  "base": {
+    "native.pck": {
+      "bytes": 5231440,
+      "sha256": "6e21d7bc019c831204552009a243efe5b6a63c4c0d3239ad78b5075534b96433"
+    },
+    "flow.bin": {
+      "bytes": 1466428,
+      "sha256": "af371aabdd8da9b20b8a79b79b447ed713cf78bce90255104d0ee42392af89af"
+    },
+    "game.pck": {
+      "bytes": 1475260,
+      "sha256": "f41074494b1d9ce6d6a73847e0cc6c4d37f846c75c218924e6ea5226d155d9f8"
+    },
+    "authority": {
+      "bytes": 81059428,
+      "sha256": "4c0c151410472ca1df2abfccc70a662e93da9431326bffe940bcb4d4f02b9f03"
+    }
+  },
+  "resources": {
+    "native": {
+      "unchanged": 411,
+      "changed": [
+        "trial_hud.gdc",
+        "trial_runtime.gdc"
+      ],
+      "added": []
+    },
+    "flow": {
+      "unchanged": 116,
+      "changed": [
+        "trial_hud.gdc",
+        "trial_runtime.gdc"
+      ],
+      "added": []
+    },
+    "bridge": {
+      "unchanged": 6,
+      "changed": [
+        "flow.bin",
+        "release_bridge.gdc"
+      ]
+    }
+  },
+  "output": {
+    "native.pck": {
+      "bytes": 5232112,
+      "sha256": "51ac1046976a01e41a9d11680add211511d34db6c03781c2212b00228877bfb0"
+    },
+    "authority": {
+      "bytes": 81060100,
+      "sha256": "cd8a11e3056a62d87f5241956ca38b1c2abf1d24b0b216b0596f3885b55abec1"
+    },
+    "flow.bin": {
+      "bytes": 1467100,
+      "sha256": "4fdb26b0bca33067726c38d3cb84f1fea47384e235b7ebed11e86dd1e894277d"
+    },
+    "game.pck": {
+      "bytes": 1475932,
+      "sha256": "27757faebc77507d176e8d13b36e9369fcab3126ba09300bf5a0bf2ac26c9375"
+    },
+    "release_bridge.gd": {
+      "bytes": 7135,
+      "sha256": "35ba2924caa9668c9065d597427f20836b0655197da91412e3623336e50d8f16"
+    },
+    "compiled-changes.pck": {
+      "bytes": 437908,
+      "sha256": "b0cc96fa4cb8ea63f71f1d965e0a7865785afd2c4c881a505cbd25f2017b9de0"
+    },
+    "bridge_compiled.gdc": {
+      "bytes": 6433,
+      "sha256": "62eafc97b881dddab414adebaf1f33a7d7e4db00d809a38cd530bb10da3f780f"
+    }
+  },
+  "compiled_scripts": {
+    "trial_hud.gdc": {
+      "bytes": 135428,
+      "sha256": "9b0d68501b3a8bc03ac6f3481e819580ca56f895afbd700454e928bde1b29037"
+    },
+    "trial_runtime.gdc": {
+      "bytes": 301079,
+      "sha256": "b0dacfaac5051e22c4c5695093d8346a788bd665efa605c56073e56034792c56"
+    }
+  },
+  "source": {
+    "trial_runtime.gd": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c",
+    "trial_hud.gd": "85c5ce60f9ed81dd981541e6e3ab1454314496ed320a5b55954c31e83781b7b2",
+    "audio/ro_lumenstone_gather_confirm_r1.pcmwav": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+  },
+  "asset": {
+    "path": "audio/ro_lumenstone_gather_confirm_r1.pcmwav",
+    "bytes": 64364,
+    "sha256": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+  },
+  "held": {
+    "motion": {
+      "combat_reports": [],
+      "defeated": false,
+      "duration_ms": 35408,
+      "final_route": "{ \"p\": (156.0, 0.0, 28.0), \"line\": \"Defeat Shorebound Shade 1/4\", &\"hostile\": true, &\"detail\": \"Evidence 1/3 \u2022 Guardians 0/4\", \"chapter\": 0, &\"first_stage\": 0, &\"approximate\": false, &\"onboard\": { \"title\": \"THE BROKEN BEACON \u2022 1/3\", \"task\": \"Defeat Shorebound Shade 1/4\", \"why\": \"Clear the guardians to uncover your memory.\", \"controls\": \"Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge\", \"progress\": \"Evidence 1/3   \u2022   Shades 0/4\" } }",
+      "initial": {
+        "guide_context": {
+          "clue": "Destination: NW \u2022 50 m",
+          "stage": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "First journey \u2022 1/3"
+        },
+        "hints_default": false,
+        "route": "{ \"p\": (156.0, 0.0, 28.0), \"line\": \"Defeat Shorebound Shade 1/4\", &\"hostile\": true, &\"detail\": \"Evidence 1/3 \u2022 Guardians 0/4\", \"chapter\": 0, &\"first_stage\": 0, &\"approximate\": false, &\"onboard\": { \"title\": \"THE BROKEN BEACON \u2022 1/3\", \"task\": \"Defeat Shorebound Shade 1/4\", \"why\": \"Clear the guardians to uncover your memory.\", \"controls\": \"Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge\", \"progress\": \"Evidence 1/3   \u2022   Shades 0/4\" } }"
+      },
+      "motion": [
+        {
+          "action": 0,
+          "guard": 0.0,
+          "hp": 156.0,
+          "report": "",
+          "serial": 0,
+          "target": -1,
+          "target_hp": -1,
+          "tick": 179,
+          "wall_ms": 1
+        }
+      ],
+      "nav": [
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 50 m",
+          "p": [
+            188.0,
+            0.0,
+            67.0
+          ],
+          "physical": "(-0.634317, -0.773073)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 179,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 45 m",
+          "p": [
+            184.625366210938,
+            0.0,
+            62.8872375488281
+          ],
+          "physical": "(-0.634316, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 199,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 219,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 239,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 259,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 280,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 300,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 320,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 340,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 360,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 380,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 400,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 420,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 440,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 460,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 480,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 500,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 520,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 540,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 561,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 580,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 600,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 621,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 641,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 661,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 681,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 701,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 722,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 742,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 762,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 782,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 802,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 823,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 843,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(-0.634315, -0.773074)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 863,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 883,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": true,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 903,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "<null>",
+          "detour": false,
+          "goal": "<null>",
+          "hostile": false,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "",
+          "tick": 923,
+          "walkable": false
+        },
+        {
+          "approach": false,
+          "controls": true,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 42 m",
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 946,
+          "walkable": false
+        }
+      ],
+      "rows": [
+        {
+          "aether": 1,
+          "aid": 0,
+          "base": "Hearth   \u2022   Fully rested",
+          "commission": 1,
+          "dodge": 0.0,
+          "hp": 156.0,
+          "mark": "cold v17 after actual Orin",
+          "max_hp": 156.0,
+          "ore": 0,
+          "p": [
+            188.0,
+            0.0,
+            67.0
+          ],
+          "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+          "seal": 0,
+          "seq": 94,
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "task": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "tick": 179,
+          "within": true
+        },
+        {
+          "aether": 1,
+          "aid": 0,
+          "base": "N Accept Shorebound Relief \u2022 C Accept covenant",
+          "commission": 1,
+          "dodge": 0.0,
+          "hp": 156.0,
+          "mark": "first guardian approach and fight terminal",
+          "max_hp": 156.0,
+          "ore": 0,
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "seal": 0,
+          "seq": 94,
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "task": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "tick": 887,
+          "within": false
+        },
+        {
+          "aether": 1,
+          "aid": 0,
+          "base": "N Accept Shorebound Relief \u2022 C Accept covenant",
+          "commission": 1,
+          "dodge": 0.0,
+          "hp": 156.0,
+          "mark": "authenticated cold trial rejoin",
+          "max_hp": 156.0,
+          "ore": 0,
+          "p": [
+            182.849243164062,
+            0.0,
+            60.7226257324219
+          ],
+          "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+          "seal": 0,
+          "seq": 94,
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "task": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "tick": 933,
+          "within": false
+        }
+      ],
+      "scope": "exact compiled native Linux local TLS; scripted actual ordinary inputs; no graphics/Windows/WAN"
+    },
+    "supervision": {
+      "mode": "held",
+      "profile": "starter",
+      "client_exit": 0,
+      "receipts": [
+        {
+          "seq": 1,
+          "size": 0,
+          "kind": "startup"
+        },
+        {
+          "seq": 2,
+          "size": 179,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 3,
+          "size": 204,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 4,
+          "size": 204,
+          "kind": "personal_fog"
+        }
+      ],
+      "ledger_unchanged": true,
+      "final_durable": {
+        "commissions": 1,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ore": 0,
+        "seal": 0,
+        "aether": 1,
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "advancement": [
+          65,
+          0,
+          0,
+          0
+        ],
+        "relics": 0,
+        "relic": 0
+      },
+      "errors": [],
+      "authority_sha": "4c0c151410472ca1df2abfccc70a662e93da9431326bffe940bcb4d4f02b9f03",
+      "bridge_sha": "f41074494b1d9ce6d6a73847e0cc6c4d37f846c75c218924e6ea5226d155d9f8"
+    }
+  },
+  "candidate": {
+    "motion": {
+      "combat_reports": [
+        {
+          "hp": 156.0,
+          "notice": "Earthshatter \u2022 42 damage",
+          "report": {
+            "damage": 42.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 2,
+            "zone": 0
+          },
+          "tick": 406,
+          "wall_ms": 8001
+        },
+        {
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "report": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "tick": 411,
+          "wall_ms": 8205
+        },
+        {
+          "hp": 156.0,
+          "notice": "Strike \u2022 33.6 damage",
+          "report": {
+            "damage": 33.6,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 1,
+            "zone": 0
+          },
+          "tick": 430,
+          "wall_ms": 9201
+        },
+        {
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "report": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 4,
+            "skill": 1,
+            "zone": 0
+          },
+          "tick": 448,
+          "wall_ms": 10055
+        },
+        {
+          "hp": 137.440002441406,
+          "notice": "Strike \u2022 16.4 damage \u2022 1 defeated",
+          "report": {
+            "damage": 16.4,
+            "hits": 1,
+            "kills": 1,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 5,
+            "skill": 1,
+            "zone": 0
+          },
+          "tick": 475,
+          "wall_ms": 11411
+        }
+      ],
+      "defeated": true,
+      "duration_ms": 11800,
+      "final_route": "{ \"p\": (208.0, 0.0, 14.0), \"line\": \"Speak to Salvager Mara\", &\"detail\": \"Evidence 1/3 \u2022 Guardians 1/4\", \"chapter\": 0, &\"first_stage\": 0, &\"approximate\": false, &\"onboard\": { \"title\": \"THE BROKEN BEACON \u2022 1/3\", \"task\": \"Speak to Salvager Mara\", \"why\": \"Ask what happened when the beacon failed.\", \"controls\": \"M map \u2022 E when close\", \"progress\": \"Evidence 1/3   \u2022   Shades 1/4\" } }",
+      "initial": {
+        "guide_context": {
+          "clue": "Approach turn NW \u2022 22 m \u2022 Guardian area NW \u2022 50 m (direct)",
+          "stage": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "First journey \u2022 1/3"
+        },
+        "hints_default": false,
+        "route": "{ \"p\": (176.0, 0.0, 49.0), \"line\": \"Around obstacles \u2022 Defeat Shorebound Shade 1/4\", &\"hostile\": true, &\"detail\": \"Next turn \u2022 NW \u2022 22 m \u2022 Evidence 1/3 \u2022 Guardians 0/4\", \"chapter\": 0, &\"first_stage\": 0, &\"approximate\": false, &\"onboard\": { \"title\": \"THE BROKEN BEACON \u2022 1/3\", \"task\": \"Defeat Shorebound Shade 1/4\", \"why\": \"Clear the guardians to uncover your memory.\", \"controls\": \"Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge\", \"progress\": \"Evidence 1/3   \u2022   Shades 0/4\" }, \"destination\": (156.0, 0.0, 28.0), \"trail\": true, \"detour\": true, &\"first_approach\": true }"
+      },
+      "motion": [
+        {
+          "action": 0,
+          "guard": 0.0,
+          "hp": 156.0,
+          "report": "",
+          "serial": 0,
+          "target": -1,
+          "target_hp": -1,
+          "tick": 246,
+          "wall_ms": 4
+        },
+        {
+          "action": 2,
+          "guard": 0.0,
+          "hp": 156.0,
+          "report": "Earthshatter \u2022 42 damage",
+          "serial": 1,
+          "target": 1,
+          "target_hp": 106.0,
+          "tick": 407,
+          "wall_ms": 8008
+        },
+        {
+          "action": 1,
+          "guard": 0.0,
+          "hp": 156.0,
+          "report": "Strike \u2022 28 damage",
+          "serial": 2,
+          "target": 1,
+          "target_hp": 78.0,
+          "tick": 411,
+          "wall_ms": 8205
+        },
+        {
+          "action": 4,
+          "guard": 3.59999990463257,
+          "hp": 156.0,
+          "report": "Strike \u2022 28 damage",
+          "serial": 3,
+          "target": 1,
+          "target_hp": 78.0,
+          "tick": 419,
+          "wall_ms": 8601
+        },
+        {
+          "action": 1,
+          "guard": 3.0,
+          "hp": 156.0,
+          "report": "Strike \u2022 33.6 damage",
+          "serial": 4,
+          "target": 1,
+          "target_hp": 44.4000015258789,
+          "tick": 431,
+          "wall_ms": 9209
+        },
+        {
+          "action": 1,
+          "guard": 2.15000009536743,
+          "hp": 156.0,
+          "report": "Strike \u2022 28 damage",
+          "serial": 5,
+          "target": 1,
+          "target_hp": 16.3999996185303,
+          "tick": 448,
+          "wall_ms": 10055
+        },
+        {
+          "action": 3,
+          "guard": 0.850000023841858,
+          "hp": 137.440002441406,
+          "report": "Strike \u2022 28 damage",
+          "serial": 6,
+          "target": 1,
+          "target_hp": 16.3999996185303,
+          "tick": 474,
+          "wall_ms": 11357
+        },
+        {
+          "action": 1,
+          "guard": 0.800000011920929,
+          "hp": 137.440002441406,
+          "report": "Strike \u2022 16.4 damage \u2022 1 defeated",
+          "serial": 7,
+          "target": -1,
+          "target_hp": -1,
+          "tick": 475,
+          "wall_ms": 11411
+        },
+        {
+          "action": 0,
+          "guard": 0.0,
+          "hp": 137.440002441406,
+          "report": "",
+          "serial": 0,
+          "target": -1,
+          "target_hp": -1,
+          "tick": 516,
+          "wall_ms": 13573
+        }
+      ],
+      "nav": [
+        {
+          "approach": true,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": true,
+          "goal": "(176.0, 0.0, 49.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Approach turn NW \u2022 22 m \u2022 Guardian area NW \u2022 50 m (direct)",
+          "p": [
+            188.0,
+            0.0,
+            67.0
+          ],
+          "physical": "(-0.5547, -0.83205)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 246,
+          "walkable": true
+        },
+        {
+          "approach": true,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": true,
+          "goal": "(176.0, 0.0, 49.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Approach turn NW \u2022 16 m \u2022 Guardian area NW \u2022 45 m (direct)",
+          "p": [
+            184.893615722656,
+            0.0,
+            62.3405456542969
+          ],
+          "physical": "(-0.554697, -0.832053)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 267,
+          "walkable": true
+        },
+        {
+          "approach": true,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": true,
+          "goal": "(176.0, 0.0, 49.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Approach turn NW \u2022 10 m \u2022 Guardian area NW \u2022 39 m (direct)",
+          "p": [
+            181.787231445312,
+            0.0,
+            57.6810455322266
+          ],
+          "physical": "(-0.554692, -0.832056)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 287,
+          "walkable": true
+        },
+        {
+          "approach": true,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": true,
+          "goal": "(176.0, 0.0, 49.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Approach turn NW \u2022 5 m \u2022 Guardian area NW \u2022 34 m (direct)",
+          "p": [
+            178.836242675781,
+            0.0,
+            53.2545013427734
+          ],
+          "physical": "(-0.554686, -0.832059)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 306,
+          "walkable": true
+        },
+        {
+          "approach": true,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": true,
+          "goal": "(174.8172, 0.0, 46.2258)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Approach turn NW \u2022 3 m \u2022 Guardian area NW \u2022 29 m (direct)",
+          "p": [
+            175.896926879883,
+            0.0,
+            48.4996109008789
+          ],
+          "physical": "(-0.428954, -0.903326)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 326,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 23 m",
+          "p": [
+            172.124038696289,
+            0.0,
+            44.0716018676758
+          ],
+          "physical": "(-0.708258, -0.705954)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 347,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 17 m",
+          "p": [
+            168.157669067383,
+            0.0,
+            40.1182708740234
+          ],
+          "physical": "(-0.708253, -0.705958)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 367,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 12 m",
+          "p": [
+            164.123626708984,
+            0.0,
+            36.2363967895508
+          ],
+          "physical": "(-0.751226, -0.660045)",
+          "selected": 0,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 387,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 6 m",
+          "p": [
+            159.893051147461,
+            0.0,
+            32.5674629211426
+          ],
+          "physical": "(-0.757294, -0.653074)",
+          "selected": 1,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 407,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 8 m",
+          "p": [
+            161.498229980469,
+            0.0,
+            33.9523086547852
+          ],
+          "physical": "(-0.757236, -0.653141)",
+          "selected": 1,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 427,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 6 m",
+          "p": [
+            160.226104736328,
+            0.0,
+            32.8550262451172
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 1,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 447,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(156.0, 0.0, 28.0)",
+          "detour": false,
+          "goal": "(156.0, 0.0, 28.0)",
+          "hostile": true,
+          "hp": 156.0,
+          "journal": false,
+          "map_clue": "Destination: NW \u2022 7 m",
+          "p": [
+            160.862167358398,
+            0.0,
+            33.4036598205566
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 1,
+          "task": "Defeat Shorebound Shade 1/4",
+          "tick": 467,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": true,
+          "destination": "(208.0, 0.0, 14.0)",
+          "detour": false,
+          "goal": "(208.0, 0.0, 14.0)",
+          "hostile": false,
+          "hp": 137.440002441406,
+          "journal": false,
+          "map_clue": "Goal NE \u2022 50 m (direct)",
+          "p": [
+            161.922271728516,
+            0.0,
+            34.3180618286133
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "Speak to Salvager Mara",
+          "tick": 487,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(208.0, 0.0, 14.0)",
+          "detour": false,
+          "goal": "(208.0, 0.0, 14.0)",
+          "hostile": false,
+          "hp": 137.440002441406,
+          "journal": false,
+          "map_clue": "",
+          "p": [
+            161.922271728516,
+            0.0,
+            34.3180618286133
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "Speak to Salvager Mara",
+          "tick": 502,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": true,
+          "destination": "(208.0, 0.0, 14.0)",
+          "detour": false,
+          "goal": "(208.0, 0.0, 14.0)",
+          "hostile": false,
+          "hp": 137.440002441406,
+          "journal": false,
+          "map_clue": "Goal NE \u2022 50 m (direct)",
+          "p": [
+            161.922271728516,
+            0.0,
+            34.3180618286133
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "Speak to Salvager Mara",
+          "tick": 528,
+          "walkable": true
+        },
+        {
+          "approach": false,
+          "controls": false,
+          "destination": "(208.0, 0.0, 14.0)",
+          "detour": false,
+          "goal": "(208.0, 0.0, 14.0)",
+          "hostile": false,
+          "hp": 137.440002441406,
+          "journal": false,
+          "map_clue": "",
+          "p": [
+            161.922271728516,
+            0.0,
+            34.3180618286133
+          ],
+          "physical": "(0.0, 0.0)",
+          "selected": 0,
+          "task": "Speak to Salvager Mara",
+          "tick": 546,
+          "walkable": true
+        }
+      ],
+      "rows": [
+        {
+          "aether": 1,
+          "aid": 0,
+          "base": "Hearth   \u2022   Fully rested",
+          "commission": 1,
+          "dodge": 0.0,
+          "hp": 156.0,
+          "mark": "cold v17 after actual Orin",
+          "max_hp": 156.0,
+          "ore": 0,
+          "p": [
+            188.0,
+            0.0,
+            67.0
+          ],
+          "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+          "seal": 0,
+          "seq": 94,
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "task": {
+            "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+            "progress": "Evidence 1/3   \u2022   Shades 0/4",
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Clear the guardians to uncover your memory."
+          },
+          "tick": 246,
+          "within": true
+        },
+        {
+          "aether": 1,
+          "aid": 7,
+          "base": "",
+          "commission": 1,
+          "dodge": 0.449999988079071,
+          "hp": 137.440002441406,
+          "mark": "first guardian approach and fight terminal",
+          "max_hp": 156.0,
+          "ore": 0,
+          "p": [
+            161.922271728516,
+            0.0,
+            34.3180618286133
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "seal": 0,
+          "seq": 101,
+          "story": [
+            1033,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "task": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 1/3   \u2022   Shades 1/4",
+            "task": "Speak to Salvager Mara",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "tick": 482,
+          "within": false
+        },
+        {
+          "aether": 1,
+          "aid": 0,
+          "base": "",
+          "commission": 1,
+          "dodge": 0.0,
+          "hp": 137.440002441406,
+          "mark": "authenticated cold trial rejoin",
+          "max_hp": 156.0,
+          "ore": 0,
+          "p": [
+            161.922271728516,
+            0.0,
+            34.3180618286133
+          ],
+          "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+          "seal": 0,
+          "seq": 94,
+          "story": [
+            1033,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ],
+          "task": {
+            "controls": "M map \u2022 E when close",
+            "progress": "Evidence 1/3   \u2022   Shades 1/4",
+            "task": "Speak to Salvager Mara",
+            "title": "THE BROKEN BEACON \u2022 1/3",
+            "why": "Ask what happened when the beacon failed."
+          },
+          "tick": 526,
+          "within": false
+        }
+      ],
+      "scope": "exact compiled native Linux local TLS; scripted actual ordinary inputs; no graphics/Windows/WAN"
+    },
+    "supervision": {
+      "mode": "candidate",
+      "profile": "starter",
+      "client_exit": 0,
+      "receipts": [
+        {
+          "seq": 1,
+          "size": 0,
+          "kind": "startup"
+        },
+        {
+          "seq": 2,
+          "size": 179,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 3,
+          "size": 204,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 4,
+          "size": 204,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 5,
+          "size": 420,
+          "kind": "ledger"
+        },
+        {
+          "seq": 6,
+          "size": 204,
+          "kind": "personal_fog"
+        }
+      ],
+      "ledger_unchanged": false,
+      "final_durable": {
+        "commissions": 1,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ore": 0,
+        "seal": 0,
+        "aether": 1,
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "advancement": [
+          65,
+          0,
+          0,
+          0
+        ],
+        "relics": 0,
+        "relic": 0
+      },
+      "errors": [],
+      "authority_sha": "cd8a11e3056a62d87f5241956ca38b1c2abf1d24b0b216b0596f3885b55abec1",
+      "bridge_sha": "27757faebc77507d176e8d13b36e9369fcab3126ba09300bf5a0bf2ac26c9375"
+    }
+  },
+  "presentation": {
+    "short": {
+      "failures": [],
+      "guards": [
+        {
+          "case": "bounded first guardian approach on known local chart",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "optional arrows default OFF",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "guardian approach default OFF no forced distance label",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "default HUD offers map not compulsory arrow",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "guardian approach optional ON expected exact distance label and fits",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "guardian approach optional ON exact next-action label fits",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "optional approach truthfully distinguishes destination and turn",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "uncharted approach turn not disclosed on map",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "nearby active foe suppresses approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "selected valid target suppresses approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "after first Shade, no approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "before Orin no approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "explicit exploration wins",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "outside reproduced envelope no approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "stale link uses original target",
+          "details": {},
+          "passed": true
+        }
+      ],
+      "labels": [
+        {
+          "lines": [
+            {
+              "line": "M map \u2022 Approach guardian \u2022 Shift+T hints: off",
+              "px": 13,
+              "width": 290.0,
+              "x": 512.0,
+              "y": 131.0
+            }
+          ],
+          "map": {
+            "clue": "Approach turn NW \u2022 22 m \u2022 Guardian area NW \u2022 50 m (direct)",
+            "stage": 0,
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "First journey \u2022 1/3"
+          },
+          "mark": "guardian approach default OFF",
+          "view": [
+            1024.0,
+            576.0,
+            0.0
+          ]
+        },
+        {
+          "lines": [
+            {
+              "line": "Turn 22 m",
+              "px": 13,
+              "width": 64.0,
+              "x": 351.0,
+              "y": 94.0
+            },
+            {
+              "line": "Guardian 50 m direct \u2022 Approach turn \u2022 Shift+T hints: on",
+              "px": 13,
+              "width": 349.0,
+              "x": 512.0,
+              "y": 131.0
+            }
+          ],
+          "map": {
+            "clue": "Approach turn NW \u2022 22 m \u2022 Guardian area NW \u2022 50 m (direct)",
+            "stage": 0,
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "First journey \u2022 1/3"
+          },
+          "mark": "guardian approach optional ON",
+          "view": [
+            1024.0,
+            576.0,
+            0.0
+          ]
+        }
+      ],
+      "status": "R105 exact compiled synthetic client-frame guards/draw calls only; separate native TLS evidence"
+    },
+    "wide": {
+      "failures": [],
+      "guards": [
+        {
+          "case": "bounded first guardian approach on known local chart",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "optional arrows default OFF",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "guardian approach default OFF no forced distance label",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "default HUD offers map not compulsory arrow",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "guardian approach optional ON expected exact distance label and fits",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "guardian approach optional ON exact next-action label fits",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "optional approach truthfully distinguishes destination and turn",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "uncharted approach turn not disclosed on map",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "nearby active foe suppresses approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "selected valid target suppresses approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "after first Shade, no approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "before Orin no approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "explicit exploration wins",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "outside reproduced envelope no approach",
+          "details": {},
+          "passed": true
+        },
+        {
+          "case": "stale link uses original target",
+          "details": {},
+          "passed": true
+        }
+      ],
+      "labels": [
+        {
+          "lines": [
+            {
+              "line": "M map \u2022 Approach guardian \u2022 Shift+T hints: off",
+              "px": 13,
+              "width": 290.0,
+              "x": 960.0,
+              "y": 131.0
+            }
+          ],
+          "map": {
+            "clue": "Approach turn NW \u2022 22 m \u2022 Guardian area NW \u2022 50 m (direct)",
+            "stage": 0,
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "First journey \u2022 1/3"
+          },
+          "mark": "guardian approach default OFF",
+          "view": [
+            1920.0,
+            1080.0,
+            0.0
+          ]
+        },
+        {
+          "lines": [
+            {
+              "line": "Turn 22 m",
+              "px": 13,
+              "width": 64.0,
+              "x": 799.0,
+              "y": 94.0
+            },
+            {
+              "line": "Guardian 50 m direct \u2022 Approach turn \u2022 Shift+T hints: on",
+              "px": 13,
+              "width": 349.0,
+              "x": 960.0,
+              "y": 131.0
+            }
+          ],
+          "map": {
+            "clue": "Approach turn NW \u2022 22 m \u2022 Guardian area NW \u2022 50 m (direct)",
+            "stage": 0,
+            "task": "Defeat Shorebound Shade 1/4",
+            "title": "First journey \u2022 1/3"
+          },
+          "mark": "guardian approach optional ON",
+          "view": [
+            1920.0,
+            1080.0,
+            0.0
+          ]
+        }
+      ],
+      "status": "R105 exact compiled synthetic client-frame guards/draw calls only; separate native TLS evidence"
+    }
+  }
+}
