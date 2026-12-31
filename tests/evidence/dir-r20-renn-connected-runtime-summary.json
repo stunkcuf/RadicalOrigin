@@ -1,0 +1,1444 @@
+{
+  "scope": "source-only native headless Godot 4.8, fixed-step local input and authority; no qualifying video, physical Windows/GPU or WAN; fixture-only code and exact HOLD asset",
+  "parent": "1bdfec6b1b71c75051d684b0daad66da72d3e1ad",
+  "pins": {
+    "r95/qa/host/trial_runtime.gd": "9ec316bc92fafa40ce765bfaa3e742f3af2516bef2f45e2344477754282e8335",
+    "r95/qa/host/renn_connected_role_probe.gd": "23d5338b0528b2151d4b22ddbbd6427f10d890780c78c358d7e7b955c6d00428",
+    "r95/qa/host/renn_role_receipt.gd": "9835807af0dd38697f84e2da0152ade534d2edfb0dffaff8f98e79b75a00d45c",
+    "r95/qa/renn_connected_role_probe_first.gd": "baed0e963c678145d3b5f216838d9210c5ddfb10dde9602fbf74cc250d86bf63",
+    "r95/qa/route_fixture.gd": "875a415981eb4ce12aa8ab8ae6897e76cdf05a7c52c4ddfe703adf6d445f000e",
+    "r95/qa/run.sh": "8e51e6a2fad96170ee2fc20535d810947931ddd2b5db0a2bde42874ca7db4478",
+    "recovery76/frozen/deliver/game.pck": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+    "renn/deliver/Artificer-Renn-Articulation-R1-HOLD.glb": "f2b47471fcbf45ee0ec5c9fc694139e5d828289c39393ef13070cae8ba143102",
+    "r88/intake/extracted/assets/Renn-Open-Workspace-R1-Two-Roof-Slots.glb": "126552ff821a26072bab81416c36bdf7e6804eab918fec0df212b30335e280e0"
+  },
+  "stock_vs_connected_exact": {
+    "camera_rows": true,
+    "candidate": true,
+    "durable": true,
+    "fails": true,
+    "first_commission_return": true,
+    "mode": true,
+    "newly_blocked_samples": true,
+    "pins": true,
+    "presentation_failure": true,
+    "role_on": true,
+    "role_rows": true,
+    "route_rows": true,
+    "route_ticks": true,
+    "rows": true,
+    "scope": true,
+    "travel_m": true,
+    "tx": true
+  },
+  "cases": {
+    "first": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "travel_m": 82.3199917376041,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          246,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "events": [
+        {
+          "extra": {
+            "actor_id": 267143618145,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 310361729050,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "native_neutral_displacement": 0.0,
+            "position": 4.8
+          },
+          "kind": "full craft complete",
+          "tick": 246
+        },
+        {
+          "extra": {},
+          "kind": "watch recovery",
+          "tick": 246
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.0171374473720789,
+            "label_visible": true,
+            "last_ack_position": 4.8,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 311
+        },
+        {
+          "extra": {
+            "actor_id": 444982107691,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 486908374076,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.000834180624224246,
+            "label_visible": true,
+            "last_ack_position": 4.8,
+            "reason": "fixture final cleanup",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 1
+        }
+      ],
+      "samples": 313,
+      "local_body_mesh_counts": [
+        0
+      ],
+      "minimum_local_native_mesh_bound_gap_m": -1.0,
+      "minimum_context_box_gap_m": 0.584200024604797,
+      "max_sampled_bone_step_deg": 3.32378157254906,
+      "craft_sampled_mesh_center_frustum_histogram": {
+        "0": 27,
+        "1": 2,
+        "2": 1,
+        "3": 1,
+        "5": 1,
+        "7": 66
+      },
+      "exact_rows_sha256": "00e6b94c87c227f9ec85c1883bfb8245608acbee9050f13bd65d80a7c6175344",
+      "log_sha256": "701ece0a7ac6ceed00e9d0a4ca8f23bf9879e9a538a55f6f3e5fb3f5ca098001"
+    },
+    "connected": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "travel_m": 82.3199917376041,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          246,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "events": [
+        {
+          "extra": {
+            "actor_id": 267143618145,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 310361729050,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "native_neutral_displacement": 0.0,
+            "position": 4.8
+          },
+          "kind": "full craft complete",
+          "tick": 246
+        },
+        {
+          "extra": {},
+          "kind": "watch recovery",
+          "tick": 246
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.0171374473720789,
+            "label_visible": true,
+            "last_ack_position": 4.8,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 311
+        },
+        {
+          "extra": {
+            "actor_id": 444982107691,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 486908374076,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.000834180624224246,
+            "label_visible": true,
+            "last_ack_position": 4.8,
+            "reason": "fixture final cleanup",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 1
+        }
+      ],
+      "samples": 313,
+      "local_body_mesh_counts": [
+        13
+      ],
+      "minimum_local_native_mesh_bound_gap_m": 3.20396089553833,
+      "minimum_context_box_gap_m": 0.584200024604797,
+      "max_sampled_bone_step_deg": 3.32378157254906,
+      "craft_sampled_mesh_center_frustum_histogram": {
+        "0": 27,
+        "1": 2,
+        "2": 1,
+        "3": 1,
+        "5": 1,
+        "7": 66
+      },
+      "exact_rows_sha256": "dd2506f52b8cc2da0c6315a7801627cc55b8aca5f0f8c893efdce14ca05b1213",
+      "log_sha256": "701ece0a7ac6ceed00e9d0a4ca8f23bf9879e9a538a55f6f3e5fb3f5ca098001"
+    },
+    "stock": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "travel_m": 82.3199917376041,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          246,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "events": [],
+      "samples": 0,
+      "local_body_mesh_counts": [],
+      "minimum_local_native_mesh_bound_gap_m": null,
+      "minimum_context_box_gap_m": null,
+      "max_sampled_bone_step_deg": null,
+      "craft_sampled_mesh_center_frustum_histogram": {},
+      "exact_rows_sha256": "ec8ef5e4ee5b71eb1e71f7313923d4c491198135e01be8c456845abd4ea26b66",
+      "log_sha256": "701ece0a7ac6ceed00e9d0a4ca8f23bf9879e9a538a55f6f3e5fb3f5ca098001"
+    },
+    "remote": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "travel_m": 82.3199917376041,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 2,
+          "ok": true,
+          "op": "craft",
+          "tick": 21
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          246,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "events": [
+        {
+          "extra": {
+            "actor_id": 267529494114,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 310814713883,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "native_neutral_displacement": 0.0,
+            "position": 4.8
+          },
+          "kind": "full craft complete",
+          "tick": 246
+        },
+        {
+          "extra": {},
+          "kind": "watch recovery",
+          "tick": 246
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.0171374473720789,
+            "label_visible": true,
+            "last_ack_position": 4.8,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 311
+        },
+        {
+          "extra": {
+            "actor_id": 447599353360,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 489525619781,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.000834180624224246,
+            "label_visible": true,
+            "last_ack_position": 4.8,
+            "reason": "fixture final cleanup",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 1
+        }
+      ],
+      "samples": 313,
+      "local_body_mesh_counts": [
+        13
+      ],
+      "minimum_local_native_mesh_bound_gap_m": 3.20396089553833,
+      "minimum_context_box_gap_m": 0.584200024604797,
+      "max_sampled_bone_step_deg": 3.32378157254906,
+      "craft_sampled_mesh_center_frustum_histogram": {
+        "0": 27,
+        "1": 2,
+        "2": 1,
+        "3": 1,
+        "5": 1,
+        "7": 66
+      },
+      "exact_rows_sha256": "87e9b810cc25304c62a2bffe5ee2fdd0c13a30c2ff8d85ec1b7a2c0a3c1cc442",
+      "log_sha256": "25a86daf63489079d4a3a4b6b56d859e3d9fe6fed93d7b17d6d122cab292b6f2"
+    },
+    "gap": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "travel_m": 82.3200076818466,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 198
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ]
+      ],
+      "events": [
+        {
+          "extra": {
+            "actor_id": 267143618145,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 310361729050,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.0278803836554289,
+            "label_visible": true,
+            "last_ack_position": 0.0,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 311
+        },
+        {
+          "extra": {
+            "actor_id": 444982107691,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 486908374076,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.000834180624224246,
+            "label_visible": true,
+            "last_ack_position": 0.0,
+            "reason": "fixture final cleanup",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 1
+        }
+      ],
+      "samples": 312,
+      "local_body_mesh_counts": [
+        13
+      ],
+      "minimum_local_native_mesh_bound_gap_m": 2.96555185317993,
+      "minimum_context_box_gap_m": 0.797948777675629,
+      "max_sampled_bone_step_deg": 0.52786055119471,
+      "craft_sampled_mesh_center_frustum_histogram": {},
+      "exact_rows_sha256": "71c67cff0bee3493a71d33eb42432f4844f6e1611c2254cc33061b466a4eeed2",
+      "log_sha256": "1f0b84b8f1fe94b91bb6deadbf00afba788a6b5d1e0a5a7caf7b3cabbcaeaaf8"
+    },
+    "rejection": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 160,
+      "travel_m": 40.3200022876263,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0,
+        0,
+        0,
+        0,
+        150.0,
+        [
+          0,
+          0,
+          0
+        ],
+        3,
+        0
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": false,
+          "op": "craft",
+          "tick": 150
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ]
+      ],
+      "events": [
+        {
+          "extra": {
+            "actor_id": 267143618145,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 310361729050,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.0411002933979034,
+            "label_visible": true,
+            "last_ack_position": 0.0,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 160
+        },
+        {
+          "extra": {
+            "actor_id": 443539267144,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 485465533496,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.000834180624224246,
+            "label_visible": true,
+            "last_ack_position": 0.0,
+            "reason": "fixture final cleanup",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 1
+        }
+      ],
+      "samples": 161,
+      "local_body_mesh_counts": [
+        13
+      ],
+      "minimum_local_native_mesh_bound_gap_m": 3.28889131546021,
+      "minimum_context_box_gap_m": 0.797948777675629,
+      "max_sampled_bone_step_deg": 0.52786055119471,
+      "craft_sampled_mesh_center_frustum_histogram": {},
+      "exact_rows_sha256": "f9890684ddc9649079029f5f399fb4057f671949d9b5118c7c4d522f2424daa3",
+      "log_sha256": "663288b8e9644174c0eb19b7890d9eed37e5b94d348e273444c30b11de2ba833"
+    },
+    "stale": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "travel_m": 82.3199917376041,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          193,
+          "watch",
+          1,
+          0,
+          1,
+          "actor/client lifecycle",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          0,
+          1,
+          "actor/client lifecycle",
+          -1,
+          -1
+        ]
+      ],
+      "events": [
+        {
+          "extra": {
+            "actor_id": 267143618145,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 310361729050,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.546314001083374,
+            "label_visible": true,
+            "last_ack_position": 2.2,
+            "reason": "invalid client or stale snapshot",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 193
+        },
+        {
+          "extra": {
+            "actor_id": 444982107691,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 486908374076,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.000834180624224246,
+            "label_visible": true,
+            "last_ack_position": 2.2,
+            "reason": "fixture final cleanup",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 1
+        }
+      ],
+      "samples": 194,
+      "local_body_mesh_counts": [
+        13
+      ],
+      "minimum_local_native_mesh_bound_gap_m": 3.20396089553833,
+      "minimum_context_box_gap_m": 0.584200024604797,
+      "max_sampled_bone_step_deg": 3.32378157254906,
+      "craft_sampled_mesh_center_frustum_histogram": {},
+      "exact_rows_sha256": "c44b629ec274b7462d0a96df73f0bf852e2d0a9af8a9434c72f7129eb3438bf0",
+      "log_sha256": "701ece0a7ac6ceed00e9d0a4ca8f23bf9879e9a538a55f6f3e5fb3f5ca098001"
+    },
+    "leave": {
+      "fixture_failures": [],
+      "presentation_failure": "",
+      "route_ticks": 203,
+      "travel_m": 52.3600025773048,
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0,
+        0,
+        0,
+        0,
+        150.0,
+        [
+          0,
+          0,
+          0
+        ],
+        0,
+        1
+      ],
+      "authority_tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        }
+      ],
+      "role_rows": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          0,
+          1,
+          "session",
+          -1,
+          -1
+        ]
+      ],
+      "events": [
+        {
+          "extra": {
+            "actor_id": 267143618145,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 310361729050,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.389128744602203,
+            "label_visible": true,
+            "last_ack_position": 2.7,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 203
+        },
+        {
+          "extra": {
+            "actor_id": 444243910199,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 486170176576,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "candidate_displacement_from_neutral": 0.000834180624224246,
+            "label_visible": true,
+            "last_ack_position": 2.7,
+            "reason": "fixture final cleanup",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 1
+        }
+      ],
+      "samples": 204,
+      "local_body_mesh_counts": [
+        13
+      ],
+      "minimum_local_native_mesh_bound_gap_m": 3.20396089553833,
+      "minimum_context_box_gap_m": 0.584200024604797,
+      "max_sampled_bone_step_deg": 3.32378157254906,
+      "craft_sampled_mesh_center_frustum_histogram": {},
+      "exact_rows_sha256": "5315b132411f97e7a2b2d942fc5ced458665c346b0bd1e3803d853f99caaeba9",
+      "log_sha256": "21a811f469a787076d05be56450341c55ab79789c107bc90aee8a3efc9c84da7"
+    }
+  }
+}

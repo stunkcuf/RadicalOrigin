@@ -1,0 +1,51 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -378,6 +378,7 @@
+ var gear_notice_age:=0.0
+ var apprentice_notice_receipt:Dictionary={}
+ var renn_role_receipt=preload("res://renn_role_receipt.gd").new()
++var renn_connected_role_probe=preload("res://renn_connected_role_probe.gd").new()
+ var combat_notice:=""
+ var combat_notice_until:=0
+ var combat_success_until:=0
+@@ -1584,6 +1585,7 @@
+ 
+ func enter_world():
+ 	renn_role_receipt.new_session()
++	renn_connected_role_probe.new_session(self)
+ 	g.remove_overlay()
+ 	if is_instance_valid(g.hud): g.hud.hide()
+ 	g.active=false
+@@ -1602,6 +1604,8 @@
+ # Rebase only the presentation when the server changes coordinate systems.
+ # Do not reuse enemy IDs across simulations or interpolate an old telegraph.
+ func change_shore(to_wilds:bool):
++	renn_connected_role_probe.rollback(self,"shore change")
++	renn_connected_role_probe.blocked=true
+ 	renn_role_receipt.retire("shore change")
+ 	if to_wilds:
+ 		near_loot.clear()
+@@ -1680,6 +1684,7 @@
+ 	return chosen
+ 
+ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir:=false):
++	renn_connected_role_probe.rollback(self,"zone switch")
+ 	renn_role_receipt.retire("zone switch")
+ 	if not to_outpost: pitch=maxf(pitch,3.)
+ 	if (to_outpost or to_wilds) and (zone_outpost or zone_wilds) and is_instance_valid(coast_root) and coast_root.get_parent()==g.world:
+@@ -5867,6 +5872,7 @@
+ 
+ func render(dt:float):
+ 	renn_role_receipt.advance(self,dt)
++	renn_connected_role_probe.advance(self,dt)
+ 	if recall_wait_until>0 and Time.get_ticks_msec()>=recall_wait_until:
+ 		recall_wait_until=0
+ 		gear_notice="Travel not confirmed • try again"
+@@ -6762,6 +6768,7 @@
+ 		warnings.erase(id)
+ 
+ func leave(reason:="",retry:=false):
++	renn_connected_role_probe.new_session(self)
+ 	renn_role_receipt.new_session()
+ 	close_adventure_controls()
+ 	controls_release_guard=false
