@@ -1,0 +1,707 @@
+{
+  "scope": "isolated native headless fixed-step QA only; no rendered visual, physical Windows/GPU/WAN/human or real-time evidence; driver default off; no held animation mounted",
+  "decision": "DIR-20261230-1653-R19",
+  "base_branch_head": "4643f2f89bbb78b2c8b079381b44d20bfcd5ac0e",
+  "live_build": 3255,
+  "live_client_flow_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+  "controls_cut_sha256": "7f9f30b8657fa4a5fc58e3ea73bf9b96c260773e79f9b762cf2e435d83ddd69e",
+  "frozen_bridge_sha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+  "parent_runtime_sha256": "6f0c109837fab659d2f4a271de0ac82c79f93c8146e81eb91cde79093093d51f",
+  "diagnostic_runtime_sha256": "dba651af8a4836438eb06ff0e2cf5bbab973abc96d09a9fa1d1d5bc7c004e90e",
+  "driver_sha256": "9835807af0dd38697f84e2da0152ade534d2edfb0dffaff8f98e79b75a00d45c",
+  "checks_on_off_exact": {
+    "rows": true,
+    "route_rows": true,
+    "tx": true,
+    "durable": true,
+    "camera_rows": true,
+    "newly_blocked_samples": true,
+    "route_ticks": true,
+    "travel_m": true
+  },
+  "scenarios": {
+    "final-disabled": {
+      "route_sha256": "b9a32ba1cc97f7c0c8ef4462acef503038de35d337344d7ce34db7be4adc7ba0",
+      "log_sha256": "d68e901af7bcd5bd6791b154ea294421baec0e851f2a2691d70c1e449deeebed",
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "first_commission_return": true,
+      "fails": [],
+      "route_ticks": 311
+    },
+    "final-enabled": {
+      "route_sha256": "d8609d61808fc55b40d9b7c5482d614388879244d185387075e8aa0502e397ee",
+      "log_sha256": "d68e901af7bcd5bd6791b154ea294421baec0e851f2a2691d70c1e449deeebed",
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          246,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "first_commission_return": true,
+      "fails": [],
+      "route_ticks": 311
+    },
+    "final-failed-closed": {
+      "route_sha256": "709020966f1ca92843b80fe824cf69361d7b44e117322f1f7bf423acd6e74254",
+      "log_sha256": "465762e6be7db8d881745d6afc509d08edc10636d2605f5b3b4539f0cb278cd0",
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": false,
+          "op": "craft",
+          "tick": 150
+        }
+      ],
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0,
+        0,
+        0,
+        0,
+        150.0,
+        [
+          0,
+          0,
+          0
+        ],
+        3,
+        0
+      ],
+      "first_commission_return": false,
+      "fails": [],
+      "route_ticks": 160
+    },
+    "final-gap": {
+      "route_sha256": "02cd87ad254451cd924ee3bf3e52f13aa81b027e12017d663740fba731603d0e",
+      "log_sha256": "161b2e6b24458e250af2ba7244b2596379e967d237710a77204070dcdeb8d36b",
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 198
+        }
+      ],
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "first_commission_return": true,
+      "fails": [],
+      "route_ticks": 311
+    },
+    "final-leave-active": {
+      "route_sha256": "c57d8c183a293ecb57adac1fb4efba832a4c8d1a0bd25872e108c548f75305d8",
+      "log_sha256": "fcff9dbfd682b92363742ac9942581057fcb55f09900f466e077c890eab5c06d",
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          0,
+          1,
+          "session",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        }
+      ],
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0,
+        0,
+        0,
+        0,
+        150.0,
+        [
+          0,
+          0,
+          0
+        ],
+        0,
+        1
+      ],
+      "first_commission_return": false,
+      "fails": [],
+      "route_ticks": 160
+    },
+    "final-remote": {
+      "route_sha256": "ca1679cba132b245cbe45a89982fc5c94ef68310ab72bd2c79157ce3aa625f42",
+      "log_sha256": "d66b678d9bd730e4203aa353fcb591fea0f83e251b6db19daafd1d4d6828eb43",
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "ack",
+          1,
+          0,
+          0,
+          "",
+          150,
+          5
+        ],
+        [
+          246,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          1,
+          0,
+          "complete",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 2,
+          "ok": true,
+          "op": "craft",
+          "tick": 21
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "first_commission_return": true,
+      "fails": [],
+      "route_ticks": 311
+    },
+    "final-stale": {
+      "route_sha256": "d54dc3c6f15f1de3e27cc66aee34eacfba150c379acefc209d76fbd5238c5400",
+      "log_sha256": "d68e901af7bcd5bd6791b154ea294421baec0e851f2a2691d70c1e449deeebed",
+      "lifecycle": [
+        [
+          1,
+          "watch",
+          0,
+          0,
+          0,
+          "",
+          -1,
+          -1
+        ],
+        [
+          150,
+          "watch",
+          1,
+          0,
+          1,
+          "actor/client lifecycle",
+          150,
+          5
+        ],
+        [
+          1,
+          "watch",
+          1,
+          0,
+          1,
+          "actor/client lifecycle",
+          -1,
+          -1
+        ]
+      ],
+      "tx": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 36
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 66
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 96
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 150
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 197
+        }
+      ],
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "first_commission_return": true,
+      "fails": [],
+      "route_ticks": 311
+    }
+  },
+  "initial_failed_retry": {
+    "route_sha256": "ab8c9966b4af29e4938cef4787d0cb76e94210d633609a33a2430e0764206dc9",
+    "log_sha256": "a56a45fd67da01b63f647a75d2d83bbc828cf731059bab4aacaf0ca6fece1be5",
+    "fails": [
+      "complete first commission and return",
+      "exactly one local accepted craft event when enabled",
+      "completion only in uninterrupted mode",
+      "cold resume no replay"
+    ],
+    "note": "Injected rejected callback; rapid fixed-step E retry never made a second transaction; preserve failure, do not claim retry/resume completion. Closed test verifies refusal and durable ore retention; any actual retry/Windows needs separate proof."
+  },
+  "evidence_files": {
+    "dir-r19-renn-role-receipt-audit.tar.xz": "a4c86f739f3228ccfdd87b4558e5219bd6e0d1d580cf55490423510c6928a822",
+    "dir-r19-renn-role-receipt-driver.gd": "9835807af0dd38697f84e2da0152ade534d2edfb0dffaff8f98e79b75a00d45c",
+    "dir-r19-renn-role-receipt-first-rejected-fixture.gd": "4d7b2c1356d74e0e3e2373f192942cfc1abec47fb5a445d74f1668953b98193f",
+    "dir-r19-renn-role-receipt-fixture.gd": "e44e99ca46d9ad6299defa94697f956bb8141fe5ff1e41255647c5b1de7c3adb",
+    "dir-r19-renn-role-receipt-mount.patch": "769a1d3cf8be6d1a83324a5edf3d48b388f2984284c62df0320516f3e6efdf07",
+    "dir-r19-renn-role-receipt-rigid-fit.json": "cab5f3231bbee30dba3c0f51e6be0e4647a9e979e85d8e32d5741cb14afd1e30",
+    "dir-r19-renn-role-receipt-rigid-fit.py": "58571de095c99bfa3d94bacb2e073b254a1eed2ed3e097ee36253fd6ae9c7105",
+    "dir-r19-renn-role-receipt-run.sh": "0aeba477aae250e6bc449370af55ae23ee6dc66cdca22fcf62efb8be4cecd9df",
+    "dir-r19-renn-role-receipt-runtime.patch": "f6bed1b803ca01bd06a2c1fb40b334cc704e2e2368e49462c1464fc337839bc5"
+  }
+}

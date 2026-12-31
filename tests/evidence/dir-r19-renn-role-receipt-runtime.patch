@@ -1,0 +1,58 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -377,6 +377,7 @@
+ var gear_notice:=""
+ var gear_notice_age:=0.0
+ var apprentice_notice_receipt:Dictionary={}
++var renn_role_receipt=preload("res://renn_role_receipt.gd").new()
+ var combat_notice:=""
+ var combat_notice_until:=0
+ var combat_success_until:=0
+@@ -1582,6 +1583,7 @@
+ 	zone.award_state=1
+ 
+ func enter_world():
++	renn_role_receipt.new_session()
+ 	g.remove_overlay()
+ 	if is_instance_valid(g.hud): g.hud.hide()
+ 	g.active=false
+@@ -1600,6 +1602,7 @@
+ # Rebase only the presentation when the server changes coordinate systems.
+ # Do not reuse enemy IDs across simulations or interpolate an old telegraph.
+ func change_shore(to_wilds:bool):
++	renn_role_receipt.retire("shore change")
+ 	if to_wilds:
+ 		near_loot.clear()
+ 		near_landmarks.clear()
+@@ -1677,6 +1680,7 @@
+ 	return chosen
+ 
+ func switch_zone(to_outpost:bool,to_wilds:=false,to_frontier:=false,to_reservoir:=false):
++	renn_role_receipt.retire("zone switch")
+ 	if not to_outpost: pitch=maxf(pitch,3.)
+ 	if (to_outpost or to_wilds) and (zone_outpost or zone_wilds) and is_instance_valid(coast_root) and coast_root.get_parent()==g.world:
+ 		if to_wilds!=zone_wilds: change_shore(to_wilds)
+@@ -3302,6 +3306,7 @@
+ 	if hosting and dedicated and sim.players.has(local_id()):
+ 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
+ 	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
++	renn_role_receipt.observe(self,frame,data)
+ 	hub_pages.discard_through(int(data.tick))
+ 	if not frame.is_empty() and Sim.zone_for_phase(data.phase)!=current_zone():
+ 		combat_input.cancel()
+@@ -5861,6 +5866,7 @@
+ 	fly.tween_callback(gem.queue_free)
+ 
+ func render(dt:float):
++	renn_role_receipt.advance(self,dt)
+ 	if recall_wait_until>0 and Time.get_ticks_msec()>=recall_wait_until:
+ 		recall_wait_until=0
+ 		gear_notice="Travel not confirmed • try again"
+@@ -6756,6 +6762,7 @@
+ 		warnings.erase(id)
+ 
+ func leave(reason:="",retry:=false):
++	renn_role_receipt.new_session()
+ 	close_adventure_controls()
+ 	controls_release_guard=false
+ 	cancel_click_walk(true)
