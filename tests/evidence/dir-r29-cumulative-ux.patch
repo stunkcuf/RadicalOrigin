@@ -1,0 +1,97 @@
+--- a/game.gd
++++ b/game.gd
+@@ -1851,8 +1851,7 @@
+ 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+ 		stop_camera_drag(false)
+ 		if is_instance_valid(trial):
+-			trial.release_drag(false)
+-			trial.cancel_click_walk(true)
++			trial.suspend_adventure_input()
+ 
+ func panel_binding(key:int)->String:
+ 	match key:
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -3228,6 +3228,13 @@
+ 	if decoded.is_empty(): return
+ 	decoded["camp_services"]=camp_services
+ 	var previous:Array=my_map.get("story",[])
++	# Compact snapshots omit personal story, so the tracked first-journey
++	# confirmation belongs to this reliable acknowledged personal map.
++	# Do not infer a receipt on first login, replay, another route or loss.
++	var first_confirmation:=""
++	if running and joined and not hosting and wants_realm and not departing and realm_build>=Journey.GUIDANCE_BUILD and current_route()==Journey.FIRST_MODE and Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)==0 and not frame.get("hub_fault",false) and Sim.Story.valid(previous) and Sim.Story.valid(decoded.story):
++		if previous.slice(1)==decoded.story.slice(1) and (int(previous[0]) & ~int(decoded.story[0]))==0:
++			first_confirmation=Journey.first_receipt(int(previous[0]),int(decoded.story[0]))
+ 	my_map=decoded
+ 	frame.merge(my_map,true)
+ 	if previous.is_empty() or previous==decoded.story: return
+@@ -3239,6 +3246,8 @@
+ 		elif delta&Sim.Story.TALK:
+ 			if not departing and not chat_open: open_story()
+ 			return
++		elif i==0 and not first_confirmation.is_empty():
++			gear_notice=first_confirmation
+ 		elif delta&7:
+ 			var evidence:=2 if delta&4 else 1 if delta&2 else 0
+ 			gear_notice=Sim.Story.Regional.CONTACTS[i][clampi(evidence,0,2)][0]+" • Evidence recorded" if realm_build>=Sim.Story.Regional.BUILD and Sim.Story.Regional.branch(i) else "+1 Memory fragment   •   I   Inventory"
+@@ -3860,8 +3869,20 @@
+ 	if not click_walk.active():return manual
+ 	return click_walk.intent(frame.players[local_id()].p,Time.get_ticks_msec())
+ 
++# Window focus loss is not a gameplay action. Stop the existing intent
++# immediately and require release of held movement before accepting it again.
++func suspend_adventure_input():
++	release_drag(false)
++	cancel_click_walk()
++	combat_input.cancel()
++	prior_plate_click={}
++	if not running or not joined or departing or dedicated:return
++	controls_release_guard=true
++	send_move(Vector2.ZERO)
++
+ func physical_move()->Vector2:
+ 	if controls_open:return Vector2.ZERO
++	if DisplayServer.get_name()!="headless" and not get_window().has_focus():return Vector2.ZERO
+ 	if controls_release_guard:
+ 		if ClickWalk.held():return Vector2.ZERO
+ 		controls_release_guard=false
+@@ -5510,6 +5531,11 @@
+ 		if not hero.is_empty() and Journey.first_stage(frame,hero,realm_build)==0:
+ 			var raw:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),hero.p,realm_build>=Sim.Story.Regional.BUILD)
+ 			if raw.begins_with("L   ") and normal==story_context_label(raw):return normal
++			# The action strip must explain a nearby locked witness, rather
++			# than repeating distant combat controls. No contact is made usable.
++			if normal==raw and last_snapshot_age<=.45 and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and frame.get("award_state",0)!=2 and hero.hp>0 and hero.get("travel_lock",0.)<=.05 and danger.is_empty() and selected_target().is_empty():
++				var local_hint:=starter_locked_contact_hint(raw,frame.get("story",Sim.Story.EMPTY),hero.p,realm_build>=Sim.Story.Regional.BUILD)
++				if local_hint!=raw:return local_hint
+ 			return starter_direction_note(Journey.beacon_prompt(frame,hero,realm_build,normal))
+ 	if frame.get("phase","")!="outpost" or accord_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+@@ -5551,6 +5577,26 @@
+ 		return extra+" • "+normal
+ 	return normal+(" • 7 Accept" if extra.begins_with("7 Accept") else " • 7 commission")
+ 
++# Local clarification only when the stock starter contact is actually locked.
++# Existing authority and interaction selection still use Story.use unchanged.
++static func starter_locked_contact_hint(raw:String,book:Array,pos:Vector3,regional:bool)->String:
++	if raw!="Complete the previous clue and guardian first" or not regional or not Sim.Story.valid(book):return raw
++	if Sim.Land.Sites.nearby(pos)!=0:return raw
++	var bits:int=book[0]
++	var slot:=-1
++	for j in range(3):
++		if pos.distance_to(Sim.Land.SITES[0]+Sim.Story.SHARDS[j])<=Sim.Story.REACH:
++			slot=j;break
++	if slot<0 or bits&(1<<slot) or Sim.Story.Regional.evidence_ready(bits,slot):return raw
++	var next:=""
++	if not (bits&Sim.Story.TALK):next="Speak to the Lost Wayfarer"
++	else:
++		var step:Vector2i=Sim.Story.Regional.next_objective(bits,Sim.Story.Lore.REGIONS[0].count)
++		if step.x==0 and step.y in range(3):next=Sim.Story.Regional.CONTACTS[0][step.y][1]
++		elif step.x==1:next="Defeat Shorebound Shade %d/%d"%[step.y+1,Sim.Story.Lore.REGIONS[0].count]
++	if next.is_empty():return raw
++	return "%s • Next: %s"%[Sim.Story.Regional.CONTACTS[0][slot][0],next]
++
+ func base_prompt()->String:
+ 	var phase:String=frame.get("phase","connecting")
+ 	if departing: return "Leaving session…"

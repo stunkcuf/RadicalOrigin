@@ -1,0 +1,2805 @@
+{
+  "status": "SOURCE_INTERNAL_HOLD_NOT_STAGED_NOT_LIVE",
+  "decision": "DIR-20261231-1350-R29",
+  "scope": "one isolated cumulative fresh synthetic v17 source override on exact R106; local Linux headless TLS two clients, not rendered/physical Windows/WAN or human acceptance",
+  "start": {
+    "checked_at_utc": "2026-12-31T22:04:47Z",
+    "public_health": {
+      "status": 200,
+      "body": "ready"
+    },
+    "private": {
+      "promotion": [],
+      "occupancy": {
+        "time": 1798754632274,
+        "build": 3255,
+        "ready": true,
+        "occupied": false
+      },
+      "instances": [
+        {
+          "name": "eldryth",
+          "state": "running",
+          "started_at": "2026-12-27T02:28:51.862Z"
+        }
+      ],
+      "deploy": [
+        {
+          "id": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+          "versions": [
+            {
+              "version_id": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+              "percentage": 100
+            }
+          ]
+        }
+      ]
+    },
+    "private_heartbeat_utc": "2026-12-31T22:03:52.274Z",
+    "branch": "3ee0912ea1d99d4b1e328a9cc9139f7cbd998b12",
+    "channel_blob": "cf847ec51c380ac455316b5c13ee76f17b67bb6e",
+    "bridge_blob": "b5ce547e3fb6f2fa695f5adfa1a22ed7aa92b20a",
+    "release_record_blob": "53e51b4a8562f329db664aa5602ee1992940a395",
+    "roadmap_blob": "dd9305e327a9de0d67038baefd7a5ef7f44e2a1d",
+    "implementation_blob": "fde6616fc7865b21735826c643f91d28ee0aec37",
+    "physical_target": {
+      "os": "Linux 6.18.64 x86_64",
+      "dev_dri": false,
+      "dev_dxg": false,
+      "display": false,
+      "wayland": false,
+      "native_windows": false,
+      "physical_gpu": false,
+      "two_home_wan": false,
+      "scope": "available pre-existing execution environment only; no new access/spend"
+    }
+  },
+  "immutable": {
+    "R101": {
+      "native.pck": {
+        "bytes": 5162236,
+        "sha256": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+      },
+      "flow.bin": {
+        "bytes": 1397224,
+        "sha256": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c"
+      },
+      "game.pck": {
+        "bytes": 1406076,
+        "sha256": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e"
+      },
+      "authority": {
+        "bytes": 80990224,
+        "sha256": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1"
+      }
+    },
+    "R106": {
+      "native.pck": {
+        "bytes": 5232784,
+        "sha256": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+      },
+      "flow.bin": {
+        "bytes": 1467772,
+        "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+      },
+      "game.pck": {
+        "bytes": 1476604,
+        "sha256": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "authority": {
+        "bytes": 81060772,
+        "sha256": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80"
+      }
+    },
+    "R112": {
+      "native.pck": {
+        "bytes": 5233744,
+        "sha256": "7020487d5b14965f16eb52b79704195fb39b2cbca0ef5c3d9f9c36df67d8c650"
+      },
+      "flow.bin": {
+        "bytes": 1468732,
+        "sha256": "9a4d7937f53aa293d40ce43a70a0035e1d5499a994aef38856687d3e3369c8d0"
+      },
+      "game.pck": {
+        "bytes": 1477564,
+        "sha256": "31876c250251256de8134e95c50bcdc2d35908a80c52fbfe0607bd91105cb18c"
+      },
+      "authority": {
+        "bytes": 81061732,
+        "sha256": "52f5c9ee4fce1982c2fbc5024a42a5cf6d7c48f3b7c03bbf0550c0655b6f734f"
+      }
+    },
+    "R113": {
+      "native.pck": {
+        "bytes": 5399040,
+        "sha256": "3fdad1308d81385cc6d653f49f2687ece9aabae63f20915bd65ac096761b6c40"
+      },
+      "flow.bin": {
+        "bytes": 1634028,
+        "sha256": "41568435eda5fab7e28b34b2d4d0d58e540e1fbe77bedde573188f2ccf70f3e8"
+      },
+      "game.pck": {
+        "bytes": 1642876,
+        "sha256": "83b92acbdd692d93e4671197da0838902195e40d2f861f12378f22e16877a7e5"
+      },
+      "authority": {
+        "bytes": 81227028,
+        "sha256": "1cd276cbfe49008c3484f29185e5002a9add38818bd47db43d91bc75441718f4"
+      }
+    },
+    "R116": {
+      "native.pck": {
+        "bytes": 5234160,
+        "sha256": "24b21296a88fc5fd3dfa91a345218687501775e2422618118a483f61717b0c4c"
+      },
+      "flow.bin": {
+        "bytes": 1469148,
+        "sha256": "290dbef3986f4e452f908ea0d5cfde320a9d3bd9dd86d46297944dc9c87eb65c"
+      },
+      "game.pck": {
+        "bytes": 1477980,
+        "sha256": "8a5fa120e5949c686efbc64db555185849c30111fc8ffaeba0442698fd2bdb95"
+      },
+      "authority": {
+        "bytes": 81062148,
+        "sha256": "15b07c75f5a73404d82b3ca569d8304940cb8131a073de817bc98ce187ffe3e8"
+      }
+    },
+    "six_original_graphics": {
+      "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": {
+        "bytes": 144970692,
+        "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64"
+      },
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": {
+        "bytes": 82105100,
+        "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4"
+      },
+      "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": {
+        "bytes": 143991700,
+        "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+      },
+      "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": {
+        "bytes": 97020536,
+        "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70"
+      },
+      "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": {
+        "bytes": 24722152,
+        "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98"
+      },
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": {
+        "bytes": 52369928,
+        "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8"
+      }
+    }
+  },
+  "source": {
+    "base": "R106",
+    "individual_exact_patches": [
+      {
+        "revision": 109,
+        "path": "tests/evidence/dir-r26-first-shade-personal-receipt.patch",
+        "git_blob": "17094a97cca7736d4bfd49dd0e6c1660bbac732e",
+        "sha256": "a6a9b3f897013b9bcf73642027295eef90916e2296329019ea5a107b52ad587e"
+      },
+      {
+        "revision": 110,
+        "path": "tests/evidence/dir-r26-focus-interruption.patch",
+        "git_blob": "0ab9e212ddc0b1f38d27e58e3c40903524b6ffa0",
+        "sha256": "7bcca0eae57ceb37f2bbbd8da284c479a2fb515af024ebccaaa9e7a1c7e075eb"
+      },
+      {
+        "revision": 115,
+        "path": "tests/evidence/dir-r28-starter-locked-contact.patch",
+        "git_blob": "f08024655b8ab0aec900a3ed703a7ec8bd7fb5b5",
+        "sha256": "28d530b42ddf70aec7199d650c22c1b486cb914d542c07612e8b163f12b82959"
+      }
+    ],
+    "merge_patch_sha256": "15aa284fec93bcb17cd03b8a21e888e057bb337202a5c20d935919115dadf3b2",
+    "merge_patch_git_blob": "3fcfcfcb63e42c9779cae18dc2578c8d41c15f4b",
+    "zero_fuzz": true,
+    "reverse_exact": true,
+    "files": {
+      "game.gd": {
+        "base_sha256": "767c103d7f2b6f887040f3a6ecb1708a999a8fa75a4286e3efa7bd70cb513a54",
+        "combined_sha256": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+      },
+      "trial_runtime.gd": {
+        "base_sha256": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c",
+        "combined_sha256": "b7b5dcd241d1bb518a61752f1e1a23574274851c7326d061b1a9b02c9f71af03"
+      }
+    }
+  },
+  "main": {
+    "duration_ms": 182162,
+    "journal_open": true,
+    "focus": {
+      "action_seq_delta": 0,
+      "continued": 0.0,
+      "fresh_walk": 3.35994935035706,
+      "immediate": {
+        "click_walk": false,
+        "drag": 0,
+        "guard": true,
+        "held": 0,
+        "queued": 0
+      },
+      "initial_travel": 3.35994935035706,
+      "release_guard": false,
+      "settle": 0.0
+    },
+    "mouse_preferences": {
+      "click_walk": false,
+      "side_back": 1,
+      "side_forward": 0,
+      "single_click_attack": false
+    },
+    "mouse_actions": [
+      {
+        "after": 105,
+        "before": 104,
+        "target": 5,
+        "tick": 1715
+      }
+    ],
+    "earned": {
+      "aether": 1,
+      "commission": 1,
+      "hp": 118.879997253418,
+      "relic": 1,
+      "relics": 1,
+      "story": [
+        3199,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "resume_position_error": 0.0,
+    "next_route": {
+      "controls": "Follow the trade trail • M to open the map",
+      "progress": "New settlement not yet reached",
+      "task": "Reach another settlement",
+      "title": "EXPLORE ELDRYTH • 3/3",
+      "why": "Continue your story beyond Tidewatch."
+    },
+    "rows": [
+      {
+        "aether": 0,
+        "aid": 0,
+        "base": "",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "fresh arrival",
+        "max_hp": 150.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          -1.5,
+          0.0,
+          13.0
+        ],
+        "players": 2,
+        "prompt": "M map • E to accept when close",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to accept when close",
+          "progress": "1/4 • Accept your commission",
+          "task": "Meet Steward Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Help supply the Waystation with a Conduit Seal."
+        },
+        "tick": 247,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 0,
+        "base": "",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Meet Steward Ilyra",
+        "max_hp": 150.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          -1.5,
+          0.0,
+          13.0
+        ],
+        "players": 2,
+        "prompt": "M map • E to accept when close",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to accept when close",
+          "progress": "1/4 • Accept your commission",
+          "task": "Meet Steward Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Help supply the Waystation with a Conduit Seal."
+        },
+        "tick": 255,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 1,
+        "base": "Ilyra waits for the forged seal • Q Orders / Shift+Q Choose",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Gather Lumenstone (0/3)",
+        "max_hp": 150.0,
+        "notice": "Commission accepted • Gather 3 Lumenstone",
+        "notice_age": 4.85505177777778,
+        "ore": 0,
+        "p": [
+          -6.58474540710449,
+          0.0,
+          11.4354629516602
+        ],
+        "players": 2,
+        "prompt": "M map • E to gather when close",
+        "route": "",
+        "seal": 0,
+        "seq": 95,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 0/3 Lumenstone",
+          "task": "Gather Lumenstone (0/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "tick": 280,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 2,
+        "base": "Reforming • 5s",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Gather Lumenstone (1/3)",
+        "max_hp": 150.0,
+        "notice": "Lumenstone gathered • 1/3",
+        "notice_age": 4.84562,
+        "ore": 1,
+        "p": [
+          -6.97118330001831,
+          0.0,
+          4.07431983947754
+        ],
+        "players": 2,
+        "prompt": "M map • E to gather when close",
+        "route": "",
+        "seal": 0,
+        "seq": 96,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "tick": 313,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 3,
+        "base": "Reforming • 5s",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Gather Lumenstone (2/3)",
+        "max_hp": 150.0,
+        "notice": "Lumenstone gathered • 2/3",
+        "notice_age": 4.95871355555555,
+        "ore": 2,
+        "p": [
+          -5.35819101333618,
+          0.0,
+          -4.16935968399048
+        ],
+        "players": 2,
+        "prompt": "M map • E to gather when close",
+        "route": "",
+        "seal": 0,
+        "seq": 97,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 2/3 Lumenstone",
+          "task": "Gather Lumenstone (2/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "tick": 346,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 4,
+        "base": "",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Forge the Conduit Seal",
+        "max_hp": 150.0,
+        "notice": "Lumenstone gathered • 3/3",
+        "notice_age": 4.93873626984127,
+        "ore": 3,
+        "p": [
+          3.1893458366394,
+          0.0,
+          -5.67999744415283
+        ],
+        "players": 2,
+        "prompt": "M map • E to forge when close",
+        "route": "",
+        "seal": 0,
+        "seq": 98,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to forge when close",
+          "progress": "3/4 • 3/3 Lumenstone • Forge ready",
+          "task": "Forge the Conduit Seal",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Renn shapes three crystals into the requested seal."
+        },
+        "tick": 383,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 5,
+        "base": "E   Open relic forge  •  I Inventory",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Deliver the seal to Ilyra",
+        "max_hp": 150.0,
+        "notice": "Conduit Seal forged • Return to Ilyra",
+        "notice_age": 4.95413866666667,
+        "ore": 0,
+        "p": [
+          7.53160667419434,
+          0.0,
+          9.14849472045898
+        ],
+        "players": 2,
+        "prompt": "M map • E to deliver when close",
+        "route": "",
+        "seal": 1,
+        "seq": 99,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to deliver when close",
+          "progress": "4/4 • Conduit Seal ready",
+          "task": "Deliver the seal to Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Earn a permanent Ward, Aether and a tonic if room."
+        },
+        "tick": 443,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "E   Lumen Commission • Q Orders / Shift+Q Choose",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "actual Ilyra commission delivery",
+        "max_hp": 156.0,
+        "notice": "+1 Wayfarer tonic",
+        "notice_age": 3.91605927272727,
+        "ore": 0,
+        "p": [
+          -6.64799499511719,
+          0.0,
+          10.8388290405273
+        ],
+        "players": 2,
+        "prompt": "M map • WASD move • T restores tracking",
+        "route": "",
+        "seal": 0,
+        "seq": 100,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E to speak",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "tick": 501,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "E   Lumen Commission • Q Orders / Shift+Q Choose",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "objective: Meet the Lost Wayfarer",
+        "max_hp": 156.0,
+        "notice": "+1 Wayfarer tonic",
+        "notice_age": 3.91605927272727,
+        "ore": 0,
+        "p": [
+          -6.64799499511719,
+          0.0,
+          10.8388290405273
+        ],
+        "players": 2,
+        "prompt": "M map • WASD move • T restores tracking",
+        "route": "",
+        "seal": 0,
+        "seq": 100,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E to speak",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "tick": 501,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "N Accept Shorebound Relief • C Accept covenant",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "actual Wayfarer receipt",
+        "max_hp": 156.0,
+        "notice": "+1 Wayfarer tonic",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          181.463256835938,
+          0.0,
+          57.9711952209473
+        ],
+        "players": 2,
+        "prompt": "M map • WASD move • T restores tracking",
+        "route": "",
+        "seal": 0,
+        "seq": 101,
+        "story": [
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E when close",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Speak to Tidekeeper Orin",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Lantern ring: step inside, E restores health."
+        },
+        "tick": 1213,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "N Accept Shorebound Relief • C Accept covenant",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "objective: Speak to Tidekeeper Orin",
+        "max_hp": 156.0,
+        "notice": "+1 Wayfarer tonic",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          181.463256835938,
+          0.0,
+          57.9711952209473
+        ],
+        "players": 2,
+        "prompt": "M map • WASD move • T restores tracking",
+        "route": "",
+        "seal": 0,
+        "seq": 101,
+        "story": [
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E when close",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Speak to Tidekeeper Orin",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Lantern ring: step inside, E restores health."
+        },
+        "tick": 1213,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "Tidekeeper Orin • Evidence recorded",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "actual Orin; first combat designated",
+        "max_hp": 156.0,
+        "notice": "Orin's testimony recorded",
+        "notice_age": 4.81109466666666,
+        "ore": 0,
+        "p": [
+          170.551666259766,
+          0.0,
+          40.8273239135742
+        ],
+        "players": 2,
+        "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+        "route": "",
+        "seal": 0,
+        "seq": 102,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 1/3   •   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 1297,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "Tidekeeper Orin • Evidence recorded",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "focus resumed fresh W",
+        "max_hp": 156.0,
+        "notice": "Orin's testimony recorded",
+        "notice_age": 2.12909939393936,
+        "ore": 0,
+        "p": [
+          170.551666259766,
+          0.0,
+          40.8273239135742
+        ],
+        "players": 2,
+        "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+        "route": "",
+        "seal": 0,
+        "seq": 102,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 1/3   •   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 1351,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "Complete the previous clue and guardian first",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "locked Mara",
+        "max_hp": 156.0,
+        "notice": "Orin's testimony recorded",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          206.74267578125,
+          0.0,
+          14.9006690979004
+        ],
+        "players": 2,
+        "prompt": "Salvager Mara • Next: Defeat Shorebound Shade 1/4",
+        "route": "",
+        "seal": 0,
+        "seq": 102,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 1/3   •   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 1520,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "Complete the previous clue and guardian first",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "locked Mara after ordinary E",
+        "max_hp": 156.0,
+        "notice": "Orin's testimony recorded",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          206.74267578125,
+          0.0,
+          14.9006690979004
+        ],
+        "players": 2,
+        "prompt": "Salvager Mara • Next: Defeat Shorebound Shade 1/4",
+        "route": "",
+        "seal": 0,
+        "seq": 103,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 1/3   •   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 1528,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 13,
+        "base": "",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.600000023841858,
+        "hp": 137.440002441406,
+        "mark": "first Shade acknowledged",
+        "max_hp": 156.0,
+        "notice": "Shade defeated • 1/4 cleared",
+        "notice_age": 4.77272727272727,
+        "ore": 0,
+        "p": [
+          162.837432861328,
+          0.0,
+          26.6877593994141
+        ],
+        "players": 2,
+        "prompt": "M map • WASD move • T restores tracking",
+        "route": "",
+        "seal": 0,
+        "seq": 110,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E when close",
+          "progress": "Evidence 1/3   •   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 1780,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 13,
+        "base": "E   Speak to Mara",
+        "click": {
+          "book": [
+            1033,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "build": 3257,
+          "hero": 1636374308,
+          "label": "E  •  Speak to Mara  ·  Click",
+          "mode": "interact",
+          "note": "E   Speak to Mara",
+          "op": "story_0_2",
+          "site": 0
+        },
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "ready Mara before ordinary E",
+        "max_hp": 156.0,
+        "notice": "Shade defeated • 1/4 cleared",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          205.967315673828,
+          0.0,
+          14.5710458755493
+        ],
+        "players": 2,
+        "prompt": "E   Speak to Mara",
+        "route": "",
+        "seal": 0,
+        "seq": 110,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Press E to speak",
+          "progress": "Evidence 1/3   •   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 1944,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 13,
+        "base": "Complete the previous clue and guardian first",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "locked beacon",
+        "max_hp": 156.0,
+        "notice": "Mara's testimony recorded",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          167.736068725586,
+          0.0,
+          -15.6286449432373
+        ],
+        "players": 2,
+        "prompt": "Fractured beacon • Next: Defeat Shorebound Shade 2/4",
+        "route": "",
+        "seal": 0,
+        "seq": 112,
+        "story": [
+          1035,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 2/3   •   Shades 1/4",
+          "task": "Defeat Shorebound Shade 2/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 2136,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 13,
+        "base": "Complete the previous clue and guardian first",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "locked beacon after ordinary E",
+        "max_hp": 156.0,
+        "notice": "Mara's testimony recorded",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          167.736068725586,
+          0.0,
+          -15.6286449432373
+        ],
+        "players": 2,
+        "prompt": "Fractured beacon • Next: Defeat Shorebound Shade 2/4",
+        "route": "",
+        "seal": 0,
+        "seq": 113,
+        "story": [
+          1035,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 2/3   •   Shades 1/4",
+          "task": "Defeat Shorebound Shade 2/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 2144,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 13,
+        "base": "Complete the previous clue and guardian first",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "objective Defeat Shorebound Shade 2/4",
+        "max_hp": 156.0,
+        "notice": "Mara's testimony recorded",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          167.736068725586,
+          0.0,
+          -15.6286449432373
+        ],
+        "players": 2,
+        "prompt": "Fractured beacon • Next: Defeat Shorebound Shade 2/4",
+        "route": "",
+        "seal": 0,
+        "seq": 113,
+        "story": [
+          1035,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 2/3   •   Shades 1/4",
+          "task": "Defeat Shorebound Shade 2/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 2144,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 19,
+        "base": "",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "objective Recover memory at the beacon",
+        "max_hp": 156.0,
+        "notice": "Shade defeated • 2/4 cleared",
+        "notice_age": 4.96666666666667,
+        "ore": 0,
+        "p": [
+          185.636215209961,
+          0.0,
+          1.25954389572144
+        ],
+        "players": 2,
+        "prompt": "M map • WASD move • T restores tracking",
+        "route": "",
+        "seal": 0,
+        "seq": 119,
+        "story": [
+          1051,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E when close",
+          "progress": "Evidence 2/3   •   Shades 2/4",
+          "task": "Recover memory at the beacon",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Recover a clue to your lost memory."
+        },
+        "tick": 2285,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 19,
+        "base": "Fractured beacon • Evidence recorded",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "objective Defeat Shorebound Shade 3/4",
+        "max_hp": 156.0,
+        "notice": "Beacon memory recovered",
+        "notice_age": 4.958624,
+        "ore": 0,
+        "p": [
+          168.412216186523,
+          0.0,
+          -14.7568855285645
+        ],
+        "players": 2,
+        "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+        "route": "",
+        "seal": 0,
+        "seq": 120,
+        "story": [
+          1055,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 3/3   •   Shades 2/4",
+          "task": "Defeat Shorebound Shade 3/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 2374,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 26,
+        "base": "",
+        "click": {},
+        "commission": 1,
+        "dodge": 3.09999990463257,
+        "hp": 137.440002441406,
+        "mark": "objective Defeat Shorebound Shade 4/4",
+        "max_hp": 156.0,
+        "notice": "Shade defeated • 3/4 cleared",
+        "notice_age": 4.972416,
+        "ore": 0,
+        "p": [
+          214.97639465332,
+          0.0,
+          23.1121463775635
+        ],
+        "players": 2,
+        "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+        "route": "",
+        "seal": 0,
+        "seq": 127,
+        "story": [
+          1087,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "progress": "Evidence 3/3   •   Shades 3/4",
+          "task": "Defeat Shorebound Shade 4/4",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 2666,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 33,
+        "base": "",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.949999988079071,
+        "hp": 118.879997253418,
+        "mark": "objective Return to the Lost Wayfarer",
+        "max_hp": 156.0,
+        "notice": "Ready   •   Return to Lost Wayfarer",
+        "notice_age": 4.95833333333333,
+        "ore": 0,
+        "p": [
+          164.064437866211,
+          0.0,
+          3.03798842430115
+        ],
+        "players": 2,
+        "prompt": "M map • WASD move • T restores tracking",
+        "route": "",
+        "seal": 0,
+        "seq": 134,
+        "story": [
+          1151,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E at the Wayfarer",
+          "progress": "Evidence 3/3   •   Shades 4/4",
+          "task": "Return to the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Reveal your first memory and choose a reward."
+        },
+        "tick": 2936,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 33,
+        "base": "E   Choose chapter reward • C covenant • N order",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "actual reward page before choice",
+        "max_hp": 156.0,
+        "notice": "Ready   •   Return to Lost Wayfarer",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          182.986114501953,
+          0.0,
+          56.2374496459961
+        ],
+        "players": 2,
+        "prompt": "E   Choose chapter reward",
+        "route": "",
+        "seal": 0,
+        "seq": 134,
+        "story": [
+          1151,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "E • Choose 1/2/3 • Enter to claim",
+          "progress": "Evidence 3/3   •   Shades 4/4",
+          "task": "Return to the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Reveal your first memory and choose a reward."
+        },
+        "tick": 3143,
+        "within": false
+      },
+      {
+        "aether": 3,
+        "aid": 33,
+        "base": "N Accept Shorebound Relief • C Accept covenant",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "objective Waystation • Renn’s forge",
+        "max_hp": 156.0,
+        "notice": "Memory of Awakening • Reward claimed",
+        "notice_age": 4.52260544444443,
+        "ore": 0,
+        "p": [
+          182.986114501953,
+          0.0,
+          56.2374496459961
+        ],
+        "players": 2,
+        "prompt": "N Accept Shorebound Relief • C Accept covenant • 7 Accept",
+        "route": "",
+        "seal": 0,
+        "seq": 135,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map • E at the forge",
+          "progress": "Aether 3 • 2 to forge",
+          "task": "Waystation • Renn’s forge",
+          "title": "FIRST EQUIPMENT • 2/3",
+          "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+        },
+        "tick": 3154,
+        "within": false
+      },
+      {
+        "aether": 3,
+        "aid": 33,
+        "base": "E   Open relic forge  •  I Inventory",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "objective Forge your first relic",
+        "max_hp": 156.0,
+        "notice": "Memory of Awakening • Reward claimed",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          10.5049896240234,
+          0.0,
+          11.6627378463745
+        ],
+        "players": 2,
+        "prompt": "E   Open relic forge  •  I Inventory",
+        "route": "",
+        "seal": 0,
+        "seq": 135,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "E at forge • 1 Bulwark / 3 Heartroot",
+          "progress": "Aether 3 • 2 to forge",
+          "task": "Forge your first relic",
+          "title": "FIRST EQUIPMENT • 2/3",
+          "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+        },
+        "tick": 3797,
+        "within": false
+      },
+      {
+        "aether": 3,
+        "aid": 33,
+        "base": "E   Open relic forge  •  I Inventory",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "actual relic forge before choice",
+        "max_hp": 156.0,
+        "notice": "Memory of Awakening • Reward claimed",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          9.69292831420898,
+          0.0,
+          11.4478931427002
+        ],
+        "players": 2,
+        "prompt": "E   Open relic forge  •  I Inventory",
+        "route": "",
+        "seal": 0,
+        "seq": 135,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "E at forge • 1 Bulwark / 3 Heartroot",
+          "progress": "Aether 3 • 2 to forge",
+          "task": "Forge your first relic",
+          "title": "FIRST EQUIPMENT • 2/3",
+          "why": "Bulwark gives +24 HP; Heartroot improves recovery."
+        },
+        "tick": 3800,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 34,
+        "base": "E   Open relic forge  •  I Inventory",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "objective Reach another settlement",
+        "max_hp": 180.0,
+        "notice": "Lumen Bulwark equipped",
+        "notice_age": 2.69155755555554,
+        "ore": 0,
+        "p": [
+          9.69292831420898,
+          0.0,
+          11.4478931427002
+        ],
+        "players": 2,
+        "prompt": "E   Open relic forge  •  I Inventory",
+        "route": "",
+        "seal": 0,
+        "seq": 136,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Follow the trade trail • M to open the map",
+          "progress": "New settlement not yet reached",
+          "task": "Reach another settlement",
+          "title": "EXPLORE ELDRYTH • 3/3",
+          "why": "Continue your story beyond Tidewatch."
+        },
+        "tick": 3812,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 34,
+        "base": "E   Open relic forge  •  I Inventory",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "native story reward and forged first relic",
+        "max_hp": 180.0,
+        "notice": "Lumen Bulwark equipped",
+        "notice_age": 2.33685866666665,
+        "ore": 0,
+        "p": [
+          9.69292831420898,
+          0.0,
+          11.4478931427002
+        ],
+        "players": 2,
+        "prompt": "E   Open relic forge  •  I Inventory",
+        "route": "",
+        "seal": 0,
+        "seq": 136,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Follow the trade trail • M to open the map",
+          "progress": "New settlement not yet reached",
+          "task": "Reach another settlement",
+          "title": "EXPLORE ELDRYTH • 3/3",
+          "why": "Continue your story beyond Tidewatch."
+        },
+        "tick": 3819,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 34,
+        "base": "E   Open relic forge  •  I Inventory",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "inventory opened after actual reward/relic",
+        "max_hp": 180.0,
+        "notice": "Lumen Bulwark equipped",
+        "notice_age": 2.12735617460316,
+        "ore": 0,
+        "p": [
+          9.69292831420898,
+          0.0,
+          11.4478931427002
+        ],
+        "players": 2,
+        "prompt": "E   Open relic forge  •  I Inventory",
+        "route": "",
+        "seal": 0,
+        "seq": 136,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Follow the trade trail • M to open the map",
+          "progress": "New settlement not yet reached",
+          "task": "Reach another settlement",
+          "title": "EXPLORE ELDRYTH • 3/3",
+          "why": "Continue your story beyond Tidewatch."
+        },
+        "tick": 3823,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "E   Open relic forge  •  I Inventory",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 118.879997253418,
+        "mark": "authenticated rejoin with actual reward",
+        "max_hp": 180.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          9.69292831420898,
+          0.0,
+          11.4478931427002
+        ],
+        "players": 2,
+        "prompt": "E   Open relic forge  •  I Inventory",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Follow the trade trail • M to open the map",
+          "progress": "New settlement not yet reached",
+          "task": "Reach another settlement",
+          "title": "EXPLORE ELDRYTH • 3/3",
+          "why": "Continue your story beyond Tidewatch."
+        },
+        "tick": 3871,
+        "within": false
+      }
+    ]
+  },
+  "positive_receipts": [
+    {
+      "age": 5.0,
+      "book": 0,
+      "notice": "Commission accepted • Gather 3 Lumenstone",
+      "task": "Gather Lumenstone (0/3)",
+      "tick": 277
+    },
+    {
+      "age": 5.0,
+      "book": 0,
+      "notice": "Lumenstone gathered • 1/3",
+      "task": "Gather Lumenstone (1/3)",
+      "tick": 310
+    },
+    {
+      "age": 5.0,
+      "book": 0,
+      "notice": "Lumenstone gathered • 2/3",
+      "task": "Gather Lumenstone (2/3)",
+      "tick": 346
+    },
+    {
+      "age": 5.0,
+      "book": 0,
+      "notice": "Lumenstone gathered • 3/3",
+      "task": "Forge the Conduit Seal",
+      "tick": 382
+    },
+    {
+      "age": 5.0,
+      "book": 0,
+      "notice": "Conduit Seal forged • Return to Ilyra",
+      "task": "Deliver the seal to Ilyra",
+      "tick": 443
+    },
+    {
+      "age": 5.0,
+      "book": 0,
+      "notice": "First seal delivered • Ward +6 HP • Reward saved",
+      "task": "Meet the Lost Wayfarer",
+      "tick": 497
+    },
+    {
+      "age": 6.0,
+      "book": 0,
+      "notice": "Seal saved • Ward +6 HP • Wayfarer Knot earned",
+      "task": "Meet the Lost Wayfarer",
+      "tick": 498
+    },
+    {
+      "age": 4.0,
+      "book": 0,
+      "notice": "+1 Wayfarer tonic",
+      "task": "Meet the Lost Wayfarer",
+      "tick": 500
+    },
+    {
+      "age": 5.0,
+      "book": 1025,
+      "notice": "Orin's testimony recorded",
+      "task": "Defeat Shorebound Shade 1/4",
+      "tick": 1294
+    },
+    {
+      "age": 5.0,
+      "book": 1033,
+      "notice": "Shade defeated • 1/4 cleared",
+      "task": "Speak to Salvager Mara",
+      "tick": 1776
+    },
+    {
+      "age": 5.0,
+      "book": 1035,
+      "notice": "Mara's testimony recorded",
+      "task": "Defeat Shorebound Shade 2/4",
+      "tick": 1946
+    },
+    {
+      "age": 5.0,
+      "book": 1051,
+      "notice": "Shade defeated • 2/4 cleared",
+      "task": "Recover memory at the beacon",
+      "tick": 2285
+    },
+    {
+      "age": 5.0,
+      "book": 1055,
+      "notice": "Beacon memory recovered",
+      "task": "Defeat Shorebound Shade 3/4",
+      "tick": 2374
+    },
+    {
+      "age": 5.0,
+      "book": 1087,
+      "notice": "Shade defeated • 3/4 cleared",
+      "task": "Defeat Shorebound Shade 4/4",
+      "tick": 2666
+    },
+    {
+      "age": 5.0,
+      "book": 1151,
+      "notice": "Ready   •   Return to Lost Wayfarer",
+      "task": "Return to the Lost Wayfarer",
+      "tick": 2936
+    },
+    {
+      "age": 5.0,
+      "book": 3199,
+      "notice": "Memory of Awakening • Reward claimed",
+      "task": "Waystation • Renn’s forge",
+      "tick": 3145
+    },
+    {
+      "age": 3.2,
+      "book": 3199,
+      "notice": "Lumen Bulwark equipped",
+      "task": "Reach another settlement",
+      "tick": 3802
+    }
+  ],
+  "ordinary_dodge_actions": [
+    {
+      "action": 4,
+      "guard": 3.59999990463257,
+      "hp": 156.0,
+      "report": "Strike • 28 damage",
+      "serial": 9,
+      "target": 5,
+      "target_hp": 78.0,
+      "tick": 1720,
+      "wall_ms": 73238
+    },
+    {
+      "action": 4,
+      "guard": 3.59999990463257,
+      "hp": 137.440002441406,
+      "report": "Strike • 28 damage",
+      "serial": 25,
+      "target": 10,
+      "target_hp": 22.0,
+      "tick": 2656,
+      "wall_ms": 120028
+    },
+    {
+      "action": 4,
+      "guard": 3.59999990463257,
+      "hp": 137.440002441406,
+      "report": "Strike • 28 damage",
+      "serial": 30,
+      "target": 11,
+      "target_hp": 78.0,
+      "tick": 2883,
+      "wall_ms": 131381
+    }
+  ],
+  "combat_reports": [
+    {
+      "hp": 156.0,
+      "notice": "Earthshatter • 42 damage",
+      "report": {
+        "damage": 42.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 1,
+        "skill": 2,
+        "zone": 0
+      },
+      "tick": 1708,
+      "wall_ms": 72636
+    },
+    {
+      "hp": 156.0,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 2,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 1713,
+      "wall_ms": 72875
+    },
+    {
+      "hp": 156.0,
+      "notice": "Strike • 33.6 damage",
+      "report": {
+        "damage": 33.6,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 3,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 1731,
+      "wall_ms": 73782
+    },
+    {
+      "hp": 156.0,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 4,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 1748,
+      "wall_ms": 74633
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 16.4 damage • 1 defeated",
+      "report": {
+        "damage": 16.4,
+        "hits": 1,
+        "kills": 1,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 5,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 1776,
+      "wall_ms": 76034
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Earthshatter • 42 damage",
+      "report": {
+        "damage": 42.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 6,
+        "skill": 2,
+        "zone": 0
+      },
+      "tick": 2230,
+      "wall_ms": 98736
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 7,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2233,
+      "wall_ms": 98935
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 8,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2251,
+      "wall_ms": 99786
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 9,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2268,
+      "wall_ms": 100635
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 22 damage • 1 defeated",
+      "report": {
+        "damage": 22.0,
+        "hits": 1,
+        "kills": 1,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 10,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2285,
+      "wall_ms": 101489
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Earthshatter • 42 damage",
+      "report": {
+        "damage": 42.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 11,
+        "skill": 2,
+        "zone": 0
+      },
+      "tick": 2602,
+      "wall_ms": 117379
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 12,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2606,
+      "wall_ms": 117531
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 13,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2622,
+      "wall_ms": 118333
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 14,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2640,
+      "wall_ms": 119231
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 22 damage • 1 defeated",
+      "report": {
+        "damage": 22.0,
+        "hits": 1,
+        "kills": 1,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 15,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2666,
+      "wall_ms": 120540
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Earthshatter • 42 damage",
+      "report": {
+        "damage": 42.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 16,
+        "skill": 2,
+        "zone": 0
+      },
+      "tick": 2871,
+      "wall_ms": 130784
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 17,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2875,
+      "wall_ms": 130978
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 33.6 damage",
+      "report": {
+        "damage": 33.6,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 18,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2894,
+      "wall_ms": 131934
+    },
+    {
+      "hp": 137.440002441406,
+      "notice": "Strike • 28 damage",
+      "report": {
+        "damage": 28.0,
+        "hits": 1,
+        "kills": 0,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 19,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2911,
+      "wall_ms": 132780
+    },
+    {
+      "hp": 118.879997253418,
+      "notice": "Strike • 16.4 damage • 1 defeated",
+      "report": {
+        "damage": 16.4,
+        "hits": 1,
+        "kills": 1,
+        "result": 0,
+        "rhythm": 0,
+        "sequence": 20,
+        "skill": 1,
+        "zone": 0
+      },
+      "tick": 2936,
+      "wall_ms": 134041
+    }
+  ],
+  "peer": {
+    "mouse_actions": [],
+    "receipts": [],
+    "rows": [
+      {
+        "aether": 0,
+        "aid": 0,
+        "base": "",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "peer fresh initial",
+        "max_hp": 150.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "players": 2,
+        "prompt": "M map • E to accept when close",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to accept when close",
+          "progress": "1/4 • Accept your commission",
+          "task": "Meet Steward Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Help supply the Waystation with a Conduit Seal."
+        },
+        "tick": 247,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 0,
+        "base": "",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "peer after main reward and rejoin",
+        "max_hp": 150.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "players": 1,
+        "prompt": "M map • E to accept when close",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to accept when close",
+          "progress": "1/4 • Accept your commission",
+          "task": "Meet Steward Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Help supply the Waystation with a Conduit Seal."
+        },
+        "tick": 3899,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 0,
+        "base": "",
+        "click": {},
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "peer own cached rejoin",
+        "max_hp": 150.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "players": 1,
+        "prompt": "M map • E to accept when close",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map • E to accept when close",
+          "progress": "1/4 • Accept your commission",
+          "task": "Meet Steward Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Help supply the Waystation with a Conduit Seal."
+        },
+        "tick": 3952,
+        "within": false
+      }
+    ]
+  },
+  "native_supervision": {
+    "mode": "candidate",
+    "dual": true,
+    "client_exit": 0,
+    "observer_exit": 0,
+    "receipts": [
+      {
+        "seq": 1,
+        "size": 0,
+        "kind": "startup"
+      },
+      {
+        "seq": 2,
+        "size": 148,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 3,
+        "size": 148,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 4,
+        "size": 148,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 5,
+        "size": 806,
+        "kind": "ledger"
+      },
+      {
+        "seq": 6,
+        "size": 806,
+        "kind": "ledger"
+      },
+      {
+        "seq": 7,
+        "size": 154,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 8,
+        "size": 154,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 9,
+        "size": 806,
+        "kind": "ledger"
+      },
+      {
+        "seq": 10,
+        "size": 806,
+        "kind": "ledger"
+      },
+      {
+        "seq": 11,
+        "size": 807,
+        "kind": "ledger"
+      },
+      {
+        "seq": 12,
+        "size": 808,
+        "kind": "ledger"
+      },
+      {
+        "seq": 13,
+        "size": 158,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 14,
+        "size": 158,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 15,
+        "size": 161,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 16,
+        "size": 161,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 17,
+        "size": 163,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 18,
+        "size": 163,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 19,
+        "size": 168,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 20,
+        "size": 168,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 21,
+        "size": 168,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 22,
+        "size": 168,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 23,
+        "size": 168,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 24,
+        "size": 193,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 25,
+        "size": 170,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 26,
+        "size": 195,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 27,
+        "size": 172,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 28,
+        "size": 197,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 29,
+        "size": 174,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 30,
+        "size": 199,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 31,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 32,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 33,
+        "size": 175,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 34,
+        "size": 200,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 35,
+        "size": 176,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 36,
+        "size": 201,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 37,
+        "size": 176,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 38,
+        "size": 201,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 39,
+        "size": 201,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 40,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 41,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 42,
+        "size": 181,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 43,
+        "size": 206,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 44,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 45,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 46,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 47,
+        "size": 206,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 48,
+        "size": 811,
+        "kind": "ledger"
+      },
+      {
+        "seq": 49,
+        "size": 812,
+        "kind": "ledger"
+      },
+      {
+        "seq": 50,
+        "size": 181,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 51,
+        "size": 181,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 52,
+        "size": 181,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 53,
+        "size": 812,
+        "kind": "ledger"
+      }
+    ],
+    "durable": {
+      "main": {
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "commissions": 1,
+        "ore": 0,
+        "aether": 1,
+        "advancement": [
+          215,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "relics": 1,
+        "relic": 1
+      },
+      "peer": {
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "commissions": 0,
+        "ore": 0,
+        "aether": 0,
+        "advancement": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "relics": 0,
+        "relic": 0
+      }
+    },
+    "errors": [],
+    "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+    "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+  },
+  "instrumentation_qualification": {
+    "error": "SCRIPT ERROR: Invalid access to property or key 'story' on a base object of type 'Dictionary'.",
+    "location": "QA runner _process L180 reads transient frame.story while reconnecting, no production script stack",
+    "scope": "one skipped trace sample; both final joins and authority receipts succeeded; not error-free full regression. Guard frame.get(\"story\",[]) in any future existing test runner before sampling; no equivalent rerun this cycle."
+  },
+  "not_tested": [
+    "physical native Windows launcher/GPU/WAN/human video",
+    "fresh character creation / intro",
+    "active click-to-move, queued/held attacks during physical focus loss, deliberate physical selection/click affordance",
+    "all directions >=3 seconds, graphical complete attack/recovery, true co-op encounter (peer stayed at arrival)",
+    "cold native server restart and exhaustive security/capacity/replay matrix this run; existing authority bytes unchanged"
+  ],
+  "release": "R101 independent immutable first physical gate; no R117 export/new version/stage/R2/channel/promotion, no Art/audio/brace changes",
+  "raw_audit": {
+    "bytes": 168460,
+    "sha256": "c68da8ebb93558245f86e774acf50cb011b0e570c4827240269af7c1a0c8bff7"
+  }
+}
