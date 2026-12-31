@@ -1,0 +1,1336 @@
+{
+  "director": "DIR-20261231-1050-R28",
+  "base_head": "3c8a5752ff183e635d88d187dc4522ee19e82cf5",
+  "status": "R115 independent R106 source-only HOLD; no new numbered build/export, R101/R106 unchanged, production 3255 unchanged",
+  "scope": "Native Linux headless Godot 4.8 exact isolated local TLS, synthetic v17 seed after Orin, scripted ordinary keyboard W/Tab/1/2/3/Shift/E/ESC plus controlled yaw, 1024x576 gl_compatibility project; actual HUD action-strip selector and font measurements, not rendered/physical Windows/GPU/WAN/human/video",
+  "base_pins": {
+    "r101": {
+      "authority": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1",
+      "game.pck": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e",
+      "flow.bin": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+      "native.pck": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+    },
+    "r106": {
+      "authority": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "game.pck": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+      "flow.bin": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+      "native.pck": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    }
+  },
+  "pack_sha256": {
+    "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+  },
+  "original_source_sha256": {
+    "trial_runtime.gd": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c",
+    "realm_journey.gd": "11d1d1db46eb552ff3c9292ea53f0e238c52588e622110633e2ccbd391e8a8ec",
+    "trial_hud.gd": "f64e53d4bc352bbe588bc64ba9967ecd68980344bfea38343039cf4443192d29",
+    "realm_story.gd": "3fff6df0d84ea1c0ee8e1fb99fed49c57391fc74b6bf5f8f9c74a7ccc7eccf25",
+    "realm_regional_quests.gd": "cdf1912f90f04d154ff5befc456922fb85cb5b4083e42c654cdedb75f4ac1de3",
+    "lore.gd": "cf20eb5f24eab20a52e0db58f897fb437a34fcc91539858f4b6733c67b28ed30",
+    "game.gd": "767c103d7f2b6f887040f3a6ecb1708a999a8fa75a4286e3efa7bd70cb513a54"
+  },
+  "candidate_runtime_sha256": "963ab8e8d7ae2f90ed2e0cece876d175d6125e1685cd46f2a50363bee46cbf13",
+  "patch_sha256": "28d530b42ddf70aec7199d650c22c1b486cb914d542c07612e8b163f12b82959",
+  "patch_zero_fuzz_forward_reverse": true,
+  "live_start": {
+    "build": 3255,
+    "authenticated_ready_unoccupied_no_intent_pt": "12:05:51.597",
+    "public_health_200_ready_pt": "12:06:05",
+    "channel": 3255,
+    "deployment_prefix": "056d0b00",
+    "version_prefix": "14a12d2a",
+    "observation_historical": true
+  },
+  "runs": [
+    {
+      "mode": "held",
+      "fixture": "native-held-1798747855",
+      "journey": {
+        "locked Mara before Shade_key_intent_delta": 1,
+        "locked beacon before second Shade_key_intent_delta": 1,
+        "resume_error": 0.0,
+        "rows": [
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Hearth   \u2022   Fully rested",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 281.0,
+            "hp": 156.0,
+            "mark": "cold after Orin",
+            "max_hp": 156.0,
+            "note": "Hearth \u2022 Full health \u2022 Walk on when ready",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+            "regional": true,
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 1/3   \u2022   Shades 0/4",
+              "task": "Defeat Shorebound Shade 1/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 204,
+            "within": true
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 156.0,
+            "mark": "locked Mara before Shade",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              207.322036743164,
+              0.0,
+              16.046537399292
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 1/3   \u2022   Shades 0/4",
+              "task": "Defeat Shorebound Shade 1/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 410,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 156.0,
+            "mark": "locked Mara before Shade after ordinary E",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              207.322036743164,
+              0.0,
+              16.046537399292
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 95,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 1/3   \u2022   Shades 0/4",
+              "task": "Defeat Shorebound Shade 1/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 417,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.600000023841858,
+            "font_px": 280.0,
+            "hp": 156.0,
+            "mark": "first Shade defeated",
+            "max_hp": 156.0,
+            "note": "",
+            "notice": "Guardian defeated   \u2022   L   Story",
+            "notice_age": 4.73874685185185,
+            "ore": 0,
+            "p": [
+              164.048919677734,
+              0.0,
+              25.7415866851807
+            ],
+            "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+            "regional": true,
+            "seal": 0,
+            "seq": 101,
+            "story": [
+              1033,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "M map \u2022 E when close",
+              "progress": "Evidence 1/3   \u2022   Shades 1/4",
+              "task": "Speak to Salvager Mara",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Ask what happened when the beacon failed."
+            },
+            "tick": 658,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "E   Speak to Mara",
+            "click_contact": {
+              "book": [
+                1033,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "build": 3257,
+              "hero": 188968717,
+              "label": "E  \u2022  Speak to Mara  \u00b7  Click",
+              "mode": "interact",
+              "note": "E   Speak to Mara",
+              "op": "story_0_2",
+              "site": 0
+            },
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 116.0,
+            "hp": 156.0,
+            "mark": "Mara ready after Shade",
+            "max_hp": 156.0,
+            "note": "E   Speak to Mara",
+            "notice": "Guardian defeated   \u2022   L   Story",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              205.977630615234,
+              0.0,
+              14.5402431488037
+            ],
+            "prompt": "E   Speak to Mara",
+            "regional": true,
+            "seal": 0,
+            "seq": 101,
+            "story": [
+              1033,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Press E to speak",
+              "progress": "Evidence 1/3   \u2022   Shades 1/4",
+              "task": "Speak to Salvager Mara",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Ask what happened when the beacon failed."
+            },
+            "tick": 819,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "Salvager Mara \u2022 Evidence recorded",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 156.0,
+            "mark": "Mara evidence recorded",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 4.76697333333333,
+            "ore": 0,
+            "p": [
+              205.977630615234,
+              0.0,
+              14.5402431488037
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 102,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 825,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 156.0,
+            "mark": "locked beacon before second Shade",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.508972167969,
+              0.0,
+              -15.8095350265503
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 103,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 1016,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 156.0,
+            "mark": "locked beacon before second Shade after ordinary E",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.508972167969,
+              0.0,
+              -15.8095350265503
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 104,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 1024,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 6,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 156.0,
+            "mark": "final locked beacon before leave",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.508972167969,
+              0.0,
+              -15.8095350265503
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 104,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 1024,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 156.0,
+            "mark": "cold resume",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.508972167969,
+              0.0,
+              -15.8095350265503
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 1082,
+            "within": false
+          }
+        ],
+        "scope": "Actual exact stock R106 native TLS local isolated synthetic v17; candidate client trial_runtime.gd source-only local clarification; no world/authority changes, physical Windows/GPU/WAN or qualifying video."
+      },
+      "supervision": {
+        "mode": "held",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 5,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 6,
+            "size": 181,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 7,
+            "size": 206,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 181,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 9,
+            "size": 206,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 10,
+            "size": 181,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 11,
+            "size": 206,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 12,
+            "size": 420,
+            "kind": "ledger"
+          },
+          {
+            "seq": 13,
+            "size": 420,
+            "kind": "ledger"
+          },
+          {
+            "seq": 14,
+            "size": 186,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 15,
+            "size": 211,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 16,
+            "size": 211,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      }
+    },
+    {
+      "mode": "candidate",
+      "fixture": "native-candidate-1798747916",
+      "journey": {
+        "locked Mara before Shade_key_intent_delta": 1,
+        "locked beacon before second Shade_key_intent_delta": 1,
+        "resume_error": 0.0,
+        "rows": [
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Hearth   \u2022   Fully rested",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 281.0,
+            "hp": 156.0,
+            "mark": "cold after Orin",
+            "max_hp": 156.0,
+            "note": "Hearth \u2022 Full health \u2022 Walk on when ready",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              188.0,
+              0.0,
+              67.0
+            ],
+            "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+            "regional": true,
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 1/3   \u2022   Shades 0/4",
+              "task": "Defeat Shorebound Shade 1/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 179,
+            "within": true
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 351.0,
+            "hp": 156.0,
+            "mark": "locked Mara before Shade",
+            "max_hp": 156.0,
+            "note": "Salvager Mara \u2022 Next: Defeat Shorebound Shade 1/4",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              207.409149169922,
+              0.0,
+              15.7791814804077
+            ],
+            "prompt": "Salvager Mara \u2022 Next: Defeat Shorebound Shade 1/4",
+            "regional": true,
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 1/3   \u2022   Shades 0/4",
+              "task": "Defeat Shorebound Shade 1/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 386,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 351.0,
+            "hp": 156.0,
+            "mark": "locked Mara before Shade after ordinary E",
+            "max_hp": 156.0,
+            "note": "Salvager Mara \u2022 Next: Defeat Shorebound Shade 1/4",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              207.409149169922,
+              0.0,
+              15.7791814804077
+            ],
+            "prompt": "Salvager Mara \u2022 Next: Defeat Shorebound Shade 1/4",
+            "regional": true,
+            "seal": 0,
+            "seq": 95,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 1/3   \u2022   Shades 0/4",
+              "task": "Defeat Shorebound Shade 1/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 394,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 7,
+            "base": "",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.600000023841858,
+            "font_px": 280.0,
+            "hp": 137.440002441406,
+            "mark": "first Shade defeated",
+            "max_hp": 156.0,
+            "note": "",
+            "notice": "Guardian defeated   \u2022   L   Story",
+            "notice_age": 4.74429599999999,
+            "ore": 0,
+            "p": [
+              163.613723754883,
+              0.0,
+              25.6650638580322
+            ],
+            "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+            "regional": true,
+            "seal": 0,
+            "seq": 102,
+            "story": [
+              1033,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "M map \u2022 E when close",
+              "progress": "Evidence 1/3   \u2022   Shades 1/4",
+              "task": "Speak to Salvager Mara",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Ask what happened when the beacon failed."
+            },
+            "tick": 637,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 7,
+            "base": "E   Speak to Mara",
+            "click_contact": {
+              "book": [
+                1033,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "build": 3257,
+              "hero": 1489455507,
+              "label": "E  \u2022  Speak to Mara  \u00b7  Click",
+              "mode": "interact",
+              "note": "E   Speak to Mara",
+              "op": "story_0_2",
+              "site": 0
+            },
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 116.0,
+            "hp": 137.440002441406,
+            "mark": "Mara ready after Shade",
+            "max_hp": 156.0,
+            "note": "E   Speak to Mara",
+            "notice": "Guardian defeated   \u2022   L   Story",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              206.129028320312,
+              0.0,
+              14.4916772842407
+            ],
+            "prompt": "E   Speak to Mara",
+            "regional": true,
+            "seal": 0,
+            "seq": 102,
+            "story": [
+              1033,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Press E to speak",
+              "progress": "Evidence 1/3   \u2022   Shades 1/4",
+              "task": "Speak to Salvager Mara",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Ask what happened when the beacon failed."
+            },
+            "tick": 797,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 7,
+            "base": "Salvager Mara \u2022 Evidence recorded",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 314.0,
+            "hp": 137.440002441406,
+            "mark": "Mara evidence recorded",
+            "max_hp": 156.0,
+            "note": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 4.76388888888888,
+            "ore": 0,
+            "p": [
+              206.129028320312,
+              0.0,
+              14.4916772842407
+            ],
+            "prompt": "Tab target \u2022 Hold 1 Attack \u2022 2 Skill \u2022 Shift dodge",
+            "regional": true,
+            "seal": 0,
+            "seq": 103,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 803,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 7,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 374.0,
+            "hp": 137.440002441406,
+            "mark": "locked beacon before second Shade",
+            "max_hp": 156.0,
+            "note": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.581115722656,
+              0.0,
+              -15.7591772079468
+            ],
+            "prompt": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "regional": true,
+            "seal": 0,
+            "seq": 104,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 993,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 7,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 374.0,
+            "hp": 137.440002441406,
+            "mark": "locked beacon before second Shade after ordinary E",
+            "max_hp": 156.0,
+            "note": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.581115722656,
+              0.0,
+              -15.7591772079468
+            ],
+            "prompt": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "regional": true,
+            "seal": 0,
+            "seq": 105,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 1001,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 7,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 374.0,
+            "hp": 137.440002441406,
+            "mark": "final locked beacon before leave",
+            "max_hp": 156.0,
+            "note": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "notice": "Salvager Mara \u2022 Evidence recorded",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.581115722656,
+              0.0,
+              -15.7591772079468
+            ],
+            "prompt": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "regional": true,
+            "seal": 0,
+            "seq": 105,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 1001,
+            "within": false
+          },
+          {
+            "aether": 1,
+            "aid": 0,
+            "base": "Complete the previous clue and guardian first",
+            "click_contact": {},
+            "commission": 1,
+            "dodge": 0.0,
+            "font_px": 374.0,
+            "hp": 137.440002441406,
+            "mark": "cold resume",
+            "max_hp": 156.0,
+            "note": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "notice": "",
+            "notice_age": 0.0,
+            "ore": 0,
+            "p": [
+              167.581115722656,
+              0.0,
+              -15.7591772079468
+            ],
+            "prompt": "Fractured beacon \u2022 Next: Defeat Shorebound Shade 2/4",
+            "regional": true,
+            "seal": 0,
+            "seq": 94,
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ],
+            "task": {
+              "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+              "progress": "Evidence 2/3   \u2022   Shades 1/4",
+              "task": "Defeat Shorebound Shade 2/4",
+              "title": "THE BROKEN BEACON \u2022 1/3",
+              "why": "Clear the guardians to uncover your memory."
+            },
+            "tick": 1049,
+            "within": false
+          }
+        ],
+        "scope": "Actual exact stock R106 native TLS local isolated synthetic v17; candidate client trial_runtime.gd source-only local clarification; no world/authority changes, physical Windows/GPU/WAN or qualifying video."
+      },
+      "supervision": {
+        "mode": "candidate",
+        "dual": false,
+        "client_exit": 0,
+        "observer_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 179,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 5,
+            "size": 204,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 6,
+            "size": 181,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 7,
+            "size": 206,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 8,
+            "size": 181,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 9,
+            "size": 206,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 10,
+            "size": 181,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 11,
+            "size": 206,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 12,
+            "size": 206,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 13,
+            "size": 420,
+            "kind": "ledger"
+          },
+          {
+            "seq": 14,
+            "size": 420,
+            "kind": "ledger"
+          },
+          {
+            "seq": 15,
+            "size": 186,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 16,
+            "size": 211,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 17,
+            "size": 211,
+            "kind": "personal_fog"
+          }
+        ],
+        "durable": {
+          "main": {
+            "story": [
+              1035,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "commissions": 1,
+            "ore": 0,
+            "aether": 1,
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "errors": [],
+        "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+        "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      }
+    }
+  ],
+  "initial_fixture_failure": "Nonexistent t.tracking queried by external harness before recording snapshot; no game-code defect. Retained failed log, corrected to tracked first card.",
+  "verdict": "ACCEPT as source-only local clarification of independently reproduced HUD ambiguity within tracked first story, HOLD release; no changes to Story.use, combat, actor, route, world or save; actual danger/target guard source-reviewed, no physical media acceptance."
+}

@@ -1,0 +1,41 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -5510,6 +5510,11 @@
+ 		if not hero.is_empty() and Journey.first_stage(frame,hero,realm_build)==0:
+ 			var raw:=Sim.Story.prompt(frame.get("story",Sim.Story.EMPTY),hero.p,realm_build>=Sim.Story.Regional.BUILD)
+ 			if raw.begins_with("L   ") and normal==story_context_label(raw):return normal
++			# The action strip must explain a nearby locked witness, rather
++			# than repeating distant combat controls. No contact is made usable.
++			if normal==raw and last_snapshot_age<=.45 and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and frame.get("award_state",0)!=2 and hero.hp>0 and hero.get("travel_lock",0.)<=.05 and danger.is_empty() and selected_target().is_empty():
++				var local_hint:=starter_locked_contact_hint(raw,frame.get("story",Sim.Story.EMPTY),hero.p,realm_build>=Sim.Story.Regional.BUILD)
++				if local_hint!=raw:return local_hint
+ 			return starter_direction_note(Journey.beacon_prompt(frame,hero,realm_build,normal))
+ 	if frame.get("phase","")!="outpost" or accord_view.is_empty() or frame.get("hub_fault",false) or departing or not nearby_rescue().is_empty():return normal
+ 	var me:Dictionary=frame.get("players",{}).get(local_id(),{})
+@@ -5551,6 +5556,26 @@
+ 		return extra+" • "+normal
+ 	return normal+(" • 7 Accept" if extra.begins_with("7 Accept") else " • 7 commission")
+ 
++# Local clarification only when the stock starter contact is actually locked.
++# Existing authority and interaction selection still use Story.use unchanged.
++static func starter_locked_contact_hint(raw:String,book:Array,pos:Vector3,regional:bool)->String:
++	if raw!="Complete the previous clue and guardian first" or not regional or not Sim.Story.valid(book):return raw
++	if Sim.Land.Sites.nearby(pos)!=0:return raw
++	var bits:int=book[0]
++	var slot:=-1
++	for j in range(3):
++		if pos.distance_to(Sim.Land.SITES[0]+Sim.Story.SHARDS[j])<=Sim.Story.REACH:
++			slot=j;break
++	if slot<0 or bits&(1<<slot) or Sim.Story.Regional.evidence_ready(bits,slot):return raw
++	var next:=""
++	if not (bits&Sim.Story.TALK):next="Speak to the Lost Wayfarer"
++	else:
++		var step:Vector2i=Sim.Story.Regional.next_objective(bits,Sim.Story.Lore.REGIONS[0].count)
++		if step.x==0 and step.y in range(3):next=Sim.Story.Regional.CONTACTS[0][step.y][1]
++		elif step.x==1:next="Defeat Shorebound Shade %d/%d"%[step.y+1,Sim.Story.Lore.REGIONS[0].count]
++	if next.is_empty():return raw
++	return "%s • Next: %s"%[Sim.Story.Regional.CONTACTS[0][slot][0],next]
++
+ func base_prompt()->String:
+ 	var phase:String=frame.get("phase","connecting")
+ 	if departing: return "Leaving session…"
