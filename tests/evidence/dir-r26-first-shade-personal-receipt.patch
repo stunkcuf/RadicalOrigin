@@ -1,0 +1,25 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -3228,6 +3228,13 @@
+ 	if decoded.is_empty(): return
+ 	decoded["camp_services"]=camp_services
+ 	var previous:Array=my_map.get("story",[])
++	# Compact snapshots omit personal story, so the tracked first-journey
++	# confirmation belongs to this reliable acknowledged personal map.
++	# Do not infer a receipt on first login, replay, another route or loss.
++	var first_confirmation:=""
++	if running and joined and not hosting and wants_realm and not departing and realm_build>=Journey.GUIDANCE_BUILD and current_route()==Journey.FIRST_MODE and Journey.first_stage(frame,frame.get("players",{}).get(local_id(),{}),realm_build)==0 and not frame.get("hub_fault",false) and Sim.Story.valid(previous) and Sim.Story.valid(decoded.story):
++		if previous.slice(1)==decoded.story.slice(1) and (int(previous[0]) & ~int(decoded.story[0]))==0:
++			first_confirmation=Journey.first_receipt(int(previous[0]),int(decoded.story[0]))
+ 	my_map=decoded
+ 	frame.merge(my_map,true)
+ 	if previous.is_empty() or previous==decoded.story: return
+@@ -3239,6 +3246,8 @@
+ 		elif delta&Sim.Story.TALK:
+ 			if not departing and not chat_open: open_story()
+ 			return
++		elif i==0 and not first_confirmation.is_empty():
++			gear_notice=first_confirmation
+ 		elif delta&7:
+ 			var evidence:=2 if delta&4 else 1 if delta&2 else 0
+ 			gear_notice=Sim.Story.Regional.CONTACTS[i][clampi(evidence,0,2)][0]+" • Evidence recorded" if realm_build>=Sim.Story.Regional.BUILD and Sim.Story.Regional.branch(i) else "+1 Memory fragment   •   I   Inventory"

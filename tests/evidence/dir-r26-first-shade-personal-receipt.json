@@ -1,0 +1,529 @@
+{
+  "director": "DIR-20261231-0450-R26",
+  "state": "R109 isolated source-only HOLD; R101/R106 immutable; R108 separate HOLD; 3255 remains live",
+  "base_head": "94d75486025ba9a2732848f64926dc2341438480",
+  "base_source_sha256": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c",
+  "candidate_source_sha256": "6c6008db919c0e89a7476058dfeca09057ac0929d827245c0023d245e6b61043",
+  "patch_sha256": "a6a9b3f897013b9bcf73642027295eef90916e2296329019ea5a107b52ad587e",
+  "base_pins": {
+    "r101": {
+      "authority": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1",
+      "game.pck": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e",
+      "flow.bin": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+      "native.pck": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+    },
+    "r106": {
+      "authority": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "game.pck": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+      "flow.bin": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+      "native.pck": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    }
+  },
+  "pack_sha256": {
+    "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+  },
+  "source_and_log_sha256": {
+    "trial_runtime.gd": "6c6008db919c0e89a7476058dfeca09057ac0929d827245c0023d245e6b61043",
+    "native_receipt.py": "b3564f805a3d9d07e8c118a8f02118631a7a8d4d333ca61512424ae72c65b5d0",
+    "host/verify.gd": "4cb99152f8f569200bfa3903b8ebef88367f36f5b5b23cf673ba919481a920f5",
+    "host/project.godot": "6beade47b5a910a81f17003ea837d6493f282f4fbd5e94c698e7963ccef61e65",
+    "host/tls_motion_source.txt": "aacfb4e3af8256848dd95a96d04407d740e32748981c81ef1650cdeffd2a29a3",
+    "publish/tests/evidence/dir-r26-first-shade-personal-receipt.patch": "a6a9b3f897013b9bcf73642027295eef90916e2296329019ea5a107b52ad587e",
+    "patch-verify/apply.log": "5ca33f1dc795a9337c6be138dfda6d8f58614f27d3be0e23a73c144ce4d4e407",
+    "patch-verify/reverse.log": "5ca33f1dc795a9337c6be138dfda6d8f58614f27d3be0e23a73c144ce4d4e407",
+    "out/native-held/escape.json": "a6646eed7cf3dc0aedb08fb080c13f3a51afd9dd4cd18eea29ff56437f7db667",
+    "out/native-held/supervision.json": "d65e83458536eb439ccd4ab953ab3e8e21cc510dfcb44c30b5ea4bb2261551ba",
+    "out/native-held/client.log": "b1f86413665c209485383729e8d39e1b7dfd0338124260193a36fa277f1ae4e9",
+    "out/native-held/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52",
+    "out/native-candidate/escape.json": "0e0f5a0d9b2a9c4eb2262e5a96c0f7e6ffdc6224de5b67e13db61ac8030038a8",
+    "out/native-candidate/supervision.json": "f18d4a4d9fed1a8befaa40ba223c34afd8776fc3921bd251edef1fe4dabfac2b",
+    "out/native-candidate/client.log": "244387a7b023e4af619c28f3cf1e94a3fbbfaf6e75de93a511a0530333f07c3b",
+    "out/native-candidate/server.log": "b6b7b9c409971a584104886076903cf8ade30bcb346258586285dd33f08c7a52"
+  },
+  "archive": {
+    "bytes": 93228,
+    "sha256": "ec323a4cecfd5088458932d43b3eebe4f8ecd335b9b29c88b5b2aeb300fa3288",
+    "members": 16
+  },
+  "observed_initial_live": {
+    "build": 3255,
+    "public_health": "200 ready",
+    "heartbeat_utc_ms": 1798726251562,
+    "heartbeat_pacific": "2026-12-31 06:10:51.562",
+    "ready": true,
+    "occupied_at_read": false,
+    "intent_at_read": false,
+    "active_containers": 1,
+    "worker_deployment": "056d0b00-c7f0-4a0a-83c3-3f4115fb319a",
+    "worker_version": "14a12d2a-6e35-4f81-b009-ab89b153452e",
+    "channel_git_blob": "cf847ec51c380ac455316b5c13ee76f17b67bb6e",
+    "release_git_blob": "53e51b4a8562f329db664aa5602ee1992940a395",
+    "bridge_git_blob": "b5ce547e3fb6f2fa695f5adfa1a22ed7aa92b20a"
+  },
+  "held_compiled": {
+    "receipt_rows": [
+      {
+        "age": 0.0,
+        "book": 1025,
+        "notice": "",
+        "route": "first_journey",
+        "task": "Defeat Shorebound Shade 1/4",
+        "tick": 233
+      },
+      {
+        "age": 5.0,
+        "book": 1033,
+        "notice": "Guardian defeated   \u2022   L   Story",
+        "route": "first_journey",
+        "task": "Speak to Salvager Mara",
+        "tick": 461
+      }
+    ],
+    "rows": [
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "Hearth   \u2022   Fully rested",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "cold after Orin",
+        "max_hp": 156.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          188.0,
+          0.0,
+          67.0
+        ],
+        "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+          "progress": "Evidence 1/3   \u2022   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 233,
+        "within": true
+      },
+      {
+        "aether": 1,
+        "aid": 7,
+        "base": "",
+        "commission": 1,
+        "dodge": 0.600000023841858,
+        "hp": 137.440002441406,
+        "mark": "actual first Shade credit",
+        "max_hp": 156.0,
+        "notice": "Guardian defeated   \u2022   L   Story",
+        "notice_age": 4.77191355555556,
+        "ore": 0,
+        "p": [
+          162.188415527344,
+          0.0,
+          34.4440956115723
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 101,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 465,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "cold resume",
+        "max_hp": 156.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          162.188415527344,
+          0.0,
+          34.4440956115723
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 513,
+        "within": false
+      }
+    ],
+    "scope": "Scripted Linux headless actual local TLS first guardian reliable-map acknowledgement; exact R106 pack and native authority; candidate isolated client runtime override only."
+  },
+  "held_supervision": {
+    "mode": "held",
+    "dual": false,
+    "client_exit": 0,
+    "observer_exit": 0,
+    "receipts": [
+      {
+        "seq": 1,
+        "size": 0,
+        "kind": "startup"
+      },
+      {
+        "seq": 2,
+        "size": 179,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 3,
+        "size": 204,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 4,
+        "size": 204,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 5,
+        "size": 420,
+        "kind": "ledger"
+      },
+      {
+        "seq": 6,
+        "size": 204,
+        "kind": "personal_fog"
+      }
+    ],
+    "durable": {
+      "main": {
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "commissions": 1,
+        "ore": 0,
+        "aether": 1,
+        "advancement": [
+          65,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "errors": [],
+    "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+    "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+  },
+  "candidate_source_override": {
+    "receipt_rows": [
+      {
+        "age": 0.0,
+        "book": 1025,
+        "notice": "",
+        "route": "first_journey",
+        "task": "Defeat Shorebound Shade 1/4",
+        "tick": 230
+      },
+      {
+        "age": 5.0,
+        "book": 1033,
+        "notice": "Shade defeated \u2022 1/4 cleared",
+        "route": "first_journey",
+        "task": "Speak to Salvager Mara",
+        "tick": 458
+      }
+    ],
+    "rows": [
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "Hearth   \u2022   Fully rested",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "cold after Orin",
+        "max_hp": 156.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          188.0,
+          0.0,
+          67.0
+        ],
+        "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+          "progress": "Evidence 1/3   \u2022   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 230,
+        "within": true
+      },
+      {
+        "aether": 1,
+        "aid": 7,
+        "base": "",
+        "commission": 1,
+        "dodge": 0.5,
+        "hp": 137.440002441406,
+        "mark": "actual first Shade credit",
+        "max_hp": 156.0,
+        "notice": "Shade defeated \u2022 1/4 cleared",
+        "notice_age": 4.76713411111111,
+        "ore": 0,
+        "p": [
+          162.219100952148,
+          0.0,
+          34.4104690551758
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 101,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 463,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 137.440002441406,
+        "mark": "cold resume",
+        "max_hp": 156.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          162.219100952148,
+          0.0,
+          34.4104690551758
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 512,
+        "within": false
+      }
+    ],
+    "scope": "Scripted Linux headless actual local TLS first guardian reliable-map acknowledgement; exact R106 pack and native authority; candidate isolated client runtime override only."
+  },
+  "candidate_supervision": {
+    "mode": "candidate",
+    "dual": false,
+    "client_exit": 0,
+    "observer_exit": 0,
+    "receipts": [
+      {
+        "seq": 1,
+        "size": 0,
+        "kind": "startup"
+      },
+      {
+        "seq": 2,
+        "size": 179,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 3,
+        "size": 204,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 4,
+        "size": 204,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 5,
+        "size": 420,
+        "kind": "ledger"
+      },
+      {
+        "seq": 6,
+        "size": 204,
+        "kind": "personal_fog"
+      }
+    ],
+    "durable": {
+      "main": {
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "commissions": 1,
+        "ore": 0,
+        "aether": 1,
+        "advancement": [
+          65,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "errors": [],
+    "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+    "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+  },
+  "durable_exact_equal": true,
+  "limitations": [
+    "Local Linux Godot 4.8 scripted headless loopback, 1024x576; no physical Windows/GPU/WAN/human or qualifying in-engine capture",
+    "Observed live client HUD message state and existing drawing code; not rendered pixels or visual readability acceptance",
+    "Only first guardian receipt verified; reused first-stage helper may also give existing named witness receipt on acknowledged evidence; no full first journey, no candidate compiled export",
+    "Native authority and exact R106 compiled bridge/flow/packs unchanged, source override only; no production or staging write"
+  ]
+}
