@@ -1,0 +1,110 @@
+--- a/game/trial_sim.gd
++++ b/game/trial_sim.gd
+@@ -45,6 +45,16 @@
+ # This is a server-only floor; earned protection, normal cooldown and refunds
+ # still apply, but refunds cannot erase the exposed interval.
+ const DODGE_EXPOSED_RECOVERY=PURSUIT_HIT
++# Provisional internal tuning marker inherited from the held source chain,
++# not a published build assignment. Re-pin at the actual release boundary.
++const DODGE_TUNING_BUILD=3257
++const DODGE_STARTER_COOLDOWN=3.6
++
++static func dodge_cooldown(p:Dictionary,advance:Array,set_rank:int,mastered:bool,triad:bool,build:int=DODGE_TUNING_BUILD)->float:
++	var base:=DODGE_STARTER_COOLDOWN if build>=DODGE_TUNING_BUILD else 1.8
++	var raw:float=(base-Reservoir.dodge_bonus(int(p.get("tidal",0))))*(Progress.factor(advance,2) if Progress.valid(advance) else 1.)*Loadouts.dodge_factor(set_rank,mastered,triad)*Marks.factor(p,1)*Charms.wrist_dodge(p,build)
++	if build<DODGE_TUNING_BUILD:return raw
++	return maxf(raw,Progress.guard(advance,Armguard.guard(p,build),build)+DODGE_EXPOSED_RECOVERY)
+ const HUNT_SUPPORT_BUILD=3054
+ const HUNT_SUPPORT_TICKS=160 # Eight seconds from a real enemy hit.
+ const HUNT_SUPPORT_MIN=5. # Actual wound HP restored, not nominal spell power.
+@@ -282,8 +292,8 @@
+ 	p.fx=p.p
+ 	p.hits=0
+ 	p.revives=0
+-	for key in ["basic","power","heal","dodge","invuln","hub_cd"]: p[key]=0.0
+-	p.dodge=float(p.dodge_recovery_floor)
++	for key in ["basic","power","heal","invuln","hub_cd"]: p[key]=0.0
++	p.dodge=maxf(float(p.dodge),float(p.dodge_recovery_floor))
+ 	players[id]=p
+ 
+ static func zone_for_phase(value:String)->int:
+@@ -1361,8 +1371,8 @@
+ 		p.move=Vector2.ZERO
+ 		p.queued=[]
+ 		p.hub_cd=0.0
+-		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
+-		p.dodge=float(p.dodge_recovery_floor)
++		for key in ["basic","power","heal","invuln"]: p[key]=0.0
++		p.dodge=maxf(float(p.dodge),float(p.dodge_recovery_floor))
+ 
+ func movement(id:int,seq:int,dir:Vector2)->bool:
+ 	if not players.has(id): rejected+=1;return false
+@@ -1652,8 +1662,8 @@
+ 		p.revives=0
+ 		p.field_contrib=false
+ 		p.erase("salvage_choice");p.erase("salvage_generation")
+-		for key in ["basic","power","heal","dodge","invuln","hub_cd"]: p[key]=0.0
+-		p.dodge=float(p.dodge_recovery_floor)
++		for key in ["basic","power","heal","invuln","hub_cd"]: p[key]=0.0
++		p.dodge=maxf(float(p.dodge),float(p.dodge_recovery_floor))
+ 	var scale_:float=1.0+float(maxi(0,players.size()-1))*.30
+ 	for i in range(WILD_HOMES.size()):
+ 		var profile:Dictionary=Combat.profile(1,0) if i==0 else Combat.profile(3,1) if i==1 else Combat.profile(5,1)
+@@ -2161,8 +2171,8 @@
+ 		Weapon.rhythm_clear(p)
+ 		Counter.clear(p)
+ 		p.p=arrival_position(int(p.slot))
+-		for key in ["basic","power","heal","dodge","invuln"]: p[key]=0.0
+-		p.dodge=float(p.dodge_recovery_floor)
++		for key in ["basic","power","heal","invuln"]: p[key]=0.0
++		p.dodge=maxf(float(p.dodge),float(p.dodge_recovery_floor))
+ 		p.queued=[]
+ 		p.move=Vector2.ZERO
+ 		p.hits=0
+@@ -2881,7 +2891,7 @@
+ 			p.erase("interpose_guard")
+ 			p.invuln=Progress.guard(p.advancement,Armguard.guard(p))
+ 			p.dodge_recovery_floor=float(p.invuln)+DODGE_EXPOSED_RECOVERY
+-			p.dodge=maxf(float(p.dodge_recovery_floor),(1.8-Reservoir.dodge_bonus(p.tidal))*Progress.factor(p.advancement,2)*Loadouts.dodge_factor(Loadouts.active(p),Loadouts.mastered(p),Loadouts.triad_active(p))*Marks.factor(p,1)*Charms.wrist_dodge(p))
++			p.dodge=maxf(float(p.dodge_recovery_floor),dodge_cooldown(p,p.advancement,Loadouts.active(p),Loadouts.mastered(p),Loadouts.triad_active(p)))
+ 		_: return
+ 	p.action=2 if code==Kit.ALTERNATE else code
+ 	p.fx=fx_at
+--- a/game/realm_inventory.gd
++++ b/game/realm_inventory.gd
+@@ -478,6 +478,15 @@
+ 			var base:float=[8.,7.,6.,10.][style]
+ 			return "Class sustain [3]: %.2fs → %.2fs"%[base*Sets.sustain_factor(active,master,triad)*Gear.sustain_factor(me,build,book),base*Sets.sustain_factor(rank_,future,future_triad)*Gear.sustain_factor(me,build,book)]
+ 		Sets.PURSUIT:
++			if build>=Sim.DODGE_TUNING_BUILD:
++				var p:=me.duplicate()
++				p.boss_mark_view=build>=Marks.BUILD
++				var next:=p.duplicate()
++				var c:=Sets.chest(rank_)
++				var w:=Sets.weapon(rank_)
++				next.armor=[int(me.armor[0])|(1<<(c-1)),c]
++				next.weapon_choice=[int(me.weapon_choice[0])|(1<<(w-1)),w]
++				return "Dodge [Shift]: %.2fs → %.2fs"%[Sim.dodge_cooldown(p,advance,active,master,triad,build),Sim.dodge_cooldown(next,advance,rank_,future,future_triad,build)]
+ 			var base:float=(1.8-Sim.Reservoir.dodge_bonus(me.get("tidal",0)))*(Sim.Progress.factor(advance,2) if Sim.Progress.valid(advance) else 1.)
+ 			return "Dodge [Shift]: %.2fs → %.2fs"%[base*Sets.dodge_factor(active,master,triad)*Charms.wrist_dodge(me,build),base*Sets.dodge_factor(rank_,future,future_triad)*Charms.wrist_dodge(me,build)]
+ 		Sets.CONDUIT:
+@@ -506,7 +515,7 @@
+ 		"power":Sim.Kit.cd(style,2)*Sim.Progress.factor(advance,1)*Sets.signature_factor(active,master,triad),
+ 		"basic_cd":Sim.Kit.cd(style,1)*Earned.basic(p,book,build)*Charms.basic(p,book,build),
+ 		"sustain":[8.,7.,6.,10.][style]*Sets.sustain_factor(active,master,triad)*Gear.sustain_factor(p,build,book)*Marks.factor(p,3),
+-		"dodge":(1.8-Sim.Reservoir.dodge_bonus(p.tidal))*Sim.Progress.factor(advance,2)*Sets.dodge_factor(active,master,triad)*Marks.factor(p,1)*Charms.wrist_dodge(p,build),
++		"dodge":Sim.dodge_cooldown(p,advance,active,master,triad,build),
+ 		"tonic":Earned.tonic(p,book,build)+Charms.tonic(p,book,build)
+ 	}
+ 
+--- a/game/realm_earned_gear.gd
++++ b/game/realm_earned_gear.gd
+@@ -708,7 +708,7 @@
+ 	# existing modern-party negotiation protects the compatible action path.
+ 	if not donor.get("shelterweave_view",false) or not ally.get("shelterweave_view",false):return
+ 	var rank_:=shelterweave_rank(donor,donor.get("story",[]),build)
+-	if rank_>0:ally.dodge=maxf(0.,float(ally.dodge)-SHELTERWEAVE_REFUND[rank_]*(.5 if split else 1.))
++	if rank_>0:ally.dodge=maxf(float(ally.get("dodge_recovery_floor",0.)),float(ally.dodge)-SHELTERWEAVE_REFUND[rank_]*(.5 if split else 1.))
+ 
+ # Earned personal sorting tool: sacrifice one of the three ordinary material
+ # cache yields to extract two of the other raw material. No free or tonic gain.

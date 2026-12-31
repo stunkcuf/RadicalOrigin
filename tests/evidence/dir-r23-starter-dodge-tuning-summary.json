@@ -1,0 +1,3775 @@
+{
+  "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+  "director": "DIR-20261230-2335-R23",
+  "run": "R100 2026-12-31 Pacific 01:00",
+  "source_parent": "ff1cc474cc44808ba51f4f80626a3a616cd51435",
+  "live_start": {
+    "build": 3255,
+    "channel_bytes": 1130684,
+    "channel_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+    "public_health": "ready",
+    "private_heartbeat_pt": "01:01:51.920",
+    "private_read_pt": "01:02:27.738",
+    "ready": true,
+    "occupied": false,
+    "intent_present": false,
+    "scope": "historical observation only; no promoted build"
+  },
+  "pins": {
+    "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+    "inherited_release_info": 3257,
+    "base": {
+      "native.pck": {
+        "bytes": 5160732,
+        "sha256": "67690c78dfdb4f0c00aa15a267b6a6324ff1955c83e15cf832cb1f77525204cf"
+      },
+      "flow.bin": {
+        "bytes": 1395720,
+        "sha256": "778e627dc18f4de453616453b7a6d7606d08dda28f661a60908ff2f158adcb03"
+      },
+      "game.pck": {
+        "bytes": 1404572,
+        "sha256": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      },
+      "authority": {
+        "bytes": 80988720,
+        "sha256": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea"
+      }
+    },
+    "resources": {
+      "native": {
+        "unchanged": 409,
+        "changed": [
+          "realm_earned_gear.gdc",
+          "realm_inventory.gdc",
+          "trial_sim.gdc"
+        ]
+      },
+      "flow": {
+        "unchanged": 114,
+        "changed": [
+          "realm_earned_gear.gdc",
+          "realm_inventory.gdc",
+          "trial_sim.gdc"
+        ],
+        "added": []
+      },
+      "bridge": {
+        "unchanged": 6,
+        "changed": [
+          "flow.bin",
+          "release_bridge.gdc"
+        ]
+      }
+    },
+    "output": {
+      "native.pck": {
+        "bytes": 5161788,
+        "sha256": "173334a29492108a27bcf3e1a29f18458b0270d9026fb0bd36ed37a5cd83c868"
+      },
+      "authority": {
+        "bytes": 80989776,
+        "sha256": "14ad6416ac1a7e3fc19fb062016556b6495824c67a700f931a6bbb54351d4ab9"
+      },
+      "flow.bin": {
+        "bytes": 1396776,
+        "sha256": "f6a704e5f06b4b650dd0eb3224a7bb4d0a4f454c34a1f6ab66b4df5026b3bb80"
+      },
+      "game.pck": {
+        "bytes": 1405628,
+        "sha256": "34860c509d91bdd636ce95ef7b5470d92b5bf6faad0044bcb4c479b68a4be4db"
+      },
+      "release_bridge.gd": {
+        "bytes": 7135,
+        "sha256": "ea0b57fb947dafdcb3a75f86c775a38151d04516b809152d51b314df4afd6eb4"
+      },
+      "compiled-changes.pck": {
+        "bytes": 231256,
+        "sha256": "bcaebdbbf30c6fa5bd3b40e85fe6c7222c416fb3af4e2b85ad04eef7b1795ff1"
+      },
+      "bridge_compiled.gdc": {
+        "bytes": 6433,
+        "sha256": "6ae55e5b93baf77d1938ec8b57bf34cb2c820683deeed178641a81d2c470151b"
+      }
+    },
+    "compiled_scripts": {
+      "realm_earned_gear.gdc": {
+        "bytes": 26872,
+        "sha256": "dc32e14d071022d6df667f1b82f83883fded38e734b533230498847c107a2d67"
+      },
+      "realm_inventory.gdc": {
+        "bytes": 84209,
+        "sha256": "0fbdaebcb6ee6f78a1776cdb27a4894b58428856f96234f83e8d99511c513f25"
+      },
+      "trial_sim.gdc": {
+        "bytes": 118549,
+        "sha256": "ba4de05d973532ac9a57e89b68e96b475d0325401a6110d8058a4a1fe0e21c4f"
+      }
+    },
+    "source": {
+      "trial_sim.gd": "74bfecc430112542e99f0473d3b545d01658034dc6ba74c3db432d33462c956a",
+      "realm_inventory.gd": "de68597febfd8514704eaf3983d8dda5db3aebb03f03f1c89950633ceadc37ca",
+      "realm_earned_gear.gd": "3a68b2200e8da4ffdd53984bd271189cc918fec2e72f1955d5c08d8f92a14e1e"
+    }
+  },
+  "patch_sha256": "437f6723a084f9547cff29410e4371c33253c10874d2e380b423f91b48fed2af",
+  "audit_sha256": "d79ccdbe06cc3a49dcf61ad060bc98f28223dfefe42e24026f6d17cac398bc82",
+  "original_linux_boot": "e9698110dde51053067832e82d24a9a0fda2e494f4f1dd1ff481ada70f071728",
+  "reconstruction": "four exact files size/hash matched; original six full packs unchanged; no live publication",
+  "progression": {
+    "held": {
+      "sha256": "67690c78dfdb4f0c00aa15a267b6a6324ff1955c83e15cf832cb1f77525204cf",
+      "save_version": 17,
+      "save_unchanged": true,
+      "cases": {
+        "concord": {
+          "contact_damage_ticks": 30,
+          "exposed_ticks_after_first": 30,
+          "gap_ticks_between_dodges": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "guarded_ticks_after_first": 150,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              1.65,
+              1.35,
+              1.65
+            ],
+            [
+              34,
+              1.65,
+              1.35,
+              1.65
+            ],
+            [
+              67,
+              1.65,
+              1.35,
+              1.65
+            ],
+            [
+              100,
+              1.65,
+              1.35,
+              1.65
+            ],
+            [
+              133,
+              1.65,
+              1.35,
+              1.65
+            ],
+            [
+              166,
+              1.65,
+              1.35,
+              1.65
+            ]
+          ],
+          "transfer": {}
+        },
+        "evasion": {
+          "contact_damage_ticks": 36,
+          "exposed_ticks_after_first": 36,
+          "gap_ticks_between_dodges": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "guarded_ticks_after_first": 144,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              1.45,
+              1.15,
+              1.45
+            ],
+            [
+              30,
+              1.45,
+              1.15,
+              1.45
+            ],
+            [
+              59,
+              1.45,
+              1.15,
+              1.45
+            ],
+            [
+              88,
+              1.45,
+              1.15,
+              1.45
+            ],
+            [
+              117,
+              1.45,
+              1.15,
+              1.45
+            ],
+            [
+              146,
+              1.45,
+              1.15,
+              1.45
+            ],
+            [
+              175,
+              1.45,
+              1.15,
+              1.45
+            ]
+          ],
+          "transfer": {}
+        },
+        "other_peer": {
+          "contact_damage_ticks": 30,
+          "exposed_ticks_after_first": 30,
+          "gap_ticks_between_dodges": [
+            6,
+            6,
+            6,
+            6
+          ],
+          "guarded_ticks_after_first": 150,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              37,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              73,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              109,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              145,
+              1.8,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "resume": {
+          "contact_damage_ticks": 30,
+          "exposed_ticks_after_first": 30,
+          "gap_ticks_between_dodges": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "guarded_ticks_after_first": 150,
+          "refund": [],
+          "resume": {
+            "pos_equal": true,
+            "post_cd": 1.65,
+            "post_floor": 1.65,
+            "post_inv": 1.35,
+            "pre_cd": 1.75,
+            "pre_floor": 1.75,
+            "pre_inv": 1.45,
+            "returned": true,
+            "single_use": true
+          },
+          "starts": [
+            [
+              1,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              35,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              71,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              107,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              143,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              179,
+              1.8,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "rogue_sustain": {
+          "contact_damage_ticks": 30,
+          "exposed_ticks_after_first": 30,
+          "gap_ticks_between_dodges": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "guarded_ticks_after_first": 150,
+          "refund": [
+            {
+              "action": 3,
+              "after": 1.55,
+              "before": 1.6,
+              "floor": 1.55,
+              "guard": 1.25
+            }
+          ],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              36,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              72,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              108,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              144,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              180,
+              1.8,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "stacked": {
+          "contact_damage_ticks": 30,
+          "exposed_ticks_after_first": 30,
+          "gap_ticks_between_dodges": [
+            6,
+            6,
+            6,
+            6
+          ],
+          "guarded_ticks_after_first": 150,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              37,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              73,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              109,
+              1.8,
+              1.5,
+              1.8
+            ],
+            [
+              145,
+              1.8,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "starter": {
+          "contact_damage_ticks": 95,
+          "exposed_ticks_after_first": 95,
+          "gap_ticks_between_dodges": [
+            19,
+            19,
+            19,
+            19
+          ],
+          "guarded_ticks_after_first": 85,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              1.8,
+              0.85,
+              1.15
+            ],
+            [
+              37,
+              1.8,
+              0.85,
+              1.15
+            ],
+            [
+              73,
+              1.8,
+              0.85,
+              1.15
+            ],
+            [
+              109,
+              1.8,
+              0.85,
+              1.15
+            ],
+            [
+              145,
+              1.8,
+              0.85,
+              1.15
+            ]
+          ],
+          "transfer": {}
+        },
+        "transfer": {
+          "contact_damage_ticks": 0,
+          "exposed_ticks_after_first": 0,
+          "gap_ticks_between_dodges": [],
+          "guarded_ticks_after_first": 2,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              1.8,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {
+            "post_cd": 1.75,
+            "post_floor": 1.75,
+            "post_inv": 0.0,
+            "pre_floor": 1.75,
+            "transferred": true,
+            "travel_lock": 1.0
+          }
+        }
+      }
+    },
+    "candidate": {
+      "sha256": "173334a29492108a27bcf3e1a29f18458b0270d9026fb0bd36ed37a5cd83c868",
+      "save_version": 17,
+      "save_unchanged": true,
+      "cases": {
+        "concord": {
+          "contact_damage_ticks": 72,
+          "exposed_ticks_after_first": 72,
+          "gap_ticks_between_dodges": [
+            24,
+            24,
+            24
+          ],
+          "guarded_ticks_after_first": 108,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              2.52,
+              1.35,
+              1.65
+            ],
+            [
+              52,
+              2.52,
+              1.35,
+              1.65
+            ],
+            [
+              103,
+              2.52,
+              1.35,
+              1.65
+            ],
+            [
+              154,
+              2.52,
+              1.35,
+              1.65
+            ]
+          ],
+          "transfer": {}
+        },
+        "evasion": {
+          "contact_damage_ticks": 88,
+          "exposed_ticks_after_first": 88,
+          "gap_ticks_between_dodges": [
+            29,
+            29,
+            29
+          ],
+          "guarded_ticks_after_first": 92,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              2.592,
+              1.15,
+              1.45
+            ],
+            [
+              53,
+              2.592,
+              1.15,
+              1.45
+            ],
+            [
+              105,
+              2.592,
+              1.15,
+              1.45
+            ],
+            [
+              157,
+              2.592,
+              1.15,
+              1.45
+            ]
+          ],
+          "transfer": {}
+        },
+        "other_peer": {
+          "contact_damage_ticks": 60,
+          "exposed_ticks_after_first": 60,
+          "gap_ticks_between_dodges": [
+            17,
+            17,
+            17
+          ],
+          "guarded_ticks_after_first": 120,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              48,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              95,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              142,
+              2.304,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "resume": {
+          "contact_damage_ticks": 62,
+          "exposed_ticks_after_first": 62,
+          "gap_ticks_between_dodges": [
+            17,
+            17,
+            17
+          ],
+          "guarded_ticks_after_first": 118,
+          "refund": [],
+          "resume": {
+            "pos_equal": true,
+            "post_cd": 2.154,
+            "post_floor": 1.65,
+            "post_inv": 1.35,
+            "pre_cd": 2.254,
+            "pre_floor": 1.75,
+            "pre_inv": 1.45,
+            "returned": true,
+            "single_use": true
+          },
+          "starts": [
+            [
+              1,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              46,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              93,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              140,
+              2.304,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "rogue_sustain": {
+          "contact_damage_ticks": 57,
+          "exposed_ticks_after_first": 57,
+          "gap_ticks_between_dodges": [
+            6,
+            17,
+            17,
+            17
+          ],
+          "guarded_ticks_after_first": 123,
+          "refund": [
+            {
+              "action": 3,
+              "after": 1.55,
+              "before": 2.104,
+              "floor": 1.55,
+              "guard": 1.25
+            }
+          ],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              36,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              83,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              130,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              177,
+              2.304,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "stacked": {
+          "contact_damage_ticks": 60,
+          "exposed_ticks_after_first": 60,
+          "gap_ticks_between_dodges": [
+            17,
+            17,
+            17
+          ],
+          "guarded_ticks_after_first": 120,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              48,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              95,
+              2.304,
+              1.5,
+              1.8
+            ],
+            [
+              142,
+              2.304,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {}
+        },
+        "starter": {
+          "contact_damage_ticks": 129,
+          "exposed_ticks_after_first": 129,
+          "gap_ticks_between_dodges": [
+            56,
+            56
+          ],
+          "guarded_ticks_after_first": 51,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              3.6,
+              0.85,
+              1.15
+            ],
+            [
+              74,
+              3.6,
+              0.85,
+              1.15
+            ],
+            [
+              147,
+              3.6,
+              0.85,
+              1.15
+            ]
+          ],
+          "transfer": {}
+        },
+        "transfer": {
+          "contact_damage_ticks": 0,
+          "exposed_ticks_after_first": 0,
+          "gap_ticks_between_dodges": [],
+          "guarded_ticks_after_first": 2,
+          "refund": [],
+          "resume": {},
+          "starts": [
+            [
+              1,
+              2.304,
+              1.5,
+              1.8
+            ]
+          ],
+          "transfer": {
+            "post_cd": 2.254,
+            "post_floor": 1.75,
+            "post_inv": 0.0,
+            "pre_floor": 1.75,
+            "transferred": true,
+            "travel_lock": 1.0
+          }
+        }
+      }
+    }
+  },
+  "tuning": {
+    "held": {
+      "ally_refund": {
+        "after": 0.4,
+        "before": 2.4,
+        "floor": 1.8,
+        "rank": 2
+      },
+      "build": 3257,
+      "fails": [],
+      "low_resource_encounter": {
+        "defeated": true,
+        "events": [
+          {
+            "dodge": 0.0,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 1,
+            "tick": 13,
+            "wind": 0.82
+          },
+          {
+            "cd": 1.8,
+            "delta": 4.08001518249512,
+            "event": "action",
+            "foe_hp": 148.0,
+            "hp": 20.0,
+            "skill": 4,
+            "tick": 23
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 1.5,
+            "before_hp": 20.0,
+            "cooldown": 1.45,
+            "event": "resolve",
+            "guard": 0.5,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 1,
+            "tick": 30
+          },
+          {
+            "dodge": 0.0,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 2,
+            "tick": 59,
+            "wind": 0.6724
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 0.0,
+            "before_hp": 20.0,
+            "cooldown": 0.0,
+            "event": "resolve",
+            "guard": 0.0,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 2,
+            "tick": 73
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.280000537633896,
+            "event": "action",
+            "foe_hp": 120.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 74
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.0,
+            "event": "action",
+            "foe_hp": 92.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 90
+          },
+          {
+            "dodge": 0.0,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 3,
+            "tick": 102,
+            "wind": 0.6724
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 0.0,
+            "before_hp": 20.0,
+            "cooldown": 0.0,
+            "event": "resolve",
+            "guard": 0.0,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 3,
+            "tick": 116
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.280000537633896,
+            "event": "action",
+            "foe_hp": 64.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 117
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.0,
+            "event": "action",
+            "foe_hp": 36.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 133
+          },
+          {
+            "dodge": 0.0,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 4,
+            "tick": 145,
+            "wind": 0.6724
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 0.0,
+            "before_hp": 20.0,
+            "cooldown": 0.0,
+            "event": "resolve",
+            "guard": 0.0,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 4,
+            "tick": 159
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.280000537633896,
+            "event": "action",
+            "foe_hp": 8.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 160
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.0,
+            "event": "action",
+            "foe_hp": 0.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 176
+          }
+        ],
+        "hits": 6,
+        "home": [
+          156.0,
+          0.0,
+          28.0
+        ],
+        "hp": 20.0,
+        "stock": [
+          0,
+          0,
+          0
+        ],
+        "ticks": 176,
+        "warnings": 4
+      },
+      "pack": "67690c78dfdb4f0c00aa15a267b6a6324ff1955c83e15cf832cb1f77525204cf",
+      "projection": [
+        {
+          "actual": 1.8,
+          "comparison": "Dodge [Shift]: 1.80s \u2192 1.62s",
+          "floor": 1.15,
+          "guard": 0.85,
+          "legacy_3255": 1.8,
+          "mastered": false,
+          "mode": "starter",
+          "projected": 1.8,
+          "transfer": {
+            "accepted": true,
+            "after": 1.15,
+            "before": 1.8,
+            "guard": 0.0
+          },
+          "triad": false
+        },
+        {
+          "actual": 1.8,
+          "comparison": "Dodge [Shift]: 0.86s \u2192 0.67s",
+          "floor": 1.8,
+          "guard": 1.5,
+          "legacy_3255": 0.736848,
+          "mastered": true,
+          "mode": "stacked",
+          "projected": 0.736848,
+          "transfer": {
+            "accepted": true,
+            "after": 1.8,
+            "before": 1.8,
+            "guard": 0.0
+          },
+          "triad": false
+        },
+        {
+          "actual": 1.65,
+          "comparison": "Dodge [Shift]: 0.77s \u2192 0.77s",
+          "floor": 1.65,
+          "guard": 1.35,
+          "legacy_3255": 0.6631632,
+          "mastered": false,
+          "mode": "pursuit",
+          "projected": 0.6631632,
+          "triad": false
+        },
+        {
+          "actual": 1.65,
+          "comparison": "Dodge [Shift]: 0.72s \u2192 0.72s",
+          "floor": 1.65,
+          "guard": 1.35,
+          "legacy_3255": 0.61895232,
+          "mastered": true,
+          "mode": "pursuit_mastery",
+          "projected": 0.61895232,
+          "triad": false
+        },
+        {
+          "actual": 1.65,
+          "comparison": "Dodge [Shift]: 0.67s \u2192 0.67s",
+          "floor": 1.65,
+          "guard": 1.35,
+          "legacy_3255": 0.57474144,
+          "mastered": true,
+          "mode": "pursuit_triad",
+          "projected": 0.57474144,
+          "triad": true
+        }
+      ],
+      "routes": {
+        "low_hp_no_tonics": {
+          "hp": 18.0,
+          "path_m": 69.3998336791992,
+          "position": [
+            35.8000106811523,
+            0.0,
+            -35.0
+          ],
+          "start": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "starts": [
+            [
+              1,
+              1.8,
+              0.85
+            ],
+            [
+              37,
+              1.8,
+              0.85
+            ],
+            [
+              73,
+              1.8,
+              0.85
+            ],
+            [
+              109,
+              1.8,
+              0.85
+            ],
+            [
+              145,
+              1.8,
+              0.85
+            ]
+          ],
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        },
+        "walk": {
+          "hp": 150.0,
+          "path_m": 50.3997821807861,
+          "position": [
+            31.9999980926514,
+            0.0,
+            -35.0
+          ],
+          "start": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "starts": [],
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        },
+        "walk_and_repeat": {
+          "hp": 150.0,
+          "path_m": 69.3998336791992,
+          "position": [
+            35.8000106811523,
+            0.0,
+            -35.0
+          ],
+          "start": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "starts": [
+            [
+              1,
+              1.8,
+              0.85
+            ],
+            [
+              37,
+              1.8,
+              0.85
+            ],
+            [
+              73,
+              1.8,
+              0.85
+            ],
+            [
+              109,
+              1.8,
+              0.85
+            ],
+            [
+              145,
+              1.8,
+              0.85
+            ]
+          ],
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "scope": "exact isolated compiled authority; schema valid synthetic v17 profiles and real starter guardian spawn; direct scripted input at 20Hz, not native real-time motion"
+    },
+    "candidate": {
+      "ally_refund": {
+        "after": 1.8,
+        "before": 2.4,
+        "floor": 1.8,
+        "rank": 2
+      },
+      "build": 3257,
+      "fails": [],
+      "low_resource_encounter": {
+        "defeated": true,
+        "events": [
+          {
+            "dodge": 0.0,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 1,
+            "tick": 13,
+            "wind": 0.82
+          },
+          {
+            "cd": 3.6,
+            "delta": 4.08001518249512,
+            "event": "action",
+            "foe_hp": 148.0,
+            "hp": 20.0,
+            "skill": 4,
+            "tick": 23
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 3.3,
+            "before_hp": 20.0,
+            "cooldown": 3.25,
+            "event": "resolve",
+            "guard": 0.5,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 1,
+            "tick": 30
+          },
+          {
+            "dodge": 1.80000000000001,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 2,
+            "tick": 59,
+            "wind": 0.6724
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 1.15000000000001,
+            "before_hp": 20.0,
+            "cooldown": 1.1,
+            "event": "resolve",
+            "guard": 0.0,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 2,
+            "tick": 73
+          },
+          {
+            "cd": 1.05,
+            "delta": 0.280000537633896,
+            "event": "action",
+            "foe_hp": 120.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 74
+          },
+          {
+            "cd": 0.250000000000004,
+            "delta": 0.0,
+            "event": "action",
+            "foe_hp": 92.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 90
+          },
+          {
+            "dodge": 0.0,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 3,
+            "tick": 102,
+            "wind": 0.6724
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 0.0,
+            "before_hp": 20.0,
+            "cooldown": 0.0,
+            "event": "resolve",
+            "guard": 0.0,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 3,
+            "tick": 116
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.280000537633896,
+            "event": "action",
+            "foe_hp": 64.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 117
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.0,
+            "event": "action",
+            "foe_hp": 36.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 133
+          },
+          {
+            "dodge": 0.0,
+            "event": "warning",
+            "hp": 20.0,
+            "inside": true,
+            "kind": "swipe",
+            "sequence": 4,
+            "tick": 145,
+            "wind": 0.6724
+          },
+          {
+            "after_hp": 20.0,
+            "before_cd": 0.0,
+            "before_hp": 20.0,
+            "cooldown": 0.0,
+            "event": "resolve",
+            "guard": 0.0,
+            "inside": false,
+            "kind": "swipe",
+            "sequence": 4,
+            "tick": 159
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.280000537633896,
+            "event": "action",
+            "foe_hp": 8.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 160
+          },
+          {
+            "cd": 0.0,
+            "delta": 0.0,
+            "event": "action",
+            "foe_hp": 0.0,
+            "hp": 20.0,
+            "skill": 1,
+            "tick": 176
+          }
+        ],
+        "hits": 6,
+        "home": [
+          156.0,
+          0.0,
+          28.0
+        ],
+        "hp": 20.0,
+        "stock": [
+          0,
+          0,
+          0
+        ],
+        "ticks": 176,
+        "warnings": 4
+      },
+      "pack": "173334a29492108a27bcf3e1a29f18458b0270d9026fb0bd36ed37a5cd83c868",
+      "projection": [
+        {
+          "actual": 3.6,
+          "comparison": "Dodge [Shift]: 3.60s \u2192 3.24s",
+          "floor": 1.15,
+          "guard": 0.85,
+          "legacy_3255": 1.8,
+          "mastered": false,
+          "mode": "starter",
+          "projected": 3.6,
+          "transfer": {
+            "accepted": true,
+            "after": 3.6,
+            "before": 3.6,
+            "guard": 0.0
+          },
+          "triad": false
+        },
+        {
+          "actual": 1.8,
+          "comparison": "Dodge [Shift]: 1.80s \u2192 1.65s",
+          "floor": 1.8,
+          "guard": 1.5,
+          "legacy_3255": 0.736848,
+          "mastered": true,
+          "mode": "stacked",
+          "projected": 1.8,
+          "transfer": {
+            "accepted": true,
+            "after": 1.8,
+            "before": 1.8,
+            "guard": 0.0
+          },
+          "triad": false
+        },
+        {
+          "actual": 1.65,
+          "comparison": "Dodge [Shift]: 1.65s \u2192 1.65s",
+          "floor": 1.65,
+          "guard": 1.35,
+          "legacy_3255": 0.6631632,
+          "mastered": false,
+          "mode": "pursuit",
+          "projected": 1.65,
+          "triad": false
+        },
+        {
+          "actual": 1.65,
+          "comparison": "Dodge [Shift]: 1.65s \u2192 1.65s",
+          "floor": 1.65,
+          "guard": 1.35,
+          "legacy_3255": 0.61895232,
+          "mastered": true,
+          "mode": "pursuit_mastery",
+          "projected": 1.65,
+          "triad": false
+        },
+        {
+          "actual": 1.65,
+          "comparison": "Dodge [Shift]: 1.65s \u2192 1.65s",
+          "floor": 1.65,
+          "guard": 1.35,
+          "legacy_3255": 0.57474144,
+          "mastered": true,
+          "mode": "pursuit_triad",
+          "projected": 1.65,
+          "triad": true
+        }
+      ],
+      "routes": {
+        "low_hp_no_tonics": {
+          "hp": 18.0,
+          "path_m": 61.7998123168945,
+          "position": [
+            35.8000106811523,
+            0.0,
+            -35.0
+          ],
+          "start": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "starts": [
+            [
+              1,
+              3.6,
+              0.85
+            ],
+            [
+              74,
+              3.6,
+              0.85
+            ],
+            [
+              147,
+              3.6,
+              0.85
+            ]
+          ],
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        },
+        "walk": {
+          "hp": 150.0,
+          "path_m": 50.3997821807861,
+          "position": [
+            31.9999980926514,
+            0.0,
+            -35.0
+          ],
+          "start": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "starts": [],
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        },
+        "walk_and_repeat": {
+          "hp": 150.0,
+          "path_m": 61.7998123168945,
+          "position": [
+            35.8000106811523,
+            0.0,
+            -35.0
+          ],
+          "start": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "starts": [
+            [
+              1,
+              3.6,
+              0.85
+            ],
+            [
+              74,
+              3.6,
+              0.85
+            ],
+            [
+              147,
+              3.6,
+              0.85
+            ]
+          ],
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "scope": "exact isolated compiled authority; schema valid synthetic v17 profiles and real starter guardian spawn; direct scripted input at 20Hz, not native real-time motion"
+    }
+  },
+  "boundary_and_heal": {
+    "held": {
+      "cold_v17": true,
+      "direct_medic": {
+        "accepted": true,
+        "after_cd": 0.0,
+        "after_floor": 1.65,
+        "before_cd": 1.7,
+        "before_floor": 1.7,
+        "hp_after": 85.0,
+        "hp_before": 20.0,
+        "receipt_count": 1,
+        "stock": [
+          0,
+          0,
+          1
+        ]
+      },
+      "fails": [],
+      "pack": "67690c78dfdb4f0c00aa15a267b6a6324ff1955c83e15cf832cb1f77525204cf",
+      "receipts": [
+        {
+          "op": "drink_tonic",
+          "stock": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "op": "drink_tonic",
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "resets": [
+        {
+          "after": 1.15,
+          "before": 1.8,
+          "floor": 1.15,
+          "guard": 0.0,
+          "method": "return_outpost"
+        },
+        {
+          "after": 1.15,
+          "before": 1.8,
+          "floor": 1.15,
+          "guard": 0.0,
+          "method": "reset_trial"
+        },
+        {
+          "after": 1.15,
+          "before": 1.8,
+          "floor": 1.15,
+          "guard": 0.0,
+          "method": "start_wilds"
+        }
+      ],
+      "scope": "isolated exact compiled World, synthetic authenticated-style v17 profiles, fixture authorization predicate; actual queued medic/triage rules and actual Store transaction, callback rejection injected, not network party test. Direct internal reset diagnostics.",
+      "split_triage": {
+        "accepted": true,
+        "after_cd": 1.35,
+        "after_floor": 1.75,
+        "ally_hp": 50.0,
+        "donor_hp": 138.0,
+        "receipt_count": 2,
+        "stock": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "candidate": {
+      "cold_v17": true,
+      "direct_medic": {
+        "accepted": true,
+        "after_cd": 1.65,
+        "after_floor": 1.65,
+        "before_cd": 2.204,
+        "before_floor": 1.7,
+        "hp_after": 85.0,
+        "hp_before": 20.0,
+        "receipt_count": 1,
+        "stock": [
+          0,
+          0,
+          1
+        ]
+      },
+      "fails": [],
+      "pack": "173334a29492108a27bcf3e1a29f18458b0270d9026fb0bd36ed37a5cd83c868",
+      "receipts": [
+        {
+          "op": "drink_tonic",
+          "stock": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "op": "drink_tonic",
+          "stock": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "resets": [
+        {
+          "after": 3.6,
+          "before": 3.6,
+          "floor": 1.15,
+          "guard": 0.0,
+          "method": "return_outpost"
+        },
+        {
+          "after": 3.6,
+          "before": 3.6,
+          "floor": 1.15,
+          "guard": 0.0,
+          "method": "reset_trial"
+        },
+        {
+          "after": 3.6,
+          "before": 3.6,
+          "floor": 1.15,
+          "guard": 0.0,
+          "method": "start_wilds"
+        }
+      ],
+      "scope": "isolated exact compiled World, synthetic authenticated-style v17 profiles, fixture authorization predicate; actual queued medic/triage rules and actual Store transaction, callback rejection injected, not network party test. Direct internal reset diagnostics.",
+      "split_triage": {
+        "accepted": true,
+        "after_cd": 1.75,
+        "after_floor": 1.75,
+        "ally_hp": 50.0,
+        "donor_hp": 138.0,
+        "receipt_count": 2,
+        "stock": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "effects": {
+    "build": 3257,
+    "cases": {
+      "accord": {
+        "after": 1.8,
+        "armor_tech_cd": 20.0,
+        "before": 1.8,
+        "counter": 0,
+        "effect_consumed": true,
+        "floor": 1.8,
+        "guard": 1.5,
+        "power": 0.0,
+        "refund": 0.0,
+        "sustain_cd": 0.0,
+        "target_hp": 500.0
+      },
+      "alternate": {
+        "after": 1.8,
+        "armor_tech_cd": 0.0,
+        "before": 1.8,
+        "counter": 0,
+        "effect_consumed": true,
+        "floor": 1.8,
+        "guard": 1.5,
+        "power": 3.96,
+        "refund": 0.0,
+        "sustain_cd": 0.0,
+        "target_hp": 442.8352
+      },
+      "directions": [
+        [
+          0,
+          0,
+          3.80001068115234,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          0,
+          1,
+          2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          0,
+          2,
+          0.0,
+          3.80000495910645,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          0,
+          3,
+          -2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          0,
+          4,
+          -3.79999160766602,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          0,
+          5,
+          -2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          0,
+          6,
+          0.0,
+          -3.80001068115234,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          0,
+          7,
+          2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          0,
+          3.80001068115234,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          1,
+          2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          2,
+          0.0,
+          3.80000495910645,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          3,
+          -2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          4,
+          -3.79999160766602,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          5,
+          -2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          6,
+          0.0,
+          -3.80001068115234,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          1,
+          7,
+          2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          0,
+          3.80001068115234,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          1,
+          2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          2,
+          0.0,
+          3.80000495910645,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          3,
+          -2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          4,
+          -3.79999160766602,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          5,
+          -2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          6,
+          0.0,
+          -3.80001068115234,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          2,
+          7,
+          2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          0,
+          3.80001068115234,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          1,
+          2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          2,
+          0.0,
+          3.80000495910645,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          3,
+          -2.68699645996094,
+          2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          4,
+          -3.79999160766602,
+          0.0,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          5,
+          -2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          6,
+          0.0,
+          -3.80001068115234,
+          3.6,
+          0.85,
+          3.59999990463257
+        ],
+        [
+          3,
+          7,
+          2.68699645996094,
+          -2.68699645996094,
+          3.6,
+          0.85,
+          3.59999990463257
+        ]
+      ],
+      "resonance": {
+        "after": 1.65,
+        "armor_tech_cd": 0.0,
+        "before": 1.65,
+        "counter": 2,
+        "effect_consumed": true,
+        "floor": 1.65,
+        "guard": 1.35,
+        "power": 0.0,
+        "refund": 0.0,
+        "sustain_cd": 0.0,
+        "target_hp": 439.149056
+      },
+      "resonance_slack": {
+        "after": 2.5308,
+        "armor_tech_cd": 0.0,
+        "before": 2.9808,
+        "counter": 2,
+        "effect_consumed": true,
+        "floor": 1.25,
+        "guard": 0.95,
+        "power": 0.0,
+        "refund": 0.45,
+        "sustain_cd": 0.0,
+        "target_hp": 454.8416
+      },
+      "sustain": {
+        "after": 1.8,
+        "armor_tech_cd": 0.0,
+        "before": 1.8,
+        "counter": 0,
+        "effect_consumed": true,
+        "floor": 1.8,
+        "guard": 1.5,
+        "power": 0.0,
+        "refund": 0.0,
+        "sustain_cd": 6.0,
+        "target_hp": 500.0
+      }
+    },
+    "fails": [],
+    "scope": "Exact compiled simulation; schema-valid synthetic advanced profiles, fixture ready gear/abilities and seeded counter opening, actual action/effect paths; isolated direction input/wire snapshot. No human, graphics or real-scale proof.",
+    "sha256": "173334a29492108a27bcf3e1a29f18458b0270d9026fb0bd36ed37a5cd83c868"
+  },
+  "native": {
+    "native-pass-held-starter": {
+      "join": {
+        "build": 3257,
+        "hp": 150.0,
+        "pos": "(-4.5, 0.0, 13.0)",
+        "rank": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "held": {
+        "echoes": 32,
+        "start_tick": 293,
+        "end_tick": 357,
+        "seq_delta": 1,
+        "server_delta": 1
+      },
+      "repeat": {
+        "attempts": 87,
+        "observed_exposed_snapshots_between": [
+          19,
+          20,
+          18,
+          19
+        ],
+        "starts": [
+          [
+            362,
+            2,
+            1.79999995231628,
+            0.850000023841858,
+            "(3.100001, 0.0, 31.48004)"
+          ],
+          [
+            398,
+            3,
+            1.79999995231628,
+            0.850000023841858,
+            "(-0.699999, 0.0, 31.48004)"
+          ],
+          [
+            435,
+            4,
+            1.79999995231628,
+            0.850000023841858,
+            "(3.100001, 0.0, 31.48004)"
+          ],
+          [
+            471,
+            5,
+            1.79999995231628,
+            0.850000023841858,
+            "(-0.699999, 0.0, 31.48004)"
+          ],
+          [
+            507,
+            6,
+            1.79999995231628,
+            0.850000023841858,
+            "(3.100001, 0.0, 31.48004)"
+          ]
+        ]
+      },
+      "rejoin": {
+        "after_hp": 150.0,
+        "after_pos": "(6.900002, 0.0, 31.48004)",
+        "cd": 0.0,
+        "distance": 0.0,
+        "elapsed_ticks": 48,
+        "expected_cd": 0.0,
+        "invuln": 0.0,
+        "prior_cd": 1.79999995231628,
+        "prior_hp": 150.0,
+        "prior_pos": "(6.900002, 0.0, 31.48004)",
+        "same_rank": true
+      },
+      "supervision": {
+        "mode": "held",
+        "profile": "starter",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 148,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 148,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": true,
+        "errors": [],
+        "authority_sha": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea",
+        "bridge_sha": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      }
+    },
+    "native-pass-held-advanced": {
+      "join": {
+        "build": 3257,
+        "hp": 162.0,
+        "pos": "(-4.5, 0.0, 13.0)",
+        "rank": [
+          19000,
+          0,
+          0,
+          7
+        ]
+      },
+      "held": {
+        "echoes": 32,
+        "start_tick": 248,
+        "end_tick": 314,
+        "seq_delta": 1,
+        "server_delta": 1
+      },
+      "repeat": {
+        "attempts": 87,
+        "observed_exposed_snapshots_between": [
+          6,
+          8,
+          6,
+          7
+        ],
+        "starts": [
+          [
+            318,
+            2,
+            1.79999995231628,
+            1.5,
+            "(3.100001, 0.0, 31.48004)"
+          ],
+          [
+            354,
+            3,
+            1.79999995231628,
+            1.5,
+            "(-0.699999, 0.0, 31.48004)"
+          ],
+          [
+            392,
+            4,
+            1.79999995231628,
+            1.5,
+            "(3.100001, 0.0, 31.48004)"
+          ],
+          [
+            428,
+            5,
+            1.79999995231628,
+            1.5,
+            "(-0.699999, 0.0, 31.48004)"
+          ],
+          [
+            465,
+            6,
+            1.79999995231628,
+            1.5,
+            "(3.100001, 0.0, 31.48004)"
+          ]
+        ]
+      },
+      "rejoin": {
+        "after_hp": 162.0,
+        "after_pos": "(6.900002, 0.0, 31.48004)",
+        "cd": 0.100000001490116,
+        "distance": 0.0,
+        "elapsed_ticks": 34,
+        "expected_cd": 0.099999952316284,
+        "invuln": 0.0,
+        "prior_cd": 1.79999995231628,
+        "prior_hp": 162.0,
+        "prior_pos": "(6.900002, 0.0, 31.48004)",
+        "same_rank": true
+      },
+      "supervision": {
+        "mode": "held",
+        "profile": "advanced",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": true,
+        "errors": [],
+        "authority_sha": "8b03385655bf2376aee0eb9b9caa7a52c15a42f12c7910f1445740efeb8b81ea",
+        "bridge_sha": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+      }
+    },
+    "native-pass-candidate-starter": {
+      "join": {
+        "build": 3257,
+        "hp": 150.0,
+        "pos": "(-4.5, 0.0, 13.0)",
+        "rank": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "held": {
+        "echoes": 32,
+        "start_tick": 265,
+        "end_tick": 329,
+        "seq_delta": 1,
+        "server_delta": 1
+      },
+      "repeat": {
+        "attempts": 87,
+        "observed_exposed_snapshots_between": [
+          56,
+          57
+        ],
+        "starts": [
+          [
+            336,
+            2,
+            3.59999990463257,
+            0.850000023841858,
+            "(3.100001, 0.0, 31.76004)"
+          ],
+          [
+            409,
+            3,
+            3.59999990463257,
+            0.850000023841858,
+            "(-0.699999, 0.0, 31.76004)"
+          ],
+          [
+            483,
+            4,
+            3.59999990463257,
+            0.850000023841858,
+            "(3.100001, 0.0, 31.76004)"
+          ]
+        ]
+      },
+      "rejoin": {
+        "after_hp": 150.0,
+        "after_pos": "(6.900002, 0.0, 31.76004)",
+        "cd": 1.20000004768372,
+        "distance": 0.0,
+        "elapsed_ticks": 48,
+        "expected_cd": 1.19999990463257,
+        "invuln": 0.0,
+        "prior_cd": 3.59999990463257,
+        "prior_hp": 150.0,
+        "prior_pos": "(6.900002, 0.0, 31.76004)",
+        "same_rank": true
+      },
+      "supervision": {
+        "mode": "candidate",
+        "profile": "starter",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 148,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 148,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": true,
+        "errors": [],
+        "authority_sha": "14ad6416ac1a7e3fc19fb062016556b6495824c67a700f931a6bbb54351d4ab9",
+        "bridge_sha": "34860c509d91bdd636ce95ef7b5470d92b5bf6faad0044bcb4c479b68a4be4db"
+      }
+    },
+    "native-pass-candidate-advanced": {
+      "join": {
+        "build": 3257,
+        "hp": 162.0,
+        "pos": "(-4.5, 0.0, 13.0)",
+        "rank": [
+          19000,
+          0,
+          0,
+          7
+        ]
+      },
+      "held": {
+        "echoes": 32,
+        "start_tick": 265,
+        "end_tick": 330,
+        "seq_delta": 1,
+        "server_delta": 1
+      },
+      "repeat": {
+        "attempts": 87,
+        "observed_exposed_snapshots_between": [
+          11,
+          10,
+          10,
+          11
+        ],
+        "starts": [
+          [
+            335,
+            2,
+            1.98143994808197,
+            1.5,
+            "(3.100001, 0.0, 32.04004)"
+          ],
+          [
+            376,
+            3,
+            1.98143994808197,
+            1.5,
+            "(-0.699999, 0.0, 32.04004)"
+          ],
+          [
+            418,
+            4,
+            1.98143994808197,
+            1.5,
+            "(3.100001, 0.0, 32.04004)"
+          ],
+          [
+            458,
+            5,
+            1.98143994808197,
+            1.5,
+            "(-0.699999, 0.0, 32.04004)"
+          ],
+          [
+            499,
+            6,
+            1.98143994808197,
+            1.5,
+            "(3.100001, 0.0, 32.04004)"
+          ]
+        ]
+      },
+      "rejoin": {
+        "after_hp": 162.0,
+        "after_pos": "(6.900002, 0.0, 32.04004)",
+        "cd": 0.0,
+        "distance": 0.0,
+        "elapsed_ticks": 48,
+        "expected_cd": 0.0,
+        "invuln": 0.0,
+        "prior_cd": 1.98143994808197,
+        "prior_hp": 162.0,
+        "prior_pos": "(6.900002, 0.0, 32.04004)",
+        "same_rank": true
+      },
+      "supervision": {
+        "mode": "candidate",
+        "profile": "advanced",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 165,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 165,
+            "kind": "personal_fog"
+          },
+          {
+            "seq": 4,
+            "size": 170,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 5,
+            "size": 170,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": true,
+        "errors": [],
+        "authority_sha": "14ad6416ac1a7e3fc19fb062016556b6495824c67a700f931a6bbb54351d4ab9",
+        "bridge_sha": "34860c509d91bdd636ce95ef7b5470d92b5bf6faad0044bcb4c479b68a4be4db"
+      }
+    },
+    "native-long-candidate-starter": {
+      "join": {
+        "build": 3257,
+        "hp": 150.0,
+        "pos": "(-4.5, 0.0, 13.0)",
+        "rank": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "held": {
+        "echoes": 50,
+        "start_tick": 297,
+        "end_tick": 399,
+        "seq_delta": 1,
+        "server_delta": 1
+      },
+      "repeat": {
+        "attempts": 87,
+        "observed_exposed_snapshots_between": [
+          58,
+          58
+        ],
+        "starts": [
+          [
+            404,
+            2,
+            3.59999990463257,
+            0.850000023841858,
+            "(3.100001, 0.0, 31.48004)"
+          ],
+          [
+            479,
+            3,
+            3.59999990463257,
+            0.850000023841858,
+            "(-0.699999, 0.0, 31.48004)"
+          ],
+          [
+            554,
+            4,
+            3.59999990463257,
+            0.850000023841858,
+            "(3.100001, 0.0, 31.48004)"
+          ]
+        ]
+      },
+      "rejoin": {
+        "after_hp": 150.0,
+        "after_pos": "(6.900002, 0.0, 31.48004)",
+        "cd": 0.949999988079071,
+        "distance": 0.0,
+        "elapsed_ticks": 53,
+        "expected_cd": 0.949999904632568,
+        "invuln": 0.0,
+        "prior_cd": 3.59999990463257,
+        "prior_hp": 150.0,
+        "prior_pos": "(6.900002, 0.0, 31.48004)",
+        "same_rank": true
+      },
+      "supervision": {
+        "mode": "candidate",
+        "profile": "starter",
+        "client_exit": 0,
+        "receipts": [
+          {
+            "seq": 1,
+            "size": 0,
+            "kind": "startup"
+          },
+          {
+            "seq": 2,
+            "size": 148,
+            "kind": "world_checkpoint"
+          },
+          {
+            "seq": 3,
+            "size": 148,
+            "kind": "personal_fog"
+          }
+        ],
+        "ledger_unchanged": true,
+        "errors": [],
+        "authority_sha": "14ad6416ac1a7e3fc19fb062016556b6495824c67a700f931a6bbb54351d4ab9",
+        "bridge_sha": "34860c509d91bdd636ce95ef7b5470d92b5bf6faad0044bcb4c479b68a4be4db"
+      }
+    }
+  },
+  "journey": {
+    "held-short": {
+      "view": [
+        1024,
+        576
+      ],
+      "travel_m": 755.357762694359,
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "transactions": 16,
+      "end_hp": 140.0,
+      "dodge_rows": [
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 1.8,
+          "foe": 1,
+          "guard": 0.85,
+          "position_after": [
+            163.049942016602,
+            0.0,
+            34.5573501586914
+          ],
+          "position_before": [
+            160.11247253418,
+            0.0,
+            32.1466522216797
+          ],
+          "tick": 1019,
+          "warned": true,
+          "wind": 0.82
+        },
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 1.8,
+          "foe": 1,
+          "guard": 0.85,
+          "position_after": [
+            164.90739440918,
+            0.0,
+            36.0772514343262
+          ],
+          "position_before": [
+            161.969924926758,
+            0.0,
+            33.6665534973145
+          ],
+          "tick": 1070,
+          "warned": true,
+          "wind": 0.4224
+        },
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 1.8,
+          "foe": 6,
+          "guard": 0.85,
+          "position_after": [
+            214.223663330078,
+            0.0,
+            22.4729022979736
+          ],
+          "position_before": [
+            217.27587890625,
+            0.0,
+            24.7365627288818
+          ],
+          "tick": 1694,
+          "warned": true,
+          "wind": 0.42
+        }
+      ],
+      "warning_rows": [
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 0.999999999999999,
+          "foe": 1,
+          "guard_after": 0.0499999999999998,
+          "guard_before": 0.0999999999999998,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1035
+        },
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 0.0,
+          "foe": 2,
+          "guard_after": 0.0,
+          "guard_before": 0.0,
+          "inside": false,
+          "kind": "mire",
+          "sequence": 1,
+          "tick": 1319
+        },
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 1.4,
+          "foe": 6,
+          "guard_after": 0.45,
+          "guard_before": 0.5,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1702
+        },
+        {
+          "after_hp": 140.0,
+          "before_hp": 156.0,
+          "dodge": 0.0,
+          "foe": 7,
+          "guard_after": 0.0,
+          "guard_before": 0.0,
+          "inside": true,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1967
+        }
+      ],
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 660,
+          "success_before_ms": -14556,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 655,
+          "success_before_ms": 655,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter \u2022 Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 640,
+          "success_before_ms": 640,
+          "tick": 1020
+        }
+      ],
+      "recovered_receipt": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0,
+        "before_notice": "Earthshatter \u2022 Move closer",
+        "distance": 2.7637300491333,
+        "dodge": 0.549999999999999,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter \u2022 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 598,
+        "tick": 1044
+      },
+      "menu_combat": {
+        "action_delta": 0,
+        "foe_move": 1.3124748468399,
+        "hp_after": 156.0,
+        "hp_before": 156.0,
+        "joined": true,
+        "menu": true,
+        "pos_delta": 0.0,
+        "tick_delta": 20
+      },
+      "fails": []
+    },
+    "held-wide": {
+      "view": [
+        1920,
+        1080
+      ],
+      "travel_m": 755.357762694359,
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "transactions": 16,
+      "end_hp": 140.0,
+      "dodge_rows": [
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 1.8,
+          "foe": 1,
+          "guard": 0.85,
+          "position_after": [
+            163.049942016602,
+            0.0,
+            34.5573501586914
+          ],
+          "position_before": [
+            160.11247253418,
+            0.0,
+            32.1466522216797
+          ],
+          "tick": 1019,
+          "warned": true,
+          "wind": 0.82
+        },
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 1.8,
+          "foe": 1,
+          "guard": 0.85,
+          "position_after": [
+            164.90739440918,
+            0.0,
+            36.0772514343262
+          ],
+          "position_before": [
+            161.969924926758,
+            0.0,
+            33.6665534973145
+          ],
+          "tick": 1070,
+          "warned": true,
+          "wind": 0.4224
+        },
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 1.8,
+          "foe": 6,
+          "guard": 0.85,
+          "position_after": [
+            214.223663330078,
+            0.0,
+            22.4729022979736
+          ],
+          "position_before": [
+            217.27587890625,
+            0.0,
+            24.7365627288818
+          ],
+          "tick": 1694,
+          "warned": true,
+          "wind": 0.42
+        }
+      ],
+      "warning_rows": [
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 0.999999999999999,
+          "foe": 1,
+          "guard_after": 0.0499999999999998,
+          "guard_before": 0.0999999999999998,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1035
+        },
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 0.0,
+          "foe": 2,
+          "guard_after": 0.0,
+          "guard_before": 0.0,
+          "inside": false,
+          "kind": "mire",
+          "sequence": 1,
+          "tick": 1319
+        },
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 1.4,
+          "foe": 6,
+          "guard_after": 0.45,
+          "guard_before": 0.5,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1702
+        },
+        {
+          "after_hp": 140.0,
+          "before_hp": 156.0,
+          "dodge": 0.0,
+          "foe": 7,
+          "guard_after": 0.0,
+          "guard_before": 0.0,
+          "inside": true,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1967
+        }
+      ],
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 660,
+          "success_before_ms": -14401,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 653,
+          "success_before_ms": 653,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 1.75,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter \u2022 Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 638,
+          "success_before_ms": 638,
+          "tick": 1020
+        }
+      ],
+      "recovered_receipt": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0,
+        "before_notice": "Earthshatter \u2022 Move closer",
+        "distance": 2.7637300491333,
+        "dodge": 0.549999999999999,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter \u2022 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 591,
+        "tick": 1044
+      },
+      "menu_combat": {
+        "action_delta": 0,
+        "foe_move": 1.3124748468399,
+        "hp_after": 156.0,
+        "hp_before": 156.0,
+        "joined": true,
+        "menu": true,
+        "pos_delta": 0.0,
+        "tick_delta": 20
+      },
+      "fails": []
+    },
+    "candidate-short": {
+      "view": [
+        1024,
+        576
+      ],
+      "travel_m": 754.080133318901,
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "transactions": 16,
+      "end_hp": 137.44,
+      "dodge_rows": [
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 3.6,
+          "foe": 1,
+          "guard": 0.85,
+          "position_after": [
+            163.049942016602,
+            0.0,
+            34.5573501586914
+          ],
+          "position_before": [
+            160.11247253418,
+            0.0,
+            32.1466522216797
+          ],
+          "tick": 1019,
+          "warned": true,
+          "wind": 0.82
+        },
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 3.6,
+          "foe": 6,
+          "guard": 0.85,
+          "position_after": [
+            214.429992675781,
+            0.0,
+            22.6860847473145
+          ],
+          "position_before": [
+            217.482208251953,
+            0.0,
+            24.9497451782227
+          ],
+          "tick": 1697,
+          "warned": true,
+          "wind": 0.42
+        }
+      ],
+      "warning_rows": [
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 2.8,
+          "foe": 1,
+          "guard_after": 0.0499999999999998,
+          "guard_before": 0.0999999999999998,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1035
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 156.0,
+          "dodge": 0.650000000000005,
+          "foe": 1,
+          "guard_after": 0.0,
+          "guard_before": 0.0,
+          "inside": true,
+          "kind": "swipe",
+          "sequence": 2,
+          "tick": 1078
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 137.44,
+          "dodge": 0.0,
+          "foe": 2,
+          "guard_after": 0.349999999999999,
+          "guard_before": 0.399999999999999,
+          "inside": false,
+          "kind": "mire",
+          "sequence": 1,
+          "tick": 1321
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 137.44,
+          "dodge": 3.2,
+          "foe": 6,
+          "guard_after": 0.45,
+          "guard_before": 0.5,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1705
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 137.44,
+          "dodge": 0.0,
+          "foe": 7,
+          "guard_after": 0.0499999999999995,
+          "guard_before": 0.0999999999999995,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1970
+        }
+      ],
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 659,
+          "success_before_ms": -14495,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 641,
+          "success_before_ms": 641,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 3.55,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter \u2022 Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 619,
+          "success_before_ms": 619,
+          "tick": 1020
+        }
+      ],
+      "recovered_receipt": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0,
+        "before_notice": "Earthshatter \u2022 Move closer",
+        "distance": 2.7637300491333,
+        "dodge": 2.35,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter \u2022 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 571,
+        "tick": 1044
+      },
+      "menu_combat": {
+        "action_delta": 0,
+        "foe_move": 1.3124748468399,
+        "hp_after": 156.0,
+        "hp_before": 156.0,
+        "joined": true,
+        "menu": true,
+        "pos_delta": 0.0,
+        "tick_delta": 20
+      },
+      "fails": []
+    },
+    "candidate-wide": {
+      "view": [
+        1920,
+        1080
+      ],
+      "travel_m": 754.080133318901,
+      "durable": [
+        [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        1,
+        1,
+        180.0,
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "transactions": 16,
+      "end_hp": 137.44,
+      "dodge_rows": [
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 3.6,
+          "foe": 1,
+          "guard": 0.85,
+          "position_after": [
+            163.049942016602,
+            0.0,
+            34.5573501586914
+          ],
+          "position_before": [
+            160.11247253418,
+            0.0,
+            32.1466522216797
+          ],
+          "tick": 1019,
+          "warned": true,
+          "wind": 0.82
+        },
+        {
+          "after_inside": false,
+          "before_inside": true,
+          "cd": 3.6,
+          "foe": 6,
+          "guard": 0.85,
+          "position_after": [
+            214.429992675781,
+            0.0,
+            22.6860847473145
+          ],
+          "position_before": [
+            217.482208251953,
+            0.0,
+            24.9497451782227
+          ],
+          "tick": 1697,
+          "warned": true,
+          "wind": 0.42
+        }
+      ],
+      "warning_rows": [
+        {
+          "after_hp": 156.0,
+          "before_hp": 156.0,
+          "dodge": 2.8,
+          "foe": 1,
+          "guard_after": 0.0499999999999998,
+          "guard_before": 0.0999999999999998,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1035
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 156.0,
+          "dodge": 0.650000000000005,
+          "foe": 1,
+          "guard_after": 0.0,
+          "guard_before": 0.0,
+          "inside": true,
+          "kind": "swipe",
+          "sequence": 2,
+          "tick": 1078
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 137.44,
+          "dodge": 0.0,
+          "foe": 2,
+          "guard_after": 0.349999999999999,
+          "guard_before": 0.399999999999999,
+          "inside": false,
+          "kind": "mire",
+          "sequence": 1,
+          "tick": 1321
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 137.44,
+          "dodge": 3.2,
+          "foe": 6,
+          "guard_after": 0.45,
+          "guard_before": 0.5,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1705
+        },
+        {
+          "after_hp": 137.44,
+          "before_hp": 137.44,
+          "dodge": 0.0,
+          "foe": 7,
+          "guard_after": 0.0499999999999995,
+          "guard_before": 0.0999999999999995,
+          "inside": false,
+          "kind": "swipe",
+          "sequence": 1,
+          "tick": 1970
+        }
+      ],
+      "combat_probe": [
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.75,
+          "before_notice": "",
+          "distance": 2.72619152069092,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            1,
+            1,
+            0,
+            280,
+            1,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 1,
+          "receipt": {
+            "damage": 28.0,
+            "hits": 1,
+            "kills": 0,
+            "result": 0,
+            "rhythm": 0,
+            "sequence": 1,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 660,
+          "success_before_ms": -14500,
+          "tick": 1017
+        },
+        {
+          "action": 1,
+          "action_id": 7,
+          "basic": 0.7,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 2.44618487358093,
+          "dodge": 0.0,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Strike \u2022 28 damage",
+          "packet": [
+            370242,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 2,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 2,
+            "rhythm": 0,
+            "sequence": 2,
+            "skill": 1,
+            "zone": 0
+          },
+          "success_after_ms": 653,
+          "success_before_ms": 653,
+          "tick": 1018
+        },
+        {
+          "action": 4,
+          "action_id": 8,
+          "basic": 0.6,
+          "before_notice": "Strike \u2022 28 damage",
+          "distance": 6.24618053436279,
+          "dodge": 3.55,
+          "foe_hp": 120.0,
+          "hp": 156.0,
+          "notice": "Earthshatter \u2022 Move closer",
+          "packet": [
+            370242,
+            0,
+            3,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          "power": 0.0,
+          "presented_sequence": 3,
+          "receipt": {
+            "damage": 0.0,
+            "hits": 0,
+            "kills": 0,
+            "result": 3,
+            "rhythm": 0,
+            "sequence": 3,
+            "skill": 2,
+            "zone": 0
+          },
+          "success_after_ms": 638,
+          "success_before_ms": 638,
+          "tick": 1020
+        }
+      ],
+      "recovered_receipt": {
+        "action": 2,
+        "action_id": 9,
+        "basic": 0.0,
+        "before_notice": "Earthshatter \u2022 Move closer",
+        "distance": 2.7637300491333,
+        "dodge": 2.35,
+        "foe_hp": 78.0,
+        "hp": 156.0,
+        "notice": "Earthshatter \u2022 42 damage",
+        "packet": [
+          370242,
+          0,
+          4,
+          2,
+          0,
+          420,
+          1,
+          0
+        ],
+        "power": 5.5,
+        "presented_sequence": 4,
+        "receipt": {
+          "damage": 42.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 2,
+          "zone": 0
+        },
+        "success_after_ms": 660,
+        "success_before_ms": 591,
+        "tick": 1044
+      },
+      "menu_combat": {
+        "action_delta": 0,
+        "foe_move": 1.3124748468399,
+        "hp_after": 156.0,
+        "hp_before": 156.0,
+        "joined": true,
+        "menu": true,
+        "pos_delta": 0.0,
+        "tick_delta": 20
+      },
+      "fails": []
+    }
+  },
+  "limitations": [
+    "provisional 3.6s balance, late second Shade warning in first journey hit player for 18.56 HP; human balance not accepted",
+    "starter retains 11.4m travel gain in 9s, not eliminated",
+    "strongest modifiers capped at earned guard + 0.30s floor; independent protection can still apply",
+    "native real-time headless Linux localhost only; actual physical Windows/target GPU/human 15\u201330m/two-home WAN and qualifying full-video unavailable",
+    "no live R2 staging, new version assignment, launcher/realm promotion, or unrelated asset mount",
+    "initial two-script tuning discarded due to cooldown truncation and ally refund floor visualization; initial native exit fixture and boundary v13 fixture misses retained and corrected"
+  ]
+}
