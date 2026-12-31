@@ -1,0 +1,1665 @@
+{
+  "director": "DIR-20261231-0450-R26",
+  "base_head": "e1391f85aa3509a2fa04a8662bf758405a01cdc8",
+  "status": "isolated default-OFF source HOLD; no game bytes staged or live promotion",
+  "live": {
+    "build": 3255,
+    "initial_observation_pacific": "2026-12-31 05:05:51.546",
+    "fresh_at_initial_read": true,
+    "ready": true,
+    "occupancy": "unoccupied at initial observation only",
+    "promotion_intent": "absent at initial observation",
+    "public_health": "HTTP 200 ready"
+  },
+  "base_source": {
+    "file": "r106/candidate-src/trial_runtime.gd",
+    "sha256": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c"
+  },
+  "original_role_glb_sha256": "f2b47471fcbf45ee0ec5c9fc694139e5d828289c39393ef13070cae8ba143102",
+  "original_r18_glb_sha256": "126552ff821a26072bab81416c36bdf7e6804eab918fec0df212b30335e280e0",
+  "source_sha256": {
+    "r108/qa/host/trial_runtime.gd": "67412ea29e369dda13d6fd1966ef3f3200b2b945c5efb6a69b969e1e4d846aaa",
+    "r108/qa/host/renn_role_receipt.gd": "5908ad3884a6d7fd84e9b717402a91fb8550b75106cef34538cbbefeb4fce56e",
+    "r108/qa/host/renn_connected_role_probe.gd": "6504e51484437903f5635409ec2b07751833facb29bb93eaa5eb93da6c545af4",
+    "r108/qa/host/renn_workspace_binding.gd": "047bfbca66ba8cd5efd9c4b7ea721cf0a6d32e26e51bc2b9fd58c9f56503f532",
+    "r108/qa/host/renn_workspace_import.gd": "baa3d508393010db8c4f13f16cbd1013c40f8ac4ceea7f67be0addb168ab4152",
+    "r108/qa/host/verify.gd": "751a27569201ad395a4fb5d1ab072412232aa9eb46193d48a3964583b305f801",
+    "r108/qa/host/project.godot": "6beade47b5a910a81f17003ea837d6493f282f4fbd5e94c698e7963ccef61e65",
+    "r108/qa/native-host/verify.gd": "38d2cb33d8bff19d1bc24fdfa297663df4b4a13b44a3a9d07ebbfba4201e2ae8",
+    "r108/qa/native-host/project.godot": "6beade47b5a910a81f17003ea837d6493f282f4fbd5e94c698e7963ccef61e65",
+    "r108/qa/native-host/tls_motion_source.txt": "fc12ab04434557c183a9a2f0886764df07895cba04615ea0e97d1c1dd6f94c77",
+    "r108/qa/route_fixture.gd": "728b749dd8519b00546e26a6393265da1f31af993dbbf8556c97ff9e7f9bbe37",
+    "r108/qa/run.sh": "25dd3cd66e08306508dc60dc43ca6d941d0c9af647d99a13897efa1c13c0f768",
+    "r108/native_stale.py": "3fbd675c36f10c72bc9f17d27fc5e23688df0802387054ae467151a9c659e1f8",
+    "r108/qa/renn_connected_role_probe_failed.gd": "1d14ac170a22ed5c64758eec4c70f60e96cfa098ab5bfce3365958a84f4e9138",
+    "r108/qa/renn_connected_role_probe_pre_native.gd": "bbd7f828c12887d0a71491bd6a678f09811fd821a043c5ec0a9e83b2c78fb593",
+    "r108/qa/renn_role_receipt_pre_native.gd": "9835807af0dd38697f84e2da0152ade534d2edfb0dffaff8f98e79b75a00d45c",
+    "r108/qa/renn_connected_role_probe_pre_disarm.gd": "00b12a01a2be676dbd7371b4c479b83a23e5020f479283972c5a32f7b3101a02",
+    "r108/qa/trial_runtime_pre_disarm.gd": "1aca5b069aaebe00b9f9e1cc763a30912d25367f719af806f373edf8cf726774",
+    "r108/qa/tls_motion_source_pre_disarm.txt": "209188232221d32fb9ad4fee757022ecfe24f3dea90d596920f035c01e998582",
+    "r108/native_stale_pre_disarm.py": "3fbd675c36f10c72bc9f17d27fc5e23688df0802387054ae467151a9c659e1f8",
+    "r108/publish/tests/evidence/dir-r26-renn-stock-recovery.patch": "bded361ce6a151b43e7c7c462a0f9aac441467bb4de3ee4b7014dd565d6b85a1"
+  },
+  "base_pins": {
+    "r101": {
+      "authority": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1",
+      "game.pck": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e",
+      "flow.bin": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+      "native.pck": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+    },
+    "r106": {
+      "authority": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "game.pck": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+      "flow.bin": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+      "native.pck": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    }
+  },
+  "graphics_packs": {
+    "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+    "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+    "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+    "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+    "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+    "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3"
+  },
+  "archive": {
+    "bytes": 186736,
+    "sha256": "41e6cb4c32437ad71d2439168eb7436c91bfec73f92d81a16e5f3aecbc16b9ee",
+    "members": 42
+  },
+  "paired_equal": [
+    "tx",
+    "durable",
+    "route_rows",
+    "route_ticks",
+    "travel_m",
+    "rows"
+  ],
+  "fixed_50ms": {
+    "stale-final": {
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "fails": [],
+      "presentation_events": [
+        {
+          "extra": {
+            "actor_id": 266069876316,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 309287987221,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "award_state": 0,
+            "departing": false,
+            "hp": 150.0,
+            "hub_fault": false,
+            "joined": true,
+            "phase": "outpost",
+            "realm": true,
+            "running": true,
+            "snapshot_age": 0.21,
+            "stalled": false,
+            "starting": false,
+            "travel_lock": 0.0
+          },
+          "kind": "candidate lifecycle invalid",
+          "tick": 193
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.161464914679527,
+              "Renn_ArmR": 0.0234845336526632,
+              "Renn_ClassWeapon": 0.0622635670006275
+            },
+            "candidate_displacement_from_neutral": 0.546314001083374,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 2.2,
+            "reason": "invalid client or stale snapshot",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 193
+        },
+        {
+          "extra": {
+            "model_removed": true,
+            "parts": {
+              "ArmL": {
+                "after": {
+                  "Renn_ArmL": 0.0952187478542328
+                },
+                "before": {
+                  "Renn_ArmL": 0.161464914679527
+                },
+                "pivot_error": 0.0,
+                "rotation_deg": 35.0698931613756,
+                "safe_aabb": true
+              },
+              "ArmR": {
+                "after": {
+                  "Renn_ArmR": 0.00986621249467134,
+                  "Renn_ClassWeapon": 0.0170274805277586
+                },
+                "before": {
+                  "Renn_ArmR": 0.0234845336526632,
+                  "Renn_ClassWeapon": 0.0622635670006275
+                },
+                "pivot_error": 0.0,
+                "rotation_deg": 7.08875323811958,
+                "safe_aabb": true
+              }
+            },
+            "pending_first": true,
+            "stock_anim_clock": 9.65,
+            "stock_rig_y": 0.00522438436746597,
+            "stock_visible": true,
+            "tick": 193,
+            "weight": 1.0
+          },
+          "kind": "stock-only recovery started",
+          "tick": 193
+        },
+        {
+          "extra": {
+            "candidate_removed": true,
+            "stock_handles_unchanged": true,
+            "stock_visible": true
+          },
+          "kind": "stock-only recovery settled",
+          "tick": 199
+        }
+      ],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "stock_recovery_rows": [
+        {
+          "model_removed": true,
+          "parts": {
+            "ArmL": {
+              "after": {
+                "Renn_ArmL": 0.0952187478542328
+              },
+              "before": {
+                "Renn_ArmL": 0.161464914679527
+              },
+              "pivot_error": 0.0,
+              "rotation_deg": 35.0698931613756,
+              "safe_aabb": true
+            },
+            "ArmR": {
+              "after": {
+                "Renn_ArmR": 0.00986621249467134,
+                "Renn_ClassWeapon": 0.0170274805277586
+              },
+              "before": {
+                "Renn_ArmR": 0.0234845336526632,
+                "Renn_ClassWeapon": 0.0622635670006275
+              },
+              "pivot_error": 0.0,
+              "rotation_deg": 7.08875323811958,
+              "safe_aabb": true
+            }
+          },
+          "pending_first": true,
+          "stock_anim_clock": 9.65,
+          "stock_rig_y": 0.00522438436746597,
+          "stock_visible": true,
+          "tick": 193,
+          "weight": 1.0
+        },
+        {
+          "model_removed": true,
+          "parts": {
+            "ArmL": {
+              "after": {
+                "Renn_ArmL": 0.1573686003685
+              },
+              "before": {
+                "Renn_ArmL": 0.1573686003685
+              },
+              "pivot_error": 0.0,
+              "rotation_deg": 0.0,
+              "safe_aabb": true
+            },
+            "ArmR": {
+              "after": {
+                "Renn_ArmR": 0.0250847581773996,
+                "Renn_ClassWeapon": 0.0626241415739059
+              },
+              "before": {
+                "Renn_ArmR": 0.0250847581773996,
+                "Renn_ClassWeapon": 0.0626241415739059
+              },
+              "pivot_error": 0.0,
+              "rotation_deg": 0.0,
+              "safe_aabb": true
+            }
+          },
+          "pending_first": false,
+          "stock_anim_clock": 9.95000000000001,
+          "stock_rig_y": 0.0104117291048169,
+          "stock_visible": true,
+          "tick": 199,
+          "weight": 1e-32
+        }
+      ],
+      "travel_m": 82.3199912011623
+    },
+    "stale-stock": {
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "fails": [],
+      "presentation_events": [
+        {
+          "extra": {
+            "actor_id": 266069876316,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 309287987221,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "award_state": 0,
+            "departing": false,
+            "hp": 150.0,
+            "hub_fault": false,
+            "joined": true,
+            "phase": "outpost",
+            "realm": true,
+            "running": true,
+            "snapshot_age": 0.21,
+            "stalled": false,
+            "starting": false,
+            "travel_lock": 0.0
+          },
+          "kind": "candidate lifecycle invalid",
+          "tick": 193
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.161464914679527,
+              "Renn_ArmR": 0.0234845336526632,
+              "Renn_ClassWeapon": 0.0622635670006275
+            },
+            "candidate_displacement_from_neutral": 0.546314001083374,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 2.2,
+            "reason": "invalid client or stale snapshot",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 193
+        }
+      ],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "stock_recovery_rows": [],
+      "travel_m": 82.3199912011623
+    },
+    "idle-stale": {
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        1,
+        1,
+        0,
+        0,
+        156.0,
+        [
+          0,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      "fails": [],
+      "presentation_events": [
+        {
+          "extra": {
+            "actor_id": 266069876316,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 309287987221,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "award_state": 0,
+            "departing": false,
+            "hp": 150.0,
+            "hub_fault": false,
+            "joined": true,
+            "phase": "outpost",
+            "realm": true,
+            "running": true,
+            "snapshot_age": 0.21,
+            "stalled": false,
+            "starting": false,
+            "travel_lock": 0.0
+          },
+          "kind": "candidate lifecycle invalid",
+          "tick": 55
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.0099463714286685,
+              "Renn_ArmR": 0.0090171480551362,
+              "Renn_ClassWeapon": 0.0238609202206135
+            },
+            "candidate_displacement_from_neutral": 0.0195900890976191,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 0.0,
+            "reason": "invalid client or stale snapshot",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 55
+        },
+        {
+          "extra": {
+            "fresh_consecutive_ticks": 6,
+            "old_receipt_serial": -1
+          },
+          "kind": "fresh Watch rearm",
+          "tick": 101
+        },
+        {
+          "extra": {
+            "actor_id": 266069876316,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 342137776556,
+            "stock_rig_visible": false,
+            "stock_rig_y": -0.00652825320139527
+          },
+          "kind": "watch mounted",
+          "tick": 101
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "native_neutral_displacement": 0.0,
+            "position": 4.8
+          },
+          "kind": "full craft complete",
+          "tick": 246
+        },
+        {
+          "extra": {},
+          "kind": "watch recovery",
+          "tick": 246
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.0044995965436101,
+              "Renn_ArmR": 0.00583159551024437,
+              "Renn_ClassWeapon": 0.0176443923264742
+            },
+            "candidate_displacement_from_neutral": 0.0171374473720789,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 4.8,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 311
+        }
+      ],
+      "presentation_failure": "",
+      "route_ticks": 311,
+      "stock_recovery_rows": [],
+      "travel_m": 82.3199912011623
+    },
+    "leave-active": {
+      "durable": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0,
+        0,
+        0,
+        0,
+        150.0,
+        [
+          0,
+          0,
+          0
+        ],
+        0,
+        1
+      ],
+      "fails": [],
+      "presentation_events": [
+        {
+          "extra": {
+            "actor_id": 266069876316,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 309287987221,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0
+          },
+          "kind": "watch mounted",
+          "tick": 1
+        },
+        {
+          "extra": {
+            "accepted_tick": 150,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 150
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.161464914679527,
+              "Renn_ArmR": 0.0234845336526632,
+              "Renn_ClassWeapon": 0.0622635670006275
+            },
+            "candidate_displacement_from_neutral": 0.546314001083374,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 2.2,
+            "reason": "session/actual leave",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 193
+        }
+      ],
+      "presentation_failure": "",
+      "route_ticks": 193,
+      "stock_recovery_rows": [],
+      "travel_m": 52.3600025773048
+    }
+  },
+  "native_local_tls": {
+    "cancellations": 1,
+    "completions": 0,
+    "failure": "",
+    "presentation_events": [
+      {
+        "extra": {
+          "actor_id": 278384353876,
+          "anchor": [
+            10.0,
+            0.0,
+            12.6000003814697
+          ],
+          "candidate_visible": true,
+          "label_visible": true,
+          "model_id": 351717559850,
+          "stock_rig_visible": false,
+          "stock_rig_y": 0.0112320920452476
+        },
+        "kind": "watch mounted",
+        "tick": 227
+      },
+      {
+        "extra": {
+          "accepted_tick": 407,
+          "serial": 5,
+          "starts": 1
+        },
+        "kind": "craft start",
+        "tick": 407
+      },
+      {
+        "extra": {
+          "award_state": 0,
+          "departing": false,
+          "hp": 150.0,
+          "hub_fault": false,
+          "joined": true,
+          "phase": "outpost",
+          "realm": true,
+          "running": true,
+          "snapshot_age": 0.152537777777778,
+          "stalled": false,
+          "starting": false,
+          "travel_lock": 0.0
+        },
+        "kind": "candidate lifecycle invalid",
+        "tick": 445
+      },
+      {
+        "extra": {
+          "actual_stock_center_error": {
+            "Renn_ArmL": 0.174775585532188,
+            "Renn_ArmR": 0.0252920258790255,
+            "Renn_ClassWeapon": 0.0637869983911514
+          },
+          "candidate_displacement_from_neutral": 0.54653263092041,
+          "candidate_removed": true,
+          "label_visible": true,
+          "last_ack_position": 2.04736666666667,
+          "reason": "invalid client or stale snapshot",
+          "stock_handles_unchanged": true,
+          "stock_rig_visible": true
+        },
+        "kind": "stock restored",
+        "tick": 445
+      },
+      {
+        "extra": {
+          "model_removed": true,
+          "parts": {
+            "ArmL": {
+              "after": {
+                "Renn_ArmL": 0.108934998512268
+              },
+              "before": {
+                "Renn_ArmL": 0.174823269248009
+              },
+              "pivot_error": 0.0,
+              "rotation_deg": 35.9999941716021,
+              "safe_aabb": true
+            },
+            "ArmR": {
+              "after": {
+                "Renn_ArmR": 0.0144770499318838,
+                "Renn_ClassWeapon": 0.00821745116263628
+              },
+              "before": {
+                "Renn_ArmR": 0.025318406522274,
+                "Renn_ClassWeapon": 0.0638003274798393
+              },
+              "pivot_error": 0.0,
+              "rotation_deg": 7.67434676368661,
+              "safe_aabb": true
+            }
+          },
+          "pending_first": true,
+          "stock_anim_clock": 11.6070460000001,
+          "stock_rig_y": -0.011281281709671,
+          "stock_visible": true,
+          "tick": 445,
+          "weight": 1.0
+        },
+        "kind": "stock-only recovery started",
+        "tick": 445
+      },
+      {
+        "extra": {
+          "candidate_removed": true,
+          "stock_handles_unchanged": true,
+          "stock_visible": true
+        },
+        "kind": "stock-only recovery settled",
+        "tick": 445
+      }
+    ],
+    "result": "real local TLS interrupted receipt and stock-only recovery verified",
+    "rows": [
+      {
+        "aether": 0,
+        "aid": 0,
+        "base": "",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "fresh zero-progress character",
+        "max_hp": 150.0,
+        "ore": 0,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "prompt": "M map \u2022 E to accept when close",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to accept when close",
+          "progress": "1/4 \u2022 Accept your commission",
+          "task": "Meet Steward Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Help supply the Waystation with a Conduit Seal."
+        },
+        "tick": 227,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 0,
+        "base": "",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Meet Steward Ilyra",
+        "max_hp": 150.0,
+        "ore": 0,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "prompt": "M map \u2022 E to accept when close",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to accept when close",
+          "progress": "1/4 \u2022 Accept your commission",
+          "task": "Meet Steward Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Help supply the Waystation with a Conduit Seal."
+        },
+        "tick": 229,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 1,
+        "base": "Ilyra waits for the forged seal \u2022 Q Orders / Shift+Q Choose",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Gather Lumenstone (0/3)",
+        "max_hp": 150.0,
+        "ore": 0,
+        "p": [
+          -6.20175790786743,
+          0.0,
+          12.0275678634644
+        ],
+        "prompt": "M map \u2022 E to gather when close",
+        "seal": 0,
+        "seq": 95,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to gather when close",
+          "progress": "2/4 \u2022 0/3 Lumenstone",
+          "task": "Gather Lumenstone (0/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "tick": 240,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 2,
+        "base": "Reforming \u2022 5s",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Gather Lumenstone (1/3)",
+        "max_hp": 150.0,
+        "ore": 1,
+        "p": [
+          -6.84611082077026,
+          0.0,
+          3.93317842483521
+        ],
+        "prompt": "M map \u2022 E to gather when close",
+        "seal": 0,
+        "seq": 96,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to gather when close",
+          "progress": "2/4 \u2022 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "tick": 277,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 3,
+        "base": "Reforming \u2022 5s",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Gather Lumenstone (2/3)",
+        "max_hp": 150.0,
+        "ore": 2,
+        "p": [
+          -5.36239194869995,
+          0.0,
+          -4.05011463165283
+        ],
+        "prompt": "M map \u2022 E to gather when close",
+        "seal": 0,
+        "seq": 97,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to gather when close",
+          "progress": "2/4 \u2022 2/3 Lumenstone",
+          "task": "Gather Lumenstone (2/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "tick": 313,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 4,
+        "base": "",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Forge the Conduit Seal",
+        "max_hp": 150.0,
+        "ore": 3,
+        "p": [
+          2.8927321434021,
+          0.0,
+          -5.60347843170166
+        ],
+        "prompt": "M map \u2022 E to forge when close",
+        "seal": 0,
+        "seq": 98,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to forge when close",
+          "progress": "3/4 \u2022 3/3 Lumenstone \u2022 Forge ready",
+          "task": "Forge the Conduit Seal",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Renn shapes three crystals into the requested seal."
+        },
+        "tick": 349,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 5,
+        "base": "E   Open relic forge  \u2022  I Inventory",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "actual craft accepted",
+        "max_hp": 150.0,
+        "ore": 0,
+        "p": [
+          7.38144159317017,
+          0.0,
+          8.86574363708496
+        ],
+        "prompt": "M map \u2022 E to deliver when close",
+        "seal": 1,
+        "seq": 99,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to deliver when close",
+          "progress": "4/4 \u2022 Conduit Seal ready",
+          "task": "Deliver the seal to Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Earn a permanent Ward, Aether and a tonic if room."
+        },
+        "tick": 410,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 5,
+        "base": "",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "natural departure before isolated transport delay",
+        "max_hp": 150.0,
+        "ore": 0,
+        "p": [
+          -2.04821515083313,
+          0.0,
+          10.1741542816162
+        ],
+        "prompt": "M map \u2022 E to deliver when close",
+        "seal": 1,
+        "seq": 99,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to deliver when close",
+          "progress": "4/4 \u2022 Conduit Seal ready",
+          "task": "Deliver the seal to Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Earn a permanent Ward, Aether and a tonic if room."
+        },
+        "tick": 445,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 5,
+        "base": "",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "after local transport interruption and stock recovery",
+        "max_hp": 150.0,
+        "ore": 0,
+        "p": [
+          -2.04821515083313,
+          0.0,
+          10.1741542816162
+        ],
+        "prompt": "M map \u2022 E to deliver when close",
+        "seal": 1,
+        "seq": 99,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to deliver when close",
+          "progress": "4/4 \u2022 Conduit Seal ready",
+          "task": "Deliver the seal to Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Earn a permanent Ward, Aether and a tonic if room."
+        },
+        "tick": 449,
+        "within": false
+      },
+      {
+        "aether": 0,
+        "aid": 5,
+        "base": "",
+        "commission": 0,
+        "dodge": 0.0,
+        "hp": 150.0,
+        "mark": "objective: Deliver the seal to Ilyra",
+        "max_hp": 150.0,
+        "ore": 0,
+        "p": [
+          -2.04821515083313,
+          0.0,
+          10.1741542816162
+        ],
+        "prompt": "M map \u2022 E to deliver when close",
+        "seal": 1,
+        "seq": 99,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          0
+        ],
+        "task": {
+          "controls": "M map \u2022 E to deliver when close",
+          "progress": "4/4 \u2022 Conduit Seal ready",
+          "task": "Deliver the seal to Ilyra",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "Earn a permanent Ward, Aether and a tonic if room."
+        },
+        "tick": 449,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 6,
+        "base": "E   Lumen Commission \u2022 Q Orders / Shift+Q Choose",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "actual Ilyra delivery",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          -5.93101453781128,
+          0.0,
+          10.7129154205322
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 100,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E to speak",
+          "progress": "Evidence 0/3   \u2022   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "tick": 471,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "E   Lumen Commission \u2022 Q Orders / Shift+Q Choose",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "actual authenticated resume",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          -5.93101453781128,
+          0.0,
+          10.7129154205322
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E to speak",
+          "progress": "Evidence 0/3   \u2022   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "tick": 518,
+        "within": false
+      }
+    ],
+    "starts": 1,
+    "stock_recovery_rows": [
+      {
+        "model_removed": true,
+        "parts": {
+          "ArmL": {
+            "after": {
+              "Renn_ArmL": 0.108934998512268
+            },
+            "before": {
+              "Renn_ArmL": 0.174823269248009
+            },
+            "pivot_error": 0.0,
+            "rotation_deg": 35.9999941716021,
+            "safe_aabb": true
+          },
+          "ArmR": {
+            "after": {
+              "Renn_ArmR": 0.0144770499318838,
+              "Renn_ClassWeapon": 0.00821745116263628
+            },
+            "before": {
+              "Renn_ArmR": 0.025318406522274,
+              "Renn_ClassWeapon": 0.0638003274798393
+            },
+            "pivot_error": 0.0,
+            "rotation_deg": 7.67434676368661,
+            "safe_aabb": true
+          }
+        },
+        "pending_first": true,
+        "stock_anim_clock": 11.6070460000001,
+        "stock_rig_y": -0.011281281709671,
+        "stock_visible": true,
+        "tick": 445,
+        "weight": 1.0
+      },
+      {
+        "model_removed": true,
+        "parts": {
+          "ArmL": {
+            "after": {
+              "Renn_ArmL": 0.175079852342606
+            },
+            "before": {
+              "Renn_ArmL": 0.175079852342606
+            },
+            "pivot_error": 0.0,
+            "rotation_deg": 0.0,
+            "safe_aabb": true
+          },
+          "ArmR": {
+            "after": {
+              "Renn_ArmR": 0.0254620257765055,
+              "Renn_ClassWeapon": 0.0638728514313698
+            },
+            "before": {
+              "Renn_ArmR": 0.0254620257765055,
+              "Renn_ClassWeapon": 0.0638728514313698
+            },
+            "pivot_error": 0.0,
+            "rotation_deg": 0.0,
+            "safe_aabb": true
+          }
+        },
+        "pending_first": false,
+        "stock_anim_clock": 11.9120374444445,
+        "stock_rig_y": -0.0115900821983814,
+        "stock_visible": true,
+        "tick": 445,
+        "weight": 0.0
+      }
+    ]
+  },
+  "native_supervision": {
+    "mode": "candidate",
+    "profile": "starter",
+    "client_exit": 0,
+    "receipts": [
+      {
+        "seq": 1,
+        "size": 0,
+        "kind": "startup"
+      },
+      {
+        "seq": 2,
+        "size": 148,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 3,
+        "size": 148,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 4,
+        "size": 415,
+        "kind": "ledger"
+      },
+      {
+        "seq": 5,
+        "size": 415,
+        "kind": "ledger"
+      },
+      {
+        "seq": 6,
+        "size": 154,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 7,
+        "size": 154,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 8,
+        "size": 415,
+        "kind": "ledger"
+      },
+      {
+        "seq": 9,
+        "size": 415,
+        "kind": "ledger"
+      },
+      {
+        "seq": 10,
+        "size": 416,
+        "kind": "ledger"
+      },
+      {
+        "seq": 11,
+        "size": 417,
+        "kind": "ledger"
+      },
+      {
+        "seq": 12,
+        "size": 158,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 13,
+        "size": 158,
+        "kind": "personal_fog"
+      }
+    ],
+    "pause_seconds": [
+      0.4002426389924949
+    ],
+    "final_durable": {
+      "commissions": 1,
+      "story": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ore": 0,
+      "seal": 0,
+      "aether": 1,
+      "supplies": [
+        0,
+        0,
+        1
+      ],
+      "advancement": [
+        65,
+        0,
+        0,
+        0
+      ],
+      "relics": 0,
+      "relic": 0
+    },
+    "errors": [],
+    "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+    "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+  },
+  "prior_native_attempts": {
+    "native-first-failure": {
+      "result": "actual client local accepted craft starts original role exactly once",
+      "failure": "",
+      "starts": 0,
+      "cancellations": 0,
+      "completions": 0,
+      "presentation_events": [
+        {
+          "extra": {
+            "actor_id": 278367576660,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 351700782634,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0112435119226575
+          },
+          "kind": "watch mounted",
+          "tick": 212
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.00555905140936375,
+              "Renn_ArmR": 0.0046467506326735,
+              "Renn_ClassWeapon": 0.0251960791647434
+            },
+            "candidate_displacement_from_neutral": 0.0150241088122129,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 0.0,
+            "reason": "invalid client or stale snapshot",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 228
+        }
+      ]
+    },
+    "native-pre-disarm": {
+      "result": "real local TLS interrupted receipt and stock-only recovery verified",
+      "failure": "exact actor/asset/geometry validation",
+      "starts": 1,
+      "cancellations": 1,
+      "completions": 0,
+      "presentation_events": [
+        {
+          "extra": {
+            "actor_id": 278283690580,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 351616896554,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0108303548768163
+          },
+          "kind": "watch mounted",
+          "tick": 219
+        },
+        {
+          "extra": {
+            "award_state": 0,
+            "departing": false,
+            "hp": 150.0,
+            "hub_fault": false,
+            "joined": true,
+            "phase": "outpost",
+            "realm": true,
+            "running": true,
+            "snapshot_age": 0.155110444444444,
+            "stalled": false,
+            "starting": false,
+            "travel_lock": 0.0
+          },
+          "kind": "candidate lifecycle invalid",
+          "tick": 236
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.00568310869857669,
+              "Renn_ArmR": 0.00461934460327029,
+              "Renn_ClassWeapon": 0.0255136173218489
+            },
+            "candidate_displacement_from_neutral": 0.0166174098849297,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 0.0,
+            "reason": "invalid client or stale snapshot",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 236
+        },
+        {
+          "extra": {
+            "fresh_consecutive_ticks": 6,
+            "old_receipt_serial": -1
+          },
+          "kind": "fresh Watch rearm",
+          "tick": 346
+        },
+        {
+          "extra": {
+            "actor_id": 278283690580,
+            "anchor": [
+              10.0,
+              0.0,
+              12.6000003814697
+            ],
+            "candidate_visible": true,
+            "label_visible": true,
+            "model_id": 417081592792,
+            "stock_rig_visible": false,
+            "stock_rig_y": 0.0114503586664796
+          },
+          "kind": "watch mounted",
+          "tick": 346
+        },
+        {
+          "extra": {
+            "accepted_tick": 401,
+            "serial": 5,
+            "starts": 1
+          },
+          "kind": "craft start",
+          "tick": 401
+        },
+        {
+          "extra": {
+            "award_state": 0,
+            "departing": false,
+            "hp": 150.0,
+            "hub_fault": false,
+            "joined": true,
+            "phase": "outpost",
+            "realm": true,
+            "running": true,
+            "snapshot_age": 0.153746666666667,
+            "stalled": false,
+            "starting": false,
+            "travel_lock": 0.0
+          },
+          "kind": "candidate lifecycle invalid",
+          "tick": 440
+        },
+        {
+          "extra": {
+            "actual_stock_center_error": {
+              "Renn_ArmL": 0.175438061356544,
+              "Renn_ArmR": 0.0258049052208662,
+              "Renn_ClassWeapon": 0.064029760658741
+            },
+            "candidate_displacement_from_neutral": 0.546451508998871,
+            "candidate_removed": true,
+            "label_visible": true,
+            "last_ack_position": 2.08758838095238,
+            "reason": "invalid client or stale snapshot",
+            "stock_handles_unchanged": true,
+            "stock_rig_visible": true
+          },
+          "kind": "stock restored",
+          "tick": 440
+        },
+        {
+          "extra": {
+            "model_removed": true,
+            "parts": {
+              "ArmL": {
+                "after": {
+                  "Renn_ArmL": 0.10942766815424
+                },
+                "before": {
+                  "Renn_ArmL": 0.17544162273407
+                },
+                "pivot_error": 0.0,
+                "rotation_deg": 36.0000180772642,
+                "safe_aabb": true
+              },
+              "ArmR": {
+                "after": {
+                  "Renn_ArmR": 0.0150134600698948,
+                  "Renn_ClassWeapon": 0.0079331761226058
+                },
+                "before": {
+                  "Renn_ArmR": 0.0258069597184658,
+                  "Renn_ClassWeapon": 0.0640307739377022
+                },
+                "pivot_error": 0.0,
+                "rotation_deg": 7.72821988076509,
+                "safe_aabb": true
+              }
+            },
+            "pending_first": true,
+            "stock_anim_clock": 11.7719133333334,
+            "stock_rig_y": -0.0119980303570628,
+            "stock_visible": true,
+            "tick": 440,
+            "weight": 1.0
+          },
+          "kind": "stock-only recovery started",
+          "tick": 440
+        },
+        {
+          "extra": {
+            "candidate_removed": true,
+            "stock_handles_unchanged": true,
+            "stock_visible": true
+          },
+          "kind": "stock-only recovery settled",
+          "tick": 443
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "headless actual Linux Godot 4.8, 1024x576; current exact native authority/bridge/flow and six compiled packs, isolated runtime source override, not final native client export",
+    "fixed-step diagnostic only; no rendered surface, physical Windows/GPU/WAN, human or normal-speed video acceptance",
+    "AABB centers and sampled overlap only, not visual continuity or mesh surface/intersection proof",
+    "no full joint benchmark or updated release gate pass"
+  ]
+}
