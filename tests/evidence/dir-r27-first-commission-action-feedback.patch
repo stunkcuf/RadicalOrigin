@@ -1,0 +1,146 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -373,6 +373,9 @@
+ var gear_notice_age:=0.0
+ var apprentice_notice_receipt:Dictionary={}
+ var lumenstone_receipt:Dictionary={}
++# Internal presentation-only opt-in. Never enabled in a normal build.
++var first_commission_audio_enabled:=false
++var commission_action_audio_receipt:Dictionary={}
+ var combat_notice:=""
+ var combat_notice_until:=0
+ var combat_success_until:=0
+@@ -1082,6 +1085,7 @@
+ 	action_seq=0
+ 	frame={}
+ 	lumenstone_receipt={}
++	commission_action_audio_receipt={}
+ 	hub_pages=HubPages.new()
+ 	pending.clear()
+ 	intro_sessions.clear()
+@@ -3313,6 +3317,35 @@
+ 	if not Sim.LUMEN_NODES.any(func(point):return point.distance_to(at)<=.05):return {}
+ 	return {"owner":who,"old_action":int(old.action_id),"action":int(now.action_id),"ore":int(now.ore)}
+ 
++# A unique, contiguous local accepted operation, not an E key, a HUD
++# message or a generic inventory delta. Only first-commission forge/reward.
++func first_commission_action_receipt(before:Dictionary,after:Dictionary,who:int)->Dictionary:
++	if not first_commission_audio_enabled or who!=local_id() or who<=0 or not running or not joined or starting or departing or link_stalled or last_snapshot_age>.45 or not wants_realm or hosting or dedicated:return {}
++	if current_route() not in [Journey.FIRST_MODE,"commission"] or int(after.get("tick",-1))<=int(before.get("tick",-1)):return {}
++	var old:Dictionary=before.get("players",{}).get(who,{})
++	var now:Dictionary=after.get("players",{}).get(who,{})
++	if not Journey.apprentice_first(before,old,realm_build) or not Journey.apprentice_local(after,now,realm_build):return {}
++	if not Sim.Story.valid(my_map.get("story",[])) or my_map.story!=Sim.Story.EMPTY:return {}
++	if after.has("story") and after.story!=Sim.Story.EMPTY:return {}
++	if not old.get("commission_active",false) or int(old.get("commissions",-1))!=0:return {}
++	if int(now.get("action",-1))!=5 or int(old.get("action_id",-1))<0 or int(now.get("action_id",-1))!=int(old.action_id)+1:return {}
++	var kind:=""
++	var point:=Vector3.ZERO
++	if int(old.get("ore",-1))==3 and int(now.get("ore",-1))==0 and int(old.get("seal",-1))==0 and int(now.get("seal",-1))==1 and now.get("commission_active",false) and int(now.get("commissions",-1))==0:
++		kind="craft";point=Sim.WORKSHOP
++	elif int(old.get("ore",-1))==0 and int(now.get("ore",-1))==0 and int(old.get("seal",-1))==1 and int(now.get("seal",-1))==0 and now.has("commission_active") and not now.commission_active and int(now.get("commissions",-1))==1:
++		kind="deliver";point=Sim.STEWARD
++	else:return {}
++	var at:Variant=now.get("fx")
++	if not at is Vector3 or not at.is_finite() or at.distance_to(point)>.05 or old.p.distance_to(point)>Sim.USE_REACH+.05 or now.p.distance_to(point)>Sim.USE_REACH+.05:return {}
++	return {"owner":who,"old_action":int(old.action_id),"action":int(now.action_id),"kind":kind,"old_ore":int(old.ore),"ore":int(now.ore),"seal":int(now.seal),"commissions":int(now.commissions),"active":bool(now.commission_active),"point":point,"seen_ms":Time.get_ticks_msec()}
++
++func commission_audio_matches(marker:Dictionary,who:int,actor:Dictionary)->bool:
++	if marker.is_empty() or marker.owner!=who or Time.get_ticks_msec()-int(marker.seen_ms)>450 or int(actor.get("action_id",-1))!=marker.action or int(actor.get("action",-1))!=5 or int(actor.get("ore",-1))!=marker.ore or int(actor.get("seal",-1))!=marker.seal or int(actor.get("commissions",-1))!=marker.commissions or not actor.has("commission_active") or bool(actor.commission_active)!=marker.active:return false
++	var at:Variant=actor.get("fx")
++	var pos:Variant=actor.get("p")
++	return actor.get("hp",0)>0 and actor.get("travel_lock",0.)<=.05 and at is Vector3 and at.is_finite() and at.distance_to(marker.point)<=.05 and pos is Vector3 and pos.is_finite() and pos.distance_to(marker.point)<=Sim.USE_REACH+.05
++
+ func receive_local(data:Dictionary):
+ 	if hosting and dedicated and sim.players.has(local_id()):
+ 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
+@@ -3322,6 +3355,9 @@
+ 	var cue_owner:=local_id()
+ 	var fresh_cue:=first_lumenstone_receipt(frame,data,cue_owner)
+ 	var cue_player:Dictionary=data.get("players",{}).get(cue_owner,{})
++	var fresh_commission:=first_commission_action_receipt(frame,data,cue_owner)
++	if not fresh_commission.is_empty():commission_action_audio_receipt=fresh_commission
++	elif not commission_action_audio_receipt.is_empty() and (not first_commission_audio_enabled or not joined or starting or departing or link_stalled or last_snapshot_age>.45 or data.get("phase","")!="outpost" or not data.get("realm",false) or data.get("hub_fault",false) or data.get("award_state",0)==2 or not commission_audio_matches(commission_action_audio_receipt,cue_owner,cue_player)):commission_action_audio_receipt={}
+ 	if not fresh_cue.is_empty():lumenstone_receipt=fresh_cue
+ 	elif not lumenstone_receipt.is_empty() and (not joined or starting or departing or link_stalled or last_snapshot_age>.45 or data.get("phase","")!="outpost" or not data.get("realm",false) or lumenstone_receipt.owner!=cue_owner or int(cue_player.get("action_id",-1))!=lumenstone_receipt.action or int(cue_player.get("ore",-1))!=lumenstone_receipt.ore):lumenstone_receipt={}
+ 	hub_pages.discard_through(int(data.tick))
+@@ -5960,6 +5996,9 @@
+ 	var mineral_feedback:=lumenstone_receipt
+ 	lumenstone_receipt={}
+ 	var mineral_ready:bool=not mineral_feedback.is_empty() and joined and not starting and not departing and not link_stalled and last_snapshot_age<=.45 and frame.get("realm",false) and frame.get("phase","")=="outpost" and mineral_feedback.owner==local_id()
++	var commission_audio:=commission_action_audio_receipt
++	commission_action_audio_receipt={}
++	var commission_audio_ready:bool=first_commission_audio_enabled and not commission_audio.is_empty() and joined and not starting and not departing and not link_stalled and last_snapshot_age<=.45 and frame.get("realm",false) and frame.get("phase","")=="outpost" and not frame.get("hub_fault",false) and frame.get("award_state",0)!=2 and commission_audio_matches(commission_audio,local_id(),own)
+ 	var apprentice_feedback:=apprentice_notice_receipt
+ 	apprentice_notice_receipt={}
+ 	var apprentice_priority:bool=not apprentice_feedback.is_empty() and frame.get("phase","")=="outpost" and not own.is_empty() and apprentice_feedback.owner==local_id() and int(frame.get("tick",-1))>=int(apprentice_feedback.tick) and int(own.get("action_id",-1))==int(apprentice_feedback.action) and gear_notice_age>0. and gear_notice==apprentice_feedback.text
+@@ -6137,6 +6176,7 @@
+ 			var loot_pick:bool=zone_outpost and id==local_id() and p.action==5 and Time.get_ticks_msec()<loot_pick_until and p.fx.distance_to(loot_pick_at)<.3
+ 			var harvesting:bool=zone_outpost and (p.ore>int(n.get_meta("ore",p.ore)) or herb_pick or loot_pick)
+ 			var exact_mineral:bool=harvesting and id==local_id() and mineral_ready and int(n.get_meta("action_id",-1))==mineral_feedback.old_action and int(n.get_meta("ore",-1))+1==mineral_feedback.ore and int(p.action_id)==mineral_feedback.action and int(p.ore)==mineral_feedback.ore and p.action==5 and not herb_pick and not loot_pick
++			var exact_commission:bool=not harvesting and id==local_id() and commission_audio_ready and int(n.get_meta("action_id",-1))==commission_audio.old_action and int(n.get_meta("ore",-1))==commission_audio.old_ore and commission_audio_matches(commission_audio,id,p)
+ 			n.set_meta("action_id",p.action_id)
+ 			var kind:="gather" if harvesting else pose_name(p)
+ 			var alternate:bool=Protocol.visual_action(p,true)==Protocol.ALTERNATE_VISUAL
+@@ -6153,7 +6193,9 @@
+ 					else:g.gather_sound()
+ 			else:
+ 				play_fx(p,n)
+-				if id==local_id(): g.tone([330,670,510,780][p.style] if alternate else 460 if p.action<=2 else 640,.16 if alternate else .12)
++				if id==local_id():
++					if not exact_commission or not g.first_commission_confirmation_sound(commission_audio.kind):
++						g.tone([330,670,510,780][p.style] if alternate else 460 if p.action<=2 else 640,.16 if alternate else .12)
+ 		n.set_meta("ore",p.ore)
+ 		if p.hp>0:
+ 			var acting:bool=g.clock<float(n.get_meta("until"))
+@@ -6891,6 +6933,7 @@
+ 	sim=null
+ 	frame={}
+ 	lumenstone_receipt={}
++	commission_action_audio_receipt={}
+ 	hub_pages=HubPages.new()
+ 	pending.clear()
+ 	disconnect_pending.clear()
+--- a/game.gd
++++ b/game.gd
+@@ -1214,6 +1214,40 @@
+ 	sfx.stream=sound
+ 	sfx.play()
+ 
++# Exact original first-commission PCM masters. Only a matching caller may
++# suppress its stock tone. Missing, corrupt or unknown cue returns false.
++const COMMISSION_CONFIRM_MASTERS={
++	"craft":["res://audio/ro_conduit_seal_craft_confirm_r1.pcmwav",88364,"73e123aa445004628acc28ccd16e2f177dc8c04df4df1322c4bd70c389a21a29"],
++	"deliver":["res://audio/ro_commission_delivery_confirm_r1.pcmwav",73004,"26d67adf74dd2be32ad19dbe54e5d01a6d2f3baa3a3a33064c8214195c00729a"]
++}
++var commission_confirm_pcm:Dictionary={}
++func first_commission_confirmation_sound(kind:String)->bool:
++	if not COMMISSION_CONFIRM_MASTERS.has(kind) or not is_instance_valid(sfx):return false
++	# Mute is the existing setting; no new stream or fallback when muted.
++	if volume<=0:return true
++	if not commission_confirm_pcm.has(kind):
++		var master:Array=COMMISSION_CONFIRM_MASTERS[kind]
++		var raw:=FileAccess.get_file_as_bytes(master[0])
++		if raw.size()!=int(master[1]):return false
++		var digest:=HashingContext.new()
++		digest.start(HashingContext.HASH_SHA256)
++		digest.update(raw)
++		if digest.finish().hex_encode()!=master[2]:return false
++		commission_confirm_pcm[kind]=raw.slice(44)
++	var samples:PackedByteArray=commission_confirm_pcm[kind].duplicate()
++	var gain:=clampf(volume,0.,1.)
++	for offset in range(0,samples.size(),2):
++		samples.encode_s16(offset,int(float(samples.decode_s16(offset))*gain))
++	var sound:=AudioStreamWAV.new()
++	sound.format=AudioStreamWAV.FORMAT_16_BITS
++	sound.mix_rate=48000
++	sound.stereo=false
++	sound.loop_mode=AudioStreamWAV.LOOP_DISABLED
++	sound.data=samples
++	sfx.stream=sound
++	sfx.play()
++	return true
++
+ func _process(dt):
+ 	clock+=dt
+ 	if is_instance_valid(trial) and trial.running: return
