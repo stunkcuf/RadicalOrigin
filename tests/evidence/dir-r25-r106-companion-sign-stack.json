@@ -1,0 +1,3443 @@
+{
+  "scope": "Exact paired Godot 4.8 headless Linux local TLS actual HUD draw regions, synthetic after-commission v17, two clients, no physical Windows/GPU/WAN/human/video proof",
+  "source_base_commit": "a5f5f32ead02857c351377868560a134d267e859",
+  "pins": {
+    "status": "UNNUMBERED_INTERNAL_QA_HOLD",
+    "inherited_release_info": 3257,
+    "base": {
+      "native.pck": {
+        "bytes": 5232112,
+        "sha256": "51ac1046976a01e41a9d11680add211511d34db6c03781c2212b00228877bfb0"
+      },
+      "flow.bin": {
+        "bytes": 1467100,
+        "sha256": "4fdb26b0bca33067726c38d3cb84f1fea47384e235b7ebed11e86dd1e894277d"
+      },
+      "game.pck": {
+        "bytes": 1475932,
+        "sha256": "27757faebc77507d176e8d13b36e9369fcab3126ba09300bf5a0bf2ac26c9375"
+      },
+      "authority": {
+        "bytes": 81060100,
+        "sha256": "cd8a11e3056a62d87f5241956ca38b1c2abf1d24b0b216b0596f3885b55abec1"
+      }
+    },
+    "resources": {
+      "native": {
+        "unchanged": 412,
+        "changed": [
+          "trial_hud.gdc"
+        ],
+        "added": []
+      },
+      "flow": {
+        "unchanged": 117,
+        "changed": [
+          "trial_hud.gdc"
+        ],
+        "added": []
+      },
+      "bridge": {
+        "unchanged": 6,
+        "changed": [
+          "flow.bin",
+          "release_bridge.gdc"
+        ]
+      }
+    },
+    "output": {
+      "native.pck": {
+        "bytes": 5232784,
+        "sha256": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+      },
+      "authority": {
+        "bytes": 81060772,
+        "sha256": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80"
+      },
+      "flow.bin": {
+        "bytes": 1467772,
+        "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+      },
+      "game.pck": {
+        "bytes": 1476604,
+        "sha256": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "release_bridge.gd": {
+        "bytes": 7135,
+        "sha256": "93e17b47d694cb1b6bdfeb0e807b6e83143c4972b60525b9867e89747b7daabd"
+      },
+      "compiled-changes.pck": {
+        "bytes": 137288,
+        "sha256": "3205997dbd3bed3d016514c9181d13f67e118d59d1e0ff4dfbd0413c454da88b"
+      },
+      "bridge_compiled.gdc": {
+        "bytes": 6434,
+        "sha256": "19d6d8b506a7028a84a9249a1518d8df7e694a3b26cf4c22211f67f7f2119a41"
+      }
+    },
+    "compiled_scripts": {
+      "trial_hud.gdc": {
+        "bytes": 136102,
+        "sha256": "6a9919556a7f3e68224b0ea6b571cc346eb3e4e4a9396ef8ad8f29e40bfa946c"
+      }
+    },
+    "source": {
+      "trial_runtime.gd": "0aff24ab627d689e553aa2d1326c2b88acde81dbecac8d80096dc694ad275a2c",
+      "trial_hud.gd": "f64e53d4bc352bbe588bc64ba9967ecd68980344bfea38343039cf4443192d29",
+      "audio/ro_lumenstone_gather_confirm_r1.pcmwav": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+    },
+    "asset": {
+      "path": "audio/ro_lumenstone_gather_confirm_r1.pcmwav",
+      "bytes": 64364,
+      "sha256": "43a0113f118db8449ebf26d0102e811f17a71f265b4773c84af8717efbb20ffa"
+    }
+  },
+  "R105": {
+    "ally_still_connected": true,
+    "rows": [
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.5221004486084,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          14.2918329238892,
+          0.0,
+          20.3644962310791
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 316,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.5172271728516,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            312.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            882.0,
+            510.0,
+            124.0,
+            40.0
+          ],
+          [
+            317.0,
+            418.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          14.2918329238892,
+          0.0,
+          20.3644962310791
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            18.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            171.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            91.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 323,
+        "viewport": [
+          1024.0,
+          576.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.5161437988281,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            760.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            1778.0,
+            1014.0,
+            124.0,
+            40.0
+          ],
+          [
+            765.0,
+            922.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          14.2918329238892,
+          0.0,
+          20.3644962310791
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            18.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            171.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            91.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 329,
+        "viewport": [
+          1920.0,
+          1080.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.5150604248047,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          14.2918329238892,
+          0.0,
+          20.3644962310791
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 335,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 0,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.5128955841064,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with ally selection cycled off",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          14.2918329238892,
+          0.0,
+          20.3644962310791
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            33.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 338,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.5128955841064,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          14.2918329238892,
+          0.0,
+          20.3644962310791
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 340,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.3824195861816,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          15.0940494537354,
+          0.0,
+          20.6135940551758
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 344,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 21.6153297424316,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          16.1636714935303,
+          0.0,
+          20.9457244873047
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 348,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 20.5857009887695,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          16.9658851623535,
+          0.0,
+          21.1948223114014
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 351,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 19.5998554229736,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          18.3029136657715,
+          0.0,
+          21.6099853515625
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 356,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 18.54616355896,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          19.1051330566406,
+          0.0,
+          21.8590831756592
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 359,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 17.5234565734863,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          20.1747589111328,
+          0.0,
+          22.1912136077881
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 363,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 16.4799060821533,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          21.244384765625,
+          0.0,
+          22.523344039917
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 367,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 15.1761426925659,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          22.3263511657715,
+          0.0,
+          22.8086757659912
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 371,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 14.1049327850342,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          23.4207096099854,
+          0.0,
+          23.046968460083
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 375,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 13.0169277191162,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          24.5150852203369,
+          0.0,
+          23.2851810455322
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 379,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 12.1003341674805,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          25.6094608306885,
+          0.0,
+          23.5233936309814
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 383,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 11.255916595459,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          26.70383644104,
+          0.0,
+          23.7616062164307
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 387,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 10.4150495529175,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          27.7982120513916,
+          0.0,
+          23.9998188018799
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 391,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 605918544,
+        "exploring": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 9.36418533325195,
+        "label_in_frustum": false,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          29.1661815643311,
+          0.0,
+          24.2975845336914
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            201.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 396,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      }
+    ],
+    "scope": "Actual exact compiled HUD draw-region diagnostics, two isolated local TLS clients, not rendered pixels/Windows/WAN/human",
+    "supervision": {
+      "mode": "held",
+      "dual": true,
+      "wide": false,
+      "client_exit": 0,
+      "receipts": [
+        {
+          "seq": 1,
+          "size": 0,
+          "kind": "startup"
+        },
+        {
+          "seq": 2,
+          "size": 148,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 3,
+          "size": 148,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 4,
+          "size": 156,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 5,
+          "size": 156,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 6,
+          "size": 159,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 7,
+          "size": 159,
+          "kind": "personal_fog"
+        }
+      ],
+      "ledger_unchanged": true,
+      "actual_expected_quest_state": true,
+      "errors": [],
+      "authority_sha": "cd8a11e3056a62d87f5241956ca38b1c2abf1d24b0b216b0596f3885b55abec1",
+      "bridge_sha": "27757faebc77507d176e8d13b36e9369fcab3126ba09300bf5a0bf2ac26c9375"
+    }
+  },
+  "R106": {
+    "ally_still_connected": true,
+    "rejoin": {
+      "commissions": 1,
+      "distance": 0.0,
+      "hints": false,
+      "players": 2,
+      "story_same": true
+    },
+    "rows": [
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.4897918701172,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          13.9006586074829,
+          0.0,
+          20.7604923248291
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 326,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": false,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.4837036132812,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            312.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            882.0,
+            510.0,
+            124.0,
+            40.0
+          ],
+          [
+            317.0,
+            418.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          13.9006586074829,
+          0.0,
+          20.7604923248291
+        ],
+        "partner_hit_rect": [
+          18.0,
+          91.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            18.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            171.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            91.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 332,
+        "viewport": [
+          1024.0,
+          576.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": false,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.4826164245605,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            760.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            1778.0,
+            1014.0,
+            124.0,
+            40.0
+          ],
+          [
+            765.0,
+            922.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          13.9006586074829,
+          0.0,
+          20.7604923248291
+        ],
+        "partner_hit_rect": [
+          18.0,
+          91.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            18.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            171.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            91.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 339,
+        "viewport": [
+          1920.0,
+          1080.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.4826164245605,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with selected ally",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          13.9006586074829,
+          0.0,
+          20.7604923248291
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 345,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 0,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.4826164245605,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "original sign with ally selection cycled off",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          13.9006586074829,
+          0.0,
+          20.7604923248291
+        ],
+        "partner_hit_rect": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            33.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 347,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.4804401397705,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          13.9006586074829,
+          0.0,
+          20.7604923248291
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 349,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 22.3735256195068,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          14.4416055679321,
+          0.0,
+          20.9053249359131
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 353,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 21.6041240692139,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          15.5234994888306,
+          0.0,
+          21.1949901580811
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 357,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 20.7033977508545,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          16.6053924560547,
+          0.0,
+          21.4846591949463
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 361,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 18.8928089141846,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          18.2282333374023,
+          0.0,
+          21.91916847229
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 367,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 17.8006935119629,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          19.3101272583008,
+          0.0,
+          22.2088356018066
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 371,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 17.0376472473145,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          20.1215476989746,
+          0.0,
+          22.4260845184326
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 374,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 16.0924854278564,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          21.4739151000977,
+          0.0,
+          22.7881717681885
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 379,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 14.7243719100952,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          22.5653419494629,
+          0.0,
+          23.0384540557861
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 383,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 13.7489080429077,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          23.6599636077881,
+          0.0,
+          23.2755374908447
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 387,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 12.7154369354248,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          24.7545909881592,
+          0.0,
+          23.5125980377197
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 391,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 11.8359680175781,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          25.8492183685303,
+          0.0,
+          23.7496585845947
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 395,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 10.8362998962402,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          26.9438457489014,
+          0.0,
+          23.9867191314697
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 399,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 9.9953556060791,
+        "label_in_frustum": true,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          28.0384731292725,
+          0.0,
+          24.2237796783447
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 403,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 9.19558334350586,
+        "label_in_frustum": false,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "moving past original sign",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          29.1331005096436,
+          0.0,
+          24.4608402252197
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": 0,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            309.0,
+            248.0,
+            87.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 407,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      },
+      {
+        "ally_selected": 701773388,
+        "exploring": true,
+        "free_gap_225": true,
+        "hints": false,
+        "hp": 156.0,
+        "label_eye_distance": 6.99435186386108,
+        "label_in_frustum": false,
+        "label_range": 22.0,
+        "label_text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+        "label_tree_visible": true,
+        "mark": "outside original sign radius",
+        "max_hp": 156.0,
+        "mode": "first_journey",
+        "other_rects": [
+          [
+            280.0,
+            16.0,
+            400.0,
+            132.0
+          ],
+          [
+            818.0,
+            474.0,
+            124.0,
+            40.0
+          ],
+          [
+            285.0,
+            382.0,
+            390.0,
+            28.0
+          ]
+        ],
+        "p": [
+          36.7954597473145,
+          0.0,
+          26.1202640533447
+        ],
+        "partner_hit_rect": [
+          18.0,
+          229.0,
+          248.0,
+          72.0
+        ],
+        "players": 2,
+        "post_position": [
+          23.1681423187256,
+          0.432662516832352,
+          30.8367080688477
+        ],
+        "selected_target": true,
+        "sign": -1,
+        "stack": [
+          [
+            18.0,
+            156.0,
+            248.0,
+            65.0
+          ],
+          [
+            18.0,
+            229.0,
+            248.0,
+            72.0
+          ]
+        ],
+        "stack_centers_block_world": [
+          true,
+          true
+        ],
+        "task": "Meet the Lost Wayfarer",
+        "tick": 445,
+        "viewport": [
+          960.0,
+          540.0
+        ]
+      }
+    ],
+    "scope": "Actual exact compiled HUD draw-region diagnostics, two isolated local TLS clients, not rendered pixels/Windows/WAN/human",
+    "supervision": {
+      "mode": "candidate",
+      "dual": true,
+      "wide": false,
+      "client_exit": 0,
+      "receipts": [
+        {
+          "seq": 1,
+          "size": 0,
+          "kind": "startup"
+        },
+        {
+          "seq": 2,
+          "size": 156,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 3,
+          "size": 156,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 4,
+          "size": 148,
+          "kind": "personal_fog"
+        },
+        {
+          "seq": 5,
+          "size": 159,
+          "kind": "world_checkpoint"
+        },
+        {
+          "seq": 6,
+          "size": 159,
+          "kind": "personal_fog"
+        }
+      ],
+      "ledger_unchanged": true,
+      "actual_expected_quest_state": true,
+      "errors": [],
+      "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+      "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+--- a/trial_hud.gd
++++ b/trial_hud.gd
+@@ -688,8 +688,7 @@
+ 		if trial.gear_notice_age>0 and not trial.journal_open and not trial.armory_open:
+ 			panel(Rect2(x-181,54,362,29))
+ 			center(Vector2(x,74),trial.gear_notice,13,GOLD)
+-	var top:=18. if size.x>=970 else (156. if trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard") else 128.)
+-	var own:=Rect2(18,top,248,65)
++	var own:=exploration_status_rect()
+ 	panel(own)
+ 	text(own.position+Vector2(12,20),fit_name(me.name,""),15,GOLD)
+ 	text(own.position+Vector2(12,39),"%s  •  %d / %d HP"%[Sim.STYLES[me.style],me.hp,me.max_hp],12,CYAN)
+@@ -828,18 +827,25 @@
+ 	var counts:Array=trial.frame.get("world_counts",[])
+ 	return counts.reduce(func(n,v):return int(n)+int(v),0)>trial.frame.players.size()
+ 
++# The same stack anchor owns HP, companion and nearby sign. On narrow
++# onboarding screens the objective is taller; a fixed ally Y obscures HP.
++func exploration_status_rect()->Rect2:
++	var top:=18. if size.x>=970 else (156. if trial.current_route() in [Journey.FIRST_MODE,"story","pact_rendezvous","commission"] and trial.route().has("onboard") else 128.)
++	return Rect2(18,top,248,65)
++
+ func quiet_partner(roster:Dictionary,who:int):
++	var top:=exploration_status_rect().end.y+8.
+ 	if trial.link_stalled: return
+ 	if roster.size()<2:
+ 		if distant_company():
+-			var notice:=Rect2(18,91 if size.x>=970 else 201,248,55)
++			var notice:=Rect2(18,top,248,55)
+ 			panel(notice)
+ 			text(notice.position+Vector2(12,21),"Allies in other areas",14,CYAN)
+ 			text(notice.position+Vector2(12,42),"H   Meet at Waystation   •   Enter chat",12,DIM)
+ 		return
+ 	var id:int=trial.partner.peer
+ 	var active:=roster.has(id)
+-	var r:=Rect2(18,91 if size.x>=970 else 201,248,72 if active else 33)
++	var r:=Rect2(18,top,248,72 if active else 33)
+ 	panel(r)
+ 	if not active:
+ 		text(r.position+Vector2(12,22),"G   Locate ally   •   %d in area"%roster.size(),14,CYAN)
