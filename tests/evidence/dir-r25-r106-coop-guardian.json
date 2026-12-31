@@ -1,0 +1,827 @@
+{
+  "main": {
+    "combat_reports": [
+      {
+        "hp": 156.0,
+        "mark": "approach/encounter",
+        "p": "(165.9373, 0.0, 37.96319)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 1353196685,
+            "p": "(166.1753, 0.0, 38.14151)"
+          }
+        ],
+        "receipt": {},
+        "story": 1025,
+        "target": 1,
+        "target_distance": 12.8342742919922,
+        "target_hp": 148.0,
+        "target_max": 148.0,
+        "tick": 361
+      },
+      {
+        "hp": 156.0,
+        "mark": "approach/encounter",
+        "p": "(160.4256, 0.0, 32.78996)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 1353196685,
+            "p": "(160.6515, 0.0, 32.98124)"
+          }
+        ],
+        "receipt": {},
+        "story": 1025,
+        "target": 1,
+        "target_distance": 3.42506861686707,
+        "target_hp": 222.0,
+        "target_max": 222.0,
+        "tick": 388
+      },
+      {
+        "hp": 156.0,
+        "mark": "near same foe",
+        "p": "(160.4256, 0.0, 32.78996)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 1353196685,
+            "p": "(160.6515, 0.0, 32.98124)"
+          }
+        ],
+        "receipt": {},
+        "story": 1025,
+        "target": 1,
+        "target_distance": 3.42506861686707,
+        "target_hp": 222.0,
+        "target_max": 222.0,
+        "tick": 388
+      },
+      {
+        "hp": 156.0,
+        "mark": "own accepted damage",
+        "p": "(160.0124, 0.0, 32.41204)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 1353196685,
+            "p": "(160.2372, 0.0, 32.60455)"
+          }
+        ],
+        "receipt": {
+          "damage": 28.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 1,
+          "skill": 1,
+          "zone": 0
+        },
+        "story": 1025,
+        "target": 1,
+        "target_distance": 2.56508350372314,
+        "target_hp": 194.0,
+        "target_max": 222.0,
+        "tick": 390
+      },
+      {
+        "hp": 156.0,
+        "mark": "approach/encounter",
+        "p": "(160.9642, 0.0, 33.26776)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 1353196685,
+            "p": "(160.7718, 0.0, 33.08668)"
+          }
+        ],
+        "receipt": {
+          "damage": 33.6,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 3,
+          "skill": 1,
+          "zone": 0
+        },
+        "story": 1025,
+        "target": 1,
+        "target_distance": 2.27001285552979,
+        "target_hp": 14.8000001907349,
+        "target_max": 222.0,
+        "tick": 414
+      },
+      {
+        "hp": 156.0,
+        "mark": "personal guardian credit",
+        "p": "(160.7572, 0.0, 33.07929)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 1353196685,
+            "p": "(160.5644, 0.0, 32.89856)"
+          }
+        ],
+        "receipt": {
+          "damage": 0.0,
+          "hits": 0,
+          "kills": 0,
+          "result": 5,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 1,
+          "zone": 0
+        },
+        "story": 1033,
+        "target": -1,
+        "target_distance": -1,
+        "target_hp": -1,
+        "target_max": -1,
+        "tick": 431
+      }
+    ],
+    "role": "main",
+    "rows": [
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "Hearth   \u2022   Fully rested",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "cold after Orin",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          188.0,
+          0.0,
+          67.0
+        ],
+        "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+          "progress": "Evidence 1/3   \u2022   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 229,
+        "within": true
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "Hearth   \u2022   Fully rested",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "both connected before first guardian",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          188.0,
+          0.0,
+          67.0
+        ],
+        "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+          "progress": "Evidence 1/3   \u2022   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 230,
+        "within": true
+      },
+      {
+        "aether": 1,
+        "aid": 4,
+        "base": "",
+        "commission": 1,
+        "dodge": 2.09999990463257,
+        "hp": 156.0,
+        "mark": "personal first guardian; next objective",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          160.757171630859,
+          0.0,
+          33.079288482666
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 99,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 431,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "main rejoined with personal quest",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          160.757171630859,
+          0.0,
+          33.079288482666
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 477,
+        "within": false
+      }
+    ],
+    "scope": "Exact R106 compiled client six pinned mounts and Linux native authority, two scripted localhost TLS v17 accounts from independently rekeyed retained synthetic after-Orin receipt; headless, no GPU/video/Windows/WAN or human acceptance"
+  },
+  "observer": {
+    "combat_reports": [
+      {
+        "hp": 156.0,
+        "mark": "approach/encounter",
+        "p": "(165.977, 0.0, 37.94386)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 270866573,
+            "p": "(165.7396, 0.0, 37.76494)"
+          }
+        ],
+        "receipt": {},
+        "story": 1025,
+        "target": 1,
+        "target_distance": 12.8491821289062,
+        "target_hp": 148.0,
+        "target_max": 148.0,
+        "tick": 362
+      },
+      {
+        "hp": 156.0,
+        "mark": "near same foe",
+        "p": "(160.6515, 0.0, 32.98124)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 270866573,
+            "p": "(160.4256, 0.0, 32.78996)"
+          }
+        ],
+        "receipt": {},
+        "story": 1025,
+        "target": 1,
+        "target_distance": 3.72086834907532,
+        "target_hp": 222.0,
+        "target_max": 222.0,
+        "tick": 388
+      },
+      {
+        "hp": 156.0,
+        "mark": "approach/encounter",
+        "p": "(160.4444, 0.0, 32.79288)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 270866573,
+            "p": "(160.219, 0.0, 32.601)"
+          }
+        ],
+        "receipt": {},
+        "story": 1025,
+        "target": 1,
+        "target_distance": 3.29087686538696,
+        "target_hp": 222.0,
+        "target_max": 222.0,
+        "tick": 389
+      },
+      {
+        "hp": 156.0,
+        "mark": "own accepted damage",
+        "p": "(159.8227, 0.0, 32.22792)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 270866573,
+            "p": "(159.8058, 0.0, 32.22308)"
+          }
+        ],
+        "receipt": {
+          "damage": 28.0,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 1,
+          "skill": 1,
+          "zone": 0
+        },
+        "story": 1025,
+        "target": 1,
+        "target_distance": 2.30087804794312,
+        "target_hp": 166.0,
+        "target_max": 222.0,
+        "tick": 392
+      },
+      {
+        "hp": 156.0,
+        "mark": "approach/encounter",
+        "p": "(160.5644, 0.0, 32.89856)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 270866573,
+            "p": "(160.7572, 0.0, 33.07929)"
+          }
+        ],
+        "receipt": {
+          "damage": 33.6,
+          "hits": 1,
+          "kills": 0,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 3,
+          "skill": 1,
+          "zone": 0
+        },
+        "story": 1025,
+        "target": 1,
+        "target_distance": 1.20082008838654,
+        "target_hp": 14.8000001907349,
+        "target_max": 222.0,
+        "tick": 416
+      },
+      {
+        "hp": 156.0,
+        "mark": "personal guardian credit",
+        "p": "(160.5644, 0.0, 32.89856)",
+        "peers": [
+          {
+            "hp": 156.0,
+            "id": 270866573,
+            "p": "(160.7572, 0.0, 33.07929)"
+          }
+        ],
+        "receipt": {
+          "damage": 14.8,
+          "hits": 1,
+          "kills": 1,
+          "result": 0,
+          "rhythm": 0,
+          "sequence": 4,
+          "skill": 1,
+          "zone": 0
+        },
+        "story": 1033,
+        "target": -1,
+        "target_distance": -1,
+        "target_hp": -1,
+        "target_max": -1,
+        "tick": 431
+      }
+    ],
+    "role": "observer",
+    "rows": [
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "Hearth   \u2022   Fully rested",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "cold after Orin",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          188.0,
+          0.0,
+          67.0
+        ],
+        "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+          "progress": "Evidence 1/3   \u2022   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 229,
+        "within": true
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "Hearth   \u2022   Fully rested",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "both connected before first guardian",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          188.0,
+          0.0,
+          67.0
+        ],
+        "prompt": "Hearth \u2022 Full health \u2022 Walk on when ready",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          1025,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Tab target \u2022 1 Attack \u2022 2 Skill \u2022 3 Sustain \u2022 Shift Dodge",
+          "progress": "Evidence 1/3   \u2022   Shades 0/4",
+          "task": "Defeat Shorebound Shade 1/4",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Clear the guardians to uncover your memory."
+        },
+        "tick": 229,
+        "within": true
+      },
+      {
+        "aether": 1,
+        "aid": 5,
+        "base": "",
+        "commission": 1,
+        "dodge": 2.09999990463257,
+        "hp": 156.0,
+        "mark": "personal first guardian; next objective",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          160.564437866211,
+          0.0,
+          32.8985633850098
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 99,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 431,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 5,
+        "base": "",
+        "commission": 1,
+        "dodge": 0.800000011920929,
+        "hp": 156.0,
+        "mark": "observer remained joined with intact quest and no main",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          160.564437866211,
+          0.0,
+          32.8985633850098
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 99,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 457,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 5,
+        "base": "",
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 156.0,
+        "mark": "observer sees rejoined peer",
+        "max_hp": 156.0,
+        "ore": 0,
+        "p": [
+          160.564437866211,
+          0.0,
+          32.8985633850098
+        ],
+        "prompt": "M map \u2022 WASD move \u2022 T restores tracking",
+        "seal": 0,
+        "seq": 99,
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "M map \u2022 E when close",
+          "progress": "Evidence 1/3   \u2022   Shades 1/4",
+          "task": "Speak to Salvager Mara",
+          "title": "THE BROKEN BEACON \u2022 1/3",
+          "why": "Ask what happened when the beacon failed."
+        },
+        "tick": 477,
+        "within": false
+      }
+    ],
+    "scope": "Exact R106 compiled client six pinned mounts and Linux native authority, two scripted localhost TLS v17 accounts from independently rekeyed retained synthetic after-Orin receipt; headless, no GPU/video/Windows/WAN or human acceptance"
+  },
+  "supervision": {
+    "mode": "candidate",
+    "dual": true,
+    "client_exit": 0,
+    "observer_exit": 0,
+    "receipts": [
+      {
+        "seq": 1,
+        "size": 0,
+        "kind": "startup"
+      },
+      {
+        "seq": 2,
+        "size": 179,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 3,
+        "size": 204,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 4,
+        "size": 204,
+        "kind": "personal_fog"
+      },
+      {
+        "seq": 5,
+        "size": 815,
+        "kind": "ledger"
+      },
+      {
+        "seq": 6,
+        "size": 815,
+        "kind": "ledger"
+      },
+      {
+        "seq": 7,
+        "size": 204,
+        "kind": "personal_fog"
+      }
+    ],
+    "durable": {
+      "main": {
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "commissions": 1,
+        "ore": 0,
+        "aether": 1,
+        "advancement": [
+          65,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      },
+      "observer": {
+        "story": [
+          1033,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "commissions": 1,
+        "ore": 0,
+        "aether": 1,
+        "advancement": [
+          65,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "errors": [],
+    "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+    "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+  },
+  "pins": {
+    "native.pck": {
+      "bytes": 5232784,
+      "sha256": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+    },
+    "authority": {
+      "bytes": 81060772,
+      "sha256": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80"
+    },
+    "flow.bin": {
+      "bytes": 1467772,
+      "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+    },
+    "game.pck": {
+      "bytes": 1476604,
+      "sha256": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+    },
+    "release_bridge.gd": {
+      "bytes": 7135,
+      "sha256": "93e17b47d694cb1b6bdfeb0e807b6e83143c4972b60525b9867e89747b7daabd"
+    },
+    "compiled-changes.pck": {
+      "bytes": 137288,
+      "sha256": "3205997dbd3bed3d016514c9181d13f67e118d59d1e0ff4dfbd0413c454da88b"
+    },
+    "bridge_compiled.gdc": {
+      "bytes": 6434,
+      "sha256": "19d6d8b506a7028a84a9249a1518d8df7e694a3b26cf4c22211f67f7f2119a41"
+    }
+  },
+  "scope": "R106 unchanged exact cumulative internal HOLD with inherited release_info 3257; not new release bytes. Actual scripted localhost TLS runtime only, no rendered frames or physical acceptance.",
+  "source_parent": "29a12b690660c35305ded5e4a6a0e6794e1b72bb",
+  "baseline_private_observation": {
+    "pacific": "2026-12-31 03:59:51.513",
+    "build": 3255,
+    "ready": true,
+    "occupancy": 0,
+    "promotion_intent": false,
+    "historical_only": true
+  }
+}
