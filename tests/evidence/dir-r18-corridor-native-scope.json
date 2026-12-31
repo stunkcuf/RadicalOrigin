@@ -1,0 +1,3383 @@
+{
+  "status": "HOLD \u2014 no connected whole-corridor geometry authoring grant; current R13 town-field lock excludes all 11 final sector rows and full-group screens are incomplete. Source lineage crosswalk PASS, not current renderer proof.",
+  "decision": "DIR-20261230-1354-R18",
+  "parent": "f129a3f3918bcb7bc1df92956b84615478707a97",
+  "art_dependency": {
+    "scope_comment": 8237589331,
+    "source_lineage_comment": 8238703215
+  },
+  "inputs": {
+    "source_index_sha256": "59e10c897621d4b2630c58b795adfa53d1238439f4e3678cef9859007be36d56",
+    "route_trace_sha256": "fa8545fece666edc58247cb0af6da51229e4191fd8d37f35e7d2c6a6a851b42f",
+    "current_stock_bridge_sha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+    "runtime_source_sha256": "6f0c109837fab659d2f4a271de0ac82c79f93c8146e81eb91cde79093093d51f",
+    "recovered_reach_art_writer_sha256": "f9bc876ff72e11f8c474b92db7736af1ca1c6a5c9df2d7afb0a3027fbd9a9372",
+    "reach_shader_recovered_source_sha256": "d90cddc7ee9b273f711364a8753bd8c18f15b792f3797a48af117e7b569da1fe",
+    "R13_protection_contract_sha256": "596e1c2c84106d0d5123d7dcd3791a3f73e2cf3aed56a67a306cad2df268cc80",
+    "local_replayed_source_receipt_sha256": "e5512dd8b738b1c1a2aa8a191e7d3f0db816086a2585d6f944a7a18d77add2f8"
+  },
+  "actual_compiled_scene": {
+    "build": 3257,
+    "R13_runtime_source_override": true,
+    "modern_crossings": true,
+    "collision_objects_in_coast_tree": 0,
+    "explicit_authority": "Sim.static_walk authoritative geometry separately checks Capital, Sites, courts, landmarks, Verge and pillars; scatter is not authority. No collision-node count can prove server clearance. No simulation/route/quest/terrain changes."
+  },
+  "renderer_limitation": "Actual headless MultiMesh getters returned identity; local private Xorg failed to open listening sockets. Exact instrumented recovered stock writer executed separately (unchanged source setter calls, append receipt only); geometry hashes/count/material/range/shadow from real compiled native nodes, independent replay mesh hashes exact. All 2248 historical crop matrices and AABBs matched replay exactly. No current GPU buffer readback, no image/footage or GPU claim.",
+  "route": {
+    "poses": 138,
+    "source_xz_length_m": 153.42488541339043,
+    "sectors": [
+      [
+        300,
+        515
+      ],
+      [
+        516,
+        699
+      ],
+      [
+        700,
+        848
+      ]
+    ],
+    "full_trace_poses_for_route_clearance": 715,
+    "world_aabb_screen": "Conservative bounding-circle lower bound against recorded full journey and exact native road center distance, 5m+0.55m. AABB intersection against preserved rectangles/protected disks and authority boxes; center/corner dry checks only; no claim of continuous terrain/support/sight proof."
+  },
+  "batches": [
+    {
+      "child_index": 21,
+      "color": true,
+      "count": 907,
+      "custom": false,
+      "draw_count": -1,
+      "dummy_probe": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "lod_bias": 1.0,
+      "material": {
+        "class": "ShaderMaterial",
+        "path": "",
+        "shader": "res://leaves.gdshader"
+      },
+      "mesh": {
+        "bottom_radius": 1.0,
+        "bounds": [
+          [
+            -0.866025447845459,
+            -0.5,
+            -1.0
+          ],
+          [
+            0.866025447845459,
+            0.5,
+            1.0
+          ]
+        ],
+        "class": "CylinderMesh",
+        "faces_variant_sha256": "3a2b9fe5dfb454f8dfeee9aa89fe2d139d2dcf760cd0d25dae718297b7b31bf7",
+        "height": 1.0,
+        "radial_segments": 6,
+        "resource": "",
+        "rings": 4,
+        "surface_arrays_variant_sha256": "9102040c5d772e338006019a8038dc2b162a543c496cea06c2ab12ef589c6d18",
+        "surface_count": 1,
+        "surface_material": [
+          {
+            "class": "",
+            "path": ""
+          }
+        ],
+        "top_radius": 0.680000007152557,
+        "triangles": 72
+      },
+      "path_diagnostic": "@MultiMeshInstance3D@229",
+      "range_begin": 0.0,
+      "range_end": 0.0,
+      "range_margin": 0.0,
+      "replay_count": 907,
+      "replay_mesh_matches": true,
+      "shadow": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "visible": true,
+      "batch": 0,
+      "role": "trunk",
+      "paired_near_far_lod": "none; shared CylinderMesh, no stream swap/range end; stock shader camera shrink is not LOD",
+      "historical_cropped_exact_transform_bounds": 101
+    },
+    {
+      "child_index": 22,
+      "color": true,
+      "count": 2718,
+      "custom": false,
+      "draw_count": -1,
+      "dummy_probe": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "lod_bias": 1.0,
+      "material": {
+        "class": "ShaderMaterial",
+        "path": "",
+        "shader": "res://leaves.gdshader"
+      },
+      "mesh": {
+        "bottom_radius": 1.0,
+        "bounds": [
+          [
+            -0.866025447845459,
+            -0.5,
+            -1.0
+          ],
+          [
+            0.866025447845459,
+            0.5,
+            1.0
+          ]
+        ],
+        "class": "CylinderMesh",
+        "faces_variant_sha256": "72d255644a680777c31d929e4d270bdd9f573341e724a1aee09920048b75fb2f",
+        "height": 1.0,
+        "radial_segments": 6,
+        "resource": "",
+        "rings": 4,
+        "surface_arrays_variant_sha256": "8a473e17f22fd6e6e44e402018703b7ef45a436c5e615e5aee28282e0104e00f",
+        "surface_count": 1,
+        "surface_material": [
+          {
+            "class": "",
+            "path": ""
+          }
+        ],
+        "top_radius": 0.660000026226044,
+        "triangles": 72
+      },
+      "path_diagnostic": "@MultiMeshInstance3D@230",
+      "range_begin": 0.0,
+      "range_end": 0.0,
+      "range_margin": 0.0,
+      "replay_count": 2718,
+      "replay_mesh_matches": true,
+      "shadow": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "visible": true,
+      "batch": 1,
+      "role": "canopy",
+      "paired_near_far_lod": "none; shared CylinderMesh, no stream swap/range end; stock shader camera shrink is not LOD",
+      "historical_cropped_exact_transform_bounds": 297
+    },
+    {
+      "child_index": 23,
+      "color": true,
+      "count": 35,
+      "custom": false,
+      "draw_count": -1,
+      "dummy_probe": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "lod_bias": 1.0,
+      "material": {
+        "class": "ShaderMaterial",
+        "path": "",
+        "shader": "res://leaves.gdshader"
+      },
+      "mesh": {
+        "bottom_radius": 1.0,
+        "bounds": [
+          [
+            -0.866025447845459,
+            -0.5,
+            -1.0
+          ],
+          [
+            0.866025447845459,
+            0.5,
+            1.0
+          ]
+        ],
+        "class": "CylinderMesh",
+        "faces_variant_sha256": "7ab61cf1d1e8e9f2cb0eacbced9a4ca81605182dff78bb1097cf9fb1106e45e1",
+        "height": 1.0,
+        "radial_segments": 6,
+        "resource": "",
+        "rings": 4,
+        "surface_arrays_variant_sha256": "4a263a70dd911bacfcdfc5f942cd5b033ba0df49107bffc8e5f005116ca35c55",
+        "surface_count": 1,
+        "surface_material": [
+          {
+            "class": "",
+            "path": ""
+          }
+        ],
+        "top_radius": 0.025000000372529,
+        "triangles": 72
+      },
+      "path_diagnostic": "@MultiMeshInstance3D@231",
+      "range_begin": 0.0,
+      "range_end": 0.0,
+      "range_margin": 0.0,
+      "replay_count": 35,
+      "replay_mesh_matches": true,
+      "shadow": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "visible": true,
+      "batch": 2,
+      "role": "crystal",
+      "paired_near_far_lod": "none; shared CylinderMesh, no stream swap/range end; stock shader camera shrink is not LOD",
+      "historical_cropped_exact_transform_bounds": 28
+    },
+    {
+      "child_index": 24,
+      "color": true,
+      "count": 13850,
+      "custom": false,
+      "draw_count": -1,
+      "dummy_probe": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "lod_bias": 1.0,
+      "material": {
+        "class": "ShaderMaterial",
+        "path": "",
+        "shader": "res://leaves.gdshader"
+      },
+      "mesh": {
+        "bottom_radius": 1.0,
+        "bounds": [
+          [
+            -0.866025447845459,
+            -0.5,
+            -1.0
+          ],
+          [
+            0.866025447845459,
+            0.5,
+            1.0
+          ]
+        ],
+        "class": "CylinderMesh",
+        "faces_variant_sha256": "9a913842396d567d6314c8cc131db2f2b696bbec7c1448e9ea26a09dffeaf659",
+        "height": 1.0,
+        "radial_segments": 6,
+        "resource": "",
+        "rings": 4,
+        "surface_arrays_variant_sha256": "3700cc6ed466959056f53ff9879023f47c8ed8de7d21454668098dce17c04176",
+        "surface_count": 1,
+        "surface_material": [
+          {
+            "class": "",
+            "path": ""
+          }
+        ],
+        "top_radius": 0.0199999995529652,
+        "triangles": 72
+      },
+      "path_diagnostic": "@MultiMeshInstance3D@232",
+      "range_begin": 0.0,
+      "range_end": 0.0,
+      "range_margin": 0.0,
+      "replay_count": 13850,
+      "replay_mesh_matches": true,
+      "shadow": 0,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "visible": true,
+      "batch": 3,
+      "role": "low_flora",
+      "paired_near_far_lod": "none; shared CylinderMesh, no stream swap/range end; stock shader camera shrink is not LOD",
+      "historical_cropped_exact_transform_bounds": 1822
+    }
+  ],
+  "historical_counts": [
+    [
+      4,
+      10,
+      0,
+      80
+    ],
+    [
+      2,
+      5,
+      1,
+      30
+    ],
+    [
+      2,
+      6,
+      0,
+      3
+    ]
+  ],
+  "preliminary_nonrejected_counts": [
+    [
+      2,
+      4,
+      0,
+      74
+    ],
+    [
+      2,
+      3,
+      0,
+      30
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "reject_counts_overlap": [
+    {
+      "sector": 0,
+      "batch": 0,
+      "reason": "5m_full_outbound_return_trace_plus_avatar_radius",
+      "count": 1
+    },
+    {
+      "sector": 0,
+      "batch": 0,
+      "reason": "R13_reserved_stock_trunk",
+      "count": 2
+    },
+    {
+      "sector": 0,
+      "batch": 1,
+      "reason": "5m_full_outbound_return_trace_plus_avatar_radius",
+      "count": 3
+    },
+    {
+      "sector": 0,
+      "batch": 1,
+      "reason": "5m_stock_road_plus_avatar_radius",
+      "count": 3
+    },
+    {
+      "sector": 0,
+      "batch": 1,
+      "reason": "arrival_rect_lock_conservative",
+      "count": 2
+    },
+    {
+      "sector": 0,
+      "batch": 3,
+      "reason": "5m_full_outbound_return_trace_plus_avatar_radius",
+      "count": 2
+    },
+    {
+      "sector": 0,
+      "batch": 3,
+      "reason": "arrival_rect_lock_conservative",
+      "count": 4
+    },
+    {
+      "sector": 1,
+      "batch": 1,
+      "reason": "5m_full_outbound_return_trace_plus_avatar_radius",
+      "count": 2
+    },
+    {
+      "sector": 1,
+      "batch": 2,
+      "reason": "5m_stock_road_plus_avatar_radius",
+      "count": 1
+    },
+    {
+      "sector": 1,
+      "batch": 2,
+      "reason": "crystal_not_organic_cover",
+      "count": 1
+    },
+    {
+      "sector": 2,
+      "batch": 0,
+      "reason": "R13_reserved_stock_trunk",
+      "count": 1
+    },
+    {
+      "sector": 2,
+      "batch": 0,
+      "reason": "R13_town_field_geometry_hold",
+      "count": 2
+    },
+    {
+      "sector": 2,
+      "batch": 1,
+      "reason": "R13_town_field_geometry_hold",
+      "count": 6
+    },
+    {
+      "sector": 2,
+      "batch": 3,
+      "reason": "R13_town_field_geometry_hold",
+      "count": 3
+    }
+  ],
+  "whole_group_screened_count": 2,
+  "whole_tree_groups": [
+    {
+      "sector": 0,
+      "trunk_slot": 22,
+      "family": "central_basin",
+      "trunk_reject": [],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 66,
+          "ground_min_sample_m": 1.57650023267306,
+          "road_lower_bound_m": 21.9123,
+          "journey_lower_bound_m": 10.8205,
+          "protected_anchor_disks": [],
+          "screen_reject": [],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 1.3975480765573094e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "a89d5677ec54f5d4149c70dfe0bb3a137fd68923738bcc59599c058acb702b06"
+        },
+        {
+          "batch": 1,
+          "source_slot": 67,
+          "ground_min_sample_m": 1.63637336241485,
+          "road_lower_bound_m": 23.4731,
+          "journey_lower_bound_m": 12.9872,
+          "protected_anchor_disks": [],
+          "screen_reject": [],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 1,
+          "mate_origin_error_m": 1.627415582431659e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "cfc358429ff074dabe65808936ab2563dc0029990c26d9477b411702ba051a99"
+        },
+        {
+          "batch": 1,
+          "source_slot": 68,
+          "ground_min_sample_m": 2.38263499969534,
+          "road_lower_bound_m": 21.9807,
+          "journey_lower_bound_m": 11.6353,
+          "protected_anchor_disks": [],
+          "screen_reject": [],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 1.6646624866184022e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "4d59b40d14ae51d015b5febf9e11493ac278f7280d6112af2c8ed64885c64086"
+        }
+      ],
+      "whole_screened_within_proposed_143": true,
+      "disposition": "HOLD"
+    },
+    {
+      "sector": 1,
+      "trunk_slot": 56,
+      "family": "central_basin",
+      "trunk_reject": [],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 168,
+          "ground_min_sample_m": 3.86875049350311,
+          "road_lower_bound_m": 27.6851,
+          "journey_lower_bound_m": 15.3026,
+          "protected_anchor_disks": [],
+          "screen_reject": [],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 3.6486954350952573e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "da7e1a1d5be56c773f7c68de2edd12a1e3393fe15c2a518082b2f9d178b8e13a"
+        },
+        {
+          "batch": 1,
+          "source_slot": 169,
+          "ground_min_sample_m": 3.80662088648428,
+          "road_lower_bound_m": 29.176,
+          "journey_lower_bound_m": 16.6261,
+          "protected_anchor_disks": [],
+          "screen_reject": [],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 1,
+          "mate_origin_error_m": 3.8056070197215994e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "1dc68b90eed6c241fd95df3a68fe77b56ccb0c67604e8b18b3b6737bf1122be4"
+        },
+        {
+          "batch": 1,
+          "source_slot": 170,
+          "ground_min_sample_m": 4.27005165916794,
+          "road_lower_bound_m": 28.0371,
+          "journey_lower_bound_m": 15.4442,
+          "protected_anchor_disks": [],
+          "screen_reject": [],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 9.09429431891124e-07,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "c6703a8207c218ff4999b9b4b7a22bb4669de3fc5a4f19241bf4b0c0aa7b3595"
+        }
+      ],
+      "whole_screened_within_proposed_143": true,
+      "disposition": "HOLD"
+    },
+    {
+      "sector": 0,
+      "trunk_slot": 85,
+      "family": "central_basin",
+      "trunk_reject": [],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 255,
+          "ground_min_sample_m": 2.78656134431691,
+          "road_lower_bound_m": 17.1854,
+          "journey_lower_bound_m": 16.3152,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "arrival_rect_lock_conservative"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 4.774117653731786e-07,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "9dbf6c6dd3e08edab8e10cba9830c3a8bd00fa0be3b94efc524f1a98dc3e4f0e"
+        },
+        {
+          "batch": 1,
+          "source_slot": 256,
+          "ground_min_sample_m": 2.37247195280674,
+          "road_lower_bound_m": 18.1055,
+          "journey_lower_bound_m": 17.5927,
+          "protected_anchor_disks": [],
+          "screen_reject": [],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 1,
+          "mate_origin_error_m": 1.8495373522944602e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "c0614ebd1e4810f4c1fb5db38043634e4cdf65b561343560aa116d321659d431"
+        },
+        {
+          "batch": 1,
+          "source_slot": 257,
+          "ground_min_sample_m": 2.57433290744853,
+          "road_lower_bound_m": 17.1671,
+          "journey_lower_bound_m": 16.7371,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "arrival_rect_lock_conservative"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 1.4553844692987472e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "932620cb38ed76074e80d244b7959072f770cc4324cab57115624df2b11815b1"
+        }
+      ],
+      "whole_screened_within_proposed_143": false,
+      "disposition": "HOLD"
+    },
+    {
+      "sector": 0,
+      "trunk_slot": 93,
+      "family": "central_basin",
+      "trunk_reject": [
+        "R13_reserved_stock_trunk"
+      ],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 279,
+          "ground_min_sample_m": 0.0,
+          "road_lower_bound_m": 3.0929,
+          "journey_lower_bound_m": 11.5566,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_stock_road_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 2.90538565469723e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "1b00d3f1d4a129925631b8a7923fd9b1e0e7b5b1a7d3347189aae30d071d8b55"
+        },
+        {
+          "ordinal": 1,
+          "missing_stock_mate": true,
+          "nearest_is_not_mate_error_m": 1.9100325039624837
+        },
+        {
+          "batch": 1,
+          "source_slot": 280,
+          "ground_min_sample_m": 0.00161623679109984,
+          "road_lower_bound_m": 5.0737,
+          "journey_lower_bound_m": 12.9583,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_stock_road_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 2.1957068571480527e-06,
+          "in_historical_143": false,
+          "transform_world_aabb_json_sha256": "fd08f79446be885c921e0b95ed39eb2cee944cc6bfbecbc10be1f6e3029c885a"
+        }
+      ],
+      "whole_screened_within_proposed_143": false,
+      "disposition": "HOLD"
+    },
+    {
+      "sector": 0,
+      "trunk_slot": 95,
+      "family": "central_basin",
+      "trunk_reject": [
+        "5m_full_outbound_return_trace_plus_avatar_radius",
+        "R13_reserved_stock_trunk"
+      ],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 284,
+          "ground_min_sample_m": 0.662923538581393,
+          "road_lower_bound_m": 4.1962,
+          "journey_lower_bound_m": 0.8454,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_stock_road_plus_avatar_radius",
+            "5m_full_outbound_return_trace_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 1.4429322953380768e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "e779f1d448a0ae2878ccf3c09423b32e72d1738abb40136522f62b907c446be0"
+        },
+        {
+          "batch": 1,
+          "source_slot": 285,
+          "ground_min_sample_m": 0.44991965392849,
+          "road_lower_bound_m": 3.9747,
+          "journey_lower_bound_m": 0.1619,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_stock_road_plus_avatar_radius",
+            "5m_full_outbound_return_trace_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 1,
+          "mate_origin_error_m": 6.712150902017432e-07,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "72fe684344d17c1abbcb5f75c31de14a79d0379b25627f4a8e38143b301c9897"
+        },
+        {
+          "batch": 1,
+          "source_slot": 286,
+          "ground_min_sample_m": 0.55050357572152,
+          "road_lower_bound_m": 6.1524,
+          "journey_lower_bound_m": 2.2371,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_full_outbound_return_trace_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 8.339214425515925e-07,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "f33f4b0dcb92a7ce0faf9d589f362142d8a4e3cbbc5f2b061bf7bc4ad6e96092"
+        }
+      ],
+      "whole_screened_within_proposed_143": false,
+      "disposition": "HOLD"
+    },
+    {
+      "sector": 2,
+      "trunk_slot": 548,
+      "family": "outside_basin",
+      "trunk_reject": [
+        "R13_town_field_geometry_hold",
+        "R13_reserved_stock_trunk"
+      ],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 1643,
+          "ground_min_sample_m": 5.65008290175512e-05,
+          "road_lower_bound_m": 28.3685,
+          "journey_lower_bound_m": 10.6344,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "R13_town_field_geometry_hold"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 4.525634492053967e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "e556dd30347d4ef366e6e8297fc5651b9f021f0ba19eab34092154e6fd74bf16"
+        },
+        {
+          "batch": 1,
+          "source_slot": 1644,
+          "ground_min_sample_m": 0.0219616463418485,
+          "road_lower_bound_m": 30.0213,
+          "journey_lower_bound_m": 12.7224,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "R13_town_field_geometry_hold"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 1,
+          "mate_origin_error_m": 5.470960844206522e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "7efeec15481c385827a48db9da088a7f620b5d2156773c8e0e33620df9759f7d"
+        },
+        {
+          "batch": 1,
+          "source_slot": 1645,
+          "ground_min_sample_m": 0.0467134092031455,
+          "road_lower_bound_m": 29.1116,
+          "journey_lower_bound_m": 12.0076,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "R13_town_field_geometry_hold"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 7.617141916470899e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "1532da9816447cc20fa878d80aa89769ba05f78885284f352f016fc43418dddb"
+        }
+      ],
+      "whole_screened_within_proposed_143": false,
+      "disposition": "HOLD"
+    },
+    {
+      "sector": 1,
+      "trunk_slot": 645,
+      "family": "outside_basin",
+      "trunk_reject": [],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 1933,
+          "ground_min_sample_m": 3.26636931526603,
+          "road_lower_bound_m": 15.1571,
+          "journey_lower_bound_m": 1.9394,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_full_outbound_return_trace_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 3.2921492380770104e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "7218896413352735e0e4a1ce57af0ea64047a0ba04a22fbd7fd2ea60b73c7e94"
+        },
+        {
+          "batch": 1,
+          "source_slot": 1934,
+          "ground_min_sample_m": 4.52184609843375,
+          "road_lower_bound_m": 17.8454,
+          "journey_lower_bound_m": 4.9107,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_full_outbound_return_trace_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 1,
+          "mate_origin_error_m": 1.995065993333778e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "ea400523968d9395bc1b77615c933b00004e2caa32279a2ed356315f94d282be"
+        },
+        {
+          "batch": 1,
+          "source_slot": 1935,
+          "ground_min_sample_m": 5.50294113400106,
+          "road_lower_bound_m": 16.4818,
+          "journey_lower_bound_m": 3.6857,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "5m_full_outbound_return_trace_plus_avatar_radius"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 4.102965167544593e-06,
+          "in_historical_143": false,
+          "transform_world_aabb_json_sha256": "d87adf770a69066d52f8bbde3880d87a4c9fe3ac436a8f5076c39ccb6ee0de39"
+        }
+      ],
+      "whole_screened_within_proposed_143": false,
+      "disposition": "HOLD"
+    },
+    {
+      "sector": 2,
+      "trunk_slot": 849,
+      "family": "outside_basin",
+      "trunk_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "mates": [
+        {
+          "batch": 1,
+          "source_slot": 2544,
+          "ground_min_sample_m": 0.0154000365304139,
+          "road_lower_bound_m": 23.7165,
+          "journey_lower_bound_m": 7.0154,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "R13_town_field_geometry_hold"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 0,
+          "mate_origin_error_m": 5.331199442177281e-07,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "8a036c745c8f57223f8c6faff82c7f6801cefeff626092d9adbaa54cdfe439c6"
+        },
+        {
+          "batch": 1,
+          "source_slot": 2545,
+          "ground_min_sample_m": 0.10049828559865,
+          "road_lower_bound_m": 26.0473,
+          "journey_lower_bound_m": 9.7822,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "R13_town_field_geometry_hold"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 1,
+          "mate_origin_error_m": 6.094822539459261e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "832cd5118f652956afe3b05313a7158412f5eecef1c04e14b522a83dc5d7c6fc"
+        },
+        {
+          "batch": 1,
+          "source_slot": 2546,
+          "ground_min_sample_m": 0.212977457951475,
+          "road_lower_bound_m": 24.9092,
+          "journey_lower_bound_m": 8.8658,
+          "protected_anchor_disks": [],
+          "screen_reject": [
+            "R13_town_field_geometry_hold"
+          ],
+          "status": "HOLD even if screened; not clearance certification",
+          "ordinal": 2,
+          "mate_origin_error_m": 6.668786344195613e-06,
+          "in_historical_143": true,
+          "transform_world_aabb_json_sha256": "a333327d24387d323b18650793c671d59e1f9cbb378ebb2b6507faf6da988ab0"
+        }
+      ],
+      "whole_screened_within_proposed_143": false,
+      "disposition": "HOLD"
+    }
+  ],
+  "historical_candidate_rows": [
+    {
+      "batch": 0,
+      "source_slot": 22,
+      "ground_min_sample_m": 2.74708205561844,
+      "road_lower_bound_m": 25.675,
+      "journey_lower_bound_m": 15.0248,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 456,
+      "historical_center_lateral_m": 15.501449,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "56e9ad70b1d29a1b4a8e952452ce342daf9d5396cfb4256338c27b413b1615b9"
+    },
+    {
+      "batch": 0,
+      "source_slot": 56,
+      "ground_min_sample_m": 4.44523627889955,
+      "road_lower_bound_m": 30.6004,
+      "journey_lower_bound_m": 18.0944,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 564,
+      "historical_center_lateral_m": 18.437244,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "f73e960fa25991f35013d7e99d1a1af6809ed51f6cf431642b635213d407d936"
+    },
+    {
+      "batch": 0,
+      "source_slot": 85,
+      "ground_min_sample_m": 3.2733767700841,
+      "road_lower_bound_m": 19.3955,
+      "journey_lower_bound_m": 18.7858,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 352,
+      "historical_center_lateral_m": 19.066904,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "d655d9e8540e1ba5d04fff2da9c2ebd2ecc23fed0bf7fd312e37f62c64baba76"
+    },
+    {
+      "batch": 0,
+      "source_slot": 93,
+      "ground_min_sample_m": 0.14769208286074,
+      "road_lower_bound_m": 6.4082,
+      "journey_lower_bound_m": 14.5282,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_reserved_stock_trunk"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 508,
+      "historical_center_lateral_m": 20.895748,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "d6819f975930bbdaa8645e32a36c0b8ed5d5c810e2dfdb5f3d033c8903ae92ee"
+    },
+    {
+      "batch": 0,
+      "source_slot": 95,
+      "ground_min_sample_m": 1.00057745972676,
+      "road_lower_bound_m": 7.4128,
+      "journey_lower_bound_m": 3.727,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_full_outbound_return_trace_plus_avatar_radius",
+        "R13_reserved_stock_trunk"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 368,
+      "historical_center_lateral_m": 11.892528,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "e218e115c6d679c87757638d31e5913d75805041b3aaed16f316c4d99a73700d"
+    },
+    {
+      "batch": 0,
+      "source_slot": 548,
+      "ground_min_sample_m": 0.0788671020510902,
+      "road_lower_bound_m": 31.8525,
+      "journey_lower_bound_m": 14.4771,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold",
+        "R13_reserved_stock_trunk"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 732,
+      "historical_center_lateral_m": 15.042332,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "fdad685e6c5df3b51038520b217f3441a6fb1dc050a6bf3bb5cbb4d266501b79"
+    },
+    {
+      "batch": 0,
+      "source_slot": 645,
+      "ground_min_sample_m": 6.10507863313852,
+      "road_lower_bound_m": 20.5738,
+      "journey_lower_bound_m": 7.5881,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 656,
+      "historical_center_lateral_m": 8.445597,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "0db3efe1dabe882223adb7ce6dd2c63ceefd489217053efcf7c2e7c3b836c578"
+    },
+    {
+      "batch": 0,
+      "source_slot": 849,
+      "ground_min_sample_m": 0.329511911772566,
+      "road_lower_bound_m": 28.5752,
+      "journey_lower_bound_m": 12.2501,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 716,
+      "historical_center_lateral_m": 13.034369,
+      "historical_mesh_key": "mesh_00004",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "3c2c5ac083fac3bd123667299c6d59d48c320d86bce7a5cc3edcb5daddc3a55b",
+      "transform_world_aabb_json_sha256": "7730d416aadd58d43cea59b0467fc01a703b2f66fa592b8de2edcd3190e86eb2"
+    },
+    {
+      "batch": 1,
+      "source_slot": 66,
+      "ground_min_sample_m": 1.57650023267306,
+      "road_lower_bound_m": 21.9123,
+      "journey_lower_bound_m": 10.8205,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 460,
+      "historical_center_lateral_m": 15.219531,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "a89d5677ec54f5d4149c70dfe0bb3a137fd68923738bcc59599c058acb702b06"
+    },
+    {
+      "batch": 1,
+      "source_slot": 67,
+      "ground_min_sample_m": 1.63637336241485,
+      "road_lower_bound_m": 23.4731,
+      "journey_lower_bound_m": 12.9872,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 452,
+      "historical_center_lateral_m": 16.760569,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "cfc358429ff074dabe65808936ab2563dc0029990c26d9477b411702ba051a99"
+    },
+    {
+      "batch": 1,
+      "source_slot": 68,
+      "ground_min_sample_m": 2.38263499969534,
+      "road_lower_bound_m": 21.9807,
+      "journey_lower_bound_m": 11.6353,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 452,
+      "historical_center_lateral_m": 14.73541,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "4d59b40d14ae51d015b5febf9e11493ac278f7280d6112af2c8ed64885c64086"
+    },
+    {
+      "batch": 1,
+      "source_slot": 168,
+      "ground_min_sample_m": 3.86875049350311,
+      "road_lower_bound_m": 27.6851,
+      "journey_lower_bound_m": 15.3026,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 568,
+      "historical_center_lateral_m": 18.437244,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "da7e1a1d5be56c773f7c68de2edd12a1e3393fe15c2a518082b2f9d178b8e13a"
+    },
+    {
+      "batch": 1,
+      "source_slot": 169,
+      "ground_min_sample_m": 3.80662088648428,
+      "road_lower_bound_m": 29.176,
+      "journey_lower_bound_m": 16.6261,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 564,
+      "historical_center_lateral_m": 19.278782,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "1dc68b90eed6c241fd95df3a68fe77b56ccb0c67604e8b18b3b6737bf1122be4"
+    },
+    {
+      "batch": 1,
+      "source_slot": 170,
+      "ground_min_sample_m": 4.27005165916794,
+      "road_lower_bound_m": 28.0371,
+      "journey_lower_bound_m": 15.4442,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 564,
+      "historical_center_lateral_m": 17.736839,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "c6703a8207c218ff4999b9b4b7a22bb4669de3fc5a4f19241bf4b0c0aa7b3595"
+    },
+    {
+      "batch": 1,
+      "source_slot": 255,
+      "ground_min_sample_m": 2.78656134431691,
+      "road_lower_bound_m": 17.1854,
+      "journey_lower_bound_m": 16.3152,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "arrival_rect_lock_conservative"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 352,
+      "historical_center_lateral_m": 18.900657,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "9dbf6c6dd3e08edab8e10cba9830c3a8bd00fa0be3b94efc524f1a98dc3e4f0e"
+    },
+    {
+      "batch": 1,
+      "source_slot": 256,
+      "ground_min_sample_m": 2.37247195280674,
+      "road_lower_bound_m": 18.1055,
+      "journey_lower_bound_m": 17.5927,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 352,
+      "historical_center_lateral_m": 19.809409,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "c0614ebd1e4810f4c1fb5db38043634e4cdf65b561343560aa116d321659d431"
+    },
+    {
+      "batch": 1,
+      "source_slot": 257,
+      "ground_min_sample_m": 2.57433290744853,
+      "road_lower_bound_m": 17.1671,
+      "journey_lower_bound_m": 16.7371,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "arrival_rect_lock_conservative"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 348,
+      "historical_center_lateral_m": 18.615171,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "932620cb38ed76074e80d244b7959072f770cc4324cab57115624df2b11815b1"
+    },
+    {
+      "batch": 1,
+      "source_slot": 279,
+      "ground_min_sample_m": 0.0,
+      "road_lower_bound_m": 3.0929,
+      "journey_lower_bound_m": 11.5566,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_stock_road_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 512,
+      "historical_center_lateral_m": 20.895748,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "1b00d3f1d4a129925631b8a7923fd9b1e0e7b5b1a7d3347189aae30d071d8b55"
+    },
+    {
+      "batch": 1,
+      "source_slot": 284,
+      "ground_min_sample_m": 0.662923538581393,
+      "road_lower_bound_m": 4.1962,
+      "journey_lower_bound_m": 0.8454,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_stock_road_plus_avatar_radius",
+        "5m_full_outbound_return_trace_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 372,
+      "historical_center_lateral_m": 12.115349,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "e779f1d448a0ae2878ccf3c09423b32e72d1738abb40136522f62b907c446be0"
+    },
+    {
+      "batch": 1,
+      "source_slot": 285,
+      "ground_min_sample_m": 0.44991965392849,
+      "road_lower_bound_m": 3.9747,
+      "journey_lower_bound_m": 0.1619,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_stock_road_plus_avatar_radius",
+        "5m_full_outbound_return_trace_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 368,
+      "historical_center_lateral_m": 10.897351,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "72fe684344d17c1abbcb5f75c31de14a79d0379b25627f4a8e38143b301c9897"
+    },
+    {
+      "batch": 1,
+      "source_slot": 286,
+      "ground_min_sample_m": 0.55050357572152,
+      "road_lower_bound_m": 6.1524,
+      "journey_lower_bound_m": 2.2371,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_full_outbound_return_trace_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 364,
+      "historical_center_lateral_m": 12.497987,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "f33f4b0dcb92a7ce0faf9d589f362142d8a4e3cbbc5f2b061bf7bc4ad6e96092"
+    },
+    {
+      "batch": 1,
+      "source_slot": 1643,
+      "ground_min_sample_m": 5.65008290175512e-05,
+      "road_lower_bound_m": 28.3685,
+      "journey_lower_bound_m": 10.6344,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 732,
+      "historical_center_lateral_m": 14.673313,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "e556dd30347d4ef366e6e8297fc5651b9f021f0ba19eab34092154e6fd74bf16"
+    },
+    {
+      "batch": 1,
+      "source_slot": 1644,
+      "ground_min_sample_m": 0.0219616463418485,
+      "road_lower_bound_m": 30.0213,
+      "journey_lower_bound_m": 12.7224,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 728,
+      "historical_center_lateral_m": 16.034763,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "7efeec15481c385827a48db9da088a7f620b5d2156773c8e0e33620df9759f7d"
+    },
+    {
+      "batch": 1,
+      "source_slot": 1645,
+      "ground_min_sample_m": 0.0467134092031455,
+      "road_lower_bound_m": 29.1116,
+      "journey_lower_bound_m": 12.0076,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 728,
+      "historical_center_lateral_m": 14.585358,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "1532da9816447cc20fa878d80aa89769ba05f78885284f352f016fc43418dddb"
+    },
+    {
+      "batch": 1,
+      "source_slot": 1933,
+      "ground_min_sample_m": 3.26636931526603,
+      "road_lower_bound_m": 15.1571,
+      "journey_lower_bound_m": 1.9394,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_full_outbound_return_trace_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 660,
+      "historical_center_lateral_m": 8.012423,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "7218896413352735e0e4a1ce57af0ea64047a0ba04a22fbd7fd2ea60b73c7e94"
+    },
+    {
+      "batch": 1,
+      "source_slot": 1934,
+      "ground_min_sample_m": 4.52184609843375,
+      "road_lower_bound_m": 17.8454,
+      "journey_lower_bound_m": 4.9107,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_full_outbound_return_trace_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 656,
+      "historical_center_lateral_m": 9.938801,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "ea400523968d9395bc1b77615c933b00004e2caa32279a2ed356315f94d282be"
+    },
+    {
+      "batch": 1,
+      "source_slot": 2544,
+      "ground_min_sample_m": 0.0154000365304139,
+      "road_lower_bound_m": 23.7165,
+      "journey_lower_bound_m": 7.0154,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 720,
+      "historical_center_lateral_m": 12.522304,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "8a036c745c8f57223f8c6faff82c7f6801cefeff626092d9adbaa54cdfe439c6"
+    },
+    {
+      "batch": 1,
+      "source_slot": 2545,
+      "ground_min_sample_m": 0.10049828559865,
+      "road_lower_bound_m": 26.0473,
+      "journey_lower_bound_m": 9.7822,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 716,
+      "historical_center_lateral_m": 14.411506,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "832cd5118f652956afe3b05313a7158412f5eecef1c04e14b522a83dc5d7c6fc"
+    },
+    {
+      "batch": 1,
+      "source_slot": 2546,
+      "ground_min_sample_m": 0.212977457951475,
+      "road_lower_bound_m": 24.9092,
+      "journey_lower_bound_m": 8.8658,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 712,
+      "historical_center_lateral_m": 12.400252,
+      "historical_mesh_key": "mesh_00005",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "efb6b4bf78b2f7dcb02ed13fff2dab16d4c6809c1ffed43bd2afa9e34b4c97da",
+      "transform_world_aabb_json_sha256": "a333327d24387d323b18650793c671d59e1f9cbb378ebb2b6507faf6da988ab0"
+    },
+    {
+      "batch": 2,
+      "source_slot": 4,
+      "ground_min_sample_m": 0.0,
+      "road_lower_bound_m": 4.7845,
+      "journey_lower_bound_m": 14.1939,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_stock_road_plus_avatar_radius",
+        "crystal_not_organic_cover"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 528,
+      "historical_center_lateral_m": 20.764919,
+      "historical_mesh_key": "mesh_00006",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "6296c6a3e5ca8d5c8df05db09e3e6853cdf5258f1034dc4172a984455a5987b6",
+      "transform_world_aabb_json_sha256": "0bc8ac35d1ee06a60873a80382c2b226c0dd94a00e885ec22128fdceec4f3cfa"
+    },
+    {
+      "batch": 3,
+      "source_slot": 10,
+      "ground_min_sample_m": 3.78885382658839,
+      "road_lower_bound_m": 13.4022,
+      "journey_lower_bound_m": 10.5397,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "arrival_rect_lock_conservative"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 368,
+      "historical_center_lateral_m": 10.70561,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "6d215c3040564aa20ef477423b0cf4234773064039b1688411f741647301e9c3"
+    },
+    {
+      "batch": 3,
+      "source_slot": 26,
+      "ground_min_sample_m": 4.47813320502849,
+      "road_lower_bound_m": 30.8586,
+      "journey_lower_bound_m": 18.0778,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 560,
+      "historical_center_lateral_m": 18.251637,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "9202e663ef392eed63cd31fdda16a93eb6e316ff1aa80eeb266706b96211e047"
+    },
+    {
+      "batch": 3,
+      "source_slot": 50,
+      "ground_min_sample_m": 4.90346390893499,
+      "road_lower_bound_m": 24.362,
+      "journey_lower_bound_m": 20.5539,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 384,
+      "historical_center_lateral_m": 20.681587,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "1d9c6cbcef82c011808487c7295e6b0185d1e2f2046522b10508af7658e12323"
+    },
+    {
+      "batch": 3,
+      "source_slot": 73,
+      "ground_min_sample_m": 5.01266483400954,
+      "road_lower_bound_m": 21.7387,
+      "journey_lower_bound_m": 18.2448,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 380,
+      "historical_center_lateral_m": 18.391155,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "74a1ece28294ab43cf3e90719770fde77e3beae9d1140e44220a4444bfa5adc7"
+    },
+    {
+      "batch": 3,
+      "source_slot": 74,
+      "ground_min_sample_m": 1.99744610427066,
+      "road_lower_bound_m": 31.0919,
+      "journey_lower_bound_m": 17.6522,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 500,
+      "historical_center_lateral_m": 17.801487,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "564ef099b775c2972d7b585041c8011204117422e80753269fb636493e567bca"
+    },
+    {
+      "batch": 3,
+      "source_slot": 111,
+      "ground_min_sample_m": 4.79164630186051,
+      "road_lower_bound_m": 22.1953,
+      "journey_lower_bound_m": 14.4461,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 424,
+      "historical_center_lateral_m": 14.678368,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "a3b763eb2904fef74f0e7b29340472d839dd2963f798176569ceaf3f560dd59c"
+    },
+    {
+      "batch": 3,
+      "source_slot": 207,
+      "ground_min_sample_m": 2.99754534228182,
+      "road_lower_bound_m": 28.96,
+      "journey_lower_bound_m": 20.3653,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 436,
+      "historical_center_lateral_m": 20.573171,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "d05d8cdd1a8b0270f6835a97ebe200a4deb99c91ef8b0ace9671a7bf7dc019fc"
+    },
+    {
+      "batch": 3,
+      "source_slot": 209,
+      "ground_min_sample_m": 3.61669311761602,
+      "road_lower_bound_m": 11.6898,
+      "journey_lower_bound_m": 8.1978,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 376,
+      "historical_center_lateral_m": 8.38828,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "9a67c21e952c5388ecfaa079d39c216a2edce0d7873192fd898fda79ad84adee"
+    },
+    {
+      "batch": 3,
+      "source_slot": 210,
+      "ground_min_sample_m": 4.19032910655054,
+      "road_lower_bound_m": 31.9356,
+      "journey_lower_bound_m": 19.5022,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 568,
+      "historical_center_lateral_m": 19.689014,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "851f1b306bfd76d4ffc69dac8905ebc7c09fed2c885f73ff9d67f50c8f30a623"
+    },
+    {
+      "batch": 3,
+      "source_slot": 251,
+      "ground_min_sample_m": 3.57543189816065,
+      "road_lower_bound_m": 26.8042,
+      "journey_lower_bound_m": 18.2226,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 436,
+      "historical_center_lateral_m": 18.439342,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "c3a4a56b6e428ea8079cb3a4c973daf852fb9cf11f5e78c31ea6dd769fba0458"
+    },
+    {
+      "batch": 3,
+      "source_slot": 296,
+      "ground_min_sample_m": 1.78423154898889,
+      "road_lower_bound_m": 30.1543,
+      "journey_lower_bound_m": 16.9683,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 492,
+      "historical_center_lateral_m": 17.210407,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "56706f581b4a2d64c2f1df7caeb7f113a8b70f9bfced03c78876b7909d1f54d9"
+    },
+    {
+      "batch": 3,
+      "source_slot": 329,
+      "ground_min_sample_m": 5.09508667056359,
+      "road_lower_bound_m": 21.5752,
+      "journey_lower_bound_m": 14.5176,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 416,
+      "historical_center_lateral_m": 14.722975,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "6da0894c4b1bc962e4a56795948d56aa50b21255e72ed204025f3e11d08edc63"
+    },
+    {
+      "batch": 3,
+      "source_slot": 343,
+      "ground_min_sample_m": 4.18465312044448,
+      "road_lower_bound_m": 30.9288,
+      "journey_lower_bound_m": 17.6026,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 544,
+      "historical_center_lateral_m": 17.832523,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "06e26a8463511db64a337e30ab6dc277d28e25c7a61af3dde4c63a9603272d1c"
+    },
+    {
+      "batch": 3,
+      "source_slot": 363,
+      "ground_min_sample_m": 4.17990780894303,
+      "road_lower_bound_m": 23.2813,
+      "journey_lower_bound_m": 14.3958,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 436,
+      "historical_center_lateral_m": 14.533322,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "65b50234b220922ec9042b761c55dd7aaa2d0a764f95e6949a3b51102b4a752f"
+    },
+    {
+      "batch": 3,
+      "source_slot": 366,
+      "ground_min_sample_m": 1.0811471533761,
+      "road_lower_bound_m": 31.9636,
+      "journey_lower_bound_m": 20.4757,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 460,
+      "historical_center_lateral_m": 20.68353,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "d428694f18c06b324c51cefc3422c1ee18efeced445d6fdb14bbf477bbb43a3b"
+    },
+    {
+      "batch": 3,
+      "source_slot": 497,
+      "ground_min_sample_m": 2.20331335908632,
+      "road_lower_bound_m": 24.5835,
+      "journey_lower_bound_m": 12.0298,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 472,
+      "historical_center_lateral_m": 12.263981,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "c6cb9a3765d5c23d87012143a4a47be161aa8b542a576a26ec58ab4fef455459"
+    },
+    {
+      "batch": 3,
+      "source_slot": 517,
+      "ground_min_sample_m": 4.96132297725064,
+      "road_lower_bound_m": 18.1857,
+      "journey_lower_bound_m": 14.4949,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 380,
+      "historical_center_lateral_m": 14.633316,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "6b7fed1cbfa5979d0a33f5c9f5e0359ac2c8efc377cae4d474d9e35eb6ac6614"
+    },
+    {
+      "batch": 3,
+      "source_slot": 528,
+      "ground_min_sample_m": 2.14514905646288,
+      "road_lower_bound_m": 25.4958,
+      "journey_lower_bound_m": 12.412,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 488,
+      "historical_center_lateral_m": 12.646717,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "31483d9d45188bdf34a8e277ba628e492d0f6e41510bee154689f50e0736a4b4"
+    },
+    {
+      "batch": 3,
+      "source_slot": 594,
+      "ground_min_sample_m": 5.36877748024972,
+      "road_lower_bound_m": 19.8838,
+      "journey_lower_bound_m": 14.8309,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 396,
+      "historical_center_lateral_m": 15.003693,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "f5b1f5ab62f4ea4b21516ac0cb90bc9f095ce4c51011910a52e3aff4b64f914d"
+    },
+    {
+      "batch": 3,
+      "source_slot": 627,
+      "ground_min_sample_m": 4.93798692102984,
+      "road_lower_bound_m": 20.8389,
+      "journey_lower_bound_m": 8.0731,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 560,
+      "historical_center_lateral_m": 8.250103,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "a953421e39832ed7454cd38f8419678dc8004a339f1c68c455479742401d49bc"
+    },
+    {
+      "batch": 3,
+      "source_slot": 715,
+      "ground_min_sample_m": 4.50665294478829,
+      "road_lower_bound_m": 26.2633,
+      "journey_lower_bound_m": 12.8623,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 544,
+      "historical_center_lateral_m": 13.09203,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "1d63c668f7569967f1068dc3e7ca094f14915ddd28518f3976597b60f0f3f0f2"
+    },
+    {
+      "batch": 3,
+      "source_slot": 717,
+      "ground_min_sample_m": 5.29900895925828,
+      "road_lower_bound_m": 18.1554,
+      "journey_lower_bound_m": 12.9694,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 396,
+      "historical_center_lateral_m": 13.120397,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "53e76b6eb4a91e1625345f26b2a9954c4798c6c2e54133ba3619657f536e65ca"
+    },
+    {
+      "batch": 3,
+      "source_slot": 733,
+      "ground_min_sample_m": 4.39351891644869,
+      "road_lower_bound_m": 14.5695,
+      "journey_lower_bound_m": 10.8894,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 380,
+      "historical_center_lateral_m": 11.016383,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "ac8fd953631343c58fbfd1ea3960fbb632982d3f2073ff7e4fe89f989a9ad098"
+    },
+    {
+      "batch": 3,
+      "source_slot": 759,
+      "ground_min_sample_m": 5.19001538215428,
+      "road_lower_bound_m": 25.9266,
+      "journey_lower_bound_m": 13.3589,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 564,
+      "historical_center_lateral_m": 13.517841,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "b54788b6b20b32625615fa1bdffab3654c5821eee46e5ddcb5fc1d1a34f99918"
+    },
+    {
+      "batch": 3,
+      "source_slot": 762,
+      "ground_min_sample_m": 2.43356938732249,
+      "road_lower_bound_m": 6.4537,
+      "journey_lower_bound_m": 5.2279,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_full_outbound_return_trace_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 396,
+      "historical_center_lateral_m": 13.274163,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "5968dbc42529d76a0323d366fd8976b6121308b49243ba3406432468a4faadff"
+    },
+    {
+      "batch": 3,
+      "source_slot": 779,
+      "ground_min_sample_m": 4.2491189180633,
+      "road_lower_bound_m": 17.4657,
+      "journey_lower_bound_m": 8.171,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 436,
+      "historical_center_lateral_m": 8.447575,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "8707c7f669b30252cbc0475a77ee38b05d546a3f3e758cdcbfd516cce5ca0aef"
+    },
+    {
+      "batch": 3,
+      "source_slot": 820,
+      "ground_min_sample_m": 4.12742332551541,
+      "road_lower_bound_m": 14.7144,
+      "journey_lower_bound_m": 11.7623,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 372,
+      "historical_center_lateral_m": 11.907761,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "64d2f5d4ff9d1d9fac7bbbbd40101795bad99675a71eec68d2643e6f9acaa9c0"
+    },
+    {
+      "batch": 3,
+      "source_slot": 832,
+      "ground_min_sample_m": 4.59245894215639,
+      "road_lower_bound_m": 21.6773,
+      "journey_lower_bound_m": 13.3209,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 428,
+      "historical_center_lateral_m": 13.558232,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "d21d22a5b971544fa26d61841ac67ccbaaa03056690c8666d3dd0411c04d3ce7"
+    },
+    {
+      "batch": 3,
+      "source_slot": 845,
+      "ground_min_sample_m": 1.99327248941741,
+      "road_lower_bound_m": 26.8972,
+      "journey_lower_bound_m": 13.9775,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 484,
+      "historical_center_lateral_m": 14.133396,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "822fd50e40284c650d7a0d214fdf079cb37f03691b6e6de64895c451b75e46f2"
+    },
+    {
+      "batch": 3,
+      "source_slot": 921,
+      "ground_min_sample_m": 2.02934564028466,
+      "road_lower_bound_m": 28.6339,
+      "journey_lower_bound_m": 15.373,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 492,
+      "historical_center_lateral_m": 15.592411,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "d37e8c1a6aaf1d26abb4c0470953234fb24dba78c571a4a63bd0b7651b8abad4"
+    },
+    {
+      "batch": 3,
+      "source_slot": 960,
+      "ground_min_sample_m": 4.34958236006691,
+      "road_lower_bound_m": 25.9867,
+      "journey_lower_bound_m": 18.8174,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 420,
+      "historical_center_lateral_m": 19.044434,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "9881453eb611894db55527a69ede1824abfacf40e84cbd16d8802c139493924a"
+    },
+    {
+      "batch": 3,
+      "source_slot": 961,
+      "ground_min_sample_m": 5.32469203997896,
+      "road_lower_bound_m": 19.4692,
+      "journey_lower_bound_m": 14.6714,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 392,
+      "historical_center_lateral_m": 14.829596,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "f5ae33842bacb725abc834ec2fcbd4a5571e38736e517d7ae0c77dc240adf674"
+    },
+    {
+      "batch": 3,
+      "source_slot": 970,
+      "ground_min_sample_m": 2.42719752435813,
+      "road_lower_bound_m": 20.9018,
+      "journey_lower_bound_m": 8.4061,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 468,
+      "historical_center_lateral_m": 8.537556,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "898ca361043a64c914349e50b373aa241b0e37c6efa9dd8899b8e92ead0836ab"
+    },
+    {
+      "batch": 3,
+      "source_slot": 990,
+      "ground_min_sample_m": 4.97719301267004,
+      "road_lower_bound_m": 15.3462,
+      "journey_lower_bound_m": 8.6855,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 408,
+      "historical_center_lateral_m": 8.884477,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "dd1d5c36c8a58a23425ef280c2847ca8a2b852459a85152c13299d67ef2a898e"
+    },
+    {
+      "batch": 3,
+      "source_slot": 998,
+      "ground_min_sample_m": 4.68543373559226,
+      "road_lower_bound_m": 25.6628,
+      "journey_lower_bound_m": 19.4758,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 412,
+      "historical_center_lateral_m": 19.725004,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "761c42fdb8a31d425cc8c1091e31b655873bb8e18ee05e0e3deb0a8d2b6f513c"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1088,
+      "ground_min_sample_m": 1.59893633045348,
+      "road_lower_bound_m": 29.2968,
+      "journey_lower_bound_m": 17.2789,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 464,
+      "historical_center_lateral_m": 17.487971,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "25a541797a8ea659ff93122379f442bda8b8cbe9c2a880dbfaff676ac08591ef"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1123,
+      "ground_min_sample_m": 4.22010862094397,
+      "road_lower_bound_m": 31.2711,
+      "journey_lower_bound_m": 18.013,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 544,
+      "historical_center_lateral_m": 18.144032,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "6c844add99f9be8627cc34481bdae6debb0cfd5a4804d10e122232a2ca4ca6b8"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1133,
+      "ground_min_sample_m": 3.9863928928688,
+      "road_lower_bound_m": 27.4754,
+      "journey_lower_bound_m": 20.2644,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 420,
+      "historical_center_lateral_m": 20.47056,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "4142d7676917b4c00b474b9a631d09e1e150d6d9f33947109c7124ec5c4177e0"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1158,
+      "ground_min_sample_m": 4.8825414079971,
+      "road_lower_bound_m": 23.7296,
+      "journey_lower_bound_m": 16.9315,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 416,
+      "historical_center_lateral_m": 17.203144,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "19dd414602bc427ea93d5620141baa9cc356dca53fd5b4b22f415f07d0bc49a4"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1181,
+      "ground_min_sample_m": 2.71706508109804,
+      "road_lower_bound_m": 6.4786,
+      "journey_lower_bound_m": 5.8177,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 400,
+      "historical_center_lateral_m": 14.006252,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "dbcb8a03e77d74b0a6a46fd368ab61a538d638d053fbf2718a9583f2d208ff49"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1207,
+      "ground_min_sample_m": 4.77877637532936,
+      "road_lower_bound_m": 21.5192,
+      "journey_lower_bound_m": 18.6617,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 376,
+      "historical_center_lateral_m": 18.808831,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "be4072d73d4af88c99d2baa6e0c2a34b83de4eea6b0289fcd1bd096326819ed1"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1300,
+      "ground_min_sample_m": 2.03787741862888,
+      "road_lower_bound_m": 28.8688,
+      "journey_lower_bound_m": 17.9986,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 460,
+      "historical_center_lateral_m": 18.242125,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "841089038c18149e65cb3310090232621e3cf30dd72245071101c3e46d24d0d0"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1318,
+      "ground_min_sample_m": 3.21206345514421,
+      "road_lower_bound_m": 27.6699,
+      "journey_lower_bound_m": 13.5072,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 520,
+      "historical_center_lateral_m": 13.783344,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "24a465e2ead0d86c0407ee0b8061c88f78b598222e7e9b490f07a8ff8020051c"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1334,
+      "ground_min_sample_m": 5.25481994540951,
+      "road_lower_bound_m": 20.6406,
+      "journey_lower_bound_m": 16.2977,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 388,
+      "historical_center_lateral_m": 16.577872,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "8c86694098e849eade8eef959e806ab8e27439959a8967fb5e491d94cfb06e3e"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1338,
+      "ground_min_sample_m": 4.57242019932094,
+      "road_lower_bound_m": 23.1116,
+      "journey_lower_bound_m": 9.8488,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 548,
+      "historical_center_lateral_m": 10.027958,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "874f547f7b2d9fd0498714dcf8237d8913aa83f61d3227533bbed9a7c553c34d"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1340,
+      "ground_min_sample_m": 5.19733916410597,
+      "road_lower_bound_m": 22.206,
+      "journey_lower_bound_m": 9.5872,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 564,
+      "historical_center_lateral_m": 9.750813,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "2fa9d74513ab16b406246b4d1b15a2fe741c4690f0df67919c85414b016ca8f2"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1374,
+      "ground_min_sample_m": 3.20944113040075,
+      "road_lower_bound_m": 32.2665,
+      "journey_lower_bound_m": 18.2128,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 524,
+      "historical_center_lateral_m": 18.46796,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "f4713ee261e8a2d308fa294c149b6dc388e23e4cb2ba279b68c2841fb20645a2"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1418,
+      "ground_min_sample_m": 1.42824752873313,
+      "road_lower_bound_m": 30.7631,
+      "journey_lower_bound_m": 19.4098,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 460,
+      "historical_center_lateral_m": 19.613968,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "6d796b1d5e63e6c54f8ba627458e010dd5bf46493b788c3a7f467ce483def559"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1434,
+      "ground_min_sample_m": 5.21691006944965,
+      "road_lower_bound_m": 18.0909,
+      "journey_lower_bound_m": 13.4143,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 392,
+      "historical_center_lateral_m": 13.575929,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "97fb7c7a7a636fe3bcb30a6c3a9e5d80520484b66d064df8378c7d180dcb303d"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1441,
+      "ground_min_sample_m": 2.69563615973253,
+      "road_lower_bound_m": 10.0718,
+      "journey_lower_bound_m": 8.5431,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 388,
+      "historical_center_lateral_m": 16.569341,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "de6f3b831b6ba3a77b9d18f2229b613975cf4a61554b4b55962234a3970a6f16"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1442,
+      "ground_min_sample_m": 3.56341583963113,
+      "road_lower_bound_m": 26.5607,
+      "journey_lower_bound_m": 17.74,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 436,
+      "historical_center_lateral_m": 17.885872,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "a8e2e3b7c42f38794aa1a1ad711493a19020a10711186a39f215119b22835e61"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1508,
+      "ground_min_sample_m": 2.02083519712995,
+      "road_lower_bound_m": 26.3347,
+      "journey_lower_bound_m": 13.8666,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 468,
+      "historical_center_lateral_m": 14.113483,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "15623a80c291553c03ec9b491b824a7ddd2ea25dd923ffd1410ed6b3d0022273"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1510,
+      "ground_min_sample_m": 3.37495257195479,
+      "road_lower_bound_m": 26.5305,
+      "journey_lower_bound_m": 17.4569,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 440,
+      "historical_center_lateral_m": 17.744181,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "d60c8088ef925332df884cc02941b2ac2817e8ebbb1b9f0eae69f876357f3b51"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1521,
+      "ground_min_sample_m": 5.01902809220228,
+      "road_lower_bound_m": 15.672,
+      "journey_lower_bound_m": 9.0122,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 408,
+      "historical_center_lateral_m": 9.191815,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "99e70a3d7cc39abdf1e42c11a71d921601d565c732803cffdf54afb8ed091557"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1533,
+      "ground_min_sample_m": 3.93743745517262,
+      "road_lower_bound_m": 8.8154,
+      "journey_lower_bound_m": 10.8862,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 428,
+      "historical_center_lateral_m": 19.12234,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "3623a6a6e755e545dbf59b42b8799e11aed25d7222ceb3ccd1bb22891fb99ee3"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1536,
+      "ground_min_sample_m": 3.85569144451537,
+      "road_lower_bound_m": 32.7378,
+      "journey_lower_bound_m": 19.2987,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 540,
+      "historical_center_lateral_m": 19.442768,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "d9d18fba64f3b4dc28b586047b724ed538abd2c0c6305fd7797b2c33aed8771f"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1545,
+      "ground_min_sample_m": 4.94644340363792,
+      "road_lower_bound_m": 23.2121,
+      "journey_lower_bound_m": 19.6238,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 384,
+      "historical_center_lateral_m": 19.815011,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "1c48d6e89bca9c77d8b1e4900d514400d2a2f7c54f5c32425e153aa5636e6383"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1565,
+      "ground_min_sample_m": 3.8713852979439,
+      "road_lower_bound_m": 25.613,
+      "journey_lower_bound_m": 11.7581,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 532,
+      "historical_center_lateral_m": 11.986027,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "36ea0b7fc437478652a439ebf0fc78ded1e9f48777212830f894586dd44548e5"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1586,
+      "ground_min_sample_m": 3.55561838245352,
+      "road_lower_bound_m": 33.3824,
+      "journey_lower_bound_m": 19.7336,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 536,
+      "historical_center_lateral_m": 19.915607,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "a78f837a7782b971e817ad4339445a952245b9f605bf720bc462de6cb9d18acf"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1593,
+      "ground_min_sample_m": 1.74935425765025,
+      "road_lower_bound_m": 28.2508,
+      "journey_lower_bound_m": 15.6463,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 472,
+      "historical_center_lateral_m": 15.814106,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "9e466076453540fecdb40bfe563d44ae9d8dc81b3c0ae3d146b61d624414be51"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1601,
+      "ground_min_sample_m": 2.12678949869131,
+      "road_lower_bound_m": 26.4058,
+      "journey_lower_bound_m": 13.2608,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 488,
+      "historical_center_lateral_m": 13.451984,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "40ae7d38bb68495bcbc8d534c1558a72e96c1d518135bbc149f244f2c5100c9b"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1636,
+      "ground_min_sample_m": 4.9700526026605,
+      "road_lower_bound_m": 21.3036,
+      "journey_lower_bound_m": 17.9659,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 380,
+      "historical_center_lateral_m": 18.10469,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "596a7ed0c0fb53ea814cc419a390e30db9c4152d12337fb904119f831381c173"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1665,
+      "ground_min_sample_m": 5.19239573254187,
+      "road_lower_bound_m": 23.3703,
+      "journey_lower_bound_m": 18.2442,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 400,
+      "historical_center_lateral_m": 18.396872,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "bb4d016bcce4ad78d7e26280b892677a98805f07a3d1b3b58952a67f455702ef"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1757,
+      "ground_min_sample_m": 0.618906002092841,
+      "road_lower_bound_m": 9.0159,
+      "journey_lower_bound_m": 4.4025,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "5m_full_outbound_return_trace_plus_avatar_radius"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 356,
+      "historical_center_lateral_m": 12.392489,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "81722644d5cd4ad4d96d4dea2d2d4d314fb409fcedc449ec63381cd39f97bce3"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1815,
+      "ground_min_sample_m": 2.2503961987672,
+      "road_lower_bound_m": 27.2803,
+      "journey_lower_bound_m": 15.798,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 460,
+      "historical_center_lateral_m": 15.947658,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "faa7cb14cf871ef65358f6b31b862e6a5db0fb4058e36aa0cdfbfcc98486f6de"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1921,
+      "ground_min_sample_m": 3.79173073795603,
+      "road_lower_bound_m": 26.8829,
+      "journey_lower_bound_m": 12.9583,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 528,
+      "historical_center_lateral_m": 13.174793,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "5c9381143471bae30a3577a8d27b9be28923dd56313900ada3dfa798d2e5d3a0"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1938,
+      "ground_min_sample_m": 1.44996050068882,
+      "road_lower_bound_m": 30.7402,
+      "journey_lower_bound_m": 19.3407,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 460,
+      "historical_center_lateral_m": 19.49168,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "3d41b292e74f2e4994f7a72db69fb3278b9ed6463a4798621f9d412ec126019d"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1971,
+      "ground_min_sample_m": 3.78237918576671,
+      "road_lower_bound_m": 12.6651,
+      "journey_lower_bound_m": 9.3929,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 372,
+      "historical_center_lateral_m": 9.562283,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "234e5a9d9d54db77674049fbc2a95d592abcd9feaa16b266be821963f20dfec6"
+    },
+    {
+      "batch": 3,
+      "source_slot": 1982,
+      "ground_min_sample_m": 2.43878831599858,
+      "road_lower_bound_m": 9.1749,
+      "journey_lower_bound_m": 7.4211,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 388,
+      "historical_center_lateral_m": 15.479792,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "67fa2ee69ab989350855760436ecbf352c93ff237a37cd70711f893ed968b4b2"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2019,
+      "ground_min_sample_m": 2.976869172859,
+      "road_lower_bound_m": 33.1826,
+      "journey_lower_bound_m": 19.0197,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 520,
+      "historical_center_lateral_m": 19.212879,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "76deebeab25881233e1b5a770501a9988b1184e356eba82a9b0163c9235bacd4"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2028,
+      "ground_min_sample_m": 4.77278008880111,
+      "road_lower_bound_m": 18.1232,
+      "journey_lower_bound_m": 9.8608,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 428,
+      "historical_center_lateral_m": 10.009667,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "819fbb39502de4ee94bda68e36e157c27190756f16312ca7ba0818b6d28bf1c1"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2050,
+      "ground_min_sample_m": 3.85015284952745,
+      "road_lower_bound_m": 33.2051,
+      "journey_lower_bound_m": 19.8617,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 544,
+      "historical_center_lateral_m": 20.017384,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "25c9abbdd4bfc21fbd9516a9d6b16472c3ea4e5b944222fa42f553239cb6516d"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2099,
+      "ground_min_sample_m": 2.67914165590636,
+      "road_lower_bound_m": 7.221,
+      "journey_lower_bound_m": 6.2895,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 396,
+      "historical_center_lateral_m": 14.318059,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "82adb9ca10c109ba4e73cfb8080c693e97ef2a1891684af59a71bf75a928db3d"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2106,
+      "ground_min_sample_m": 2.24270617742448,
+      "road_lower_bound_m": 24.5314,
+      "journey_lower_bound_m": 11.2973,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 492,
+      "historical_center_lateral_m": 11.446796,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "eefcdc050d57bbcea6c60addc30cd49b23890f3d9fb301e621cecaa40fc2e71a"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2126,
+      "ground_min_sample_m": 5.10487012477683,
+      "road_lower_bound_m": 24.5117,
+      "journey_lower_bound_m": 11.6784,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 560,
+      "historical_center_lateral_m": 11.858509,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "8aca064af4e753fdd7f136f1773c1332d53f05b07a4f8626c6f19e1c293f6ce5"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2142,
+      "ground_min_sample_m": 2.18406113116192,
+      "road_lower_bound_m": 29.5748,
+      "journey_lower_bound_m": 16.1057,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 500,
+      "historical_center_lateral_m": 16.260334,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "de62535ce5f17199a63ccba3528b6ced537b78cc446a95806ac2745a5b1a603a"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2234,
+      "ground_min_sample_m": 5.09800006475577,
+      "road_lower_bound_m": 16.6896,
+      "journey_lower_bound_m": 11.8177,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 392,
+      "historical_center_lateral_m": 11.950165,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "176f237e83f16a23720cbb94f8bfc9a5cbdfac0a5b76d8401d6c98a2baf5e444"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2235,
+      "ground_min_sample_m": 2.36621659327382,
+      "road_lower_bound_m": 27.0118,
+      "journey_lower_bound_m": 15.8521,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 460,
+      "historical_center_lateral_m": 16.11812,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "ac79395e12204f99c4ab96ba0f54671a880a6242a6393b4a88b95db9b73e4390"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2261,
+      "ground_min_sample_m": 3.59407411309137,
+      "road_lower_bound_m": 15.7731,
+      "journey_lower_bound_m": 14.3499,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "arrival_rect_lock_conservative"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 356,
+      "historical_center_lateral_m": 14.619535,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "660fed14551273eb092de2f113d6e8dfc96c7c15c77fc319050421240bd52082"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2276,
+      "ground_min_sample_m": 3.28001297808157,
+      "road_lower_bound_m": 24.7462,
+      "journey_lower_bound_m": 10.5235,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 520,
+      "historical_center_lateral_m": 10.785374,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "d88c8f720cda15ef1fc5f5918a741f1c0e842e7c8e9652c3a57050cdd86625ac"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2297,
+      "ground_min_sample_m": 3.61146949690181,
+      "road_lower_bound_m": 17.5229,
+      "journey_lower_bound_m": 16.5622,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "arrival_rect_lock_conservative"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 352,
+      "historical_center_lateral_m": 16.722384,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "8c5bf556473f8e4d039b4804d903647ec4a70d489328b82c1393b1d1833c68b7"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2316,
+      "ground_min_sample_m": 5.20664494790678,
+      "road_lower_bound_m": 21.6363,
+      "journey_lower_bound_m": 17.4307,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 388,
+      "historical_center_lateral_m": 17.622391,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "83c9c9c34d034a7f99deb12cbf016090202e3de79ba03f0bea36879438e23692"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2319,
+      "ground_min_sample_m": 3.35218571792801,
+      "road_lower_bound_m": 7.0422,
+      "journey_lower_bound_m": 10.7503,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 444,
+      "historical_center_lateral_m": 19.087835,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "57e4dc914928ff8f1f082c965d87c9886109012792ac894f5f33071687be44d0"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2331,
+      "ground_min_sample_m": 5.22881278470783,
+      "road_lower_bound_m": 17.2187,
+      "journey_lower_bound_m": 11.8516,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 396,
+      "historical_center_lateral_m": 11.976804,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "2fe4c9440d8ae654704b62e10ed897c682f24a5ae00036b61953f53a99fb08be"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2340,
+      "ground_min_sample_m": 4.4395847623277,
+      "road_lower_bound_m": 22.8288,
+      "journey_lower_bound_m": 9.486,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 544,
+      "historical_center_lateral_m": 9.628452,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "813a0a76ec78a1fcd7248b0cdc968e07bfd8179293b62179f43add1f8d7b6c5b"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2443,
+      "ground_min_sample_m": 2.45030889761381,
+      "road_lower_bound_m": 25.805,
+      "journey_lower_bound_m": 12.2577,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 500,
+      "historical_center_lateral_m": 12.453754,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "37fe22491d08e4cb1755cfb0350bdb685c513566b2adbb38e16a67596430a391"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2465,
+      "ground_min_sample_m": 4.6945770820636,
+      "road_lower_bound_m": 26.1978,
+      "journey_lower_bound_m": 12.9519,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 548,
+      "historical_center_lateral_m": 13.113926,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "f06e2bf6a6f26e69a47b18a97ff53aab8501c845c14863a8a4a4e01b93079d80"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2486,
+      "ground_min_sample_m": 4.62251033960302,
+      "road_lower_bound_m": 23.5887,
+      "journey_lower_bound_m": 15.8363,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 424,
+      "historical_center_lateral_m": 16.002568,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "b50756881fe1da6bd8fce4bd82597a01ab43d154d05c197deb80100a3d14b796"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2493,
+      "ground_min_sample_m": 5.29225024552972,
+      "road_lower_bound_m": 20.037,
+      "journey_lower_bound_m": 13.4388,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 412,
+      "historical_center_lateral_m": 13.637669,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "7e1ef82aa2e8c6f8dccfd864f74939fb21873f8721766f8afcdef90c7e93b2a0"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2652,
+      "ground_min_sample_m": 5.26503816141407,
+      "road_lower_bound_m": 22.1192,
+      "journey_lower_bound_m": 17.4337,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 392,
+      "historical_center_lateral_m": 17.619298,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "1b7c4571bc29eb35dd6ab1d438c06f26d7975d9667c3ec709501eb6d701d31aa"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2672,
+      "ground_min_sample_m": 1.57879104247778,
+      "road_lower_bound_m": 31.2785,
+      "journey_lower_bound_m": 18.1797,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 488,
+      "historical_center_lateral_m": 18.32526,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "72d8c85188569d3650174128ef917d6aaf105702685e8ba552ab140a6f4bf7db"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2679,
+      "ground_min_sample_m": 5.31546158441395,
+      "road_lower_bound_m": 20.1446,
+      "journey_lower_bound_m": 15.5082,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 392,
+      "historical_center_lateral_m": 15.674077,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "c918375820af5436dfa6c878cba7e2198fe5eaaaccbf02b1bb2ad3d1807fb330"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2696,
+      "ground_min_sample_m": 2.27555714097498,
+      "road_lower_bound_m": 30.4958,
+      "journey_lower_bound_m": 16.8709,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 504,
+      "historical_center_lateral_m": 17.139362,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "decba4396e194ec6a83bcd5800f173102cacbea475a580fc4fe682c670d3aac6"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2757,
+      "ground_min_sample_m": 2.59729549991905,
+      "road_lower_bound_m": 26.4478,
+      "journey_lower_bound_m": 12.7502,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 504,
+      "historical_center_lateral_m": 12.97298,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "438e28ce31e2e8eb6d37cb70cb418c1869631f5d7b740f686fc1ade2e8862882"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2789,
+      "ground_min_sample_m": 0.369504057418482,
+      "road_lower_bound_m": 6.9805,
+      "journey_lower_bound_m": 17.0647,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 564,
+      "historical_center_lateral_m": 20.113308,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "09a2bbcbd5dabda0a94517cd2d922e52c83ddc239223889637a0ac6dd22722c6"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2811,
+      "ground_min_sample_m": 0.647665311137051,
+      "road_lower_bound_m": 18.4913,
+      "journey_lower_bound_m": 20.1179,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 324,
+      "historical_center_lateral_m": 20.332931,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "6cf83afc77a5dacfca8ac66eebf618a587a45f02f052b8b94d5c76875cf05f40"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2841,
+      "ground_min_sample_m": 3.70422977466395,
+      "road_lower_bound_m": 12.4596,
+      "journey_lower_bound_m": 9.2429,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 372,
+      "historical_center_lateral_m": 9.447671,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "f88fb891dfa5fbe2d75e81fb429ddfc2a4fbcda346ba27d95ea50880aadc1571"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2852,
+      "ground_min_sample_m": 1.83123642026679,
+      "road_lower_bound_m": 10.0824,
+      "journey_lower_bound_m": 7.1765,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 376,
+      "historical_center_lateral_m": 15.136773,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "7df8919b261672e6affda7e0969f95186a41ca3ba0809d38398be91fade2f8ef"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2865,
+      "ground_min_sample_m": 5.28713992964198,
+      "road_lower_bound_m": 17.9905,
+      "journey_lower_bound_m": 11.6564,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 408,
+      "historical_center_lateral_m": 11.866522,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "8f448ca3d3e550d96f7be2a6bc345d28f45cde4d84318697566f1b873be82418"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2894,
+      "ground_min_sample_m": 3.14678516135839,
+      "road_lower_bound_m": 10.1998,
+      "journey_lower_bound_m": 9.4059,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 396,
+      "historical_center_lateral_m": 17.494712,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "cd4cea2c91791986b40e630b8a672ba788cd4007e72df91dac61ba097ea03676"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2897,
+      "ground_min_sample_m": 4.13872932574798,
+      "road_lower_bound_m": 18.5922,
+      "journey_lower_bound_m": 16.8279,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "arrival_rect_lock_conservative"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 360,
+      "historical_center_lateral_m": 17.040874,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "fb394bdf4f5d2af8f23da1ba61070ea6f35dda2f0cc7eade4ce2e0d7271548bf"
+    },
+    {
+      "batch": 3,
+      "source_slot": 2904,
+      "ground_min_sample_m": 5.11312630909308,
+      "road_lower_bound_m": 22.8575,
+      "journey_lower_bound_m": 18.6662,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 0,
+      "nearest_segment_start_tick": 388,
+      "historical_center_lateral_m": 18.934802,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "b4fb8d281689f298f6166a112fa02abe77a260c2163f1b1a643caf10b0903c5c"
+    },
+    {
+      "batch": 3,
+      "source_slot": 6303,
+      "ground_min_sample_m": 6.19978338112883,
+      "road_lower_bound_m": 28.4731,
+      "journey_lower_bound_m": 16.3332,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 640,
+      "historical_center_lateral_m": 16.693757,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "ed49cffe557c853dabc40ef651517f23cfebd95ee778cdb31f056fdbfc2f10f2"
+    },
+    {
+      "batch": 3,
+      "source_slot": 8060,
+      "ground_min_sample_m": 3.19911947096375,
+      "road_lower_bound_m": 26.0692,
+      "journey_lower_bound_m": 12.0866,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 684,
+      "historical_center_lateral_m": 12.543341,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "edd2cf6466d27ae86e0d119dac171135536acf9bb1806e8a066eca413e4f9af3"
+    },
+    {
+      "batch": 3,
+      "source_slot": 8450,
+      "ground_min_sample_m": 0.220310529063802,
+      "road_lower_bound_m": 27.5812,
+      "journey_lower_bound_m": 10.9186,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 720,
+      "historical_center_lateral_m": 11.294425,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "f648e9b1218312e858a34e73794baa45de8375107634be8ad7ae5b0adf385ce0"
+    },
+    {
+      "batch": 3,
+      "source_slot": 9836,
+      "ground_min_sample_m": 3.78537499418492,
+      "road_lower_bound_m": 6.6219,
+      "journey_lower_bound_m": 18.5007,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 632,
+      "historical_center_lateral_m": 19.110093,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "7d3da84749ea3f948b0f73de670a5cf98fc2f7e05505ae38947d854e4bb81230"
+    },
+    {
+      "batch": 3,
+      "source_slot": 10043,
+      "ground_min_sample_m": 1.82877841127687,
+      "road_lower_bound_m": 23.0538,
+      "journey_lower_bound_m": 8.2046,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 692,
+      "historical_center_lateral_m": 8.479504,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "1ff803fe0a8f910ed76524db1077747989b22f85656c05988ce51f89e3e73102"
+    },
+    {
+      "batch": 3,
+      "source_slot": 10888,
+      "ground_min_sample_m": 0.0869357059993017,
+      "road_lower_bound_m": 36.7869,
+      "journey_lower_bound_m": 19.2805,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 736,
+      "historical_center_lateral_m": 19.719014,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "f9740306f45d185e788e0c3d59e9c67d6918e89526fd4fa25a003a7569cd9e95"
+    },
+    {
+      "batch": 3,
+      "source_slot": 12118,
+      "ground_min_sample_m": 0.0870629252156444,
+      "road_lower_bound_m": 33.8536,
+      "journey_lower_bound_m": 16.4574,
+      "protected_anchor_disks": [],
+      "screen_reject": [
+        "R13_town_field_geometry_hold"
+      ],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 2,
+      "nearest_segment_start_tick": 732,
+      "historical_center_lateral_m": 16.903393,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "221b6bff1185324d21be67bd1480e1b4ffd3553c3d4cd5c755723684aa6a3b4b"
+    },
+    {
+      "batch": 3,
+      "source_slot": 12323,
+      "ground_min_sample_m": 5.9427878549046,
+      "road_lower_bound_m": 19.7931,
+      "journey_lower_bound_m": 8.3416,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 596,
+      "historical_center_lateral_m": 8.581318,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "fe1148a26a3ca93356e49e6e1572bd95767f9f22305314288c36b2bd1032978c"
+    },
+    {
+      "batch": 3,
+      "source_slot": 12422,
+      "ground_min_sample_m": 4.76186452509211,
+      "road_lower_bound_m": 29.522,
+      "journey_lower_bound_m": 18.0309,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 592,
+      "historical_center_lateral_m": 18.342701,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "30d2bdd9436f7e0b6ed75730d7d86c101041addd773c7ec221f60449d61d067b"
+    },
+    {
+      "batch": 3,
+      "source_slot": 12466,
+      "ground_min_sample_m": 5.44863070174847,
+      "road_lower_bound_m": 19.8037,
+      "journey_lower_bound_m": 7.8175,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 580,
+      "historical_center_lateral_m": 8.127308,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "88fcada30b80ffe56f49e26b392929ccf7affffc132dc13105184d6edfdd2043"
+    },
+    {
+      "batch": 3,
+      "source_slot": 12912,
+      "ground_min_sample_m": 4.54726871948881,
+      "road_lower_bound_m": 29.4465,
+      "journey_lower_bound_m": 17.5245,
+      "protected_anchor_disks": [],
+      "screen_reject": [],
+      "status": "HOLD even if screened; not clearance certification",
+      "sector": 1,
+      "nearest_segment_start_tick": 580,
+      "historical_center_lateral_m": 17.891346,
+      "historical_mesh_key": "mesh_00007",
+      "historical_mesh_geometry_sha256_uncompared_encoding": "f92480365107f7b176e28b5518f3931bbcf18744b55919d0bbdf58b13772b29a",
+      "transform_world_aabb_json_sha256": "0f53301569dee7f1ada7d0e09ea62962dfae23e20662d8f44de65945b44bdf97"
+    }
+  ],
+  "next": "No foliage revision; preserve exact stock/held assets. Redirect R18 to R17 truthful contact-or-explicit-cancel Dev contract, or Director-confirmed other full-body P0 binding. Any future materially broader composition needs actual normal-camera and target GPU plus bounded source change outside prior field lock with complete route/authority and rendering proof; do not construe this report as permission.",
+  "local_complete_scope_sha256": "5132bee7082d52e1068f986efbd74e5be66af14a1a16a3bd891f12e74e54c83e",
+  "public_record": "Metadata only: no retained Art source archive, raw original geometry, runtime geometry or full camera trace republished. Local exact source receipt and complete scope pins retained. This evidence is not an asset handoff."
+}
