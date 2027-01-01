@@ -1,0 +1,176 @@
+--- R117/host/tls_motion_source.txt
++++ R119/host/tls_motion_source.txt
+@@ -4,6 +4,7 @@
+ var details={}
+ func _ready():call_deferred("run")
+ func fail(reason):
++ details.observer_status=observer_status()
+  print("TLS_MOTION_FAIL ",reason," state: running=",t.running," joined=",t.joined," starting=",t.starting," selected=",not t.selected_hero.is_empty())
+  var out=FileAccess.open(OS.get_environment("RO_CLIENT_OUT"),FileAccess.WRITE);out.store_string(JSON.stringify(details));out.close()
+  get_tree().quit(9)
+@@ -22,6 +23,7 @@
+ func tap(k):
+  key(k,true);await get_tree().process_frame;key(k,false);await get_tree().process_frame
+ func leave():
++ if observe:observer_transition="leaving"
+  await tap(KEY_ESCAPE);await pause(.12)
+  print("LEAVE menu_mode ",t.system_menu_mode," controls ",t.controls_open," viewport ",get_viewport().get_visible_rect())
+  if t.system_menu_mode!=1:return false
+@@ -40,6 +42,7 @@
+ func hero():
+  return t.frame.get("players",{}).get(t.local_id(),{})
+ func sign_in():
++ if observe:observer_transition="rejoining"
+  if not g.press_menu_button("Start Game"):return false
+  if is_instance_valid(t.pass_field) and t.pass_field.is_inside_tree():
+   t.pass_field.text=FileAccess.get_file_as_string("user://test.pass").strip_edges()
+@@ -47,7 +50,11 @@
+  if not await wait_for(func():return not t.running and not t.selected_hero.is_empty()):return false
+  if t.selected_hero.name!=OS.get_environment("RO_HERO"):return false
+  if not g.press_menu_button("Enter Eldryth"):return false
+- return await wait_for(func():return t.joined and t.realm_build==int(OS.get_environment("RO_BUILD")) and t.advancement.size()==4 and not hero().is_empty())
++ var coherent=await wait_for(func():return t.joined and t.realm_build==int(OS.get_environment("RO_BUILD")) and t.advancement.size()==4 and observer_frame_problem(t.frame,hero()).is_empty())
++ if coherent and observe:
++  observer_epoch+=1;observer_transition=""
++  previous_action=-1;previous_report=-1
++ return coherent
+ var walking=false
+ var rows=[]
+ var receipts=[]
+@@ -104,7 +111,14 @@
+  t.yaw=atan2(-d.x,-d.z)
+  walk_on(true)
+ func snapshot(mark:String):
+- var h=hero();var q=t.route();var text=t.prompt()
++ var h=hero()
++ var problem=observer_frame_problem(t.frame,h)
++ if not problem.is_empty():
++  var bad={"mark":mark,"observer_invalid":problem}
++  rows.append(bad);observer_faults.append({"epoch":observer_epoch,"reason":problem,"mark":mark})
++  printerr("QA snapshot rejected: ",problem)
++  return bad
++ var q=t.route();var text=t.prompt()
+  var row={"mark":mark,"tick":t.frame.tick,"p":[h.p.x,h.p.y,h.p.z],"hp":h.hp,"max_hp":h.max_hp,"story":t.frame.story.duplicate(),"ore":h.ore,"commission":h.commissions,"seal":h.seal,"aether":h.aether,"supplies":t.supplies.duplicate(),"prompt":text,"base":t.base_prompt(),"task":q.get("onboard",{}),"within":Sim.Land.Sites.hearth(h.p),"seq":t.action_seq,"aid":h.action_id,"dodge":h.dodge,"notice":t.gear_notice,"notice_age":t.gear_notice_age,"click":t.story_contact(text),"route":q.get("label",""),"players":t.frame.players.size()}
+  rows.append(row);print("NATIVE REST ",JSON.stringify(row));return row
+ func route_until(done:Callable,seconds:float)->bool:
+@@ -148,6 +162,10 @@
+   if e.get("hp",0.)>0. and e.p.distance_to(Vector3(156,0,28))<15.:return e
+  return {}
+ func finish():
++ details.observer_status=observer_status()
++ if not observer_faults.is_empty():
++  details.rows=rows;details.receipts=receipts;details.mouse_actions=mouse_actions
++  fail("active observation or explicit snapshot had incomplete/malformed authority frame");return
+  details.rows=rows
+  details.receipts=receipts
+  details.mouse_actions=mouse_actions
+@@ -173,13 +191,53 @@
+ var record_path=false
+ var audio_events=[]
+ var observed_stream=0
++# QA-only observer integrity. Transition gaps are never considered player progress.
++# In the active state, a bad frame is an evidence failure, not a default story=0.
++var observer_transition=""
++var observer_epoch=0
++var observer_faults=[]
++var observer_gaps={}
++var observer_samples=0
++var observer_epoch_samples={}
++func observer_frame_problem(f:Dictionary,h:Dictionary)->String:
++ if h.is_empty():return "local_player_missing"
++ var story:Variant=f.get("story")
++ if not story is Array:return "story_missing_or_not_array"
++ if story.size()!=8:return "story_wrong_count"
++ for bits in story:
++  if not bits is int:return "story_word_not_int"
++ if not f.get("tick") is int:return "tick_missing_or_not_int"
++ if not h.get("p") is Vector3:return "position_missing"
++ if not h.p.is_finite():return "position_nonfinite"
++ if not (h.get("hp") is float or h.get("hp") is int):return "hp_missing"
++ if not h.get("action_id") is int or not h.has("action") or not h.has("dodge"):return "action_state_missing"
++ return ""
++func observer_status()->Dictionary:
++ return {"samples":observer_samples,"epoch_samples":observer_epoch_samples.duplicate(),"transition_gaps":observer_gaps.duplicate(true),"active_faults":observer_faults.duplicate(true),"epochs":observer_epoch+1}
++func observer_gap(reason:String):
++ var key=observer_transition+":"+reason
++ observer_gaps[key]=int(observer_gaps.get(key,0))+1
+ func _process(_dt):
+- if not observe or not is_instance_valid(t) or not t.joined:return
++ if not observe or not is_instance_valid(t):return
++ if not t.joined:
++  if not observer_transition.is_empty():observer_gap("not_joined")
++  else:observer_faults.append({"epoch":observer_epoch,"reason":"not_joined_while_active"})
++  return
+  var h=hero()
+- if h.is_empty():return
++ var problem=observer_frame_problem(t.frame,h)
++ if not problem.is_empty():
++  if not observer_transition.is_empty():observer_gap(problem)
++  else:observer_faults.append({"epoch":observer_epoch,"reason":problem})
++  return
++ # Keep intentional leave/rejoin observations separate, including coherent
++ # residual frames, so no stale event becomes an inferred receipt or action.
++ if not observer_transition.is_empty():
++  observer_gap("coherent_but_transition");return
++ observer_samples+=1
++ observer_epoch_samples[str(observer_epoch)]=int(observer_epoch_samples.get(str(observer_epoch),0))+1
+  var book:int=t.frame.story[0]
+  if book!=last_book or t.gear_notice!=last_notice:
+-  receipts.append({"tick":t.frame.tick,"book":book,"notice":t.gear_notice,"age":t.gear_notice_age,"task":t.route().get("onboard",{}).get("task","")})
++  receipts.append({"epoch":observer_epoch,"tick":t.frame.tick,"book":book,"notice":t.gear_notice,"age":t.gear_notice_age,"task":t.route().get("onboard",{}).get("task","")})
+   last_book=book;last_notice=t.gear_notice
+  if record_path and Time.get_ticks_msec()>nav_next:
+   nav_next=Time.get_ticks_msec()+1000
+@@ -191,12 +249,12 @@
+  if h.action_id!=previous_action:
+   previous_action=h.action_id
+   var selected=t.selected_target()
+-  motion.append({"tick":t.frame.tick,"wall_ms":Time.get_ticks_msec()-session_start,"action":h.action,"serial":h.action_id,"hp":h.hp,"guard":h.dodge,"target":selected.get("id",-1),"target_hp":selected.get("hp",-1),"report":t.combat_notice})
++  motion.append({"epoch":observer_epoch,"tick":t.frame.tick,"wall_ms":Time.get_ticks_msec()-session_start,"action":h.action,"serial":h.action_id,"hp":h.hp,"guard":h.dodge,"target":selected.get("id",-1),"target_hp":selected.get("hp",-1),"report":t.combat_notice})
+  if not t.last_combat_report.is_empty():
+   var seq=int(t.last_combat_report.get("sequence",-1))
+   if seq!=previous_report:
+    previous_report=seq
+-   combat_reports.append({"tick":t.frame.tick,"wall_ms":Time.get_ticks_msec()-session_start,"report":t.last_combat_report.duplicate(true),"notice":t.combat_notice,"hp":h.hp})
++   combat_reports.append({"epoch":observer_epoch,"tick":t.frame.tick,"wall_ms":Time.get_ticks_msec()-session_start,"report":t.last_combat_report.duplicate(true),"notice":t.combat_notice,"hp":h.hp})
+ func desired_foe(q:Dictionary)->Dictionary:
+  var task=Sim.Story.Regional.next_objective(int(t.frame.story[0]),Sim.Story.Lore.REGIONS[0].count)
+  if task.x!=1:return {}
+@@ -302,6 +360,37 @@
+  get_tree().root.add_child(g)
+  t=g.trial;t.entry_path="user://test.server";t.hosted_origin="wss://localhost:24781"
+  if not require(await sign_in(),"normal Start Game/sign in/Enter on synthetic fresh zero-progress v17"):return
++ if OS.get_environment("RO_ROLE")=="reconnect_only":
++  var observed=hero()
++  # Direct predicate checks use copied data, not game/authority state mutation.
++  var cases={}
++  var missing=t.frame.duplicate();missing.erase("story")
++  var short=t.frame.duplicate();short["story"]=[3199]
++  var wrong=t.frame.duplicate();wrong["story"]=["3199",0,0,0,0,0,0,0]
++  var no_tick=t.frame.duplicate();no_tick.erase("tick")
++  cases["valid"]=observer_frame_problem(t.frame,observed)
++  cases["missing_story"]=observer_frame_problem(missing,observed)
++  cases["short_story"]=observer_frame_problem(short,observed)
++  cases["wrong_word"]=observer_frame_problem(wrong,observed)
++  cases["no_tick"]=observer_frame_problem(no_tick,observed)
++  cases["no_hero"]=observer_frame_problem(t.frame,{})
++  details.predicate_cases=cases
++  if not require(cases=={"valid":"","missing_story":"story_missing_or_not_array","short_story":"story_wrong_count","wrong_word":"story_word_not_int","no_tick":"tick_missing_or_not_int","no_hero":"local_player_missing"},"observer classifies actual and deficient copies without fabricating progress"):return
++  var first=snapshot("retained synthetic earned profile before reconnect")
++  if not require(first.story[0]==3199 and first.commission==1 and first.aether==1 and hero().relics==1,"retained earned synthetic v17 state"):return
++  observe=true;record_path=true;session_start=Time.get_ticks_msec()
++  await pause(.5)
++  if not require(await leave(),"targeted ordinary confirmed leave"):return
++  if not require(await sign_in(),"targeted ordinary cached rejoin with complete private story"):return
++  await pause(.5)
++  var again=snapshot("retained synthetic earned profile after reconnect")
++  var err=Vector3(again.p[0],again.p[1],again.p[2]).distance_to(Vector3(first.p[0],first.p[1],first.p[2]))
++  details.resume_position_error=err
++  if not require(again.story==first.story and again.commission==first.commission and again.aether==first.aether and hero().relics==1 and err<.05,"earned personal state survives reconnect"):return
++  if not require(observer_epoch_samples.get("0",0)>0 and observer_epoch_samples.get("1",0)>0,"coherent active evidence in both epochs"):return
++  if not require(await leave(),"targeted final ordinary confirmed leave"):return
++  details.scope="QA observer only; exact retained R117 source, original R106 authority/bridge, synthetic earned v17 copied from prior fixture; no full journey or physical acceptance"
++  finish();return
+  if OS.get_environment("RO_ROLE")=="observer":
+   var start=snapshot("peer fresh initial")
+   signal_file("observer_ready")

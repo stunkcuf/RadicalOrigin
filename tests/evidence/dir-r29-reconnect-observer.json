@@ -1,0 +1,242 @@
+{
+  "role": "QA observer only, no game source change or release",
+  "decision": "DIR-20261231-1350-R29",
+  "base_commit": "dfab51e3eb1b7c28cb7660ace700e726996b19a6",
+  "prior_evidence": "b3581dd19957846d634b2b1fc034d6bcd816c68b",
+  "old_observer_sha256": "3b692587aac136113116f6426cf6fe71c883b9099854104e530be74742be1e53",
+  "corrected_observer_sha256": "8f20e0b2de837516e8e89c2bee45339fe8d7047e6ca066a890830817ae16977e",
+  "fixture_observation": {
+    "mouse_actions": [],
+    "observer_status": {
+      "active_faults": [],
+      "epoch_samples": {
+        "0": 53,
+        "1": 50
+      },
+      "epochs": 2,
+      "samples": 103,
+      "transition_gaps": {
+        "leaving:coherent_but_transition": 347,
+        "rejoining:not_joined": 45
+      }
+    },
+    "predicate_cases": {
+      "missing_story": "story_missing_or_not_array",
+      "no_hero": "local_player_missing",
+      "no_tick": "tick_missing_or_not_int",
+      "short_story": "story_wrong_count",
+      "valid": "",
+      "wrong_word": "story_word_not_int"
+    },
+    "receipts": [
+      {
+        "age": 0.0,
+        "book": 3199,
+        "epoch": 0,
+        "notice": "",
+        "task": "Reach another settlement",
+        "tick": 182
+      }
+    ],
+    "resume_position_error": 0.0,
+    "rows": [
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 180.0,
+        "mark": "retained synthetic earned profile before reconnect",
+        "max_hp": 180.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "players": 1,
+        "prompt": "",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Follow the trade trail \u2022 M to open the map",
+          "progress": "New settlement not yet reached",
+          "task": "Reach another settlement",
+          "title": "EXPLORE ELDRYTH \u2022 3/3",
+          "why": "Continue your story beyond Tidewatch."
+        },
+        "tick": 182,
+        "within": false
+      },
+      {
+        "aether": 1,
+        "aid": 0,
+        "base": "",
+        "click": {},
+        "commission": 1,
+        "dodge": 0.0,
+        "hp": 180.0,
+        "mark": "retained synthetic earned profile after reconnect",
+        "max_hp": 180.0,
+        "notice": "",
+        "notice_age": 0.0,
+        "ore": 0,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "players": 1,
+        "prompt": "",
+        "route": "",
+        "seal": 0,
+        "seq": 94,
+        "story": [
+          3199,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ],
+        "task": {
+          "controls": "Follow the trade trail \u2022 M to open the map",
+          "progress": "New settlement not yet reached",
+          "task": "Reach another settlement",
+          "title": "EXPLORE ELDRYTH \u2022 3/3",
+          "why": "Continue your story beyond Tidewatch."
+        },
+        "tick": 243,
+        "within": false
+      }
+    ],
+    "scope": "QA observer only; exact retained R117 source, original R106 authority/bridge, synthetic earned v17 copied from prior fixture; no full journey or physical acceptance"
+  },
+  "supervision": {
+    "client_exit": 0,
+    "receipts": [
+      {
+        "seq": 1,
+        "size": 0,
+        "kind": "startup"
+      },
+      {
+        "seq": 2,
+        "size": 156,
+        "kind": "world_checkpoint"
+      },
+      {
+        "seq": 3,
+        "size": 156,
+        "kind": "personal_fog"
+      }
+    ],
+    "durable": {
+      "story": [
+        3199,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "commissions": 1,
+      "ore": 0,
+      "aether": 1,
+      "advancement": [
+        215,
+        0,
+        0,
+        0
+      ],
+      "supplies": [
+        0,
+        0,
+        1
+      ],
+      "relics": 1,
+      "relic": 1
+    },
+    "errors": [],
+    "authority_sha": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80",
+    "bridge_sha": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2",
+    "client_source_sha": {
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336",
+      "trial_runtime.gd": "b7b5dcd241d1bb518a61752f1e1a23574274851c7326d061b1a9b02c9f71af03"
+    },
+    "observer_source_sha": "8f20e0b2de837516e8e89c2bee45339fe8d7047e6ca066a890830817ae16977e",
+    "retained_synthetic_progress_source": "R117 prior earned profile; copied to new isolated key"
+  },
+  "frozen_artifacts": {
+    "R101": {
+      "native.pck": {
+        "bytes": 5162236,
+        "sha256": "d4216eab562cb3ccfa7447e0657bd471c7c1e9a653a5938dcff7ddc3f884f561"
+      },
+      "flow.bin": {
+        "bytes": 1397224,
+        "sha256": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c"
+      },
+      "game.pck": {
+        "bytes": 1406076,
+        "sha256": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e"
+      },
+      "authority": {
+        "bytes": 80990224,
+        "sha256": "b13dc6b8da99df0e22f6fc80a0255b31bd6aefc2db70a206e0cdeebaf61d52a1"
+      }
+    },
+    "R106": {
+      "native.pck": {
+        "bytes": 5232784,
+        "sha256": "308588e0b3c788d0f483d61861ae5292ef88263558ab8a7aa23e5818126723a9"
+      },
+      "flow.bin": {
+        "bytes": 1467772,
+        "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+      },
+      "game.pck": {
+        "bytes": 1476604,
+        "sha256": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+      },
+      "authority": {
+        "bytes": 81060772,
+        "sha256": "007f3b4048664407877be4304c4e5d106c3b8227de05ce9b4325c6d3bae59b80"
+      }
+    }
+  },
+  "source_test": "One targeted Linux headless local TLS ordinary cached reconnect at 1024x576, already-earned synthetic v17 copied to new synthetic access and isolated save. No route replay; no physical Windows/GPU/WAN or live play.",
+  "limitation": "Original R117 missing-story event not naturally reproduced by this bounded reconnect. Missing/short/noninteger story and missing tick/hero rejected using copies of actual frame. Transition polls are not gameplay frames or receipts. R117 original log error remains part of R117; no retroactive pass. No client-created ledger mutation or claim of new durability write for unchanged progression; exact ledger durable fields read back.",
+  "initial_public_health": "2026-12-31 16:01:08 PT HTTP200 ready",
+  "initial_private_heartbeat": "2026-12-31 16:01:51.576 PT 3255 ready, occupied=false, no intent",
+  "release": "3255 unchanged, no new candidate/pack/export/stage/publish; R101 physical first HOLD, R117 cumulative source HOLD"
+}
