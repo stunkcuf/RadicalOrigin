@@ -1,0 +1,98 @@
+--- a/game/eldryth_title.gd
++++ b/game/eldryth_title.gd
+@@ -63,6 +63,61 @@
+ 	g.hero.rotation.y=2.62
+ 	g.hero.scale=Vector3.ONE*1.27
+ 
++# Creation inspection is local to the current title overlay and preview actor.
++# Other title screens and the actual gameplay camera retain stock behavior.
++const CREATION_OWNER=&"creation_preview_owner"
++const CREATION_TURN=&"creation_preview_turn"
++
++static func creation_current(g:Node,owner:Control)->bool:
++	return is_instance_valid(owner) and owner==g.overlay and owner.is_inside_tree() and not g.active
++
++static func creation_stage(g:Node)->bool:
++	return not g.active and is_instance_valid(g.world) and g.world.has_node("Meridian") and is_instance_valid(g.cam) and g.cam.get_parent()==g.world
++
++static func stop_creation_turn(actor:Node3D):
++	if actor.has_meta(CREATION_TURN):
++		var turn:Tween=actor.get_meta(CREATION_TURN)
++		if turn.is_valid(): turn.kill()
++		actor.remove_meta(CREATION_TURN)
++
++static func creation_yaw(g:Node,actor:Node3D,side:bool)->float:
++	var toward:Vector3=g.cam.global_position-actor.global_position
++	var front:=atan2(-toward.x,-toward.z)
++	return front+PI*.5 if side else front
++
++static func creation_model(g:Node,owner:Control,people:int,style:int)->bool:
++	if not creation_current(g,owner): return false
++	if not creation_stage(g):
++		model(g,people,style)
++		return false
++	# Detach now rather than displaying an old and new actor until frame end.
++	if is_instance_valid(g.hero) and g.hero.get_parent()==g.world:
++		stop_creation_turn(g.hero)
++		var previous:Node3D=g.hero
++		g.world.remove_child(previous)
++		previous.queue_free()
++	model(g,people,style)
++	g.hero.set_meta(CREATION_OWNER,owner.get_instance_id())
++	g.hero.rotation.y=creation_yaw(g,g.hero,false)
++	return true
++
++static func inspect_creation(g:Node,owner:Control,side:bool):
++	if not creation_current(g,owner) or not creation_stage(g): return
++	if not is_instance_valid(g.hero) or g.hero.get_parent()!=g.world or g.hero.get_meta(CREATION_OWNER,0)!=owner.get_instance_id(): return
++	var actor:Node3D=g.hero
++	stop_creation_turn(actor)
++	var target:=actor.rotation.y+wrapf(creation_yaw(g,actor,side)-actor.rotation.y,-PI,PI)
++	var turn:=actor.create_tween()
++	actor.set_meta(CREATION_TURN,turn)
++	turn.tween_property(actor,"rotation:y",target,.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
++
++static func end_creation(g:Node,owner:Control):
++	if not creation_stage(g) or not is_instance_valid(g.hero) or g.hero.get_parent()!=g.world: return
++	if g.hero.get_meta(CREATION_OWNER,0)!=owner.get_instance_id(): return
++	stop_creation_turn(g.hero)
++	g.hero.remove_meta(CREATION_OWNER)
++	g.hero.rotation.y=2.62
++
+ # Reuse the same fade through sign-in, creation and reconnect. Several
+ # transitions can run within a single frame while a texture is uploading.
+ static var fade:GradientTexture2D
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -685,11 +685,27 @@
+ 	identity_fields(v)
+ 	var lore:Label=Title.line(g,v,"",17,Color("#b8d5ea"))
+ 	lore.custom_minimum_size.y=65
++	var owner:Control=g.overlay
++	var people_box:OptionButton=race_entry
++	var style_box:OptionButton=style_entry
++	var row:=HBoxContainer.new()
++	v.add_child(row)
++	var view_label:Label=g.label(row,"Hero view",16)
++	view_label.custom_minimum_size.x=112
++	var view:=OptionButton.new()
++	view.add_item("Front")
++	view.add_item("Side")
++	view.size_flags_horizontal=Control.SIZE_EXPAND_FILL
++	row.add_child(view)
++	owner.tree_exiting.connect(func():Title.end_creation(g,owner),CONNECT_ONE_SHOT)
++	view.item_selected.connect(func(choice):Title.inspect_creation(g,owner,choice==1))
+ 	var update:=func(_choice):
+-		Title.model(g,race_entry.selected,style_entry.selected)
+-		lore.text=g.FactionArt.DESCRIPTIONS[race_entry.selected]
+-	race_entry.item_selected.connect(update)
+-	style_entry.item_selected.connect(update)
++		if not Title.creation_current(g,owner): return
++		view.select(0)
++		view.disabled=not Title.creation_model(g,owner,people_box.selected,style_box.selected)
++		lore.text=g.FactionArt.DESCRIPTIONS[people_box.selected]
++	people_box.item_selected.connect(update)
++	style_box.item_selected.connect(update)
+ 	update.call(0)
+ 	Title.primary(g,v,"Enter Eldryth",func():join_eldryth(address,selected_identity()))
+ 	g.button(v,"Back",g.main_menu)
