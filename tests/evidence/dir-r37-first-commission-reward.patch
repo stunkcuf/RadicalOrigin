@@ -1,0 +1,134 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -372,6 +372,9 @@
+ var gear_notice:=""
+ var gear_notice_age:=0.0
+ var apprentice_notice_receipt:Dictionary={}
++# Ephemeral acknowledgement; never adds or saves any reward.
++var first_commission_reward:Dictionary={}
++var first_commission_early_tonic:Dictionary={}
+ var lumenstone_receipt:Dictionary={}
+ var combat_notice:=""
+ var combat_notice_until:=0
+@@ -879,6 +882,9 @@
+ 	return {"name":Sim.clean_name(name_entry.text),"people":race_entry.selected,"style":style_entry.selected}
+ 
+ func begin(as_host:bool,address:String,port:int,chosen:Dictionary,loopback_only:=false,realm_client:=false,tls:=false,legacy_retry:=false)->bool:
++	if not running:
++		first_commission_reward.clear()
++		first_commission_early_tonic.clear()
+ 	combat_input.cancel()
+ 	combat_sent_tick=-1
+ 	if running: return false
+@@ -3203,8 +3209,9 @@
+ 				if site>=0 and near_landmarks.has(site) and next[Landmarks.KINDS[site]]>supplies[Landmarks.KINDS[site]]:
+ 					loot_pick_at=Landmarks.POINTS[site]
+ 					loot_pick_until=Time.get_ticks_msec()+2000
++			var folded:=first_commission_tonic(next,me)
+ 			for i in range(3):
+-				if next[i]>supplies[i]:
++				if next[i]>supplies[i] and not (i==2 and folded):
+ 					gear_notice="+%d %s"%[next[i]-supplies[i],Sim.Supplies.NAMES[i]]
+ 					gear_notice_age=4.
+ 			if next[2]<supplies[2]:
+@@ -3322,10 +3329,59 @@
+ 	if not Sim.LUMEN_NODES.any(func(point):return point.distance_to(at)<=.05):return {}
+ 	return {"owner":who,"old_action":int(old.action_id),"action":int(now.action_id),"ore":int(now.ore)}
+ 
++# A presentation receipt is tied to one advancing local first-delivery
++# acknowledgement, not to an inventory difference or a login by itself.
++func first_commission_context()->bool:
++	return running and joined and not starting and not departing and not link_stalled and last_snapshot_age<=.45 and wants_realm and not dedicated and frame.get("realm",false) and frame.get("phase","")=="outpost"
++
++func first_commission_sealed(me:Dictionary)->bool:
++	return Journey.apprentice_first(frame,me,realm_build) and me.get("commission_active",false) and int(me.get("ore",-1))==0 and int(me.get("seal",-1))==1 and me.p.distance_to(Sim.STEWARD)<=Sim.USE_REACH+.05
++
++func first_commission_text(tonic:bool)->String:
++	return "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)" if tonic else "Ward +6 HP · Aether×1 · Wayfarer Knot owned (I>Charm)"
++
++func record_first_commission(old:Dictionary,now:Dictionary,data:Dictionary,who:int)->Dictionary:
++	if not first_commission_context() or hosting or not first_commission_sealed(old) or not Journey.apprentice_local(data,now,realm_build):return {}
++	if int(data.tick)-int(frame.tick)>9 or int(now.get("commissions",-1))!=1 or now.get("commission_active",true) or int(now.get("seal",-1))!=0 or int(now.get("ore",-1))!=0:return {}
++	if int(now.action)!=5 or int(old.action_id)<0 or int(now.action_id)!=int(old.action_id)+1 or old.name!=now.name or old.style!=now.style or old.people!=now.people:return {}
++	if int(now.get("aether",-1))!=int(old.get("aether",-1))+1 or absf(float(now.get("max_hp",0))-float(old.get("max_hp",0))-6.)>.05 or Sim.Charms.owns(old,1) or not Sim.Charms.owns(now,1):return {}
++	var at:Variant=now.get("fx")
++	if not at is Vector3 or not at.is_finite() or at.distance_to(Sim.STEWARD)>.05 or now.p.distance_to(at)>Sim.USE_REACH+.05:return {}
++	var early:=first_commission_early_tonic
++	var tonic:bool=not early.is_empty() and early.owner==who and early.action==int(old.action_id) and int(data.tick)-int(early.tick) in range(1,10) and supplies==early.stock
++	first_commission_early_tonic={}
++	return {"owner":who,"action":int(now.action_id),"tick":int(data.tick),"text":first_commission_text(tonic),"tonic":tonic,"stock":supplies.duplicate()}
++
++func first_commission_tonic(next:Array,me:Dictionary)->bool:
++	if not first_commission_context() or me.is_empty() or supplies.size()!=3 or next.size()!=3:return false
++	if next==supplies:return false
++	first_commission_early_tonic={}
++	if next[0]!=supplies[0] or next[1]!=supplies[1] or next[2]!=supplies[2]+1:return false
++	var who:=local_id()
++	var receipt:=first_commission_reward
++	if not receipt.is_empty() and receipt.owner==who and not receipt.tonic and receipt.action==int(me.get("action_id",-1)) and int(frame.tick)-int(receipt.tick) in range(0,15) and receipt.stock==supplies and gear_notice==receipt.text and gear_notice_age>0.:
++		receipt.tonic=true
++		receipt.text=first_commission_text(true)
++		gear_notice=receipt.text
++		if not apprentice_notice_receipt.is_empty() and apprentice_notice_receipt.owner==who and apprentice_notice_receipt.action==receipt.action:
++			apprentice_notice_receipt.text=receipt.text
++		return true
++	# Reliable supply can arrive before the advancing snapshot. Remember the
++	# exact delta only; do not announce a commission until it is acknowledged.
++	if first_commission_sealed(me) and action_seq==int(me.action_id)+1:
++		first_commission_early_tonic={"owner":who,"action":int(me.action_id),"tick":int(frame.tick),"stock":next.duplicate()}
++	return false
++
+ func receive_local(data:Dictionary):
+ 	if hosting and dedicated and sim.players.has(local_id()):
+ 		relic_safe=sim.zones[sim.zone_of(local_id())].relic_safe(sim.players[local_id()])
+ 	if int(data.get("tick",-1))<=int(frame.get("tick",-1)): return
++	var reward_owner:=local_id()
++	var reward_player:Dictionary=data.get("players",{}).get(reward_owner,{})
++	if not first_commission_reward.is_empty() and (not first_commission_context() or data.get("phase","")!="outpost" or not data.get("realm",false) or first_commission_reward.owner!=reward_owner or int(reward_player.get("action_id",-1))!=first_commission_reward.action or int(data.tick)-int(first_commission_reward.tick)>14):
++		first_commission_reward={}
++	if not first_commission_early_tonic.is_empty() and (not first_commission_context() or data.get("phase","")!="outpost" or not data.get("realm",false) or first_commission_early_tonic.owner!=reward_owner or int(data.tick)-int(first_commission_early_tonic.tick)>9 or int(reward_player.get("action_id",-1)) not in [first_commission_early_tonic.action,first_commission_early_tonic.action+1]):
++		first_commission_early_tonic={}
+ 	# Keep an acknowledged new action until its first render, but discard it
+ 	# across any new action/actor/zone or connection discontinuity.
+ 	var cue_owner:=local_id()
+@@ -3385,6 +3441,10 @@
+ 				if realm_build>=Journey.APPRENTICE_BUILD and current_route() in [Journey.FIRST_MODE,"commission"] and Journey.apprentice_local(frame,old,realm_build):
+ 					var commission_receipt:=Journey.apprentice_receipt(old,now)
+ 					if not commission_receipt.is_empty():
++						var reward:=record_first_commission(old,now,data,who)
++						if not reward.is_empty():
++							first_commission_reward=reward
++							commission_receipt=reward.text
+ 						gear_notice=commission_receipt
+ 						gear_notice_age=5.
+ 						if int(now.action)==5 and int(now.action_id)==int(old.action_id)+1:
+@@ -5993,6 +6053,9 @@
+ 	fly.tween_callback(gem.queue_free)
+ 
+ func render(dt:float):
++	if not first_commission_context():
++		first_commission_reward.clear()
++		first_commission_early_tonic.clear()
+ 	if recall_wait_until>0 and Time.get_ticks_msec()>=recall_wait_until:
+ 		recall_wait_until=0
+ 		gear_notice="Travel not confirmed • try again"
+@@ -6059,7 +6122,9 @@
+ 			if charm_unlocks_seen>=0:
+ 				for item in range(1,5):
+ 					if (unlocked&(1<<(item-1))) and not (charm_unlocks_seen&(1<<(item-1))):
+-						if apprentice_priority and apprentice_feedback.delivered and apprentice_feedback.text.begins_with("First seal delivered") and Sim.Charms.NAMES[item]=="Wayfarer Knot":
++						if apprentice_priority and apprentice_feedback.delivered and Sim.Charms.NAMES[item]=="Wayfarer Knot" and not first_commission_reward.is_empty() and apprentice_feedback.text==first_commission_reward.text:
++							gear_notice=first_commission_reward.text
++						elif apprentice_priority and apprentice_feedback.delivered and apprentice_feedback.text.begins_with("First seal delivered") and Sim.Charms.NAMES[item]=="Wayfarer Knot":
+ 							gear_notice="Seal saved • Ward +6 HP • Wayfarer Knot earned"
+ 						else:
+ 							gear_notice=Sim.Charms.NAMES[item]+" earned • I > Charm slot"
+@@ -6895,6 +6960,8 @@
+ 		warnings.erase(id)
+ 
+ func leave(reason:="",retry:=false):
++	first_commission_reward.clear()
++	first_commission_early_tonic.clear()
+ 	close_adventure_controls()
+ 	controls_release_guard=false
+ 	cancel_click_walk(true)

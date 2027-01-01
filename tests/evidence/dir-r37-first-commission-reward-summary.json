@@ -1,0 +1,3031 @@
+{
+  "director": "DIR-20270101-1355-R37",
+  "branch_parent": "23c23d10ca47d4c24c5a05148dc25a16b7e4f31a",
+  "release": "3255 LIVE unchanged; source-only HOLD",
+  "physical": false,
+  "human_video": false,
+  "candidate_source_sha256": "c495d032a511741d46b1576b159f671685cd060bd325b11c486c70113fe49ee4",
+  "baseline_source_sha256": "b7b5dcd241d1bb518a61752f1e1a23574274851c7326d061b1a9b02c9f71af03",
+  "patch_sha256": "a770aa69995660e37aa9401be35f102adec129535fb11431b8ad9073be94d8d7",
+  "cases": {
+    "stock": {
+      "raw_sha256": "245310cc171cbb2060df576aef7f297a54e2853738a4d00e7455108c35ee4ae3",
+      "log_sha256": "6007f84d7bb14fccd9051121611dea8ad43a52d0e40c6848da39a47c9c10ff23",
+      "scope": "exact compiled stock local fixture, actual sim/authority ledger, protocol and runtime/HUD; no GPU/Windows/WAN, no human footage",
+      "tick": 254,
+      "failures": [],
+      "transactions": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 44
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 82
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 120
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 182
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 237
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "charm_1",
+          "tick": 250
+        }
+      ],
+      "final": {
+        "action_id": 7,
+        "action_seq": 7,
+        "aether": 1,
+        "charm_equipped": 1,
+        "charm_owned": true,
+        "commissions": 1,
+        "max_hp": 156.0,
+        "ore": 0,
+        "seal": 0,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      },
+      "delivery": {
+        "after": {
+          "action_id": 6,
+          "action_seq": 6,
+          "aether": 1,
+          "charm_equipped": 0,
+          "charm_owned": true,
+          "commissions": 1,
+          "max_hp": 156.0,
+          "ore": 0,
+          "seal": 0,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        },
+        "age": 6.0,
+        "before": {
+          "action_id": 5,
+          "action_seq": 5,
+          "aether": 0,
+          "charm_equipped": 0,
+          "charm_owned": false,
+          "commissions": 0,
+          "max_hp": 150.0,
+          "ore": 0,
+          "seal": 1,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            0
+          ]
+        },
+        "next": {
+          "controls": "WASD to move • Follow the gold arrow • E to speak",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "op": "deliver",
+        "prompt": "E to deliver",
+        "received": "First seal delivered • Ward +6 HP • Reward saved",
+        "rendered": "Wayfarer Knot earned • I > Charm slot",
+        "snapshot_notice": "First seal delivered • Ward +6 HP • Reward saved"
+      },
+      "observations": [
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": null,
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": null,
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": null,
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": null,
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.25,
+          "font_13_12_11_10": null,
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.25,
+          "font_13_12_11_10": null,
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        }
+      ],
+      "guards": []
+    },
+    "base-late": {
+      "raw_sha256": "8f3880c7a4530987711a383386bcc1af8518cb3f44cfd9e28bcfb91c64aaa7c2",
+      "log_sha256": "2149cad596fc018e802a0cba6a4210f20327ad0e5ba7ee24abcace6e5bf5ec1e",
+      "scope": "R106 packed flow with explicit cumulative source overrides fixture, actual sim/authority ledger, protocol and runtime/HUD; no GPU/Windows/WAN, no human footage",
+      "tick": 254,
+      "failures": [],
+      "transactions": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 44
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 82
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 120
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 182
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 237
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "charm_1",
+          "tick": 250
+        }
+      ],
+      "final": {
+        "action_id": 7,
+        "action_seq": 7,
+        "aether": 1,
+        "charm_equipped": 1,
+        "charm_owned": true,
+        "commissions": 1,
+        "max_hp": 156.0,
+        "ore": 0,
+        "seal": 0,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      },
+      "delivery": {
+        "after": {
+          "action_id": 6,
+          "action_seq": 6,
+          "aether": 1,
+          "charm_equipped": 0,
+          "charm_owned": true,
+          "commissions": 1,
+          "max_hp": 156.0,
+          "ore": 0,
+          "seal": 0,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        },
+        "age": 6.0,
+        "before": {
+          "action_id": 5,
+          "action_seq": 5,
+          "aether": 0,
+          "charm_equipped": 0,
+          "charm_owned": false,
+          "commissions": 0,
+          "max_hp": 150.0,
+          "ore": 0,
+          "seal": 1,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            0
+          ]
+        },
+        "next": {
+          "controls": "M map • E to speak",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "op": "deliver",
+        "prompt": "E to deliver",
+        "received": "First seal delivered • Ward +6 HP • Reward saved",
+        "rendered": "Seal saved • Ward +6 HP • Wayfarer Knot earned",
+        "snapshot_notice": "First seal delivered • Ward +6 HP • Reward saved"
+      },
+      "observations": [
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": [
+            111.0,
+            103.0,
+            94.0,
+            86.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": [
+            111.0,
+            103.0,
+            94.0,
+            86.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": [
+            111.0,
+            103.0,
+            94.0,
+            86.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.5,
+          "font_13_12_11_10": [
+            111.0,
+            103.0,
+            94.0,
+            86.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.25,
+          "font_13_12_11_10": [
+            111.0,
+            103.0,
+            94.0,
+            86.0
+          ],
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "+1 Wayfarer tonic",
+          "notice_age": 3.25,
+          "font_13_12_11_10": [
+            111.0,
+            103.0,
+            94.0,
+            86.0
+          ],
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        }
+      ],
+      "guards": [
+        {
+          "data": {
+            "action_seq": 6,
+            "inventory": false,
+            "journal": false
+          },
+          "kind": "J/Esc guard",
+          "tick": 249
+        },
+        {
+          "data": {
+            "aether": 1,
+            "charm": 1,
+            "commissions": 1,
+            "max_hp": 156.0,
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "kind": "cold restored",
+          "tick": 254
+        },
+        {
+          "data": {
+            "age": 0.0,
+            "notice": "",
+            "objective": {
+              "controls": "M map • E to speak",
+              "progress": "Evidence 0/3   •   Shades 0/4",
+              "task": "Meet the Lost Wayfarer",
+              "title": "THE BROKEN BEACON • 1/3",
+              "why": "Learn why you awoke without memories."
+            }
+          },
+          "kind": "cold presentation",
+          "tick": 1
+        }
+      ]
+    },
+    "candidate-late": {
+      "raw_sha256": "4d7965391e818f43966ac07f22d7aa58b93bd5fbf9d4cb18a426968ca1e44896",
+      "log_sha256": "31220f3609e804ae57b294700167dfacbc3c92956226b95724cec3507024bbc8",
+      "scope": "R106 packed flow with explicit cumulative source overrides fixture, actual sim/authority ledger, protocol and runtime/HUD; no GPU/Windows/WAN, no human footage",
+      "tick": 254,
+      "failures": [],
+      "transactions": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 44
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 82
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 120
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 182
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 237
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "charm_1",
+          "tick": 250
+        }
+      ],
+      "final": {
+        "action_id": 7,
+        "action_seq": 7,
+        "aether": 1,
+        "charm_equipped": 1,
+        "charm_owned": true,
+        "commissions": 1,
+        "max_hp": 156.0,
+        "ore": 0,
+        "seal": 0,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      },
+      "delivery": {
+        "after": {
+          "action_id": 6,
+          "action_seq": 6,
+          "aether": 1,
+          "charm_equipped": 0,
+          "charm_owned": true,
+          "commissions": 1,
+          "max_hp": 156.0,
+          "ore": 0,
+          "seal": 0,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        },
+        "age": 6.0,
+        "before": {
+          "action_id": 5,
+          "action_seq": 5,
+          "aether": 0,
+          "charm_equipped": 0,
+          "charm_owned": false,
+          "commissions": 0,
+          "max_hp": 150.0,
+          "ore": 0,
+          "seal": 1,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            0
+          ]
+        },
+        "next": {
+          "controls": "M map • E to speak",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "op": "deliver",
+        "prompt": "E to deliver",
+        "received": "Ward +6 HP · Aether×1 · Wayfarer Knot owned (I>Charm)",
+        "rendered": "Ward +6 HP · Aether×1 · Wayfarer Knot owned (I>Charm)",
+        "snapshot_notice": "Ward +6 HP · Aether×1 · Wayfarer Knot owned (I>Charm)"
+      },
+      "observations": [
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.15,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.15,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        }
+      ],
+      "guards": [
+        {
+          "data": {
+            "action_seq": 6,
+            "inventory": false,
+            "journal": false
+          },
+          "kind": "J/Esc guard",
+          "tick": 249
+        },
+        {
+          "data": {
+            "aether": 1,
+            "charm": 1,
+            "commissions": 1,
+            "max_hp": 156.0,
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "kind": "cold restored",
+          "tick": 254
+        },
+        {
+          "data": {
+            "age": 0.0,
+            "notice": "",
+            "objective": {
+              "controls": "M map • E to speak",
+              "progress": "Evidence 0/3   •   Shades 0/4",
+              "task": "Meet the Lost Wayfarer",
+              "title": "THE BROKEN BEACON • 1/3",
+              "why": "Learn why you awoke without memories."
+            }
+          },
+          "kind": "cold presentation",
+          "tick": 1
+        }
+      ]
+    },
+    "candidate-early": {
+      "raw_sha256": "1f0308932d18815fedc5884dfadf4827cb4ef7ee52384a088fef87f771568e07",
+      "log_sha256": "bf0fd9f66a9ac827c26210fb3c403b93aeb82eb789bff898f8c3750dddd80ab9",
+      "scope": "R106 packed flow with explicit cumulative source overrides fixture, actual sim/authority ledger, protocol and runtime/HUD; no GPU/Windows/WAN, no human footage",
+      "tick": 254,
+      "failures": [],
+      "transactions": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept",
+          "tick": 7
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 44
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 82
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest",
+          "tick": 120
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft",
+          "tick": 182
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver",
+          "tick": 237
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "charm_1",
+          "tick": 250
+        }
+      ],
+      "final": {
+        "action_id": 7,
+        "action_seq": 7,
+        "aether": 1,
+        "charm_equipped": 1,
+        "charm_owned": true,
+        "commissions": 1,
+        "max_hp": 156.0,
+        "ore": 0,
+        "seal": 0,
+        "story": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "supplies": [
+          0,
+          0,
+          1
+        ]
+      },
+      "delivery": {
+        "after": {
+          "action_id": 6,
+          "action_seq": 6,
+          "aether": 1,
+          "charm_equipped": 0,
+          "charm_owned": true,
+          "commissions": 1,
+          "max_hp": 156.0,
+          "ore": 0,
+          "seal": 0,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            1
+          ]
+        },
+        "age": 6.0,
+        "before": {
+          "action_id": 5,
+          "action_seq": 5,
+          "aether": 0,
+          "charm_equipped": 0,
+          "charm_owned": false,
+          "commissions": 0,
+          "max_hp": 150.0,
+          "ore": 0,
+          "seal": 1,
+          "story": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "supplies": [
+            0,
+            0,
+            0
+          ]
+        },
+        "next": {
+          "controls": "M map • E to speak",
+          "progress": "Evidence 0/3   •   Shades 0/4",
+          "task": "Meet the Lost Wayfarer",
+          "title": "THE BROKEN BEACON • 1/3",
+          "why": "Learn why you awoke without memories."
+        },
+        "op": "deliver",
+        "prompt": "E to deliver",
+        "received": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+        "rendered": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+        "snapshot_notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)"
+      },
+      "observations": [
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: adventure",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "earned: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.4,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Owned",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.15,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              802.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              312.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              301.0,
+              451.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              802.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            359.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              246.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              336.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              426.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              516.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              606.0,
+              493.0,
+              82.0,
+              62.0
+            ],
+            [
+              696.0,
+              493.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 0.875
+        },
+        {
+          "stage": "equipped: charm tab",
+          "size": [
+            1920.0,
+            1080.0
+          ],
+          "notice": "Ward +6 HP · Aether×1 · Tonic×1 · Knot owned (I>Charm)",
+          "notice_age": 5.15,
+          "font_13_12_11_10": [
+            351.0,
+            324.0,
+            297.0,
+            270.0
+          ],
+          "status": "Equipped",
+          "objective": "Meet the Lost Wayfarer",
+          "layout": {
+            "compact_trial": false,
+            "connection": [
+              1698.0,
+              18.0,
+              204.0,
+              113.0
+            ],
+            "objective": [
+              760.0,
+              16.0,
+              400.0,
+              132.0
+            ],
+            "party": [
+              18.0,
+              18.0,
+              252.0,
+              93.0
+            ],
+            "prompt": [
+              749.0,
+              955.0,
+              422.0,
+              32.0
+            ],
+            "radar": [
+              1698.0,
+              143.0,
+              204.0,
+              164.0
+            ],
+            "radar_visible": true,
+            "row_h": 51.0
+          },
+          "target_rect": [
+            807.0,
+            192.0,
+            306.0,
+            120.0
+          ],
+          "action_rects": [
+            [
+              694.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              784.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              874.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              964.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1054.0,
+              997.0,
+              82.0,
+              62.0
+            ],
+            [
+              1144.0,
+              997.0,
+              82.0,
+              62.0
+            ]
+          ],
+          "bag_zoom": 1.0
+        }
+      ],
+      "guards": [
+        {
+          "data": {
+            "notice": "+1 Wayfarer tonic",
+            "stock": [
+              0,
+              0,
+              1
+            ]
+          },
+          "kind": "early supply packet",
+          "tick": 237
+        },
+        {
+          "data": {
+            "action_seq": 6,
+            "inventory": false,
+            "journal": false
+          },
+          "kind": "J/Esc guard",
+          "tick": 249
+        },
+        {
+          "data": {
+            "aether": 1,
+            "charm": 1,
+            "commissions": 1,
+            "max_hp": 156.0,
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "kind": "cold restored",
+          "tick": 254
+        },
+        {
+          "data": {
+            "age": 0.0,
+            "notice": "",
+            "objective": {
+              "controls": "M map • E to speak",
+              "progress": "Evidence 0/3   •   Shades 0/4",
+              "task": "Meet the Lost Wayfarer",
+              "title": "THE BROKEN BEACON • 1/3",
+              "why": "Learn why you awoke without memories."
+            }
+          },
+          "kind": "cold presentation",
+          "tick": 1
+        }
+      ]
+    }
+  },
+  "exact_same_transactions_and_final_state": true
+}
