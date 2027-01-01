@@ -1,0 +1,1319 @@
+{
+  "build": 3255,
+  "scope": "Actual compiled title creation stock, isolated Linux Godot 4.8 headless; no renderer, human, live login or player save.",
+  "r1_archive_sha256": "7a99fb3d67afd47506e2694d9dc5344d05ef83713d8f2b709d4289c364f558e6",
+  "r1_animation_sha256": "5c1c3cb239925d8225b8f77c09e0f39825e9e94d215cf9b4cb61471f01a2268c",
+  "art_r1_applied": false,
+  "rig_contract_invalid": [],
+  "actual_player_identity_unchanged": true,
+  "playback_invalid": [],
+  "families": [
+    {
+      "review_key": "pax:in-game:1",
+      "people": 0,
+      "bone_count": 56,
+      "rest_sha256": "a1f2236a204bce0141e0b5585ec63b122e9f8fd0a2d812570f4722ef65a47f90",
+      "skeleton_path": "pax-rig-v1/PAX_Rig/Skeleton3D",
+      "animation_player": "pax-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 53
+      },
+      "idle_bound_tracks": 54,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 28,
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true
+    },
+    {
+      "review_key": "ux13:in-game:2",
+      "people": 1,
+      "bone_count": 46,
+      "rest_sha256": "1f6d6f069fb3a1c54e75e905a167b55ad72a752ada14903a96e0758850716042",
+      "skeleton_path": "ux13-rig-v1/UX13_Rig/Skeleton3D",
+      "animation_player": "ux13-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.03333330154419,
+      "idle_track_types": {
+        "1": 1,
+        "2": 41
+      },
+      "idle_bound_tracks": 42,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 24,
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true
+    },
+    {
+      "review_key": "mitpal:in-game:3",
+      "people": 2,
+      "bone_count": 27,
+      "rest_sha256": "4da2863e3b2e63f2c3a58e682f0260f0236cf4faaacbb4e59ccd96b94fea46ae",
+      "skeleton_path": "mitpal-rig-v2/Mitpal_Rig/Skeleton3D",
+      "animation_player": "mitpal-rig-v2/AnimationPlayer",
+      "idle_period_s": 2.40000009536743,
+      "idle_track_types": {
+        "1": 1,
+        "2": 24
+      },
+      "idle_bound_tracks": 25,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 11,
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true
+    },
+    {
+      "review_key": "swathern:in-game:1",
+      "people": 3,
+      "bone_count": 68,
+      "rest_sha256": "57d29cb4f09e0677aeba22eaabae0b5ff31caaa5fed88f197810f2e2cb6c3e8a",
+      "skeleton_path": "swathern-rig-v1/SW_Rig/Skeleton3D",
+      "animation_player": "swathern-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 65
+      },
+      "idle_bound_tracks": 66,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 32,
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true
+    },
+    {
+      "review_key": "actorian:in-game:1",
+      "people": 4,
+      "bone_count": 74,
+      "rest_sha256": "6ce402ed3d5c17395baf3285a4be13d24404ad3aab9c3e608a0965890d68121a",
+      "skeleton_path": "actorian-rig-v1/AC_Rig/Skeleton3D",
+      "animation_player": "actorian-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 71
+      },
+      "idle_bound_tracks": 72,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 35,
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true
+    }
+  ],
+  "all_variants": [
+    {
+      "variant": "0:Warrior",
+      "review_key": "pax:in-game:1",
+      "people": 0,
+      "bone_count": 56,
+      "rest_sha256": "a1f2236a204bce0141e0b5585ec63b122e9f8fd0a2d812570f4722ef65a47f90",
+      "skeleton_path": "pax-rig-v1/PAX_Rig/Skeleton3D",
+      "animation_player": "pax-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 53
+      },
+      "idle_bound_tracks": 54,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 28,
+      "weapon_mesh": "Vanguard_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0022883415222168,
+          0.0571337342262268,
+          -0.0259132646024227
+        ],
+        "quaternion": [
+          -0.774998307228088,
+          -0.201897397637367,
+          -0.244368642568588,
+          0.546716570854187
+        ],
+        "scale": [
+          1.00000011920929,
+          1.00000047683716,
+          1.0
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 2.60428066666666,
+        "bone_angle_max_rad": 0.0347761549055576,
+        "bone_position_max_m": 0.00234394730068743,
+        "frames": 156,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00956870522350073,
+        "style": "Warrior",
+        "wall_s": 2.621953,
+        "wraps": 1
+      }
+    },
+    {
+      "variant": "0:Mage",
+      "review_key": "pax:in-game:1",
+      "people": 0,
+      "bone_count": 56,
+      "rest_sha256": "a1f2236a204bce0141e0b5585ec63b122e9f8fd0a2d812570f4722ef65a47f90",
+      "skeleton_path": "pax-rig-v1/PAX_Rig/Skeleton3D",
+      "animation_player": "pax-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 53
+      },
+      "idle_bound_tracks": 54,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 28,
+      "weapon_mesh": "AstralFocus_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0022883415222168,
+          0.0571337342262268,
+          -0.0259132646024227
+        ],
+        "quaternion": [
+          -0.774998307228088,
+          -0.201897397637367,
+          -0.244368642568588,
+          0.546716570854187
+        ],
+        "scale": [
+          1.00000011920929,
+          1.00000047683716,
+          1.0
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.316666666666667,
+        "bone_angle_max_rad": 0.0121188964694738,
+        "bone_position_max_m": 0.000660114223137498,
+        "frames": 19,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00466250535100698,
+        "style": "Mage",
+        "wall_s": 0.317589,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "0:Rogue",
+      "review_key": "pax:in-game:1",
+      "people": 0,
+      "bone_count": 56,
+      "rest_sha256": "a1f2236a204bce0141e0b5585ec63b122e9f8fd0a2d812570f4722ef65a47f90",
+      "skeleton_path": "pax-rig-v1/PAX_Rig/Skeleton3D",
+      "animation_player": "pax-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 53
+      },
+      "idle_bound_tracks": 54,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 28,
+      "weapon_mesh": "Veilblade_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0022883415222168,
+          0.0571337342262268,
+          -0.0259132646024227
+        ],
+        "quaternion": [
+          -0.774998307228088,
+          -0.201897397637367,
+          -0.244368642568588,
+          0.546716570854187
+        ],
+        "scale": [
+          1.00000011920929,
+          1.00000047683716,
+          1.0
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.316983666666667,
+        "bone_angle_max_rad": 0.0121385538950562,
+        "bone_position_max_m": 0.000660775054711848,
+        "frames": 19,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00482017453759909,
+        "style": "Rogue",
+        "wall_s": 0.316675,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "0:Cleric",
+      "review_key": "pax:in-game:1",
+      "people": 0,
+      "bone_count": 56,
+      "rest_sha256": "a1f2236a204bce0141e0b5585ec63b122e9f8fd0a2d812570f4722ef65a47f90",
+      "skeleton_path": "pax-rig-v1/PAX_Rig/Skeleton3D",
+      "animation_player": "pax-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 53
+      },
+      "idle_bound_tracks": 54,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 28,
+      "weapon_mesh": "DawnCenser_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0022883415222168,
+          0.0571337342262268,
+          -0.0259132646024227
+        ],
+        "quaternion": [
+          -0.774998307228088,
+          -0.201897397637367,
+          -0.244368642568588,
+          0.546716570854187
+        ],
+        "scale": [
+          1.00000011920929,
+          1.00000047683716,
+          1.0
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.3,
+        "bone_angle_max_rad": 0.0115755228325725,
+        "bone_position_max_m": 0.000625371350906789,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.0045432229526341,
+        "style": "Cleric",
+        "wall_s": 0.300145,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "1:Warrior",
+      "review_key": "ux13:in-game:2",
+      "people": 1,
+      "bone_count": 46,
+      "rest_sha256": "1f6d6f069fb3a1c54e75e905a167b55ad72a752ada14903a96e0758850716042",
+      "skeleton_path": "ux13-rig-v1/UX13_Rig/Skeleton3D",
+      "animation_player": "ux13-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.03333330154419,
+      "idle_track_types": {
+        "1": 1,
+        "2": 41
+      },
+      "idle_bound_tracks": 42,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 24,
+      "weapon_mesh": "Vanguard_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0118435025215149,
+          0.0682989358901978,
+          -0.0229774788022041
+        ],
+        "quaternion": [
+          -0.650699496269226,
+          -0.349825739860535,
+          -0.283831983804703,
+          0.611270427703857
+        ],
+        "scale": [
+          0.919999301433563,
+          0.919998645782471,
+          0.92000013589859
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 2.232942,
+        "bone_angle_max_rad": 0.0463857352733612,
+        "bone_position_max_m": 0.0,
+        "frames": 129,
+        "grip_translation_max_m": 0.0,
+        "period": 2.03333330154419,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.0203896854072809,
+        "style": "Warrior",
+        "wall_s": 2.22473,
+        "wraps": 1
+      }
+    },
+    {
+      "variant": "1:Mage",
+      "review_key": "ux13:in-game:2",
+      "people": 1,
+      "bone_count": 46,
+      "rest_sha256": "1f6d6f069fb3a1c54e75e905a167b55ad72a752ada14903a96e0758850716042",
+      "skeleton_path": "ux13-rig-v1/UX13_Rig/Skeleton3D",
+      "animation_player": "ux13-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.03333330154419,
+      "idle_track_types": {
+        "1": 1,
+        "2": 41
+      },
+      "idle_bound_tracks": 42,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 24,
+      "weapon_mesh": "AstralFocus_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0118435025215149,
+          0.0682989358901978,
+          -0.0229774788022041
+        ],
+        "quaternion": [
+          -0.650699496269226,
+          -0.349825739860535,
+          -0.283831983804703,
+          0.611270427703857
+        ],
+        "scale": [
+          0.919999301433563,
+          0.919998645782471,
+          0.92000013589859
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.366042666666667,
+        "bone_angle_max_rad": 0.0354619696736336,
+        "bone_position_max_m": 0.0,
+        "frames": 20,
+        "grip_translation_max_m": 0.0,
+        "period": 2.03333330154419,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00433915480971336,
+        "style": "Mage",
+        "wall_s": 0.315602,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "1:Rogue",
+      "review_key": "ux13:in-game:2",
+      "people": 1,
+      "bone_count": 46,
+      "rest_sha256": "1f6d6f069fb3a1c54e75e905a167b55ad72a752ada14903a96e0758850716042",
+      "skeleton_path": "ux13-rig-v1/UX13_Rig/Skeleton3D",
+      "animation_player": "ux13-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.03333330154419,
+      "idle_track_types": {
+        "1": 1,
+        "2": 41
+      },
+      "idle_bound_tracks": 42,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 24,
+      "weapon_mesh": "Veilblade_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0118435025215149,
+          0.0682989358901978,
+          -0.0229774788022041
+        ],
+        "quaternion": [
+          -0.650699496269226,
+          -0.349825739860535,
+          -0.283831983804703,
+          0.611270427703857
+        ],
+        "scale": [
+          0.919999301433563,
+          0.919998645782471,
+          0.92000013589859
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.3,
+        "bone_angle_max_rad": 0.0310445688664913,
+        "bone_position_max_m": 0.0,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.03333330154419,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00358365243300796,
+        "style": "Rogue",
+        "wall_s": 0.30329,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "1:Cleric",
+      "review_key": "ux13:in-game:2",
+      "people": 1,
+      "bone_count": 46,
+      "rest_sha256": "1f6d6f069fb3a1c54e75e905a167b55ad72a752ada14903a96e0758850716042",
+      "skeleton_path": "ux13-rig-v1/UX13_Rig/Skeleton3D",
+      "animation_player": "ux13-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.03333330154419,
+      "idle_track_types": {
+        "1": 1,
+        "2": 41
+      },
+      "idle_bound_tracks": 42,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 24,
+      "weapon_mesh": "DawnCenser_Mesh",
+      "grip_transform": {
+        "position": [
+          0.0118435025215149,
+          0.0682989358901978,
+          -0.0229774788022041
+        ],
+        "quaternion": [
+          -0.650699496269226,
+          -0.349825739860535,
+          -0.283831983804703,
+          0.611270427703857
+        ],
+        "scale": [
+          0.919999301433563,
+          0.919998645782471,
+          0.92000013589859
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.304371666666667,
+        "bone_angle_max_rad": 0.0313883163034916,
+        "bone_position_max_m": 0.0,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.03333330154419,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00361996074207127,
+        "style": "Cleric",
+        "wall_s": 0.302762,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "2:Warrior",
+      "review_key": "mitpal:in-game:3",
+      "people": 2,
+      "bone_count": 27,
+      "rest_sha256": "4da2863e3b2e63f2c3a58e682f0260f0236cf4faaacbb4e59ccd96b94fea46ae",
+      "skeleton_path": "mitpal-rig-v2/Mitpal_Rig/Skeleton3D",
+      "animation_player": "mitpal-rig-v2/AnimationPlayer",
+      "idle_period_s": 2.40000009536743,
+      "idle_track_types": {
+        "1": 1,
+        "2": 24
+      },
+      "idle_bound_tracks": 25,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 11,
+      "weapon_mesh": "Vanguard_Mesh",
+      "grip_transform": {
+        "position": [
+          0.00664210319519043,
+          0.101184964179993,
+          -0.0775075033307076
+        ],
+        "quaternion": [
+          0.833914697170258,
+          0.153563484549522,
+          0.219433143734932,
+          -0.482549101114273
+        ],
+        "scale": [
+          1.21999967098236,
+          1.21999907493591,
+          1.21999955177307
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 2.75048899999999,
+        "bone_angle_max_rad": 0.0274577289819717,
+        "bone_position_max_m": 0.0,
+        "frames": 156,
+        "grip_translation_max_m": 0.0,
+        "period": 2.40000009536743,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.017775421962142,
+        "style": "Warrior",
+        "wall_s": 2.583196,
+        "wraps": 1
+      }
+    },
+    {
+      "variant": "2:Mage",
+      "review_key": "mitpal:in-game:3",
+      "people": 2,
+      "bone_count": 27,
+      "rest_sha256": "4da2863e3b2e63f2c3a58e682f0260f0236cf4faaacbb4e59ccd96b94fea46ae",
+      "skeleton_path": "mitpal-rig-v2/Mitpal_Rig/Skeleton3D",
+      "animation_player": "mitpal-rig-v2/AnimationPlayer",
+      "idle_period_s": 2.40000009536743,
+      "idle_track_types": {
+        "1": 1,
+        "2": 24
+      },
+      "idle_bound_tracks": 25,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 11,
+      "weapon_mesh": "AstralFocus_Mesh",
+      "grip_transform": {
+        "position": [
+          0.00664210319519043,
+          0.101184964179993,
+          -0.0775075033307076
+        ],
+        "quaternion": [
+          0.833914697170258,
+          0.153563484549522,
+          0.219433143734932,
+          -0.482549101114273
+        ],
+        "scale": [
+          1.21999967098236,
+          1.21999907493591,
+          1.21999955177307
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.322031,
+        "bone_angle_max_rad": 0.0160467308014631,
+        "bone_position_max_m": 0.0,
+        "frames": 19,
+        "grip_translation_max_m": 0.0,
+        "period": 2.40000009536743,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00183094409294426,
+        "style": "Mage",
+        "wall_s": 0.315829,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "2:Rogue",
+      "review_key": "mitpal:in-game:3",
+      "people": 2,
+      "bone_count": 27,
+      "rest_sha256": "4da2863e3b2e63f2c3a58e682f0260f0236cf4faaacbb4e59ccd96b94fea46ae",
+      "skeleton_path": "mitpal-rig-v2/Mitpal_Rig/Skeleton3D",
+      "animation_player": "mitpal-rig-v2/AnimationPlayer",
+      "idle_period_s": 2.40000009536743,
+      "idle_track_types": {
+        "1": 1,
+        "2": 24
+      },
+      "idle_bound_tracks": 25,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 11,
+      "weapon_mesh": "Veilblade_Mesh",
+      "grip_transform": {
+        "position": [
+          0.00664210319519043,
+          0.101184964179993,
+          -0.0775075033307076
+        ],
+        "quaternion": [
+          0.833914697170258,
+          0.153563484549522,
+          0.219433143734932,
+          -0.482549101114273
+        ],
+        "scale": [
+          1.21999967098236,
+          1.21999907493591,
+          1.21999955177307
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.305082,
+        "bone_angle_max_rad": 0.0153945684432983,
+        "bone_position_max_m": 0.0,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.40000009536743,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00160309008788317,
+        "style": "Rogue",
+        "wall_s": 0.300217,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "2:Cleric",
+      "review_key": "mitpal:in-game:3",
+      "people": 2,
+      "bone_count": 27,
+      "rest_sha256": "4da2863e3b2e63f2c3a58e682f0260f0236cf4faaacbb4e59ccd96b94fea46ae",
+      "skeleton_path": "mitpal-rig-v2/Mitpal_Rig/Skeleton3D",
+      "animation_player": "mitpal-rig-v2/AnimationPlayer",
+      "idle_period_s": 2.40000009536743,
+      "idle_track_types": {
+        "1": 1,
+        "2": 24
+      },
+      "idle_bound_tracks": 25,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 11,
+      "weapon_mesh": "DawnCenser_Mesh",
+      "grip_transform": {
+        "position": [
+          0.00664210319519043,
+          0.101184964179993,
+          -0.0775075033307076
+        ],
+        "quaternion": [
+          0.833914697170258,
+          0.153563484549522,
+          0.219433143734932,
+          -0.482549101114273
+        ],
+        "scale": [
+          1.21999967098236,
+          1.21999907493591,
+          1.21999955177307
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.302988555555556,
+        "bone_angle_max_rad": 0.015316934324801,
+        "bone_position_max_m": 0.0,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.40000009536743,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00163618510123342,
+        "style": "Cleric",
+        "wall_s": 0.300063,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "3:Warrior",
+      "review_key": "swathern:in-game:1",
+      "people": 3,
+      "bone_count": 68,
+      "rest_sha256": "57d29cb4f09e0677aeba22eaabae0b5ff31caaa5fed88f197810f2e2cb6c3e8a",
+      "skeleton_path": "swathern-rig-v1/SW_Rig/Skeleton3D",
+      "animation_player": "swathern-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 65
+      },
+      "idle_bound_tracks": 66,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 32,
+      "weapon_mesh": "Vanguard_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.00989127159118652,
+          0.0913506746292114,
+          -0.0229714512825012
+        ],
+        "quaternion": [
+          -0.569837510585785,
+          0.32550635933876,
+          0.29961434006691,
+          0.692504167556763
+        ],
+        "scale": [
+          1.00000023841858,
+          1.00000035762787,
+          1.00000023841858
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 2.63511977777777,
+        "bone_angle_max_rad": 0.0364567190408707,
+        "bone_position_max_m": 0.00261214096099138,
+        "frames": 158,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00603829603642225,
+        "style": "Warrior",
+        "wall_s": 2.625644,
+        "wraps": 1
+      }
+    },
+    {
+      "variant": "3:Mage",
+      "review_key": "swathern:in-game:1",
+      "people": 3,
+      "bone_count": 68,
+      "rest_sha256": "57d29cb4f09e0677aeba22eaabae0b5ff31caaa5fed88f197810f2e2cb6c3e8a",
+      "skeleton_path": "swathern-rig-v1/SW_Rig/Skeleton3D",
+      "animation_player": "swathern-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 65
+      },
+      "idle_bound_tracks": 66,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 32,
+      "weapon_mesh": "AstralFocus_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.00989127159118652,
+          0.0913506746292114,
+          -0.0229714512825012
+        ],
+        "quaternion": [
+          -0.569837510585785,
+          0.32550635933876,
+          0.29961434006691,
+          0.692504167556763
+        ],
+        "scale": [
+          1.00000023841858,
+          1.00000035762787,
+          1.00000023841858
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.3,
+        "bone_angle_max_rad": 0.0115755228325725,
+        "bone_position_max_m": 0.000625371350906789,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00354404002428055,
+        "style": "Mage",
+        "wall_s": 0.301516,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "3:Rogue",
+      "review_key": "swathern:in-game:1",
+      "people": 3,
+      "bone_count": 68,
+      "rest_sha256": "57d29cb4f09e0677aeba22eaabae0b5ff31caaa5fed88f197810f2e2cb6c3e8a",
+      "skeleton_path": "swathern-rig-v1/SW_Rig/Skeleton3D",
+      "animation_player": "swathern-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 65
+      },
+      "idle_bound_tracks": 66,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 32,
+      "weapon_mesh": "Veilblade_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.00989127159118652,
+          0.0913506746292114,
+          -0.0229714512825012
+        ],
+        "quaternion": [
+          -0.569837510585785,
+          0.32550635933876,
+          0.29961434006691,
+          0.692504167556763
+        ],
+        "scale": [
+          1.00000023841858,
+          1.00000035762787,
+          1.00000023841858
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.3,
+        "bone_angle_max_rad": 0.0115755228325725,
+        "bone_position_max_m": 0.000625371350906789,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00364330667071044,
+        "style": "Rogue",
+        "wall_s": 0.300312,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "3:Cleric",
+      "review_key": "swathern:in-game:1",
+      "people": 3,
+      "bone_count": 68,
+      "rest_sha256": "57d29cb4f09e0677aeba22eaabae0b5ff31caaa5fed88f197810f2e2cb6c3e8a",
+      "skeleton_path": "swathern-rig-v1/SW_Rig/Skeleton3D",
+      "animation_player": "swathern-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 65
+      },
+      "idle_bound_tracks": 66,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 32,
+      "weapon_mesh": "DawnCenser_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.00989127159118652,
+          0.0913506746292114,
+          -0.0229714512825012
+        ],
+        "quaternion": [
+          -0.569837510585785,
+          0.32550635933876,
+          0.29961434006691,
+          0.692504167556763
+        ],
+        "scale": [
+          1.00000023841858,
+          1.00000035762787,
+          1.00000023841858
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.316666666666667,
+        "bone_angle_max_rad": 0.012177774682641,
+        "bone_position_max_m": 0.000660114223137498,
+        "frames": 19,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00380528485402465,
+        "style": "Cleric",
+        "wall_s": 0.316165,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "4:Warrior",
+      "review_key": "actorian:in-game:1",
+      "people": 4,
+      "bone_count": 74,
+      "rest_sha256": "6ce402ed3d5c17395baf3285a4be13d24404ad3aab9c3e608a0965890d68121a",
+      "skeleton_path": "actorian-rig-v1/AC_Rig/Skeleton3D",
+      "animation_player": "actorian-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 71
+      },
+      "idle_bound_tracks": 72,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 35,
+      "weapon_mesh": "Vanguard_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.0136696696281433,
+          0.104540765285492,
+          -0.025020956993103
+        ],
+        "quaternion": [
+          -0.509889841079712,
+          0.345622986555099,
+          0.309614211320877,
+          0.724359095096588
+        ],
+        "scale": [
+          1.09999966621399,
+          1.10000002384186,
+          1.10000014305115
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 2.68642733333333,
+        "bone_angle_max_rad": 0.0397458299994469,
+        "bone_position_max_m": 0.00260990997776389,
+        "frames": 158,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00669812131673098,
+        "style": "Warrior",
+        "wall_s": 2.617483,
+        "wraps": 1
+      }
+    },
+    {
+      "variant": "4:Mage",
+      "review_key": "actorian:in-game:1",
+      "people": 4,
+      "bone_count": 74,
+      "rest_sha256": "6ce402ed3d5c17395baf3285a4be13d24404ad3aab9c3e608a0965890d68121a",
+      "skeleton_path": "actorian-rig-v1/AC_Rig/Skeleton3D",
+      "animation_player": "actorian-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 71
+      },
+      "idle_bound_tracks": 72,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 35,
+      "weapon_mesh": "AstralFocus_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.0136696696281433,
+          0.104540765285492,
+          -0.025020956993103
+        ],
+        "quaternion": [
+          -0.509889841079712,
+          0.345622986555099,
+          0.309614211320877,
+          0.724359095096588
+        ],
+        "scale": [
+          1.09999966621399,
+          1.10000002384186,
+          1.10000014305115
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.3,
+        "bone_angle_max_rad": 0.0187339913100004,
+        "bone_position_max_m": 0.000625371350906789,
+        "frames": 18,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00356110278517008,
+        "style": "Mage",
+        "wall_s": 0.302284,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "4:Rogue",
+      "review_key": "actorian:in-game:1",
+      "people": 4,
+      "bone_count": 74,
+      "rest_sha256": "6ce402ed3d5c17395baf3285a4be13d24404ad3aab9c3e608a0965890d68121a",
+      "skeleton_path": "actorian-rig-v1/AC_Rig/Skeleton3D",
+      "animation_player": "actorian-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 71
+      },
+      "idle_bound_tracks": 72,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 35,
+      "weapon_mesh": "Veilblade_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.0136696696281433,
+          0.104540765285492,
+          -0.025020956993103
+        ],
+        "quaternion": [
+          -0.509889841079712,
+          0.345622986555099,
+          0.309614211320877,
+          0.724359095096588
+        ],
+        "scale": [
+          1.09999966621399,
+          1.10000002384186,
+          1.10000014305115
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.316666666666667,
+        "bone_angle_max_rad": 0.0197379998862743,
+        "bone_position_max_m": 0.000660114223137498,
+        "frames": 19,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.00385846383869648,
+        "style": "Rogue",
+        "wall_s": 0.316543,
+        "wraps": 0
+      }
+    },
+    {
+      "variant": "4:Cleric",
+      "review_key": "actorian:in-game:1",
+      "people": 4,
+      "bone_count": 74,
+      "rest_sha256": "6ce402ed3d5c17395baf3285a4be13d24404ad3aab9c3e608a0965890d68121a",
+      "skeleton_path": "actorian-rig-v1/AC_Rig/Skeleton3D",
+      "animation_player": "actorian-rig-v1/AnimationPlayer",
+      "idle_period_s": 2.43333339691162,
+      "idle_track_types": {
+        "1": 1,
+        "2": 71
+      },
+      "idle_bound_tracks": 72,
+      "idle_unbound_tracks": 0,
+      "stock_playing": true,
+      "stock_current": "Idle",
+      "socket_bone": "Hand.R",
+      "socket_bone_index": 35,
+      "weapon_mesh": "DawnCenser_Mesh",
+      "grip_transform": {
+        "position": [
+          -0.0136696696281433,
+          0.104540765285492,
+          -0.025020956993103
+        ],
+        "quaternion": [
+          -0.509889841079712,
+          0.345622986555099,
+          0.309614211320877,
+          0.724359095096588
+        ],
+        "scale": [
+          1.09999966621399,
+          1.10000002384186,
+          1.10000014305115
+        ],
+        "visible": true
+      },
+      "legacy_tracks_resolved": {
+        "Rig": false,
+        "Rig/LegL": false,
+        "Rig/LegR": false
+      },
+      "legacy_mesh_source_root_transform_same": true,
+      "playback": {
+        "animation_advance_s": 0.316666666666667,
+        "bone_angle_max_rad": 0.0197379998862743,
+        "bone_position_max_m": 0.000660114223137498,
+        "frames": 19,
+        "grip_translation_max_m": 0.0,
+        "period": 2.43333339691162,
+        "root_translation_max_m": 0.0,
+        "socket_translation_max_m": 0.003844796679914,
+        "style": "Cleric",
+        "wall_s": 0.314601,
+        "wraps": 0
+      }
+    }
+  ]
+}
