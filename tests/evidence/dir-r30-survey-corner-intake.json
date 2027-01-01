@@ -1,0 +1,612 @@
+{
+  "scope": "Exact 3255 read-only native stock scene and six original graphics packs / compiled flow; R118 captured exact R101 geometry matched; independent GLB parse against all four roots; no R1 material/geometry runtime mount or physical acceptance.",
+  "art": {
+    "zip_sha256": "11ba745d31b025494e52dfd9e08355321c51e3fffa1cee0d1015002881244ec1",
+    "manifest_records": 44,
+    "glb_sha256": "947bcf8d26b04f015960afdccdb55ca523baa8938c23e7522a7a1f446d57bb9d",
+    "scope_sha256": "f661c40896d2dd7e8e4f17b9f594f3db942582d11fe4074647d6d87727a8557f",
+    "images": [
+      {
+        "name": "stone-normal",
+        "encoded_sha256": "83d850b9d6c81a3765da8eb2c31a4c32d170f4db7b9b1ccaf48863a516a7f745",
+        "encoded_md5": "b1024b3682b06b24e524282e8e11152e",
+        "bytes": 406934,
+        "width": 1024,
+        "height": 1024,
+        "rgba8_sha256": "05c2fc1d05f61551754a652c2b57b8498d42bc9167261881ba95589ae42409a2"
+      },
+      {
+        "name": "stone-albedo",
+        "encoded_sha256": "714f283c6d5c0cb892e58bf01ff0f15a02b6e4af90ddad32646cfea9e990bc9c",
+        "encoded_md5": "86585068cc33cd3bf12b7bde0b2a7047",
+        "bytes": 976103,
+        "width": 1024,
+        "height": 1024,
+        "rgba8_sha256": "13cca7fce89fded7553be9adfe033097530bab5d32681d593d90265ae5188977"
+      },
+      {
+        "name": "stone-roughness",
+        "encoded_sha256": "9d3bb79e49e1a9d0ab9ca89e93ef14f0ebbb30d70636ce1f54bc63d9ffc36d25",
+        "encoded_md5": "9894d4f6068fe592550805f5cc416b90",
+        "bytes": 269943,
+        "width": 1024,
+        "height": 1024,
+        "rgba8_sha256": "1489c7e674f0b8dd72314e363848bed349386b1061962d35b0356e7c1869ca23"
+      },
+      {
+        "name": "slate-normal",
+        "encoded_sha256": "5fc2cd6b51bfeb0268ce71a7de47792dc69ac971b098dc03393aa1afb1fb8280",
+        "encoded_md5": "1d88eab3b8511c606da3497b22c9122b",
+        "bytes": 145062,
+        "width": 512,
+        "height": 512,
+        "rgba8_sha256": "e9c2e4de2858bc8b09457c58e9749d330a4d173664f8a3082d9e55ce6a77cb15"
+      },
+      {
+        "name": "steward-albedo",
+        "encoded_sha256": "aecea871cb213e3918dd4648a0037bc464850bde50d01ecec33b1692c49e9d2a",
+        "encoded_md5": "20b1964bbf285dfdb65ac125545b19fc",
+        "bytes": 245276,
+        "width": 512,
+        "height": 512,
+        "rgba8_sha256": "bccd560b9d39093a7a178efedfc0f85bac40798df608cd2f49c30e34cc5b1511"
+      },
+      {
+        "name": "slate-roughness",
+        "encoded_sha256": "b8ea74d9bcd2f93d3579601eaab9675283456b3865350dfa1d495c7d5aa0a0ae",
+        "encoded_md5": "cb6a0103ac0581d825e2651ed11751cf",
+        "bytes": 157164,
+        "width": 512,
+        "height": 512,
+        "rgba8_sha256": "0b21de611c5a92084de5b5050625909e715f3bfca88b069767306787ab898564"
+      }
+    ]
+  },
+  "packs": [
+    {
+      "file": "live-bridge.pck",
+      "bytes": 1130684,
+      "sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+      "entry_count": 8,
+      "relevant_named_entries": [],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": []
+    },
+    {
+      "file": "3216-e4e7db55bf48556ea5fd195e7cd2adc09d352d24a8bb4198a84b5857dc458643.pck",
+      "bytes": 1121868,
+      "sha256": "e4e7db55bf48556ea5fd195e7cd2adc09d352d24a8bb4198a84b5857dc458643",
+      "entry_count": 105,
+      "relevant_named_entries": [],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": [
+        {
+          "path": "trial_sim.gdc",
+          "bytes": 117022,
+          "sha256": "097edd86a069fd4f7c1ea256ac0c0efb4009fafa9925ecb8697d8f0687a2d537"
+        }
+      ]
+    },
+    {
+      "file": "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck",
+      "bytes": 144970692,
+      "sha256": "0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64",
+      "entry_count": 374,
+      "relevant_named_entries": [
+        ".godot/imported/warden-r2_slate_metallic-slate_roughness.png-7e645814d08acc8f515d28c62045d4c9.ctex",
+        ".godot/imported/warden-r2_slate_normal.png-1e0ddd6853640524211488b2059477c6.ctex",
+        "assets/encounters/warden-r2_slate_metallic-slate_roughness.png.import",
+        "assets/encounters/warden-r2_slate_normal.png.import"
+      ],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": [
+        {
+          "path": "game.gdc",
+          "bytes": 210820,
+          "sha256": "ce42c4430721b99b58dc10a3316f94b83f16deae8ef8c527d9c5c5ac8b7cbd90"
+        },
+        {
+          "path": "trial_sim.gdc",
+          "bytes": 84051,
+          "sha256": "fcaed381d3d23fdf89fbde275649a22dd37bb2b52c74c37dd6d5de2832bf4637"
+        }
+      ]
+    },
+    {
+      "file": "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      "bytes": 82105100,
+      "sha256": "cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4",
+      "entry_count": 280,
+      "relevant_named_entries": [
+        ".godot/imported/lumenstone-active-r2_Fractured slate normal.png-fa77a1d5b1a62cbb4fff72901a1f704f.ctex",
+        ".godot/imported/lumenstone-active-r2_Fractured slate roughness.png-760e76ea17de16ff127ecbc712dc0d13.ctex",
+        ".godot/imported/lumenstone-reforming-r2_Fractured slate normal.png-5c1ed7f5a496a721c41eff2cb01d84b7.ctex",
+        ".godot/imported/lumenstone-reforming-r2_Fractured slate roughness.png-05d5673f4b922c2a28749cabe108b92e.ctex",
+        "assets/field_kit/lumenstone-active-r2_Fractured slate normal.png.import",
+        "assets/field_kit/lumenstone-active-r2_Fractured slate roughness.png.import",
+        "assets/field_kit/lumenstone-reforming-r2_Fractured slate normal.png.import",
+        "assets/field_kit/lumenstone-reforming-r2_Fractured slate roughness.png.import"
+      ],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": [
+        {
+          "path": "realm_outpost.gdc",
+          "bytes": 13995,
+          "sha256": "c939d09cbd0fb5504e0b4884bbf499de0339d32a8f57ad71434f692f20556cc7"
+        }
+      ]
+    },
+    {
+      "file": "game-b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3.pck",
+      "bytes": 143991700,
+      "sha256": "b26e3969487d296906089040d2222b1ec270b9b56fb34d2f5e5e3c48c9219cc3",
+      "entry_count": 1153,
+      "relevant_named_entries": [],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": [
+        {
+          "path": "game.gdc",
+          "bytes": 210708,
+          "sha256": "c34c9be8552a3d7f2c989c1185694419923deb85865d7f6d068d18b1f1eb3fca"
+        },
+        {
+          "path": "realm_outpost.gdc",
+          "bytes": 14295,
+          "sha256": "11d91d599fc5a93db6c8a9570d41012cbb6705f1e8d3cf8c7d44bcec4d3851fc"
+        },
+        {
+          "path": "trial_sim.gdc",
+          "bytes": 83611,
+          "sha256": "cfcc6d17e938d456b8ee26ce0638413244fea196a3c92a3cd47a9776a0a1f287"
+        }
+      ]
+    },
+    {
+      "file": "patch-3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70.pck",
+      "bytes": 97020536,
+      "sha256": "3327b095afc934ee88816a8f7b9a508bd91d4c31af633676f66a964f43b5ea70",
+      "entry_count": 178,
+      "relevant_named_entries": [],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": []
+    },
+    {
+      "file": "settlements-4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98.pck",
+      "bytes": 24722152,
+      "sha256": "4f71fd42de4c1b69ec4c592f9a0da1083159e808fa0cdd18a1e0bb11d5f45e98",
+      "entry_count": 288,
+      "relevant_named_entries": [],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": [
+        {
+          "path": "game.gdc",
+          "bytes": 211248,
+          "sha256": "f580c63a4a8685222560ae1033d657ad1caba6fbee25ce5aab03e6298ab4a3a3"
+        },
+        {
+          "path": "trial_sim.gdc",
+          "bytes": 83956,
+          "sha256": "adbd8edbc1584813ecc55546fa6a64ccde886bf5a46b130b5fe6977cdd627fab"
+        }
+      ]
+    },
+    {
+      "file": "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "bytes": 52369928,
+      "sha256": "c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8",
+      "entry_count": 143,
+      "relevant_named_entries": [
+        ".godot/imported/pilgrims-arch_slate_normal.png-30badbde6aa919bd1d69ef5bd882ab4d.ctex",
+        ".godot/imported/skybreak-lens_slate_normal.png-3d197d55760877b1cc4f522f7f5fd663.ctex",
+        ".godot/imported/waymark-post_slate_normal.png-e270d1f071bc9dfc66db93ce5066a99b.ctex",
+        ".godot/imported/waymark-three_slate_normal.png-7bdf27d1f5dfb6d968a755b21b938a7a.ctex",
+        ".godot/imported/waymark-two_slate_normal.png-f990069913aba81e92c652da8cf1ae35.ctex",
+        ".godot/imported/windharp-stones_slate_normal.png-c968fe63b9a89370875350d05de20f2b.ctex",
+        "assets/wilderness_r2/pilgrims-arch_slate_normal.png.import",
+        "assets/wilderness_r2/skybreak-lens_slate_normal.png.import",
+        "assets/wilderness_r2/waymark-post_slate_normal.png.import",
+        "assets/wilderness_r2/waymark-three_slate_normal.png.import",
+        "assets/wilderness_r2/waymark-two_slate_normal.png.import",
+        "assets/wilderness_r2/windharp-stones_slate_normal.png.import"
+      ],
+      "exact_encoded_png_md5_size_matches": [],
+      "relevant_compiled_source_entries": []
+    }
+  ],
+  "roots": [
+    {
+      "root": [
+        -12.0,
+        0.0,
+        -8.0
+      ],
+      "native_index": 243,
+      "native_stock_identity_matches_r118": true,
+      "candidate_components": [
+        {
+          "name": "SurveyCorner_R1_Plinth",
+          "triangles": 112,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            0.18000000715255737,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -1.0399999618530273,
+              0.0,
+              -1.0399999618530273
+            ],
+            [
+              1.0399999618530273,
+              0.36000001430511475,
+              1.0399999618530273
+            ]
+          ],
+          "max_signed_plane_distance_m": 1.4305114759416426e-08,
+          "negative_control_max_x_2cm_m": 0.01847706475658417,
+          "negative_control_max_y_2cm_m": 0.020000014305114777,
+          "min_triangle_area_m2": 0.013929675523964362,
+          "material_name": "Waystation R2 stone"
+        },
+        {
+          "name": "SurveyCorner_R1_Shaft",
+          "triangles": 304,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            1.25,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -0.7799000144004822,
+              0.0,
+              -0.7799000144004822
+            ],
+            [
+              0.7799000144004822,
+              2.5,
+              0.7799000144004822
+            ]
+          ],
+          "max_signed_plane_distance_m": 4.0219551333819936e-07,
+          "negative_control_max_x_2cm_m": 0.018417702195513308,
+          "negative_control_max_y_2cm_m": 0.020000000000000018,
+          "min_triangle_area_m2": 0.011588137758550986,
+          "material_name": "Waystation R2 steward"
+        }
+      ],
+      "retained_ring_gem_face_hashes": [
+        "b98112855de8b5fa319f3529c1bf45f6c2f8f883941e79bca9effd8d389b985a",
+        "57aa5c18ea811160453646800cd6b199800e3f3e7cb220a1d5a896eb4886495f",
+        "43a3ab528e12773736c2950bb5157e78c780abbf00c27548ad4909d0287955e0"
+      ],
+      "candidate_mounted": false
+    },
+    {
+      "root": [
+        12.0,
+        0.0,
+        -8.0
+      ],
+      "native_index": 244,
+      "native_stock_identity_matches_r118": true,
+      "candidate_components": [
+        {
+          "name": "SurveyCorner_R1_Plinth",
+          "triangles": 112,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            0.18000000715255737,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -1.0399999618530273,
+              0.0,
+              -1.0399999618530273
+            ],
+            [
+              1.0399999618530273,
+              0.36000001430511475,
+              1.0399999618530273
+            ]
+          ],
+          "max_signed_plane_distance_m": 1.4305114759416426e-08,
+          "negative_control_max_x_2cm_m": 0.01847706475658417,
+          "negative_control_max_y_2cm_m": 0.020000014305114777,
+          "min_triangle_area_m2": 0.013929675523964362,
+          "material_name": "Waystation R2 stone"
+        },
+        {
+          "name": "SurveyCorner_R1_Shaft",
+          "triangles": 304,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            1.25,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -0.7799000144004822,
+              0.0,
+              -0.7799000144004822
+            ],
+            [
+              0.7799000144004822,
+              2.5,
+              0.7799000144004822
+            ]
+          ],
+          "max_signed_plane_distance_m": 4.0219551333819936e-07,
+          "negative_control_max_x_2cm_m": 0.018417702195513308,
+          "negative_control_max_y_2cm_m": 0.020000000000000018,
+          "min_triangle_area_m2": 0.011588137758550986,
+          "material_name": "Waystation R2 steward"
+        }
+      ],
+      "retained_ring_gem_face_hashes": [
+        "b98112855de8b5fa319f3529c1bf45f6c2f8f883941e79bca9effd8d389b985a",
+        "57aa5c18ea811160453646800cd6b199800e3f3e7cb220a1d5a896eb4886495f",
+        "43a3ab528e12773736c2950bb5157e78c780abbf00c27548ad4909d0287955e0"
+      ],
+      "candidate_mounted": false
+    },
+    {
+      "root": [
+        -12.0,
+        0.0,
+        8.0
+      ],
+      "native_index": 245,
+      "native_stock_identity_matches_r118": true,
+      "candidate_components": [
+        {
+          "name": "SurveyCorner_R1_Plinth",
+          "triangles": 112,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            0.18000000715255737,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -1.0399999618530273,
+              0.0,
+              -1.0399999618530273
+            ],
+            [
+              1.0399999618530273,
+              0.36000001430511475,
+              1.0399999618530273
+            ]
+          ],
+          "max_signed_plane_distance_m": 1.4305114759416426e-08,
+          "negative_control_max_x_2cm_m": 0.01847706475658417,
+          "negative_control_max_y_2cm_m": 0.020000014305114777,
+          "min_triangle_area_m2": 0.013929675523964362,
+          "material_name": "Waystation R2 stone"
+        },
+        {
+          "name": "SurveyCorner_R1_Shaft",
+          "triangles": 304,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            1.25,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -0.7799000144004822,
+              0.0,
+              -0.7799000144004822
+            ],
+            [
+              0.7799000144004822,
+              2.5,
+              0.7799000144004822
+            ]
+          ],
+          "max_signed_plane_distance_m": 4.0219551333819936e-07,
+          "negative_control_max_x_2cm_m": 0.018417702195513308,
+          "negative_control_max_y_2cm_m": 0.020000000000000018,
+          "min_triangle_area_m2": 0.011588137758550986,
+          "material_name": "Waystation R2 steward"
+        }
+      ],
+      "retained_ring_gem_face_hashes": [
+        "b98112855de8b5fa319f3529c1bf45f6c2f8f883941e79bca9effd8d389b985a",
+        "57aa5c18ea811160453646800cd6b199800e3f3e7cb220a1d5a896eb4886495f",
+        "43a3ab528e12773736c2950bb5157e78c780abbf00c27548ad4909d0287955e0"
+      ],
+      "candidate_mounted": false
+    },
+    {
+      "root": [
+        12.0,
+        0.0,
+        8.0
+      ],
+      "native_index": 246,
+      "native_stock_identity_matches_r118": true,
+      "candidate_components": [
+        {
+          "name": "SurveyCorner_R1_Plinth",
+          "triangles": 112,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            0.18000000715255737,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -1.0399999618530273,
+              0.0,
+              -1.0399999618530273
+            ],
+            [
+              1.0399999618530273,
+              0.36000001430511475,
+              1.0399999618530273
+            ]
+          ],
+          "max_signed_plane_distance_m": 1.4305114759416426e-08,
+          "negative_control_max_x_2cm_m": 0.01847706475658417,
+          "negative_control_max_y_2cm_m": 0.020000014305114777,
+          "min_triangle_area_m2": 0.013929675523964362,
+          "material_name": "Waystation R2 stone"
+        },
+        {
+          "name": "SurveyCorner_R1_Shaft",
+          "triangles": 304,
+          "surface": 1,
+          "pivot_m": [
+            0,
+            1.25,
+            0
+          ],
+          "root_local_bounds_m": [
+            [
+              -0.7799000144004822,
+              0.0,
+              -0.7799000144004822
+            ],
+            [
+              0.7799000144004822,
+              2.5,
+              0.7799000144004822
+            ]
+          ],
+          "max_signed_plane_distance_m": 4.0219551333819936e-07,
+          "negative_control_max_x_2cm_m": 0.018417702195513308,
+          "negative_control_max_y_2cm_m": 0.020000000000000018,
+          "min_triangle_area_m2": 0.011588137758550986,
+          "material_name": "Waystation R2 steward"
+        }
+      ],
+      "retained_ring_gem_face_hashes": [
+        "b98112855de8b5fa319f3529c1bf45f6c2f8f883941e79bca9effd8d389b985a",
+        "57aa5c18ea811160453646800cd6b199800e3f3e7cb220a1d5a896eb4886495f",
+        "43a3ab528e12773736c2950bb5157e78c780abbf00c27548ad4909d0287955e0"
+      ],
+      "candidate_mounted": false
+    }
+  ],
+  "authority_radius": 1.04,
+  "actual_stock_world_child_count": 286,
+  "stock_mesh_instances": 2649,
+  "stock_active_material_count": 328,
+  "stock_material_texture_count": 0,
+  "exact_r2_asset_resource_exists": false,
+  "exact_resident_names": [],
+  "exact_family_resource_name_matches": [],
+  "unverified_other_asset_name_alias_candidates": [
+    [
+      "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck",
+      ".godot/imported/warden-r2_slate_metallic-slate_roughness.png-7e645814d08acc8f515d28c62045d4c9.ctex"
+    ],
+    [
+      "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck",
+      ".godot/imported/warden-r2_slate_normal.png-1e0ddd6853640524211488b2059477c6.ctex"
+    ],
+    [
+      "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck",
+      "assets/encounters/warden-r2_slate_metallic-slate_roughness.png.import"
+    ],
+    [
+      "encounter-0a9b40d61b0e8715c5a751e3cc6607c33ea3d7ed7ed649a136009bc30ad53f64.pck",
+      "assets/encounters/warden-r2_slate_normal.png.import"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      ".godot/imported/lumenstone-active-r2_Fractured slate normal.png-fa77a1d5b1a62cbb4fff72901a1f704f.ctex"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      ".godot/imported/lumenstone-active-r2_Fractured slate roughness.png-760e76ea17de16ff127ecbc712dc0d13.ctex"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      ".godot/imported/lumenstone-reforming-r2_Fractured slate normal.png-5c1ed7f5a496a721c41eff2cb01d84b7.ctex"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      ".godot/imported/lumenstone-reforming-r2_Fractured slate roughness.png-05d5673f4b922c2a28749cabe108b92e.ctex"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      "assets/field_kit/lumenstone-active-r2_Fractured slate normal.png.import"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      "assets/field_kit/lumenstone-active-r2_Fractured slate roughness.png.import"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      "assets/field_kit/lumenstone-reforming-r2_Fractured slate normal.png.import"
+    ],
+    [
+      "field-cdb188e869effd19641b96eef7002d660ee2c288b23dbc5abc7f7fbb00936bf4.pck",
+      "assets/field_kit/lumenstone-reforming-r2_Fractured slate roughness.png.import"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      ".godot/imported/pilgrims-arch_slate_normal.png-30badbde6aa919bd1d69ef5bd882ab4d.ctex"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      ".godot/imported/skybreak-lens_slate_normal.png-3d197d55760877b1cc4f522f7f5fd663.ctex"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      ".godot/imported/waymark-post_slate_normal.png-e270d1f071bc9dfc66db93ce5066a99b.ctex"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      ".godot/imported/waymark-three_slate_normal.png-7bdf27d1f5dfb6d968a755b21b938a7a.ctex"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      ".godot/imported/waymark-two_slate_normal.png-f990069913aba81e92c652da8cf1ae35.ctex"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      ".godot/imported/windharp-stones_slate_normal.png-c968fe63b9a89370875350d05de20f2b.ctex"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "assets/wilderness_r2/pilgrims-arch_slate_normal.png.import"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "assets/wilderness_r2/skybreak-lens_slate_normal.png.import"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "assets/wilderness_r2/waymark-post_slate_normal.png.import"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "assets/wilderness_r2/waymark-three_slate_normal.png.import"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "assets/wilderness_r2/waymark-two_slate_normal.png.import"
+    ],
+    [
+      "trail-c52d010a65d319ed3042c89a339fe423eb05e2269a400243ae1e510ba827baf8.pck",
+      "assets/wilderness_r2/windharp-stones_slate_normal.png.import"
+    ]
+  ],
+  "new_candidate_draws_observed": 0,
+  "potential_triangle_delta_four_markers": 896,
+  "materials_gate": "HOLD: no positive identity/alias to exact already-resident R2 material resources in actual stock scene; exact R2 family path absent in all mounted package indexes; name-only unrelated slate aliases are not resident material identities; do not allocate embedded maps or substitute stock color. No candidate loaded; whole original geometry/material/ring/authority preserved.",
+  "limits": "Parsed directory names/encoded image entry identities do not prove no anonymous compressed alias; cannot assert VRAM or physical GPU. No candidate route or new gameplay proof; no game changes; original authority route/LOS/quest/save untouched. Native 3255 stock scene not exact R101 source bytes; compare exact current mesh identities with R118 recorded native R101; R101 physical release HOLD."
+}
