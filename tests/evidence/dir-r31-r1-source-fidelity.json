@@ -1,0 +1,4360 @@
+{
+  "scope": "Read-only historical source proxy transform/stock shader calculation; not actual current native instance transforms, shader execution, rendered pixels, occlusion, player input, physical test or candidate approval. In-front means center depth>0, not visible in frustum or occlusion. Local vertex factor calculated using exact GLSL equations in main camera, not shadow pass. 64 degree historical FOV and 1024x576 aspect only for approximate center projection. No model/material/geometry edits.",
+  "art_sha256": "aee012780ff3111dc2cfbf923aae41e321da5ea813aec58bab8767fb162a9802",
+  "verified_payloads": 65,
+  "source_shader_hashes_match_R123_actual_native": {
+    "leaves.gdshader": "d90cddc7ee9b273f711364a8753bd8c18f15b792f3797a48af117e7b569da1fe",
+    "uplands.gdshader": "355308e8b993cc5f43b4bce8ee7b2ac91e57156ff46564329bd2ad2743192cf0",
+    "terrain_surface.gdshader": "386b9f053b517d998709462251160ced1c973a482442b75f2f1fc5eb7c3fe856"
+  },
+  "proxy_scatter_rows": 1675,
+  "camera_count": 104,
+  "selected_rows": [
+    {
+      "tick": 671,
+      "object": "00604 | Windreach/Scatter0",
+      "native_center_from_proxy": [
+        54.63764953613281,
+        5.197782516479492,
+        28.177566528320312
+      ],
+      "view_center": [
+        -2.233583294690677,
+        -1.314736426797711,
+        -5.86881201480037
+      ],
+      "plane_radius": 2.5917998005768257,
+      "view_depth": 5.86881201480037,
+      "stock_vertex_scale": 0,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -0.34259834175889803,
+        -0.358508348041541
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00606 | Windreach/Scatter0",
+      "native_center_from_proxy": [
+        52.50531005859375,
+        6.192590713500977,
+        29.599571228027344
+      ],
+      "view_center": [
+        -0.5592387354777214,
+        -0.9965737113459476,
+        -3.711509101628452
+      ],
+      "plane_radius": 1.1427629349101927,
+      "view_depth": 3.711509101628452,
+      "stock_vertex_scale": 0,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -0.13563757532155518,
+        -0.42970427320298266
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00688 | Windreach/Scatter1",
+      "native_center_from_proxy": [
+        55.601158142089844,
+        7.51020622253418,
+        28.177566528320312
+      ],
+      "view_center": [
+        -2.3525184284246192,
+        1.1823157430023878,
+        -6.0307920371787995
+      ],
+      "plane_radius": 2.63290969693773,
+      "view_depth": 6.0307920371787995,
+      "stock_vertex_scale": 0,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -0.3511494430585849,
+        0.3137400023232553
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00689 | Windreach/Scatter1",
+      "native_center_from_proxy": [
+        54.23668670654297,
+        8.203933715820312,
+        29.05368423461914
+      ],
+      "view_center": [
+        -1.3146713261430156,
+        1.4386858254115367,
+        -4.628019627587691
+      ],
+      "plane_radius": 1.9488913771738818,
+      "view_depth": 4.628019627587691,
+      "stock_vertex_scale": 0,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -0.25571446836067524,
+        0.4974867844387467
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00690 | Windreach/Scatter1",
+      "native_center_from_proxy": [
+        54.00785827636719,
+        8.897661209106445,
+        27.448379516601562
+      ],
+      "view_center": [
+        -2.8794523853188165,
+        1.958881093047236,
+        -4.002335286299399
+      ],
+      "plane_radius": 3.4825940297450915,
+      "view_depth": 4.002335286299399,
+      "stock_vertex_scale": 0.47824864070974876,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -0.6476341424118922,
+        0.7832589793814341
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00695 | Windreach/Scatter1",
+      "native_center_from_proxy": [
+        53.79712677001953,
+        9.292947769165039,
+        29.599571228027344
+      ],
+      "view_center": [
+        -0.7187000961581038,
+        2.351322908325298,
+        -3.928684860310057
+      ],
+      "plane_radius": 2.4587088578017946,
+      "view_depth": 3.928684860310057,
+      "stock_vertex_scale": 0,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -0.16467732821578174,
+        0.9578022602762862
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00696 | Windreach/Scatter1",
+      "native_center_from_proxy": [
+        51.96772384643555,
+        10.223054885864258,
+        30.774215698242188
+      ],
+      "view_center": [
+        0.6727816405952177,
+        2.6950469689120355,
+        -2.0479305417203477
+      ],
+      "plane_radius": 2.7777532828823985,
+      "view_depth": 2.0479305417203477,
+      "stock_vertex_scale": 0,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        0.2957278400115026,
+        2.106017090850294
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00697 | Windreach/Scatter1",
+      "native_center_from_proxy": [
+        51.66092300415039,
+        11.153162002563477,
+        28.62192153930664
+      ],
+      "view_center": [
+        -1.425180669562026,
+        3.3924921790313625,
+        -1.2090497825942348
+      ],
+      "plane_radius": 3.679693346691029,
+      "view_depth": 1.2090497825942348,
+      "stock_vertex_scale": 0.7179011231217641,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -1.0611066649254004,
+        4.490404325582392
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "00750 | Windreach/Scatter1",
+      "native_center_from_proxy": [
+        59.095794677734375,
+        7.5239057540893555,
+        28.477933883666992
+      ],
+      "view_center": [
+        -2.4858248412601864,
+        2.322079906839686,
+        -9.345314796122594
+      ],
+      "plane_radius": 3.401673152314143,
+      "view_depth": 9.345314796122594,
+      "stock_vertex_scale": 0.5570780390970768,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        -0.23944727064200214,
+        0.39764360379275837
+      ]
+    },
+    {
+      "tick": 671,
+      "object": "01265 | Windreach/Scatter3",
+      "native_center_from_proxy": [
+        57.198455810546875,
+        3.7939705848693848,
+        33.44709777832031
+      ],
+      "view_center": [
+        2.6795423080714027,
+        -1.617955341779666,
+        -9.34237425069499
+      ],
+      "plane_radius": 3.130132020975789,
+      "view_depth": 9.34237425069499,
+      "stock_vertex_scale": 0.555323657017491,
+      "behind_camera": false,
+      "approx_projected_center_ndc": [
+        0.25818836078945717,
+        -0.27715329427139945
+      ]
+    }
+  ],
+  "per_camera": [
+    {
+      "tick": 187,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 197,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 207,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 217,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 228,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 238,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 248,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 258,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 268,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 279,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 289,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 299,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 309,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 320,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 330,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 340,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 350,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 360,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 370,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 380,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 390,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 400,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 410,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 420,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 430,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 440,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 450,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 460,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 470,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 480,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 491,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 501,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 511,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 521,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 531,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 541,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 551,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 561,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 571,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 581,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 591,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 601,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 611,
+      "affected_total": 1,
+      "affected_in_front": 1,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "02048 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            41.119171142578125,
+            2.4881534576416016,
+            29.369583129882812
+          ],
+          "view_center": [
+            2.1727458682616954,
+            -1.8403406036753487,
+            -10.121991441011724
+          ],
+          "plane_radius": 2.8473984873186287,
+          "view_depth": 10.121991441011724,
+          "stock_vertex_scale": 0.9383263431557176,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.19323076333760386,
+            -0.29096651883391966
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 621,
+      "affected_total": 1,
+      "affected_in_front": 1,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "02048 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            41.119171142578125,
+            2.4881534576416016,
+            29.369583129882812
+          ],
+          "view_center": [
+            1.8880163865396753,
+            -3.424534579153796,
+            -7.330053978488095
+          ],
+          "plane_radius": 3.910504182284223,
+          "view_depth": 7.330053978488095,
+          "stock_vertex_scale": 0.9330659085036345,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.23186323399508663,
+            -0.7476617428737237
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 631,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 641,
+      "affected_total": 2,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "00965 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            49.523895263671875,
+            4.176933288574219,
+            32.28015899658203
+          ],
+          "view_center": [
+            3.2302106165641344,
+            -1.4928524013454025,
+            -9.96983834406095
+          ],
+          "plane_radius": 3.5584925066053437,
+          "view_depth": 9.96983834406095,
+          "stock_vertex_scale": 0.884159435348458,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.2916594323441185,
+            -0.2396290854663722
+          ]
+        },
+        {
+          "object": "01216 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            49.03900146484375,
+            4.202785968780518,
+            32.44056701660156
+          ],
+          "view_center": [
+            3.4492988238375784,
+            -1.6125973542192182,
+            -9.523539554244213
+          ],
+          "plane_radius": 3.8076413437930476,
+          "view_depth": 9.523539554244213,
+          "stock_vertex_scale": 0.8508524203377388,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.32603613260032205,
+            -0.2709806803130415
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 651,
+      "affected_total": 7,
+      "affected_in_front": 7,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "00606 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            52.50531005859375,
+            6.192590713500977,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.04943524075633943,
+            0.34722846546461167,
+            -9.210415716362409
+          ],
+          "plane_radius": 0.3507298821850603,
+          "view_depth": 9.210415716362409,
+          "stock_vertex_scale": 0.47625736904663285,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.004831597227334847,
+            0.06033188075992933
+          ]
+        },
+        {
+          "object": "00689 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.23668670654297,
+            8.203933715820312,
+            29.05368423461914
+          ],
+          "view_center": [
+            -0.8051883453747462,
+            2.7770487549507723,
+            -10.140990382294719
+          ],
+          "plane_radius": 2.8914231891753506,
+          "view_depth": 10.140990382294719,
+          "stock_vertex_scale": 0.9440566210175618,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.07147438247013649,
+            0.438241911671406
+          ]
+        },
+        {
+          "object": "00690 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.00785827636719,
+            8.897661209106445,
+            27.448379516601562
+          ],
+          "view_center": [
+            -2.3698867501034337,
+            3.300792399698085,
+            -9.518065761465182
+          ],
+          "plane_radius": 4.06344603436793,
+          "view_depth": 9.518065761465182,
+          "stock_vertex_scale": 0.99727279722803,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.22413629788601233,
+            0.5549837732598268
+          ]
+        },
+        {
+          "object": "00695 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            53.79712677001953,
+            9.292947769165039,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.2091455272388898,
+            3.6937901141433573,
+            -9.447106086070367
+          ],
+          "plane_radius": 3.6997063746880277,
+          "view_depth": 9.447106086070367,
+          "stock_vertex_scale": 0.7404144305513052,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.019928889149157355,
+            0.6257259957533695
+          ]
+        },
+        {
+          "object": "00965 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            49.523895263671875,
+            4.176933288574219,
+            32.28015899658203
+          ],
+          "view_center": [
+            2.979186549811401,
+            -2.395218052821776,
+            -7.354695497673763
+          ],
+          "plane_radius": 3.822645944779676,
+          "view_depth": 7.354695497673763,
+          "stock_vertex_scale": 0.8644329243270665,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.36464167645207607,
+            -0.5211840729130875
+          ]
+        },
+        {
+          "object": "01216 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            49.03900146484375,
+            4.202785968780518,
+            32.44056701660156
+          ],
+          "view_center": [
+            3.1983124780590506,
+            -2.51644981087128,
+            -6.908816831289972
+          ],
+          "plane_radius": 4.0696096075597135,
+          "view_depth": 6.908816831289972,
+          "stock_vertex_scale": 0.9981083693528193,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.4167259221495535,
+            -0.5829017646982839
+          ]
+        },
+        {
+          "object": "01352 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            52.43397521972656,
+            4.328499794006348,
+            33.46229553222656
+          ],
+          "view_center": [
+            3.7924739483141803,
+            -1.2928589650860538,
+            -10.185305480914343
+          ],
+          "plane_radius": 4.006787110921309,
+          "view_depth": 10.185305480914343,
+          "stock_vertex_scale": 0.9828360377831377,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.3351828965276092,
+            -0.20313645446221348
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 661,
+      "affected_total": 8,
+      "affected_in_front": 8,
+      "zero_in_front": 2,
+      "affected_rows_all_depths": [
+        {
+          "object": "00604 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            54.63764953613281,
+            5.197782516479492,
+            28.177566528320312
+          ],
+          "view_center": [
+            -1.9809805856665417,
+            -0.7229284743691551,
+            -8.616449212439415
+          ],
+          "plane_radius": 2.108769702893483,
+          "view_depth": 8.616449212439415,
+          "stock_vertex_scale": 0.15241977345552007,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.20695941557506584,
+            -0.13426962441671347
+          ]
+        },
+        {
+          "object": "00606 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            52.50531005859375,
+            6.192590713500977,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.3064452269877613,
+            -0.39938289465806043,
+            -6.460095300298459
+          ],
+          "plane_radius": 0.503403787916849,
+          "view_depth": 6.460095300298459,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.04270190392809603,
+            -0.09893758635420283
+          ]
+        },
+        {
+          "object": "00688 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            55.601158142089844,
+            7.51020622253418,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.1000097459937574,
+            1.773712122959977,
+            -8.784588484894806
+          ],
+          "plane_radius": 2.748835322169001,
+          "view_depth": 8.784588484894806,
+          "stock_vertex_scale": 0.2336570014477805,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.2151955027726821,
+            0.3231264344177811
+          ]
+        },
+        {
+          "object": "00689 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.23668670654297,
+            8.203933715820312,
+            29.05368423461914
+          ],
+          "view_center": [
+            -1.0620401410963596,
+            2.0335806319248486,
+            -7.382550709010839
+          ],
+          "plane_radius": 2.294205624576804,
+          "view_depth": 7.382550709010839,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.12949941172218116,
+            0.44082451054298294
+          ]
+        },
+        {
+          "object": "00690 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.00785827636719,
+            8.897661209106445,
+            27.448379516601562
+          ],
+          "view_center": [
+            -2.6267793499729333,
+            2.5552714535585888,
+            -6.758008006718678
+          ],
+          "plane_radius": 3.6646121151925,
+          "view_depth": 6.758008006718678,
+          "stock_vertex_scale": 0.7006025063459179,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.34989536864810855,
+            0.6051027365071533
+          ]
+        },
+        {
+          "object": "00695 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            53.79712677001953,
+            9.292947769165039,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.46603265309585046,
+            2.9479619067511744,
+            -6.685529009160515
+          ],
+          "plane_radius": 2.9845712987642927,
+          "view_depth": 6.685529009160515,
+          "stock_vertex_scale": 0.014200542300213287,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.06275002049661975,
+            0.7056622180843684
+          ]
+        },
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            0.9256133279793347,
+            3.296376450779235,
+            -4.805759639377581
+          ],
+          "plane_radius": 3.423865905403552,
+          "view_depth": 4.805759639377581,
+          "stock_vertex_scale": 0.40534314991801496,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.17338074160165445,
+            1.097704723239764
+          ]
+        },
+        {
+          "object": "01352 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            52.43397521972656,
+            4.328499794006348,
+            33.46229553222656
+          ],
+          "view_center": [
+            3.5355029946900904,
+            -2.0362956176097664,
+            -7.440153675183408
+          ],
+          "plane_radius": 4.079985449454365,
+          "view_depth": 7.440153675183408,
+          "stock_vertex_scale": 0.9991747331631738,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.4277623983193467,
+            -0.4379955482728048
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 671,
+      "affected_total": 10,
+      "affected_in_front": 10,
+      "zero_in_front": 6,
+      "affected_rows_all_depths": [
+        {
+          "object": "00604 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            54.63764953613281,
+            5.197782516479492,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.233583294690677,
+            -1.314736426797711,
+            -5.86881201480037
+          ],
+          "plane_radius": 2.5917998005768257,
+          "view_depth": 5.86881201480037,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.34259834175889803,
+            -0.358508348041541
+          ]
+        },
+        {
+          "object": "00606 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            52.50531005859375,
+            6.192590713500977,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.5592387354777214,
+            -0.9965737113459476,
+            -3.711509101628452
+          ],
+          "plane_radius": 1.1427629349101927,
+          "view_depth": 3.711509101628452,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.13563757532155518,
+            -0.42970427320298266
+          ]
+        },
+        {
+          "object": "00688 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            55.601158142089844,
+            7.51020622253418,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.3525184284246192,
+            1.1823157430023878,
+            -6.0307920371787995
+          ],
+          "plane_radius": 2.63290969693773,
+          "view_depth": 6.0307920371787995,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.3511494430585849,
+            0.3137400023232553
+          ]
+        },
+        {
+          "object": "00689 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.23668670654297,
+            8.203933715820312,
+            29.05368423461914
+          ],
+          "view_center": [
+            -1.3146713261430156,
+            1.4386858254115367,
+            -4.628019627587691
+          ],
+          "plane_radius": 1.9488913771738818,
+          "view_depth": 4.628019627587691,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.25571446836067524,
+            0.4974867844387467
+          ]
+        },
+        {
+          "object": "00690 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.00785827636719,
+            8.897661209106445,
+            27.448379516601562
+          ],
+          "view_center": [
+            -2.8794523853188165,
+            1.958881093047236,
+            -4.002335286299399
+          ],
+          "plane_radius": 3.4825940297450915,
+          "view_depth": 4.002335286299399,
+          "stock_vertex_scale": 0.47824864070974876,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.6476341424118922,
+            0.7832589793814341
+          ]
+        },
+        {
+          "object": "00695 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            53.79712677001953,
+            9.292947769165039,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.7187000961581038,
+            2.351322908325298,
+            -3.928684860310057
+          ],
+          "plane_radius": 2.4587088578017946,
+          "view_depth": 3.928684860310057,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.16467732821578174,
+            0.9578022602762862
+          ]
+        },
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            0.6727816405952177,
+            2.6950469689120355,
+            -2.0479305417203477
+          ],
+          "plane_radius": 2.7777532828823985,
+          "view_depth": 2.0479305417203477,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.2957278400115026,
+            2.106017090850294
+          ]
+        },
+        {
+          "object": "00697 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.66092300415039,
+            11.153162002563477,
+            28.62192153930664
+          ],
+          "view_center": [
+            -1.425180669562026,
+            3.3924921790313625,
+            -1.2090497825942348
+          ],
+          "plane_radius": 3.679693346691029,
+          "view_depth": 1.2090497825942348,
+          "stock_vertex_scale": 0.7179011231217641,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -1.0611066649254004,
+            4.490404325582392
+          ]
+        },
+        {
+          "object": "00750 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            59.095794677734375,
+            7.5239057540893555,
+            28.477933883666992
+          ],
+          "view_center": [
+            -2.4858248412601864,
+            2.322079906839686,
+            -9.345314796122594
+          ],
+          "plane_radius": 3.401673152314143,
+          "view_depth": 9.345314796122594,
+          "stock_vertex_scale": 0.5570780390970768,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.23944727064200214,
+            0.39764360379275837
+          ]
+        },
+        {
+          "object": "01265 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            57.198455810546875,
+            3.7939705848693848,
+            33.44709777832031
+          ],
+          "view_center": [
+            2.6795423080714027,
+            -1.617955341779666,
+            -9.34237425069499
+          ],
+          "plane_radius": 3.130132020975789,
+          "view_depth": 9.34237425069499,
+          "stock_vertex_scale": 0.555323657017491,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.25818836078945717,
+            -0.27715329427139945
+          ]
+        }
+      ],
+      "affected_in_front_rows": [
+        {
+          "object": "00604 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            54.63764953613281,
+            5.197782516479492,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.233583294690677,
+            -1.314736426797711,
+            -5.86881201480037
+          ],
+          "plane_radius": 2.5917998005768257,
+          "view_depth": 5.86881201480037,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.34259834175889803,
+            -0.358508348041541
+          ]
+        },
+        {
+          "object": "00606 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            52.50531005859375,
+            6.192590713500977,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.5592387354777214,
+            -0.9965737113459476,
+            -3.711509101628452
+          ],
+          "plane_radius": 1.1427629349101927,
+          "view_depth": 3.711509101628452,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.13563757532155518,
+            -0.42970427320298266
+          ]
+        },
+        {
+          "object": "00688 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            55.601158142089844,
+            7.51020622253418,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.3525184284246192,
+            1.1823157430023878,
+            -6.0307920371787995
+          ],
+          "plane_radius": 2.63290969693773,
+          "view_depth": 6.0307920371787995,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.3511494430585849,
+            0.3137400023232553
+          ]
+        },
+        {
+          "object": "00689 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.23668670654297,
+            8.203933715820312,
+            29.05368423461914
+          ],
+          "view_center": [
+            -1.3146713261430156,
+            1.4386858254115367,
+            -4.628019627587691
+          ],
+          "plane_radius": 1.9488913771738818,
+          "view_depth": 4.628019627587691,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.25571446836067524,
+            0.4974867844387467
+          ]
+        },
+        {
+          "object": "00690 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.00785827636719,
+            8.897661209106445,
+            27.448379516601562
+          ],
+          "view_center": [
+            -2.8794523853188165,
+            1.958881093047236,
+            -4.002335286299399
+          ],
+          "plane_radius": 3.4825940297450915,
+          "view_depth": 4.002335286299399,
+          "stock_vertex_scale": 0.47824864070974876,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.6476341424118922,
+            0.7832589793814341
+          ]
+        },
+        {
+          "object": "00695 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            53.79712677001953,
+            9.292947769165039,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.7187000961581038,
+            2.351322908325298,
+            -3.928684860310057
+          ],
+          "plane_radius": 2.4587088578017946,
+          "view_depth": 3.928684860310057,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.16467732821578174,
+            0.9578022602762862
+          ]
+        },
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            0.6727816405952177,
+            2.6950469689120355,
+            -2.0479305417203477
+          ],
+          "plane_radius": 2.7777532828823985,
+          "view_depth": 2.0479305417203477,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.2957278400115026,
+            2.106017090850294
+          ]
+        },
+        {
+          "object": "00697 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.66092300415039,
+            11.153162002563477,
+            28.62192153930664
+          ],
+          "view_center": [
+            -1.425180669562026,
+            3.3924921790313625,
+            -1.2090497825942348
+          ],
+          "plane_radius": 3.679693346691029,
+          "view_depth": 1.2090497825942348,
+          "stock_vertex_scale": 0.7179011231217641,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -1.0611066649254004,
+            4.490404325582392
+          ]
+        },
+        {
+          "object": "00750 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            59.095794677734375,
+            7.5239057540893555,
+            28.477933883666992
+          ],
+          "view_center": [
+            -2.4858248412601864,
+            2.322079906839686,
+            -9.345314796122594
+          ],
+          "plane_radius": 3.401673152314143,
+          "view_depth": 9.345314796122594,
+          "stock_vertex_scale": 0.5570780390970768,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.23944727064200214,
+            0.39764360379275837
+          ]
+        },
+        {
+          "object": "01265 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            57.198455810546875,
+            3.7939705848693848,
+            33.44709777832031
+          ],
+          "view_center": [
+            2.6795423080714027,
+            -1.617955341779666,
+            -9.34237425069499
+          ],
+          "plane_radius": 3.130132020975789,
+          "view_depth": 9.34237425069499,
+          "stock_vertex_scale": 0.555323657017491,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.25818836078945717,
+            -0.27715329427139945
+          ]
+        }
+      ]
+    },
+    {
+      "tick": 682,
+      "affected_total": 17,
+      "affected_in_front": 15,
+      "zero_in_front": 4,
+      "affected_rows_all_depths": [
+        {
+          "object": "00604 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            54.63764953613281,
+            5.197782516479492,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.4875824745432737,
+            -1.8224974012418633,
+            -3.0795591974280283
+          ],
+          "plane_radius": 3.0837579906970944,
+          "view_depth": 3.0795591974280283,
+          "stock_vertex_scale": 0.06316625294710466,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.7271470292843383,
+            -0.9470853889513838
+          ]
+        },
+        {
+          "object": "00606 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            52.50531005859375,
+            6.192590713500977,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.813232640949991,
+            -1.5069475831794548,
+            -0.921876693202891
+          ],
+          "plane_radius": 1.7123779801074577,
+          "view_depth": 0.921876693202891,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.7941001332838887,
+            -2.6159900435689623
+          ]
+        },
+        {
+          "object": "00624 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            59.48866271972656,
+            4.578424453735352,
+            27.61949920654297
+          ],
+          "view_center": [
+            -3.640201936966719,
+            -0.8778506275410827,
+            -7.770666202216736
+          ],
+          "plane_radius": 3.744554962364757,
+          "view_depth": 7.770666202216736,
+          "stock_vertex_scale": 0.7887653113671906,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.42169701338423315,
+            -0.18078947596456874
+          ]
+        },
+        {
+          "object": "00688 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            55.601158142089844,
+            7.51020622253418,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.6065202213234784,
+            0.6747490114633177,
+            -3.238512918211785
+          ],
+          "plane_radius": 2.692440137243337,
+          "view_depth": 3.238512918211785,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.724517312142193,
+            0.33343209329463197
+          ]
+        },
+        {
+          "object": "00689 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.23668670654297,
+            8.203933715820312,
+            29.05368423461914
+          ],
+          "view_center": [
+            -1.568669731903981,
+            0.9294199909791828,
+            -1.8354335831523527
+          ],
+          "plane_radius": 1.8233338277516413,
+          "view_depth": 1.8354335831523527,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.7693538749180445,
+            0.810371411527968
+          ]
+        },
+        {
+          "object": "00690 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.00785827636719,
+            8.897661209106445,
+            27.448379516601562
+          ],
+          "view_center": [
+            -3.1334495963927793,
+            1.4488553018277615,
+            -1.2091152962195948
+          ],
+          "plane_radius": 3.452200466190874,
+          "view_depth": 1.2091152962195948,
+          "stock_vertex_scale": 0.44037698569752365,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -2.3328579787924455,
+            1.9176443920183892
+          ]
+        },
+        {
+          "object": "00695 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            53.79712677001953,
+            9.292947769165039,
+            29.599571228027344
+          ],
+          "view_center": [
+            -0.9726975050519401,
+            1.8412094689524554,
+            -1.1349949696225545
+          ],
+          "plane_radius": 2.0823526946447983,
+          "view_depth": 1.1349949696225545,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.7714666698852913,
+            2.596091760073468
+          ]
+        },
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            0.41878877297725126,
+            2.1826554728257004,
+            0.7461708543273606
+          ],
+          "plane_radius": 2.2224691110176926,
+          "view_depth": -0.7461708543273606,
+          "stock_vertex_scale": 0,
+          "behind_camera": true
+        },
+        {
+          "object": "00697 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.66092300415039,
+            11.153162002563477,
+            28.62192153930664
+          ],
+          "view_center": [
+            -1.6791719354122563,
+            2.8790817775942084,
+            1.5859015680424455
+          ],
+          "plane_radius": 3.3329761881464393,
+          "view_depth": -1.5859015680424455,
+          "stock_vertex_scale": 0.2966131235516078,
+          "behind_camera": true
+        },
+        {
+          "object": "00749 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            60.4327278137207,
+            6.844179153442383,
+            27.61949920654297
+          ],
+          "view_center": [
+            -3.7567395313372183,
+            1.5689973156820511,
+            -7.926413709056551
+          ],
+          "plane_radius": 4.071221497650216,
+          "view_depth": 7.926413709056551,
+          "stock_vertex_scale": 0.9983021648881863,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.42664597354167355,
+            0.3167788955287286
+          ]
+        },
+        {
+          "object": "00750 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            59.095794677734375,
+            7.5239057540893555,
+            28.477933883666992
+          ],
+          "view_center": [
+            -2.739836219072686,
+            1.818528568921157,
+            -6.551651710063074
+          ],
+          "plane_radius": 3.288426472239412,
+          "view_depth": 6.551651710063074,
+          "stock_vertex_scale": 0.24649459665600185,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.37644982797889176,
+            0.4442015830026651
+          ]
+        },
+        {
+          "object": "01163 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.6689453125,
+            3.4471428394317627,
+            34.04454803466797
+          ],
+          "view_center": [
+            2.713452139321816,
+            -1.6350326534420856,
+            -9.055699100638092
+          ],
+          "plane_radius": 3.16798899780476,
+          "view_depth": 9.055699100638092,
+          "stock_vertex_scale": 0.3843583929482218,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.26973262865176845,
+            -0.28894502592611604
+          ]
+        },
+        {
+          "object": "01265 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            57.198455810546875,
+            3.7939705848693848,
+            33.44709777832031
+          ],
+          "view_center": [
+            2.4255342987519266,
+            -2.121502646717434,
+            -6.5534989926833624
+          ],
+          "plane_radius": 3.222419915909638,
+          "view_depth": 6.5534989926833624,
+          "stock_vertex_scale": 0.17777922433284687,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.3331712250776055,
+            -0.5180612589983385
+          ]
+        },
+        {
+          "object": "01604 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            58.6595458984375,
+            3.6763272285461426,
+            34.50360870361328
+          ],
+          "view_center": [
+            3.2936044219050014,
+            -1.7229926405438816,
+            -8.08727986640358
+          ],
+          "plane_radius": 3.717059822946162,
+          "view_depth": 8.08727986640358,
+          "stock_vertex_scale": 0.7594882435691168,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.36660827803068996,
+            -0.34095080935689087
+          ]
+        },
+        {
+          "object": "01711 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.68357849121094,
+            3.1189472675323486,
+            31.349334716796875
+          ],
+          "view_center": [
+            0.03704607805650484,
+            -2.0483330411050713,
+            -8.860417275972564
+          ],
+          "plane_radius": 2.048668020734965,
+          "view_depth": 8.860417275972564,
+          "stock_vertex_scale": 0.27381885206297146,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.0037637551673307353,
+            -0.36996204473860916
+          ]
+        },
+        {
+          "object": "01745 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            60.61360168457031,
+            3.3677501678466797,
+            35.02232360839844
+          ],
+          "view_center": [
+            3.567138877854517,
+            -1.3687956299546369,
+            -10.082860642506734
+          ],
+          "plane_radius": 3.8207435468091933,
+          "view_depth": 10.082860642506734,
+          "stock_vertex_scale": 0.9257682908308609,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.31847075365474364,
+            -0.21725291933344687
+          ]
+        },
+        {
+          "object": "02034 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            61.37945556640625,
+            2.442636013031006,
+            28.137184143066406
+          ],
+          "view_center": [
+            -3.359880247230195,
+            -2.273450786625891,
+            -10.29621722574314
+          ],
+          "plane_radius": 4.0567688811340386,
+          "view_depth": 10.29621722574314,
+          "stock_vertex_scale": 0.9961999103822046,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.29375103434089356,
+            -0.35336101736629344
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 692,
+      "affected_total": 15,
+      "affected_in_front": 9,
+      "zero_in_front": 2,
+      "affected_rows_all_depths": [
+        {
+          "object": "00604 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            54.63764953613281,
+            5.197782516479492,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.740601120517455,
+            -2.2999712024364434,
+            -0.2765062512954743
+          ],
+          "plane_radius": 3.5778152598783617,
+          "view_depth": 0.2765062512954743,
+          "stock_vertex_scale": 0.5967237182470724,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -8.922245710200368,
+            -13.311537492604053
+          ]
+        },
+        {
+          "object": "00606 | Windreach/Scatter0",
+          "native_center_from_proxy": [
+            52.50531005859375,
+            6.192590713500977,
+            29.599571228027344
+          ],
+          "view_center": [
+            -1.066261698022572,
+            -1.9847733060973418,
+            1.8812357025366846
+          ],
+          "plane_radius": 2.253051061397977,
+          "view_depth": -1.8812357025366846,
+          "stock_vertex_scale": 0,
+          "behind_camera": true
+        },
+        {
+          "object": "00688 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            55.601158142089844,
+            7.51020622253418,
+            28.177566528320312
+          ],
+          "view_center": [
+            -2.8595337417069135,
+            0.19730105916704133,
+            -0.435056620642288
+          ],
+          "plane_radius": 2.866332312888507,
+          "view_depth": 0.435056620642288,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -5.916743548446016,
+            0.7257623091340136
+          ]
+        },
+        {
+          "object": "00689 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.23668670654297,
+            8.203933715820312,
+            29.05368423461914
+          ],
+          "view_center": [
+            -1.8216899364584271,
+            0.4517432806495626,
+            0.9680691178416774
+          ],
+          "plane_radius": 1.8768660624045441,
+          "view_depth": -0.9680691178416774,
+          "stock_vertex_scale": 0,
+          "behind_camera": true
+        },
+        {
+          "object": "00690 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            54.00785827636719,
+            8.897661209106445,
+            27.448379516601562
+          ],
+          "view_center": [
+            -3.3864720707689475,
+            0.9710799685043947,
+            1.5944634634973884
+          ],
+          "plane_radius": 3.5229518008807075,
+          "view_depth": -1.5944634634973884,
+          "stock_vertex_scale": 0.5286757572719687,
+          "behind_camera": true
+        },
+        {
+          "object": "00695 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            53.79712677001953,
+            9.292947769165039,
+            29.599571228027344
+          ],
+          "view_center": [
+            -1.2257196900283707,
+            1.3634184031180294,
+            1.6686582153428713
+          ],
+          "plane_radius": 1.8333844388136828,
+          "view_depth": -1.6686582153428713,
+          "stock_vertex_scale": 0,
+          "behind_camera": true
+        },
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            0.16575762625640847,
+            1.7045577017481135,
+            3.549886253959925
+          ],
+          "plane_radius": 1.7125981867475424,
+          "view_depth": -3.549886253959925,
+          "stock_vertex_scale": 0,
+          "behind_camera": true
+        },
+        {
+          "object": "00697 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.66092300415039,
+            11.153162002563477,
+            28.62192153930664
+          ],
+          "view_center": [
+            -1.93220612538002,
+            2.4008517786014623,
+            4.389718942433118
+          ],
+          "plane_radius": 3.081803006970088,
+          "view_depth": -4.389718942433118,
+          "stock_vertex_scale": 0.061904150959325194,
+          "behind_camera": true
+        },
+        {
+          "object": "00750 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            59.095794677734375,
+            7.5239057540893555,
+            28.477933883666992
+          ],
+          "view_center": [
+            -2.9928309520511243,
+            1.3416167400574401,
+            -3.748010939796036
+          ],
+          "plane_radius": 3.2797823989950294,
+          "view_depth": 3.748010939796036,
+          "stock_vertex_scale": 0.2370886780578558,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.7188108756510478,
+            0.5728466720991623
+          ]
+        },
+        {
+          "object": "01163 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.6689453125,
+            3.4471428394317627,
+            34.04454803466797
+          ],
+          "view_center": [
+            2.460464105097799,
+            -2.1115487589777553,
+            -6.252589202721993
+          ],
+          "plane_radius": 3.2423019251783463,
+          "view_depth": 6.252589202721993,
+          "stock_vertex_scale": 0.1976844556473358,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.3542341603885005,
+            -0.5404456104800218
+          ]
+        },
+        {
+          "object": "01265 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            57.198455810546875,
+            3.7939705848693848,
+            33.44709777832031
+          ],
+          "view_center": [
+            2.1725327305100564,
+            -2.5984229908309326,
+            -3.7504693468945343
+          ],
+          "plane_radius": 3.386989888443166,
+          "view_depth": 3.7504693468945343,
+          "stock_vertex_scale": 0.36040782858413045,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.5214516071647358,
+            -1.1087535048710784
+          ]
+        },
+        {
+          "object": "01574 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            63.88861083984375,
+            2.481232166290283,
+            32.54576110839844
+          ],
+          "view_center": [
+            0.45227636783101666,
+            -1.7338549540936405,
+            -10.352522456738601
+          ],
+          "plane_radius": 1.791872460509809,
+          "view_depth": 10.352522456738601,
+          "stock_vertex_scale": 0.9899707500481049,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.03932701800578489,
+            -0.26802626731602175
+          ]
+        },
+        {
+          "object": "01604 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            58.6595458984375,
+            3.6763272285461426,
+            34.50360870361328
+          ],
+          "view_center": [
+            3.0406113189478683,
+            -2.1996663946787085,
+            -5.284181292620873
+          ],
+          "plane_radius": 3.752845512513501,
+          "view_depth": 5.284181292620873,
+          "stock_vertex_scale": 0.7973478289030711,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.5179841862293816,
+            -0.6661773865880386
+          ]
+        },
+        {
+          "object": "01711 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.68357849121094,
+            3.1189472675323486,
+            31.349334716796875
+          ],
+          "view_center": [
+            -0.2159436454427362,
+            -2.5248761006467015,
+            -6.057387818452016
+          ],
+          "plane_radius": 2.5340937199764317,
+          "view_depth": 6.057387818452016,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.03209137691009595,
+            -0.667060872857905
+          ]
+        },
+        {
+          "object": "01745 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            60.61360168457031,
+            3.3677501678466797,
+            35.02232360839844
+          ],
+          "view_center": [
+            3.314156510012367,
+            -1.8451470664361496,
+            -7.279703306221451
+          ],
+          "plane_radius": 3.793178228034544,
+          "view_depth": 7.279703306221451,
+          "stock_vertex_scale": 0.8373064806185119,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.40981951693841695,
+            -0.40562814683023896
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 702,
+      "affected_total": 13,
+      "affected_in_front": 12,
+      "zero_in_front": 3,
+      "affected_rows_all_depths": [
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            -3.1404920284631435,
+            1.3144017760142521,
+            6.076146728289044
+          ],
+          "plane_radius": 3.404459165510723,
+          "view_depth": -6.076146728289044,
+          "stock_vertex_scale": 0.381583333757671,
+          "behind_camera": true
+        },
+        {
+          "object": "01000 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            56.922637939453125,
+            4.0427327156066895,
+            35.229736328125
+          ],
+          "view_center": [
+            1.7188056207000957,
+            -3.062805323712209,
+            -0.23467825700316594
+          ],
+          "plane_radius": 3.5121317191571975,
+          "view_depth": 0.23467825700316594,
+          "stock_vertex_scale": 0.5151625823613595,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            6.593062819223975,
+            -20.8860981748355
+          ]
+        },
+        {
+          "object": "01163 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.6689453125,
+            3.4471428394317627,
+            34.04454803466797
+          ],
+          "view_center": [
+            0.7705548851381537,
+            -2.7105850054968923,
+            -3.1118930480489664
+          ],
+          "plane_radius": 2.81798259452305,
+          "view_depth": 3.1118930480489664,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.22290110335389002,
+            -1.3939562546718172
+          ]
+        },
+        {
+          "object": "01204 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            65.13131713867188,
+            2.2615087032318115,
+            32.673919677734375
+          ],
+          "view_center": [
+            -0.13235520239550191,
+            -2.0379721361941385,
+            -8.755845975406638
+          ],
+          "plane_radius": 2.042265488986399,
+          "view_depth": 8.755845975406638,
+          "stock_vertex_scale": 0.21895290771425344,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.01360743303516935,
+            -0.37248681485897916
+          ]
+        },
+        {
+          "object": "01237 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            58.08592224121094,
+            3.8457186222076416,
+            35.19886779785156
+          ],
+          "view_center": [
+            1.786605372327131,
+            -2.8741925602227925,
+            -1.3977888846598154
+          ],
+          "plane_radius": 3.384219500810817,
+          "view_depth": 1.3977888846598154,
+          "stock_vertex_scale": 0.35707073243429027,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            1.1505893650300216,
+            -3.290675471608769
+          ]
+        },
+        {
+          "object": "01265 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            57.198455810546875,
+            3.7939705848693848,
+            33.44709777832031
+          ],
+          "view_center": [
+            -0.03405530058125805,
+            -3.160751457603337,
+            -0.7180451311916706
+          ],
+          "plane_radius": 3.160934915533583,
+          "view_depth": 0.7180451311916706,
+          "stock_vertex_scale": 0.12128515138939842,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.042693944245842295,
+            -7.044487143760368
+          ]
+        },
+        {
+          "object": "01547 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.01866149902344,
+            3.701324224472046,
+            35.435585021972656
+          ],
+          "view_center": [
+            2.101496242503117,
+            -2.7172645964088926,
+            -2.3050400869616228
+          ],
+          "plane_radius": 3.4350856385470077,
+          "view_depth": 2.3050400869616228,
+          "stock_vertex_scale": 0.4191736465181475,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.8206981184123167,
+            -1.8865322051322506
+          ]
+        },
+        {
+          "object": "01574 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            63.88861083984375,
+            2.481232166290283,
+            32.54576110839844
+          ],
+          "view_center": [
+            -0.3653391706202458,
+            -2.2262919379822357,
+            -7.523256736569745
+          ],
+          "plane_radius": 2.2560692592901903,
+          "view_depth": 7.523256736569745,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.04371431308145489,
+            -0.4735730794298488
+          ]
+        },
+        {
+          "object": "01594 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            66.30076599121094,
+            1.9482313394546509,
+            31.85735321044922
+          ],
+          "view_center": [
+            -0.8469061521939242,
+            -1.935921062939176,
+            -10.025309168730487
+          ],
+          "plane_radius": 2.113064218748561,
+          "view_depth": 10.025309168730487,
+          "stock_vertex_scale": 0.9055321661123237,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.07604502650879175,
+            -0.3090300030030628
+          ]
+        },
+        {
+          "object": "01604 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            58.6595458984375,
+            3.6763272285461426,
+            34.50360870361328
+          ],
+          "view_center": [
+            1.142445356444114,
+            -2.8309579644655942,
+            -2.049180812962274
+          ],
+          "plane_radius": 3.052786332030445,
+          "view_depth": 2.049180812962274,
+          "stock_vertex_scale": 0.04450463098916389,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.5018667904710926,
+            -2.210873609659093
+          ]
+        },
+        {
+          "object": "01711 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.68357849121094,
+            3.1189472675323486,
+            31.349334716796875
+          ],
+          "view_center": [
+            -1.9137280990628374,
+            -2.942771733059698,
+            -3.447773478927115
+          ],
+          "plane_radius": 3.5103077799585947,
+          "view_depth": 3.447773478927115,
+          "stock_vertex_scale": 0.5128834573498661,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.49966026215189463,
+            -1.365930576438825
+          ]
+        },
+        {
+          "object": "01745 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            60.61360168457031,
+            3.3677501678466797,
+            35.02232360839844
+          ],
+          "view_center": [
+            1.8248493081848667,
+            -2.508573625422198,
+            -3.9499734133219957
+          ],
+          "plane_radius": 3.1020987462920417,
+          "view_depth": 3.9499734133219957,
+          "stock_vertex_scale": 0.07553764376620348,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.4158781824805928,
+            -1.0163503829835965
+          ]
+        },
+        {
+          "object": "01943 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            64.41517639160156,
+            2.5568623542785645,
+            34.12110137939453
+          ],
+          "view_center": [
+            1.2489493852974647,
+            -2.028406543660136,
+            -7.869092076181227
+          ],
+          "plane_radius": 2.382080534616362,
+          "view_depth": 7.869092076181227,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.142874102109684,
+            -0.41251633597956766
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 712,
+      "affected_total": 14,
+      "affected_in_front": 8,
+      "zero_in_front": 4,
+      "affected_rows_all_depths": [
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            -3.522428806231857,
+            0.8198883298592795,
+            8.840029107652583
+          ],
+          "plane_radius": 3.616589770545095,
+          "view_depth": -8.840029107652583,
+          "stock_vertex_scale": 0.6439029248629677,
+          "behind_camera": true
+        },
+        {
+          "object": "01000 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            56.922637939453125,
+            4.0427327156066895,
+            35.229736328125
+          ],
+          "view_center": [
+            1.3724665586255462,
+            -3.5807720093172017,
+            2.5731788576968144
+          ],
+          "plane_radius": 3.8347871697468427,
+          "view_depth": -2.5731788576968144,
+          "stock_vertex_scale": 0.8750536775908708,
+          "behind_camera": true
+        },
+        {
+          "object": "01163 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.6689453125,
+            3.4471428394317627,
+            34.04454803466797
+          ],
+          "view_center": [
+            0.4464857355396814,
+            -3.2312892100614348,
+            -0.3116131306316231
+          ],
+          "plane_radius": 3.2619901089825305,
+          "view_depth": 0.3116131306316231,
+          "stock_vertex_scale": 0.2180929057538969,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            1.2898082232488937,
+            -16.59475544466776
+          ]
+        },
+        {
+          "object": "01204 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            65.13131713867188,
+            2.2615087032318115,
+            32.673919677734375
+          ],
+          "view_center": [
+            -0.412815394908193,
+            -2.56645644401927,
+            -5.963290597204443
+          ],
+          "plane_radius": 2.599445177210176,
+          "view_depth": 5.963290597204443,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.0623165230505142,
+            -0.6887453827203012
+          ]
+        },
+        {
+          "object": "01237 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            58.08592224121094,
+            3.8457186222076416,
+            35.19886779785156
+          ],
+          "view_center": [
+            1.4493720356247188,
+            -3.394402087429897,
+            1.4102731414216736
+          ],
+          "plane_radius": 3.6908867266280856,
+          "view_depth": -1.4102731414216736,
+          "stock_vertex_scale": 0.7305580826219301,
+          "behind_camera": true
+        },
+        {
+          "object": "01265 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            57.198455810546875,
+            3.7939705848693848,
+            33.44709777832031
+          ],
+          "view_center": [
+            -0.37700175243890044,
+            -3.6751645769178096,
+            2.076984400244055
+          ],
+          "plane_radius": 3.6944505665624305,
+          "view_depth": -2.076984400244055,
+          "stock_vertex_scale": 0.734553515132607,
+          "behind_camera": true
+        },
+        {
+          "object": "01268 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            67.79237365722656,
+            2.1002237796783447,
+            35.1871337890625
+          ],
+          "view_center": [
+            2.335850302191147,
+            -1.942860942395261,
+            -8.304112164790405
+          ],
+          "plane_radius": 3.0382404901079627,
+          "view_depth": 8.304112164790405,
+          "stock_vertex_scale": 0.04079234687508619,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.25321247753353543,
+            -0.3744202136892557
+          ]
+        },
+        {
+          "object": "01313 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            67.67567443847656,
+            1.8784269094467163,
+            33.173805236816406
+          ],
+          "view_center": [
+            0.320361151604857,
+            -2.1303910669404433,
+            -8.441735867588184
+          ],
+          "plane_radius": 2.154343836428445,
+          "view_depth": 8.441735867588184,
+          "stock_vertex_scale": 0.08262956647416066,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.034161850613905045,
+            -0.40386698165663504
+          ]
+        },
+        {
+          "object": "01547 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.01866149902344,
+            3.701324224472046,
+            35.435585021972656
+          ],
+          "view_center": [
+            1.771382329977086,
+            -3.239883387828643,
+            0.5051097755361884
+          ],
+          "plane_radius": 3.6925113033927266,
+          "view_depth": -0.5051097755361884,
+          "stock_vertex_scale": 0.7323815079644885,
+          "behind_camera": true
+        },
+        {
+          "object": "01574 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            63.88861083984375,
+            2.481232166290283,
+            32.54576110839844
+          ],
+          "view_center": [
+            -0.6554148044460812,
+            -2.7519937330798454,
+            -4.732135231214089
+          ],
+          "plane_radius": 2.8289641342367418,
+          "view_depth": 4.732135231214089,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.12467873935810773,
+            -0.9306814745491385
+          ]
+        },
+        {
+          "object": "01594 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            66.30076599121094,
+            1.9482313394546509,
+            31.85735321044922
+          ],
+          "view_center": [
+            -1.117666520686952,
+            -2.4648671594943568,
+            -7.238201877254268
+          ],
+          "plane_radius": 2.7064272695600478,
+          "view_depth": 7.238201877254268,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.13900001683828964,
+            -0.5449712638209115
+          ]
+        },
+        {
+          "object": "01604 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            58.6595458984375,
+            3.6763272285461426,
+            34.50360870361328
+          ],
+          "view_center": [
+            0.8101746552347319,
+            -3.350705616603735,
+            0.7540413877947688
+          ],
+          "plane_radius": 3.4472613914707035,
+          "view_depth": -0.7540413877947688,
+          "stock_vertex_scale": 0.43424651375964274,
+          "behind_camera": true
+        },
+        {
+          "object": "01745 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            60.61360168457031,
+            3.3677501678466797,
+            35.02232360839844
+          ],
+          "view_center": [
+            1.5074777055217505,
+            -3.0334260156898853,
+            -1.1421973569709418
+          ],
+          "plane_radius": 3.3873533068325385,
+          "view_depth": 1.1421973569709418,
+          "stock_vertex_scale": 0.3608460376459773,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            1.1880727902802066,
+            -4.2501380033603455
+          ]
+        },
+        {
+          "object": "01943 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            64.41517639160156,
+            2.5568623542785645,
+            34.12110137939453
+          ],
+          "view_center": [
+            0.9618911290538106,
+            -2.558790051024889,
+            -5.066323778569699
+          ],
+          "plane_radius": 2.7336131894209847,
+          "view_depth": 5.066323778569699,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.17090953036832804,
+            -0.8082626081939634
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 722,
+      "affected_total": 10,
+      "affected_in_front": 6,
+      "zero_in_front": 1,
+      "affected_rows_all_depths": [
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            -3.781149909239075,
+            0.21233682714313104,
+            11.583277132189163
+          ],
+          "plane_radius": 3.7871072818577343,
+          "view_depth": -11.583277132189163,
+          "stock_vertex_scale": 0.8314924090248942,
+          "behind_camera": true
+        },
+        {
+          "object": "01163 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            59.6689453125,
+            3.4471428394317627,
+            34.04454803466797
+          ],
+          "view_center": [
+            0.1890544430916632,
+            -3.86706769623524,
+            2.4447429733843835
+          ],
+          "plane_radius": 3.871686215296744,
+          "view_depth": -2.4447429733843835,
+          "stock_vertex_scale": 0.9051764155280184,
+          "behind_camera": true
+        },
+        {
+          "object": "01204 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            65.13131713867188,
+            2.2615087032318115,
+            32.673919677734375
+          ],
+          "view_center": [
+            -0.6692720145085783,
+            -3.2194970602246262,
+            -3.2090862727669043
+          ],
+          "plane_radius": 3.288325767043068,
+          "view_depth": 3.2090862727669043,
+          "stock_vertex_scale": 0.246384375052038,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.18773903238933437,
+            -1.6055262693767614
+          ]
+        },
+        {
+          "object": "01268 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            67.79237365722656,
+            2.1002237796783447,
+            35.1871337890625
+          ],
+          "view_center": [
+            2.0798169348141746,
+            -2.6032258875841303,
+            -5.5513500817489
+          ],
+          "plane_radius": 3.332029937459748,
+          "view_depth": 5.5513500817489,
+          "stock_vertex_scale": 0.29552248847641216,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.3372560869504936,
+            -0.7504538920164715
+          ]
+        },
+        {
+          "object": "01313 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            67.67567443847656,
+            1.8784269094467163,
+            33.173805236816406
+          ],
+          "view_center": [
+            0.0643400768746007,
+            -2.7910642364082885,
+            -5.688733445236185
+          ],
+          "plane_radius": 2.791805726989185,
+          "view_depth": 5.688733445236185,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.010181207606811783,
+            -0.7851723961572139
+          ]
+        },
+        {
+          "object": "01574 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            63.88861083984375,
+            2.481232166290283,
+            32.54576110839844
+          ],
+          "view_center": [
+            -0.9120860319294475,
+            -3.4012498395988477,
+            -1.9774088447694296
+          ],
+          "plane_radius": 3.5214203669843216,
+          "view_depth": 1.9774088447694296,
+          "stock_vertex_scale": 0.5267640833224948,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.41521461810754084,
+            -2.752661683800677
+          ]
+        },
+        {
+          "object": "01594 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            66.30076599121094,
+            1.9482313394546509,
+            31.85735321044922
+          ],
+          "view_center": [
+            -1.3739059896876136,
+            -3.121773076256858,
+            -4.484419617328169
+          ],
+          "plane_radius": 3.4107308319686718,
+          "view_depth": 4.484419617328169,
+          "stock_vertex_scale": 0.3892369017709807,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.27579353131502093,
+            -1.1140530262734671
+          ]
+        },
+        {
+          "object": "01604 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            58.6595458984375,
+            3.6763272285461426,
+            34.50360870361328
+          ],
+          "view_center": [
+            0.5525599154070728,
+            -3.98324050225793,
+            3.5108185044829527
+          ],
+          "plane_radius": 4.0213837617097274,
+          "view_depth": -3.5108185044829527,
+          "stock_vertex_scale": 0.9876863025641905,
+          "behind_camera": true
+        },
+        {
+          "object": "01745 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            60.61360168457031,
+            3.3677501678466797,
+            35.02232360839844
+          ],
+          "view_center": [
+            1.2501952768171798,
+            -3.671808030672936,
+            1.6137328998565412
+          ],
+          "plane_radius": 3.878809410668466,
+          "view_depth": -1.6137328998565412,
+          "stock_vertex_scale": 0.9105975839752982,
+          "behind_camera": true
+        },
+        {
+          "object": "01943 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            64.41517639160156,
+            2.5568623542785645,
+            34.12110137939453
+          ],
+          "view_center": [
+            0.7052861765201894,
+            -3.2091605786323787,
+            -2.3119189709318286
+          ],
+          "plane_radius": 3.285748044241763,
+          "view_depth": 2.3119189709318286,
+          "stock_vertex_scale": 0.2435681576968351,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.27461614458559186,
+            -2.2214145685014106
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 732,
+      "affected_total": 4,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "00696 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            51.96772384643555,
+            10.223054885864258,
+            30.774215698242188
+          ],
+          "view_center": [
+            -4.036276877202283,
+            -0.5438314741551328,
+            14.298629561680148
+          ],
+          "plane_radius": 4.072748912186898,
+          "view_depth": -14.298629561680148,
+          "stock_vertex_scale": 0.9984762940219145,
+          "behind_camera": true
+        },
+        {
+          "object": "01268 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            67.79237365722656,
+            2.1002237796783447,
+            35.1871337890625
+          ],
+          "view_center": [
+            1.8243811073118643,
+            -3.4132563875152666,
+            -2.82716618637305
+          ],
+          "plane_radius": 3.8702306897173755,
+          "view_depth": 2.82716618637305,
+          "stock_vertex_scale": 0.9040524786387328,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.5808948561306969,
+            -1.9320944342568738
+          ]
+        },
+        {
+          "object": "01313 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            67.67567443847656,
+            1.8784269094467163,
+            33.173805236816406
+          ],
+          "view_center": [
+            -0.19109725098473956,
+            -3.601538873797535,
+            -2.9639193195161453
+          ],
+          "plane_radius": 3.606605109907202,
+          "view_depth": 2.9639193195161453,
+          "stock_vertex_scale": 0.6318541539296489,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.05803919290831616,
+            -1.9446099559696255
+          ]
+        },
+        {
+          "object": "01943 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            64.41517639160156,
+            2.5568623542785645,
+            34.12110137939453
+          ],
+          "view_center": [
+            0.44991602688082794,
+            -4.009004069345243,
+            0.41418175477991737
+          ],
+          "plane_radius": 4.034171297710467,
+          "view_depth": -0.41418175477991737,
+          "stock_vertex_scale": 0.9913022115800526,
+          "behind_camera": true
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 742,
+      "affected_total": 3,
+      "affected_in_front": 3,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "01235 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            77.24839782714844,
+            0.9016093611717224,
+            31.8687744140625
+          ],
+          "view_center": [
+            -0.8570860486368017,
+            -2.4748116743955664,
+            -9.773415713223152
+          ],
+          "plane_radius": 2.6190244974975765,
+          "view_depth": 9.773415713223152,
+          "stock_vertex_scale": 0.7956946033464833,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.07894258737271326,
+            -0.4052346376764311
+          ]
+        },
+        {
+          "object": "01380 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            75.77510070800781,
+            0.8691725134849548,
+            31.711036682128906
+          ],
+          "view_center": [
+            -1.1508488313650103,
+            -2.9598225772413524,
+            -8.40410725450338
+          ],
+          "plane_radius": 3.1756893301143063,
+          "view_depth": 8.40410725450338,
+          "stock_vertex_scale": 0.13409101043117283,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.12327073834922758,
+            -0.5636180175659256
+          ]
+        },
+        {
+          "object": "01640 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            78.44938659667969,
+            1.6361883878707886,
+            34.92877960205078
+          ],
+          "view_center": [
+            2.3011560923916927,
+            -1.491897435633808,
+            -10.40981061349279
+          ],
+          "plane_radius": 2.7424582622169726,
+          "view_depth": 10.40981061349279,
+          "stock_vertex_scale": 0.996189522097731,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.19899242883048363,
+            -0.229354314759382
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 752,
+      "affected_total": 5,
+      "affected_in_front": 5,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "01235 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            77.24839782714844,
+            0.9016093611717224,
+            31.8687744140625
+          ],
+          "view_center": [
+            -1.1112656545117257,
+            -3.6110224725801277,
+            -7.171642693343836
+          ],
+          "plane_radius": 3.7781469866028337,
+          "view_depth": 7.171642693343836,
+          "stock_vertex_scale": 0.8227774263558142,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.13948661995117057,
+            -0.8057908341385501
+          ]
+        },
+        {
+          "object": "01312 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            81.17579650878906,
+            1.693677306175232,
+            34.0201416015625
+          ],
+          "view_center": [
+            1.395184582890352,
+            -1.7072631024689082,
+            -10.453962252825669
+          ],
+          "plane_radius": 2.204832719592733,
+          "view_depth": 10.453962252825669,
+          "stock_vertex_scale": 0.9989951421052694,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.12013900851346414,
+            -0.26135469279126594
+          ]
+        },
+        {
+          "object": "01388 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            80.72268676757812,
+            1.2271971702575684,
+            32.381568908691406
+          ],
+          "view_center": [
+            -0.27835817151662867,
+            -2.2435102349215024,
+            -10.31422534945588
+          ],
+          "plane_radius": 2.2607125969144364,
+          "view_depth": 10.31422534945588,
+          "stock_vertex_scale": 0.9842548054800427,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.024294091437030638,
+            -0.3480985506479443
+          ]
+        },
+        {
+          "object": "01550 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            79.66889953613281,
+            1.7482799291610718,
+            34.94425964355469
+          ],
+          "view_center": [
+            2.1755158292069154,
+            -2.1472103064092427,
+            -8.929087185162663
+          ],
+          "plane_radius": 3.0566944929253115,
+          "view_depth": 8.929087185162663,
+          "stock_vertex_scale": 0.3116826109222769,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.21932517603579918,
+            -0.38483830689541265
+          ]
+        },
+        {
+          "object": "01640 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            78.44938659667969,
+            1.6361883878707886,
+            34.92877960205078
+          ],
+          "view_center": [
+            2.0469631432940787,
+            -2.6298697005614926,
+            -7.8108161051551885
+          ],
+          "plane_radius": 3.332607500432022,
+          "view_depth": 7.8108161051551885,
+          "stock_vertex_scale": 0.29618805552131494,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.2359103052107182,
+            -0.5388260627349368
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 762,
+      "affected_total": 4,
+      "affected_in_front": 4,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "01109 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            82.9854736328125,
+            2.035753011703491,
+            34.379737854003906
+          ],
+          "view_center": [
+            1.6662241000622084,
+            -2.1025206277266384,
+            -9.459309648872974
+          ],
+          "plane_radius": 2.68270306624571,
+          "view_depth": 9.459309648872974,
+          "stock_vertex_scale": 0.624412033616235,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.15856497814634674,
+            -0.3557063341269195
+          ]
+        },
+        {
+          "object": "01312 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            81.17579650878906,
+            1.693677306175232,
+            34.0201416015625
+          ],
+          "view_center": [
+            1.1401203023041258,
+            -2.973500851336458,
+            -7.882647071385501
+          ],
+          "plane_radius": 3.184584999120716,
+          "view_depth": 7.882647071385501,
+          "stock_vertex_scale": 0.14205019937720229,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.13020027437033152,
+            -0.603679962001685
+          ]
+        },
+        {
+          "object": "01388 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            80.72268676757812,
+            1.2271971702575684,
+            32.381568908691406
+          ],
+          "view_center": [
+            -0.5334506892379524,
+            -3.509465223978953,
+            -7.742165467211182
+          ],
+          "plane_radius": 3.5497768656869253,
+          "view_depth": 7.742165467211182,
+          "stock_vertex_scale": 0.5620783344814804,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.06202476595770978,
+            -0.7254195741731372
+          ]
+        },
+        {
+          "object": "01550 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            79.66889953613281,
+            1.7482799291610718,
+            34.94425964355469
+          ],
+          "view_center": [
+            1.920301797300794,
+            -3.410924584590635,
+            -6.3569696851798
+          ],
+          "plane_radius": 3.9143282328493427,
+          "view_depth": 6.3569696851798,
+          "stock_vertex_scale": 0.9355875465746295,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.27192719980324004,
+            -0.8586827779596377
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 772,
+      "affected_total": 2,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "01109 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            82.9854736328125,
+            2.035753011703491,
+            34.379737854003906
+          ],
+          "view_center": [
+            1.4264737978878657,
+            -3.433107223412049,
+            -6.963594137091854
+          ],
+          "plane_radius": 3.7176676429590394,
+          "view_depth": 6.963594137091854,
+          "stock_vertex_scale": 0.7601483043968664,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.18440116067680112,
+            -0.7889776347334642
+          ]
+        },
+        {
+          "object": "01200 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            84.93406677246094,
+            1.4204773902893066,
+            31.073020935058594
+          ],
+          "view_center": [
+            -1.6913623094735613,
+            -3.331760058119654,
+            -9.282814561838975
+          ],
+          "plane_radius": 3.736486524368744,
+          "view_depth": 9.282814561838975,
+          "stock_vertex_scale": 0.7803006136939066,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.16401753330333957,
+            -0.5743872860940158
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 782,
+      "affected_total": 2,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "01404 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            87.99781799316406,
+            2.574793815612793,
+            33.15557098388672
+          ],
+          "view_center": [
+            0.4036472416133851,
+            -2.7329798824348583,
+            -9.133582372673798
+          ],
+          "plane_radius": 2.7626273967829515,
+          "view_depth": 9.133582372673798,
+          "stock_vertex_scale": 0.43035138399446415,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.039782689636026866,
+            -0.4788572429280765
+          ]
+        },
+        {
+          "object": "01875 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            89.02740478515625,
+            2.300532817840576,
+            31.575889587402344
+          ],
+          "view_center": [
+            -1.0768935922201304,
+            -2.63579335020496,
+            -10.329080281955084
+          ],
+          "plane_radius": 2.8472980865988484,
+          "view_depth": 10.329080281955084,
+          "stock_vertex_scale": 0.9866166219737401,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.09385219674817773,
+            -0.4083762537037206
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 792,
+      "affected_total": 1,
+      "affected_in_front": 1,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "01404 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            87.99781799316406,
+            2.574793815612793,
+            33.15557098388672
+          ],
+          "view_center": [
+            0.1498475831701852,
+            -4.080012161122148,
+            -6.622803054598307
+          ],
+          "plane_radius": 4.082762977823543,
+          "view_depth": 6.622803054598307,
+          "stock_vertex_scale": 0.9993869380745103,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.020367663200656343,
+            -0.9858943843751665
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 802,
+      "affected_total": 2,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "01028 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            94.24755859375,
+            3.237313747406006,
+            31.495277404785156
+          ],
+          "view_center": [
+            -1.1944796658485766,
+            -2.7559472629156736,
+            -9.95367997922152
+          ],
+          "plane_radius": 3.0036689211859087,
+          "view_depth": 9.95367997922152,
+          "stock_vertex_scale": 0.8776079161076737,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.10802602352451496,
+            -0.44309617892749137
+          ]
+        },
+        {
+          "object": "01922 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            92.13938903808594,
+            2.9839673042297363,
+            31.88770294189453
+          ],
+          "view_center": [
+            -0.9936010650625354,
+            -3.657317484125405,
+            -8.001824207531584
+          ],
+          "plane_radius": 3.7898831454522166,
+          "view_depth": 8.001824207531584,
+          "stock_vertex_scale": 0.8341600319589795,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.11177800259544257,
+            -0.7314496421956452
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 813,
+      "affected_total": 3,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "00784 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            91.37757873535156,
+            9.353628158569336,
+            37.20763397216797
+          ],
+          "view_center": [
+            3.982603305776592,
+            0.7489707640557293,
+            -2.3186739345997864
+          ],
+          "plane_radius": 4.052417339884043,
+          "view_depth": 2.3186739345997864,
+          "stock_vertex_scale": 0.9954077953428293,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            1.5461822115058048,
+            0.5169350278513937
+          ]
+        },
+        {
+          "object": "00786 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            89.3863525390625,
+            11.08759880065918,
+            36.29633331298828
+          ],
+          "view_center": [
+            2.8954852697497695,
+            1.8104762504105614,
+            0.025144648807128106
+          ],
+          "plane_radius": 3.414917158678755,
+          "view_depth": -0.025144648807128106,
+          "stock_vertex_scale": 0.3943593214227393,
+          "behind_camera": true
+        },
+        {
+          "object": "02170 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            98.01596069335938,
+            4.308170318603516,
+            33.432220458984375
+          ],
+          "view_center": [
+            0.8210817965837127,
+            -1.9007418151203375,
+            -10.489494783804474
+          ],
+          "plane_radius": 2.070505919921045,
+          "view_depth": 10.489494783804474,
+          "stock_vertex_scale": 0.9999471758046314,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.07046365313524748,
+            -0.28998753707621244
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 823,
+      "affected_total": 4,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "00784 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            91.37757873535156,
+            9.353628158569336,
+            37.20763397216797
+          ],
+          "view_center": [
+            3.7349462418738995,
+            -0.49553659729277877,
+            0.15328817615449164
+          ],
+          "plane_radius": 3.767675669287959,
+          "view_depth": -0.15328817615449164,
+          "stock_vertex_scale": 0.8123966324990822,
+          "behind_camera": true
+        },
+        {
+          "object": "00786 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            89.3863525390625,
+            11.08759880065918,
+            36.29633331298828
+          ],
+          "view_center": [
+            2.647946993671212,
+            0.5655681962144616,
+            2.4973433595617403
+          ],
+          "plane_radius": 2.707672555140612,
+          "view_depth": -2.4973433595617403,
+          "stock_vertex_scale": 0,
+          "behind_camera": true
+        },
+        {
+          "object": "02170 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            98.01596069335938,
+            4.308170318603516,
+            33.432220458984375
+          ],
+          "view_center": [
+            0.5729905408677493,
+            -3.14398661594219,
+            -8.017774350057943
+          ],
+          "plane_radius": 3.195773771897432,
+          "view_depth": 8.017774350057943,
+          "stock_vertex_scale": 0.15230660373284094,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.06433198109258849,
+            -0.6275345402179907
+          ]
+        },
+        {
+          "object": "02191 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            99.07254028320312,
+            4.753956317901611,
+            34.73992919921875
+          ],
+          "view_center": [
+            1.9705761409597922,
+            -2.4310780272901624,
+            -8.768576360043363
+          ],
+          "plane_radius": 3.1294265772011673,
+          "view_depth": 8.768576360043363,
+          "stock_vertex_scale": 0.22542792051810587,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.20230072276665315,
+            -0.44369096534231567
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 833,
+      "affected_total": 4,
+      "affected_in_front": 2,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "00784 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            91.37757873535156,
+            9.353628158569336,
+            37.20763397216797
+          ],
+          "view_center": [
+            3.4765093050474443,
+            -1.7751475432431703,
+            2.7518115036556994
+          ],
+          "plane_radius": 3.9034940435927052,
+          "view_depth": -2.7518115036556994,
+          "stock_vertex_scale": 0.928335339687958,
+          "behind_camera": true
+        },
+        {
+          "object": "00786 | Windreach/Scatter1",
+          "native_center_from_proxy": [
+            89.3863525390625,
+            11.08759880065918,
+            36.29633331298828
+          ],
+          "view_center": [
+            2.389786094293868,
+            -0.7137431335138938,
+            5.0958589218565296
+          ],
+          "plane_radius": 2.4940943921829763,
+          "view_depth": -5.0958589218565296,
+          "stock_vertex_scale": 0,
+          "behind_camera": true
+        },
+        {
+          "object": "02157 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            101.09030151367188,
+            4.5004496574401855,
+            32.27593994140625
+          ],
+          "view_center": [
+            -0.5615020447778533,
+            -3.263516529065059,
+            -8.369841114753216
+          ],
+          "plane_radius": 3.311468659336905,
+          "view_depth": 8.369841114753216,
+          "stock_vertex_scale": 0.272091808538394,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.06039033389781996,
+            -0.6239925126360067
+          ]
+        },
+        {
+          "object": "02191 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            99.07254028320312,
+            4.753956317901611,
+            34.73992919921875
+          ],
+          "view_center": [
+            1.7109942940326168,
+            -3.712094225597598,
+            -6.169521225269067
+          ],
+          "plane_radius": 4.087437462998939,
+          "view_depth": 6.169521225269067,
+          "stock_vertex_scale": 0.9996735085433984,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            0.24964932781837088,
+            -0.9628936099524728
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 843,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 853,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 867,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 877,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 887,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 897,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 907,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 917,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 927,
+      "affected_total": 3,
+      "affected_in_front": 3,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "02060 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.9837646484375,
+            1.3788646459579468,
+            38.71002197265625
+          ],
+          "view_center": [
+            -0.4243813456469021,
+            -1.6761937892084529,
+            -10.412094160565282
+          ],
+          "plane_radius": 1.729082168525853,
+          "view_depth": 10.412094160565282,
+          "stock_vertex_scale": 0.9963777791393771,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.03669032013407747,
+            -0.2576302861718271
+          ]
+        },
+        {
+          "object": "02148 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.87451171875,
+            1.4850263595581055,
+            36.978607177734375
+          ],
+          "view_center": [
+            -2.0989583900063695,
+            -1.7330888970622578,
+            -9.949970111945373
+          ],
+          "plane_radius": 2.7219888772914933,
+          "view_depth": 9.949970111945373,
+          "stock_vertex_scale": 0.8760836906634678,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.189895798296384,
+            -0.27874676734321724
+          ]
+        },
+        {
+          "object": "02186 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.68670654296875,
+            1.4684792757034302,
+            38.908447265625
+          ],
+          "view_center": [
+            -0.17055034580061568,
+            -1.6788802710439779,
+            -10.145243052960083
+          ],
+          "plane_radius": 1.6875207805989858,
+          "view_depth": 10.145243052960083,
+          "stock_vertex_scale": 0.9453056259364223,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.015132944900250769,
+            -0.26483052735671575
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 937,
+      "affected_total": 4,
+      "affected_in_front": 4,
+      "zero_in_front": 2,
+      "affected_rows_all_depths": [
+        {
+          "object": "02060 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.9837646484375,
+            1.3788646459579468,
+            38.71002197265625
+          ],
+          "view_center": [
+            -0.6756905620568446,
+            -1.9641729151531653,
+            -7.446196821275689
+          ],
+          "plane_radius": 2.077145391221803,
+          "view_depth": 7.446196821275689,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.08168581450242623,
+            -0.42213949114875926
+          ]
+        },
+        {
+          "object": "02148 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.87451171875,
+            1.4850263595581055,
+            36.978607177734375
+          ],
+          "view_center": [
+            -2.350281131975863,
+            -2.010754782771082,
+            -6.98296862672385
+          ],
+          "plane_radius": 3.0930496594394543,
+          "view_depth": 6.98296862672385,
+          "stock_vertex_scale": 0.06931493066676962,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.30297934737369026,
+            -0.4608183825985066
+          ]
+        },
+        {
+          "object": "02186 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.68670654296875,
+            1.4684792757034302,
+            38.908447265625
+          ],
+          "view_center": [
+            -0.42186709530324273,
+            -1.9609233961065176,
+            -7.179344816325494
+          ],
+          "plane_radius": 2.0057897226522807,
+          "view_depth": 7.179344816325494,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.052896159651151096,
+            -0.43710582231093464
+          ]
+        },
+        {
+          "object": "02241 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            130.542236328125,
+            0.8863648176193237,
+            39.455322265625
+          ],
+          "view_center": [
+            -0.257113077524993,
+            -1.8865121207709548,
+            -9.19136859511306
+          ],
+          "plane_radius": 1.9039524984752374,
+          "view_depth": 9.19136859511306,
+          "stock_vertex_scale": 0.4648469559489615,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.025181250105467436,
+            -0.3284658269421827
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 947,
+      "affected_total": 4,
+      "affected_in_front": 4,
+      "zero_in_front": 3,
+      "affected_rows_all_depths": [
+        {
+          "object": "02060 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.9837646484375,
+            1.3788646459579468,
+            38.71002197265625
+          ],
+          "view_center": [
+            -0.927606099061451,
+            -2.544662259899583,
+            -4.675398312657407
+          ],
+          "plane_radius": 2.70846064988459,
+          "view_depth": 4.675398312657407,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.17859869541655515,
+            -0.8710083306143622
+          ]
+        },
+        {
+          "object": "02148 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.87451171875,
+            1.4850263595581055,
+            36.978607177734375
+          ],
+          "view_center": [
+            -2.6021907101803676,
+            -2.5886522800490983,
+            -4.211895122571662
+          ],
+          "plane_radius": 3.6704927624438115,
+          "view_depth": 4.211895122571662,
+          "stock_vertex_scale": 0.7073800196530404,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.5561537578566834,
+            -0.9835737849317567
+          ]
+        },
+        {
+          "object": "02186 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.68670654296875,
+            1.4684792757034302,
+            38.908447265625
+          ],
+          "view_center": [
+            -0.6737792972080582,
+            -2.539914980862522,
+            -4.408571917910038
+          ],
+          "plane_radius": 2.6277645730460804,
+          "view_depth": 4.408571917910038,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.13757928090402144,
+            -0.9220023446118313
+          ]
+        },
+        {
+          "object": "02241 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            130.542236328125,
+            0.8863648176193237,
+            39.455322265625
+          ],
+          "view_center": [
+            -0.5090507964232549,
+            -2.4767893676029775,
+            -6.420983466997016
+          ],
+          "plane_radius": 2.5285605163433025,
+          "view_depth": 6.420983466997016,
+          "stock_vertex_scale": 0,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.0713662491954369,
+            -0.6173028736967832
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 958,
+      "affected_total": 3,
+      "affected_in_front": 3,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [
+        {
+          "object": "02060 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.9837646484375,
+            1.3788646459579468,
+            38.71002197265625
+          ],
+          "view_center": [
+            -1.1844404624025633,
+            -3.3815352096958566,
+            -1.9436882339647557
+          ],
+          "plane_radius": 3.5829707762399066,
+          "view_depth": 1.9436882339647557,
+          "stock_vertex_scale": 0.6030523785809272,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.5485546893555612,
+            -2.7841849647902306
+          ]
+        },
+        {
+          "object": "02186 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            128.68670654296875,
+            1.4684792757034302,
+            38.908447265625
+          ],
+          "view_center": [
+            -0.9306558337229949,
+            -3.3760372581282088,
+            -1.6768361422414333
+          ],
+          "plane_radius": 3.5019634277234357,
+          "view_depth": 1.6768361422414333,
+          "stock_vertex_scale": 0.5024542758937521,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.49961075692546686,
+            -3.2220136836326283
+          ]
+        },
+        {
+          "object": "02241 | Windreach/Scatter3",
+          "native_center_from_proxy": [
+            130.542236328125,
+            0.8863648176193237,
+            39.455322265625
+          ],
+          "view_center": [
+            -0.7656040669535296,
+            -3.318683921720736,
+            -3.6893940138674477
+          ],
+          "plane_radius": 3.4058497558793617,
+          "view_depth": 3.6893940138674477,
+          "stock_vertex_scale": 0.38327813586796483,
+          "behind_camera": false,
+          "approx_projected_center_ndc": [
+            -0.18680241887001536,
+            -1.4395330102831012
+          ]
+        }
+      ],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 968,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 978,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 988,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 998,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1008,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1018,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1028,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1038,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1048,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1058,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1068,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1079,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1089,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1099,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1109,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1119,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1129,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1139,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1149,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1159,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1169,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1179,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1189,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1199,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1209,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1220,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    },
+    {
+      "tick": 1230,
+      "affected_total": 0,
+      "affected_in_front": 0,
+      "zero_in_front": 0,
+      "affected_rows_all_depths": [],
+      "affected_in_front_rows": []
+    }
+  ],
+  "proxy_shader_graphs": {
+    "leaves.gdshader | mat_0013 | source_regen": {
+      "node_types": [
+        "ShaderNodeOutputMaterial",
+        "ShaderNodeMixRGB",
+        "ShaderNodeObjectInfo",
+        "ShaderNodeBsdfPrincipled"
+      ],
+      "links": [
+        [
+          "Mix (Legacy)",
+          "Color",
+          "Principled BSDF",
+          "Base Color"
+        ],
+        [
+          "Object Info",
+          "Color",
+          "Mix (Legacy)",
+          "Color1"
+        ],
+        [
+          "Principled BSDF",
+          "BSDF",
+          "Material Output",
+          "Surface"
+        ]
+      ]
+    },
+    "terrain_surface.gdshader | mat_0121 | frozen_nativ": {
+      "node_types": [
+        "ShaderNodeOutputMaterial",
+        "ShaderNodeBsdfPrincipled"
+      ],
+      "links": [
+        [
+          "Principled BSDF",
+          "BSDF",
+          "Material Output",
+          "Surface"
+        ]
+      ]
+    },
+    "terrain_surface.gdshader | mat_0125 | frozen_nativ": {
+      "node_types": [
+        "ShaderNodeOutputMaterial",
+        "ShaderNodeBsdfPrincipled"
+      ],
+      "links": [
+        [
+          "Principled BSDF",
+          "BSDF",
+          "Material Output",
+          "Surface"
+        ]
+      ]
+    },
+    "terrain_surface.gdshader | mat_0126 | frozen_nativ": {
+      "node_types": [
+        "ShaderNodeOutputMaterial",
+        "ShaderNodeBsdfPrincipled"
+      ],
+      "links": [
+        [
+          "Principled BSDF",
+          "BSDF",
+          "Material Output",
+          "Surface"
+        ]
+      ]
+    },
+    "uplands.gdshader | mat_0000 | frozen_nativ": {
+      "node_types": [
+        "ShaderNodeVertexColor",
+        "ShaderNodeOutputMaterial",
+        "ShaderNodeBsdfPrincipled"
+      ],
+      "links": [
+        [
+          "Color Attribute",
+          "Color",
+          "Principled BSDF",
+          "Base Color"
+        ],
+        [
+          "Principled BSDF",
+          "BSDF",
+          "Material Output",
+          "Surface"
+        ]
+      ]
+    }
+  }
+}
