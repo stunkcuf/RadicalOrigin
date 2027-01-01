@@ -1,0 +1,155 @@
+--- /dev/null
++++ b/game/stock_shade_recovery.gd
+@@ -0,0 +1,152 @@
++extends RefCounted
++## Prospective presentation-only helper. Default disabled at call site.
++## Read exact same actor and stock render; no clip replacement or authority edits.
++## Apply only on the local rigid reviewed first Shade, during a witnessed swipe
++## release. Restore stock before its next frame; never accumulate modifications.
++const HOME := Vector3(156,0,28)
++const RATE := 6.0 # rad/s; bounded stock target following, not attack clock
++const MAX_DT := 0.075
++const PARTS := [
++ "Pelvis/Chest",
++ "Pelvis/Chest/UpperArm_L","Pelvis/Chest/UpperArm_L/Forearm_L","Pelvis/Chest/UpperArm_L/Forearm_L/Hand_L",
++ "Pelvis/Chest/UpperArm_R","Pelvis/Chest/UpperArm_R/Forearm_R","Pelvis/Chest/UpperArm_R/Forearm_R/Hand_R"
++]
++var nodes: Array[Node3D] = []
++var stock: Array[Quaternion] = []
++var shown: Array[Quaternion] = []
++var identity: int = 0
++var seq: int = -1
++var last_tick: int = -1
++var wind_tick: int = -1
++var release_tick: int = -1
++var remaining: float = -1.0
++var blocked: bool = true
++var changed: bool = false
++var status: String = "stock"
++
++static func matches(e: Dictionary) -> bool:
++ var p: Dictionary = e.get("profile",{})
++ if int(e.get("chapter",-1)) != 0 or p.get("id","") != "shore" or p.get("role","") != "Raker" or int(p.get("variant",-1)) != 0 or p.get("attack","") != "swipe": return false
++ if e.has("site") and int(e.site) != 0: return false
++ if not e.get("p") is Vector3 or not e.p.is_finite(): return false
++ return e.p.distance_to(HOME) <= 10.0 and float(e.get("hp",0)) > 0
++
++func restore_stock() -> void:
++ if changed:
++  for i in nodes.size():
++   if is_instance_valid(nodes[i]): nodes[i].quaternion = stock[i]
++ changed = false
++
++func reset() -> void:
++ restore_stock()
++ nodes.clear()
++ stock.clear()
++ shown.clear()
++ identity = 0
++ seq = -1
++ last_tick = -1
++ wind_tick = -1
++ release_tick = -1
++ remaining = -1.0
++ blocked = true
++ status = "stock"
++
++func bind_actor(n: Node3D) -> bool:
++ var rig := n.get_node_or_null("EncounterRig")
++ if rig == null or str(rig.get_meta("encounter_asset","")) != "shore" or not rig.get_meta("reviewed_body",false) or not rig.get_meta("authored_creature",false): return false
++ var body := rig.get_node_or_null("ReviewedBody")
++ if body == null or body.scene_file_path != "res://assets/encounters/shore.glb": return false
++ if body.find_children("*","MeshInstance3D",true,false).size() != 24 or not body.find_children("*","Skeleton3D",true,false).is_empty() or not body.find_children("*","AnimationPlayer",true,false).is_empty(): return false
++ var found: Array[Node3D] = []
++ for path in PARTS:
++  var node := body.get_node_or_null(path) as MeshInstance3D
++  if node == null: return false
++  found.append(node)
++ nodes = found
++ identity = n.get_instance_id()
++ return true
++
++func after_stock(n: Node3D, e: Dictionary, tick: int, dt: float, valid: bool) -> void:
++ status = "stock"
++ if not valid or not is_instance_valid(n) or not matches(e) or not is_finite(dt) or dt <= 0.0 or dt > MAX_DT or tick < 0:
++  reset()
++  return
++ if identity != n.get_instance_id():
++  reset()
++  if not bind_actor(n): return
++ for node in nodes:
++  if not is_instance_valid(node):
++   reset()
++   return
++ var s := int(e.get("sequence",-1))
++ if s < 0: reset(); return
++ if s != seq:
++  seq = s
++  blocked = true
++  wind_tick = -1
++  release_tick = -1
++  remaining = -1.0
++  shown.clear()
++ if last_tick >= 0 and (tick < last_tick or tick > last_tick+1):
++  blocked = true
++  wind_tick = -1
++  release_tick = -1
++ last_tick = tick
++ var cast: Dictionary = e.get("cast",{})
++ if not cast.is_empty():
++  if cast.get("kind","") == "swipe" and float(e.get("wind",0)) > 0 and float(e.wind) <= 0.83:
++   wind_tick = tick
++   blocked = false
++  else: blocked = true; wind_tick = -1
++  release_tick = -1
++  remaining = -1.0
++  shown.clear()
++  return
++ var receipt: Dictionary = e.get("motion_release",{})
++ var left := float(receipt.get("remaining",-1))
++ if blocked or receipt.get("kind","") != "swipe" or not is_finite(left) or left <= 0.0 or left > 1.451:
++  blocked = true
++  shown.clear()
++  return
++ stock.clear()
++ for node in nodes: stock.append(node.quaternion.normalized())
++ if release_tick < 0:
++  # Only the real immediately preceding wind and first hit. Never start mid-release.
++  if wind_tick != tick-1 or left < 1.399:
++   blocked = true
++   shown.clear()
++   return
++  release_tick = tick
++  remaining = left
++  shown = stock.duplicate()
++  status = "impact_stock"
++  return
++ if left > remaining + 0.0002:
++  blocked = true
++  shown.clear()
++  return
++ remaining = left
++ if shown.size() != nodes.size():
++  blocked = true
++  return
++ # Retain full stock contact throughout the first accepted receipt tick.
++ if tick == release_tick:
++  shown = stock.duplicate()
++  status = "impact_stock"
++  return
++ # Use current stock target; no stored whole-body pose, no phase retiming.
++ # Rotations only, no pelvis/rig/leg, scale or origin changes.
++ for i in nodes.size():
++  var q := shown[i].normalized()
++  var target := stock[i]
++  var angle := q.angle_to(target)
++  var weight := 1.0 if angle <= 1e-6 else minf(1.0,RATE*dt/angle)
++  var result := q.slerp(target,weight).normalized()
++  # Set only if meaningful. Preserve exact stock when already converged.
++  if weight < 1.0:
++   nodes[i].quaternion = result
++   changed = true
++   shown[i] = result
++  else:
++   shown[i] = target
++ status = "release_follow" if changed else "stock_converged"
