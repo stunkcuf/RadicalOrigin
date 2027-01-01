@@ -1,0 +1,1328 @@
+{
+  "run": "R138",
+  "director": "DIR-20270101-1053-R36",
+  "build": 3255,
+  "branch_parent": "ffe7d9632d8cf18872fe4c68a1d381b98e02d0f5",
+  "bridge_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+  "flow_sha256": "e4e7db55bf48556ea5fd195e7cd2adc09d352d24a8bb4198a84b5857dc458643",
+  "check": {
+    "public_health": "ready 200 at 11:00:41 Pacific",
+    "private_heartbeat": "10:59:51.968 Pacific, read at 11:00:36.378 Pacific; ready, unoccupied at sample, intent absent",
+    "channel": "3255 unchanged"
+  },
+  "enemy": {
+    "scope": "EXACT 3255 compiled bridge + six packs + flow; local deterministic simulation and actual compiled render method, synthetic player placed near actual chapter-0 spawn; no local TLS, native Windows, physical GPU, live player, capture or viewed motion",
+    "home": [
+      156.0,
+      0.0,
+      28.0
+    ],
+    "attack": {
+      "at_target": false,
+      "damage": 1.0,
+      "name": "Tidal rake",
+      "radius": 2.95,
+      "range": 2.45,
+      "recover": 1.45,
+      "shape": "circle",
+      "wind": 0.82
+    },
+    "initial_foe": {
+      "alert": false,
+      "base_hp": 148.0,
+      "cast": {},
+      "cd": 0.6,
+      "chapter": 0,
+      "contributors": {},
+      "group_locked": false,
+      "home": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "hp": 148.0,
+      "id": 1,
+      "max_hp": 148.0,
+      "p": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "profile": {
+        "attack": "swipe",
+        "id": "shore",
+        "plate": 2.55,
+        "ring": 0.86,
+        "role": "Raker",
+        "speed": 3.0,
+        "variant": 0
+      },
+      "sequence": 0,
+      "site": 0,
+      "story_id": 0,
+      "wind": 0.0,
+      "yaw": 3.14159265358979
+    },
+    "actor": {
+      "body_meta_keys": [],
+      "body_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "body_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "body_scene": "res://assets/encounters/shore.glb",
+      "body_script": null,
+      "joints": [],
+      "mesh": [
+        {
+          "aabb": "[P: (-0.49938, -0.181519, -0.499195), S: (0.977458, 0.463948, 0.930324)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Compact sloped hips",
+          "node": "ReviewedBody/Pelvis",
+          "pivot": [
+            0.0,
+            1.3635995388031,
+            -0.476000010967255
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_xgiv7",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 1
+        },
+        {
+          "aabb": "[P: (-0.786041, -0.325978, -1.115191), S: (1.584875, 1.493889, 2.221918)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Heavy forward hunched chest",
+          "node": "ReviewedBody/Pelvis/Chest",
+          "pivot": [
+            0.0,
+            0.15749979019165,
+            0.313999176025391
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_v8smk",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 11
+        },
+        {
+          "aabb": "[P: (-0.568805, -0.22937, -0.857336), S: (1.13761, 0.75333, 2.226647)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Long predatory reptilian skull",
+          "node": "ReviewedBody/Pelvis/Chest/Head",
+          "pivot": [
+            0.0,
+            0.460500240325928,
+            0.857999801635742
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_cfkk2",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 16
+        },
+        {
+          "aabb": "[P: (-0.473103, -0.348702, -0.202281), S: (0.946628, 0.481702, 1.253909)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Broad forward lower jaw",
+          "node": "ReviewedBody/Pelvis/Chest/Head/Jaw",
+          "pivot": [
+            0.0,
+            -0.00909996032714844,
+            0.210000991821289
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_mjh3j",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 3
+        },
+        {
+          "aabb": "[P: (-0.342, -0.722124, -0.915472), S: (0.954446, 1.336708, 1.391472)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Large powerful deltoid shoulder_001",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_L",
+          "pivot": [
+            0.6156005859375,
+            0.365800142288208,
+            0.444000244140625
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_wnn63",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 8
+        },
+        {
+          "aabb": "[P: (-0.268181, -0.699109, -0.260974), S: (0.842836, 0.965043, 1.056571)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Sphere_014",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_L/Forearm_L",
+          "pivot": [
+            0.216598510742188,
+            -0.712500095367432,
+            0.0760002136230469
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_g0em1",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 8
+        },
+        {
+          "aabb": "[P: (-0.227128, -0.254788, -0.134512), S: (0.533325, 0.330903, 0.52496)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Wide paddle fingers palm_001",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_L/Forearm_L/Hand_L",
+          "pivot": [
+            0.227996826171875,
+            -0.627899944782257,
+            0.629999160766602
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_qbq8r",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 1
+        },
+        {
+          "aabb": "[P: (-0.205951, -0.430899, -0.077121), S: (0.28033, 0.482422, 0.65988)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Tapered organic long phalanx_003",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_L/Forearm_L/Hand_L/Claw1_L",
+          "pivot": [
+            -0.107162475585938,
+            -0.145599961280823,
+            0.217000961303711
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_rl4j0",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.114819, -0.43075, -0.069695), S: (0.225774, 0.480293, 0.652453)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Tapered organic long phalanx_004",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_L/Forearm_L/Hand_L/Claw2_L",
+          "pivot": [
+            0.0570068359375,
+            -0.145599961280823,
+            0.217000961303711
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_faekm",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.081002, -0.430899, -0.08456), S: (0.286953, 0.485384, 0.667319)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Tapered organic long phalanx_005",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_L/Forearm_L/Hand_L/Claw3_L",
+          "pivot": [
+            0.221160888671875,
+            -0.145599961280823,
+            0.217000961303711
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_tms8n",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.063346, -0.470987, -0.083599), S: (0.356519, 0.520942, 0.717227)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Outer splayed rake phalanx_001",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_L/Forearm_L/Hand_L/Claw4_L",
+          "pivot": [
+            0.2052001953125,
+            -0.100099980831146,
+            0.210000991821289
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_o2qbp",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 2
+        },
+        {
+          "aabb": "[P: (-0.613021, -0.721932, -0.915472), S: (0.955021, 1.336424, 1.391472)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Large powerful deltoid shoulder",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_R",
+          "pivot": [
+            -0.6156005859375,
+            0.365800142288208,
+            0.444000244140625
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_7xr17",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 8
+        },
+        {
+          "aabb": "[P: (-0.576831, -0.696087, -0.25216), S: (0.837216, 0.960617, 1.047757)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Sphere_011",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R",
+          "pivot": [
+            -0.216598510742188,
+            -0.712500095367432,
+            0.0760002136230469
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_fyixp",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 8
+        },
+        {
+          "aabb": "[P: (-0.291387, -0.247234, -0.134512), S: (0.526318, 0.320845, 0.52496)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Wide paddle fingers palm",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R/Hand_R",
+          "pivot": [
+            -0.227996826171875,
+            -0.627899944782257,
+            0.630001068115234
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_te52g",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 1
+        },
+        {
+          "aabb": "[P: (-0.080259, -0.430899, -0.083259), S: (0.28621, 0.484425, 0.666018)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Tapered organic long phalanx",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R/Hand_R/Claw1_R",
+          "pivot": [
+            0.107162475585938,
+            -0.145599961280823,
+            0.216999053955078
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_pieye",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.107001, -0.43075, -0.073726), S: (0.224522, 0.478725, 0.656484)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Tapered organic long phalanx_001",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R/Hand_R/Claw2_R",
+          "pivot": [
+            -0.0570068359375,
+            -0.145599961280823,
+            0.216999053955078
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_wykl2",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.205951, -0.430899, -0.077772), S: (0.279976, 0.48446, 0.660531)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Tapered organic long phalanx_002",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R/Hand_R/Claw3_R",
+          "pivot": [
+            -0.221160888671875,
+            -0.145599961280823,
+            0.216999053955078
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_41fvs",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.293173, -0.470987, -0.081843), S: (0.353765, 0.521341, 0.715471)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Outer splayed rake phalanx",
+          "node": "ReviewedBody/Pelvis/Chest/UpperArm_R/Forearm_R/Hand_R/Claw4_R",
+          "pivot": [
+            -0.2052001953125,
+            -0.100099980831146,
+            0.209999084472656
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_yi6ib",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "skin": false,
+          "surfaces": 2
+        },
+        {
+          "aabb": "[P: (-0.221195, -0.568761, -0.650477), S: (0.704288, 0.730817, 1.17601)]",
+          "local_scale": [
+            1.0,
+            0.999999940395355,
+            1.0
+          ],
+          "name": "shore_Large crouched bent rear thigh_001",
+          "node": "ReviewedBody/Pelvis/Thigh_L",
+          "pivot": [
+            0.3533935546875,
+            0.0272998809814453,
+            0.0279998779296875
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_myacw",
+          "rotation": [
+            -0.0459195263683796,
+            0.0163795594125986,
+            0.0590648055076599
+          ],
+          "skin": false,
+          "surfaces": 7
+        },
+        {
+          "aabb": "[P: (-0.19152, -0.584775, -0.489791), S: (0.438121, 0.730375, 0.72779)]",
+          "local_scale": [
+            1.0,
+            0.999999940395355,
+            0.999999940395355
+          ],
+          "name": "shore_Sphere_015",
+          "node": "ReviewedBody/Pelvis/Thigh_L/Shin_L",
+          "pivot": [
+            0.171005249023438,
+            -0.500500679016113,
+            0.280000686645508
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_j36dr",
+          "rotation": [
+            0.075540117919445,
+            0.0114776426926255,
+            -0.0991895571351051
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.336172, -0.239173, -0.086379), S: (0.717944, 0.3116, 1.032264)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Low grounded wide toe-root paddle_001",
+          "node": "ReviewedBody/Pelvis/Thigh_L/Shin_L/Foot_L",
+          "pivot": [
+            0.125411987304688,
+            -0.546000003814697,
+            -0.350002288818359
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_ymt04",
+          "rotation": [
+            -0.0274650733917952,
+            -0.0334245637059212,
+            0.0416184701025486
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.482838, -0.567078, -0.650477), S: (0.715084, 0.728429, 1.176337)]",
+          "local_scale": [
+            1.0,
+            0.999999940395355,
+            1.0
+          ],
+          "name": "shore_Large crouched bent rear thigh",
+          "node": "ReviewedBody/Pelvis/Thigh_R",
+          "pivot": [
+            -0.3533935546875,
+            0.0272998809814453,
+            0.0279998779296875
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_bt0ab",
+          "rotation": [
+            -0.0459195263683796,
+            -0.0163795594125986,
+            -0.0590648055076599
+          ],
+          "skin": false,
+          "surfaces": 7
+        },
+        {
+          "aabb": "[P: (-0.253796, -0.58298, -0.486642), S: (0.445316, 0.72858, 0.724642)]",
+          "local_scale": [
+            1.0,
+            0.999999940395355,
+            0.999999940395355
+          ],
+          "name": "shore_Sphere_012",
+          "node": "ReviewedBody/Pelvis/Thigh_R/Shin_R",
+          "pivot": [
+            -0.170989990234375,
+            -0.500500679016113,
+            0.280000686645508
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_pbrbg",
+          "rotation": [
+            0.075540117919445,
+            -0.0114776436239481,
+            0.0991895571351051
+          ],
+          "skin": false,
+          "surfaces": 4
+        },
+        {
+          "aabb": "[P: (-0.381772, -0.239173, -0.087826), S: (0.717944, 0.314186, 1.033711)]",
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "name": "shore_Low grounded wide toe-root paddle",
+          "node": "ReviewedBody/Pelvis/Thigh_R/Shin_R/Foot_R",
+          "pivot": [
+            -0.125381469726562,
+            -0.546000480651855,
+            -0.350002288818359
+          ],
+          "resource": "res://assets/encounters/shore.glb::ArrayMesh_tw3u4",
+          "rotation": [
+            -0.0274650771170855,
+            0.0334245637059212,
+            -0.0416184738278389
+          ],
+          "skin": false,
+          "surfaces": 4
+        }
+      ],
+      "meta": [
+        "encounter_species",
+        "encounter_limbs",
+        "encounter_ornaments",
+        "plate_height",
+        "target_radius",
+        "gait_position",
+        "gait_clock",
+        "gait_phase",
+        "gait_weight",
+        "gait_last_pose",
+        "gait_last_wind",
+        "gait_release",
+        "shown_hp"
+      ],
+      "players": [],
+      "rig": "EncounterRig",
+      "rig_asset": "shore",
+      "rig_meta": [
+        "authored_creature",
+        "reviewed_body",
+        "encounter_asset"
+      ],
+      "rig_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "root": "@Node3D@4100",
+      "skeletons": []
+    },
+    "release_tick": 52,
+    "key_rows": [
+      {
+        "tick": 1,
+        "sub": 0,
+        "cast": "",
+        "wind": 0.0,
+        "player_hp": 150.0,
+        "server_motion_release": {},
+        "wire_motion_release": {},
+        "server_pos": [
+          156.129501342773,
+          0.0,
+          28.075704574585
+        ],
+        "display_pos": [
+          156.129501342773,
+          0.0,
+          28.075704574585
+        ],
+        "warning": false,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      {
+        "tick": 35,
+        "sub": 0,
+        "cast": "swipe",
+        "wind": 0.82,
+        "player_hp": 150.0,
+        "server_motion_release": {},
+        "wire_motion_release": {},
+        "server_pos": [
+          160.402938842773,
+          0.0,
+          30.5739936828613
+        ],
+        "display_pos": [
+          160.309066772461,
+          0.0,
+          30.5191059112549
+        ],
+        "warning": true,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      {
+        "tick": 51,
+        "sub": 0,
+        "cast": "swipe",
+        "wind": 0.0199999999999998,
+        "player_hp": 150.0,
+        "server_motion_release": {},
+        "wire_motion_release": {},
+        "server_pos": [
+          160.402938842773,
+          0.0,
+          30.5739936828613
+        ],
+        "display_pos": [
+          160.402908325195,
+          0.0,
+          30.5739898681641
+        ],
+        "warning": true,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.164238721132278,
+              -0.374966740608215,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -1.05212724208832,
+              0.00385947013273835,
+              0.104556977748871
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -1.05212724208832,
+              -0.00385947013273835,
+              -0.104556977748871
+            ]
+          }
+        }
+      },
+      {
+        "tick": 52,
+        "sub": 0,
+        "cast": "",
+        "wind": 0.0,
+        "player_hp": 134.0,
+        "server_motion_release": {
+          "kind": "swipe",
+          "remaining": 1.45
+        },
+        "wire_motion_release": {
+          "kind": "swipe",
+          "remaining": 1.45000004768372
+        },
+        "server_pos": [
+          160.402938842773,
+          0.0,
+          30.5739936828613
+        ],
+        "display_pos": [
+          160.402908325195,
+          0.0,
+          30.5739898681641
+        ],
+        "warning": false,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.170000001788139,
+              -0.389999985694885,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -1.05999994277954,
+              0.0,
+              0.100000001490116
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -1.05999994277954,
+              0.0,
+              -0.100000001490116
+            ]
+          }
+        }
+      },
+      {
+        "tick": 53,
+        "sub": 0,
+        "cast": "",
+        "wind": 0.0,
+        "player_hp": 134.0,
+        "server_motion_release": {
+          "kind": "swipe",
+          "remaining": 1.4
+        },
+        "wire_motion_release": {
+          "kind": "swipe",
+          "remaining": 1.39999997615814
+        },
+        "server_pos": [
+          160.577758789062,
+          0.0,
+          30.676197052002
+        ],
+        "display_pos": [
+          160.440795898438,
+          0.0,
+          30.596134185791
+        ],
+        "warning": false,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.0,
+              -0.0888482853770256,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -0.495773673057556,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -0.124226316809654,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      {
+        "tick": 68,
+        "sub": 0,
+        "cast": "",
+        "wind": 0.0,
+        "player_hp": 134.0,
+        "server_motion_release": {
+          "kind": "swipe",
+          "remaining": 0.649999999999999
+        },
+        "wire_motion_release": {
+          "kind": "swipe",
+          "remaining": 0.649999976158142
+        },
+        "server_pos": [
+          161.626678466797,
+          0.0,
+          31.2894172668457
+        ],
+        "display_pos": [
+          161.626312255859,
+          0.0,
+          31.2892074584961
+        ],
+        "warning": false,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.0,
+              -0.0438292287290096,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -0.401642948389053,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -0.218357071280479,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      {
+        "tick": 69,
+        "sub": 0,
+        "cast": "",
+        "wind": 0.0,
+        "player_hp": 134.0,
+        "server_motion_release": {
+          "kind": "swipe",
+          "remaining": 0.599999999999999
+        },
+        "wire_motion_release": {
+          "kind": "swipe",
+          "remaining": 0.600000023841858
+        },
+        "server_pos": [
+          161.626678466797,
+          0.0,
+          31.2894172668457
+        ],
+        "display_pos": [
+          161.626495361328,
+          0.0,
+          31.2893180847168
+        ],
+        "warning": false,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.0461064837872982,
+              -0.105773702263832,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -0.287487506866455,
+              0.0,
+              0.0271214619278908
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              -0.287487506866455,
+              0.0,
+              -0.0271214619278908
+            ]
+          }
+        }
+      },
+      {
+        "tick": 77,
+        "sub": 0,
+        "cast": "",
+        "wind": 0.0,
+        "player_hp": 134.0,
+        "server_motion_release": {
+          "kind": "swipe",
+          "remaining": 0.199999999999999
+        },
+        "wire_motion_release": {
+          "kind": "swipe",
+          "remaining": 0.200000002980232
+        },
+        "server_pos": [
+          161.626678466797,
+          0.0,
+          31.2894172668457
+        ],
+        "display_pos": [
+          161.626647949219,
+          0.0,
+          31.2894134521484
+        ],
+        "warning": false,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      {
+        "tick": 81,
+        "sub": 0,
+        "cast": "swipe",
+        "wind": 0.82,
+        "player_hp": 134.0,
+        "server_motion_release": {},
+        "wire_motion_release": {},
+        "server_pos": [
+          161.626678466797,
+          0.0,
+          31.2894172668457
+        ],
+        "display_pos": [
+          161.626647949219,
+          0.0,
+          31.2894134521484
+        ],
+        "warning": true,
+        "actor_same": 283132307065,
+        "release_clock": -1.0,
+        "raw_pose": "idle",
+        "body_parts": {
+          "Pelvis/Chest": {
+            "p": [
+              0.0,
+              0.15749979019165,
+              0.313999176025391
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_L": {
+            "p": [
+              0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Pelvis/Chest/UpperArm_R": {
+            "p": [
+              -0.6156005859375,
+              0.365800142288208,
+              0.444000244140625
+            ],
+            "r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    ],
+    "classification": "INVESTIGATE existing upper-body recovery continuity; no new authored variant or authority changes"
+  },
+  "route": {
+    "scope": "Read-only exact 3255 scene geometry/current material identity, historical R105 normal-camera numerical poses at 1024x576; frustum sample only not occlusion, rendered pixel visibility, traversal or actual present camera proof",
+    "ground": {
+      "bounds": "[P: (-408.0, -0.695, -320.0), S: (720.0, 20.33409, 640.0)]",
+      "class": "ArrayMesh",
+      "mat": {
+        "class": "ShaderMaterial",
+        "name": "",
+        "path": "",
+        "shader_sha256": "355308e8b993cc5f43b4bce8ee7b2ac91e57156ff46564329bd2ad2743192cf0"
+      },
+      "resource": ""
+    },
+    "town_slots": 49,
+    "views": [
+      {
+        "tick": 187.0,
+        "sample": 0,
+        "task": "Meet Steward Ilyra",
+        "mesh_frustum_sample_count": 0
+      },
+      {
+        "tick": 541.0,
+        "sample": 35,
+        "task": "Meet the Lost Wayfarer",
+        "mesh_frustum_sample_count": 105
+      },
+      {
+        "tick": 792.0,
+        "sample": 60,
+        "task": "Meet the Lost Wayfarer",
+        "mesh_frustum_sample_count": 105
+      },
+      {
+        "tick": 998.0,
+        "sample": 80,
+        "task": "Meet the Lost Wayfarer",
+        "mesh_frustum_sample_count": 105
+      },
+      {
+        "tick": 1099.0,
+        "sample": 90,
+        "task": "Meet the Lost Wayfarer",
+        "mesh_frustum_sample_count": 102
+      },
+      {
+        "tick": 1179.0,
+        "sample": 98,
+        "task": "Speak to Tidekeeper Orin",
+        "mesh_frustum_sample_count": 25
+      },
+      {
+        "tick": 1230.0,
+        "sample": 103,
+        "task": "Defeat Shorebound Shade 1/4",
+        "mesh_frustum_sample_count": 0
+      }
+    ],
+    "scatter": "dummy headless transforms and bounds; no coverage or placement acceptance",
+    "proposal": "source inspection only, masked ground material blend along existing route and identified static opaque nonemissive Town0 finish; no geometry, collision, nav, anchor, quest, shared material or content edits"
+  },
+  "r3": {
+    "archive_sha256": "f43a2411c2912f0333bac27fe612bd7846dac7b9c8c5c9442d8a3d9cb224d304",
+    "helper_sha256": "011cfb63b6e7ff13ef3c64c4d5b9d96f9d75a3532fa7680088f0b5f4288bcca5",
+    "original_avatar_sha256": "56f4a0d5b64106e9bc4a681233cbbc53e9bbbd6f2172f2668c85223e5c0bf284",
+    "proposed_avatar_sha256": "dfe2540e63c353910c1b89d99409cfe0a2d05cfc0cac464ba46e2e2bd0364278",
+    "r101_manifest_counts": [
+      412,
+      117
+    ],
+    "r106_manifest_counts": [
+      413,
+      118
+    ],
+    "new_helper_present_in_these_manifests": false,
+    "r117": "game/runtime changes only; not mounted"
+  },
+  "status": "HOLD; evidence only; no player-visible release, no capture"
+}
