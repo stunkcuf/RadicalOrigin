@@ -1,0 +1,2245 @@
+{
+  "classification": "inspection only; no authoring, mount or render acceptance",
+  "category_key": {
+    "1": "exact 40 current Art R05 cottage structural slots",
+    "2": "26 semantic wall/pier structural inspection slots",
+    "3": "protected landmark geometry",
+    "4": "other protected Town0 surfaces",
+    "5": "protected BasinGround geometry",
+    "6": "other visible-tree opaque static world geometry"
+  },
+  "unique_historic_matched_80": 80,
+  "art_reference_sha256": "d66414160a422dc8f9689a66bc9398e116faeae49fc2008aeb771d9abe2911fd",
+  "views": [
+    {
+      "tick": 187,
+      "task": "Meet Steward Ilyra",
+      "camera_sample": {
+        "basis_x": [
+          0.803962230682373,
+          0.0,
+          -0.594680368900299
+        ],
+        "basis_y": [
+          -0.392291516065598,
+          0.751557290554047,
+          -0.530348062515259
+        ],
+        "basis_z": [
+          0.446936368942261,
+          0.65966784954071,
+          0.604223668575287
+        ],
+        "distance": 10.0,
+        "eye": [
+          -0.2099609375,
+          7.83199977874756,
+          18.2998046875
+        ],
+        "far": 220.0,
+        "fov": 64.0,
+        "goal": "(-8.0, 0.0, 11.0)",
+        "keep_aspect": 1.0,
+        "labels": [
+          {
+            "distance_from_eye": 26.7197570800781,
+            "in_frustum": false,
+            "kind": "TrailWaymark0 directions",
+            "p": [
+              23.1681423187256,
+              4.63266229629517,
+              30.8367080688477
+            ],
+            "range_end": 22.0,
+            "screen": [
+              183.566040039062,
+              -239.839813232422
+            ],
+            "text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+            "tree_visible": true,
+            "within_range": false
+          },
+          {
+            "distance_from_eye": 195.744445800781,
+            "in_frustum": false,
+            "kind": "Tidewatch Refuge",
+            "p": [
+              188.0,
+              4.80000019073486,
+              72.0
+            ],
+            "range_end": 22.0,
+            "screen": [
+              31.7345581054688,
+              -132.774749755859
+            ],
+            "text": "Tidewatch Refuge",
+            "tree_visible": true,
+            "within_range": false
+          }
+        ],
+        "near": 0.0500000007450581,
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "pitch": 5.2,
+        "projection": 0.0,
+        "shelter": {
+          "p": [
+            87.0,
+            0.0,
+            34.0
+          ],
+          "tree_visible": false
+        },
+        "task": "Meet Steward Ilyra",
+        "tick": 187.0,
+        "viewport": [
+          1024.0,
+          576.0
+        ],
+        "wall_ms": 2.0,
+        "yaw": 1.05165021254837
+      },
+      "camera_projection_residual_max_px": 2.6208148710793466e-05,
+      "coverage": {
+        "width": 1024,
+        "height": 576,
+        "combined_inspection_projection_samples": 0,
+        "combined_nearest_known_geometry_samples": 0,
+        "no_known_hit": 0,
+        "categories": {
+          "1": {
+            "triangles": 0,
+            "projection_samples": 0,
+            "nearest_known_geometry_samples": 0
+          },
+          "2": {
+            "triangles": 0,
+            "projection_samples": 0,
+            "nearest_known_geometry_samples": 0
+          },
+          "3": {
+            "triangles": 0,
+            "projection_samples": 0,
+            "nearest_known_geometry_samples": 0
+          },
+          "4": {
+            "triangles": 0,
+            "projection_samples": 0,
+            "nearest_known_geometry_samples": 0
+          },
+          "5": {
+            "triangles": 230400,
+            "projection_samples": 589824,
+            "nearest_known_geometry_samples": 318553
+          },
+          "6": {
+            "triangles": 108204,
+            "projection_samples": 271696,
+            "nearest_known_geometry_samples": 271271
+          }
+        },
+        "projection_percent": 0.0,
+        "nearest_known_geometry_percent": 0.0,
+        "cottages_nearest_percent": 0.0,
+        "walls_nearest_percent": 0.0
+      },
+      "matched_cottage_slots": 40,
+      "matched_wall_pier_slots": 26,
+      "near_slots": 0,
+      "far_slots": 40,
+      "tower_slots": 9,
+      "protected_town_slots": 161,
+      "all_meshes": 3421,
+      "all_surfaces_by_category": {
+        "1": 40,
+        "2": 26,
+        "3": 9,
+        "4": 161,
+        "5": 1,
+        "6": 3517
+      },
+      "omitted_frustum_surfaces": {
+        "6:ShaderMaterial": 6
+      },
+      "omitted_multimesh_instances": 18186,
+      "omitted_multimesh_groups": [
+        {
+          "count": 336,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@188"
+        },
+        {
+          "count": 22,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@189"
+        },
+        {
+          "count": 298,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@193"
+        },
+        {
+          "count": 20,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@194"
+        },
+        {
+          "count": 907,
+          "path": "Windreach/@MultiMeshInstance3D@227"
+        },
+        {
+          "count": 2718,
+          "path": "Windreach/@MultiMeshInstance3D@228"
+        },
+        {
+          "count": 35,
+          "path": "Windreach/@MultiMeshInstance3D@229"
+        },
+        {
+          "count": 13850,
+          "path": "Windreach/@MultiMeshInstance3D@230"
+        }
+      ],
+      "shared_material_crossings": 2,
+      "alias_details": [
+        {
+          "counts_by_category": {
+            "4": 29,
+            "2": 8
+          },
+          "rows": [
+            {
+              "cat": 4,
+              "path": "@Node3D@870/@MeshInstance3D@871",
+              "match": "",
+              "anchor": [
+                180.600006103516,
+                0.0,
+                48.7999992370605
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@870/@MeshInstance3D@872",
+              "match": "",
+              "anchor": [
+                180.600006103516,
+                0.0,
+                48.7999992370605
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@870/@MeshInstance3D@877",
+              "match": "",
+              "anchor": [
+                180.600006103516,
+                0.0,
+                48.7999992370605
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@878/@MeshInstance3D@879",
+              "match": "",
+              "anchor": [
+                176.5,
+                0.0,
+                75.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@878/@MeshInstance3D@880",
+              "match": "",
+              "anchor": [
+                176.5,
+                0.0,
+                75.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@878/@MeshInstance3D@885",
+              "match": "",
+              "anchor": [
+                176.5,
+                0.0,
+                75.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@891/@MeshInstance3D@892",
+              "match": "",
+              "anchor": [
+                195.399993896484,
+                0.0,
+                48.7999992370605
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@891/@MeshInstance3D@893",
+              "match": "",
+              "anchor": [
+                195.399993896484,
+                0.0,
+                48.7999992370605
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@891/@MeshInstance3D@898",
+              "match": "",
+              "anchor": [
+                195.399993896484,
+                0.0,
+                48.7999992370605
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@899/@MeshInstance3D@900",
+              "match": "",
+              "anchor": [
+                199.5,
+                0.0,
+                75.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@899/@MeshInstance3D@901",
+              "match": "",
+              "anchor": [
+                199.5,
+                0.0,
+                75.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@899/@MeshInstance3D@906",
+              "match": "",
+              "anchor": [
+                199.5,
+                0.0,
+                75.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@MeshInstance3D@910",
+              "match": "@MeshInstance3D@910",
+              "anchor": [
+                183.100006103516,
+                2.0699999332428,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@MeshInstance3D@915",
+              "match": "@MeshInstance3D@915",
+              "anchor": [
+                180.699996948242,
+                2.0699999332428,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@Node3D@918/@MeshInstance3D@920",
+              "match": "@Node3D@918/@MeshInstance3D@920",
+              "anchor": [
+                184.350006103516,
+                0.0,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@Node3D@918/@MeshInstance3D@921",
+              "match": "@Node3D@918/@MeshInstance3D@921",
+              "anchor": [
+                184.350006103516,
+                0.0,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@MeshInstance3D@927",
+              "match": "@MeshInstance3D@927",
+              "anchor": [
+                192.899993896484,
+                2.0699999332428,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@MeshInstance3D@932",
+              "match": "@MeshInstance3D@932",
+              "anchor": [
+                195.300003051758,
+                2.0699999332428,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@Node3D@935/@MeshInstance3D@937",
+              "match": "@Node3D@935/@MeshInstance3D@937",
+              "anchor": [
+                191.649993896484,
+                0.0,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@Node3D@935/@MeshInstance3D@938",
+              "match": "@Node3D@935/@MeshInstance3D@938",
+              "anchor": [
+                191.649993896484,
+                0.0,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@MeshInstance3D@943",
+              "match": "",
+              "anchor": [
+                184.350006103516,
+                2.73000001907349,
+                46.5499992370605
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@946/@MeshInstance3D@947",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                52.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@946/@MeshInstance3D@948",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                52.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@951/@MeshInstance3D@952",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                60.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@951/@MeshInstance3D@953",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                60.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@956/@MeshInstance3D@957",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                68.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@956/@MeshInstance3D@958",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                68.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@961/@MeshInstance3D@962",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                76.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@961/@MeshInstance3D@963",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                76.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@966/@MeshInstance3D@967",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                52.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@966/@MeshInstance3D@968",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                52.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@971/@MeshInstance3D@972",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                60.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@971/@MeshInstance3D@973",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                60.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@976/@MeshInstance3D@977",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                68.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@976/@MeshInstance3D@978",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                68.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@981/@MeshInstance3D@982",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                76.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@981/@MeshInstance3D@983",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                76.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "counts_by_category": {
+            "2": 2,
+            "4": 8
+          },
+          "rows": [
+            {
+              "cat": 2,
+              "path": "@Node3D@918/@MeshInstance3D@922",
+              "match": "@Node3D@918/@MeshInstance3D@922",
+              "anchor": [
+                184.350006103516,
+                0.0,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 2,
+              "path": "@Node3D@935/@MeshInstance3D@939",
+              "match": "@Node3D@935/@MeshInstance3D@939",
+              "anchor": [
+                191.649993896484,
+                0.0,
+                46.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@946/@MeshInstance3D@950",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                52.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@951/@MeshInstance3D@955",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                60.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@956/@MeshInstance3D@960",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                68.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@961/@MeshInstance3D@965",
+              "match": "",
+              "anchor": [
+                182.100006103516,
+                0.0,
+                76.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@966/@MeshInstance3D@970",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                52.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@971/@MeshInstance3D@975",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                60.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@976/@MeshInstance3D@980",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                68.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            },
+            {
+              "cat": 4,
+              "path": "@Node3D@981/@MeshInstance3D@985",
+              "match": "",
+              "anchor": [
+                193.899993896484,
+                0.0,
+                76.0
+              ],
+              "mesh": "",
+              "material": "",
+              "name": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tick": 541,
+      "task": "Meet the Lost Wayfarer",
+      "camera_sample": {
+        "basis_x": [
+          -0.123985886573792,
+          0.0,
+          0.992283999919891
+        ],
+        "basis_y": [
+          0.314470827579498,
+          0.948453545570374,
+          0.0392931289970875
+        ],
+        "basis_z": [
+          -0.941135287284851,
+          0.316916167736053,
+          -0.117594853043556
+        ],
+        "distance": 10.0,
+        "eye": [
+          13.5302734375,
+          5.13987302780151,
+          21.99365234375
+        ],
+        "far": 220.0,
+        "fov": 64.0,
+        "goal": "(184.0, 0.0, 58.0)",
+        "keep_aspect": 1.0,
+        "labels": [
+          {
+            "distance_from_eye": 13.089898109436,
+            "in_frustum": true,
+            "kind": "TrailWaymark0 directions",
+            "p": [
+              23.1681423187256,
+              4.63266229629517,
+              30.8367080688477
+            ],
+            "range_end": 22.0,
+            "screen": [
+              852.129455566406,
+              157.993072509766
+            ],
+            "text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+            "tree_visible": true,
+            "within_range": true
+          },
+          {
+            "distance_from_eye": 181.495010375977,
+            "in_frustum": true,
+            "kind": "Tidewatch Refuge",
+            "p": [
+              188.0,
+              4.80000019073486,
+              72.0
+            ],
+            "range_end": 22.0,
+            "screen": [
+              587.797973632812,
+              134.966613769531
+            ],
+            "text": "Tidewatch Refuge",
+            "tree_visible": true,
+            "within_range": false
+          }
+        ],
+        "near": 0.0500000007450581,
+        "p": [
+          24.525785446167,
+          0.0,
+          23.3626804351807
+        ],
+        "pitch": 5.2,
+        "projection": 0.0,
+        "shelter": {
+          "p": [
+            87.0,
+            0.0,
+            34.0
+          ],
+          "tree_visible": false
+        },
+        "task": "Meet the Lost Wayfarer",
+        "tick": 541.0,
+        "viewport": [
+          1024.0,
+          576.0
+        ],
+        "wall_ms": 17665.0,
+        "yaw": -1.78467144697348
+      },
+      "camera_projection_residual_max_px": 3.482700731183286e-05,
+      "coverage": {
+        "width": 1024,
+        "height": 576,
+        "combined_inspection_projection_samples": 2262,
+        "combined_nearest_known_geometry_samples": 217,
+        "no_known_hit": 114196,
+        "categories": {
+          "1": {
+            "triangles": 41518,
+            "projection_samples": 2238,
+            "nearest_known_geometry_samples": 217
+          },
+          "2": {
+            "triangles": 480,
+            "projection_samples": 82,
+            "nearest_known_geometry_samples": 0
+          },
+          "3": {
+            "triangles": 1986,
+            "projection_samples": 80,
+            "nearest_known_geometry_samples": 0
+          },
+          "4": {
+            "triangles": 22994,
+            "projection_samples": 828,
+            "nearest_known_geometry_samples": 6
+          },
+          "5": {
+            "triangles": 230400,
+            "projection_samples": 473358,
+            "nearest_known_geometry_samples": 466169
+          },
+          "6": {
+            "triangles": 11100,
+            "projection_samples": 10636,
+            "nearest_known_geometry_samples": 9236
+          }
+        },
+        "projection_percent": 0.3835,
+        "nearest_known_geometry_percent": 0.0368,
+        "cottages_nearest_percent": 0.0368,
+        "walls_nearest_percent": 0.0
+      },
+      "matched_cottage_slots": 40,
+      "matched_wall_pier_slots": 26,
+      "near_slots": 0,
+      "far_slots": 40,
+      "tower_slots": 9,
+      "protected_town_slots": 161,
+      "all_meshes": 3421,
+      "all_surfaces_by_category": {
+        "1": 40,
+        "2": 26,
+        "3": 9,
+        "4": 161,
+        "5": 1,
+        "6": 3517
+      },
+      "omitted_frustum_surfaces": {
+        "4:ShaderMaterial": 1,
+        "6:ShaderMaterial": 1
+      },
+      "omitted_multimesh_instances": 18186,
+      "omitted_multimesh_groups": [
+        {
+          "count": 336,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@188"
+        },
+        {
+          "count": 22,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@189"
+        },
+        {
+          "count": 298,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@193"
+        },
+        {
+          "count": 20,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@194"
+        },
+        {
+          "count": 907,
+          "path": "Windreach/@MultiMeshInstance3D@227"
+        },
+        {
+          "count": 2718,
+          "path": "Windreach/@MultiMeshInstance3D@228"
+        },
+        {
+          "count": 35,
+          "path": "Windreach/@MultiMeshInstance3D@229"
+        },
+        {
+          "count": 13850,
+          "path": "Windreach/@MultiMeshInstance3D@230"
+        }
+      ],
+      "shared_material_crossings": 2,
+      "alias_details": null
+    },
+    {
+      "tick": 792,
+      "task": "Meet the Lost Wayfarer",
+      "camera_sample": {
+        "basis_x": [
+          0.0901120752096176,
+          0.0,
+          0.995931625366211
+        ],
+        "basis_y": [
+          0.306638479232788,
+          0.951421618461609,
+          -0.0277447067201138
+        ],
+        "basis_z": [
+          -0.947550892829895,
+          0.307891100645065,
+          0.0857345759868622
+        ],
+        "distance": 10.0,
+        "eye": [
+          82.9599609375,
+          8.49570751190186,
+          33.4609375
+        ],
+        "far": 220.0,
+        "fov": 64.0,
+        "goal": "(108.8233, 0.0, 32.45969)",
+        "keep_aspect": 1.0,
+        "labels": [
+          {
+            "distance_from_eye": 59.9739189147949,
+            "in_frustum": false,
+            "kind": "TrailWaymark0 directions",
+            "p": [
+              23.1681423187256,
+              4.63266229629517,
+              30.8367080688477
+            ],
+            "range_end": 22.0,
+            "screen": [
+              578.759155273438,
+              104.972320556641
+            ],
+            "text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+            "tree_visible": true,
+            "within_range": false
+          },
+          {
+            "distance_from_eye": 111.947883605957,
+            "in_frustum": true,
+            "kind": "Tidewatch Refuge",
+            "p": [
+              188.0,
+              4.80000019073486,
+              72.0
+            ],
+            "range_end": 22.0,
+            "screen": [
+              738.497314453125,
+              157.236297607422
+            ],
+            "text": "Tidewatch Refuge",
+            "tree_visible": true,
+            "within_range": false
+          }
+        ],
+        "near": 0.0500000007450581,
+        "p": [
+          93.8232345581055,
+          0.0,
+          32.458568572998
+        ],
+        "pitch": 5.2,
+        "projection": 0.0,
+        "shelter": {
+          "p": [
+            87.0,
+            0.0,
+            34.0
+          ],
+          "tree_visible": true
+        },
+        "task": "Meet the Lost Wayfarer",
+        "tick": 792.0,
+        "viewport": [
+          1024.0,
+          576.0
+        ],
+        "wall_ms": 30254.0,
+        "yaw": -1.57087072323491
+      },
+      "camera_projection_residual_max_px": 3.482700731183286e-05,
+      "coverage": {
+        "width": 1024,
+        "height": 576,
+        "combined_inspection_projection_samples": 9664,
+        "combined_nearest_known_geometry_samples": 3653,
+        "no_known_hit": 134808,
+        "categories": {
+          "1": {
+            "triangles": 41518,
+            "projection_samples": 9558,
+            "nearest_known_geometry_samples": 3602
+          },
+          "2": {
+            "triangles": 480,
+            "projection_samples": 208,
+            "nearest_known_geometry_samples": 51
+          },
+          "3": {
+            "triangles": 1986,
+            "projection_samples": 330,
+            "nearest_known_geometry_samples": 34
+          },
+          "4": {
+            "triangles": 22994,
+            "projection_samples": 3447,
+            "nearest_known_geometry_samples": 134
+          },
+          "5": {
+            "triangles": 230400,
+            "projection_samples": 454335,
+            "nearest_known_geometry_samples": 450747
+          },
+          "6": {
+            "triangles": 944,
+            "projection_samples": 448,
+            "nearest_known_geometry_samples": 448
+          }
+        },
+        "projection_percent": 1.6385,
+        "nearest_known_geometry_percent": 0.6193,
+        "cottages_nearest_percent": 0.6107,
+        "walls_nearest_percent": 0.0086
+      },
+      "matched_cottage_slots": 40,
+      "matched_wall_pier_slots": 26,
+      "near_slots": 0,
+      "far_slots": 40,
+      "tower_slots": 9,
+      "protected_town_slots": 161,
+      "all_meshes": 3121,
+      "all_surfaces_by_category": {
+        "1": 40,
+        "2": 26,
+        "3": 9,
+        "4": 161,
+        "5": 1,
+        "6": 3139
+      },
+      "omitted_frustum_surfaces": {
+        "4:ShaderMaterial": 1,
+        "6:ShaderMaterial": 1
+      },
+      "omitted_multimesh_instances": 18186,
+      "omitted_multimesh_groups": [
+        {
+          "count": 336,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@188"
+        },
+        {
+          "count": 22,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@189"
+        },
+        {
+          "count": 298,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@193"
+        },
+        {
+          "count": 20,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@194"
+        },
+        {
+          "count": 907,
+          "path": "Windreach/@MultiMeshInstance3D@227"
+        },
+        {
+          "count": 2718,
+          "path": "Windreach/@MultiMeshInstance3D@228"
+        },
+        {
+          "count": 35,
+          "path": "Windreach/@MultiMeshInstance3D@229"
+        },
+        {
+          "count": 13850,
+          "path": "Windreach/@MultiMeshInstance3D@230"
+        }
+      ],
+      "shared_material_crossings": 2,
+      "alias_details": null
+    },
+    {
+      "tick": 998,
+      "task": "Meet the Lost Wayfarer",
+      "camera_sample": {
+        "basis_x": [
+          -0.324157685041428,
+          0.0,
+          0.946003079414368
+        ],
+        "basis_y": [
+          0.298411309719086,
+          0.948944091796875,
+          0.102253705263138
+        ],
+        "basis_z": [
+          -0.897704005241394,
+          0.315444320440292,
+          -0.307607501745224
+        ],
+        "distance": 10.0,
+        "eye": [
+          138.9267578125,
+          5.2000036239624,
+          42.22412109375
+        ],
+        "far": 220.0,
+        "fov": 64.0,
+        "goal": "(162.2635, 0.0, 51.55308)",
+        "keep_aspect": 1.0,
+        "labels": [
+          {
+            "distance_from_eye": 116.318748474121,
+            "in_frustum": false,
+            "kind": "TrailWaymark0 directions",
+            "p": [
+              23.1681423187256,
+              4.63266229629517,
+              30.8367080688477
+            ],
+            "range_end": 22.0,
+            "screen": [
+              397.028198242188,
+              132.221115112305
+            ],
+            "text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+            "tree_visible": true,
+            "within_range": false
+          },
+          {
+            "distance_from_eye": 57.4016189575195,
+            "in_frustum": true,
+            "kind": "Tidewatch Refuge",
+            "p": [
+              188.0,
+              4.80000019073486,
+              72.0
+            ],
+            "range_end": 22.0,
+            "screen": [
+              617.943115234375,
+              138.432968139648
+            ],
+            "text": "Tidewatch Refuge",
+            "tree_visible": true,
+            "within_range": false
+          }
+        ],
+        "near": 0.0500000007450581,
+        "p": [
+          149.389511108398,
+          0.0,
+          45.8023376464844
+        ],
+        "pitch": 5.2,
+        "projection": 0.0,
+        "shelter": {
+          "p": [
+            87.0,
+            0.0,
+            34.0
+          ],
+          "tree_visible": false
+        },
+        "task": "Meet the Lost Wayfarer",
+        "tick": 998.0,
+        "viewport": [
+          1024.0,
+          576.0
+        ],
+        "wall_ms": 40529.0,
+        "yaw": -1.99089768926571
+      },
+      "camera_projection_residual_max_px": 2.6208148710793466e-05,
+      "coverage": {
+        "width": 1024,
+        "height": 576,
+        "combined_inspection_projection_samples": 75398,
+        "combined_nearest_known_geometry_samples": 70235,
+        "no_known_hit": 105248,
+        "categories": {
+          "1": {
+            "triangles": 83687,
+            "projection_samples": 74786,
+            "nearest_known_geometry_samples": 69407
+          },
+          "2": {
+            "triangles": 480,
+            "projection_samples": 828,
+            "nearest_known_geometry_samples": 828
+          },
+          "3": {
+            "triangles": 5964,
+            "projection_samples": 1817,
+            "nearest_known_geometry_samples": 0
+          },
+          "4": {
+            "triangles": 40240,
+            "projection_samples": 19864,
+            "nearest_known_geometry_samples": 6010
+          },
+          "5": {
+            "triangles": 230400,
+            "projection_samples": 476455,
+            "nearest_known_geometry_samples": 406774
+          },
+          "6": {
+            "triangles": 944,
+            "projection_samples": 1557,
+            "nearest_known_geometry_samples": 1557
+          }
+        },
+        "projection_percent": 12.7831,
+        "nearest_known_geometry_percent": 11.9078,
+        "cottages_nearest_percent": 11.7674,
+        "walls_nearest_percent": 0.1404
+      },
+      "matched_cottage_slots": 40,
+      "matched_wall_pier_slots": 26,
+      "near_slots": 20,
+      "far_slots": 20,
+      "tower_slots": 9,
+      "protected_town_slots": 161,
+      "all_meshes": 2808,
+      "all_surfaces_by_category": {
+        "1": 40,
+        "2": 26,
+        "3": 9,
+        "4": 161,
+        "5": 1,
+        "6": 2745
+      },
+      "omitted_frustum_surfaces": {
+        "4:ShaderMaterial": 1,
+        "6:ShaderMaterial": 1
+      },
+      "omitted_multimesh_instances": 18186,
+      "omitted_multimesh_groups": [
+        {
+          "count": 336,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@188"
+        },
+        {
+          "count": 22,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@189"
+        },
+        {
+          "count": 298,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@193"
+        },
+        {
+          "count": 20,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@194"
+        },
+        {
+          "count": 907,
+          "path": "Windreach/@MultiMeshInstance3D@227"
+        },
+        {
+          "count": 2718,
+          "path": "Windreach/@MultiMeshInstance3D@228"
+        },
+        {
+          "count": 35,
+          "path": "Windreach/@MultiMeshInstance3D@229"
+        },
+        {
+          "count": 13850,
+          "path": "Windreach/@MultiMeshInstance3D@230"
+        }
+      ],
+      "shared_material_crossings": 2,
+      "alias_details": null
+    },
+    {
+      "tick": 1099,
+      "task": "Meet the Lost Wayfarer",
+      "camera_sample": {
+        "basis_x": [
+          -0.0983976796269417,
+          0.0,
+          0.995147168636322
+        ],
+        "basis_y": [
+          0.314878612756729,
+          0.948621213436127,
+          0.0311344154179096
+        ],
+        "basis_z": [
+          -0.944017708301544,
+          0.316414088010788,
+          -0.093342125415802
+        ],
+        "distance": 10.0,
+        "eye": [
+          163.5947265625,
+          5.19843626022339,
+          56.65673828125
+        ],
+        "far": 220.0,
+        "fov": 64.0,
+        "goal": "(184.0, 0.0, 58.0)",
+        "keep_aspect": 1.0,
+        "labels": [
+          {
+            "distance_from_eye": 142.781723022461,
+            "in_frustum": false,
+            "kind": "TrailWaymark0 directions",
+            "p": [
+              23.1681423187256,
+              4.63266229629517,
+              30.8367080688477
+            ],
+            "range_end": 22.0,
+            "screen": [
+              552.610168457031,
+              132.228012084961
+            ],
+            "text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+            "tree_visible": true,
+            "within_range": false
+          },
+          {
+            "distance_from_eye": 28.8303966522217,
+            "in_frustum": true,
+            "kind": "Tidewatch Refuge",
+            "p": [
+              188.0,
+              4.80000019073486,
+              72.0
+            ],
+            "range_end": 22.0,
+            "screen": [
+              753.105346679688,
+              142.137420654297
+            ],
+            "text": "Tidewatch Refuge",
+            "tree_visible": true,
+            "within_range": false
+          }
+        ],
+        "near": 0.0500000007450581,
+        "p": [
+          174.601470947266,
+          0.0,
+          57.8475151062012
+        ],
+        "pitch": 5.2,
+        "projection": 0.0,
+        "shelter": {
+          "p": [
+            87.0,
+            0.0,
+            34.0
+          ],
+          "tree_visible": false
+        },
+        "task": "Meet the Lost Wayfarer",
+        "tick": 1099.0,
+        "viewport": [
+          1024.0,
+          576.0
+        ],
+        "wall_ms": 45570.0,
+        "yaw": -1.5931779874523
+      },
+      "camera_projection_residual_max_px": 9.586216333445918e-05,
+      "coverage": {
+        "width": 1024,
+        "height": 576,
+        "combined_inspection_projection_samples": 379244,
+        "combined_nearest_known_geometry_samples": 340539,
+        "no_known_hit": 81671,
+        "categories": {
+          "1": {
+            "triangles": 97416,
+            "projection_samples": 379244,
+            "nearest_known_geometry_samples": 340539
+          },
+          "2": {
+            "triangles": 480,
+            "projection_samples": 10307,
+            "nearest_known_geometry_samples": 0
+          },
+          "3": {
+            "triangles": 5964,
+            "projection_samples": 18443,
+            "nearest_known_geometry_samples": 17724
+          },
+          "4": {
+            "triangles": 44736,
+            "projection_samples": 93208,
+            "nearest_known_geometry_samples": 36481
+          },
+          "5": {
+            "triangles": 230400,
+            "projection_samples": 468579,
+            "nearest_known_geometry_samples": 111863
+          },
+          "6": {
+            "triangles": 944,
+            "projection_samples": 1590,
+            "nearest_known_geometry_samples": 1546
+          }
+        },
+        "projection_percent": 64.2978,
+        "nearest_known_geometry_percent": 57.7357,
+        "cottages_nearest_percent": 57.7357,
+        "walls_nearest_percent": 0.0
+      },
+      "matched_cottage_slots": 40,
+      "matched_wall_pier_slots": 26,
+      "near_slots": 40,
+      "far_slots": 0,
+      "tower_slots": 9,
+      "protected_town_slots": 161,
+      "all_meshes": 2808,
+      "all_surfaces_by_category": {
+        "1": 40,
+        "2": 26,
+        "3": 9,
+        "4": 161,
+        "5": 1,
+        "6": 2745
+      },
+      "omitted_frustum_surfaces": {
+        "4:ShaderMaterial": 1,
+        "6:ShaderMaterial": 1
+      },
+      "omitted_multimesh_instances": 18186,
+      "omitted_multimesh_groups": [
+        {
+          "count": 336,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@188"
+        },
+        {
+          "count": 22,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@189"
+        },
+        {
+          "count": 298,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@193"
+        },
+        {
+          "count": 20,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@194"
+        },
+        {
+          "count": 907,
+          "path": "Windreach/@MultiMeshInstance3D@227"
+        },
+        {
+          "count": 2718,
+          "path": "Windreach/@MultiMeshInstance3D@228"
+        },
+        {
+          "count": 35,
+          "path": "Windreach/@MultiMeshInstance3D@229"
+        },
+        {
+          "count": 13850,
+          "path": "Windreach/@MultiMeshInstance3D@230"
+        }
+      ],
+      "shared_material_crossings": 2,
+      "alias_details": null
+    },
+    {
+      "tick": 1179,
+      "task": "Speak to Tidekeeper Orin",
+      "camera_sample": {
+        "basis_x": [
+          0.815123558044434,
+          0.0,
+          -0.579287171363831
+        ],
+        "basis_y": [
+          -0.183550834655762,
+          0.948473513126373,
+          -0.258277118206024
+        ],
+        "basis_z": [
+          0.549438536167145,
+          0.316856384277344,
+          0.77312308549881
+        ],
+        "distance": 10.0,
+        "eye": [
+          181.7763671875,
+          5.19999837875366,
+          55.86376953125
+        ],
+        "far": 220.0,
+        "fov": 64.0,
+        "goal": "(169.0, 0.0, 39.0)",
+        "keep_aspect": 1.0,
+        "labels": [
+          {
+            "distance_from_eye": 160.571624755859,
+            "in_frustum": true,
+            "kind": "TrailWaymark0 directions",
+            "p": [
+              23.1681423187256,
+              4.63266229629517,
+              30.8367080688477
+            ],
+            "range_end": 22.0,
+            "screen": [
+              16.0497436523438,
+              136.612838745117
+            ],
+            "text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+            "tree_visible": true,
+            "within_range": false
+          },
+          {
+            "distance_from_eye": 17.299467086792,
+            "in_frustum": false,
+            "kind": "Tidewatch Refuge",
+            "p": [
+              188.0,
+              4.80000019073486,
+              72.0
+            ],
+            "range_end": 22.0,
+            "screen": [
+              636.942077636719,
+              121.701431274414
+            ],
+            "text": "Tidewatch Refuge",
+            "tree_visible": true,
+            "within_range": true
+          }
+        ],
+        "near": 0.0500000007450581,
+        "p": [
+          175.531005859375,
+          0.0,
+          46.9339065551758
+        ],
+        "pitch": 5.2,
+        "projection": 0.0,
+        "shelter": {
+          "p": [
+            87.0,
+            0.0,
+            34.0
+          ],
+          "tree_visible": false
+        },
+        "task": "Speak to Tidekeeper Orin",
+        "tick": 1179.0,
+        "viewport": [
+          1024.0,
+          576.0
+        ],
+        "wall_ms": 49597.0,
+        "yaw": 0.682790268975644
+      },
+      "camera_projection_residual_max_px": 0.00014827846166554082,
+      "coverage": {
+        "width": 1024,
+        "height": 576,
+        "combined_inspection_projection_samples": 192038,
+        "combined_nearest_known_geometry_samples": 115853,
+        "no_known_hit": 91560,
+        "categories": {
+          "1": {
+            "triangles": 24928,
+            "projection_samples": 144503,
+            "nearest_known_geometry_samples": 74366
+          },
+          "2": {
+            "triangles": 240,
+            "projection_samples": 47535,
+            "nearest_known_geometry_samples": 41487
+          },
+          "3": {
+            "triangles": 5932,
+            "projection_samples": 112361,
+            "nearest_known_geometry_samples": 112361
+          },
+          "4": {
+            "triangles": 10423,
+            "projection_samples": 54790,
+            "nearest_known_geometry_samples": 27368
+          },
+          "5": {
+            "triangles": 230400,
+            "projection_samples": 473080,
+            "nearest_known_geometry_samples": 242569
+          },
+          "6": {
+            "triangles": 68668,
+            "projection_samples": 9150,
+            "nearest_known_geometry_samples": 113
+          }
+        },
+        "projection_percent": 32.5585,
+        "nearest_known_geometry_percent": 19.642,
+        "cottages_nearest_percent": 12.6082,
+        "walls_nearest_percent": 7.0338
+      },
+      "matched_cottage_slots": 40,
+      "matched_wall_pier_slots": 26,
+      "near_slots": 40,
+      "far_slots": 0,
+      "tower_slots": 9,
+      "protected_town_slots": 161,
+      "all_meshes": 2808,
+      "all_surfaces_by_category": {
+        "1": 40,
+        "2": 26,
+        "3": 9,
+        "4": 161,
+        "5": 1,
+        "6": 2745
+      },
+      "omitted_frustum_surfaces": {
+        "6:ShaderMaterial": 8
+      },
+      "omitted_multimesh_instances": 18186,
+      "omitted_multimesh_groups": [
+        {
+          "count": 336,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@188"
+        },
+        {
+          "count": 22,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@189"
+        },
+        {
+          "count": 298,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@193"
+        },
+        {
+          "count": 20,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@194"
+        },
+        {
+          "count": 907,
+          "path": "Windreach/@MultiMeshInstance3D@227"
+        },
+        {
+          "count": 2718,
+          "path": "Windreach/@MultiMeshInstance3D@228"
+        },
+        {
+          "count": 35,
+          "path": "Windreach/@MultiMeshInstance3D@229"
+        },
+        {
+          "count": 13850,
+          "path": "Windreach/@MultiMeshInstance3D@230"
+        }
+      ],
+      "shared_material_crossings": 2,
+      "alias_details": null
+    },
+    {
+      "tick": 1230,
+      "task": "Defeat Shorebound Shade 1/4",
+      "camera_sample": {
+        "basis_x": [
+          0.703507363796234,
+          0.0,
+          -0.710687935352325
+        ],
+        "basis_y": [
+          -0.235101833939552,
+          0.943697810173035,
+          -0.232726439833641
+        ],
+        "basis_z": [
+          0.670674681663513,
+          0.330808818340302,
+          0.663898408412933
+        ],
+        "distance": 10.0,
+        "eye": [
+          177.92578125,
+          5.19999837875366,
+          48.1328125
+        ],
+        "far": 220.0,
+        "fov": 64.0,
+        "goal": "(156.0, 0.0, 28.0)",
+        "keep_aspect": 1.0,
+        "labels": [
+          {
+            "distance_from_eye": 155.722198486328,
+            "in_frustum": true,
+            "kind": "TrailWaymark0 directions",
+            "p": [
+              23.1681423187256,
+              4.63266229629517,
+              30.8367080688477
+            ],
+            "range_end": 22.0,
+            "screen": [
+              126.473876953125,
+              128.834747314453
+            ],
+            "text": "W  Waystation  ~30 m\nE  Tidewatch  ~160 m\nN  Lenswatch Camp  ~250 m",
+            "tree_visible": true,
+            "within_range": false
+          },
+          {
+            "distance_from_eye": 25.9093132019043,
+            "in_frustum": false,
+            "kind": "Tidewatch Refuge",
+            "p": [
+              188.0,
+              4.80000019073486,
+              72.0
+            ],
+            "range_end": 22.0,
+            "screen": [
+              714.552673339844,
+              117.740699768066
+            ],
+            "text": "Tidewatch Refuge",
+            "tree_visible": true,
+            "within_range": false
+          }
+        ],
+        "near": 0.0500000007450581,
+        "p": [
+          170.744720458984,
+          0.0,
+          41.0912132263184
+        ],
+        "pitch": 5.2,
+        "projection": 0.0,
+        "shelter": {
+          "p": [
+            87.0,
+            0.0,
+            34.0
+          ],
+          "tree_visible": false
+        },
+        "task": "Defeat Shorebound Shade 1/4",
+        "tick": 1230.0,
+        "viewport": [
+          1024.0,
+          576.0
+        ],
+        "wall_ms": 52114.0,
+        "yaw": 0.695316714637688
+      },
+      "camera_projection_residual_max_px": 3.482700731183286e-05,
+      "coverage": {
+        "width": 1024,
+        "height": 576,
+        "combined_inspection_projection_samples": 76807,
+        "combined_nearest_known_geometry_samples": 64886,
+        "no_known_hit": 107533,
+        "categories": {
+          "1": {
+            "triangles": 12176,
+            "projection_samples": 76807,
+            "nearest_known_geometry_samples": 64886
+          },
+          "2": {
+            "triangles": 0,
+            "projection_samples": 0,
+            "nearest_known_geometry_samples": 0
+          },
+          "3": {
+            "triangles": 0,
+            "projection_samples": 0,
+            "nearest_known_geometry_samples": 0
+          },
+          "4": {
+            "triangles": 4616,
+            "projection_samples": 25722,
+            "nearest_known_geometry_samples": 13582
+          },
+          "5": {
+            "triangles": 230400,
+            "projection_samples": 478912,
+            "nearest_known_geometry_samples": 400106
+          },
+          "6": {
+            "triangles": 65612,
+            "projection_samples": 8720,
+            "nearest_known_geometry_samples": 3717
+          }
+        },
+        "projection_percent": 13.022,
+        "nearest_known_geometry_percent": 11.0009,
+        "cottages_nearest_percent": 11.0009,
+        "walls_nearest_percent": 0.0
+      },
+      "matched_cottage_slots": 40,
+      "matched_wall_pier_slots": 26,
+      "near_slots": 40,
+      "far_slots": 0,
+      "tower_slots": 9,
+      "protected_town_slots": 161,
+      "all_meshes": 2808,
+      "all_surfaces_by_category": {
+        "1": 40,
+        "2": 26,
+        "3": 9,
+        "4": 161,
+        "5": 1,
+        "6": 2745
+      },
+      "omitted_frustum_surfaces": {
+        "6:ShaderMaterial": 10
+      },
+      "omitted_multimesh_instances": 18186,
+      "omitted_multimesh_groups": [
+        {
+          "count": 336,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@188"
+        },
+        {
+          "count": 22,
+          "path": "Windreach/ReedlightBridge/@MultiMeshInstance3D@189"
+        },
+        {
+          "count": 298,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@193"
+        },
+        {
+          "count": 20,
+          "path": "Windreach/HighreachBridge/@MultiMeshInstance3D@194"
+        },
+        {
+          "count": 907,
+          "path": "Windreach/@MultiMeshInstance3D@227"
+        },
+        {
+          "count": 2718,
+          "path": "Windreach/@MultiMeshInstance3D@228"
+        },
+        {
+          "count": 35,
+          "path": "Windreach/@MultiMeshInstance3D@229"
+        },
+        {
+          "count": 13850,
+          "path": "Windreach/@MultiMeshInstance3D@230"
+        }
+      ],
+      "shared_material_crossings": 2,
+      "alias_details": null
+    }
+  ],
+  "r2_current_capture_selector_check": {
+    "selector_sha256": "96d48a62be23e9c49364f1abb883241c1c8270594629289b4c8ba6d9dcd97402",
+    "artifact_sha256": "44c87bf174cd3c9d8de9da57845d9b0e18a10d4f5b7222f267e62c7e4fcf3b88",
+    "views": [
+      {
+        "tick": 187,
+        "matched_streamed_rows": 131,
+        "roles": {
+          "COTTAGE_STRUCTURAL_CAPTURE_ONLY": 40,
+          "COTTAGE_PROTECTED_SIBLING": 82,
+          "PROTECTED_WHOLE_LANDMARK": 9
+        }
+      },
+      {
+        "tick": 541,
+        "matched_streamed_rows": 131,
+        "roles": {
+          "COTTAGE_STRUCTURAL_CAPTURE_ONLY": 40,
+          "COTTAGE_PROTECTED_SIBLING": 82,
+          "PROTECTED_WHOLE_LANDMARK": 9
+        }
+      },
+      {
+        "tick": 792,
+        "matched_streamed_rows": 131,
+        "roles": {
+          "COTTAGE_STRUCTURAL_CAPTURE_ONLY": 40,
+          "COTTAGE_PROTECTED_SIBLING": 82,
+          "PROTECTED_WHOLE_LANDMARK": 9
+        }
+      },
+      {
+        "tick": 998,
+        "matched_streamed_rows": 131,
+        "roles": {
+          "COTTAGE_STRUCTURAL_CAPTURE_ONLY": 40,
+          "COTTAGE_PROTECTED_SIBLING": 82,
+          "PROTECTED_WHOLE_LANDMARK": 9
+        }
+      },
+      {
+        "tick": 1099,
+        "matched_streamed_rows": 131,
+        "roles": {
+          "COTTAGE_STRUCTURAL_CAPTURE_ONLY": 40,
+          "COTTAGE_PROTECTED_SIBLING": 82,
+          "PROTECTED_WHOLE_LANDMARK": 9
+        }
+      },
+      {
+        "tick": 1179,
+        "matched_streamed_rows": 131,
+        "roles": {
+          "COTTAGE_STRUCTURAL_CAPTURE_ONLY": 40,
+          "COTTAGE_PROTECTED_SIBLING": 82,
+          "PROTECTED_WHOLE_LANDMARK": 9
+        }
+      },
+      {
+        "tick": 1230,
+        "matched_streamed_rows": 131,
+        "roles": {
+          "COTTAGE_STRUCTURAL_CAPTURE_ONLY": 40,
+          "COTTAGE_PROTECTED_SIBLING": 82,
+          "PROTECTED_WHOLE_LANDMARK": 9
+        }
+      }
+    ]
+  },
+  "noop_initial_negative": [
+    {
+      "active_cats": {
+        "1": 40,
+        "2": 26
+      },
+      "after": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 3754
+      },
+      "before": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 3754
+      },
+      "clones_assigned": 40,
+      "during": {
+        "changed": 40,
+        "issues": [],
+        "untouched": 3714
+      },
+      "guard": true,
+      "negative_missing_exact_slot_selected": 65,
+      "render_acceptance": false,
+      "tick": 541.0
+    },
+    {
+      "active_cats": {
+        "1": 40,
+        "2": 26
+      },
+      "after": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "before": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "clones_assigned": 40,
+      "during": {
+        "changed": 40,
+        "issues": [],
+        "untouched": 2942
+      },
+      "guard": true,
+      "negative_missing_exact_slot_selected": 65,
+      "render_acceptance": false,
+      "tick": 998.0
+    },
+    {
+      "active_cats": {
+        "1": 40,
+        "2": 26
+      },
+      "after": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "before": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "clones_assigned": 40,
+      "during": {
+        "changed": 40,
+        "issues": [],
+        "untouched": 2942
+      },
+      "guard": true,
+      "negative_missing_exact_slot_selected": 65,
+      "render_acceptance": false,
+      "tick": 1099.0
+    }
+  ],
+  "noop_final": [
+    {
+      "active_cats": {
+        "1": 40,
+        "2": 26
+      },
+      "after": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 3754
+      },
+      "before": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 3754
+      },
+      "clones_assigned": 66,
+      "during": {
+        "changed": 66,
+        "issues": [],
+        "untouched": 3688
+      },
+      "guard": true,
+      "negative_missing_exact_slot_selected": 65,
+      "node_override_count": 26,
+      "preflight_blocked": [],
+      "render_acceptance": false,
+      "surface_override_count": 40,
+      "tick": 541.0
+    },
+    {
+      "active_cats": {
+        "1": 40,
+        "2": 26
+      },
+      "after": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "before": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "clones_assigned": 66,
+      "during": {
+        "changed": 66,
+        "issues": [],
+        "untouched": 2916
+      },
+      "guard": true,
+      "negative_missing_exact_slot_selected": 65,
+      "node_override_count": 26,
+      "preflight_blocked": [],
+      "render_acceptance": false,
+      "surface_override_count": 40,
+      "tick": 998.0
+    },
+    {
+      "active_cats": {
+        "1": 40,
+        "2": 26
+      },
+      "after": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "before": {
+        "changed": 0,
+        "issues": [],
+        "untouched": 2982
+      },
+      "clones_assigned": 66,
+      "during": {
+        "changed": 66,
+        "issues": [],
+        "untouched": 2916
+      },
+      "guard": true,
+      "negative_missing_exact_slot_selected": 65,
+      "node_override_count": 26,
+      "preflight_blocked": [],
+      "render_acceptance": false,
+      "surface_override_count": 40,
+      "tick": 1099.0
+    }
+  ],
+  "build": 3255,
+  "decision": "DIR-20270101-1053-R36",
+  "branch_parent": "1b2162012f9d1f6e6f2eee2f5a0c676d80167e5e",
+  "bridge_sha256": "5db07aa7f29eb74ad1e2715bc280e62a8308ce47a8fd257d6905d86d7872a2f9",
+  "flow_sha256": "e4e7db55bf48556ea5fd195e7cd2adc09d352d24a8bb4198a84b5857dc458643",
+  "channel_sha256": "0eea03568bd24ecee227b38dd9efc3a688bf59f0f64ddf3498050f0228d2821c",
+  "source_chain_blob": "9d01d6d2ffe840b343918783c85d52bc4bbc45d7",
+  "start_heartbeat": {
+    "time": 1798837311664,
+    "read": 1798837365935,
+    "build": 3255,
+    "ready": true,
+    "occupied_at_sample": false,
+    "intent": "HTTP404",
+    "public_health": "HTTP200 ready at 13:03:23 Pacific"
+  }
+}
