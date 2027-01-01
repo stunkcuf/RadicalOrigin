@@ -1,0 +1,248 @@
+{
+  "scope": "Independent engineering fixture only; no Art source, real game geometry, asset mount, gameplay, GPU or deployment.",
+  "engine": {
+    "build": "official",
+    "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+    "hex": 264192,
+    "major": 4,
+    "minor": 8,
+    "patch": 0,
+    "status": "stable",
+    "string": "4.8-stable (official)",
+    "timestamp": 0
+  },
+  "fixture_sha256": "a0215205c5ff3ca5d336418c4fecedc69276e927c4f19586a96b76900ee31b19",
+  "hull_limit_m": 1e-05,
+  "normal_diagnostic_limit_neutral_only": 0.0002,
+  "results": {
+    "default": {
+      "accepted": false,
+      "errors": [
+        "PrecisionFixture_00: native compression retained",
+        "PrecisionFixture_00: float32 vertex stream mismatch",
+        "PrecisionFixture_00: float32 UV stream mismatch",
+        "PrecisionFixture_00: exact independent hull violation",
+        "PrecisionFixture_01: native compression retained",
+        "PrecisionFixture_01: float32 vertex stream mismatch",
+        "PrecisionFixture_01: float32 UV stream mismatch",
+        "PrecisionFixture_01: exact independent hull violation",
+        "PrecisionFixture_02: native compression retained",
+        "PrecisionFixture_02: float32 vertex stream mismatch",
+        "PrecisionFixture_02: float32 UV stream mismatch",
+        "PrecisionFixture_02: exact independent hull violation",
+        "PrecisionFixture_03: native compression retained",
+        "PrecisionFixture_03: float32 vertex stream mismatch",
+        "PrecisionFixture_03: float32 UV stream mismatch",
+        "PrecisionFixture_03: exact independent hull violation"
+      ],
+      "slots": {
+        "PrecisionFixture_00": {
+          "max_position_error_m": 1.795178703590168e-05,
+          "max_outward_hull_m": 1.4973950580920992e-05,
+          "max_uv_error": 1.0788440704789792e-05,
+          "max_normal_vector_error": 0.0001380370528114969,
+          "float32_positions_exact": false,
+          "float32_uv_exact": false,
+          "format": 34896613399,
+          "compressed": true,
+          "triangles": 14,
+          "issues": [
+            "native compression retained",
+            "float32 vertex stream mismatch",
+            "float32 UV stream mismatch",
+            "exact independent hull violation"
+          ]
+        },
+        "PrecisionFixture_01": {
+          "max_position_error_m": 6.950034209151838e-05,
+          "max_outward_hull_m": 5.9764279248586405e-05,
+          "max_uv_error": 1.0788440704789792e-05,
+          "max_normal_vector_error": 0.00019038303728325097,
+          "float32_positions_exact": false,
+          "float32_uv_exact": false,
+          "format": 34896613399,
+          "compressed": true,
+          "triangles": 14,
+          "issues": [
+            "native compression retained",
+            "float32 vertex stream mismatch",
+            "float32 UV stream mismatch",
+            "exact independent hull violation"
+          ]
+        },
+        "PrecisionFixture_02": {
+          "max_position_error_m": 0.0002811025634493261,
+          "max_outward_hull_m": 0.00022426759511695593,
+          "max_uv_error": 1.0788440704789792e-05,
+          "max_normal_vector_error": 0.000142383466293252,
+          "float32_positions_exact": false,
+          "float32_uv_exact": false,
+          "format": 34896613399,
+          "compressed": true,
+          "triangles": 14,
+          "issues": [
+            "native compression retained",
+            "float32 vertex stream mismatch",
+            "float32 UV stream mismatch",
+            "exact independent hull violation"
+          ]
+        },
+        "PrecisionFixture_03": {
+          "max_position_error_m": 0.0005958328490193676,
+          "max_outward_hull_m": 0.00048705774970159155,
+          "max_uv_error": 1.0788440704789792e-05,
+          "max_normal_vector_error": 0.00016055165247510938,
+          "float32_positions_exact": false,
+          "float32_uv_exact": false,
+          "format": 34896613399,
+          "compressed": true,
+          "triangles": 14,
+          "issues": [
+            "native compression retained",
+            "float32 vertex stream mismatch",
+            "float32 UV stream mismatch",
+            "exact independent hull violation"
+          ]
+        }
+      }
+    },
+    "lossless": {
+      "accepted": true,
+      "errors": [],
+      "slots": {
+        "PrecisionFixture_00": {
+          "max_position_error_m": 4.885065086891061e-15,
+          "max_outward_hull_m": 6.661338147750939e-16,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 8.576642903449994e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        },
+        "PrecisionFixture_01": {
+          "max_position_error_m": 5.845300501889109e-15,
+          "max_outward_hull_m": 3.552713678800501e-15,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 6.628595268984572e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        },
+        "PrecisionFixture_02": {
+          "max_position_error_m": 2.7015686743761962e-14,
+          "max_outward_hull_m": 5.329070518200751e-15,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 5.055942034383326e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        },
+        "PrecisionFixture_03": {
+          "max_position_error_m": 5.939516788551376e-14,
+          "max_outward_hull_m": 4.263256414560601e-14,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 6.496563476406924e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        }
+      }
+    },
+    "lossless_named_tangent": {
+      "accepted": true,
+      "errors": [],
+      "slots": {
+        "PrecisionFixture_00": {
+          "max_position_error_m": 4.885065086891061e-15,
+          "max_outward_hull_m": 6.661338147750939e-16,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 8.576642903449994e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        },
+        "PrecisionFixture_01": {
+          "max_position_error_m": 5.845300501889109e-15,
+          "max_outward_hull_m": 3.552713678800501e-15,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 6.628595268984572e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        },
+        "PrecisionFixture_02": {
+          "max_position_error_m": 2.7015686743761962e-14,
+          "max_outward_hull_m": 5.329070518200751e-15,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 5.055942034383326e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        },
+        "PrecisionFixture_03": {
+          "max_position_error_m": 5.939516788551376e-14,
+          "max_outward_hull_m": 4.263256414560601e-14,
+          "max_uv_error": 3.885780586188048e-16,
+          "max_normal_vector_error": 6.496563476406924e-05,
+          "float32_positions_exact": true,
+          "float32_uv_exact": true,
+          "format": 34359742487,
+          "compressed": false,
+          "triangles": 14,
+          "issues": []
+        }
+      }
+    }
+  },
+  "negative_controls": {
+    "duplicate_or_missing_slot": [
+      "slot identity/order"
+    ],
+    "unexpected_slot": [
+      "slot identity/order",
+      "unexpected slot: other"
+    ],
+    "compression_bit": [
+      "PrecisionFixture_00: native compression retained"
+    ],
+    "vertex_outside_2cm": [
+      "PrecisionFixture_00: float32 vertex stream mismatch"
+    ],
+    "uv_mutation": [
+      "PrecisionFixture_00: float32 UV stream mismatch"
+    ],
+    "winding_mutation": [
+      "PrecisionFixture_00: native triangle winding/connectivity"
+    ],
+    "pivot_shift_2cm": [
+      "PrecisionFixture_00: native transform mismatch"
+    ],
+    "extra_draw_slot": [
+      "PrecisionFixture_00: surface/triangle budget"
+    ],
+    "reload_mismatch": [
+      "save/reload array/metadata mismatch"
+    ]
+  }
+}
