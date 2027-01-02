@@ -1,0 +1,1434 @@
+{
+  "status": "ACCEPT exact source compatibility and protected support only; INTERNAL QA WIP/HOLD DO NOT MOUNT / native QA unavailable",
+  "decision": "DIR-20270101-2251-R40",
+  "art": {
+    "archive_sha256": "3f06c480b5fbe0e24b3cef49170aa711c7bedda9b14a675ee7d4c70950348ec4",
+    "manifest_members": 32,
+    "source_inputs_exact": 10,
+    "source_shader_sha256": "48dc85be191c326e79c6bea4a98cae57948389b04db45ab501fc3cf15bf1b834",
+    "raw_bytes": 72909,
+    "stock_restored_exact": true,
+    "raw_fam_sha": "630c07181218590199d0af34c7de7466bdf813fa1207c30f4de7c77d6262982e",
+    "raw_coverage_sha": "f0cf9102ff9dd482ff5eb5b6225aa798ebb77c766e916c298475e9fbcf80d1ea"
+  },
+  "actual_stock": [
+    {
+      "authority_boxes": [
+        [
+          167.85359954834,
+          47.5116004943848,
+          174.323101043701,
+          54.4883995056152
+        ],
+        [
+          166.239999771118,
+          59.5400009155273,
+          172.390001296997,
+          66.4599990844727
+        ],
+        [
+          168.239999771118,
+          71.939998626709,
+          173.914999961853,
+          78.060001373291
+        ],
+        [
+          154.743198394775,
+          52.917200088501,
+          162.000200271606,
+          61.0828018188477
+        ],
+        [
+          154.743198394775,
+          67.3891983032227,
+          161.439701080322,
+          74.6108016967773
+        ],
+        [
+          201.676899909973,
+          47.5116004943848,
+          208.14640045166,
+          54.4883995056152
+        ],
+        [
+          203.609999656677,
+          59.5400009155273,
+          209.760000228882,
+          66.4599990844727
+        ],
+        [
+          202.085000038147,
+          71.939998626709,
+          207.760000228882,
+          78.060001373291
+        ],
+        [
+          213.999799728394,
+          52.917200088501,
+          221.256801605225,
+          61.0828018188477
+        ],
+        [
+          214.560298919678,
+          67.3891983032227,
+          221.256801605225,
+          74.6108016967773
+        ]
+      ],
+      "bounds": [
+        [
+          -408.0,
+          -0.694999992847443,
+          -320.0
+        ],
+        [
+          312.0,
+          19.6390857696533,
+          320.0
+        ]
+      ],
+      "build": 3255,
+      "coast_global_transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "color_sha": "f53b3c634457c47ae15554d0bd3f3efae29fabada0325c3acb0b54108a7e97e7",
+      "gait_contract": {
+        "methods": [
+          "initialize",
+          "stride_offset",
+          "plant",
+          "pose"
+        ],
+        "path": "res://player_gait.gd",
+        "signals": []
+      },
+      "ground_global_transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "ground_path": "Windreach/BasinGround",
+      "index_sha": "272d807e0c0d7c68e73482dd20ca08bf690eff1d262667304b8d931cc370df47",
+      "mesh_array_sha": "634fd0853f935eb87b1beaeb717a1e08be6ff53b0b3064373220320955c65aba",
+      "normal_sha": "86c89b4b7da2f7bb077d37e5e502eabd7f010f885e690d2d0accbcd36f290578",
+      "override_aliases": [
+        "Windreach/BasinGround"
+      ],
+      "post_probe_ground_pointer_same": true,
+      "post_probe_mesh_sha": "634fd0853f935eb87b1beaeb717a1e08be6ff53b0b3064373220320955c65aba",
+      "scope": "Actual exact stock compiled bridge/six original packs/flow, read-only scene extraction; no Art asset shader binding, no raster/GPU/Windows/WAN, synthetic isolated profile",
+      "script_sha": {
+        "creature_gait": "3e9327b267b77206ee516afbca55e6376136e79cf3e72600f6df71686ea4e24c",
+        "game": "f580c63a4a8685222560ae1033d657ad1caba6fbee25ce5aab03e6298ab4a3a3",
+        "ground_cover": "bf67ae7df36381bbaad68cfab9f85d937c486ed4fba6b3affb6e2f387afbd0d1",
+        "player_gait": "770eb09b9882bcba5b775f364d00763ac1961295ca40dfed677879d4848b9436",
+        "reach_art": "27ddc25ace30401da8afae82e084474b81ac167da6b8800f5e95e5098a48a1c3",
+        "realm_avatar": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+        "trial_runtime": "0f5603655a71a3451eaaf1328931e49d3dfeb0b4eacca6c6cc74438f32f428a8"
+      },
+      "shader_path": "res://uplands.gdshader",
+      "shader_sha": "355308e8b993cc5f43b4bce8ee7b2ac91e57156ff46564329bd2ad2743192cf0",
+      "shader_uniforms": [],
+      "shader_users": [
+        "Windreach/BasinGround"
+      ],
+      "surfaces": 1,
+      "tidewatch_site_origin": [
+        188.0,
+        0.0,
+        24.0
+      ],
+      "trail_width": 5.0,
+      "triangles": 230400,
+      "uv_sha": "116dee0c0c0ad2edcc10da535f05c81a7b5796f0b6df7ae4ec2ba6440138a5f0",
+      "vertex_sha": "28d9cab44c9a2d36f07db3d49e3a391676643714690554cd595b6c70cde21f17",
+      "vertices": 115881,
+      "zone_outpost": true
+    },
+    {
+      "authority_boxes": [
+        [
+          167.85359954834,
+          47.5116004943848,
+          174.323101043701,
+          54.4883995056152
+        ],
+        [
+          166.239999771118,
+          59.5400009155273,
+          172.390001296997,
+          66.4599990844727
+        ],
+        [
+          168.239999771118,
+          71.939998626709,
+          173.914999961853,
+          78.060001373291
+        ],
+        [
+          154.743198394775,
+          52.917200088501,
+          162.000200271606,
+          61.0828018188477
+        ],
+        [
+          154.743198394775,
+          67.3891983032227,
+          161.439701080322,
+          74.6108016967773
+        ],
+        [
+          201.676899909973,
+          47.5116004943848,
+          208.14640045166,
+          54.4883995056152
+        ],
+        [
+          203.609999656677,
+          59.5400009155273,
+          209.760000228882,
+          66.4599990844727
+        ],
+        [
+          202.085000038147,
+          71.939998626709,
+          207.760000228882,
+          78.060001373291
+        ],
+        [
+          213.999799728394,
+          52.917200088501,
+          221.256801605225,
+          61.0828018188477
+        ],
+        [
+          214.560298919678,
+          67.3891983032227,
+          221.256801605225,
+          74.6108016967773
+        ]
+      ],
+      "bounds": [
+        [
+          -408.0,
+          -0.694999992847443,
+          -320.0
+        ],
+        [
+          312.0,
+          19.6390857696533,
+          320.0
+        ]
+      ],
+      "build": 3257,
+      "coast_global_transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "color_sha": "f53b3c634457c47ae15554d0bd3f3efae29fabada0325c3acb0b54108a7e97e7",
+      "gait_contract": {
+        "methods": [
+          "initialize",
+          "stride_offset",
+          "plant",
+          "pose"
+        ],
+        "path": "res://player_gait.gd",
+        "signals": []
+      },
+      "ground_global_transform": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "ground_path": "Windreach/BasinGround",
+      "index_sha": "272d807e0c0d7c68e73482dd20ca08bf690eff1d262667304b8d931cc370df47",
+      "mesh_array_sha": "634fd0853f935eb87b1beaeb717a1e08be6ff53b0b3064373220320955c65aba",
+      "normal_sha": "86c89b4b7da2f7bb077d37e5e502eabd7f010f885e690d2d0accbcd36f290578",
+      "override_aliases": [
+        "Windreach/BasinGround"
+      ],
+      "post_probe_ground_pointer_same": true,
+      "post_probe_mesh_sha": "634fd0853f935eb87b1beaeb717a1e08be6ff53b0b3064373220320955c65aba",
+      "scope": "Actual exact stock compiled bridge/six original packs/flow, read-only scene extraction; no Art asset shader binding, no raster/GPU/Windows/WAN, synthetic isolated profile",
+      "script_sha": {
+        "creature_gait": "3e9327b267b77206ee516afbca55e6376136e79cf3e72600f6df71686ea4e24c",
+        "game": "a7d7c7b23c7ded82b5a3cd8395e1a386506ec068e1ac1b3b9da55a9e8003102a",
+        "ground_cover": "bf67ae7df36381bbaad68cfab9f85d937c486ed4fba6b3affb6e2f387afbd0d1",
+        "player_gait": "770eb09b9882bcba5b775f364d00763ac1961295ca40dfed677879d4848b9436",
+        "reach_art": "27ddc25ace30401da8afae82e084474b81ac167da6b8800f5e95e5098a48a1c3",
+        "realm_avatar": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+        "trial_runtime": "70de5a1739842fd63185be0e45eda99615516428d4ccb9e7b9c070b5ddfd1e80"
+      },
+      "shader_path": "res://uplands.gdshader",
+      "shader_sha": "355308e8b993cc5f43b4bce8ee7b2ac91e57156ff46564329bd2ad2743192cf0",
+      "shader_uniforms": [],
+      "shader_users": [
+        "Windreach/BasinGround"
+      ],
+      "surfaces": 1,
+      "tidewatch_site_origin": [
+        188.0,
+        0.0,
+        24.0
+      ],
+      "trail_width": 5.0,
+      "triangles": 230400,
+      "uv_sha": "116dee0c0c0ad2edcc10da535f05c81a7b5796f0b6df7ae4ec2ba6440138a5f0",
+      "vertex_sha": "28d9cab44c9a2d36f07db3d49e3a391676643714690554cd595b6c70cde21f17",
+      "vertices": 115881,
+      "zone_outpost": true
+    }
+  ],
+  "exact_lattice_matches_each": 9165,
+  "actual_positive_native_vertices_by_role": {
+    "A": 235,
+    "R": 302,
+    "T": 52
+  },
+  "zero_weight_native_vertices": 8576,
+  "continuous_support_certificate": {
+    "positive_centers": 2372,
+    "max_route_distance_bound_m": 17.78056052121327,
+    "min_actual_walk_distance_bound_m": 4.742586940487278,
+    "min_stock_trace_distance_bound_m": 6.63217399704996,
+    "min_native_trail_distance_bound_m": 6.76836182543381,
+    "min_anchor_margin_bound_m": 0.2889106750597532,
+    "min_box_margin_bound_m": 0.14437641255989364,
+    "min_field_margin_bound_m": 8.019767569683507
+  },
+  "gait_current_3255": [
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Idle",
+            "clips": [
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 2.43333339691162,
+                "loop": 1,
+                "method_tracks": [],
+                "name": "Idle"
+              },
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 1.63333332538605,
+                "loop": 0,
+                "method_tracks": [],
+                "name": "Inspect"
+              },
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 0.833333313465118,
+                "loop": 1,
+                "method_tracks": [],
+                "name": "Run"
+              },
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 1.10000002384186,
+                "loop": 1,
+                "method_tracks": [],
+                "name": "Walk"
+              }
+            ],
+            "current": "Idle",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.176999717950821,
+              0.144999951124191,
+              -0.0180012956261635
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.177000939846039,
+              0.0640000775456429,
+              0.0889986827969551
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.176999717950821,
+              0.144999951124191,
+              -0.0180012956261635
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.177000939846039,
+              0.0640000775456429,
+              0.0889986827969551
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "tick": 1
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Walk",
+            "current": "Walk",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.177000492811203,
+              0.144979327917099,
+              -0.0179740935564041
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.176985263824463,
+              0.0639794543385506,
+              0.0890258774161339
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.1769989579916,
+              0.144979327917099,
+              -0.0180285051465034
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.177016630768776,
+              0.0639794543385506,
+              0.0889714732766151
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          12.934666633606
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        12.7200002670288
+      ],
+      "tick": 2
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.15097413957119,
+              0.139501810073853,
+              -0.0872684270143509
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.150884389877319,
+              0.0585202276706696,
+              0.0197454318404198
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.151199355721474,
+              0.152970641851425,
+              0.122880399227142
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.151733711361885,
+              0.0738036409020424,
+              0.231241717934608
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          11.0554580688477
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        10.2000026702881
+      ],
+      "tick": 11
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0635201666666667
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.129976123571396,
+              0.147768378257751,
+              0.288835555315018
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.129975140094757,
+              0.0776057988405228,
+              0.40323406457901
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129979640245438,
+              0.203464835882187,
+              -0.36170569062233
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.12997779250145,
+              0.1064807549119,
+              -0.268947571516037
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          5.51968479156494
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        4.6000018119812
+      ],
+      "tick": 31
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.08785075
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.129624173045158,
+              0.145753860473633,
+              0.244018077850342
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.129545852541924,
+              0.069742925465107,
+              0.354617089033127
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129914000630379,
+              0.22686555981636,
+              -0.332550883293152
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129901260137558,
+              0.133560016751289,
+              -0.236093387007713
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          -2.87999844551086
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        -3.79999804496765
+      ],
+      "tick": 61
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.16744325
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.128579780459404,
+              0.145442396402359,
+              0.0967537611722946
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.12786453962326,
+              0.0644718185067177,
+              0.203772962093353
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129999026656151,
+              0.296760201454163,
+              -0.177828729152679
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129998549818993,
+              0.215323209762573,
+              -0.0711615383625031
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          -3.73545455932617
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        -3.79999804496765
+      ],
+      "tick": 71
+    }
+  ],
+  "gait_frozen_3257": [
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Idle",
+            "clips": [
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 2.43333339691162,
+                "loop": 1,
+                "method_tracks": [],
+                "name": "Idle"
+              },
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 1.63333332538605,
+                "loop": 0,
+                "method_tracks": [],
+                "name": "Inspect"
+              },
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 0.833333313465118,
+                "loop": 1,
+                "method_tracks": [],
+                "name": "Run"
+              },
+              {
+                "audio_tracks": [],
+                "feet_tracks": [
+                  "PAX_Rig/Skeleton3D:Foot.L",
+                  "PAX_Rig/Skeleton3D:Foot.R"
+                ],
+                "length": 1.10000002384186,
+                "loop": 1,
+                "method_tracks": [],
+                "name": "Walk"
+              }
+            ],
+            "current": "Idle",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.176999717950821,
+              0.144999951124191,
+              -0.0180012956261635
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.177000939846039,
+              0.0640000775456429,
+              0.0889986827969551
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.176999717950821,
+              0.144999951124191,
+              -0.0180012956261635
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.177000939846039,
+              0.0640000775456429,
+              0.0889986827969551
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          13.0
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "tick": 1
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Walk",
+            "current": "Walk",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.177000492811203,
+              0.144979327917099,
+              -0.0179740935564041
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.176985263824463,
+              0.0639794543385506,
+              0.0890258774161339
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.1769989579916,
+              0.144979327917099,
+              -0.0180285051465034
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.177016630768776,
+              0.0639794543385506,
+              0.0889714732766151
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          12.934666633606
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        12.7200002670288
+      ],
+      "tick": 2
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.150976255536079,
+              0.139049679040909,
+              -0.0925382003188133
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.150895357131958,
+              0.0580715090036392,
+              0.0144782513380051
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.151391312479973,
+              0.15048086643219,
+              0.129743710160255
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.151873856782913,
+              0.0720513835549355,
+              0.238640248775482
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          11.0554580688477
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        10.2000026702881
+      ],
+      "tick": 11
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.0541666666666669
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.129939705133438,
+              0.147696554660797,
+              0.306289851665497
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.129935592412949,
+              0.0790351256728172,
+              0.421595573425293
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129942059516907,
+              0.19439485669136,
+              -0.367379546165466
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129935666918755,
+              0.0965855270624161,
+              -0.275491982698441
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          5.51968479156494
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        4.6000018119812
+      ],
+      "tick": 31
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.108333333333334
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.129594296216965,
+              0.144991725683212,
+              0.206078395247459
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.129505172371864,
+              0.0654891133308411,
+              0.314194709062576
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129938140511513,
+              0.246540501713753,
+              -0.301216125488281
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129928112030029,
+              0.156684517860413,
+              -0.201537370681763
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          -2.87999844551086
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        -3.79999804496765
+      ],
+      "tick": 61
+    },
+    {
+      "row": {
+        "animations": [
+          {
+            "assigned": "Run",
+            "current": "Run",
+            "path": "pax-rig-v1/AnimationPlayer",
+            "playing": true,
+            "position": 0.178587499999999
+          }
+        ],
+        "audio_nodes": [],
+        "feet": [
+          {
+            "local_pose": [
+              -0.128470361232758,
+              0.14495587348938,
+              0.0762205347418785
+            ],
+            "name": "Foot.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              -0.12762925028801,
+              0.063988983631134,
+              0.183241635560989
+            ],
+            "name": "Toe.L",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129984334111214,
+              0.301832050085068,
+              -0.149305567145348
+            ],
+            "name": "Foot.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          },
+          {
+            "local_pose": [
+              0.129984125494957,
+              0.22054485976696,
+              -0.0425242707133293
+            ],
+            "name": "Toe.R",
+            "skeleton": "pax-rig-v1/PAX_Rig/Skeleton3D"
+          }
+        ],
+        "meta": [
+          "people",
+          "art_role",
+          "review_key",
+          "action_id",
+          "ore",
+          "pose_kind",
+          "pose_duration",
+          "until",
+          "shown_hp",
+          "realm_tier",
+          "pathfinder_tier",
+          "relic_item"
+        ],
+        "p": [
+          -4.5,
+          0.0,
+          -3.73545455932617
+        ],
+        "phase": -1.0,
+        "rig_legs": false,
+        "weight": -1.0
+      },
+      "server": [
+        -4.5,
+        0.0,
+        -3.79999804496765
+      ],
+      "tick": 71
+    }
+  ],
+  "limitations": [
+    "No Art shader bound or candidate generated/mounted; exact stock render-scene data only",
+    "No raster, GPU compiler, actual shader sample, normal-speed footage, performance, physical Windows or WAN",
+    "3-second synthetic forward authority only to identify actual motion driver; not full movement or animation acceptance",
+    "Native current selected PAX rig has no validated contact/event/ground-selector slot; defer speculative asset, no change to existing audio",
+    "Final accept requires exact future scene identity, safe local material ownership, fail-closed disabled/restore, protected margins, matched connected normal camera and physical GPU proof"
+  ]
+}
