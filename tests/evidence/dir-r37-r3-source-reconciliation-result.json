@@ -1,0 +1,308 @@
+{
+  "status": "INTERNAL QA WIP/HOLD; source-only preflight, not a numbered or compiled candidate",
+  "director": "DIR-20270101-1355-R37",
+  "parent_commit": "df9422a49538d45d0cef38f165ee5288b9da13d5",
+  "live_at_run_start": {
+    "realm": 3255,
+    "launcher": 3255,
+    "public_health_http": 200,
+    "fresh_private_ready": true,
+    "fresh_private_occupied": false,
+    "promotion_intent_absent": true,
+    "heartbeat_age_seconds": 13.502
+  },
+  "actual_source_result": {
+    "historical_patches_verified": 128,
+    "official_live_prefix_verified": 127,
+    "stock_avatar_change_patches": [
+      "3137-roster.patch",
+      "3165-onboarding-weapon-presentation.patch"
+    ],
+    "r04_avatar_files_unchanged": true,
+    "exact_original_R3_patch_applied": true,
+    "exact_R141_patch_applied": true,
+    "source_preimages": {
+      "realm_avatar.gd": "56f4a0d5b64106e9bc4a681233cbbc53e9bbbd6f2172f2668c85223e5c0bf284",
+      "approved_gear_presenter.gd": "edee0bb99e20b57711a52d4782535f7c4011acf15fc23d6521c7f9f9ab689bd0",
+      "gear_combat_pose.gd": "ea6b60e6960d345b3fedac2f7282ecf00df9b8e46ecbdb2eac5bcce37aab6f12",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336",
+      "trial_runtime.gd": "b7b5dcd241d1bb518a61752f1e1a23574274851c7326d061b1a9b02c9f71af03"
+    },
+    "source_postimages": {
+      "realm_avatar.gd": "dfe2540e63c353910c1b89d99409cfe0a2d05cfc0cac464ba46e2e2bd0364278",
+      "approved_gear_presenter.gd": "edee0bb99e20b57711a52d4782535f7c4011acf15fc23d6521c7f9f9ab689bd0",
+      "gear_combat_pose.gd": "ea6b60e6960d345b3fedac2f7282ecf00df9b8e46ecbdb2eac5bcce37aab6f12",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336",
+      "trial_runtime.gd": "c495d032a511741d46b1576b159f671685cd060bd325b11c486c70113fe49ee4",
+      "roster_skin_binding.gd": "011cfb63b6e7ff13ef3c64c4d5b9d96f9d75a3532fa7680088f0b5f4288bcca5"
+    },
+    "rollback_restored": {
+      "realm_avatar.gd": "56f4a0d5b64106e9bc4a681233cbbc53e9bbbd6f2172f2668c85223e5c0bf284",
+      "approved_gear_presenter.gd": "edee0bb99e20b57711a52d4782535f7c4011acf15fc23d6521c7f9f9ab689bd0",
+      "gear_combat_pose.gd": "ea6b60e6960d345b3fedac2f7282ecf00df9b8e46ecbdb2eac5bcce37aab6f12",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336",
+      "trial_runtime.gd": "b7b5dcd241d1bb518a61752f1e1a23574274851c7326d061b1a9b02c9f71af03"
+    },
+    "rollback_guard_absent": true,
+    "scope": "Source applicability and byte rollback only"
+  },
+  "actual_compiler_result": {
+    "flow_sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+    "game": {
+      "reload": 0,
+      "resource_cache_exact": true,
+      "source_sha256": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+    },
+    "game_runtime_link": true,
+    "guard_link": true,
+    "native_dependency_sha256": "27950e0a11ae708e23893655965dc424420d5b2e41084ab6e8c04022ae31e2b0",
+    "realm_avatar": {
+      "reload": 0,
+      "resource_cache_exact": true,
+      "source_sha256": "dfe2540e63c353910c1b89d99409cfe0a2d05cfc0cac464ba46e2e2bd0364278"
+    },
+    "roster_skin_binding": {
+      "compiled_valid": true,
+      "source_sha256": "011cfb63b6e7ff13ef3c64c4d5b9d96f9d75a3532fa7680088f0b5f4288bcca5"
+    },
+    "scope": "GDScript reload and resource preload resolution only. No actor, game, save, authority, visual or native process created; no pack exported or release altered.",
+    "trial_runtime": {
+      "reload": 0,
+      "resource_cache_exact": true,
+      "source_sha256": "c495d032a511741d46b1576b159f671685cd060bd325b11c486c70113fe49ee4"
+    }
+  },
+  "existing_pack_recovery": {
+    "r04": {
+      "flow_sha256": "07ad13747cb07001f57ef6ac76369958693d13141cdd59156fdc732af0e8548a",
+      "bridge_sha256": "f5cfcbc8281faaa75393b16c4e04dfc13cb2ae454d0e917e63e8512c8046c795",
+      "avatar_dependency_entries": {
+        "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+        "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+        "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+        "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+      }
+    },
+    "stages": [
+      {
+        "stage": "r79",
+        "archive_sha256": "df4b15c0465e64ebe68ab019a60382257cb570c0b84261fc7988a52879dd3948",
+        "flow": {
+          "bytes": 1388748,
+          "sha256": "d8623d21d13c8e4da6f827127819e6745e83e6695692f5033146624685712fd3"
+        },
+        "bridge": {
+          "bytes": 1397596,
+          "sha256": "7f9f30b8657fa4a5fc58e3ea73bf9b96c260773e79f9b762cf2e435d83ddd69e"
+        },
+        "changed": [
+          "trial_hud.gdc",
+          "trial_runtime.gdc",
+          "battle_sense.gd.remap",
+          "battle_sense.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r98",
+        "archive_sha256": "8fc794399fc95f1faffa32ce1316ae0e3515c805d1e083648d11ba51e384f469",
+        "flow": {
+          "bytes": 1393128,
+          "sha256": "9b80ca8cf7aff6344a84665907b681d63ca1fa769e516d13a2444a4e4b265d12"
+        },
+        "bridge": {
+          "bytes": 1401980,
+          "sha256": "2f323552cb4971fd070e0ff698457110feed678b1233c7316d21d0ff33ef3e17"
+        },
+        "changed": [
+          "realm_world.gdc",
+          "trial_sim.gdc",
+          "realm_resonance.gd.remap",
+          "realm_resonance.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r99",
+        "archive_sha256": "abeba5aaa8f6cd3de9afc2ebe3a3cc46e7077344b6adf5f1bd4609a81d9798f8",
+        "flow": {
+          "bytes": 1395720,
+          "sha256": "778e627dc18f4de453616453b7a6d7606d08dda28f661a60908ff2f158adcb03"
+        },
+        "bridge": {
+          "bytes": 1404572,
+          "sha256": "e61fde39a7fb731555d3353d5de21dad5ca4dec6a968bade270fe30425cd48cc"
+        },
+        "changed": [
+          "game.gdc",
+          "trial_hud.gdc",
+          "trial_runtime.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r100",
+        "archive_sha256": "d79ccdbe06cc3a49dcf61ad060bc98f28223dfefe42e24026f6d17cac398bc82",
+        "flow": {
+          "bytes": 1396776,
+          "sha256": "f6a704e5f06b4b650dd0eb3224a7bb4d0a4f454c34a1f6ab66b4df5026b3bb80"
+        },
+        "bridge": {
+          "bytes": 1405628,
+          "sha256": "34860c509d91bdd636ce95ef7b5470d92b5bf6faad0044bcb4c479b68a4be4db"
+        },
+        "changed": [
+          "realm_earned_gear.gdc",
+          "realm_inventory.gdc",
+          "trial_sim.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r101",
+        "archive_sha256": "91f791acdc7bfad8845aa57baf2ee6b37a293850ba23076594b729de96984956",
+        "flow": {
+          "bytes": 1397224,
+          "sha256": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c"
+        },
+        "bridge": {
+          "bytes": 1406076,
+          "sha256": "04b3edea351e79bbcc03280ad771e5f6e2e88aecd6586a6f0fc90ae8aa6d316e"
+        },
+        "changed": [
+          "realm_journey.gdc",
+          "trial_runtime.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r102",
+        "archive_sha256": "44a19483a9743f0bd813fb61b50d3d25f36dbc62ad49232917034eb8f7eab9f7",
+        "flow": {
+          "bytes": 1399304,
+          "sha256": "70cf15aa389f6b0196357d26fc4a0119bd87133ee2f198a1e43d0da62a472ee8"
+        },
+        "bridge": {
+          "bytes": 1408124,
+          "sha256": "fa6ffa23278026b5513950f5e2bc5213f89e8c909dbbad83177a2b5e93abbf5b"
+        },
+        "changed": [
+          "realm_journey.gdc",
+          "trial_hud.gdc",
+          "trial_runtime.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r104",
+        "archive_sha256": "6da144b78ac3ec6894af8aca57dbbd9359fa555c28899c1162b94803a16ddbfd",
+        "flow": {
+          "bytes": 1466428,
+          "sha256": "af371aabdd8da9b20b8a79b79b447ed713cf78bce90255104d0ee42392af89af"
+        },
+        "bridge": {
+          "bytes": 1475260,
+          "sha256": "f41074494b1d9ce6d6a73847e0cc6c4d37f846c75c218924e6ea5226d155d9f8"
+        },
+        "changed": [
+          "game.gdc",
+          "trial_runtime.gdc",
+          "audio/ro_lumenstone_gather_confirm_r1.pcmwav"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r105",
+        "archive_sha256": "24334075220d410ef98215db91ad2328018882ad0ee96ae9f412ce2e4189e1ff",
+        "flow": {
+          "bytes": 1467100,
+          "sha256": "4fdb26b0bca33067726c38d3cb84f1fea47384e235b7ebed11e86dd1e894277d"
+        },
+        "bridge": {
+          "bytes": 1475932,
+          "sha256": "27757faebc77507d176e8d13b36e9369fcab3126ba09300bf5a0bf2ac26c9375"
+        },
+        "changed": [
+          "trial_hud.gdc",
+          "trial_runtime.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      },
+      {
+        "stage": "r106",
+        "archive_sha256": "f1e50785b34b6b3793dc5f77a1b30f27e4ca15c4c032cecf2cb8264d0261b29a",
+        "flow": {
+          "bytes": 1467772,
+          "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+        },
+        "bridge": {
+          "bytes": 1476604,
+          "sha256": "a7fe73779f368b8348c463176a3c0cd342438276da3040da3349dcac581518d2"
+        },
+        "changed": [
+          "trial_hud.gdc"
+        ],
+        "avatar_dependency_entries": {
+          "realm_avatar.gdc": "fea3ac684431890ecad58ebb3442b628aacc949435de1b8da35f66489895c016",
+          "realm_avatar.gd.remap": "4a36c4845c88efde92778203808764c2fc96b781f0edc6fbee586047aee31638",
+          "approved_gear_presenter.gdc": "92b3df5279c4778bde3225f02d5b22d58681bd26eb8ad8720eaf9395b6a5d49d",
+          "gear_combat_pose.gdc": "eb8a1edb8f135567accbccb4c7fd1b8f9476cd1b354a3e125379ce6ba31eb4ce"
+        },
+        "guard_present": false
+      }
+    ]
+  },
+  "initial_diagnostic_failure": "Flow-only anonymous script load could not find file-backed guard or Fits preload. Resolved with verified exact retained R04 native dependency pack and file-backed exact R3 guard; final compile passed without code changes.",
+  "visual_acceptance": false,
+  "new_build_created": false,
+  "release_mutated": false,
+  "physical_windows_gpu_wan": false
+}
