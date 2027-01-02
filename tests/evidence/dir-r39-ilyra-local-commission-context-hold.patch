@@ -1,0 +1,68 @@
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -489,14 +489,45 @@
+ 	var step:Dictionary=route.onboard
+ 	return note==str(step.get("controls","")) or note in ["Follow the gold arrow • WASD move • T restores quest tracking","M map • WASD move • T restores tracking"]
+ 
++# Restore only the already-suppressed explanatory status at the actual
++# first-commission steward. No change to prompt(), route(), E or contacts.
++func local_steward_wait_note(note:String,me:Dictionary)->String:
++	const WAIT="Ilyra waits for the forged seal"
++	if not trial.combat_input_allowed() or trial.last_snapshot_age>.45 or trial.drag!=0 or trial.inventory_open or trial.hearthway_open or trial.mastery_workshop_open or trial.mastery_custom_open or trial.story_pact_open or trial.party_quest_open or trial.combat_input.held_key!=0 or trial.combat_input.queued_skill!=0:return ""
++	if not Journey.apprentice_first(trial.frame,me,trial.realm_build) or not me.get("commission_active",false) or int(me.get("seal",-1))!=0 or not trial.nearby_rescue().is_empty():return ""
++	if trial.current_route() not in [Journey.FIRST_MODE,"commission"] or not trial.route().get("apprentice",false) or Sim.hub_context(me.p).get("kind","")!="steward" or Sim.Loot.nearest(me.p,trial.near_loot)!=0:return ""
++	if note!=trial.prompt():return ""
++	# The known stock idle-service suffixes were already superseded by the
++	# tracked route. Never replace a live optional service or advertise its
++	# shortcut here; unknown, active-order or other compound prompts fail closed.
++	var base:String=trial.base_prompt()
++	if base not in [WAIT,WAIT+" • Q Orders / Shift+Q Choose"]:return ""
++	if trial.witness_prompt() not in [base,base+" • F4 Witness Trail"]:return ""
++	return WAIT
++
+ func contextual_action_note(note:String,me:Dictionary,tracked:bool)->String:
+ 	if repeated_route_hint(note,trial.route(),tracked):
+ 		if hot_slot(get_local_mouse_position())>0 or not trial.selected_target().is_empty() or not trial.danger.is_empty():return action_help(me)
+-		return ""
++		return local_steward_wait_note(note,me)
+ 	return action_help(me) if note.is_empty() else note
+ 
+-func action_prompt(note:String):
++func contextual_action_prompt(note:String,me:Dictionary,tracked:bool):
++	var local_note:=contextual_action_note(note,me,tracked)
++	# Only the newly restored passive status is drawn without a new world
++	# click blocker; existing ordinary notes and real contacts keep their hit areas.
++	var passive:=local_note=="Ilyra waits for the forged seal" and repeated_route_hint(note,trial.route(),tracked)
++	action_prompt(local_note,passive)
++
++func action_prompt(note:String,passive:=false):
+ 	if note.is_empty(): return
++	if passive:
++		var width:=minf(size.x-20,maxf(384.,font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+24.))
++		var bounds:=Rect2(size.x*.5-width*.5,size.y-125,width,32)
++		# Do not use panel(): panel() registers a world-click blocker.
++		draw_rect(bounds,Color(BG,.9))
++		draw_rect(bounds,Color("#466775"),false,1)
++		center(Vector2(size.x*.5,size.y-104),note,12 if width<font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+22 else 14,GOLD)
++		return
+ 	var dial:Dictionary=trial.dial_contact(note)
+ 	if not dial.is_empty() and size.x>=380. and size.y>=320.:
+ 		var label:String=dial.label
+@@ -697,7 +728,7 @@
+ 	trail_sign_card(me,own.end.y+8+(80 if has_ally else 0))
+ 	var note:String=trial.prompt()
+ 	var first_card:bool=trial.current_route() in [Journey.FIRST_MODE,"story","commission","pact_rendezvous"]
+-	action_prompt(contextual_action_note(note,me,first_card))
++	contextual_action_prompt(note,me,first_card)
+ 	action_bar(me)
+ 	controls_footer()
+ 
+@@ -2328,7 +2359,7 @@
+ 				text(r.position+Vector2(11,20),"%s   %.1fs"%[hit.name,hit.seconds],14,Color("#ffcead"))
+ 				center(r.position+Vector2(331,20),hit.advice,15,Color("#80ffe4"))
+ 		else:
+-			action_prompt(contextual_action_note(prompt,me,tracked))
++			contextual_action_prompt(prompt,me,tracked)
+ 		controls_footer()
+ 	var camera:Camera3D=trial.g.cam
+ 	if not is_instance_valid(camera):
