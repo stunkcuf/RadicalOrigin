@@ -1,0 +1,16 @@
+--- a/trial_hud.gd
++++ b/trial_hud.gd
+@@ -709,6 +709,13 @@
+ 			next_action=("Guardian " if route.get("first_approach",false) else "Goal ")+Wayfinder.bearing_hint(me.p,destination).get_slice(" • ",1)+" direct • "+("Approach turn" if route.get("first_approach",false) else ("Local turn" if route.get("detour",false) else "Road turn"))
+ 			next_action+=" • F10 hints: on"
+ 		if route.get("first_approach",false) and not show_bearing:next_action="M map • Approach guardian"
++		# The accepted lower strip already uses the living Tab list. Reuse
++		# that exact approach state only when ordinary combat advice would
++		# survive above; existing turn/route/contact/safety priority wins.
++		if mode==Journey.FIRST_MODE and route.get("first_stage",-1)==0 and route.get("hostile",false) and not route.get("first_approach",false) and not route.get("trail",false) and not route.get("detour",false) and next_action=="Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge":
++			if trial.optional_starter_directions() and trial.combat_input_allowed() and trial.last_snapshot_age<=.45 and trial.drag==0 and not (trial.inventory_open or trial.hearthway_open or trial.mastery_workshop_open or trial.mastery_custom_open or trial.story_pact_open or trial.party_quest_open) and trial.danger.is_empty() and trial.selected_target().is_empty() and trial.combat_input.held_key==0 and trial.combat_input.queued_skill==0:
++				var local_note:String=trial.prompt()
++				if local_note=="Approach the guardian • M map":next_action=local_note
+ 		if trial.optional_starter_directions() and (next_action.begins_with("M map • ") or next_action.begins_with("Route hint • ")):
+ 			next_action+=" • F10 hints: "+("on" if trial.starter_quest_directions else "off")
+ 		if trial.link_stalled:next_action="Connection interrupted • Waiting for realm"

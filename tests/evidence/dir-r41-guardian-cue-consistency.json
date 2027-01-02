@@ -1,0 +1,4546 @@
+{
+  "scope": "Disposable exact source draw comparison, no native graphics, no traversal, no actual actions or transactions or real saves; reconstructed measured fields and isolated guard states only. No combined build or release.",
+  "status": "INACTIVE SOURCE PROPOSAL / RELEASE HOLD",
+  "decision": "DIR-20270102-0150-R41",
+  "parent": "b27272507d957250ccd94b048feeb15374efcc77",
+  "inputs_outputs": [
+    {
+      "path": "base/trial_hud.gd",
+      "bytes": 166133,
+      "sha256": "ff7d3b92143640df7ffc23c0231ec483c6edad32b5506fdbd3b3b829dc29296e"
+    },
+    {
+      "path": "candidate/trial_hud.gd",
+      "bytes": 167182,
+      "sha256": "472f8ca056966bad4d0ce74eb5ce1f722d68cd18c99116d5200b2b8f9f18e557"
+    },
+    {
+      "path": "base/trial_runtime.gd",
+      "bytes": 452548,
+      "sha256": "89d3bbf79666c141c228b53f2fc64252d9a053f6baf4e7422212c7603ec43dd7"
+    },
+    {
+      "path": "base/game.gd",
+      "bytes": 257972,
+      "sha256": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+    },
+    {
+      "path": "base/realm_journey.gd",
+      "bytes": 33188,
+      "sha256": "5ba18059c7aadb7a0e99976a8f945c3af390f438d4d1e4dce8e63e2b95e7236c"
+    },
+    {
+      "path": "rollback/trial_hud.gd",
+      "bytes": 166133,
+      "sha256": "ff7d3b92143640df7ffc23c0231ec483c6edad32b5506fdbd3b3b829dc29296e"
+    },
+    {
+      "path": "out/dir-r41-guardian-cue-consistency.hold.patch",
+      "bytes": 1839,
+      "sha256": "513578dc9fc01f6e10182f6879afb2e25c62345f29df24efa63199e0837cdab1"
+    },
+    {
+      "path": "fixture/verify.gd",
+      "bytes": 2450,
+      "sha256": "de85309fb1b5a188853597e765127b6af1e15d239b43f0a8cb7cf5622063b49e"
+    },
+    {
+      "path": "fixture/hierarchy.txt",
+      "bytes": 9218,
+      "sha256": "fbd62342126d044266bd040db60587e969f0bc1a31b3bc2043eedd09c084deed"
+    },
+    {
+      "path": "fixture/run.sh",
+      "bytes": 757,
+      "sha256": "3fed73232ffeb4f261e63b0fd07bc9567b9ff64f98e691c069a833830258f20b"
+    },
+    {
+      "path": "fixture/project.godot",
+      "bytes": 267,
+      "sha256": "6beade47b5a910a81f17003ea837d6493f282f4fbd5e94c698e7963ccef61e65"
+    },
+    {
+      "path": "fixture/compare.py",
+      "bytes": 3353,
+      "sha256": "c3f13aae17c1e1493ca48e1c21f90c99c958e8668f3322260b0d156b3c6623bf"
+    },
+    {
+      "path": "out/base.json",
+      "bytes": 355856,
+      "sha256": "6c099c4fdc599955060233fda865b43a73bbcb50da486fb51f0a68f2a4067371"
+    },
+    {
+      "path": "out/candidate.json",
+      "bytes": 355045,
+      "sha256": "6e10d6435f089e282c731ecfa79551ac8db7b3ba1ccd9d67b2dc684bf42cc709"
+    },
+    {
+      "path": "r151/r04/deliver/native.pck",
+      "bytes": 5142492,
+      "sha256": "27950e0a11ae708e23893655965dc424420d5b2e41084ab6e8c04022ae31e2b0"
+    },
+    {
+      "path": "r154/flow/recovered/r106/exact/flow.bin",
+      "bytes": 1467772,
+      "sha256": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+    },
+    {
+      "path": "r152/evidence/source-3257.json",
+      "bytes": 27725,
+      "sha256": "19bf9448af483519f5d74ed73434e9b3c894beb769f3ae77d8d3d11484e0d75e"
+    }
+  ],
+  "changed_rows_only_upper": 8,
+  "other_full_rows_equal": 36,
+  "rows": [
+    {
+      "case": "T1501 reconstructed",
+      "origin": {
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 0,
+        "recorded_tick": 1501
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "T1501 reconstructed",
+      "origin": {
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 0,
+        "recorded_tick": 1501
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "T1501 reconstructed",
+      "origin": {
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 0,
+        "recorded_tick": 1501
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "T1501 reconstructed",
+      "origin": {
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 0,
+        "recorded_tick": 1501
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "stale age guard",
+      "origin": {
+        "synthetic_age": 0.7
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.7,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "stale age guard",
+      "origin": {
+        "synthetic_age": 0.7
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.7,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "stale age guard",
+      "origin": {
+        "synthetic_age": 0.7
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.7,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "stale age guard",
+      "origin": {
+        "synthetic_age": 0.7
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.7,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "connection interruption",
+      "origin": {
+        "synthetic_link_stalled": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": true,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "connection interruption",
+      "origin": {
+        "synthetic_link_stalled": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": true,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "connection interruption",
+      "origin": {
+        "synthetic_link_stalled": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": true,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "connection interruption",
+      "origin": {
+        "synthetic_link_stalled": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": true,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Connection interrupted • Waiting for realm",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "open controls menu",
+      "origin": {
+        "synthetic_menu": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": true,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "open controls menu",
+      "origin": {
+        "synthetic_menu": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": true,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "open controls menu",
+      "origin": {
+        "synthetic_menu": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": true,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "open controls menu",
+      "origin": {
+        "synthetic_menu": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": false,
+      "danger": false,
+      "controls_open": true,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "held combat key",
+      "origin": {
+        "synthetic_held_key": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "held combat key",
+      "origin": {
+        "synthetic_held_key": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "held combat key",
+      "origin": {
+        "synthetic_held_key": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "held combat key",
+      "origin": {
+        "synthetic_held_key": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "urgent warning precedence",
+      "origin": {
+        "synthetic_danger_state": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": true,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "urgent warning precedence",
+      "origin": {
+        "synthetic_danger_state": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": true,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "urgent warning precedence",
+      "origin": {
+        "synthetic_danger_state": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": true,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "urgent warning precedence",
+      "origin": {
+        "synthetic_danger_state": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": true,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "actual injured hearth E",
+      "origin": {
+        "original_hearth": true,
+        "synthetic_injury": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 120.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Rest at hearth • Restore full HP",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Rest at hearth • Restore full HP"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "actual injured hearth E",
+      "origin": {
+        "original_hearth": true,
+        "synthetic_injury": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 120.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Rest at hearth • Restore full HP",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Rest at hearth • Restore full HP"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "actual injured hearth E",
+      "origin": {
+        "original_hearth": true,
+        "synthetic_injury": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 120.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Rest at hearth • Restore full HP",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Rest at hearth • Restore full HP"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "actual injured hearth E",
+      "origin": {
+        "original_hearth": true,
+        "synthetic_injury": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 120.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Rest at hearth • Restore full HP",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Rest at hearth • Restore full HP"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "nearby downed peer precedence",
+      "origin": {
+        "synthetic_peer_downed": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": true,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Revive R155 rescue peer",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Revive R155 rescue peer"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "nearby downed peer precedence",
+      "origin": {
+        "synthetic_peer_downed": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": true,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Revive R155 rescue peer",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Revive R155 rescue peer"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "nearby downed peer precedence",
+      "origin": {
+        "synthetic_peer_downed": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": true,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Revive R155 rescue peer",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Revive R155 rescue peer"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "nearby downed peer precedence",
+      "origin": {
+        "synthetic_peer_downed": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        -4.5,
+        0.0,
+        13.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": true,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "E   Revive R155 rescue peer",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "E   Revive R155 rescue peer"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "existing first approach detour",
+      "origin": {
+        "not_traversed": true,
+        "prior_R105_pose": true,
+        "reconstructed_partial_frame": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Hearth • Full health • Walk on when ready",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Hearth • Full health • Walk on when ready"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "existing first approach detour",
+      "origin": {
+        "not_traversed": true,
+        "prior_R105_pose": true,
+        "reconstructed_partial_frame": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Hearth • Full health • Walk on when ready",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Hearth • Full health • Walk on when ready"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Guardian 50 m direct • Approach turn • F10 hints: on",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "existing first approach detour",
+      "origin": {
+        "not_traversed": true,
+        "prior_R105_pose": true,
+        "reconstructed_partial_frame": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Hearth • Full health • Walk on when ready",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Hearth • Full health • Walk on when ready"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "existing first approach detour",
+      "origin": {
+        "not_traversed": true,
+        "prior_R105_pose": true,
+        "reconstructed_partial_frame": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        188.0,
+        0.0,
+        67.0
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        176.0,
+        0.0,
+        49.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": true,
+      "detour": true,
+      "trail": true,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Hearth • Full health • Walk on when ready",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Hearth • Full health • Walk on when ready"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "M map • Approach guardian • F10 hints: off",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "walkable local no-detour probe",
+      "origin": {
+        "local_segment_only": true,
+        "not_traversed": true,
+        "synthetic_position": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        32.0,
+        0.0,
+        16.4948921203613
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "walkable local no-detour probe",
+      "origin": {
+        "local_segment_only": true,
+        "not_traversed": true,
+        "synthetic_position": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        32.0,
+        0.0,
+        16.4948921203613
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "walkable local no-detour probe",
+      "origin": {
+        "local_segment_only": true,
+        "not_traversed": true,
+        "synthetic_position": true
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        32.0,
+        0.0,
+        16.4948921203613
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "walkable local no-detour probe",
+      "origin": {
+        "local_segment_only": true,
+        "not_traversed": true,
+        "synthetic_position": true
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        32.0,
+        0.0,
+        16.4948921203613
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 0,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Approach the guardian • M map",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Approach the guardian • M map"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Approach the guardian • M map",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": false
+    },
+    {
+      "case": "T2057 reconstructed position",
+      "origin": {
+        "new_sim_tick": true,
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 2,
+        "recorded_tick": 2057
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": true,
+      "position": [
+        149.901306152344,
+        0.0,
+        27.784008026123
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 2,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            543.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "T2057 reconstructed position",
+      "origin": {
+        "new_sim_tick": true,
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 2,
+        "recorded_tick": 2057
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": true,
+      "position": [
+        149.901306152344,
+        0.0,
+        27.784008026123
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 2,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            991.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "T2057 reconstructed position",
+      "origin": {
+        "new_sim_tick": true,
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 2,
+        "recorded_tick": 2057
+      },
+      "resolution": [
+        1024.0,
+        576.0
+      ],
+      "hints": false,
+      "position": [
+        149.901306152344,
+        0.0,
+        27.784008026123
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 2,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            512.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+      "lower": [
+        {
+          "at": [
+            512.0,
+            472.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            512.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    },
+    {
+      "case": "T2057 reconstructed position",
+      "origin": {
+        "new_sim_tick": true,
+        "reconstructed_partial_frame": true,
+        "recorded_selectable": 2,
+        "recorded_tick": 2057
+      },
+      "resolution": [
+        1920.0,
+        1080.0
+      ],
+      "hints": false,
+      "position": [
+        149.901306152344,
+        0.0,
+        27.784008026123
+      ],
+      "story": [
+        1025,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "goal": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "destination": [
+        156.0,
+        0.0,
+        28.0
+      ],
+      "first_approach": false,
+      "detour": false,
+      "trail": false,
+      "hp": 156.0,
+      "target_count": 2,
+      "near_rescue": false,
+      "fresh": 0.0,
+      "combat_allowed": true,
+      "danger": false,
+      "controls_open": false,
+      "link_stalled": false,
+      "task": [
+        {
+          "at": [
+            960.0,
+            62.0
+          ],
+          "kind": "target",
+          "px": 18,
+          "text": "Defeat Shorebound Shade 1/4",
+          "width": 306.0
+        }
+      ],
+      "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+      "lower": [
+        {
+          "at": [
+            960.0,
+            976.0
+          ],
+          "kind": "center",
+          "px": 14,
+          "text": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
+        }
+      ],
+      "contact": "",
+      "dial": "",
+      "input_seq": 0,
+      "action_seq": 0,
+      "authority_action_id": 0,
+      "before_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "after_upper": [
+        {
+          "at": [
+            960.0,
+            131.0
+          ],
+          "kind": "target",
+          "px": 13,
+          "text": "Tab target • 1 Attack • 2 Skill • 3 Sustain • Shift Dodge",
+          "width": 380.0
+        }
+      ],
+      "complete_other_fields_equal": true,
+      "entire_draw_equal": true
+    }
+  ],
+  "errors": []
+}
