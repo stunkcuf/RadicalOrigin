@@ -1,0 +1,195 @@
+--- a/game/trial_runtime.gd
++++ b/game/trial_runtime.gd
+@@ -345,6 +345,8 @@
+ var story_choice_site:=-2
+ # Presentation only. Never change tracked route or durable story from a read.
+ var story_contact_site:=-1
++var champion_choice_sent:Dictionary={}
++var champion_choice_sent_ms:=0
+ var story_contact_sent:Dictionary={}
+ var story_contact_sent_ms:=-10000
+ var memory_page:=false
+@@ -907,6 +909,7 @@
+ 	supplies.clear()
+ 	near_herbs.clear()
+ 	near_loot.clear()
++	champion_choice_sent.clear()
+ 	near_landmarks.clear()
+ 	near_relays.clear()
+ 	dispatch_view.clear()
+@@ -973,6 +976,7 @@
+ 	supplies.clear()
+ 	near_herbs.clear()
+ 	near_loot.clear()
++	champion_choice_sent.clear()
+ 	near_landmarks.clear()
+ 	near_relays.clear()
+ 	dispatch_view.clear()
+@@ -1610,6 +1614,7 @@
+ func change_shore(to_wilds:bool):
+ 	if to_wilds:
+ 		near_loot.clear()
++		champion_choice_sent.clear()
+ 		near_landmarks.clear()
+ 		near_relays.clear()
+ 		dispatch_view.clear()
+@@ -3191,6 +3196,7 @@
+ 	var loot_view:Variant=Sim.Loot.read(packet)
+ 	if loot_view is Dictionary:
+ 		near_loot=loot_view
++		if not near_loot.has(champion_choice_sent.get("id",0)):champion_choice_sent.clear()
+ 		frame["near_loot"]=near_loot
+ 		return
+ 	var field_supplies:=Sim.Herbs.read(packet)
+@@ -5492,10 +5498,13 @@
+ 						if Sim.Covenants.offer(covenant_view,book,hero.p)>=0:
+ 							adventure_log_pick.clear()
+ 							meeting.clear();route_mode="witness_covenant"
++			KEY_9:
++				if not (event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
++					choose_champion_cache(champion_choice_contact(prompt()))
+ 			KEY_E:
+ 				var hero:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 				var drop:=Sim.Loot.nearest(hero.get("p",Vector3.INF),near_loot) if not hero.is_empty() else 0
+-				if event.shift_pressed and realm_build>=Sim.Loot.CHOICE_BUILD and drop>0 and near_loot[drop].get("champion",-1)>=0:send_action(Sim.Loot.CHOICE_ACTION)
++				if event.shift_pressed and realm_build>=Sim.Loot.CHOICE_BUILD and drop>0 and near_loot[drop].get("champion",-1)>=0:return
+ 				elif event.shift_pressed and realm_build>=Sim.Loot.SORT_BUILD and drop>0 and Sim.Loot.sort_kind(near_loot[drop])>=0 and Sim.Earned.sorter_ready(hero,frame.get("story",[]),realm_build):send_action(Sim.Loot.SORT_ACTION)
+ 				elif realm_build>=Sim.Contracts.BOUNTY_BUILD and not hero.is_empty() and frame.get("phase","")=="outpost" and contract_view.get("bounty",false) and contract_view.get("route",-1)<0 and Sim.Contracts.at(hero.p)==1 and (event.shift_pressed or AdventureLog.selected("contract",adventure_log_pick,contract_view,hero,frame.get("story",[]))==Sim.Contracts.BOUNTY):send_action(Sim.Contracts.BOUNTY_ACTION)
+ 				else:send_action(5)
+@@ -5526,6 +5535,10 @@
+ 				if not event.double_click and not event.shift_pressed and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed and hud.story_contact_drawn_size==hud.size:
+ 					click_story_contact(hud.story_contact_drawn)
+ 				return
++			if is_instance_valid(hud) and hud.champion_choice_hit(event.position):
++				if not event.double_click and not (event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed) and hud.champion_choice_drawn_size==hud.size:
++					choose_champion_cache(hud.champion_choice_drawn)
++				return
+ 			var slot:int=hud.hot_slot(event.position) if is_instance_valid(hud) else 0
+ 			if slot==Sim.Supplies.DRINK: try_tonic()
+ 			elif slot in [1,2,Sim.Kit.ALTERNATE]:manual_combat(slot)
+@@ -5573,6 +5586,42 @@
+ 	if master and not Sim.Earned.salvager_mastered(me,frame.get("story",[]),realm_build):return {}
+ 	return Sim.Loot.sweep_plan(me.p,near_loot,supplies,3 if master else Sim.Earned.salvager_rank(me,frame.get("story",[]),realm_build))
+ 
++# Explicit personal champion-cache choice. The server still owns nearest
++# cache identity, rank, range, expiry, capacity, transaction and replay.
++func champion_choice_label(hero:Dictionary)->String:
++	if hero.is_empty() or realm_build<Sim.Loot.CHOICE_BUILD:return ""
++	var old:=Sim.Loot.choice_hint(hero.p,near_loot,supplies,Sim.Earned.salvager_rank(hero,frame.get("story",[]),realm_build))
++	return old.replace("Shift+E  Make room: ","Mixed: Make room: ").replace("Shift+E  ","9  Mixed: ")
++
++func champion_choice_contact(note:String)->Dictionary:
++	if not combat_input_allowed() or last_snapshot_age>.45 or drag!=0 or frame.get("phase","")!="outpost" or not frame.get("realm",false) or frame.get("award_state",0)==2 or not danger.is_empty() or combat_input.held_key!=0 or combat_input.queued_skill!=0:return {}
++	if not nearby_rescue().is_empty() or not selected_reinforced_rescue().is_empty() or not selected_party_rescue().is_empty() or not selected_triage().is_empty() or not selected_party_aid().is_empty() or not selected_party_medic().is_empty():return {}
++	var own:Dictionary=frame.get("players",{}).get(local_id(),{})
++	if own.is_empty() or own.hp<=0 or own.get("travel_lock",0.)>.05 or realm_build<Sim.Loot.CHOICE_BUILD:return {}
++	var id:=Sim.Loot.nearest(own.p,near_loot)
++	if id<=0:return {}
++	var drop:Dictionary=near_loot[id]
++	var champ:int=drop.get("champion",-1)
++	var rank_:=Sim.Earned.salvager_rank(own,frame.get("story",[]),realm_build)
++	if champ not in [0,1] or not Sim.Loot.can_alternate(supplies,champ,rank_):return {}
++	var choice:=champion_choice_label(own)
++	if choice.is_empty() or note!=prompt() or not (note==choice or note.begins_with(choice+" • ")):return {}
++	var amounts:=Sim.Loot.alternate(champ,rank_)
++	return {"id":id,"p":drop.p,"champ":champ,"stock":supplies.duplicate(),"rank":rank_,"hero":local_id(),"build":realm_build,"normal":choice.get_slice("  •  ",0),"label":"9  •  Mixed: %d Dawnleaf + %d Sunresin  ·  Click"%[amounts[0],amounts[1]],"plain":note==choice}
++
++func choose_champion_cache(drawn:Dictionary):
++	if drawn.is_empty():return
++	var current:=champion_choice_contact(prompt())
++	if current.is_empty() or drawn!=current:return
++	# Same acknowledged source cache cannot turn repeat/lag into a second
++	# selection. A failed transaction can be deliberately retried later.
++	var receipt:Dictionary={"id":current.id,"p":current.p,"champ":current.champ,"hero":current.hero,"build":current.build}
++	var now:=Time.get_ticks_msec()
++	if receipt==champion_choice_sent and now-champion_choice_sent_ms<1300:return
++	champion_choice_sent=receipt.duplicate(true)
++	champion_choice_sent_ms=now
++	send_action(Sim.Loot.CHOICE_ACTION)
++
+ func prompt()->String:
+ 	var normal:=witness_prompt()
+ 	# The first-journey route used to replace the existing hearth interaction
+@@ -5704,7 +5753,7 @@
+ 		var master_plan:=client_sweep_plan(true)
+ 		if not master_plan.is_empty():sweep_hint+=" • Ctrl+Shift+E collect %d caches"%master_plan.ids.size()
+ 		if realm_build>=Sim.Loot.CHOICE_BUILD:
+-			var choice_hint:=Sim.Loot.choice_hint(me.p,near_loot,supplies,Sim.Earned.salvager_rank(me,frame.get("story",[]),realm_build))
++			var choice_hint:=champion_choice_label(me)
+ 			if not choice_hint.is_empty():return choice_hint+sweep_hint
+ 		if Sim.Earned.sorter_ready(me,frame.get("story",[]),realm_build):
+ 			var sort_hint:=Sim.Loot.sort_hint(me.p,near_loot,supplies,can_swap_relics())
+@@ -7016,6 +7065,7 @@
+ 	supplies.clear()
+ 	near_herbs.clear()
+ 	near_loot.clear()
++	champion_choice_sent.clear()
+ 	near_landmarks.clear()
+ 	near_relays.clear()
+ 	dispatch_view.clear()
+@@ -7082,6 +7132,7 @@
+ 	supplies.clear()
+ 	near_herbs.clear()
+ 	near_loot.clear()
++	champion_choice_sent.clear()
+ 	near_landmarks.clear()
+ 	near_relays.clear()
+ 	dispatch_view.clear()
+--- a/game/trial_hud.gd
++++ b/game/trial_hud.gd
+@@ -45,6 +45,9 @@
+ var field_plates_occluded:Array[int]=[]
+ var reward_drawn_site:=-1
+ var reward_drawn_boxes:Dictionary={}
++var champion_choice_drawn:Dictionary={}
++var champion_choice_drawn_rect:=Rect2()
++var champion_choice_drawn_size:=Vector2.ZERO
+ var story_contact_drawn:Dictionary={}
+ var story_contact_drawn_rect:=Rect2()
+ var story_contact_drawn_size:=Vector2.ZERO
+@@ -472,6 +475,10 @@
+ 	var width:=minf(view.x-24.,maxf(264.,label_width+40.))
+ 	return Rect2(view.x*.5-width*.5,view.y-133,width,42.)
+ 
++func champion_choice_hit(at:Vector2)->bool:
++	# Stale painted pixels still consume clicks until the next draw.
++	return visible and not champion_choice_drawn.is_empty() and champion_choice_drawn_rect.has_point(at)
++
+ func story_contact_hit(at:Vector2)->bool:
+ 	# An old painted contact still owns its pixels until the next redraw;
+ 	# the runtime separately rejects a changed site/state/layout.
+@@ -525,6 +532,24 @@
+ 			draw_rect(r,Color(GOLD,.85),false,1.5)
+ 			center(Vector2(r.get_center().x,r.position.y+26),label,14,Color.WHITE)
+ 			return
++	# Reuse the existing local strip; only the explicitly marked alternate
++	# half is clickable. Do not hide compound service/sweep instructions.
++	var choice:Dictionary=trial.champion_choice_contact(note)
++	if not choice.is_empty() and choice.plain:
++		var normal_w:=font.get_string_size(choice.normal,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+20.
++		var mixed_w:=font.get_string_size(choice.label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+20.
++		var r:=contact_rect(size,normal_w+mixed_w-32.)
++		if r.has_area() and normal_w+mixed_w<=r.size.x:
++			var alt:=Rect2(r.position+Vector2(r.size.x-mixed_w,0),Vector2(mixed_w,r.size.y))
++			champion_choice_drawn=choice
++			champion_choice_drawn_rect=alt
++			champion_choice_drawn_size=size
++			panel(r)
++			draw_rect(alt.grow(-2),Color("#23454b") if alt.has_point(get_local_mouse_position()) else Color("#243b40"))
++			draw_rect(alt,Color(GOLD,.85),false,1.5)
++			center(Vector2(r.position.x+(r.size.x-mixed_w)*.5,r.position.y+26),choice.normal,14,GOLD)
++			center(Vector2(alt.get_center().x,alt.position.y+26),choice.label,14,Color.WHITE)
++			return
+ 	var width:=minf(size.x-20,maxf(384.,font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+24.))
+ 	panel(Rect2(size.x*.5-width*.5,size.y-125,width,32))
+ 	center(Vector2(size.x*.5,size.y-104),note,12 if width<font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+22 else 14,GOLD)
+@@ -1630,6 +1655,9 @@
+ 	field_plates_occluded.clear()
+ 	controls_drawn=Rect2()
+ 	controls_drawn_size=Vector2.ZERO
++	champion_choice_drawn.clear()
++	champion_choice_drawn_rect=Rect2()
++	champion_choice_drawn_size=Vector2.ZERO
+ 	story_contact_drawn.clear()
+ 	story_contact_drawn_rect=Rect2()
+ 	story_contact_drawn_size=Vector2.ZERO
