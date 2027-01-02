@@ -1,0 +1,1074 @@
+{
+  "decision": "DIR-20270101-2251-R40",
+  "run": "R152",
+  "status": "ACCEPT bounded source-only usability correction; HOLD, not integrated, no new build or release",
+  "classification": "Reproducible usability concern, false combat hint out of selectable range",
+  "live_observation": {
+    "build": 3255,
+    "public_health": "HTTP200 ready",
+    "private_heartbeat_at_PT": "2027-01-02T01:00:51.510",
+    "read_at_PT": "2027-01-02T01:01:39.822",
+    "age_seconds": 48.312,
+    "occupancy_at_observation": 0,
+    "intent": "absent HTTP404",
+    "changed": false
+  },
+  "parent": "bcf7f4a5cd234678c1fe910efa3fc34e084e28df",
+  "candidate_patch_sha256": "28252bcbbb17dddb00dd10712f23c079166c853a5ca4616f7731a5a8c0aa809a",
+  "candidate_source_sha256": "4489f775e9d41c9e806a37b3db67f413234f226ad453dfa3c460500ab05ff755",
+  "physical_native_video": "not available, no display/GPU/authorized Windows/WAN",
+  "results": {
+    "stock-3255": {
+      "build": 3255,
+      "status": "PASS",
+      "scope": "Actual exact compiled flow and full packs, scripted in-process isolated World and real Runtime key-event and prompt; not human, physical GPU/Windows/TLS/WAN or video. No player data.",
+      "sha256": "bdb97bc607f6b4d575e25b1b9b1a6a2ffe4be5fdae67188460513e6bacdefc76",
+      "cold_recovery_exact": true,
+      "cold_retry_exact": true,
+      "events": {
+        "first shade approach": {
+          "tick": 1040,
+          "hp": 156.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "downed": {
+          "tick": 1472,
+          "hp": 0.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "E   Recover at Waystation  •  or wait for a revive",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "downed attempted movement/attack/dodge": {
+          "tick": 1497,
+          "hp": 0.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "E   Recover at Waystation  •  or wait for a revive",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "E recovery": {
+          "tick": 1501,
+          "hp": 156.0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "same seq replay denied": {
+          "tick": 1502,
+          "hp": 156.0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "retry first Shade approach": {
+          "tick": 2057,
+          "hp": 156.0,
+          "p": [
+            149.901306152344,
+            0.0,
+            27.784008026123
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "retry combat result": {
+          "tick": 2108,
+          "hp": 140.0,
+          "p": [
+            149.901306152344,
+            0.0,
+            27.784008026123
+          ],
+          "story": [
+            1033,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Follow the gold arrow • WASD move • T restores quest tracking",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1033,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "stock-3257": {
+      "build": 3257,
+      "status": "PASS",
+      "scope": "Actual exact compiled flow and full packs, scripted in-process isolated World and real Runtime key-event and prompt; not human, physical GPU/Windows/TLS/WAN or video. No player data.",
+      "sha256": "8821c3be6460b19acb1c056a2a7e6096f1d4e21a5391bd651c4be35e49b5072c",
+      "cold_recovery_exact": true,
+      "cold_retry_exact": true,
+      "events": {
+        "first shade approach": {
+          "tick": 1040,
+          "hp": 156.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "downed": {
+          "tick": 1472,
+          "hp": 0.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "E   Recover at Waystation  •  or wait for a revive",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "downed attempted movement/attack/dodge": {
+          "tick": 1497,
+          "hp": 0.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "E   Recover at Waystation  •  or wait for a revive",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "E recovery": {
+          "tick": 1501,
+          "hp": 156.0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "same seq replay denied": {
+          "tick": 1502,
+          "hp": 156.0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "retry first Shade approach": {
+          "tick": 2057,
+          "hp": 156.0,
+          "p": [
+            149.901306152344,
+            0.0,
+            27.784008026123
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "retry combat result": {
+          "tick": 2108,
+          "hp": 140.0,
+          "p": [
+            149.901306152344,
+            0.0,
+            27.784008026123
+          ],
+          "story": [
+            1033,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Follow the gold arrow • WASD move • T restores quest tracking",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1033,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "source-3257": {
+      "build": 3257,
+      "status": "PASS",
+      "scope": "Actual exact compiled flow and full packs, scripted in-process isolated World and real Runtime key-event and prompt; not human, physical GPU/Windows/TLS/WAN or video. No player data.",
+      "sha256": "19bf9448af483519f5d74ed73434e9b3c894beb769f3ae77d8d3d11484e0d75e",
+      "cold_recovery_exact": true,
+      "cold_retry_exact": true,
+      "events": {
+        "first shade approach": {
+          "tick": 1040,
+          "hp": 156.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "source_comparison": {
+            "candidate": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+            "hostile": true,
+            "normal": "",
+            "original": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+            "selectable_living": 2,
+            "wrapper_eligible": true
+          }
+        },
+        "downed": {
+          "tick": 1472,
+          "hp": 0.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "E   Recover at Waystation  •  or wait for a revive",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "source_comparison": {
+            "candidate": "E   Recover at Waystation  •  or wait for a revive",
+            "hostile": false,
+            "normal": "E   Recover at Waystation  •  or wait for a revive",
+            "original": "E   Recover at Waystation  •  or wait for a revive",
+            "selectable_living": 1,
+            "wrapper_eligible": true
+          }
+        },
+        "downed attempted movement/attack/dodge": {
+          "tick": 1497,
+          "hp": 0.0,
+          "p": [
+            159.708801269531,
+            0.0,
+            32.1489334106445
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "E   Recover at Waystation  •  or wait for a revive",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "source_comparison": {
+            "candidate": "E   Recover at Waystation  •  or wait for a revive",
+            "hostile": false,
+            "normal": "E   Recover at Waystation  •  or wait for a revive",
+            "original": "E   Recover at Waystation  •  or wait for a revive",
+            "selectable_living": 0,
+            "wrapper_eligible": true
+          }
+        },
+        "E recovery": {
+          "tick": 1501,
+          "hp": 156.0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "source_comparison": {
+            "candidate": "Approach the guardian • M map",
+            "hostile": true,
+            "normal": "",
+            "original": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+            "selectable_living": 0,
+            "wrapper_eligible": true
+          }
+        },
+        "same seq replay denied": {
+          "tick": 1502,
+          "hp": 156.0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "source_comparison": {
+            "candidate": "Approach the guardian • M map",
+            "hostile": true,
+            "normal": "",
+            "original": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+            "selectable_living": 0,
+            "wrapper_eligible": true
+          }
+        },
+        "retry first Shade approach": {
+          "tick": 2057,
+          "hp": 156.0,
+          "p": [
+            149.901306152344,
+            0.0,
+            27.784008026123
+          ],
+          "story": [
+            1025,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "source_comparison": {
+            "candidate": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+            "hostile": true,
+            "normal": "",
+            "original": "Tab target • Hold 1 Attack • 2 Skill • Shift dodge",
+            "selectable_living": 2,
+            "wrapper_eligible": true
+          }
+        },
+        "retry combat result": {
+          "tick": 2108,
+          "hp": 140.0,
+          "p": [
+            149.901306152344,
+            0.0,
+            27.784008026123
+          ],
+          "story": [
+            1033,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "prompt": "Follow the gold arrow • WASD move • T restores quest tracking",
+          "durable": {
+            "advancement": [
+              65,
+              0,
+              0,
+              0
+            ],
+            "aether": 1,
+            "commissions": 1,
+            "relic": 0,
+            "story": [
+              1033,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "supplies": [
+              0,
+              0,
+              1
+            ]
+          },
+          "source_comparison": {
+            "candidate": "Follow the gold arrow • WASD move • T restores quest tracking",
+            "hostile": false,
+            "normal": "",
+            "original": "Follow the gold arrow • WASD move • T restores quest tracking",
+            "selectable_living": 1,
+            "wrapper_eligible": true
+          }
+        }
+      }
+    }
+  }
+}

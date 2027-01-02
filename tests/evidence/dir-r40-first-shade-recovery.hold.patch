@@ -1,0 +1,16 @@
+--- a/game/realm_journey.gd
++++ b/game/realm_journey.gd
+@@ -348,7 +348,12 @@
+ 	var step:=first_goal(frame,me,build)
+ 	if step.get("apprentice",false):
+ 		return step.onboard.controls
+-	if step.get("hostile",false):return "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
++	if step.get("hostile",false):
++		# Use the same bounded, living target list as Tab, not the remote quest goal.
++		if not Sim.Target.ordered(frame.get("foes",{}),me.p).is_empty():
++			return "Tab target • Hold 1 Attack • 2 Skill • Shift dodge"
++		if normal.begins_with("E   "):return normal
++		return "Approach the guardian • M map"
+ 	if step.get("p") is Vector3 and me.p.distance_to(step.p)<=Sim.Story.REACH:
+ 		var contact:=Sim.Story.prompt(frame.story,me.p,frame.get("regional_quests",false))
+ 		if contact.begins_with("E"):return contact
