@@ -1,0 +1,1116 @@
+{
+  "decision": "DIR-20270101-1658-R38",
+  "state": "isolated source WIP / HOLD; no candidate build or promotion",
+  "scope": "Exact source Game._input and runtime input_event; actual in-process authority, injected sequential keys; source HUD linked, not rendered. No physical Windows/GPU/WAN/human playtest.",
+  "starting_head": "c97a7ffd80ba467c3f99301d34b5d8ae87bfd295",
+  "source_pins": {
+    "baseline": {
+      "trial_runtime.gd": "c495d032a511741d46b1576b159f671685cd060bd325b11c486c70113fe49ee4",
+      "trial_hud.gd": "f64e53d4bc352bbe588bc64ba9967ecd68980344bfea38343039cf4443192d29",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+    },
+    "candidate": {
+      "trial_runtime.gd": "393efe175a5a6cb5f842986380bebd3130ad02c962f7f9e1c87e97415f0468ac",
+      "trial_hud.gd": "70ae65402dd475b5a46be794f1f418ae062bfa99ebcdb2e44068a1b9cabe6967",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+    }
+  },
+  "base_pins": {
+    "R04_native": "27950e0a11ae708e23893655965dc424420d5b2e41084ab6e8c04022ae31e2b0",
+    "R106_flow": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907",
+    "patch_sha256": "027918f72cbd04b700e5de6c19e39f2b7cd58f338b9f638da2181cf6449bff2b",
+    "repro_sha256": "88c7c178ac6a40caaa19b2c4be95ca64e19042d6db408af94c8b6b08ee8792bc"
+  },
+  "baseline": {
+    "build": 3257,
+    "engine": "4.8-stable (official)",
+    "errors": [],
+    "rows": [
+      {
+        "case": "single synthetic chord",
+        "event": "before",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "single synthetic chord",
+        "event": "T down with Shift flag but no Shift keydown",
+        "state": {
+          "action_id": 0,
+          "directions": true,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "single synthetic chord",
+        "event": "T up",
+        "state": {
+          "action_id": 0,
+          "directions": true,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "sequential real-shaped chord",
+        "event": "before",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "sequential real-shaped chord",
+        "event": "Shift down",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [
+            -20256
+          ],
+          "seq": 1
+        }
+      },
+      {
+        "case": "sequential real-shaped chord",
+        "event": "authority tick before T",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "sequential real-shaped chord",
+        "event": "T down",
+        "state": {
+          "action_id": 0,
+          "directions": true,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "sequential real-shaped chord",
+        "event": "T up; Shift up",
+        "state": {
+          "action_id": 0,
+          "directions": true,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "standalone Shift",
+        "event": "before",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "standalone Shift",
+        "event": "Shift down",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [
+            -20256
+          ],
+          "seq": 1
+        }
+      },
+      {
+        "case": "standalone Shift",
+        "event": "authority tick",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "standalone Shift",
+        "event": "Shift up",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "number 4",
+        "event": "before",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "number 4",
+        "event": "4 down",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [
+            -20256
+          ],
+          "seq": 1
+        }
+      },
+      {
+        "case": "number 4",
+        "event": "authority tick",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "number 4",
+        "event": "4 up",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "corridor moving Shift+T",
+        "event": "before",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "corridor moving Shift+T",
+        "event": "W down; authority walk tick",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            32.0,
+            0.0,
+            -35.2799987792969
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "queue": [],
+          "seq": 0
+        }
+      },
+      {
+        "case": "corridor moving Shift+T",
+        "event": "Shift down while W held",
+        "state": {
+          "action_id": 0,
+          "directions": false,
+          "dodge": 0.0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.2799987792969
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "queue": [
+            -20192
+          ],
+          "seq": 1
+        }
+      },
+      {
+        "case": "corridor moving Shift+T",
+        "event": "authority tick before T",
+        "state": {
+          "action_id": 1,
+          "directions": false,
+          "dodge": 3.6,
+          "invuln": 0.85,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -39.3600082397461
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "corridor moving Shift+T",
+        "event": "T down",
+        "state": {
+          "action_id": 1,
+          "directions": true,
+          "dodge": 3.6,
+          "invuln": 0.85,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -39.3600082397461
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      },
+      {
+        "case": "corridor moving Shift+T",
+        "event": "release all",
+        "state": {
+          "action_id": 1,
+          "directions": true,
+          "dodge": 3.6,
+          "invuln": 0.85,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -39.3600082397461
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "queue": [],
+          "seq": 1
+        }
+      }
+    ],
+    "scope": "Exact R117/R141 source input and in-process authority; synthetic separate InputEventKey through actual Game._input, fresh in-memory world (no save/transport); no renderer, native Windows, physical input or live realm."
+  },
+  "candidate": {
+    "build": 3257,
+    "engine": "4.8-stable (official)",
+    "errors": [],
+    "rows": [
+      {
+        "case": "arrival F10",
+        "event": "before",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "arrival F10",
+        "event": "F10 down",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": true,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "arrival F10",
+        "event": "echo",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": true,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "arrival F10",
+        "event": "release",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": true,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "arrival F10",
+        "event": "plain T restores first journey",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            -4.5,
+            0.0,
+            13.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "first_journey",
+          "seq": 0
+        }
+      },
+      {
+        "case": "moving F10",
+        "event": "walking before F10",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 1,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            32.0,
+            0.0,
+            -35.2799987792969
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "moving F10",
+        "event": "F10 down while W held",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": true,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 1,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            32.0,
+            0.0,
+            -35.2799987792969
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "moving F10",
+        "event": "authority walk tick",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": true,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 1,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            32.0,
+            0.0,
+            -35.5599975585938
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "plate": {},
+          "queue": [],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "preserve other state",
+        "event": "before F10",
+        "state": {
+          "action_id": 0,
+          "click_walk": true,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 49,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {
+            "id": 123
+          },
+          "queue": [],
+          "queued_skill": 1,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "preserve other state",
+        "event": "after F10",
+        "state": {
+          "action_id": 0,
+          "click_walk": true,
+          "directions": true,
+          "dodge": 0.0,
+          "held_key": 49,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 0,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {
+            "id": 123
+          },
+          "queue": [],
+          "queued_skill": 1,
+          "route_mode": "auto",
+          "seq": 0
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[87]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "plate": {},
+          "queue": [
+            -20192
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[83]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.0,
+            1.0
+          ],
+          "plate": {},
+          "queue": [
+            -20064
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[65]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            -1.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [
+            -20128
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[68]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            1.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [
+            -20000
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[87, 65]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            -0.70710676908493,
+            -0.70710676908493
+          ],
+          "plate": {},
+          "queue": [
+            -20160
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[87, 68]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.70710676908493,
+            -0.70710676908493
+          ],
+          "plate": {},
+          "queue": [
+            -20224
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[83, 65]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            -0.70710676908493,
+            0.70710676908493
+          ],
+          "plate": {},
+          "queue": [
+            -20096
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "immediate directional Shift",
+        "event": "[83, 68]",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.70710676908493,
+            0.70710676908493
+          ],
+          "plate": {},
+          "queue": [
+            -20032
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "number 4",
+        "event": "directional 4 down",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.0,
+            -1.0
+          ],
+          "plate": {},
+          "queue": [
+            -20192
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      },
+      {
+        "case": "retired chord",
+        "event": "does not toggle or retrack",
+        "state": {
+          "action_id": 0,
+          "click_walk": false,
+          "directions": false,
+          "dodge": 0.0,
+          "held_key": 0,
+          "input_seq": 0,
+          "invuln": 0.0,
+          "last_action": 1,
+          "p": [
+            32.0,
+            0.0,
+            -35.0
+          ],
+          "physical_move": [
+            0.0,
+            0.0
+          ],
+          "plate": {},
+          "queue": [
+            -20256
+          ],
+          "queued_skill": 0,
+          "route_mode": "auto",
+          "seq": 1
+        }
+      }
+    ],
+    "scope": "Unshipped F10 source proposal over exact R117/R141 + R106 HUD, Godot injected key events through inherited Game._input and real in-process authority; no save/transport, graphics, Windows or player evidence."
+  }
+}

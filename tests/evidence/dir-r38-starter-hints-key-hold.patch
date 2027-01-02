@@ -1,0 +1,47 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -5004,6 +5004,13 @@
+ 	else:close_adventure_controls()
+ 
+ func input_event(event:InputEvent):
++	# Starter direction presentation must never share Shift, the immediate
++	# directional dodge button. F10 has no standalone gameplay binding.
++	# Handle before plate/click-walk/combat state is touched.
++	if event is InputEventKey and event.physical_keycode==KEY_F10:
++		if event.pressed and not event.echo and not (event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed) and combat_input_allowed() and optional_starter_directions():
++			set_starter_quest_directions(not starter_quest_directions)
++		return
+ 	var previous_plate:Dictionary=prior_plate_click
+ 	if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:prior_plate_click={}
+ 	if event is InputEventMouseMotion and drag!=0:prior_plate_click={}
+@@ -5015,12 +5022,9 @@
+ 		elif system_menu_mode>0 and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+ 			dismiss_system_menu()
+ 		return
+-	# An explicit presentation shortcut never retracks, cancels an attack,
+-	# moves the hero or sends a game command. Modal/stale input cannot toggle it.
+-	if event is InputEventKey and event.physical_keycode==KEY_T and event.shift_pressed:
+-		if event.pressed and not event.echo and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed) and combat_input_allowed() and optional_starter_directions():
+-			set_starter_quest_directions(not starter_quest_directions)
+-		return
++	# Retire the unshipped Shift+T toggle without falling through to plain T.
++	# The Shift key itself still performs its original immediate dodge.
++	if event is InputEventKey and event.physical_keycode==KEY_T and event.shift_pressed:return
+ 	if event is InputEventMouseButton and event.pressed and event.button_index not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:cancel_click_walk(true)
+ 	if event is InputEventKey:
+ 		if event.pressed and not event.echo:cancel_click_walk(true)
+--- a/trial_hud.gd
++++ b/trial_hud.gd
+@@ -651,10 +651,10 @@
+ 			next_action=("Route hint • " if trial.optional_starter_directions() else "Follow the next turn • ")+("Around obstacles" if route.get("detour",false) else "Stay on the trade trail")
+ 		if show_bearing and has_turn:
+ 			next_action=("Guardian " if route.get("first_approach",false) else "Goal ")+Wayfinder.bearing_hint(me.p,destination).get_slice(" • ",1)+" direct • "+("Approach turn" if route.get("first_approach",false) else ("Local turn" if route.get("detour",false) else "Road turn"))
+-			next_action+=" • Shift+T hints: on"
++			next_action+=" • F10 hints: on"
+ 		if route.get("first_approach",false) and not show_bearing:next_action="M map • Approach guardian"
+ 		if trial.optional_starter_directions() and (next_action.begins_with("M map • ") or next_action.begins_with("Route hint • ")):
+-			next_action+=" • Shift+T hints: "+("on" if trial.starter_quest_directions else "off")
++			next_action+=" • F10 hints: "+("on" if trial.starter_quest_directions else "off")
+ 		if trial.link_stalled:next_action="Connection interrupted • Waiting for realm"
+ 		target_text(Vector2(x,131),next_action,380,13,GOLD)
+ 		return
