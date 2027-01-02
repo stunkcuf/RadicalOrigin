@@ -1,0 +1,1134 @@
+{
+  "decision": "DIR-20270101-1946-R39",
+  "state": "source-only WIP/HOLD, not compiled into any release artifact or live",
+  "starting_head": "99f174a57e57ce8c2b2c0d48f425c9415bee2f58",
+  "scope": "Godot 4.8 headless local in-process actual authority and v17 ledger; true Protocol encode/decode with fixture snapshot placement, focused actual objective_card/action_prompt draw-method interception at 1024x576/1920x1080, original HUD resource linked; not rendered raster, full live game journey, physical Windows, network transport or WAN.",
+  "base_pins": {
+    "R04_native": "27950e0a11ae708e23893655965dc424420d5b2e41084ab6e8c04022ae31e2b0",
+    "R106_flow": "b28cae9f416f364584227556c74528aed0deceae471ebcee445b71c9793bb907"
+  },
+  "source_pins": {
+    "baseline": {
+      "trial_runtime.gd": "c495d032a511741d46b1576b159f671685cd060bd325b11c486c70113fe49ee4",
+      "trial_hud.gd": "f64e53d4bc352bbe588bc64ba9967ecd68980344bfea38343039cf4443192d29",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+    },
+    "candidate": {
+      "trial_runtime.gd": "86d1734c858c410383b6a3f13bef7b04fe77b2efc85a8b8a320fa5d1380988cf",
+      "trial_hud.gd": "f64e53d4bc352bbe588bc64ba9967ecd68980344bfea38343039cf4443192d29",
+      "game.gd": "70f94ffadbe05464ce1091650530464dfe2126e1e795013288604cd5787b7336"
+    }
+  },
+  "patch_sha256": "770a72c805be1cc5db649784a07ac9cae50c122f34f204cd55bbb78329d3bdcc",
+  "repro_sha256": "b9a66cc50e10d3944b201bdc50f3d03e5ffbf4b9727f41ebf85c4dac3567c07f",
+  "art_r1": "https://github.com/stunkcuf/RadicalOrigin/issues/14#issuecomment-8297604682",
+  "exact_unchanged_rows": 42,
+  "changed_rows": 10,
+  "changes": [
+    {
+      "suite": "auto",
+      "label": "T313 anchor after harvest",
+      "changed_fields": [
+        "objective",
+        "prompt",
+        "strip",
+        "width14"
+      ],
+      "baseline": {
+        "objective": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "M map • E to gather when close",
+        "strip": "",
+        "width14": 212.0
+      },
+      "proposal": {
+        "objective": {
+          "controls": "M map • Find a ready deposit",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "Lumenstone reforming • 5s • M map",
+        "strip": "Lumenstone reforming • 5s • M map",
+        "width14": 243.0
+      }
+    },
+    {
+      "suite": "auto",
+      "label": "depleted draw",
+      "changed_fields": [
+        "draw_text"
+      ],
+      "baseline": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off"
+          }
+        ]
+      },
+      "proposal": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off"
+          },
+          {
+            "kind": "center",
+            "px": 14,
+            "text": "Lumenstone reforming • 5s • M map"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "auto",
+      "label": "depleted draw",
+      "changed_fields": [
+        "draw_text"
+      ],
+      "baseline": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off"
+          }
+        ]
+      },
+      "proposal": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off"
+          },
+          {
+            "kind": "center",
+            "px": 14,
+            "text": "Lumenstone reforming • 5s • M map"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "auto",
+      "label": "fresh after suppressed states",
+      "changed_fields": [
+        "objective",
+        "prompt",
+        "strip",
+        "width14"
+      ],
+      "baseline": {
+        "objective": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "M map • E to gather when close",
+        "strip": "",
+        "width14": 212.0
+      },
+      "proposal": {
+        "objective": {
+          "controls": "M map • Find a ready deposit",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "Lumenstone reforming • 5s • M map",
+        "strip": "Lumenstone reforming • 5s • M map",
+        "width14": 243.0
+      }
+    },
+    {
+      "suite": "auto",
+      "label": "T346 anchor after harvest",
+      "changed_fields": [
+        "objective",
+        "prompt",
+        "strip",
+        "width14"
+      ],
+      "baseline": {
+        "objective": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 2/3 Lumenstone",
+          "task": "Gather Lumenstone (2/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "M map • E to gather when close",
+        "strip": "",
+        "width14": 212.0
+      },
+      "proposal": {
+        "objective": {
+          "controls": "M map • Find a ready deposit",
+          "progress": "2/4 • 2/3 Lumenstone",
+          "task": "Gather Lumenstone (2/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "Lumenstone reforming • 5s • M map",
+        "strip": "Lumenstone reforming • 5s • M map",
+        "width14": 243.0
+      }
+    },
+    {
+      "suite": "commission",
+      "label": "T313 anchor after harvest",
+      "changed_fields": [
+        "objective",
+        "prompt",
+        "strip",
+        "width14"
+      ],
+      "baseline": {
+        "objective": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "M map • E to gather when close",
+        "strip": "",
+        "width14": 212.0
+      },
+      "proposal": {
+        "objective": {
+          "controls": "M map • Find a ready deposit",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "Lumenstone reforming • 5s • M map",
+        "strip": "Lumenstone reforming • 5s • M map",
+        "width14": 243.0
+      }
+    },
+    {
+      "suite": "commission",
+      "label": "depleted draw",
+      "changed_fields": [
+        "draw_text"
+      ],
+      "baseline": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off"
+          }
+        ]
+      },
+      "proposal": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off"
+          },
+          {
+            "kind": "center",
+            "px": 14,
+            "text": "Lumenstone reforming • 5s • M map"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "commission",
+      "label": "depleted draw",
+      "changed_fields": [
+        "draw_text"
+      ],
+      "baseline": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • E to gather when close • Shift+T hints: off"
+          }
+        ]
+      },
+      "proposal": {
+        "draw_text": [
+          {
+            "kind": "target",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 12,
+            "text": "YOUR FIRST COMMISSION"
+          },
+          {
+            "kind": "target",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 18,
+            "text": "Gather Lumenstone (1/3)"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone",
+            "width": 306.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "2/4 • 1/3 Lumenstone"
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza.",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "The seal needs three crystals from the plaza."
+          },
+          {
+            "kind": "target",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off",
+            "width": 380.0
+          },
+          {
+            "kind": "center",
+            "px": 13,
+            "text": "M map • Find a ready deposit • Shift+T hints: off"
+          },
+          {
+            "kind": "center",
+            "px": 14,
+            "text": "Lumenstone reforming • 5s • M map"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "commission",
+      "label": "fresh after suppressed states",
+      "changed_fields": [
+        "objective",
+        "prompt",
+        "strip",
+        "width14"
+      ],
+      "baseline": {
+        "objective": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "M map • E to gather when close",
+        "strip": "",
+        "width14": 212.0
+      },
+      "proposal": {
+        "objective": {
+          "controls": "M map • Find a ready deposit",
+          "progress": "2/4 • 1/3 Lumenstone",
+          "task": "Gather Lumenstone (1/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "Lumenstone reforming • 5s • M map",
+        "strip": "Lumenstone reforming • 5s • M map",
+        "width14": 243.0
+      }
+    },
+    {
+      "suite": "commission",
+      "label": "T346 anchor after harvest",
+      "changed_fields": [
+        "objective",
+        "prompt",
+        "strip",
+        "width14"
+      ],
+      "baseline": {
+        "objective": {
+          "controls": "M map • E to gather when close",
+          "progress": "2/4 • 2/3 Lumenstone",
+          "task": "Gather Lumenstone (2/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "M map • E to gather when close",
+        "strip": "",
+        "width14": 212.0
+      },
+      "proposal": {
+        "objective": {
+          "controls": "M map • Find a ready deposit",
+          "progress": "2/4 • 2/3 Lumenstone",
+          "task": "Gather Lumenstone (2/3)",
+          "title": "YOUR FIRST COMMISSION",
+          "why": "The seal needs three crystals from the plaza."
+        },
+        "prompt": "Lumenstone reforming • 5s • M map",
+        "strip": "Lumenstone reforming • 5s • M map",
+        "width14": 243.0
+      }
+    }
+  ],
+  "original_art_seam": {
+    "R101_flow_sha256": "93ab26639f8c76aa85a538fb42b9b5776c9637ebac936ce66549ec7320f6627c",
+    "native_realm_outpost_gdc": "c939d09cbd0fb5504e0b4884bbf499de0339d32a8f57ad71434f692f20556cc7",
+    "native_realm_story_art_gdc": "91b6edb4da34909beb81f4d31e41d4fa2e1e89e3d696f9895245fc9c3cbb3dee",
+    "R101_and_R106_override_neither": true,
+    "npc": "Original Swathern Lights index 3 Cleric, Steward Ilyra, (-8,0,11), 2.7m hub interaction reach. Stock stationary animate_actor. Daily Life R1 original source-only technical prototype held, R08 legacy articulation DO NOT MOUNT."
+  },
+  "raw_result_archive_members": [
+    "baseline.json",
+    "candidate.json"
+  ],
+  "raw_result_errors": {
+    "baseline": [],
+    "proposal": []
+  },
+  "engine_build": {
+    "engine": "4.8-stable (official)",
+    "label": 3257
+  },
+  "ledger_rows": [
+    {
+      "aether": 1,
+      "charm": 1,
+      "commission": 1,
+      "label": "ledger",
+      "ops": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "charm_1"
+        }
+      ],
+      "suite": "auto",
+      "supplies": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "aether": 1,
+      "charm": 1,
+      "commission": 1,
+      "label": "ledger",
+      "ops": [
+        {
+          "id": 1,
+          "ok": true,
+          "op": "accept"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "harvest"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "craft"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "deliver"
+        },
+        {
+          "id": 1,
+          "ok": true,
+          "op": "charm_1"
+        }
+      ],
+      "suite": "commission",
+      "supplies": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "guard_rows": [
+    {
+      "suite": "auto",
+      "label": "stale .46s",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "menu open",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "link stalled",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "Reforming • 5s",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "inventory open",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "urgent warning present",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "nearby downed peer",
+      "base": "E   Revive Peer",
+      "witness": "E   Revive Peer",
+      "prompt": "E   Revive Peer",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "storage fault",
+      "base": "Realm storage paused • contact operator",
+      "witness": "Realm storage paused • contact operator",
+      "prompt": "Realm storage paused • contact operator",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "fresh after suppressed states",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "Lumenstone reforming • 5s • M map",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "actual Ilyra witness service",
+      "base": "Ilyra waits for the forged seal",
+      "witness": "Ilyra waits for the forged seal • F4 Witness Trail",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "Tidewatch rest when injured",
+      "base": "E   Rest at the hearth",
+      "witness": "E   Rest at the hearth",
+      "prompt": "E   Rest at hearth • Restore full HP",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "leave local reach",
+      "base": "",
+      "witness": "",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "existing countdown expired",
+      "base": "E   Gather Lumenstone  •  Your share",
+      "witness": "E   Gather Lumenstone  •  Your share",
+      "prompt": "E to gather",
+      "contact_op": "harvest",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "auto",
+      "label": "3/3 ore, leave to forge",
+      "base": "",
+      "witness": "",
+      "prompt": "M map • E to forge when close",
+      "contact_op": "",
+      "ore": 3,
+      "seq": 6
+    },
+    {
+      "suite": "commission",
+      "label": "stale .46s",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "menu open",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "link stalled",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "Reforming • 5s",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "inventory open",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "urgent warning present",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "nearby downed peer",
+      "base": "E   Revive Peer",
+      "witness": "E   Revive Peer",
+      "prompt": "E   Revive Peer",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "storage fault",
+      "base": "Realm storage paused • contact operator",
+      "witness": "Realm storage paused • contact operator",
+      "prompt": "Realm storage paused • contact operator",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "fresh after suppressed states",
+      "base": "Reforming • 5s",
+      "witness": "Reforming • 5s",
+      "prompt": "Lumenstone reforming • 5s • M map",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "actual Ilyra witness service",
+      "base": "Ilyra waits for the forged seal",
+      "witness": "Ilyra waits for the forged seal • F4 Witness Trail",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "Tidewatch rest when injured",
+      "base": "E   Rest at the hearth",
+      "witness": "E   Rest at the hearth",
+      "prompt": "E   Rest at hearth • Restore full HP",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "leave local reach",
+      "base": "",
+      "witness": "",
+      "prompt": "M map • E to gather when close",
+      "contact_op": "",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "existing countdown expired",
+      "base": "E   Gather Lumenstone  •  Your share",
+      "witness": "E   Gather Lumenstone  •  Your share",
+      "prompt": "E to gather",
+      "contact_op": "harvest",
+      "ore": 1,
+      "seq": 3
+    },
+    {
+      "suite": "commission",
+      "label": "3/3 ore, leave to forge",
+      "base": "",
+      "witness": "",
+      "prompt": "M map • E to forge when close",
+      "contact_op": "",
+      "ore": 3,
+      "seq": 6
+    }
+  ]
+}

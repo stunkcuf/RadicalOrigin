@@ -1,0 +1,44 @@
+--- a/trial_runtime.gd
++++ b/trial_runtime.gd
+@@ -5573,6 +5573,19 @@
+ 	if master and not Sim.Earned.salvager_mastered(me,frame.get("story",[]),realm_build):return {}
+ 	return Sim.Loot.sweep_plan(me.p,near_loot,supplies,3 if master else Sim.Earned.salvager_rank(me,frame.get("story",[]),realm_build))
+ 
++# Only the existing base prompt can identify the authoritative local
++# deposit (same selector and countdown as hub_use). Do not infer it from
++# the destination, a previous receipt, proximity alone or a new clock.
++func local_commission_reforming_note(normal:String,own:Dictionary)->String:
++	if not normal.begins_with("Reforming • ") or not normal.ends_with("s"):return ""
++	var seconds:=normal.trim_prefix("Reforming • ").trim_suffix("s")
++	if not seconds.is_valid_int() or int(seconds)<=0:return ""
++	if not combat_input_allowed() or last_snapshot_age>.45 or drag!=0 or inventory_open or hearthway_open or mastery_workshop_open or mastery_custom_open or story_pact_open or party_quest_open or not danger.is_empty() or not selected_target().is_empty() or not nearby_rescue().is_empty():return ""
++	if not Journey.apprentice_local(frame,own,realm_build) or not Sim.FieldJobs.harvestable(own):return ""
++	var mode:=current_route()
++	if mode!="commission" and (mode!=Journey.FIRST_MODE or not Journey.apprentice_first(frame,own,realm_build)):return ""
++	return "Lumenstone reforming • "+seconds+"s • M map"
++
+ func prompt()->String:
+ 	var normal:=witness_prompt()
+ 	# The first-journey route used to replace the existing hearth interaction
+@@ -5583,6 +5596,8 @@
+ 		var resting:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 		if not resting.is_empty() and Sim.Land.Sites.nearby(resting.p)==0 and Sim.Land.Sites.hearth(resting.p):
+ 			return "E   Rest at hearth • Restore full HP" if resting.hp<resting.max_hp else "Hearth • Full health • Walk on when ready"
++	var reforming:=local_commission_reforming_note(normal,frame.get("players",{}).get(local_id(),{}))
++	if not reforming.is_empty():return reforming
+ 	if joined and not link_stalled and not departing and current_route()=="commission" and nearby_rescue().is_empty():
+ 		var own:Dictionary=frame.get("players",{}).get(local_id(),{})
+ 		if Journey.apprentice_local(frame,own,realm_build):return starter_direction_note(Journey.apprentice_goal(frame,own).onboard.controls)
+@@ -6499,6 +6514,12 @@
+ 		goal=goal.duplicate()
+ 		var step:Dictionary=goal.onboard.duplicate()
+ 		step.controls=starter_direction_note(str(step.get("controls","")))
++		# The objective remains the original 0–3 gather task/target. When
++		# another deposit is the route goal, don't suggest pressing E here
++		# while the current, authoritative contact is still reforming.
++		if goal.get("apprentice",false) and step.controls in ["E to gather","M map • E to gather when close"]:
++			var local_hero:Dictionary=frame.get("players",{}).get(local_id(),{})
++			if not local_commission_reforming_note(witness_prompt(),local_hero).is_empty():step.controls="M map • Find a ready deposit"
+ 		# Keep the known forge identity when the first relic guide replaces
+ 		# the route label. With optional arrows off, "nearest forge" alone
+ 		# does not tell a newcomer which landmark to look for on the map.
