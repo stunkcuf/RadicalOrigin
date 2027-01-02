@@ -1,0 +1,42 @@
+{
+  "negative_control_in_memory_only": true,
+  "status": "HOLD \u2014 SOURCE CHECKS FAILED",
+  "original_sha256": "a377189866310d64b879b76d6fa3bd46a4fbb4dc7a225cfa4d80c8a4db9f058b",
+  "candidate_sha256": "a377189866310d64b879b76d6fa3bd46a4fbb4dc7a225cfa4d80c8a4db9f058b",
+  "contract_sha256": "047a1f42286fb1d0d4c4a7da5e74b46eccaa91ef42d4048db4841c87b81a9ea3",
+  "errors": [
+    "Lost Wayfarer / Rig/ArmR/ClassWeapon/Asset/dawn_censer mesh protected mesh/appearance changed",
+    "Steward Ilyra / Rig/ArmR/ClassWeapon/Asset/dawn_censer mesh protected mesh/appearance changed",
+    "Steward Ilyra / Rig/Head mesh vertex exceeds indexed cap",
+    "Steward Ilyra / Rig/Head mesh fixed source vertex moved",
+    "Steward Ilyra / Rig/Head mesh coincident vertex seam split"
+  ],
+  "meshes": {
+    "Steward Ilyra / Rig/ArmL/AuthoredMesh mesh": {
+      "moved_vertices": 0,
+      "max_displacement_mm": 0.0,
+      "changed_material_slots": [],
+      "changed_corner_normals": 0
+    },
+    "Steward Ilyra / Rig/ArmR/AuthoredMesh mesh": {
+      "moved_vertices": 0,
+      "max_displacement_mm": 0.0,
+      "changed_material_slots": [],
+      "changed_corner_normals": 0
+    },
+    "Steward Ilyra / Rig/Head mesh": {
+      "moved_vertices": 1,
+      "max_displacement_mm": 4.999995231628418,
+      "changed_material_slots": [],
+      "changed_corner_normals": 19
+    },
+    "Steward Ilyra / Rig/Torso mesh": {
+      "moved_vertices": 0,
+      "max_displacement_mm": 0.0,
+      "changed_material_slots": [],
+      "changed_corner_normals": 0
+    }
+  },
+  "bounds": {},
+  "limits": "No self-intersection, actual scene clearance, native import, GPU, Windows/WAN or video acceptance implied."
+}
