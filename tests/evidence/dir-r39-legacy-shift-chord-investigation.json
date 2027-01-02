@@ -1,0 +1,937 @@
+{
+  "build": 3257,
+  "engine": "4.8-stable (official)",
+  "errors": [],
+  "rows": [
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": 0.0,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "seq": 0,
+      "suite": "E_plain",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 5,
+      "action_id": 1,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "plain E after authority",
+      "last_action": 1,
+      "map_open": false,
+      "ops": [
+        {
+          "ok": true,
+          "op": "recover_sunresin"
+        }
+      ],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "",
+      "seq": 1,
+      "suite": "E_plain",
+      "supplies": [
+        0,
+        1,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "label": "reopened v17 stock",
+      "suite": "E_plain",
+      "supplies": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": 0.0,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "seq": 0,
+      "suite": "E_flag_only",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 5,
+      "action_id": 1,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "single event after authority",
+      "last_action": 1,
+      "map_open": false,
+      "ops": [
+        {
+          "ok": true,
+          "op": "champion_cache_0"
+        }
+      ],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "",
+      "seq": 1,
+      "suite": "E_flag_only",
+      "supplies": [
+        3,
+        1,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "label": "reopened v17 stock",
+      "suite": "E_flag_only",
+      "supplies": [
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": 0.0,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "seq": 0,
+      "suite": "E_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": 0.0,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "Shift down",
+      "last_action": 1,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [
+        -20256
+      ],
+      "recall_notice": "",
+      "runtime_prompt": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "seq": 1,
+      "suite": "E_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 4,
+      "action_id": 1,
+      "cache_dist": 3.80001068115234,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "",
+      "dodge": 3.6,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.85,
+      "journal_open": false,
+      "label": "authority tick before E",
+      "last_action": 1,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -38.8000106811523
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "",
+      "seq": 1,
+      "suite": "E_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "action": 4,
+      "action_id": 1,
+      "cache_dist": 3.80001068115234,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "",
+      "dodge": 3.55,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.8,
+      "journal_open": false,
+      "label": "E down and authority",
+      "last_action": 2,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -38.8000106811523
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "",
+      "seq": 2,
+      "suite": "E_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 2
+    },
+    {
+      "label": "reopened v17 stock",
+      "suite": "E_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": 0.0,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "seq": 0,
+      "suite": "E_same_tick",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": 0.0,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "both keydowns before tick",
+      "last_action": 2,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [
+        -20256,
+        370644
+      ],
+      "recall_notice": "",
+      "runtime_prompt": "E  1 Sunresin  •  Shift+E  3 Dawnleaf + 1 Sunresin",
+      "seq": 2,
+      "suite": "E_same_tick",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 4,
+      "action_id": 1,
+      "cache_dist": 3.80001068115234,
+      "cache_ids": [
+        9001
+      ],
+      "choice_hint": "",
+      "dodge": 3.6,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.85,
+      "journal_open": false,
+      "label": "authority after both keydowns",
+      "last_action": 2,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -38.8000106811523
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "",
+      "seq": 2,
+      "suite": "E_same_tick",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "label": "reopened v17 stock",
+      "suite": "E_same_tick",
+      "supplies": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_plain",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "U down authority tick",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "U again • Return to Waystation",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_plain",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_flag_only",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": true,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "single event U with Shift flag",
+      "last_action": 0,
+      "map_open": true,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_flag_only",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "Shift down",
+      "last_action": 1,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [
+        -20256
+      ],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 1,
+      "suite": "U_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "authority tick before U",
+      "last_action": 1,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 1,
+      "suite": "U_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": true,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "U down after dodge",
+      "last_action": 1,
+      "map_open": true,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 1,
+      "suite": "U_sequential",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 2
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "before",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • WASD move • T restores tracking",
+      "seq": 0,
+      "suite": "U_open_ground",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 4,
+      "action_id": 1,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 3.6,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.85,
+      "journal_open": false,
+      "label": "Shift authority",
+      "last_action": 1,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -38.8000106811523
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • WASD move • T restores tracking",
+      "seq": 1,
+      "suite": "U_open_ground",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "action": 4,
+      "action_id": 1,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 3.55,
+      "hearthway_available": true,
+      "hearthway_open": true,
+      "hearthway_origin": -1,
+      "invuln": 0.8,
+      "journal_open": false,
+      "label": "U opens Hearthway from outside origin",
+      "last_action": 1,
+      "map_open": true,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -38.8000106811523
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • WASD move • T restores tracking",
+      "seq": 1,
+      "suite": "U_open_ground",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 2
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "M open",
+      "last_action": 0,
+      "map_open": true,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_map_first",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 0
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "Shift down authority",
+      "last_action": 0,
+      "map_open": true,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_map_first",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": true,
+      "hearthway_origin": 7,
+      "invuln": 0.0,
+      "journal_open": false,
+      "label": "Shift+U in map",
+      "last_action": 0,
+      "map_open": true,
+      "ops": [],
+      "position": [
+        0.0,
+        0.0,
+        14.3999996185303
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • E to accept when close",
+      "seq": 0,
+      "suite": "U_map_first",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 2
+    },
+    {
+      "action": 0,
+      "action_id": 0,
+      "cache_dist": -1.0,
+      "cache_ids": [],
+      "choice_hint": "",
+      "dodge": 0.0,
+      "hearthway_available": true,
+      "hearthway_open": false,
+      "hearthway_origin": -1,
+      "invuln": 0.0,
+      "journal_open": true,
+      "label": "J",
+      "last_action": 0,
+      "map_open": false,
+      "ops": [],
+      "position": [
+        32.0,
+        0.0,
+        -35.0
+      ],
+      "queue": [],
+      "recall_notice": "",
+      "runtime_prompt": "M map • WASD move • T restores tracking",
+      "seq": 0,
+      "suite": "J_plain",
+      "supplies": [
+        0,
+        0,
+        0
+      ],
+      "tick": 1
+    }
+  ],
+  "scope": "Exact retained R117/R141 game/runtime/HUD + R04 native/R106 compiled dependencies; headless inherited Game._input via distinct synthetic events; fresh isolated v17 stores and in-process authority, seeded cache and known hearth positions; not live/native Windows/GPU/physical input."
+}
